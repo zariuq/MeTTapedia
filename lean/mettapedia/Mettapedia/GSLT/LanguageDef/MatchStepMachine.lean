@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.HostCallMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostCallMachine
 
 /-!
 # Match steps over a space
@@ -95,6 +97,8 @@ fixed), the resolution of a space expression and concrete space backends, step
 costs, and conformance of the C code: this is a model of the step, not a
 verified translation of CeTTa's C.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

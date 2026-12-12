@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.ProductiveCommitStreams
-import Mettapedia.GSLT.Compilation.TemporalPrefixVerdicts
+module
+
+public import Mettapedia.GSLT.Compilation.ProductiveCommitStreams
+public import Mettapedia.GSLT.Compilation.TemporalPrefixVerdicts
 
 /-! # Temporal observations of the installed Transform program
 
@@ -8,6 +10,9 @@ on the program's infinite commit streams. The physical states may still
 grow without bound. All tests, including next, read the initial object
 and subsequent committed destinations.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.CommittedTemporalQueries
 
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting

@@ -1,6 +1,12 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredConstantIngress
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
-import Mettapedia.GSLT.LanguageDef.CanonicalPremiseClosure
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredConstantIngress
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+public import Mettapedia.GSLT.LanguageDef.CanonicalPremiseClosure
+import all Init.Prelude
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -512,27 +518,27 @@ theorem checkRaw_reflects_active_source
 
 /-! ## Positive and negative controls -/
 
-private def exampleName : DeclName := `CumulativeTower.AuthoredInference.A
+def exampleName : DeclName := `CumulativeTower.AuthoredInference.A
 
-private def exampleEntry : Entry Tower.Head where
+def exampleEntry : Entry Tower.Head where
   type := .head (.sort Tower.zero)
 
-private def shadowedEntry : Entry Tower.Head where
+def shadowedEntry : Entry Tower.Head where
   type := .head (.sort (.succ Tower.zero))
 
-private def exampleDeclarations : List SourceDeclaration :=
+def exampleDeclarations : List SourceDeclaration :=
     [.constant exampleName exampleEntry,
      .constant exampleName shadowedEntry]
 
-private def exampleSource : SourceDocument :=
+def exampleSource : SourceDocument :=
   sourceCodec.quote exampleDeclarations
 
-private def exampleClaim : ConstantClaim :=
+def exampleClaim : ConstantClaim :=
   { sourceIndex := 0
     name := exampleName
     type := exampleEntry.type }
 
-private def shadowedClaim : ConstantClaim :=
+def shadowedClaim : ConstantClaim :=
   { sourceIndex := 1
     name := exampleName
     type := shadowedEntry.type }
@@ -543,7 +549,7 @@ private def exampleFactRule : RuleSchema :=
     premises := []
     conclusion := encodeConstantClaim exampleClaim }
 
-private def exampleRuleInstance : RuleInstance :=
+def exampleRuleInstance : RuleInstance :=
   { ruleId := generatedRuleId 0
     arguments := [] }
 
@@ -609,14 +615,14 @@ private theorem example_elaborates :
   elaborate_quote exampleDeclarations
 
 set_option maxHeartbeats 2000000 in
-private theorem example_delta_disjoint :
+theorem example_delta_disjoint :
     (constantFactDelta exampleSource).disjointFrom
       basePresentation.1 = true := by
   unfold constantFactDelta
   rw [example_elaborates]
   decide +kernel
 
-private theorem example_delta_policy :
+theorem example_delta_policy :
     (constantFactDelta exampleSource).policyHolds basePresentation.1
       .newJudgmentsOnly = true := by
   unfold constantFactDelta
@@ -636,7 +642,7 @@ private theorem example_delta_policy :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
-private theorem example_target_valid :
+theorem example_target_valid :
     ((constantFactDelta exampleSource).apply
       basePresentation.1).isValid = true := by
   unfold constantFactDelta
@@ -653,7 +659,7 @@ private theorem example_target_valid :
   rw [languageValidate]
   decide +kernel
 
-private def exampleExtension : ValidatedCalculusLanguageExtension basePresentation where
+def exampleExtension : ValidatedCalculusLanguageExtension basePresentation where
   extension := constantFactDelta exampleSource
   policy := .newJudgmentsOnly
   disjoint := example_delta_disjoint
@@ -682,7 +688,7 @@ private theorem exampleFactRule_lookup :
   exact lookupRule?_eq_some_of_mem exampleExtension.target
     exampleFactRule_mem_target
 
-private theorem exampleFactApplication :
+theorem exampleFactApplication :
     RuleApplication exampleExtension.target exampleRuleInstance []
       (encodeConstantClaim exampleClaim) := by
   refine .intro exampleFactRule exampleFactRule_lookup ?_ ?_ ?_ ?_
@@ -694,7 +700,7 @@ private theorem exampleFactApplication :
         (encodeConstantClaim exampleClaim)
         (encodeConstantClaim_ground exampleClaim))
 
-private def exampleDerivation :
+def exampleDerivation :
     Derivation exampleExtension.target (encodeConstantClaim exampleClaim) :=
   .byRule exampleRuleInstance exampleFactApplication .nil
 

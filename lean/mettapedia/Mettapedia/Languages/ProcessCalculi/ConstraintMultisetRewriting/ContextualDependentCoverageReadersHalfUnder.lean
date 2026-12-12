@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4UnderFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4UnderFamily
 
 /-!
 # The readers' half of coverage for the under-binder family
@@ -13,6 +15,9 @@ the reduced store is one less.
 `UnderReads` closes the named readers under this reader, and **firing follows from eventual under-reading**
 (`firing_of_underReads`, `tower_under_decided_of_underReads`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

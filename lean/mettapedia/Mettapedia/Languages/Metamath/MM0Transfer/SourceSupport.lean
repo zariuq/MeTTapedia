@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.InferenceSemanticFiniteSupport
+module
+
+public import Mettapedia.Languages.Metamath.InferenceSemanticFiniteSupport
 
 /-!
 # Exact source support for Metamath substitution and identification
@@ -7,6 +9,8 @@ These laws use the existing mm-lean4 expressions and substitution. They do not
 parse strings into an MM0 expression or assume correctness of a source
 translator. Renaming reuses the existing typed semantic renaming operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

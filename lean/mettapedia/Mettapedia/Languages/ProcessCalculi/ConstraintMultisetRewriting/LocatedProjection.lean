@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
 
 /-!
 # Projecting located ordinary firings with equality asks
@@ -12,6 +14,8 @@ Absence and count are deliberately outside this projection theorem: their
 observed regions depend on physical locations. No such guard is discarded or
 silently interpreted over a larger unlocated world.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

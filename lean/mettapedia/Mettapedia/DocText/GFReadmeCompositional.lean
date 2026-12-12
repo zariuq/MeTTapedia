@@ -1,8 +1,16 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.GFReadmeCompositional
 
@@ -16,16 +24,16 @@ open Mettapedia.DocText.ReadmeGFHelpers
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
-private def bridge_N := regN "bridge"
+def bridge_N := regN "bridge"
 private def grammar_N := regN "grammar"
-private def syntax_N := regN "syntax"
-private def subset_N := regN "subset"
-private def engine_N := regN "engine"
+def syntax_N := regN "syntax"
+def subset_N := regN "subset"
+def engine_N := regN "engine"
 private def profile_N := regN "profile"
 private def theorem_N := regN "theorem"
-private def scope_N := regN "scope"
-private def status_N := regN "status"
-private def pattern_N := regN "pattern"
+def scope_N := regN "scope"
+def status_N := regN "status"
+def pattern_N := regN "pattern"
 
 inductive GFClaim where
   | formalizesGFInLean4
@@ -207,30 +215,30 @@ inductive GFHeading where
   | references
   deriving Repr, DecidableEq, BEq
 
-private def headingNP (cn : EnglishCN) : String :=
+protected def headingNP (cn : EnglishCN) : String :=
   capitalizeFirst <| (linMassNP cn).s (.NCase .Nom)
 
-private def headingPlNP (cn : EnglishCN) : String :=
+protected def headingPlNP (cn : EnglishCN) : String :=
   capitalizeFirst <| (linMassPluralNP cn).s (.NCase .Nom)
 
 def renderGFHeading : GFHeading → String
   | .title =>
-      headingNP (linAdjCN (linPositA (regA "GF"))
+      GFReadmeCompositional.headingNP (linAdjCN (linPositA (regA "GF"))
         (linAdjCN (linPositA (regA "Lean")) (linUseN (regN "formalization"))))
   | .authorship =>
-      headingNP (linUseN (regN "authorship"))
+      GFReadmeCompositional.headingNP (linUseN (regN "authorship"))
   | .scope =>
-      headingNP (linUseN scope_N)
+      GFReadmeCompositional.headingNP (linUseN scope_N)
   | .proofStatus =>
-      headingNP (linAdjCN (linPositA (regA "proof")) (linUseN status_N))
+      GFReadmeCompositional.headingNP (linAdjCN (linPositA (regA "proof")) (linUseN status_N))
   | .architecture =>
-      headingNP (linUseN (regN "architecture"))
+      GFReadmeCompositional.headingNP (linUseN (regN "architecture"))
   | .typedSymbolPatterns =>
-      headingPlNP (linAdjCN (linPositA (compoundA "typed-symbol")) (linUseN pattern_N))
+      GFReadmeCompositional.headingPlNP (linAdjCN (linPositA (compoundA "typed-symbol")) (linUseN pattern_N))
   | .keyResults =>
-      headingPlNP (linAdjCN (linPositA (regA "key")) (linUseN (regN "result")))
+      GFReadmeCompositional.headingPlNP (linAdjCN (linPositA (regA "key")) (linUseN (regN "result")))
   | .references =>
-      headingPlNP (linUseN (regN "reference"))
+      GFReadmeCompositional.headingPlNP (linUseN (regN "reference"))
 
 def allGFHeadings : List GFHeading :=
   [ .title
@@ -246,10 +254,10 @@ def allGFHeadings : List GFHeading :=
 def parseGFHeadingLine? (line : String) : Option GFHeading :=
   allGFHeadings.find? (fun h => renderGFHeading h = line)
 
-private def claimBullets (claims : List GFClaim) : ReadmeBlock :=
+def claimBullets (claims : List GFClaim) : ReadmeBlock :=
   .claimBullets (claims.map fun c => { text := renderGFClaim c })
 
-private def gfArchitectureBlock : String :=
+def gfArchitectureBlock : String :=
   String.intercalate "\n"
     [ "Core.lean            GF categories (112), AbstractTree, ConcreteForm, Grammar"
     , "Abstract.lean        Core RGL function signatures and abstract nodes"
@@ -262,7 +270,7 @@ private def gfArchitectureBlock : String :=
     , "Examples/            End-to-end pipeline examples"
     ]
 
-private def symbolPatternItems : List SyntaxItem :=
+def symbolPatternItems : List SyntaxItem :=
   [ { label := "Tree to pattern bridge"
       pattern := .infix (.ident "GF_tree") "->" (.ident "Pattern") }
   , { label := "Pattern to formula bridge"
@@ -372,7 +380,7 @@ theorem gf_heading_image_witness
     parseGFHeadingLine? renderGFHeading gfReadmeBlocks
     gf_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List GFClaim)) (rendered : String) (c : GFClaim) :
+def insertRenderedBucket (acc : List (String × List GFClaim)) (rendered : String) (c : GFClaim) :
     List (String × List GFClaim) :=
   match acc with
   | [] => [(rendered, [c])]

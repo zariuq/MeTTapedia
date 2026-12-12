@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoSites
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseResolvedTrees
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTotalityReadiness
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCaptureRepresentations
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesFocus
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobResolution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoSites
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseResolvedTrees
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTotalityReadiness
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCaptureRepresentations
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesFocus
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobResolution
 
 /-!
 # Universal resolved COMM execution in the selected rho profile
@@ -14,6 +16,9 @@ proof uses the independent match derivation and the actual typed-assignment
 gate. It does not reconstruct a selected source family or assume the rest
 capture's representation from its declared type alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

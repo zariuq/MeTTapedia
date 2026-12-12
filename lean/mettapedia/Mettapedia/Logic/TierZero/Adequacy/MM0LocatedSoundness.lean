@@ -1,5 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedActivation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DataRequestFootprint
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedActivation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DataRequestFootprint
+
+@[expose] public section
 
 /-!
 # Located MM0 outputs are justified by actual selected protected premises
@@ -90,3 +94,5 @@ theorem output_valid {theory : Theory} (wellFormed : theory.WellFormed) {target 
       (layer := ContextualPatterns.layer) (recipe := source) (label := resolved) (receipt := receipt) made), rfl⟩
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0LocatedSoundness
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionObserver
-import Mettapedia.GSLT.Logic.ObserverRefinement
-import Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionObserver
+public import Mettapedia.GSLT.Logic.ObserverRefinement
+public import Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruence
 
 /-!
 # Scoped, context-indexed observation contracts
@@ -16,6 +18,8 @@ under the existing monoid of contexts. No finite carrier or test family is
 required. Exact compression of every possible state predicate is injective;
 lost readings cannot be reconstructed from their codes alone.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DistinctionObserver

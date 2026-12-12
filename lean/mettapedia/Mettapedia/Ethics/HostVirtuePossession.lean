@@ -1,6 +1,8 @@
-import Mettapedia.Ethics.VirtuePossessionUndecidability
-import Mettapedia.Languages.PartrecMachine.BoundedReduction
-import Mettapedia.Ethics.TargetCenteredVirtue
+module
+
+public import Mettapedia.Ethics.VirtuePossessionUndecidability
+public import Mettapedia.Languages.PartrecMachine.BoundedReduction
+public import Mettapedia.Ethics.TargetCenteredVirtue
 
 /-!
 # Virtue possession over the authored machine
@@ -45,6 +47,9 @@ partial-recursive machine, with every response read off reduction in that
 * **The port is faithful.**  A compiled Mathlib code possesses a virtue as a host
   agent exactly when it possesses it as a Mathlib code (`hostPossesses_compile_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

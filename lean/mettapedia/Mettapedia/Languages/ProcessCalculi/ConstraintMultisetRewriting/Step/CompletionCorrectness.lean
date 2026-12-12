@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CompletionGround
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CompletionGround
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
 
 /-!
 # Correctness of fair ground completion, and its readout
@@ -53,6 +55,8 @@ an equation leaves it unoriented (`CompletionCommutativity`).
   differ (`wordReadout_refuted`); **suspended** without success (`wordReadout_suspended`).
 * A fair, non-failing derivation reports success at its limit (`Derivation.reports`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

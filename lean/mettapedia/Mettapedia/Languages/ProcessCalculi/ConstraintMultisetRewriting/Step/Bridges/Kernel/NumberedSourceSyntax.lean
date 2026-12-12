@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ExportCodec
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.HOLLight.ExportCodec
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Certificates for numbered source syntax
@@ -13,6 +15,9 @@ The decoders are total. A failed row or reference check is a malformed or
 unavailable syntax input, with no search budget involved. Reception of the
 literal packet and its command history remains a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -55,8 +60,8 @@ def earlier? {A : Type} (known : Nat → Option A) (limit index : Nat) : Option 
 theorem earlier_some {A : Type} (known : Nat → Option A) (limit index : Nat) (value : A)
     (found : earlier? known limit index = some value) : index < limit ∧ known index = some value := by
   by_cases before : index < limit
-  · exact ⟨before, by simpa only [earlier?, if_pos before] using found⟩
-  · simp only [earlier?, if_neg before] at found
+  · exact ⟨before, by simpa only [earlier?, ite_eq_left before] using found⟩
+  · simp only [earlier?, ite_eq_right before] at found
     cases found
 
 def references? {A : Type} (known : Nat → Option A) (limit : Nat) : List Nat → Option (List A)
@@ -251,7 +256,7 @@ theorem insert_sound {A : Type} (relation : Nat → A → Prop) (known : Nat →
   · subst query
     simp [insert] at found
     exact found ▸ read
-  · exact correct query result (by simpa only [insert, if_neg same] using found)
+  · exact correct query result (by simpa only [insert, ite_eq_right same] using found)
 
 def TypeCacheCorrect (symbols : ExportCodec.Symbols) (rows : Nat → Option Json)
     (known : Nat → Option Ty) : Prop :=

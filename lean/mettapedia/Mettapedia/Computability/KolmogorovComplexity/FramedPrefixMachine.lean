@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.FramedProgramModel
-import Mettapedia.Computability.KolmogorovComplexity.FeatureTheory
-import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FramedProgramModel
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureTheory
+public import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
 
 /-!
 # Framed programs as effective prefix machines
@@ -11,6 +13,8 @@ The framed machine is prefix-free and effective; this alone does not assert
 constant-overhead reference-machine universality. Its charged payload framing
 instead gives an explicit logarithmic upper comparison to a reference machine.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

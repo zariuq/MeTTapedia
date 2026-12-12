@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
 
 /-! The authored ground CHR transaction kernel selects all kept and removed
 occurrences without reuse, then restores precisely the kept occurrences.
 The body is returned as pending data. Rule matching, guards, refined ordering
 and propagation-history authorization are separate controller obligations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,5 +1,25 @@
-import Mettapedia.Languages.Metamath.MM2SourceObjectLookup
-import Mettapedia.Languages.Metamath.MM2SourceActionExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceObjectLookup
+public import Mettapedia.Languages.Metamath.MM2SourceActionExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaFixedHeadSafety
+
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.Languages.Metamath.MM2SourceObjectLookup
+import all Mettapedia.Languages.Metamath.MM2SourceActionExecution
+
+public section
 
 /-!
 # Source-derived variable declaration in ordinary MM2
@@ -288,6 +308,23 @@ def variableTransactionOwner (owner position : Atom) : Atom :=
 def activeVariableRows (owner : Atom) (active : List LocatedName) : List Atom :=
   objectInventoryRows (activeVariableLedgerOwner owner)
     (active.map activeOccurrenceEntry)
+
+/-- The empty active-variable ledger of a ground owner consists of ground rows. -/
+theorem activeVariableRows_nil_all_ground {owner : Atom}
+    (ground : isGroundAtom owner = true) :
+    (activeVariableRows owner []).all isGroundAtom = true := by
+  simpa [activeVariableRows] using MM2SourceObjectLookup.objectInventoryRows_nil_all_ground
+    (owner := activeVariableLedgerOwner owner)
+    (by simp [activeVariableLedgerOwner, isGroundAtom, isGroundAtom.isGroundList, ground])
+
+/-- The empty active-variable ledger of a schema-safe owner is schema-safe. -/
+theorem activeVariableRows_nil_all_schemaSafe (schemas : List RawExecFact) {owner : Atom}
+    (safe : executableSchemaTemplateSafe schemas owner = true) :
+    (activeVariableRows owner []).all (executableSchemaTemplateSafe schemas) = true := by
+  simpa [activeVariableRows] using MM2SourceObjectLookup.objectInventoryRows_nil_all_schemaSafe
+    schemas (owner := activeVariableLedgerOwner owner)
+    (by simp [activeVariableLedgerOwner, executableSchemaTemplateSafe,
+      executableSchemaTemplatesSafe, safe])
 
 @[simp] theorem activeVariableRows_decode (owner : Atom)
     (active : List LocatedName) :
@@ -1087,6 +1124,16 @@ def variableDeclarationOwnRules : List Atom :=
    variableCommitReactivationRule, variableCommitFinishRule,
    variableAbortRule, variableAbortFinishRule]
 
+/-- No variable-declaration rule is a normal body cursor. -/
+theorem variableDeclarationOwnRules_no_normal_body_carrier :
+    variableDeclarationOwnRules.all (fun a => !isNormalBodyCarrierShape a) = true := by
+  decide +kernel
+
+/-- No variable-declaration rule contains a variable-headed expression. -/
+theorem variableDeclarationOwnRules_fixedExpressionHeads :
+    variableDeclarationOwnRules.all fixedExpressionHeads = true := by
+  decide +kernel
+
 def variableDeclarationOwnDirectives : List SourceExecFact :=
   [variableStartDirective, variableEmptyDirective,
    variableConstantOccupiedDirective, variableLabelOccupiedDirective,
@@ -1119,6 +1166,16 @@ def variableLookupStaticRows : List Atom :=
 def variableDeclarationStaticRows : List Atom :=
   variableLookupStaticRows ++ [variableSourceReloadCaptureRow]
 
+/-- No variable-declaration static row is a normal body cursor. -/
+theorem variableDeclarationStaticRows_no_normal_body_carrier :
+    variableDeclarationStaticRows.all (fun a => !isNormalBodyCarrierShape a) = true := by
+  decide +kernel
+
+/-- No variable-declaration static row contains a variable-headed expression. -/
+theorem variableDeclarationStaticRows_fixedExpressionHeads :
+    variableDeclarationStaticRows.all fixedExpressionHeads = true := by
+  decide +kernel
+
 theorem variableDeclarationRules_extract_exact :
     variableDeclarationRules.filterMap extractSupportedSourceExecFact =
       variableDeclarationDirectives := by rfl
@@ -1141,20 +1198,20 @@ theorem variableLookupStaticRows_not_proofNeutral
 private def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "variable.mm", start, stop }
 
-private def fixtureName : LocatedName :=
+def fixtureName : LocatedName :=
   { span := fixtureSpan 3 4, name := "x" }
 
 private def fixtureStatement : RawStatement :=
   .varDecl (fixtureSpan 0 2) [fixtureName] (fixtureSpan 5 7)
 
-private def fixtureOwner : Atom := .symbol "variable-source"
+def fixtureOwner : Atom := .symbol "variable-source"
 
 private def startCanaryAtoms : List Atom :=
   [variableStartRule, sourceCurrentAtom fixtureOwner 0 1 fixtureStatement,
    objectFrontierAtom fixtureOwner objectRootKey,
    objectFrontierAtom (activeVariableLedgerOwner fixtureOwner) objectRootKey]
 
-private def startCanarySpace : Space := startCanaryAtoms.toFinset
+def startCanarySpace : Space := startCanaryAtoms.toFinset
 
 private theorem startCanaryAtoms_nodup : startCanaryAtoms.Nodup := by
   decide +kernel
@@ -1196,7 +1253,7 @@ private def activeFoundCanaryAtoms : List Atom :=
    objectFrontierAtom (variableTransactionOwner fixtureOwner (natAtom 0))
      objectRootKey]
 
-private def activeFoundCanarySpace : Space := activeFoundCanaryAtoms.toFinset
+def activeFoundCanarySpace : Space := activeFoundCanaryAtoms.toFinset
 
 private theorem activeFoundCanaryAtoms_nodup :
     activeFoundCanaryAtoms.Nodup := by decide +kernel
@@ -1246,7 +1303,7 @@ private def commitCanaryControl : Atom :=
       rawStatementAtom fixtureStatement, .symbol "dispatch-input",
       .symbol "dispatch-output", objectRootKey, locatedNameAtom fixtureName]
 
-private def commitCanaryEntry : ObjectOccurrence :=
+def commitCanaryEntry : ObjectOccurrence :=
   activeOccurrenceEntry fixtureName
 
 private def commitCanaryTransactionLink : Atom :=
@@ -1262,7 +1319,7 @@ private def commitFreshCanaryAtoms : List Atom :=
    objectFrontierAtom (activeVariableLedgerOwner fixtureOwner) objectRootKey,
    objectFrontierAtom fixtureOwner objectRootKey]
 
-private def commitFreshCanarySpace : Space := commitFreshCanaryAtoms.toFinset
+def commitFreshCanarySpace : Space := commitFreshCanaryAtoms.toFinset
 
 private theorem commitFreshCanaryAtoms_nodup :
     commitFreshCanaryAtoms.Nodup := by decide +kernel
@@ -1314,7 +1371,7 @@ private def commitReactivationCanaryAtoms : List Atom :=
    commitCanaryTransactionLink, commitCanaryMarker .reactivate,
    objectFrontierAtom (activeVariableLedgerOwner fixtureOwner) objectRootKey]
 
-private def commitReactivationCanarySpace : Space :=
+def commitReactivationCanarySpace : Space :=
   commitReactivationCanaryAtoms.toFinset
 
 private theorem commitReactivationCanaryAtoms_nodup :
@@ -1362,3 +1419,5 @@ theorem commitReactivationCanary_does_not_mint_permanent_occurrence :
 #print axioms commitReactivationCanary_does_not_mint_permanent_occurrence
 
 end Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
+
+end

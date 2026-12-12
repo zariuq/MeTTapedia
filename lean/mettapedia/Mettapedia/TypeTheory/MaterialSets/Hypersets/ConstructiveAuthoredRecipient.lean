@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ConstructiveMaterialRecipientModel
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReceiptFamilySubstitution
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ConstructiveMaterialRecipientModel
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReceiptFamilySubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
 
 /-!
 # A generated constructive material model from the coalgebra recipient
@@ -21,6 +23,9 @@ receipt bound is raised explicitly. This does not make the recipient a
 fixed point for all successor-small coalgebras or imply unrestricted
 original-bound Collection for arbitrary wider witnesses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Validity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Validity
 
 /-!
 # Valuations
@@ -16,6 +18,8 @@ a variable on the realizer side. It is a related valuation of every valid
 context: the daimon is a valid value of every pack, and a variable realizes
 every value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical
-import Mettapedia.Logic.HOL.TermModel.Denote
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical
+public import Mettapedia.Logic.HOL.TermModel.Denote
 
 /-!
 # The canonical Kripke-Henkin general model (in progress)
@@ -14,6 +16,9 @@ classical `TermModel` construction; unlike the classical `termPreModel`, no
 world-classicality hypothesis is used — the successor lemmas of the
 supported-world construction replace it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace KripkeHenkin

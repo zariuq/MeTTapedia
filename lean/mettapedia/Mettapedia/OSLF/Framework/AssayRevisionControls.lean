@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.AssayRevisionMetric
-import Mettapedia.OSLF.Framework.StructuralInspectionAssayControls
+module
+
+public import Mettapedia.OSLF.Framework.AssayRevisionMetric
+public import Mettapedia.OSLF.Framework.StructuralInspectionAssayControls
 
 /-!
 # Revision agreement does not identify inspection prices
@@ -13,6 +15,9 @@ test and left unanswered by the underfunded one.
 These are structural observation stages, not an assumed presentation of
 greatest-fixed-point unfolding approximants.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

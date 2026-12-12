@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.FiniteEventMass
+module
+
+public import Mettapedia.ProbabilityTheory.FiniteEventMass
 
 /-!
 # Selection and conditioning on a public observation
@@ -8,6 +10,8 @@ weight preserves its conditional law exactly when it is constant over
 the positive-weight worlds in this fiber. This covers visible acceptance
 tests and cancelling the probability of an exogenous regime indicator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

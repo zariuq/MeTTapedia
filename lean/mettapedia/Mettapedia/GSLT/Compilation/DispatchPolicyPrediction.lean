@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Compilation.DispatchStoreCheckpoints
-import Mettapedia.ProbabilityTheory.BayesianInference.SensoryActiveInterface
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchStoreCheckpoints
+import all Mettapedia.GSLT.Compilation.DispatchStoreCheckpoints
+public import Mettapedia.ProbabilityTheory.BayesianInference.SensoryActiveInterface
+public import Batteries.Tactic.OpenPrivate
 
 /-! # The next observable answer of effectful dispatch
 
@@ -9,6 +12,9 @@ After one complete invocation the new external bit says whether Offer
 reported ReadWritten; the blanket and internal coordinate remain fixed.
 The kernels below concern this explicit observation and intervention.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchPolicyPrediction
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
@@ -19,7 +25,9 @@ open Mettapedia.InformationTheory.FiniteRV
 open Mettapedia.ProbabilityTheory.FiniteLumpability
 open Mettapedia.ProbabilityTheory.BayesianInference
 open Mettapedia.ProbabilityTheory.BayesianInference.FiniteMarkovBlanket (forkLaw)
-open private source world readout from Mettapedia.GSLT.Compilation.DispatchStoreCheckpoints
+open Mettapedia.GSLT.Compilation.DispatchStoreCheckpoints (readout)
+open Mettapedia.GSLT.Compilation.DispatchStoreCheckpoints (world)
+open Mettapedia.GSLT.Compilation.DispatchStoreCheckpoints (source)
 
 def reportedWritten : Result → Bool
   | (.commit "Offer" (.apply "ReadWritten" []),_) => true

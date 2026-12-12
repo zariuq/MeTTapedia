@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls
 
 /-!
 # Controls: canonical forms for an equation with a metavariable
@@ -17,6 +19,9 @@ in every context, so a term is equivalent to itself with `Wrap` added or removed
 - **The front door**, given these canonical forms, proves that it steps (`ask_wrapped_steps`); without
   them it leaves the question open (`front_door_open_as_written`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -453,6 +458,8 @@ theorem unwrap_simulates {redex : Pattern} {witness : Witness} {contractum : Pat
         exact ⟨rfl, found.symm⟩
       | succ _ => simp [wrapped] at found
     cases premises
+    rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.ruleReduct?_of_undeclared rfl
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures_of_binderFree (by decide) _), Option.some.injEq] at reduced
     cases reduced
     rw [matchRule_eq_matchPattern firstRule_leftByCapture] at matched
     obtain ⟨first, second, rfl, foundFirst⟩ := matchRel_pair (matchPattern_sound matched)
@@ -469,8 +476,7 @@ theorem unwrap_simulates {redex : Pattern} {witness : Witness} {contractum : Pat
           rw [matchRule_eq_matchPattern firstRule_leftByCapture]
           exact matchRel_complete (.apply (.cons .fvar (.cons .fvar .nil rfl) (by simp [mergeBindings])) rfl))
         (PremisesValid.nil _) rfl
-      rwa [show firstRule.right = .fvar "x" from rfl,
-        scoped_x (sites := captureSites firstRule) (value := unwrap first) (by simp) (by decide)] at valid'
+      rwa [Nat.sub_self, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_zero] at valid'
     · cases label <;> rfl
     · rw [show firstRule.right = .fvar "x" from rfl,
         scoped_x (sites := captureSites firstRule) foundFirst (by decide), canon_of_object firstObject]

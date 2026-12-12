@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSetTheory
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedDeductionControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSetTheory
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedDeductionControls
 
 /-!
 # Future union, retained occurrences and unbounded infinity controls
@@ -11,6 +13,8 @@ when their material values agree. The ordinal arguments are unbounded:
 matching distinguishes every two different finite ordinals, and the
 constructed infinity matches none of them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
-import Mettapedia.Languages.Datalog.IRCodec
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
+public import Mettapedia.Languages.Datalog.IRCodec
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatch
+public import Mettapedia.Languages.Datalog.Syntax
+public meta import Mettapedia.Languages.Datalog.Syntax
 
 /-! Reading compiled atom instances back into the independent source
 judgment. Pool slots retain declared names/literals and repeated source
 variables read one shared binding. Source trees are not runtime arguments. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromGLVLocalDirectionality
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromGLVLocalDirectionality
 
 /-!
 # Routed CAROM: GLV saddle values and cyclic return exponents
@@ -30,6 +32,8 @@ leading-direction, and regularity hypotheses.  The results below formalize
 the saddle-ratio and return-exponent layer; they do not infer a global
 heteroclinic orbit or robustness under perturbation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

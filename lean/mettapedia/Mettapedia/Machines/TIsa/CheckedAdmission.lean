@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Admission
-import Mettapedia.Machines.TIsa.Continuation
+module
+
+public import Mettapedia.Machines.TIsa.Admission
+public import Mettapedia.Machines.TIsa.Continuation
 
 /-!
 # Executable admission of proposed control/data updates
@@ -13,6 +15,9 @@ Accepted proposals realize exactly the existing guarded resource transitions.
 This is the checked admission contract, not a claim that the native/C host has
 already wired it into its sealed commit boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -105,17 +110,17 @@ theorem commit_other_control (edge : Edge Key) (before : Location Key → Word) 
   simp [commit,Edge.finish,different]
 
 namespace Controls
-private def addition : Recipe Nat where
+def addition : Recipe Nat where
   inputs := [0,1]
   outputs := [0]
   guard := fun inputs outputs => match inputs,outputs with
     | [left,right],[result] => result == left + right
     | _,_ => false
-private def edge : Edge Nat := ⟨0,7,8,addition⟩
-private def keys : Finset (Location Nat) := {.inl 0,.inr 0,.inr 1}
-private def before : Location Nat → Word := fun _ => 7
-private def good : Nat → Word := fun key => if key = 0 then 14 else 99
-private def bad : Nat → Word := fun key => if key = 0 then 15 else 99
+def edge : Edge Nat := ⟨0,7,8,addition⟩
+def keys : Finset (Location Nat) := {.inl 0,.inr 0,.inr 1}
+def before : Location Nat → Word := fun _ => 7
+def good : Nat → Word := fun key => if key = 0 then 14 else 99
+def bad : Nat → Word := fun key => if key = 0 then 15 else 99
 
 theorem correct_result : step? [edge] 0 keys before good = some (commit edge before good) := by rfl
 theorem wrong_result : step? [edge] 0 keys before bad = none := by rfl

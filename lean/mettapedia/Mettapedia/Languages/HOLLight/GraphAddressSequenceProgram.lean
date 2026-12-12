@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.GraphAddressSequence
-import Mettapedia.Languages.HOLLight.ClaimCheckingProgram
-import Mettapedia.Languages.HOLLight.GraphAddressAdditionProgram
-import Mettapedia.Computability.FramedWordMappingProgram
+module
+
+public import Mettapedia.Languages.HOLLight.GraphAddressSequence
+public import Mettapedia.Languages.HOLLight.ClaimCheckingProgram
+public import Mettapedia.Languages.HOLLight.GraphAddressAdditionProgram
+public import Mettapedia.Computability.FramedWordMappingProgram
 
 /-!
 # Physical instructions for graph-address sequences
@@ -10,6 +12,9 @@ The extracted instructions equal the existing composed address-sequence machine.
 Exhaustive snapshots retain each original stack separately. Counted execution
 refreshes the configuration by equality and counts original transitions.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option allowUnsafeReducibility true

@@ -1,8 +1,12 @@
-import Mathlib.Data.List.TakeDrop
+module
+
+public import Mathlib.Data.List.TakeDrop
 
 /-! Ordered inclusive scans with explicit missing observations and faults.
 The first present value seeds each fiber. The operator need not be associative,
 commutative or total; successful concatenated runs retain exact prefix state. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

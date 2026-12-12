@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.DoCalculus.ReviseRule
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.BranchLocalCount
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Policies
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.ReviseRule
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.BranchLocalCount
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Policies
 
 /-!
 # Which coordinate a publication may revise
@@ -17,6 +19,9 @@ door and the back door admit both directions, and `revise_rule_sound_front`
 and `revise_rule_sound_back` check the publication into the interventional
 coordinate. The bow is the refusal, by `revise_rule_misses_bow`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardWorkspace
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardWorkspace
+
+@[expose] public section
 
 /-!
 # Re-entering the unifier for one guard candidate
@@ -386,3 +390,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (X86FuelPrefix.fetches_then 16 1 before h k stagedRun rooted) tagged, all, writes, seedState, rfl, rfl, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardTrial
+
+end

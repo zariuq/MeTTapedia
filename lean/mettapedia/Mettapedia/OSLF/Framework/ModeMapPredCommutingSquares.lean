@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.Mode2Skeleton
-import Mettapedia.OSLF.Framework.LanguageEqCategory
+module
+
+public import Mettapedia.OSLF.Framework.Mode2Skeleton
+public import Mettapedia.OSLF.Framework.LanguageEqCategory
 
 /-!
 # ModeMapPredCommutingSquares
@@ -10,6 +12,9 @@ Theorem-level commuting-square statements connecting:
 
 for runtime/runtime and runtime/behavioral edges.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ModeMapPredCommutingSquares
 

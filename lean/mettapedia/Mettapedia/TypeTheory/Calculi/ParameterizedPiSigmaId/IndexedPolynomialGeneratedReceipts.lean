@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedPolynomialGenerated
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedPolynomialGenerated
 
 /-!
 # Complete receipts of generated inductive computation
@@ -10,6 +12,9 @@ Typed receipts additionally carry a substitution through the generated iota
 telescope. Judgmental authority is then supplied by the selected, admissible
 declaration package, including its universe and formation requirements.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

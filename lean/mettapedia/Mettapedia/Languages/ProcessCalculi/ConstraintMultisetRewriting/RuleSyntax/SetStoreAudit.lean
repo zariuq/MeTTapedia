@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreAll
-import Lean.Util.CollectAxioms
-import Lean.Compiler.Old
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreAll
+public import Lean.Util.CollectAxioms
+public import Lean.Compiler.Old
 
 /-!
 # Strict qualification of ask timing and set-store contracts
@@ -12,6 +14,8 @@ the compiler generates for each inductive type. The qualification rejects
 additional logical axioms, authored unsafe or partial definitions, and proof-hole
 dependencies.
 -/
+
+@[expose] public section
 
 open Lean Elab Command
 
@@ -73,13 +77,15 @@ run_cmd do
         throwError "Invalid compiler companion parent: {name}"
       companions := companions + 1
       continue
+    -- Imported theorems arrive without their proofs, as axioms; a real axiom is its own axiom.
     if let .axiomInfo _ := info then
-      throwError "Added axiom: {name}"
+      if (← collectAxioms name).contains name then
+        throwError "Added axiom: {name}"
     for dependency in ← collectAxioms name do
       unless allowed.contains dependency do
         throwError "Unexpected axiom {dependency} in {name}"
     declarations := declarations + 1
-    if let .thmInfo _ := info then
+    if info matches .thmInfo _ || info matches .axiomInfo _ then
       theorems := theorems + 1
       if origin.toString.endsWith "Controls" then controls := controls + 1
   let anchors := ([`JointFirings.Bag.beforeTells_step,
@@ -122,8 +128,9 @@ run_cmd do
     `JointFirings.SymmetricMatches.Same.read_occurrences,
     `FirstOrderLicence.admits_iff_checked] : List Name).map (root ++ ·)
   for name in anchors do
-    let some (.thmInfo _) := environment.find? name
-      | throwError "Missing theorem anchor: {name}"
+    match environment.find? name with
+    | some (.thmInfo _) | some (.axiomInfo _) => pure ()
+    | _ => throwError "Missing theorem anchor: {name}"
     for dependency in ← collectAxioms name do
       unless allowed.contains dependency do
         throwError "Unexpected anchor axiom {dependency} in {name}"

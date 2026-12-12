@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedSharing
-import Mettapedia.TypeTheory.ContextualCodeObserverFactorization
-import Mettapedia.TypeTheory.RevisionHorizonObserverFactorization
+module
+
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedSharing
+public import Mettapedia.TypeTheory.ContextualCodeObserverFactorization
+public import Mettapedia.TypeTheory.RevisionHorizonObserverFactorization
 
 /-!
 # Dependent families over lazy-sharing keys
@@ -27,6 +29,8 @@ profitable implementation policy.
 No cache implementation, evaluator, language, or product calculus is selected
 here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

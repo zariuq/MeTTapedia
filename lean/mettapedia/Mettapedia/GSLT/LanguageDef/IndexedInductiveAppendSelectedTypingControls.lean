@@ -1,4 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorArray
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorArray
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorArray
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSelectedTyping
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTyping
+@[expose] public section
 
 /-!
 # Actual array inputs under natural-only checking
@@ -86,3 +92,5 @@ theorem nonempty_contract :
 #print axioms nonempty_contract
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.AppendTyping.Selected.Controls
+
+end

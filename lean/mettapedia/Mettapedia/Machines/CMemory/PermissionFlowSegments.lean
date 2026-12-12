@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CMemory.PermissionFlow
+module
+
+public import Mettapedia.Machines.CMemory.PermissionFlow
 
 /-!
 # Plans checked in segments
@@ -9,6 +11,8 @@ loops) is cut into segments is checked segment after segment: `check_seq` says t
 passed through. A long plan can therefore be decided one segment at a time, each from its own start
 state, and the results composed by this lemma instead of by one large computation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -98,7 +102,7 @@ theorem continue_continue (f g : State → Option (List (Exit State))) (es : Lis
   | cons e es ih =>
       simp only [continueExits]
       by_cases normal : (e.kind == .normal) = true
-      · simp only [normal, if_true, Option.bind_assoc]
+      · simp only [normal, ite_true, Option.bind_assoc]
         cases f e.state with
         | none => rfl
         | some before =>
@@ -109,7 +113,7 @@ theorem continue_continue (f g : State → Option (List (Exit State))) (es : Lis
             | some after =>
                 simp only [Option.bind_some, continue_append]
       · have abrupt : e.kind ≠ .normal := by simpa using normal
-        simp only [normal, Bool.false_eq_true, if_false, Option.bind_some, ih, Option.bind_assoc]
+        simp only [normal, Bool.false_eq_true, ite_false, Option.bind_some, ih, Option.bind_assoc]
         cases continueExits f es with
         | none => rfl
         | some after =>

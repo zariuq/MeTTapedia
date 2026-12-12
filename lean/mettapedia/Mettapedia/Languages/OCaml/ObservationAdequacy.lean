@@ -1,10 +1,14 @@
-import Mettapedia.Languages.OCaml.MachineCompleteness
-import Mettapedia.Languages.OCaml.ObservationChecking
+module
+
+public import Mettapedia.Languages.OCaml.MachineCompleteness
+public import Mettapedia.Languages.OCaml.ObservationChecking
 
 /-! The proof-producing observation checker is adequate for the independent
 evaluation judgments once given a sufficient budget. A smaller budget may
 remain pending; no budget can accept a different value or fault.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

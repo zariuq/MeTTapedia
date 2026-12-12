@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.LanguageDef.ExtensionComposition
-import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
-import Mettapedia.GSLT.LanguageDef.LogicExtension
-import Mettapedia.GSLT.LanguageDef.OracleExtension
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mathlib.Data.Finset.Dedup
-import Mathlib.Data.Multiset.Bind
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
+public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.LogicExtension
+public import Mettapedia.GSLT.LanguageDef.OracleExtension
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mathlib.Data.Finset.Dedup
+public import Mathlib.Data.Multiset.Bind
 
 /-!
 # A query-first MeTTa Zero kernel
@@ -43,6 +45,9 @@ The results below establish the MeTTa-family discriminators exercised by this
 kernel.  They do not claim categorical initiality; that requires a chosen
 category of answer algebras and dialect interpretations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZero
 
@@ -459,7 +464,7 @@ def spaceType : TypeDecl := TypeDecl.plain "Space"
 def processType : TypeDecl := TypeDecl.plain "Process"
 def alternativesType : TypeDecl := TypeDecl.plain "Alternatives"
 
-private def constructor (label category : String)
+def constructor (label category : String)
     (parameters : List (String × TypeExpr)) : GrammarRule :=
   { label
     category
@@ -714,7 +719,7 @@ abbrev AuthoredExtensionSource :=
 abbrev AdmittedExtensions (base : LanguageDef) :=
   AdmittedProgram base × AdmittedLibrary base
 
-private def elaborateRawExtensions? (base : LanguageDef)
+def elaborateRawExtensions? (base : LanguageDef)
     (source : AuthoredExtensionSource) :
     Option (LogicProgram × List OracleDecl) :=
   authoredExtensionComposition.elaborate base source
@@ -741,7 +746,7 @@ private theorem elaborateRawExtensions?_rewrite (base : LanguageDef)
   unfold elaborateRawExtensions?
   exact authoredExtensionComposition.elaborate_quote base (program, library)
 
-private def elaborateExtensions? (base : LanguageDef)
+def elaborateExtensions? (base : LanguageDef)
     (source : AuthoredExtensionSource) : Option (AdmittedExtensions base) := do
   let raw ← elaborateRawExtensions? base source
   let program := raw.1
@@ -754,11 +759,11 @@ private def elaborateExtensions? (base : LanguageDef)
   else
     none
 
-private def quoteExtensions (base : LanguageDef)
+def quoteExtensions (base : LanguageDef)
     (extensions : AdmittedExtensions base) : AuthoredExtensionSource :=
   authoredExtensionComposition.quote base (extensions.1.1, extensions.2.1)
 
-@[simp] private theorem elaborateExtensions?_quoteExtensions
+@[simp] theorem elaborateExtensions?_quoteExtensions
     (base : LanguageDef) (extensions : AdmittedExtensions base) :
     elaborateExtensions? base (quoteExtensions base extensions) =
       some extensions := by
@@ -831,7 +836,7 @@ theorem structuralModel_lawful (groundApply : Pattern → Multiset Pattern) :
   intro name atom
   simp [structuralModel, matchPattern]
 
-private def knowledgeAtom : Pattern :=
+def knowledgeAtom : Pattern :=
   .apply "knows" [.apply "alice" [], .apply "bob" []]
 
 private def equationAtom : Pattern :=

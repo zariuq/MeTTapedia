@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.GraphTheory.Interpretation
-import Mettapedia.GSLT.Core.WebSemanticsControls
+module
+
+public import Mettapedia.GSLT.GraphTheory.Interpretation
+public import Mettapedia.GSLT.Core.WebSemanticsControls
 
 /-! Nonconstant, capture-sensitive, and inhabited controls for graph interpretation. -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.InterpretationControls
 
@@ -9,7 +13,7 @@ open Mettapedia.GSLT.Core
 
 variable (D : GraphModel)
 
-private def naturalEnv : Env GraphModel.naturalModel := fun n => {n}
+def naturalEnv : Env GraphModel.naturalModel := fun n => {n}
 
 /-- Identity computation returns the input's actual denotation. -/
 theorem identity_on_variable (ρ : Env D) (n : Nat) :

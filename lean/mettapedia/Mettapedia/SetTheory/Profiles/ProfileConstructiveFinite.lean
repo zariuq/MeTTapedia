@@ -1,5 +1,11 @@
-import Mathlib.Data.List.FinRange
-import Mathlib.Data.List.ProdSigma
+module
+
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Data.List.ProdSigma
+import Mathlib.Data.List.Pairwise
+public import Mathlib.Data.List.Nodup
+
+@[expose] public section
 
 /-!
 # Explicit constructive finite enumeration
@@ -144,3 +150,5 @@ def witness [Enumeration α] (predicate : α → Prop) [DecidablePred predicate]
     exact ⟨value, complete value, proof⟩)
 
 end Mettapedia.SetTheory.Profiles.ConstructiveFinite
+
+end

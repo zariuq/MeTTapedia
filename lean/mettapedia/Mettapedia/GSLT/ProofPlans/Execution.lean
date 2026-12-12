@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.ProofPlans.Derivations
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
+module
+
+public import Mettapedia.GSLT.ProofPlans.Derivations
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
 
 /-!
 # Incremental plan execution is fill-and-resume
@@ -60,6 +62,9 @@ the cost of executing each discharge once (`Cost.cost_complete_of_linear`); a
 plan citing an obligation twice pays its discharge twice
 (`Cost.Controls.shared_obligation_paid_twice`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

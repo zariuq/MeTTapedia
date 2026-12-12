@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
-import Mettapedia.Languages.MeTTa.HE.StateFreeExecution
-import Mettapedia.Languages.MeTTa.HE.StateFreeInterpreterSteps
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+public import Mettapedia.Languages.MeTTa.HE.StateFreeExecution
+public import Mettapedia.Languages.MeTTa.HE.StateFreeInterpreterSteps
+
+@[expose] public section
 
 /-!
 # State-free evaluator configuration conformance
@@ -131,3 +135,5 @@ theorem runtimeConfigurationRel_fullPrelude_pendingVariableEval
   exact Or.inl itemEquation
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaStateFreeConfigurationConformance
+
+end

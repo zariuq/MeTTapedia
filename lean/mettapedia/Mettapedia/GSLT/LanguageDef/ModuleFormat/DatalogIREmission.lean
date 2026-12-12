@@ -1,9 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.CettaWireData
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.CettaWireData
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosurePlan
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureSource
 
 /-! One emission path for prepared Datalog IR. Executable MeTTa and physical
 data payloads have distinct renderers; both native preparation and command-line
 source compilation use this operation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

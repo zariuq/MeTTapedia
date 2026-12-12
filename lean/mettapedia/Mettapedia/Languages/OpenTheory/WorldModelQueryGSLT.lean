@@ -1,7 +1,9 @@
-import Mettapedia.Languages.OpenTheory.WorldModelInterpretation
-import Mettapedia.Languages.OpenTheory.TheoryReplay
-import Mettapedia.Logic.WorldModel.GSLTRealization
-import Mettapedia.OSLF.Framework.WMCalculusSemantics
+module
+
+public import Mettapedia.Languages.OpenTheory.WorldModelInterpretation
+public import Mettapedia.Languages.OpenTheory.TheoryReplay
+public import Mettapedia.Logic.WorldModel.GSLTRealization
+public import Mettapedia.OSLF.Framework.WMCalculusSemantics
 
 /-!
 # Theorem-list worlds: WM-calculus meaning and a scanning query GSLT
@@ -37,6 +39,9 @@ import Mettapedia.OSLF.Framework.WMCalculusSemantics
    list no longer, every kernel step makes the theorem list one longer, so no
    kernel step is a scan step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

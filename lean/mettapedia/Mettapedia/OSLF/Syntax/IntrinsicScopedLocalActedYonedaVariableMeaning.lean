@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramSelectedExponentials
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramParameterCoordinates
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaProgramProducts
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaParameterCoordinates
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramSelectedExponentials
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramParameterCoordinates
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaProgramProducts
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaParameterCoordinates
 
 /-!
 # Variable evaluation in the actual operational Yoneda model
@@ -11,6 +13,9 @@ The represented variable body evaluates to its supplied ordinary parameter.
 This uses the independently proved selected exponential and its actual
 fresh-coordinate comparison rather than assuming a variable interpretation law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

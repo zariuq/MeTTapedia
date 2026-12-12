@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RuntimePlumbing.DependencyStamps
+module
+
+public import Mettapedia.Machines.RuntimePlumbing.DependencyStamps
 
 /-!
 # Dependency regions for declaration observers
@@ -13,6 +15,8 @@ theorems justify reuse of this service in any pure adaptive client. They do not
 identify it with an implementation of HE type inference or license erasing
 fresh-variable allocation from a polymorphic type answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

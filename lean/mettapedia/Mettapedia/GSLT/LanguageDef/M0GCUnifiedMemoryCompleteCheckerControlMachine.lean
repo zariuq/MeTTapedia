@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.M0GCUnifiedMemoryReplayControlMachine
-import Mettapedia.GSLT.LanguageDef.M0GCAddressedCompleteCheckerControlMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCUnifiedMemoryReplayControlMachine
+public import Mettapedia.GSLT.LanguageDef.M0GCAddressedCompleteCheckerControlMachine
 
 /-!
 # Complete M0GC certificate checking in unified byte memory
@@ -24,6 +26,9 @@ There is not yet pointer provenance, generated C, a verified compiler, object
 code, an OS, or hardware.  Those targets must refine this machine rather than
 being treated as independent agreement oracles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.RegularLanguages.Regex
-import Mathlib.Data.String.Basic
+module
+
+public import Mettapedia.Computability.RegularLanguages.Regex
+public import Mathlib.Data.String.Basic
 
 /-!
 # Literal alphabet relabeling and Unicode scalar inputs
@@ -9,6 +11,8 @@ preserved on mapped words for injective relabelings. A wildcard in the target
 still accepts all target letters, so this does not assert language-image
 equality for a relabeling that is not surjective.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

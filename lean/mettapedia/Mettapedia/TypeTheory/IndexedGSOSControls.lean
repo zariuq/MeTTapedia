@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedGSOSCoalgebraMonad
+module
+
+public import Mettapedia.TypeTheory.IndexedGSOSCoalgebraMonad
 
 /-!
 # Cross-base operational lifting controls
@@ -10,6 +12,8 @@ the complete resulting terms. A base-dependent variable map fails the
 coalgebra square, showing why a local covariance argument at one base
 cannot replace compatibility with the whole behavior functor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

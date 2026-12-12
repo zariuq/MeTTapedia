@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreInterchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreGrade
-import Mathlib.CategoryTheory.SingleObj
-import Mathlib.Algebra.Group.Opposite
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreInterchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreGrade
+public import Mathlib.CategoryTheory.SingleObj
+public import Mathlib.Algebra.Group.Opposite
 
 /-!
 # Weights of runs: one functor, tensors as products, interchange as commutativity
@@ -24,6 +26,9 @@ firings, in order: the step's own `account`. Positive weights need nothing else.
   `(a * c) * (b * d)`; in a commutative monoid they agree. So weights see interchange only
   through commutativity, and a commutative weight cannot see where interchange fails.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

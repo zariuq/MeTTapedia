@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.ScopedFrames
-import Mettapedia.Logic.LP.FirstOrderConnectionScopedControls
+module
+
+public import Mettapedia.Logic.TierZero.ScopedFrames
+public import Mettapedia.Logic.LP.FirstOrderConnectionScopedControls
 
 /-! # First-order connection proofs with fresh clause copies
 
@@ -10,6 +12,8 @@ individual applications against the independent scoped clause-source replay, inc
 its original unification fuel and per-use copies. Signature equality follows the
 existing first-order development's classical implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped.ConnectionFO

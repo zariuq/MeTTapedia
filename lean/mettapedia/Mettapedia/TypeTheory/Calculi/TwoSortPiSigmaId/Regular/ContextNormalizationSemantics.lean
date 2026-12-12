@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextNormalization
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.TypeConversionSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextNormalization
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.TypeConversionSemantics
 
 /-!
 # Normal telescope transport in the regular syntactic category
@@ -10,6 +12,9 @@ give a natural isomorphism from the original context category to this
 normalization functor. Source types and terms transport coherently and their
 normal forms are unchanged. This is not a quotient of terms by conversion.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SyntacticCwf
 
@@ -126,7 +131,7 @@ theorem dependent_telescope_retains_variable :
       (typeSub laterProofType (weaken laterProofType)).val :=
   dependent_telescope_converts.transport (lastTerm laterProofType).property
 
-private def functionAssumption : Context :=
+def functionAssumption : Context :=
   extend empty (piType (smallSort empty) (smallSort sampleContext))
 
 private theorem sampleContext_normal : ContextNormal sampleContext.raw :=

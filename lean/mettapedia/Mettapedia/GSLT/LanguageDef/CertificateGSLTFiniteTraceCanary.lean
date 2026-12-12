@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
 
 /-!
 # Separating examples for finite CertificateGSLT trace authority
@@ -11,6 +13,9 @@ certificate without ever accepting a false edge.
 
 This module exercises both distinctions with an explicit two-state GSLT.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.FiniteTraceCanary
 

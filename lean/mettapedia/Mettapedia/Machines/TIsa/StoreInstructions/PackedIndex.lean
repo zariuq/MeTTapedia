@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
-import Mettapedia.Machines.TIsa.Derivation.OccurrenceIndex
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
+public import Mettapedia.Machines.TIsa.Derivation.OccurrenceIndex
 
 /-!
 # A directory and shared array for ordered postings
@@ -11,11 +13,14 @@ occurrence identities. Empty buckets and absent directory keys differ;
 an invalid range is refused instead of silently truncating it.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa.StoreInstructions.PackedIndex
 
-private def segments (start : ℕ) : List (List ℕ) → List (ℕ × ℕ)
+def segments (start : ℕ) : List (List ℕ) → List (ℕ × ℕ)
   | [] => []
   | block :: rest => (start, block.length) :: segments (start + block.length) rest
 
@@ -50,7 +55,7 @@ structure Layout where
   postings : Array Word
   deriving Repr
 
-private def encodeEntry (entry : ℕ × ℕ) : Word × Word :=
+def encodeEntry (entry : ℕ × ℕ) : Word × Word :=
   (BitVec.ofNat 64 entry.1, BitVec.ofNat 64 entry.2)
 
 def pack (blocks : List (List ℕ)) : Option Layout :=
@@ -205,7 +210,7 @@ theorem candidates_fromKeys (codes : PackedOccurrences.Codes V) (classify : V �
 
 namespace Examples
 
-private def blocks : List (List ℕ) := [[0, 2], [], [1, 3]]
+def blocks : List (List ℕ) := [[0, 2], [], [1, 3]]
 
 theorem directory_preserves_posting_order :
     (pack blocks).bind (fun memory => get? memory 2) = some [1, 3] := by
@@ -220,10 +225,10 @@ theorem bad_endpoint_does_not_truncate :
     get? ⟨#[(1, 3)], #[0, 4]⟩ 0 = none := by
   decide +kernel
 
-private def wordCodes : PackedOccurrences.Codes Word := ⟨some, some, fun equal => by cases equal; rfl⟩
-private def store : Store Word := ⟨[(7, 42), (9, 42), (12, 13)], 13⟩
+def wordCodes : PackedOccurrences.Codes Word := ⟨some, some, fun equal => by cases equal; rfl⟩
+def store : Store Word := ⟨[(7, 42), (9, 42), (12, 13)], 13⟩
 
-private def valueGroup (word : Word) : Fin 2 := if word = 42 then 1 else 0
+def valueGroup (word : Word) : Fin 2 := if word = 42 then 1 else 0
 
 theorem same_key_keeps_both_occurrences {memory : PackedOccurrences.Layout} {index : Layout}
     (stored : PackedOccurrences.pack wordCodes store = some memory)

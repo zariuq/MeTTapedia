@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeUniformListStateSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeUniformListStateSubstitution
 
 /-!
 # State-qualified substitution of retained native proof applications
@@ -9,6 +11,9 @@ different native outputs, each justified by the existing trace compiler
 semantics. A proof-binder control retains an older hypothesis rather than
 returning the newly supplied proof argument.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

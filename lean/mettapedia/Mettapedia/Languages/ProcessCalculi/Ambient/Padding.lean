@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingRoot
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingRoot
 
 /-!
 # The padded form of an ambient process
@@ -9,6 +11,9 @@ everywhere in the process. A process is equivalent to its padded form (`padA_equ
 its member, so the padded form is a process of the same sort (`padA_typed`); it is an object term when the process
 is (`padA_object`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -209,7 +214,7 @@ theorem padA_equivalent : ∀ (fuel : Nat) {bound : List TypeExpr} {process : Pa
             cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
-                obtain ⟨body, rfl⟩ :=
+                obtain ⟨binder, body, rfl⟩ :=
                   (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                 simp only [parameterType?, Option.some.injEq] at parameterType
                 subst parameterType
@@ -222,7 +227,7 @@ theorem padA_equivalent : ∀ (fuel : Nat) {bound : List TypeExpr} {process : Pa
                     have bodyObject : isObjectPattern body = true := by
                       simpa [isObjectPattern] using objects _ List.mem_cons_self
                     exact restrict_fill (language := ambientCoreCalc) (block := ambientBlock)
-                      (padA_equivalent fuel bodySmall bodyTyped bodyObject)
+                      (padA_equivalent fuel bodySmall bodyTyped bodyObject) binder
           · -- replication
             cases argumentsTyped with
             | @cons _ argument _ _ _ _ representation parameterType argumentTyped rest =>
@@ -273,7 +278,7 @@ theorem padA_equivalent : ∀ (fuel : Nat) {bound : List TypeExpr} {process : Pa
             cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
-                obtain ⟨body, rfl⟩ :=
+                obtain ⟨binder, body, rfl⟩ :=
                   (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                 simp only [parameterType?, Option.some.injEq] at parameterType
                 subst parameterType
@@ -288,7 +293,9 @@ theorem padA_equivalent : ∀ (fuel : Nat) {bound : List TypeExpr} {process : Pa
                     simp only [padA, padAList, padApply]
                     first
                       | exact input_fill (sort := "Name") (by simp) (padA_equivalent fuel bodySmall bodyTyped bodyObject)
-                      | exact input_fill (sort := "Cap") (by simp) (padA_equivalent fuel bodySmall bodyTyped bodyObject))
+                          binder
+                      | exact input_fill (sort := "Cap") (by simp) (padA_equivalent fuel bodySmall bodyTyped bodyObject)
+                          binder)
           -- outputs: their messages as they are
           all_goals try (
             cases argumentsTyped with

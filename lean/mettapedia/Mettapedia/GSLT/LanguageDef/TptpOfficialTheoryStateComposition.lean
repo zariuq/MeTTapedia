@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedComposition
 
 /-!
 # Theory-state composition for official TSTP equisatisfiability edges
@@ -11,6 +13,9 @@ connects accepted `.esa` edges to it, and proves preservation along arbitrary
 finite replacement traces.  Signature-extending transformations require an
 indexed model-extension profile rather than this one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

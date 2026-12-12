@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEditRepair
-import Mettapedia.Util.ListBuckets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEditRepair
+public import Mettapedia.Util.ListBuckets
 
 /-! # Forward propagation of the weighted edit mask
 
@@ -7,6 +9,9 @@ The semantic check looks backwards. This implementation prepares postings
 from read atoms to output atoms once, then looks up only the previous
 frontier. Repeated read/output ports may repeat postings; the *mask* is
 a set. Firing contributions themselves still use multisets. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEdits.Repair.Frontier
 open Mettapedia.GSLT.Causality.ResourceInteraction Mettapedia.Util.ListBuckets
 variable {R : Type} {K : Type*} [LinearOrder R] [CommSemiring K] [DecidableEq K]

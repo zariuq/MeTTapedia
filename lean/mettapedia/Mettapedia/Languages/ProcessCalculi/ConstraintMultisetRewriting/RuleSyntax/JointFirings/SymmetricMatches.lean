@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MatchIdentity
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Logic.LP.UnificationRenaming
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MatchIdentity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Logic.LP.UnificationRenaming
+public import Mathlib.Logic.Relation
 
 /-!
 # Symmetric match classes for first-order CMR
@@ -11,6 +13,8 @@ over bags admitted by the existing own-information judgment (after tells).
 The ordered-key profile remains separate. Local names are quotiented through
 lossless coordinate changes; resource occurrence identities are not erased.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LiveEquations
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LiveEquations
 
 /-!
 # PeTTa by two-way unification
@@ -83,6 +85,8 @@ adequacy of its runner are in `UnifyingSpec`, the soundness of its unifier in
 `UnifyingSound`, its controls in `UnifyingControls`, and its reading as a
 transform step in `UnifyingTransform`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

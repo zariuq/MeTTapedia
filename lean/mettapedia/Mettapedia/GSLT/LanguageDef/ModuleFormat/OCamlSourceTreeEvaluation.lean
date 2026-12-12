@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceTreeAssembly
-import Mettapedia.Languages.OCaml.ExpressionOperationalCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceTreeAssembly
+public import Mettapedia.Languages.OCaml.ExpressionOperationalCorrespondence
 
 /-! Successful ordinary-source lowering retains the produced expression tree
 and its two-sided finite operational meaning. Raw syntax-to-tree binding
 adequacy is a separate boundary. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

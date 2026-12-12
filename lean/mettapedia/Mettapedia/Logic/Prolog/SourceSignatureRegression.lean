@@ -1,6 +1,11 @@
-import Mettapedia.Logic.Prolog.SourceSignature
-import Mettapedia.Logic.Prolog.RuntimeControl
-import Mettapedia.Logic.LP.RuntimeReadback
+module
+
+public import Mettapedia.Logic.Prolog.SourceSignature
+public meta import Mettapedia.Logic.Prolog.SourceSignature
+public import Mettapedia.Logic.Prolog.RuntimeControl
+public meta import Mettapedia.Logic.Prolog.RuntimeControl
+public import Mettapedia.Logic.LP.RuntimeReadback
+public meta import Mettapedia.Logic.LP.RuntimeReadback
 
 /-!
 # Concrete Prolog source-signature canaries
@@ -8,6 +13,9 @@ import Mettapedia.Logic.LP.RuntimeReadback
 These checks pin the representation choices that a source reader and the
 canonical LP runtime must share.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.SourceSignatureRegression
 

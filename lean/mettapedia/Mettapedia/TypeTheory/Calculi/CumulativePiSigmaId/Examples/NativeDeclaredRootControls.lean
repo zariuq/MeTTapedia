@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredRootExecution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeBranchReturnControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredRootExecution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeBranchReturnControls
+import all Init.Prelude
 
 /-!
 # All-root native certificate execution controls
@@ -9,6 +12,9 @@ schemas and the unchanged branch-return cases. Wrong selected endpoints and
 missing recursive applications fail. These are finite open-context examples,
 not a proof of termination or a contextual execution algorithm.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -303,7 +309,7 @@ theorem missing_recursive_result_rejected :
 
 /-- The proposal must check at its own inferred type before rejection at the
 requested result type counts as a control. An absent proposal is a failed test. -/
-private def checksOnlyAtOwnType {n : Nat} (context : Tower.Ctx n) (contextCode : ContextCode n)
+def checksOnlyAtOwnType {n : Nat} (context : Tower.Ctx n) (contextCode : ContextCode n)
     (subject requested : Tower.Tm n) : Bool :=
   match CertificateProposal.term 64 context subject with
   | none => false

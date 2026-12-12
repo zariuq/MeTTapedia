@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.BelowDecidability
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerDecidability
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEmbedding
-import Mettapedia.TypeTheory.UniverseLevel.Notation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.BelowDecidability
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerDecidability
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEmbedding
+public import Mettapedia.TypeTheory.UniverseLevel.Notation
 
 /-!
 # Universes at closed levels, and the tower over the ordinal notations below ε₀
@@ -25,6 +27,8 @@ is usable at another is decided.
 Positive examples: `(u ω) : (u (ω + 1))`, `(u 7) : (u ω)`, `(u 7) ⊑ (u ω)`. Negative
 examples: `(u ω) ⊑ (u 7)` fails, and `(u ω) : (u ω)` fails.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

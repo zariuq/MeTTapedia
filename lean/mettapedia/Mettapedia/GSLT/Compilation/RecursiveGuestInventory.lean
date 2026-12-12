@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.RecursiveGuestIsolation
-import Mettapedia.GSLT.Compilation.EvaluationSourceEntries
+module
+
+public import Mettapedia.GSLT.Compilation.RecursiveGuestIsolation
+public import Mettapedia.GSLT.Compilation.EvaluationSourceEntries
 
 /-! # Fresh heads in the generated recursive evaluator
 
@@ -8,6 +10,9 @@ uses the preferred `Cek` prefix, the alternative is longer than every guest
 identifier. Once the reader preserves the operational fields and the guest
 prefix, disjointness follows from the source grammar.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation
 open Mettapedia.OSLF.MeTTaIL.Syntax

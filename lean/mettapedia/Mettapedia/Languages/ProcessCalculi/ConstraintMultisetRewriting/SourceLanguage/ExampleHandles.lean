@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Outcomes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Outcomes
 
 /-!
 # Alternatives share the handle counter: two bags without a race on a space
@@ -22,6 +24,8 @@ spaces are, and answers see the supply's values. A statement that programs witho
 has to count `new` as a write of the counter, or compare bags up to a permutation of the supply's
 values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

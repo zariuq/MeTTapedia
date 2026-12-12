@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Permissions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CheckAccepts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Permissions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CheckAccepts
 
 /-!
 # What the step of a program excludes: locality, determined knowledge, finite selections
@@ -49,6 +51,9 @@ of fresh made identities and of a fresh opening, which no admission can observe 
 Control (`Controls.made_choices_infinite`): without fixing the made identities, the token firing is
 admitted with every identity other than the taken one, so infinitely many firings are admitted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -249,12 +254,12 @@ section Finite
 variable {X : Frames Tm Hom} {O : Type uOcc} [DecidableEq O] {E : Extensions.{uO, uH, uE} Hom}
   {P : Program Tm}
 
-/-- The firings of one rule, extension, opening and choice of made identities. -/
+/-- The firings of one rule occurrence, extension, opening and choice of made identities. -/
 def sameChoice {a : Obj} (f : Firing O E P a) (g : Firing O E P a) : Prop :=
-  g.rule = f.rule ∧ HEq g.ext f.ext ∧ HEq g.opening f.opening ∧ g.selection.made = f.selection.made
+  g.site = f.site ∧ HEq g.ext f.ext ∧ HEq g.opening f.opening ∧ g.selection.made = f.selection.made
 
-/-- **Finitely many selections**: at a finite store, the admitted firings with one rule, extension,
-opening and choice of made identities form a finite set. -/
+/-- **Finitely many selections**: at a finite store, the admitted firings with one rule occurrence,
+extension, opening and choice of made identities form a finite set. -/
 theorem selections_finite (s : State Tm O) (f : Firing O E P s.frame) :
     {g : Firing O E P s.frame | sameChoice f g ∧ (step X O E P).Admits (s := s) g}.Finite := by
   classical
@@ -272,12 +277,14 @@ theorem selections_finite (s : State Tm O) (f : Firing O E P s.frame) :
   let key : Firing O E P s.frame → List O × List O × List (Finset O) :=
     fun g => (g.selection.taken, g.selection.read, g.seen)
   have injective : Set.InjOn key {g | sameChoice f g ∧ (step X O E P).Admits (s := s) g} := by
-    rintro ⟨r, member, x, ι, ⟨taken, read, made⟩, seen⟩ ⟨⟨rfl, hx, hι, hmade⟩, -⟩
-      ⟨r', member', x', ι', ⟨taken', read', made'⟩, seen'⟩ ⟨⟨rfl, hx', hι', hmade'⟩, -⟩ same
+    rintro ⟨r, ⟨i, hi⟩, x, ι, ⟨taken, read, made⟩, seen⟩ ⟨⟨hsite, hx, hι, hmade⟩, -⟩
+      ⟨r', ⟨i', hi'⟩, x', ι', ⟨taken', read', made'⟩, seen'⟩ ⟨⟨hsite', hx', hι', hmade'⟩, -⟩ same
     simp only [key, Prod.mk.injEq] at same
     obtain ⟨rfl, rfl, rfl⟩ := same
     simp only at hmade hmade' hx hx' hι hι'
-    subst hmade hmade'
+    obtain rfl : i = f.site := hsite
+    obtain rfl : i' = f.site := hsite'
+    subst hmade hmade' hi hi'
     have : x = x' := eq_of_heq (hx.trans hx'.symm)
     subst this
     have : ι = ι' := eq_of_heq (hι.trans hι'.symm)
@@ -286,7 +293,8 @@ theorem selections_finite (s : State Tm O) (f : Firing O E P s.frame) :
   refine Set.Finite.of_finite_image ?_ injective
   refine (((bounded f.rule.body.take.length).prod
     ((bounded f.rule.body.read.length).prod seenFinite))).subset ?_
-  rintro ⟨taken, read, seen⟩ ⟨g, ⟨⟨rule, -, -, -⟩, admitted⟩, image⟩
+  rintro ⟨taken, read, seen⟩ ⟨g, ⟨⟨site, -, -, -⟩, admitted⟩, image⟩
+  have rule : g.rule = f.rule := g.rule_site.symm.trans ((congrArg P.rule site).trans f.rule_site)
   simp only [key, Prod.mk.injEq] at image
   obtain ⟨rfl, rfl, rfl⟩ := image
   obtain ⟨-, ⟨-, -, take, readLength, -, collect⟩, enabled, ⟨b, σ, solved⟩, -, asks⟩ :=
@@ -462,7 +470,7 @@ theorem absence_without_rights_permitted :
 
 /-- The token firing, making identity `n`. -/
 def consumeAt (n : ℕ) : Firing ℕ E demo PUnit.unit :=
-  ⟨Examples.consume, Or.inl rfl, PUnit.unit, Subst.id atoms, ⟨[0], [], [n]⟩, []⟩
+  ⟨Examples.consume, ⟨none, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[0], [], [n]⟩, []⟩
 
 theorem consumeAt_admitted (n : ℕ) (fresh : n ≠ 0) :
     (step X ℕ E demo).Admits (s := Examples.tokenState) (consumeAt n) := by

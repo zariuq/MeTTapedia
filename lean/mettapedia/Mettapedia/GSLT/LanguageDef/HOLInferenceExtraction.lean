@@ -1,5 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.HOLKernelProfiles
-import Mettapedia.GSLT.LanguageDef.InferenceInstantiationBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.HOLKernelProfiles
+public meta import Mettapedia.GSLT.LanguageDef.HOLKernelProfiles
+public import Mettapedia.GSLT.LanguageDef.InferenceInstantiationBridge
+public meta import Mettapedia.GSLT.LanguageDef.InferenceInstantiationBridge
+public import Mettapedia.GSLT.LanguageDef.InferenceExtraction
+public meta import Mettapedia.GSLT.LanguageDef.InferenceExtraction
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.HOLInferenceExtraction
 
@@ -86,65 +95,65 @@ def extractedRulesInBindingFragment? (profile : EvidenceProfile)
 #guard extractedRulesInBindingFragment? hol4EvidenceProfile hol4LcfKernel ==
   some true
 
-private def app (head : String) (arguments : List Pattern := []) : Pattern :=
+protected def app (head : String) (arguments : List Pattern := []) : Pattern :=
   .apply head arguments
 
-private def emptyHyps : Pattern := app "EmptyHyps"
-private def hyp (term : Pattern) : Pattern := app "Hyp" [term]
-private def removeHyp (term hypotheses : Pattern) : Pattern :=
-  app "RemoveHyp" [term, hypotheses]
+protected def emptyHyps : Pattern := HOLInferenceExtraction.app "EmptyHyps"
+protected def hyp (term : Pattern) : Pattern := HOLInferenceExtraction.app "Hyp" [term]
+protected def removeHyp (term hypotheses : Pattern) : Pattern :=
+  HOLInferenceExtraction.app "RemoveHyp" [term, hypotheses]
 private def unionHyps (left right : Pattern) : Pattern :=
-  app "UnionHyps" [left, right]
-private def seq (hypotheses conclusion : Pattern) : Pattern :=
-  app "Seq" [hypotheses, conclusion]
-private def eqTerm (left right : Pattern) : Pattern := app "Eq" [left, right]
-private def impTerm (left right : Pattern) : Pattern := app "Imp" [left, right]
+  HOLInferenceExtraction.app "UnionHyps" [left, right]
+protected def seq (hypotheses conclusion : Pattern) : Pattern :=
+  HOLInferenceExtraction.app "Seq" [hypotheses, conclusion]
+protected def eqTerm (left right : Pattern) : Pattern := HOLInferenceExtraction.app "Eq" [left, right]
+protected def impTerm (left right : Pattern) : Pattern := HOLInferenceExtraction.app "Imp" [left, right]
 
-private def ruleInstance (id : String) (arguments : List Pattern := []) : RuleInstance :=
+def ruleInstance (id : String) (arguments : List Pattern := []) : RuleInstance :=
   { ruleId := { value := id }, arguments }
 
-private def node (id : String) (arguments : List Pattern := [])
+def node (id : String) (arguments : List Pattern := [])
     (children : List RawProof := []) : RawProof :=
   .node (ruleInstance id arguments) children
 
-private def factProof? (definition : CalculusLanguageDef) (goal : Pattern) : Option RawProof := do
+def factProof? (definition : CalculusLanguageDef) (goal : Pattern) : Option RawProof := do
   let rule ← definition.rules.find? fun candidate =>
     candidate.metavariables.isEmpty && candidate.premises.isEmpty &&
       decide (candidate.conclusion = goal)
   pure <| node rule.id.value
 
-private def relationFactProof? (profile : EvidenceProfile)
+def relationFactProof? (profile : EvidenceProfile)
     (definition : CalculusLanguageDef) (relation : String) (arguments : List Pattern) :
     Option RawProof :=
   factProof? definition (profile.relationJudgment relation arguments)
 
 def hol4ImpIdGoal : Pattern :=
   hol4EvidenceProfile.derived
-    (seq (removeHyp A (hyp A)) (impTerm A A))
+    (HOLInferenceExtraction.seq (HOLInferenceExtraction.removeHyp A (HOLInferenceExtraction.hyp A)) (HOLInferenceExtraction.impTerm A A))
 
 def hol4ImpIdProof? : Option RawProof := do
   let definition ← hol4InferenceDefinition?
   let boolA ← relationFactProof? hol4EvidenceProfile definition "isBool" [A]
   let assumeA := node "H4_ASSUME" [A] [boolA]
-  pure <| node "H4_DISCH" [A, hyp A, A] [assumeA, boolA]
+  pure <| node "H4_DISCH" [A, HOLInferenceExtraction.hyp A, A] [assumeA, boolA]
 
 def hol4ImpIdMissingChildProof? : Option RawProof := do
   let definition ← hol4InferenceDefinition?
   let boolA ← relationFactProof? hol4EvidenceProfile definition "isBool" [A]
   let assumeA := node "H4_ASSUME" [A] [boolA]
-  pure <| node "H4_DISCH" [A, hyp A, A] [assumeA]
+  pure <| node "H4_DISCH" [A, HOLInferenceExtraction.hyp A, A] [assumeA]
 
 def hol4ImpIdReorderedProof? : Option RawProof := do
   let definition ← hol4InferenceDefinition?
   let boolA ← relationFactProof? hol4EvidenceProfile definition "isBool" [A]
   let assumeA := node "H4_ASSUME" [A] [boolA]
-  pure <| node "H4_DISCH" [A, hyp A, A] [boolA, assumeA]
+  pure <| node "H4_DISCH" [A, HOLInferenceExtraction.hyp A, A] [boolA, assumeA]
 
 def hol4ImpIdExtraChildProof? : Option RawProof := do
   let definition ← hol4InferenceDefinition?
   let boolA ← relationFactProof? hol4EvidenceProfile definition "isBool" [A]
   let assumeA := node "H4_ASSUME" [A] [boolA]
-  pure <| node "H4_DISCH" [A, hyp A, A] [assumeA, boolA, boolA]
+  pure <| node "H4_DISCH" [A, HOLInferenceExtraction.hyp A, A] [assumeA, boolA, boolA]
 
 def hol4ImpIdWrongRuleProof? : Option RawProof := do
   let definition ← hol4InferenceDefinition?
@@ -168,7 +177,7 @@ def hol4ImpIdChecks : Option (Bool × Bool × Bool × Bool × Bool) := do
 #guard hol4ImpIdChecks == some (true, false, false, false, false)
 
 def holLightSelfImpGoal : Pattern :=
-  holLightEvidenceProfile.derived (seq emptyHyps (impTerm A A))
+  holLightEvidenceProfile.derived (HOLInferenceExtraction.seq HOLInferenceExtraction.emptyHyps (HOLInferenceExtraction.impTerm A A))
 
 def holLightSelfImpProof? : Option RawProof := do
   let definition ← holLightInferenceDefinition?
@@ -181,7 +190,7 @@ def holLightSelfImpProof? : Option RawProof := do
   let conjunct := node "HL_CONJUNCT1_AA_REPLAY" [] [assumeAnd, boolAnd]
   let deduct := node "HL_DEDUCT_ANTISYM_SINGLETON" [A, AndAA] [conj, conjunct]
   let impDef := node "HL_IMP_DEF_AA"
-  pure <| node "HL_EQ_MP_EMPTY" [eqTerm AndAA A, impTerm A A] [impDef, deduct]
+  pure <| node "HL_EQ_MP_EMPTY" [HOLInferenceExtraction.eqTerm AndAA A, HOLInferenceExtraction.impTerm A A] [impDef, deduct]
 
 def holLightSelfImpReorderedProof? : Option RawProof := do
   let definition ← holLightInferenceDefinition?
@@ -194,7 +203,7 @@ def holLightSelfImpReorderedProof? : Option RawProof := do
   let conjunct := node "HL_CONJUNCT1_AA_REPLAY" [] [assumeAnd, boolAnd]
   let deduct := node "HL_DEDUCT_ANTISYM_SINGLETON" [A, AndAA] [conj, conjunct]
   let impDef := node "HL_IMP_DEF_AA"
-  pure <| node "HL_EQ_MP_EMPTY" [eqTerm AndAA A, impTerm A A] [deduct, impDef]
+  pure <| node "HL_EQ_MP_EMPTY" [HOLInferenceExtraction.eqTerm AndAA A, HOLInferenceExtraction.impTerm A A] [deduct, impDef]
 
 def holLightSelfImpMissingChildProof? : Option RawProof := do
   let definition ← holLightInferenceDefinition?
@@ -206,7 +215,7 @@ def holLightSelfImpMissingChildProof? : Option RawProof := do
   let conj := node "HL_CONJ_AA_REPLAY" [] [assumeA, assumeA, boolA]
   let conjunct := node "HL_CONJUNCT1_AA_REPLAY" [] [assumeAnd, boolAnd]
   let deduct := node "HL_DEDUCT_ANTISYM_SINGLETON" [A, AndAA] [conj, conjunct]
-  pure <| node "HL_EQ_MP_EMPTY" [eqTerm AndAA A, impTerm A A] [deduct]
+  pure <| node "HL_EQ_MP_EMPTY" [HOLInferenceExtraction.eqTerm AndAA A, HOLInferenceExtraction.impTerm A A] [deduct]
 
 def holLightSelfImpExtraChildProof? : Option RawProof := do
   let definition ← holLightInferenceDefinition?
@@ -220,7 +229,7 @@ def holLightSelfImpExtraChildProof? : Option RawProof := do
   let deduct := node "HL_DEDUCT_ANTISYM_SINGLETON" [A, AndAA] [conj, conjunct]
   let impDef := node "HL_IMP_DEF_AA"
   pure <|
-    node "HL_EQ_MP_EMPTY" [eqTerm AndAA A, impTerm A A] [impDef, deduct, impDef]
+    node "HL_EQ_MP_EMPTY" [HOLInferenceExtraction.eqTerm AndAA A, HOLInferenceExtraction.impTerm A A] [impDef, deduct, impDef]
 
 def holLightSelfImpWrongRuleProof? : Option RawProof := do
   let definition ← holLightInferenceDefinition?

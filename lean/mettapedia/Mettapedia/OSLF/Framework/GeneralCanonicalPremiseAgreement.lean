@@ -1,5 +1,8 @@
-import Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
+public import Batteries.Tactic.OpenPrivate
+import all Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # Premise agreement between the general and canonical semantics
@@ -15,6 +18,9 @@ against the instantiated subject; the canonical check resolves the same atom
 through the bindings and tests the same subject.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
@@ -22,7 +28,7 @@ namespace Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
 open Mettapedia.OSLF.MeTTaIL
 open MeTTaIL.Syntax MeTTaIL.Match MeTTaIL.RuleBinding MeTTaIL.ScopedRuleMatching
 open MeTTaIL.GeneralFirstOrderProjection
-open private resolveFreshVarName from Mettapedia.OSLF.MeTTaIL.Engine
+open Mettapedia.OSLF.MeTTaIL.Engine (resolveFreshVarName)
 
 /-- A premise's own schema is coherent with its site in the rule. -/
 theorem nameCoherent_premise {rule : RewriteRule} {index argument : Nat} {schema : Pattern}

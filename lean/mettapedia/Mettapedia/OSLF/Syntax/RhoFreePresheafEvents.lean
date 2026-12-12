@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
-import Mettapedia.OSLF.Syntax.RhoSourceEventComparison
-import Mettapedia.OSLF.Syntax.ContextualReductionSubobject
-import Mathlib.CategoryTheory.Subfunctor.Subobject
-import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
-import Mettapedia.OSLF.Syntax.StableRewriteRelationBoundary
+module
+
+public import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
+public import Mettapedia.OSLF.Syntax.RhoSourceEventComparison
+public import Mettapedia.OSLF.Syntax.ContextualReductionSubobject
+public import Mathlib.CategoryTheory.Subfunctor.Subobject
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+public import Mettapedia.OSLF.Syntax.StableRewriteRelationBoundary
 
 /-!
 # The Chapter 7 rho event generators over source equation classes
@@ -15,6 +17,9 @@ this graph, and a concrete Drop firing witnesses that the adjoined summand is
 inhabited. This is the graph layer, not the finite-limit/cartesian-closed
 classifying theory of the full conditional language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

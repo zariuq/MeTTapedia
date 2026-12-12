@@ -25,8 +25,13 @@ with the existing GF→OSLF→WM pipeline (same as English/Czech).
 - Brown, Pease & Urban, "Translating SUMO-K to Higher-Order Set Theory" (2023)
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.Core
-import Mettapedia.Languages.GF.HandCrafted.Abstract
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Core
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.SUMO.SumoAbstract
 
@@ -139,7 +144,7 @@ namespace SumoFunctionSig
 
 open SumoCategory
 
-private abbrev arr := Category.arrow
+abbrev arr := Category.arrow
 
 /-! ### Basic.gf: Class-forming operations -/
 

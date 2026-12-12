@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePortScope
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePortScope
 
 /-!
 # Reuse one port image at a depth
@@ -7,6 +9,9 @@ The previously appended equations can differ between
 siblings. Emission uses their extent, not their contents.
 Whether a given equation holds remains a runtime matter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingNativeSearch
-import Mettapedia.OSLF.NativeTypes.Generation.ConstructorOrigins
-import Mettapedia.OSLF.NativeTypes.Generation.NativeModalContinuation
-import Mettapedia.OSLF.NativeTypes.Certificates.Display
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingNativeSearch
+public import Mettapedia.OSLF.NativeTypes.Generation.ConstructorOrigins
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeModalContinuation
+public import Mettapedia.OSLF.NativeTypes.Certificates.Display
 
 /-!
 # Authored native types and their checked declaration certificates
@@ -11,6 +13,9 @@ Constructor labels, scoped argument types and modal parameter names come from
 the installed declarations. Certificate acceptance denotes formation of the
 printed judgment; it does not assert that an arbitrary type is inhabited.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.InstantiationProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.InstantiationProgram
 
 /-!
 # Admissible term instantiation computes the independent operation
@@ -8,6 +10,9 @@ adapter, to admissibility and simultaneous substitution. Inputs with an
 inadmissible substitution or a missing referenced image return `None`.
 Resource exhaustion remains an unfinished computation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
 
 /-!
 # Validation of the finite selected-cut Cost language
@@ -13,6 +15,9 @@ The result validates the selected operational fragment.  It does not install
 the source's static equations or reflective rule annotations, prove coverage
 of its other rules, or supply a canonical section for another Cost iteration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

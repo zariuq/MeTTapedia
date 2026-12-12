@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.KuratowskiPair
-import Mathlib.SetTheory.ZFC.Basic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.KuratowskiPair
+public import Mathlib.SetTheory.ZFC.Basic
 
 /-!
 # The well-founded hypersets are Mathlib's `ZFSet`
@@ -27,6 +29,8 @@ operations, and depends on no axiom beyond `propext` and `Quot.sound`.
 (`ofZFSet_ne_quineAtom`), and `toZFSet Ω = ∅` (`toZFSet_quineAtom`), so `toZFSet` is not
 injective outside the well-founded part.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.EqualityExpansion
+module
+
+public import Mettapedia.Languages.HOLLight.EqualityExpansion
+
+@[expose] public section
 
 /-!
 # Constructive hypothesis management in HOL Light certificates
@@ -210,7 +214,7 @@ def truthEqualityResult (input : Theorem) (boolean : input.sequent.concl.IsBool)
   Theorem.preserveAxiomsResult input input.sequent.hyp
     (CanonicalTerm.equalityOfSameType input.sequent.concl DerivedRules.truthTerm boolean)
 
-private def truthEqualityPrefix (input : Theorem) (boolean : input.sequent.concl.IsBool)
+def truthEqualityPrefix (input : Theorem) (boolean : input.sequent.concl.IsBool)
     (origin : Origin) : List Receipt :=
   [⟨truthTheorem, .inference (.refl booleanIdentity), [], origin⟩,
     ⟨deductionResult input truthTheorem boolean,

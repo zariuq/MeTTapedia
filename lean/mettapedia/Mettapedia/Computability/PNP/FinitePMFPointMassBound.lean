@@ -1,5 +1,9 @@
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

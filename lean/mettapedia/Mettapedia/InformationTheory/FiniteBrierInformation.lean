@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Finite multiclass Brier value of information
@@ -11,6 +13,8 @@ from that mixture. Optimality and zero-information equalities constrain only
 positive-mass cells. These laws concern the declared model; uncalibrated advice
 can increase risk, and different posteriors on null cells need not carry information.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.FiniteBrierInformation
 

@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerCodes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Renaming
+module
+
+import all Init.Prelude
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerCodes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Renaming
 
 /-!
 # Taking codes apart breaks normalization
@@ -25,6 +28,8 @@ A recursor on codes into a universe defines the destructor, with motive
 follows (`recursor_not_normalizing`); its typing converts only by the motive's
 β-step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

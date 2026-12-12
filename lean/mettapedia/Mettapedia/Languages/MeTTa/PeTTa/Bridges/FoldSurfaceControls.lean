@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldSurfaceClassifier
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldSurfaceClassifier
 
 /-! Captured fold-source controls, including the boundary between the new
 driver specification and the older general evaluator's primitive dispatch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

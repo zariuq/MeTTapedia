@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEModuleTypeReadRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEModuleTypeReadRenaming
+-- cbv/decide reduces Nat.repr in TypeReadSupply.freeSuffix
+import all Init.Data.Repr
 
 /-!
 # Ordered module type readback with fresh coordinates
@@ -7,6 +11,8 @@ Two local occurrences and one imported occurrence use actual edited
 spaces. Their type bodies contain private variables, so matching only
 the visible constructor heads would not establish the readback law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2600
@@ -25,33 +31,46 @@ open OrderedSpaceReads (Reader QueryTarget RelatedRequest ReaderRenamingOn edite
 open IndexedSpaceEdits (Capabilities replay)
 open RawBindingNarrowing (supportOrder)
 
-private def compareWritten (first second : Value) : Bool := first.erase == second.erase
-private def capabilities : Capabilities := ⟨fun _ => .localEquality,fun a b => some (compareWritten a b),compareWritten⟩
+protected def compareWritten (first second : Value) : Bool := first.erase == second.erase
+open Mettapedia.Languages.MeTTa.HE.RawTypeQueries.ModuleRenamingControls (compareWritten)
+protected def capabilities : Capabilities := ⟨fun _ => .localEquality,fun a b => some (compareWritten a b),compareWritten⟩
+open Mettapedia.Languages.MeTTa.HE.RawTypeQueries.ModuleRenamingControls (capabilities)
 
-private def assignment (owner : String) : Value :=
+protected def assignment (owner : String) : Value :=
   .expression .active [.symbol ":",.expression .active [.symbol "Tagged",.var "slot"],
     .expression .active [.symbol owner,.var "parameter"]]
+open Mettapedia.Languages.MeTTa.HE.RawTypeQueries.ModuleRenamingControls (assignment)
 
-private def ownSpace : IndexedSpaceEdits.Snapshot :=
+protected def ownSpace : IndexedSpaceEdits.Snapshot :=
   (replay capabilities [.add (assignment "Local"),.add (assignment "Local")] .empty).getD .empty
-private def dependencySpace : IndexedSpaceEdits.Snapshot :=
+open Mettapedia.Languages.MeTTa.HE.RawTypeQueries.ModuleRenamingControls (ownSpace)
+protected def dependencySpace : IndexedSpaceEdits.Snapshot :=
   (replay capabilities [.add (assignment "Imported")] .empty).getD .empty
+open Mettapedia.Languages.MeTTa.HE.RawTypeQueries.ModuleRenamingControls (dependencySpace)
 
-private def own : Reader := editedReader capabilities ownSpace supportOrder
-private def imported : Reader := editedReader capabilities dependencySpace supportOrder
-private def shallowImport : Reader := fun profile _ => imported profile 0
+protected def own : Reader := editedReader capabilities ownSpace supportOrder
+open Mettapedia.Languages.MeTTa.HE.RawTypeQueries.ModuleRenamingControls (own)
+protected def imported : Reader := editedReader capabilities dependencySpace supportOrder
+open Mettapedia.Languages.MeTTa.HE.RawTypeQueries.ModuleRenamingControls (imported)
+protected def shallowImport : Reader := fun profile _ => imported profile 0
+open Mettapedia.Languages.MeTTa.HE.RawTypeQueries.ModuleRenamingControls (shallowImport)
 
-private def request (supply : Supply) : QueryTarget :=
+protected def request (supply : Supply) : QueryTarget :=
   ⟨.expression .active [.symbol ":",.expression .active [.symbol "Tagged",.symbol "Item"],.var "out"],"out",supply⟩
-private def firstSupply : Supply := ⟨["out","slot#0"],0⟩
-private def secondSupply : Supply := ⟨["out"],11⟩
-private def observed (supply : Supply) : Option Reply :=
+open Mettapedia.Languages.MeTTa.HE.RawTypeQueries.ModuleRenamingControls (request)
+protected def firstSupply : Supply := ⟨["out","slot#0"],0⟩
+open Mettapedia.Languages.MeTTa.HE.RawTypeQueries.ModuleRenamingControls (firstSupply)
+protected def secondSupply : Supply := ⟨["out"],11⟩
+open Mettapedia.Languages.MeTTa.HE.RawTypeQueries.ModuleRenamingControls (secondSupply)
+protected def observed (supply : Supply) : Option Reply :=
   read (moduleReader own [imported]) structural 16 .assignment (request supply)
+open Mettapedia.Languages.MeTTa.HE.RawTypeQueries.ModuleRenamingControls (observed)
 
-private def typeHeads (word : Option Reply) : Option (List String) :=
+protected def typeHeads (word : Option Reply) : Option (List String) :=
   word.map fun (types,_) => types.map fun
     | .expression (.symbol head :: _) => head
     | _ => "not-an-expression"
+open Mettapedia.Languages.MeTTa.HE.RawTypeQueries.ModuleRenamingControls (typeHeads)
 
 theorem local_duplicates_precede_imports_in_both_supplies :
     typeHeads (observed firstSupply) = some ["Local","Local","Imported"] ∧

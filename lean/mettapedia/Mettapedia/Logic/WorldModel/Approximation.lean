@@ -1,7 +1,9 @@
-import Mettapedia.Logic.WorldModel.Observation
-import Mathlib.Topology.MetricSpace.Lipschitz
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.Logic.WorldModel.Observation
+public import Mathlib.Topology.MetricSpace.Lipschitz
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Approximate world-model observations
@@ -14,6 +16,8 @@ Composition must account for how the second value interpretation amplifies
 the first error. A Lipschitz interpretation supplies exactly that bound.
 No additive state revision or probabilistic independence is assumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel
 

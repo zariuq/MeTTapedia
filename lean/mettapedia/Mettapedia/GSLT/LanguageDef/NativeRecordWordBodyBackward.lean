@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeRecordWordBodyForward
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeRecordWordBodyForward
 
 /-! No-invention reflection for every defined native word-iterator body branch. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

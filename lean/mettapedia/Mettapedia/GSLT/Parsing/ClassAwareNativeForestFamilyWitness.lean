@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestTerminalValidation
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestTerminalValidation
 
 /-!
 # Finite witnesses for native binary forest families
@@ -9,6 +11,9 @@ below records only the physical choice occurrences selected by such an
 unfolding.  Its verifier recovers ownership, geometry, terminal semantics,
 and identities from the separately supplied checked inputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -977,7 +982,7 @@ def enumerateFamilyWitnessesFor
     List FamilyWitness :=
   enumerateFamilyWitnesses view
 
-private def cyclicPrefixCanary : ForestView := {
+def cyclicPrefixCanary : ForestView := {
   nodes := [{
     kind := .intermediate 0 1
     scalarStart := 0
@@ -1025,14 +1030,14 @@ theorem absent_symbol_prefix_rejected :
 
 /-! ## Positive and negative controls -/
 
-private def representationCanaryProfile : ParserProfileLayer := {
+def representationCanaryProfile : ParserProfileLayer := {
   name := "NativeFamilyRepresentationCanary"
   startSort := "Value"
   classes := []
   states := []
 }
 
-private def representationCanaryPlan : CompiledParserPackPlan := {
+def representationCanaryPlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "NativeFamilyRepresentationCanary"
     startSort := "Value"
@@ -1047,13 +1052,13 @@ private def representationCanaryPlan : CompiledParserPackPlan := {
   structural := []
 }
 
-private def representationCanaryInventory : Inventory := {
+def representationCanaryInventory : Inventory := {
   symbols := [{ identifier := 5, meaning := "Value" }]
   terminals := [{ identifier := 3, meaning := .char 65 }]
   productions := [{ identifier := 6, meaning := .lexical 0 }]
 }
 
-private def representationCanarySymbol : Node := {
+def representationCanarySymbol : Node := {
   kind := .symbol 5
   scalarStart := 0
   scalarStop := 1
@@ -1063,7 +1068,7 @@ private def representationCanarySymbol : Node := {
   choiceCount := 1
 }
 
-private def representationCanaryTerminal : Node := {
+def representationCanaryTerminal : Node := {
   kind := .terminal 3 (.scalar 65)
   scalarStart := 0
   scalarStop := 1
@@ -1073,7 +1078,7 @@ private def representationCanaryTerminal : Node := {
   choiceCount := 0
 }
 
-private def representationCanaryChoice : Choice := {
+def representationCanaryChoice : Choice := {
   parent := 0
   prefixNode := none
   childNode := 1
@@ -1082,7 +1087,7 @@ private def representationCanaryChoice : Choice := {
   bytePivot := 0
 }
 
-private def representationCanaryView : ForestView := {
+def representationCanaryView : ForestView := {
   nodes := [representationCanarySymbol, representationCanaryTerminal]
   choices := [representationCanaryChoice]
   roots := [0]
@@ -1115,7 +1120,7 @@ theorem representationCanary_leaf_decodes :
       representationCanaryInputs.families leafCanaryWitness).isSome = true := by
   decide
 
-private def representationCanaryFamily : Family := {
+def representationCanaryFamily : Family := {
   parent := ⟨"Value", 0, 1⟩
   production := .lexical 0
   children := [.terminal (.char 65) 0 1]
@@ -1128,7 +1133,7 @@ theorem representationCanary_familyData_decodes :
         some (representationCanaryChoice, representationCanaryFamily) := by
   decide
 
-private def representationCanaryDataEvidence :=
+def representationCanaryDataEvidence :=
   decodeFamilyData?_sound representationCanaryInputs.families
     leafCanaryWitness representationCanary_familyData_decodes
 

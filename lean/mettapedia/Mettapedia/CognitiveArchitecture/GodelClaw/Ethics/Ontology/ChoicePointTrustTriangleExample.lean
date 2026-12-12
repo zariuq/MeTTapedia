@@ -1,6 +1,11 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ESOUpperShard
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ConflictLane
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ESOUpperShard
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ConflictLane
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

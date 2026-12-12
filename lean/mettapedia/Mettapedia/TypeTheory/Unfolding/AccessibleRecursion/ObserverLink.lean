@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Checker
-import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Checker
+public import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
 
 /-!
 # Carved equality as an observer-relative equivalence
@@ -25,6 +27,9 @@ readout the carved checker computes.
   variant but not related by the normal-form equivalence
   (`propositional_not_normalForm`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

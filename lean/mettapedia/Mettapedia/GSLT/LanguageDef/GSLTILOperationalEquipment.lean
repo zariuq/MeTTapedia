@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.LanguageDef.GSLTILRouteEquipment
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.LanguageDef.GSLTILRouteEquipment
 
 /-!
 # Operational equipment over GSLTs
@@ -22,6 +24,9 @@ The construction does not add a consequence relation, an observer, or an
 object-gluing operation.  Those remain doctrines or construction structure
 over this operational waist rather than fields of an execution arrow.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

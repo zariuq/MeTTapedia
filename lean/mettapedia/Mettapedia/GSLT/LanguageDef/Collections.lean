@@ -1,42 +1,44 @@
-import Mettapedia.Algebra.Collections.Folds
-import Mettapedia.Algebra.Collections.Sequences
-import Mettapedia.Algebra.Collections.Rest
-import Mettapedia.Algebra.Collections.Unification
-import Mettapedia.Algebra.Collections.CanonicalForm
-import Mettapedia.Algebra.Collections.SupportObservation
-import Mettapedia.Algebra.Collections.Free
-import Mettapedia.Algebra.Collections.SequencePatterns
-import Mettapedia.Algebra.Collections.BoundedSequenceControls
-import Mettapedia.Algebra.Collections.NamedBoundedSequence
-import Mettapedia.Algebra.Collections.FlatBagBasisControls
-import Mettapedia.Algebra.Collections.SyntacticUnification
-import Mettapedia.Algebra.Collections.TermBagBasisControls
-import Mettapedia.Logic.Unification.ListSpliceTerms
-import Mettapedia.Logic.Unification.ListSpliceEncoding
-import Mettapedia.Logic.Unification.ListPrefixMeeting
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
-import Mettapedia.GSLT.LanguageDef.Collections.CoreList
-import Mettapedia.GSLT.LanguageDef.Collections.Layouts
-import Mettapedia.GSLT.LanguageDef.Collections.NativeLayout
-import Mettapedia.GSLT.LanguageDef.Collections.SkewLayoutControls
-import Mettapedia.GSLT.LanguageDef.Collections.Spines
-import Mettapedia.GSLT.LanguageDef.Collections.Evaluation
-import Mettapedia.GSLT.LanguageDef.Collections.EvaluationControls
-import Mettapedia.GSLT.LanguageDef.Collections.ListQueries
-import Mettapedia.GSLT.LanguageDef.Collections.ElementPatterns
-import Mettapedia.GSLT.LanguageDef.Collections.LinearPatterns
-import Mettapedia.GSLT.LanguageDef.Collections.WirePrinting
-import Mettapedia.GSLT.LanguageDef.Collections.FunctionalEvaluationControls
-import Mettapedia.GSLT.LanguageDef.Collections.HECorrespondenceProbes
-import Mettapedia.Algebra.Collections.ObservationalQuotient
-import Mettapedia.Algebra.Collections.FoldRespect
-import Mettapedia.GSLT.LanguageDef.Collections.Presentations
-import Mettapedia.GSLT.LanguageDef.Collections.NodeFamilies
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCertificates
-import Mettapedia.GSLT.LanguageDef.Collections.StructureByProof
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
-import Mettapedia.Languages.MeTTa.SpaceQueryPolicy
-import Mettapedia.Languages.MeTTa.CollectionPatternQuery
+module
+
+public import Mettapedia.Algebra.Collections.Folds
+public import Mettapedia.Algebra.Collections.Sequences
+public import Mettapedia.Algebra.Collections.Rest
+public import Mettapedia.Algebra.Collections.Unification
+public import Mettapedia.Algebra.Collections.CanonicalForm
+public import Mettapedia.Algebra.Collections.SupportObservation
+public import Mettapedia.Algebra.Collections.Free
+public import Mettapedia.Algebra.Collections.SequencePatterns
+public import Mettapedia.Algebra.Collections.BoundedSequenceControls
+public import Mettapedia.Algebra.Collections.NamedBoundedSequence
+public import Mettapedia.Algebra.Collections.FlatBagBasisControls
+public import Mettapedia.Algebra.Collections.SyntacticUnification
+public import Mettapedia.Algebra.Collections.TermBagBasisControls
+public import Mettapedia.Logic.Unification.ListSpliceTerms
+public import Mettapedia.Logic.Unification.ListSpliceEncoding
+public import Mettapedia.Logic.Unification.ListPrefixMeeting
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+public import Mettapedia.GSLT.LanguageDef.Collections.CoreList
+public import Mettapedia.GSLT.LanguageDef.Collections.Layouts
+public import Mettapedia.GSLT.LanguageDef.Collections.NativeLayout
+public import Mettapedia.GSLT.LanguageDef.Collections.SkewLayoutControls
+public import Mettapedia.GSLT.LanguageDef.Collections.Spines
+public import Mettapedia.GSLT.LanguageDef.Collections.Evaluation
+public import Mettapedia.GSLT.LanguageDef.Collections.EvaluationControls
+public import Mettapedia.GSLT.LanguageDef.Collections.ListQueries
+public import Mettapedia.GSLT.LanguageDef.Collections.ElementPatterns
+public import Mettapedia.GSLT.LanguageDef.Collections.LinearPatterns
+public import Mettapedia.GSLT.LanguageDef.Collections.WirePrinting
+public import Mettapedia.GSLT.LanguageDef.Collections.FunctionalEvaluationControls
+public import Mettapedia.GSLT.LanguageDef.Collections.HECorrespondenceProbes
+public import Mettapedia.Algebra.Collections.ObservationalQuotient
+public import Mettapedia.Algebra.Collections.FoldRespect
+public import Mettapedia.GSLT.LanguageDef.Collections.Presentations
+public import Mettapedia.GSLT.LanguageDef.Collections.NodeFamilies
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCertificates
+public import Mettapedia.GSLT.LanguageDef.Collections.StructureByProof
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
+public import Mettapedia.Languages.MeTTa.SpaceQueryPolicy
+public import Mettapedia.Languages.MeTTa.CollectionPatternQuery
 
 /-!
 # Collections: tuples, lists, bags and sets
@@ -252,3 +254,5 @@ budget from a stated least one, with the budget a variable of the proof
 (`Collections.HECorrespondence.Interpreter.he_w`,
 `Collections.HECorrespondence.Interpreter.he_probe_table`).
 -/
+
+@[expose] public section

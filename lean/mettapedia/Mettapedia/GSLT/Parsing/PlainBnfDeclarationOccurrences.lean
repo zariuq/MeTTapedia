@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfDeclarationReflection
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfDeclarationReflection
 
 /-!
 # Source occurrence observations for declaration-list operations
@@ -9,6 +11,9 @@ and both provider coordinates. Rule inversion separately constrains the
 ground premises and results. This is not an answer-enumeration semantics for
 native PeTTa or C.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

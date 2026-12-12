@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalContextualConstructors
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionContextSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalContextualConstructors
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionContextSubstitution
 
 /-!
 # Reindexing contextual annotated conversion evidence
@@ -9,6 +11,9 @@ The transported evidence retains the full original source-code substitution,
 including argument order and contextual constructors. Permission widening
 changes only the permissions of the base paths.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocol
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocol
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
 
 /-!
 # Guarded source processes for the private unary protocol
@@ -15,6 +17,8 @@ This is a grammar for canonical source processes, rather than a predicate
 claimed to hold of every structurally equivalent presentation. In particular,
 structural equations can insert a parallel unit inside a replicated guard.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

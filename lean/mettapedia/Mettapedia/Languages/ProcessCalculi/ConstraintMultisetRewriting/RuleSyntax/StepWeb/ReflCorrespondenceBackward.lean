@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceForward
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceForward
 
 /-!
 # The REFL correspondence at the name frame: reflection of packing and the close
@@ -17,6 +19,9 @@ So the quote of the hosted REFL is the child's committed bag, whatever the order
 of it. What is not shown here: that the committed bag is a one-step reduct of the reflected process (the commit's
 soundness at the child), and that firings at other locations leave the child's rows alone (isolation).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -78,7 +83,7 @@ theorem closeRoot_waits [DecidableEq O] (label : O → Pattern) (C : Configurati
     apply MeTTaCalculus.Corrected.psubst_getD_congr_on
     intro v occurs
     have notY : v ≠ "Y" := fun same => apart (same ▸ occurs)
-    simp only [h, if_neg notY, Option.getD_some]
+    simp only [h, ite_eq_right notY, Option.getD_some]
     rw [psubst_comp]
     rfl
   obtain ⟨u, solvedU, onState, onRule⟩ := Comm.information_amalgamates_matched (Y := QN) (s := embed label C)

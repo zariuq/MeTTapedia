@@ -1,8 +1,47 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremCommandExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.SlotExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBInitializationSoundness
-import Mathlib.Data.List.Sort
-import Mathlib.Data.List.GetD
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremCommandExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.SlotExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBInitializationSoundness
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.List.GetD
+
+public meta import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremCommandExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremCommandExecution
+public meta import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.SlotExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.SlotExecution
+public meta import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBInitializationSoundness
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBInitializationSoundness
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMU.MMUResolution
+import all Mettapedia.Languages.MM0.MeTTa.Data.Data
+import all Mettapedia.Languages.MM0.MeTTa.Data.Scalar
+import all Mettapedia.Languages.MM0.MeTTa.Data.ListAccess
+import all Mettapedia.Languages.MM0.MeTTa.Data.Lookup
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Multiset.Sort
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+@[expose] public section
 
 /-!
 # Binary declaration signature execution
@@ -331,7 +370,7 @@ def contextValue (context bound : List Atom) : Atom :=
 
 /-- Source-exact context construction. Bound ranks must name the next rank;
 regular dependencies may name only positions already in the bound prefix. -/
-def contextWalk (sorts : List MMUResolution.Binding) :
+@[expose] def contextWalk (sorts : List MMUResolution.Binding) :
     List (Atom × Bool × List Nat) → Nat → List Atom → List Atom → Option (List Atom × List Atom)
   | [], _, bound, context => some (context, bound)
   | (sort, isBound, ranks) :: rest, position, bound, context =>
@@ -3099,12 +3138,12 @@ theorem mapped_ranks_sort (dependencies : Finset Nat) (bound : List Nat)
 
 /-- Raw argument descriptors use the original finite dependency bitset's
 canonical rank order. -/
-def canonicalTypes (arguments : List ExprType) : List (Atom × Bool × List Nat) :=
+@[expose] def canonicalTypes (arguments : List ExprType) : List (Atom × Bool × List Nat) :=
   arguments.map fun argument => (natural argument.sort, argument.bound, argument.deps.sort (· ≤ ·))
 
 /-- The metadata constraints tested by the source context walker. This does
 not assert sort declaration admission or a successful context execution. -/
-def PrefixValid (arguments : List ExprType) : Prop :=
+@[expose] def PrefixValid (arguments : List ExprType) : Prop :=
   ∀ position : Fin arguments.length,
     if arguments[position].bound then
       arguments[position].deps = {(Statements.boundPositions (arguments.take position)).length}
@@ -3281,7 +3320,7 @@ theorem context_canonical_returns (bindings : Mettapedia.Languages.ProcessCalcul
   simpa only [contextResult, context_canonical sorts arguments numerical valid,
     Option.map_map, Function.comp_def] using run
 
-private def fallbackArguments : List ExprType :=
+@[expose] def fallbackArguments : List ExprType :=
   [⟨0, false, ∅⟩, ⟨0, true, {0}⟩, ⟨0, false, {1}⟩]
 
 /-- A total context projection can hide an invalid raw dependency rank by
@@ -4425,3 +4464,5 @@ theorem theorem_signature_dummy_refused_returns (bindings : Subst) (state : Effe
       (tablesValue tableSorts (listValue entries) tableTheorems) (canonicalTypes arguments) rawCommands ending
 
 end Mettapedia.Languages.MM0.MeTTa.MMBTheoremSignatureExecution
+
+end

@@ -1,7 +1,9 @@
-import Foundation.Propositional.Tait.Calculus
-import Mettapedia.GSLT.Logic.PropositionalCut
-import Mettapedia.GSLT.Logic.PropositionalFormula
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Foundation.Propositional.Tait.Calculus
+public import Mettapedia.GSLT.Logic.PropositionalCut
+public import Mettapedia.GSLT.Logic.PropositionalFormula
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # GSLT propositional cut vs Foundation Tait cut
@@ -28,6 +30,8 @@ GSLT `andElim` is natural-deduction elimination and has no Tait image.
 Tait `or`/`wk`/`verum` are sequent structure: `or` now retracts as a
 formula, but still does not become a GSLT proof constructor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -192,7 +196,7 @@ theorem axL_forgets_to_id (Δ : List (NNFormula Nat)) (a : Nat) :
 
 /-! ## Worked intersection: Tait cut of a weakened axiom is a GSLT redex -/
 
-private theorem subset_axL_into_cut_left :
+theorem subset_axL_into_cut_left :
     ([NNFormula.atom 0, NNFormula.natom 0] :
       List (NNFormula Nat)) ⊆
       [NNFormula.atom 0, NNFormula.atom 0, NNFormula.natom 0] := by
@@ -204,7 +208,7 @@ private theorem subset_axL_into_cut_left :
       | head => exact .tail _ (.tail _ (.head _))
       | tail _ hx => cases hx
 
-private theorem subset_axL_into_cut_right :
+theorem subset_axL_into_cut_right :
     ([NNFormula.atom 0, NNFormula.natom 0] :
       List (NNFormula Nat)) ⊆
       [NNFormula.natom 0, NNFormula.atom 0, NNFormula.natom 0] := by

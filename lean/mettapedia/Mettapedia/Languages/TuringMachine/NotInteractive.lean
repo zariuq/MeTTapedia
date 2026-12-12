@@ -1,7 +1,9 @@
-import Mettapedia.Languages.TuringMachine.LanguageDef
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.GSLT.LanguageDef.InteractionCut
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.TuringMachine.LanguageDef
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.GSLT.LanguageDef.InteractionCut
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # The naive Turing machine admits no interactive presentation
@@ -17,6 +19,9 @@ at the head of a rule, so no interactive presentation exists.
 The presentation is nevertheless a theory with real steps: the machine of
 `appendOne` runs, and halts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

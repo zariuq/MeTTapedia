@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredProgramCocones
-import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredProgramCocones
+public import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
 
 /-!
 # Program carriers along the authored equation classifier
@@ -10,6 +12,8 @@ transported by the actual sort isomorphisms of the classifying theorem.
 This provides the compatibility needed before any operational rule algebra
 is added.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

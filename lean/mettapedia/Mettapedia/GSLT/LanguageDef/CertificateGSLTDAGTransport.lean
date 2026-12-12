@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDAG
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDAG
 
 /-!
 # Exact transport of open DAG evidence
@@ -12,6 +14,9 @@ General derivation-valued interpretations deliberately do not satisfy this
 theorem.  Compiling a primitive source node to a multi-node target template
 requires a separate graph-substitution construction.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

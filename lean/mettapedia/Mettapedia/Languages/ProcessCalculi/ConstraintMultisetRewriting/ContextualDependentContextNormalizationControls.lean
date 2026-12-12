@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentContextNormalizationTower
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalSelectionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentContextNormalizationTower
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalSelectionControls
 
 /-!
 # Normalizing actual dependent declarations retains their obligations
@@ -9,6 +11,9 @@ normalizes to A:U0, x:A, p:Id A x x. All three variables and both copies of
 the equation p = refl x remain. Typed inverse maps preserve solutions at
 every later context, including the empty context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

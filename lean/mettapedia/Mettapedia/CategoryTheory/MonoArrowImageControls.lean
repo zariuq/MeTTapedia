@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.MonoArrowImageComparison
-import Mathlib.CategoryTheory.Limits.Types.Images
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.CategoryTheory.MonoArrowImageComparison
+public import Mathlib.CategoryTheory.Limits.Types.Images
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Complete image elimination and its evidence boundary
@@ -14,6 +16,8 @@ A nonidentity square advances the value and its retained dependent position.
 The induced image map has the same value readout. These are categorical
 controls, with no assertion of a compiled runtime implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

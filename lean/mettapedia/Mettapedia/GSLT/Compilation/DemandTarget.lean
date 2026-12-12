@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DemandRunnerControls
-import Mettapedia.GSLT.Core.FirstObservation
+module
+
+public import Mettapedia.GSLT.Compilation.DemandRunnerControls
+public import Mettapedia.GSLT.Core.FirstObservation
 
 /-! # First observation of a target in a demand table
 
@@ -8,13 +10,16 @@ An exhausted fuel allowance with no hit can be resumed with the ordinary
 table evaluator. Whole-table completion is a separate observation.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.DemandTarget
 
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep (Expr)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions (Relations)
 open DemandExecution DemandSaturation DemandCompletion DemandRunner Uniform.DemandTransformation
 
-private def boolReply (b : Bool) : Option Unit := if b then some () else none
+def boolReply (b : Bool) : Option Unit := if b then some () else none
 
 private theorem boolReply_hit (b : Bool) : boolReply b = some () ↔ b = true := by cases b <;> decide
 private theorem boolReply_miss (b : Bool) : boolReply b = none ↔ ¬ b = true := by cases b <;> decide

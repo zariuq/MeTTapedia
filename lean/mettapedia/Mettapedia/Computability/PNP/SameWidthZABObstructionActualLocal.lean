@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalZABDecisionListWidthObstruction
-import Mettapedia.Computability.PNP.SameWidthZABObstructionExactERM
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalZABDecisionListWidthObstruction
+public import Mettapedia.Computability.PNP.SameWidthZABObstructionExactERM
 
 /-!
 # Same-width exact ZAB obstruction: actual-local interface consequence
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.SameWidthZABObstructionExactERM
 This module lifts the same-width exact-ZAB budget obstruction through the
 actual switched-local interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 namespace ActualSwitchedLocalInterface

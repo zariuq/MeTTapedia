@@ -1,5 +1,7 @@
-import Mathlib.Tactic.IntervalCases
-import Mettapedia.GSLT.LanguageDef.TypedFullSpineRecovery
+module
+
+public import Mathlib.Tactic.IntervalCases
+public import Mettapedia.GSLT.LanguageDef.TypedFullSpineRecovery
 
 /-!
 # Typed recovery at a full sorted occurrence spine
@@ -10,6 +12,9 @@ when each variable keeps its declared sort. This extends the identity-spine
 case and preserves the types of fresh and repeated stored assignments.
 Omitted local variables require a separate support argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -146,11 +151,11 @@ theorem capture?_fullSortedSpine_preserves_types
 
 namespace TwoSortPermutation
 
-private def leftSort : TypeExpr := .base "Left"
-private def rightSort : TypeExpr := .base "Right"
-private def localContext : List TypeExpr := [leftSort, rightSort]
-private def dependencyContext : List TypeExpr := [rightSort, leftSort]
-private def arguments : List Pattern := [.bvar 1, .bvar 0]
+def leftSort : TypeExpr := .base "Left"
+def rightSort : TypeExpr := .base "Right"
+def localContext : List TypeExpr := [leftSort, rightSort]
+def dependencyContext : List TypeExpr := [rightSort, leftSort]
+def arguments : List Pattern := [.bvar 1, .bvar 0]
 
 theorem spine_check : variableSpine? 2 arguments = some [1, 0] := by
   decide +kernel
@@ -203,7 +208,7 @@ end TwoSortPermutation
 
 namespace OmittedLocalBoundary
 
-private def selectedSort : TypeExpr := .base "Selected"
+def selectedSort : TypeExpr := .base "Selected"
 private def omittedSort : TypeExpr := .base "Omitted"
 
 /-- A selected local variable is recovered in the dependency context. -/

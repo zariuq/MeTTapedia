@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
-import Mettapedia.Languages.MeTTa.PeTTa.PureData
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+public import Mettapedia.Languages.MeTTa.PeTTa.PureData
 
 /-!
 # The evaluator's forms, for bridge proofs
@@ -9,6 +11,8 @@ conditions every library bridge repeats already discharged. `selected_case_retur
 selected branch as a hypothesis, so a proof reads the selection off by computation instead of
 writing the bindings out.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

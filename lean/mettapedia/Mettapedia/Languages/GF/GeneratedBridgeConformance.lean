@@ -1,8 +1,17 @@
-import GFCore.Check
-import Algorithms.GF.Generated.PaperAmbiguitySig
-import Mettapedia.Languages.GF.GFRealSyntaxBridge
-import Mettapedia.Languages.GF.ConformanceCertificate
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import GFCore.Check
+public import Algorithms.GF.Generated.PaperAmbiguitySig
+public import Mettapedia.Languages.GF.GFRealSyntaxBridge
+public meta import Mettapedia.Languages.GF.GFRealSyntaxBridge
+public import Mettapedia.Languages.GF.ConformanceCertificate
+public meta import Mettapedia.Languages.GF.ConformanceCertificate
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public meta import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public meta import GFCore.Check
+public meta import Algorithms.GF.Generated.PaperAmbiguitySig
+
+@[expose] public section
 
 /-!
 # GF Generated-Bridge Conformance
@@ -133,3 +142,5 @@ private def ensureBool (label : String) (b : Bool) : IO Unit :=
       paperSyntaxLang 1 useNManPattern)
 
 end Mettapedia.Languages.GF.GeneratedBridgeConformance
+
+end

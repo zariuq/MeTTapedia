@@ -1,11 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRControllerSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScalarEqualityExecution
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandLibrary
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRExecutionData
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRControllerSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRControllerSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScalarEqualityExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandLibrary
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRExecutionData
 
 /-! Ground CHR comparisons execute the literal controller source. Signed
 integer inputs are retained exactly, and every comparison preserves the
 complete target state. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

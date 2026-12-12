@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.StampedSnapshotsIndex
+module
+
+public import Mettapedia.Machines.Cursor.StampedSnapshotsIndex
 
 /-!
 # Historical-chain, bit-vector and incremental-load controls
@@ -8,6 +10,8 @@ independently unlink a row, clear its bit, or rebuild from current-live rows.
 The expectations retain identified tuples, so duplicate payloads cannot hide
 missing or repeated occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

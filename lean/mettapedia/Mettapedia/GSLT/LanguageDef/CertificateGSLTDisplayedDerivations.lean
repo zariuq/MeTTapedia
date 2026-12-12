@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
-import Mettapedia.TypeTheory.DisplayedPresheafComprehension
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+public import Mettapedia.TypeTheory.DisplayedPresheafComprehension
 
 /-!
 # Open derivations as contextual displayed evidence
@@ -10,6 +12,9 @@ that derivation. The goal label is unchanged, while the derivation and its
 premise occurrences are retained. This supplies a concrete displayed family
 over the category of syntactic proof contexts, not a Prime type former.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramCompiledObstruction
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquationsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramCompiledObstruction
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquationsControls
 
 /-!
 # Pattern `let` with capture sets
@@ -23,6 +25,8 @@ the body only through the captures.
   (`capture_shares`); the same body without the capture gets a fresh variable, and the caller's
   row is untouched (`uncaptured_fresh`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

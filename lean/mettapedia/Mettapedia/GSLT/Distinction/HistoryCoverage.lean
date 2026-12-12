@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.HistoryTwoSidedObserver
-import Mettapedia.GSLT.Distinction.LevelAccounts
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryTwoSidedObserver
+public import Mettapedia.GSLT.Distinction.LevelAccounts
 
 /-!
 # The history instance: whole-span, context and substitution coverage
@@ -57,6 +59,8 @@ decidable order of multisets, which carry `Classical.choice` through
 `List.perm_cons_erase`, `List.Perm.erase` and `List.Perm.diff`.  The generic
 lemmas on the largest reading (`best_add`, `best_map`) do not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

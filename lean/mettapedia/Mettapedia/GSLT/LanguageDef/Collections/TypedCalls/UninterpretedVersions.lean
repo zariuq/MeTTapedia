@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Polymorphic
-import Mettapedia.Logic.LP.UnificationRestriction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Polymorphic
+public import Mettapedia.Logic.LP.UnificationRestriction
 
 /-!
 # Uninterpreted versions from the analysis
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.AmbientQuotientSearchNu
+module
+
+public import Mettapedia.GSLT.Compilation.AmbientQuotientSearchNu
 
 /-! # Counting ambient reactions at canonical process classes
 
@@ -7,6 +9,9 @@ compares equation classes. All canonical successors, including a return to
 the source class, contribute one step. Paths here count reaction events;
 unfolding, moving scopes and equational read-back happen inside the step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.AmbientQuotientSearch
@@ -140,7 +145,7 @@ def list : Observation → Pattern → List Pattern
   | .context _ frame _,s => (AmbientCommForms.presentations (AmbientCommForms.canon (frame.hole.fill s))).flatMap
       Comm.commSuccessors
 
-private theorem lists (obs : Observation) {s : Pattern} (good : processes s) (fixed : AmbientCommForms.canon s = s) :
+theorem lists (obs : Observation) {s : Pattern} (good : processes s) (fixed : AmbientCommForms.canon s = s) :
     successors.list (label obs) s = some (list obs s) := by
   cases obs with
   | react => simp [successors,successorList,label,list,good,fixed,processes] at *

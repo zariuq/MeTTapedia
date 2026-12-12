@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedFixedPoints
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointDecision
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedFixedPoints
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointDecision
 
 /-!
 # Count-guarded native types of the hereditarily finite sets are decidable
@@ -18,6 +20,9 @@ singletons:
 The evaluation is exact (`evalCountedWith_iff`). Its bounds are doubly exponential, so it decides without being
 practical.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

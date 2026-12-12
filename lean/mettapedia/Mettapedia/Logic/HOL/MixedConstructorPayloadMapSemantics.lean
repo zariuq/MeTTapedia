@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.MixedConstructorPayloadMaps
-import Mettapedia.TypeTheory.FiniteConstructorMaps
+module
+
+public import Mettapedia.Logic.HOL.MixedConstructorPayloadMaps
+public import Mettapedia.TypeTheory.FiniteConstructorMaps
 
 /-!
 # The retained mixed-payload map denotes the general payload map
@@ -9,6 +11,8 @@ field. The theorem relates the actual HOL lambda program to the general
 constructor payload functor at every valuation. It is a denotation law, not
 a native C-refinement or source-parser adequacy theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

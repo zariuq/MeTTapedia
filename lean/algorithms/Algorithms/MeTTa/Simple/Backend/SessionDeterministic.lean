@@ -1,7 +1,12 @@
-import MeTTailCore
-import Algorithms.MeTTa.Simple.Backend.CompiledBundle
-import Algorithms.MeTTa.Simple.Semantics.DeterministicEval
-import Algorithms.MeTTa.Simple.Semantics.DeterministicStrategy
+module
+
+public import MeTTailCore
+public import Algorithms.MeTTa.Simple.Backend.CompiledBundle
+public import Algorithms.MeTTa.Simple.Semantics.DeterministicEval
+public import Algorithms.MeTTa.Simple.Semantics.DeterministicStrategy
+
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Backend.SessionDeterministic
 

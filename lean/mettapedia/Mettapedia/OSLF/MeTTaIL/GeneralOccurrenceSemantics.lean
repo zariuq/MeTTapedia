@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs
-import Mettapedia.OSLF.Framework.FiniteEquationCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs
+public import Mettapedia.OSLF.Framework.FiniteEquationCoverage
 
 /-!
 # Independently generated typed occurrence semantics
@@ -10,6 +12,9 @@ Their equation-saturated relation is a GSLT over the selected typed
 presentation. A retained conversion path justifies a source representative;
 it does not turn its equation instances into extra primitive events.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

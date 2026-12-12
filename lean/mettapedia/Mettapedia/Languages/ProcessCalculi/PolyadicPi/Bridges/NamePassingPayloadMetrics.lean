@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingPayloadRuntime
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContextMetric
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingPayloadRuntime
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContextMetric
 
 /-!
 # Client distances measured by actual payload executions
@@ -9,6 +11,9 @@ language, retaining each client's source origin. Its distance agrees with the
 source and authored-runtime distances. The context budget comparison keeps
 the proved scaling factor; it does not equate client weights with funding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

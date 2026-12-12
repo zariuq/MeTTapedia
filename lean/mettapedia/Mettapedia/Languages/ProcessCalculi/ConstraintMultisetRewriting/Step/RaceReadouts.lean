@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceRecords
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchClasses
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceRecords
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchClasses
 
 /-!
 # Readouts that respect identity: answers read up to classes
@@ -52,6 +54,8 @@ The race pair `P`, `Q` has equal class sets and equal class bags at every budget
 classifier, and equal answer classes, while it is neither bisimilar nor history-preserving
 bisimilar. Reading answers up to classes repairs identity, not branching.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScopeSupport
-import Mettapedia.OSLF.Syntax.ContextualRigidTerms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScopeSupport
+public import Mettapedia.OSLF.Syntax.ContextualRigidTerms
 
 /-!
 # Actual normalization of rigid reflexive selected-row equations
@@ -9,6 +11,8 @@ Terms from the original binding signature have no contextual holes, although
 they may contain object binders. Their repeated equations are retained in
 the semantic store and discharged by the actual rigid worklist at fuel one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

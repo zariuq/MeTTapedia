@@ -1,6 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionOperations
-import Mettapedia.Languages.VibeITP.Presentation.DerivedTermShape
-import Mettapedia.Languages.VibeITP.Spec.Execution
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionOperations
+public import Mettapedia.Languages.VibeITP.Presentation.DerivedTermShape
+public import Mettapedia.Languages.VibeITP.Spec.Execution
 
 /-!
 # Preservation of derivations as a theory grows
@@ -11,6 +13,9 @@ theory's hosting invariants supply structural profiles for known statements;
 they do not impose a word bound on free-variable arities.  Guarded execution
 also preserves the actual observation and its membership in the run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

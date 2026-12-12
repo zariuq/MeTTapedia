@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineScanExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineSearchExecution
-import Mettapedia.Languages.CHR.MachineReady
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineScanExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineSearchExecution
+public import Mettapedia.Languages.CHR.MachineReady
 
 /-! The CHR machine source executes as `Mettapedia.Languages.CHR.Machine`:
 one tick, a bounded run, and the package port. Over a table whose rule
 occurrences have heads, from a state whose scans and searches do, the
 literal source computes exactly the machine's tick and bounded run. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

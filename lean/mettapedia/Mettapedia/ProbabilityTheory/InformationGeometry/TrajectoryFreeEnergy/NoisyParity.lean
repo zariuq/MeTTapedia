@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Parity
+module
+
+public import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Parity
 
 /-!
 # Stationary higher-order histories with pairwise-independent coordinates
@@ -9,6 +11,8 @@ uniform. Every pair of the six input/output coordinates is independent,
 while the complete input and output histories are dependent at positive
 correlation. These facts do not require a Gaussian approximation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

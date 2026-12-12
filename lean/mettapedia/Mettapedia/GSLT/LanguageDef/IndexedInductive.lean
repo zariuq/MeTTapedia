@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Extension
-import Mettapedia.TypeTheory.IndexedPolynomialDescription
+module
+
+public import Mettapedia.GSLT.LanguageDef.Extension
+public import Mettapedia.TypeTheory.IndexedPolynomialDescription
 
 /-!
 # Admission of indexed constructor documents
@@ -16,6 +18,8 @@ Data-sort and index-expression interpretation is supplied by `Interface`;
 ordinary textual `.module` parsing and guest judgmental authority are separate
 interfaces, not inferred from this structural admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

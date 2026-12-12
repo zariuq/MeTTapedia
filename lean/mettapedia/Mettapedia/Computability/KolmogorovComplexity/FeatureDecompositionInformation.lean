@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureResidualSearch
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureResidualSearch
 
 /-!
 # Information in a shortest feature and its selected residual
@@ -7,6 +9,8 @@ The residual is produced by a shortest descriptive map. An effective search
 supplies a short competing map; an arbitrary residual witness is insufficient
 for this conclusion. All logarithmic bounds below have uniform constants.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

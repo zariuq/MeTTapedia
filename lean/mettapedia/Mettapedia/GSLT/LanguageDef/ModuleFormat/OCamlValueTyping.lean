@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodingTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodingTyping
 
 /-! All compact source values, including closure environments, inhabit the
 declared O0 value sort. No source evaluation or target receipt is used to
 justify this representation boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitutionModel
-import Mettapedia.TypeTheory.IndexedPolynomialFree
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitutionModel
+public import Mettapedia.TypeTheory.IndexedPolynomialFree
 
 /-!
 # Laws along a map from a substitution model
@@ -10,6 +12,9 @@ model into such evidence that commutes with both actions carries the model's
 laws to its image: acting on image evidence along image environments fixes it
 under the identity, composes, and passes beneath image rule nodes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Check
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Conversion
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Instantiation
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Check
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Conversion
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Instantiation
+-- kernel evaluation of numeral literals (Nat.ofDigitChars); later home: the natStr route
+-- (rename map row 4)
+import all Init.Data.Nat.ToString
 
 /-!
 # One table for the three operations and the check
@@ -37,6 +42,8 @@ Negative: a call does not run to two values (`RunsInCheckTable.unique`), and
 the lookup of five does not reach the run of the declaration at three
 (`oneTable_lookup_not_first`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

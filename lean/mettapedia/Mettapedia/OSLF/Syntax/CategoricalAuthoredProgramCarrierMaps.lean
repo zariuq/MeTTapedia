@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredRuleInterpretation
-import Mettapedia.OSLF.Syntax.CategoricalBindingInterpretationMaps
-import Mettapedia.OSLF.Syntax.CategoricalScopedEventBaseChange
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredRuleInterpretation
+public import Mettapedia.OSLF.Syntax.CategoricalBindingInterpretationMaps
+public import Mettapedia.OSLF.Syntax.CategoricalScopedEventBaseChange
 
 /-!
 # Binding interpretations with a common program carrier
@@ -12,6 +14,8 @@ sort commutes with its embedding into programs; it need not be injective.
 The contextual event-function transport required by conditional premises is
 independent additional operational data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

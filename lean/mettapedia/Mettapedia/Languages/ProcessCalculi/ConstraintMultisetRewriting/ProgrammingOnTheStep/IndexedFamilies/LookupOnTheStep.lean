@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.AppendOnTheStep
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsLookup
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.AppendOnTheStep
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsLookup
 
 /-!
 # Lookup by a finite index on the dependent step, and the frame with no index
@@ -16,6 +18,9 @@ In the package with vectors, finite types and their eliminators (`TowerVectorsMo
   point, so no closed call of lookup on the empty vector exists. Its positive twin: the frame
   `i : fin (succ zero)` has the closed point `fz` (`index_of_singleton`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

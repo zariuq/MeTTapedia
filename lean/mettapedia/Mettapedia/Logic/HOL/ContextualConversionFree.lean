@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+module
+
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
 
 /-!
 # Finite contextual beta evidence without extensionality
@@ -8,6 +10,8 @@ function extensionality, including under every logical constructor and binder.
 This qualifies finite supplied executions; it supplies no normalization
 algorithm or global termination theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

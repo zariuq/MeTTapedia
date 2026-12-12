@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldComparison
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseStateRefinement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldComparison
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseStateRefinement
 
 /-!
 # Actual clause compiler results realize the world observation comparison
@@ -9,6 +11,8 @@ All conditional observations and the exposed environment travel through
 that same frame. The concrete instance uses the independently constructed
 source update and the actual compiler target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

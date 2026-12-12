@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IsabellePureMetaCore
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.IsabellePureMetaCore
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
 
 /-!
 # Independent semantics and SemanticService authority for the selected Pure meta-core
@@ -14,6 +16,9 @@ relations.  Meta-universal quantification ranges over the carrier;
 meta-implication is ordinary implication.  De Bruijn lifting and substitution
 are proved to commute with interpretation, including beneath nested binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelHenkin
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelHenkin
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterface
 
 /-! # Refinement is relative to the declared solution morphisms
 
@@ -10,6 +12,8 @@ one and two; that point is not represented by either substitution. Even exact
 frame-relative refinement need not preserve such a model point. The free-model
 transfer theorem consequently needs its stated representation hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

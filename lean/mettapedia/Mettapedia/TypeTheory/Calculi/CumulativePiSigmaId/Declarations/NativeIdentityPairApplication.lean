@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorIdentityComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Constants
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorIdentityComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Constants
+
+@[expose] public section
 
 /-!
 # Typed applications of the checked native pair-congruence program
@@ -83,3 +87,5 @@ theorem apply_typed {n : Nat} {ambient : Tower.Ctx n}
 #print axioms apply_typed
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeIdentityPairApplication
+
+end

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Responsibility algebra for task-free expert expansion
@@ -26,6 +28,8 @@ prove that neural likelihoods are calibrated, that a Dirichlet-process
 approximation discovers a true task partition, or that expert expansion
 improves continual-learning efficacy.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

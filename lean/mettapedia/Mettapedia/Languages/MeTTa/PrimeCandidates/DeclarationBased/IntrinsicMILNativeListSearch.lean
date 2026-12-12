@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicMILNativeSearch
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.NativeRelationLifting
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicMILNativeSearch
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.NativeRelationLifting
 
 /-!
 # Exact native search through the strictly-positive List relator
@@ -15,6 +17,9 @@ evaluator.  Functional representation implies this capability, but finite
 nondeterministic evidence also lifts.  An infinite singleton head fibre gives
 the refusing boundary and remains meaningful relationally.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

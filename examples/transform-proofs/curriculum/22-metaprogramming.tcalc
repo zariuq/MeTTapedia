@@ -1,0 +1,3 @@
+; One declaration of the notation; the proof uses the expanded expression.
+(macro twice (plus-self))
+(prove twice-nine (= (twice 9) 18) expand)

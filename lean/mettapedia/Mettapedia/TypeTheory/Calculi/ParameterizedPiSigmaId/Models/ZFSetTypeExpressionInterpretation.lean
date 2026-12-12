@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
-import Mettapedia.SetTheory.ZFSet.OrderedPair
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
+public import Mettapedia.SetTheory.ZFSet.OrderedPair
 
 /-!
 # Structural set interpretation of scoped type expressions
@@ -16,6 +18,8 @@ evidence, not from guessing a domain from a trace code. Recognition is not
 typing or a semantic soundness certificate.
 In particular this function is not an interpretation of all accepted terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

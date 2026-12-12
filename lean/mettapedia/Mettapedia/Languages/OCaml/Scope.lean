@@ -1,10 +1,14 @@
-import Mettapedia.Languages.OCaml.Syntax
-import Mettapedia.Languages.OCaml.Primitives
+module
+
+public import Mettapedia.Languages.OCaml.Syntax
+public import Mettapedia.Languages.OCaml.Primitives
 
 /-! Formation checks for indexed code, independently of source parsing.
 References descend in the code arena. Recursion goes through environment
 bindings, not cyclic code arrays. This checks scope and data formation;
 OCaml typing and source-to-code correspondence are separate contracts. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

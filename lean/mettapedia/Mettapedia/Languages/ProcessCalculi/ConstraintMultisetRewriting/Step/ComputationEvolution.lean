@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationCompleteness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationCompleteness
 
 /-!
 # Scoped licenses for extending computation rules
@@ -9,6 +11,9 @@ the result, and head equality may not introduce a new step there. A syntactic
 constant-support condition derives that root obligation for fresh-name rules.
 The new package's qualification remains a separate required certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

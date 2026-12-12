@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Submitted service calls followed by effectful continuations
@@ -19,6 +21,8 @@ steps, not three arbitrary machine microsteps.
 This is a typed protocol. It does not claim a parser or a decoder for raw
 external requests or proof bytes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

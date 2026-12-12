@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ContextualConstructorAdmission
-import Mettapedia.Logic.HOL.FiniteConstructorGuards
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+module
+
+public import Mettapedia.Logic.HOL.ContextualConstructorAdmission
+public import Mettapedia.Logic.HOL.FiniteConstructorGuards
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
 
 /-!
 # Interpretation of generated constructor admission
@@ -9,6 +11,9 @@ The actual abstracted HOL program denotes the original shape condition and
 padding outside the original activity predicate. General Henkin domains and
 typed equality remain explicit; full domains yield ambient child equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

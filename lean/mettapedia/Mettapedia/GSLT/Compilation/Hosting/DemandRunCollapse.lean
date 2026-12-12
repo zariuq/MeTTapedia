@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.EquationRules
-import Mettapedia.GSLT.Compilation.Hosting.Measures
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.EquationRules
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
 
 /-!
 # The demand run, measured: what holding the whole term in one row costs
@@ -61,6 +63,9 @@ another row takes (`completes_takes`), so the hosting completes no two moves in 
 two commits are admitted (`commit_admitted`, `Controls.two_commits_clash`), and the step has a transport
 (`identityTransport`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1024,7 +1029,7 @@ theorem runProgram_shape {r : SRule} (member : r ∈ runProgram R program moves)
     (r.body.take = [] ∧ ∃ made : Tm, r.body.produce = [made] ∧ ∀ θ : ℕ → Expr, isCurrent (inst θ made) = false) ∨
       (r.body.take = [currentRow (.var 0)] ∧
         ∃ relation ∈ moves, r.body.read = [answerRow relation (.var 0) (.var 1)]) := by
-  obtain ⟨ρ, inRules, points, -, -, rfl⟩ := member
+  obtain ⟨ρ, inRules, points, -, -, rfl⟩ := RuleSyntax.ComputedConditions.mem_specialized.mp member
   rcases runRules_shape inRules with ⟨read, made, conditions, rfl, shape⟩ | ⟨relation, inMoves, rfl⟩
   · exact .inl ⟨rfl, made, rfl, fun θ => (shape θ).1⟩
   · exact .inr ⟨rfl, relation, inMoves, rfl⟩

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeAssayReceipts
-import Mettapedia.GSLT.Causality.ProbeAssayRounds
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeAssayReceipts
+public import Mettapedia.GSLT.Causality.ProbeAssayRounds
 
 /-!
 # Paid probe rounds for arbitrary generated scopes on intrinsic rho names
@@ -10,6 +12,9 @@ linear receiver protocol. Every response of a supplied occurrence path has
 the offered name and requester, and receives a constructed dependent scope
 receipt. Delivery and inspection prices remain declared schedules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

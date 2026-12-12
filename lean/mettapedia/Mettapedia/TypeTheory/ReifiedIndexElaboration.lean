@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.HypercubeBubbles
-import Mettapedia.GSLT.Dedukti.PureTypeSystemChecker
-import Mettapedia.TypeTheory.ContextualCodeObserverFactorization
-import Mettapedia.TypeTheory.TarskiCodeFamilyObserverFactorization
+module
+
+public import Mettapedia.TypeTheory.HypercubeBubbles
+public import Mettapedia.GSLT.Dedukti.PureTypeSystemChecker
+public import Mettapedia.TypeTheory.ContextualCodeObserverFactorization
+public import Mettapedia.TypeTheory.TarskiCodeFamilyObserverFactorization
 
 /-!
 # Direct and reified index formation in the lambda cube
@@ -26,6 +28,9 @@ The executable controls compare the actual terms with the existing sound PTS
 checker.  Their fuel thresholds and syntax-node counts are measurements of
 this reference checker and representation, not universal complexity bounds.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.HypersetHenkinInterpretation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CodedFamilyCwf
+module
+
+public import Mettapedia.Logic.HOL.Embedding.HypersetHenkinInterpretation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CodedFamilyCwf
 
 /-!
 # Full HOL interpretation in well-founded codes of hypersets
@@ -15,6 +17,9 @@ classical host dependency. A supplied closed universe containing `carrierCode`
 bounds this entire interpretation; existence or inaccessibility of that bound
 is not inferred from the presence of this one fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

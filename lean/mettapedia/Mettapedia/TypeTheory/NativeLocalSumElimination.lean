@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NativeLocalTypeOperations
-import Mettapedia.TypeTheory.ContextualSumComprehension
+module
+
+public import Mettapedia.TypeTheory.NativeLocalTypeOperations
+public import Mettapedia.TypeTheory.ContextualSumComprehension
 
 /-!
 # Full motives for native local dependent pairs
@@ -9,6 +11,9 @@ substitution interface. Its comprehension comparison supplies elimination
 for motives over the complete pair context, including both components.
 The comparison and elimination are derived from those local term laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

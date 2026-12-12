@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.HiddenMarkovModels.ControlledFiniteHiddenMarkovObservedInference
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.ControlledSolomonoffBridge
+module
+
+public import Mettapedia.ProbabilityTheory.HiddenMarkovModels.ControlledFiniteHiddenMarkovObservedInference
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.ControlledSolomonoffBridge
 
 /-!
 # Controlled Finite HMM → Controlled Universal Prediction Bridge
@@ -15,6 +17,8 @@ Positive example:
 Negative example:
 * this bridge still does not define a controlled Solomonoff universal mixture.
 -/
+
+@[expose] public section
 
 noncomputable section
 

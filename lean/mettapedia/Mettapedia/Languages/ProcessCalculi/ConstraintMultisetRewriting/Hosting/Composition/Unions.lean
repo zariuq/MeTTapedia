@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Readback
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Readback
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Controls
 
 /-!
 # When a program keeps its answers in a union
@@ -32,6 +34,9 @@ an equation that matches a call of the other program gives that call another ans
 separation fails at the start (`Controls.not_separate`), `P0` answers `(g)` (`Controls.p0_only_g`) and
 the union answers `d` (`Controls.union_answers_only_d`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

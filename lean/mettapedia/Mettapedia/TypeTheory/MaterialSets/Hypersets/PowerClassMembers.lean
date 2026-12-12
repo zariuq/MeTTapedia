@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyDescent
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
-import Mathlib.Logic.Small.Defs
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyDescent
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
+public import Mathlib.Logic.Small.Defs
 
 /-!
 # Small material-member carriers without occurrence selection
@@ -18,13 +20,15 @@ hyperset has small members propositionally; a uniform chosen graph carrier
 for a family remains separate presentation data.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.MaterialSets.Hypersets
 
 universe u
 
-private def piBaseEquiv {α β : Type*} (base : α ≃ β) (family : β → Sort*) :
+def piBaseEquiv {α β : Type*} (base : α ≃ β) (family : β → Sort*) :
     (∀ a, family (base a)) ≃ (∀ b, family b) where
   toFun term b := cast (congrArg family (base.apply_symm_apply b)) (term (base.symm b))
   invFun term a := term (base a)
@@ -40,7 +44,7 @@ private theorem piBaseEquiv_apply {α β : Type*} (base : α ≃ β) (family : �
     piBaseEquiv base family term (base a) = term a :=
   eq_of_heq ((cast_heq _ _).trans (congr_arg_heq term (base.symm_apply_apply a)))
 
-private def sectionCongr {α β : Type*} {family : α → Sort*} {observed : β → Sort*}
+def sectionCongr {α β : Type*} {family : α → Sort*} {observed : β → Sort*}
     (base : α ≃ β) (fibres : ∀ a, family a ≃ observed (base a)) :
     (∀ a, family a) ≃ (∀ b, observed b) :=
   (Equiv.piCongrRight fibres).trans (piBaseEquiv base observed)
@@ -51,7 +55,7 @@ private theorem sectionCongr_apply {α β : Type*} {family : α → Sort*} {obse
     sectionCongr base fibres term (base a) = fibres a (term a) :=
   piBaseEquiv_apply base observed (fun a => fibres a (term a)) a
 
-private def sigmaBaseEquiv {α β : Type*} (base : α ≃ β) (family : β → Type*) :
+def sigmaBaseEquiv {α β : Type*} (base : α ≃ β) (family : β → Type*) :
     (Σ a, family (base a)) ≃ (Σ b, family b) where
   toFun value := ⟨base value.1, value.2⟩
   invFun value :=
@@ -59,14 +63,14 @@ private def sigmaBaseEquiv {α β : Type*} (base : α ≃ β) (family : β → T
   left_inv value := Sigma.ext (base.symm_apply_apply value.1) (cast_heq _ _)
   right_inv value := Sigma.ext (base.apply_symm_apply value.1) (cast_heq _ _)
 
-private def sigmaFibreEquiv {α : Type*} {first second : α → Type*}
+def sigmaFibreEquiv {α : Type*} {first second : α → Type*}
     (fibres : ∀ a, first a ≃ second a) : Sigma first ≃ Sigma second where
   toFun value := ⟨value.1, fibres value.1 value.2⟩
   invFun value := ⟨value.1, (fibres value.1).symm value.2⟩
   left_inv value := congrArg (Sigma.mk value.1) ((fibres value.1).symm_apply_apply value.2)
   right_inv value := congrArg (Sigma.mk value.1) ((fibres value.1).apply_symm_apply value.2)
 
-private def sumCongr {α β : Type*} {family : α → Type*} {observed : β → Type*}
+def sumCongr {α β : Type*} {family : α → Type*} {observed : β → Type*}
     (base : α ≃ β) (fibres : ∀ a, family a ≃ observed (base a)) :
     Sigma family ≃ Sigma observed :=
   (sigmaFibreEquiv fibres).trans (sigmaBaseEquiv base observed)

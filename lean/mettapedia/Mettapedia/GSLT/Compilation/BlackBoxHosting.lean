@@ -1,6 +1,8 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.GSLT.Compilation.ContextualReferenceOnTheStep
-import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.GSLT.Compilation.ContextualReferenceOnTheStep
+public import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
 
 /-!
 # Hosting through a black box
@@ -23,6 +25,9 @@ defect at the level of programs: the uniform compiler maps a union of rule lists
 to the concatenation of the compiled programs (`compile_union`), and its
 conditions ask only the relations the presentation itself declares.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

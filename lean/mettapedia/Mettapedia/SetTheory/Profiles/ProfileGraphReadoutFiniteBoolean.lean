@@ -1,4 +1,8 @@
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteFoundation
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteFoundation
+
+@[expose] public section
 
 /-!
 # Boolean-table correspondence for finite graph algorithms
@@ -116,3 +120,5 @@ theorem eligible_material_domain (parent : δ) :
 end Foundation
 
 end Mettapedia.SetTheory.Profiles.ProfileGraphReadout.FiniteBoolean
+
+end

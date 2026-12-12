@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderRules
-import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
-import Mettapedia.Languages.MM0.Kernel.SymbolSupport
-import Mettapedia.Languages.MM0.Kernel.DependencyFreeTerms
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderRules
+public import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+public import Mettapedia.Languages.MM0.Kernel.SymbolSupport
+public import Mettapedia.Languages.MM0.Kernel.DependencyFreeTerms
 
 /-!
 # Sequential admission of compiled first-order modules
@@ -20,6 +22,9 @@ The chronological theory stores the same declarations as the compiler, in
 the kernel's actual insertion order. Their signatures agree; no
 preconstructed table is assumed to be admitted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Formation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Formation
 
 /-!
 # Dependent pairs in the consistency model
@@ -14,6 +16,8 @@ From these: validity of pairing and of the projections, their congruences, β
 for both projections and η. The β-rules hold by weak-head expansion alone, so
 each needs only the validity of the component it returns.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

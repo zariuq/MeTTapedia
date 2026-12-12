@@ -1,15 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Shifts
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Store
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Build
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Operations
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Names
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Matching
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Examples
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedSteps
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Reflection
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.ValuesAndSpaces
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Calculus
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Shifts
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Store
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Build
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Operations
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Names
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Matching
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Examples
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedSteps
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Reflection
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.ValuesAndSpaces
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Calculus
 
 /-!
 # Guarded multiset rewriting with contextual matching
@@ -43,3 +45,5 @@ produces; data stays data, and only `eval` runs stored code.
 * `GuardedMultisetRewriting.Calculus`: the calculus assembled, processes with rights, formation, and the derived
   forms with their owners.
 -/
+
+@[expose] public section

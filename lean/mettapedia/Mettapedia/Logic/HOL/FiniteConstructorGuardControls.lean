@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
-import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
+public import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
 
 /-!
 # Positive and separating controls for constructor-image predicates
@@ -8,6 +10,8 @@ The generated predicate accepts an encoded Boolean tuple, distinguishes its
 constructor occurrence, and refuses a well-typed payload outside the image.
 An empty constructor signature produces the false predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

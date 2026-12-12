@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactABERMRouteCore
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABERMRouteCore
 
 /-!
 # Shared exact `(a,b)` decision-list ERM target consequences
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedExactABERMRouteCore
 This module packages target data, compression targets, surface-card bounds, and
 non-surjectivity consequences for the shared decision-list ERM family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

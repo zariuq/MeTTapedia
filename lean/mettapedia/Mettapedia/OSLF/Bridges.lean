@@ -1,9 +1,13 @@
-import Mettapedia.OSLF.Bridges.CategoryTheory
-import Mettapedia.OSLF.Bridges.Foundation
-import Mettapedia.OSLF.Bridges.TypeTheory.AuthoredIndexedVector
+module
+
+public import Mettapedia.OSLF.Bridges.CategoryTheory
+public import Mettapedia.OSLF.Bridges.Foundation
+public import Mettapedia.OSLF.Bridges.TypeTheory.AuthoredIndexedVector
 
 /-!
 # OSLF Bridges
 
 Bridges connecting OSLF semantics to external formal libraries.
 -/
+
+@[expose] public section

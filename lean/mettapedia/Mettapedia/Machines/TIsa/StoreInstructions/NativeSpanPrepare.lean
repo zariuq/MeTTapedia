@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaDispatch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeChildPair
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaDispatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeChildPair
 
 /-!
 # Loading the two spans selected by the solver
@@ -10,6 +12,9 @@ refuse before loading the starts or creating child addresses.
 Equal counts leave the common width and both span bases ready
 for the separately checked child-pair reader.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

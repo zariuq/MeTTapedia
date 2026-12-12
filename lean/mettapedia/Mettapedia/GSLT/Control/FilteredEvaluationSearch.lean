@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.OperationalColimitStageFactorization
-import Mettapedia.GSLT.Control.RecursiveEvaluationSearch
-import Mathlib.CategoryTheory.Functor.OfSequence
+module
+
+public import Mettapedia.GSLT.Core.OperationalColimitStageFactorization
+public import Mettapedia.GSLT.Control.RecursiveEvaluationSearch
+public import Mathlib.CategoryTheory.Functor.OfSequence
 
 /-! # Searching a filtered sequence of evaluation theories
 
@@ -9,6 +11,9 @@ stages. Transport both representatives to each accessible common stage and
 try finite stage budgets in diagonal order. A successful old probe remains
 among the probes tried later. The quotient carrier needs no equality oracle.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.FilteredEvaluationSearch
 open _root_.CategoryTheory IndexedOperational IndexedOperational.OperationalColimits

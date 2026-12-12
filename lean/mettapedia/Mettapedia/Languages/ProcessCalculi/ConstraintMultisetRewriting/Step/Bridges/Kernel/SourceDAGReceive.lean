@@ -1,11 +1,16 @@
-import Mettapedia.Languages.HOLLight.NumberedReplay
-import Mettapedia.Languages.HOLLight.RecordedSourceImport
-import Mettapedia.Languages.HOLLight.ExportReceiptHistory
-import Mettapedia.Languages.HOLLight.SourceProfileModels
+module
+
+public import Mettapedia.Languages.HOLLight.NumberedReplay
+public import Mettapedia.Languages.HOLLight.RecordedSourceImport
+public import Mettapedia.Languages.HOLLight.ExportReceiptHistory
+public import Mettapedia.Languages.HOLLight.SourceProfileModels
 
 /-! Numbered source syntax through the existing registered checker, under the
 fixed standard policy. The adapter retains the actual replay equation after
 every accepted event. Syntax parsing grants no theorem authority. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

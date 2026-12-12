@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalFibre
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelDerivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalFibre
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelDerivation
 
 /-!
 # Controls for the rational-tree fibre
@@ -26,6 +28,8 @@ Over a signature with two constants, unary `f`, `g` and binary `arrow`, and vari
 * **Sharing**: `arrow(a, a)` with `a` shared and with two copies of `a` are the same tree
   (`arrow_sharing_unobservable`): sharing is invisible for data trees.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

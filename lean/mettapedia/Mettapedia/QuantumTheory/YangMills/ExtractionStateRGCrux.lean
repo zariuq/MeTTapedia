@@ -1,5 +1,7 @@
-import Mettapedia.QuantumTheory.YangMills.ExtractionStateRouteCollapse
-import Mettapedia.QuantumTheory.YangMills.RGCrux
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ExtractionStateRouteCollapse
+public import Mettapedia.QuantumTheory.YangMills.RGCrux
 
 /-!
 # Yang-Mills Extraction-State Route Crux
@@ -14,6 +16,8 @@ advertised same-constant contraction at cutoff `14`, then on the manuscript's
 odd-vanishing coefficient surface the `dmax = 15` version is not a new route.
 It collapses to the already-blocked `dmax = 14` gap route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

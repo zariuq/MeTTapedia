@@ -1,6 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.SpatialSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.SpatialSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.SpatialSource
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+public meta import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
 
 /-! # The MeTTa spatial evaluator computes the shared strategy -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

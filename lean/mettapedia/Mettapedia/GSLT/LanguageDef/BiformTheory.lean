@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
 
-import Mathlib.CategoryTheory.Functor.FullyFaithful
-import Mathlib.CategoryTheory.Products.Basic
-import Mettapedia.GSLT.Core.ProofRelevantTranslationCategory
-import Mettapedia.GSLT.LanguageDef.ClosedTheorySemanticTarget
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+
+public import Mathlib.CategoryTheory.Functor.FullyFaithful
+public import Mathlib.CategoryTheory.Products.Basic
+public import Mettapedia.GSLT.Core.ProofRelevantTranslationCategory
+public import Mettapedia.GSLT.LanguageDef.ClosedTheorySemanticTarget
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 /-!

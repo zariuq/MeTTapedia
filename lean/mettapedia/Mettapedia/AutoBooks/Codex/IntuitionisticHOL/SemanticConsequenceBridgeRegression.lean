@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SemanticConsequenceBridge
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SemanticConsequenceBridge
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL.SemanticConsequenceBridgeRegression
 

@@ -1,5 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
-import Mathlib.Order.Heyting.Regular
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
+public import Mathlib.Order.Heyting.Regular
 
 /-!
 # Double negation on evidence: the four corners
@@ -64,6 +67,8 @@ the Catuskoti*, Comparative Philosophy 1(2) (2010); T. Onishi, *The catuṣkoṭ
 bilattice*, Prospectus 17 (2014); Th. Stcherbatsky, *Buddhist Logic*, vol. 1 (1932),
 pp. 320–324, for Dignāga's table and its numbering.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -295,7 +300,8 @@ inductive Occurrence
   | all
   | none
   | some
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.PLN.RuleFamilies.QuantaleSemantics.DoubleNegationCorners.Occurrence
 
 /-- The reason occurs in at least one instance of the class. -/
 def Occurrence.present : Occurrence → Bool
@@ -309,7 +315,8 @@ inductive WheelVerdict
   | tooWide
   | tooNarrow
   | uncertain
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.PLN.RuleFamilies.QuantaleSemantics.DoubleNegationCorners.WheelVerdict
 
 /-- **Dignāga's table**, indexed by presence among similar and among dissimilar
 instances.  The comments give Stcherbatsky's numbering of the nine positions. -/

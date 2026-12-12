@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Erlang.MachineClauses
+module
+
+public import Mettapedia.Languages.Erlang.MachineClauses
 
 /-!
 # The application of a primitive as dispatch groups
@@ -13,6 +15,9 @@ identity profile is required. It is two levels of dispatch:
   (`ErBooleanView`, `boolean?`). An operator applied outside its domain falls to its own default, its fault:
   `badarith` for arithmetic, `badarg` otherwise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

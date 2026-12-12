@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Escape
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Escape
 
 /-!
 # Irrelevance
@@ -21,6 +23,8 @@ reducible type is `packOf`, defined without reference to any derivation, so
 packs can be named for the parts of a type before its derivation exists, such
 as the closed field types of an inductive type in a new context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReplayWitnesses
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationScalarReduction
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTerminalReadout
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceClassGuardReduction
-import Mettapedia.Logic.LP.TotalUnificationStructural
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RenameTypeVarsStructural
-import Mettapedia.Tools.KernelReducibleCopies
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReplayWitnesses
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationScalarReduction
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTerminalReadout
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceClassGuardReduction
+public import Mettapedia.Logic.LP.TotalUnificationStructural
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RenameTypeVarsStructural
+public import Mettapedia.Tools.KernelReducibleCopies
+
+@[expose] public section
 
 /-!
 # Kernel-checked finite runs of the actual scoped typed machine
@@ -48,22 +52,22 @@ initialize registerTraceClass `Meta.Tactic.pettaReplay
 
 meta section
 
-private def checkedOptions (options : Options) : Options :=
+def checkedOptions (options : Options) : Options :=
   debug.skipKernelTC.set (Elab.async.set options false) false
 
 /-- The equations `@structural = @wellFounded` used to evaluate the machine in the kernel. -/
-private def structuralEquations : Array Name :=
+def structuralEquations : Array Name :=
   #[``Mettapedia.Logic.LP.unifyTotalStructural_eq,
     ``Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement.renameTypeVarsStructural_eq]
 
-private def requireSafe (type value : Expr) : TermElabM Unit := do
+def requireSafe (type value : Expr) : TermElabM Unit := do
   let environment ← getEnv
   if type.hasSorry || value.hasSorry || type.hasMVar || value.hasMVar || type.hasFVar || value.hasFVar then
     throwError "Replay certificates must be closed and contain no admitted proof"
   if environment.hasUnsafe type || environment.hasUnsafe value then
     throwError "Replay certificates cannot depend on unsafe declarations"
 
-private def closeProof (type proof : Expr) : TermElabM Expr := do
+def closeProof (type proof : Expr) : TermElabM Expr := do
   let proof ← instantiateMVars proof
   let type ← instantiateMVars type
   requireSafe type proof
@@ -73,11 +77,11 @@ private def closeProof (type proof : Expr) : TermElabM Expr := do
   unless extra.isEmpty do throwError "Replay certificate uses unsupported axioms: {extra.toList}"
   return mkConst name
 
-private def closeCertificate (proof : Expr) : TermElabM Expr := do
+def closeCertificate (proof : Expr) : TermElabM Expr := do
   let proof ← instantiateMVars proof
   closeProof (← inferType proof) proof
 
-private def quoteData (type value : Expr) (compile : Bool := true) : TermElabM Expr := do
+def quoteData (type value : Expr) (compile : Bool := true) : TermElabM Expr := do
   requireSafe type value
   let name ← mkAuxDeclName `_typedReplayData
   let declaration := .defnDecl {
@@ -89,7 +93,7 @@ private def quoteData (type value : Expr) (compile : Bool := true) : TermElabM E
 
 /-- Check `statement : left = right` by kernel reduction on the reducible copies,
 then transport it back to the machine's own definitions. -/
-private def proveStep (copies : IO.Ref CopyCache) (statement : Expr) (label : MessageData) :
+def proveStep (copies : IO.Ref CopyCache) (statement : Expr) (label : MessageData) :
     TermElabM Expr := do
   requireSafe (mkSort .zero) statement
   let ((copied, transport), cache) ← CopyM.run' structuralEquations (copyTerm statement) (← copies.get)
@@ -101,28 +105,28 @@ private def proveStep (copies : IO.Ref CopyCache) (statement : Expr) (label : Me
       throwError "The kernel refused the proposed {label}:{indentD failure.toMessageData}"
   closeProof statement (← mkEqMP transport (mkConst reduced))
 
-private def addProof (name : Name) (proof : Expr) : TermElabM Unit := do
+def addProof (name : Name) (proof : Expr) : TermElabM Unit := do
   let proof ← instantiateMVars proof
   let type ← inferType proof
   requireSafe type proof
   withOptions checkedOptions <| addDecl <| .thmDecl {name, levelParams := [], type, value := proof}
 
-private def parameterTypes : Array Expr :=
+def parameterTypes : Array Expr :=
   #[stateType, toTypeExpr EagerDFS.Destination.CollectedAnswer, stateType, toTypeExpr Request]
 
-private def transitionType : Expr := mkAppN (mkConst ``Transition) parameterTypes
+def transitionType : Expr := mkAppN (mkConst ``Transition) parameterTypes
 
-private def outcomeType : Expr := mkApp3 (mkConst ``Outcome) stateType stateType (toTypeExpr Request)
+def outcomeType : Expr := mkApp3 (mkConst ``Outcome) stateType stateType (toTypeExpr Request)
 
-private def replyType : Expr := mkApp2 (mkConst ``Prod [0, 0])
+def replyType : Expr := mkApp2 (mkConst ``Prod [0, 0])
   (mkApp (mkConst ``List [0]) (toTypeExpr EagerDFS.Destination.CollectedAnswer)) outcomeType
 
-private def sourceStep (machine state : Expr) : TermElabM Expr := mkAppM ``Machine.step #[machine, state]
+def sourceStep (machine state : Expr) : TermElabM Expr := mkAppM ``Machine.step #[machine, state]
 
-private def runEquation (name : Name) (machine fuel step : Expr) : TermElabM Expr :=
+def runEquation (name : Name) (machine fuel step : Expr) : TermElabM Expr :=
   mkAppOptM name #[none, none, none, none, some machine, some fuel, none, none, some step]
 
-private def replay (name : Name) (machineStx fuelStx initialStx : TSyntax `term) : CommandElabM Unit := do
+def replay (name : Name) (machineStx fuelStx initialStx : TSyntax `term) : CommandElabM Unit := do
   liftTermElabM do
     let machineType := mkAppN (mkConst ``Machine) parameterTypes
     let machine ← elabTermEnsuringType machineStx machineType
@@ -249,3 +253,5 @@ elab "kernel_petta_run " name:ident " using " machine:term:max " for " fuel:term
 end
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
+
+end

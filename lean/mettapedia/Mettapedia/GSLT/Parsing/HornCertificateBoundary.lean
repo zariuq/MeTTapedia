@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornCertificateGSLT
-import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
+module
+
+public import Mettapedia.GSLT.Parsing.HornCertificateGSLT
+public import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
 
 /-!
 # Detecting unseeded relations in rule-only execution
@@ -14,6 +16,9 @@ The check is only a sufficient test for nonderivability. Failure of the check
 does not establish derivability. It neither adds primitive evaluation nor
 changes the authored program or its rule-occurrence inventory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -215,7 +220,7 @@ theorem unseeded_of_source_check {sources : List Source} {program : Program}
       rw [quoted_rule_blocked (quoteRule?_of_elaborateRewrite? rowElaborated)] at rowChecked
       exact rowChecked
 
-private def cycleProgram : Program :=
+def cycleProgram : Program :=
   [⟨"left-to-right", ⟨"left", .nil⟩, [⟨"right", .nil⟩]⟩,
    ⟨"right-to-left", ⟨"right", .nil⟩, [⟨"left", .nil⟩]⟩]
 
@@ -227,7 +232,7 @@ theorem mutual_recursion_has_no_finite_proof (fuel : Nat) :
   ((checkUnseeded_iff _ _).mp mutual_recursion_without_seed_is_detected).not_derivable
     fuel _ (by simp)
 
-private def seed : Rule := ⟨"right-fact", ⟨"right", .nil⟩, []⟩
+def seed : Rule := ⟨"right-fact", ⟨"right", .nil⟩, []⟩
 
 theorem adding_a_real_seed_invalidates_the_obstruction :
     checkUnseeded (cycleProgram ++ [seed]) ["left", "right"] = false := by decide

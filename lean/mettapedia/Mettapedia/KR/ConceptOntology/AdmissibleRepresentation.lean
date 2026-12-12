@@ -1,6 +1,8 @@
-import Mettapedia.Enactive.Razor
-import Mettapedia.GSLT.Scope.UpdateSquares
-import Mettapedia.KR.ConceptOntology.StochasticCompressionLoss
+module
+
+public import Mettapedia.Enactive.Razor
+public import Mettapedia.GSLT.Scope.UpdateSquares
+public import Mettapedia.KR.ConceptOntology.StochasticCompressionLoss
 
 /-!
 # Admissible concept representations
@@ -14,6 +16,8 @@ candidate the support condition rejects.
 The coarse candidate agrees with the formed concept query on its fibres, and
 its hidden-bit loss is the existing declared-measure estimate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology.AdmissibleRepresentation
 

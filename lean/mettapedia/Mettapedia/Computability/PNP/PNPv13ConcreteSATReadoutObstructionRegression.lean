@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13ConcreteSATReadoutObstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13ConcreteSATReadoutObstruction
 
 /-!
 # Regression checks for the concrete v13 CNF readout obstruction
@@ -8,6 +10,8 @@ CNF can have multiple satisfying assignments with different message readouts,
 so selected-witness correctness does not imply correctness for arbitrary
 SAT-search output.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13ConcreteSATReadoutObstructionRegression
 

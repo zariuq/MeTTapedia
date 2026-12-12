@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.ConversionExecution
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ConversionExecution
 
 /-! # Conversion by actual stored definitions, with result typing checked -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -76,7 +81,7 @@ theorem unfold_witness_computes (table : SignatureTable) (definitions : Definiti
       (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) .nil))))))) ?_
   · exact Evaluates.call (by simp [Special]) (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) .nil))
       (unfolding_reused _ (by
-        simp only [unfoldingProgram, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies,
+        simp only [unfoldingProgram, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies_eq_sort,
           encodeNaturals, Finset.sort_empty]
         decide) _ _ (declaration_reused table symbol))
   · cases found : signatureOf table symbol with
@@ -92,7 +97,7 @@ theorem unfold_witness_computes (table : SignatureTable) (definitions : Definiti
         · exact Evaluates.call (by simp [Special]) (.cons (.variable (by rfl)) (.cons (.variable (by rfl))
             (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) .nil))))))
             (unfolding_reused _ (by
-              simp only [unfoldingProgram, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies,
+              simp only [unfoldingProgram, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies_eq_sort,
                 encodeNaturals, Finset.sort_empty]
               decide) _ _ (unfolding_computes table definitions context symbol arguments images))
         · rw [ConvWitness.conversion?, found]

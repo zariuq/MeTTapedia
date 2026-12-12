@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.ProbeDynamics
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.ProbeDynamics
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
 
 /-!
 # The probe extended with choice
@@ -26,6 +28,9 @@ What the extension changes, and what it does not:
 * Its static equivalence is still quotation and dropping alone, so its
   contexts have a linear size (`choiceLinearSize`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

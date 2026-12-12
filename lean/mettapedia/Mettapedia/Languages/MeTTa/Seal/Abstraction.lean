@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.Seal.Observation
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.Languages.MeTTa.Seal.Observation
+public import Mathlib.Data.List.Dedup
 
 /-!
 # Representation independence for sealed modules
@@ -34,6 +36,8 @@ Simplification of the model: a request `(op a₁ … aₙ)` is read as its data
 arguments and its sealed arguments, each in order; the interleaving of the two
 kinds is not observed by the operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

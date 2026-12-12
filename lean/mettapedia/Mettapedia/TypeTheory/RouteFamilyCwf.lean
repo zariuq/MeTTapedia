@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
 
 /-!
 # The CwF of route-indexed families
@@ -19,6 +21,8 @@ The construction is a split displayed reflexive-graph semantics.  It does
 not assume transitivity of routes and therefore does not silently replace the
 declared route relation by its reflexive-transitive closure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

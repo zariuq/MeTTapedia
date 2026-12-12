@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativeClosedSubstitution
-import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChange
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeClosedSubstitution
+public import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChange
 
 /-!
 # Quantifier substitution for the actual native context extension
@@ -10,6 +12,9 @@ actual native extension-substitution arrow, whose previously checked total
 comparison proves this square is a pullback. Image types use the same
 weakening and substitution square.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintPresentation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintPresentation
 
 /-!
 # Constraint models through actual branch unification
@@ -7,6 +9,9 @@ The source model is the existing destination equation judgment. The runtime
 side uses the actual solved substitution, including first-match lookup.
 These laws relate all source models, not just one chosen answer valuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

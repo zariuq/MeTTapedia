@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactZABFeatureFamilies
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureFamilies
 
 /-!
 # P vs NP grassroots: shared exact ZAB target data
@@ -7,6 +9,8 @@ This module collects the route target-data structures for the shared-basis
 `(zfeat(z), a, b)` route.  The affine-feature, sparse-threshold, and
 decision-list consequence modules build on these data records.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

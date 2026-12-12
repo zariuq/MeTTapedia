@@ -1,12 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Independent
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.EveryControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Independent
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.EveryControls
 
 /-!
 # A bag of ground matches is one match of the tensor of their rules
 
 At the one frame, **the tensor of a list of rules** (`tensorOf`) puts their bodies side by side: the take
 patterns of all, then their read patterns, tells, checks, made rows and collect patterns. **The tensor
-closure of a program** (`tensors`) holds the tensor of every list of its rules.
+closure of a program** (`tensors`) holds the tensor of the rules at every list of its sites.
 
 For a bag of matches of rules with fixed terms, **the tensor firing** (`tensorFiring`) fires the tensor of
 the members' rules with the bag's joint selection and the members' seen sets.
@@ -24,6 +26,8 @@ tensors, and every finite tensor (a finite program cannot list them: `Representa
 for "every copy at once"). `every`, `unique` and maximal bags add to this an absence of a further match,
 which no tensor says (`Collect`, `Unique.Neighbour`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,9 +63,10 @@ def tensorOf (rs : List (Rule (Terms T))) : Rule (Terms T) :=
   ⟨PUnit.unit, ⟨rs.flatMap takeOf, rs.flatMap readOf, rs.flatMap tellOf, rs.flatMap checksOf,
     rs.flatMap produceOf⟩, rs.flatMap collectOf⟩
 
-/-- **The tensor closure of a program**: the tensor of every list of its rules. -/
+/-- **The tensor closure of a program**: the tensor of the rules at every list of its sites, one site
+per list. -/
 def tensors (P : Program (Terms T)) : Program (Terms T) :=
-  {r | ∃ rs : List (Rule (Terms T)), (∀ r' ∈ rs, r' ∈ P) ∧ r = tensorOf rs}
+  ⟨List P.Site, fun sites => tensorOf (sites.map P.rule)⟩
 
 /-- A rule of the program is the tensor of itself alone. -/
 theorem tensorOf_single (r : Rule (Terms T)) : tensorOf [r] = r := by
@@ -73,9 +78,10 @@ variable {P : Program (Terms T)}
 /-- **The tensor firing of a bag**: the tensor of the members' rules, the joint selection, the members'
 seen sets. -/
 def tensorFiring (l : List (OneMember A O P)) : Firing O (ext A) (tensors P) PUnit.unit :=
-  ⟨tensorOf (l.map Member.rule), ⟨l.map Member.rule, fun r inside => by
-      obtain ⟨m, -, rfl⟩ := List.mem_map.mp inside
-      exact m.member, rfl⟩,
+  ⟨tensorOf (l.map Member.rule), ⟨l.map Member.site, by
+      show tensorOf ((l.map Member.site).map P.rule) = tensorOf (l.map Member.rule)
+      rw [List.map_map]
+      exact congrArg tensorOf (List.map_congr_left fun m _ => m.occurrence.2)⟩,
     PUnit.unit, A.identity, (bagOf A l).selection, l.flatMap Member.seen⟩
 
 /-! ## Fixed terms are not moved by openings -/

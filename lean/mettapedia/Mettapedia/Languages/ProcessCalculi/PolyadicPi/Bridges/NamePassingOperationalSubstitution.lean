@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalEvents
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalEvents
 
 /-!
 # Complete occurrence transport under target substitution
@@ -9,6 +11,8 @@ active positions retain both their supplied reaction and their process frame.
 Together with the independently checked endpoint interpretation this earns
 equality of the complete structurally enveloped events.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

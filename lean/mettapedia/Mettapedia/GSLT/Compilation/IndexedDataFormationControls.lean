@@ -1,5 +1,13 @@
-import Mettapedia.GSLT.Compilation.IndexedDataFormationGuest
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSourceControls
+module
+
+public import Mettapedia.GSLT.Compilation.IndexedDataFormationGuest
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSourceControls
+public import Mettapedia.GSLT.Compilation.IndexedDataFormationSource
+public meta import Mettapedia.GSLT.Compilation.IndexedDataFormationSource
+public meta import Mettapedia.GSLT.Compilation.IndexedDataFormationGuest
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSourceControls
+
+@[expose] public section
 
 /-! # The authored IndexedNatVec module as an executable formation program
 
@@ -21,19 +29,19 @@ def installed : Program := ⟨labels,program⟩
 
 theorem from_file : install source = some installed := by rfl
 
-private def apps (s : String) (xs : List Term) : Term := xs.foldl Term.app (.name s)
-private def num : Nat → Term
+def apps (s : String) (xs : List Term) : Term := xs.foldl Term.app (.name s)
+def num : Nat → Term
   | 0 => .name "Zero"
   | n+1 => apps "Succ" [num n]
 
-private def vec (a k : Term) := apps "Vec" [a,k]
-private def literal (a : Term) : List Term → Term
+def vec (a k : Term) := apps "Vec" [a,k]
+def literal (a : Term) : List Term → Term
   | [] => apps "Nil" [a]
   | x :: xs => apps "Cons" [a,num xs.length,x,literal a xs]
 
-private def nat := Term.name "Nat"
-private def pairType := vec nat (num 2)
-private def pairs := literal pairType [literal nat [num 3,num 1],literal nat [num 0,num 4]]
+def nat := Term.name "Nat"
+def pairType := vec nat (num 2)
+def pairs := literal pairType [literal nat [num 3,num 1],literal nat [num 0,num 4]]
 
 /-- The positive answer for the actual nested example follows from the
 constructor derivations and the exact execution theorem. -/
@@ -62,7 +70,7 @@ theorem nested_accepted : installed.answer? pairs (vec pairType (num 2)) = some 
 #guard installed.answer? (apps "Cons" [nat,num 1,num 3,apps "Nil" [nat]]) (vec nat (num 2)) == some false
 #guard installed.answer? (.arrow nat nat) (.name "Type") == none
 
-private def other (indexChanges : Bool) : Module :=
+def other (indexChanges : Bool) : Module :=
   let n := Term.name "Number"
   let T := Term.name "Type"
   let A := Term.name "Element"
@@ -89,3 +97,5 @@ theorem scoped_different_dependency :
   (apps "Seq" [.name "Number",apps "S" [.name "Z"]])) == some true
 
 end Mettapedia.GSLT.Compilation.IndexedDataFormation.Controls
+
+end

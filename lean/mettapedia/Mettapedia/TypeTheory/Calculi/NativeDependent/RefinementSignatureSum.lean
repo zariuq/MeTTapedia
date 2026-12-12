@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumSyntax
 
 /-!
 # The earned disjoint union of ranked native signatures
@@ -7,6 +9,8 @@ Ranks and contextual declaration headers come from the two original
 signatures. Earlier-symbol obligations are transported through the actual
 syntax inclusions; neither alphabet supplies new unproved admission fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

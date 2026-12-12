@@ -1,8 +1,10 @@
-import Mettapedia.SetTheory.ValuesAndLocations.Readings
-import Mettapedia.SetTheory.ValuesAndLocations.Reuse
-import Mettapedia.SetTheory.ValuesAndLocations.Persistent
-import Mettapedia.SetTheory.ValuesAndLocations.StepReuse
-import Mettapedia.SetTheory.ValuesAndLocations.Occurrences
+module
+
+public import Mettapedia.SetTheory.ValuesAndLocations.Readings
+public import Mettapedia.SetTheory.ValuesAndLocations.Reuse
+public import Mettapedia.SetTheory.ValuesAndLocations.Persistent
+public import Mettapedia.SetTheory.ValuesAndLocations.StepReuse
+public import Mettapedia.SetTheory.ValuesAndLocations.Occurrences
 
 /-!
 # Values and locations

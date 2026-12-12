@@ -1,10 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailbox
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailbox
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailbox
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
 
 /-! Front-door tests of the operational mailbox IR. Expected queue contents
 come from the independent list model. Full Core evaluation, channels, fresh
 pids and the source-to-IR connection remain separate obligations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

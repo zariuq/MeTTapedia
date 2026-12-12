@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GeneratedScope
+module
+
+public import Mettapedia.OSLF.Framework.GeneratedScope
 
 /-!
 # The generated name scope of rho, with the drop coercion
@@ -35,6 +37,9 @@ rewritten to a term mentioning it, and nothing here proves the equational form.
 The descent below decides membership for representatives; deciding it for
 equation classes is a different statement and is not claimed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.MM2BatchFrontDoor
-import Mettapedia.OSLF.NativeTypes.Consumers.MM2BatchControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.MM2BatchFrontDoor
+public import Mettapedia.OSLF.NativeTypes.Consumers.MM2BatchControls
+
+@[expose] public section
 
 /-!
 # Controls: the two-path MM2 join through the front door
@@ -50,3 +54,5 @@ theorem stale_publishes_nothing : ¬ Inhabits .sinkMajor .leaveInert target (sta
     ((inhabits_iff_frontDoor .sinkMajor .leaveInert target ((completesBy_iff _ _).mp completes)).mp inhabits)
 
 end Mettapedia.OSLF.NativeTypes.Consumers.MM2BatchFrontDoorControls
+
+end

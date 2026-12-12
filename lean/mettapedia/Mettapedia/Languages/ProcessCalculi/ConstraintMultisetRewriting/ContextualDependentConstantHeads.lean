@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTwinsUnder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTwinsUnder
 
 /-!
 # Neutral heads: locals, rigid constants and projections, and their clashes
@@ -25,6 +27,9 @@ Skeletons with heads among the bound locals, or at constants, are kept by every 
 The **heads round** is the twin round, and when that round is stuck, the head clash on the prepared
 store with homogeneous twins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

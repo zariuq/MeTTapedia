@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCRecordReplayControlMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCRecordReplayControlMachine
 
 /-!
 # Explicit-capacity chronological replay for M0GC
@@ -15,6 +17,9 @@ still a persistent Lean `Array`, not a mutable byte/word heap with an ABI.
 This is not yet Pancake, Clight, verified object code, an OS, or hardware.
 Backend stores must refine this capacity discipline and terminal observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

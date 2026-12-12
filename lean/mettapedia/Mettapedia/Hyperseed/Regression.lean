@@ -1,4 +1,6 @@
-import Mettapedia.Hyperseed.Basic
+module
+
+public import Mettapedia.Hyperseed.Basic
 
 /-!
 # Hyperseed Regression
@@ -15,6 +17,8 @@ Positive example:
 Negative example:
 - empty trace => `awareReady` is not in closure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Hyperseed.Regression
 

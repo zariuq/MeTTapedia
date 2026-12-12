@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Metamath.InferenceGeneratedProvesExecution
-import Mettapedia.Languages.Metamath.InferencePreparedAssertionStepReceipt
+module
+
+public import Mettapedia.Languages.Metamath.InferenceGeneratedProvesExecution
+public import Mettapedia.Languages.Metamath.InferencePreparedAssertionStepReceipt
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

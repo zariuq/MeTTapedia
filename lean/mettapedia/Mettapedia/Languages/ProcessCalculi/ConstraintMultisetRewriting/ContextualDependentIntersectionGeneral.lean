@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWeightPrune
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeRound
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWeightPrune
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeRound
 
 /-!
 # General intersection: `λ x̄. G ȳ ≐ λ x̄. G z̄` with other equations mentioning `G`
@@ -19,6 +21,9 @@ lowers the rank, and is eventually constant (`ContextualDependentIntersectionGen
 The **general round** is the cumulative round, and when that round is stuck, the general intersection rule at the
 newest declaration on the first equation (`generalRound`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

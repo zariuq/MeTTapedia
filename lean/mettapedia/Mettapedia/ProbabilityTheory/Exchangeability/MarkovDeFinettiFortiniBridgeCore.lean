@@ -1,14 +1,19 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiAnchorAdapter
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
-import Exchangeability.DeFinetti.Theorem
-import Mathlib.Data.Nat.Nth
-import Mathlib.Topology.Basic
+module
+
+import Mathlib.Data.List.GetD
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiAnchorAdapter
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+public import Exchangeability.DeFinetti.Theorem
+public import Mathlib.Data.Nat.Nth
+public import Mathlib.Topology.Basic
 
 /-!
 # Markov de Finetti: Fortini-Style Bridge (Active Minimal Interface)
 
 Minimal Fortini-facing abstractions and adapters, with no archive imports.
 -/
+
+@[expose] public section
 
 noncomputable section
 

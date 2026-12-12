@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeComparisons.GSLTScope.SimpleFragmentBeckChevalley
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectFormFacts
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.GSLTScope.SimpleFragmentBeckChevalley
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectFormFacts
+
+@[expose] public section
 
 /-!
 # Typed equality of the object package on the simple fragment is βη-conversion

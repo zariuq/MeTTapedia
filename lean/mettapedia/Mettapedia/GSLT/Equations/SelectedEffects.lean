@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! # When a selected stream may be evaluated while it is read
 
@@ -17,6 +19,8 @@ can change the world. This module distinguishes two questions:
 The candidate stream is supplied at entry. No scheduling, memory lifetime,
 or acquisition of that entry cut is assumed by either theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -148,8 +152,8 @@ theorem selected_stream_exact {B : Type*} (left right : List (Option B)) :
 
 namespace Examples
 
-private def visible (yes : Bool) (r : Nat) : Option Nat := if yes then some r else none
-private def revoke (yes : Bool) (r : Nat) : Bool × List Nat := (if r = 0 then false else yes, [r])
+def visible (yes : Bool) (r : Nat) : Option Nat := if yes then some r else none
+def revoke (yes : Bool) (r : Nat) : Bool × List Nat := (if r = 0 then false else yes, [r])
 
 /-- The first body withdraws the reading license. The second body of the
 entered query still runs, but an interleaved reader would miss it. -/
@@ -157,7 +161,7 @@ theorem alias_retraction_separates_the_readings :
     runSelected revoke ([0, 1].map (visible true)) true = (false, [0, 1]) ∧
     (live visible revoke [0, 1] true).delivered = [0] := ⟨rfl, rfl⟩
 
-private def localVisibility (yes : Bool) (r : Nat) : Option Nat :=
+def localVisibility (yes : Bool) (r : Nat) : Option Nat :=
   if r = 0 then visible yes r else some r
 
 /-- Leaving the first row's region changes its earlier decision but

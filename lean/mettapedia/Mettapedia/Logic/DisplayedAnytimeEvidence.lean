@@ -1,4 +1,6 @@
-import Mettapedia.Logic.AnytimeEvidence
+module
+
+public import Mettapedia.Logic.AnytimeEvidence
 
 /-!
 # Proof-relevant evidence over a monotone certificate observer
@@ -16,6 +18,8 @@ disjunction interfaces used by assumption-sensitive proof plans.
 This separation is intentionally independent of any particular logic,
 runtime, scheduler, or provenance algebra.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

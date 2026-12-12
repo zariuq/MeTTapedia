@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Substitutions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Substitutions
 
 /-!
 # Valid parts of type formers
@@ -18,6 +20,8 @@ types: `Structured` below, defined by recursion on the syntax.
 Validity and valid parts move along renamings and substitutions between
 contexts that send related substitutions to related substitutions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

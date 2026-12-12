@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Exclusion
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Exclusion
 
 /-!
 # Construction removes the middle
@@ -41,6 +43,8 @@ References: Th. Stcherbatsky, *Buddhist Logic*, vol. 1 (1932), pp. 403 and 417;
 B. Goertzel, *The Distinction Calculus* (corrected September 2026), Section 2.3, on the
 transitivity classes, the closures and the sorites kernel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

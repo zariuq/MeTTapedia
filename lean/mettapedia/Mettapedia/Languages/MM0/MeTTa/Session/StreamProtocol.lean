@@ -1,6 +1,29 @@
-import Mettapedia.Languages.MM0.MeTTa.Session.FrontendBindings
-import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
-import Mettapedia.Languages.MeTTa.PeTTa.CheckedSnapshotBlocks
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Session.FrontendBindings
+public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+public import Mettapedia.Languages.MeTTa.PeTTa.CheckedSnapshotBlocks
+public meta import Mettapedia.Languages.MM0.MeTTa.Program
+public meta import Mettapedia.Languages.MeTTa.PeTTa.CheckedSnapshotBlocks
+public meta import Mettapedia.Languages.MM0.MeTTa.Kernel.Proof
+public meta import Mettapedia.Languages.MM0.MeTTa.Session.FrontendBindings
+-- The retained-replay snapshots are checked by kernel evaluation, which needs these upstream bodies (string slicing and printing, sorting, Nat and Int printing).
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Int.Repr
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Defs
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.ToString.Extra
+import all Init.Data.String.Basic
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Termination
+import all Init.Prelude
 
 /-!
 # The retained parsed-request stream
@@ -10,6 +33,8 @@ and prints its observed answer. Its final returned atom is an EOF observation;
 specification acceptance depends on the preceding Boolean response sequence.
 Raw line reading and native rendering remain separate interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -25,7 +50,8 @@ open Mettapedia.Languages.MeTTa.PeTTa
 open Eval Eval.InputOutput
 open Effects (State boolean)
 
-private def excluded : List String := ["mm0:stream"]
+protected def excluded : List String := ["mm0:stream"]
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol (excluded)
 
 private theorem checker_closed : Closed program excluded := by
   have inventory : program.equations.all (fun equation =>
@@ -709,32 +735,45 @@ example : codeSafe excluded (.expression [.symbol "MM0:Saved", call]) = false :=
   rw [expression_safe]
   simp only [List.all_cons, List.all_nil, Bool.and_true, symbol_safe, rejected, Bool.and_false]
 
-private def resolved (value : Atom) : Request := ⟨[], [], value⟩
+protected def resolved (value : Atom) : Request := ⟨[], [], value⟩
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol.Controls (resolved)
 
-private def info : Kernel.SortInfo := { provable := true }
-private def primitive : Kernel.TermDecl := ⟨[], 0, ∅⟩
-private def sourceStatement : Atom := ListAccess.listValue
+protected def info : Kernel.SortInfo := { provable := true }
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol.Controls (info)
+protected def primitive : Kernel.TermDecl := ⟨[], 0, ∅⟩
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol.Controls (primitive)
+protected def sourceStatement : Atom := ListAccess.listValue
   [.symbol "MM0:Theorem", Data.context [], ListSubstitution.expressionsValue [], .var (inputName 0)]
-private def fixtureStart : Request := ⟨[.term 1], [.term 1], ListAccess.listValue
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol.Controls (sourceStatement)
+protected def fixtureStart : Request := ⟨[.term 1], [.term 1], ListAccess.listValue
   [SpecificationMatching.entryValue (.sort 0 info), SpecificationMatching.entryValue (.term 1 primitive),
     ListAccess.listValue [.symbol "MM0:SpecAxiom", Store.natural 10, sourceStatement],
     ListAccess.listValue [.symbol "MM0:SpecTheorem", Store.natural 12, sourceStatement]]⟩
-private def sortRequest : Request := resolved (SpecificationMatching.declarationValue ⟨.sort 0 info, false⟩)
-private def termRequest : Request := resolved (SpecificationMatching.declarationValue ⟨.term 1 primitive, false⟩)
-private def axiomRequest : Request := ⟨[.term 1], [.term 1], ListAccess.listValue
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol.Controls (fixtureStart)
+protected def sortRequest : Request := resolved (SpecificationMatching.declarationValue ⟨.sort 0 info, false⟩)
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol.Controls (sortRequest)
+protected def termRequest : Request := resolved (SpecificationMatching.declarationValue ⟨.term 1 primitive, false⟩)
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol.Controls (termRequest)
+protected def axiomRequest : Request := ⟨[.term 1], [.term 1], ListAccess.listValue
   [.symbol "MM0:ProofDeclaration", boolean false,
     ListAccess.listValue [.symbol "MM0:AdmitAxiom", Store.natural 10, sourceStatement]]⟩
-private def theoremRequest (saved : List Atom) (root : Kernel.ProofWitness) : Request :=
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol.Controls (axiomRequest)
+protected def theoremRequest (saved : List Atom) (root : Kernel.ProofWitness) : Request :=
   ⟨[.term 1], [.term 1], .expression [.symbol "MM0:SharedTheorem", boolean false, Store.natural 12,
     sourceStatement, Support.indicesValue [], ListAccess.listValue saved, Proof.witnessValue root]⟩
-private def initializer : Atom := .expression [.symbol "MM0:Saved", .expression [.symbol "Some", .var (inputName 0)],
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol.Controls (theoremRequest)
+protected def initializer : Atom := .expression [.symbol "MM0:Saved", .expression [.symbol "Some", .var (inputName 0)],
   Proof.witnessValue (.theoremApp 10 [] [])]
-private def validRequest : Request := theoremRequest [initializer] (.hyp 0)
-private def prefixRequests : List Request := [sortRequest, termRequest, axiomRequest]
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol.Controls (initializer)
+protected def validRequest : Request := theoremRequest [initializer] (.hyp 0)
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol.Controls (validRequest)
+protected def prefixRequests : List Request := [sortRequest, termRequest, axiomRequest]
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol.Controls (prefixRequests)
 
-private def observation : Outcome → Option (List Atom × List Atom × List Atom)
+protected def observation : Outcome → Option (List Atom × List Atom × List Atom)
   | .complete _ result unread output => some (result, unread, output)
   | _ => none
+open Mettapedia.Languages.MM0.MeTTa.StreamProtocol.Controls (observation)
 
 private def retainedInput (submissions : List Request) : ProgramReplay.Snapshot :=
   ProgramReplay.snapshot [] (configuration (Effects.loaded program) fixtureStart submissions)

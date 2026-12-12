@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.TerminatingStreamingClassifierLowering
+module
+
+public import Mettapedia.GSLT.Core.TerminatingStreamingClassifierLowering
 
 /-!
 # Composing a terminating stream with an explicit finalizer
@@ -15,6 +17,9 @@ retain the ordinary classifier-then-dispatch target path.  The result is a
 single path-valued GSLT realization, so it composes through the existing
 `OperationalRealization` category and closure OSLF construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

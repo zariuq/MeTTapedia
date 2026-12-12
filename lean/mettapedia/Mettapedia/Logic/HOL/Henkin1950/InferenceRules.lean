@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HOL.Henkin1950.DerivedResults
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.DerivedResults
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

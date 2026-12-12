@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+module
+
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 
 /-!
 # Visible consequences and inference restriction
@@ -9,6 +11,8 @@ For the existing unary rules at a fixed state, agreement for every seed is
 equivalent to backward closure of the region under active rules. The same
 condition gives correspondence at every synchronous execution round.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Hyperseed
 

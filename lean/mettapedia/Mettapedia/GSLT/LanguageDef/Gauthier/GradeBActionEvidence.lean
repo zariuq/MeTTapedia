@@ -8,7 +8,12 @@ provenance-correct graded observations, deduplicates causal innovations, and
 returns the exact checker-masked categorical distribution.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Gauthier.ActionEvidencePCBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.ActionEvidencePCBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierGradeBActionEvidence
 

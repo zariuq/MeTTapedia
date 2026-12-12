@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.SymbolMapSimulation
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.CollectionAlgebraTransport
-import Mettapedia.GSLT.LanguageDef.ScopedMatchingMaps
-import Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
+module
+
+public import Mettapedia.GSLT.LanguageDef.SymbolMapSimulation
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.CollectionAlgebraTransport
+public import Mettapedia.GSLT.LanguageDef.ScopedMatchingMaps
+public import Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
 
 /-!
 # The static equivalence along a structural presentation morphism
@@ -27,6 +29,9 @@ The evaluator with no external relation still requires preservation of its
 built-in `"eq"` relation.  Fixed-unit specializations remain available for
 consumers that compare an algebra before and after transport literally.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

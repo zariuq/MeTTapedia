@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringNullary
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringClassificationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringNullary
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringClassificationControls
 
 /-!
 # The inversion row is inhabited: a pattern with one local
@@ -14,6 +16,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Contextua
   in the inversion row through every view of `F` (`inversion_row`), so the firing round is not stuck on it from some
   budget on (`inversion_fires`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

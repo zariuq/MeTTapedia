@@ -1,8 +1,10 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeOrdinaryMorphism
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMeaning
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCheck
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeOrdinaryMorphism
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMeaning
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCheck
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
 
 /-! # Ordinary HOL Light INST on the shared native graph
 
@@ -10,6 +12,9 @@ A physical free-variable key includes name and type. Each replacement is a
 closed checked term in the original graph and is inserted simultaneously.
 Source maplets retain order and multiplicity, including shadowed entries.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference.TermInstantiation
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeTermGraph SourceSubstitution

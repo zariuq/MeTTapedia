@@ -5,9 +5,14 @@ Module: Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathRegr
 Purpose: Inhabit exact zipper-indexed payload selection at nested depth two
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadResumeRegression
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadResumeRegression
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledPayloadPathRegression
 

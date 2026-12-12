@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contracts.ReadWindowCuts
-import Mathlib.Data.Finset.Union
+module
+
+public import Mettapedia.GSLT.Contracts.ReadWindowCuts
+public import Mathlib.Data.Finset.Union
 
 /-!
 # A closed dependency footprint at a coherent read cut
@@ -8,6 +10,8 @@ A finite footprint can grow as reads reveal providers. Closure is tested
 on the edges observed at the accepted cut. Earlier edge samples can
 participate when their checked read windows still contain that cut.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

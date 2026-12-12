@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ContractBindingFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ContractBindingFacts
 
 /-!
 # An aliased constructor head and a discharged result guard
@@ -13,6 +15,9 @@ alias is captured in the source environment. This is not a full compilation
 theorem for the native two-argument reproducer. The native regression is
 checked separately against the implementation's reference routes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

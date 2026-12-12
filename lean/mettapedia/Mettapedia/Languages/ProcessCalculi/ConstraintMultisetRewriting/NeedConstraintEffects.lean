@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
-import Mettapedia.Machines.BranchLocalNeed.EffectPrefixes
-import Mettapedia.Machines.OccurrenceMachineRestriction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
+public import Mettapedia.Machines.BranchLocalNeed.EffectPrefixes
+public import Mettapedia.Machines.OccurrenceMachineRestriction
 
 /-!
 # Persistent equation effects on actual Need execution
@@ -17,6 +19,9 @@ ordered completed-state occurrences filtered by final consistency. There are
 no asks or irreversible external effects in this profile: moving such an
 observation to the end would require an additional theorem and can be false.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

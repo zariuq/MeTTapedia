@@ -1,6 +1,11 @@
-import Mettapedia.Languages.HOLLight.MeTTa.RuleData
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.RuleData
 
 /-! # Executable premise-inspection examples from the maintained HOL requests -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.HOLLight.MeTTa.RuleDataExport
 

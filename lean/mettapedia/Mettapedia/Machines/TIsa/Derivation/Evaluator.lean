@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
 
 /-!
 # The evaluator of a transform-calculus run over a ground occurrence store
@@ -30,6 +32,8 @@ bindings by matching a pattern against a ground value, and instantiating a term 
 The step theory's admission is proved to be exactly what `firings` enumerates in
 `Derivation.StepAdequacy`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Bounds with separate residual caps for two outcomes
@@ -9,6 +11,8 @@ problem. The caller supplies the admission proof for those masses, for
 example by counting distinct worlds. Positive and negative caps can
 be tightened independently.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

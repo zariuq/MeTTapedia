@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionAmalgamation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseWitnesses
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionAmalgamation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseWitnesses
 
 /-!
 # Finite row matches construct a joint clause model without changing bindings
@@ -10,6 +12,8 @@ per-port scopes of the source problem. Existing shared names enter the
 result by an injective extension. Per-port choices of query assignments
 are not sufficient for this construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

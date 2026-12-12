@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Cells
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Cells
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulFirstOrder
 
 /-!
 # Cells of the one-frame instance: the hollow cube
@@ -11,6 +13,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Lawf
   pairwise independent, so each pair is a 2-cell, and the three form no 3-cell: the three squares
   exist and the cube is hollow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

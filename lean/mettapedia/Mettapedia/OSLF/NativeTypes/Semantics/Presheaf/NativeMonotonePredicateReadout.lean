@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotonePredicates
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneTransport
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotonePredicates
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneTransport
 
 /-!
 # Complete evaluator meaning of generated native fixed-point predicates
@@ -9,6 +11,9 @@ dependent argument. The generic comprehension diagonal and earned fixed-point
 transport identify their complete bodies with the independent lattice
 fixed points. This retains native predicate values and every dependent witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

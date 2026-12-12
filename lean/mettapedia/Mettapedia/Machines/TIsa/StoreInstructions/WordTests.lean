@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
-import Mettapedia.Machines.TIsa.X86PlacedScalar
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
+public import Mettapedia.Machines.TIsa.X86PlacedScalar
 
 /-!
 # A native TEST on two instantiated operands
@@ -10,6 +12,9 @@ values. The source test retains all bindings on success and writes a
 usual t-ISA boolean. The native block materializes that same boolean
 with checked comparison, literal and join instructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -152,7 +157,7 @@ theorem lower_equal_test_x86 [DecidableEq V] (matcher : Matcher T V B) (codes : 
 
 namespace Examples
 
-private def identity : Matcher Word Word Unit := ⟨(), fun _ p v => if p = v then some () else none, fun _ w => some w⟩
+def identity : Matcher Word Word Unit := ⟨(), fun _ p v => if p = v then some () else none, fun _ w => some w⟩
 private def words : PackedOccurrences.Codes Word := ⟨some, some, fun equal => by cases equal; rfl⟩
 
 theorem equal_values_pass (st : StoreInstructions.State Word Unit) :

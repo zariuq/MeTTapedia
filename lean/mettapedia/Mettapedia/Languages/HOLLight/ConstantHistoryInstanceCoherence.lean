@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.ModelInstanceCoherence
+module
+
+public import Mettapedia.Languages.HOLLight.ModelInstanceCoherence
+
+@[expose] public section
 
 /-!
 # Type instances of original constant-definition histories

@@ -1,4 +1,8 @@
-import Mettapedia.Computability.RegularLanguages.Library
+module
+
+public import Mettapedia.Computability.RegularLanguages.Library
+
+@[expose] public section
 
 /-!
 # Regex controls grounded in Unicode text and JSON numbers
@@ -173,7 +177,7 @@ theorem replacement_text_not_rescanned :
       "a".toList = ⟨"aa".toList, [⟨0, 1⟩]⟩ := by cbv
 
 
-private def greedySegmentationRules : List (LexerRule Char) :=
+def greedySegmentationRules : List (LexerRule Char) :=
   [LexerRule.literal "ab".toList, LexerRule.literal "a".toList,
     LexerRule.literal "bc".toList]
 
@@ -195,3 +199,5 @@ theorem maximal_munch_is_not_global_segmentation :
     exact ⟨by decide, LexerRule.literal "bc".toList, rfl, rfl⟩
 
 end Mettapedia.Computability.RegularLanguages.Examples
+
+end

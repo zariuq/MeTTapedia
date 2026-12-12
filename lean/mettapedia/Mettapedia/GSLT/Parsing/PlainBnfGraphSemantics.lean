@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfSemanticAdmission
-import Mettapedia.GSLT.Parsing.PlainBnfLexicalInhabitation
-import Mathlib.Order.FixedPoints
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfSemanticAdmission
+public import Mettapedia.GSLT.Parsing.PlainBnfLexicalInhabitation
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Tactic
 
 /-!
 # Independent graph semantics for admitted plain BNF
@@ -16,6 +18,9 @@ references are graph edges.  Literal strings are always productive and are
 nullable exactly when empty.  Source order belongs to a later enumeration
 theorem; these sets state the order-independent mathematical result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -352,14 +357,14 @@ theorem lexical_membership_does_not_make_nullable
     ¬ ElementNullable current (.reference name span) := by
   simpa [ElementNullable] using absent
 
-private def exampleSpan : SourceSpan := { start := 0, stop := 0 }
+def exampleSpan : SourceSpan := { start := 0, stop := 0 }
 
-private def exclusionDeclaration (excluded : List Nat) : LexicalDeclaration :=
+def exclusionDeclaration (excluded : List Nat) : LexicalDeclaration :=
   { referenceName := "scalar", className := "ScalarClass"
     matcher := .except excluded, ruleLabel := "scalar-rule"
     origin := { authority := "lexical-test", occurrence := 0 } }
 
-private def exclusionAuthority (excluded : List Nat) : GrammarAuthority :=
+def exclusionAuthority (excluded : List Nat) : GrammarAuthority :=
   { startName := "s", lexicalDeclarations := [exclusionDeclaration excluded] }
 
 theorem empty_exclusion_reference_is_productive :
@@ -398,17 +403,17 @@ theorem declared_lexical_reference_can_be_unproductive :
     PlainBnfLexicalInhabitation.well_formed_exclusion_can_be_uninhabited
   exact ⟨excluded, exclusion_is_declared_but_unproductive excluded wellFormed uninhabited⟩
 
-private def emptyAlternative : Alternative :=
+def emptyAlternative : Alternative :=
   { elements := [], span := exampleSpan }
 
-private def epsilonExpression : Expression :=
+def epsilonExpression : Expression :=
   { alternatives := [emptyAlternative], span := exampleSpan }
 
-private def epsilonDocument : Document :=
+def epsilonDocument : Document :=
   { entries := [.rule "s" epsilonExpression exampleSpan]
     span := exampleSpan }
 
-private def emptyAuthority : GrammarAuthority :=
+def graphEmptyAuthority : GrammarAuthority :=
   { startName := "s", lexicalDeclarations := [] }
 
 private def epsilonOccurrence : RuleOccurrence :=
@@ -420,10 +425,10 @@ private def epsilonOccurrence : RuleOccurrence :=
 /-- Positive control: an explicit empty alternative belongs to both least
 fixed points. -/
 theorem epsilon_rule_is_productive_and_nullable :
-    "s" ∈ Productive epsilonDocument emptyAuthority /\
+    "s" ∈ Productive epsilonDocument graphEmptyAuthority /\
       "s" ∈ Nullable epsilonDocument := by
   constructor
-  · apply productive_of_expression epsilonDocument emptyAuthority
+  · apply productive_of_expression epsilonDocument graphEmptyAuthority
       epsilonOccurrence
     · simp [ruleOccurrences, ruleOccurrencesFrom, epsilonDocument,
         epsilonOccurrence]
@@ -441,23 +446,23 @@ theorem epsilon_rule_is_productive_and_nullable :
       change element ∈ [] at membership
       exact False.elim (List.not_mem_nil membership)
 
-private def selfReferenceAlternative : Alternative :=
+def selfReferenceAlternative : Alternative :=
   { elements := [.reference "s" exampleSpan], span := exampleSpan }
 
-private def selfReferenceExpression : Expression :=
+def selfReferenceExpression : Expression :=
   { alternatives := [selfReferenceAlternative], span := exampleSpan }
 
-private def ungroundedCycleDocument : Document :=
+def ungroundedCycleDocument : Document :=
   { entries := [.rule "s" selfReferenceExpression exampleSpan]
     span := exampleSpan }
 
 /-- Negative control: a bare self-cycle has no productive or nullable base
 case, so least-fixed-point semantics does not admit it by circular reasoning. -/
 theorem ungrounded_cycle_is_neither_productive_nor_nullable :
-    "s" ∉ Productive ungroundedCycleDocument emptyAuthority /\
+    "s" ∉ Productive ungroundedCycleDocument graphEmptyAuthority /\
       "s" ∉ Nullable ungroundedCycleDocument := by
   have productiveEmpty :
-      Productive ungroundedCycleDocument emptyAuthority ⊆
+      Productive ungroundedCycleDocument graphEmptyAuthority ⊆
         (∅ : Set String) := by
     apply productive_le_of_closed
     intro occurrence membership productive
@@ -465,7 +470,7 @@ theorem ungrounded_cycle_is_neither_productive_nor_nullable :
     subst occurrence
     simp [ExpressionProductive, selfReferenceExpression,
       AlternativeProductive, selfReferenceAlternative,
-      ElementProductive, LexicalProductive, emptyAuthority] at productive
+      ElementProductive, LexicalProductive, graphEmptyAuthority] at productive
   have nullableEmpty :
       Nullable ungroundedCycleDocument ⊆ (∅ : Set String) := by
     apply nullable_le_of_closed

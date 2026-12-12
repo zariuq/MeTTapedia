@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinContexts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinContexts
 
 /-!
 # The join widening: a normal form typed over two telescopes is typed over their join
@@ -23,6 +25,9 @@ The proof runs the kernel's bidirectional typing (`KernelTyping`), which is comp
 
 The hypothesis that the term is normal excludes β-redexes, whose kernel rule chooses an annotation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

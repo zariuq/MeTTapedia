@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldComposition
-import Mettapedia.Languages.VibeITP.Native.TermRetainSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldComposition
+public import Mettapedia.Languages.VibeITP.Native.TermRetainSource
 
 /-!
 # Composing the admitted term-retain count read
@@ -9,6 +11,9 @@ and temporary-frame laws are inherited from the shared reference-field engine.
 The source expression is the count read in the admitted term-retain body.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.VibeITP.Native.TermRetainReadLowering
@@ -16,9 +21,9 @@ namespace Mettapedia.Languages.VibeITP.Native.TermRetainReadLowering
 open Mettapedia.GSLT.LanguageDef
 open NativeOps NativeWord64 HeapCells
 
-private abbrev interface := NativeOpsSourceGuestSnapshot.expectedInterface
-private abbrev reference : Expr := .variable "t"
-private abbrev count : Expr := .field reference "rc"
+abbrev interface := NativeOpsSourceGuestSnapshot.expectedInterface
+abbrev reference : Expr := .variable "t"
+abbrev count : Expr := .field reference "rc"
 
 theorem actual_body_uses_count : NativeOpsSourceGuestSnapshot.function_026.body =
     [.branch (.binary (.compare .ne) reference (.null (.ref (.named "Term"))))

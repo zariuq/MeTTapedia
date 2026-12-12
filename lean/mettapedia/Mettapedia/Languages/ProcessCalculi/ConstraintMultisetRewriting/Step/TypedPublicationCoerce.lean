@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOutputControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOutputControls
 
 /-!
 # The actual coerce schema publishes its learned type
@@ -9,6 +11,9 @@ equates x : X with g : Ground. The certified concrete answer is supplied
 directly, without a classical ideal settler. Both source admission and the
 published frame, knowledge, occurrence and typed value are checked.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

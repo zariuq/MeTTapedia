@@ -1,0 +1,8 @@
+(theorem p2 ((x tm) (z tm)) ()
+  (eq (lam z (app (lam x (lam z (app (app (cf) x) z))) z)) (lam z (lam z (app (app (cf) z) z)))) ()
+  (abs (z (app (lam x (lam z (app (app (cf) x) z))) z) (lam z (app (app (cf) z) z)))
+    (beta (x z (lam z (app (app (cf) x) z)) (lam z (app (app (cf) z) z)))
+      (sb_lam (x z z (app (app (cf) x) z) (app (app (cf) z) z))
+        (sb_app (x z (app (cf) x) z (app (cf) z) z)
+          (sb_app (x z (cf) x (cf) z) (sb_nf (x z (cf))) (sb_var (x z)))
+          (sb_nf (x z z)))))))

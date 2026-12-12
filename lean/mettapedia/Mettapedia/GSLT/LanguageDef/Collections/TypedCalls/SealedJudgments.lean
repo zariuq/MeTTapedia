@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SealedSorts
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SealedSorts
 
 /-!
 # Values certify, computations refute: the two judgments of PeTTa's `ai` profile
@@ -57,6 +59,9 @@ so the profile's checked call answers nothing where a version that trusted the
 analysis would answer the held call (`Controls.function_head_construction_breaks`);
 the side condition `ExprSafe` is needed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

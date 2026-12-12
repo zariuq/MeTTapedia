@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SemiNaiveInsertSaturation
-import Mettapedia.Logic.CTLFixedPoints
+module
+
+public import Mettapedia.Machines.SemiNaiveInsertSaturation
+public import Mettapedia.Logic.CTLFixedPoints
 
 /-!
 # Finite predecessor frontiers for existential until
@@ -13,6 +15,8 @@ The state records Boolean support and fresh-state counts. Stored occurrence
 bags, producer counts and a PeTTa driver's operational correspondence are
 separate observations and are not erased by these theorems.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

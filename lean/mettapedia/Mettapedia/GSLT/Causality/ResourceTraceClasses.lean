@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.ResourceGrouping
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixExchangeOrbit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFrontiers
+module
+
+public import Mettapedia.GSLT.Causality.ResourceGrouping
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixExchangeOrbit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFrontiers
 
 /-! # Exact classes of the resource sleep-set search
 The sleep set already preserves coverage of terminal runs but need not
@@ -8,6 +10,8 @@ give unique representatives. The finite, prefix-dependent orbit of its
 own concurrency test gives an exact reference key; no total order or
 hash on site instances is required. This pass is for checking classes:
 enumerating a large orbit can cost more than the original search. -/
+
+@[expose] public section
 namespace Mettapedia.GSLT.Causality.ResourceInteraction.System
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph (PrefixExchange.Oracle)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixExchange

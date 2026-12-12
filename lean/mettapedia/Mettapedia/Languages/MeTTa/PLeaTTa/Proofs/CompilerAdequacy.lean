@@ -4,10 +4,14 @@ Purpose: Construct-by-construct adequacy of PLeaTTa's executable compiler to
   the independent pinned-PeTTa target relation.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologSemantics
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerDesugaring
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFuel
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologSemantics
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerDesugaring
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFuel
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.CompilerAdequacy
 

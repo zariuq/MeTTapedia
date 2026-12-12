@@ -1,5 +1,11 @@
-import Mettapedia.Languages.HOLLight.AnnotatedNaturalCachedCompilation
-import Mettapedia.Languages.HOLLight.AnnotatedNaturalCompilationControls
+module
+
+public import Mettapedia.Languages.HOLLight.AnnotatedNaturalCachedCompilation
+public meta import Mettapedia.Languages.HOLLight.AnnotatedNaturalCachedCompilation
+public import Mettapedia.Languages.HOLLight.AnnotatedNaturalCompilationControls
+public meta import Mettapedia.Languages.HOLLight.AnnotatedNaturalCompilationControls
+
+@[expose] public section
 
 /-!
 # Cached received-equality controls
@@ -121,3 +127,5 @@ def malformedSourceResult := checkAndReuse? operations profile [] .nil
 #print axioms beta_compiled_axioms_empty
 
 end Mettapedia.Languages.HOLLight.AnnotatedNaturalCachedCompilation.Controls
+
+end

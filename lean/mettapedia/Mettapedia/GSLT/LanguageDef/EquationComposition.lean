@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.EquationPremiseStability
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationPremiseStability
 
 /-!
 # Composing declarations of equations
@@ -8,6 +10,9 @@ joins their generated contextual equivalences. Taking the union of
 the already-computed equality relations is not generally transitive.
 No normal forms, orientations, or termination hypotheses are involved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -151,8 +156,8 @@ theorem equation_classes_join (left right combined : ValidatedLanguageDef) (base
 
 section Controls
 
-private def leftClass (a b : Nat) : Prop := (a == 0 || a == 1) = (b == 0 || b == 1)
-private def rightClass (a b : Nat) : Prop := (a == 1 || a == 2) = (b == 1 || b == 2)
+def leftClass (a b : Nat) : Prop := (a == 0 || a == 1) = (b == 0 || b == 1)
+def rightClass (a b : Nat) : Prop := (a == 1 || a == 2) = (b == 1 || b == 2)
 
 theorem equality_can_cross_the_import_boundary :
     ¬ (leftClass 0 2 ∨ rightClass 0 2) ∧

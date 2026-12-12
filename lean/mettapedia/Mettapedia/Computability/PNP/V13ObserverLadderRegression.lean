@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.V13ObserverLadder
+module
+
+public import Mettapedia.Computability.PNP.V13ObserverLadder
 
 /-!
 # Regression checks for the Phase E observer ladder
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

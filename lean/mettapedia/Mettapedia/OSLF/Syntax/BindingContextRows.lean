@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingContextPositions
+module
+
+public import Mettapedia.OSLF.Syntax.BindingContextPositions
 
 /-!
 # Typed variables over an explicit finite declaration table
@@ -8,6 +10,8 @@ and projection interprets that variable by the row's existing typed value.
 Duplicate-free rows give an inverse position law. Sort equality is transported
 explicitly; no decision procedure on the sort carrier is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

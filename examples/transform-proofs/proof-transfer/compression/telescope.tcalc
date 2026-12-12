@@ -1,0 +1,11 @@
+; A source declaration already states its dependent telescope. Recover a leading
+; lambda from the corresponding product with exactly the same name and domain.
+(step every)
+(store set)
+(observe outcomes)
+(rule enter-intro (take (open $i (s $n) (pi $x $a $b) $term $stack))
+  (make (open $i $n $b $term (scope $x $a $stack))))
+(rule end-intro (take (open $i z $type $term $stack)) (make (return $i $term $stack)))
+(rule close-intro (take (return $i $term (scope $x $a $stack)))
+  (make (return $i (lam $x $a $term) $stack)))
+(rule finish-intro (take (return $i $term end)) (make (expanded $i $term)))

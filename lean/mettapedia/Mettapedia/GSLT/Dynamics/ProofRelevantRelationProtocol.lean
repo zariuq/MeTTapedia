@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.IndexedPolynomialProtocol
+module
+
+public import Mettapedia.GSLT.Dynamics.IndexedPolynomialProtocol
 
 /-!
 # Proof-relevant relations as response-indexed protocols
@@ -18,6 +20,8 @@ The negative control has two receipts with the same endpoints.  Endpoint
 semantics sees one self-loop, while the interaction fibre and a receipt tag
 still distinguish the occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

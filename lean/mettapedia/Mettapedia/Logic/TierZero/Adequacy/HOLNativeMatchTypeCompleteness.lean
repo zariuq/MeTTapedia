@@ -1,5 +1,8 @@
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeWorld
+module
+
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeWorld
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeSignature
 
 /-! # Generic completeness of `HOLNativeSignature.matchType`
 
@@ -8,6 +11,9 @@ generic homomorphism witness `TypeHom` (reachable schema row → target row and
 variable assignment), together with reflexive totality (`matchType_refl`) and
 polymorphic equality-schema licensing (`matchType_eqSchema`).
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationCompleteness
@@ -16,7 +22,7 @@ open Mettapedia.Languages.OpenTheory
 open HOLNativeTermGraph HOLNativeSignature
 open HOLNativeHosted (equalitySchema)
 
-open private requireAt children visit gather from Mettapedia.Logic.TierZero.Adequacy.HOLNativeSignature
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeSignature (requireAt children visit gather)
 
 /-- Generic graph-homomorphism witness for `HOLNativeSignature.matchType`.
 Any backward-closed reachable fragment `Reach` starting at `schema` mapped by `f`

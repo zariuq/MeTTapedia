@@ -1,11 +1,21 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.StandardWire
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesFocus
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceSearchSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataInventoryExecution
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrencePublication
-import Mettapedia.OSLF.MeTTaIL.Complete.ClassesReady
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceDiscoveryExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.StandardWire
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesFocus
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceSearchSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataInventoryExecution
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrencePublication
+public import Mettapedia.OSLF.MeTTaIL.Complete.ClassesReady
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceDiscoveryExecution
+-- Kernel evaluation in this file decides string prefix tests, whose core bodies these modules keep private.
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceSearchSource
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -993,7 +1003,9 @@ omit agreement
 #print axioms key_history_returns
 #print axioms key_elements_returns
 
-open ScopedRuleMatching RuleInstantiationExecution.ScopedCapture CanonicalBags
+open ScopedRuleMatching CanonicalBags
+-- `encoded` here is the wire encoder; the capture helpers have their own of that name.
+open RuleInstantiationExecution.ScopedCapture hiding encoded
 open InferenceCettaWire.AuthoredRule (contextualValueTerm)
 
 include agreement in
@@ -1116,20 +1128,6 @@ theorem key_extract_returns {Choice : Type} (choiceTerm : Choice → Term)
       ScopedRuleJobReadoutExecution.jobTerm, ScopedRuleJobReadoutExecution.rulePlanTerm,
       ScopedRuleJobReadoutExecution.siteTerm, committedKeyTerm, siteShapeTerm,
       RetainedMatchingWire.assignmentTerm]
-
-  all_goals metta_select [key_match_variable,CettaWireAtom.encode,CettaWireAtom.encodeMany,encoded,
-    CollectionOccurrenceBatchExecution.committedTermWith,CollectionOccurrenceBatchExecution.publicationTermWith,
-    CollectionOccurrenceBatchExecution.originTerm,ScopedRuleJobReadoutExecution.receiptTermWith,
-    ScopedRuleJobReadoutExecution.jobTerm,ScopedRuleJobReadoutExecution.rulePlanTerm,ScopedRuleJobReadoutExecution.siteTerm]
-  apply pure_let_star_returns _ _ _ _ _ _ _ rfl
-  apply pure_let_returns _ _ _ _ _ _ _ _ (by rfl)
-  · metta_capture_agreed agreement from values
-  · apply pure_let_returns _ _ _ _ _ _ _ _ (by rfl)
-    · metta_capture_agreed agreement from history
-    · metta_eval with key_checked in agreement unfolding [committedKeyTerm,siteShapeTerm,
-        Mettapedia.Languages.ProcessCalculi.MORK.applySubst,
-        Mettapedia.Languages.ProcessCalculi.MORK.applySubst.applySubstList,
-        Mettapedia.Languages.ProcessCalculi.MORK.Subst.lookup,List.find?,CettaWireAtom.encode,CettaWireAtom.encodeMany]
 
 include agreement in
 theorem key_project_returns {Choice : Type} (choiceTerm : Choice → Term)

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidence
-import Mettapedia.TypeTheory.DependentFamilySectionDescent
-import Mathlib.Data.Quot
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidence
+public import Mettapedia.TypeTheory.DependentFamilySectionDescent
+public import Mathlib.Data.Quot
 
 /-!
 # Dependent consumers of extensional facts and retained derivations
@@ -12,6 +14,8 @@ consumer must return the same dependent value on every pair of receipts with
 the same fact. This gives both inverse section laws and an exact descent
 criterion, without an operation choosing a proof from mere provability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

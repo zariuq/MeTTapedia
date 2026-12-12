@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactABFeatureERMRoute
+module
+
+public import Mettapedia.Computability.PNP.ExactABFeatureERMRoute
 
 /-!
 # P vs NP grassroots: final ERM interface for exact raw `(a, b)` features
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ExactABFeatureERMRoute
 This file packages the manuscript-facing ERM data for the non-shared exact
 `(a, b)` affine-feature and sparse-threshold classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

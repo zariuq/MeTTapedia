@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialEnumerationDecoders
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.BareContextualFamilies
-import Mettapedia.TypeTheory.ContextualSmallFamilyUniverse
-import Mettapedia.TypeTheory.ContextualSmallFamilyUniverseCoherence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialEnumerationDecoders
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.BareContextualFamilies
+public import Mettapedia.TypeTheory.ContextualSmallFamilyUniverse
+public import Mettapedia.TypeTheory.ContextualSmallFamilyUniverseCoherence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
 
 /-!
 # Constructed coherent small models of covered material fibres
@@ -18,6 +20,9 @@ cover constructs all enumeration data needed by this model. Pointwise
 existence of separate enumerations does not select those data. The small
 codes use full proposition-valued subsets of their receipt carriers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

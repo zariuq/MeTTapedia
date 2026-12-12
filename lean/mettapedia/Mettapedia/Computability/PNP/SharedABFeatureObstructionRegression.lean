@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABFeatureObstructionFullExactPullback
+module
+
+public import Mettapedia.Computability.PNP.SharedABFeatureObstructionFullExactPullback
 
 /-!
 # Regression checks for shared raw `(a,b)` feature obstructions
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedABFeatureObstructionFullExactPullback
 These wrappers pin the exact-surface pullback refuters for the shared raw
 `(a,b)` affine-feature, sparse-threshold, and decision-list classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.SharedABFeatureObstructionRegression
 

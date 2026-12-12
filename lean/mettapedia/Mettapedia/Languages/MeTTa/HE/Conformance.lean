@@ -1,26 +1,53 @@
-import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
-import Mettapedia.Languages.MeTTa.HE.Eval
-import Mettapedia.Languages.MeTTa.HE.Certification
-import Mettapedia.Languages.MeTTa.HE.CoreFragment
-import Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
-import Mettapedia.Languages.MeTTa.HE.MatchSolutionTheory
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMatcherCongruence
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMergeExistence
-import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecConformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.LPBridge
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.StructuralModel
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
-import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecSoundness
-import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
-import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecSeal
-import Mettapedia.Languages.MeTTa.HE.MatcherMergeCompleteness
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Query
-import Mettapedia.OSLF.MeTTaIL.Match
-import MettaHyperonFull.Proofs.BindingLaws
+module
+
+public import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
+public import Mettapedia.Languages.MeTTa.HE.Eval
+public import Mettapedia.Languages.MeTTa.HE.Certification
+public import Mettapedia.Languages.MeTTa.HE.CoreFragment
+public import Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+public import Mettapedia.Languages.MeTTa.HE.MatchSolutionTheory
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMatcherCongruence
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMergeExistence
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecConformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.LPBridge
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.StructuralModel
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecSoundness
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecSeal
+public import Mettapedia.Languages.MeTTa.HE.MatcherMergeCompleteness
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Query
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import MettaHyperonFull.Proofs.BindingLaws
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Legacy
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.Char.Lemmas
+import all Init.Data.List.Lex
+import all Init.Data.ByteArray.Basic
+import all Mettapedia.Languages.MeTTa.HE.Eval
+import all Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all MettaHyperonFull.Minimal.Interpreter
+
+import all Mettapedia.Languages.MeTTa.HE.Space
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -52,10 +79,10 @@ open Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
 
 /-! ## Test Infrastructure -/
 
-private def emptySpace : Space := Space.empty
-private def emptyB : Bindings := Bindings.empty
-private def noDispatch : GroundedDispatch := .none
-private def fuel : Nat := 50
+def emptySpace : Space := Space.empty
+def emptyB : Bindings := Bindings.empty
+def noDispatch : GroundedDispatch := .none
+def fuel : Nat := 50
 
 /-! ## 1. EvalAtom derivation witnesses (spec lines 105-136)
 
@@ -426,7 +453,7 @@ theorem queryEquations_id_pattern :
     let space := Space.ofList [
       .expression [.symbol "=", .expression [.symbol "id", .var "x"], .var "x"]]
     queryEquations space (.expression [.symbol "id", .symbol "hello"]) =
-    [(.var "x#0", emptyB.assign "x#0" (.symbol "hello"))] := rfl
+    [(.var "x#0", emptyB.assign "x#0" (.symbol "hello"))] := by rfl
 
 /-- Equation `(= (id $x) $x)` with input `(id hello)` produces `hello`.
     After merging, `merged = { x#0 → hello }`, so `merged.apply (.var "x#0") fuel = hello`.
@@ -471,20 +498,20 @@ assignments `w ↦ y1 ↦ … ↦ y4 ↦ a`. Matching equates the rule instance 
 with `w`; resolving `z#0` needs more fuel than the query itself.
 -/
 
-private def unstableChainSpace : Space := Space.ofList [
+def unstableChainSpace : Space := Space.ofList [
   .expression [.symbol "=", .expression [.symbol "q", .var "z"], .var "z"]]
 
-private def unstableTopAtom : Atom := .expression [.symbol "q", .var "w"]
+def unstableTopAtom : Atom := .expression [.symbol "q", .var "w"]
 
 /-- The incoming assignment chain. -/
-private def unstableTopB : Bindings :=
+def unstableTopB : Bindings :=
   ((((emptyB.assign "w" (.var "y1")).assign "y1" (.var "y2")).assign "y2" (.var "y3")).assign
     "y3" (.var "y4")).assign "y4" (.symbol "a")
 
 private def unstableQueryB : Bindings := { assignments := [], equalities := [("w", "z#0")] }
 
 /-- The incoming chain merged with the rule instance's equality. -/
-private def unstableChainB : Bindings :=
+def unstableChainB : Bindings :=
   { assignments := [("w", .var "y1"), ("y1", .var "y2"), ("y2", .var "y3"),
       ("y3", .var "y4"), ("y4", .symbol "a")],
     equalities := [("w", "z#0")] }
@@ -528,7 +555,7 @@ theorem mettaCall_equation_rhs_unstable_low_fuel :
 
 /-- The executable evaluator's merged frame: the incoming chain enters as
 alias constraints before the rule instance's equality is merged. -/
-private def unstableResultB : Bindings :=
+def unstableResultB : Bindings :=
   { assignments := [("y4", .symbol "a")],
     equalities := [("w", "z#0"), ("w", "y1"), ("y1", "y2"), ("y2", "y3"), ("y3", "y4")] }
 
@@ -753,14 +780,14 @@ theorem queryEquations_simple :
     let space := Space.ofList [
       .expression [.symbol "=", .symbol "foo", .grounded (.int 42)]]
     queryEquations space (.symbol "foo") =
-    [(.grounded (.int 42), emptyB)] := rfl
+    [(.grounded (.int 42), emptyB)] := by rfl
 
 /-- Pattern variable equation query with freshening. -/
 theorem queryEquations_pattern :
     let space := Space.ofList [
       .expression [.symbol "=", .expression [.var "x"], .var "x"]]
     queryEquations space (.expression [.symbol "hello"]) =
-    [(.var "x#0", emptyB.assign "x#0" (.symbol "hello"))] := rfl
+    [(.var "x#0", emptyB.assign "x#0" (.symbol "hello"))] := by rfl
 
 /-! ## 9. Engine-parametric conformance boundary
 
@@ -773,8 +800,8 @@ interpreter, and future runtimes should instantiate this boundary rather than
 rebuilding the refinement statement.
 -/
 
-private abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
-private abbrev ILRelEnv := Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv
+abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
+abbrev ILRelEnv := Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv
 
 /-- Observable evaluation interfaces of an executable HE engine.  The record
 carries exactly the interfaces every engine under grading exposes; OSLF
@@ -890,7 +917,7 @@ theorem leatta_bad_unify_three_args_is_HE_translation :
     Spec.Match.SolutionTheory.encodeModelAtom heBadUnifyThreeArgs =
       leattaBadUnifyThreeArgs := rfl
 
-private def leattaBadUnifyThreeArgsError : Metta.Atom :=
+def leattaBadUnifyThreeArgsError : Metta.Atom :=
   Metta.Minimal.errAtom leattaBadUnifyThreeArgs
     (Metta.Minimal.unifyBadArityMessage leattaBadUnifyThreeArgs)
 
@@ -1433,22 +1460,22 @@ The nonlinear three-edge case checks the atom-level observable, while the
 smaller two-edge case checks the binding readout directly.  LeaTTa and HE now
 preserve the same connected variable classes at both interfaces. -/
 
-private def connectedClassLeaPattern : Metta.Atom :=
+def connectedClassLeaPattern : Metta.Atom :=
   .expr [.sym "g", .var "p1", .var "p2", .var "p2"]
 
-private def connectedClassLeaQuery : Metta.Atom :=
+def connectedClassLeaQuery : Metta.Atom :=
   .expr [.sym "g", .var "q1", .var "q1", .var "q2"]
 
-private def connectedClassLeaRhs : Metta.Atom :=
+def connectedClassLeaRhs : Metta.Atom :=
   .expr [.sym "f", .var "p1", .var "p2"]
 
-private def connectedClassHEPattern : Atom :=
+def connectedClassHEPattern : Atom :=
   .expression [.symbol "g", .var "p1", .var "p2", .var "p2"]
 
-private def connectedClassHEQuery : Atom :=
+def connectedClassHEQuery : Atom :=
   .expression [.symbol "g", .var "q1", .var "q1", .var "q2"]
 
-private def connectedClassHERhs : Atom :=
+def connectedClassHERhs : Atom :=
   .expression [.symbol "f", .var "p1", .var "p2"]
 
 /-- LeaTTa preserves all three variable equalities in the nonlinear match. -/
@@ -1500,22 +1527,22 @@ theorem leatta_connected_class_rejects_incompatible_ground_values :
       "x" "y" = [] := by
   exact Metta.incompatibleClassValues_rejected
 
-private def bindingReadoutLeaPattern : Metta.Atom :=
+def bindingReadoutLeaPattern : Metta.Atom :=
   .expr [.sym "g", .var "p", .var "p"]
 
-private def bindingReadoutLeaQuery : Metta.Atom :=
+def bindingReadoutLeaQuery : Metta.Atom :=
   .expr [.sym "g", .var "q1", .var "q2"]
 
-private def bindingReadoutLeaRhs : Metta.Atom :=
+def bindingReadoutLeaRhs : Metta.Atom :=
   .expr [.sym "f", .var "p"]
 
-private def bindingReadoutHEPattern : Atom :=
+def bindingReadoutHEPattern : Atom :=
   .expression [.symbol "g", .var "p", .var "p"]
 
-private def bindingReadoutHEQuery : Atom :=
+def bindingReadoutHEQuery : Atom :=
   .expression [.symbol "g", .var "q1", .var "q2"]
 
-private def bindingReadoutHERhs : Atom :=
+def bindingReadoutHERhs : Atom :=
   .expression [.symbol "f", .var "p"]
 
 /-- Minimal two-edge LeaTTa match: both query variables remain connected to
@@ -1597,3 +1624,5 @@ theorem connected_class_binding_readouts_alpha_equivalent :
   rfl
 
 end Mettapedia.Languages.MeTTa.HE.Conformance
+
+end

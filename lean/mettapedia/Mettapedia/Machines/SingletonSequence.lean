@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Eliminating one-child sequential wrappers
@@ -11,6 +13,8 @@ State may include an effect trace and the branch's bindings. This is a control
 component law, not a C refinement theorem or a physical cost claim. Empty and
 multiple-child sequences are deliberately outside the elimination rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

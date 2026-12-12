@@ -1,0 +1,31 @@
+# Verdicts of the real OpenTheory tool on the articles of this directory.
+#
+# Classification: external oracle.
+#
+# Executed on 2026-12-04: OpenTheory at revision f555adbf6f3ca52ef6a9c5ca35d0316e53a289c1
+# under Poly/ML 5.7.1, through Article.fromTextFile (what `opentheory info` runs).
+# Columns: article, stock's verdict, and, where the reader is known to differ, why.
+a-define-equality REFUSE
+b-escaped-dot-constant REFUSE
+c-namespaced-constants REFUSE
+ctl-namespaces REFUSE
+ctl-substitution-map ACCEPT
+d-namespaced-variable REFUSE
+e-escaped-backslash-constant REFUSE
+f-alpha-duplicate-hypotheses REFUSE
+g-abs-free-in-hypothesis REFUSE the reader exports nothing but reports no refusal
+h-define-twice ACCEPT a constant is its name here, so a second definition of it is refused
+h2-define-twice-export-both REFUSE
+i-thm-weakening ACCEPT
+j-trans-non-equation ACCEPT
+k-version-7 REFUSE
+l-non-boolean-axiom REFUSE
+m-undefined-then-defined REFUSE
+m2-undefined-and-defined-exported REFUSE
+n-operator-named-fun-versus-arrow REFUSE
+o1-repeated-key-last ACCEPT
+o2-repeated-key-first REFUSE
+o3-repeated-key-identity-last ACCEPT
+o4-unused-ill-typed-maplet ACCEPT
+o5-type-then-term-keys ACCEPT
+p-define-const-list-extra-hypothesis REFUSE

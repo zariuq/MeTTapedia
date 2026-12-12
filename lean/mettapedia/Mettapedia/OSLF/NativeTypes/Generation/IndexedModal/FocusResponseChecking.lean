@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusMeaning
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusMeaning
 
 /-! # Executable evidence for a specified indexed modal response -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

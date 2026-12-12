@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Completeness
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Completeness
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

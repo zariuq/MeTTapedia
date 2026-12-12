@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingNarrowing
-import Mettapedia.Languages.MeTTa.HE.IndexedSpaceEdits
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingNarrowing
+public import Mettapedia.Languages.MeTTa.HE.IndexedSpaceEdits
 
 /-!
 # Ordered queries of an HE space
@@ -9,6 +11,9 @@ own query. In the default indexed space it presents the ordered matches
 after narrowing. An importing space reads its own offers first, then the
 offers of each dependency, with one query and a threaded name supply.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

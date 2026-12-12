@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullSwap
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullSwap
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
 
 /-!
 # The helper diamond up to the swap: controls
@@ -18,6 +20,9 @@ row `1` is the variable `x`, which is the second newest variable, while in the c
 `y : Ground` and the row `3 : refl x` of type `Id X x x`. The run `f ; g₁` is admitted, and `g₁` is
 the residual after `f` of no helper firing at the start: its made row's type mentions `x`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

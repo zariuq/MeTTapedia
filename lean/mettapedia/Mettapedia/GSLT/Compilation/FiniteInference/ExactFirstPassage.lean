@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.Probability
-import Mettapedia.GSLT.Compilation.FiniteInference.Transform
-import Mettapedia.ProbabilityTheory.Hypercube.FirstPassageEquations
-import Mettapedia.ProbabilityTheory.Hypercube.FirstPassagePathLaw
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.Probability
+public import Mettapedia.GSLT.Compilation.FiniteInference.Transform
+public import Mettapedia.ProbabilityTheory.Hypercube.FirstPassageEquations
+public import Mettapedia.ProbabilityTheory.Hypercube.FirstPassagePathLaw
 
 /-! # Exact finite-state first-passage probabilities on the arithmetic Transform machine
 
@@ -10,6 +12,8 @@ pins the target and impossible states, and emits rational arithmetic for
 Cramer's rule. No horizon or error tolerance is supplied. Laplace expansion
 gives an executable reference determinant; its program size grows factorially.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.FiniteInference.ExactFirstPassage
 

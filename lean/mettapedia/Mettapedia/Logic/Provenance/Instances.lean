@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Provenance
-import Mettapedia.GSLT.Core.AnnotatedHornLeastModel
-import Mettapedia.GSLT.Causality.SemiringFactStores
+module
+
+public import Mettapedia.Logic.Provenance
+public import Mettapedia.GSLT.Core.AnnotatedHornLeastModel
+public import Mettapedia.GSLT.Causality.SemiringFactStores
 
 /-!
 # Four annotated semantics, one provenance
@@ -18,6 +20,9 @@ import Mettapedia.GSLT.Causality.SemiringFactStores
   (`sat_supportTest_map`), so the support logic of a weighted span over any positive semiring is the logic of its
   Boolean image (`logicallyEquivalent_supportTest_iff_boolean`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,19 +1,38 @@
-import Mettapedia.OSLF.NativeTypes.Product
-import Mettapedia.OSLF.NativeTypes.Consumers
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic
-import Mettapedia.OSLF.NativeTypes.Executable
-import Mettapedia.OSLF.NativeTypes.Instances.PeTTa.FrontDoor
-import Mettapedia.OSLF.NativeTypes.Instances.MeTTaHE.FrontDoor
-import Mettapedia.OSLF.NativeTypes.Instances.MeTTaZero.FrontDoor
-import Mettapedia.OSLF.NativeTypes.Instances.MeTTaDialectControls
-import Mettapedia.OSLF.NativeTypes.Instances.Dedukti.FrontDoorControls
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.FormulaControls
-import Mettapedia.OSLF.Framework.FULLStatus
-import Mettapedia.OSLF.Framework.BackwardSearchPlans
-import Mettapedia.OSLF.Framework.FiniteModels
-import Mettapedia.GSLT.LanguageDef.ModuleSource.FaithfulSpellingControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Product
+public import Mettapedia.OSLF.NativeTypes.Consumers
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic
+public import Mettapedia.OSLF.NativeTypes.Executable
+public import Mettapedia.OSLF.NativeTypes.Instances.PeTTa.FrontDoor
+public import Mettapedia.OSLF.NativeTypes.Instances.MeTTaHE.FrontDoor
+public import Mettapedia.OSLF.NativeTypes.Instances.MeTTaZero.FrontDoor
+public import Mettapedia.OSLF.NativeTypes.Instances.MeTTaDialectControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Dedukti.FrontDoorControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.FormulaControls
+public import Mettapedia.OSLF.Framework.FULLStatus
+public import Mettapedia.OSLF.Framework.BackwardSearchPlans
+public import Mettapedia.OSLF.Framework.FiniteModels
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.FaithfulSpellingControls
+public meta import Lean
+public meta import Mettapedia.OSLF.NativeTypes.Product
+public meta import Mettapedia.OSLF.NativeTypes.Consumers
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic
+public meta import Mettapedia.OSLF.NativeTypes.Executable
+public meta import Mettapedia.OSLF.NativeTypes.Instances.PeTTa.FrontDoor
+public meta import Mettapedia.OSLF.NativeTypes.Instances.MeTTaHE.FrontDoor
+public meta import Mettapedia.OSLF.NativeTypes.Instances.MeTTaZero.FrontDoor
+public meta import Mettapedia.OSLF.NativeTypes.Instances.MeTTaDialectControls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Dedukti.FrontDoorControls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Partrec.FormulaControls
+public meta import Mettapedia.OSLF.Framework.FULLStatus
+public meta import Mettapedia.OSLF.Framework.BackwardSearchPlans
+public meta import Mettapedia.OSLF.Framework.FiniteModels
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.FaithfulSpellingControls
 
 /-!
 # The acceptance ledger of executable OSLF
@@ -29,16 +48,18 @@ Each clause of the acceptance of deliverables D1–D10 is checked here against t
 The status table's rows of D8 are checked by `#guard`.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.OSLF.NativeTypes.AcceptanceLedger
 
 open Lean Elab Command Meta
 
 /-- The axioms every result may use. -/
-def standard : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+meta def standard : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
 /-- Whether a statement refutes: its conclusion is a negation, an inequality or `False`; an equation with an answer
 `.refuted`, `false` or `some false`; or an agreement whose verdict, its last argument, is `false`. -/
-def refutes (statement : Expr) : MetaM Bool :=
+meta def refutes (statement : Expr) : MetaM Bool :=
   forallTelescope statement fun _ conclusion => do
     if conclusion.isAppOfArity ``Not 1 || conclusion.isAppOfArity ``Ne 3 || conclusion.isConstOf ``False then
       return true
@@ -50,7 +71,7 @@ def refutes (statement : Expr) : MetaM Bool :=
     return conclusion.isApp && conclusion.appArg!.isConstOf ``Bool.false
 
 /-- Whether a name was generated rather than stated. -/
-def generated (name : Name) : Bool :=
+meta def generated (name : Name) : Bool :=
   name.isInternalDetail ||
     match name with
     | .str _ last => last.startsWith "eq_" || last.startsWith "match_" || last.startsWith "proof_" ||
@@ -58,14 +79,14 @@ def generated (name : Name) : Bool :=
     | _ => false
 
 /-- The constants a module declares. -/
-def declared (module : Name) : CommandElabM (Array Name) := do
+meta def declared (module : Name) : CommandElabM (Array Name) := do
   let env ← getEnv
   let some index := env.getModuleIdx? module | throwError "the module {module} is not imported"
   let some data := env.header.moduleData[index.toNat]? | throwError "no data for the module {module}"
   return data.constNames
 
 /-- The axioms the constants use, every one of them standard. -/
-def audited (names : List Name) : CommandElabM (List Name) := do
+meta def audited (names : List Name) : CommandElabM (List Name) := do
   let mut all : NameSet := {}
   for name in names do
     for used in ← collectAxioms name do
@@ -77,7 +98,7 @@ def audited (names : List Name) : CommandElabM (List Name) := do
 /-- `#acceptance clause modules…`: the clause has positive and negative controls in the modules, on standard axioms. -/
 syntax (name := acceptance) "#acceptance " str ident+ : command
 
-@[command_elab acceptance] def elabAcceptance : CommandElab := fun stx => do
+@[command_elab acceptance] meta def elabAcceptance : CommandElab := fun stx => do
   match stx with
   | `(#acceptance $clause:str $modules:ident*) => do
     let env ← getEnv
@@ -87,7 +108,13 @@ syntax (name := acceptance) "#acceptance " str ident+ : command
     for module in modules do
       for name in ← declared module.getId do
         if generated name then continue
-        let some (.thmInfo info) := env.find? name | continue
+        -- imported theorems arrive as axioms in module mode; their original kind is recorded
+        let some info := env.find? name | continue
+        let stated : Bool := match info with
+          | .thmInfo _ => true
+          | .axiomInfo _ => getOriginalConstKind? env name == some .thm
+          | _ => false
+        unless stated do continue
         theorems := name :: theorems
         if ← liftTermElabM (refutes info.type) then negative := negative + 1 else positive := positive + 1
     if positive == 0 || negative == 0 then
@@ -100,7 +127,7 @@ syntax (name := acceptance) "#acceptance " str ident+ : command
 /-- `#witness clause in module names…`: each named result is stated in the module, on standard axioms. -/
 syntax (name := witness) "#witness " str " in " ident ident+ : command
 
-@[command_elab witness] def elabWitness : CommandElab := fun stx => do
+@[command_elab witness] meta def elabWitness : CommandElab := fun stx => do
   match stx with
   | `(#witness $clause:str in $module:ident $targets:ident*) => do
     let names ← declared module.getId

@@ -1,8 +1,10 @@
-import Mettapedia.ProbabilityTheory.FreeProbability.NoncrossingPartitions
-import Mathlib.LinearAlgebra.Multilinear.Basic
-import Mathlib.Algebra.MonoidAlgebra.Basic
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+module
+
+public import Mettapedia.ProbabilityTheory.FreeProbability.NoncrossingPartitions
+public import Mathlib.LinearAlgebra.Multilinear.Basic
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 /-!
 # Ordered free cumulants
@@ -19,6 +21,8 @@ centered-alternating-subalgebra formulation is not proved here.
 Reference: Nica and Speicher, Chapters 11–12:
 https://rolandspeicher.com/wp-content/uploads/2020/06/nica-speicher-book.pdf
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.FreeProbability
 open Finset

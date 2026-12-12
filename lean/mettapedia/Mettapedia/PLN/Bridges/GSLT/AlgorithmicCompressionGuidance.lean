@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.GSLT.InferenceControl
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.InferenceControl
 
 /-!
 # Algorithmic-compression estimators as GSLT guidance
@@ -24,6 +26,9 @@ separate pruning authority or a fairness fallback.  This is the formal
 correctness boundary for the CeTTa Prime showcase.  No WILLIAM or `infcontrol`
 implementation is imported or redistributed here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.AlgorithmicCompressionGuidance
 

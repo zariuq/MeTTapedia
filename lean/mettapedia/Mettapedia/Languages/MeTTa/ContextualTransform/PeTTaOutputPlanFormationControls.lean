@@ -1,6 +1,36 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanProgramFormation
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanFormationDepth
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaOutputPlanControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanProgramFormation
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanFormationDepth
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaOutputPlanControls
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanProgramFormation
+import all Mettapedia.Languages.MeTTa.PeTTa.OutputPlanProgramFormation
+public meta import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanFormationDepth
+import all Mettapedia.Languages.MeTTa.PeTTa.OutputPlanFormationDepth
+public meta import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaOutputPlanControls
+import all Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaOutputPlanControls
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Formation controls for retained source and ordered code
@@ -81,3 +111,5 @@ theorem unsupported_has_no_formation (context : Context) (depth : Nat) (supply :
       cases rule
 
 end Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaOutputPlanFormationControls
+
+end

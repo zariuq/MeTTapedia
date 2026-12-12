@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
-import Mettapedia.OSLF.Syntax.IndexedOperationalModelReindex
-import Mettapedia.OSLF.Syntax.MonoidEquationRung
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
+public import Mettapedia.OSLF.Syntax.IndexedOperationalModelReindex
+public import Mettapedia.OSLF.Syntax.MonoidEquationRung
 
 /-!
 # Comparing scoped substitution models with indexed operational models
@@ -12,6 +14,9 @@ also admits a contextual substitution action, compatible with each rule
 constructor. Forgetting that action preserves the actual authored base,
 the individual firing evidence, and maps of that evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -158,7 +163,7 @@ namespace MonoidNegativeControl
 
 open Mettapedia.OSLF.Binding.MonoidEquationRung
 
-private abbrev A := BindingCloneAlgebra.terms sig
+abbrev A := BindingCloneAlgebra.terms sig
 
 /-- The monoid unit gives a concrete closed, well-sorted judgment. -/
 def unitJudgment : AuthoredPositionedRulePolynomial.Judgment A :=

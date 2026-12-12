@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingFiringTargets
-import Mettapedia.CategoryTheory.GroundPathOriginFiring
-import Mettapedia.GSLT.Logic.InterfaceModalAdequacy
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingFiringTargets
+public import Mettapedia.CategoryTheory.GroundPathOriginFiring
+public import Mettapedia.GSLT.Logic.InterfaceModalAdequacy
 
 /-!
 # Earned all-interface image finiteness for literal binding rules
@@ -15,6 +17,8 @@ The finite declaration list consists of actual instantiated rules. No
 schema-instance bound, equation quotient, all-label branching bound or
 funded observer claim is inferred from this construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingFocusChecking
-import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceCompleteness
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingFocusChecking
+public import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceCompleteness
 
 /-!
 # Ordered argument extraction for instantiated authored source trees
@@ -10,6 +12,9 @@ ordinary typing is recovered from the original grammar's actual parameter
 list. Unique constructor labels identify that declaration independently of
 the operational matcher.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

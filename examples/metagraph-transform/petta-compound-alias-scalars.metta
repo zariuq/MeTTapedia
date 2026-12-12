@@ -1,0 +1,7 @@
+(=e (coord 0.0 "edge") left-mark)
+(=e> (coord -0.0 "edge") right-mark)
+(= (left-mark $x) (quote (left $x)))
+(= (right-mark $x) (quote (right $x)))
+!(signed (collapse (left-mark token)))
+!(add-atom &self (=e 0.0 -0.0))
+!(bridged (collapse (left-mark token)))

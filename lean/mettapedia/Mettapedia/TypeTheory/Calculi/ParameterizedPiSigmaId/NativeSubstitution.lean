@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSyntax
 
 /-!
 # Raw native shifting and binder substitution
@@ -10,6 +12,8 @@ Their definitions traverse the raw constructor tree, independently of the
 scoped operations. The comparison theorems apply to every scoped term and to
 arbitrary substitutions, including dependent types and written lambda domains.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

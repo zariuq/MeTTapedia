@@ -1,4 +1,6 @@
-import Mettapedia.Combinatorics.Matching.Sum
+module
+
+public import Mettapedia.Combinatorics.Matching.Sum
 
 /-!
 # Hall bounds for weighted perfect-matching sums
@@ -7,6 +9,8 @@ If a subset has no live internal edge, every nonzero matching term must send
 that subset injectively into live neighbours outside it. This is Hall's
 cardinality condition derived directly from a contributing perfect matching.
 -/
+
+@[expose] public section
 
 namespace MatchingHall
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+module
+
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
 
 /-!
 # Reading patterns off their rows
@@ -7,6 +9,9 @@ The row of a pattern (`RootRewritesOnTheStep.encode`) begins with the code of it
 shape is the row of a pattern of the matching constructor, and its parts are the rows of the pattern's parts. The
 same holds for lists of patterns and for numbers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

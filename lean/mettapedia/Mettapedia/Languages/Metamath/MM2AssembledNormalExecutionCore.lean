@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2Transformation
+module
+
+public import Mettapedia.Languages.Metamath.MM2Transformation
 
 /-!
 # Compositional theory for assembled normal-proof execution
@@ -19,6 +21,9 @@ do not assert invariant preservation for arbitrary hostile spaces or a
 complete Metamath verifier theorem.  Closed execution examples and their
 kernel replay certificates are in `MM2AssembledNormalExecution`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.MM2AssembledNormalExecution
 

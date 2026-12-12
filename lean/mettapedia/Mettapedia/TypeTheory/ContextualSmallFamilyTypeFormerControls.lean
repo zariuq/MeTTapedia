@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyConeComparison
-import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
-import Mettapedia.TypeTheory.ContextualSmallFamilyUniverseControls
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyConeComparison
+public import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
+public import Mettapedia.TypeTheory.ContextualSmallFamilyUniverseControls
 
 /-!
 # Infinite nonconstant controls for small contextual type formers
@@ -15,6 +17,9 @@ on a genuine future argument, so its contextual dependent product is
 empty. Noninjective parameter substitution retains the original parameter
 coordinates and the selected result values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

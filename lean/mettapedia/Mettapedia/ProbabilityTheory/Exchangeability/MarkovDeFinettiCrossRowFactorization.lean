@@ -1,9 +1,12 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMixtureRepresentation
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorArrayPE
-import Mettapedia.ProbabilityTheory.Exchangeability.DiaconisFreedmanFinite
-import Exchangeability.DeFinetti.ViaL2.BlockAverages
-import Exchangeability.DeFinetti.ViaL2.MoreL2Helpers
-import Exchangeability.Probability.CondExpHelpers.Integrability
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMixtureRepresentation
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorArrayPE
+public import Mettapedia.ProbabilityTheory.Exchangeability.DiaconisFreedmanFinite
+public import Exchangeability.DeFinetti.ViaL2.BlockAverages
+public import Exchangeability.DeFinetti.ViaL2.MoreL2Helpers
+public import Exchangeability.Probability.CondExpHelpers.Integrability
+import Mathlib.Data.List.GetD
 
 /-!
 # Markov de Finetti: Cross-Row Factorization
@@ -12,6 +15,9 @@ This module starts the successor-matrix partial-exchangeability route from the
 canonical row kernels to the cross-row factorization needed for the
 unconditional Markov de Finetti theorem.
 -/
+
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoEquationGeneratedScope
-import Mettapedia.OSLF.Syntax.BindingConstructorPredicates
+module
+
+public import Mettapedia.OSLF.Framework.RhoEquationGeneratedScope
+public import Mettapedia.OSLF.Syntax.BindingConstructorPredicates
 
 /-!
 # Full substitution of generated rho scope certificates
@@ -15,6 +17,9 @@ name predicate as an actual native family. Certificate depth and occurrence
 count are preserved by transport; the least depth of a name can decrease when
 substitution admits a shorter certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

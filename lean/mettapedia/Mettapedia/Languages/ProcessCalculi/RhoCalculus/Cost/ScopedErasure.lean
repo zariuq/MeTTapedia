@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedSyntax
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedSyntax
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Scoped erasure of cost substitution
@@ -9,6 +11,9 @@ On the binder-safe fragment derived in `ScopedSyntax`, cost substitution erases
 to the paper-facing semantic substitution up to pure structural congruence.
 No executable free-drop equivalence is used.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

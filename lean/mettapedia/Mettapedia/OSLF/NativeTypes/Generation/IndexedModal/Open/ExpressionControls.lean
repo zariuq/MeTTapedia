@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ModalModel
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContextLaws
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ModalModel
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContextLaws
 
 /-!
 # Open native membership and computation controls
@@ -10,6 +12,9 @@ and compare its decoded inhabitants with independent parameter predicates.
 A diagonal predicate is a dependent identity postcondition. Native beta
 computation and vocabulary refusal are checked separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

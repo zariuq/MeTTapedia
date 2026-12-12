@@ -1,15 +1,31 @@
-import Mettapedia.OSLF.NativeTypes.Instances.MeTTaFamily.Presentations
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Inhabitation
-import Mettapedia.GSLT.LanguageDef.ClosedInhabitation
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
-import Mettapedia.Languages.MeTTa.MeTTaZero
-import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Syntax
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.GeneratorConsumer
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.CommunicationGeometry
-import Mettapedia.OSLF.NativeTypes.Instances.LetCase.Language
-import Mettapedia.GSLT.LanguageDef.HOLKernelProfiles
-import Mettapedia.Languages.MM0.Presentation.Calculus
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.MeTTaFamily.Presentations
+import all Mettapedia.OSLF.NativeTypes.Instances.MeTTaFamily.Presentations
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Inhabitation
+import all Mettapedia.OSLF.NativeTypes.SortProfiles.Inhabitation
+public import Mettapedia.GSLT.LanguageDef.ClosedInhabitation
+import all Mettapedia.GSLT.LanguageDef.ClosedInhabitation
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+import all Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public import Mettapedia.Languages.MeTTa.MeTTaZero
+import all Mettapedia.Languages.MeTTa.MeTTaZero
+public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+import all Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Syntax
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Syntax
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.GeneratorConsumer
+import all Mettapedia.OSLF.NativeTypes.Instances.Lambda.GeneratorConsumer
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.CommunicationGeometry
+import all Mettapedia.OSLF.NativeTypes.Instances.Rho.CommunicationGeometry
+public import Mettapedia.OSLF.NativeTypes.Instances.LetCase.Language
+import all Mettapedia.OSLF.NativeTypes.Instances.LetCase.Language
+public import Mettapedia.GSLT.LanguageDef.HOLKernelProfiles
+import all Mettapedia.GSLT.LanguageDef.HOLKernelProfiles
+public import Mettapedia.Languages.MM0.Presentation.Calculus
+import all Mettapedia.Languages.MM0.Presentation.Calculus
+import all Mathlib.Data.Multiset.Defs
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

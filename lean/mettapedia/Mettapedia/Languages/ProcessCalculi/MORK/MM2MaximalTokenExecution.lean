@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSemantics
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenElaborationGSLT
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSemantics
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenElaborationGSLT
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+
+@[expose] public section
 
 /-!
 # Generated MM2 parsing to existing execution semantics
@@ -114,3 +118,5 @@ theorem successful_render_full_pipeline
 #print axioms successful_render_full_pipeline
 
 end Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenExecution
+
+end

@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.Logic.HOL.Semantics.GoedelDummettCountermodel
-import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Logic.HOL.Semantics.GoedelDummettCountermodel
+public import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
 
 /-!
 # Logic-tower curriculum example
@@ -11,6 +13,8 @@ HOL has strict intuitionistic < LC < classical examples; and the diagonal
 embedding gives the exact BinaryEvidence/single-chain equivalence, not the
 missing all-prelinear completeness bridge.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.LogicTowerCurriculum
 

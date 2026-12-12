@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedSelectionSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochClauseAuthorization
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedSelectionSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochClauseAuthorization
 
 /-! Ordered first-clause success and the empty-match fault compose through
 the actual selection cursor. Later clauses are retained as source data;
 failure-based skipping remains separately authorized by provider evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySampleMajorityBasic
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySampleMajorityBasic
 
 /-!
 # PNP `Kpoly` sample-majority anchors: input-dependent fallback
 
 Full-rule fallback side-channel anchors and the resulting finite-cover, quotient, compression, and payload obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

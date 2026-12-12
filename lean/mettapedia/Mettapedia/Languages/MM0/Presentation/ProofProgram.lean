@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.ProofData
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ProofData
 
 /-!
 # Authored MM0 supplied-proof checking
@@ -9,6 +11,9 @@ child cannot be rescued by another proof of the same conclusion. The declared
 theorem store is read but never extended during checking.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Presentation.ComputationalProof
@@ -17,8 +22,6 @@ open Kernel ComputationalContext ComputationalArguments ComputationalTyping
 open ComputationalDefinitions ComputationalConversion
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
 
 def proofEquations : Program := [
   ⟨"substitute-list", "mm0:subst-list", [v "sources", v "values"],
@@ -109,7 +112,7 @@ set_option maxRecDepth 2048 in
 theorem proofEquations_disjoint :
     ∀ equation ∈ proofEquations, equation.head ∉ conversionProgram.calledHeads := by
   simp only [conversionProgram, unfoldingProgram, ComputationalFreshDummies.freshEquations,
-    encodeBinder, encodeDependencies, encodeNaturals, Finset.sort_empty]
+    encodeBinder, encodeDependencies_eq_sort, encodeNaturals, Finset.sort_empty]
   decide
 
 theorem proofProgram_leftLinear : LeftLinear proofProgram := by

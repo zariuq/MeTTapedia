@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalBag
-import Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalBag
+public import Mettapedia.OSLF.MeTTaIL.PatternTreeSize
 
 /-!
 # Recursive components of actual quoted parallel decompositions
@@ -10,6 +12,9 @@ canonical syntax. The self-reference alternative is retained explicitly.
 Thus this result does not assume that all equation-class decompositions
 strictly decrease a measure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

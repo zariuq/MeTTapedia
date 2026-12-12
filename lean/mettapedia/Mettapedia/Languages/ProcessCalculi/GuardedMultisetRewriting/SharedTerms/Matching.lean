@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Operations
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceMatching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Operations
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceMatching
 
 /-!
 # Matching binding trees, on trees and on shared terms
@@ -22,6 +24,8 @@ and fields. Matching is syntactic on nameless trees, so it is matching up to alp
 Example (`MatchControls`): the pattern `(app $f $f)` matches `(app t t)` for a stored `t` by
 comparing two references, and fails on `(app t u)` for `t ≠ u`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

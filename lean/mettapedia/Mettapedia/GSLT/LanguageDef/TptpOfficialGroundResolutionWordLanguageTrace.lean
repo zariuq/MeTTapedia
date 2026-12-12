@@ -1,5 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineFiniteExecution
-import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineFiniteExecution
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageExecution
+-- rfl on the provenance codec compares clause patterns: string order, Nat.repr, Nat.land, min/max factories, string append
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
 
 /-!
 # Continuous authored trace for the official ground-resolution canary
@@ -9,6 +17,8 @@ derived from the seven compact records, their proof-local arenas, and the
 separately proved ground-resolution service; it does not normalize the whole
 contextual evaluator to establish target execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -61,7 +71,7 @@ theorem evidence_zero_encodes :
       some (DerivationWordMachineRelationEnv.evidenceRef 0) := by
   rfl
 
-private abbrev Host :=
+protected abbrev Host :=
   TptpOfficialGroundResolutionWordLanguageExecution.Canary.host
 
 private def node0 (linked : Bool) : Node Formula := {
@@ -156,14 +166,14 @@ private def state6 : State Formula Rule Evidence Provenance Obligation Unit := {
 
 private theorem unit_service_state_encodable (state : Unit) :
     ∃ pattern,
-      DerivationWordMachineRelationEnv.encodeServiceState? Host state =
+      DerivationWordMachineRelationEnv.encodeServiceState? Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host state =
         some pattern := by
   cases state
   exact ⟨DerivationWordMachineRelationEnv.serviceStateRef 0,
     TptpOfficialGroundResolutionWordLanguageExecution.Canary.service_state_zero_encodes⟩
 
 private theorem input0_closed :
-    StepRepresentationClosed Host () validProgram[0] := by
+    StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[0] := by
   refine ⟨⟨_,
       TptpOfficialGroundResolutionWordLanguageExecution.Canary.formula_zero_encodes⟩,
     ⟨_, provenance_zero_encodes⟩, ?_⟩
@@ -171,7 +181,7 @@ private theorem input0_closed :
   exact unit_service_state_encodable next
 
 private theorem input1_closed :
-    StepRepresentationClosed Host () validProgram[1] := by
+    StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[1] := by
   refine ⟨⟨_,
       TptpOfficialGroundResolutionWordLanguageExecution.Canary.formula_one_encodes⟩,
     ⟨_, provenance_one_encodes⟩, ?_⟩
@@ -179,7 +189,7 @@ private theorem input1_closed :
   exact unit_service_state_encodable next
 
 private theorem input2_closed :
-    StepRepresentationClosed Host () validProgram[2] := by
+    StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[2] := by
   refine ⟨⟨_,
       TptpOfficialGroundResolutionWordLanguageExecution.Canary.formula_two_encodes⟩,
     ⟨_, provenance_two_encodes⟩, ?_⟩
@@ -187,7 +197,7 @@ private theorem input2_closed :
   exact unit_service_state_encodable next
 
 private theorem infer3_closed :
-    StepRepresentationClosed Host () validProgram[3] := by
+    StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[3] := by
   refine ⟨⟨_, rule_zero_encodes⟩, ⟨_, evidence_zero_encodes⟩,
     ⟨_,
       TptpOfficialGroundResolutionWordLanguageExecution.Canary.formula_three_encodes⟩,
@@ -196,7 +206,7 @@ private theorem infer3_closed :
   exact unit_service_state_encodable next
 
 private theorem infer4_closed :
-    StepRepresentationClosed Host () validProgram[4] := by
+    StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[4] := by
   refine ⟨⟨_, rule_zero_encodes⟩, ⟨_, evidence_zero_encodes⟩,
     ⟨_,
       TptpOfficialGroundResolutionWordLanguageExecution.Canary.formula_four_encodes⟩,
@@ -205,12 +215,12 @@ private theorem infer4_closed :
   exact unit_service_state_encodable next
 
 private theorem root5_closed :
-    StepRepresentationClosed Host () validProgram[5] :=
+    StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[5] :=
   ⟨_,
     TptpOfficialGroundResolutionWordLanguageExecution.Canary.obligation_zero_encodes⟩
 
 private theorem finish6_closed :
-    StepRepresentationClosed Host () validProgram[6] := trivial
+    StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[6] := trivial
 
 private theorem state0_step :
     step? (services problem) (.running state0) = some (.running state1) := by
@@ -258,50 +268,50 @@ theorem valid_execution_representation_closed :
       TptpOfficialGroundResolutionWordLanguageExecution.Canary.host
       (validProgram.length + 1)
       (initial (services problem) validProgram) := by
-  change ExecutionRepresentationClosed Host 8 (.running state0)
-  change StepRepresentationClosed Host () validProgram[0] ∧ _
+  change ExecutionRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host 8 (.running state0)
+  change StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[0] ∧ _
   constructor
   · exact input0_closed
   · intro next stepped
     have nextEq : next = .running state1 :=
       Option.some.inj (stepped.symm.trans state0_step)
     subst next
-    change StepRepresentationClosed Host () validProgram[1] ∧ _
+    change StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[1] ∧ _
     constructor
     · exact input1_closed
     · intro next stepped
       have nextEq : next = .running state2 :=
         Option.some.inj (stepped.symm.trans state1_step)
       subst next
-      change StepRepresentationClosed Host () validProgram[2] ∧ _
+      change StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[2] ∧ _
       constructor
       · exact input2_closed
       · intro next stepped
         have nextEq : next = .running state3 :=
           Option.some.inj (stepped.symm.trans state2_step)
         subst next
-        change StepRepresentationClosed Host () validProgram[3] ∧ _
+        change StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[3] ∧ _
         constructor
         · exact infer3_closed
         · intro next stepped
           have nextEq : next = .running state4 :=
             Option.some.inj (stepped.symm.trans state3_step)
           subst next
-          change StepRepresentationClosed Host () validProgram[4] ∧ _
+          change StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[4] ∧ _
           constructor
           · exact infer4_closed
           · intro next stepped
             have nextEq : next = .running state5 :=
               Option.some.inj (stepped.symm.trans state4_step)
             subst next
-            change StepRepresentationClosed Host () validProgram[5] ∧ _
+            change StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[5] ∧ _
             constructor
             · exact root5_closed
             · intro next stepped
               have nextEq : next = .running state6 :=
                 Option.some.inj (stepped.symm.trans state5_step)
               subst next
-              change StepRepresentationClosed Host () validProgram[6] ∧ _
+              change StepRepresentationClosed Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host () validProgram[6] ∧ _
               constructor
               · exact finish6_closed
               · intro next stepped
@@ -344,22 +354,22 @@ the authored word-machine `LanguageDef`; the separately proved calculus
 service establishes the logical objective at the verified root. -/
 theorem valid_word_language_trace_sound :
     ∃ finalWords target length,
-      ExactRewriteTrace Host
+      ExactRewriteTrace Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host
           TptpOfficialGroundResolutionWordLanguageExecution.Canary.start
           target length ∧
         length ≤ validProgram.length + 1 ∧
         finalWords <:+
           TptpOfficialGroundResolutionWordMachine.Canary.words ∧
-        EncodesConfig Host finalWords (.halted (.verified validRoot)) target ∧
+        EncodesConfig Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host finalWords (.halted (.verified validRoot)) target ∧
         RelativeTheorem problem validRoot.obligation := by
-  apply execute_verified_word_language_trace_sound Host (services_sound problem)
+  apply execute_verified_word_language_trace_sound Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host (services_sound problem)
       validProgram TptpOfficialGroundResolutionWordMachine.Canary.words
       TptpOfficialGroundResolutionWordLanguageExecution.Canary.start
       validRoot
   · exact
       TptpOfficialGroundResolutionWordLanguageExecution.Canary.start_encodes_initial
   · exact valid_execution_representation_closed
-  · simpa [Host,
+  · simpa [Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageTrace.Canary.Host,
       TptpOfficialGroundResolutionWordLanguageExecution.Canary.host] using
       valid_program_verified_structural
 

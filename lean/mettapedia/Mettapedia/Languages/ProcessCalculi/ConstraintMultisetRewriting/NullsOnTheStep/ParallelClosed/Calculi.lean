@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.WholeSpaceConditions
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.WholeSpaceConditions
 
 /-!
 # What putting a term beside another keeps, and what an absence guard does not
@@ -45,6 +47,8 @@ is homomorphic into it on the nose. Homomorphism is asked up to the target's str
 The criterion is named in every statement: a translation that is not homomorphic on parallel
 composition, for instance one that maps a whole store to a single term, is outside the theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

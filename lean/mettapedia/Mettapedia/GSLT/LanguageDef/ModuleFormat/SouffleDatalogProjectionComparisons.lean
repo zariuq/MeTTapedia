@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionTerms
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionComparisonOperators
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionTerms
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionComparisonOperators
 
 /-! Comparison compilation retains its left argument, right argument and
 operator children in the declared premise order. No comparison is evaluated. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -32,6 +37,11 @@ def rightPremise : Premise := .congruence rightSource (.fvar "second")
 def operatorPremise : Premise := .congruence operatorSource (.fvar "result")
 
 theorem rule_at : language.rewrites[41]? = some rule := by simp [rule]
+
+/-- The rule captures every metavariable at the root. -/
+theorem rule_sites_root :
+    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites rule) = some depth → depth = 0 :=
+  sites_root (List.mem_of_getElem? rule_at)
 theorem rule_left : rule.left = .apply "ProjectComparison" [.apply "dl-src:comparison"
     [.fvar "left",.fvar "before",.fvar "operator",.fvar "after",.fvar "right"]] := by decide +kernel
 theorem rule_right : rule.right = .fvar "result" := by decide +kernel
@@ -79,30 +89,23 @@ theorem step (environment : Engine.RelationEnv)
     exact List.mem_singleton_self _
   · rw [rule_premises,ReferenceStep.premises_cons_iff]
     refine ⟨firstBindings (initial left before operator after right) first,?_,?_⟩
-    · rw [leftPremise,ReferenceStep.congruence_iff]
+    · rw [leftPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
       refine ⟨first,[("first",first)],?_,by simp [matchPattern],?_⟩
-      · change ReferenceStep.Step environment language
-          (applyBindingsScoped _ (initial left before operator after right) 0 leftSource) first
-        rw [left_instantiated,Terms.reference_exact]
+      · rw [left_instantiated,Terms.reference_exact]
         exact leftProjected
       · simp [initial,firstBindings,mergeBindings]
     · rw [ReferenceStep.premises_cons_iff]
       refine ⟨secondBindings (initial left before operator after right) first second,?_,?_⟩
-      · rw [rightPremise,ReferenceStep.congruence_iff]
+      · rw [rightPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
         refine ⟨second,[("second",second)],?_,by simp [matchPattern],?_⟩
-        · change ReferenceStep.Step environment language
-            (applyBindingsScoped _ (firstBindings (initial left before operator after right) first) 0 rightSource) second
-          rw [right_instantiated,Terms.reference_exact]
+        · rw [right_instantiated,Terms.reference_exact]
           exact rightProjected
         · simp [initial,firstBindings,secondBindings,mergeBindings]
       · rw [ReferenceStep.premises_cons_iff]
         refine ⟨resultBindings (initial left before operator after right) first second result,?_,⟨[],.nil _⟩⟩
-        rw [operatorPremise,ReferenceStep.congruence_iff]
+        rw [operatorPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
         refine ⟨result,[("result",result)],?_,by simp [matchPattern],?_⟩
-        · change ReferenceStep.Step environment language
-            (applyBindingsScoped _ (secondBindings (initial left before operator after right) first second) 0
-              operatorSource) result
-          rw [operator_instantiated,ComparisonOperators.reference_exact]
+        · rw [operator_instantiated,ComparisonOperators.reference_exact]
           exact operatorProjected
         · simp [initial,firstBindings,secondBindings,resultBindings,mergeBindings]
 
@@ -128,7 +131,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   subst bindings
   rw [rule_premises,ReferenceStep.premises_cons_iff] at holds
   obtain ⟨firstState,child,later⟩ := holds
-  rw [leftPremise,ReferenceStep.congruence_iff] at child
+  rw [leftPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
   obtain ⟨first,extension,childStep,childMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (initial left before operator after right) 0 leftSource) first at childStep
@@ -139,7 +142,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   cases merged
   rw [ReferenceStep.premises_cons_iff] at later
   obtain ⟨secondState,child,later⟩ := later
-  rw [rightPremise,ReferenceStep.congruence_iff] at child
+  rw [rightPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
   obtain ⟨second,extension,rightStep,rightMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (firstBindings (initial left before operator after right) first) 0 rightSource) second
@@ -153,7 +156,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   obtain ⟨resultState,child,remaining⟩ := later
   have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
   subst final
-  rw [operatorPremise,ReferenceStep.congruence_iff] at child
+  rw [operatorPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
   obtain ⟨result,extension,operatorStep,resultMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (secondBindings (initial left before operator after right) first second) 0 operatorSource)

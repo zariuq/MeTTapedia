@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.LooseRelationPredicateTransformers
-import Mettapedia.GSLT.LanguageDef.GSLTILSemanticPredicateInstitution
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationPredicateTransformers
+public import Mettapedia.GSLT.LanguageDef.GSLTILSemanticPredicateInstitution
 
 /-!
 # Predicate-institution shadow of the route equipment
@@ -18,6 +20,9 @@ Consequently the predicate institution is a logical shadow of the represented
 route layer.  It transports sentence truth and consequence, but it cannot by
 itself supply proof identity or an executable representation license.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

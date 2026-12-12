@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticReification
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticReification
 
 /-!
 # Scoped mixed source-model presentations
@@ -9,6 +11,9 @@ and assumption extensions use selected guarded contexts without changing
 that arity. Variable readouts retain their authored positions and complete
 dependent classes across both forms of extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingAdjunction
-import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingEquationBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingAdjunction
+public import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingEquationBoundary
 
 /-!
 # Concrete controls for the relative free binding account construction
@@ -10,6 +12,9 @@ erased-environment clause.  The rho control retains a send beneath an input
 binder and its original equation-class observation.  The marker target used
 here distinguishes local occurrences and multiplicity, not account labels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

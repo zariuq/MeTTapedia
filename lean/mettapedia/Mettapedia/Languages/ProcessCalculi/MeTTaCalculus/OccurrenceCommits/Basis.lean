@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ReactiveTransitions
-import Mettapedia.Languages.MeTTa.TransformQuantifiers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ReactiveTransitions
+public import Mettapedia.Languages.MeTTa.TransformQuantifiers
 
 /-!
 # A basis for interaction over spaces and channels
@@ -97,6 +99,8 @@ Durability and epochs are properties of a region's store. Failure observation is
 that a supervisor's `for` takes. Authority is the rights of fresh names and the capabilities
 built on them. Fairness is a policy of the scheduler. None needs a new commit component.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

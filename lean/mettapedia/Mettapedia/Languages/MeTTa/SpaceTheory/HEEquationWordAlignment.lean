@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.ContextualData
-import Mettapedia.Languages.MeTTa.SpaceTheory.HETraceExtension
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NameAlignment
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ContextualData
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HETraceExtension
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NameAlignment
 
 /-! # One name correspondence for an ordered HE equation transcript
 
@@ -10,6 +12,9 @@ opened syntax and binding records change namespace. A prior correspondence
 may include names of other still-live alternatives. The checker extends
 its finite graph; it need not keep an arbitrary earlier permutation on
 names nobody has yet observed. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationWordAlignment
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -17,8 +22,12 @@ open Mettapedia.Languages.MeTTa.HE
 open Spec.Eval.Steps (EquationWork)
 open Spec.Type.Presentation.TypeSubst (typeVars)
 open Spec.Type.Presentation.ScopeObservation (typeVars_renameTypeVars renameTypeVars_congr_on_typeVars)
+open Spec.Type.Presentation.ScopeObservation (renameTypeVars_id)
 open Spec.Type.RuntimeRefinement (renameTypeVars)
-open Spec.Bindings.ScopeObservation (renameBindings)
+open Spec.Bindings.ScopeObservation (renameBindings renameBindings_id renameBindings_perm_inverse)
+open Spec.Bindings.ScopeObservation (renameTypeVars_perm_inverse)
+open Spec.Eval.Renaming (unify_candidate)
+open Spec.Eval.Steps (UnifyCandidateRel)
 open HEWorldStepRenaming.TraceExtension (bindingNames assignmentNames bindings_agree)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 open Publication (Address)
@@ -109,5 +118,88 @@ theorem exact_alignment [DecidableEq O] (F : Finset String) (old : History) (xs 
       apply List.map_congr_left; intro e he
       exact act_agrees _ _ e (fun x hx => same _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨e,he,hx⟩)))
     simp [align,a,action]
+
+/-- Before running a planned match there are no returned caller bindings.
+The declaration and occurrence stay literal; the preparer supplies just the
+new head and body. Both operands must use the same local name correspondence. -/
+def preparedOffer (owner : O) (at_ : Address O) (rank : Nat) (left right pattern body : Atom) :
+    Item O :=
+  (owner,at_,⟨rank,left,right,pattern,body,Bindings.empty⟩)
+
+def checkPrepared [DecidableEq O] (protected_ : Finset String) (owner : O) (at_ : Address O)
+    (rank : Nat) (left right pattern body : Atom) : Option Moves :=
+  align protected_ []
+    [preparedOffer owner at_ rank left right left right]
+    [preparedOffer owner at_ rank left right pattern body]
+
+theorem prepared_iff_common [DecidableEq O] (protected_ : Finset String) (owner : O)
+    (at_ : Address O) (rank : Nat) (left right pattern body : Atom) :
+    (checkPrepared protected_ owner at_ rank left right pattern body).isSome = true ↔
+      ∃ p : Equiv.Perm String, NameAlignment.Fixes p protected_ ∧
+        renameTypeVars p left = pattern ∧ renameTypeVars p right = body := by
+  rw [checkPrepared,exact_alignment]
+  constructor
+  · rintro ⟨p,fix,_,both⟩
+    have same := List.singleton_inj.mp (by simpa only [List.map_singleton] using both)
+    exact ⟨p,fix,congrArg (fun e : Item O => e.2.2.pattern) same,
+      congrArg (fun e : Item O => e.2.2.body) same⟩
+  · rintro ⟨p,fix,headOK,bodyOK⟩
+    refine ⟨p,fix,by simp [extendsOn],?_⟩
+    simp [act,opened,preparedOffer,headOK,bodyOK,renameBindings,Bindings.empty]
+
+/-- The accepted plan transports every surviving match and merge through
+the same renaming as its body. The query and its incoming constraints
+retain their caller identities. No evaluation of the body is involved. -/
+theorem prepared_candidates [DecidableEq O] (protected_ : Finset String) (owner : O)
+    (at_ : Address O) (rank : Nat) (left right pattern body target : Atom) (incoming : Bindings)
+    (caller : ∀ name ∈ typeVars target ++ bindingNames incoming, name ∈ protected_)
+    (accepted : (checkPrepared protected_ owner at_ rank left right pattern body).isSome = true) :
+    ∃ p : Equiv.Perm String, NameAlignment.Fixes p protected_ ∧ renameTypeVars p right = body ∧
+      ∀ output, UnifyCandidateRel target left incoming output ↔
+        UnifyCandidateRel target pattern incoming (renameBindings p output) := by
+  obtain ⟨p,fix,headOK,bodyOK⟩ := (prepared_iff_common ..).mp accepted
+  have targetOK : renameTypeVars p target = target := by
+    calc
+      renameTypeVars p target = renameTypeVars id target :=
+        renameTypeVars_congr_on_typeVars target fun name mem =>
+          fix name (caller name (List.mem_append_left _ mem))
+      _ = target := renameTypeVars_id target
+  have incomingOK : renameBindings p incoming = incoming := by
+    have same := bindings_agree p (Equiv.refl String) incoming fun name mem =>
+      fix name (caller name (List.mem_append_right _ mem))
+    exact same.trans (renameBindings_id incoming)
+  refine ⟨p,fix,bodyOK,fun output => ⟨?_,?_⟩⟩
+  · intro step
+    simpa only [targetOK,headOK,incomingOK] using unify_candidate p step
+  · intro step
+    have renamed : UnifyCandidateRel (renameTypeVars p target) (renameTypeVars p left)
+        (renameBindings p incoming) (renameBindings p output) := by
+      simpa only [targetOK,headOK,incomingOK] using step
+    simpa only [renameTypeVars_perm_inverse,renameBindings_perm_inverse] using
+      unify_candidate p.symm renamed
+
+namespace PreparedControls
+
+def addr : Address Nat := (0,[])
+def left := Atom.expression [.symbol "call", .var "x"]
+def right := Atom.expression [.symbol "out", .var "x", .var "y"]
+def headPlan := Atom.expression [.symbol "call", .var "second"]
+def goodBody := Atom.expression [.symbol "out", .var "second", .var "first"]
+def splitBody := Atom.expression [.symbol "out", .var "first", .var "second"]
+def literal := Atom.symbol "held"
+
+theorem common_permutation :
+    (checkPrepared ∅ 0 addr 0 left right headPlan goodBody).isSome = true := by
+  decide_cbv
+
+/-- The two separate checks succeed; their renamings disagree on the name
+shared by the source head and body. The actual one-pass check refuses. -/
+theorem separate_checks_are_insufficient :
+    (checkPrepared ∅ 0 addr 0 left literal headPlan literal).isSome = true ∧
+    (checkPrepared ∅ 0 addr 0 literal right literal splitBody).isSome = true ∧
+    checkPrepared ∅ 0 addr 0 left right headPlan splitBody = none := by
+  decide_cbv
+
+end PreparedControls
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationWordAlignment

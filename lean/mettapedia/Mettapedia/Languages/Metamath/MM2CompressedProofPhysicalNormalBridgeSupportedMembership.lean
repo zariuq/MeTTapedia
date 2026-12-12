@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
-import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+public import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
 
 /-!
 # Exact normal-bridge scheduler membership
@@ -8,6 +10,9 @@ An exact resident normal-dispatch bridge row decodes to the corresponding
 scheduler candidate.  Keeping this representation boundary opaque prevents
 downstream scheduler proofs from unfolding the large executable row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

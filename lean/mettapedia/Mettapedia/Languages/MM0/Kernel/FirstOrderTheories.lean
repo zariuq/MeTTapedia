@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
-import Mettapedia.Languages.MM0.Kernel.SymbolSupport
-import Mettapedia.Languages.MM0.Kernel.DependencyFreeTerms
+module
+
+public import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
+public import Mettapedia.Languages.MM0.Kernel.SymbolSupport
+public import Mettapedia.Languages.MM0.Kernel.DependencyFreeTerms
 
 /-!
 # First-order MM0 theories
@@ -23,6 +25,8 @@ definition.
 `Runs.firstOrder` proves the invariant for every development whose
 declarations are first-order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

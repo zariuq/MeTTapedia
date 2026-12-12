@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.Semantics.StandardTransport
-import Mettapedia.Logic.HOL.CanonicalTheory
-import Mettapedia.Logic.Metaphysics.DedekindCategoricity
-import Mathlib.Tactic.DeriveCountable
+module
+
+public import Mettapedia.Logic.HOL.Semantics.StandardTransport
+public import Mettapedia.Logic.HOL.CanonicalTheory
+public import Mettapedia.Logic.Metaphysics.DedekindCategoricity
+public import Mathlib.Tactic.DeriveCountable
 
 /-!
 # Virtue 4: a categorical theory of an infinite structure
@@ -27,6 +29,8 @@ numbers (`not_categorical_without_induction`). Full domains are needed too:
 `GeneralModels.lean` gives a Henkin model of the same axioms with an element
 that is no numeral.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

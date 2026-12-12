@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementCanonicalModelMap
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelUniverseEvidence
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementAbstractInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementCanonicalModelMap
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelUniverseEvidence
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementAbstractInterpretationControls
 
 /-!
 # Generated-source images with guarded and varying native values
@@ -14,6 +16,9 @@ using the older projection changes its reading. Deleting the positivity
 assumption prevents a generated introduction tree in this same native
 model. None of these comparisons identifies raw syntax with native values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

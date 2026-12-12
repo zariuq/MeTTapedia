@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Propositions.Scrutability
-import Mettapedia.Logic.WorldModel.Basic
+module
+
+public import Mettapedia.Logic.Propositions.Scrutability
+public import Mettapedia.Logic.WorldModel.Basic
 
 /-!
 # Information states as a world model
@@ -24,6 +26,8 @@ query returns whether the state settles a sentence.
   exactly the a priori truths (`settledTrue_empty_iff`).
 * More information settles more (`settledTrue_mono`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

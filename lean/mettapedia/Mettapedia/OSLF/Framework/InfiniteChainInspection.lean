@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.NuInfiniteUnfoldingControls
+module
+
+public import Mettapedia.OSLF.Framework.NuInfiniteUnfoldingControls
 
 /-!
 # Exact inspection prices for finite chains and a persistent loop
@@ -8,6 +10,9 @@ The complete finite-unfolding inspector has an independently earned answer
 and price: a chain either reaches the unfolding depth or first stops at its
 actual blocked endpoint. A persistent loop must inspect the whole depth.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSourceRuns
-import Mettapedia.GSLT.Parsing.LanguageDefScalarDeterminism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSourceRuns
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarDeterminism
 
 /-! # Exact scalar-source recovery for the authored transform entry
 
@@ -9,6 +11,9 @@ it is not a native parser implementation. Every replayed packed result agrees
 with that reader. Canonical recovery therefore does not select a convenient
 tree while ignoring another parse of the same input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

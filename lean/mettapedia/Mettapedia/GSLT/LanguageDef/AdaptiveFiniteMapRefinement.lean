@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
+module
+
+public import Mathlib.Data.List.Basic
+public import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
 
 /-!
 # Adaptive finite-map refinement
@@ -14,6 +16,8 @@ depend on a MeTTa dialect, a search strategy, or the syntax of discrimination
 coordinates.  Its exactness theorems connect it to the abstract bucket index
 used by `FiniteRuleIndexCompilation`, including source order and multiplicity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

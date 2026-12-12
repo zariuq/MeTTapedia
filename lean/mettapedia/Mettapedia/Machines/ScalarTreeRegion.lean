@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RegisterCode
-import Mettapedia.GSLT.Dynamics.PartialRegionPlan
+module
+
+public import Mettapedia.Machines.RegisterCode
+public import Mettapedia.GSLT.Dynamics.PartialRegionPlan
 
 /-!
 # Bounded scalar expression regions
@@ -14,6 +16,8 @@ independent of the recursive source interpretation and of the existing node
 executor. The correspondence and read-footprint laws concern this algorithm,
 not a native implementation or a concrete IEEE primitive implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

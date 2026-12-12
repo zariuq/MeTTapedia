@@ -1,19 +1,24 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOps
-import Mettapedia.Languages.OpenTheory.PrimitiveRules
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Signature
+module
 
-/-! The two substitution phases of an OpenTheory article. Kernel2 looks up the
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOps
+public import Mettapedia.Languages.OpenTheory.PrimitiveRules
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Signature
+
+/-! The two substitution phases of an OpenTheory article. LogicalFramework looks up the
 first encoded maplet. The source article constructor normalizes duplicate keys
 with the last occurrence winning. The correspondence uses the actual entries
 of the decoded source substitution; raw duplicate-key lists have separate
 controls below. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.OpenTheorySubstitution
 
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 abbrev Entries := List (SourceVar × CheckedSourceTerm)
@@ -134,7 +139,7 @@ theorem termPhase (op : String → TypeOp) (S : TermSubst) (hk : KeysOver op S.e
       simp [TermSubst.applyDB, TermSubst.lookup, TermSubst.keySame, ← show y = S.types.applyVar x from rfl,
         h, encCT]
 
-/-- Kernel2's two computations implement the independently specified combined
+/-- LogicalFramework's two computations implement the independently specified combined
 source substitution for terms with signature-faithful keys. -/
 theorem twoPhases (op : String → TypeOp) (S : TermSubst) (hT : TypeSubstGlobal S.types)
     (hK : KeysOver op S.entries) (t : DBTerm) (d : Nat) (hA : AnnotOverSig op t)
@@ -154,7 +159,7 @@ open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources
 open Mettapedia.Logic.TierZero
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 def pairNode (p : Tm × Tm) := ex [p.1,p.2]

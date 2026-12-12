@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.UnfoldingImages
+module
+
+public import Mettapedia.Languages.MM0.Presentation.UnfoldingImages
 
 /-!
 # Authored unfolding agrees with the independent MM0 judgment
@@ -8,6 +10,9 @@ supplied parameter and dummy images. Acceptance reflects that precise request.
 A completed refusal is distinct from exhaustion and from failure of an
 unrelated proof or conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -98,7 +103,7 @@ private theorem arguments_admitted (target : Context) (arguments : List Preterm)
       (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) .nil))))
     (fresh_reused "mm0:check-dummies" (by
       simp only [ComputationalFreshDummies.freshProgram, ComputationalFreshDummies.freshEquations,
-        encodeBinder, encodeDependencies, encodeNaturals, Finset.sort_empty]
+        encodeBinder, encodeDependencies_eq_sort, encodeNaturals, Finset.sort_empty]
       decide) _ _
       (ComputationalFreshDummies.dummies_computes target arguments body.dummies images))
 

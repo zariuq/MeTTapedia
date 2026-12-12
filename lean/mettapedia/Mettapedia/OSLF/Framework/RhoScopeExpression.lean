@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoEquationGeneratedScope
+module
+
+public import Mettapedia.OSLF.Framework.RhoEquationGeneratedScope
 
 /-!
 # Sorted positive scope expressions over the rho equation quotient
@@ -13,6 +15,9 @@ constructed for arbitrary positive expressions, independently of the
 two-atom scope generator. The syntax also retains its own description cost;
 this cost is not recovered from an erased semantic transformer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

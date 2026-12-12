@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RegexRelationEnumeration
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexRelationEnumeration
+
+@[expose] public section
 
 /-!
 # Retained occurrence frontiers
@@ -341,7 +345,7 @@ theorem published_prefix_extends_by_exactly_one_occurrence {State : Type u} {Key
 
 namespace Controls
 
-private def branching (state : Fin 2) : ObservedAction (Fin 2) :=
+def branching (state : Fin 2) : ObservedAction (Fin 2) :=
   if state = 0 then .branch 1 1 else .accept
 
 theorem budget_zero_retains_the_entire_frontier :
@@ -376,3 +380,5 @@ theorem zero_budget_is_not_a_closed_empty_search :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexRelationCursor
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Collection
-import Mettapedia.SetTheory.CarveOuts.Sites.SiteProjections
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Collection
+public import Mettapedia.SetTheory.CarveOuts.Sites.SiteProjections
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Cantor space: sheaf models, their logic, and small maps
@@ -31,6 +33,8 @@ is not forced on the whole space (`sheaf_puncture_excluded_middle_not_forced`).
 collection with host choice (`cantor_sheafCollection_of_choice`). (P1), (I) and (R) remain
 hypotheses (`cantor_sheaf_basicSmallMapAxioms`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
-import Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
+public import Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation
 
 /-!
 # Certified finite-variable lowering for first-order frames
@@ -15,6 +17,8 @@ the finite-environment result to show that direct slot writes decode to the
 same authored substitution, then transports template instantiation, fused
 matching, binder execution, and the conclusion through that relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.FiniteVariableFrameCompilation
 

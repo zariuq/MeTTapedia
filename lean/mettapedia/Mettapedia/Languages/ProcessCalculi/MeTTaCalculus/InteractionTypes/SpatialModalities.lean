@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.StaticFootprints
-import Mettapedia.OSLF.Framework.DerivedModalities
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.StaticFootprints
+public import Mettapedia.OSLF.Framework.DerivedModalities
 
 /-!
 # The commit system in logical form: modalities, separation, and the frame law
@@ -44,6 +46,8 @@ Occurrence identities give both.
   them. Keeping is shared use, which an exclusive conjunction cannot express; independence (the
   exact commutation relation) is the finer judgement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

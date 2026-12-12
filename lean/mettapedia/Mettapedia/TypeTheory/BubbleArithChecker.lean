@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleTypingAdmission
+module
+
+public import Mettapedia.TypeTheory.BubbleTypingAdmission
 
 /-!
 # A checker for the arithmetic bubbles: typing with conversion everywhere, decided
@@ -26,6 +28,8 @@ This module does it for the arithmetic bubbles and proves the result correct.
 * `Controls.zeroAdd_not_typable`: so that application is not typable there, with the conversion
   rule at every node.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

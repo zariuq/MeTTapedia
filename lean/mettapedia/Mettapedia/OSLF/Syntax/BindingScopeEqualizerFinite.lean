@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingScopeEqualizer
-import Mettapedia.OSLF.Syntax.BindingContextRows
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.OSLF.Syntax.BindingScopeEqualizer
+public import Mettapedia.OSLF.Syntax.BindingContextRows
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # Computing the parameter positions fixed by two context maps
@@ -9,6 +11,8 @@ The retained table contains exactly the source positions with equal ambient
 images. Recovery, inclusion and the inverse position law use the common typed
 declaration-table operations. The set of sorts need not be decidable or finite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

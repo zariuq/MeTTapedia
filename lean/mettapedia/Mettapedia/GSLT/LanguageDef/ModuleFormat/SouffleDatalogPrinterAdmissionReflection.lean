@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmissionCheck
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmissionCheck
+import all Batteries.Data.Except
+
+@[expose] public section
 
 /-! Reflection of successful source construction into the independently
 declared admission conditions. This prevents admission from silently
@@ -137,3 +142,5 @@ theorem value_reflect (value : Mettapedia.Languages.Datalog.Value) (pattern : Pa
   | floating _ => cases built
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePrinter
+
+end

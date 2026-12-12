@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mettapedia.GSLT.LanguageDef.ReflectionExtension
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.OSLF.MeTTaIL.QuoteScopeSafety
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mettapedia.GSLT.LanguageDef.ReflectionExtension
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.OSLF.MeTTaIL.QuoteScopeSafety
 
 /-!
 # Structural maps of reflective language extensions
@@ -10,6 +12,8 @@ import Mettapedia.OSLF.MeTTaIL.QuoteScopeSafety
 lifts that action to admitted reflection profiles without putting reflective
 symbols or preservation laws back into the core category.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ReflectionExtension
 

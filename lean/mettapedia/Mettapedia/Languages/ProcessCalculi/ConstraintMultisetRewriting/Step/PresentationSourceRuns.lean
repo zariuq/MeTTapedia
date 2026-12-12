@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSource
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSource
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuns
 
 /-! # Source events, explicit parse policy, and finite-run correspondence
 
@@ -14,6 +16,9 @@ coverage of canonical requests by that policy, proved here for explicit
 retention of all parses. No such coverage is required or claimed for an
 arbitrary policy, which may reject every candidate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

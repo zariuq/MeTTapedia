@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.LiteralRealization
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.DefinitionalKeySize
-import Mettapedia.GSLT.LanguageDef.LiveModuleSteps
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.LiteralRealization
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.DefinitionalKeySize
+public import Mettapedia.GSLT.LanguageDef.LiveModuleSteps
 
 /-! A single authored .module as the base for ground space insertions.
 The worked instance starts with an equation and three rules, not an empty
 fallback language. No evaluation of a foreign binary is a proof premise. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../../../../../../metta/gslt/module/controls/LiveAliasSpace.module"
@@ -20,22 +25,22 @@ open Mettapedia.GSLT.Contracts.LiveAliasRepair
 
 open scoped ModuleSource.ComputedViews
 
-private def parsed := (ModuleSource.elaborateAuthored LiveAliasSpace.library LiveAliasSpace.module).toOption
+def parsed := (ModuleSource.elaborateAuthored LiveAliasSpace.library LiveAliasSpace.module).toOption
 def base : LanguageDef := module_language_view% parsed
 
 theorem base_loaded : (ModuleSource.elaborateAuthored LiveAliasSpace.library LiveAliasSpace.module).toOption =
     some base := by decide +kernel
 
-private def leaf (h : String) : Pattern := .apply h []
-private def probe (h : String) : Pattern := .apply "Probe" [leaf h]
+def leaf (h : String) : Pattern := .apply h []
+def probe (h : String) : Pattern := .apply "Probe" [leaf h]
 
-private def fact : Atom := .expression [.symbol "sample", .symbol "Cold"]
-private def rule : Atom := .expression [.symbol "=", .expression [.symbol "Probe", .symbol "Cold"],
+def fact : Atom := .expression [.symbol "sample", .symbol "Cold"]
+def rule : Atom := .expression [.symbol "=", .expression [.symbol "Probe", .symbol "Cold"],
   .symbol "NewHit"]
-private def aliasEquation : Atom := .expression [.symbol "=e", .symbol "Warm", .symbol "Chill"]
-private def atoms := [fact, rule, rule, aliasEquation]
+def aliasEquation : Atom := .expression [.symbol "=e", .symbol "Warm", .symbol "Chill"]
+def atoms := [fact, rule, rule, aliasEquation]
 
-private def observed (o : Order) (events : List Atom) (query : Pattern) : Option (List Pattern) := do
+def observed (o : Order) (events : List Atom) (query : Pattern) : Option (List Pattern) := do
   let es ← readEvents 0 events
   let table ← run? o base (build base) es
   return (answers (resulting o base es) table query).map (·.right)
@@ -75,10 +80,10 @@ theorem one_of_five :
       (fun l => (l.rewrites.length, (posting l "Warm").map Fin.val)) = some (5, [0]) := by
   decide +kernel
 
-private def cyclic : Atom := .expression [.symbol "=e", .symbol "Cold", .symbol "Warm"]
-private def openRule : Atom := .expression [.symbol "=", .expression [.symbol "Probe", .var "x"],
+def cyclic : Atom := .expression [.symbol "=e", .symbol "Cold", .symbol "Warm"]
+def openRule : Atom := .expression [.symbol "=", .expression [.symbol "Probe", .var "x"],
   .symbol "NewHit"]
-private def wrongSort : Atom := .expression [.symbol "=", .symbol "Cold", .symbol "NewHit"]
+def wrongSort : Atom := .expression [.symbol "=", .symbol "Cold", .symbol "NewHit"]
 
 theorem declines_outside_slice :
     observed .back (atoms ++ [cyclic]) (probe "Cold") = none ∧
@@ -101,7 +106,7 @@ theorem dense_is_unavoidable (n : Nat) (writes : List (Fin n))
   simpa only [all, Finset.card_univ, Fintype.card_fin] using
     minimum_writes (fun _ : Fin n => oldWarmKey) (fun _ => newWarmKey) writes kept
 
-private def treeSource := (ModuleSource.elaborateTheoryAuthored LiveAliasSpace.library
+def treeSource := (ModuleSource.elaborateTheoryAuthored LiveAliasSpace.library
   LiveAliasSpace.module ["TreeKeys"]).toOption
 def treeLanguage : LanguageDef := treeSource.get (by decide +kernel)
 

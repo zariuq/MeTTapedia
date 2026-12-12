@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.DiscreteSemimeasureCoding
-import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalPrefixInterpreter
-import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.DiscreteSemimeasureCoding
+public import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalPrefixInterpreter
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
 
 /-!
 # Effective output mass of a conditional prefix machine
@@ -16,6 +18,8 @@ evaluation gives a lower approximation.  Feeding the resulting approximation
 to `DiscreteSemimeasureCoding` produces the inner coding machine used by the
 conditional lower-chain argument.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

@@ -1,5 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationalReadout
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafContextHom
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationalReadout
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafContextHom
+
+import all Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationalReadout
+import all Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafContextHom
+
+@[expose] public section
 
 /-!
 # Actual private-scope descent on retained native evidence
@@ -31,16 +38,18 @@ open IntrinsicScopedOperationalPresheafRuleFunctions
 open IntrinsicScopedOperationalPresheafContextHom
 open AuthoredPositionedRulePolynomial (Judgment)
 
+namespace ClosureInternal
 private abbrev rules := AuthoredOperationalProfile.rules
-private abbrev onlyChild : Fin 1 := ⟨0, by decide⟩
+end ClosureInternal
+private abbrev onlyChild : Fin 1 := ⟨0, Nat.zero_lt_one⟩
 
 attribute [local irreducible] BindingEquationQuotientModel.operation
 
 abbrev extended (world : Base) : Base := (binderExtension algebra [Srt.nm]).obj world
 
 def scopeOccurrence (world : Base) (child : edges.obj (extended world)) :
-    Instance rules algebra where
-  index := ⟨4, by decide⟩
+    Instance AuthoredOperationalProfile.rules algebra where
+  index := ⟨4, Nat.lt_succ_self 4⟩
   ambient := world.unop.context
   valuation
     | ⟨0, _⟩ => (atEquiv (extended world) child).1.1
@@ -49,8 +58,8 @@ def scopeOccurrence (world : Base) (child : edges.obj (extended world)) :
   close := fun _ position => nomatch position
 
 theorem scope_child (world : Base) (child : edges.obj (extended world))
-    (position : Fin (rules.get (scopeOccurrence world child).index).2.premises.length) :
-    childJudgment rules algebra (scopeOccurrence world child) position =
+    (position : Fin (AuthoredOperationalProfile.rules.get (scopeOccurrence world child).index).2.premises.length) :
+    childJudgment AuthoredOperationalProfile.rules algebra (scopeOccurrence world child) position =
       (⟨Srt.nm :: world.unop.context, .pr, (atEquiv (extended world) child).1⟩ : Judgment algebra) := by
   have zero : position = ⟨0, by change 0 < 1; decide⟩ := Fin.eq_zero position
   subst position
@@ -72,7 +81,7 @@ theorem scope_child (world : Base) (child : edges.obj (extended world))
   rfl
 
 theorem scope_conclusion (world : Base) (child : edges.obj (extended world)) :
-    conclusionJudgment rules algebra (scopeOccurrence world child) =
+    conclusionJudgment AuthoredOperationalProfile.rules algebra (scopeOccurrence world child) =
       (⟨world.unop.context, .pr,
         algebra.operation Op.nu (.cons (atEquiv (extended world) child).1.1 .nil),
         algebra.operation Op.nu (.cons (atEquiv (extended world) child).1.2 .nil)⟩ : Judgment algebra) := by
@@ -95,8 +104,8 @@ theorem scope_conclusion (world : Base) (child : edges.obj (extended world)) :
     algebra.substitution.substitute_identity]
 
 def scopeChildEvidence (world : Base) (child : edges.obj (extended world))
-    (position : Fin (rules.get (scopeOccurrence world child).index).2.premises.length) :
-    Tree rules algebra (childJudgment rules algebra (scopeOccurrence world child) position) :=
+    (position : Fin (AuthoredOperationalProfile.rules.get (scopeOccurrence world child).index).2.premises.length) :
+    Tree AuthoredOperationalProfile.rules algebra (childJudgment AuthoredOperationalProfile.rules algebra (scopeOccurrence world child) position) :=
   (scope_child world child position).symm ▸ (atEquiv (extended world) child).2
 
 /-- Private descent contains the actual supplied child, not just its support. -/
@@ -140,12 +149,12 @@ theorem evidence_readout (world : Base) (event : edges.obj world) :
   cases same
   exact HEq.rfl
 
-theorem child_congr {first second : Instance rules algebra} (same : first = second)
-    (firstPosition : Fin (rules.get first.index).2.premises.length)
-    (secondPosition : Fin (rules.get second.index).2.premises.length)
+theorem child_congr {first second : Instance AuthoredOperationalProfile.rules algebra} (same : first = second)
+    (firstPosition : Fin (AuthoredOperationalProfile.rules.get first.index).2.premises.length)
+    (secondPosition : Fin (AuthoredOperationalProfile.rules.get second.index).2.premises.length)
     (positions : HEq firstPosition secondPosition) :
-    childJudgment rules algebra first firstPosition =
-      childJudgment rules algebra second secondPosition := by
+    childJudgment AuthoredOperationalProfile.rules algebra first firstPosition =
+      childJudgment AuthoredOperationalProfile.rules algebra second secondPosition := by
   cases same
   cases positions
   rfl
@@ -153,13 +162,13 @@ theorem child_congr {first second : Instance rules algebra} (same : first = seco
 theorem scopeOccurrence_substitution {world future : Base} (change : world ⟶ future)
     (child : edges.obj (extended world)) :
     scopeOccurrence future (edges.map ((binderExtension algebra [Srt.nm]).map change) child) =
-      Instance.subst rules (scopeOccurrence world child)
+      Instance.subst AuthoredOperationalProfile.rules (scopeOccurrence world child)
         (fromPositions world.unop.context change.unop) := by
   have pair := pair_substitution ((binderExtension algebra [Srt.nm]).map change) child
   have environment := fromPositions_extendScope algebra [Srt.nm] change.unop
   have values : (scopeOccurrence future
       (edges.map ((binderExtension algebra [Srt.nm]).map change) child)).valuation =
-      (Instance.subst rules (scopeOccurrence world child)
+      (Instance.subst AuthoredOperationalProfile.rules (scopeOccurrence world child)
         (fromPositions world.unop.context change.unop)).valuation := by
     funext index
     rcases index with ⟨index, bound⟩
@@ -173,25 +182,25 @@ theorem scopeOccurrence_substitution {world future : Base} (change : world ⟶ f
           (atEquiv (extended world) child).1.2) environment)
   have closing : (scopeOccurrence future
       (edges.map ((binderExtension algebra [Srt.nm]).map change) child)).close =
-      (Instance.subst rules (scopeOccurrence world child)
+      (Instance.subst AuthoredOperationalProfile.rules (scopeOccurrence world child)
         (fromPositions world.unop.context change.unop)).close := by
     funext sort position
     nomatch position
   exact congrArg₂ (fun valuation close =>
-    (⟨⟨4, by decide⟩, future.unop.context, valuation, close⟩ : Instance rules algebra)) values closing
+    (⟨⟨4, by decide⟩, future.unop.context, valuation, close⟩ : Instance AuthoredOperationalProfile.rules algebra)) values closing
 
 theorem scopeChildEvidence_substitution {world future : Base} (change : world ⟶ future)
     (child : edges.obj (extended world))
-    (position : Fin (rules.get (scopeOccurrence world child).index).2.premises.length) :
+    (position : Fin (AuthoredOperationalProfile.rules.get (scopeOccurrence world child).index).2.premises.length) :
     HEq
-      (model.act (childJudgment rules algebra (scopeOccurrence world child) position)
+      (model.act (childJudgment AuthoredOperationalProfile.rules algebra (scopeOccurrence world child) position)
         (scopeChildEvidence world child position)
         (algebra.substitution.liftEnvironment (fromPositions world.unop.context change.unop)
-          ((rules.get (scopeOccurrence world child).index).2.premises.get position).binders)
-        (childJudgment rules algebra
-          (Instance.subst rules (scopeOccurrence world child)
+          ((AuthoredOperationalProfile.rules.get (scopeOccurrence world child).index).2.premises.get position).binders)
+        (childJudgment AuthoredOperationalProfile.rules algebra
+          (Instance.subst AuthoredOperationalProfile.rules (scopeOccurrence world child)
             (fromPositions world.unop.context change.unop)) position)
-        (childJudgment_subst rules (scopeOccurrence world child)
+        (childJudgment_subst AuthoredOperationalProfile.rules (scopeOccurrence world child)
           (fromPositions world.unop.context change.unop) position).symm)
       (scopeChildEvidence future
         (edges.map ((binderExtension algebra [Srt.nm]).map change) child) position) := by
@@ -199,29 +208,29 @@ theorem scopeChildEvidence_substitution {world future : Base} (change : world �
   subst position
   let changedChild := edges.map ((binderExtension algebra [Srt.nm]).map change) child
   have sameInstance := scopeOccurrence_substitution change child
-  have oldIndex : childJudgment rules algebra (scopeOccurrence world child) onlyChild =
+  have oldIndex : childJudgment AuthoredOperationalProfile.rules algebra (scopeOccurrence world child) (⟨0, Nat.zero_lt_one⟩ : Fin 1) =
       sortEventJudgment algebra model.toAction (extended world) child :=
-    (scope_child world child onlyChild).trans (judgment_readout (extended world) child).symm
-  have newIndex : childJudgment rules algebra
-      (Instance.subst rules (scopeOccurrence world child)
-        (fromPositions world.unop.context change.unop)) onlyChild =
+    (scope_child world child (⟨0, Nat.zero_lt_one⟩ : Fin 1)).trans (judgment_readout (extended world) child).symm
+  have newIndex : childJudgment AuthoredOperationalProfile.rules algebra
+      (Instance.subst AuthoredOperationalProfile.rules (scopeOccurrence world child)
+        (fromPositions world.unop.context change.unop)) (⟨0, Nat.zero_lt_one⟩ : Fin 1) =
       sortEventJudgment algebra model.toAction (extended future) changedChild := by
-    exact (child_congr sameInstance.symm onlyChild onlyChild HEq.rfl).trans
-      ((scope_child future changedChild onlyChild).trans (judgment_readout (extended future) changedChild).symm)
-  have oldValue : HEq (scopeChildEvidence world child onlyChild)
+    exact (child_congr sameInstance.symm (⟨0, Nat.zero_lt_one⟩ : Fin 1) (⟨0, Nat.zero_lt_one⟩ : Fin 1) HEq.rfl).trans
+      ((scope_child future changedChild (⟨0, Nat.zero_lt_one⟩ : Fin 1)).trans (judgment_readout (extended future) changedChild).symm)
+  have oldValue : HEq (scopeChildEvidence world child (⟨0, Nat.zero_lt_one⟩ : Fin 1))
       (sortEventEvidence algebra model.toAction (extended world) child) :=
-    (heq_transport (scope_child world child onlyChild).symm (atEquiv (extended world) child).2).trans
+    (heq_transport (scope_child world child (⟨0, Nat.zero_lt_one⟩ : Fin 1)).symm (atEquiv (extended world) child).2).trans
       (evidence_readout (extended world) child).symm
   have newValue : HEq
       (sortEventEvidence algebra model.toAction (extended future) changedChild)
-      (scopeChildEvidence future changedChild onlyChild) :=
+      (scopeChildEvidence future changedChild (⟨0, Nat.zero_lt_one⟩ : Fin 1)) :=
     (evidence_readout (extended future) changedChild).trans
-      (heq_transport (scope_child future changedChild onlyChild).symm
+      (heq_transport (scope_child future changedChild (⟨0, Nat.zero_lt_one⟩ : Fin 1)).symm
         (atEquiv (extended future) changedChild).2).symm
   have changed := model.toAction.act_heq oldIndex oldValue
     (heq_of_eq (fromPositions_extendScope algebra [Srt.nm] change.unop).symm) newIndex
-    (childJudgment_subst rules (scopeOccurrence world child)
-      (fromPositions world.unop.context change.unop) onlyChild).symm
+    (childJudgment_subst AuthoredOperationalProfile.rules (scopeOccurrence world child)
+      (fromPositions world.unop.context change.unop) (⟨0, Nat.zero_lt_one⟩ : Fin 1)).symm
     (sortEventJudgment_reindex algebra model.toAction
       ((binderExtension algebra [Srt.nm]).map change) child).symm
   have fixed := model.toAction.act_heq
@@ -274,48 +283,48 @@ theorem scopeEvent_substitution {world future : Base} (change : world ⟶ future
   let first := scopeOccurrence world child
   let second := scopeOccurrence future changedChild
   let sigma := fromPositions world.unop.context change.unop
-  have same : Instance.subst rules first sigma = second :=
+  have same : Instance.subst AuthoredOperationalProfile.rules first sigma = second :=
     (scopeOccurrence_substitution change child).symm
   have conclusion := scopeResult_substitution change child
   have original := sortEventEvidence_reindex algebra model.toAction change (scopeEvent world child)
-  apply sortedEvent_ext rules model future
+  apply sortedEvent_ext AuthoredOperationalProfile.rules model future
   · exact (sortEventJudgment_reindex algebra model.toAction change _).trans conclusion
   · have fixed := model.toAction.act_heq
       (value₁ := sortEventEvidence algebra model.toAction world (scopeEvent world child))
       rfl HEq.rfl HEq.rfl conclusion rfl conclusion
     have law := model.act_rules
-      (⟨first,scope_conclusion world child⟩ : Shape rules algebra (scopeResult world child))
+      (⟨first,scope_conclusion world child⟩ : Shape AuthoredOperationalProfile.rules algebra (scopeResult world child))
       (scopeChildEvidence world child) sigma (scopeResult future changedChild) conclusion
     let transported := castEnv (scope_conclusion world child) sigma
     have environment : transported = sigma :=
       eq_of_heq (castEnv_heq (scope_conclusion world child) sigma)
-    have sameTransported : Instance.subst rules first transported = second :=
-      (congrArg (Instance.subst rules first) environment).trans same
-    have sameConclusion : conclusionJudgment rules algebra (Instance.subst rules first transported) =
+    have sameTransported : Instance.subst AuthoredOperationalProfile.rules first transported = second :=
+      (congrArg (Instance.subst AuthoredOperationalProfile.rules first) environment).trans same
+    have sameConclusion : conclusionJudgment AuthoredOperationalProfile.rules algebra (Instance.subst AuthoredOperationalProfile.rules first transported) =
         scopeResult future changedChild :=
-      (congrArg (fun occurrence => conclusionJudgment rules algebra occurrence) sameTransported).trans
+      (congrArg (fun occurrence => conclusionJudgment AuthoredOperationalProfile.rules algebra occurrence) sameTransported).trans
         (scope_conclusion future changedChild)
     have compared := IntrinsicScopedLocalSubstitutionModel.rulesAct_congr_instance
       algebra model.rules sameTransported sameConclusion (scope_conclusion future changedChild)
-      (fun position => model.act (childJudgment rules algebra first position)
+      (fun position => model.act (childJudgment AuthoredOperationalProfile.rules algebra first position)
         (scopeChildEvidence world child position)
         (algebra.substitution.liftEnvironment transported
-          ((rules.get first.index).2.premises.get position).binders)
-        (childJudgment rules algebra (Instance.subst rules first transported) position)
-        (childJudgment_subst rules first transported position).symm)
+          ((AuthoredOperationalProfile.rules.get first.index).2.premises.get position).binders)
+        (childJudgment AuthoredOperationalProfile.rules algebra (Instance.subst AuthoredOperationalProfile.rules first transported) position)
+        (childJudgment_subst AuthoredOperationalProfile.rules first transported position).symm)
       (scopeChildEvidence future changedChild)
       (by
         intro position otherPosition samePosition
         cases samePosition
-        have targets := child_congr (congrArg (Instance.subst rules first) environment)
+        have targets := child_congr (congrArg (Instance.subst AuthoredOperationalProfile.rules first) environment)
           position position HEq.rfl
         have childChange := model.toAction.act_heq
           (value₁ := scopeChildEvidence world child position)
           rfl HEq.rfl
           (heq_of_eq (congrArg (fun environment => algebra.substitution.liftEnvironment environment
-            ((rules.get first.index).2.premises.get position).binders) environment)) targets
-          (childJudgment_subst rules first transported position).symm
-          (childJudgment_subst rules first sigma position).symm
+            ((AuthoredOperationalProfile.rules.get first.index).2.premises.get position).binders) environment)) targets
+          (childJudgment_subst AuthoredOperationalProfile.rules first transported position).symm
+          (childJudgment_subst AuthoredOperationalProfile.rules first sigma position).symm
         exact childChange.trans (scopeChildEvidence_substitution change child position))
     exact original.trans (fixed.trans ((heq_of_eq law).trans (heq_of_eq compared)))
 

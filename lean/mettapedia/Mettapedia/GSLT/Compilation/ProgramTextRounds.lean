@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.ProgramText
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordMeteredStore
+module
+
+public import Mettapedia.GSLT.Compilation.ProgramText
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordMeteredStore
 
 /-! # Executable rounds for positive Transform programs
 
@@ -9,6 +11,9 @@ ground join suffices when every variable of the guards and results occurs
 in a read. Comparing the complete snapshot with the previous one lets the
 runner reuse old joins.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ProgramText.Execution
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -50,7 +55,7 @@ private theorem out_iff {r : Rule} {σ a} : a ∈ output r σ ↔
       fun h => List.mem_map.mpr h.2⟩
   · rename_i some_; simp [←holds_iff,←List.all_eq_true,some_]
 
-private def collect (rules : List Rule) (solutions : List Atom → List Subst) (rows : List Atom) :=
+def collect (rules : List Rule) (solutions : List Atom → List Subst) (rows : List Atom) :=
   (rows ++ rules.flatMap (fun r => (solutions r.reads).flatMap (output r))).eraseDups
 
 def sweep (rules : List Rule) (rows : List Atom) := collect rules (GroundJoin.solutions rows []) rows
@@ -119,9 +124,9 @@ def advance (rules : List Rule) (s : Scan) : Scan :=
 
 def stage (rules : List Rule) (s : Scan) (n : Nat) := (advance rules)^[n] s
 
-private def Current (rules : List Rule) (s : Scan) := ∀ old, s.old = some old → ∀ a ∈ sweep rules old, a ∈ s.rows
+def Current (rules : List Rule) (s : Scan) := ∀ old, s.old = some old → ∀ a ∈ sweep rules old, a ∈ s.rows
 
-private theorem next_exact {rules s} (ok : Current rules s) (a : Atom) : a ∈ (advance rules s).rows ↔ a ∈ sweep rules s.rows := by
+theorem next_exact {rules s} (ok : Current rules s) (a : Atom) : a ∈ (advance rules s).rows ↔ a ∈ sweep rules s.rows := by
   cases h : s.old with
   | none => simp [advance,h]
   | some old => simpa [advance,h] using delta_exact (ok old h) a

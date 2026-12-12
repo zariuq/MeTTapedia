@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RecordedSourceImport
+module
+
+public import Mettapedia.Languages.HOLLight.RecordedSourceImport
 
 /-!
 # Source record framing and provenance controls
@@ -7,6 +9,9 @@ The records build a real reflexive proof, a closed identity definition and a
 transitivity step using the same parent twice. Malformed rows and extra
 premises cannot be silently discarded by the intake adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.RecordedSourceImport.Controls

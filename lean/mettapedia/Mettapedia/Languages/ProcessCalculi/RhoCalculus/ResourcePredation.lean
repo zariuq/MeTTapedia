@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionOccurrences
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionOccurrences
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Resource occurrences and contextual receipt in closed rho
@@ -11,6 +13,9 @@ fresh keys. Forgetting this bookkeeping gives the complete, equation-saturated
 closed COMM semantics. A resource receipt is an actual firing, not a test of image
 membership or of the possession of a channel name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

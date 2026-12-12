@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiteralComparisonAlignment
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiteralComparisonAlignment
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeRenaming
 
 /-! # Substituting into HE's literal atom comparison
 Use the actual atom-to-term codec and simultaneous source substitution.
 A variable's own comparison can be reflexive before it is replaced,
 without its replacement being comparable in the literal observer. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiteralComparisonSubstitution
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
 open Mettapedia.Languages.MeTTa.HE.AtomComparison (literal)

@@ -1,11 +1,16 @@
-import Mettapedia.Logic.TierZero.Kernel
-import Mettapedia.Languages.Megalodon.KernelReachabilityAndPrims
+module
+
+public import Mettapedia.Logic.TierZero.Kernel
+public import Mettapedia.Languages.Megalodon.KernelReachabilityAndPrims
 
 /-! A computed side premise can instead cite an earlier, independently checked
 evidence DAG. Evidence and proof occurrences have separate address spaces.
 The authored premise list interleaves them; both address lists preserve the
 order and multiplicity of their own occurrences. Auxiliary rows have no
 imported hypotheses. Guest addresses therefore survive expansion and erasure. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.SideEvidenceDAG
 
@@ -286,7 +291,7 @@ theorem layout_of_accepted_row {bank : List G} {hyps done out : List S.J} {r : S
       next => contradiction
     · simp [run,explicit,explicitInst,hd,marks] at ran
 
-private def visible {J : Type u} (select : G → Bool) : Sum G J → Bool
+def visible {J : Type u} (select : G → Bool) : Sum G J → Bool
   | .inl g => select g
   | .inr _ => true
 
@@ -597,9 +602,9 @@ structure Prefix where
   bank : List Goal
   deriving DecidableEq
 
-private abbrev actual (ds : Decls) (n : Name) : Goal := ⟨ds,n,dsTermFn ds n⟩
+abbrev actual (ds : Decls) (n : Name) : Goal := ⟨ds,n,dsTermFn ds n⟩
 
-private def pushEvidence (p : Prefix) (g : Goal) (parents : List Kid) : Prefix :=
+def pushEvidence (p : Prefix) (g : Goal) (parents : List Kid) : Prefix :=
   ⟨p.code ++ [((),g,parents)], p.bank ++ [g]⟩
 
 def ensureLookup (n : Name) (ds : Decls) (p : Prefix) : Prefix :=
@@ -688,20 +693,20 @@ theorem prepared_check (scope : Decls) (rows : List (CompactRow (guest scope))) 
     (fun n hn g hg => allGuards g (List.mem_flatMap.mpr ⟨n,hn,hg⟩)) root goal
 
 namespace Controls
-private abbrev key : Name := .nil
-private abbrev newValue : TermEntry := .defn .prop (.prim .z)
-private abbrev oldValue : TermEntry := .param .prop
-private abbrev old : Decls := .cons (.param key .prop) .nil
-private abbrev shadow : Decls := .cons (.real key .prop (.prim .z)) old
-private abbrev scope : Decls := .cons (.axiom_ (.o key) (.prim .z)) shadow
-private abbrev theory := guest scope
-private abbrev lib : List Claim := [.permit 5,.permit 7,.permit 11]
-private abbrev j : Claim := .resolved key newValue
-private abbrev goal : Claim := .pair (.pair j j) j
-private abbrev es : List (Node lookupTheory) :=
+abbrev key : Name := .nil
+abbrev newValue : TermEntry := .defn .prop (.prim .z)
+abbrev oldValue : TermEntry := .param .prop
+abbrev old : Decls := .cons (.param key .prop) .nil
+abbrev shadow : Decls := .cons (.real key .prop (.prim .z)) old
+abbrev scope : Decls := .cons (.axiom_ (.o key) (.prim .z)) shadow
+abbrev theory := guest scope
+abbrev lib : List Claim := [.permit 5,.permit 7,.permit 11]
+abbrev j : Claim := .resolved key newValue
+abbrev goal : Claim := .pair (.pair j j) j
+abbrev es : List (Node lookupTheory) :=
   [((),⟨shadow,key,newValue⟩,[]),((),⟨scope,key,newValue⟩,[.node 0])]
-private abbrev bank : List Goal := [⟨shadow,key,newValue⟩,⟨scope,key,newValue⟩]
-private abbrev rows : List (CompactRow theory) :=
+abbrev bank : List Goal := [⟨shadow,key,newValue⟩,⟨scope,key,newValue⟩]
+abbrev rows : List (CompactRow theory) :=
   [(.read 5 7 key newValue,80,[.hyp 0,.hyp 1]),(.read 7 5 key newValue,81,[.hyp 1,.hyp 0]),
    (.pair j j,82,[.node 0,.node 0]),(.pair (.pair j j) j,83,[.node 2,.node 1])]
 
@@ -718,9 +723,9 @@ theorem shared_ordered :
 
 theorem shared_generated_prefix : prepare scope rows = ⟨es,bank⟩ := by decide
 
-private abbrev readNew : Rule := .read 5 7 key newValue
-private abbrev readOld : Rule := .read 5 7 key oldValue
-private abbrev badScope : ExplicitRow theory := (readNew,(80,[0]),[.hyp 0,.hyp 1])
+abbrev readNew : Rule := .read 5 7 key newValue
+abbrev readOld : Rule := .read 5 7 key oldValue
+abbrev badScope : ExplicitRow theory := (readNew,(80,[0]),[.hyp 0,.hyp 1])
 
 /-- The suffix has the same returned entry but a different scope. Erasure
 discards the forged edge, so accepting its erasure cannot license this
@@ -740,14 +745,14 @@ theorem wrong_value_or_authority :
       [(readOld,(0,[0]),[.hyp 0,.hyp 1])] (.node 0) (.resolved key oldValue) = false ∧
     checkExplicit lookupTheory theory lib (es ++ [((),⟨scope,key,newValue⟩,[.hyp 0])])
       (rows.map (expand theory bank)) (.node 3) goal = false := by decide
-private abbrev twoLookups : Guest Goal where
+abbrev twoLookups : Guest Goal where
   J := Unit
   R := Unit
   A := TermEntry
   decideGuard := correct
   describe _ claimed := some ([.inl ⟨scope,key,newValue⟩, .inl ⟨scope,.o key,claimed⟩],())
 
-private abbrev byName := selective twoLookups (fun g => decide (g.name = key))
+abbrev byName := selective twoLookups (fun g => decide (g.name = key))
 
 /-- One authored instance mixes an explicit lookup and a private computation.
 The explicit address cannot be duplicated to bypass the private check. -/

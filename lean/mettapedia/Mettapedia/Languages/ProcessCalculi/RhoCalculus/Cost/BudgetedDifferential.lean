@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPreconditions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPreconditions
 
 /-!
 # Versioned two-budget cost-rho differential boundary
@@ -6,6 +8,9 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPrecondition
 This wire boundary exposes reduction fuel and candidate-search work
 independently, including an explicit search-exhausted result.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+
+@[expose] public section
 
 /-!
 # Computed reconstruction of checked monomorphic Megalodon terms
@@ -104,8 +108,9 @@ def reconstruct {environment : Environment} {depth : Nat}
         | none => simp [inferTerm, plain, hb] at accepted
         | some codomain =>
             simp [inferTerm, plain, hb] at accepted
-            obtain ⟨c, b, hc, eb⟩ := reconstruct body plainLookups fragment
-              (context := d :: context) (by simpa [hd] using hb)
+            have hb' : inferTerm environment depth (List.map reifyType (d :: context)) body = some codomain := by
+              simpa [hd] using hb
+            obtain ⟨c, b, hc, eb⟩ := reconstruct body plainLookups fragment hb'
             exact ⟨.arr d c, .lam b, by simp [reifyType, hd, hc, accepted],
               by simp [erase, hd, eb]⟩
       · simp [inferTerm, plain] at accepted
@@ -135,8 +140,9 @@ def reconstruct {environment : Environment} {depth : Nat}
         | some b =>
           cases b <;> try simp [inferTerm, plain, hb] at accepted
           case prop =>
-            obtain ⟨bv, bt, hbt, ebt⟩ := reconstruct body plainLookups fragment
-              (context := d :: context) (by simpa [hd] using hb)
+            have hb' : inferTerm environment depth (List.map reifyType (d :: context)) body = some .prop := by
+              simpa [hd] using hb
+            obtain ⟨bv, bt, hbt, ebt⟩ := reconstruct body plainLookups fragment hb'
             have bvp : bv = .prop := reifyType_injective hbt
             subst bv
             exact ⟨.prop, .all bt, accepted, by simp [erase, hd, ebt]⟩
@@ -167,3 +173,5 @@ theorem reconstruct_exact {environment : Environment} {depth : Nat}
   (reconstruct term plainLookups fragment accepted).2.property
 
 end Mettapedia.Languages.Megalodon.CheckedTermReconstruction
+
+end

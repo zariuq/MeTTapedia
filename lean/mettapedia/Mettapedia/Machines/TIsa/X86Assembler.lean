@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.NativeImage
+module
+
+public import Mettapedia.Machines.TIsa.NativeImage
 
 /-!
 # Checked label resolution and relative-branch byte emission
@@ -8,6 +10,8 @@ execution contracts. Labels contribute no bytes; near branches use the existing
 signed-displacement encoder and fail when a label or its displacement is invalid.
 The generated branch records use the established native-image format.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

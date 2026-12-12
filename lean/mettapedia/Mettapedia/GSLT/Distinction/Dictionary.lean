@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Distinction.GradedCongruence
-import Mettapedia.GSLT.Logic.PrivilegedView
-import Mettapedia.GSLT.Dynamics.MemoizationObserver
-import Mettapedia.GSLT.Dynamics.CacheCoherence
-import Mettapedia.GSLT.Dynamics.OrderedDemand
-import Mettapedia.GSLT.Distinction.ProductiveBlocksControls
+module
+
+public import Mettapedia.GSLT.Distinction.GradedCongruence
+public import Mettapedia.GSLT.Logic.PrivilegedView
+public import Mettapedia.GSLT.Dynamics.MemoizationObserver
+public import Mettapedia.GSLT.Dynamics.CacheCoherence
+public import Mettapedia.GSLT.Dynamics.OrderedDemand
+public import Mettapedia.GSLT.Distinction.ProductiveBlocksControls
 
 /-!
 # Two dictionary entries: privileged views and discernibility
@@ -63,6 +65,8 @@ are proved.
 | graded observer at depth `n` over a value scale | the `n`-step approximant | `Constructive.PresentedSystem.depthBound_eq_zero_iff_approx`; the classical distance is the supremum of the depth bounds, `Constructive.PresentedSystem.logicalDistance_eq_iSup_depthBound` (cited) |
 | a minimal alphabet relative to its predicates | consumer letters | `PrioritizedSpans.merge_breaks_label` (cited, fibre) |
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

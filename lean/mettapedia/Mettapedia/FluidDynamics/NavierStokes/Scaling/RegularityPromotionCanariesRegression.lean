@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.RegularityPromotionCanaries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.RegularityPromotionCanaries
 
 /-!
 # Navier-Stokes regularity-promotion canary regressions
 
 Regression aliases for the finite regularity-promotion layer canaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

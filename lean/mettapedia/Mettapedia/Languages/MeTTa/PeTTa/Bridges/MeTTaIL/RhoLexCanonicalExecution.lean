@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LexCanonical
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseEnvironmentExecution
-import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LexCanonical
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseEnvironmentExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+import all Mathlib.Data.List.Sort
 
 /-!
 # The lexicographic rho canonicalizer through PeTTa execution
@@ -9,6 +12,9 @@ The authored library `gslt_rho_lex_canonical.metta` computes, on wire patterns, 
 lexicographic canonical form `LexCanonical.lexCanon` of closed rho processes. Its own
 text is its whole runtime. The theorems below run that text in the PeTTa evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -32,12 +38,12 @@ def source : ProgramQuotation.QuotedProgram :=
 
 def runtime : Program := source.program
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev terms (values : List Term) : Atom := encoded (encodeList id values)
+abbrev v (name : String) : Atom := .var name
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev terms (values : List Term) : Atom := encoded (encodeList id values)
 
 private inductive Helper where
   | nameSer | append | length | ser | serList | le | insert | sort | nonZero | contents | collapse
@@ -375,7 +381,7 @@ theorem name_ser_returns (state : State) (name : String) (known : name ∈ rhoNa
 
 /-! ## The order -/
 
-private abbrev naturals (values : List Nat) : Atom := terms (values.map Term.natural)
+abbrev naturals (values : List Nat) : Atom := terms (values.map Term.natural)
 
 private def leInnerCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", Effects.boolean false),
@@ -484,8 +490,8 @@ theorem le_returns (state : State) (xs ys : List Nat) :
 
 /-! ## The serialization -/
 
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
-private abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
+abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
 
 private theorem patternsValue_eq (patterns : List Pattern) :
     patternsValue patterns = terms (patterns.map InferenceCettaWire.encodePattern) := by

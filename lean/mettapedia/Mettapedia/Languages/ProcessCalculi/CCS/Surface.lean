@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.Cut
-import Mettapedia.Languages.ProcessCalculi.CCS.StaticTheory
-import Mettapedia.GSLT.LanguageDef.Interaction.Freeness
+module
 
+public import Mettapedia.Languages.ProcessCalculi.CCS.Cut
+import all Mettapedia.Languages.ProcessCalculi.CCS.Cut
+public import Mettapedia.Languages.ProcessCalculi.CCS.StaticTheory
+import all Mettapedia.Languages.ProcessCalculi.CCS.StaticTheory
+public import Mettapedia.GSLT.LanguageDef.Interaction.Freeness
+import all Mettapedia.GSLT.LanguageDef.Interaction.Freeness
 /-!
 # CCS carries its surface by name
 
@@ -12,6 +16,9 @@ instead: the name carried by the two prefixes.
 Inequivalence is decided by canonical forms (`StaticTheory.static_iff_canon_eq`): `τ.0` and `τ.τ.0` are not related by
 the laws of CCS.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

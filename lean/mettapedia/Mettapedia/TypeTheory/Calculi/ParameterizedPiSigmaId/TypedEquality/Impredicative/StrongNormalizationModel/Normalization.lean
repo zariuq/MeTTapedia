@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Structure
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Structure
 
 /-!
 # From validity to strong normalization
@@ -12,6 +14,8 @@ term is the term itself, which then realizes its value; realizers are
 strongly normalizing. The realizer instance of a valid type is strongly
 normalizing by the definition of validity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

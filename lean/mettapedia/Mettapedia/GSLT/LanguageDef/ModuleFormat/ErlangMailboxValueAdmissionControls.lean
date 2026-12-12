@@ -1,9 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxValueExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxCursorAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxValueExecution
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxValueExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxCursorAgreement
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxCursorAgreement
 
 /-! Uniform source-value admission includes non-ASCII atoms, arbitrarily
 large word encodings and recursive captures. Negative sort controls keep
 constructor spelling, payload typing and operational enabling distinct. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

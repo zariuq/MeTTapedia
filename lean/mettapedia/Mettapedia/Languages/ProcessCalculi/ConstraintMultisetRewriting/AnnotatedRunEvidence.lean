@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAttemptOutcomes
-import Mettapedia.GSLT.Coordination.Deduplication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAttemptOutcomes
+public import Mettapedia.GSLT.Coordination.Deduplication
 
 /-!
 # Evidence-rich histories over annotated runs
@@ -24,6 +26,8 @@ two honest forgetful maps:
 No guard-cut field is introduced here.  Guard cuts remain owned by the
 split-phase execution development.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

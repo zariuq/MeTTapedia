@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryEffects
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryEffects
 
 /-!
 Typed field access for the native binary-record interface. The record view has
@@ -8,6 +10,8 @@ memory profile and retain aliases. Setting that flag changes memory without
 changing the operational context or any allocator or external state. Logical
 field paths require a separate concrete structure-layout realization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

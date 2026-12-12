@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.ObservedFixedPoints
-import Mettapedia.Logic.ModalQuantaleSemantics
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.ObservedFixedPoints
+public import Mettapedia.Logic.ModalQuantaleSemantics
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
 
 /-!
 # Existing modal fixed-point formulas over operational spans
@@ -11,6 +13,9 @@ box as OSLF's right adjoint. The forward universal box remains a different
 observation. Complete endpoint lifting transports all positive fixed-point
 formulas, including nested least/greatest fixed points.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

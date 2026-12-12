@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUnaryConstancy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUnaryConstancy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
 
 /-!
 # Function declarations with an independent result type
@@ -9,6 +11,9 @@ Application, constant abstraction, and reindexing compute on the existing
 syntax. These operations support pruning an unused argument without choosing
 an inhabitant of its type or choosing a new universe for the function.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

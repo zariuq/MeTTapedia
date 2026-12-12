@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativeClosedAction
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeClosedAction
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Native closed substitution on a varying finite family
@@ -10,6 +12,9 @@ A coherent reset map acts on complete receipts and remains distinguishable
 from identity after substitution. Abstraction uses the actual native
 exponential comparison for that body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

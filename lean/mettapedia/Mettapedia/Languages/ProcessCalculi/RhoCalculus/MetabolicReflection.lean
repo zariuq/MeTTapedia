@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicInitialConfiguration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicInitialConfiguration
 
 /-!
 # Operational reflection for closed metabolic phases
@@ -8,6 +10,9 @@ In a nonempty reclaimed phase it is the exposed cell and pop request.
 Spent records never become eligible metabolic messages. The independent
 COMM path therefore determines every public successor up to rho equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

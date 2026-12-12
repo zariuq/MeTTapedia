@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
 
 /-!
 # Typed prefix calls, exact occurrences and retained guard boundaries
@@ -9,6 +11,9 @@ body entry is earned by the source checker and clause selector. Counterexamples
 distinguish return preservation from publication safety and correct resumption
 from replay of an effectful body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

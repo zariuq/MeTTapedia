@@ -1,14 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholePlanRows
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPlanCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClausePlanCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralRootStep
-import Mettapedia.OSLF.MeTTaIL.Complete.Classes
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholePlanRows
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPlanCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClausePlanCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootStep
+public import Mettapedia.OSLF.MeTTaIL.Complete.Classes
 
 /-! A settled full-plan class runner cannot be waiting for a successful
 source pattern. This discharges the semantic authorization for installing
 a failure-provider row; provider transport and loaded service execution are
 separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

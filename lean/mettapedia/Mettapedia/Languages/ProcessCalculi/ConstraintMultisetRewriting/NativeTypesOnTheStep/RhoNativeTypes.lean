@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.RhoPast
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Narrowings
-import Mettapedia.OSLF.Syntax.RhoCommunicationEncoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.RhoPast
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Narrowings
+public import Mettapedia.OSLF.Syntax.RhoCommunicationEncoding
 
 /-!
 # Modal types over the step against rho's modal types
@@ -44,6 +46,9 @@ generated from a term constructor, and there are no spatial types. In the declar
   (`Mettapedia.OSLF.Binding.RhoSchema.IntrinsicEncoding`). The divergence is in the semantics of
   substituting for the bound name, not in the modal logic.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

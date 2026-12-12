@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionNativeSlice
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionNativeSlice
 
 /-! The actual compiler signature and every selected rewrite pass the shared
 validator. Finite row certificates keep rule validation independent of the
 whole compiled-plan and call-graph computations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -27,8 +32,7 @@ private theorem rewrites_valid : ∀ index : Fin language.rewrites.length,
     simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
       LanguageDef.patternFvarNames, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
       LanguageDef.patternBinderNames, LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, List.attach_cons, List.attach_nil,
-      List.map_cons, List.map_nil, List.flatMap_cons, List.flatMap_nil, List.flatMap_append,
+      LanguageDef.premiseProducedFvarNames, List.flatMap_cons, List.flatMap_nil, List.flatMap_append,
       List.append_nil, List.nil_append]
     decide +kernel
 

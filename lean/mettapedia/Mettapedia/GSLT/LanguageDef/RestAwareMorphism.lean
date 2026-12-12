@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestAwareTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestAwareTyping
 
 /-!
 # Transport of rest-aware schemas along typed presentation maps
@@ -8,6 +10,8 @@ transports schema typing. A collection rest retains its name and collection
 kind, while its declared element type follows the sort action. No injectivity
 of constructor or sort symbols is needed for the forward typing direction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RestAwareTyping
 

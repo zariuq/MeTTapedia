@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEObservationReplacement
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaExecution
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEObservationReplacement
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaExecution
 
 /-!
 # The common part of each dialect's snapshot theories
@@ -11,6 +13,9 @@ what its declarations can justify beyond this common part. In
 particular, having no declaration in one snapshot does not authorize
 the unknown-head behavior in every extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

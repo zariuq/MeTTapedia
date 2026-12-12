@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
 # An imported nested HE application through its saved continuation
@@ -11,6 +13,8 @@ equation. Its unchanged result is marked at its own expression boundary,
 then delivered as the outer call's first operand, without a publication.
 The outer equation sees the retained raw binding only at equation entry.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2000
@@ -39,33 +43,52 @@ open HELiveRawBodies
 open ScheduledAlternatives (Offer Source SourceStep)
 open ExpressionCollection (Region)
 
-private def color : Atom := .symbol "Color"
-private def shell : Value := .symbol "wrap"
-private def leaf : Value := .symbol "leaf"
-private def token : Value := .symbol "token"
-private def child : Value := .expression .active [leaf,token]
-private def heldChild : Value := .expression .held [leaf,token]
-private def key := "saved"
-private def saved : Value := .var key
-private def bound : Value := .symbol "stored"
-private def original : Value := .expression .active [shell,child,saved]
-private def accepted : Value := .symbol "accepted"
-private def scope : List String := [key]
+protected def color : Atom := .symbol "Color"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (color)
+protected def shell : Value := .symbol "wrap"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (shell)
+protected def leaf : Value := .symbol "leaf"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (leaf)
+protected def token : Value := .symbol "token"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (token)
+protected def child : Value := .expression .active [leaf,token]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (child)
+protected def heldChild : Value := .expression .held [leaf,token]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (heldChild)
+protected def key := "saved"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (key)
+protected def saved : Value := .var key
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (saved)
+protected def bound : Value := .symbol "stored"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (bound)
+protected def original : Value := .expression .active [shell,child,saved]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (original)
+protected def accepted : Value := .symbol "accepted"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (accepted)
+protected def scope : List String := [key]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (scope)
 
-private def selection (parameters : List Atom) (range : Atom) : SelectedTypePolicy :=
+protected def selection (parameters : List Atom) (range : Atom) : SelectedTypePolicy :=
   ⟨.expression (.symbol "->" :: parameters ++ [range]),parameters,range,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (selection)
 
-private def outer := selection [color,Atom.atomType] Atom.atomType
-private def inner := selection [Atom.atomType] color
-private def equation : Atom := .expression [.symbol "=", .expression [shell.erase,child.erase,bound.erase], accepted.erase]
-private def localSpace : Space := .ofList [equation]
-private def importedSpace : Space := .ofList
+protected def outer := selection [color,Atom.atomType] Atom.atomType
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (outer)
+protected def inner := selection [Atom.atomType] color
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (inner)
+protected def equation : Atom := .expression [.symbol "=", .expression [shell.erase,child.erase,bound.erase], accepted.erase]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (equation)
+protected def localSpace : Space := .ofList [equation]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (localSpace)
+protected def importedSpace : Space := .ofList
   [.expression [.symbol ":",shell.erase,outer.functionType], .expression [.symbol ":",leaf.erase,inner.functionType]]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (importedSpace)
 
-private def snapshot (world : Space) : HEImportedSymbolTypes.Snapshot :=
+protected def snapshot (world : Space) : HEImportedSymbolTypes.Snapshot :=
   ⟨⟨⟨world,[7]⟩,fun _ => importedSpace⟩,1⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (snapshot)
 
-private def env : Environment Unit Space where
+protected def env : Environment Unit Space where
   view world _ := world
   services := {contextPayload := fun _ => .int 0, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False, outcome := fun _ _ _ => False}
@@ -73,32 +96,55 @@ private def env : Environment Unit Space where
   equations _ _ := OrderedSpaceReads.moduleReader (HELiveRawEquationFixtures.authored [equation])
     [HELiveRawEquationFixtures.authored importedSpace.atoms]
   classes := fun _ _ => RawBindingReconciliation.structural
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (env)
 
-private def source := HEImportedPullControls.source
-private def limits : HEPullRawCast.Limits := ⟨12,7⟩
-private def casts : CastReads Space := ⟨TypeSubst,source,limits,fun world => (snapshot world).read,none⟩
-private def depth := 10
-private def visible := snapshot localSpace
-private def initial : Session Space Nat := { ambient := localSpace, names := ⟨[],0⟩, parentScope := fun _ => some scope }
-private def record := Bindings.empty.assign key (.symbol "stored")
-private def group : RawBindingScopeExit.Class := ⟨[key],key,some bound⟩
-private def classes : RawBindingScopeExit.Frame := [group]
-private def rootDemand : ReturnDemand := ⟨original.erase,original,Atom.undefinedType,[],none⟩
-private def root := written .active shell [child,saved] rootDemand.expected [rootDemand.caller]
-private def outerJob : Job := ⟨root,outer⟩
-private def rootHead : Return := .typed (.head outerJob)
-private def firstRequest : Request := ⟨child,.ofAtom color⟩
-private def lastRequest : Request := ⟨saved,.ofAtom Atom.atomType⟩
-private def parentWait : Return := .typed (.operand outerJob shell [] firstRequest [lastRequest])
+protected def source := HEImportedPullControls.source
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (source)
+protected def limits : HEPullRawCast.Limits := ⟨12,7⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (limits)
+protected def casts : CastReads Space := ⟨TypeSubst,source,limits,fun world => (snapshot world).read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (casts)
+protected def depth := 10
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (depth)
+protected def visible := snapshot localSpace
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (visible)
+protected def initial : Session Space Nat := { ambient := localSpace, names := ⟨[],0⟩, parentScope := fun _ => some scope }
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (initial)
+protected def record := Bindings.empty.assign key (.symbol "stored")
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (record)
+protected def group : RawBindingScopeExit.Class := ⟨[key],key,some bound⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (group)
+protected def classes : RawBindingScopeExit.Frame := [group]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (classes)
+protected def rootDemand : ReturnDemand := ⟨original.erase,original,Atom.undefinedType,[],none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (rootDemand)
+protected def root := written .active shell [child,saved] rootDemand.expected [rootDemand.caller]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (root)
+protected def outerJob : Job := ⟨root,outer⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (outerJob)
+protected def rootHead : Return := .typed (.head outerJob)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (rootHead)
+protected def firstRequest : Request := ⟨child,.ofAtom color⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (firstRequest)
+protected def lastRequest : Request := ⟨saved,.ofAtom Atom.atomType⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (lastRequest)
+protected def parentWait : Return := .typed (.operand outerJob shell [] firstRequest [lastRequest])
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (parentWait)
 private def parentLast : Return := .typed (.operand outerJob shell [heldChild] lastRequest [])
-private def nested := written .active leaf [token] parentWait.demand.2 parentWait.live
-private def innerJob : Job := ⟨nested,inner⟩
-private def childHead : Return := .typed (.head innerJob)
+protected def nested := written .active leaf [token] parentWait.demand.2 parentWait.live
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (nested)
+protected def innerJob : Job := ⟨nested,inner⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (innerJob)
+protected def childHead : Return := .typed (.head innerJob)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (childHead)
 private def childRequest : Request := ⟨token,.ofAtom Atom.atomType⟩
 private def childLast : Return := .typed (.operand innerJob leaf [] childRequest [])
-private def site : Site Unit Nat := ⟨0,.head outerJob,(),[],[],none,none⟩
-private def childSite := site.retaining parentWait.scope
-private def childScope := scope ++ parentWait.scope
+protected def site : Site Unit Nat := ⟨0,.head outerJob,(),[],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (site)
+protected def childSite := site.retaining parentWait.scope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (childSite)
+protected def childScope := scope ++ parentWait.scope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (childScope)
 
 private theorem stored_record : Presents record classes := by
   have reads : RawBindingReadout.ofRecord record = RawBindingScopeExit.graph classes := by cbv
@@ -126,17 +172,25 @@ private theorem retained_at {names : List String} (keep : key ∈ names) (value 
     exact .cons ((RawBindingScopeExit.refreshes_iff ..).mpr (by cbv)) .nil
   exact .returnToParent allowed exposed (.nil _) refresh
 
-private abbrev State := Session Space Nat
-private abbrev Task := Work Unit Nat
-private abbrev Conf := Source State (ExpressionCollection.Job Task Atom Answer) Answer
-private def base : ScheduledAlternatives.Instruction State Task Answer := Instruction env .ready (fun _ => casts) depth
-private abbrev inst : ScheduledAlternatives.Instruction State (ExpressionCollection.Job Task Atom Answer) Answer :=
+protected abbrev State := Session Space Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (State)
+protected abbrev Task := Work Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (Task)
+protected abbrev Conf := Source State (ExpressionCollection.Job Task Atom Answer) Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (Conf)
+protected def base : ScheduledAlternatives.Instruction State Task Answer := Instruction env .ready (fun _ => casts) depth
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (base)
+protected abbrev inst : ScheduledAlternatives.Instruction State (ExpressionCollection.Job Task Atom Answer) Answer :=
   machineInstruction env .ready (fun _ => casts) depth
-private abbrev Step := SourceStep inst
-private abbrev Path := Relation.ReflTransGen Step
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (inst)
+protected abbrev Step := SourceStep inst
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (Step)
+protected abbrev Path := Relation.ReflTransGen Step
 
-private def pending (state : State) (task : Task) : Conf := ⟨state,[.ordinary task],[]⟩
-private def delivered (state : State) (answer : Answer) : Conf := ⟨state,[],[answer]⟩
+protected def pending (state : State) (task : Task) : Conf := ⟨state,[.ordinary task],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (pending)
+protected def delivered (state : State) (answer : Answer) : Conf := ⟨state,[],[answer]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (delivered)
 private def enclosed (state : State) (reg : Region Task Atom Answer) : Conf :=
   ⟨state,[.collect reg.original (reg.agenda.map .ordinary) [] reg.completion],[]⟩
 
@@ -155,23 +209,32 @@ private theorem enter {before after : State} {task : Task} {reg : Region Task At
   SourceStep.pop (waiting := []) (past := [])
     (ExpressionCollection.Instruction.enter (underlying := base) (policy := expression) event)
 
-private def withNames (before : State) (names : TypeReadSupply.Supply) : State := {before with names}
+protected def withNames (before : State) (names : TypeReadSupply.Supply) : State := {before with names}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (withNames)
 
-private def rootPorts := HEPullRawApplicability.ports source limits (applicability root scope record)
-private def outerOperators := (run visible.read (rootPorts.operators initial.names record shell.erase)).answer.2
-private def outerSelected :=
+protected def rootPorts := HEPullRawApplicability.ports source limits (applicability root scope record)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (rootPorts)
+protected def outerOperators := (run visible.read (rootPorts.operators initial.names record shell.erase)).answer.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (outerOperators)
+protected def outerSelected :=
   withNames initial (run visible.read (rootPorts.beginTypes outerOperators record child.erase color)).answer.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (outerSelected)
 
-private def afterHeadRead (target : Return) (scope : List String) (before : State) : State :=
+protected def afterHeadRead (target : Return) (scope : List String) (before : State) : State :=
   let request := target.cast scope record
   let ports := HEPullRawCast.ports source limits request
   withNames before (run visible.read (ports.beginTypes before.names record request.original.erase request.expected)).answer.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (afterHeadRead)
 
-private def outerHeadReached := afterHeadRead rootHead scope outerSelected
-private def innerPorts := HEPullRawApplicability.ports source limits (applicability nested childScope record)
-private def innerSelected :=
+protected def outerHeadReached := afterHeadRead rootHead scope outerSelected
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (outerHeadReached)
+protected def innerPorts := HEPullRawApplicability.ports source limits (applicability nested childScope record)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (innerPorts)
+protected def innerSelected :=
   withNames outerHeadReached (run visible.read (innerPorts.operators outerHeadReached.names record leaf.erase)).answer.2
-private def innerHeadReached := afterHeadRead childHead childScope innerSelected
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (innerSelected)
+protected def innerHeadReached := afterHeadRead childHead childScope innerSelected
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (innerHeadReached)
 
 private theorem outer_read : HEPullRawApplicability.Reads visible.read source limits
     (applicability root scope record) initial.names [.invoke outer record] outerSelected.names := by
@@ -285,7 +348,7 @@ private theorem prepare_head (here : Site Unit Nat) (job : Job) (before : State)
     (made : Rel Policy.ready.reentry job.site.operator.status job.site.operator.erase job.signature.functionType .cast)
     (clean : (Return.typed (.head job)).stops job.site.operator = false)
     (parameters : HERawTypedPreparation.requests job = first :: rest) :
-    Path (pending before (.select here job.site classes))
+    HELiveRawApplicationControls.Path (pending before (.select here job.site classes))
       (pending (withNames before castNames) (.evaluate here (.typed (.operand job job.site.operator [] first rest)) classes)) := by
   let chosen := withNames before chosenNames
   let ready := withNames before castNames
@@ -327,7 +390,7 @@ private theorem prepare_head (here : Site Unit Nat) (job : Job) (before : State)
   exact (((((Relation.ReflTransGen.single one).tail two).tail three).tail four).tail five).tail six
 
 private theorem through_outer_head :
-    Path (pending initial (.select site root classes)) (pending outerHeadReached (.evaluate site parentWait classes)) :=
+    HELiveRawApplicationControls.Path (pending initial (.select site root classes)) (pending outerHeadReached (.evaluate site parentWait classes)) :=
   prepare_head site outerJob initial scope outerSelected.names outerHeadReached.names firstRequest [lastRequest]
     rfl List.mem_cons_self outer_read outer_head_read
     (by simpa only [outerJob,root,written,shell,Value.status,Value.erase] using head_mode "wrap" (by decide) outer)
@@ -339,7 +402,7 @@ private theorem child_visible (state : State) (scopeRead : state.parentScope sit
   rfl
 
 private theorem through_inner_head :
-    Path (pending outerHeadReached (.select childSite nested classes)) (pending innerHeadReached (.evaluate childSite childLast classes)) :=
+    HELiveRawApplicationControls.Path (pending outerHeadReached (.select childSite nested classes)) (pending innerHeadReached (.evaluate childSite childLast classes)) :=
   prepare_head childSite innerJob outerHeadReached childScope innerSelected.names innerHeadReached.names childRequest []
     (child_visible outerHeadReached rfl) (List.mem_append_left _ List.mem_cons_self) inner_read inner_head_read
     (by simpa only [innerJob,nested,written,leaf,Value.status,Value.erase] using head_mode "leaf" (by decide) inner)
@@ -363,23 +426,30 @@ private theorem opens_operand :
   simpa only [parentWait, Return.demand, firstRequest, Request.ordinary, Value.erase, leaf, List.map_cons, List.map_nil,
     Value.erase_ofAtom] using expression_mode "leaf" (by decide) [token.erase] color (by decide)
 
-private def leafCall : Call :=
+protected def leafCall : Call :=
   let call := Call.assemble innerJob leaf [token] classes
   {call with scope := childScope ++ call.scope}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (leafCall)
 
-private def afterBoth (target : OrderedSpaceReads.QueryTarget) : TypeReadSupply.Supply :=
+protected def afterBoth (target : OrderedSpaceReads.QueryTarget) : TypeReadSupply.Supply :=
   TypeReadSupply.remember (TypeReadSupply.remember target.supply [target.term.erase]) [target.term.erase]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (afterBoth)
 
-private def leafEntered := enterTypedEvalc env childSite () innerHeadReached childScope leafCall
+protected def leafEntered := enterTypedEvalc env childSite () innerHeadReached childScope leafCall
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (leafEntered)
 private def leafRange := prepareTypedRange (.int 0) env.rangeReturnToken innerHeadReached.names childScope leafCall
 private def leafCursor := leafRange.cursor leafCall (.int 0) innerHeadReached.sharedScopes.length
 private def leafDemand := ReturnDemand.ofCall leafCall color
 private def sentinel := Value.ofAtom Atom.notReducible
-private def leafTarget := HERawSpaceQuery.queryTarget leafCall leafEntered.state.names
-private def leafOut := afterBoth leafTarget
-private def leafFinished := withNames leafEntered.state leafOut
+protected def leafTarget := HERawSpaceQuery.queryTarget leafCall leafEntered.state.names
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (leafTarget)
+protected def leafOut := afterBoth leafTarget
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (leafOut)
+protected def leafFinished := withNames leafEntered.state leafOut
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (leafFinished)
 private def rawChild : Answer := .raw (child,classes)
-private def markedChild : Answer := .raw (heldChild,classes)
+protected def markedChild : Answer := .raw (heldChild,classes)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (markedChild)
 
 private theorem leaf_query :
     env.readEquation leafEntered.state () depth leafCall = some (.unchanged (child,classes),leafOut) := by cbv
@@ -390,7 +460,7 @@ private theorem token_kept : Rel Policy.ready.reentry token.status token.erase A
     (.symbol "token") (.inl rfl)
 
 private theorem child_path :
-    Path (pending outerHeadReached (.select childSite nested classes)) (delivered leafFinished rawChild) := by
+    HELiveRawApplicationControls.Path (pending outerHeadReached (.select childSite nested classes)) (delivered leafFinished rawChild) := by
   have stay : key ∈ childScope := List.mem_append_left _ List.mem_cons_self
   have kept : Step (pending innerHeadReached (.evaluate childSite childLast classes))
       (pending innerHeadReached (.rejoin childSite childLast token classes)) := by
@@ -423,7 +493,7 @@ private theorem child_path :
         Spec.Eval.Minimal.embeddedInstruction]
     · rw [input]
       cbv
-  have returns : Path (pending leafFinished (.functionValue leafEntered.site leafDemand leafCursor sentinel classes))
+  have returns : HELiveRawApplicationControls.Path (pending leafFinished (.functionValue leafEntered.site leafDemand leafCursor sentinel classes))
       (pending leafFinished (.returnValue leafEntered.site child classes)) := by
     let stopped : HERawRangeContinuation.Resumption :=
       ⟨⟨leafCall.reduced,sentinel,.ofAtom color,.int 0⟩,leafRange.allocation.names.returned,env.rangeReturnToken⟩
@@ -443,7 +513,7 @@ private theorem child_path :
 /-- The child finishes in the reached session but its held result goes to
 the saved outer argument; it is not an answer of that outer expression. -/
 theorem nested_operand_resumes_without_publishing :
-    Path (pending outerHeadReached (.evaluate site parentWait classes))
+    HELiveRawApplicationControls.Path (pending outerHeadReached (.evaluate site parentWait classes))
       (pending leafFinished (.collectedArgument site parentWait markedChild)) := by
   have kept : ([rawChild].filter expression.keep) = [rawChild] := by cbv
   have marked : expression.mark child.erase rawChild = markedChild := by cbv
@@ -459,16 +529,18 @@ theorem nested_operand_resumes_without_publishing :
         (.collectedArgument site parentWait) child_path success))
 
 private def outerTail : Tail := .arguments outerJob shell [heldChild] [lastRequest]
-private def parentCall : Call :=
+protected def parentCall : Call :=
   let call := Call.assemble outerJob shell [heldChild,saved] classes
   {call with scope := scope ++ call.scope}
-private def cleaned : Value := .expression .active [shell,heldChild,bound]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (parentCall)
+protected def cleaned : Value := .expression .active [shell,heldChild,bound]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (cleaned)
 
 theorem equation_read_preserves_the_held_child_and_resolves_the_saved_operand :
     parentCall.input = cleaned := by cbv
 
 private theorem reach_equation :
-    Path (pending leafFinished (.collectedArgument site parentWait markedChild))
+    HELiveRawApplicationControls.Path (pending leafFinished (.collectedArgument site parentWait markedChild))
       (pending leafFinished (.invoke site parentCall)) := by
   have retained : key ∈ scope := List.mem_cons_self
   have returned : Step (pending leafFinished (.collectedArgument site parentWait markedChild))
@@ -504,29 +576,39 @@ private theorem reach_equation :
     exact move event
   exact ((((Relation.ReflTransGen.single returned).tail resumed).tail tail).tail argument).tail assembled
 
-private def outerEntered := enterTypedEvalc env site () leafFinished scope parentCall
-private def outerRange := prepareTypedRange (.int 0) env.rangeReturnToken leafFinished.names scope parentCall
+protected def outerEntered := enterTypedEvalc env site () leafFinished scope parentCall
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (outerEntered)
+protected def outerRange := prepareTypedRange (.int 0) env.rangeReturnToken leafFinished.names scope parentCall
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (outerRange)
 private def outerCursor := outerRange.cursor parentCall (.int 0) leafFinished.sharedScopes.length
-private def outerTarget := HERawSpaceQuery.queryTarget parentCall outerEntered.state.names
+protected def outerTarget := HERawSpaceQuery.queryTarget parentCall outerEntered.state.names
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (outerTarget)
 private def resultName := outerTarget.output
 private def offeredClasses : RawBindingScopeExit.Frame := ⟨[resultName],resultName,some accepted⟩ :: classes
 private def hit : HERawSpaceQuery.Hit := ⟨0,accepted,offeredClasses⟩
-private def done := withNames outerEntered.state (afterBoth outerTarget)
+protected def done := withNames outerEntered.state (afterBoth outerTarget)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (done)
 private def resultDemand := ReturnDemand.ofCall parentCall Atom.atomType
-private def resultArgs : HERawRangeContinuation.Args := ⟨parentCall.reduced,accepted,.ofAtom Atom.atomType,.int 0⟩
-private def resultResume : HERawRangeContinuation.Resumption :=
+protected def resultArgs : HERawRangeContinuation.Args := ⟨parentCall.reduced,accepted,.ofAtom Atom.atomType,.int 0⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (resultArgs)
+protected def resultResume : HERawRangeContinuation.Resumption :=
   ⟨resultArgs,outerRange.allocation.names.returned,env.rangeReturnToken⟩
-private def resultLayout := resultResume.layout outerRange.saved.scope outerRange.saved.scope
-private def armed := prepareRangeCheck outerEntered.site resultResume resultLayout classes done
-private def rangeWorld := armed.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (resultResume)
+protected def resultLayout := resultResume.layout outerRange.saved.scope outerRange.saved.scope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (resultLayout)
+protected def armed := prepareRangeCheck outerEntered.site resultResume resultLayout classes done
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (armed)
+protected def rangeWorld := armed.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (rangeWorld)
 private def resultRange : Task := armed.1.enter outerEntered.site resultDemand classes
-private def report : Answer := .raw (accepted,classes)
+protected def report : Answer := .raw (accepted,classes)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (report)
 
 private theorem outer_query :
     env.readEquation outerEntered.state () depth parentCall = some (.bodies Atom.atomType hit [],done.names) := by cbv
 
 private theorem the_outer_equation_returns :
-    Path (pending leafFinished (.invoke site parentCall)) (delivered rangeWorld report) := by
+    HELiveRawApplicationControls.Path (pending leafFinished (.invoke site parentCall)) (delivered rangeWorld report) := by
   have invoked : Step (pending leafFinished (.invoke site parentCall))
       (pending done (.equationResult outerEntered.site resultDemand hit outerEntered.receiver)) := by
     have input := equation_read_preserves_the_held_child_and_resolves_the_saved_operand
@@ -549,7 +631,7 @@ private theorem the_outer_equation_returns :
   have cleanedBindings : outerCursor.Exits done.sharedScopes offeredClasses
       ⟨[resultName,key],[⟨resultName,[]⟩]⟩ accepted accepted classes :=
     (RawBindingScopeExit.exit_exact ..).mpr (by cbv)
-  have returned : Path (pending done (.functionValue outerEntered.site resultDemand outerCursor accepted offeredClasses))
+  have returned : HELiveRawApplicationControls.Path (pending done (.functionValue outerEntered.site resultDemand outerCursor accepted offeredClasses))
       (pending rangeWorld (.rangeCheck outerEntered.site resultDemand armed.1 classes)) :=
     range_receives_at_suffix (saved := outerRange.saved) (address := leafFinished.sharedScopes.length)
       [] [] rfl rfl cleanedBindings (resume_range_exact.mpr
@@ -559,7 +641,7 @@ private theorem the_outer_equation_returns :
   have acceptedChecked : Step (pending rangeWorld resultRange)
       (pending rangeWorld (.rangeReadback outerEntered.site armed.1.readback accepted classes)) :=
     move (Instruction.deliverAtomRange (by cbv))
-  have readback : Path (pending rangeWorld (.rangeReadback outerEntered.site armed.1.readback accepted classes))
+  have readback : HELiveRawApplicationControls.Path (pending rangeWorld (.rangeReadback outerEntered.site armed.1.readback accepted classes))
       (pending rangeWorld (.returnValue outerEntered.site accepted classes)) := fixed_range_readback_at_suffix [] [] (by cbv)
   have acceptedReturned : Step (pending rangeWorld (.returnValue outerEntered.site accepted classes)) (delivered rangeWorld report) :=
     emit (Instruction.returnValue (visible := scope) rfl (retained_at List.mem_cons_self accepted))
@@ -567,11 +649,11 @@ private theorem the_outer_equation_returns :
     readback).tail acceptedReturned
 
 private theorem all_children :
-    Path (pending initial (.select site root classes)) (delivered rangeWorld report) :=
+    HELiveRawApplicationControls.Path (pending initial (.select site root classes)) (delivered rangeWorld report) :=
   (through_outer_head.trans nested_operand_resumes_without_publishing).trans (reach_equation.trans the_outer_equation_returns)
 
 theorem the_imported_nested_call_reports_only_the_outer_result :
-    Path (pending initial (.entry site rootDemand original classes)) (delivered rangeWorld report) := by
+    HELiveRawApplicationControls.Path (pending initial (.entry site rootDemand original classes)) (delivered rangeWorld report) := by
   have success : SuccessPriorityRel expression.isError ([report].filter expression.keep) [report] := by
     have kept : ([report].filter expression.keep) = [report] := by cbv
     have selected : ([report].filter fun item => !expression.isError item) = [report] := by cbv
@@ -585,7 +667,8 @@ theorem the_imported_nested_call_reports_only_the_outer_result :
       List.nil_append, List.reverse_singleton, marked] using
       (ExpressionCollection.completed_expression [] original.erase [] all_children success))
 
-private abbrev scheduled := ScheduledAlternatives.machine Unit inst
+protected abbrev scheduled := ScheduledAlternatives.machine Unit inst
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls (scheduled)
 
 theorem the_nested_call_fires_with_its_reached_raw_binding :
     ∃ (first last : Fired scheduled) (path : Quiver.Path first last),

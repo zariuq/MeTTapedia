@@ -1,9 +1,11 @@
-import Mathlib.Logic.Relation
-import Mathlib.Algebra.Group.ULift
-import Mathlib.Algebra.Order.Monoid.Canonical.Defs
-import Mathlib.Algebra.Order.Group.Nat
-import Mettapedia.Logic.WorldModel.Indexed.FixedQueryBridge
-import Mettapedia.Logic.WorldModel.Indexed.Survival
+module
+
+public import Mathlib.Logic.Relation
+public import Mathlib.Algebra.Group.ULift
+public import Mathlib.Algebra.Order.Monoid.Canonical.Defs
+public import Mathlib.Algebra.Order.Group.Nat
+public import Mettapedia.Logic.WorldModel.Indexed.FixedQueryBridge
+public import Mettapedia.Logic.WorldModel.Indexed.Survival
 
 /-!
 # Graded arrows: what an arrow preserves
@@ -30,6 +32,8 @@ relation per world, carried along restriction (`ContractSystem`).
   the consumer "is zero" is kept by every graded arrow but does not factor
   through the view (`threshold_kept_but_not_factorsThrough`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

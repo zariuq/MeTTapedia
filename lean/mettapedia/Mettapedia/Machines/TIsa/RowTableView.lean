@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Bytes
+module
+
+public import Mettapedia.Machines.TIsa.Bytes
 
 /-!
 # Published word rows over the existing byte memory
@@ -11,6 +13,8 @@ are never filled with zero by the observer.
 These are byte-representation and word-update laws. Native stores, capacity
 guards, custody, and concurrent memory ordering require their own contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.RowTableView

@@ -1,8 +1,10 @@
-import Mettapedia.Logic.EqualityRecipe
-import Mettapedia.Logic.HOL.ConversionElaboration
-import Mettapedia.Logic.HOL.ConversionTiers
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.LanguageDef.HeuristicEvidence
+module
+
+public import Mettapedia.Logic.EqualityRecipe
+public import Mettapedia.Logic.HOL.ConversionElaboration
+public import Mettapedia.Logic.HOL.ConversionTiers
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.LanguageDef.HeuristicEvidence
 
 /-!
 # Checked conversion recipes with explicit HOL proof elaboration
@@ -26,6 +28,9 @@ same proof can justify logical retyping. All syntax here is already scoped
 and typed; a byte decoder and native capability implementation are separate
 boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -437,7 +442,7 @@ theorem joinable_has_betaRecipe {equations : List (DefiningEquation Const)}
     (executionRecipe_checked licensed first)
     (EqualityRecipe.symm_checked _ _ _ _ (executionRecipe_checked licensed second))
 
-private def proofAlgebra {equations : List (DefiningEquation Const)}
+def proofAlgebra {equations : List (DefiningEquation Const)}
     (licensed : EquationProofs equations) (policy : Policy Base equations.length)
     (Γ : Ctx Base) (τ : Ty Base) (assumptions : List (Formula Const Γ)) :
     Mettapedia.TypeTheory.FreeConversion.Algebra (fun _ : Unit => Term Const Γ τ)

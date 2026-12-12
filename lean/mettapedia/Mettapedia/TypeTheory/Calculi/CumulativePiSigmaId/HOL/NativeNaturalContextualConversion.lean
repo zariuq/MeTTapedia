@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedCertificates
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedCertificates
 
 /-!
 # Contextual interpretation of annotated natural conversion certificates
@@ -12,6 +14,9 @@ A lambda domain is an annotation erased by the raw source syntax. Its
 equality evidence remains in this typed derivation even though the raw
 lambda certificate only contains the body conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

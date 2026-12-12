@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MacroExportStateful
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.GSLT.LanguageDef.MacroExportStateful
+public import Mathlib.Data.List.Forall2
 
 /-!
 # The readable export corresponds to its source, construct by construct
@@ -14,6 +16,8 @@ lowering an admitted template gives the exported term that corresponds to its
 instantiated source. `MacroExportTheorem` assembles these with the acquisition
 into `export_correct`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MacroExportCorrect
 

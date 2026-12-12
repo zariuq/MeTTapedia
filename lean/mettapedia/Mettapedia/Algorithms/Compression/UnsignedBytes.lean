@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Digits.Defs
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Nat.Digits.Defs
+public import Mathlib.Tactic
 
 /-!
 # Canonical unsigned byte fields
@@ -9,6 +11,8 @@ digits. The machine-integer profile accepts exactly the nonnegative signed
 64-bit range; it never obtains integer identities through floating conversion.
 The generic definitions use naturals for bytes and check their byte range.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.UnsignedBytes
 

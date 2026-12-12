@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSCorrespondence
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSCorrespondence
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Finite-premise presentations and finite successful observations
@@ -10,6 +12,8 @@ Their semantic characterization is finite-cylinder openness of successful
 readouts in a fixed universal variable family. The characterization permits
 arbitrary action carriers and arbitrarily many finite rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,19 +1,21 @@
-import Mettapedia.GSLT.Contracts.FrameUpdate
-import Mettapedia.GSLT.Contracts.ReifiedActions
-import Mettapedia.GSLT.Contracts.RelyGuaranteeClaims
-import Mettapedia.GSLT.Contracts.DependencyClaims
-import Mettapedia.GSLT.Contracts.AuthorityControls
-import Mettapedia.GSLT.Contracts.IndexedAuthority
-import Mettapedia.GSLT.Contracts.RunAccounts
-import Mettapedia.GSLT.Contracts.ContractDimensions
-import Mettapedia.GSLT.Contracts.AdministrationJoins
-import Mettapedia.GSLT.Contracts.SocietyControls
-import Mettapedia.GSLT.Contracts.CoordinationFreedom
-import Mettapedia.GSLT.Contracts.AbsenceFrontier
-import Mettapedia.GSLT.Contracts.FrontierNegation
-import Mettapedia.GSLT.Contracts.ConsumptionArbitration
-import Mettapedia.GSLT.Contracts.ConeCapabilities
-import Mettapedia.GSLT.Contracts.AppendAuthority
+module
+
+public import Mettapedia.GSLT.Contracts.FrameUpdate
+public import Mettapedia.GSLT.Contracts.ReifiedActions
+public import Mettapedia.GSLT.Contracts.RelyGuaranteeClaims
+public import Mettapedia.GSLT.Contracts.DependencyClaims
+public import Mettapedia.GSLT.Contracts.AuthorityControls
+public import Mettapedia.GSLT.Contracts.IndexedAuthority
+public import Mettapedia.CategoryTheory.PathAccounts
+public import Mettapedia.GSLT.Contracts.ContractDimensions
+public import Mettapedia.GSLT.Contracts.AdministrationJoins
+public import Mettapedia.GSLT.Contracts.SocietyControls
+public import Mettapedia.GSLT.Coordination.CoordinationFreedom
+public import Mettapedia.GSLT.Logic.AbsenceFrontier
+public import Mettapedia.GSLT.Logic.FrontierNegation
+public import Mettapedia.GSLT.Contracts.ConsumptionArbitration
+public import Mettapedia.GSLT.Contracts.ConeCapabilities
+public import Mettapedia.GSLT.Contracts.AppendAuthority
 
 /-!
 # Semantic contracts: structure over one base of worlds and runs
@@ -31,9 +33,9 @@ account interfaces.
 A run account assigns a monoid element to every run, multiplicatively
 (`Mettapedia.Effects.RunAccount`).  Visible traces (the free monoid of events)
 and costs are both run accounts of the same runs, and a contract reads both at
-once through the product account (`Contracts.Accounts.contractAccount`).  An
+once through the product account (`CategoryTheory.PathAccounts.traceCostAccount`).  An
 observer that forgets events is a monoid homomorphism; forgetting faults
-identifies runs whose raw traces differ (`Contracts.Accounts.fault_erasure_identifies`).
+identifies runs whose raw traces differ (`CategoryTheory.PathAccounts.fault_erasure_identifies`).
 Branching behaviour and its quotients are the ordered machines and observers
 of `Mettapedia.GSLT.Distinction`.
 
@@ -126,20 +128,20 @@ Byzantine quorum interpretation.
 Presence-only programs (monotone, inflationary rules) are confluent and compute
 their closure without coordination, and an inflationary program that computes
 a function without coordination computes a monotone one
-(`Contracts.Coordination.coordinationFree_of_presenceOnly`,
-`Contracts.Coordination.monotone_of_coordinationFree`).  Absence breaks
+(`GSLT.Coordination.CoordinationFreedom.coordinationFree_of_presenceOnly`,
+`GSLT.Coordination.CoordinationFreedom.monotone_of_coordinationFree`).  Absence breaks
 confluence; firing absence rules only at a frontier, where the strata they
 read are quiescent, restores determinacy
-(`Contracts.Coordination.stratified_determinate`).  In a self-modifying space a
+(`GSLT.Coordination.CoordinationFreedom.stratified_determinate`).  In a self-modifying space a
 frontier for a pattern is a region closed under outputs that contains no match
-(`Contracts.AbsenceFrontier.frontier_iff_closedRegion`), and absence read there
+(`GSLT.Logic.AbsenceFrontier.frontier_iff_closedRegion`), and absence read there
 is final.  Under the over-approximation of firing, absence at a frontier is
 exactly intuitionistic negation over the reachable states
-(`Contracts.FrontierNegation.knot_iff_absent_frontier`); it is sound for every
+(`GSLT.Logic.FrontierNegation.knot_iff_absent_frontier`); it is sound for every
 refinement and not complete for them.  A module that owns a pattern's head
 certifies such a frontier by a check on its own atoms, and only the module's own
-installations revoke it (`Contracts.FrontierNegation.ownership_certifies_frontier`,
-`Contracts.FrontierNegation.foreign_extension_certified`).  Consumption needs
+installations revoke it (`GSLT.Logic.FrontierNegation.ownership_certifies_frontier`,
+`GSLT.Logic.FrontierNegation.foreign_extension_certified`).  Consumption needs
 arbitration: the first commit wins in every schedule, and exclusive consume
 authority makes a consuming program confluent, with the holder's outcome
 (`Contracts.Arbitration.first_committer_wins`, `Contracts.Arbitration.gated_confluent`).
@@ -158,3 +160,5 @@ supplied with each instance; the obligation that a reification accounts for
 every observation an action can make (absences, complete and ordered results,
 occurrence identity) is part of each instance.
 -/
+
+@[expose] public section

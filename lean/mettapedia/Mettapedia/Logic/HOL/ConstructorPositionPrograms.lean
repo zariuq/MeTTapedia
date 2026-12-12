@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.IndexedConstructorGuardPrograms
+module
+
+public import Mettapedia.Logic.HOL.IndexedConstructorGuardPrograms
 
 /-!
 # Position relations depending on constructor data
@@ -10,6 +12,8 @@ child index is related at the slot. Field validity and the payload image remain
 separate conjuncts. Exactness and functionality are proved by each source
 position interpretation rather than assumed by the generic syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.IndexedConstructorGuards

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
 
 /-! A zero administrative rank gives the ordinary source-state encoding.
 A pending administrative configuration is not a completed observation
 merely because the source computation it realizes has a known result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

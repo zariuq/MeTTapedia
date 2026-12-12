@@ -1,10 +1,12 @@
-import Mettapedia.UniversalAlgebra.Instances.MonoidWord
-import Mettapedia.UniversalAlgebra.Instances.FreeMonoidNormalization
-import Mettapedia.UniversalAlgebra.GSLT.ContextualRewriting
-import Mettapedia.UniversalAlgebra.EquationSystemInterpretation
-import Mettapedia.UniversalAlgebra.InterpretabilityOrder
-import Mettapedia.UniversalAlgebra.Instances.MonoidConsequenceInvariance
-import Mettapedia.UniversalAlgebra.SemanticService.Interpretation
+module
+
+public import Mettapedia.UniversalAlgebra.Instances.MonoidWord
+public import Mettapedia.UniversalAlgebra.Instances.FreeMonoidNormalization
+public import Mettapedia.UniversalAlgebra.GSLT.ContextualRewriting
+public import Mettapedia.UniversalAlgebra.EquationSystemInterpretation
+public import Mettapedia.UniversalAlgebra.InterpretabilityOrder
+public import Mettapedia.UniversalAlgebra.Instances.MonoidConsequenceInvariance
+public import Mettapedia.UniversalAlgebra.SemanticService.Interpretation
 
 /-!
 # Interpretation controls for monoid equation systems
@@ -14,6 +16,9 @@ A redundant extension interprets in both directions.  In contrast, the
 identity operation map cannot interpret the commutative extension back in the
 monoid equations, because commutativity fails in a free noncommutative monoid.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

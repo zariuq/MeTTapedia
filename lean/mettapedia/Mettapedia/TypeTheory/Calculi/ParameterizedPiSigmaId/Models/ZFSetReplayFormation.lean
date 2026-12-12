@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayInterpretation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayInterpretation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayFormation
 
 /-!
 # Interpretation of extracted formation evidence
@@ -9,6 +11,8 @@ certificates used by replay interpretation. Conversion and cumulative result
 wrappers do not replace those children. These are equalities for actual
 extraction and assembly operations, not injectivity of product set codes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

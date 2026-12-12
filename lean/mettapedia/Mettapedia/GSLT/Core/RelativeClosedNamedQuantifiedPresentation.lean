@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImagePresentation
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicOperations
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateMaps
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramHomEquivalence
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedImplication
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImagePresentation
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicOperations
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateMaps
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramHomEquivalence
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedImplication
 
 /-!
 # Complete quantification over the combined named presentation
@@ -14,6 +16,9 @@ arrow of the completed theory, including arrows introduced by completion.
 The inclusion retains the complete program relation and the independently
 indexed modal and constructor names with their defining equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

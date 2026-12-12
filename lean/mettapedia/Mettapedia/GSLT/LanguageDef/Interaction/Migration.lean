@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InteractionCut
-import Mettapedia.OSLF.MeTTaIL.BindingAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.InteractionCut
+public import Mettapedia.OSLF.MeTTaIL.BindingAgreement
 
 /-!
 # What a contraction moves
@@ -29,6 +31,9 @@ guard otherwise.
 In every mode but binding, each continuation appears in the reduct exactly as
 it was matched (`released_verbatim`).  Under a substitution it does not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -10,8 +10,13 @@ Main exports:
   PendingRetainedCursorAlternativeOwnership,
   RepresentativeRetainedCallFrontier.tailOwnership
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallFrontierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeTaskActivationBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallFrontierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeTaskActivationBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRetainedCursorOwnershipBridge
 
@@ -203,12 +208,12 @@ theorem RetainedCursorAlternativeOwnership.alts_all_branches
 
 /-! ## Anti-vacuity at the exact executable ownership seam -/
 
-private def ownershipWitnessCutClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def ownershipWitnessCutClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   { params := []
     result := .sym "out"
     body := [.cut] }
 
-private def ownershipWitnessPlainClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def ownershipWitnessPlainClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   { params := []
     result := .sym "out"
     body := [] }

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProbeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProbeControls
 
 /-!
 # Concrete normal scanner executions and a beta redex beneath a binder
@@ -9,6 +11,8 @@ normal lambda, Pi and identity-type examples reach finished live scanner
 branches. A beta redex beneath a lambda has a genuine native reduction; its
 inner root test rejects every branch while retaining the lambda child frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

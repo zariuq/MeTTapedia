@@ -1,5 +1,7 @@
-import Mettapedia.Logic.EvidenceKinds.Beliefs
-import Mettapedia.Logic.EvidenceKinds.Verdicts
+module
+
+public import Mettapedia.Logic.EvidenceKinds.Beliefs
+public import Mettapedia.Logic.EvidenceKinds.Verdicts
 
 /-!
 # What is known about one claim: a sum of results, a product of stores
@@ -32,6 +34,9 @@ componentwise (`Knowledge.merge`).
   (`counts_merge_valuation`): the counts of a merge plus the counts of the overlap are the sum of
   the counts, and the counts add exactly when the ledgers are disjoint (`counts_merge_additive_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

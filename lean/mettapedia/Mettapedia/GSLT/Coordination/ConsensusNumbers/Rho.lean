@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Race
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Race
 
 /-!
 # Rho communication as a shared object
@@ -40,6 +42,8 @@ waits.
 * `Controls.empty_channel_waits`: a receive on an empty space waits.
 * `Controls.cell_fires`: a receive on the cell fires, and the history grows by one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

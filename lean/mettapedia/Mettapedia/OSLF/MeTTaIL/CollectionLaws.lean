@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.OSLF.MeTTaIL.PatternTreeSize
 
 /-!
 # The declared collection laws, as a normal form
@@ -20,6 +22,8 @@ Facts:
 - `normalize_freeFvarNames`: normalizing keeps every free name, so a footprint is kept;
 - `normalize_rest`: a collection rest is left in place.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

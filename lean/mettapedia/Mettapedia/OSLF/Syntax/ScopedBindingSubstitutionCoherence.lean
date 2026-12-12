@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingContextSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingContextSubstitution
 
 /-!
 # Identity and composition of full binding-path substitution
@@ -7,6 +9,8 @@ The equations compare the computed hole context, every inherited variable
 image and the whole resulting path. They use lifted substitution and the
 actual term substitution laws, without cancelling a ground filling action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

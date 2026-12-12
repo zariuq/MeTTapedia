@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionSource
-import Mettapedia.Languages.MeTTa.PeTTa.ControlComposition
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionSource
+public import Mettapedia.Languages.MeTTa.PeTTa.ControlComposition
 
 /-!
 # Fresh-only source insertion and its progress observation
@@ -9,6 +11,8 @@ one row and emits true. Failure to access the space remains distinct from
 both cases. This is the insertion guard used by frontier-style phases, not
 the always-successful materialization operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.SharedCoefficientLedger
-import Mettapedia.GSLT.Dynamics.WeightedResumptionControls
+module
+
+public import Mettapedia.Algebra.SharedCoefficientLedger
+public import Mettapedia.GSLT.Dynamics.WeightedResumptionControls
 
 /-!
 # Shared coefficient merge controls
@@ -9,6 +11,9 @@ deduplicated. Conflicting values, dependencies and occurrence orders are
 refused, while semantic zero is retained. Matrix coefficients demonstrate
 why a worker's completion order cannot choose the logical factor order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

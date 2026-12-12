@@ -8,7 +8,13 @@ uses the raw deterministic elaborator, preserves effect attestations and the
 atomic budget, and proves that every accepted result satisfies `AtomicAccepted`.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Pure.AtomicFixtures
+module
+
+public import Mettapedia.GSLT.LanguageDef.Pure.AtomicFixtures
+import all Mettapedia.GSLT.LanguageDef.Pure.AtomicRefinement
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureLinearTraceChecker
 
@@ -23,7 +29,7 @@ structure ReplayResult where
   firstRejectedAt : Option Nat
   deriving Repr
 
-private def effectClaimMatches (core : Core) (action : AtomicAction) :
+def effectClaimMatches (core : Core) (action : AtomicAction) :
     Option Nat → Bool
   | none => true
   | some claimed => computedSpineLength? core action == some claimed

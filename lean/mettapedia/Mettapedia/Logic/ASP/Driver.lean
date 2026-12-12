@@ -1,4 +1,8 @@
-import Mettapedia.Logic.ASP.Propagation
+module
+
+public import Mettapedia.Logic.ASP.Propagation
+
+@[expose] public section
 
 /-!
 # The reference driver
@@ -780,3 +784,5 @@ end Program
 end Driver
 
 end Mettapedia.Logic.ASP
+
+end

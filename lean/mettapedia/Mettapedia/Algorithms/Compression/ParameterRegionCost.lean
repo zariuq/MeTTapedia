@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.ParameterRegion
-import Mathlib.Algebra.BigOperators.Ring.List
+module
+
+public import Mettapedia.Algorithms.Compression.ParameterRegion
+public import Mathlib.Algebra.BigOperators.Ring.List
 
 /-!
 # Output-sensitive work for occurrence products
@@ -12,6 +14,8 @@ bit complexity and native runtime costs are separate.
 An empty-domain preflight is needed for an output-sensitive bound: an empty
 last factor must not require expansion of every preceding combination.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
 
 /-!
 # The π-calculus's restriction blocks
@@ -10,6 +12,9 @@ process, its declared laws are exactly those of restriction (inaction, exchange,
 other constructors take names and abstractions of processes over names (`piReplicationLanguage`). Its canonical form is
 the replication theory's (`canonR`), sound at every sort and complete on object terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

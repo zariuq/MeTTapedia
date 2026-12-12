@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Hintikka
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Soundness
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Hintikka
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Soundness
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

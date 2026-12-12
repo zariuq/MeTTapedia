@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeConcurrentInterface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeConcurrentInterface
 
 /-!
 # The native concurrent step respects agreement up to dead names
@@ -28,6 +30,8 @@ dead-name extensions, in both directions.
   concurrent step of an offered clear word at one is matched at the other by a concurrent step of an
   offered clear word with the same labels, and the two results agree up to dead names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

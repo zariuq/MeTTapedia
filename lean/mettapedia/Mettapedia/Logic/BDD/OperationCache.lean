@@ -1,4 +1,6 @@
-import Mettapedia.Logic.BDD.Canonical
+module
+
+public import Mettapedia.Logic.BDD.Canonical
 
 /-!
 # Canonical Boolean-operation memoization
@@ -11,6 +13,8 @@ The ledger counts apply invocations, not lookup comparisons or elapsed time.
 This reference uses lists and tree-valued keys; it does not claim physical
 hash-consing, bounded native memory or an efficient recursive apply cache.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

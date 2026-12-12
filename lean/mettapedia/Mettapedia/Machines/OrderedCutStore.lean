@@ -1,5 +1,7 @@
-import Mettapedia.Machines.FiniteCutCatalogue
-import Mettapedia.GSLT.Dynamics.PartialRegionPlan
+module
+
+public import Mettapedia.Machines.FiniteCutCatalogue
+public import Mettapedia.GSLT.Dynamics.PartialRegionPlan
 
 /-!
 # Ordered occurrence stores with checked cut transfer and finite planning
@@ -13,6 +15,8 @@ hole slots and materialized payload tree. It is an explicit abstract layout
 model, not a claim about interned native IDs, allocator bytes or runtime cost.
 Selection is minimal only within the bounded structural-cut catalogue.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

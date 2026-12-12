@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
-import Mettapedia.CategoryTheory.RunAccount
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.SingleObj
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
+public import Mettapedia.CategoryTheory.RunAccount
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.SingleObj
 
 /-!
 # Resource-transition category for funded cost-rho execution
@@ -28,6 +30,9 @@ firings are accounts of this category: each sends the empty path to the unit
 and a composite to the product.  Every law of bind for them is the general law
 for accounts of runs.
 -/
+
+
+@[expose] public section
 
 open CategoryTheory
 

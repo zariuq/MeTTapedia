@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.RhoScopeMinimumReceipts
-import Mettapedia.OSLF.Framework.RhoScopeMinimumControls
-import Mettapedia.OSLF.Syntax.RhoFiniteParallelSplitCounts
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeMinimumReceipts
+public import Mettapedia.OSLF.Framework.RhoScopeMinimumControls
+public import Mettapedia.OSLF.Syntax.RhoFiniteParallelSplitCounts
 
 /-!
 # Constructed receipt controls on actual intrinsic equation classes
@@ -11,6 +13,9 @@ Minimum selection does not identify separately supplied origins or bound
 their depths. Repeated equal component occurrences yield repeated search
 positions but only three distinct split values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

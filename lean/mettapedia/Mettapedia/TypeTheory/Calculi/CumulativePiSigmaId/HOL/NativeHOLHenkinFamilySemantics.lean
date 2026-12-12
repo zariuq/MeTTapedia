@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLSignatureDenotation
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLSignatureDenotation
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Native HOL proof terms in Henkin dependent families
@@ -24,6 +26,9 @@ for a fixed native term and expected family.  Native checker conversion and
 execution adequacy require their own, stronger comparison.  The counterexample
 in `NativeHOLHenkinFamilyConversionBoundary` makes this distinction explicit.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

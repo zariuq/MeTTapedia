@@ -1,5 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationHeterogeneousReadings
-import Mettapedia.GSLT.Compilation.EvaluationOrdinarySourceCheck
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationHeterogeneousReadings
+public import Mettapedia.GSLT.Compilation.EvaluationOrdinarySourceCheck
+import all Mettapedia.GSLT.Compilation.EvaluationHeterogeneousReadings
+import all Mettapedia.GSLT.Compilation.EvaluationOrdinarySourceCheck
+
+@[expose] public section
 
 /-! # Source-only coverage of the heterogeneous gate family
 
@@ -35,7 +41,7 @@ theorem always_prepares (o : Fields) (d : Demand) :
   obtain ⟨p⟩ := qualified o d
   exact ⟨p,p.prepare?_self⟩
 
-private def gate (o : Fields) (test result : Pattern) : Pattern :=
+def gate (o : Fields) (test result : Pattern) : Pattern :=
   .apply "Gate" (match o with | .testFirst => [test,result] | .resultFirst => [result,test])
 
 /-- The two source strategies have different reduction graphs. An unmatched
@@ -63,3 +69,5 @@ theorem strategies_differ (o : Fields) :
 #print axioms always_prepares
 #print axioms strategies_differ
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution.HeterogeneousChoice
+
+end

@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.Henkin1950.CanonicalPropClasses
-import Mettapedia.Logic.HOL.Henkin1950.TheoremTransport
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.CanonicalPropClasses
+public import Mettapedia.Logic.HOL.Henkin1950.TheoremTransport
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

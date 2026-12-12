@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.TH0SubstitutionOperationalGSLT
+module
+
+public import Mettapedia.Logic.HOL.TH0SubstitutionOperationalGSLT
 
 /-!
 # Higher-order algorithm profiles over one TH0 interchange boundary
@@ -21,6 +23,9 @@ lambda-superposition profile.  Second, uniform proofs, proof planning, higher-
 order ILP, model finding, and infinitary proof search are not arranged in one
 misleading linear hierarchy: their profiles are provably incomparable.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 set_option autoImplicit false

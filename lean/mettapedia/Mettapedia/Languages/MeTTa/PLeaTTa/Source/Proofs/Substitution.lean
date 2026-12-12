@@ -15,7 +15,9 @@ Main exports: Subst.apply_nil, instantiate_nil, Subst.apply_of_closed, instantia
   Subst.apply_compose
 Open obligations: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Proofs.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Proofs.Basic
 
 /-!
 # Metatheory: substitution and instantiation
@@ -28,6 +30,8 @@ larger atom, so the invariant is *monotonicity*: `a.size ≤ (Subst.apply s a).s
 variable-free atoms substitution is the identity, and the empty substitution is the identity
 everywhere.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source
 

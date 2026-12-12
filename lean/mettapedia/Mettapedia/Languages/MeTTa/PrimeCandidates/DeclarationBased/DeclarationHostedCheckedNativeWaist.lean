@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationHostedJudgments
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIndexedFamilySource
-import Mettapedia.GSLT.LanguageDef.InferenceCheckedNativeWaist
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationHostedJudgments
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIndexedFamilySource
+public import Mettapedia.GSLT.LanguageDef.InferenceCheckedNativeWaist
 
 /-!
 # Checked ingress into a declaration-hosted cumulative-tower candidate world
@@ -22,6 +24,9 @@ boundary explicit: a later source-generated checker extension may cover raw
 declaration ingress, but native declaration construction is not reduced to
 replaying the bare checker.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

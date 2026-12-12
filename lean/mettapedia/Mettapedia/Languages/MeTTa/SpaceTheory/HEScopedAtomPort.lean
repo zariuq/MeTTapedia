@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.EntryClassification
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedApplicationPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EntryClassification
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedApplicationPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort
 
 /-!
 # Checked interpreted, cast, and delivery entry on the scoped HE machine
@@ -9,6 +11,8 @@ The materialized value classifies the request. Every action supplies its
 finite catalogue to the same typed Transform rules. A failed checker is
 a refusal to offer a catalogue, never an alternative HE result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 /-! # Binding evidence on derived machine contractions
 
@@ -8,6 +10,9 @@ Premise sites keep their original addresses, including their local binders.
 The rule matcher can read the original metavariable's dependency arguments
 at the corresponding address of the generated schema.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.RuleBinding

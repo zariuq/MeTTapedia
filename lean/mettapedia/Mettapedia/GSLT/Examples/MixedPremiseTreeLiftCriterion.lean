@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Examples.MixedPremiseSortedTree
-import Mettapedia.OSLF.Syntax.ResultSortedScopedTreeLiftCriterion
+module
+
+public import Mettapedia.GSLT.Examples.MixedPremiseSortedTree
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedTreeLiftCriterion
 
 /-!
 # A selected mixed authored firing satisfies the local tree-lift criterion
@@ -10,6 +12,8 @@ root-only typing argument can assume. This theorem applies the general
 cartesian tree criterion to an actual selected execution and retains its
 complete decoded history.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,11 +33,12 @@ open Mettapedia.OSLF.Binding.ResultSortedScopedHistory
 open Mettapedia.OSLF.Binding.ResultSortedScopedTreeLiftCriterion
 open Mettapedia.OSLF.Binding.SortIndexedScopedOperationalPresentation
 
-private def term : TypeExpr := .base "Term"
+protected def term : TypeExpr := .base "Term"
 
-private def root :
+protected def root :
     Mettapedia.OSLF.Binding.ResultSortedScopedOperationalPresentation.Judgment :=
-  ⟨2, [], term, wrapped, expected⟩
+  ⟨2, [], MixedPremiseTreeLiftCriterion.term, wrapped, expected⟩
+open Mettapedia.GSLT.Examples.MixedPremiseTreeLiftCriterion (root)
 
 /-- Every selected mixed execution with the authored mixed-rule label has
 an exact raw firing tree whose local result-sort admission is established.

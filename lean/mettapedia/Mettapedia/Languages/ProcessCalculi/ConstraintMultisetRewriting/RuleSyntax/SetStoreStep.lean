@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
-import Mettapedia.Logic.LP.UnificationRenaming
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+public import Mettapedia.Logic.LP.UnificationRenaming
+public import Mettapedia.Logic.LP.TermEquality
 
 /-!
 # A first-order set-store step
@@ -13,6 +15,8 @@ defined finite-set update, not the occurrence allocator's result. The bridge
 proves that these results agree after the checked principal substitution.
 Unchanged states, including consistent renamings of unknowns, are not steps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

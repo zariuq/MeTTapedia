@@ -1,6 +1,20 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalProduction
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllBaseComponents
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveIntroductionReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalProduction
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllBaseComponents
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveIntroductionReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveIntroductionReplay
 
 /-!
 # Original closed natural-number cons method
@@ -10,6 +24,8 @@ Its original check at budget 124 retains formation, component replay and all
 alignment gates. The retained code is the actual producer result and is
 independently replayed.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false
@@ -122,12 +138,12 @@ private theorem formation4 : formed 119 context4 type4 = true := by
 #print axioms formation0
 #print axioms formation4
 
-private def first : Tower.Tm 4 := .app (weaken4 CanonicalChecking.witness) (.var 2)
-private def second : Tower.Tm 4 := .var 0
-private def pairSource : Tower.Tm 4 := .pair first second
-private def body3 : Tower.Tm 3 := .lam pairSource
-private def body2 : Tower.Tm 2 := .lam body3
-private def body1 : Tower.Tm 1 := .lam body2
+def first : Tower.Tm 4 := .app (weaken4 CanonicalChecking.witness) (.var 2)
+def second : Tower.Tm 4 := .var 0
+def pairSource : Tower.Tm 4 := .pair first second
+def body3 : Tower.Tm 3 := .lam pairSource
+def body2 : Tower.Tm 2 := .lam body3
+def body1 : Tower.Tm 1 := .lam body2
 def methodSource : Tower.Tm 0 := .lam body1
 
 theorem methodSource_eq : methodSource = allEvidenceConsCase CanonicalChecking.witness := rfl

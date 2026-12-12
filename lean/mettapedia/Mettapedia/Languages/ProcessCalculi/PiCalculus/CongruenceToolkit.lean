@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
 
 /-!
 # A toolkit for π's structural congruence
@@ -11,6 +13,8 @@ import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
   (`substitute_self`) and its size (`nodeCount_substitute`).
 - **Reduction** up to congruence, under restrictions and beside a component.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

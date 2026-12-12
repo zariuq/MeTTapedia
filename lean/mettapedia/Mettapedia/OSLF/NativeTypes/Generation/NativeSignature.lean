@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContexts
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContexts
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Finite native signatures derived from authored declarations
@@ -14,6 +16,8 @@ than assigned a substitute type.
 The resulting finite signature supplies constructor operations and their
 graphs to the same dependent syntax used by native certificate checking.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

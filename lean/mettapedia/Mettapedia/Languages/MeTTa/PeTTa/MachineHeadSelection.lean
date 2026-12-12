@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MachineClauseActivation
-import Mathlib.Data.List.FinRange
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MachineClauseActivation
+public import Mathlib.Data.List.FinRange
 
 /-!
 # Occurrence-sensitive head selection at a finite source snapshot
@@ -12,6 +14,9 @@ connection uses the computed packet matcher and captured-row reading laws.
 These are model selection laws. Native enumeration, source-stage transport and
 the complete production machine correspondence remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

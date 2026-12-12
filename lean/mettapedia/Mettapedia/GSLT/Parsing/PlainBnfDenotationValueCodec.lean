@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredValueCodec
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredValueCodec
+public import Mathlib.Tactic
 
 /-!
 # Physical result of plain-BNF denotation
@@ -16,6 +18,8 @@ literals.  This is the physical side of the denotation correspondence.  A
 separate operational theorem must still connect execution of the authored
 GSLT presentation to this fold.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

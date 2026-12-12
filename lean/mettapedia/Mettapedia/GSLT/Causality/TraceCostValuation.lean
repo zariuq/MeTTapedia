@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Causality.Mazurkiewicz
-import Mettapedia.GSLT.Causality.EventConcurrency
-import Mettapedia.CategoryTheory.RunAccount
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.GSLT.Scope.ConsumerDescent
+module
+
+public import Mettapedia.GSLT.Causality.Mazurkiewicz
+public import Mettapedia.GSLT.Causality.EventConcurrency
+public import Mettapedia.CategoryTheory.RunAccount
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.GSLT.Scope.ConsumerDescent
 
 /-!
 # Which costs are properties of the trace, and which of the schedule
@@ -45,6 +47,8 @@ The bag of sites is an account of traces for every independence of events
 (`siteBagTraceAccount`); the ordered list of sites on the grid is not
 (`grid_siteList_no_account_of_traces`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

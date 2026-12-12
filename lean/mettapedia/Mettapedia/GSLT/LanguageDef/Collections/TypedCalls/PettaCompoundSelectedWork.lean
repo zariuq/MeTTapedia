@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundProducedEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnFrames
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnWork
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnDispatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundProducedEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnFrames
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnWork
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnDispatch
 
 /-!
 # Compound returns at one physical typed-frame position
@@ -14,6 +16,9 @@ These are proof views of the existing host, not a second frame layout or
 evaluator. Source entry is the maintained eager-body profile. Native body
 policy realization and complete scope-mark transport remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

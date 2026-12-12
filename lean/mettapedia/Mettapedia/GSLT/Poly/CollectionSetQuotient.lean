@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.GSLT.Poly.CollectionIndexedQuotient
-import Mettapedia.GSLT.Poly.CollectionLanguage
-import Mathlib.Data.Finset.Dedup
-import Mathlib.Data.Finset.Functor
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.PFunctor.Univariate.Basic
-import Mathlib.Data.QPF.Univariate.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.GSLT.Poly.CollectionIndexedQuotient
+public import Mettapedia.GSLT.Poly.CollectionLanguage
+public import Mathlib.Data.Finset.Dedup
+public import Mathlib.Data.Finset.Functor
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.PFunctor.Univariate.Basic
+public import Mathlib.Data.QPF.Univariate.Basic
 
 /-!
 # Sets as the finite-set quotient of the list polynomial
@@ -18,6 +20,8 @@ of the readings of its elements forgets order and repeated elements. That
 reading is the initial algebra of the finite-set quotient of the list
 polynomial. Nesting is not erased.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1070,22 +1074,55 @@ termination_by (fuel, middle.length + 1)
 
 end
 
+/-- The set language has no binders, so every closed set pattern has canonical binder metadata. -/
+theorem set_hasCanonicalBinderMetadata_fuel :
+    (fuel : Nat) → (pattern : Pattern) → sizeOf pattern < fuel →
+      HasType setLanguage FreeTypeContext.empty [] pattern (.base "A") →
+      isObjectPattern pattern = true →
+      pattern.hasCanonicalBinderMetadata = true
+  | 0, _, small, _, _ => absurd small (Nat.not_lt_zero _)
+  | fuel + 1, pattern, small, typed, object => by
+      rcases set_closed_shape pattern typed object with rfl | rfl | ⟨elements, rfl, each⟩
+      · rfl
+      · rfl
+      · simp only [Pattern.hasCanonicalBinderMetadata,
+          Pattern.hasCanonicalBinderMetadataList_eq_true_iff]
+        intro element member
+        have child := each element member
+        exact set_hasCanonicalBinderMetadata_fuel fuel element
+          (Nat.lt_of_lt_of_le (set_child_smaller member) (Nat.le_of_lt_succ small))
+          child.1 child.2
+
+/-- Every closed set pattern carries canonical binder metadata. -/
+theorem closedSet_hasCanonicalBinderMetadata (pattern : ClosedSet) :
+    pattern.1.hasCanonicalBinderMetadata = true :=
+  set_hasCanonicalBinderMetadata_fuel (sizeOf pattern.1 + 1) pattern.1
+    (Nat.lt_succ_self _) pattern.2.1 pattern.2.2
+
+/-- Closed objects of the set language carry no binders, so the two closed-pattern subtypes coincide. -/
+def closedObjectEquivClosedSet : ClosedObject setLanguage "A" ≃ ClosedSet where
+  toFun pattern := ⟨pattern.1, pattern.2.1, pattern.2.2.1⟩
+  invFun pattern := ⟨pattern.1, pattern.2.1, pattern.2.2, closedSet_hasCanonicalBinderMetadata pattern⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
 /-- The pattern congruence and the finite-set reading are the same relation
 on closed set patterns. -/
 noncomputable def encodeQuotientEquiv :
     Quotient (patternSetoid (language := setLanguage) "A") ≃ Quotient encodeSetoid :=
-  Quotient.congr (Equiv.refl ClosedSet) fun left right =>
+  Quotient.congr closedObjectEquivClosedSet fun left right =>
     ⟨fun related => encode_patternCong related,
       fun related =>
         patternCong_of_encode_fuel (max (sizeOf left.1) (sizeOf right.1) + 1) left.1 right.1
           (Nat.lt_succ_of_le (Nat.le_max_left (sizeOf left.1) (sizeOf right.1)))
           (Nat.lt_succ_of_le (Nat.le_max_right (sizeOf left.1) (sizeOf right.1)))
-          left.2.1 right.2.1 left.2.2 right.2.2 related⟩
+          left.2.1 right.2.1 left.2.2.1 right.2.2.1 related⟩
 
 /-- Indexed trees at the set sort are the closed set patterns. -/
 noncomputable def setTreeEquivObject :
     Tree setLanguage ([], "A") ≃ ClosedSet :=
-  closedIndexedEquiv setLanguage_fragment setLanguage_labels setLanguage_uniqueBare "A"
+  (closedIndexedEquiv setLanguage_fragment setLanguage_labels setLanguage_uniqueBare "A").trans
+    closedObjectEquivClosedSet
 
 /-- The indexed tree printed as one list representative of a set tree. -/
 noncomputable def indexedOfClosed (pattern : ClosedSet) : Tree setLanguage ([], "A") :=

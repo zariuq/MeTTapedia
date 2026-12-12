@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePublicationArrangement
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePublicReceipt
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePublicationArrangement
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePublicReceipt
 
 /-!
 # A supplied public firing commits its original occurrence
@@ -10,6 +12,9 @@ the receiver's real restriction; the old unused callback position is reused
 only after closing the original private telescope. The resulting endpoint is
 the actual pending registry with its exact remaining occurrence list.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

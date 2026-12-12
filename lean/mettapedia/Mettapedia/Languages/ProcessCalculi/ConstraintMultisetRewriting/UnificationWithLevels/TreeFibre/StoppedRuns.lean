@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FamilySolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FamilySolver
 
 /-!
 # Stopped runs of the families rules, as exact transitions
@@ -11,6 +13,9 @@ The rounds of `familySolver` read as a solver of exact transitions over the tree
 * **Every stopped run from the fragment is empty** (`stopped_empty`): a nonempty store of the fragment always has a
   step. So it is solved, and its composite answer is principal (`stopped_principal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Knowledge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Knowledge
 
 /-!
 # Prefix pruning and guard reuse for joint firings
@@ -10,6 +12,8 @@ unentailed guard is not a permanent refusal. The distinctions apply
 to the same joint information in the source semantics, not to
 internal search bookkeeping.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

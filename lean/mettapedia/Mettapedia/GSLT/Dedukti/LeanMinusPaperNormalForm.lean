@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusLevelValues
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusLevelValues
 
 /-!
 # The normal forms of the paper's own level rules, and what they lose
@@ -58,6 +60,9 @@ converts the corrected codes of equivalent levels only
 * Terese, *Term Rewriting Systems*, Cambridge Tracts in Theoretical Computer Science 55, 2003
   (signature-restricted rewrite transfer and modularity of reduction).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

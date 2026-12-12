@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Formula
-import Foundation.Modal.Kripke.AxiomGeach
+module
+
+public import Mettapedia.OSLF.Formula
+public import Foundation.Modal.Kripke.AxiomGeach
 
 /-!
 # OSLF ↔ Foundation Kripke Bridge
@@ -20,6 +22,9 @@ Foundation uses forward for both. We bridge with two frames per relation:
 - Meredith & Stay, "Operational Semantics in Logical Form"
 - Foundation library (Igarashi et al.)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Bridges.Foundation.Kripke
 

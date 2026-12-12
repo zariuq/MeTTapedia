@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
-import Mettapedia.Languages.ProcessCalculi.MORK.RuleScopedMatchSafety
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+public import Mettapedia.Languages.ProcessCalculi.MORK.RuleScopedMatchSafety
 
 /-!
 # Factor origin for rule-scoped MORK matching
@@ -9,6 +11,9 @@ concrete carrier in the input space.  The lemmas here are kept separate from
 the core rule-scoped safety module so consumers that need only capability
 safety do not inherit the stronger exactness dependency.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

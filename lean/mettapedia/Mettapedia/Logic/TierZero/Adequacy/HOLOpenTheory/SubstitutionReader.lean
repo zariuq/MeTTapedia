@@ -1,14 +1,19 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Substitution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Substitution
 
 /-! The article reader discards an entry if its key occurs later, retains the
 relative order of the surviving entries, and can leave an explicit identity.
 OpenTheory folds insertions left to right and erases identities. These are
 different lists with the same simultaneous action. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.OpenTheorySubstitution.Reader
 open Mettapedia.Languages.OpenTheory
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 
 variable {K V : Type} [DecidableEq K]
 
@@ -264,7 +269,7 @@ theorem encoded_terms (op : String → TypeOp) (es : Entries) (h : KeysOver op e
   exact (sourceVarSame_eq_true_iff _ _).mp ((encVar_eq_iff op (h a ha) (h b hb)).mp e)
 
 /-- Concrete reader normalization on the encoded lists, followed by both
-Kernel2 substitution computations; the right hand side folds the original
+LogicalFramework substitution computations; the right hand side folds the original
 source lists using OpenTheory's own constructors. -/
 theorem article_twoPhases (op : String → TypeOp) (ts : List (Name × Ty)) (es : Entries)
     (ht : TypeSubstGlobal ⟨ts⟩) (hk : KeysOver op es) (t : DBTerm) (d : Nat)
@@ -277,7 +282,7 @@ theorem article_twoPhases (op : String → TypeOp) (ts : List (Name × Ty)) (es 
   · exact fun a h => hk a (mem_of_lastWins a es h)
 
 /-- The newer article reader and the independently admitted OpenTheory
-primitive reach the same theorem observation. Both actual Kernel2 rules, and
+primitive reach the same theorem observation. Both actual LogicalFramework rules, and
 the skip of either empty phase, use the reader's surviving pair order. -/
 theorem article_primitive (op : String → TypeOp) (ts : List (Name × Ty)) (es : Entries)
     (ht : TypeSubstGlobal ⟨ts⟩) (hk : KeysOver op es)
@@ -317,9 +322,9 @@ theorem article_primitive (op : String → TypeOp) (ts : List (Name × Ty)) (es 
   rw [encoded_types ts ht,encoded_terms op es hk]
   exact hx
 
-/-- A raw Kernel2 pair list is first-match. Writing it in reverse order
+/-- A raw LogicalFramework pair list is first-match. Writing it in reverse order
 makes the stock article decoder select the same winner for each key. -/
-private def articleTypeMap (s : TypeSubst) := TypeSubst.ofList s.entries.reverse
+def articleTypeMap (s : TypeSubst) := TypeSubst.ofList s.entries.reverse
 
 mutual
 private theorem articleTypeAction (s : TypeSubst) : ∀ t : Ty,
@@ -346,7 +351,7 @@ private theorem insert_typed (s : TermSubst) (k : SourceVar) (v : CheckedSourceT
     · exact hv
     · exact hs p (List.mem_filter.mp m).1
 
-private theorem fold_typed (es : Entries) (good : ∀ e ∈ es, e.2.ty = e.1.ty)
+theorem fold_typed (es : Entries) (good : ∀ e ∈ es, e.2.ty = e.1.ty)
     (s : TermSubst) (h : s.TypeCorrect) :
     (es.foldl (fun acc e => acc.insert e.1 e.2) s).TypeCorrect := by
   induction es generalizing s with
@@ -387,7 +392,7 @@ theorem articleSubst_checks (s : TypeCorrectTermSubstitution) (input : Theorem) 
 end Mettapedia.Logic.TierZero.Adequacy.HOL.OpenTheorySubstitution.Reader
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.OpenTheorySubstitution.Reader
-open Mettapedia.Logic.TierZero.Kernel2 Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
+open Mettapedia.Logic.TierZero.LogicalFramework Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.OpenTheory
 
 /-- After applying the type map, the article reader keeps a term pair exactly

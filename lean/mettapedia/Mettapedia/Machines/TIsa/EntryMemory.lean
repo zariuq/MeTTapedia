@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.ImportedBundle
-import Mettapedia.Machines.TIsa.MemoryInstructions
+module
+
+public import Mettapedia.Machines.TIsa.ImportedBundle
+public import Mettapedia.Machines.TIsa.MemoryInstructions
+
+@[expose] public section
 
 /-!
 # Memory accesses through declared entry pointers
@@ -122,3 +126,5 @@ theorem sub1_wrong_pointer_rejected :
     (Access.mk 4 1 .word64 (0#32) true).check sub1.source = false := by kernel_reflexivity
 
 end Mettapedia.Machines.TIsa.EntryMemory
+
+end

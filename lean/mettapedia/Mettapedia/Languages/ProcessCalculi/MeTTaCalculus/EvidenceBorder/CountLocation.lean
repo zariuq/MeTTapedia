@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.RevisionOrder
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Claims
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Deltas
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.DeltaMerge
-import Mettapedia.Logic.EvidenceStateInsufficiency
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.RevisionOrder
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Claims
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Deltas
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.DeltaMerge
+public import Mettapedia.Logic.EvidenceStateInsufficiency
 
 /-!
 # One location holds a count
@@ -16,6 +18,9 @@ On that pair, `Proposal.Independent` fails, `Policy.publishWave` returns
 Deltas and Claims accept the pair. `waveMerge` does not: the premise it is
 missing is `Pairwise Proposal.Independent`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -261,7 +266,7 @@ theorem count_pair_together :
             Proposal.Independent := by
       simpa using count_pair_not_pairwise
     simp only [Policy.publishWave]
-    exact if_neg notPair
+    exact ite_eq_right notPair
   · rw [publish_cons, addOne_true_fires, Option.bind_some, publish_cons,
       addOne_false_on_true, Option.bind_some, publish_nil]
   · rw [publish_cons, addOne_false_fires, Option.bind_some, publish_cons,
@@ -362,7 +367,7 @@ theorem deltaMerge_misses_count_pair :
           [trueProposal, falseProposal].Pairwise Proposal.Independent :=
       List.pairwise_map
     simp only [waveMerge]
-    exact if_neg fun independent =>
+    exact ite_eq_right fun independent =>
       count_pair_not_pairwise (same.mp independent)
 
 end Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder

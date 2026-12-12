@@ -1,6 +1,8 @@
-import Mettapedia.Languages.VibeITP.Native.ProtocolV2Soundness
-import Mettapedia.Languages.VibeITP.Spec.ProtocolV2Controls
-import Mettapedia.Languages.VibeITP.Spec.SimultaneousInstantiationControls
+module
+
+public import Mettapedia.Languages.VibeITP.Native.ProtocolV2Soundness
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolV2Controls
+public import Mettapedia.Languages.VibeITP.Spec.SimultaneousInstantiationControls
 
 /-!
 # Closed witnesses for the versioned logical protocol
@@ -10,6 +12,9 @@ byte controls now supplies a derivation of its independently written goal.
 The initial invariant, byte bounds and challenge tracking are constructed,
 rather than passed in as undischarged assumptions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Native.ProtocolV2LogicalControls

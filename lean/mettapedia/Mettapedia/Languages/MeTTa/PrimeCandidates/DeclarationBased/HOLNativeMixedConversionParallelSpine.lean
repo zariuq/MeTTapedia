@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ApplicationSpine
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedConversionParallel
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ApplicationSpine
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedConversionParallel
+import all Init.Prelude
 
 /-!
 # Rigid spines for the combined native parallel relation
@@ -9,6 +12,9 @@ and for the constructor heads, a parallel development is necessarily structural.
 The recovered fields retain authored argument order and every metadata slot.
 These are inversion laws for proof-side parallel development, not runtime rules.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

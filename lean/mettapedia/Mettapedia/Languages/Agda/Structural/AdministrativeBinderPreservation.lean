@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeConstructorGeneration
-import Mettapedia.Languages.Agda.Structural.AdministrativeTypePreservation
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeConstructorGeneration
+public import Mettapedia.Languages.Agda.Structural.AdministrativeTypePreservation
 
 /-!
 # Native preservation under lambda and Pi binders
@@ -9,6 +11,9 @@ lambda/Pi congruence and the original conversion chains. Nonbinding bodies
 consume explicit certificates for their opened syntax in the extended context;
 no strengthening operation or Pi injectivity is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

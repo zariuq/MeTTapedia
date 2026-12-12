@@ -1,6 +1,8 @@
-import Mettapedia.Languages.VibeITP.Native.BuiltinArityLowering
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetSwitchReturns
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetParameterFacts
+module
+
+public import Mettapedia.Languages.VibeITP.Native.BuiltinArityLowering
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetSwitchReturns
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetParameterFacts
 
 /-!
 # Exact independent execution of the lowered builtin signature
@@ -11,6 +13,9 @@ Invocation-frame availability is explicit; an existing context fault returns
 zero before the selector is read. Concrete C layout and the physical live-context
 ABI are separate realization obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

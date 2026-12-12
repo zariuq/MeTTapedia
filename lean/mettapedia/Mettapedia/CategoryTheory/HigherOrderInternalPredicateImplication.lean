@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateObject
-import Mettapedia.CategoryTheory.InternalPredicateImplication
+module
+
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateObject
+public import Mettapedia.CategoryTheory.InternalPredicateImplication
 
 /-!
 # The classifier earns the finite implication diagrams
@@ -9,6 +11,8 @@ independent predicate inputs. Its complete reading earns the local ordered
 consequent, unit and counit diagrams, rather than supplying an all-context
 interpretation law to the finite predicate interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

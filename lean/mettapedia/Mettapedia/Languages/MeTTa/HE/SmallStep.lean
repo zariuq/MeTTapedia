@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.OSLF.Framework.DerivedModalities
+module
 
+public import Mettapedia.Languages.MeTTa.HE.Space
+import all Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.OSLF.Framework.DerivedModalities
+import all Mettapedia.OSLF.Framework.DerivedModalities
 /-!
 # HE Small-Step: The Coarse User-Visible One-Step Relation
 
@@ -70,6 +73,9 @@ the same `queryEquations` that `EvalSpec.lean` uses; nothing is faked inside
 the relation.  `fuel` indexes the equation-matching depth exactly as in the
 executable spec.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -734,7 +740,7 @@ theorem heSmallStep_galois (space : Space) (d : GroundedDispatch)
 A toy dispatch oracle with integer addition and a one-equation space,
 mirroring the runtime witnesses in `tests/test_step_rules.metta`. -/
 
-private def plusDispatch : GroundedDispatch where
+def plusDispatch : GroundedDispatch where
   isExecutable := fun a =>
     match a with
     | .symbol "+" => true

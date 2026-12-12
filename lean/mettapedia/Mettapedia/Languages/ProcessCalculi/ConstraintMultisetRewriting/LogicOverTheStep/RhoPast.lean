@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ModalComparison
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.RhoRedexAmbiguity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ModalComparison
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.RhoRedexAmbiguity
 
 /-!
 # Rho's past along the narrowing
@@ -40,6 +42,9 @@ from nothing (`makesT`), a firing records no match, so reading a consistent stor
 labels carries steps (`make_zig`) and lifts predecessors (`make_backZag`): remove one copy of `T`
 and make it again. Predecessor necessity then pulls back exactly (`make_predecessorBox_pb`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

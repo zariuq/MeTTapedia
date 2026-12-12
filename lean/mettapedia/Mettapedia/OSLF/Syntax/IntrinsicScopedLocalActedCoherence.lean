@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedBaseChange
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedBaseChange
 
 /-!
 # Base change and substitution of rule-local acted firing trees
@@ -9,6 +11,9 @@ translating and then substituting along the translated environment. Event
 leaves compose their recorded substitution arrow; rule nodes substitute their
 own local valuation and every premise under its binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

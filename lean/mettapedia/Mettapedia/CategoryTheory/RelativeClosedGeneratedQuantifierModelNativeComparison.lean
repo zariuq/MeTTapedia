@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelReadout
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelReadout
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
 
 /-!
 # Recovery of independently constructed classifier models
@@ -10,6 +12,9 @@ classifier quantifier definitions. Induction earns every finite-stage
 comparison, and the tagged-origin assignment earns the final functor and
 all raw evaluator comparisons, including failure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -19,7 +19,7 @@ sources only during their checks. Their elaboration inputs are still captured.
 """
 
 import argparse
-from collections import defaultdict
+from collections import defaultdict, deque
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -31,6 +31,9 @@ import stat
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+
+from lean_lake_trace import lake_inputs, read_input_trace, stamp
+from lean_module_paths import module_file, names_for_files
 
 
 FILE_TRIVIA = (
@@ -57,6 +60,10 @@ MODULE_IMPORT_TOKEN = re.compile(
     r'(?<![\w.])import\s+(?P<path>' + STRING_LITERAL + r')\s+as\b|'
     r'(?P<body>\bModule\b)|' + OTHER_STRING,
     re.DOTALL,
+)
+MODULE_TREE_SUFFIX_TOKEN = re.compile(
+    r'(?P<comment>/-)|(?P<line_comment>--[^\n]*)|'
+    r'(?P<string>' + STRING_LITERAL + r')|(?:«[^»]*»|[\w\']+)(?:\.(?:«[^»]*»|[\w\']+))*|\S',
 )
 BLOCK_COMMENT_MARKER = re.compile(r"/-|-/")
 
@@ -90,8 +97,33 @@ def literal_path(literal, directory):
     return None
 
 
-def module_tree_inputs(root, workspace_root):
-    """Follow the ModuleSource import prelude relative to the loaded file."""
+def module_tree_roots(text, offset, directory):
+    """Read the optional literal search roots after the command's alias."""
+    tokens = (match for match in file_tokens(text[offset:], MODULE_TREE_SUFFIX_TOKEN)
+              if match["line_comment"] is None)
+    keyword = next(tokens, None)
+    if keyword is None or keyword[0] != "as" or next(tokens, None) is None:
+        return []
+    keyword = next(tokens, None)
+    if keyword is None or keyword[0] != "using":
+        return []
+    bracket = next(tokens, None)
+    if bracket is None or bracket[0] != "[":
+        raise ValueError("expected a literal module search-root list")
+    roots = []
+    for token in tokens:
+        if token[0] == "]":
+            return roots
+        if token[0] == ",":
+            continue
+        if token["string"] is None:
+            raise ValueError("expected a literal module search root")
+        roots.append(Path(os.path.abspath(directory / json.loads(token["string"]))))
+    raise ValueError("unterminated module search-root list")
+
+
+def module_tree_inputs(root, workspace_root, search_roots=()):
+    """Follow the loader's sibling-first, canonical import resolution."""
     visited = set()
     pending = [root]
     while pending:
@@ -109,21 +141,36 @@ def module_tree_inputs(root, workspace_root):
         for match in file_tokens(resolved.read_text(), MODULE_IMPORT_TOKEN):
             if match["body"]:
                 break
-            if match["path"] and (child := literal_path(match["path"], resolved.parent)) is not None:
-                children.append(child)
+            if not match["path"]:
+                continue
+            child = literal_path(match["path"], resolved.parent)
+            if child is None:
+                continue
+            if search_roots and not child.exists():
+                spelling = json.loads(match["path"])
+                candidates = [Path(os.path.abspath(directory / spelling)) for directory in search_roots]
+                found = [candidate for candidate in candidates if candidate.is_file()]
+                if len({candidate.resolve(strict=True) for candidate in found}) > 1:
+                    raise ValueError(f"ambiguous module import {spelling!r} from {resolved.parent}")
+                if found:
+                    children.extend(found)
+                    continue
+            children.append(child)
         pending.extend(reversed(children))
 
 
 def literal_elaboration_inputs(source, workspace_root=None, *, text=None):
     """Recognize source-relative file forms outside comments and strings."""
     seen = set()
-    for match in file_tokens(source.read_text() if text is None else text, FILE_READ_TOKEN):
+    text = source.read_text() if text is None else text
+    for match in file_tokens(text, FILE_READ_TOKEN):
         if not match["path"]:
             continue
         path = literal_path(match["path"], source.parent)
         if path is None or not path.is_file():
             continue
-        paths = module_tree_inputs(path, workspace_root) if match["tree"] else [path]
+        paths = (module_tree_inputs(path, workspace_root, module_tree_roots(text, match.end(), source.parent))
+                 if match["tree"] else [path])
         for included in paths:
             if included not in seen:
                 seen.add(included)
@@ -146,26 +193,171 @@ def contents_digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def stamp(path):
-    try:
-        stat = path.stat()
-    except FileNotFoundError:
-        return None
-    return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+def import_only_fingerprints(sources, lean="lean", *, require_all=True):
+    """Certify import-only sources, optionally selecting them from a mixed batch."""
+    data = {path: path.read_bytes() for path in sources}
+    if not data:
+        return {}
+    helper = Path(__file__).with_name("lean_import_graph.lean")
+    ends = json.loads(run_text([lean, "--run", helper, "--header-ends", *data]))
+    trivia = re.compile(r"[ \t\r\n]+|--[^\r\n]*|/-")
+    fingerprints = {}
+    for path, end in zip(data, ends, strict=True):
+        if path.read_bytes() != data[path] or not 0 <= end <= len(data[path]):
+            raise ValueError(f"source changed during aggregate classification: {path}")
+        tail = data[path][end:].decode()
+        offset = 0
+        while offset < len(tail):
+            entry = trivia.match(tail, offset)
+            if entry is None:
+                if require_all:
+                    raise ValueError(f"commands after the import header of {path}")
+                break
+            offset = entry.end()
+            if entry[0] != "/-":
+                continue
+            depth = 1
+            for marker in BLOCK_COMMENT_MARKER.finditer(tail, offset):
+                depth += 1 if marker[0] == "/-" else -1
+                if depth == 0:
+                    offset = marker.end()
+                    break
+            if depth:
+                raise ValueError(f"unterminated comment after the import header of {path}")
+        else:
+            fingerprints[path] = sha256(data[path]).hexdigest()
+    return fingerprints
 
 
-def import_graph(lean, helper, sources, env=None, source_only=(), *, object_overrides=None):
+def export_forwarder_fingerprints(sources, lean="lean", *, require_all=True):
+    """Bind the ordinary export check to sources with only parsed namespace and export commands."""
+    data = {path: path.read_bytes() for path in sources}
+    if not data:
+        return {}
+    helper = Path(__file__).with_name("lean_import_graph.lean")
+    forwarders = json.loads(run_text([lean, "--run", helper, "--export-forwarders", *data]))
+    fingerprints = {}
+    for path, is_forwarder in zip(data, forwarders, strict=True):
+        if path.read_bytes() != data[path]:
+            raise ValueError(f"source changed during export-forwarder classification: {path}")
+        if is_forwarder:
+            fingerprints[path] = sha256(data[path]).hexdigest()
+        elif require_all:
+            raise ValueError(f"commands outside the export-forwarder scope of {path}")
+    return fingerprints
+
+
+def compiled_export_interfaces(sources_and_objects, lean="lean"):
+    """Read direct aliases from artifacts whose Lake input trace attests the source."""
+    if not sources_and_objects:
+        return {}
+    helper = Path(__file__).with_name("lean_import_graph.lean")
+    sources = {path: contents_digest(path) for path in sources_and_objects}
+    objects = {path: stamp(path) for path in sources_and_objects.values()}
+    source_hashes = json.loads(run_text([lean, "--run", helper, "--lake-source-hashes", *sources]))
+    exports = json.loads(run_text([lean, "--run", helper, "--direct-aliases", *sources_and_objects.values()]))
+    interfaces = {}
+    for (source, obj), lake_hash, aliases in zip(sources_and_objects.items(), source_hashes, exports, strict=True):
+        status, inputs = read_input_trace(obj, objects[obj])
+        if status != "matched_trace" or (str(source.resolve()), lake_hash) not in inputs:
+            raise ValueError(f"{obj}: no matching Lake source input for {source}")
+        if stamp(obj) != objects[obj] or contents_digest(source) != sources[source]:
+            raise ValueError(f"artifact or source changed while reading export interface: {source}")
+        if not aliases:
+            raise ValueError(f"{obj}: no direct aliases in the compiled forwarder")
+        interfaces[source] = {"sourceSha256": sources[source], "aliases": aliases}
+    return interfaces
+
+
+def read_import_graph(lean, helper, sources, env, source_only, object_overrides, report_missing):
     bootstrap = dict(os.environ if env is None else env)
     payload = {"searchPath": bootstrap.pop("LEAN_PATH", ""),
                "sourceOnly": sorted(source_only),
+               "reportMissing": report_missing,
                "sources": [os.fspath(source) for source in sources],
                "objectOverrides": [[name, os.fspath(path)]
                                    for name, path in (object_overrides or {}).items()]}
     with TemporaryDirectory(prefix="lean-import-graph-") as temporary:
         request = Path(temporary) / "request.json"
         request.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-        modules = json.loads(run_text([lean, "--run", helper, "--request", request], bootstrap))
+        return json.loads(run_text([lean, "--run", helper, "--request", request], bootstrap))
+
+
+def import_graph(lean, helper, sources, env=None, source_only=(), *, object_overrides=None):
+    modules = read_import_graph(lean, helper, sources, env, source_only, object_overrides, False)
     return sorted(modules, key=lambda module: module["name"])
+
+
+def dependent_module_ranks(dependencies, changed):
+    """Record the distance of each affected module to a changed input."""
+    consumers = defaultdict(set)
+    for module, imports in dependencies.items():
+        for provider in imports:
+            consumers[provider].add(module)
+    ranks = dict.fromkeys(changed, 0)
+    pending = deque(ranks)
+    while pending:
+        provider = pending.popleft()
+        for consumer in consumers[provider]:
+            if consumer not in ranks:
+                ranks[consumer] = ranks[provider] + 1
+                pending.append(consumer)
+    return ranks
+
+
+def dependent_modules(dependencies, changed):
+    """Include changed modules and every transitive consumer in these headers."""
+    return set(dependent_module_ranks(dependencies, changed))
+
+
+def dependency_cut_packet(dependencies, changed):
+    """Produce the cut certificate for a complete recorded dependency graph."""
+    changed = frozenset(changed)
+    names = sorted(dependencies)
+    index = {name: position for position, name in enumerate(names)}
+    if not changed <= index.keys():
+        raise ValueError("a changed target is outside the recorded dependency graph")
+    inputs = [[index[provider] for provider in dependencies[name]] for name in names]
+    ranks = dependent_module_ranks(dependencies, changed)
+    return ranks, {"inputs": inputs, "mismatches": [name in changed for name in names],
+                   "ranks": [ranks.get(name) for name in names]}
+
+
+def repair_source_inputs(lean, helper, named_sources, source_root, env, *, object_overrides=None,
+                         additional_source_roots=()):
+    """Return the repaired sources and the compiled graph observed at the fixed point."""
+    sources = dict(named_sources)
+    compiled_replacements = frozenset(object_overrides or ())
+    while True:
+        observed = read_import_graph(lean, helper, sources.values(), env, sources, object_overrides, True)
+        changed = sources.keys() | set(observed["missing"]) | compiled_replacements
+        dependencies = {}
+        for module in observed["modules"]:
+            name, path = module["name"], Path(module["object"])
+            dependencies[name] = module["imports"]
+            if module["moduleSystem"] and any(not path.with_suffix(ext).is_file()
+                    for ext in (".olean.server", ".olean.private")):
+                changed.add(name)
+            if path.with_suffix(".ir.sig").is_file() and not path.with_suffix(".ir").is_file():
+                changed.add(name)
+        added = dependent_modules(dependencies, changed) - sources.keys() - compiled_replacements
+        if not added:
+            if observed["missing"]:
+                raise ValueError(f"unavailable compiled inputs: {', '.join(observed['missing'])}")
+            return sources, sorted(observed["modules"], key=lambda module: module["name"])
+        for name in sorted(added):
+            relative = module_file(name, ".lean")
+            candidates = set()
+            for root in (source_root, *additional_source_roots):
+                source = (root / relative).resolve()
+                if source.is_relative_to(root) and source.is_file():
+                    candidates.add(source)
+            if not candidates:
+                raise ValueError(f"source repair requires {name} in the supplied source roots")
+            if len(candidates) != 1:
+                raise ValueError(f"source repair found multiple source providers for {name}")
+            source, = candidates
+            sources[name] = source
 
 
 def copy_plan(modules):
@@ -251,7 +443,15 @@ def retained_imports(parent, files, device):
     return retained, identities
 
 
-def capture(args):
+def capture(args, *, guard_source_copy=None):
+    def save_input(source, destination):
+        if guard_source_copy is None or destination.suffix != ".lean":
+            shutil.copyfile(source, destination)
+        else:
+            data = source.read_bytes()
+            with guard_source_copy(data):
+                destination.write_bytes(data)
+
     if args.reference_imports and (args.seal_imports or args.reuse_imports is not None):
         raise ValueError("referenced imports cannot be combined with sealed import copies")
     defer_readers = getattr(args, "defer_file_reader_sources", False)
@@ -265,21 +465,46 @@ def capture(args):
     lean = prefix / "bin" / "lean"
     lean_identity = stamp(lean)
     lean_env = {**os.environ, "LEAN_SYSROOT": str(prefix)}
+    overrides = {}
+    for name, spelling in getattr(args, "object_override", []):
+        if name in overrides:
+            raise ValueError(f"duplicate compiled input for {name}")
+        path = Path(spelling).resolve(strict=True)
+        if path.suffix != ".olean" or not path.is_file():
+            raise ValueError(f"expected an .olean input for {name}")
+        overrides[name] = path
     source_root = args.source_root.resolve(strict=True) if args.source_root else cwd
-    if not source_root.is_dir():
-        raise ValueError(f"source root is not a directory: {source_root}")
-    if args.source_root:
-        for path in sources:
-            if not path.is_relative_to(source_root):
-                raise ValueError(f"source is outside the specified root: {path}")
+    additional_roots = tuple(r.resolve(strict=True) for r in getattr(args, "additional_source_root", ()))
+    source_roots = (source_root, *additional_roots)
+    for root in source_roots:
+        if not root.is_dir():
+            raise ValueError(f"source root is not a directory: {root}")
+
+    def owning_root(path):
+        matching = [r for r in source_roots if path.is_relative_to(r)]
+        if matching:
+            return max(matching, key=lambda root: len(root.parts))
+        if args.source_root or additional_roots:
+            raise ValueError(f"source is outside the specified roots: {path}")
+        return path.parent
+
+    relative_sources = [path.relative_to(owning_root(path)) for path in sources]
+    source_names = dict(zip(sources, names_for_files(relative_sources, lean, lean_env), strict=True))
+    if len(set(source_names.values())) != len(sources):
+        raise ValueError("the supplied sources contain duplicate Lean module names")
     source_only = set(args.from_source)
-    if source_only:
-        named_sources = set()
-        for path in sources:
-            root = source_root if path.is_relative_to(source_root) else path.parent
-            named_sources.add(".".join(path.relative_to(root).with_suffix("").parts))
-        if missing := source_only - named_sources:
-            raise ValueError(f"missing source for --from-source: {', '.join(sorted(missing))}")
+    if missing := source_only - set(source_names.values()):
+        raise ValueError(f"missing source for --from-source: {', '.join(sorted(missing))}")
+    modules = None
+    if getattr(args, "repair_source_closure", False):
+        if not args.source_root:
+            raise ValueError("--repair-source-closure requires --source-root")
+        named, modules = repair_source_inputs(lean, helper, {name: path for path, name in source_names.items()},
+                                              source_root, lean_env, object_overrides=overrides,
+                                              additional_source_roots=additional_roots)
+        source_only = set(named)
+        sources = list(named.values())
+        source_names = {path: name for name, path in named.items()}
     workspace_root = args.workspace_root.resolve(strict=True) if args.workspace_root else None
     initial_inputs = {path: stamp(path) for path in sources}
     elaboration_inputs = {Path(os.path.abspath(path)) for path in args.elaboration_input}
@@ -298,7 +523,7 @@ def capture(args):
         raise ValueError("referenced sources require --workspace-root to capture elaboration file inputs")
     if workspace_root is not None:
         elaboration_inputs.update(path.resolve(strict=True) for path in tuple(elaboration_inputs))
-        for path in [source_root, *sources, *elaboration_inputs]:
+        for path in [*source_roots, *sources, *elaboration_inputs]:
             if not path.is_relative_to(workspace_root) or not path.resolve().is_relative_to(workspace_root):
                 raise ValueError(f"input is outside the workspace root: {path}")
     elaboration_inputs = sorted(elaboration_inputs)
@@ -315,7 +540,11 @@ def capture(args):
     package_digests = {
         path.relative_to(cwd).as_posix(): contents_digest(path) for path in package_files
     }
-    modules = import_graph(lean, helper, sources, lean_env, source_only)
+    if modules is None:
+        modules = import_graph(lean, helper, sources, lean_env, source_only, object_overrides=overrides)
+    selected = {row["name"]: Path(row["object"]) for row in modules}
+    if unused := sorted(name for name, path in overrides.items() if selected.get(name) != path):
+        raise ValueError(f"unused compiled inputs: {', '.join(unused)}")
     files = copy_plan(modules)
     output.mkdir(parents=True, exist_ok=False)
     objects = output / "objects"
@@ -345,12 +574,13 @@ def capture(args):
     source_area = output / "sources"
     recorded_sources = []
     for index, path in enumerate(sources):
-        root = source_root if path.is_relative_to(source_root) else path.parent
+        root = owning_root(path)
         copied_root = (source_area / root.relative_to(workspace_root) if workspace_root is not None
                        else source_area / f"{index:03d}")
         saved = copied_root / path.relative_to(root)
         record = {
             "source": str(path), "copy": str(saved.relative_to(output)),
+            "module": source_names[path],
             "root": str(copied_root.relative_to(output)),
         }
         deferred = defer_readers and path in file_readers and path not in elaboration_inputs
@@ -361,7 +591,7 @@ def capture(args):
                 record["deferred_copy"] = True
         else:
             saved.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(path, saved)
+            save_input(path, saved)
             record["sha256"] = contents_digest(saved)
         recorded_sources.append(record)
     recorded_inputs = []
@@ -370,7 +600,7 @@ def capture(args):
             continue
         saved = source_area / path.relative_to(workspace_root)
         saved.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, saved)
+        save_input(path, saved)
     for path, target in input_links.items():
         saved = source_area / path.relative_to(workspace_root)
         saved.parent.mkdir(parents=True, exist_ok=True)
@@ -402,7 +632,7 @@ def capture(args):
     for path in package_files:
         if contents_digest(path) != package_digests[path.relative_to(cwd).as_posix()]:
             raise RuntimeError(f"package configuration changed during capture: {path}")
-    revalidated = import_graph(lean, helper, sources, lean_env, source_only)
+    revalidated = import_graph(lean, helper, sources, lean_env, source_only, object_overrides=overrides)
     if revalidated != modules:
         raise RuntimeError("live import resolution changed during capture")
 
@@ -412,7 +642,8 @@ def capture(args):
     if args.reference_imports and frozen_sources == sources:
         frozen = revalidated
     else:
-        frozen = import_graph(lean, helper, frozen_sources, frozen_env, source_only)
+        frozen = import_graph(lean, helper, frozen_sources, frozen_env, source_only,
+                              object_overrides=overrides if args.reference_imports else None)
     if args.reference_imports:
         if frozen != modules or stamp(lean) != lean_identity:
             raise RuntimeError("referenced import resolution or Lean executable changed during capture")
@@ -434,6 +665,11 @@ def capture(args):
         if status.st_mode & 0o222 or sealed_identity(status) != identity:
             raise RuntimeError(f"sealed import changed during capture: {relative}")
 
+    if getattr(args, "lake_inputs", False):
+        for module in modules:
+            path = Path(module["object"])
+            _, expected = files[Path(module["relative"])]
+            module["lakeTraceStatus"], module["lakeInputs"] = lake_inputs(path, expected)
     manifest = {
         "captured_at": datetime.now(timezone.utc).isoformat(),
         "lean": str(lean), "lean_sysroot": str(prefix),
@@ -466,7 +702,7 @@ def capture(args):
         print(f"Lake freshness check exit status {code}. See lake-freshness.log.")
 
 
-def main():
+def main(argv=None, *, guard_source_copy=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new snapshot directory")
     parser.add_argument("sources", type=Path, nargs="+", help="Lean inputs to recheck")
@@ -474,14 +710,23 @@ def main():
                         help="Lean executable used to discover the pinned capture toolchain")
     parser.add_argument("--source-root", type=Path,
                         help="common Lean module root for the input sources")
+    parser.add_argument("--additional-source-root", type=Path, action="append", default=[],
+                        help="additional Lean module root for a multi-package capture")
     parser.add_argument("--from-source", action="append", default=[], metavar="MODULE",
                         help="capture this supplied module without its compiled artifacts")
+    parser.add_argument("--object-override", action="append", nargs=2, default=[], metavar=("MODULE", "OLEAN"),
+                        help="select a compiled artifact for one module while keeping other imports in the workspace")
+    parser.add_argument("--repair-source-closure", action="store_true",
+                        help="check the supplied sources, missing imports and intermediates affected by "
+                             "compiled replacements from the specified source roots")
     parser.add_argument("--workspace-root", type=Path,
                         help="preserve the directory layout relative to this root")
     parser.add_argument("--seal-imports", action="store_true",
                         help="make copied compiled imports read-only for shared rechecks")
     parser.add_argument("--reuse-imports", type=Path, metavar="SNAPSHOT",
                         help="link matching imports from a sealed snapshot and seal the remaining copies")
+    parser.add_argument("--lake-inputs", action="store_true",
+                        help="include Lake trace inputs linked to the recorded artifacts")
     parser.add_argument("--reference-imports", action="store_true",
                         help="record the current compiled imports without creating copies")
     parser.add_argument("--reference-sources", action="store_true",
@@ -493,7 +738,7 @@ def main():
     parser.add_argument("--fresh-target", action="append", default=[],
                         help="Lake target to check with --no-build during capture")
     try:
-        capture(parser.parse_args())
+        capture(parser.parse_args(argv), guard_source_copy=guard_source_copy)
     except subprocess.CalledProcessError as error:
         print(f"snapshot capture failed: {Path(error.cmd[0]).name} exited with status {error.returncode}",
               file=sys.stderr)

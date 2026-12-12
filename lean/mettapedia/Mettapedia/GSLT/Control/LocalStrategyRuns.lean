@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.LocalStrategyWords
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategyWords
 
 /-! # Finite complete derivations and the generated local-strategy machine
 
@@ -7,6 +9,9 @@ remaining instructions on the updated object. The target consists of the
 actual configurations and successor list of the generated refocusing machine.
 Only committing a guest candidate contributes an event to a history.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.LocalStrategy
 open Mettapedia.Machines.Refocusing
@@ -39,7 +44,7 @@ theorem Path.append {l : Language T M F E} {root : M} {q r v : Config T M F E ro
   | nil => exact b
   | cons edge _ ih => simpa [List.append_assoc] using Path.cons edge (ih b)
 
-private def ready (l : Language T M F E) {root m : M} (k : Stack T M F E root m)
+def ready (l : Language T M F E) {root m : M} (k : Stack T M F E root m)
     (t : T) (word : List (Item M F)) : Config T M F E root :=
   Configuration.dispatch k (Offer.decision m t (inspect l m t word))
 

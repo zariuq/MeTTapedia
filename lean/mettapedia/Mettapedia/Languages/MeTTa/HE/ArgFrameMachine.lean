@@ -3,7 +3,9 @@
 -- `unfold runFromSource` is needed in proofs since simp doesn't auto-unfold
 -- well-founded recursive functions.
 
-import Mettapedia.Languages.MeTTa.HE.NondeterminismCarrier
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NondeterminismCarrier
 
 /-!
 # Argument Evaluation Frame Machine
@@ -27,6 +29,9 @@ Two-frame machine following LetChainResumption:
 | `ArgBodyFrame.pending` | results from `arg_os` at eval.c:8492 |
 | `resume?` | candidate selection for one argument, retaining its siblings |
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

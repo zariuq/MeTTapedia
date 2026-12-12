@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
-import Mettapedia.Languages.ProcessCalculi.MORK.InvertibleHead
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
+public import Mettapedia.Languages.ProcessCalculi.MORK.InvertibleHead
 
 /-!
 # Monotonicity of computable positive pattern matching
@@ -8,6 +10,9 @@ Adding atoms to a finite list presentation cannot destroy a positive
 simultaneous match.  The theorem is intentionally scoped to `Pattern`, whose
 factors are all positive; negative source factors require a different law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

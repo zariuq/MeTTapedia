@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DeclarationTypeCandidates
-import Mettapedia.Logic.LP.ListTerms
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DeclarationTypeCandidates
+public import Mettapedia.Logic.LP.ListTerms
 
 /-!
 # Composing constrained type candidates
@@ -19,6 +21,8 @@ The supplied arrow domains already distinguish universal contracts from type
 patterns. Source head classification, adapter parsing, declaration freshening,
 gradual consistency and suspended synthesis remain separate boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

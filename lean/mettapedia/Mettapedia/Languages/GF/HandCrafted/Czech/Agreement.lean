@@ -13,8 +13,11 @@ Ported from: gf-rgl/src/czech/ResCze.gf (lines 922-943)
 - Num5: Nom/Acc force genitive plural; verb agrees neuter singular
   (pet domu je ...; literally "five of-houses is")
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Czech.Agreement
 

@@ -1,8 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubst
-import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubst
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 
@@ -15,7 +20,7 @@ counter advance. -/
 def ConfBelowResolutionCounter (conf : Conf) : Prop :=
   resolutionLiveHighWater conf ≤ conf.counter
 
-private def resolutionCurVars (conf : Conf) : List String :=
+def resolutionCurVars (conf : Conf) : List String :=
   match conf.cur with
   | none => []
   | some (goals, binding) =>

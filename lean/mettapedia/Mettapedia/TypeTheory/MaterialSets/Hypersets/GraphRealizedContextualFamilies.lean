@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedReceiptFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredMaterialCwf
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedReceiptFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredMaterialCwf
 
 /-!
 # Realized graph receipts for actual contextual dependent families
@@ -16,6 +18,9 @@ fibre alone. Abstraction and application transport the actual contextual
 adjunction through the section decoders. Material equality of graph values
 does not license transport of an arbitrary native dependent consumer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

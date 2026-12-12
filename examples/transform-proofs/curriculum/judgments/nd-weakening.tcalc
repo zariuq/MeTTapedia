@@ -1,0 +1,16 @@
+(theorem cons-inclusion (?a) ((old (incl ?g ?d))) (incl (cons ?a ?g) (cons ?a ?d))
+  (introduce (?z) (membership) (cases membership
+    (here () (here (at ?a ?d)))
+    (there (prior) (there (at ?a) (use-incl old prior))))))
+(theorem into-cons (?a ?g) () (incl ?g (cons ?a ?g))
+  (introduce (?z) (member) (there (at ?a) member)))
+(theorem nd-mono () ((h (nd ?g ?a)) (inc (incl ?g ?d))) (nd ?d ?a)
+  (induct h
+    (nd_ax (p) (nd_ax (use-incl inc p)))
+    (nd_impI (body) (nd_impI (ih body (cons-inclusion (at ?h.a) inc))))
+    (nd_impE (fn arg) (nd_impE (ih fn inc) (ih arg inc)))
+    (nd_raa (neg) (nd_raa (ih neg (cons-inclusion (at (imp ?h.a bot)) inc))))))
+(theorem nd-weak (?p) ((d (nd ?g ?a))) (nd (cons ?p ?g) ?a)
+  (nd-mono d (into-cons (at ?p ?g))))
+(theorem nd-botE (?a) ((d (nd ?g bot))) (nd ?g ?a)
+  (nd_raa (nd-weak (at (imp ?a bot)) d)))

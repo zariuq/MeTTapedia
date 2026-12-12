@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalInterpretation
 
 /-!
 # Interpretation of mixed native refinement syntax
@@ -10,6 +12,9 @@ their actual native meanings. Predicate assumptions select their satisfying
 subobject; implication and universal quantification retain all future arrows.
 Refinement introduction additionally checks the interpreted predicate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

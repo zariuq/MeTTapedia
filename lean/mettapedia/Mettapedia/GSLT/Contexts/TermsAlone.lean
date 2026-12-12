@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contexts.ImageObservation
-import Mettapedia.GSLT.Contexts.TransitionProfile
+module
+
+public import Mettapedia.GSLT.Contexts.ImageObservation
+public import Mettapedia.GSLT.Contexts.TransitionProfile
 
 /-!
 # A theory given by its terms alone, as a theory presented through its contexts
@@ -22,6 +24,8 @@ static equivalence and preserves and reflects steps
 stated on terms alone becomes a statement in the category of theories; it
 adds no context to the source.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.dupNamespace false

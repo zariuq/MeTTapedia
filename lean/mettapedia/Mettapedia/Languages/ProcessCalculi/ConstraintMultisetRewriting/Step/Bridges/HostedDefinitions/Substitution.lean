@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Encoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Encoding
 
 /-!
 # Scoped substitution and the represented raw index algorithms
@@ -8,6 +10,9 @@ algorithms to the scoped terms represented by the hosted codec. They do not
 identify object substitution with the host language's metavariable assignment.
 No hosted evaluator or search policy is chosen here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

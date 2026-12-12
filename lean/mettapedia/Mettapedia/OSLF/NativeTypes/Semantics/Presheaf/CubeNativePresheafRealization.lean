@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeCertifiedProjection
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeCertifiedProjection
 
 /-!
 # Generated cube declarations realize the actual free code/kinding model
@@ -6,6 +8,9 @@ import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeCertifiedProject
 The original native parser reads every computed declaration header and result
 in the independently constructed free code presheaf and kinding fibres.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

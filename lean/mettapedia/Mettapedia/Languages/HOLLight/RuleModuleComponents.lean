@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RuleModuleInterning
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleInterning
 
 /-!
 # Generic components of the rule compiler: structural order, memo tables, ordered sets
@@ -64,6 +66,8 @@ How the models follow the C functions, and what they leave out.
   list is shared rather than copied, and that the rebuilt conses are interned, is representation
   only.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

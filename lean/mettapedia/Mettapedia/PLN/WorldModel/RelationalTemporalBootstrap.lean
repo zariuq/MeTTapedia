@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.PredictiveBootstrap
-import Mathlib.Data.List.Sublists
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.PLN.WorldModel.PredictiveBootstrap
+public import Mathlib.Data.List.Sublists
+public import Mathlib.Data.List.Dedup
 
 /-!
 # Relational and temporal proposals for conditional prediction
@@ -10,6 +12,9 @@ one related object satisfies all of them. Relation lookup supplies the
 complete neighbor list at the forecast cutoff. Missing signal values remain
 a distinct predictive context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,7 +61,7 @@ theorem Probe.read_congr_past (probe : Probe Signal) (first second : History Ent
     omega
   · rfl
 
-private def allObserved {α : Type*} (checks : List α) (read : α → Option Bool) : Option Bool :=
+def allObserved {α : Type*} (checks : List α) (read : α → Option Bool) : Option Bool :=
   checks.foldr (fun check tail =>
     match read check, tail with
     | some false, _ | _, some false => some false

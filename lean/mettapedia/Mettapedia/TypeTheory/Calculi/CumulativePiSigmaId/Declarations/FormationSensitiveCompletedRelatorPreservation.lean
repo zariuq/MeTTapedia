@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.OpaqueRelatorExtension
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.OpaqueRelatorExtension
+import all Init.Prelude
 
 /-!
 # Refined preservation for the completed native List/J/relator relation
@@ -13,6 +16,9 @@ Completed parallel reduction is an auxiliary proof relation, not an authored
 execution rule. Its typed common reducts do not establish authored confluence,
 subject expansion, or a semantic interpretation of native conversion.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

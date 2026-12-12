@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualCwfUniverseLift
-import Mettapedia.TypeTheory.ContextualModelTelescopes
+module
+
+public import Mettapedia.TypeTheory.ContextualCwfUniverseLift
+public import Mettapedia.TypeTheory.ContextualModelTelescopes
 
 /-!
 # Dependent telescope checking through carrier lifts
@@ -9,6 +11,8 @@ lookup, component readout and dependent argument checking agree with the
 original model, including unsuccessful checks. This changes external carrier
 sizes and does not introduce a universe operation in the modeled language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

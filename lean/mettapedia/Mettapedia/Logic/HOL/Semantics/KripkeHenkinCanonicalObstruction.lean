@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Real.Cardinality
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical
-import Mettapedia.Logic.HOL.Semantics.ConstantDomain
-import Mettapedia.Logic.HOL.SevenVirtues.Completeness
+module
+
+public import Mathlib.Analysis.Real.Cardinality
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical
+public import Mettapedia.Logic.HOL.Semantics.ConstantDomain
+public import Mettapedia.Logic.HOL.SevenVirtues.Completeness
 
 /-!
 # The hypotheses of the conditional Kripke completeness theorems
@@ -30,6 +32,9 @@ The supported-membership theorems that assume only a scheduler provider are
 not affected; they are about deductively closed theories, not about a model
 class.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeRecoverySubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeRecoverySubstitution
 
 /-!
 # Forward transport of actual scoped capture computations
@@ -8,6 +10,9 @@ can identify previously distinct values, so the theorem is forward
 preservation, not reflection. Capture and residual collection capture use
 their actual authored dependency and occurrence-spine decoders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

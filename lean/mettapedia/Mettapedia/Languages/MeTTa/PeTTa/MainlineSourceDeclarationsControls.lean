@@ -1,7 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceDeclarations
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSourceControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceDeclarations
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSourceControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceDeclarations
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSourceControls
 
 /-! Separating executions of the actual source declaration collection. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

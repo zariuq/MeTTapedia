@@ -1,7 +1,40 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseContext
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerAnnotatedMethods
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedVariableArguments
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedContextAbstraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseContext
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerAnnotatedMethods
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedVariableArguments
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedContextAbstraction
+
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseContext
+import all Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerAnnotatedMethods
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedVariableArguments
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedContextAbstraction
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Application of an original supplied constructor case
@@ -25,9 +58,9 @@ open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Presentation TypedEquality.Annotated AnnotatedPredicateReading
 open IndexedContainerNativeVectorMethodReading
 local infixr:60 " ⇒ " => HOL.Ty.arr
-private abbrev caseCarrier := IndexedContainerNativeVectorCaseContext.carrier
-private abbrev caseContext := IndexedContainerNativeVectorCaseContext.context
-private abbrev methodCarrier := IndexedContainerNativeVectorCaseContext.methodCarrier
+abbrev caseCarrier := IndexedContainerNativeVectorCaseContext.carrier
+abbrev caseContext := IndexedContainerNativeVectorCaseContext.context
+abbrev methodCarrier := IndexedContainerNativeVectorCaseContext.methodCarrier
 
 def variableAt (type : HOL.Ty Base) (position : Fin caseCarrier.length) (same : caseCarrier.get position = type) :
     HOL.Var caseCarrier type := same ▸ HOL.Var.ofFin caseCarrier position
@@ -208,3 +241,5 @@ theorem clause_apply (roots : List (HOL.ClosedFormula Const)) {n : Nat} {recipie
 #print axioms clause_apply
 
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseApplication
+
+end

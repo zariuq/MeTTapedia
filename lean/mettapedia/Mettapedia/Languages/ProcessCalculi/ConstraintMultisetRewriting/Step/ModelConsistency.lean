@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelDerivation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentClosed
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelDerivation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentClosed
 
 /-!
 # Models of the step's rules, and consistency of the proof logic
@@ -30,6 +32,8 @@ terms. No universe tower and no inaccessible cardinal is used.
   full `Holds`, predicate queries included (`firstOrder_termModel_realizes`), and at a ground point
   of the Herbrand model as soon as one ground term exists (`firstOrder_herbrand_realizes`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

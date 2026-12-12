@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRValueDomain
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPhysicalInstances
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRValueDomain
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPhysicalInstances
+public import Mathlib.Data.List.Nodup
 
 /-! Sorted physical fact payloads have a canonical source encoding. The
 prepared literal pool has no duplicates, so a registered reference denotes
 the same index chosen by the ordinary source encoder. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

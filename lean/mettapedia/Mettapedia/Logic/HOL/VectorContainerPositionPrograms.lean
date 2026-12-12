@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorPositionEdges
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPositionEdges
 
 /-!
 # Position programs for a length-indexed Vector container
@@ -9,6 +11,8 @@ Boolean true value. The outer family is unindexed; the recursive position
 fibre varies with the length. The comparison operation is an explicit typed
 input whose interpretation is checked separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.VectorContainerPositionPrograms

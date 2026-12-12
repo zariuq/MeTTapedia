@@ -1,7 +1,9 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruenceControls
-import Mettapedia.Logic.TheoryModel.WeaknessMeasures
-import Mettapedia.GSLT.Logic.ObserverRefinement
-import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruenceControls
+public import Mettapedia.Logic.TheoryModel.WeaknessMeasures
+public import Mettapedia.GSLT.Logic.ObserverRefinement
+public import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
 
 /-!
 # The expectation form of the weakness bridge
@@ -40,6 +42,8 @@ Rational statements inherit `Classical.choice` from core rational arithmetic;
 the set-level statements do not use it, except that the bubble instance
 inherits it from Hennessy–Milner adequacy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

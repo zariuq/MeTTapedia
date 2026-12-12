@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryOccurrence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryCommitment
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAdministration
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInventoryPreservation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInventoryScope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryOccurrence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryCommitment
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAdministration
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInventoryPreservation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInventoryScope
 
 /-!
 # Exact source readback of selected concrete core-rho firings
@@ -13,6 +15,9 @@ communication advances the source by one real pi step; implementation work
 preserves it by structural equations. A delivered private name extends the
 source telescope while preserving every old source-name interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -360,7 +365,7 @@ theorem pair {Γ : Ctx sig} (world : SeedWorld Γ) (input output : Activity Γ)
       subst seed
       exact token world frame inventory
 
-private theorem source_step_precompose {Γ : Ctx sig} {before middle after : Proc Γ}
+theorem source_step_precompose {Γ : Ctx sig} {before middle after : Proc Γ}
     (equal : StructuralEq before middle) (step : StepModulo middle after) : StepModulo before after := by
   obtain ⟨source, target, beforeEq, firing, afterEq⟩ := step
   exact ⟨source, target, .trans equal beforeEq, firing, afterEq⟩

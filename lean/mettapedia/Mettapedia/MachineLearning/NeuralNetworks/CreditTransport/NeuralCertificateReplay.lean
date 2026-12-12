@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OptimizerTransport
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ErrorCoordinateResidualSemantics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OptimizerTransport
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ErrorCoordinateResidualSemantics
 
 /-!
 # Formal boundary for fixed-checkpoint neural certificate replay
@@ -12,6 +14,9 @@ uniform contraction, readout sensitivity, a negative-curvature budget below
 precision, or that a longer finite-depth credit is the exact equilibrium
 credit.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

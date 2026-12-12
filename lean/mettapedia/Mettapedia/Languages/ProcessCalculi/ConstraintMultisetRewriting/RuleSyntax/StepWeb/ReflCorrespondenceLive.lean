@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondence
 
 /-!
 # Live and dead child locations
@@ -13,6 +15,9 @@ locations can no longer close into their parent.
 * `root_child_live` (positive); `grandchild_dead_after_commit` (negative): once the parent holds no `Pending`
   token, its children are dead.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

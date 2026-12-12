@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.PropositionalMLL
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.Multiset.AddSub
+module
+
+public import Mettapedia.GSLT.Logic.PropositionalMLL
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.Multiset.AddSub
 
 /-!
 # Multiset presentation of the existing MLL proof objects
@@ -10,6 +12,8 @@ its multiset presentation equality. All constructors below build those
 existing proof objects, using its exchange rule. No new logical calculus or
 proof acceptance condition is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedConfluenceCheck
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedConfluenceCheck
 
 /-! # Exact data projection of a ground one-take/one-replacement program
 The pure local step and the actual addressed firing agree on the selected
 part and the updated store. The firing also records a matching equation;
 none of the confluence conclusions identify ordered equation histories. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiteralFiringProjection
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open RulePositions Publication RuleDomains ClosedValues

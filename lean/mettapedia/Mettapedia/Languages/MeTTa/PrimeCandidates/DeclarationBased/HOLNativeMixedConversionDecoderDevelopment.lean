@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedConversionDevelopment
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedConversionDevelopment
+import all Init.Prelude
 
 /-!
 # Decoder developments with native computation in the predicate arguments
@@ -7,6 +10,9 @@ The two opaque HOL formula constructors have rigid spines. Their arbitrary
 arguments may contain all native computations, including duplicated metadata.
 The proof decoder develops those arguments without changing the source rules.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

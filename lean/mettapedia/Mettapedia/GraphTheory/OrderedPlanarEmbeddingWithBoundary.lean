@@ -1,7 +1,12 @@
-import Mettapedia.GraphTheory.PlanarEmbeddingWithBoundary
-import Mathlib.Data.List.Chain
-import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
-import Mathlib.Data.List.Rotate
+module
+
+public import Mettapedia.GraphTheory.PlanarEmbeddingWithBoundary
+public import Mathlib.Data.List.Chain
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
+public import Mathlib.Data.List.Rotate
+
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory
 
@@ -301,7 +306,7 @@ theorem PlaneEmbeddingWithBoundary.CyclicOrderedFaceBoundaryData.boundaryEdgeEnd
 
 /-- A `Forall₂` proof of endpoint-sharing edge adjacency yields an explicit list of shared primal
 endpoints, one for each aligned pair. -/
-private theorem exists_boundaryStepVerticesOfForall₂
+theorem exists_boundaryStepVerticesOfForall₂
     {V : Type u} {G : SimpleGraph V} {as bs : List G.edgeSet}
     (hpair : List.Forall₂ planarEmbeddingBoundaryEdgeEndpointAdj as bs) :
     ∃ vs : List V,
@@ -318,7 +323,7 @@ private theorem exists_boundaryStepVerticesOfForall₂
 /-- Choose one shared primal endpoint for each aligned pair in a `Forall₂` proof of
 endpoint-sharing edge adjacency. This converts proof-only adjacency data into an explicit list of
 boundary step vertices. -/
-private noncomputable def chooseBoundaryStepVerticesOfForall₂
+noncomputable def chooseBoundaryStepVerticesOfForall₂
     {V : Type u} {G : SimpleGraph V} {as bs : List G.edgeSet}
     (hpair : List.Forall₂ planarEmbeddingBoundaryEdgeEndpointAdj as bs) : List V :=
   Classical.choose (exists_boundaryStepVerticesOfForall₂ hpair)
@@ -433,7 +438,7 @@ noncomputable def
 
 /-- A cyclic ordered face-boundary list induces raw endpoint-sharing adjacency between each edge
 and its cyclic successor. -/
-private theorem PlaneEmbeddingWithBoundary.CyclicOrderedFaceBoundaryData.forall₂_boundaryAdj_rotate
+theorem PlaneEmbeddingWithBoundary.CyclicOrderedFaceBoundaryData.forall₂_boundaryAdj_rotate
     {G : SimpleGraph V} {emb : PlaneEmbeddingWithBoundary G}
     (data : PlaneEmbeddingWithBoundary.CyclicOrderedFaceBoundaryData emb)
     (f : {f // f ∈ emb.faces}) :

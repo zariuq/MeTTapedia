@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTyping
-import Mettapedia.GSLT.LanguageDef.OpenSortedEquationInstance
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTyping
+public import Mettapedia.GSLT.LanguageDef.OpenSortedEquationInstance
 
 /-! Typed source valuations become sorted substitutions of the shared
 equation interface. This connects the source IR to OpenSortedEquationInstance;
 it does not identify that disciplined relation with raw EquationEquiv. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

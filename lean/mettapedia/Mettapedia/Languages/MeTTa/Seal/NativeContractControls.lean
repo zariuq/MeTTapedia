@@ -1,4 +1,10 @@
-import Mettapedia.Languages.MeTTa.Seal.NativeContract
+module
+
+public import Mettapedia.Languages.MeTTa.Seal.NativeContract
+import all Init.Data.Int.Repr
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-!
 # Adversarial controls for the native seal contract
@@ -255,3 +261,5 @@ theorem inconsistent_origin_is_rejected_by_coherence : ¬ malformed.Coherent := 
   cases impossible
 
 end Mettapedia.Languages.MeTTa.Seal.NativeContract.Controls
+
+end

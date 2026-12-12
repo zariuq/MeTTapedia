@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.ElementaryTopos
-import Mettapedia.CategoryTheory.ElementaryToposObjectUniverseLift
-import Mettapedia.CategoryTheory.ElementaryToposDependentProducts
-import Mettapedia.CategoryTheory.SliceClassifier
-import Mettapedia.TypeTheory.CodomainFibrationComprehensionProfile
+module
+
+public import Mettapedia.CategoryTheory.ElementaryTopos
+public import Mettapedia.CategoryTheory.ElementaryToposObjectUniverseLift
+public import Mettapedia.CategoryTheory.ElementaryToposDependentProducts
+public import Mettapedia.CategoryTheory.SliceClassifier
+public import Mettapedia.TypeTheory.CodomainFibrationComprehensionProfile
 
 /-!
 # Closed codomain comprehension of an arbitrary elementary topos
@@ -13,6 +15,8 @@ codomain fibration, whose full comprehension, Cartesian lifts and strong
 sums use the same chosen slice pullbacks. Each actual slice is equipped
 with its earned elementary-topos structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

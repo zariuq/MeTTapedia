@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2NormalBodyBuildAddressed
+module
+
+public import Mettapedia.Languages.Metamath.MM2NormalBodyBuildAddressed
+import all Mettapedia.Languages.Metamath.MM2NormalBodyBuildAddressed
+import all Mathlib.Data.Finset.Defs
+@[expose] public section
 
 /-!
 # Address-parametric normal body matching
@@ -139,7 +144,7 @@ private theorem fire_remove_add_add_contains
 
 /-! ## Constant matching -/
 
-private def bodyMatchConstPattern : Atom :=
+def bodyMatchConstPattern : Atom :=
   .expression
     [.symbol "mm-body-match", .var "proof", .var "pc",
       .expression
@@ -564,7 +569,7 @@ theorem normalBodyPrefixNilPhaseAt_inhabits_target_native_type
     · rfl
     · rfl
 
-private def bodyPrefixConsPattern : Atom :=
+def bodyPrefixConsPattern : Atom :=
   .expression
     [.symbol "mm-body-prefix", .var "proof", .var "pc",
       .expression
@@ -716,7 +721,7 @@ theorem bodyPrefixConsPattern_rejects_mismatched_symbol_at
 
 /-! ## Completed body -/
 
-private def bodyMatchNilPattern : Atom :=
+def bodyMatchNilPattern : Atom :=
   .expression
     [.symbol "mm-body-match", .var "proof", .var "pc",
       .expression [.symbol "mm-nil"], .expression [.symbol "mm-nil"],
@@ -1002,3 +1007,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2NormalBodyMatchAddressed
+
+end

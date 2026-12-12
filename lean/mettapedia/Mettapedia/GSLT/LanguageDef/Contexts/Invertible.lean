@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Contexts.Structural
-import Mettapedia.GSLT.Contexts.Traces
+module
+
+public import Mettapedia.GSLT.LanguageDef.Contexts.Structural
+public import Mettapedia.GSLT.Contexts.Traces
 
 /-!
 # Invertible maps of declarations
@@ -15,6 +17,9 @@ over all contexts of one is bisimilarity over all contexts of the other.
 
 This gives the two conditions an inhabitant other than the identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

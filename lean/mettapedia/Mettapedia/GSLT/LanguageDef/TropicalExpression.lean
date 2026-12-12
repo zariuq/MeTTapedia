@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.TropicalAffineSummary
-import Mathlib.Data.ENat.Basic
-import Mathlib.Data.ENat.Monoid
+module
+
+public import Mettapedia.Algebra.TropicalAffineSummary
+public import Mathlib.Data.ENat.Basic
+public import Mathlib.Data.ENat.Monoid
 
 /-!
 # A scoped integer expression language and its tropical compiler
@@ -33,6 +35,8 @@ min-plus semiring `MinTropical (WithTop ℤ)` (`Mettapedia.Algebra.TropicalAffin
 `summary_correct` proves that the ordered product of the row summaries, acting on the initial
 accumulator, is the source fold.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

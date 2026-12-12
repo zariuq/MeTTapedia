@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ObserverExtension
-import Mettapedia.GSLT.LanguageDef.Interaction.Strength
+module
+
+public import Mettapedia.OSLF.Framework.ObserverExtension
+public import Mettapedia.GSLT.LanguageDef.Interaction.Strength
 
 /-!
 # How interactive the observer extension is
@@ -24,6 +26,9 @@ The last assertion concerns literal syntax. It does not establish failure
 of a cut decomposition modulo equations or a property of quotient-level
 proper transitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

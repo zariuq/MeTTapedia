@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayVariableReduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayVariableMembership
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContextComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayVariableReduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayVariableMembership
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContextComparison
 
 /-!
 # Membership and comparison of computed variable arguments
@@ -15,6 +17,8 @@ Comparison also allows different displayed types and intermediate domains.
 The scope is the recorded beta computations with qualified retained domains,
 not arbitrary checked programs or a general normalization result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

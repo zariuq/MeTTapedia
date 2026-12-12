@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.Presentation
-import Mettapedia.Languages.Agda.Structural.RootCorrespondence
+module
+
+public import Mettapedia.Languages.Agda.Structural.Presentation
+public import Mettapedia.Languages.Agda.Structural.RootCorrespondence
 
 /-!
 # Completeness of the structural computation presentation
@@ -9,6 +11,9 @@ constructors use their six declared addresses. A congruence records the
 operator's declared argument position and the result produced by its child.
 All address lookup is constructive and preserves the selected occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,7 +38,7 @@ def rootAddress (index : Fin roots.length) : Address (roots.get index) where
     omega⟩
   selected := by simp only [computationRules, List.get_eq_getElem, List.getElem_append_left index.isLt]
 
-private def offsetIndex {size : Nat} (offset : Nat) (bound : offset + size ≤ 29)
+def offsetIndex {size : Nat} (offset : Nat) (bound : offset + size ≤ 29)
     (position : Fin size) : Fin computationRules.length :=
   ⟨offset + position.val, by
     change offset + position.val < 29

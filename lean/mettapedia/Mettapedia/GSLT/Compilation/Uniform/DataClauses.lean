@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
-import Mettapedia.GSLT.Compilation.Uniform.OrderedMatching
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
+public import Mettapedia.GSLT.Compilation.Uniform.OrderedMatching
 
 /-!
 # Data over a supply of labels, as clauses
@@ -17,6 +19,9 @@ are moded (`dataClauses_moded`).
 Controls: `Controls.supplied` (a term over the supply is data of the relation) and `Controls.unsupplied` (a term with
 a label outside the supply is not).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

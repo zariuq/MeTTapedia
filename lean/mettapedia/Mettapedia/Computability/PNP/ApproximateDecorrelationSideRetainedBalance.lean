@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationCoinRetained
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationCoinRetained
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

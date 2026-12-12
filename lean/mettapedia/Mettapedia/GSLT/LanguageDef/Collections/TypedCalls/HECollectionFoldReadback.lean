@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldEmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldEmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding
 
 /-! Fresh emitted control remains valid when the actual body boundary reads
 it through the retained caller. Canonical parameter variables need only be
 fixed by that read, not absent from the caller's alias classes. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

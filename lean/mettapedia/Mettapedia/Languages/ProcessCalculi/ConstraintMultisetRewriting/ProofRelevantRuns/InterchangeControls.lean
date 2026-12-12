@@ -1,6 +1,8 @@
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Interchange
+module
+
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Interchange
 
 /-!
 # Controls for interchange cells of the two-zone calculus
@@ -22,6 +24,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRele
   weights in every commutative monoid (`weights_invariant`) and different products in the free
   monoid.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

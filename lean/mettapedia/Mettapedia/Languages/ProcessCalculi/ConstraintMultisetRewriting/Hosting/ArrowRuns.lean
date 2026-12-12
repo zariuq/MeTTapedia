@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowHosting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Runs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowHosting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Runs
 
 /-!
 # Whole runs of the fragment with arrows, given hygiene
@@ -15,6 +17,8 @@ that the correspondence of a bind fails without it.
 * `arrowFrontier_step`: a source step moves the frontier by one firing per live alternative.
 * `arrow_runs_forward_of_hygienic`, `arrow_runs_reflected_of_hygienic`: whole runs, both ways.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

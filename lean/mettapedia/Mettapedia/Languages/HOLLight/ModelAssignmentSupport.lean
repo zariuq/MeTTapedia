@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.DefinitionHistoryModels
+module
+
+public import Mettapedia.Languages.HOLLight.DefinitionHistoryModels
 
 /-!
 # Assignment support of constructed source interpretations
@@ -12,6 +14,9 @@ the constructed meanings, rather than assumptions imposed on arbitrary
 meanings. Operator-family extension and mixed type-definition histories remain
 separate transport obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

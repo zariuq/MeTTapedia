@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseInjective
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseInjective
 
 /-!
 # The inclusion of universes is injective through the components of Σ types
@@ -25,6 +27,9 @@ These are the statements the reading at the least annotation (`ContextualDepende
 `Lowers`. That reading is built on `Lowers` and does not use this relation: the search for the lowered annotation
 through the components of a Σ type and the round are not done for it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

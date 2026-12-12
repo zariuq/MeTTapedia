@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingScopeInvariant
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingScopeInvariant
 
 /-!
 # Allocated support through actual clause and row frontiers
@@ -8,6 +10,8 @@ and clause copies are supported below that range's endpoint; the executable
 unifiers preserve the support of each branch. No matching service or proposed
 frontier is assumed to satisfy the conclusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

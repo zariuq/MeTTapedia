@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
 
 /-!
 # Region-local observations and independent commits
@@ -10,6 +12,8 @@ also requires disjoint read, take, and make footprints in both directions.
 These are laws of the existing occurrence commits, not an acquisition or
 locking protocol.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

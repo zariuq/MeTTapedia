@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical.Frame
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical.Frame
 
 /-!
 # Recursive canonical forcing and truth bridges
@@ -20,6 +22,9 @@ connective bridge laws are proved once for an arbitrary transitive accessibility
 relation `R ⊆ Le` and instantiated identically for `Le` and `LevelLe`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.HOL
 
 universe u v w
@@ -34,10 +39,8 @@ namespace SupportedCanonicalFrame
 
 open ClosedTheorySet
 
-private abbrev World (Const : Ty Base → Type v) :=
-  ClosedTheorySet.SupportedPresentedIntuitionisticWorld Const
 
-private abbrev singleEnv {σ : Ty Base} (t : ClosedTerm (WithParams Const) σ) :
+abbrev singleEnv {σ : Ty Base} (t : ClosedTerm (WithParams Const) σ) :
     ClosedEnv (Base := Base) (Const := WithParams Const) [σ] :=
   ClosedEnv.extend (Base := Base) (Const := WithParams Const)
     (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t

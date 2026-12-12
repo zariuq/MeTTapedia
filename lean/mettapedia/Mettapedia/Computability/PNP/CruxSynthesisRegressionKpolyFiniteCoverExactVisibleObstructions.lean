@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverObstructions
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverObstructions
 
 /-!
 # Regression checks for PNP Kpoly exact-visible finite-cover obstructions
 
 Regression anchors for exact-visible surjective and injective terminal obstructions to compression and clocked payloads.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEquations
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEquations
 
 /-!
 # Scoped clients of the name-passing lambda fragment
@@ -8,6 +10,8 @@ positions. Reindexing is explicit, so inserting an open component beneath a
 binder uses a supplied capture-avoiding name map. Context composition retains
 the intermediate scope. These are syntactic clients, independent of compilation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

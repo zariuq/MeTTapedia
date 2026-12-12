@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
 
 /-!
 # Re-encoding local root evidence in structural conversion programs
@@ -8,6 +10,8 @@ endpoints are retained. Agreement of the local root readers derives equality
 of the complete decoder, including failed reads; no whole-program soundness
 condition is supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

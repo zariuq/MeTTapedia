@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.SourceFrame
+module
+
+public import Mettapedia.Algorithms.Compression.SourceFrame
 
 /-!
 # A source-admission counterexample and an abstraction break-even check
@@ -13,6 +15,8 @@ Four occurrences of the empty-list predicate do not pay for its definition.
 These are algorithm-level statements; native controls exercise the same
 examples separately, without identifying C execution with Lean reduction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.SourceAdmissionCounterexample
 

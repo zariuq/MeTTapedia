@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundEveryOrder
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundEveryOrder
 
 /-!
 # A firing reads the action of an opening only on its rule
@@ -9,6 +11,9 @@ unnecessary. The opened premises, tells, guards, collects and outputs
 are the finite support of the firing's visible action. This is the
 congruence needed to transport a renamed opening through a run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -141,9 +146,11 @@ structure SameAction (left right : Member σ O program) : Prop where
   collect : left.seen = right.seen
   terms : ∀ term ∈ left.rule.terms, right.opening.applyTerm term = left.opening.applyTerm term
 
-omit [DecidableEq O] in
-private theorem replaces {left right : Member σ O program} (same : SameAction left right) :
-    withOpening (before := before) left.firing right.opening = right.firing := by
+private theorem replaces_action {left right : Member σ O program} (same : SameAction left right) :
+    ((withOpening (before := before) left.firing right.opening).Admits (act σ) before ↔
+      right.firing.Admits (act σ) before) ∧
+    (withOpening (before := before) left.firing right.opening).result (act σ) before =
+      right.firing.result (act σ) before := by
   cases left
   cases right
   obtain ⟨sameRule, resources, collect, _⟩ := same
@@ -151,15 +158,15 @@ private theorem replaces {left right : Member σ O program} (same : SameAction l
   cases sameRule
   cases resources
   cases collect
-  rfl
+  exact ⟨Iff.rfl, rfl⟩
 
 theorem member_exact {left right : Member σ O program} (same : SameAction left right) :
     (left.firing.Admits (act σ) before ↔ right.firing.Admits (act σ) before) ∧
       left.firing.result (act σ) before = right.firing.result (act σ) before := by
   have forward := admission_iff (before := before) left.firing right.opening same.terms
   have result := result_eq (before := before) left.firing right.opening same.terms
-  rw [replaces (before := before) same] at forward result
-  exact ⟨forward.symm, result.symm⟩
+  obtain ⟨repAdmits, repResult⟩ := replaces_action (before := before) same
+  exact ⟨forward.symm.trans repAdmits, result.symm.trans repResult⟩
 
 /-- Every prefix of the serial evaluation uses exactly the same
 action when the opened terms and the physical ports agree. -/

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogQueryKernel
-import Mettapedia.OSLF.Framework.GeneralCanonicalQueryAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogQueryKernel
+public import Mettapedia.OSLF.Framework.GeneralCanonicalQueryAgreement
 
 /-! The finite provider consumed by typed premise execution is the same
 ordered snapshot used by the lowered reference relation. Tuple-list equality
 retains duplicate validation rows as well as relation membership. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

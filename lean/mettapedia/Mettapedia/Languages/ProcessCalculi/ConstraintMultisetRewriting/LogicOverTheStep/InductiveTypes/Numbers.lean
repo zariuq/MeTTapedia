@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Signature
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Signature
 
 /-!
 # The numbers on the step
@@ -39,6 +41,9 @@ rights and installs the junk schema. Three systems:
 **Existence**: every generated row is reached from the empty store by a run of the owner
 (`owner_reaches`), so each "every run" statement above speaks of runs that exist.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

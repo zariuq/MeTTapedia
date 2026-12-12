@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # Semantic status boundary for TPTP derivations
@@ -14,6 +16,8 @@ classical model interpretation is supplied for the most common statuses.  It
 does not assign a meaning to the remaining status codes; language-specific
 authorities must do so explicitly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.TPTP.StatusSemantics
 

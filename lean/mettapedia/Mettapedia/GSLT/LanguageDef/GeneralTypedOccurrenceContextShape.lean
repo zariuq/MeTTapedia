@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
+module
+
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
 
 /-!
 # Hole-path shape and authored parameter representation
@@ -7,6 +9,8 @@ Representation checking follows the retained declaration frames and inspects
 only binding-node shape. Fixed sibling values and unordered residual sizes do
 not affect it. Context shape records exactly the unchanged hole-path forms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

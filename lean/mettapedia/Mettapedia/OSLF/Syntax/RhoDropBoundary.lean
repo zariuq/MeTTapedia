@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoFreeBindingEquationModel
+module
+
+public import Mettapedia.OSLF.Syntax.RhoFreeBindingEquationModel
 
 /-!
 # The Drop boundary of the local communication-only rho profile
@@ -9,6 +11,8 @@ rewrite. This file compares the two at a closed null-process instance. It
 does not identify the local binary-parallel/ACU presentation with the book's
 bag-valued, conditional source presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

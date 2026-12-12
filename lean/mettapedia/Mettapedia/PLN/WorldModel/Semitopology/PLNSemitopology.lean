@@ -1,8 +1,10 @@
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Set.Lattice
-import Mathlib.Tactic
-import Mettapedia.PLN.WorldModel.WorldModelOverlap
-import Mettapedia.PLN.WorldModel.PLNWorldModelSupportForgetting
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Set.Lattice
+public import Mathlib.Tactic
+public import Mettapedia.PLN.WorldModel.WorldModelOverlap
+public import Mettapedia.PLN.WorldModel.PLNWorldModelSupportForgetting
 
 /-!
 # WM Semitopology
@@ -20,6 +22,8 @@ support-tracked forgetting perimeter rather than replacing the additive core:
 a revision supported inside an actionable footprint is undone exactly on clean
 bases and absorbed on every base.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel
 

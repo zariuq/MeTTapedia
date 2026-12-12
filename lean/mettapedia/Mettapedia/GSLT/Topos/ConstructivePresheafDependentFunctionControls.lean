@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Dependent function controls with growing argument domains
@@ -9,6 +11,8 @@ all arguments at stage zero but differ at a future argument. A second family
 has inhabited fibres at every current argument and an empty future fibre;
 there is consequently no dependent section at stage zero.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,7 +37,7 @@ def growing : Nat ⥤ Type where
     rfl
 
 theorem argument_value {X Y : growing.Elements} (step : X ⟶ Y) : X.2.val = Y.2.val :=
-  congrArg Fin.val step.property
+  congrArg Fin.val step.map_val
 
 def finiteResults : growing.Elements ⥤ Type where
   obj X := Fin (X.2.val + 1)
@@ -70,11 +74,11 @@ theorem future_sections_distinct : zeroSection 0 ≠ lastSection 0 := by
   change (0 : Nat) = 1 at impossible
   cases impossible
 
-theorem zero_fibre_has_one_value (result : finiteResults.obj ⟨0,⟨0,by decide⟩⟩) :
+theorem zero_fibre_has_one_value (result : finiteResults.obj (growing.elementsMk 0 ⟨0, by decide⟩)) :
     result.val = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ result.isLt)
 
 theorem later_fibre_has_distinct_values :
-    (⟨0, by decide⟩ : finiteResults.obj ⟨1,⟨1,by decide⟩⟩) ≠ ⟨1,by decide⟩ := by
+    (⟨0, by decide⟩ : finiteResults.obj (growing.elementsMk 1 ⟨1, by decide⟩)) ≠ ⟨1,by decide⟩ := by
   intro same
   have impossible : (0 : Nat) = 1 := congrArg Fin.val same
   cases impossible
@@ -94,13 +98,13 @@ def partialResults : growing.Elements ⥤ Type where
     apply Subtype.ext
     rfl
 
-def currentFunction (argument : growing.obj 0) : partialResults.obj ⟨0,argument⟩ :=
+def currentFunction (argument : growing.obj 0) : partialResults.obj (growing.elementsMk 0 argument) :=
   ⟨true, Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ argument.isLt)⟩
 
 theorem current_argument_exists : Nonempty (growing.obj 0) := ⟨⟨0,by decide⟩⟩
 
 theorem every_current_fibre_inhabited :
-    ∀ argument : growing.obj 0, Nonempty (partialResults.obj ⟨0,argument⟩) :=
+    ∀ argument : growing.obj 0, Nonempty (partialResults.obj (growing.elementsMk 0 argument)) :=
   fun argument => ⟨currentFunction argument⟩
 
 theorem no_dependent_section : ¬ Nonempty (DependentSection growing partialResults 0) := by

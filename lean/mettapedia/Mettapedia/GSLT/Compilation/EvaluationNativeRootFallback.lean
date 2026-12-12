@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationLinearRootPatterns
-import Mettapedia.GSLT.Compilation.EvaluationNativeRuleTable
-import Mettapedia.GSLT.Compilation.EvaluationValueRootAgreement
-import Mettapedia.GSLT.Compilation.EvaluationScopedContraction
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLinearRootPatterns
+public import Mettapedia.GSLT.Compilation.EvaluationNativeRuleTable
+public import Mettapedia.GSLT.Compilation.EvaluationValueRootAgreement
+public import Mettapedia.GSLT.Compilation.EvaluationScopedContraction
 
 /-! # Qualifying the emitted native root alternatives and their fallback
 
@@ -9,6 +11,9 @@ The source order, success wrappers, return payloads and uncovered shapes are
 read independently. The partition theorem checks the actual residuals; the
 emitter is free to compute them by any correct algorithm.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.NativeRootFallback
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
@@ -25,7 +30,7 @@ def signature (l : LanguageDef) : SortedSignature TermView.ofPattern where
     g.params.map fun p => match p.typeExpr with | .base s => s | _ => "").getD []
   nodup _ := List.nodup_eraseDups _
 
-private def wrap (c : String) (t k : Pattern) := Pattern.apply c [t,k]
+def wrap (c : String) (t k : Pattern) := Pattern.apply c [t,k]
 
 private theorem wrap_shape {p : Pattern} {s : Sh} (read : shape p = some s) (h k : String) :
     shape (wrap h p (.fvar k)) = some (.con h [s,.hole]) := by simp [wrap,shape,shapes,read]
@@ -42,7 +47,7 @@ structure Arm where
   capture : leftByCapture rule = true
   unconditional : rule.premises = []
 
-private def arm? (r : RewriteRule) : Option Arm := do
+def arm? (r : RewriteRule) : Option Arm := do
   let ⟨l,ldef⟩ ← (shape r.left).attach
   let ⟨v,rdef⟩ ← (shape r.right).attach
   if ok : r.left.freeFvarNames.Nodup ∧ r.bindings = none ∧ leftByCapture r = true ∧ r.premises = [] then
@@ -59,20 +64,24 @@ structure Wrapped (stage dest : String) (source result : Pattern) where
   freshRight : k ∉ result.freeFvarNames
   implicit_ : row.bindings = none
   capture : leftByCapture row = true
+  keeps : readsByCapture row = true
   unconditional : row.premises = []
 
-private def wrap? (stage dest : String) (a b : Pattern) (r : RewriteRule) : Option (Wrapped stage dest a b) := do
+def wrap? (stage dest : String) (a b : Pattern) (r : RewriteRule) : Option (Wrapped stage dest a b) := do
   let .apply _ [_,.fvar k] := r.left | none
   if ok : r.left = wrap stage a (.fvar k) ∧ r.right = wrap dest b (.fvar k) ∧
-      k ∉ a.freeFvarNames ∧ k ∉ b.freeFvarNames ∧ r.bindings = none ∧ leftByCapture r = true ∧ r.premises = [] then
-    some ⟨r,k,ok.1,ok.2.1,ok.2.2.1,ok.2.2.2.1,ok.2.2.2.2.1,ok.2.2.2.2.2.1,ok.2.2.2.2.2.2⟩
+      k ∉ a.freeFvarNames ∧ k ∉ b.freeFvarNames ∧ r.bindings = none ∧ leftByCapture r = true ∧
+      readsByCapture r = true ∧ r.premises = [] then
+    let ⟨left,right,freshLeft,freshRight,plain,capture,keeps,quiet⟩ := ok
+    some ⟨r,k,left,right,freshLeft,freshRight,plain,capture,keeps,quiet⟩
   else none
 
 theorem Wrapped.firings {stage dest a b} (r : Wrapped stage dest a b) {s} (rhs : shape b = some s) (t k : Pattern) :
     outcomes r.row (wrap stage t k) =
       (matchPattern a t).map (fun bs => wrap dest (applyBindings bs b) k) := by
   have simple := r.output.symm ▸ wrap_shape rhs dest r.k
-  rw [LinearRootPatterns.outcomes_plain _ _ r.implicit_ r.capture simple,r.input,r.output]
+  rw [LinearRootPatterns.outcomes_plain _ _ r.implicit_ r.capture (keepsCaptures_of_readsByCapture r.keeps) simple,
+    r.input,r.output]
   rw [show wrap stage t k = .apply stage [t,k] from rfl,show wrap stage a (.fvar r.k) = .apply stage [a,.fvar r.k] from rfl,
       ScopedContraction.match_outer stage a t k r.k r.freshLeft,List.map_map]
   apply List.map_congr_left
@@ -99,7 +108,9 @@ structure Miss (stage ret : String) where
 theorem Hit.firings {stage next} (h : Hit stage next) (t k : Pattern) :
     outcomes h.physical.row (wrap stage t k) =
       (outcomes h.arm.rule t).map (fun v => wrap next v k) := by
-  rw [h.physical.firings h.arm.readsRight,LinearRootPatterns.outcomes_plain _ _ h.arm.implicit_ h.arm.capture h.arm.readsRight,List.map_map]
+  have kept := LinearRootPatterns.keepsCaptures_of_shape h.arm.readsLeft h.arm.unconditional
+  rw [h.physical.firings h.arm.readsRight,
+    LinearRootPatterns.outcomes_plain _ _ h.arm.implicit_ h.arm.capture kept h.arm.readsRight,List.map_map]
   rfl
 
 theorem Miss.firings {stage ret} (m : Miss stage ret) (t k : Pattern) :
@@ -122,7 +133,8 @@ theorem absent {rows : List Arm} (t : Pattern) :
   induction rows with
   | nil => rfl
   | cons a rest ih =>
-    have count := LinearRootPatterns.outcomes_count a.rule a.readsLeft a.readsRight a.implicit_ a.capture a.linear t
+    have count := LinearRootPatterns.outcomes_count a.rule a.readsLeft a.readsRight a.implicit_ a.capture
+      a.unconditional a.linear t
     cases yes : fits a.left t <;> cases result : outcomes a.rule t <;> simp_all [sourceEdges,List.any_map]
 
 structure Group (l : LanguageDef) (stage next ret head sort : String) where
@@ -184,12 +196,12 @@ theorem Group.menu {l stage next ret head sort} (g : Group l stage next ret head
   | true => rw [List.isEmpty_iff.mp h]; rfl
   | false => simp
 
-private def hit? (stage next : String) (pair : RewriteRule × RewriteRule) : Option (Hit stage next) := do
+def hit? (stage next : String) (pair : RewriteRule × RewriteRule) : Option (Hit stage next) := do
   let a ← arm? pair.1
   let w ← wrap? stage next a.rule.left a.rule.right pair.2
   if id : w.row.name = a.rule.name then some ⟨a,w,id⟩ else none
 
-private def miss? (stage ret head : String) (row : RewriteRule) : Option (Miss stage ret) := do
+def miss? (stage ret head : String) (row : RewriteRule) : Option (Miss stage ret) := do
   let .apply _ [pat,_] := row.left | none
   let .apply h _ := pat | none
   guard (h == head)
@@ -197,9 +209,9 @@ private def miss? (stage ret head : String) (row : RewriteRule) : Option (Miss s
   let w ← wrap? stage ret pat pat row
   if unique : pat.freeFvarNames.Nodup then some ⟨pat,mask,read_,unique,w⟩ else none
 
-private def sourceRows (l : LanguageDef) (head : String) :=
+def sourceRows (l : LanguageDef) (head : String) :=
   l.rewrites.filter (fun r => Control.LocalStrategy.candidateAt head r)
-private def targetRows (t : NativeTable.Table) (stage head : String) :=
+def targetRows (t : NativeTable.Table) (stage head : String) :=
   t.rows.filter fun r => (Administration.ControlShape.first stage head).admits r.left
 
 structure Site (p : EvaluationLocalWords.Program) (mode head : String) where
@@ -223,7 +235,8 @@ theorem Site.ready {p m h} (s : Site p m h) (xs : List Pattern)
     p.interface.accepts m (.apply h xs) = true := by
   have membership (v : Pattern) : p.interface.accepts m v =
       Control.StructuralValues.recognizes (V := TermView.ofPattern) s.code.fields v := by
-    simp [EvaluationLocalWords.Program.interface,s.selected,s.values]
+    simp [EvaluationLocalWords.Program.interface, EvaluationLocalWords.Strategies.interface,
+      EvaluationLocalWords.Program.strategies, s.selected, s.values]
   rw [membership,Control.StructuralValues.recognizes_iff]
   apply (Control.StructuralValues.value_build (V := TermView.ofPattern) ..).mpr
   refine ⟨_,s.declared,?_⟩
@@ -291,7 +304,7 @@ structure Installed (p : EvaluationLocalWords.Program) (mode head : String) (tab
   typedHits : ∀ h ∈ group.hits, h.contextOK p.presentation sort = true
   typedMisses : ∀ m ∈ group.misses, m.contextOK p.presentation sort = true
 
-private def requireProof (claim : Prop) [Decidable claim] (reason : String) : Except String (PLift claim) :=
+def requireProof (claim : Prop) [Decidable claim] (reason : String) : Except String (PLift claim) :=
   if h : claim then .ok ⟨h⟩ else .error reason
 
 def qualify (p : EvaluationLocalWords.Program) (mode head theoryName : String) (table : NativeTable.Table) :

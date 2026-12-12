@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.FreeVariableContributions
-import Mettapedia.Languages.MM0.MeTTa.Kernel.ArgumentChecking
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.FreeVariableContributions
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.ArgumentChecking
 
 /-!
 # Free-variable traversal of the retained MM0 program
@@ -8,6 +10,9 @@ The source follows the application spine and the independent binder-sensitive
 free-variable computation. Completed refusal is distinct from exhausted fuel.
 Only the scoped inference cache may change while checking argument types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,9 +37,9 @@ private def casesOf (body : Atom) : SpaceSemantics.Cases :=
   | .expression [_, _, .expression rows] => (readCases rows).getD []
   | _ => []
 
-private def free_spineEquation : SpaceSemantics.Equation :=
+def free_spineEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 175)[174]'(by decide +kernel)
-private def free_spineEnvironment (table context valueInput arguments free_lists : Atom) : Subst :=
+def free_spineEnvironment (table context valueInput arguments free_lists : Atom) : Subst :=
   [("free-lists", free_lists), ("arguments", arguments), ("valueInput", valueInput), ("context", context), ("table", table)]
 private theorem free_spine_unique :
     program.equations.filter (fun entry => entry.head == "mm0:free-spine") = [free_spineEquation] := by decide +kernel
@@ -282,9 +287,9 @@ private theorem free_argument_cases_shape :
       (.expression [.symbol "Some", .var "free"], free_argumentBody1),
       (.var "mm0Malformed", .symbol "MM0:Malformed")] := by decide +kernel
 
-private def free_variablesEquation : SpaceSemantics.Equation :=
+def free_variablesEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 181)[180]'(by decide +kernel)
-private def free_variablesEnvironment (table context source : Atom) : Subst :=
+def free_variablesEnvironment (table context source : Atom) : Subst :=
   [("source", source), ("context", context), ("table", table)]
 private theorem free_variables_unique :
     program.equations.filter (fun entry => entry.head == "mm0:free-variables") = [free_variablesEquation] := by decide +kernel
@@ -310,9 +315,9 @@ private theorem free_variables_captured_of_body (bindings : Subst) (before after
 private theorem free_variables_shape :
     free_variablesEquation.body = .expression [.symbol "let", .var "items", .expression [.symbol "MM0:L", .expression []], .expression [.symbol "let", .var "items2", .expression [.symbol "MM0:L", .expression []], .expression [.symbol "mm0:free-spine", .var "table", .var "context", .var "source", .var "items", .var "items2"]]] := by decide +kernel
 
-private def expressionsValue (values : List Preterm) : Atom := listValue (values.map Data.preterm)
-private def freeListsValue (values : List (List Nat)) : Atom := listValue (values.map indicesValue)
-private def spineEnvironment (terms : Atom) (context : Context) (source : Preterm)
+def expressionsValue (values : List Preterm) : Atom := listValue (values.map Data.preterm)
+def freeListsValue (values : List (List Nat)) : Atom := listValue (values.map indicesValue)
+def spineEnvironment (terms : Atom) (context : Context) (source : Preterm)
     (arguments : List Preterm) (freeLists : List (List Nat)) : Subst :=
   free_spineEnvironment terms (Data.context context) (Data.preterm source) (expressionsValue arguments) (freeListsValue freeLists)
 

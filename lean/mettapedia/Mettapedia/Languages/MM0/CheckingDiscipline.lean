@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # The MM0 witness interface and its binding guards
@@ -16,6 +18,8 @@ controls establish a stronger concrete fact about one guard: typing does not
 imply independence, and omitting independence admits a forbidden binding
 substitution in the original checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Classes
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Classes
 
 /-!
 # Fair exploration of every run
@@ -18,6 +20,9 @@ It is generic over any lawful resumable search.
 - `explores_multistep`: for steps modulo equations, every state reachable by finitely many GSLT
   steps is explored, up to equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

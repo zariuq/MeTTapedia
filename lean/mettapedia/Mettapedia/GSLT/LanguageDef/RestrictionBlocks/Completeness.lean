@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Soundness
-import Mathlib.Algebra.Order.BigOperators.Group.List
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Soundness
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Soundness
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.List.Nodup
 
 /-!
 # Restriction blocks are complete
@@ -22,6 +27,9 @@ restrictions, and components alike under one order up to a permutation) have the
 Explicit substitutions are not object-language terms; the canonical form does not look inside them, and the
 completeness theorem is stated for object patterns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

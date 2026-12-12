@@ -1,7 +1,9 @@
-import Mettapedia.Logic.ClarkCompletion
-import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
-import Mathlib.Data.Vector.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.Logic.ClarkCompletion
+public import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
+public import Mathlib.Data.Vector.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Computed tightness and stratification certificates
@@ -13,6 +15,8 @@ strict negative edges. Rank compression proves completeness of the bound.
 The procedures classify syntactic dependencies, including those in rules with
 false static guards; they do not evaluate program models or probabilities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

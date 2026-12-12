@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Evaluator
-import Mettapedia.Machines.TIsa.Derivation.AnswerTableSchedule
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Evaluator
+public import Mettapedia.Machines.TIsa.Derivation.AnswerTableSchedule
 
 /-!
 # Completed answer tables as condition replies
@@ -12,6 +14,9 @@ Grouping proof replies by answer key can change discovery order. What is invaria
 condition search under such reordering is its multiplicity, including in a binding-dependent
 suffix. A first-answer scheduler needs a stronger law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

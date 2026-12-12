@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.Barriers.ReplacementOpened
+module
+
+public import Mettapedia.Computability.PNP.Barriers.ReplacementOpened
 
 /-!
 # PNP barrier layer

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
 
 /-!
 # Ordered premise use under CertificateGSLT interpretation
@@ -10,6 +12,9 @@ rule template must use every ordered premise position once, in order. Under
 that condition, translation preserves the occurrence ledger of every open
 derivation. Without it, proof preservation alone carries no such guarantee.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

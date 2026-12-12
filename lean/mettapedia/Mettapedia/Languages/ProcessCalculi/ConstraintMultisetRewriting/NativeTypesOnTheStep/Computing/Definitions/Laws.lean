@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Acceptance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Acceptance
+import all Init.Prelude
 
 /-!
 # The laws of a definition by rows, each with its smallest counterexample
@@ -22,6 +25,9 @@ condition of the class is needed for one of these; dropping it, the smallest cou
   (`partial_head_inhabits_void`). So a definition whose rows do not cover is compiled over its own name,
   the uncovered calls left as they are, never closed by inventing an answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

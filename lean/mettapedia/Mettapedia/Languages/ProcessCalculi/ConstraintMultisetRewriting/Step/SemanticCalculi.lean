@@ -1,10 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Semantic
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionModulo
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionFiring
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CompletionFiring
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceExperiments
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingContracts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Semantic
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionModulo
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionFiring
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CompletionFiring
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceExperiments
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingContracts
 
 /-!
 # The existing calculi are ordinary
@@ -39,6 +41,8 @@ to `9` identifies two terms the region separates (`persistent_not_semantic`). It
 in those controls, so their behaviour does not depend on it, but as firings they belong to the
 reflection layer. Read through the solution, the same test is semantic (`persistentThrough`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

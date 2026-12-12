@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedControls
 
 /-! # A constructed application of the captured source body in ordinary module text -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule.TextControls
 open Mettapedia.OSLF.MeTTaIL

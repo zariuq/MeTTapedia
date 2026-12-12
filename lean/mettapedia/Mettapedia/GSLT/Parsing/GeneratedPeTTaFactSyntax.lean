@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPattern
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPattern
 
 /-!
 # Whole-clause checking for the generic unconditional emission branch
@@ -8,6 +10,8 @@ The clause includes a fresh input slot, its complete structural pattern and
 the quoted result. The actual emitted equation is checked as a whole tree.
 Source rendering, mode analysis and execution have separate contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

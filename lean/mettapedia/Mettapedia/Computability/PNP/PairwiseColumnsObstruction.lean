@@ -1,6 +1,8 @@
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP crux: pairwise-independent columns do not imply universal hashing
@@ -11,6 +13,8 @@ showing that this property alone is too weak: three columns can be pairwise
 independent while still satisfying a deterministic linear dependency, so a
 nonzero input difference always hashes to zero.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

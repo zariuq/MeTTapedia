@@ -1,5 +1,7 @@
-import Mettapedia.Machines.FiniteProducerLowering
-import Mathlib.Data.List.Sublists
+module
+
+public import Mettapedia.Machines.FiniteProducerLowering
+public import Mathlib.Data.List.Sublists
 
 /-!
 # Shared-code structurally recursive producers
@@ -20,6 +22,8 @@ base equations with explicit priority, not an unordered union of equations.
 Callbacks are the resolved constructor-value plans checked by
 `FiniteProducerLowering.compileCallback`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

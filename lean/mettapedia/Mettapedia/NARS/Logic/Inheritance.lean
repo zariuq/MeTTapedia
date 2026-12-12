@@ -1,6 +1,9 @@
-import Mathlib.Tactic
-import Mathlib.Data.Finset.Basic
-import Mettapedia.KR.ConceptGeometry.AbstractInheritance
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Tactic
+public import Mathlib.Data.Finset.Basic
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritance
 
 /-!
 # NARS-Style Dual Inheritance
@@ -14,6 +17,8 @@ This module formalizes a small semantic core for NARS-style inheritance:
 The PLN `BinaryEvidence` and truth-value readouts are deliberately separated
 into `Mettapedia.NARS.Bridges.PLN.InheritanceEvidence`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.NARS.Logic.Inheritance
 
@@ -29,7 +34,8 @@ inductive Term (Atom : Type u) where
   | iinter : Term Atom → Term Atom → Term Atom
   | diff : Term Atom → Term Atom → Term Atom
   | idiff : Term Atom → Term Atom → Term Atom
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.NARS.Logic.Inheritance.Term
 
 /-- Set-valued interpretation of every term, independent of the finite frame
 implementation. The two difference operations retain their distinct channels. -/
@@ -204,18 +210,21 @@ inductive ConceptAtom where
   | bird
   | penguin
   | flyer
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.NARS.Logic.Inheritance.Examples.ConceptAtom
 
 inductive Creature where
   | tweety
   | pingu
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.NARS.Logic.Inheritance.Examples.Creature
 
 inductive Feature where
   | winged
   | aquatic
   | flies
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.NARS.Logic.Inheritance.Examples.Feature
 
 def ontologyFrame : Frame ConceptAtom Creature Feature where
   atomExtension

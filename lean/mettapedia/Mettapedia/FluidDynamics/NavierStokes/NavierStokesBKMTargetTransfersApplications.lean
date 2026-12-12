@@ -1,14 +1,18 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesConstant
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesAffineShear
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesHeatShear
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesEnvelopeOperations
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroWitness
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesConstant
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesAffineShear
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesHeatShear
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesEnvelopeOperations
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroWitness
 
 /-!
 # BKM Target Transfer Applications
 
 This module contains application, monotonicity, and zero-witness baseline lemmas for BKM continuation clauses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

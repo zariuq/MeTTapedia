@@ -1,7 +1,9 @@
-import Mathlib.Probability.Independence.InfinitePi
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathFrechet
-import Mettapedia.ProbabilityTheory.Common.FrechetBounds
-import Mettapedia.PLN.Bridges.Languages.ProbLog.Infinite
+module
+
+public import Mathlib.Probability.Independence.InfinitePi
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathFrechet
+public import Mettapedia.ProbabilityTheory.Common.FrechetBounds
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.Infinite
 
 /-!
 # Multi-path dependency interiors
@@ -10,6 +12,8 @@ This module proves the two-path dependency parameterization inside the
 multi-path Frechet union envelope and a source-overlap model that computes the
 parameter from shared independent Bernoulli sources.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathDependency
 

@@ -1,6 +1,10 @@
-import Mettapedia.Computability.PNP.V13RealRungOneAdaptiveRows
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+module
+
+public import Mettapedia.Computability.PNP.V13RealRungOneAdaptiveRows
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+
+@[expose] public section
 
 /-!
 # PNP v13 real rung one: q-row bound assembly
@@ -457,7 +461,7 @@ private theorem causalBranch_eq_of_transcript
   rw [selected]
   exact same
 
-private theorem causalBranchRows_eq_of_transcript
+theorem causalBranchRows_eq_of_transcript
     {m q : Nat} (observer : V13RealLinearCausalRowObserver m q)
     (before after : V13RealLinearAdaptiveQRowWorld m (V13F2LinearEquiv m))
     (rows : Finset (Fin m))
@@ -14457,3 +14461,5 @@ theorem v13RealLinear_qrow_epsilon_nonnegative (q m : Nat) :
   positivity
 
 end Mettapedia.Computability.PNP
+
+end

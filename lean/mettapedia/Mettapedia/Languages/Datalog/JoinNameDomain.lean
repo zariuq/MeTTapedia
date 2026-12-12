@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Datalog.Join
+module
+
+public import Mettapedia.Languages.Datalog.Join
 
 /-! Positive matching binds only variables authored in the matched atoms.
 Starting from an empty environment yields exactly source-declared names. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

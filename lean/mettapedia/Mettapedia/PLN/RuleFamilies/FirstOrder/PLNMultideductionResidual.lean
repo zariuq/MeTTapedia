@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInclusionExclusionIdentifiability
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInclusionExclusionIdentifiability
 
 /-!
 # Multideduction Residual Decomposition (Chapter 9 Positive Core)
@@ -11,6 +13,8 @@ an explicit residual decomposition:
 - exact union decomposition in `ℤ`,
 - assumption-indexed agreement endpoint for corrected estimators.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultideductionResidual
 

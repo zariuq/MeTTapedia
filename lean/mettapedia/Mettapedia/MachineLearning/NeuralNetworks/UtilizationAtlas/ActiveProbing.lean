@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.DiagnosticIdentifiability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.DiagnosticIdentifiability
 
 /-!
 # Decision-relevant active probing
@@ -17,6 +19,9 @@ suites suffice for recommendations: routed-workspace evidence may be supplied
 by either the commutator or Lyapunov intervention.  Probe completeness is not
 claimed; only decision sufficiency for the declared finite regime family is.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 

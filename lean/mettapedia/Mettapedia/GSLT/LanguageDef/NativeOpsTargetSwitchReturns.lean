@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsInstructionComposition
-import Mettapedia.GSLT.LanguageDef.NativeOpsTemporaryFrames
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsInstructionComposition
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTemporaryFrames
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarObservation
 
 /-!
 # Exact native execution of constant-return switch arms
@@ -9,6 +11,8 @@ These laws execute the existing target relation. A selected arm declares a
 private word and returns it; closing the arm discards that temporary while
 retaining the selector, all caller locals and the complete runtime state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-!
 # Answer demand on admitted firings
@@ -12,6 +14,8 @@ in the schedule come from the underlying step.
 This is an answer quota. Work, output-free effects and scheduling
 fairness have their own contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

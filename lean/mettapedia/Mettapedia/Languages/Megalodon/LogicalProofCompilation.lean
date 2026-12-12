@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.HOLTermEncoding
-import Mettapedia.Languages.Megalodon.ImpredicativeLogicalProofs
+module
+
+public import Mettapedia.Languages.Megalodon.HOLTermEncoding
+public import Mettapedia.Languages.Megalodon.ImpredicativeLogicalProofs
 
 /-!
 # Retained logical HOL proofs compiled to Mathdata proof terms
@@ -10,6 +12,8 @@ formulas. Equality proof rules have a separate compiler boundary; they are
 not silently admitted as known propositions here. Output is proof data for
 the existing checker, with its explicit environment and conversion budget.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

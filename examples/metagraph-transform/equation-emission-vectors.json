@@ -1,0 +1,767 @@
+{
+  "format": "metta-equation-emission/1",
+  "conventions": {
+    "indexBase": 0,
+    "port": "Success immediately after the original structural head match, before executing the body. Projected controls are not complete EquationWork records.",
+    "identity": "A citation is (origin owner and entry view, occurrence in that view), not the raw AtomId. Lookup instance, emission ordinal, fresh frame and addressed destination are separate. Guest declaration labels denote installation events, not numeric positions in &self.",
+    "scope": "$caller is public. Repeated private labels in an expected body denote the same variable; different private labels under one lookup are distinct. Compare up to one caller-fixing bijection across the observed word.",
+    "observers": "recorded-word compares the exact original path; complete-bag checks every visible occurrence for the admitted positive structural profile. A body-schedule verdict does not replace the lookup verdict.",
+    "nativeVisitor": "visits below are candidate-plan callbacks, including callbacks that decline before matching. They are not emissions. A normal return count alone cannot certify closure.",
+    "stopAfter": "null means visit to end; a positive integer requests stop after that delivery. A guest that never starts a lookup has no lookup event, not an exhausted zero-answer call."
+  },
+  "terminalFields": {
+    "lookup": ["owner", "lookupTicket", "entryView", "query", "callerInterface", "address", "matcherProfile", "matcherBudget"],
+    "emission": [
+      "lookupTicket",
+      "ordinal",
+      "entryOccurrence",
+      "declarationRankWhenObservable",
+      "originalFrame",
+      "instantiatedBody",
+      "projectedCallerBindings"
+    ],
+    "end": ["lookupTicket", "emittedCount", "reason", "candidateCoverage"],
+    "reasons": ["producer-exhausted", "visitor-stop", "interrupted", "declined"],
+    "coverage": "Use a verified enumeration guarantee for this entry/index/query, with the omission licence and its scope (profile, key and budget), or an equivalent independent coverage check. It may be attached once to a route, not narrated per skipped atom. Without evidence return not-covered. Never infer exhaustion from number of answers, even if stop followed the last success.",
+    "candidateCoverage": {
+      "owner": "The entry view includes the participating spaces/module imports; a rank is local to its captured member, not the current space.",
+      "attempts": "Separate candidates proposed by a planner, heads actually checked, and successes delivered. A planner veto is an omission, not a miss from the matcher.",
+      "partialBlock": "If a cut occurs inside a candidate, record its original occurrence and how many successes were actually delivered there. Between candidates retain the verified prefix and the termination cause.",
+      "licence": "An identifier selects a verified exclusion method for this query, index snapshot, equality profile and matcher budget. The string alone proves nothing. Full enumeration with no omissions needs no pruning licence.",
+      "scope": "Passive read-only HE heads here. An unresolved comparison, capacity failure, stale index or suppressed unlicensed candidate cannot close a frontier.",
+      "licenceIds": {
+        "non-equation/v1": "The original atom is not an ordinary (= lhs rhs) declaration.",
+        "he-flat-posting/v1": "Different usable keys for the captured passive symbolic query and flat pattern at the recorded matcher depth (HE.IndexedEquationFrontier.omission_sound).",
+        "null": "No verified exclusion; not covered, even after normal return."
+      }
+    }
+  },
+  "programs": [
+    {
+      "id": "equal-replacement",
+      "source": [
+        "(= (emission-only) retained)",
+        "!(emission-only)",
+        "!(remove-atom &self (= (emission-only) retained))",
+        "!(add-atom &self (= (emission-only) retained))",
+        "!(emission-only)"
+      ],
+      "origins": {"original": {"createdAtForm": 0}, "replacement": {"createdAtForm": 3}},
+      "lookups": [
+        {
+          "ticket": "before",
+          "atForm": 1,
+          "query": "(emission-only)",
+          "expect": [{"ordinal": 0, "origin": "original", "body": "retained"}],
+          "comparison": "exact-original-emission",
+          "expectedPort": "original-success-before-body",
+          "expectedEnd": {"reason": "producer-exhausted", "scope": "complete for the fixture's passive head declarations"},
+          "bodyVerdict": {"status": "agree", "observer": "returned ground value"}
+        },
+        {
+          "ticket": "after",
+          "atForm": 4,
+          "query": "(emission-only)",
+          "expect": [{"ordinal": 0, "origin": "replacement", "body": "retained"}],
+          "comparison": "exact-original-emission",
+          "expectedPort": "original-success-before-body",
+          "expectedEnd": {"reason": "producer-exhausted", "scope": "complete for the fixture's passive head declarations"},
+          "bodyVerdict": {"status": "agree", "observer": "returned ground value"}
+        }
+      ],
+      "bodyComparison": "pure",
+      "publicStdout": {
+        "cettaHE": ["[retained]", "[()]", "[()]", "[retained]"],
+        "cettaHECompat": ["[retained]", "[()]", "[()]", "[retained]"],
+        "localRustHE": ["[retained]", "[()]", "[()]", "[retained]"]
+      },
+      "measuredBy": "Guest stdout plus retained-source fixture. The public output alone cannot authenticate a citation."
+    },
+    {
+      "id": "duplicate-privates",
+      "source": [
+        "(= (retry-origin-f $x fixed) (saved $v $v))",
+        "(= (retry-origin-f $x fixed) (saved $v $v))",
+        "!(let ((saved $p $pp) (saved $q $qq)) (collapse (retry-origin-f wanted $caller)) (sharing (== $p $pp) (== $q $qq) (== $p $q)))"
+      ],
+      "origins": {"left": {"createdAtForm": 0}, "right": {"createdAtForm": 1}},
+      "lookups": [
+        {
+          "ticket": "duplicates",
+          "atForm": 2,
+          "query": "(retry-origin-f wanted $caller)",
+          "expect": [
+            {"ordinal": 0, "origin": "left", "body": "(saved $p $p)", "callerBindings": {"caller": "fixed"}},
+            {"ordinal": 1, "origin": "right", "body": "(saved $q $q)", "callerBindings": {"caller": "fixed"}}
+          ],
+          "comparison": "exact-original-emission",
+          "expectedPort": "original-success-before-body",
+          "expectedEnd": {"reason": "producer-exhausted", "scope": "complete for the fixture's passive head declarations"},
+          "bodyVerdict": {
+            "status": "not-covered",
+            "observer": "cross-engine guest sharing after collapse",
+            "reason": "private identity partition differs"
+          }
+        }
+      ],
+      "bodyComparison": "cross-engine-not-covered: observed post-collapse variable sharing differs",
+      "publicStdout": {
+        "cettaHE": ["[(sharing True True False)]"],
+        "cettaHECompat": ["[(sharing True True False)]"],
+        "localRustHE": ["[(sharing True True True)]"]
+      },
+      "measuredBy": "CeTTa per-candidate expected word, qualified by native private-identity probe. Rust measurement here is only the public sharing test, not a Rust emission port."
+    },
+    {
+      "id": "blind-writers",
+      "source": [
+        "!(bind! &cell (new-state blank))",
+        "(= (write-choice) (let $u (change-state! &cell first) done))",
+        "(= (write-choice) (let $u (change-state! &cell last) done))",
+        "!(collapse (write-choice))",
+        "!(get-state &cell)",
+        "!(bind! &left (new-state blank))",
+        "!(bind! &right (new-state blank))",
+        "(= (write-apart) (let $u (change-state! &left first) done))",
+        "(= (write-apart) (let $u (change-state! &right last) done))",
+        "!(collapse (write-apart))",
+        "!(get-state &left)",
+        "!(get-state &right)"
+      ],
+      "origins": {
+        "sharedFirst": {"createdAtForm": 1},
+        "sharedLast": {"createdAtForm": 2},
+        "apartLeft": {"createdAtForm": 7},
+        "apartRight": {"createdAtForm": 8}
+      },
+      "lookups": [
+        {
+          "ticket": "shared",
+          "atForm": 3,
+          "query": "(write-choice)",
+          "expect": [
+            {"ordinal": 0, "origin": "sharedFirst", "body": "(let $p (change-state! &cell first) done)"},
+            {"ordinal": 1, "origin": "sharedLast", "body": "(let $q (change-state! &cell last) done)"}
+          ],
+          "comparison": "exact-original-emission",
+          "expectedPort": "original-success-before-body",
+          "expectedEnd": {"reason": "producer-exhausted", "scope": "complete for the fixture's passive head declarations"},
+          "bodyVerdict": {
+            "status": "not-covered",
+            "observer": "cross-engine whole execution",
+            "reason": "sibling effect interference"
+          }
+        },
+        {
+          "ticket": "apart",
+          "atForm": 9,
+          "query": "(write-apart)",
+          "expect": [
+            {"ordinal": 0, "origin": "apartLeft", "body": "(let $p (change-state! &left first) done)"},
+            {"ordinal": 1, "origin": "apartRight", "body": "(let $q (change-state! &right last) done)"}
+          ],
+          "comparison": "exact-original-emission",
+          "expectedPort": "original-success-before-body",
+          "expectedEnd": {"reason": "producer-exhausted", "scope": "complete for the fixture's passive head declarations"},
+          "bodyVerdict": {
+            "status": "agree",
+            "observer": "final private cell contents and returned word",
+            "reason": "separate cells; chronological effects not compared"
+          }
+        }
+      ],
+      "bodyComparison": {
+        "shared": "not-covered: sibling writes conflict; retain exact original effects",
+        "apart": "final-store-equal; not equality of chronological effect traces"
+      },
+      "publicStdout": {
+        "cettaHE": ["[()]", "[(done done)]", "[last]", "[()]", "[()]", "[(done done)]", "[first]", "[last]"],
+        "cettaHECompat": ["[()]", "[(done done)]", "[last]", "[()]", "[()]", "[(done done)]", "[first]", "[last]"],
+        "localRustHE": ["[()]", "[(done done)]", "[first]", "[()]", "[()]", "[(done done)]", "[first]", "[last]"]
+      },
+      "measuredBy": "Expected original declaration offers plus exact guest stdout on each engine."
+    },
+    {
+      "id": "sibling-effects",
+      "source": [
+        "!(bind! &marks (new-space))",
+        "(= (choose) (let $u (add-atom &marks (mark)) wrote))",
+        "(= (choose) (match &marks (mark) saw))",
+        "!(collapse (choose))",
+        "!(collapse (match &marks (mark) present))",
+        "!(remove-atom &marks (mark))",
+        "(= (reverse-choice) (match &marks (mark) saw))",
+        "(= (reverse-choice) (let $u (add-atom &marks (mark)) wrote))",
+        "!(collapse (reverse-choice))",
+        "!(collapse (match &marks (mark) present))"
+      ],
+      "origins": {
+        "write": {"createdAtForm": 1},
+        "read": {"createdAtForm": 2},
+        "readFirst": {"createdAtForm": 6},
+        "writeLast": {"createdAtForm": 7}
+      },
+      "lookups": [
+        {
+          "ticket": "forward",
+          "atForm": 3,
+          "query": "(choose)",
+          "expect": [
+            {"ordinal": 0, "origin": "write", "body": "(let $p (add-atom &marks (mark)) wrote)"},
+            {"ordinal": 1, "origin": "read", "body": "(match &marks (mark) saw)"}
+          ],
+          "comparison": "exact-original-emission",
+          "expectedPort": "original-success-before-body",
+          "expectedEnd": {"reason": "producer-exhausted", "scope": "complete for the fixture's passive head declarations"},
+          "bodyVerdict": {
+            "status": "not-covered",
+            "observer": "cross-engine whole execution",
+            "reason": "sibling effect interference"
+          }
+        },
+        {
+          "ticket": "reverse",
+          "atForm": 8,
+          "query": "(reverse-choice)",
+          "expect": [
+            {"ordinal": 0, "origin": "readFirst", "body": "(match &marks (mark) saw)"},
+            {"ordinal": 1, "origin": "writeLast", "body": "(let $q (add-atom &marks (mark)) wrote)"}
+          ],
+          "comparison": "exact-original-emission",
+          "expectedPort": "original-success-before-body",
+          "expectedEnd": {"reason": "producer-exhausted", "scope": "complete for the fixture's passive head declarations"},
+          "bodyVerdict": {
+            "status": "not-covered",
+            "observer": "cross-engine whole execution",
+            "reason": "sibling effect interference"
+          }
+        }
+      ],
+      "bodyComparison": "not-covered: dependent sibling scheduling; head offers are not successful bodies",
+      "publicStdout": {
+        "cettaHE": ["[()]", "[(wrote saw)]", "[(present)]", "[()]", "[(wrote)]", "[(present)]"],
+        "cettaHECompat": ["[()]", "[(wrote saw)]", "[(present)]", "[()]", "[(wrote)]", "[(present)]"],
+        "localRustHE": ["[()]", "[(wrote)]", "[(present)]", "[()]", "[(saw wrote)]", "[(present)]"]
+      },
+      "measuredBy": "Both runs end with one mark. The body of a correctly offered equation can have zero answers."
+    }
+  ],
+  "visitorLookups": [
+    {
+      "id": "named-and-wildcard",
+      "owner": "local-bag",
+      "lookup": "named-and-wildcard",
+      "entryAtoms": ["metadata", "(= ($h wanted end) 1)", "(= (visit-pick wanted end) 2)", "(= (visit-pick other end) 3)"],
+      "query": "(visit-pick wanted end)",
+      "operation": {"stopAfter": null, "denyCandidate": null},
+      "expected": {
+        "visits": [2, 3, 1],
+        "word": [{"ordinal": 0, "sourceRank": 2, "body": "2"}, {"ordinal": 1, "sourceRank": 1, "body": "1"}],
+        "terminal": "producer-exhausted",
+        "coverage": "complete-bag",
+        "canonicalOrder": [1, 2],
+        "endReceipt": {
+          "lookup": "named-and-wildcard",
+          "reason": "producer-exhausted",
+          "emittedCount": 2,
+          "checkedRanks": [2, 3, 1],
+          "lastBlock": null,
+          "omissions": [{"rank": 0, "licence": "non-equation/v1"}],
+          "coverageScope": {"member": "local-bag", "view": "original-entry", "profile": "passive-he-structural", "matcherDepth": 32},
+          "verdict": "complete-bag"
+        }
+      }
+    },
+    {
+      "id": "stop-first",
+      "owner": "local-bag",
+      "lookup": "stop-first",
+      "entryAtoms": ["metadata", "(= ($h wanted end) 1)", "(= (visit-pick wanted end) 2)", "(= (visit-pick other end) 3)"],
+      "query": "(visit-pick wanted end)",
+      "operation": {"stopAfter": 1, "denyCandidate": null},
+      "expected": {
+        "visits": [2],
+        "word": [{"ordinal": 0, "sourceRank": 2, "body": "2"}],
+        "terminal": "visitor-stop",
+        "coverage": "prefix-only",
+        "canonicalOrder": [1, 2],
+        "endReceipt": {
+          "lookup": "stop-first",
+          "reason": "visitor-stop",
+          "emittedCount": 1,
+          "checkedRanks": [],
+          "lastBlock": {"rank": 2, "count": 1},
+          "omissions": [],
+          "coverageScope": {"member": "local-bag", "view": "original-entry", "profile": "passive-he-structural", "matcherDepth": 32},
+          "verdict": "prefix-only"
+        }
+      }
+    },
+    {
+      "id": "stop-on-last",
+      "owner": "local-bag",
+      "lookup": "stop-on-last",
+      "entryAtoms": ["metadata", "(= ($h wanted end) 1)", "(= (visit-pick wanted end) 2)", "(= (visit-pick other end) 3)"],
+      "query": "(visit-pick wanted end)",
+      "operation": {"stopAfter": 2, "denyCandidate": null},
+      "expected": {
+        "visits": [2, 3, 1],
+        "word": [{"ordinal": 0, "sourceRank": 2, "body": "2"}, {"ordinal": 1, "sourceRank": 1, "body": "1"}],
+        "terminal": "visitor-stop",
+        "coverage": "prefix-only",
+        "canonicalOrder": [1, 2],
+        "endReceipt": {
+          "lookup": "stop-on-last",
+          "reason": "visitor-stop",
+          "emittedCount": 2,
+          "checkedRanks": [2, 3],
+          "lastBlock": {"rank": 1, "count": 1},
+          "omissions": [],
+          "coverageScope": {"member": "local-bag", "view": "original-entry", "profile": "passive-he-structural", "matcherDepth": 32},
+          "verdict": "prefix-only"
+        }
+      }
+    },
+    {
+      "id": "complete-empty",
+      "owner": "local-bag",
+      "lookup": "complete-empty",
+      "entryAtoms": ["metadata", "(= (visit-pick other end) 1)", "(= (visit-pick other end) 2)", "(= (visit-pick other end) 3)"],
+      "query": "(visit-pick wanted end)",
+      "operation": {"stopAfter": null, "denyCandidate": null},
+      "expected": {
+        "visits": [1, 2, 3],
+        "word": [],
+        "terminal": "producer-exhausted",
+        "coverage": "complete-bag",
+        "canonicalOrder": [],
+        "endReceipt": {
+          "lookup": "complete-empty",
+          "reason": "producer-exhausted",
+          "emittedCount": 0,
+          "checkedRanks": [1, 2, 3],
+          "lastBlock": null,
+          "omissions": [{"rank": 0, "licence": "non-equation/v1"}],
+          "coverageScope": {"member": "local-bag", "view": "original-entry", "profile": "passive-he-structural", "matcherDepth": 32},
+          "verdict": "complete-bag"
+        }
+      }
+    },
+    {
+      "id": "unlicensed-omission",
+      "owner": "local-bag",
+      "lookup": "unlicensed-omission",
+      "entryAtoms": ["metadata", "(= (visit-pick other end) 1)", "(= (visit-pick wanted end) 2)", "(= (visit-pick other end) 3)"],
+      "query": "(visit-pick wanted end)",
+      "operation": {"stopAfter": null, "denyCandidate": 2},
+      "expected": {
+        "visits": [1, 2, 3],
+        "word": [],
+        "terminal": "producer-exhausted",
+        "coverage": "not-covered",
+        "canonicalOrder": [2],
+        "endReceipt": {
+          "lookup": "unlicensed-omission",
+          "reason": "producer-exhausted",
+          "emittedCount": 0,
+          "checkedRanks": [1, 3],
+          "lastBlock": null,
+          "omissions": [{"rank": 0, "licence": "non-equation/v1"}, {"rank": 2, "licence": null}],
+          "coverageScope": {"member": "local-bag", "view": "original-entry", "profile": "passive-he-structural", "matcherDepth": 32},
+          "verdict": "not-covered"
+        }
+      }
+    },
+    {
+      "id": "mixed-large",
+      "owner": "local-bag",
+      "lookup": "mixed-large",
+      "entryAtoms": [
+        "(= ($h wanted end) 0)",
+        "(= (visit-pick $x end) 1)",
+        "(= (visit-pick other end) 2)",
+        "(= (visit-pick wanted end) 3)",
+        "(= (visit-pick wanted end) 4)",
+        "(= (visit-pick other end) 5)",
+        "(= (visit-pick $x end) 6)",
+        "(= (visit-pick $x end) 7)",
+        "(= (visit-pick other end) 8)",
+        "(= (visit-pick wanted end) 9)",
+        "(= (visit-pick other end) 10)",
+        "(= ($h wanted end) 11)",
+        "(= (visit-pick $x end) 12)"
+      ],
+      "query": "(visit-pick wanted end)",
+      "operation": {"stopAfter": null, "denyCandidate": null},
+      "expected": {
+        "visits": [3, 4, 9, 1, 6, 7, 12, 0, 11],
+        "word": [
+          {"ordinal": 0, "sourceRank": 3, "body": "3"},
+          {"ordinal": 1, "sourceRank": 4, "body": "4"},
+          {"ordinal": 2, "sourceRank": 9, "body": "9"},
+          {"ordinal": 3, "sourceRank": 1, "body": "1"},
+          {"ordinal": 4, "sourceRank": 6, "body": "6"},
+          {"ordinal": 5, "sourceRank": 7, "body": "7"},
+          {"ordinal": 6, "sourceRank": 12, "body": "12"},
+          {"ordinal": 7, "sourceRank": 0, "body": "0"},
+          {"ordinal": 8, "sourceRank": 11, "body": "11"}
+        ],
+        "terminal": "producer-exhausted",
+        "coverage": "complete-bag",
+        "canonicalOrder": [0, 1, 3, 4, 6, 7, 9, 11, 12],
+        "endReceipt": {
+          "lookup": "mixed-large",
+          "reason": "producer-exhausted",
+          "emittedCount": 9,
+          "checkedRanks": [3, 4, 9, 1, 6, 7, 12, 0, 11],
+          "lastBlock": null,
+          "omissions": [
+            {"rank": 2, "licence": "he-flat-posting/v1"},
+            {"rank": 5, "licence": "he-flat-posting/v1"},
+            {"rank": 8, "licence": "he-flat-posting/v1"},
+            {"rank": 10, "licence": "he-flat-posting/v1"}
+          ],
+          "coverageScope": {"member": "local-bag", "view": "original-entry", "profile": "passive-he-structural", "matcherDepth": 32},
+          "verdict": "complete-bag"
+        }
+      }
+    }
+  ],
+  "retainedLookups": [
+    {
+      "id": "pending-equal-source",
+      "entryAtoms": [
+        "fixed",
+        "(= (retry-origin-f fixed fixed) fixed)",
+        "(= (retry-origin-f $x fixed) (saved $v $v))",
+        "saved",
+        "(= (retry-origin-f $x fixed) (saved $v $v))"
+      ],
+      "query": "(retry-origin-f wanted $caller)",
+      "originalWord": [
+        {"ordinal": 0, "rank": 2, "instance": "A", "body": "(saved $a $a)", "caller": "fixed"},
+        {"ordinal": 1, "rank": 4, "instance": "B", "body": "(saved $b $b)", "caller": "fixed"}
+      ],
+      "actions": [
+        {"op": "open-lookup", "lookup": "original", "cursor": "base"},
+        {"op": "advance-cursor", "cursor": "base", "ordinal": 0, "expectOrigin": "A"},
+        {"op": "clone-cursor", "cursor": "base", "clone": "pending"},
+        {"op": "release-cursor", "cursor": "base"},
+        {"op": "erase-at", "rank": 4, "expectOrigin": "B"},
+        {"op": "append", "origin": "different", "atom": "(= (retry-origin-f $x fixed) new-result)"},
+        {"op": "erase-at", "rank": 4, "expectOrigin": "different"},
+        {"op": "append", "origin": "C", "atom": "(= (retry-origin-f $x fixed) (saved $v $v))"},
+        {"op": "advance-cursor", "cursor": "pending", "ordinal": 1, "expectOrigin": "B"},
+        {"op": "release-cursor", "cursor": "pending"},
+        {"op": "open-lookup", "lookup": "new", "cursor": "new-reader"}
+      ],
+      "expect": {
+        "oldTicketAndLiveOrdinal": "insufficient",
+        "revisionQualifiedId": "declines",
+        "retainedClone": "original B",
+        "ownedOffer": "original B",
+        "freshWord": [
+          {"ordinal": 0, "rank": 2, "source": "surviving original occurrence A", "body": "(saved $c $c)"},
+          {"ordinal": 1, "rank": 4, "source": "new occurrence C", "body": "(saved $d $d)"}
+        ],
+        "distinctPrivates": ["a", "b", "c", "d"],
+        "liveGuestContainsRemovedOccurrence": false
+      },
+      "sourceLabels": ["inert", "miss", "A", "meta", "B"],
+      "freshOrigins": ["A", "C"],
+      "freshPrivates": ["$c", "$d"]
+    }
+  ],
+  "adversarial": [
+    {
+      "from": "named-and-wildcard",
+      "change": "sort-emissions-by-source-rank",
+      "expected": "mismatch-original-word",
+      "mutation": {"target": "original-visit-word", "setRanks": [1, 2]}
+    },
+    {
+      "from": "stop-first",
+      "change": "report-exhaustion-from-count",
+      "expected": "not-covered",
+      "mutation": {"target": "original-terminal", "setReason": "producer-exhausted"}
+    },
+    {
+      "from": "stop-on-last",
+      "change": "report-exhaustion-from-count",
+      "expected": "not-covered",
+      "mutation": {"target": "original-terminal", "setReason": "producer-exhausted"}
+    },
+    {
+      "from": "unlicensed-omission",
+      "change": "certify-empty-from-return-count",
+      "expected": "not-covered",
+      "mutation": {"target": "coverage", "setCoverage": "complete-bag"}
+    },
+    {
+      "from": "duplicate-privates",
+      "change": "merge-private-groups",
+      "expected": "mismatch-cetta-emission",
+      "mutation": {"target": "proposed-offer", "lookup": "duplicates", "ordinal": 1, "setBody": "(saved $p $p)"}
+    },
+    {
+      "from": "pending-equal-source",
+      "change": "substitute-new-occurrence-at-same-rank",
+      "expected": "mismatch-origin",
+      "mutation": {"target": "retained-cursor", "cursor": "pending", "ordinal": 1, "setOrigin": "C"}
+    },
+    {
+      "from": "blind-writers",
+      "change": "conclude-same-effects-from-return-word",
+      "expected": "not-covered",
+      "mutation": {"target": "body-verdict", "lookup": "shared", "setStatus": "agree"}
+    },
+    {
+      "from": "sibling-effects",
+      "change": "execute-bodies-to-reconstruct-original-lookup",
+      "expected": "not-covered",
+      "mutation": {"target": "body-verdict", "lookup": "forward", "setStatus": "agree"}
+    },
+    {
+      "from": "member-local-ranks",
+      "change": "substitute-retired-import",
+      "expected": "mismatch-origin",
+      "mutation": {"target": "member-word", "lookup": "modules-1", "ordinal": 4, "setMember": "second"}
+    }
+  ],
+  "coverageControls": [
+    {
+      "id": "repeated-genuine-miss",
+      "base": "named-and-wildcard",
+      "checked": [2, 3, 3, 1],
+      "end": "producer-exhausted",
+      "matcherDepth": 32,
+      "want": "complete-bag",
+      "ranks": [2, 1],
+      "observer": "ranked-bag"
+    },
+    {
+      "id": "repeated-real-hit",
+      "base": "named-and-wildcard",
+      "checked": [2, 2, 1],
+      "end": "producer-exhausted",
+      "matcherDepth": 32,
+      "want": "not-covered",
+      "ranks": [],
+      "observer": "ranked-bag"
+    },
+    {
+      "id": "out-of-range",
+      "base": "named-and-wildcard",
+      "checked": [2, 88],
+      "end": "producer-exhausted",
+      "matcherDepth": 32,
+      "want": "not-covered",
+      "ranks": [],
+      "observer": "ranked-bag"
+    },
+    {
+      "id": "empty-prefix-interrupt",
+      "base": "named-and-wildcard",
+      "checked": [],
+      "end": "interrupted",
+      "matcherDepth": 32,
+      "want": "prefix-only",
+      "ranks": [],
+      "observer": "ranked-bag"
+    },
+    {
+      "id": "after-success-before-decline",
+      "base": "named-and-wildcard",
+      "checked": [2],
+      "end": "declined",
+      "matcherDepth": 32,
+      "want": "prefix-only",
+      "ranks": [2],
+      "observer": "ranked-bag"
+    },
+    {
+      "id": "stop-before-emission",
+      "base": "named-and-wildcard",
+      "checked": [],
+      "end": "visitor-stop",
+      "matcherDepth": 32,
+      "want": "not-covered",
+      "ranks": [],
+      "observer": "ranked-bag"
+    },
+    {
+      "id": "stop-invalid-count",
+      "base": "named-and-wildcard",
+      "checked": [],
+      "end": "visitor-stop",
+      "last": {"rank": 2, "count": 2},
+      "matcherDepth": 32,
+      "want": "not-covered",
+      "ranks": [],
+      "observer": "ranked-bag"
+    },
+    {
+      "id": "omitted-flat-miss-covered",
+      "base": "complete-empty",
+      "checked": [],
+      "end": "producer-exhausted",
+      "matcherDepth": 5,
+      "want": "complete-bag",
+      "ranks": [],
+      "observer": "ranked-bag"
+    },
+    {
+      "id": "omitted-flat-miss-budget-too-small",
+      "base": "complete-empty",
+      "checked": [],
+      "end": "producer-exhausted",
+      "matcherDepth": 4,
+      "want": "not-covered",
+      "ranks": [],
+      "observer": "ranked-bag"
+    },
+    {
+      "id": "unvisited-real-match",
+      "base": "named-and-wildcard",
+      "checked": [2],
+      "end": "producer-exhausted",
+      "matcherDepth": 32,
+      "want": "not-covered",
+      "ranks": [],
+      "observer": "ranked-bag"
+    },
+    {
+      "id": "decl-order",
+      "base": "named-and-wildcard",
+      "checked": [1, 2],
+      "end": "producer-exhausted",
+      "matcherDepth": 32,
+      "want": "complete-declaration-order",
+      "ranks": [1, 2],
+      "observer": "declaration-word"
+    },
+    {
+      "id": "right-bag-different-declaration-word",
+      "base": "named-and-wildcard",
+      "checked": [2, 1],
+      "end": "producer-exhausted",
+      "matcherDepth": 32,
+      "observer": "declaration-word",
+      "want": "different-declaration-order",
+      "ranks": [2, 1]
+    }
+  ],
+  "hygieneControls": [
+    {
+      "id": "identical-raw-vars",
+      "source": [
+        "(= (gate $x) (v $u $u))",
+        "(= (gate $x) (v $u $u))",
+        "!(let ((v $a $b) (v $c $d)) (collapse (gate ok)) (same (== $a $b) (== $c $d) (== $a $c)))"
+      ],
+      "purpose": "same name in two original schemas",
+      "publicStdout": {
+        "cettaHE": ["[(same True True False)]"],
+        "cettaHECompat": ["[(same True True False)]"],
+        "localRustHE": ["[(same True True True)]"]
+      }
+    },
+    {
+      "id": "distinct-raw-vars",
+      "source": [
+        "(= (gate $x) (v $u $u))",
+        "(= (gate $x) (v $s $s))",
+        "!(let ((v $a $b) (v $c $d)) (collapse (gate ok)) (same (== $a $b) (== $c $d) (== $a $c)))"
+      ],
+      "purpose": "only the second schema's local spelling changes",
+      "publicStdout": {
+        "cettaHE": ["[(same True True False)]"],
+        "cettaHECompat": ["[(same True True False)]"],
+        "localRustHE": ["[(same True True False)]"]
+      }
+    },
+    {
+      "id": "two-independent",
+      "source": [
+        "(= (gate $x) (v $u $u))",
+        "!(let (v $a $b) (gate ok) (let (v $c $d) (gate ok) (same (== $a $b) (== $c $d) (== $a $c))))"
+      ],
+      "purpose": "two separate lookups",
+      "publicStdout": {
+        "cettaHE": ["[(same True True False)]"],
+        "cettaHECompat": ["[(same True True False)]"],
+        "localRustHE": ["[(same True True False)]"]
+      }
+    },
+    {
+      "id": "bind-first",
+      "source": [
+        "(= (gate $x) (v $u $u))",
+        "(= (gate $x) (v $u $u))",
+        "!(let ((v alpha $b) (v $c $d)) (collapse (gate ok)) (same (== $b alpha) (== $c alpha)))"
+      ],
+      "purpose": "unification with alpha, not display",
+      "publicStdout": {
+        "cettaHE": ["[(same True False)]"],
+        "cettaHECompat": ["[(same True False)]"],
+        "localRustHE": ["[(same True True)]"]
+      }
+    },
+    {
+      "id": "public-sharing",
+      "source": [
+        "(= (gate $x) (v $x $u))",
+        "(= (gate $x) (v $x $u))",
+        "!(let ((v $a $p) (v $c $q)) (collapse (gate $caller))",
+        "    (same (== $a $c) (== $p $q) (== $a $p)))"
+      ],
+      "purpose": "shared caller must not be renamed apart",
+      "publicStdout": {
+        "cettaHE": ["[(same True False False)]"],
+        "cettaHECompat": ["[(same True False False)]"],
+        "localRustHE": ["[(same True True False)]"]
+      }
+    }
+  ],
+  "memberLookup": {
+    "id": "member-local-ranks",
+    "query": "(member-pick k)",
+    "members": {
+      "self": ["(= (member-pick k) 1)", "(= (member-pick k) 10)"],
+      "first": ["(= (member-pick k) 1)", "(= (member-pick k) 11)"],
+      "second": ["(= (member-pick k) 1)", "(= (member-pick k) 12)"],
+      "replacement": ["(= (member-pick k) 1)", "(= (member-pick k) 12)"]
+    },
+    "change": {"op": "replace-import", "retire": "second", "install": "replacement", "reusedAddress": true},
+    "lookups": [
+      {
+        "ticket": "modules-0",
+        "entryMembers": ["self", "first", "second"],
+        "reason": "producer-exhausted",
+        "word": [
+          {"ordinal": 0, "member": "self", "rank": 0, "body": "1"},
+          {"ordinal": 1, "member": "self", "rank": 1, "body": "10"},
+          {"ordinal": 2, "member": "first", "rank": 0, "body": "1"},
+          {"ordinal": 3, "member": "first", "rank": 1, "body": "11"},
+          {"ordinal": 4, "member": "second", "rank": 0, "body": "1"},
+          {"ordinal": 5, "member": "second", "rank": 1, "body": "12"}
+        ]
+      },
+      {
+        "ticket": "modules-1",
+        "entryMembers": ["self", "first", "replacement"],
+        "reason": "producer-exhausted",
+        "word": [
+          {"ordinal": 0, "member": "self", "rank": 0, "body": "1"},
+          {"ordinal": 1, "member": "self", "rank": 1, "body": "10"},
+          {"ordinal": 2, "member": "first", "rank": 0, "body": "1"},
+          {"ordinal": 3, "member": "first", "rank": 1, "body": "11"},
+          {"ordinal": 4, "member": "replacement", "rank": 0, "body": "1"},
+          {"ordinal": 5, "member": "replacement", "rank": 1, "body": "12"}
+        ]
+      }
+    ],
+    "oldTokenMatchesReplacement": false,
+    "observations": "The ordinary visitor checks returned bodies; the revision-qualified equation cursor independently supplies member-local identities. The old token is validated against the new live instance, not dereferenced as a freed object."
+  }
+}

@@ -1,6 +1,13 @@
-import MeTTailCore
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import MeTTailCore
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+meta import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+meta import MeTTailCore
+meta import Mettapedia.OSLF.MeTTaIL.Substitution
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.RewriteIRV2
 
@@ -95,7 +102,7 @@ private def foldRewriteRules
            rootUpdate := rootUpdateHint? rw.left rw.right }]
       foldRewriteRules rest (idx + 1) next
 
-def deriveHeRewriteIRV2? : Except String RewriteIRV2Artifact := do
+@[no_expose] def deriveHeRewriteIRV2? : Except String RewriteIRV2Artifact := do
   let derived ← foldRewriteRules
     Mettapedia.Languages.MeTTa.HE.LanguageDef.mettaHE.rewrites
     0
@@ -156,7 +163,7 @@ def checkHeRewriteIRV2 (outDir : System.FilePath) : IO UInt32 := do
         IO.println s!"he rewrite-ir-v2 draft artifact check failed: {e}"
         pure 2
 
-private def usage : String :=
+def usage : String :=
   String.intercalate "\n"
     [ "he rewrite-ir-v2 draft commands:"
     , "  export <out-dir>"
@@ -166,7 +173,7 @@ private def usage : String :=
     , "  (exports he.rewrite_ir_v2_draft.* as a sidecar, leaving live rewrite_ir untouched)"
     ]
 
-private def defaultOutDir : System.FilePath :=
+def defaultOutDir : System.FilePath :=
   "artifacts/transition"
 
 def runCli (args : List String) : IO UInt32 := do

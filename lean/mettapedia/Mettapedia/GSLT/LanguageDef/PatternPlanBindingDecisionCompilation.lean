@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
 
 /-!
 # Binding-preserving compilation of first-order pattern plans
@@ -15,6 +17,9 @@ the observable ordering of the binding carrier.  Sharing equivalent target
 subtrees is a later semantics-preserving optimization; this file establishes
 the unshared semantic reference first.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

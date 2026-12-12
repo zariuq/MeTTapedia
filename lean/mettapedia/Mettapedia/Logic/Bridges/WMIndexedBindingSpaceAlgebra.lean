@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.WMCalculusIndexedBindingSpace
-import Mettapedia.Languages.MeTTa.HE.SpaceAlgebra
+module
+
+public import Mettapedia.PLN.WorldModel.WMCalculusIndexedBindingSpace
+public import Mettapedia.Languages.MeTTa.HE.SpaceAlgebra
 
 /-!
 # A finite-support matcher backend for the MeTTa space algebra
@@ -11,6 +13,9 @@ counts. Thus the storage API and WM reading share one concrete state carrier
 and one notion of observable multiplicity. Runtime indexing and dialect
 scoping are separate implementation obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

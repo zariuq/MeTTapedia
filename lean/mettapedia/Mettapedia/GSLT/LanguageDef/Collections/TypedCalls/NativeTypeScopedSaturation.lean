@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallRank
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallRank
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
 
 /-!
 # Structural saturation of occurrence-scoped inference
@@ -10,6 +12,9 @@ recursion depth. This includes missing primitive observations: a separately
 bounded subtype closure may remain incomplete at every saturated depth.
 The bound is ghost evidence, not a new native cache key or admission gate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.IntervalClasses
+module
+
+public import Mettapedia.Computability.RegularLanguages.IntervalClasses
 
 /-!
 # State-relative observations of a membership alphabet
@@ -13,6 +15,8 @@ vector. The controls show why omitting either state, literal refinement or
 annotations is unsound. These laws do not certify the native event sweep,
 allocator, hash table, epsilon closure or bounded DFA worklist.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -159,8 +163,8 @@ theorem insert_coherent (edges : List Edge) (cache : Cache) (coherent : Coherent
     exact key_sound edges active otherActive point otherPoint same
   · exact coherent entry old otherActive otherPoint same
 
-private def broad : Edge := ⟨0, 0, 1, 7, [⟨97, 98⟩]⟩
-private def literal : Edge := ⟨1, 0, 2, 7, [⟨97, 97⟩]⟩
+def broad : Edge := ⟨0, 0, 1, 7, [⟨97, 98⟩]⟩
+def literal : Edge := ⟨1, 0, 2, 7, [⟨97, 97⟩]⟩
 
 theorem broad_profile_coalesces : profile [broad] 97 = profile [broad] 98 := by decide
 

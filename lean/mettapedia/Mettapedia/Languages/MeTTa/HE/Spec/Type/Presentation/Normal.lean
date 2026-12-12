@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
 
 /-!
 # Normal finite type substitutions
@@ -10,6 +12,9 @@ one-pass application removes every assigned variable, and the declarative
 `bind` operation preserves normality when its resolved right-hand side passes
 the occurs check.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 

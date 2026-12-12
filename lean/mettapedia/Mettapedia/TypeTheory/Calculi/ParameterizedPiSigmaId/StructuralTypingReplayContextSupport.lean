@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayContextPlan
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayContextPlan
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-! # Least context support of an accepted typing certificate
 
@@ -8,6 +10,8 @@ actual lookups. Agreement on just those slots then characterizes every
 other accepting context. Necessity uses independent variations of raw
 telescope declarations. Full judgment replay also checks context formation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

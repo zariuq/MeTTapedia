@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionPaths
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionPaths
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
 
 /-!
 # Positive paths in flat parallel contexts
@@ -8,6 +10,8 @@ Flattening a nested parallel bag at any position preserves structural
 congruence. A positive reduction path can therefore be spliced into a flat
 parallel context without changing its step count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

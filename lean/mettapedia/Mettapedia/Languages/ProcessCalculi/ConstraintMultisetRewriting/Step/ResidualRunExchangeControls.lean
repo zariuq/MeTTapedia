@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunChecks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulHelper
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoherentSolutionJoin
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CellsHelper
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunChecks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulHelper
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoherentSolutionJoin
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CellsHelper
 
 /-!
 # Native exchange across successive fresh declaration frames
@@ -10,6 +12,8 @@ Two real helper-creating steps exchange with a third helper event. The
 consumer uses the contextual helper model and its proved coherence and
 closing isomorphisms, rather than a first-order or constant-frame instance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

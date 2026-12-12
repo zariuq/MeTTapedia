@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedRuleFrames
-import Mettapedia.GSLT.Core.PositionedRewriteFiringReceipt
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalControlData
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedAdjunctionControls
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateImplication
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedRuleFrames
+public import Mettapedia.GSLT.Core.PositionedRewriteFiringReceipt
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalControlData
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedAdjunctionControls
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateImplication
 
 /-!
 # Numeric firing receipts through the actual quantified completion
@@ -14,6 +16,9 @@ source and target reading. Distinct authored origins give distinct receipts
 despite equal events. A future parameter changes the readout, so a constant
 or dropped-input interpretation cannot satisfy the complete comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
-import Mettapedia.UniversalAI.UniversalPrediction.MarkovDirichletPredictor
+module
+
+public import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
+public import Mettapedia.UniversalAI.UniversalPrediction.MarkovDirichletPredictor
 
 /-!
 # Markov Transition Summaries as WM/PLN Sufficient Statistics
@@ -27,6 +29,8 @@ Negative example:
 * the last state itself is not encoded in the additive carrier, because that
   boundary datum is not additive under multiset union.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalPrediction
 

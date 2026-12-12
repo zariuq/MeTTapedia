@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.CarrierInstances.Recurrent
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.CarrierDecisionPipeline
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.CarrierInstances.Recurrent
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.CarrierDecisionPipeline
 
 /-!
 # Recurrent policy-port semantics
@@ -16,6 +18,8 @@ common `StateCarrier` interface.  A separate source checker pins these stages
 to the concrete Python port.  No floating-point or library-internal GRU
 equivalence is claimed here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

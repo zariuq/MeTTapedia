@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.PremiseAwareOccurrenceSelection
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.OSLF.Framework.PremiseAwareOccurrenceSelection
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Forward transport of exact engine occurrences across a presentation map
@@ -13,6 +15,9 @@ Under those laws every admitted source occurrence maps to an admitted target
 occurrence, with its local alternative index retained. Target-only rules may
 fire, so no surjectivity or whole-GSLT exactness is claimed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

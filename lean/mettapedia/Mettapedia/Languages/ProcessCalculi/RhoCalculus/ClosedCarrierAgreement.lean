@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefTypingAgreement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
-import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefTypingAgreement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
+public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
 
 /-!
 # Exact agreement of the generic and established closed rho carriers
@@ -10,6 +12,9 @@ module proves that its process and name fibers coincide with the established
 closed carrier used by `rhoRewriteSystem`; it introduces no new rho syntax or
 admission policy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.ClosedCarrierAgreement
 

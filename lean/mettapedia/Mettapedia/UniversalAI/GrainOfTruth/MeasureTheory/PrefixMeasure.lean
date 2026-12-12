@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
 
 /-!
 # Prefix Measures for Trajectory Laws
@@ -10,6 +12,8 @@ This file defines the pushforward measure on `Fin t → Step` given by truncatin
 first `t` interaction steps, and provides basic projection combinators for splitting a prefix of
 length `t+m` into a head of length `t` and a tail of length `m`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PrefixMeasure
 

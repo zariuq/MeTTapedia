@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceOrdered
-import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceOrdered
+public import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
 
 /-!
 # Several queries on scheduled frontiers
@@ -11,6 +13,9 @@ slot its clock presents the specified outcomes of all queries in slot order, wit
 multiplicity, whatever the order in which the slots completed
 (`scheduled_answers`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.HOLLight.GraphAddressAddition
-import Mettapedia.Languages.HOLLight.GraphExpansion
-import Mettapedia.Computability.FramedWordDecoding
+module
+
+public import Mettapedia.Languages.HOLLight.GraphAddressAddition
+public import Mettapedia.Languages.HOLLight.GraphExpansion
+public import Mettapedia.Computability.FramedWordDecoding
+
+@[expose] public section
 
 /-!
 # Physical sequences of relocated graph addresses
@@ -94,9 +98,7 @@ noncomputable def preparedOutputs (offsets : List Nat) (base : Nat) :
   have ran := WordTemplateMachine.outputs (plan offsets) (lifted base)
   rw [plan_instantiates] at ran
   have joined := StackMachineComposition.outputs liftMachine (WordTemplateMachine.machine (plan offsets)) (Equiv.refl Cell)
-    (natWord base) (lifted base) (preparedWire offsets base) _ _ (liftedOutputs base) (by
-      change TM2OutputsInTime (WordTemplateMachine.machine (plan offsets)) ((lifted base).map id) _ _
-      simpa only [List.map_id] using ran)
+    (natWord base) (lifted base) (preparedWire offsets base) _ _ (liftedOutputs base) (GraphAddressAddition.withIdentityInput ran)
   convert joined using 1
   · rfl
   · simp only [preparedClock,lifted,List.length_map]; omega
@@ -136,9 +138,7 @@ noncomputable def mappedOutputs (offsets : List Nat) (base : Nat) :
 noncomputable def outputs (offsets : List Nat) (base : Nat) : TM2OutputsInTime (machine offsets) (natWord base)
     (some (resultWire offsets base)) (clock offsets base) := by
   have joined := StackMachineComposition.outputs (preparedMachine offsets) mappedMachine (Equiv.refl Cell)
-    (natWord base) (preparedWire offsets base) (resultWire offsets base) _ _ (preparedOutputs offsets base) (by
-      change TM2OutputsInTime mappedMachine ((preparedWire offsets base).map id) _ _
-      simpa only [List.map_id] using mappedOutputs offsets base)
+    (natWord base) (preparedWire offsets base) (resultWire offsets base) _ _ (preparedOutputs offsets base) (GraphAddressAddition.withIdentityInput (mappedOutputs offsets base))
   exact joined
 
 theorem job_length (offset : Nat) : (jobTemplate offset).length = (natWord offset).length+4 := by

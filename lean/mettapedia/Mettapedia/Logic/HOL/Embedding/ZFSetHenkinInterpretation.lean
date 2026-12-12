@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.SetOperationSignature
-import Mathlib.SetTheory.ZFC.Basic
-import Mettapedia.Logic.HOL.Embedding.HenkinPredicateFamilyCoherence
+module
+
+public import Mettapedia.Logic.HOL.SetOperationSignature
+public import Mathlib.SetTheory.ZFC.Basic
+public import Mettapedia.Logic.HOL.Embedding.HenkinPredicateFamilyCoherence
 
 /-!
 # Higher-order set operations and dependent predicate families
@@ -20,6 +22,8 @@ It does not construct `UnivOf`, a Grothendieck universe closure operator, or
 the native dependent proof translation. In particular, a full-domain HOL
 model on `ZFSet` is not by itself a model of the complete HOTG preamble.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

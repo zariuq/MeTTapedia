@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualBasedIdentityScope
+module
+
+public import Mettapedia.TypeTheory.ContextualBasedIdentityScope
 
 /-!
 # Based identity elimination retaining a typed motive function
@@ -14,6 +16,8 @@ the section square, not a total elimination operation. The substitution law
 quantifies over every method equal to the transported one, independently of
 the canonical cast used to construct a reindexed request.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

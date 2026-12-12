@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Maximal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Maximal
 
 /-!
 # `unique`, and a neighbour that switches `every`, `unique` and maximal bags off
@@ -28,6 +30,8 @@ Completeness, uniqueness and maximality ask the absence of a further match, and 
 hold one; they behave as an absence check does (`Scope.admits_beside` is stated for positive rules for
 the same reason).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -120,7 +124,7 @@ theorem footprint_fixed (W : Finset ℕ) (g : Firing ℕ E tokens PUnit.unit) :
   rintro t (mentioned | opened) σ
   · exact tokens_fixed W t mentioned σ
   · obtain ⟨t₀, member, rfl⟩ := List.mem_map.mp opened
-    have isConsume : g.rule = Examples.consume := g.member
+    have isConsume : g.rule = Examples.consume := Program.mem_singleton.mp g.member
     rw [isConsume] at member
     rw [EveryControls.consume_ground t₀ member g.opening, EveryControls.consume_ground t₀ member σ]
     exact action.equivalence.refl _
@@ -132,36 +136,37 @@ theorem one_stays : (takeAt 0 10).firing.Admits X (Scope.beside (tokensAt {1}) (
     (Scope.independent_of_fixed (footprint_fixed {0} (takeAt 0 10).firing))
 
 /-- With one token, the bag that spends it is `every`. -/
-theorem lone_every : Bag.AdmitsEvery X (tokensAt {0}) tokens lone := by
+theorem lone_every : Bag.AdmitsEvery X (tokensAt {0}) tokens.support lone := by
   refine ⟨(Bag.admitsOwn_single X (tokensAt {0}) (takeAt 0 10)).mpr
     (takeAt_admitted (by decide) (by decide)), fun m inside => m.member, List.nodup_singleton _,
     fun g _ admitted => ?_⟩
   obtain ⟨o, n, present, rule, selection⟩ := firing_shape g admitted
   have isZero : o = 0 := Finset.mem_singleton.mp present
-  have key : firingKey g = (Examples.consume, [0], []) := by
+  have key : firingKey g = (PUnit.unit, [0], []) := by
     unfold firingKey
-    rw [rule, selection, isZero]
+    rw [selection, isZero]
+    rfl
   rw [key]
   exact List.mem_singleton_self _
 
 /-- **`every` is switched off by the neighbour**: beside it, every bag admitted as `every` takes both
 tokens, so the bag of the one match is not `every`. -/
 theorem every_switched_off :
-    Bag.AdmitsEvery X (tokensAt {0}) tokens lone ∧
-      ¬ Bag.AdmitsEvery X (Scope.beside (tokensAt {1}) (tokensAt {0})) tokens lone := by
+    Bag.AdmitsEvery X (tokensAt {0}) tokens.support lone ∧
+      ¬ Bag.AdmitsEvery X (Scope.beside (tokensAt {1}) (tokensAt {0})) tokens.support lone := by
   refine ⟨lone_every, fun every => ?_⟩
   rw [beside_tokens] at every
   have lengths := every.length_eq (fun _ _ => ⟨Subst.id atoms⟩) spendBoth_every
   exact absurd lengths (by decide)
 
 /-- With one token, `unique` fires. -/
-theorem lone_unique : Bag.AdmitsUnique X (tokensAt {0}) tokens lone := ⟨lone_every, rfl⟩
+theorem lone_unique : Bag.AdmitsUnique X (tokensAt {0}) tokens.support lone := ⟨lone_every, rfl⟩
 
 /-- **`unique` is switched off by the neighbour**: beside it, `unique` has no step. -/
 theorem unique_switched_off :
-    Bag.AdmitsUnique X (tokensAt {0}) tokens lone ∧
+    Bag.AdmitsUnique X (tokensAt {0}) tokens.support lone ∧
       ¬ ∃ f : Bag ℕ E tokens PUnit.unit,
-        Bag.AdmitsUnique X (Scope.beside (tokensAt {1}) (tokensAt {0})) tokens f := by
+        Bag.AdmitsUnique X (Scope.beside (tokensAt {1}) (tokensAt {0})) tokens.support f := by
   refine ⟨lone_unique, fun ⟨f, unique⟩ => ?_⟩
   rw [beside_tokens] at unique
   have lengths := unique.1.length_eq (fun _ _ => ⟨Subst.id atoms⟩) spendBoth_every

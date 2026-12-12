@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CMemory.ExecutableStorage
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Machines.CMemory.ExecutableStorage
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Byte ranges over finite allocation storage
@@ -20,6 +22,8 @@ Range writes preserve the allocation header and every byte outside the
 range. Empty ranges still require a live allocation and an in-bounds or
 one-past address; this kernel alone is not the C library argument contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

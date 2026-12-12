@@ -8,8 +8,12 @@ bricks needed by the eventual mutual `parser_sim` / `lfrec_sim` theorem.
 
 Integrity: 0 sorry / 0 native_decide.
 -/
-import Mettapedia.GSLT.LanguageDef.GuardedReachability
-import Mettapedia.GSLT.LanguageDef.LFEngineResolveSim
+module
+
+public import Mettapedia.GSLT.LanguageDef.GuardedReachability
+public import Mettapedia.GSLT.LanguageDef.LFEngineResolveSim
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFParserSim
 

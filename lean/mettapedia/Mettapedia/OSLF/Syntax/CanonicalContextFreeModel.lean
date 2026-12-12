@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CanonicalContextOracle
-import Mettapedia.OSLF.Syntax.ScopedOperationalCertification
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalContextOracle
+public import Mettapedia.OSLF.Syntax.ScopedOperationalCertification
 
 /-!
 # Bounded free firing trees from an all-context authored elaboration
@@ -9,6 +11,9 @@ The compilation plan records that the same authored rule list elaborates at
 each resulting sorted context. Given that plan, bounded firing histories are
 generated recursively using the complete context at every premise query.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

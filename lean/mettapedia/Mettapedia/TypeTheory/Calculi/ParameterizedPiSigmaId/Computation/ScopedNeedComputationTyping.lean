@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationTyping
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationTyping
 
 /-!
 # Formation-sensitive typing with separately scoped need references
@@ -15,6 +17,8 @@ not change the logical result type, but no effect permission is asserted.
 These laws do not establish allocation, caching, forcing, or heap preservation
 for a need machine, nor classify native payloads as normalized CBPV values.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

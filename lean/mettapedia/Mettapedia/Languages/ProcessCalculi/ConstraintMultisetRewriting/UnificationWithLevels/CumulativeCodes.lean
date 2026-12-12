@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.LevelConstraints
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.LevelConstraints
 
 /-!
 # Type codes over cumulative universes with level variables, as frames
@@ -29,6 +31,8 @@ Positive examples: the identity assignment is typed; a code of `Sort 0` is a cod
 Negative examples: the parameter of `Sort 1` is not a code of `Sort 0` (`Ty.par_inv`); an unknown
 whose codomain is `Sort 1` applied to anything is not a code of `Sort 0` (`Ty.app_inv`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

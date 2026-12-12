@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
 
 /-!
 # Distinct finite numerals from retained Peano laws
@@ -7,6 +9,9 @@ Constructor tags use finite successor numerals. Separation and injectivity
 proofs, rather than a semantic assumption about the carrier, supply their
 inequality. The proof builder works in any context and retains all premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -39,7 +44,7 @@ theorem subst_numeral (images : Subst Const Γ Ξ) (n : Nat) :
 
 variable {assumptions : List (Formula Const Γ)}
 
-@[simp] private theorem single_weaken (value : Term Const Γ number)
+@[simp] theorem single_weaken (value : Term Const Γ number)
     {type : Ty Base} (term : Term Const Γ type) :
     subst (Subst.single value) (weaken term) = term :=
   instantiate_weaken value term

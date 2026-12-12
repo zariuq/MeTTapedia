@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.V13PhaseEScaled
+module
+
+public import Mettapedia.Computability.PNP.V13PhaseEScaled
 
 /-!
 # PNP v13 Phase E observer ladder
@@ -8,6 +10,8 @@ checked rung records the exact obstruction exposed by the scaled public
 surface: a one-query observer that reads the public target lock succeeds with
 probability one.  Target-blind/no-hit observers still have exact half success.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

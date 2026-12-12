@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Systems
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Located
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Systems
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Located
 
 /-!
 # A candidate state: worlds as a tree, with knowledge and rows inherited downward
@@ -35,6 +37,8 @@ not stable while a child still makes rows (`Worlds.Controls`). One case of absen
   no further row.** Knowledge added below only removes solutions, and an absence holds at every
   solution; what can end it is a row.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

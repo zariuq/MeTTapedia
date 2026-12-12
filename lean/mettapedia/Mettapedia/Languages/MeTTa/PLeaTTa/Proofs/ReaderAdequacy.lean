@@ -4,8 +4,12 @@ Purpose: Soundness and completeness of the executable PeTTa readers against
   the independent relational specification in Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.Reader.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Reader
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.Reader
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Reader
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.Reader
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.ReaderAdequacy
 

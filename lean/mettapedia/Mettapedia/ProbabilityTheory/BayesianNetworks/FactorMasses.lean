@@ -1,7 +1,11 @@
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.Field.Basic
+module
+
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.Field.Basic
 
 /-! Two rational masses used by conditional factor readouts. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

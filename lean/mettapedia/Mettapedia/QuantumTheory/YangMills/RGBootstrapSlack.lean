@@ -1,5 +1,7 @@
-import Mettapedia.QuantumTheory.YangMills.RGBootstrap
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mettapedia.QuantumTheory.YangMills.RGBootstrap
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Yang-Mills RG Bootstrap Slack
@@ -30,6 +32,8 @@ Scope: this is scalar real arithmetic and induction about the *shape* of the
 RG recursion.  It does not derive `C1 = 2224`, does not construct the RG map,
 and asserts nothing about the continuum Yang-Mills endpoint.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

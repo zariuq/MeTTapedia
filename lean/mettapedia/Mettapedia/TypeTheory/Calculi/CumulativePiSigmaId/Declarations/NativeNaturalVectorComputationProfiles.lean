@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
+import all Init.Prelude
 
 /-!
 # Different computation requirements for checking and using append
@@ -13,6 +17,9 @@ These are actual restrictions with inclusions into the original calculus.
 They establish no globally smallest checker, proof-fragment conservativity,
 normalization, uniform computation admission or native performance guarantee.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 
 /-!
 # Typing with the carriers a language declares
@@ -14,6 +16,8 @@ builtin integers.
 - **Without builtin carriers the two coincide** (`carrierTyped_iff_wellSorted`), so a language that declares none keeps
   the declaration-derived typing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

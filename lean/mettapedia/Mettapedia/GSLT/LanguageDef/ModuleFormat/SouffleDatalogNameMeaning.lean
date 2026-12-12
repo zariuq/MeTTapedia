@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontend
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontend
 
 /-! Qualified relation names retain their authored component structure.
 Identifier spelling is read through the grammar, without re-tokenizing a
 printed qualified name. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

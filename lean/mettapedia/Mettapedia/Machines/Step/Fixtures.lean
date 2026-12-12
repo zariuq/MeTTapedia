@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Step.StampValidation
-import Mettapedia.Machines.Step.StepCost
-import Mettapedia.Machines.Step.SeekerJoin
+module
+
+public import Mettapedia.Machines.Step.StampValidation
+public import Mettapedia.Machines.Step.StepCost
+public import Mettapedia.Machines.Step.SeekerJoin
 
 /-!
 # Schedules for a runtime, with the answers the models give
@@ -25,6 +27,8 @@ stated beside it.
 * `Triangle`: a join resumed after a write yields the triangles of the entry
   relations; the relations as they are after the write hold one more.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

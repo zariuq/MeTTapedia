@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ErrorStateReparameterization
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BackpropExactness
+module
+
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ErrorStateReparameterization
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BackpropExactness
 
 /-!
 # Depth credit and what μPC scaling can cancel
@@ -26,6 +28,8 @@ Depth-μP learning-rate factor exactly cancels its own hidden multiplier but
 leaves the inference attenuation unchanged; any polynomial compensation is
 asymptotically dominated by a strictly contractive geometric signal.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

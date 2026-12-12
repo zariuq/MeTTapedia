@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeWord64
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.LanguageDef.NativeWord64
 
 /-!
 # Syntax and expression typing of authored native operations
@@ -9,6 +12,8 @@ The `bytes` spelling is normalized to an array of bytes.  External functions
 have typed declarations in a supplied interface; their physical contracts and
 catalogue admission remain distinct from expression typing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,49 +26,57 @@ inductive NativeType where
   | named (name : String)
   | ref (element : NativeType)
   | array (element : NativeType)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeType
 
 def bytesType : NativeType := .array .byte
 
 structure Parameter where
   name : String
   type : NativeType
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.Parameter
 
 structure Record where
   name : String
   fields : List Parameter
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.Record
 
 structure Header where
   name : String
   parameters : List Parameter
   result : NativeType
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.Header
 
 inductive Effect where
   | pure | effect
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.Effect
 
 structure External where
   header : Header
   cSymbol : String
   effect : Effect
   includeHeader : Option String
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.External
 
 structure Opaque where
   name : String
   cType : String
   includeHeader : String
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.Opaque
 
 structure Interface where
   records : List Record
   opaques : List Opaque
   functions : List Header
   externals : List External
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.Interface
 
 abbrev Scope := List (String × NativeType)
 
@@ -90,13 +103,15 @@ def validType (interface : Interface) : NativeType → Bool → Bool
 
 inductive Unary where
   | not | complement | toWord | toByte
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.Unary
 
 inductive Binary where
   | word (operation : WordOp)
   | compare (operation : Comparison)
   | and | or
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.Binary
 
 inductive Expr where
   | word (value : Word)
@@ -116,7 +131,7 @@ inductive Expr where
   | call (function : String) (arguments : List Expr)
   | unary (operation : Unary) (operand : Expr)
   | binary (operation : Binary) (left right : Expr)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.NativeOps.Expr
 
 inductive Statement where
   | declare (name : String) (type : NativeType) (initializer : Expr)
@@ -129,18 +144,18 @@ inductive Statement where
   | free (expression : Expr)
   | return (expression : Option Expr)
   | block (body : List Statement)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.NativeOps.Statement
 
 structure Function where
   header : Header
   body : List Statement
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.Function
 
 structure Program where
   name : String
   interface : Interface
   functions : List Function
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.Program
 
 def unaryType : Unary → NativeType → Option NativeType
   | .not, .bool => some .bool

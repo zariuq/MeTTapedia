@@ -1,25 +1,27 @@
-import Mettapedia.Logic.ConstraintTypes.RegularTree
-import Mettapedia.Logic.ConstraintTypes.Contracts
-import Mettapedia.Logic.ConstraintTypes.SymbolicTypes
-import Mettapedia.Logic.ConstraintTypes.ScopedConstraints
-import Mettapedia.Logic.ConstraintTypes.ResidualConstraints
-import Mettapedia.Logic.ConstraintTypes.ConstructorTyping
-import Mettapedia.Logic.ConstraintTypes.ValuePatterns
-import Mettapedia.Logic.ConstraintTypes.DeclarationTyping
-import Mettapedia.Logic.ConstraintTypes.OpenTyping
-import Mettapedia.Logic.ConstraintTypes.DeterminedMembership
-import Mettapedia.Logic.ConstraintTypes.CallTyping
-import Mettapedia.Logic.ConstraintTypes.CheckingPatterns
-import Mettapedia.Logic.ConstraintTypes.PatternContracts
-import Mettapedia.Logic.ConstraintTypes.UnsharedParameters
-import Mettapedia.Logic.ConstraintTypes.CheckCost
-import Mettapedia.Logic.ConstraintTypes.Constraints
-import Mettapedia.Logic.ConstraintTypes.OpenMembership
-import Mettapedia.Logic.ConstraintTypes.Execution
-import Mettapedia.Logic.ConstraintTypes.Refresh
-import Mettapedia.Logic.ConstraintTypes.Semantics
-import Mettapedia.Logic.ConstraintTypes.Saturation
-import Mettapedia.Logic.ConstraintTypes.WitnessSolver
+module
+
+public import Mettapedia.Logic.ConstraintTypes.RegularTree
+public import Mettapedia.Logic.ConstraintTypes.Contracts
+public import Mettapedia.Logic.ConstraintTypes.SymbolicTypes
+public import Mettapedia.Logic.ConstraintTypes.ScopedConstraints
+public import Mettapedia.Logic.ConstraintTypes.ResidualConstraints
+public import Mettapedia.Logic.ConstraintTypes.ConstructorTyping
+public import Mettapedia.Logic.ConstraintTypes.ValuePatterns
+public import Mettapedia.Logic.ConstraintTypes.DeclarationTyping
+public import Mettapedia.Logic.ConstraintTypes.OpenTyping
+public import Mettapedia.Logic.ConstraintTypes.DeterminedMembership
+public import Mettapedia.Logic.ConstraintTypes.CallTyping
+public import Mettapedia.Logic.ConstraintTypes.CheckingPatterns
+public import Mettapedia.Logic.ConstraintTypes.PatternContracts
+public import Mettapedia.Logic.ConstraintTypes.UnsharedParameters
+public import Mettapedia.Logic.ConstraintTypes.CheckCost
+public import Mettapedia.Logic.ConstraintTypes.Constraints
+public import Mettapedia.Logic.ConstraintTypes.OpenMembership
+public import Mettapedia.Logic.ConstraintTypes.Execution
+public import Mettapedia.Logic.ConstraintTypes.Refresh
+public import Mettapedia.Logic.ConstraintTypes.Semantics
+public import Mettapedia.Logic.ConstraintTypes.Saturation
+public import Mettapedia.Logic.ConstraintTypes.WitnessSolver
 
 /-!
 # Predicate contracts for logic programs

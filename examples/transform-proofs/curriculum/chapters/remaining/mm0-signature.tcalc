@@ -1,0 +1,6 @@
+(sort wff provable)
+(sort obj)
+(term point () obj)
+(term eq ((a obj) (b obj)) wff)
+(assume eq_refl ((a obj)) () (eq a a))
+(assume eq_trans ((a obj) (b obj) (c obj)) ((eq a b) (eq b c)) (eq a c))

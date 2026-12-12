@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowRuns
 
 /-!
 # Run-time scoping: the names a `let` binds stay inside it
@@ -20,6 +22,8 @@ contains the `let` is used. They agree when the names a pending `let` binds occu
   the level `[n]` (`RScoped_copy`), and opening a pending `let` at a bind keeps its body scoped
   (`RScoped_open`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

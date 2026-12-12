@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
 
 /-!
 # Public output observations of the authored rho semantics
@@ -9,6 +11,9 @@ frontier this observation is exactly membership of an original output
 occurrence with the same canonical subject. Neither sorting nor wrapper
 collapse creates an output that was absent from the frontier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

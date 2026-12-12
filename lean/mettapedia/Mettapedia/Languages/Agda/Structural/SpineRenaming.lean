@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.SpineStatics
-import Mettapedia.Languages.Agda.Structural.StaticRenaming
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
+module
+
+public import Mettapedia.Languages.Agda.Structural.SpineStatics
+public import Mettapedia.Languages.Agda.Structural.StaticRenaming
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
 
 /-!
 # Admissible renaming for combined spine statics
@@ -10,6 +12,9 @@ the inclusion of presentations. Only the six spine constructors need new
 cases. All recursive evidence stays in the combined family, and the target
 context's formation evidence is explicitly supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

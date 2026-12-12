@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MM0.HOLKernelSubstitution
-import Mettapedia.Languages.MM0.HOLKernelQuantifierProofs
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSubstitution
+public import Mettapedia.Languages.MM0.HOLKernelQuantifierProofs
+
+@[expose] public section
 
 /-!
 # Source-derived beta and quantifier instantiation
@@ -54,7 +58,7 @@ structure InstancePremises (signature : Signature sorts terms)
       (holds signature.symbol (equality signature.symbol domain (.var boundIndex) argument)))
       (holds signature.symbol (equality signature.symbol resultType body result)))
 
-private def promoteTyping (signature : Signature sorts terms)
+def promoteTyping (signature : Signature sorts terms)
     (structural : HOLKernelStructuralRules.Rules theorems signature.symbol signature.ids.wff)
     (scope : HOLKernelStructuralRules.ProofContext terms definitions theorems context hypotheses
       signature.symbol signature.ids.wff) (term type : Preterm)
@@ -66,7 +70,7 @@ private def promoteTyping (signature : Signature sorts terms)
       (context := context) (hypotheses := hypotheses) (typed signature.symbol scope.logical term type) :=
   scope.promote signature structural _ (hasType_sorted signature context termSorted typeSorted) proof
 
-private theorem equalitySorted (signature : Signature sorts terms) (type first second : Preterm)
+theorem equalitySorted (signature : Signature sorts terms) (type first second : Preterm)
     (typeSorted : Preterm.HasType terms context type [] signature.ids.type)
     (firstSorted : Preterm.HasType terms context first [] signature.ids.object)
     (secondSorted : Preterm.HasType terms context second [] signature.ids.object) :
@@ -75,7 +79,7 @@ private theorem equalitySorted (signature : Signature sorts terms) (type first s
   holds_sorted signature context (signature.application context .eqc _
     (.cons (.regular typeSorted) (.cons (.regular firstSorted) (.cons (.regular secondSorted) .nil))))
 
-private def promoteEquality (signature : Signature sorts terms)
+def promoteEquality (signature : Signature sorts terms)
     (structural : HOLKernelStructuralRules.Rules theorems signature.symbol signature.ids.wff)
     (scope : HOLKernelStructuralRules.ProofContext terms definitions theorems context hypotheses
       signature.symbol signature.ids.wff) (type first second : Preterm)
@@ -1035,3 +1039,5 @@ def canonicalExistentialIntroduction (signature : Signature sorts terms)
 #print axioms canonicalUniversalElimination
 #print axioms canonicalExistentialIntroduction
 end Mettapedia.Languages.MM0.HOLKernelSourceInstantiation
+
+end

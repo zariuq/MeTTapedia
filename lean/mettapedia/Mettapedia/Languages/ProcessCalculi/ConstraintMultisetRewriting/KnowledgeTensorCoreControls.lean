@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorFirstOrderControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorFirstOrderControls
 
 /-!
 # Controls for the graded reading on the step
@@ -28,6 +30,9 @@ the first-order step: a configuration beside another.
   holds the occurrence the firing would make it is not prepared either
   (`nothing_fits_beside_an_occupied_output`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Operational semantics of injective presentation renaming
@@ -10,6 +12,8 @@ order and multiplicity.  These lemmas are independent of coproducts; they are
 the semantic action required by any presentation transformation that renames
 constructors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformExecutable
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformExecutable
 
 /-!
 # Made occurrences: labels resolved by knowledge
@@ -24,6 +26,8 @@ value under the knowledge the firing told. This module has the lemmas that conne
 Negative example: `Controls.open_template_instance_not_ground` (a template variable that
 no kernel pattern binds stays in the instance).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,24 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.RhoRuntime
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassRunner
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.RhoRuntime
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassRunner
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.RhoRuntimeSource
+-- decide evaluates runner proof-head names with String.startsWith (string slicing and patterns)
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-! # The target-side receipt tests compute the Lean query readout -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

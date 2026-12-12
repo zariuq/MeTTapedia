@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaFocus
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingModalAdmission
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaFocus
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingModalAdmission
 
 /-!
 # Independent schema inputs and their complete operational event fibres
@@ -9,6 +11,9 @@ rely/matched parameter values. They do not contain a firing receipt. Actual
 schema frames map to those inputs by reading their completed assignment;
 ambient reindexing commutes with every readout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

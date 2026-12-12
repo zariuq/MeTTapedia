@@ -1,0 +1,26 @@
+; Types, type families, their elements, and transport along a specified equality.
+(step every)
+(store set)
+(observe run)
+(rule type (read (given $a Type)) (make (sort $a)))
+(rule family (read (given $f (family $a)) (sort $a)) (make (over $f $a)))
+(rule point (read (given $x $a) (sort $a)) (make (typed $x $a given)))
+(rule element (read (given $u ($f $x)) (over $f $a) (typed $x $a $how))
+  (make (typed $u ($f $x) given)))
+(rule path (read (given $h (= $x $y)) (typed $x $a $left) (typed $y $a $right))
+  (make (typed $h (= $x $y) given)))
+(rule request (read (prove $n $type $t)) (make (need $t)))
+(rule arguments (read (need (transport $h $u))) (make (need $h) (need $u)))
+(rule transport (read (need (transport $h $u)) (typed $h (= $x $y) $p)
+     (typed $u ($f $x) $v) (over $f $a) (typed $x $a $left) (typed $y $a $right))
+  (make (typed (transport $h $u) ($f $y) (move $a $f $x $y))))
+(rule result (read (prove $n $type $t) (typed $t $type $how))
+  (make (proved $n $type $t) (typed $n $type (cite $t))))
+
+; A source reader may retain the motive and endpoints it found in an elaborated
+; term. Check each of them against the inferred move before publishing it.
+(rule annotated-request (read (need (transport-at $a $f $x $y $h $u)))
+  (make (need (transport $h $u))))
+(rule annotated-result (read (need (transport-at $a $f $x $y $h $u))
+     (typed (transport $h $u) ($f $y) (move $a $f $x $y)))
+  (make (typed (transport-at $a $f $x $y $h $u) ($f $y) (move $a $f $x $y))))

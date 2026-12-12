@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.PrefixTopology
+module
+
+public import Mettapedia.GSLT.Core.PrefixTopology
 
 /-! # Infinite runs generated solely by finite-prefix vetoes
 
@@ -7,6 +9,8 @@ passes. Such contracts represent exactly the closed sets of infinite runs.
 The empty word can veto all runs. Eventual truth exhibits the loss from
 trying to enforce arbitrary infinite-run acceptance by finite vetoes.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.HistoryResolver.InfiniteRuns
 open Set PrefixTopology

@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mathlib.Order.CompleteBooleanAlgebra
-import Mathlib.Data.ENNReal.Basic
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mathlib.Order.CompleteBooleanAlgebra
+public import Mathlib.Data.ENNReal.Basic
 
 /-!
 # Dirichlet Evidence Quantale & Heyting Extension
@@ -30,6 +32,8 @@ This closes the limitation noted in the book (Ch 5, line 2145):
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichletQuantale
 

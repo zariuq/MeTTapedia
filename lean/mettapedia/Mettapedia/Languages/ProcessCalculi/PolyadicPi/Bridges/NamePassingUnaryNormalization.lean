@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingUnaryOperational
-import Mettapedia.GSLT.Core.OperationalNormalization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingUnaryOperational
+public import Mettapedia.GSLT.Core.OperationalNormalization
 
 /-!
 # No infinite tuple administration between lambda events
@@ -9,6 +11,9 @@ finite occurrence debt. Source accessibility and induction on that debt
 therefore cover every actual target schedule. Independently positive forward
 blocks provide the reverse implication and the infinite-execution comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

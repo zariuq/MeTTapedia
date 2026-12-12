@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrintedSelection
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterSourceControls
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePolicyControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrintedSelection
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterSourceControls
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePolicyControls
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmissionCheck
+
+@[expose] public section
 
 /-! Duplicate programs and literal keyword contents retain selected-source
 meaning; reserved identifiers and malformed packets remain refusals. -/
@@ -40,3 +45,5 @@ theorem reserved_identifier_still_refused :
     (print? ⟨[.declaration ⟨["count"], []⟩]⟩).isOk = false := by decide_cbv
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePrinter.Controls
+
+end

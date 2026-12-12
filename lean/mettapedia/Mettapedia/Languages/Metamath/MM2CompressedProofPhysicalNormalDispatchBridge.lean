@@ -1,8 +1,34 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoffCaptureFrame
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchWitness
-import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoffCaptureFrame
+import all Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoffCaptureFrame
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchWitness
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchWitness
+public import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+import all Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoff
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternFactorOrigin
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.PhysicalExecPrefixOrder
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSourceExecAdd
+import all Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+import all Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalDecoratedAssertionLaunch
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderedPresentation
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+import all Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
+import all Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+import all Mettapedia.GSLT.Core.ProofRelevantGSLT
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 /-!
 # Physical compressed-to-normal dispatch bridge
 
@@ -10,6 +36,9 @@ The compact assertion handoff activates the finite normal-verifier loader by
 one rule-scoped MORK transaction.  This module isolates that transaction from
 the larger assertion trace and records its exact input and output interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -113,8 +142,8 @@ def normalDispatchBridgeSubstitution (proofOwner : Atom) : Subst :=
   [("normal-handoff-finish-rule", compressedNormalHandoffFinishRule),
    ("normal-handoff-loader-rule", compressedNormalHandoffLoadRule),
    ("proof-owner", proofOwner),
-   ("normal-bridge-output", outputSurface compressedNormalDispatchBridgeSinks),
-   ("normal-bridge-input", inputSurface compressedNormalDispatchBridgePatterns)]
+   ("normal-bridge-output", MM2CompressedProofOrderedActivation.outputSurface compressedNormalDispatchBridgeSinks),
+   ("normal-bridge-input", MM2CompressedProofOrderedActivation.inputSurface compressedNormalDispatchBridgePatterns)]
 
 /-- Exact outputs reconstructed by the compatible bridge matcher. -/
 def ExactNormalDispatchBridge (proofOwner : Atom) (space : List Atom) : Prop :=
@@ -137,8 +166,8 @@ def ExactNormalDispatchBridge (proofOwner : Atom) (space : List Atom) : Prop :=
 theorem canonical_exact_normal_dispatch_bridge (proofOwner : Atom) :
     ExactNormalDispatchBridge proofOwner
       (normalDispatchBridgeSlice proofOwner) := by
-  let bridgeInput := inputSurface compressedNormalDispatchBridgePatterns
-  let bridgeOutput := outputSurface compressedNormalDispatchBridgeSinks
+  let bridgeInput := MM2CompressedProofOrderedActivation.inputSurface compressedNormalDispatchBridgePatterns
+  let bridgeOutput := MM2CompressedProofOrderedActivation.outputSurface compressedNormalDispatchBridgeSinks
   let afterSelf : Subst :=
     [("normal-bridge-output", bridgeOutput),
      ("normal-bridge-input", bridgeInput)]

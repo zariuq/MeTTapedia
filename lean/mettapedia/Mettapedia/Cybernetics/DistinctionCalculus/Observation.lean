@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Basic
-import Mettapedia.Cybernetics.MultiscaleGoal
-import Mettapedia.Cybernetics.StructurePreservingRepair
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Basic
+public import Mettapedia.Cybernetics.MultiscaleGoal
+public import Mettapedia.Cybernetics.StructurePreservingRepair
 
 /-!
 # Goal visibility and repair under a distinction observer
@@ -11,6 +13,8 @@ goal. A structure-preserving repair changes the state while preserving a
 selected valued report. Thus value-observer identity and full state identity
 are provably different, even along a successful repair.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ComputationQuotient
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.GSLT.Core.ComputationQuotient
+public import Mathlib.Data.List.OfFn
 
 /-! # Infinite firing runs with a prescribed stream of visible labels
 
@@ -7,6 +9,8 @@ A finite segment may include silent firings on either side of its one
 visible firing. The shared endpoints concatenate these segments into a
 single infinite run. The cut times grow strictly and cover every raw tick.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.Relation.ProductiveTrace

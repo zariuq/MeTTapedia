@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeErasure
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualEquationRefutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeErasure
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualEquationRefutation
 
 /-!
 # Certified first-order shape refusal inside the structural pattern fragment
@@ -9,6 +11,8 @@ or certifies that none exists. Only a successfully checked pattern queue may
 use that failure to refute higher-order models. General repeated or compound
 applications retain their ordinary residual meaning.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

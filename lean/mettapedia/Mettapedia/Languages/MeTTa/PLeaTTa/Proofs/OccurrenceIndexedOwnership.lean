@@ -10,9 +10,14 @@ The indexed carrier retains its source coordinates explicitly. Its relation
 to the existing existential projection is stated by the erasure and recovery
 laws below.
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSelectedHeadOffsetBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPostHeadBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSelectedHeadOffsetBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPostHeadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.OccurrenceIndexedOwnership
 

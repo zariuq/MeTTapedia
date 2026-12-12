@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionComparison
 
 /-!+# Native rule receipts after the complete parallel-action equations
 
@@ -10,6 +12,9 @@ the supplied origin and the entire generalized premise argument.
 The edge-action equations identify generated edge classes. They do not
 identify the authored origins stored by the receipt family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

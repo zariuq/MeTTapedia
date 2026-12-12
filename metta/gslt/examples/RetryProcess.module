@@ -1,0 +1,18 @@
+Module RetryProcess {
+  Theory Machine() {
+    Types { State; }
+    Terms {
+      "Retry" . |- : State;
+      "Arrived" . |- : State;
+      "Trap" . |- : State;
+    }
+    Rewrites {
+      RetryToRetry : "Retry" ~> "Retry";
+      RetryToArrived : "Retry" ~> "Arrived";
+      RetryToTrap : "Retry" ~> "Trap";
+      ArrivedToArrived : "Arrived" ~> "Arrived";
+      TrapToTrap : "Trap" ~> "Trap";
+    }
+  }
+  theory Machine()
+}

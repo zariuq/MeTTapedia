@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Step
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Receipt
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Step
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Receipt
 
 /-!
 # Unit-closure boundary of the concrete cost-rho relation
@@ -12,6 +14,8 @@ unit.  Any categorical unit that embeds an unmetered transition as a
 zero-signature transition therefore requires an additional internal fragment;
 it is not already present in `CostStep`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

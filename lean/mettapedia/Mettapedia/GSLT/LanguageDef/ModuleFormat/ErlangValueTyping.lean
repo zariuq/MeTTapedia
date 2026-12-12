@@ -1,12 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
-import Mettapedia.GSLT.LanguageDef.ConstructorCertificates
-import Mathlib.Data.Nat.Digits.Lemmas
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
+public import Mettapedia.GSLT.LanguageDef.ConstructorCertificates
+public import Mathlib.Data.Nat.Digits.Lemmas
+public import Mathlib.Tactic.IntervalCases
+import all Init.Data.Repr
 
 /-! Every finite source Erlang value, including captured and recursive
 closures, inhabits the actual shared value declarations. The mailbox
 language is a consumer of those declarations; no evaluation or successful
 receipt is assumed as evidence for typing. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

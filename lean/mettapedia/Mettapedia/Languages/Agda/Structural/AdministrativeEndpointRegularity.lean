@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeFunctionality
-import Mettapedia.Languages.Agda.Structural.AdministrativePiFormation
-import Mettapedia.Languages.Agda.Structural.AdministrativeSpineFactorization
-import Mettapedia.Languages.Agda.Structural.StaticEndpointRegularity
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeFunctionality
+public import Mettapedia.Languages.Agda.Structural.AdministrativePiFormation
+public import Mettapedia.Languages.Agda.Structural.AdministrativeSpineFactorization
+public import Mettapedia.Languages.Agda.Structural.StaticEndpointRegularity
 
 /-!
 # Endpoint regularity for the administrative rule family
@@ -12,6 +14,9 @@ the same explicit input premise, yields both actual actions and formation of
 the output. The bundled motive lets append pass the first original child's
 output formation to the second child's induction hypothesis.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

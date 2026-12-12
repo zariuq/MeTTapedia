@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
 
 /-! Re-presenting the caller retains context identities, even if two
 different identities have the same handle. Entering a child saves the
 actual parent continuation and keeps the current world. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.LabelledStatic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.LabelledStatic
 
 /-!
 # The static theory is a strong bisimulation: laws in context
@@ -18,6 +20,9 @@ each brought to its front form by reordering a bag.
 restriction (`matched_restrict`), summands reordered (`matched_sumPerm`), and the continuation of one guard replaced
 by an equivalent one (`matched_sumGuard`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -540,25 +545,44 @@ theorem generator_matched (admitted : admits definitions = true) {free : FreeTyp
       have selectedTyped := membersTyped _ (List.getElem_mem inside)
       have selectedObject := objects _ (List.getElem_mem inside)
       rw [chosen] at selectedTyped selectedObject
-      cases restriction_binder (block := ccsBlock) selectedTyped
-      rw [isObject_restriction] at selectedObject
-      have perm : members.Perm (.apply "CNu" [.lambda none body] :: members.eraseIdx selected) := by
+      have bodyTyped := restriction_body (block := ccsBlock) selectedTyped
+      have bodyObject : isObjectPattern body = true := by rwa [isObject_restriction] at selectedObject
+      have perm : members.Perm (.apply "CNu" [.lambda binder body] :: members.eraseIdx selected) := by
         have reordered := perm_getElem_eraseIdx members selected inside
         rwa [chosen] at reordered
       have inOthers : ∀ element ∈ members.eraseIdx selected, element ∈ members :=
         fun element member => perm.mem_iff.mpr (List.mem_cons_of_mem _ member)
+      have othersTyped : Members ccsRecCalc ccsBlock free bound (members.eraseIdx selected) :=
+        fun element member => membersTyped element (inOthers element member)
+      have othersObjects : ∀ element ∈ members.eraseIdx selected, isObjectPattern element = true :=
+        fun element member => objects element (inOthers element member)
       have frontTyped := typed_of_members sourceTyped fun element member => perm.mem_iff.mpr member
       have frontObject : isObjectPattern (.collection .hashBag
-          (.apply "CNu" [.lambda none body] :: members.eraseIdx selected) none) = true :=
+          (.apply "CNu" [.lambda binder body] :: members.eraseIdx selected) none) = true :=
         isObject_bag.mpr fun element member => objects element (perm.mem_iff.mpr member)
-      obtain ⟨out, back⟩ := matched_extrusion admitted (definitions := definitions)
-        (restriction_body (block := ccsBlock) selectedTyped) selectedObject
-        (fun element member => membersTyped element (inOthers element member))
-        (fun element member => objects element (inOthers element member))
-      exact ⟨(matched_bagPerm admitted perm sourceTyped sourceObject).trans out,
-        back.trans (matched_bagPerm admitted perm.symm frontTyped frontObject)⟩
+      -- the chosen member without its display name
+      have unlabelledTyped : HasType ccsRecCalc free bound (.apply "CNu" [.lambda none body]) (.base "Proc") :=
+        ccsRecBlockLanguage.restrict_typed bodyTyped
+      have unlabelledObject : isObjectPattern (.apply "CNu" [.lambda none body]) = true := by
+        rw [isObject_restriction]; exact bodyObject
+      have unlabelledFrontTyped : HasType ccsRecCalc free bound
+          (.collection .hashBag (.apply "CNu" [.lambda none body] :: members.eraseIdx selected) none) (.base "Proc") :=
+        bag_typed (block := ccsBlock) (rest := none) fun element member =>
+          (List.mem_cons.mp member).elim (fun same => same ▸ unlabelledTyped) (othersTyped element)
+      have unlabelledFrontObject : isObjectPattern (.collection .hashBag
+          (.apply "CNu" [.lambda none body] :: members.eraseIdx selected) none) = true :=
+        isObject_bag.mpr fun element member => (List.mem_cons.mp member).elim
+          (fun same => same ▸ unlabelledObject) (othersObjects element)
+      have relabelled := (relabel_equivalent (block := ccsBlock) (binder := binder) bodyTyped).toEquationEquiv
+      have dropLabel := matched_member admitted frontTyped frontObject unlabelledTyped unlabelledObject
+        (matched_restrict (Matched.refl body) binder none) relabelled
+      have addLabel := matched_member admitted unlabelledFrontTyped unlabelledFrontObject selectedTyped selectedObject
+        (matched_restrict (Matched.refl body) none binder) (.symm _ _ relabelled)
+      obtain ⟨out, back⟩ := matched_extrusion admitted (definitions := definitions) bodyTyped bodyObject othersTyped
+        othersObjects
+      exact ⟨(matched_bagPerm admitted perm sourceTyped sourceObject).trans (dropLabel.trans out),
+        back.trans (addLabel.trans (matched_bagPerm admitted perm.symm frontTyped frontObject))⟩
   | extrusionReverse binder members selected originals inside othersEq =>
-      cases restriction_binder (block := ccsBlock) sourceTyped
       have bodyTyped := restriction_body (block := ccsBlock) sourceTyped
       have bodyObject : isObjectPattern (.collection .hashBag members none) = true := by
         rw [isObject_restriction] at sourceObject; exact sourceObject
@@ -577,8 +601,8 @@ theorem generator_matched (admitted : admits definitions = true) {free : FreeTyp
         (membersTyped _ (List.getElem_mem inside)) (objects _ (List.getElem_mem inside))
         (fun element member => targetMembers element (List.mem_cons_of_mem _ member))
         (fun element member => targetObjects element (List.mem_cons_of_mem _ member))
-      exact ⟨(matched_restrict (matched_bagPerm admitted perm bodyTyped bodyObject) none none).trans back,
-        out.trans (matched_restrict (matched_bagPerm admitted perm.symm frontTyped frontObject) none none)⟩
+      exact ⟨(matched_restrict (matched_bagPerm admitted perm bodyTyped bodyObject) binder none).trans back,
+        out.trans (matched_restrict (matched_bagPerm admitted perm.symm frontTyped frontObject) none binder)⟩
   | exchange outerBinder innerBinder body => exact matched_exchange admitted sourceTyped sourceObject
   | emptyUnit label listed =>
       simp at listed

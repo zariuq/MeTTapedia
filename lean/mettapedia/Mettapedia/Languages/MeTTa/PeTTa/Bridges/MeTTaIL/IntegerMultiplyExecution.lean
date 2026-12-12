@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWireExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWireExecution
 
 /-! Signed multiplication uses the target's exact native integer
 operation, independently of the OCaml wrapping policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

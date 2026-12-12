@@ -1,0 +1,7 @@
+workload	trial	order	legacy_petta_instructions_u	corrected_petta_instructions_u
+clock-reach	1	legacy-first	13806606544	13712205337
+clock-reach	2	corrected-first	13808017720	13712516389
+clock-reach	3	legacy-first	13807711210	13714942728
+scoped-trip	1	legacy-first	16010679497	15589084693
+scoped-trip	2	corrected-first	16010427655	15589761672
+scoped-trip	3	legacy-first	16009738570	15591023282

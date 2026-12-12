@@ -1,21 +1,23 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Basic
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3LocalOperators
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Smoothness
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3FirstOrder
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3PressureObstructions
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Laplacian
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Momentum
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Vorticity
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportProfiles
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportDerivatives
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportLaplacian
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportMomentum
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportVorticity
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3VorticityNorms
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.LinearAlgebra.Matrix.Diagonal
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Basic
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3LocalOperators
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Smoothness
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3FirstOrder
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3PressureObstructions
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Laplacian
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Momentum
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Vorticity
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportProfiles
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportDerivatives
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportLaplacian
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportMomentum
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportVorticity
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3VorticityNorms
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.Matrix.Diagonal
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Uniform-Vorticity Continuation Surface
@@ -25,6 +27,8 @@ uniform-vorticity continuation clauses for the concrete `ℝ × ℝ^3`
 Navier--Stokes surface.  Example fields, obstruction families, and regression
 harnesses belong in downstream modules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

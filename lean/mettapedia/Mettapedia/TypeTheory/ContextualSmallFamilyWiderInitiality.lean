@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderRecursion
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderConstructor
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderAction
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderRecursion
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderConstructor
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderAction
 
 /-!
 # Mixed-universe initiality of the original-bound contextual W family
@@ -10,6 +12,9 @@ algebra morphism is this fold, by indexed recursion on the actual cone
 trees. Both the parameter presheaf and arbitrary algebra consumers may occupy
 independent larger host universes; the W carrier remains at its original bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

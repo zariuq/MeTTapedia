@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.Examples.PLN.ClassicExamples
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRavenInductionBridge
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Examples.PLN.ClassicExamples
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRavenInductionBridge
 
 /-!
 # Raven induction curriculum example
@@ -11,6 +13,8 @@ facts come from `RuleFamilies.FirstOrder.RavenAsymmetricInduction` and
 `ClassicExamples` raven entry is kept as provenance for the PLN v0.9 example it
 supersedes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.RavenInductionCurriculum
 

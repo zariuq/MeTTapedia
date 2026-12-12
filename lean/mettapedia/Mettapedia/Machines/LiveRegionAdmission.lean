@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.Protocol
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Live, request-indexed admission of partial workers
@@ -16,6 +18,8 @@ Neither a stale positive nor a stale negative admission decision is authority.
 Planner read certificates are optimization evidence, not source effect traces.
 Native allocation, atomicity and cost correspondence remain separate duties.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

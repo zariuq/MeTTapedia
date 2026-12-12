@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaRigidity
-import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaRefill
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaRigidity
+public import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaRefill
 
 /-! # Whole-schema meaning of a generated scoped rule
 
@@ -8,6 +10,9 @@ body may contain other metavariables and the output arguments may be
 constructed terms. Freshness excludes a self-reference to the selected
 metavariable.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedSchemaInstantiation
 open Mettapedia.OSLF.Binding

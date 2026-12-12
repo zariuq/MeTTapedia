@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.StaticTypeViews
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticTypeViews
 
 /-!
 # Formation components of a syntactic Pi
@@ -7,6 +9,8 @@ These views invert typing of a term whose raw syntax is a Pi. They retain its
 actual domain and codomain formation trees through surrounding conversions.
 This is syntactic generation; it is not injectivity of Pi modulo conversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

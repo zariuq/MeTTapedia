@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Basic
-import Mettapedia.InformationTheory.FiniteProbability
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Basic
+public import Mettapedia.InformationTheory.FiniteProbability
 
 /-!
 # Sufficient finite observations
@@ -9,6 +11,8 @@ normalization proof. A likelihood that factors through an observation can be
 updated entirely in that observation: aggregation and conditioning commute.
 This is statistical sufficiency for the specified observation likelihood.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference
 

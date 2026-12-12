@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveMixedHOLProofRules
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveMixedHOLProofRules
 
 /-!
 # Predicate equality on arbitrary small native carriers
@@ -8,6 +10,9 @@ function as predicate transport. The carrier may be an actual native List
 type. This installs no equality decoder and does not infer an operand's
 typing or its conversion from the desired equation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSelectedMeaning
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelectionControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSelectedMeaning
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelectionControls
 
 /-! Selected-source transport retains successful derivations and refuses
 grammatical packets excluded by the declared policy. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

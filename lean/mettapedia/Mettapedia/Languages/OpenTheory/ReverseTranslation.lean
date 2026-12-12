@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.DefinedConnectives
+module
+
+public import Mettapedia.Languages.OpenTheory.DefinedConnectives
 
 /-!
 # From extensional higher-order logic back to OpenTheory terms
@@ -71,6 +73,9 @@ of terms.
   (`exists_fresh_name`), and it keeps namings injective
   (`Naming.injective_cons`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

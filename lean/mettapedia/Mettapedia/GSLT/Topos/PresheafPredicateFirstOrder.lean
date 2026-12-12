@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.PredicateDoctrine
-import Mettapedia.GSLT.Topos.PresheafPredicateProjection
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
-import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChange
-import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrine
+public import Mettapedia.GSLT.Topos.PresheafPredicateProjection
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+public import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChange
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
 
 /-!
 # First-order logic of the actual presheaf predicate projection
@@ -13,6 +15,8 @@ restriction. Their Frobenius and pullback base-change laws provide fibred
 equality and simple quantification on the same indexed action whose
 Grothendieck projection was already constructed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

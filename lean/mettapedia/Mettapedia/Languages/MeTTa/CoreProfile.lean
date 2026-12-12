@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
-import Mettapedia.Languages.MeTTa.HE.HEPremises
-import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
-import Mettapedia.Languages.MeTTa.OSLFCore.FullPremises
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public import Mettapedia.Languages.MeTTa.HE.HEPremises
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullPremises
 
 /-!
 # MeTTa Core Profile Interface
@@ -14,6 +16,9 @@ Canonical profile interface for MeTTa-family languages over the shared
 This compares the two-sort experiment, HE and the legacy Full model without
 identifying their semantics or selecting any of them as Prime.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.CoreProfile
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireKit
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeMixedCapture
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireKit
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeMixedCapture
 
 /-!
 # Evaluating a library body in a proof
@@ -15,6 +17,8 @@ owned heads closed by one of the supplied `lemmas` about the head at values. It 
 can and leaves what it cannot decide, such as a `case` on a value whose constructor is not yet
 known, for the proof to split and resume.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

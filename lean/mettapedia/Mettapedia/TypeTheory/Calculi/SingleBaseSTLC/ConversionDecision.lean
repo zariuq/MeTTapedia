@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Normalization
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.NormalForms
-import Mettapedia.GSLT.LanguageDef.SemanticServiceFamily
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Normalization
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.NormalForms
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceFamily
 
 /-!
 # Exact conversion comparison and native simple-fragment services
@@ -19,6 +21,9 @@ The result concerns conversion of terms already in the simple image. It does
 not establish reflection of type inhabitation or a model reduct for all tower
 points. The sealed tower has no declaration-specific root computation here.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

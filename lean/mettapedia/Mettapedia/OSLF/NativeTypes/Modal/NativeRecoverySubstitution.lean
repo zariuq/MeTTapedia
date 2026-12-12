@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeValueInstantiationSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeValueInstantiationSubstitution
 
 /-!
 # Exact inverse recovery of scoped authored captures
@@ -9,6 +11,9 @@ assignment is the identity on complete bodies, including nested binders.
 This gives capture recovery after an ambient substitution without allowing
 new dependence on an unselected local binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

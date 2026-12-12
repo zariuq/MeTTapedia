@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Guards that depend on their own explicit tells
@@ -13,6 +15,8 @@ This comparison adds no alternative transition relation and changes no default.
 It concerns tells in the same atomic event; later events still cannot discharge
 an earlier event's guard. A check contributes no equation in either comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

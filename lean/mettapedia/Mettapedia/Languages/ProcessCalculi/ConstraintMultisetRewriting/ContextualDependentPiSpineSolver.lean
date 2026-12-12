@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineScopes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScopedDispatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineScopes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScopedDispatch
 
 /-!
 # Solver results for equations under supplied dependent Pi spines
@@ -9,6 +11,8 @@ pointwise scope law supplies the existing Closed/Result interface, so the
 ordinary typed dispatcher factors solutions of the original rigid scopes.
 No new universe join is chosen during this closing operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

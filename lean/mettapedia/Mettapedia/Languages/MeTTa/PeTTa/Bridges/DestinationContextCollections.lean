@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextMap
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextMap
 
 /-! # Context transport through actual collection and equation entry -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

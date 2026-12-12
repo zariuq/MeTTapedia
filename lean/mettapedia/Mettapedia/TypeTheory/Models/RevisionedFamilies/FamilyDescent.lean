@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
-import Mettapedia.OSLF.Framework.WMCalculusBehavioralFamilyTransport
-import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
+module
+
+public import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
+public import Mettapedia.OSLF.Framework.WMCalculusBehavioralFamilyTransport
+public import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
 
 /-!
 # Observable WM families in the staged families semantic CwF
@@ -17,6 +19,9 @@ These are semantic families in the staged families model, not new authored
 syntax, an identity eliminator, or a proof that the WM quotient is the
 selected identity type.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false
@@ -161,13 +166,13 @@ theorem rawIdentityFamily_not_descend (R : WMReading State Query V)
 
 /-! ## A concrete multiplicity-space consumer -/
 
-private def emptySpace : Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra.MSpace
+def emptySpace : Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra.MSpace
     Mettapedia.OSLF.MeTTaIL.Syntax.Pattern := fun _ => 0
 
-private def fullSpace : Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra.MSpace
+def fullSpace : Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra.MSpace
     Mettapedia.OSLF.MeTTaIL.Syntax.Pattern := fun _ => 1
 
-private def countReading : WMReading
+def countReading : WMReading
     (Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra.MSpace
       Mettapedia.OSLF.MeTTaIL.Syntax.Pattern)
     (List Mettapedia.OSLF.MeTTaIL.Syntax.Pattern) ℕ :=

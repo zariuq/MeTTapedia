@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.DepthwiseResidualScaling
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.DepthwiseResidualScaling
 
 /-!
 # Depthwise branch and update scaling
@@ -26,6 +28,8 @@ The exact theorems apply to an observed effective branch coefficient and
 parameter-update coefficient; using them operationally therefore requires
 those quantities and their cross-layer geometry to be measured.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

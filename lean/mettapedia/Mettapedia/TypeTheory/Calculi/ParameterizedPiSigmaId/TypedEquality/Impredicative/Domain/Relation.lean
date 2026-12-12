@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ConstructorTokens
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ConstructorTokens
 
 /-!
 # A logical relation on the domain, indexed by witnesses
@@ -52,6 +54,8 @@ Laws:
 * **pairs by components** (`Rel.fst`, `Rel.snd`, `Rel.pair_iff`) and
   **family coherence** (`TyRel.family`, `STy.family`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

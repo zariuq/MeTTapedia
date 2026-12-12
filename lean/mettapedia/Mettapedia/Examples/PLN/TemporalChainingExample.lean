@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
 
 /-!
 # Temporal Chaining Example
@@ -32,6 +34,8 @@ Those probes check the floating-point runtime formulas.  This Lean file records
 the exact rational values and the WM/provenance condition that the scalar probes
 cannot express.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.TemporalChainingExample
 

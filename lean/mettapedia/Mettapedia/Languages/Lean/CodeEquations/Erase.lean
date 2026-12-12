@@ -1,7 +1,16 @@
-import Lean
-import Mettapedia.Languages.Lean.CodeEquations.Erased
-import Mettapedia.Languages.Lean.Declarations.Reader
-import Mettapedia.Languages.Lean.Declarations.ConstructorInventory
+module
+
+public import Lean
+public import Mettapedia.Languages.Lean.CodeEquations.Erased
+public import Mettapedia.Languages.Lean.Declarations.Reader
+public import Mettapedia.Languages.Lean.Declarations.ConstructorInventory
+
+public meta import Lean
+public meta import Mettapedia.Languages.Lean.CodeEquations.Erased
+public meta import Mettapedia.Languages.Lean.Declarations.Reader
+public meta import Mettapedia.Languages.Lean.Declarations.ConstructorInventory
+
+public meta section
 
 /-!
 # Erasing Lean definitions to code equations

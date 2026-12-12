@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Core.Composition
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Escape-free worklist region compilation
@@ -15,6 +18,8 @@ processed states; the compiled machine erases that history.  Projection
 commutes with every step and every bounded run, including the exact residual
 queue and observation order.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WorklistRegionCompilation
 
@@ -37,14 +42,16 @@ structure RetainedConfiguration
   pending : List State
   retired : List State
   observations : List Observation
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.WorklistRegionCompilation.RetainedConfiguration
 
 /-- Region configuration after proof-irrelevant retired storage is erased. -/
 structure RegionConfiguration
     (State : Type uState) (Observation : Type uObservation) where
   pending : List State
   observations : List Observation
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.WorklistRegionCompilation.RegionConfiguration
 
 /-- Forget only processed states; all future inputs and persistent
 observations remain exact. -/

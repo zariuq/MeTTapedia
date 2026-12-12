@@ -1,0 +1,305 @@
+diff --git a/native/tcalc/tcalc_cetta_module.c b/native/tcalc/tcalc_cetta_module.c
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -4415,6 +4415,7 @@
+     }
+     Operation op;
+     uint32_t arity;
++    bool source_text = false;
+     if (strcmp(name, "load") == 0) op = OP_LOAD, arity = 1;
+     else if (strcmp(name, "outcomes") == 0) op = OP_OUTCOMES, arity = 2;
+     else if (strcmp(name, "step") == 0) op = OP_STEP, arity = 3;
+@@ -4422,6 +4423,8 @@
+     else if (strcmp(name, "space_eval") == 0) op = OP_SPACE_EVAL, arity = 2;
+     else if (strcmp(name, "space_program") == 0) op = OP_SPACE_PROGRAM, arity = 2;
+     else if (strcmp(name, "space_cache_stats") == 0) op = OP_SPACE_CACHE_STATS, arity = 2;
++    else if (strcmp(name, "outcomes_source") == 0) op = OP_OUTCOMES, arity = 2, source_text = true;
++    else if (strcmp(name, "query_source") == 0) op = OP_QUERY, arity = 3, source_text = true;
+     else return false;
+ 
+     char message[512] = {0};
+@@ -4554,8 +4557,16 @@
+         return true;
+     }
+ 
+-    /* the program and the profile, as the runner reads them */
+-    if (args[0]->kind != ATOM_EXPR || !is_string(args[1])) {
++    /* A compiler that already has tcalc text need not turn it into MeTTa
++     * atoms and print it again. The atom entry points remain unchanged. */
++    if (source_text && (!is_string(args[0]) || !is_string(args[1]) ||
++                        (op == OP_QUERY && !is_string(args[2])))) {
++        snprintf(message, sizeof message, "tcalc:%s takes source and profile strings%s",
++                 name, op == OP_QUERY ? " and a query pattern string" : "");
++        *out = cetta_call_completed_value(refusal(a, head, args, nargs, message));
++        return true;
++    }
++    if (!source_text && (args[0]->kind != ATOM_EXPR || !is_string(args[1]))) {
+         snprintf(message, sizeof message,
+                  "tcalc:%s takes a program, an expression of its forms, and a profile string", name);
+         *out = cetta_call_completed_value(refusal(a, head, args, nargs, message));
+@@ -4567,9 +4578,20 @@
+         return true;
+     }
+     size_t program_length = 0, third_length = 0;
+-    char *program = lines_of(args[0], false, &program_length);
+-    char *third = op == OP_STEP ? lines_of(args[2], true, &third_length)
+-                : op == OP_QUERY ? text_of(args[2], &third_length) : NULL;
++    char *program_text = NULL, *operand_text = NULL;
++    const char *program = NULL, *third = NULL;
++    if (source_text) {
++        program = args[0]->ground.sval;
++        program_length = atom_string_len(args[0]);
++        if (op == OP_QUERY) {
++            third = args[2]->ground.sval;
++            third_length = atom_string_len(args[2]);
++        }
++    } else {
++        program = program_text = lines_of(args[0], false, &program_length);
++        third = operand_text = op == OP_STEP ? lines_of(args[2], true, &third_length)
++                            : op == OP_QUERY ? text_of(args[2], &third_length) : NULL;
++    }
+     const char *profile = args[1]->ground.sval;
+     char *result_text = NULL, *error_text = NULL;
+     size_t result_length = 0, error_length = 0;
+@@ -4590,7 +4612,7 @@
+     if (!value)
+         value = refusal(a, head, args, nargs,
+                         error_text && error_text[0] ? error_text : "error: out of memory");
+-    free(program); free(third); free(result_text); free(error_text);
++    free(program_text); free(operand_text); free(result_text); free(error_text);
+     *out = cetta_call_completed_value(value);
+     return true;
+ }
+diff --git a/native/tcalc/tcalc_syntax.c b/native/tcalc/tcalc_syntax.c
+--- a/native/tcalc/tcalc_syntax.c
++++ b/native/tcalc/tcalc_syntax.c
+@@ -451,6 +451,37 @@
+     return NULL;
+ }
+ 
++TcProgram *tc_read_query_pattern(TcTerms *t, const char *text, size_t length,
++                                 TcSyntaxError *error) {
++    memset(error, 0, sizeof *error);
++    Reader r = {.text = text, .length = length, .line = 1, .column = 1, .error = error};
++    Scope scope = {0};
++    TcProgram *p = NULL;
++    uint32_t form;
++    if (read_form(&r, &form)) {
++        skip_space(&r);
++        if (peek(&r) != -1) {
++            fail(&r, r.line, r.column, "a query takes exactly one pattern");
++        } else {
++            TcTerm pattern = term_of(&r, t, form_at(&r, form), &scope, true);
++            TcRule rule = {
++                .name = "tcalc-query",
++                .read = &pattern, .reads = 1,
++                .locals = scope.count,
++            };
++            p = pattern ? tc_program_new(t) : NULL;
++            if (!p || !tc_program_add_rule(p, &rule)) {
++                tc_program_free(p);
++                p = NULL;
++                no_memory(&r);
++            }
++        }
++    }
++    scope_free(&scope);
++    free(r.form); free(r.item); free(r.bytes);
++    return p;
++}
++
+ TcProgram *tc_read_program(TcTerms *t, const char *text, size_t length,
+                            TcDeclarations *d, TcSyntaxError *error) {
+     memset(d, 0, sizeof *d);
+diff --git a/native/tcalc/tcalc_syntax.h b/native/tcalc/tcalc_syntax.h
+--- a/native/tcalc/tcalc_syntax.h
++++ b/native/tcalc/tcalc_syntax.h
+@@ -57,6 +57,11 @@
+ TcProgram *tc_read_program(TcTerms *terms, const char *text, size_t length,
+                            TcDeclarations *declarations, TcSyntaxError *error);
+ 
++/* Read one pattern with its own local variables. The returned program
++ * consists of a single read-only rule for that pattern. */
++TcProgram *tc_read_query_pattern(TcTerms *terms, const char *text, size_t length,
++                                 TcSyntaxError *error);
++
+ /* The spellings of the axes, shared by the reader, the CLI and the output. */
+ const char *tc_step_name(TcStep step);
+ const char *tc_ask_name(TcAsk ask);
+diff --git a/native/tcalc/tcalc_cli.c b/native/tcalc/tcalc_cli.c
+--- a/native/tcalc/tcalc_cli.c
++++ b/native/tcalc/tcalc_cli.c
+@@ -626,26 +626,16 @@
+     Run run;
+     int status = run_open(&run, program, length, "tcalc", profile, NULL, err);
+     if (status) return status;
+-    /* the reading rule, in the run's terms: its unknowns are the pattern's */
+-    const char *head = "(rule tcalc-query (read ", *tail = "))";
+-    size_t size = strlen(head) + pattern_length + strlen(tail) + 1;
+-    char *text = malloc(size);
+-    TcProgram *reader = NULL;
+-    if (!text) status = 1;
+-    else {
+-        snprintf(text, size, "%s%.*s%s", head, (int)pattern_length, pattern, tail);
+-        TcDeclarations d;
+-        TcSyntaxError e;
+-        reader = tc_read_program(run.terms, text, strlen(text), &d, &e);
+-        if (reader) free(d.region);
+-        else if (e.line) { fprintf(err, "error: the pattern: %s\n", e.message); status = 2; }
+-        else status = 1;
+-        free(text);
+-    }
++    /* Local variables of the reading rule belong to this pattern only. */
++    TcSyntaxError e;
++    TcProgram *reader = tc_read_query_pattern(run.terms, pattern, pattern_length, &e);
+     if (reader) {
+         status = each_step(&run, query_action, reader, out);
+         tc_program_free(reader);
+-    }
++    } else if (e.line) {
++        fprintf(err, "error: the pattern: %s\n", e.message);
++        status = 2;
++    } else status = 1;
+     run_close(&run);
+     return status;
+ }
+diff --git a/lib/tcalc.metta b/lib/tcalc.metta
+--- a/lib/tcalc.metta
++++ b/lib/tcalc.metta
+@@ -35,6 +35,17 @@
+ (= (tcalc:query $program $profile $pattern)
+    (function (chain (eval (__cetta_lib_tcalc_query $program $profile $pattern)) $result (return $result))))
+ 
++; Private compiler handoffs. Their strings are tcalc syntax, not MeTTa code.
++(: __cetta_tcalc_source_outcomes (-> String String Atom))
++(: __cetta_lib_tcalc_outcomes_source (-> Atom Atom Atom))
++(= (__cetta_tcalc_source_outcomes $source $profile)
++   (function (chain (eval (__cetta_lib_tcalc_outcomes_source $source $profile)) $result (return $result))))
++
++(: __cetta_tcalc_source_query (-> String String String Atom))
++(: __cetta_lib_tcalc_query_source (-> Atom Atom Atom Atom))
++(= (__cetta_tcalc_source_query $source $profile $pattern)
++   (function (chain (eval (__cetta_lib_tcalc_query_source $source $profile $pattern)) $result (return $result))))
++
+ ; Evaluate CALL in SPACE through demand-driven tcalc rules guarded by per-head
+ ; version counters, preserving exact MeTTa answer multiplicities and returning
+ ; each answer directly. Undefined heads stay data and definitions outside the
+diff --git a/lib/petta/tcalc.metta b/lib/petta/tcalc.metta
+--- a/lib/petta/tcalc.metta
++++ b/lib/petta/tcalc.metta
+@@ -9,6 +9,8 @@
+ (= (tcalc:step $program $profile $state) (__cetta_lib_tcalc_step $program $profile $state))
+ (: tcalc:query (-> Atom %Undefined% Atom %Undefined%))
+ (= (tcalc:query $program $profile $pattern) (__cetta_lib_tcalc_query $program $profile $pattern))
++(= (__cetta_tcalc_source_outcomes $source $profile) (__cetta_lib_tcalc_outcomes_source $source $profile))
++(= (__cetta_tcalc_source_query $source $profile $pattern) (__cetta_lib_tcalc_query_source $source $profile $pattern))
+ (: tcalc:space-eval (-> %Undefined% Atom %Undefined%))
+ (= (tcalc:space-eval $space $call) (__cetta_lib_tcalc_space_eval $space $call))
+ (: tcalc:space-program (-> %Undefined% Atom %Undefined%))
+diff --git a/lib/prime/tcalc.metta b/lib/prime/tcalc.metta
+--- a/lib/prime/tcalc.metta
++++ b/lib/prime/tcalc.metta
+@@ -9,6 +9,8 @@
+ (= (tcalc:step $program $profile $state) (function (case (__cetta_lib_tcalc_step $program $profile $state) (($result (return $result))))))
+ (: tcalc:query (-> Atom %Undefined% Atom %Undefined%))
+ (= (tcalc:query $program $profile $pattern) (function (case (__cetta_lib_tcalc_query $program $profile $pattern) (($result (return $result))))))
++(= (__cetta_tcalc_source_outcomes $source $profile) (function (case (__cetta_lib_tcalc_outcomes_source $source $profile) (($result (return $result))))))
++(= (__cetta_tcalc_source_query $source $profile $pattern) (function (case (__cetta_lib_tcalc_query_source $source $profile $pattern) (($result (return $result))))))
+ (: tcalc:space-eval (-> %Undefined% Atom %Undefined%))
+ (= (tcalc:space-eval $space $call) (function (case (__cetta_lib_tcalc_space_eval $space $call) (($result (return $result))))))
+ (: tcalc:space-program (-> %Undefined% Atom %Undefined%))
+diff --git a/lib/tcalc_gslt.metta b/lib/tcalc_gslt.metta
+--- a/lib/tcalc_gslt.metta
++++ b/lib/tcalc_gslt.metta
+@@ -350,7 +350,7 @@
+                   ($lines (gslt:rules-text-onto (gslt:append (gslt:reverse $rules) (gslt:check-rules)) LNil))
+                   ($code (gslt:join-lines (gslt:reverse $lines)))
+                   ($data (gslt:lines-text (gslt:append (gslt:repr-lines $atoms) $ranks))))
+-             (some (format-args "((store set)\n(step every)\n{}\n{})" ($code $data)))))
++             (some (format-args "(store set)\n(step every)\n{}\n{}" ($code $data)))))
+           ((Unmoded $key) (refused-check "a clause that is not moded" $key)))))
+       ((Refusal $class $name) (refused-check (gslt:refusal-reason $class) (refusal $class $name))))))
+ ; Only a completed check licenses representative search. An unfinished
+@@ -377,15 +377,14 @@
+          (case (gslt:check-text $policies $lang $cpeaks $vpeaks)
+            (((refused-check $why $what) (Checks $cpeaks $vpeaks (check-failed (refused $why $what)) LNil))
+             ((some $text)
+-             (let $program (parse $text)
+-               (let* (($unjoined (gslt:query-answers (tcalc:query (quote $program) "budget=50000000" (unjoined $qk $qy $qn0 $qn1))))
+-                      ($steps (gslt:query-answers (tcalc:query (quote $program) "budget=50000000" (stepClass $sk $sc $sy))))
+-                      ($reps (gslt:query-answers (tcalc:query (quote $program) "budget=50000000" (repClass $rk $rc)))))
++             (let* (($unjoined (gslt:query-answers (__cetta_tcalc_source_query $text "budget=50000000" "(unjoined $qk $qy $qn0 $qn1)")))
++                    ($steps (gslt:query-answers (__cetta_tcalc_source_query $text "budget=50000000" "(stepClass $sk $sc $sy)")))
++                    ($reps (gslt:query-answers (__cetta_tcalc_source_query $text "budget=50000000" "(repClass $rk $rc)"))))
+                  (case (Pt $unjoined (Pt $steps $reps))
+                    (((Pt (check-failed $w1) $o1) (Checks $cpeaks $vpeaks (check-failed $w1) LNil))
+                     ((Pt $u (Pt (check-failed $w2) $o2)) (Checks $cpeaks $vpeaks (check-failed $w2) LNil))
+                     ((Pt $u2 (Pt $st (check-failed $w3))) (Checks $cpeaks $vpeaks (check-failed $w3) LNil))
+-                    ((Pt $u3 (Pt $st3 $rp3)) (Checks $cpeaks $vpeaks $u3 (gslt:uncovered $st3 $rp3))))))))
++                    ((Pt $u3 (Pt $st3 $rp3)) (Checks $cpeaks $vpeaks $u3 (gslt:uncovered $st3 $rp3)))))))
+             ($other (Checks $cpeaks $vpeaks (check-failed $other) LNil)))))))))
+ (= (gslt:uncovered LNil $reps) LNil)
+ (= (gslt:uncovered (LCons (stepClass $k $c $y) $rest) $reps)
+diff --git a/lib/tcalc_gslt_observe.metta b/lib/tcalc_gslt_observe.metta
+--- a/lib/tcalc_gslt_observe.metta
++++ b/lib/tcalc_gslt_observe.metta
+@@ -456,10 +456,12 @@
+    (case (gslt:obs-prepare $obs $path $theory $supply $sort $start $relations)
+      (((Prepared $read $text) (gslt:publish-text $out $text (tcalc:gslt-written $out)))
+       ($refused $refused))))
++(= (gslt:obs-text-parts $text)
++   (let $lines (str:split "\n" $text) (decons-atom $lines)))
+ ; the first line of the observation's program: the search it is written under, and why
+ (= (tcalc:gslt-observe-policy $obs $path $theory $supply $sort $start $relations)
+    (case (gslt:obs-prepare $obs $path $theory $supply $sort $start $relations)
+-     (((Prepared $read $text) (let ($first $rest) (decons-atom (str:split "\n" $text)) $first))
++     (((Prepared $read $text) (let ($first $rest) (gslt:obs-text-parts $text) $first))
+       ($refused $refused))))
+ (= (tcalc:gslt-observe $obs $path $theory $supply $sort $start $relations)
+    (case (gslt:obs-prepare $obs $path $theory $supply $sort $start $relations)
+@@ -491,10 +493,10 @@
+ ; (Ran OUTCOME FINISHED HALTED): the outcome's atoms, whether the run finished within its fuel, and
+ ; whether a halt atom ended it
+ (= (gslt:obs-run $text)
+-   (let $program (parse (str:concat "(" (str:concat (gslt:obs-after-first-line $text) ")")))
+-     (gslt:obs-ran (gslt:tuple-list (tcalc:outcomes (quote $program) "")))))
++   (let $result (__cetta_tcalc_source_outcomes $text "")
++     (gslt:obs-ran (gslt:tuple-list $result))))
+ (= (gslt:obs-after-first-line $text)
+-   (let ($first $rest) (decons-atom (str:split "\n" $text)) (str:join "\n" $rest)))
++   (let ($first $rest) (gslt:obs-text-parts $text) (str:join "\n" $rest)))
+ (= (gslt:obs-ran $items) (gslt:obs-ran-from $items LNil False))
+ (= (gslt:obs-ran-from LNil $outcome $finished) (Ran $outcome $finished (gslt:obs-halted $outcome)))
+ (= (gslt:obs-ran-from (LCons $item $rest) $outcome $finished)
+diff --git a/lib/tcalc_gslt_clauses.metta b/lib/tcalc_gslt_clauses.metta
+--- a/lib/tcalc_gslt_clauses.metta
++++ b/lib/tcalc_gslt_clauses.metta
+@@ -1007,7 +1007,8 @@
+ ; index, (skolem1:S:D x) or (skolem2:S:D x), or over two, (skolem12:S:D x y), constructors the check
+ ; adds to the language and no rule or equation names.
+ (= (gslt:type-name $t) (case $t (((tbase $x) $x) ($o "type"))))
+-(= (gslt:skolem-label $k $s $d) (format-args "skolem{}:{}:{}" ($k $s (gslt:type-name $d))))
++(= (gslt:skolem-label $k $s $d)
++   (let $name (gslt:type-name $d) (format-args "skolem{}:{}:{}" ($k $s $name))))
+ (= (gslt:skolem-rules LNil) LNil)
+ (= (gslt:skolem-rules (LCons (grule $l $c $ps $a $r) $rs)) (gslt:append (gslt:skolem-param-rules $ps) (gslt:skolem-rules $rs)))
+ (= (gslt:skolem-param-rules LNil) LNil)
+@@ -1396,7 +1397,7 @@
+ (= (gslt:acu-rests $k $r $r2 (Matched $un1 $un2 $s))
+    (case (Pt $r $r2)
+      (((Pt (some $a) (some $b))
+-       (let $z (format-args "z{}" ((gslt:length $s)))
++       (let* (($size (gslt:length $s)) ($z (format-args "z{}" ($size))))
+          (gslt:acu-bind $b (coll $k $un1 (some $z)) (gslt:acu-bind-one $a (coll $k $un2 (some $z)) $s))))
+       ((Pt (some $a2) none) (if (== $un1 LNil) (gslt:acu-bind-one-list $a2 (coll $k $un2 none) $s) LNil))
+       ((Pt none (some $b2)) (if (== $un2 LNil) (gslt:acu-bind-one-list $b2 (coll $k $un1 none) $s) LNil))
+@@ -1555,7 +1556,8 @@
+       ((lambda $o2 $b) (case (gslt:ph-walk $terms $b none $vars $n) (((Ph $tb2 $v3 $n3) (Ph (lambda $o2 $tb2) $v3 $n3)))))
+       ((coll $k $es $r) (case (gslt:ph-walk-list $terms $es $vars $n) (((Phs $ts $v4 $n4) (Ph (coll $k $ts $r) $v4 $n4)))))
+       ($leaf (Ph $leaf $vars $n)))))
+-(= (gslt:ph-closed $x) (> (size-atom (str:split "closed:" $x)) 1))
++(= (gslt:ph-closed $x)
++   (let $parts (str:split "closed:" $x) (> (size-atom $parts) 1)))
+ (= (gslt:ph-walk-args $terms $l $args $vars $n) (case (gslt:ph-walk-list $terms $args $vars $n) (((Phs $ts $v $m) (Ph (apply $l $ts) $v $m)))))
+ (= (gslt:ph-walk-list $terms LNil $vars $n) (Phs LNil $vars $n))
+ (= (gslt:ph-walk-list $terms (LCons $p $ps) $vars $n)

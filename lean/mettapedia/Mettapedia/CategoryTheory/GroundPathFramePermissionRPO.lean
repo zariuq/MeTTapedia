@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.GroundPathFramePermission
-import Mettapedia.GSLT.Logic.RelativePushoutFunctor
+module
+
+public import Mettapedia.CategoryTheory.GroundPathFramePermission
+public import Mettapedia.GSLT.Logic.RelativePushoutFunctor
 
 /-!
 # Complete relative pushouts for permitted frames
@@ -9,6 +11,8 @@ apex, incoming paths and descent. Every compatible mediator reconstructs as
 well. The ambient RPO comparison and existence follow from these actual
 factor equations, without fullness of the permission inclusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

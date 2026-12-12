@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86OpcodeDispatch
+module
+
+public import Mettapedia.Machines.TIsa.X86OpcodeDispatch
 
 /-!
 # The pinned Sail prefix scanner and its checked recursion
@@ -9,6 +11,9 @@ Its unfolding and uniqueness theorems connect this implementation to the
 original body. Qualifying the shadowed prefix type is a syntax-only adaptation.
 Instruction-memory interpretation and the complete fetch theorem are separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

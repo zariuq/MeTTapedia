@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlArithmeticPrimitive
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveRestart
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledPrimitiveService
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlArithmeticPrimitive
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveRestart
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledPrimitiveService
 
 /-! Arithmetic service composition joins independent source evaluation,
 provider admission and meaning, actual loaded dispatch and a fresh runner.
 The prior plan and complete runner remain in the retained epoch history.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

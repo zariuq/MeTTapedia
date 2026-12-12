@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAppend
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleGate
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAppend
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleGate
 
 /-!
 # Fetching the operands of a native equation append
@@ -10,6 +12,9 @@ In particular, the right operand of MATCH can come from the
 selected occurrence, without knowing its term when emitting
 the instructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

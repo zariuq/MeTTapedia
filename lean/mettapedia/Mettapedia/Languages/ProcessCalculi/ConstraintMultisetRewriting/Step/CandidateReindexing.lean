@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-!
 # Candidate presentations of an existing effect core
@@ -9,6 +11,8 @@ and knowledge contracts. Additional permission is independent of preparation.
 Candidate identities remain in the new event/run type even when compilation
 maps two of them to the same underlying effect.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

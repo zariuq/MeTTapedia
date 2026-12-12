@@ -1,4 +1,6 @@
-import Mettapedia.GroupTheory.Perm.CycleCount
+module
+
+public import Mettapedia.GroupTheory.Perm.CycleCount
 
 /-!
 # Group theory

@@ -1,8 +1,14 @@
-import Mettapedia.Languages.Erlang.StandardActorExamples
+module
+
+public import Mettapedia.Languages.Erlang.StandardActorExamples
+public meta import Mettapedia.Languages.Erlang.StandardActorExamples
 
 /-! Worker identity selection and independent-channel scheduling fixtures.
 The two causal schedules differ only in permitted delivery choices. They are
 witnesses of outcomes, not a proof of complete schedule exploration. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -12,32 +18,32 @@ namespace Mettapedia.Languages.Erlang.ParallelActorExamples
 
 open Assembly StandardActorExamples
 
-private def v := variableRef
-private def yes := atom "true"
+protected def v := variableRef
+protected def yes := atom "true"
 
-private def worker (parentSlot : Nat) (input : Int) : Expression :=
+def worker (parentSlot : Nat) (input : Int) : Expression :=
   letValues 1 (actor .self []) <|
-    actor .send [v (parentSlot + 1), tuple [v 0, primitive .multiply [integer input, integer 2]]]
+    actor .send [ParallelActorExamples.v (parentSlot + 1), tuple [ParallelActorExamples.v 0, primitive .multiply [integer input, integer 2]]]
 
-private def collectWorker (pidSlot : Nat) : Expression :=
-  receiveCases [(.tuple [.bind, .bind], primitive .equal [v 1, v (pidSlot + 5)], v 0)]
+def collectWorker (pidSlot : Nat) : Expression :=
+  receiveCases [(.tuple [.bind, .bind], primitive .equal [ParallelActorExamples.v 1, ParallelActorExamples.v (pidSlot + 5)], ParallelActorExamples.v 0)]
 
 def parallelMap (first second : Int) : Program := assemble <|
   letValues 1 (actor .self []) <|
     letValues 1 (actor .spawn [lambda 0 (worker 0 first)]) <|
       letValues 1 (actor .spawn [lambda 0 (worker 1 second)]) <|
         letValues 1 (collectWorker 1) <|
-          cons (v 0) (cons (collectWorker 1) nil)
+          cons (ParallelActorExamples.v 0) (cons (collectWorker 1) nil)
 
-private def receiveAny : Expression := receiveCases [(.bind, yes, v 0)]
+def receiveAny : Expression := receiveCases [(.bind, ParallelActorExamples.yes, ParallelActorExamples.v 0)]
 
 def twoSenders : Program := assemble <|
   letValues 1 (actor .self []) <|
     letValues 1 (actor .spawn [lambda 0 <|
-      sequence (ActorExamples.receiveLiteral (.atom "go")) (actor .send [v 0, atom "b"])]) <|
+      sequence (ActorExamples.receiveLiteral (.atom "go")) (actor .send [ParallelActorExamples.v 0, atom "b"])]) <|
       sequence (actor .spawn [lambda 0 <|
-        sequence (actor .send [v 1, atom "a"]) (actor .send [v 0, atom "go"])]) <|
-        letValues 1 receiveAny (tuple [v 0, receiveAny])
+        sequence (actor .send [ParallelActorExamples.v 1, atom "a"]) (actor .send [ParallelActorExamples.v 0, atom "go"])]) <|
+        letValues 1 receiveAny (tuple [ParallelActorExamples.v 0, receiveAny])
 
 def localRound (system : ActorSystem) : Except ActorError ActorSystem :=
   ActorSystem.runChoices ((List.range system.processes.length).map ActorChoice.execute) system

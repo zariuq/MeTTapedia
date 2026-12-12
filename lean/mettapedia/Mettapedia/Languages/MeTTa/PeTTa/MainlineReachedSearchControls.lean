@@ -1,8 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineReachedSearch
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationRead
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineBoundMetatype
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineReachedSearch
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationRead
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineBoundMetatype
+-- Kernel cbv reduction needs List.mergeSort body from Init.Data.List.Sort.Basic.
+import all Init.Data.List.Sort.Basic
 
 /-! Separating cases for prepared and reached calls through one search. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

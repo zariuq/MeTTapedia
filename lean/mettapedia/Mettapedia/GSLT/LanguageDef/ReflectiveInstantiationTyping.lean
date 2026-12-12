@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ReflectiveNormalizationTyping
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReflectiveNormalizationTyping
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
 
 /-!
 # Sorted binder-eliminating reflection
@@ -9,6 +11,9 @@ witness. Sealing and the operational name-form check remain explicit source
 premises. No preservation of literal-quote admission is inferred for an open
 received payload.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -188,11 +193,11 @@ private theorem resolution_representation
   cases parameter with
   | simple => trivial
   | abstractionNamed binder name type =>
-      obtain ⟨body, rfl⟩ :=
+      obtain ⟨_, body, rfl⟩ :=
         (matchesParameterRepresentation_abstractionNamed_iff binder name type pattern).mp represented
       trivial
   | multiAbstractionNamed binders name type =>
-      obtain ⟨arity, body, rfl⟩ :=
+      obtain ⟨arity, _, body, rfl⟩ :=
         (matchesParameterRepresentation_multiAbstractionNamed_iff binders name type pattern).mp represented
       trivial
 
@@ -248,11 +253,11 @@ private theorem substitution_representation (declaration : ReflectivePresentatio
   cases parameter with
   | simple => trivial
   | abstractionNamed binder name type =>
-      obtain ⟨body, rfl⟩ :=
+      obtain ⟨_, body, rfl⟩ :=
         (matchesParameterRepresentation_abstractionNamed_iff binder name type pattern).mp represented
       trivial
   | multiAbstractionNamed binders name type =>
-      obtain ⟨arity, body, rfl⟩ :=
+      obtain ⟨arity, _, body, rfl⟩ :=
         (matchesParameterRepresentation_multiAbstractionNamed_iff binders name type pattern).mp represented
       trivial
 

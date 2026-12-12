@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyRegionExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyRegionExecution
 
 /-!
 # Executable extraction of read-only nested query source
@@ -17,6 +19,8 @@ The standalone executor starts at an expression entrance. A caller that has
 already evaluated effectful operands must use the captured-entry accounting
 interface instead of restarting the original expression.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

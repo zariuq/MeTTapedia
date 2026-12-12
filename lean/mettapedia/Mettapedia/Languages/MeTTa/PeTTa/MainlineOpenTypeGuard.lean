@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DeclarationTypeCandidates
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput
-import Mettapedia.Logic.ConstraintTypes.Execution
-import Mettapedia.Logic.LP.TermEquality
-import Mettapedia.Logic.LP.TotalUnificationStructural
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DeclarationTypeCandidates
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput
+public import Mettapedia.Logic.ConstraintTypes.Execution
+public import Mettapedia.Logic.LP.TermEquality
+public import Mettapedia.Logic.LP.TotalUnificationStructural
 
 /-!
 # Binding-producing type guards for PeTTa calls
@@ -12,6 +14,8 @@ subsequently become `Atom` or `%Undefined%` without changing that mode.
 A guard takes both its subject and requested type in the reached frame,
 and returns refinements of their shared variables, not a Boolean witness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

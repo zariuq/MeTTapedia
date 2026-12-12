@@ -1,6 +1,8 @@
-import Mettapedia.Machines.SourceAccounting
-import Mettapedia.Machines.NativeCallReturn
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Machines.SourceAccounting
+public import Mettapedia.Machines.NativeCallReturn
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Preserving the metered entrance of a ready invocation
@@ -17,6 +19,8 @@ and materialization. A borrowed C implementation must preserve those visits
 or establish a separate licensed observer. Pointer lifetimes, native stage
 selection, and faulting/branching services have their own correspondence laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Machines.DepthFirstStack
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.List.OfFn
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.DepthFirstStack
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Tactic
 
 /-!
 # Pending choices, not call depth
@@ -18,6 +20,8 @@ exponentially many distinguishable continuations. This yields a bit bound
 without assuming one frame per branch. The bound does not apply if resuming
 is given the earlier input again outside the saved state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

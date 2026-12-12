@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Modal.CatalogueCoverage
-import Mettapedia.OSLF.NativeTypes.Modal.SourceIntroduction
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.CatalogueCoverage
+public import Mettapedia.OSLF.NativeTypes.Modal.SourceIntroduction
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

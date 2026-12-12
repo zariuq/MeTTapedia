@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEForcedRangeReturn
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEForcedRangeReturn
 
 /-!
 # Fresh ranges join an already constrained private class
@@ -8,6 +10,8 @@ new range instance joins that class by the actual source merge, without an
 isolated-left or direct-assignment premise. The existing observation and
 finite model earn agreement of every value in the enlarged class.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

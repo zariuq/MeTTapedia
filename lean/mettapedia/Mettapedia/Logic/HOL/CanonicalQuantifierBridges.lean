@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.CanonicalTheory
+module
+
+public import Mettapedia.Logic.HOL.CanonicalTheory
 
 /-!
 # Quantifier bridges for `ClosedTheorySet.Provable`
@@ -16,6 +18,8 @@ turns a derivation over a fresh parameter into a universal statement, is built
 here on top of the substitution machinery (`abstractConstAt_deriv`,
 `abstractConstAt_instantiate`, `abstractConstAt_noOccurrence`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

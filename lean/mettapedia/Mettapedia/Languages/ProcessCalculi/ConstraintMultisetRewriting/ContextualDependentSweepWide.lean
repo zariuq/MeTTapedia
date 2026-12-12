@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepBound
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepBound
 
 /-!
 # The sweep at full width: every universe position, and rows without thinning
@@ -17,6 +19,9 @@ needs to look where the thinned, one-universe sweep did not.
 
 The sweep takes the verdict as a function, so the same tiers run under every family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

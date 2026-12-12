@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetGraphs
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetGraphs
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
 
 /-!
 # Hyperset verdicts as theorems of the package of set theory
@@ -25,6 +27,8 @@ theorems of the package about coded graphs.
 The reading of the sentences among the sets, and through decoration among the hypersets, is in
 `HypersetMeaning`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

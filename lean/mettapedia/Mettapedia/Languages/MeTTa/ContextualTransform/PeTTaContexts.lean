@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRetainedFrames
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRetainedFrames
 
 /-!
 # PeTTa source contexts and their retained continuations
@@ -14,6 +16,8 @@ fault before its key runs. Quotation is deliberately not an evaluating shell.
 Body contexts, application arguments and typed source interfaces are separate
 parts of the surrounding contextual-execution goal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantRenamingTransport
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerLiteralConstants
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantRenamingTransport
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerLiteralConstants
+import all Init.Prelude
 
 /-!
 # Formation-sensitive literal and user-constant renaming
@@ -10,6 +13,9 @@ Both the source literal and its renamed user constant have actual formed
 judgments. A value-name collapse fixing the distinct sort names cannot satisfy
 the primitive declaration-preservation condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -60,7 +66,7 @@ theorem collapse_not_morphism : ¬ RulesRenaming withLiteral withLiteral collaps
   have different : (Tm.const String : Tm Tower.Head 0) ≠ .const Color := by decide
   apply different
   simpa only [Tm.mapConst, collapse, show String ≠ banana by decide,
-    show Color ≠ banana by decide, if_false] using types
+    show Color ≠ banana by decide, ite_false] using types
 
 #print axioms literal_formed
 #print axioms renamed_literal_formed

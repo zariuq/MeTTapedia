@@ -1,8 +1,10 @@
-import Mathlib.Algebra.MvPolynomial.Basic
-import Mathlib.Algebra.MvPolynomial.Eval
-import Mathlib.Data.Rat.Defs
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Provenance before probability
@@ -57,6 +59,8 @@ results; the multiplicative PLN reading (deduction) is deliberately NOT
 claimed here — it is a later obligation to be discharged on top of this
 worlds construction, not assumed as semiring arithmetic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ProvenanceInterpretation
 
@@ -183,9 +187,9 @@ theorem probOn_disjoint_union (worlds : List (World Cause)) (causes : List Cause
     rcases Bool.eq_false_or_eq_true (E w) with hEw | hEw
     · rcases Bool.eq_false_or_eq_true (F w) with hFw | hFw
       · exact absurd ⟨hEw, hFw⟩ (hdisj w)
-      · simp [hEw, hFw]; ring
+      · simp [hEw, hFw]; ac_rfl
     · rcases Bool.eq_false_or_eq_true (F w) with hFw | hFw
-      · simp [hEw, hFw]; ring
+      · simp [hEw, hFw]; ac_rfl
       · simp [hEw, hFw]
 
 /-! ## The two counterexamples, concretely

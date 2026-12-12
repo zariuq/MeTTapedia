@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.NativeBinaryWord
-import Mettapedia.GSLT.LanguageDef.NativeOpsByteViews
+module
+
+public import Mettapedia.GSLT.Parsing.NativeBinaryWord
+public import Mettapedia.GSLT.LanguageDef.NativeOpsByteViews
 
 /-!
 The memory-reading portion of the binary word call used by the native record
@@ -9,6 +11,8 @@ The source uses arithmetic little-endian decoding and the target uses the
 unsigned OR/shift loop. The declared non-shortest codec policy is preserved.
 Caller publication and concrete size_t/pointer layout are separate steps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

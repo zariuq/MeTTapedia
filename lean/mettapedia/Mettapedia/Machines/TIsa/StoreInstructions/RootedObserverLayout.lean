@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardInstall
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardInstall
+
+@[expose] public section
 
 /-!
 # One occurrence window for multiple observers
@@ -68,9 +72,9 @@ theorem normalized (symbols : UnifierHeaders.Symbols σ) (graph : PackedTerms.Ar
 
 namespace Examples
 
-private def entries : Array Word := #[0, 3, 7, 7]
-private def first : View entries := ⟨⟨0, by decide⟩, 2, 2, by decide⟩
-private def second : View entries := ⟨⟨1, by decide⟩, 2, 2, by decide⟩
+def entries : Array Word := #[0, 3, 7, 7]
+def first : View entries := ⟨⟨0, by decide⟩, 2, 2, by decide⟩
+def second : View entries := ⟨⟨1, by decide⟩, 2, 2, by decide⟩
 
 theorem differing_patterns_share_a_window :
     first.needle ≠ second.needle ∧ first.occurrences = second.occurrences := by decide +kernel
@@ -81,3 +85,5 @@ theorem one_handle_in_two_slots_is_not_one_occurrence :
 end Examples
 
 end Mettapedia.Machines.TIsa.StoreInstructions.RootedObserverLayout
+
+end

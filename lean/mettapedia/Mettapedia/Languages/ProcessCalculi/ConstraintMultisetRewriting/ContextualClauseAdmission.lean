@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseProblem
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionAsks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTemplateSource
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseProblem
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionAsks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTemplateSource
 
 /-!
 # Independent source-clause admission and native admission agree
@@ -10,6 +12,8 @@ of its joint query/body problem, and its original guard asks. Compilation
 constructs the output labels from the authored production list. No solver
 answer, output oracle or host evaluator is an admission premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

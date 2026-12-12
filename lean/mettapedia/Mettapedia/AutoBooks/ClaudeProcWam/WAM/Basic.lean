@@ -20,9 +20,12 @@ Register allocation distinguishes:
 - Temporary registers Xi (heap references)
 - Permanent registers Yn (stack variables, introduced in L2)
 -/
+module
 
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.List.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.List.Basic
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.WAM
 

@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.AveragedEquationCanaries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.AveragedEquationCanaries
 
 /-!
 # Navier-Stokes averaged-equation canary regressions
 
 Regression aliases for the finite averaged-equation interface canaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

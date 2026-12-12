@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCompletedPreservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCompletedPreservation
 
 /-! Actual normalized transitions strictly decrease the remaining source
 work or, at equal source work, the administrative rank. The budget comes
 from the independent source run rather than from target search fuel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

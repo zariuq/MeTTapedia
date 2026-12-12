@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
 
 /-!
 # The annotated judgment along morphisms of annotated packages
@@ -18,6 +20,8 @@ Positive example: the identity map is a morphism from every package to itself
 typing of heads is not a morphism between two packages over rules that separate the images
 (`not_morphism_of_headTyping`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

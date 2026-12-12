@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraComparisons
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebras
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraComparisons
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebras
 
 /-!
 # Constructed readouts for uniformly enumerated contextual coalgebras
@@ -14,6 +16,9 @@ The enumerations are actual input data. Mere pointwise existence of covers
 is not turned into a uniform selection, and indexed finality and internal
 Collection are not claimed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

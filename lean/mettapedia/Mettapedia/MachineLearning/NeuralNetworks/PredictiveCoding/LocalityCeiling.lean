@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.MuPCDepthCredit
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.MuPCDepthCredit
 
 /-!
 # Locality ceilings for predictive-coding settling
@@ -14,6 +16,8 @@ conditional posterior whose penultimate coordinate genuinely changes with
 the input boundary.  The posterior identification is obtained through the
 operator-level Bayesian crown.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

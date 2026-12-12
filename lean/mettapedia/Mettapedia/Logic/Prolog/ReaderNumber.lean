@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.ReaderLexer
+module
+
+public import Mettapedia.Logic.Prolog.ReaderLexer
 
 /-!
 # Exact numeric-token interpretation
@@ -12,6 +14,9 @@ directly to an integer.
 Rational and NaN lexical forms remain explicit errors until their SWI value
 normalization and identity behavior are represented.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderNumber
 
@@ -27,7 +32,7 @@ inductive Error where
   | unsupportedNaN (lexeme : String)
 deriving DecidableEq, Repr
 
-private def asciiDigit? (character : Char) : Option Nat :=
+def asciiDigit? (character : Char) : Option Nat :=
   if '0' <= character && character <= '9' then
     some (character.toNat - '0'.toNat)
   else if 'a' <= character && character <= 'f' then
@@ -37,7 +42,7 @@ private def asciiDigit? (character : Char) : Option Nat :=
   else
     none
 
-private def parseNatBase (base : Nat) (characters : List Char) :
+def parseNatBase (base : Nat) (characters : List Char) :
     Except Error Nat := by
   let rec loop : List Char -> Nat -> Bool -> Bool -> Except Error Nat
     | [], value, sawDigit, previousWasDigit =>
@@ -57,7 +62,7 @@ private def parseNatBase (base : Nat) (characters : List Char) :
           | none => .error (.invalidDigit character base)
   exact loop characters 0 false false
 
-private def parseCharacterCode (lexeme : String) : Except Error Constant :=
+def parseCharacterCode (lexeme : String) : Except Error Constant :=
   match lexeme.toList with
   | ['0', '\'', character] =>
       .ok (.integer (Int.ofNat character.toNat))
@@ -73,10 +78,10 @@ private def parseCharacterCode (lexeme : String) : Except Error Constant :=
       | none => .error (.invalidCharacterCode lexeme)
   | _ => .error (.invalidCharacterCode lexeme)
 
-private def removeSeparators (characters : List Char) : List Char :=
+def removeSeparators (characters : List Char) : List Char :=
   characters.filter (fun character => character != '_')
 
-private def splitExponent : List Char -> List Char × Option (List Char)
+def splitExponent : List Char -> List Char × Option (List Char)
   | [] => ([], none)
   | character :: rest =>
       if character = 'e' || character = 'E' then
@@ -85,14 +90,14 @@ private def splitExponent : List Char -> List Char × Option (List Char)
         let (mantissa, exponent) := splitExponent rest
         (character :: mantissa, exponent)
 
-private def splitDecimal : List Char -> List Char × List Char
+def splitDecimal : List Char -> List Char × List Char
   | [] => ([], [])
   | '.' :: rest => ([], rest)
   | character :: rest =>
       let (whole, fraction) := splitDecimal rest
       (character :: whole, fraction)
 
-private def parseFloat (lexeme : String) : Except Error Constant := do
+def parseFloat (lexeme : String) : Except Error Constant := do
   if lexeme = "1.0Inf" then
     pure (.floatBits 0x7ff0000000000000)
   else if lexeme.toList.any (fun character => character = 'r') then

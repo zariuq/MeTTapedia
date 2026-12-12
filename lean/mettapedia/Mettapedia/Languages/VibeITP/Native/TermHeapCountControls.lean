@@ -1,7 +1,11 @@
-import Mettapedia.Languages.VibeITP.Native.TermHeapCountFrames
-import Mettapedia.Languages.VibeITP.Native.HeapArrayDisciplineControls
+module
+
+public import Mettapedia.Languages.VibeITP.Native.TermHeapCountFrames
+public import Mettapedia.Languages.VibeITP.Native.HeapArrayDisciplineControls
 
 /-! Shared nodes and bytes distinguish count updates from semantic mutation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

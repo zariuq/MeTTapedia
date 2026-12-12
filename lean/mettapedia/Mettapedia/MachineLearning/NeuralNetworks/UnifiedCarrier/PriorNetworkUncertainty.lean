@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.InformationTheory.ShannonEntropy.Properties
-import KnuthSkilling.Information.InformationEntropy
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.InformationTheory.ShannonEntropy.Properties
+public import KnuthSkilling.Information.InformationEntropy
 
 /-!
 # Predictive uncertainty decomposition for finite prior-network ensembles
@@ -33,6 +35,8 @@ network.
 Source artifact SHA-256:
 `a40b4de097f80d9c8577776f4fa8c84f6f10c88be24f4ee67cd28b149566cc16`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

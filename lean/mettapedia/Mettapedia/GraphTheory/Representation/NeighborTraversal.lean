@@ -1,6 +1,8 @@
-import Mettapedia.GraphTheory.Representation.Basic
-import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.GraphTheory.Representation.Basic
+public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Ordered neighbor enumeration and sparse graph frontiers
@@ -18,6 +20,8 @@ therefore computes the existing length-indexed walk counts.
 These are exact arithmetic and entry-visit statements. List slicing, indexing,
 allocation and physical execution costs are not included in the visit count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

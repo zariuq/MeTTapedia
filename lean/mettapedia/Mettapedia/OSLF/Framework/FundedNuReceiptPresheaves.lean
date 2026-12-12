@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.FundedNuObservedPresheaves
+module
+
+public import Mettapedia.OSLF.Framework.FundedNuObservedPresheaves
 
 /-!
 # Coherent retained origins over actual funded observations
@@ -13,6 +15,9 @@ There is no natural choice of one state per observation at every resource
 stage. Retaining a supplied receipt and recovering it after family transport
 does not manufacture a coherent origin from observations alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.FiniteActionTreeCofree
-import Mettapedia.CategoryTheory.FinitePowersetRelation
-import Mettapedia.CategoryTheory.FinitePowersetWeakPullback
+module
+
+public import Mettapedia.CategoryTheory.FiniteActionTreeCofree
+public import Mettapedia.CategoryTheory.FinitePowersetRelation
+public import Mettapedia.CategoryTheory.FinitePowersetWeakPullback
 
 /-!
 # Final observations for indexed labelwise finite coalgebras
@@ -12,6 +14,8 @@ coalgebra morphisms, so finality identifies exactly the pairs admitted by
 some such relation. Base and index universes remain independent, and the
 action alphabet need not be finite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

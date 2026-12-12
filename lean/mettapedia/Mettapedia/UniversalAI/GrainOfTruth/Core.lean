@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.BayesianAgents
+module
+
+public import Mettapedia.UniversalAI.BayesianAgents
 
 /-!
 # Countable environment classes: core types
@@ -16,6 +18,8 @@ Chapter 7) is not defined here. Proposition 7.18 of that chapter, that the
 Bayesian mixture over the class is again a member of the class, is therefore
 not stated in this directory.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth
 

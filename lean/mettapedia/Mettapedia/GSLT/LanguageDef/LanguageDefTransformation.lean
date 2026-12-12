@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.CertifiedPlanning
-import Mettapedia.GSLT.LanguageDef.GSLTHosting
+module
+
+public import Mettapedia.GSLT.Core.CertifiedPlanning
+public import Mettapedia.GSLT.LanguageDef.GSLTHosting
 
 /-!
 # Language-definition-sensitive source-to-target transformations
@@ -16,6 +18,9 @@ GSLTs.  A bare semantic `GSLT` is not inspectable in general: its rewrite field
 is a proposition-valued relation.  Keeping source data explicit avoids
 replacing compilation by a filename, digest, or fixed-callback dispatch.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LanguageDefTransformation
 

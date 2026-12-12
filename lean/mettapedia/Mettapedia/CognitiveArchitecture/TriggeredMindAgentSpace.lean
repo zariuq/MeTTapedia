@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.MindAgentServiceScheduling
+module
+
+public import Mettapedia.CognitiveArchitecture.MindAgentServiceScheduling
 
 /-!
 # Triggered spaces for recurrent background mind-agents
@@ -14,6 +16,9 @@ combines bounded trigger coverage with bounded selection of every generated
 occurrence, yielding the recurring-occurrence condition required by ECAN LTI.
 Generation, selection, service fulfillment, and payment remain distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

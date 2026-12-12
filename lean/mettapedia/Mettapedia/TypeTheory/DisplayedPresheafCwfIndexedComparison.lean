@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafCwf
-import Mettapedia.TypeTheory.DisplayedPresheafIndexedCwfBridge
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafCwf
+public import Mettapedia.TypeTheory.DisplayedPresheafIndexedCwfBridge
 
 /-!
 # Comparison of the two proof-relevant semantic CwF views
@@ -10,6 +12,9 @@ family. Their established equivalence is compatible with the canonical
 dependent variable and with base-change substitutions. This does not
 identify arbitrary categories with presheaf contexts or supply Pi types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

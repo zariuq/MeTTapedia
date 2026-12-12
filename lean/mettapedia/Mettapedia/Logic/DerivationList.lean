@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Derivation
+module
+
+public import Mettapedia.Logic.Derivation
 
 /-!
 # Ordered child lists for finite derivation nodes
@@ -7,6 +9,8 @@ This is the existing finite derivation datatype with list-based construction.
 Replay still checks the supplied local witness and every child occurrence in
 order. The constructor does not identify repeated or equal conclusions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

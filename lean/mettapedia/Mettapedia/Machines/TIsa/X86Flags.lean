@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86Alu
+module
+
+public import Mettapedia.Machines.TIsa.X86Alu
 
 /-!
 # Architectural flag writes in the pinned Sail model
@@ -9,6 +11,9 @@ preserved. Missing input flags fail before any update. Undefined flag
 choices remain part of the imported model; they are not silently replaced
 by the defined-mask theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -100,8 +105,8 @@ theorem putFlags_represents (placement : Registers.Placement) (valid : placement
 
 namespace Controls
 
-private def empty : State := ⟨∅, (), ∅, (), 0, #[]⟩
-private def before : State :=
+def empty : State := ⟨∅, (), ∅, (), 0, #[]⟩
+def before : State :=
   { empty with regs := (empty.regs.insert .rflags (0x200#32)).insert .log_register_writes false }
 
 theorem status_bits_set : mergeFlags (0#32) (0xffffffff#32) = (0x8d5#32) := by decide

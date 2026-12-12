@@ -1,7 +1,11 @@
-import Mettapedia.Machines.ReadOnlyAlternativeConvergence
+module
+
+public import Mettapedia.Machines.ReadOnlyAlternativeConvergence
 
 /-! Local shape bounds layer-by-layer imply a finite closed table. A
 request is accounted for even when its read returns no answers. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

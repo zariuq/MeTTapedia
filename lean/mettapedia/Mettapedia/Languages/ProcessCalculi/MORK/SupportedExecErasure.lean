@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
 
 /-!
 # Supported directive erasure
@@ -7,6 +9,9 @@ These lemmas expose the small list law used by remove-before-interpret
 schedulers: consuming one supported directive erases exactly its decoded
 candidate and leaves every other candidate in presentation order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

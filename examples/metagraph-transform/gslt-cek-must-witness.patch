@@ -1,0 +1,199 @@
+diff --git a/lib/tcalc_gslt.metta b/lib/tcalc_gslt.metta
+--- a/lib/tcalc_gslt.metta
++++ b/lib/tcalc_gslt.metta
+@@ -735,17 +735,25 @@
+      (((bvar $i) (format-args "#{}" ($i)))
+       ((fvar $x) $x)
+       ((apply $l LNil) (repr $l))
+-      ((apply $l $args) (format-args "{}({})" ((repr $l) (gslt:show-list $args))))
+-      ((lambda $o $b) (format-args "^.{}" ((gslt:show $b))))
+-      ((mlambda $k $ns $b) (format-args "^{}.{}" ($k (gslt:show $b))))
+-      ((subst $b $v) (format-args "[{}/#0]{}" ((gslt:show $v) (gslt:show $b))))
++      ((apply $l $args)
++       (let* (($head (repr $l)) ($parts (gslt:show-list $args)))
++         (format-args "{}({})" ($head $parts))))
++      ((lambda $o $b)
++       (let $body (gslt:show $b) (format-args "^.{}" ($body))))
++      ((mlambda $k $ns $b)
++       (let $body (gslt:show $b) (format-args "^{}.{}" ($k $body))))
++      ((subst $b $v)
++       (let* (($value (gslt:show $v)) ($body (gslt:show $b)))
++         (format-args "[{}/#0]{}" ($value $body))))
+       ((coll bag $l none) (str:concat "{" (str:concat (gslt:show-list $l) "}")))
+       ((coll set $l none) (str:concat "#{" (str:concat (gslt:show-list $l) "}")))
+       ((coll vec $l none) (str:concat "[" (str:concat (gslt:show-list $l) "]")))
+       ((coll $k $l (some $r)) (str:concat "{" (str:concat (gslt:show-list $l) (str:concat ", ..." (str:concat $r "}"))))))))
+ (= (gslt:show-list LNil) "")
+ (= (gslt:show-list (LCons $p LNil)) (gslt:show $p))
+-(= (gslt:show-list (LCons $p (LCons $q $qs))) (format-args "{}, {}" ((gslt:show $p) (gslt:show-list (LCons $q $qs)))))
++(= (gslt:show-list (LCons $p (LCons $q $qs)))
++   (let* (($first (gslt:show $p)) ($rest (gslt:show-list (LCons $q $qs))))
++     (format-args "{}, {}" ($first $rest))))
+ 
+ ; ---- programs with their atoms: a run, or the terms within N moves of a start ----
+ ; the facts of relations: (NAME (TERM ...)) as (relation NAME ARGUMENTS), the terms in module notation
+diff --git a/lib/tcalc_gslt_cek_must.metta b/lib/tcalc_gslt_cek_must.metta
+--- a/lib/tcalc_gslt_cek_must.metta
++++ b/lib/tcalc_gslt_cek_must.metta
+@@ -5,6 +5,7 @@
+ ; tcalc:cek-must GOAL FUEL SOURCE THEORY LIBRARY STRATEGY SORT START
+ ; tcalc:cek-must-emitted GOAL FUEL MODULE THEORY LIBRARY STEM SORT START
+ !(import! &self "tcalc_gslt_cek_occurrences.metta")
++!(import! &self "tcalc_gslt_cek_witness.metta")
+ 
+ (= (must:goal $goal $lang $sort)
+    (case $goal
+@@ -26,59 +27,6 @@
+      (((some (grule $l $result $params $a $r))
+        (and (== $sort $result) (== $fields (must:field-sorts $params))))
+       ($other False))))
+-(= (must:accepts $done $goal $place)
+-   (case (gslt:obs-term $place)
+-     (((ap $head (cell $v nil))
+-       (and (== $head $done) (or (== $goal any-value) (== $goal (exact $v)))))
+-      ($other False))))
+-(= (must:goals $done $goal LNil) LNil)
+-(= (must:goals $done $goal (LCons $p $ps))
+-   (let $tail (must:goals $done $goal $ps)
+-     (if (must:accepts $done $goal $p) (LCons $p $tail) $tail)))
+-
+-; Certificate search stays inside the avoiding region. An unrestricted
+-; shortest path may pass through a goal before reaching the same pivot.
+-(= (must:inside-edges LNil $region) LNil)
+-(= (must:inside-edges (LCons ($a $b) $es) $region)
+-   (let $tail (must:inside-edges $es $region)
+-     (if (and (gslt:member $a $region) (gslt:member $b $region)) (LCons ($a $b) $tail) $tail)))
+-(= (must:show LNil) LNil)
+-(= (must:show (LCons $p $ps))
+-   (LCons (gslt:show (gslt:decode (gslt:obs-term $p))) (must:show $ps)))
+-(= (must:failure $edges $start $end $reason)
+-   (case (gslt:obs-path $edges $start $end)
+-     (((some $p)
+-       (let $path (gslt:list-to-tuple (must:show $p))
+-         (case $reason
+-           ((terminal (tcalc:must no (terminal $path)))
+-            ((loop $back) (tcalc:must no (cycle $path $back)))))))
+-      (none (tcalc:must-refused invalid-prefix $end)))))
+-(= (must:return-path $pivot $edges LNil) none)
+-(= (must:return-path $pivot $edges (LCons $next $rest))
+-   (case (gslt:obs-path $edges $next $pivot)
+-     (((some $back) (some (gslt:list-to-tuple (must:show (LCons $pivot $back)))))
+-      (none (must:return-path $pivot $edges $rest)))))
+-(= (must:closed $done $goal $atoms)
+-   (let* (($origins (gslt:obs-firsts (gslt:obs-atoms-of origin $atoms)))
+-          ($seen (gslt:obs-firsts (gslt:obs-atoms-of seen $atoms)))
+-          ($goals (must:goals $done $goal $seen))
+-          ($edges (gslt:obs-edges (gslt:obs-atoms-of edge $atoms))))
+-     (case $origins
+-       (((LCons $start LNil)
+-         (let* (($avoid (gslt:obs-avoiding $edges $start $goals =>*))
+-                ($before (must:inside-edges $edges $avoid))
+-                ($dead (gslt:obs-first-in $avoid (gslt:obs-normal-forms raw $atoms))))
+-           (case $dead
+-             (((some $z) (must:failure $before $start $z terminal))
+-              (none
+-               (case (gslt:obs-on-cycle $before $avoid $avoid)
+-                 ((none (tcalc:must yes))
+-                  ((some $p)
+-                   (case (must:return-path $p $before (gslt:obs-successors $before $p))
+-                     (((some $loop) (must:failure $before $start $p (loop $loop)))
+-                      (none (tcalc:must-refused invalid-cycle $p))))))))))))
+-        ($other (tcalc:must-refused origin $origins))))))
+-
+ (= (must:observation $target $fuel)
+    (observe (target $target) (fuel $fuel) (cardinality all) (search raw)))
+ 
+@@ -92,19 +40,6 @@
+           ($initial (format-args "\"{}\"({}, \"{}\")" ($eval $start $halt))))
+      (cek:prepare-language (must:observation (term $initial) $fuel) $lang (str:concat $stem "State") $initial)))
+ 
+-; Cardinality all asks for the closed physical graph, without observer halts.
+-(= (must:run $prepared $done $goal)
+-   (case $prepared
+-     (((Prepared $read $text)
+-       (let* (($forms (parse (str:concat "(" (str:concat (gslt:obs-after-first-line $text) ")"))))
+-              ($out (tcalc:outcomes (quote $forms) "")))
+-         (case $out
+-           (((Error $source $why) (tcalc:must-refused native-table $why))
+-            ($result (case (gslt:obs-ran (gslt:tuple-list $result))
+-                       (((Ran $atoms True $marks) (must:closed $done $goal $atoms))
+-                        ((Ran $atoms False $marks) (tcalc:must pending)))))))))
+-      ($bad $bad))))
+-
+ (= (must:installed $g $fuel $lang $control $stem $sort $start)
+    (case $lang
+      (((language $n $sorts $grammar $equations $rules)
+diff --git a/lib/tcalc_gslt_cek_witness.metta b/lib/tcalc_gslt_cek_witness.metta
+new file mode 100644
+--- /dev/null
++++ b/lib/tcalc_gslt_cek_witness.metta
+@@ -0,0 +1,69 @@
++; Check the completed raw Transform table of a CEK observation.
++; A partial table is not a universal verdict. This reader uses the
++; prepared graph without importing the live strategy controller.
++!(import! &self "tcalc_gslt_observe.metta")
++
++(= (must:accepts $done $goal $place)
++   (case (gslt:obs-term $place)
++     (((ap $head (cell $v nil))
++       (and (== $head $done) (or (== $goal any-value) (== $goal (exact $v)))))
++      ($other False))))
++(= (must:goals $done $goal LNil) LNil)
++(= (must:goals $done $goal (LCons $p $ps))
++   (let $tail (must:goals $done $goal $ps)
++     (if (must:accepts $done $goal $p) (LCons $p $tail) $tail)))
++
++; Certificate search stays inside the avoiding region. An unrestricted
++; shortest path may pass through a goal before reaching the same pivot.
++(= (must:inside-edges LNil $region) LNil)
++(= (must:inside-edges (LCons ($a $b) $es) $region)
++   (let $tail (must:inside-edges $es $region)
++     (if (and (gslt:member $a $region) (gslt:member $b $region)) (LCons ($a $b) $tail) $tail)))
++(= (must:show LNil) LNil)
++(= (must:show (LCons $p $ps))
++   (LCons (gslt:show (gslt:decode (gslt:obs-term $p))) (must:show $ps)))
++(= (must:failure $edges $start $end $reason)
++   (case (gslt:obs-path $edges $start $end)
++     (((some $p)
++       (let $path (gslt:list-to-tuple (must:show $p))
++         (case $reason
++           ((terminal (tcalc:must no (terminal $path)))
++            ((loop $back) (tcalc:must no (cycle $path $back)))))))
++      (none (tcalc:must-refused invalid-prefix $end)))))
++(= (must:return-path $pivot $edges LNil) none)
++(= (must:return-path $pivot $edges (LCons $next $rest))
++   (case (gslt:obs-path $edges $next $pivot)
++     (((some $back) (some (gslt:list-to-tuple (must:show (LCons $pivot $back)))))
++      (none (must:return-path $pivot $edges $rest)))))
++(= (must:closed $done $goal $atoms)
++   (let* (($origins (gslt:obs-firsts (gslt:obs-atoms-of origin $atoms)))
++          ($seen (gslt:obs-firsts (gslt:obs-atoms-of seen $atoms)))
++          ($goals (must:goals $done $goal $seen))
++          ($edges (gslt:obs-edges (gslt:obs-atoms-of edge $atoms))))
++     (case $origins
++       (((LCons $start LNil)
++         (let* (($avoid (gslt:obs-avoiding $edges $start $goals =>*))
++                ($before (must:inside-edges $edges $avoid))
++                ($dead (gslt:obs-first-in $avoid (gslt:obs-normal-forms raw $atoms))))
++           (case $dead
++             (((some $z) (must:failure $before $start $z terminal))
++              (none
++               (case (gslt:obs-on-cycle $before $avoid $avoid)
++                 ((none (tcalc:must yes))
++                  ((some $p)
++                   (case (must:return-path $p $before (gslt:obs-successors $before $p))
++                     (((some $loop) (must:failure $before $start $p (loop $loop)))
++                      (none (tcalc:must-refused invalid-cycle $p))))))))))))
++        ($other (tcalc:must-refused origin $origins))))))
++
++; Cardinality all asks for the closed physical graph, without observer halts.
++(= (must:run $prepared $done $goal)
++   (case $prepared
++     (((Prepared $read $text)
++       (let $out (__cetta_tcalc_source_outcomes $text "")
++         (case $out
++           (((Error $source $why) (tcalc:must-refused native-table $why))
++            ($result (case (gslt:obs-ran (gslt:tuple-list $result))
++                       (((Ran $atoms True $marks) (must:closed $done $goal $atoms))
++                        ((Ran $atoms False $marks) (tcalc:must pending)))))))))
++      ($bad $bad))))

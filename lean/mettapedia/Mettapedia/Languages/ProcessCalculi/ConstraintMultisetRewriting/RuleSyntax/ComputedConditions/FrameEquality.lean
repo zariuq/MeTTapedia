@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Evaluation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Codes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Evaluation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Codes
 
 /-!
 # The function in the frame's equality: matching becomes matching modulo that equality
@@ -30,6 +32,9 @@ equality leaves the call term as a solution of the tell (a value that is not a v
 where the evaluation waits and the table read enumerates. The first two facts are proved here; the
 statement on whole firings is not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -78,7 +83,7 @@ def valueStore (v : T) : State (Terms T) ℕ := ⟨PUnit.unit, [], {0}, fun _ =>
 /-- The firing of `takeCall call` that takes the row `0`. -/
 def takeCallFiring (A : SubstitutionAction T S) (call : T) :
     Firing ℕ (ext A) {takeCall call} PUnit.unit :=
-  ⟨takeCall call, rfl, PUnit.unit, A.identity, ⟨[0], [], []⟩, []⟩
+  ⟨takeCall call, Program.singletonOccurrence _, PUnit.unit, A.identity, ⟨[0], [], []⟩, []⟩
 
 /-- **The take of a call term is admitted at the store of its value** when the equality equates them. -/
 theorem take_of_call_admitted {call v : T} (fixedV : Fixed A v) (equated : A.E call v) :

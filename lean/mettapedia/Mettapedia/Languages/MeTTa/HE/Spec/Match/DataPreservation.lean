@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 
 /-!
 # Data provenance through matching and merge
@@ -8,6 +10,9 @@ every resulting value assignment belongs to that class. Merging preserves the
 same invariant, including equality-class reconciliation and arbitrary fold
 order. The relations here are the executable-independent HE specification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

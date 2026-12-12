@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBoundContexts
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRulePoints
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafPremisePoints
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafNaturalEvidence
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventPowers
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBoundContexts
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRulePoints
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafPremisePoints
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafNaturalEvidence
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEventPowers
 
 /-!
 # Retained premise functions at actual operational presheaf points
@@ -11,6 +13,9 @@ The canonical point opening an ordered binder context commutes with every
 ambient clone substitution. Bound evidence functions retain their original
 values, with their endpoints evaluated in the same extended context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

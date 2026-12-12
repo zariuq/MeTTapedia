@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86BranchRegion
-import Mettapedia.GSLT.Meredith.GSLT
+module
+
+public import Mettapedia.Machines.TIsa.X86BranchRegion
+public import Mettapedia.GSLT.Meredith.GSLT
 
 /-!
 # Finite branch regions over the existing resource rewrite relation
@@ -11,6 +13,9 @@ The native entry records only readbacks for condition resources actually held.
 The finite-path contracts cover branch bodies, including reflection from
 fetched instruction pairs up to a declared region exit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

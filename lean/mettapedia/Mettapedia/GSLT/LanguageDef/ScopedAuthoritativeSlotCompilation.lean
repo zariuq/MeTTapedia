@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.AuthoritativeSlotTrailCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.AuthoritativeSlotTrailCompilation
 
 /-!
 # Scoped authoritative slots and exact environment reconstruction
@@ -20,6 +22,8 @@ that the local frame is invalid and cannot be materialized, `some none` means
 a valid declared-but-unbound variable, and `some (some value)` means a valid
 bound value.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ScopedAuthoritativeSlotCompilation
 

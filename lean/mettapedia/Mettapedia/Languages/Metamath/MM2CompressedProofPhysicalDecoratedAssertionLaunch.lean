@@ -1,9 +1,11 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionSourceLaunch
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionBridgeOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionRejoinOrigin
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
-import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
-import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionSourceLaunch
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionBridgeOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionRejoinOrigin
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+public import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+public import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
 
 /-!
 # Physical launch of the decorated compressed assertion handler
@@ -13,6 +15,9 @@ compiler.  This module transports its source-derived exact match to the
 compact-key matcher used by rule-scoped MORK execution, then records the
 selected transition and its OSLF-generated native type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

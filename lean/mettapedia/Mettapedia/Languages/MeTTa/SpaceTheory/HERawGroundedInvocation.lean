@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawEquationEntry
-import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliationReplay
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutSupport
-import Mettapedia.Machines.FirstAppearanceOrdinal
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawEquationEntry
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliationReplay
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutSupport
+public import Mettapedia.Machines.FirstAppearanceOrdinal
+
+@[expose] public section
 
 /-!
 # Grounded HE outcomes on reached classes
@@ -234,3 +238,5 @@ theorem no_reduce_is_not_empty (profile : Profile) (subject : Value) (caller : F
 #print axioms readValue_supported
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawGroundedInvocation
+
+end

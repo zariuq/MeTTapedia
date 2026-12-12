@@ -1,3 +1,5 @@
+module
+
 /-!
 # Native names and numerals for the HOL Light kernel rule module
 
@@ -32,6 +34,8 @@ compute.
   `enc_eq_nb1_iff`).  Canonicity is needed: `nb0 nz` has value `0` yet compares above `nz`
   (`cmpNat_refines_needs_canon`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -161,6 +165,15 @@ def cmpStrK : Ord → Str → Str → Ord
   | .lt, _, _ => .lt              -- "cmp-str-k-lt"
   | .gt, _, _ => .gt              -- "cmp-str-k-gt"
   | .eq, xs, ys => cmpStr xs ys   -- "cmp-str-k-eq"
+
+/-- Read the three branches of the string comparison continuation in
+its explicit order case. -/
+theorem cmpStrK_cases (order : Ord) (xs ys : Str) :
+    cmpStrK order xs ys = match order with
+      | .lt => .lt
+      | .gt => .gt
+      | .eq => cmpStr xs ys := by
+  cases order <;> rfl
 
 /-- `"cmp-str-cc"` as the module states it. -/
 theorem cmpStr_ncons_ncons (x y : Byte) (xs ys : Str) :

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceAllocationInputs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSurvivingProductions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleRowAssembly
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceAllocationInputs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSurvivingProductions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleRowAssembly
 
 /-!
 # Native net outputs select surviving source productions
@@ -10,6 +12,8 @@ compiled net output set has a concrete surviving production index. Thus the
 resource compiler cannot request an output payload from a retained-input
 fallback, including when a source occurrence number is recycled.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

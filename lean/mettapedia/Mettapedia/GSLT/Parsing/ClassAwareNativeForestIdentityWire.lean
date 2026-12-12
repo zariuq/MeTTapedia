@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestIdentityInventory
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestIdentityInventory
+public import Mathlib.Data.String.Defs
 
 /-!
 # Canonical semantic-identity packet for a native ParserPack forest
@@ -14,6 +17,9 @@ is rejected.
 This separation keeps semantic authority in the authored target plan and
 keeps identity strings and resolution work out of prepared parser hot paths.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -140,18 +146,18 @@ structure Snapshot where
   productions : List ProductionRow
   deriving DecidableEq, Repr
 
-private def textBytes (text : String) : List UInt8 :=
+def textBytes (text : String) : List UInt8 :=
   text.toUTF8.data.toList
 
-private def encodeString (text : String) : List UInt8 :=
+def encodeString (text : String) : List UInt8 :=
   encodeText (textBytes text)
 
-private def readString : Reader String := fun input => do
+def readString : Reader String := fun input => do
   let (bytes, rest) ← readText input
   let text ← String.fromUTF8? ⟨bytes.toArray⟩
   if textBytes text = bytes then some (text, rest) else none
 
-private def encodeMatcher (matcher : TerminalMatcher) : List UInt8 :=
+def encodeMatcher (matcher : TerminalMatcher) : List UInt8 :=
   match matcher with
   | .any => encodeUInt32LE 0 ++ encodeUInt32LE 0 ++ encodeString ""
   | .eof => encodeUInt32LE 1 ++ encodeUInt32LE 0 ++ encodeString ""
@@ -161,7 +167,7 @@ private def encodeMatcher (matcher : TerminalMatcher) : List UInt8 :=
   | .class className =>
       encodeUInt32LE 3 ++ encodeUInt32LE 0 ++ encodeString className
 
-private def readMatcher : Reader TerminalMatcher := fun input => do
+def readMatcher : Reader TerminalMatcher := fun input => do
   let (kind, rest1) ← readUInt32LE input
   let (codepoint, rest2) ← readUInt32LE rest1
   let (className, rest) ← readString rest2
@@ -174,11 +180,11 @@ private def readMatcher : Reader TerminalMatcher := fun input => do
       else none
   | _ => none
 
-private def encodeItem : PackItem → List UInt8
+def encodeItem : PackItem → List UInt8
   | .terminal matcher => encodeUInt32LE 0 ++ encodeMatcher matcher
   | .nonterminal resultSort => encodeUInt32LE 1 ++ encodeString resultSort
 
-private def readItem : Reader PackItem := fun input => do
+def readItem : Reader PackItem := fun input => do
   let (kind, rest) ← readUInt32LE input
   match kind.toNat with
   | 0 =>
@@ -189,24 +195,24 @@ private def readItem : Reader PackItem := fun input => do
       if resultSort = "" then none else some (.nonterminal resultSort, suffix)
   | _ => none
 
-private def encodeSymbolRow (row : SymbolRow) : List UInt8 :=
+def encodeSymbolRow (row : SymbolRow) : List UInt8 :=
   encodeUInt32LE (UInt32.ofNat row.identifier) ++ encodeString row.resultSort
 
-private def readSymbolRow : Reader SymbolRow := fun input => do
+def readSymbolRow : Reader SymbolRow := fun input => do
   let (identifier, rest1) ← readUInt32LE input
   let (resultSort, rest) ← readString rest1
   if resultSort = "" then none
   else some ({ identifier := identifier.toNat, resultSort }, rest)
 
-private def encodeTerminalRow (row : TerminalRow) : List UInt8 :=
+def encodeTerminalRow (row : TerminalRow) : List UInt8 :=
   encodeUInt32LE (UInt32.ofNat row.identifier) ++ encodeMatcher row.matcher
 
-private def readTerminalRow : Reader TerminalRow := fun input => do
+def readTerminalRow : Reader TerminalRow := fun input => do
   let (identifier, rest1) ← readUInt32LE input
   let (matcher, rest) ← readMatcher rest1
   some ({ identifier := identifier.toNat, matcher }, rest)
 
-private def encodeProductionRow (row : ProductionRow) : List UInt8 :=
+def encodeProductionRow (row : ProductionRow) : List UInt8 :=
   encodeUInt32LE (UInt32.ofNat row.identifier) ++
     encodeString row.descriptor.label ++
     encodeString row.descriptor.resultSort ++
@@ -216,7 +222,7 @@ private def encodeProductionRow (row : ProductionRow) : List UInt8 :=
     row.descriptor.childSlots.flatMap fun slot =>
       encodeUInt32LE (UInt32.ofNat slot)
 
-private def readProductionRow : Reader ProductionRow := fun input => do
+def readProductionRow : Reader ProductionRow := fun input => do
   let (identifier, rest1) ← readUInt32LE input
   let (label, rest2) ← readString rest1
   let (resultSort, rest3) ← readString rest2
@@ -237,15 +243,15 @@ private def readProductionRow : Reader ProductionRow := fun input => do
       }
     }, rest)
 
-private def magic : List UInt8 := [80, 78, 73, 49]
+def identityPacketMagic : List UInt8 := [80, 78, 73, 49]
 
-private def readMagic : Reader Unit
+def readIdentityPacketMagic : Reader Unit
   | 80 :: 78 :: 73 :: 49 :: rest => some ((), rest)
   | _ => none
 
 /-- Canonical, struct-layout-independent `PNI1` encoding. -/
 def encodeSnapshot (snapshot : Snapshot) : List UInt8 :=
-  magic ++
+  identityPacketMagic ++
     encodeString snapshot.languageSourceDigest ++
     encodeString snapshot.profileSourceDigest ++
     encodeString snapshot.bindingDigest ++
@@ -260,7 +266,7 @@ def encodeSnapshot (snapshot : Snapshot) : List UInt8 :=
 /-- Exact decoder: malformed UTF-8, noncanonical matcher fields, truncation,
 or trailing bytes are rejected. -/
 def decodeSnapshot? (input : List UInt8) : Option Snapshot := do
-  let (_, rest1) ← readMagic input
+  let (_, rest1) ← readIdentityPacketMagic input
   let (languageSourceDigest, rest2) ← readString rest1
   let (profileSourceDigest, rest3) ← readString rest2
   let (bindingDigest, rest4) ← readString rest3
@@ -303,14 +309,14 @@ def Snapshot.resolveInventory?
 
 /-! ## Executable controls -/
 
-private def canaryLexicalProduction : CompiledLexicalProduction := {
+def canaryLexicalProduction : CompiledLexicalProduction := {
   label := "value-digit"
   resultSort := "Value"
   matcher := .class "digit"
   childSlots := [0]
 }
 
-private def canaryStructuralProduction : CompiledStructuralProduction := {
+def canaryStructuralProduction : CompiledStructuralProduction := {
   label := "value-array"
   resultSort := "Value"
   items := [.terminal (.char 91), .nonterminal "Value",
@@ -324,7 +330,7 @@ private def canaryStructuralProduction : CompiledStructuralProduction := {
   }
 }
 
-private def canaryPlan : CompiledParserPackPlan := {
+def canaryPlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "IdentityWireCanary"
     startSort := "Value"
@@ -334,13 +340,13 @@ private def canaryPlan : CompiledParserPackPlan := {
   structural := [canaryStructuralProduction]
 }
 
-private def lexicalCanaryDescriptor : ProductionDescriptor :=
+def lexicalCanaryDescriptor : ProductionDescriptor :=
   lexicalDescriptor canaryLexicalProduction
 
-private def structuralCanaryDescriptor : ProductionDescriptor :=
+def structuralCanaryDescriptor : ProductionDescriptor :=
   structuralDescriptor canaryStructuralProduction
 
-private def canarySnapshot : Snapshot := {
+def canarySnapshot : Snapshot := {
   languageSourceDigest := String.replicate 64 'a'
   profileSourceDigest := String.replicate 64 'b'
   bindingDigest := String.replicate 64 'c'
@@ -357,6 +363,17 @@ private def canarySnapshot : Snapshot := {
 
 theorem canary_roundtrip :
     decodeSnapshot? (encodeSnapshot canarySnapshot) = some canarySnapshot := by
+  set_option maxRecDepth 100000 in
+    decide +kernel
+
+/-- A round-trip alone does not distinguish the native identity wire from the
+compiled-plan wire. The format has its own fixed header. -/
+theorem canary_pni1_header : (encodeSnapshot canarySnapshot).take 4 = [80, 78, 73, 49] := by
+  decide +kernel
+
+/-- The compiler-plan header cannot substitute for the native identity header. -/
+theorem canary_foreign_header_refused :
+    decodeSnapshot? ([67, 71, 80, 49] ++ (encodeSnapshot canarySnapshot).drop 4) = none := by
   set_option maxRecDepth 100000 in
     decide +kernel
 

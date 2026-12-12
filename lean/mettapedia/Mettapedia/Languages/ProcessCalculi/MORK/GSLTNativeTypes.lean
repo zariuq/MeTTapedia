@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
-import Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
+public import Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
 
 /-!
 # OSLF native types for the MM2 GSLT family
@@ -14,6 +16,9 @@ The same native claim is also the input to the generic CertificateGSLT authority
 A concrete wire presentation and native lowering remain separate realization
 obligations; no checker is postulated here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 

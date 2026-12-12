@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Termination
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Termination
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Sorts of the first-order fragment: parameterized data and polymorphic functions
@@ -30,6 +32,8 @@ Positive example: `(Cons Z Nil)` has the sort `(List Nat)` (`Examples.cons_typed
 equations of `length` are typed (`Examples.length_typed`). Negative example: `(S Nil)` has no sort
 (`Examples.s_nil_untyped`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

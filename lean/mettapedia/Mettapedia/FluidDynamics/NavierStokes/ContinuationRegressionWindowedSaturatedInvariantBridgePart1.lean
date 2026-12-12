@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelBridgeDichotomy
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelBridgeDichotomy
 
 /-!
 # Saturated shift-kernel invariant bridge regression checks
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftK
 Top-down bridge regressions for the windowed saturated shift-kernel invariant
 route, separated from the candidate-only surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

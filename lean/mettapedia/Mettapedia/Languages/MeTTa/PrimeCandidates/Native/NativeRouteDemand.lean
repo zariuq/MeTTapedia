@@ -1,9 +1,37 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeObservationScopes
-import Mettapedia.GSLT.Core.FiniteSearchCertificate
-import Mettapedia.GSLT.Core.ResumableJointSelection
-import Mettapedia.GSLT.Scope.ConsumerDescent
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SubmodularCoverageGreedy
+module
 
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeObservationScopes
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeObservationScopes
+public import Mettapedia.GSLT.Core.FiniteSearchCertificate
+import all Mettapedia.GSLT.Core.FiniteSearchCertificate
+public import Mettapedia.GSLT.Core.ResumableJointSelection
+import all Mettapedia.GSLT.Core.ResumableJointSelection
+public import Mettapedia.GSLT.Scope.ConsumerDescent
+import all Mettapedia.GSLT.Scope.ConsumerDescent
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SubmodularCoverageGreedy
+import all Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SubmodularCoverageGreedy
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeEquationWork
+import all Mettapedia.GSLT.Core.JointDemand
+import all Mettapedia.GSLT.Core.PolicyFamilySufficiency
+import all Mettapedia.GSLT.Core.WeightOrderedSelection
+import all Mettapedia.GSLT.Core.WellFoundedSearch
+import all Mettapedia.Logic.TheoryModel.IdentityCarve
+import all Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AdaptivePortfolio
+import all Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+import all Mettapedia.TypeTheory.RouteTransportDiscriminator
 /-!
 # Bound route computations and their joint observation
 
@@ -16,6 +44,9 @@ Executable finite source certificates derive residual bags and sufficient
 exhaustion allowances. They are verification evidence, not a requirement to
 enumerate the complete source before answering a live query.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

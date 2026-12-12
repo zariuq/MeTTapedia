@@ -1,8 +1,10 @@
 -- Re-export all modules
-import Mettapedia.PLN.RuleFamilies.Stratified.Partition
-import Mettapedia.PLN.RuleFamilies.Stratified.LocalExchangeability
-import Mettapedia.PLN.RuleFamilies.Stratified.HistogramEstimator
-import Mettapedia.PLN.RuleFamilies.Stratified.Consistency
+module
+
+public import Mettapedia.PLN.RuleFamilies.Stratified.Partition
+public import Mettapedia.PLN.RuleFamilies.Stratified.LocalExchangeability
+public import Mettapedia.PLN.RuleFamilies.Stratified.HistogramEstimator
+public import Mettapedia.PLN.RuleFamilies.Stratified.Consistency
 
 /-!
 # Stratified PLN: Complete Formalization
@@ -36,6 +38,8 @@ logistic regression tasks.
 - Györfi et al., "A Distribution-Free Theory of Nonparametric Regression"
 - Stone (1977), "Consistent Nonparametric Regression"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.Stratified
 

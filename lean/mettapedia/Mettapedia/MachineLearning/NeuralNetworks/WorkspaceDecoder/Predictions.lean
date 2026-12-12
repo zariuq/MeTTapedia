@@ -1,6 +1,9 @@
-import MeTTailCore.Crypto.SHA256
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.LinearSettling
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedRegisters
+module
+
+public import MeTTailCore.Crypto.SHA256
+public meta import MeTTailCore.Crypto.SHA256
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.LinearSettling
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedRegisters
 
 /-!
 # Preregistered workspace-decoder predictions
@@ -17,6 +20,9 @@ make the residual norm stepwise monotone, especially for nonnormal operators;
 the observed per-step entropy trajectory remains the registered empirical
 diagnostic outside the stated residual-order premise.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

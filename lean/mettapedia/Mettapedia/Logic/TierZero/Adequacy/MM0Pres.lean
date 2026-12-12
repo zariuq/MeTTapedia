@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Kernel2.Spaces
-import Mettapedia.Languages.MM0.Kernel.Proof
+module
+
+public import Mettapedia.Logic.TierZero.LogicalFramework.Spaces
+public import Mettapedia.Languages.MM0.Kernel.Proof
 
 /-!
 # MM0 as a tier-0 presentation
@@ -39,6 +41,9 @@ simultaneous substitution (`inst_patOf`), it is injective (`dec_enc`), and suppo
 occurrence of names (`occursIn_enc`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.MM0
@@ -47,13 +52,55 @@ open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources
 open Mettapedia.Logic.TierZero
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.MM0.Kernel
 
 /-! ## Encoding -/
 
+/-- Insert a number into an ascending list. -/
+def insertSorted (a : ℕ) : List ℕ → List ℕ
+  | [] => [a]
+  | b :: l => if a ≤ b then a :: b :: l else b :: insertSorted a l
+
+/-- Insertion sort of a list of numbers, by structural recursion, so the kernel computes it: the
+controls below are decided by evaluating claims, dependency lists included. -/
+def sortNat : List ℕ → List ℕ
+  | [] => []
+  | a :: l => insertSorted a (sortNat l)
+
+theorem insertSorted_eq (a : ℕ) (l : List ℕ) : insertSorted a l = l.orderedInsert (· ≤ ·) a := by
+  induction l with
+  | nil => simp [insertSorted]
+  | cons b l ih => simp [insertSorted, ih]
+
+theorem sortNat_eq (l : List ℕ) : sortNat l = l.insertionSort (· ≤ ·) := by
+  induction l with
+  | nil => simp [sortNat, List.insertionSort_nil]
+  | cons a l ih => simp [sortNat, ih, insertSorted_eq]
+
+/-- Permuted lists sort to the same list. -/
+theorem sortNat_perm {l l' : List ℕ} (h : l.Perm l') : sortNat l = sortNat l' := by
+  rw [sortNat_eq, sortNat_eq]
+  exact (((List.perm_insertionSort _ l).trans h).trans
+    (List.perm_insertionSort _ l').symm).eq_of_pairwise'
+      (List.pairwise_insertionSort _ l) (List.pairwise_insertionSort _ l')
+
 /-- The dependencies of a regular variable, in order. -/
-def depList (D : Finset ℕ) : List ℕ := D.sort (· ≤ ·)
+def depList (D : Finset ℕ) : List ℕ := Quot.liftOn D.val sortNat (fun _ _ h => sortNat_perm h)
+
+/-- `depList` is the sorted list of the set. -/
+theorem depList_eq_sort (D : Finset ℕ) : depList D = D.sort (· ≤ ·) := by
+  rcases D with ⟨s, nd⟩
+  induction s using Quot.inductionOn with
+  | h l =>
+    show sortNat l = _
+    rw [sortNat_eq]
+    refine ((List.perm_insertionSort _ l).trans ?_).eq_of_pairwise'
+      (List.pairwise_insertionSort _ l) (Finset.pairwise_sort _ _)
+    exact (Multiset.coe_eq_coe.1 (Finset.sort_eq (⟨Quot.mk _ l, nd⟩ : Finset ℕ) (· ≤ ·))).symm
+
+@[simp] theorem mem_depList {D : Finset ℕ} {d : ℕ} : d ∈ depList D ↔ d ∈ D := by
+  rw [depList_eq_sort, Finset.mem_sort]
 
 /-- A variable of the context. -/
 def encVar (Γ : Context) (i : ℕ) : Tm :=
@@ -194,10 +241,10 @@ theorem occursIn_enc (Γ : Context) {j s : ℕ} (hj : Γ[j]? = some (.bound s)) 
               constructor
               · rintro (⟨rfl, -⟩ | m)
                 · rw [hj] at h; cases h
-                · exact Or.inr ⟨s', D, rfl, by simpa [depList] using m⟩
+                · exact Or.inr ⟨s', D, rfl, by simpa [mem_depList] using m⟩
               · rintro (⟨_, e, -⟩ | ⟨_, _, e, m⟩)
                 · cases e
-                · cases e; exact Or.inr (by simpa [depList] using m)
+                · cases e; exact Or.inr (by simpa [mem_depList] using m)
   | .term c => by
       constructor
       · intro h
@@ -323,7 +370,7 @@ inductive Name where
   deriving DecidableEq, Repr
 
 /-- **The rules of an MM0 environment.** -/
-def rules (E : MM0Env) : Kernel2.Env Name
+def rules (E : MM0Env) : LogicalFramework.Env Name
   | .con c => (E.sig c).map (conRule c)
   | .thm t => (E.thms t).map thmRule
   | .cvRefl s => some (cvReflRule s)

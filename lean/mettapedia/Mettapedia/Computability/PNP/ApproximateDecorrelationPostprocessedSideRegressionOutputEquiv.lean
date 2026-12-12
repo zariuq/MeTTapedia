@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideOutputEquiv
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideOutputEquiv
 
 /-!
 # Postprocessed-Side Output-Equivalence Regression Wrappers
 
 Regression wrappers for the postprocessed-side approximate decorrelation layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ApproximateDecorrelationObstructionRegression
 

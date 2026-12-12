@@ -1,9 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCollectionInputTransport
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCollectionInputTransport
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public meta import Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCollectionInputTransport
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
+public meta import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
 
 /-!
 # Whole-collection input guards and their representation boundary
@@ -13,6 +21,8 @@ rows have separate indices, while the guarded rule retains each physical token
 allocation. A noncanonical provider row is deliberately left unchanged and
 separates structural query semantics from collection equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -190,8 +200,11 @@ increasing-spine premise of exact canonical input reading is necessary. -/
 theorem reversed_occurrence_is_not_a_canonical_read :
     instantiateValue? (CanonicalBags.canonValue dependentValue) 0 2 [.bvar 1, .bvar 0] ≠
       some (CanonicalBags.canon (.collection .hashBag [.bvar 1, .bvar 0] none)) := by
+  have h01 : Mettapedia.OSLF.MeTTaIL.PatternLexOrder.PatternLe (.bvar 0) (.bvar 1) := by decide
+  have h10 : ¬ Mettapedia.OSLF.MeTTaIL.PatternLexOrder.PatternLe (.bvar 1) (.bvar 0) := by decide
   cbv
-  simp
+  simp [h01, h10]
+  decide
 
 def controls : IO Unit := do
   for (copies, inputs, outputs, witness, expected) in [

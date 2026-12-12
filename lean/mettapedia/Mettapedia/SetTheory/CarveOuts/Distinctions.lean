@@ -1,7 +1,9 @@
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.FreePoint
-import Mettapedia.SetTheory.CarveOuts.HereditarilyFinite
-import Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.FreePoint
+public import Mettapedia.SetTheory.CarveOuts.HereditarilyFinite
+public import Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # What each carve-out keeps
@@ -44,6 +46,8 @@ the bubble.
 
 Route grades are not claimed: none of these readings carries a distance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

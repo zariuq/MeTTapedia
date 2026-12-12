@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.QuoteDropInstantiation
-import Mettapedia.OSLF.MeTTaIL.CanonicalSites
+module
+
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropInstantiation
+public import Mettapedia.OSLF.MeTTaIL.CanonicalSites
 
 /-!
 # Quote-drop normal forms keep typing
@@ -16,6 +18,9 @@ typed object term is applied to a name.
 - `typedAssignment_normal`: normal captures keep the declared sorts;
 - `dropsNamed_of_typed`: typed object terms apply drops to names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -68,16 +73,12 @@ theorem matchesParameterRepresentation_step {parameter : TermParam} {left right 
   cases parameter with
   | simple => trivial
   | abstractionNamed binder name type =>
-    obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp matched
+    obtain ⟨_, body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp matched
     cases step with
-    | lambda _ => exact (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mpr ⟨_, rfl⟩
+    | lambda _ => exact (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mpr ⟨_, _, rfl⟩
   | multiAbstractionNamed binders name type =>
     cases step with
-    | multiLambda _ =>
-      rename_i binders' _ _ _
-      cases binders' with
-      | nil => trivial
-      | cons => simp [MatchesParameterRepresentation] at matched
+    | multiLambda _ => trivial
     | _ => simp [MatchesParameterRepresentation] at matched
 
 private theorem argumentsHaveTypes_middle {bound : List TypeExpr} {argument changed : Pattern}

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Staged binding observations for semantic decoding
@@ -16,6 +18,8 @@ Deferred obligations support trailing binders.  Stage-indexed keys prevent a
 binder in one stage from accidentally discharging an obligation in another.
 Opaque capture is the generic form of lawful reflective MM2 behavior.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -46,11 +50,11 @@ variable {Name : Type uName} [DecidableEq Name]
 
 def empty : State Name := ⟨[], []⟩
 
-private def insertKey (key : Key Name) (keys : List (Key Name)) :
+def insertKey (key : Key Name) (keys : List (Key Name)) :
     List (Key Name) :=
   if key ∈ keys then keys else key :: keys
 
-private def eraseKey (key : Key Name) (keys : List (Key Name)) :
+def eraseKey (key : Key Name) (keys : List (Key Name)) :
     List (Key Name) :=
   keys.filter fun other => decide (other ≠ key)
 
@@ -169,9 +173,9 @@ end State
 
 /-! ## Positive and negative controls -/
 
-private abbrev StringEvent := Event String Unit
+abbrev StringEvent := Event String Unit
 
-private def trailingBinderTrace : List StringEvent :=
+def trailingBinderTrace : List StringEvent :=
   [.use 0 "x", .bind 0 "x"]
 
 /-- Deferred obligations support a binding-respecting language whose concrete
@@ -186,7 +190,7 @@ theorem trailing_binder_is_not_strictly_admissible :
     State.runStrict? State.empty trailingBinderTrace = none := by
   decide
 
-private def wrongStageTrace : List StringEvent :=
+def wrongStageTrace : List StringEvent :=
   [.use 0 "x", .bind 1 "x"]
 
 /-- A binder at another semantic stage cannot discharge an outer obligation. -/

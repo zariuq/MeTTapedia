@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationIssue
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.Licence
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationIssue
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.Licence
+import all Mettapedia.GSLT.Compilation.PositionedEvaluation
 
 /-! # Exact addressed observations of an issued first-order contraction -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredEquation
 open Mettapedia.OSLF.MeTTaIL
@@ -16,7 +22,7 @@ open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open EvaluationMetagraphValues (tree trees tag)
 open Hosting.EvaluationContexts (licence licence_tree reaches_iff)
 open PositionedEvaluation (shell fill_shell)
-open private surround from Mettapedia.GSLT.Compilation.PositionedEvaluation
+open Mettapedia.GSLT.Compilation.PositionedEvaluation (surround)
 
 private theorem slot_probe (d : Declaration TermView.ofPattern) (f : Declaration.Slot TermView.ofPattern)
     (allowed : Declaration.Licensed (d := d) f) (r : Pattern) (p : Path) :

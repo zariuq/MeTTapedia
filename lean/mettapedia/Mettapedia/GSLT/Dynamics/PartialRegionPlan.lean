@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.OrderedOccurrenceBodyAlgebra
-import Mettapedia.GSLT.Dynamics.RegionHolePlan
+module
+
+public import Mettapedia.GSLT.Dynamics.OrderedOccurrenceBodyAlgebra
+public import Mettapedia.GSLT.Dynamics.RegionHolePlan
 
 /-!
 # Partial deterministic regions and exact deoptimization
@@ -24,6 +26,8 @@ Exact additive work is defined separately from answer erasure.  Two regions
 may have the same ungraded behavior while remaining inequivalent to a finite
 work observer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

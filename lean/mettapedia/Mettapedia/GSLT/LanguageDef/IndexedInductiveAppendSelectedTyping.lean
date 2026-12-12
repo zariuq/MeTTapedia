@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTyping
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorComputationProfiles
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTyping
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTyping
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorComputationProfiles
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorComputationProfiles
+@[expose] public section
 
 /-!
 # Represented append arguments under the selected checking policy
@@ -176,3 +181,5 @@ theorem compiled_contract (term : Tower.Tm 0)
 #print axioms compiled_contract
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.AppendTyping.Selected
+
+end

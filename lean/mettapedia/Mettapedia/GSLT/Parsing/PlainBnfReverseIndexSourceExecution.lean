@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfReferenceCollectionSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfReverseReferencesSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfReferenceCollectionSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfReverseReferencesSourceExecution
 
 /-!
 # Authored outer reverse-index traversal
@@ -10,6 +12,9 @@ use the existing String-based structured expression and source-span carriers.
 String names are connected explicitly to the existing Nat-scalar wire.
 Arbitrary edited Integer expressions and physical execution are not covered.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfReverseIndexSourceExecution
 
@@ -517,14 +522,14 @@ theorem lexical_name_has_no_bucket_occurrences (input : List Item) (query : Stri
     simp [grammarReferences, lexical]
   simp [List.count_eq_zero.mpr absent]
 
-private def location : SourceSpan := ⟨0, 1⟩
-private def repeatedExpression : Expression :=
+def location : SourceSpan := ⟨0, 1⟩
+def repeatedExpression : Expression :=
   ⟨[⟨[.reference "β" location, .reference "β" location], location⟩], location⟩
-private def followingExpression : Expression :=
+def followingExpression : Expression :=
   ⟨[⟨[.reference "β" location], location⟩], location⟩
-private def firstItem : Item := (.zero, ⟨"first", repeatedExpression, location⟩)
-private def secondItem : Item := (.one .zero, ⟨"second", followingExpression, location⟩)
-private def specimen : List Item := [firstItem, secondItem]
+def firstItem : Item := (.zero, ⟨"first", repeatedExpression, location⟩)
+def secondItem : Item := (.one .zero, ⟨"second", followingExpression, location⟩)
+def specimen : List Item := [firstItem, secondItem]
 
 theorem specimen_occurrences : occurrencesFor specimen "β" [] =
     [node firstItem, node firstItem, node secondItem] := rfl

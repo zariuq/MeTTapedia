@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveGuardedBodies
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAdministrativeProgress
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySourceOrigins
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveGuardedBodies
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAdministrativeProgress
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySourceOrigins
 
 /-!
 # Original guarded bodies of stable unary runtime sources
@@ -11,6 +13,9 @@ equational quotient, or its actual ordered output field. Reading these
 observations recovers the original source constructor. A retained server is
 distinguished from an ordinary input rather than replaced by a fresh copy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

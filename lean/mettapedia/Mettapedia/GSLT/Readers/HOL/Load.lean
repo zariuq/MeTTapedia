@@ -1,14 +1,17 @@
-import Mettapedia.GSLT.Readers.MM0.Load
-import Mettapedia.Logic.TierZero.Adequacy.HOLEnc
+module
+
+public import Mettapedia.GSLT.Readers.MM0.Load
+public import Mettapedia.Logic.TierZero.Adequacy.HOLEnc
 
 /-!
-# Loading HOL Light's ProofTrace record into kernel version 2
+# Loading HOL Light's ProofTrace record into the logical framework
 
 The generated ProofTrace reader turns HOL Light's three files (proof records, theorem records, name
 records) into checked record trees. This module is the loading semantics as an executable
 definition: it reads the trees into HOL Light's syntax (OpenTheory's `SourceTerm`, the
-specification's terms), cuts the record into claims, and prints a kernel-version-2 program over the
-presentation `Adequacy.HOL.holRules`. The C program `hol-load` mirrors it and prints the same bytes.
+specification's terms), cuts the record into claims, and makes a program of the MeTTa logical
+framework over the presentation `Adequacy.HOL.holRules`; `programText` (`Readers.HOL.LoadWorld`)
+prints it, message by message, as the kernel's Lean model runs it.
 
 * **Terms.** A record's term `A(v(x)(T))(B)` is `SourceTerm.abs`; it reaches the kernel as
   `encDB (toDB [] t)` (`HOLEnc`), so bound names are gone: `\x. x` and `\y. y` are one kernel term.
@@ -29,14 +32,16 @@ presentation `Adequacy.HOL.holRules`. The C program `hol-load` mirrors it and pr
 Example: bool.ml's record 7 (`⊢ T`, TRUTH) is the claim `hol:r.7` over `hol:def.T`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Readers.HOL.Load
 
 open Mettapedia.GSLT.Readers.Metamath.Load (SX parseSX readItems leafText)
-open Mettapedia.GSLT.Readers.MM0.Load (proofChunks)
 open Mettapedia.Languages.OpenTheory
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Logic.TierZero.Adequacy.HOL
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
@@ -534,20 +539,6 @@ def buildRecord (r : Nat) : CM Unit := do
 /-- The claim of root `r` over the records it owns (ascending). -/
 def buildClaim (owned : List Nat) : CM Unit := owned.forM buildRecord
 
-/-- The claim's messages: the claim with its first 50 nodes, then its later parts as chunks. -/
-def claimLines (root : Nat) (concl : Pat) (st : CState) : List String :=
-  let rootNode := (st.recMemo.get? root).getD 0
-  let nodes := st.nodes.toList.map fun (n, rule, kids) =>
-    toString n ++ " " ++ rule ++ " " ++ parens (kids.map CKid.render)
-  let chains := proofChunks nodes
-  let terms := parens (st.terms.toList.map fun (t, p) => "(t" ++ toString t ++ " " ++ renderPat p ++ ")")
-  let id := "hol:r." ++ toString root
-  let msg := "(claim " ++ id ++ " " ++ toString rootNode ++ " () () no-prem () () " ++ renderPat concl ++
-    " " ++ terms ++ " " ++ chains.headD "no-node" ++ ")"
-  ("!(transform &submit () (add-atom &submit " ++ msg ++ "))") ::
-    (chains.drop 1).zipIdx.map fun (ch, i) =>
-      "!(transform &submit () (add-atom &submit (chunk " ++ id ++ " " ++ toString (i + 1) ++ " " ++ ch ++ ")))"
-
 /-! ## The fold over the record -/
 
 def premisesOf : PTStep → List Nat
@@ -833,22 +824,6 @@ def load (steps : Array (Option PTStep)) (thms : Array (Option (List SourceTerm 
   let env : Env := { steps, thms, profile, own, groups := groupsOf own }
   (List.range steps.size).foldl (stepRec env) initial
 
-/-- The footer: the accepted claims and the rules on the board. -/
-def footer : List String :=
-  ["!(size-atom (collapse (transform &theorems (every (read (accepted $x))) $x)))",
-   "!(size-atom (collapse (transform &rules (every (read (rule $r $f $p $c))) $r)))",
-   "!(sort-atom (collapse (transform &theorems (every (read (accepted $x))) $x)))"]
-
-/-- A message's lines. -/
-def msgLines (st : LState) : Msg → List String
-  | .admit a => ["!(transform &admit () (add-atom &admit " ++ a.render ++ "))"]
-  | .claim i => match st.claimsOut[i]? with
-    | some co => claimLines co.root co.concl co.cs
-    | none => []
-
-/-- The whole program text. -/
-def programText (kernelPath : String) (st : LState) : String :=
-  "\n".intercalate (bootSrc kernelPath ++ st.out.toList.flatMap (msgLines st) ++ footer) ++ "\n"
 
 /-! ## From the reader's items -/
 

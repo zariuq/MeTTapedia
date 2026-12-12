@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ASP.Solver
+module
+
+public import Mettapedia.Logic.ASP.Solver
 
 /-!
 # First-UIP conflict analysis
@@ -42,6 +44,8 @@ reason lies below it on the trail. Every reachable state has a justified trail
 * `firstUIP_backjump`: the backjump to the assertion level, pushing the
   complement of `u` with the result as its reason, is a step of the solver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

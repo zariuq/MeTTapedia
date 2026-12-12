@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Instructions
-import Mettapedia.Machines.TIsa.Derivation.CandidateSearch
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Instructions
+public import Mettapedia.Machines.TIsa.Derivation.CandidateSearch
 
 /-!
 # Installing an index in the derived machine
@@ -10,6 +12,8 @@ comparisons is silent at this observation; taking or making an
 occurrence is not. The original evaluation proof gives a complete
 run of the machine using any such index.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.LawNormalFiring
-import Mettapedia.OSLF.MeTTaIL.LicensedCompose
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LawNormalFiring
+public import Mettapedia.OSLF.MeTTaIL.LicensedCompose
 
 /-!
 # Flattening along a site's path
@@ -9,6 +11,9 @@ site whose path enters such a nested collection has a counterpart one flattening
 same focus with a shorter path, or, when the focus is the nested collection itself, the
 flattened parent (`flatten_site`). The law-normal form does not change (`normalize_fill`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

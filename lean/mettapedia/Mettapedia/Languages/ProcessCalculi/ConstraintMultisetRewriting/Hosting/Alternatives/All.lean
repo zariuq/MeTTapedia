@@ -1,12 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Chains
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Named
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Classes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.RuleClasses
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Controls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Located
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Worlds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Readings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.CanonicalHistories
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Chains
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Named
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Classes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.RuleClasses
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Controls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Located
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Worlds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Readings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.CanonicalHistories
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.SiteClasses
 
 /-!
 # Alternatives of a hosted program: counted by the step, and spaces shared between them
@@ -23,10 +26,14 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.A
 * **with the program's equations named by their positions, the bag of answers of the configuration a
   complete source run ends in is the bag over the complete classes of named histories**
   (`bag_of_classes`), so it does not depend on the source run (`answers_determined`);
-* **when the equations have pairwise distinct schemas, the names add nothing: the bag is the bag over
-  the complete classes of histories by rules, read off the step alone** (`bag_of_rule_classes`); with
-  two equations of one schema the step has one class where the source counts two
-  (`Controls.duplicate_two_classes_one_rule_word`, `Controls.dup_schemas_not_distinct`).
+* **the names are the sites of the translated bag of rules, so the bag of answers is the bag over the
+  complete classes of histories by sites, for every program of the fragment** (`bag_of_site_classes`,
+  `bag_from_bag_step`): two equations of one schema are two sites, and their answers are counted
+  twice (`duplicate_two_site_classes`);
+* **when the equations have pairwise distinct schemas, the bag is also the bag over the complete
+  classes of histories by rules** (`bag_of_rule_classes`); with two equations of one schema the set of
+  rules has one class where the source counts two (`Controls.duplicate_two_classes_one_rule_word`,
+  `Controls.dup_schemas_not_distinct`).
 
 **Spaces shared between alternatives.** Two candidate states, each with the present step as its
 one-alternative instance: knowledge located per alternative (`Located`, `one_location_steps`) and

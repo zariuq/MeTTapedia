@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceData
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceData
 
 /-!
 # Shared exact `(a,b)` affine-feature ERM interface
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceData
 This module derives manuscript-facing target, compression, surface-card, and
 recovery consequences from affine-feature ERM recovery data.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

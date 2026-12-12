@@ -1,6 +1,94 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RunsAsFirings
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingBindingReachability
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.RunsAsFirings
+import all Mettapedia.Languages.MeTTa.PeTTa.RunsAsFirings
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingBindingReachability
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingBindingReachability
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.MeTTa.PeTTa.RunsAsFirings.Controls
+import all Mettapedia.Languages.MeTTa.PeTTa.RunsAsFirings.Core
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingBindingPreservation
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintReadout
+import all Mettapedia.Languages.MeTTa.PeTTa.AddAtomStep
+import all Mettapedia.Languages.MeTTa.PeTTa.OutputPlanConstraintAdmission
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingBindingInvariant
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
+import all Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaQueryInterpretation
+import all Mettapedia.Languages.ProcessCalculi.MORK.VariantReadout
+import all Mettapedia.Logic.LP.MutualInstantiation
+import all Mettapedia.Languages.MeTTa.PeTTa.OutputPlanGate
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingSpec
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintRefusal
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
+import all Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
+import all Mettapedia.Data.List.FirstOccurrence
+import all Mettapedia.Data.List.FirstSelectionInvariant
+import all Mettapedia.Languages.ProcessCalculi.MORK.AtomRenaming
+import all Mettapedia.GSLT.Distinction.ProductiveBlocks
+import all Mettapedia.Logic.LP.UnificationIdempotence
+import all Mettapedia.Logic.LP.UnificationRenaming
+import all Mettapedia.Languages.MeTTa.PeTTa.OutputPlan
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLib
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingReturns
+import all Mettapedia.Languages.MeTTa.PeTTa.Unifying
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintPreservation
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingSound
+import all Mettapedia.Languages.MeTTa.ContextualTransform.StoreOperations
+import all Mettapedia.Languages.MeTTa.StoreAndDemand.PeTTaSelection
+import all Mettapedia.Data.List.FirstSelection
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MetaMeTTaComparison
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+import all Mettapedia.Coalgebra.CoherentPrefixTower
+import all Mettapedia.GSLT.Distinction.BlockTransport
+import all Mettapedia.GSLT.Dynamics.OrderedDemand
+import all Mettapedia.Logic.LP.TotalUnification
+import all Mettapedia.Logic.LP.UnificationOccurs
+import all Mettapedia.Languages.MeTTa.PeTTa.Effects
+import all Mettapedia.Languages.MeTTa.PeTTa.LiveEquations
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingPhases
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintPresentation
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
+import all Mettapedia.Languages.MeTTa.OSLFCore.ByteString
+import all Mettapedia.Languages.MeTTa.OSLFCore.MetaMeTTa
+import all Mettapedia.Languages.MeTTa.StoreAndDemand.StoreEffects
+import all Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStore
+import all Mettapedia.Languages.ProcessCalculi.MORK.Syntax
+import all Mettapedia.Coalgebra.StreamFinality
+import all Mettapedia.Data.FreshString
+import all Mettapedia.GSLT.Core.OperationalRealizationAccounts
+import all Mettapedia.GSLT.Distinction.Isometry
+import all Mettapedia.GSLT.Dynamics.DemandAgreement
+import all Mettapedia.GSLT.Dynamics.OrderedOccurrenceBodyAlgebra
+import all Mettapedia.Logic.LP.MMMeasure
+import all Mettapedia.Logic.LP.UnificationComplete
+import all Mettapedia.Languages.MeTTa.PeTTa.Streaming
+import all Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Mettapedia.Languages.MeTTa.PeTTa.Answers
+import all Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+import all Mettapedia.Languages.MeTTa.PeTTa.Eval
+import all Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+import all Mettapedia.Languages.MeTTa.PeTTa.NamedSpaces
+import all Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+import all Mettapedia.Languages.MeTTa.OSLFCore.State
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+import all Mettapedia.CategoryTheory.RunAccount
+import all Mettapedia.Coalgebra.FiniteViewSystem
+import all Mettapedia.Data.String.Utf8
+import all Mettapedia.GSLT.Core.IndexedOperational
+import all Mettapedia.GSLT.Core.OperationalRealization
+import all Mettapedia.GSLT.Distinction.BehaviouralMetric
+import all Mettapedia.GSLT.Distinction.RouteGrades
+import all Mettapedia.GSLT.Dynamics.RegionHolePlan
+import all Mettapedia.GSLT.LanguageDef.EmptyDemandCoherence
+import all Mettapedia.Logic.LP.Unification
+import all Mettapedia.Logic.LP.UnificationMGU
+import all Mettapedia.Tools.ExposedRepr
 /-!
 # One store for the evaluation, bindings of its own for each alternative
 
@@ -32,6 +120,9 @@ told equations as knowledge. That needs the unifier's refusal and most-generalit
 the tree has for the destination-equation models (`UnifyingConstraintRefusal`,
 `UnifyingConstraintReadout`), carried over to the models of the step's frames.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

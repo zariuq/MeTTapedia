@@ -1,7 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorComputationRows
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.AnnotatedCertificateProducer
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateInterpreter
-import Mettapedia.Logic.HOL.HOLLightStandardTheory
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorComputationRows
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.AnnotatedCertificateProducer
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateInterpreter
+public import Mettapedia.Logic.HOL.HOLLightStandardTheory
+
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedEvidence
+
+@[expose] public section
 
 /-!
 # Original Vec row admission and a realizable projection profile
@@ -286,3 +292,5 @@ theorem natural_row_not_supplied :
 #print axioms zero_computation_free
 #print axioms cons_computation_free
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorComputationRows.Controls
+
+end

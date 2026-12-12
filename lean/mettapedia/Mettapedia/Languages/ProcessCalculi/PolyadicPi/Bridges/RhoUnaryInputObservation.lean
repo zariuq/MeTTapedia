@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.ActiveObservationSubjects
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAdministrativeProgress
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ActiveInputObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.ActiveObservationSubjects
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAdministrativeProgress
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ActiveInputObservation
 
 /-!
 # Public input readiness of the actual unary-to-rho compiler
@@ -11,6 +13,9 @@ therefore reflects the independently defined native source predicate.
 Administrative completion realizes source readiness after a finite delay,
 without exposing suspended handlers or inspecting quoted code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

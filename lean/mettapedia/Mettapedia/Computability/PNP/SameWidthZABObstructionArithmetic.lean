@@ -1,5 +1,7 @@
-import Init.Omega
-import Mathlib.Tactic.NormNum
+module
+
+public import Init.Omega
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Same-width exact ZAB obstruction: arithmetic budget facts
@@ -8,6 +10,8 @@ This module isolates the elementary arithmetic showing that the same-width
 `n + 2k + 1` budget is smaller than the full exact visible surface whenever
 the visible width is at least two.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

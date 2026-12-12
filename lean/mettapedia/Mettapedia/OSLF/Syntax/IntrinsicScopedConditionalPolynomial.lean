@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SemanticScopedPremiseInterpretation
+module
+
+public import Mettapedia.OSLF.Syntax.SemanticScopedPremiseInterpretation
 
 /-!
 # Intrinsic scoped conditional rules as indexed polynomials
@@ -13,6 +15,8 @@ This is the intrinsic binding-signature interface. Compiling arbitrary
 canonical `LanguageDef` patterns, collection rests, root queries, and
 premise-produced assignments into it is a separate source comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

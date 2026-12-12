@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ResourceWaves
+module
+
+public import Mettapedia.GSLT.Causality.ResourceWaves
 
 /-!
 # The resource footprint of parallel task preparation
@@ -14,6 +16,8 @@ many tasks as there are worker credits (`enabled_iff`). The read never limits
 the wave, and reusing one occurrence needs two copies of it
 (`Controls.occurrence_and_shared_read`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

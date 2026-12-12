@@ -1,5 +1,7 @@
-import Mathlib.Data.List.OfFn
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Tactic
 
 /-!
 # Support-preserving tensor selection and finite decision trees
@@ -15,6 +17,8 @@ instead constructs both child arrays and combines them with checked selection.
 The correspondence applies to already admitted, fault-free payloads. Strict
 fault combination below deliberately does not license lazy code elimination.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

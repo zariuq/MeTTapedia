@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzHeatShearObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzHeatShearObstruction
 
 /-!
 # Navier-Stokes Schwartz heat-shear obstruction regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzHeatShearObstru
 Focused theorem-level checks for the concrete Schwartz obstruction on the
 heat-shear initial datum.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

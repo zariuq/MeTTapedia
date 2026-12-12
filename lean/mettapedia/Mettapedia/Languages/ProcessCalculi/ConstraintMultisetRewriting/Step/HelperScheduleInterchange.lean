@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleNaturality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleOrders
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleNaturality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleOrders
 
 /-!
 # Adjacent schedule exchanges preserve the actual native trace
@@ -8,6 +10,8 @@ The proof uses the native two-event swap, equality with the actual residual
 candidates, and source-compatible transport of the complete continuation.
 Transitivity constructs intermediate admitted plans from the exact domain.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

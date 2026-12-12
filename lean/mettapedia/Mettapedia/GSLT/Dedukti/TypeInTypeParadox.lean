@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.PureTypeSystemChecker
+module
+
+public import Mettapedia.GSLT.Dedukti.PureTypeSystemChecker
 
 /-!
 # A universal `Type : Type` is inconsistent
@@ -22,6 +24,8 @@ The refusal is a statement about the procedure, not a proof of
 underivability: consistency of the calculus of constructions is not proved
 here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ResourcePredation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCostImage
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ResourcePredation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCostImage
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 
@@ -49,35 +54,35 @@ theorem compiled_frame_in_image
     (channels : List (CreditImageChannel Unit Unit 1 1 1)) (heldChannels : List Nat) :
     Image (frameContext channels heldChannels) := ⟨channels, rfl⟩
 
-private def headerPrime (header : Header) (closed : ClosedRhoProcess header.pattern) :
+def headerPrime (header : Header) (closed : ClosedRhoProcess header.pattern) :
     { pattern : Pattern // IsPrime pattern } :=
   ⟨canonicalize header.pattern,
     (RhoClosedTerm.canonicalize (⟨header.pattern, closed⟩ : RhoProcess)).2,
     canonicalize_isCanonical _, header.canonical_nonunit, fun _ => header.canonical_nonbag _ none⟩
 
-private def tokenPrime (channel : Nat) : { pattern : Pattern // IsPrime pattern } :=
+def tokenPrime (channel : Nat) : { pattern : Pattern // IsPrime pattern } :=
   headerPrime (.output (markerName channel) rhoZero) (resourceToken_closed channel)
 
-private def receiverPrime (channel : Nat) (body : Pattern) (closed : ClosedRhoProcess body) :
+def receiverPrime (channel : Nat) (body : Pattern) (closed : ClosedRhoProcess body) :
     { pattern : Pattern // IsPrime pattern } :=
   headerPrime (.input (markerName channel) body) (awaitResource_closed channel closed)
 
-private theorem tokenPrime_shape (channel : Nat) :
+theorem tokenPrime_shape (channel : Nat) :
     (tokenPrime channel).1 = output (canonicalize (markerName channel)) rhoZero := by
   simp only [tokenPrime, headerPrime, Header.pattern, canonicalize_output]
   rfl
 
-private theorem receiverPrime_shape (channel : Nat) (body : Pattern)
+theorem receiverPrime_shape (channel : Nat) (body : Pattern)
     (closed : ClosedRhoProcess body) :
     (receiverPrime channel body closed).1 =
       input (canonicalize (markerName channel)) (canonicalize body) := by
   simp only [receiverPrime, headerPrime, Header.pattern, canonicalize_input]
   rfl
 
-private def token (key : Nat) (origin : Origin) (channel : Nat) : Occurrence :=
+def token (key : Nat) (origin : Origin) (channel : Nat) : Occurrence :=
   ⟨key, origin, tokenPrime channel⟩
 
-private def receiver (key : Nat) (origin : Origin) (channel : Nat)
+def receiver (key : Nat) (origin : Origin) (channel : Nat)
     (body : Pattern) (closed : ClosedRhoProcess body) : Occurrence :=
   ⟨key, origin, receiverPrime channel body closed⟩
 
@@ -119,7 +124,7 @@ def dormantConfiguration : Configuration :=
   Configuration.ofList [receiver 0 .context 1 (resourceToken 0) (resourceToken_closed 0),
     token 1 .computation 0]
 
-private def zeroRule : GroundComm where
+def zeroRule : GroundComm where
   inputChannel := canonicalize (markerName 0)
   outputChannel := canonicalize (markerName 0)
   body := rhoZero

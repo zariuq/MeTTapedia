@@ -1,6 +1,24 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundUninterpretedVersions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundProtectedRegions
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundUninterpretedVersions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundProtectedRegions
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundUninterpretedVersions
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundProtectedRegions
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
 
 /-!
 # Caller dependencies carried by source call answers
@@ -12,6 +30,9 @@ They neither replace the machine with a value-only oracle nor assert native
 contract-scanner adequacy. Type claims are relative to the stated declaration
 space; preserving declaration currentness across effects is a separate check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -273,12 +294,12 @@ theorem helper_result_binds_caller :
     observed (helperProgram "Known")
       (letIn (var "result") (call "alias-one" [openPair]) (tuple [var "result", var "x"])) =
       .answers [tuple [tuple [sym "Known", num 1], sym "Known"]] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem helper_returns_changed_pair :
     observed (helperProgram "inc") (call "alias-one" [openPair]) =
       .answers [tuple [sym "inc", num 1]] := by
-  decide +kernel
+  kernel_reflexivity
 
 def recursiveProgram : SpaceSemantics.Program where
   equations := [
@@ -296,7 +317,7 @@ theorem recursive_callee_binding_reaches_caller :
         (call "relay" [call "Next" [call "Next" [sym "Zero"]], var "x"])
         (tuple [var "result", var "x"])) =
       .answers [tuple [sym "ack", sym "Known"]] := by
-  decide +kernel
+  kernel_reflexivity
 
 def branchingProgram : SpaceSemantics.Program where
   equations := [
@@ -310,7 +331,7 @@ theorem ordered_duplicate_branches_keep_their_bindings :
     observed branchingProgram
       (letIn (var "result") (call "pick" [var "x"]) (tuple [var "result", var "x"])) =
       .answers [tuple [sym "left", num 1], tuple [sym "left", num 1], tuple [sym "right", num 2]] := by
-  decide +kernel
+  kernel_reflexivity
 
 def before : MORK.Subst := [("a", openPair)]
 def returnedAlias : Unifying.Answer := ⟨var "x", before⟩
@@ -372,7 +393,7 @@ theorem deduplication_changes_source_result :
   decide +kernel
 
 theorem ground_dependency_certificate : dependencyCheck before reboundAlias (num 7) = true := by
-  decide +kernel
+  kernel_reflexivity
 
 end Controls
 

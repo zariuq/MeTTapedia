@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Maude.ConditionalMax
+module
+
+public import Mettapedia.Languages.Maude.ConditionalMax
 
 /-! Input-derived bounds for the finite equality snapshot. The source
 module never creates a successor constructor in a forward equation step.
 The bound is a property of the actual input, not a fixed example cutoff.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

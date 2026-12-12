@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnStructural
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnStructural
 
 /-! Boolean return rows preserve short-circuiting and the source Boolean
 result check. The row indices remain attached to the authored module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

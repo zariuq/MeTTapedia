@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunningTick
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochStateChecks
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunningTick
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochStateChecks
 
 /-! A reached runner at an encoded source state supplies its own typing
 and readiness certificates. The source interface retains only preparation,
 finite epoch admission and the actual reached runner.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,14 +1,23 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSource
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceDeclarations
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceTypeQueries
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceTypeLibrary
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraphControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSource
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceDeclarations
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceTypeQueries
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceTypeLibrary
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraphControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceDeclarations
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceTypeQueries
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceTypeLibrary
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraphControls
 
 /-!
 Open operand and body occurrences run as source goals. Declaration checks
 use the normal grouped typed-call consumer; these controls do not supply
 fake answers or a hand-computed substitution to that consumer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

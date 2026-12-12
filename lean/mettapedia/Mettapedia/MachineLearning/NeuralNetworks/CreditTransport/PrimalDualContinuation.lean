@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.PrimalDual
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.PrimalDual
 
 /-!
 # Dual-leak continuation and equilibrium bias
@@ -12,6 +14,8 @@ then gives an exact task-gradient bias and a conservative norm bound.
 The results concern equilibrium bias.  They do not identify a finite iterate
 with that equilibrium and do not replace a finite-settling or tracking bound.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQuantifiers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQuantifiers
 
 /-!
 # Controls for compiling sources to commits
@@ -52,6 +54,8 @@ syntactic case. Every fact about rows below is computed by the kernel (`decide`)
   `takeTok_readTok_not_apart`, `takeTok_readTok_dependent`).
 * **The text checks for the cheapest mode** (`text_checks`, `readLock_takeTok_checks`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

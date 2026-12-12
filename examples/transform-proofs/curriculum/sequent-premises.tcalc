@@ -1,0 +1,6 @@
+(rule use-position (read (seek $g $goal (use (implies $a $b) $l $r))) (make (find $g (implies $a $b))))
+(rule use-premises (read (seek $g $goal (use (implies $a $b) $l $r)) (index $g (implies $a $b) $i))
+  (make (seek $g $a $l) (seek (cell $b $g) $goal $r)))
+(rule use-rule (read (seek $g $goal (use (implies $a $b) $l $r)) (index $g (implies $a $b) $i)
+   (seq $g $a $p) (seq (cell $b $g) $goal $q))
+  (make (seq $g $goal (impL $i $p $q))))

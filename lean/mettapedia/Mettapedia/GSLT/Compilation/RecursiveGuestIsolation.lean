@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.GuestWitnessRestriction
-import Mettapedia.GSLT.Compilation.EvaluationRootProfile
+module
+
+public import Mettapedia.GSLT.Compilation.GuestWitnessRestriction
+public import Mettapedia.GSLT.Compilation.EvaluationRootProfile
+import all Mettapedia.GSLT.Compilation.EvaluationRootProfile
 
 /-! # Recursive premises stay in the guest constructor alphabet
 
@@ -9,6 +12,9 @@ later premises and the result. The finite source checks allow arbitrary
 proof depth and term depth. The external rows are inspected only at their
 left heads; their premises and effects need no examination.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -57,15 +63,15 @@ private theorem build_ground {a : Alphabet} {names : List String} {p : Pattern} 
   obtain ⟨⟨shape,_⟩,vars⟩ := (by simpa only [builds,Bool.and_eq_true] using ok : _ ∧ _)
   exact substituted_ground b p shape (fun x mem => bound x (List.contains_iff_mem.mp (List.all_eq_true.mp vars _ mem)))
 
-private theorem input_at_capture (sites : Pattern) (b : Bindings) (s t : Pattern) (simple : isMatchCorrectAux s = true) :
-    applyBindingsScoped sites b (stepDepth sites (.congruence s t)) s = applyBindings b s := by
-  cases s with
-  | fvar x =>
-    simp only [stepDepth,inPlaceDepth,applyBindingsScoped,applyBindings]
-    cases b.find? (·.1 == x) with
-    | none => rfl
-    | some e => cases captureDepth x 0 sites <;> simp [liftBVars_zero]
-  | _ => exact applyBindingsScoped_zero_of_binderFree _ _ _ (binderFree_of_isMatchCorrectAux _ simple)
+/-- A call's input, read at sites that bind every metavariable outside every binder, is its plain instance. -/
+private theorem input_at_capture (sites : Pattern) (b : Bindings) (s t : Pattern) (simple : isMatchCorrectAux s = true)
+    (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0) :
+    applyBindingsMoved? sites b (stepDepth sites (.congruence s t)) s = some (applyBindings b s) :=
+  instantiate_source sites b (premise := .congruence s t) (by
+    cases s with
+    | fvar => rfl
+    | _ => exact Bool.and_eq_true_iff.mpr ⟨notDeeper_of_binderFree sites _ (binderFree_of_isMatchCorrectAux _ simple),
+        keepsCaptures_of_captureDepth_zero rooted _⟩) rfl
 
 private abbrev Runner := Pattern → List (Witness × Pattern)
 
@@ -74,7 +80,8 @@ runner. Its substitution constructs a guest result even after several nested cal
 private theorem premises {a : Alphabet} {first second : Runner} (env : RelationEnv) (guest combined : LanguageDef)
     (agree : ∀ s, Ground a s → second s = first s)
     (stays : ∀ s, Ground a s → ∀ e ∈ first s, Ground a e.2)
-    (sites : Pattern) : ∀ (ps : List Premise) (rhs : Pattern) (names : List String) (b : Bindings),
+    (sites : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0) :
+    ∀ (ps : List Premise) (rhs : Pattern) (names : List String) (b : Bindings),
     flow a names ps rhs = true → Bound a b names →
     premisesAtUsing env combined second sites b ps = premisesAtUsing env guest first sites b ps ∧
       ∀ e ∈ premisesAtUsing env guest first sites b ps, Ground a (applyBindings e.2 rhs) := by
@@ -90,16 +97,17 @@ private theorem premises {a : Alphabet} {first second : Runner} (env : RelationE
       obtain ⟨⟨usable,pat⟩,later⟩ := (by simpa only [flow,Bool.and_eq_true] using ok : _ ∧ _)
       have sourceShape := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp usable).1).2
       have obj := build_ground usable known
-      have input := input_at_capture sites b source target sourceShape
+      have input := input_at_capture sites b source target sourceShape rooted
       have equal : premiseAtUsing env combined second sites b (.congruence source target) =
           premiseAtUsing env guest first sites b (.congruence source target) := by
         simp [premiseAtUsing,isBase,stepEndpoints,input,agree _ obj]
       have next (e) (mem : e ∈ premiseAtUsing env guest first sites b (.congruence source target)) :
           Bound a e.2 (names ++ freeVars target) := by
-        change e ∈ (first (applyBindingsScoped sites b (stepDepth sites (.congruence source target)) source)).flatMap
-          (fun step => (matchPattern target step.2).filterMap fun matched =>
-            (mergeBindings b matched).map fun result => (.premiseStep step.1 step.2 matched result, result)) at mem
-        rw [input] at mem
+        have unfolded : premiseAtUsing env guest first sites b (.congruence source target) =
+            (first (applyBindings b source)).flatMap (fun step => (matchPattern target step.2).filterMap fun matched =>
+              (mergeBindings b matched).map fun result => (.premiseStep step.1 step.2 matched result, result)) := by
+          simp [premiseAtUsing, isBase, stepEndpoints, input]
+        rw [unfolded] at mem
         obtain ⟨step,stepped,matchesAt⟩ := List.mem_flatMap.mp mem
         obtain ⟨delta,matched,returned⟩ := List.mem_filterMap.mp matchesAt
         cases merged : mergeBindings b delta with
@@ -122,6 +130,65 @@ private theorem premises {a : Alphabet} {first second : Runner} (env : RelationE
         obtain ⟨part,hpart,tail,htail,rfl⟩ := (by simpa only [List.mem_flatMap,List.mem_map] using h : ∃ _, _ ∧ ∃ _, _ ∧ _)
         exact (ih _ _ _ later (next part hpart)).2 tail htail
 
+/-- A binding site that binds each of its metavariables outside every binder. -/
+private def Flat (site : Pattern) : Prop :=
+  ∀ name depth, captureDepth name 0 site = some depth → depth = 0
+
+private theorem flatList {name : String} :
+    ∀ {sites : List Pattern} {depth : Nat}, (∀ site ∈ sites, Flat site) →
+      captureDepthList name 0 sites = some depth → depth = 0
+  | [], _, _, found => by simp [captureDepthList] at found
+  | site :: sites, depth, flat, found => by
+      simp only [captureDepthList] at found
+      split at found
+      · rename_i k here
+        cases found
+        exact flat site (by simp) name _ here
+      · exact flatList (fun other member => flat other (by simp [member])) found
+
+/-- The sites a closed guest rule's premises add bind outside every binder too. -/
+private theorem flat_premiseSites {a : Alphabet} :
+    ∀ (premises : List Premise) (names : List String) (right : Pattern) (sites : List Pattern),
+      flow a names premises right = true → (∀ site ∈ sites, Flat site) →
+      ∀ site ∈ premises.foldl (fun sites premise => sites ++ premiseSites sites premise) sites, Flat site
+  | [], _, _, _, _, flat => flat
+  | .congruence source target :: premises, names, right, sites, flows, flat => by
+      simp only [flow, Bool.and_eq_true] at flows
+      obtain ⟨⟨_, correct⟩, rest⟩ := flows
+      apply flat_premiseSites premises _ right _ rest
+      intro site member
+      simp only [List.mem_append, premiseSites, List.mem_singleton] at member
+      rcases member with old | rfl
+      · exact flat site old
+      · have outside : stepDepth (.apply "" sites) (.congruence source target) = 0 := by
+          simp only [stepDepth]
+          cases source with
+          | fvar x =>
+              simp only [inPlaceDepth, captureDepth]
+              cases found : captureDepthList x 0 sites with
+              | none => rfl
+              | some depth => simpa using flatList flat found
+          | _ => rfl
+        intro name depth found
+        simp only [outside, captureDepth, Nat.add_zero] at found
+        exact captureDepth_of_binderFree name 0 target (binderFree_of_isMatchCorrectAux _ correct) depth found
+  | .freshness _ :: _, _, _, _, flows, _ => by simp [flow] at flows
+  | .scopedStep _ :: _, _, _, _, flows, _ => by simp [flow] at flows
+  | .relationQuery _ _ :: _, _, _, _, flows, _ => by simp [flow] at flows
+  | .forAll _ _ _ :: _, _, _, _, flows, _ => by simp [flow] at flows
+
+/-- **A closed guest rule binds every metavariable outside every binder.** -/
+private theorem captureDepth_zero_of_closed {a : Alphabet} {r : RewriteRule} (valid : ruleClosed a r = true)
+    (name : String) {depth : Nat} (found : captureDepth name 0 (captureSites r) = some depth) : depth = 0 := by
+  obtain ⟨⟨_, pat⟩, safe⟩ := (by simpa only [ruleClosed, Bool.and_eq_true] using valid : _ ∧ _)
+  simp only [captureSites, captureSitesOf, captureDepth] at found
+  exact flatList (flat_premiseSites r.premises _ r.right [r.left] safe (by
+    intro site member
+    simp only [List.mem_singleton] at member
+    subst member
+    exact fun name depth found =>
+      captureDepth_of_binderFree name 0 _ (binderFree_of_isMatchCorrectAux _ pat) depth found)) found
+
 private def outcomes (env : RelationEnv) (lang : LanguageDef) (run : Runner) (i : Nat) (r : RewriteRule) (s : Pattern) :=
   (matchRule r s).flatMap fun b =>
     (premisesAtUsing env lang run (captureSites r) b r.premises).filterMap fun e =>
@@ -135,7 +202,8 @@ private theorem closed_row {a : Alphabet} {first second : Runner} (env : Relatio
   obtain ⟨⟨plain,pat⟩,safe⟩ := (by simpa only [ruleClosed,Bool.and_eq_true,Option.isNone_iff_eq_none] using valid : _ ∧ _)
   have exactMatch := matchRule_eq_matchPattern (leftByCapture_of_binderFree plain (binderFree_of_isMatchCorrectAux _ pat)) s
   have run (b : Bindings) (matched : b ∈ matchRule r s) :=
-    premises env guest combined agree stays (captureSites r) r.premises r.right (freeVars r.left) b safe
+    premises env guest combined agree stays (captureSites r) (fun name _ found => captureDepth_zero_of_closed valid name found)
+      r.premises r.right (freeVars r.left) b safe
       (captured_ground b r.left pat ((matchPattern_correct (exactMatch ▸ matched) pat).symm ▸ ground))
   have right (ps : List Premise) : ∀ names, flow a names ps r.right = true → isMatchCorrectAux r.right = true := by
     induction ps with
@@ -145,8 +213,9 @@ private theorem closed_row {a : Alphabet} {first second : Runner} (env : Relatio
       cases hd <;> simp only [flow,Bool.and_eq_true,Bool.false_eq_true] at h
       case congruence => exact ih _ h.2
   have build (b : Bindings) : ruleReduct? r b = some (applyBindings b r.right) := by
-    rw [ruleReduct?_of_undeclared plain,applyBindingsScoped_zero_of_binderFree _ _ _
-      (binderFree_of_isMatchCorrectAux _ (right _ _ safe))]
+    rw [ruleReduct?_of_undeclared plain (keepsCaptures_of_captureDepth_zero
+        (fun name _ found => captureDepth_zero_of_closed valid name found) r.right),
+      applyBindingsScoped_zero_of_binderFree _ _ _ (binderFree_of_isMatchCorrectAux _ (right _ _ safe))]
   constructor
   · apply List.flatMap_congr
     intro b hb

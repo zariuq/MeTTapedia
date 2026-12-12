@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Compiler
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Compiler
 
 /-! Generating the typed child for every maplet and emitting exactly the
 nonempty phases of an independently admitted source substitution. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.Compilation
 open Mettapedia.Languages.OpenTheory
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open OpenTheorySubstitution
 
 theorem formVar {owner : Env String} (basis : HasBasis owner) {fr : Frame} {grants : List Sequent}
@@ -90,7 +95,7 @@ end Mettapedia.Logic.TierZero.Adequacy.HOL.Compilation
 /-! Generating the primitive ABS instruction and the compound BETA/INST block on
 an owner table. The fresh variable is chosen from the finite input syntax. -/
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.Compilation
-open Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight.PrimitiveTransport
 open ArticleBinding OpenTheorySubstitution
 

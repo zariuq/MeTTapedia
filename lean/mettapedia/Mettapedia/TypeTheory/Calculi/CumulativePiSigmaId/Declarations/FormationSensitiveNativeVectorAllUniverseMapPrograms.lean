@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverses
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverses
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
 
 /-!
 # Object programs mapping native Vector All evidence across universes
@@ -9,6 +11,9 @@ annotations, retaining each head witness and recursively mapping its tail.
 Independent typing replay is in the UniverseMaps companion. No identity
 eliminator, inverse law or new computation rule is introduced here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

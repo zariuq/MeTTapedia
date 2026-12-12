@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationBias
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationBias
 
 /-!
 # Finite-coin postprocessing: tolerance and defect bounds
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationBias
 Approximate finite-count tolerance and max-defect bounds under deterministic
 postprocessing with finite output fibers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

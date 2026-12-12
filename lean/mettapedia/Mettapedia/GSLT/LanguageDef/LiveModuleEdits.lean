@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.Contracts.LiveAliasRepair
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.GSLT.Contracts.LiveAliasRepair
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
+public import Mathlib.Data.List.Forall2
 
 /-! Extending an authored language with a stream of space additions. The
 original rows remain in the space: this is its derived literal-root rule
 view. Adding a fact, a directional rule, and an equation do different work.
 Admission is checked on the assembled language; refusal of this view is not
 an assertion that the source program has no answers. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.LiveModuleEdits
 
@@ -64,7 +69,7 @@ abbrev Keys (l : LanguageDef) := Fin l.rewrites.length → Pattern
 def build (l : LanguageDef) : Keys l :=
   fun i => expand (definitions l) (l.rewrites[i].left)
 
-private def insertKey {T K : Type*} (o : Order) (rs : List T) (r : T)
+def insertKey {T K : Type*} (o : Order) (rs : List T) (r : T)
     (prior : Fin rs.length → K) (newKey : K) : Fin (o.insert r rs).length → K :=
   match o with
   | .front => Fin.cases newKey prior

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPredicateQueryAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPredicateQueryAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-!
 # Native firings are firings of the candidate step, with published results
@@ -43,6 +45,8 @@ data and budget (`publishedState`, `native_published`): the solver return is com
 
 The native definitions are used unchanged; this module only states them as an instance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

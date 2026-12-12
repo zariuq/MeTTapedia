@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingClosedInterpretation
-import Mettapedia.OSLF.Syntax.BindingClosedTerms
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedInterpretation
+public import Mettapedia.OSLF.Syntax.BindingClosedTerms
 
 /-!
 # Complete open-term readouts in arbitrary closed targets
@@ -10,6 +12,8 @@ of the generated raw expression is then compared with that computation. The
 comparison retains the ambient context, every bound variable and the whole
 ordered operator argument vector.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

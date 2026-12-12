@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Agents.RequestEncodingRoutes
+module
+
+public import Mettapedia.Protocols.Agents.RequestEncodingRoutes
 
 /-!
 # The value route only: no second route, a named refusal
@@ -26,6 +28,8 @@ engine with the value entries and on one without them.
 This is an abstract contract, not a refinement proof of
 `src/provider_request_cetta.metta` or of the engine's `lib/llm.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

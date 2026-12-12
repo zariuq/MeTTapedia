@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
-import Mettapedia.OSLF.Framework.WMCalculusGSLTVertex
-import Mettapedia.OSLF.Framework.WMCalculusContextClosure
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+public import Mettapedia.OSLF.Framework.WMCalculusGSLTVertex
+public import Mettapedia.OSLF.Framework.WMCalculusContextClosure
 
 /-!
 # WM Calculus ↔ OSLF Bridge
@@ -36,6 +38,9 @@ backward safety (□) properties for free.
 - `BinaryWorldModel.lean` — `BinaryWorldModel` class, `evidence_add`
 - `PLNSelectorLanguageDef.lean` — `ExprEncodes` (relational encoding pattern)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
 

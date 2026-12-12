@@ -1,11 +1,47 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeWeightedHandler
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeGradeControls
-import Mettapedia.GSLT.Scope.ReadoutDescent
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mettapedia.Algebra.RationalComplexAmplitude
-import Mettapedia.Algebra.FiniteCoordinateBuffer
-import Mettapedia.GSLT.Dynamics.WeightedResumptionControls
-import Mettapedia.GSLT.Dynamics.WeightedBranchingCardinality
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeWeightedHandler
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeGradeControls
+public import Mettapedia.GSLT.Scope.ReadoutDescent
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mettapedia.Algebra.RationalComplexAmplitude
+public import Mettapedia.Algebra.FiniteCoordinateBuffer
+public import Mettapedia.GSLT.Dynamics.WeightedResumptionControls
+public import Mettapedia.GSLT.Dynamics.WeightedBranchingCardinality
+
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeWeightedHandler
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeGradeControls
+import all Mettapedia.GSLT.Scope.ReadoutDescent
+import all Mettapedia.Algebra.RationalComplexAmplitude
+import all Mettapedia.Algebra.FiniteCoordinateBuffer
+import all Mettapedia.GSLT.Dynamics.WeightedResumptionControls
+import all Mettapedia.GSLT.Dynamics.WeightedBranchingCardinality
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Native weighted occurrence and sharing controls
@@ -1657,3 +1693,5 @@ theorem completed_fault_is_not_a_successful_value :
 end Cardinality
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.NativeWeightedControls
+
+end

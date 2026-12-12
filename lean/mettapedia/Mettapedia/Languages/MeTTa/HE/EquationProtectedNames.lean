@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EquationFreshening
 
 /-!
 # A selected equation cannot capture an unrelated live caller name
@@ -8,6 +10,9 @@ only names from the query and fresh pattern, and merge retains precisely
 their support together with the incoming record. Thus a visible name absent
 from both the incoming record and query remains absent after selection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

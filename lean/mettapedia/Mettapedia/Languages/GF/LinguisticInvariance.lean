@@ -27,7 +27,12 @@ property of the formalism.
 - Williams & Stay, "Native Type Theory" (ACT 2021)
 -/
 
-import Mettapedia.Languages.GF.Typing
+module
+
+public import Mettapedia.Languages.GF.Typing
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.LinguisticInvariance
 
@@ -79,14 +84,14 @@ theorem containsLexical_fvar_ne (name other : String) (h : name ≠ other) :
 -/
 
 -- "the cat sleeps" = PredVP(DetCN(the, UseN(cat)), UseV(sleep))
-private def theCatSleeps := mkApp2 "PredVP" "NP" "VP" "Cl"
+def theCatSleeps := mkApp2 "PredVP" "NP" "VP" "Cl"
   (mkApp2 "DetCN" "Det" "CN" "NP"
     (mkLeaf "the_Det" "Det")
     (mkApp1 "UseN" "N" "CN" (mkLeaf "cat" "N")))
   (mkApp1 "UseV" "V" "VP" (mkLeaf "sleep" "V"))
 
 -- "the big old cat sleeps"
-private def theBigOldCatSleeps := mkApp2 "PredVP" "NP" "VP" "Cl"
+def theBigOldCatSleeps := mkApp2 "PredVP" "NP" "VP" "Cl"
   (mkApp2 "DetCN" "Det" "CN" "NP"
     (mkLeaf "the_Det" "Det")
     (mkApp2 "AdjCN" "AP" "CN" "CN"
@@ -192,7 +197,7 @@ disambiguation.
 -/
 
 -- Parse 1: "the old man walks" (adj + noun + intransitive verb)
-private def gp_parse1 := mkApp2 "PredVP" "NP" "VP" "Cl"
+def gp_parse1 := mkApp2 "PredVP" "NP" "VP" "Cl"
   (mkApp2 "DetCN" "Det" "CN" "NP"
     (mkLeaf "the_Det" "Det")
     (mkApp2 "AdjCN" "AP" "CN" "CN"
@@ -201,7 +206,7 @@ private def gp_parse1 := mkApp2 "PredVP" "NP" "VP" "Cl"
   (mkApp1 "UseV" "V" "VP" (mkLeaf "walk" "V"))
 
 -- Parse 2: "the old man the boats" (noun + transitive verb + object)
-private def gp_parse2 := mkApp2 "PredVP" "NP" "VP" "Cl"
+def gp_parse2 := mkApp2 "PredVP" "NP" "VP" "Cl"
   (mkApp2 "DetCN" "Det" "CN" "NP"
     (mkLeaf "the_Det" "Det")
     (mkApp1 "UseN" "N" "CN" (mkLeaf "old" "N")))
@@ -419,10 +424,10 @@ accessible — it's not just a syntactic tag.
 -/
 
 -- VP from intransitive verb: "UseV(walk)"
-private def vp_intransitive := mkApp1 "UseV" "V" "VP" (mkLeaf "walk" "V")
+def vp_intransitive := mkApp1 "UseV" "V" "VP" (mkLeaf "walk" "V")
 
 -- VP from transitive verb + object: "ComplSlash(SlashV2a(love), her)"
-private def vp_transitive := mkApp2 "ComplSlash" "VPSlash" "NP" "VP"
+def vp_transitive := mkApp2 "ComplSlash" "VPSlash" "NP" "VP"
   (mkApp1 "SlashV2a" "V2" "VPSlash" (mkLeaf "love" "V2"))
   (mkLeaf "her" "NP")
 

@@ -1,7 +1,9 @@
-import Mettapedia.Computability.OriginalMachineTrace
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Nat.Pairing
-import Mettapedia.OSLF.Syntax.BindingWireBinary
+module
+
+public import Mettapedia.Computability.OriginalMachineTrace
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Nat.Pairing
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
 
 /-!
 # Finite data for original stack-machine traces
@@ -12,6 +14,9 @@ the table interpreter below has no function-valued instruction fields. Complete
 configurations retain stack order, multiplicity and the original register value.
 The profile is additional data: `FinTM2` alone does not make every alphabet finite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -188,7 +193,7 @@ def encode : Statement → Nat
   | .goto table => encodeList [5, encodeList table]
   | .halt => encodeList [6]
 
-private def decodeBoolean (value : Nat) : Option Bool :=
+def decodeBoolean (value : Nat) : Option Bool :=
   if value = 0 then some false else if value = 1 then some true else none
 
 private theorem decodeBooleans_encode (values : List Bool) :
@@ -333,7 +338,7 @@ def encode (descriptor : Descriptor) : Nat :=
     descriptor.inputStack, descriptor.outputStack,
     encodeList (descriptor.program.map Statement.packet)]
 
-private def decodeFields (packet : Nat) : Option Descriptor :=
+def decodeFields (packet : Nat) : Option Descriptor :=
   match decodeList packet with
   | [count, main, initialState, input, output, program] =>
       ((decodeList program).mapM Statement.readPacket).map
@@ -410,7 +415,7 @@ structure OriginalDescriptor where
 namespace Bytes
 open Mettapedia.OSLF.Binding.WireCodec
 
-private def boolCodec : Codec Bool :=
+def boolCodec : Codec Bool :=
   Codec.nat.mapped (fun value => if value then 1 else 0)
     (fun value => if value = 0 then some false else if value = 1 then some true else none)
     (fun value => by cases value <;> rfl)
@@ -467,7 +472,7 @@ def descriptorCodec : Codec Descriptor :=
     (fun value => some ⟨value.1, value.2.1, value.2.2.1, value.2.2.2.1,
       value.2.2.2.2.1, value.2.2.2.2.2⟩) (fun _ => rfl)
 
-private def optionNatCodec : Codec (Option Nat) :=
+def optionNatCodec : Codec (Option Nat) :=
   Codec.nat.mapped (fun value => (value.map Nat.succ).getD 0)
     (fun value => some (if value = 0 then none else some value.pred))
     (fun value => by cases value <;> simp)
@@ -731,10 +736,10 @@ theorem encodeStacks_update (columns : (k : machine.K) → List (machine.Γ k))
         profile.encodeWord key (columns key)
       rw [Function.update_of_ne same]
 
-private def stateTable {α : Type} (encode : α → Nat) (function : machine.σ → α) : List Nat :=
+def stateTable {α : Type} (encode : α → Nat) (function : machine.σ → α) : List Nat :=
   List.ofFn (fun index : Fin profile.states => encode (function (profile.stateIndex.symm index)))
 
-private def symbolTable (k : machine.K)
+def symbolTable (k : machine.K)
     (function : machine.σ → Option (machine.Γ k) → machine.σ) : List (List Nat) :=
   List.ofFn (fun state : Fin profile.states =>
     (profile.stateIndex (function (profile.stateIndex.symm state) none)).val ::

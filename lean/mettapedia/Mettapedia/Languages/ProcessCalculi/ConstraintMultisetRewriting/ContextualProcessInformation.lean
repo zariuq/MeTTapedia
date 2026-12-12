@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessCatalogue
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInformation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessCatalogue
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInformation
 
 /-!
 # Joint common-frame information and prefix-local guards
@@ -10,6 +12,9 @@ declaration family. Enumerating catalogue entries differently preserves that
 joint information. Guard acceptance nevertheless uses each entry's original
 problem and world, not this final conjunction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

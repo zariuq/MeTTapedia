@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitProtocol
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitProtocol
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
 
 /-!
 # Publication validated by one revision per space
@@ -50,6 +52,8 @@ Widened at their common snapshot, once the first has committed the second commit
 continuation (`Controls.widened_second_never_commits`), and the widened pair has no executable
 order at all (`Controls.widened_pair_no_order`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

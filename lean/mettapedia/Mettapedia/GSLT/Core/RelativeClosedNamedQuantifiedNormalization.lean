@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedOriginComparison
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationBase
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedOriginComparison
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationBase
 
 /-!
 # Canonical native choices for a restricted logical interpretation
@@ -9,6 +11,9 @@ independent target carrier. Recursive finite-limit and function comparisons
 then normalize the complete generated interpretation. The predicate map
 is transported through these two actual natural isomorphisms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

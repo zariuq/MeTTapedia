@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StdLib
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLib
 
 /-!
 # The native call table, one equation per call
@@ -15,6 +17,8 @@ at hand first, and never reaches the rest of the table.
 
 The equations already stated beside the table are given the same role.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

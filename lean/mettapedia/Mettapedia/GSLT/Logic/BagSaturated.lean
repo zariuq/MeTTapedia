@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.SemiSaturatedBisimilarity
-import Mettapedia.GSLT.Logic.BagRelativePushout
+module
+
+public import Mettapedia.GSLT.Logic.SemiSaturatedBisimilarity
+public import Mettapedia.GSLT.Logic.BagRelativePushout
 
 /-!
 # Saturated bisimilarity of a parallel calculus, by its least labels
@@ -16,6 +18,8 @@ In a calculus whose composition is parallel, a context is the bag beside the hol
 - the semi-saturated game is therefore finitary per rule: the challenger's labels are `l - a`, the answerer reacts in
   the context `l - a` (`semiSaturated_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

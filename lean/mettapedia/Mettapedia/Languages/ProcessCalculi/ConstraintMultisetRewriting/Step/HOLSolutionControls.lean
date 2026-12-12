@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSolutionSpecialization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameEncodingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSolutionSpecialization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameEncodingControls
 
 /-! # Actual loaded predicates on empty fibres and nonidentity substitutions
 
@@ -7,6 +9,9 @@ One constructed interpretation admits the empty frame's genuine identity
 solution and a successor substitution in a nonempty frame. It rejects the
 invalid raw target; an inhabited HOL carrier cannot create a valid solution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

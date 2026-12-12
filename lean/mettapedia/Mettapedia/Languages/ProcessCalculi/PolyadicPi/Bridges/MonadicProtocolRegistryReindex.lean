@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeState
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeState
 
 /-!
 # Reindexing retained tuple occurrences across source scopes
@@ -8,6 +10,9 @@ the supplied ambient name map. Their private callback and session positions
 remain fixed. The same law applies to the actual placed registry and its
 frame, while each phase retains its remaining communication debt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

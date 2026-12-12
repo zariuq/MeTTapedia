@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FeedbackAlignmentDynamics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FeedbackAlignmentDynamics
 
 /-!
 # Feedback alignment and degeneracy breaking
@@ -23,6 +25,8 @@ These results describe the geometry and combinatorics of the proposed
 mechanism.  They do not assert that a particular optimizer reaches the selected
 minimum or that independent uniform feedback signs model a trained network.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

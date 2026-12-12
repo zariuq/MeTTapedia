@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersCached
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersCached
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
 
 /-!
 # Range-restricted Miller-pattern equations are determinate
@@ -14,6 +16,8 @@ hole's image renamed along distinct variables, and an injective renaming is inje
   the step with an actual completed incremental solver result, hence a principal answer, at every
   firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

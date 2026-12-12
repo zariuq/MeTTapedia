@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransport
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransport
 
 /-!
 # Categories of independently realized relative presentations
@@ -12,6 +14,9 @@ diagrams. This category does not assert that arbitrary primitive maps extend
 to such transformations, or that the generated presentation is a free modal
 extension. The interpretation functor retains the whole supplied diagram.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

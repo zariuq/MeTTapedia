@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedSubstitution
 
 /-!
 # Generated substitution from an indexed receipt to its whole source value
@@ -9,6 +11,9 @@ general type, value and predicate substitution theorems. Composing an
 ordinary original arrow with this substitution keeps the entire source
 section, rather than selecting one observed coordinate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

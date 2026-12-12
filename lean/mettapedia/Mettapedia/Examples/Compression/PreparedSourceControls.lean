@@ -1,6 +1,36 @@
-import Mettapedia.Machines.PreparedICSearch
-import Mettapedia.Computability.BinaryCountdownMachine
-import Mettapedia.Examples.Compression.PhysicalCheckControls
+module
+
+public import Mettapedia.Machines.PreparedICSearch
+public import Mettapedia.Computability.BinaryCountdownMachine
+public import Mettapedia.Examples.Compression.PhysicalCheckControls
+
+public meta import Mettapedia.Machines.PreparedICSearch
+import all Mettapedia.Machines.PreparedICSearch
+public meta import Mettapedia.Computability.BinaryCountdownMachine
+import all Mettapedia.Computability.BinaryCountdownMachine
+public meta import Mettapedia.Examples.Compression.PhysicalCheckControls
+import all Mettapedia.Examples.Compression.PhysicalCheckControls
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Prepared tasks, normalized source clocks and countdown controls
@@ -148,3 +178,5 @@ theorem extensions_are_outside_the_declared_candidate_region : pairCodeTest (pai
   pairCodeTest_rejects_extension [] [false] [true] (by decide)
 
 end Mettapedia.Examples.Compression.PreparedSourceControls
+
+end

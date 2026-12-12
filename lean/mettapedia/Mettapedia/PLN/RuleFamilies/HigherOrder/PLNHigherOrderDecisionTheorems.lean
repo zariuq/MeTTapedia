@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderChainBounds
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureBenchmarkBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderChainBounds
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureBenchmarkBridge
 
 /-!
 # Higher-Order Decision Theorems
@@ -15,6 +17,9 @@ that finite certified summaries are sufficient for action selection:
 - fallback when direct continuation is not certified but local exact recovery is,
 - abstain when none of the available actions are certified.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

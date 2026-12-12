@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
 
 /-! Scheduling and sharing for the address-only HOL theorem issuer. Flat
 instructions select a finite operation table. An explicit frame tape may
 open nested goals, cite an earlier result repeatedly, or publish a child. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
 open HOLNativeTermGraph (Id)

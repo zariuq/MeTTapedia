@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.V13EvidenceSpine
+module
+
+public import Mettapedia.Computability.PNP.V13EvidenceSpine
 
 /-!
 # Regression checks for the v13 finite evidence spine
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

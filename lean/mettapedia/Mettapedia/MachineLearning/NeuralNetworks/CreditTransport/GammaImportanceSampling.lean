@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WeightedStrongConvexity
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WeightedStrongConvexity
 
 /-!
 # The gamma family of importance-sampled coordinate descent
@@ -17,6 +19,8 @@ label.
 The source assumes `γ ≥ 0`.  The finite algebra below is valid for every real
 `γ` when all `βᵢ` are positive.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

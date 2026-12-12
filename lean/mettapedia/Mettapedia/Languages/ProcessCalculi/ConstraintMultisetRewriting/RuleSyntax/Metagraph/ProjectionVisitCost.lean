@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionMergeOptimal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionMergeOptimal
 
 /-! # The counted cost of visiting all requested states
 A per-value tariff is charged once per actual occurrence write, while the
@@ -6,6 +8,8 @@ ledger itself visits just the aligned keys. If each intermediate bag is
 observable, optimizing one transition at a time is also optimal for the
 whole itinerary. Coalescing across an unobserved intermediate state is a
 different contract. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionVisitCost
 open ProjectionMoveCost (Op run removes adds cost tariff)
 open ProjectionMerge (align contents Form Row ordered)

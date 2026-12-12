@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitFamilyERM
-import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceSparseThreshold
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyERM
+public import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceSparseThreshold
 
 /-!
 # Shared exact `(a,b)` affine-feature ERM route core
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceSparseThreshold
 This module contains the ERM families and proves their reduced `(a,b)`
 invariance and shared-feature realizability.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.ChoiceExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.ChoiceExtension
 
 /-!
 # One rewrite that lifts the bound on reductions
@@ -25,6 +27,9 @@ This lifts one obstruction and gives no hosting map: the extended
 presentation still fires its rules at the root alone, has no binder, and its
 contexts still have a linear size (`reentryLinearSize`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

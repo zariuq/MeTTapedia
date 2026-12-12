@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SetMembershipProofs
+module
+
+public import Mettapedia.Logic.HOL.SetMembershipProofs
 
 /-!
 # Retained set inclusion and extensional equality
@@ -7,6 +9,9 @@ Inclusion is the existing universally quantified membership implication.
 Its substitution, weakening, composition and equality laws construct ordinary
 HOL proof syntax. Antisymmetry consumes the supplied set-extensionality law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

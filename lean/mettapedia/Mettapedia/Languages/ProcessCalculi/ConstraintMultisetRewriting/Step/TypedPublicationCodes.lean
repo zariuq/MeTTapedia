@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOutputs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOutputs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateConversion
 
 /-!
 # Source output code with retained typing evidence
@@ -10,6 +12,9 @@ whose function types are learned by matching are expressible too. An explicit
 environment preserves the template's original scope under later refinement.
 The two source forms are data; no existential retyping of erased code occurs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

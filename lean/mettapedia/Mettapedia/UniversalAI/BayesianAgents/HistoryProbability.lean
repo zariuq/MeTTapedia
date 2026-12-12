@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.BayesianAgents
+module
+
+public import Mettapedia.UniversalAI.BayesianAgents
 
 /-!
 # History Probability (Environment-Only)
@@ -11,6 +13,8 @@ It lives in the `Mettapedia.UniversalAI.BayesianAgents` namespace so it can be r
 - general (RL / POMDP) Bayesian environment classes,
 - the Grain-of-Truth posterior / likelihood-ratio pipeline.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.BayesianAgents
 

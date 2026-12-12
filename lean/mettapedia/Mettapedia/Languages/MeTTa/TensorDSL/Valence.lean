@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
-import Mettapedia.Languages.MeTTa.TensorDSL.Syntax
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
+public import Mettapedia.Languages.MeTTa.TensorDSL.Syntax
 
 /-!
 # MeTTa Tensor DSL Valence Semantics
@@ -11,6 +13,8 @@ Foundational valence algebra and theorem obligations:
 - dummy-renaming invariance (fresh rename, then canonicalize)
 - contraction soundness via arity monotonicity
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.TensorDSL
 

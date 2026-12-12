@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpLaws
 
 /-!
 # Partial equivalences of the interpretation
@@ -13,6 +15,8 @@ is one at every higher level whose interpretations below agree with it.
 The interpretations below a level are deterministic and closed under weak-head
 expansion, so at `InterpAt` these laws hold without hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

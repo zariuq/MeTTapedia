@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HOL.Henkin1950.CanonicalTruthQuotients
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.CanonicalTruthQuotients
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

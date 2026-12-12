@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Ambients
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Ambients
 
 /-!
 # Readiness after nested opens
@@ -15,6 +17,9 @@ next reaction is `k` entering `m`.
   location per firing. Migrating `b`'s opened marker, then `k`'s marker, and then the entry takes three firings, the
   fewest possible.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

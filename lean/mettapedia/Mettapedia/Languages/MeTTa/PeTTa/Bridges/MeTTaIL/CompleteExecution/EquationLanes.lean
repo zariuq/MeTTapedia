@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.EquationLimits
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.StepRounds
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.EquationLimits
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.StepRounds
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.EquationLimits
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.StepRounds
+import all Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
 
 /-!
 # Equation jobs and their lanes
@@ -10,6 +15,9 @@ import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
 equation's left side at the erased focus, as `Complete.EquationJob.lanes`. A lane deepens over the
 equation's premises at its capture; `premisesWire` writes that family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

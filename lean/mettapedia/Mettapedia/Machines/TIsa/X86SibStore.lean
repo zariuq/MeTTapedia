@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86DataStore
+module
+
+public import Mettapedia.Machines.TIsa.X86DataStore
 
 /-!
 # Fetched R12-based dword stores
@@ -11,6 +13,9 @@ an explicit architectural obligation. All other registers and memory bytes
 are preserved. Bounds validation, the surrounding source transition and the
 public call remain separate composition obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -369,14 +374,14 @@ theorem executes (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
 
 namespace Controls
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
 
-private def cells (displacement : BitVec 32) : List (Nat × BitVec 8) :=
+def cells (displacement : BitVec 32) : List (Nat × BitVec 8) :=
   (List.range 8).map (fun offset => (4096 + offset, BitVec.ofNat 8 (((code 13 displacement)[offset]?).getD 0))) ++
     ((List.range 12).map (fun offset => (12304 + offset, 0xa5#8)) ++ [(12303, 0x5a#8)])
 
@@ -387,7 +392,7 @@ private theorem distinct (displacement : BitVec 32) :
     decide
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using keys
 
-private noncomputable def before (displacement : BitVec 32) (baseValue value : Word) : State :=
+noncomputable def before (displacement : BitVec 32) (baseValue value : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -514,7 +519,7 @@ theorem wrong_value_refused (other : OtherOpcodeHandlers) (vector : VectorOpcode
   rw [byte] at wrongByte
   contradiction
 
-private noncomputable def changedSib : State :=
+noncomputable def changedSib : State :=
   let state := before (16#32) (12288#64) (42#64)
   { state with mem := state.mem.insert 4099 (0x2c#8) }
 

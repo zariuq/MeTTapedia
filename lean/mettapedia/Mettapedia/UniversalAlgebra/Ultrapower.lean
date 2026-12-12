@@ -1,7 +1,9 @@
-import Mathlib.ModelTheory.Ultraproducts
-import Mathlib.Order.Filter.Ultrafilter.Basic
-import Mettapedia.UniversalAlgebra.ReducedPower
-import Mettapedia.UniversalAlgebra.Mathlib.FirstOrder
+module
+
+public import Mathlib.ModelTheory.Ultraproducts
+public import Mathlib.Order.Filter.Ultrafilter.Basic
+public import Mettapedia.UniversalAlgebra.ReducedPower
+public import Mettapedia.UniversalAlgebra.Mathlib.FirstOrder
 
 /-!
 # Ultrapowers as an independent specialization of reduced powers
@@ -12,6 +14,8 @@ representatives. Equational transfer needs only properness; stronger first-order
 transfer belongs to the ultrafilter interface. Non-diagonal elements remain
 observable even when every universal equation agrees with the base model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ResourceExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ResourceExecution
 
 /-!
 # Executed acceptance and refusal controls
@@ -7,6 +9,9 @@ The finite control language has two claims and proves exactly `true`. Its
 one-step checker and the two-pass identity compiler exercise the complete
 translation/handoff/checking machine on both accepted and rejected packets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

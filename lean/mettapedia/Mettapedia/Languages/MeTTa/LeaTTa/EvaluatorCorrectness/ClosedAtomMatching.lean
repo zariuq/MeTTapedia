@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
 
 /-! # Ordered matching of closed atom components -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

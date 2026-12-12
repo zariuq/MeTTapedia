@@ -1,14 +1,18 @@
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mettapedia.Computability.PNP.FiniteSwitchingAdmissibility
+module
+
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mettapedia.Computability.PNP.FiniteSwitchingAdmissibility
 
 /-!
 # PNP v13 switching core prefix interface
 
 Core switched-step, success-history, prefix-instantiation, and finite-count split utilities.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,0 +1,3 @@
+(alias assertion (to (to N N) prop))
+(define hoare ((P (to (to N N) prop)) (c Command) (Q (to (to N N) prop))) prop
+ (all ((s (to N N)) (after (to N N))) (implies (runs c s after) (implies (P s) (Q after)))))

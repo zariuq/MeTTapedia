@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceHandoff
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionContinuation
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceHandoff
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionContinuation
 
 /-! # Prepared occurrence matches enter retained conditional execution -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

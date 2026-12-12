@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpeningSupply
-import Mettapedia.OSLF.Syntax.ContextualFamilyReindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpeningSupply
+public import Mettapedia.OSLF.Syntax.ContextualFamilyReindex
 
 /-! # A freshly allocated name can escape through a use argument
 A captured body may ignore, duplicate, or bury this argument beneath object
 binders. All copies of an exported local must be renamed together. Genuine
 shared variables and all retained scope blocks stay fixed. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Export
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

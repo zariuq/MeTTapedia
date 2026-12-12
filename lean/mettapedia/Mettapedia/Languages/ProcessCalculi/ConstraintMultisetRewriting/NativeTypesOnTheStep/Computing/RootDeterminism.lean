@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.DeclaredConfluence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.DeclaredConfluence
+import all Init.Prelude
 
 /-!
 # What root determinism gives, and the smallest declarations outside the definitional class
@@ -37,6 +40,9 @@ witness of one cause.
   (`effect_identifies`), which the rigid package refutes. One such computation exists
   (`readComputation`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

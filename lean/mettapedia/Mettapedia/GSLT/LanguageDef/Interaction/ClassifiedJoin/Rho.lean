@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedRhoClassifiedInstance
-import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
-import Mettapedia.GSLT.LanguageDef.Interaction.ClassifiedJoin.RhoPlainSubstitution
-import Mettapedia.GSLT.LanguageDef.ReactiveContexts
-import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedRhoClassifiedInstance
+public import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
+public import Mettapedia.GSLT.LanguageDef.Interaction.ClassifiedJoin.RhoPlainSubstitution
+public import Mettapedia.GSLT.LanguageDef.ReactiveContexts
+public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
 
 /-!
 # The rho iGSLT against its classified presentation
@@ -38,6 +40,9 @@ them.  Along it:
   presentation contracts that redex during substitution, and each of its
   steps is one classified event.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

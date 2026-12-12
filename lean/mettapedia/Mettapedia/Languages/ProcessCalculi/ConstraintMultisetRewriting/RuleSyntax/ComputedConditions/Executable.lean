@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRelations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Table.Evaluator
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRelations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Table.Evaluator
 
 /-!
 # Executing root rules with finite relation answers
@@ -15,6 +17,9 @@ checks ensure the algorithm can compute its arguments and resulting row
 from the matches it actually has. A separately declared built-in relation supplies
 a finite answer list on the given arguments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,7 +52,7 @@ abbrev Matches := List (Tm × Expr)
 def Satisfies (matchedRows : Matches) (assignment : ℕ → Expr) : Prop :=
   ∀ p ∈ matchedRows, inst assignment p.1 = p.2
 
-private def equations (matchedRows : Matches) : List (Tm × Tm) :=
+def equations (matchedRows : Matches) : List (Tm × Tm) :=
   matchedRows.map fun (pattern, value) => (pattern, toTerm value)
 
 /-- Subjects are ground rows, so unification can bind only variables of the

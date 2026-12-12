@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.ColeHopfPositiveLowerBound
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ColeHopfPositiveLowerBound
 
 /-!
 # Regression Tests for Cole-Hopf Positive Lower Bounds
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

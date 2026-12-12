@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
 
 /-!
 # Canaries for finite evidence of infinitary behaviour
@@ -17,6 +19,9 @@ The negative fixtures separate the two checker layers:
 * an otherwise valid certificate naming the wrong semantic authority is
   rejected before its payload is considered.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.UltrainfiniteCanary
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.MeTTa.ReceiptKeys
-import Mettapedia.Languages.HOLLight.MeTTa.TheoremMetadata
-import Mettapedia.Languages.MeTTa.PeTTa.SharedSourceExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.ReceiptKeys
+public import Mettapedia.Languages.HOLLight.MeTTa.TheoremMetadata
+public import Mettapedia.Languages.MeTTa.PeTTa.SharedSourceExecution
 
 /-!
 # Actual theorem publication in the authored HOL checker
@@ -10,6 +12,9 @@ the source rule's ordered premise occurrences. Both the receipt address and
 the cache address must be fresh. These execution laws do not confer validity
 on theorem-shaped input data; logical authorization is retained separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

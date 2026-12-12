@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFiniteWork
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFiniteWork
 
 /-!
 # Exact answer and obligation readouts of finite scheduler work
@@ -7,6 +9,9 @@ The expansion tree records the actual children of each microstep. Draining
 its work account appends every answer and unresolved obligation in scheduler
 order. No answer list or completeness assertion is supplied to the tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

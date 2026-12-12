@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.DerivedRulesEta
-import Mettapedia.Languages.OpenTheory.ReverseTranslation
+module
+
+public import Mettapedia.Languages.OpenTheory.DerivedRulesEta
+public import Mettapedia.Languages.OpenTheory.ReverseTranslation
 
 /-!
 # The rules of extensional higher-order logic in the OpenTheory kernel
@@ -35,6 +37,9 @@ The symbol `equalitySymbol a`, primitive equality as an uninterpreted target
 constant, reverses to primitive equality; no rule inspects constants, so
 formulas mentioning it need no special treatment here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,13 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPlanCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralRootStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPlanCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootStep
 
 /-! A positive source pattern instance constructs an actual prepared step at
 any retained pool occurrence. Duplicate source patterns need not share their
 pool index; source control points supply the exact typed request.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # A requested stop of the execution gateway is not a dispatch failure
 
@@ -22,6 +25,8 @@ These are protocol-level statements about an abstract state, not a refinement
 proof of the runtime.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Protocols.Agents.GatewayRequestedStop
@@ -33,7 +38,8 @@ inductive Recorded where
   | succeeded
   | failed
   | uncertain
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.GatewayRequestedStop.Recorded
 
 structure Gateway where
   /-- A supervisor or operator asked the gateway to stop. -/
@@ -42,7 +48,8 @@ structure Gateway where
   failure : Bool
   /-- The request in flight, as the store records it. -/
   inFlight : Recorded
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.GatewayRequestedStop.Gateway
 
 inductive Event where
   /-- The stop signal arrives. -/
@@ -51,7 +58,8 @@ inductive Event where
   | storeFails
   /-- The dispatch thread records the request's ending in the store. -/
   | record (state : Recorded)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.GatewayRequestedStop.Event
 
 def step (g : Gateway) : Event → Gateway
   | .stop => { g with requested := true }

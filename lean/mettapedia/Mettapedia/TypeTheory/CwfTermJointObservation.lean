@@ -1,5 +1,7 @@
-import Mettapedia.Computability.ContextualJointObservation
-import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
+module
+
+public import Mettapedia.Computability.ContextualJointObservation
+public import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
 
 /-!
 # Joint observations of open terms in the set-families CwF
@@ -20,6 +22,8 @@ This is a substitution-coherent instance, not a complete CwF comparison.  It
 does not assert that either projection preserves dependent types, context
 comprehension, identity routes, effects, or cost by itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -110,8 +114,9 @@ theorem valueAndRoute_allFamiliesDescend :
 
 /-! ## Individual-loss and substitution controls -/
 
-private def unitContext : SetFamilyContextᵒᵖ :=
-  Opposite.op ⟨PUnit⟩
+def unitContextObject : SetFamilyContext := ⟨PUnit⟩
+
+local notation "unitContext" => Opposite.op unitContextObject
 
 theorem valueObservation_not_separating_at_unit :
     ¬ (valueAndRoute.atContext unitContext).SeparatesAt .left := by
@@ -139,13 +144,12 @@ theorem routeObservation_not_separating_at_unit :
   change (false, false) = (true, false) at sameAtUnit
   exact Bool.false_ne_true (congrArg Prod.fst sameAtUnit)
 
-private def boolContextObject : SetFamilyContext := ⟨Bool⟩
-private def unitContextObject : SetFamilyContext := ⟨PUnit⟩
+def boolContextObject : SetFamilyContext := ⟨Bool⟩
 
-private def selectFalse : unitContextObject ⟶ boolContextObject :=
+def selectFalse : unitContextObject ⟶ boolContextObject :=
   fun _ => false
 
-private def diagonalOpenTerm :
+def diagonalOpenTerm :
     valueRouteTerms.obj (Opposite.op boolContextObject) :=
   fun value => (value, value)
 

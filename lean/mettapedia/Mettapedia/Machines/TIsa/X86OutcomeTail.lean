@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86FailureHandler
+module
+
+public import Mettapedia.Machines.TIsa.X86FailureHandler
 
 /-!
 # Shared native outcome stores
@@ -9,6 +11,9 @@ fourteen-byte tail shared by the actual unsupported, invalid-input and
 exhaustion handlers. Its entry facts mention only the bytes still to execute;
 an earlier immediate load or branch has its own contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

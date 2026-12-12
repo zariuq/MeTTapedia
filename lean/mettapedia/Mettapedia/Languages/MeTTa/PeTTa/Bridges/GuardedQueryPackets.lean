@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedNestedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedNestedQuerySource
 
 /-!
 # Completed guarded-query packets at collector exit
@@ -7,6 +9,9 @@ Every delivered packet is a true Boolean with no associated work. This is
 preserved by actual nested traversal from an empty local collector. The
 result discharges the associated-work check, not allocation availability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

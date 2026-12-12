@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.LambdaTheoryBicategory
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportCoherence
+module
+
+public import Mettapedia.GSLT.Core.LambdaTheoryBicategory
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportCoherence
 
 /-!
 # Actual action of closed theory maps on internal operational categories
@@ -13,6 +15,8 @@ and composition comparisons satisfy all pseudofunctor coherence laws.
 The target is Cat: no logical classifier, dependent type structure or
 behavioral congruence is inferred from this operational category action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

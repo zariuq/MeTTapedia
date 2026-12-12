@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.InteractionComposition
-import Mettapedia.GSLT.Causality.OccurrenceHistory
-import Mettapedia.GSLT.Dynamics.IndexedEventValuation
-import Mathlib.Algebra.Ring.Nat
+module
+
+public import Mettapedia.GSLT.Core.InteractionComposition
+public import Mettapedia.GSLT.Causality.OccurrenceHistory
+public import Mettapedia.GSLT.Dynamics.IndexedEventValuation
+public import Mathlib.Algebra.Ring.Nat
 
 /-!
 # Valuations of authenticated interaction paths
@@ -12,6 +14,8 @@ independent observers of the same event history; they do not add semantic
 steps.  Chronological path composition is reflected exactly by valuation
 composition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.InteractionEventValuation
 

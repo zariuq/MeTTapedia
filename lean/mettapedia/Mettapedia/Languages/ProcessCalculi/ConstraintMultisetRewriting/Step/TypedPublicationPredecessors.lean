@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationTargetResult
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCoherenceModal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationTargetResult
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCoherenceModal
 
 /-!
 # Actual predecessor lifting for the full certified-publication step
@@ -11,6 +13,9 @@ comparison graph both have backward lifting, independently of the previously
 proved forward lifting. Restricted offer tables and permissions require
 their own closure under this construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

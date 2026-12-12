@@ -1,28 +1,30 @@
-import Mettapedia.Machines.Cursor.Protocol
-import Mettapedia.Machines.Cursor.Relational
-import Mettapedia.Machines.Cursor.ClientMap
-import Mettapedia.Machines.Cursor.Composition
-import Mettapedia.Machines.Cursor.Transfer
-import Mettapedia.Machines.Cursor.Amortized
-import Mettapedia.Machines.Cursor.Sequence
-import Mettapedia.Machines.Cursor.Fold
-import Mettapedia.Machines.Cursor.SequenceCost
-import Mettapedia.Machines.Cursor.SuffixSummary
-import Mettapedia.Machines.Cursor.Scheduling
-import Mettapedia.Machines.Cursor.Controls
-import Mettapedia.Machines.Cursor.RelationalTransfer
-import Mettapedia.Machines.Cursor.RelationalAmortized
-import Mettapedia.Machines.Cursor.QueueCost
-import Mettapedia.Machines.Cursor.AdaptiveBudget
-import Mettapedia.Machines.Cursor.QueryLowerBound
-import Mettapedia.Machines.Cursor.OwnedLifecycle
-import Mettapedia.Machines.Cursor.TailSummary
-import Mettapedia.Machines.Cursor.GenerationalSharing
-import Mettapedia.Machines.Cursor.ListCells
-import Mettapedia.Machines.Cursor.PrefixBuffer
-import Mettapedia.Machines.Cursor.ProductiveBlocks
-import Mettapedia.Machines.Cursor.ProductiveBlocksControls
-import Mettapedia.Machines.Cursor.GapObservation
+module
+
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mettapedia.Machines.Cursor.Relational
+public import Mettapedia.Machines.Cursor.ClientMap
+public import Mettapedia.Machines.Cursor.Composition
+public import Mettapedia.Machines.Cursor.Transfer
+public import Mettapedia.Machines.Cursor.Amortized
+public import Mettapedia.Machines.Cursor.Sequence
+public import Mettapedia.Machines.Cursor.Fold
+public import Mettapedia.Machines.Cursor.SequenceCost
+public import Mettapedia.Machines.Cursor.SuffixSummary
+public import Mettapedia.Machines.Cursor.Scheduling
+public import Mettapedia.Machines.Cursor.Controls
+public import Mettapedia.Machines.Cursor.RelationalTransfer
+public import Mettapedia.Machines.Cursor.RelationalAmortized
+public import Mettapedia.Machines.Cursor.QueueCost
+public import Mettapedia.Machines.Cursor.AdaptiveBudget
+public import Mettapedia.Machines.Cursor.QueryLowerBound
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
+public import Mettapedia.Machines.Cursor.TailSummary
+public import Mettapedia.Machines.Cursor.GenerationalSharing
+public import Mettapedia.Machines.Cursor.ListCells
+public import Mettapedia.Machines.Cursor.PrefixBuffer
+public import Mettapedia.Machines.Cursor.ProductiveBlocks
+public import Mettapedia.Machines.Cursor.ProductiveBlocksControls
+public import Mettapedia.Machines.Cursor.GapObservation
 
 /-!
 # Cursor protocol algebra
@@ -61,3 +63,5 @@ validates its gaps and children, while positive reads alone miss phantoms.
 common prefix/residual machine interface, retaining ordered request receipts,
 the exact reply-indexed continuation and its provider charge account.
 -/
+
+@[expose] public section

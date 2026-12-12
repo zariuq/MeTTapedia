@@ -1,12 +1,14 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Algebra.Polynomial.BigOperators
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.Algebra.Polynomial.BigOperators
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Random surroundings: survival, correlation and counting
@@ -38,6 +40,8 @@ measure of a grade (`measure`) is then the chance that the run survives being pl
   down-closed (`counting_is_not_monotone`) and negatively correlated
   (`counting_is_negatively_correlated`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -218,7 +222,7 @@ theorem prod_one_sub_eq_one_iff (p : α → ℝ) (probability : ∀ a, 0 ≤ p a
     by_contra positive
     have lower : 0 < p a := lt_of_le_of_ne (probability a).1 (Ne.symm positive)
     have rest : ∏ x ∈ s.erase a, (1 - p x) ≤ 1 :=
-      prod_le_one (fun x _ => sub_nonneg.mpr (probability x).2)
+      prod_le_one₀ (fun x _ => sub_nonneg.mpr (probability x).2)
         (fun x _ => by linarith [(probability x).1])
     have split := mul_prod_erase s (fun x => 1 - p x) member
     have bound : ∏ x ∈ s, (1 - p x) ≤ 1 - p a := by
@@ -247,7 +251,7 @@ theorem harris_absence (p : α → ℝ) (probability : ∀ a, 0 ≤ p a ∧ p a 
   have nonneg : 0 ≤ ∏ a ∈ F₁ ∪ F₂, (1 - p a) :=
     prod_nonneg fun a _ => sub_nonneg.mpr (probability a).2
   have atMostOne : ∏ a ∈ F₁ ∩ F₂, (1 - p a) ≤ 1 :=
-    prod_le_one (fun a _ => sub_nonneg.mpr (probability a).2)
+    prod_le_one₀ (fun a _ => sub_nonneg.mpr (probability a).2)
       (fun a _ => by linarith [(probability a).1])
   calc (∏ a ∈ F₁ ∪ F₂, (1 - p a)) * ∏ a ∈ F₁ ∩ F₂, (1 - p a)
       ≤ (∏ a ∈ F₁ ∪ F₂, (1 - p a)) * 1 := mul_le_mul_of_nonneg_left atMostOne nonneg

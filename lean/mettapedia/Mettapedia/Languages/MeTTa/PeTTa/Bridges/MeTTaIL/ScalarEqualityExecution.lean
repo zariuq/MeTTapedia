@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWireExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWireExecution
 
 /-! Signed integer and Boolean equality use the target's actual native
 primitive and preserve the complete state observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

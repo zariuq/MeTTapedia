@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Driver
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Driver
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 
@@ -19,7 +24,7 @@ open Mettapedia.OSLF.Binding
 open Mettapedia.GSLT.Examples.ScopedLamCongExecution
 open Mettapedia.OSLF.NativeTypes.Instances.Lambda.Driver
 
-private def origin (plan : RulePlan) : RewriteRule × Nat :=
+def origin (plan : RulePlan) : RewriteRule × Nat :=
   (plan.authored, plan.declarationIndex)
 
 private theorem origin_of_checked {snapshot : Snapshot} {index : Nat} {rule : RewriteRule}

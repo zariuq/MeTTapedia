@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
-import Mettapedia.OSLF.MeTTaIL.PatternCountability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+public import Mettapedia.OSLF.MeTTaIL.PatternCountability
 
 /-!
 # The authored presentation meets the step
@@ -60,6 +62,9 @@ countable, so no injective code exists (`no_pattern_code`). The presentation the
 first-order step through firings without predicate queries; queries add no successor
 (`ProgramAdequacy.program_succ_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

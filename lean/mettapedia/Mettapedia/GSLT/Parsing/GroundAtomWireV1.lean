@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Reader-independent ground-atom wire
@@ -8,6 +10,8 @@ meaning to every bare spelling.  This codec represents every atom constructor
 with fixed safe tags and puts all user spellings in grounded strings.  It is a
 data wire only: decoding never evaluates the represented atom.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

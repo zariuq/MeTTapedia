@@ -1,5 +1,7 @@
-import Mettapedia.Machines.PreparedStoreProtocol
-import Mettapedia.Machines.OperatorChoice.ObserverContracts
+module
+
+public import Mettapedia.Machines.PreparedStoreProtocol
+public import Mettapedia.Machines.OperatorChoice.ObserverContracts
 
 /-!
 # Immediate operations and observable prepared publication
@@ -13,6 +15,8 @@ erasing an observable allocation failure is not justified by receipt erasure.
 These are serialized operation and observation laws. They do not specify a C
 layout, prove machine-code correspondence, or identify logical cost with time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

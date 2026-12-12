@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.DataEmbedding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.DataEmbedding
 
 /-! # Constructor inversion of the lossless native term encoding at its actual ambient scope -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

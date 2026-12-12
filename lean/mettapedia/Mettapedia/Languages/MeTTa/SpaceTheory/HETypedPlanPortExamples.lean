@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HETypedPlanPorts
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.StructuralArguments
-import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeTransformExamples
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HETypedPlanPorts
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.StructuralArguments
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeTransformExamples
 
 /-! The same typed `(f)` operand as the HE structural-call example is held at machine entry. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,7 +38,7 @@ theorem exact_structural_port (reply : Expr) :
       (HEAtomOnTransform.arguments code .deliver operand initialWorld true) reply ↔
     reply = HEAtomOnTransform.replyData .unmarked operand .deliver := by
   have ready : structuralReplies .unmarked .deliver operand = some [HEAtomOnTransform.replyData .unmarked operand .deliver] := by
-    simp only [structuralReplies, at_its_metatype, if_true]
+    simp only [structuralReplies, at_its_metatype, ite_true]
   exact (structural_exact code environment .unmarked .deliver operand initialWorld true reply ready).symm.trans List.mem_singleton
 
 theorem structural_entry_is_not_type_search : structuralReplies .unmarked .cast operand = some [] := by

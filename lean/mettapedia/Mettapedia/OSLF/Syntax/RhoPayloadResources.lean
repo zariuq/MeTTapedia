@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoPayloadPresentation
-import Mettapedia.GSLT.Causality.ResourceInteraction
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.OSLF.Syntax.RhoPayloadPresentation
+public import Mettapedia.GSLT.Causality.ResourceInteraction
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # The rho calculus as interaction on a bag of atoms
@@ -15,6 +17,9 @@ Both communicating atoms are linear. Two communications whose atoms fit
 together in one bag commute. An output wanted by two inputs, present once, is a
 conflict: after either communication the other is disabled.
 -/
+
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,5 +1,7 @@
-import Mettapedia.Data.List.CountedErase
-import Mettapedia.Languages.MeTTa.ContextualTransform.StoreSelectionPolicies
+module
+
+public import Mettapedia.Data.List.CountedErase
+public import Mettapedia.Languages.MeTTa.ContextualTransform.StoreSelectionPolicies
 
 /-!
 # Counted removal policies interpreted as transform effects
@@ -13,6 +15,8 @@ The correspondence is at the captured selection state. Retaining the plan
 across interfering writes requires a separate source-order/dependency law.
 Neither exact nor at-most quota is selected here as a default MeTTa policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

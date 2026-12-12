@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopeWhereQueryExecution
-import Mettapedia.OSLF.Framework.RhoGroundedScopeReceiptSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopeWhereQueryExecution
+public import Mettapedia.OSLF.Framework.RhoGroundedScopeReceiptSubstitution
 
 /-!
 # Native dependent certificates recovered from actual guarded rho firings
@@ -14,6 +16,9 @@ The supplied payload and its projection are an admission comparison with
 the firing's captured value. Neither a guard answer nor a scope witness is
 assumed. This interpreter join does not run the scope search in a native VM.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

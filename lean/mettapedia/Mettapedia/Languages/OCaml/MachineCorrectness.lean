@@ -1,10 +1,14 @@
-import Mettapedia.Languages.OCaml.Evaluation
-import Mettapedia.Languages.OCaml.Machine
+module
+
+public import Mettapedia.Languages.OCaml.Evaluation
+public import Mettapedia.Languages.OCaml.Machine
 
 /-! Continuation meanings relate the reference machine to the independent
 evaluation judgments. A machine frame describes the source computation
 still to perform after the current value or fault is returned.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 6000000

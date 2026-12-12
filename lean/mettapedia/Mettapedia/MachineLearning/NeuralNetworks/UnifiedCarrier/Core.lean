@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.CarrierInstances.Belief
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FusionExpressivity
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.CarrierInstances.Belief
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FusionExpressivity
 
 /-!
 # Unified carrier algebra
@@ -21,6 +23,9 @@ equivalence:
 Concrete tensor layout, binary32 evaluation, and library-internal GRU arithmetic
 remain separate conformance obligations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

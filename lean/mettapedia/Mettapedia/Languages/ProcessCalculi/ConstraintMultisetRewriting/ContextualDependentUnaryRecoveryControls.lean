@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUnaryConstancy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentContextNormalizationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUnaryConstancy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentContextNormalizationControls
 
 /-!
 # Constraint-forced extraction, beta erasure, and rigid arguments
@@ -10,6 +12,9 @@ normalization and extraction return the existing outer m. An identity body
 cannot satisfy the same constraint, even when its argument type has no
 supplied closed inhabitant. Unnormalized context declarations are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

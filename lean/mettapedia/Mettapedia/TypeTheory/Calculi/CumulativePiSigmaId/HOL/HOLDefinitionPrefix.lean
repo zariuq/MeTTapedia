@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDefinitionModelExtension
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDefinitionModelExtension
 
 /-!
 # Ordered semantic prefixes of checked HOL definitions
@@ -11,6 +13,9 @@ including terms containing names introduced by earlier successors.
 This is a semantic and admission prefix over the existing HOL/native syntax;
 it is not a replacement for the external document parser or SemanticService replay.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

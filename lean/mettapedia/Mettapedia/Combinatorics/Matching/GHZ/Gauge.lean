@@ -1,5 +1,7 @@
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.Gauge
+module
+
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.Gauge
 
 /-!
 # Gauge transformations of Krenn–Gu configurations
@@ -8,6 +10,8 @@ Generic colour and site gauges live in
 `Mettapedia.Combinatorics.Matching.Gauge`.  This file records only their
 consequences for the three-colour GHZ predicate.
 -/
+
+@[expose] public section
 
 namespace GHZ.Gauge
 

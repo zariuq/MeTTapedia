@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookup
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookup
 
 /-!
 # Compiler adapter for speculative compressed-verifier lookup
@@ -12,6 +14,9 @@ surface is absent, duplicated, or malformed.
 The source-data transformation remains unchanged.  Compact proof bytes and
 heap rows stay dynamic input; this pass transforms verifier code only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -39,15 +44,15 @@ def CompiledPresentation.targetRules
     (artifact : CompiledPresentation) : List Atom :=
   artifact.selected.artifact.targetRules
 
-private def terminalCaptureRow (rule : Atom) : Atom :=
+def terminalCaptureRow (rule : Atom) : Atom :=
   compressedOwnedRuntimeRuleRow "terminal" rule
 
-private def directProofHandlerRow (rule : Atom) : Atom :=
+def directProofHandlerRow (rule : Atom) : Atom :=
   .expression
     [.symbol "mm-compressed-owned-speculative-lookup-handler",
       .symbol "proof", rule]
 
-private def directAssertionHandlerRow (rule : Atom) : Atom :=
+def directAssertionHandlerRow (rule : Atom) : Atom :=
   .expression
     [.symbol "mm-compressed-owned-speculative-lookup-handler",
       .symbol "assertion", rule]

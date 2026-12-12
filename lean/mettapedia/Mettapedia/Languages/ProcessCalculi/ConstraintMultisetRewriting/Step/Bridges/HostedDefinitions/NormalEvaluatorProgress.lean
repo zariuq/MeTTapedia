@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorProgressEpisodes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalPublicTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorCertificates
-import Mathlib.Data.Prod.Lex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorProgressEpisodes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalPublicTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorCertificates
+public import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # Lexicographic progress evidence for the actual normal evaluator
@@ -12,6 +14,8 @@ accessibility, and finite source/scanner administration. An episode keeps its
 native source fixed; only its real return to evaluation can reset episode
 work under a smaller native accessibility rank.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -27,6 +31,7 @@ open NativeTypesOnTheStep.Computing
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
 open Mettapedia.OSLF.Binding.ContextualFamily
 open NormalEvaluatorCertificates (Certificate Reaches publicFrame payload markerFrame scanBody envelop CorrectOutput)
+open SourceLanguage.HeadSeparation
 
 abbrev Weight := Ordinal.{0} ×ₗ (Ordinal.{0} ×ₗ Nat)
 
@@ -520,7 +525,7 @@ theorem source_normalizes (term : Tower.Tm 0) (normalizing : NativeAcc built ter
     · rw [Multiset.map_singleton]
       change {branch} = Multiset.filter (fun b => Solvable b.store) {branch}
       have live : Solvable branch.store := Hosting.initial_live
-      rw [Multiset.filter_singleton, if_pos live]
+      rw [Multiset.filter_singleton, ite_eq_left live]
     · simp
     · intro pair member
       rw [Multiset.mem_singleton] at member

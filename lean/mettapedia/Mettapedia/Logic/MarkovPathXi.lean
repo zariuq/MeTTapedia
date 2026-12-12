@@ -1,8 +1,10 @@
-import Mettapedia.Logic.MarkovLogicAbstract
-import Mettapedia.OSLF.Framework.EvidenceSemantics
-import Mettapedia.Logic.WMMarkovCanonical
-import Mettapedia.Logic.MarkovPredictiveChaining
-import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
+module
+
+public import Mettapedia.Logic.MarkovLogicAbstract
+public import Mettapedia.OSLF.Framework.EvidenceSemantics
+public import Mettapedia.Logic.WMMarkovCanonical
+public import Mettapedia.Logic.MarkovPredictiveChaining
+public import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
 
 /-!
 # Direct Markov Xi Interface for Multi-Step Transition Paths
@@ -17,6 +19,9 @@ The key design choice is to stay on the non-additive perimeter:
 * the path atom semantics therefore compiles to `markovWMPosteriorChain`, not to
   additive carrier pooling.
 -/
+
+
+@[expose] public section
 
 noncomputable section
 
@@ -57,7 +62,7 @@ remaining entries are the predicted future path. -/
 def markovTransitionPathAtomPattern (start : Fin k) (tail : List (Fin k)) : Pattern :=
   .apply "path" ((start :: tail).map fun a => .bvar a.1)
 
-private def decodePathArgs? : List Pattern → Option (List (Fin k))
+def decodePathArgs? : List Pattern → Option (List (Fin k))
   | [] => some []
   | .bvar a :: ps =>
       if ha : a < k then

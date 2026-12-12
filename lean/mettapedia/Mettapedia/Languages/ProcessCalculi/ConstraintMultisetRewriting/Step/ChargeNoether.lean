@@ -1,7 +1,9 @@
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.FinCases
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Charge
+module
+
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FinCases
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Charge
 
 /-!
 # A Noether theorem for the step, after Baez and Fong
@@ -36,6 +38,8 @@ proves the finite-state form and reads it on the step.
   to either neighbour, the observable `(0, 1, 2)` has conserved expectation, does not have conserved
   second moment, and does not commute with the generator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

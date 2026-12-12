@@ -1,9 +1,17 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
-import Lean.Data.Json
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+public import Lean.Data.Json
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.CategoryTheoryReadmeCompositional
 
@@ -13,15 +21,15 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
-private def foundation_N := regN "foundation"
-private def architecture_N := regN "architecture"
-private def strand_N := regN "strand"
-private def status_N := regN "status"
-private def flow_N := regN "flow"
+def foundation_N := regN "foundation"
+def architecture_N := regN "architecture"
+def strand_N := regN "strand"
+def status_N := regN "status"
+def flow_N := regN "flow"
 private def file_N := regN "file"
 
 inductive CategoryTheoryClaim where
@@ -223,7 +231,7 @@ def allCategoryTheoryHeadings : List CategoryTheoryHeading :=
 def parseCategoryTheoryHeadingLine? (line : String) : Option CategoryTheoryHeading :=
   allCategoryTheoryHeadings.find? (fun h => renderCategoryTheoryHeading h = line)
 
-private def claimBullet (c : CategoryTheoryClaim) : ClaimBullet :=
+def claimBullet (c : CategoryTheoryClaim) : ClaimBullet :=
   { text := renderCategoryTheoryClaim c }
 
 def categoryTheoryReadmeBlocks : List ReadmeBlock :=
@@ -343,7 +351,7 @@ theorem categoryTheory_heading_image_witness
     parseCategoryTheoryHeadingLine? renderCategoryTheoryHeading categoryTheoryReadmeBlocks
     categoryTheory_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List CategoryTheoryClaim)) (rendered : String)
+def insertRenderedBucket (acc : List (String × List CategoryTheoryClaim)) (rendered : String)
     (c : CategoryTheoryClaim) : List (String × List CategoryTheoryClaim) :=
   match acc with
   | [] => [(rendered, [c])]

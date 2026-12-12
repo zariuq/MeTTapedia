@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedPrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Eliminators
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.PackageSum
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedPrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Eliminators
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.PackageSum
+import all Init.Prelude
 
 /-!
 # The declared natural fragment in the existing domain interpretation
@@ -12,6 +15,9 @@ remain opaque in this natural-fragment interpretation; their computation
 is not validated here. Semantic root validity is distinct from logical-relation
 adequacy, annotated former facts, normalization and implementation refinement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -42,14 +48,14 @@ def reading : Reading Tower.Head where
   const name := if name = natEliminateName then nrConst constructorReading names
     else constructorReading.const name
 
-theorem reading_nat : reading.const natName = natI := rfl
+theorem reading_nat : reading.const natName = natI := by rfl
 
 theorem reading_zero : reading.const zeroName = zeroI :=
   zeroConst_eq (Rd := baseReading) (N := names) rfl
 
-theorem reading_successor : reading.const succName = sucConst reading names := rfl
+theorem reading_successor : reading.const succName = sucConst reading names := by rfl
 
-theorem reading_recursor : reading.const natEliminateName = nrConst reading names := rfl
+theorem reading_recursor : reading.const natEliminateName = nrConst reading names := by rfl
 
 theorem nat_declared (enabled : ComputationProfiles.Selection) :
     (church enabled).constantType natName = some (.head (.sort Tower.zero)) := by

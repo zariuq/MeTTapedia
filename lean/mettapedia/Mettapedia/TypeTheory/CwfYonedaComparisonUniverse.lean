@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CwfYonedaProductFamilyComparison
-import Mettapedia.TypeTheory.ContextualCwfUniverseTypeLift
+module
+
+public import Mettapedia.TypeTheory.CwfYonedaProductFamilyComparison
+public import Mettapedia.TypeTheory.ContextualCwfUniverseTypeLift
 
 /-!
 # Original dependent models with independent carrier sizes
@@ -10,6 +12,9 @@ The actual source operations and their local laws earn the complete native
 sum and product comparisons on those carriers. All original readouts are
 retained; the lift adds no internal universe type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

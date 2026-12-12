@@ -1,15 +1,53 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeHosted
+module
 
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeViews
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeHosted
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeViews
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLNativeHosted
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLNativeViews
+-- Upstream Init/Batteries bodies needed for kernel reduction in decide proofs.
+import all Batteries.Data.List.Basic
+import all Init.Data.Array.Basic
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Char.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Compare
+import all Init.Data.String.Defs
+import all Init.Data.String.FindPos
+import all Init.Data.String.Legacy
+import all Init.Data.String.Modify
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Search
+import all Init.Data.String.Slice
+import all Init.Data.String.Subslice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.ToSlice
+import all Init.Data.UInt.Basic
+import all Init.Prelude
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeHosted.Controls
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph HOLNativeSignature
 
 -- The equality schema is A → A → bool. The other constant is monomorphic.
-private def world : World := {
+protected def world : World := {
   registry := ⟨#[2,0],#[3,1]⟩
   initial := {types := #[.var (Name.global "A"),.op 1 [],.op 0 [0,1],.op 0 [0,2]]}
   grants := #[] }
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeHosted.Controls (world)
 
 private def exampleRun : Option Bool := do
   let s ← start world
@@ -79,7 +117,7 @@ private def diamond : Option Bool := do
 
 #guard wide == some true
 #guard diamond == some true
-private def continued : Option Bool := do
+protected def continued : Option Bool := do
   let s ← start world
   let (s,id) ← s.build (.namedRow (.var (.global "p") 1))
   let p := (← s.store.graph.named[id]?).term
@@ -91,6 +129,7 @@ private def continued : Option Bool := do
   let last ← store.proofs[1]?
   return out == [some 0,none,some 1] && store.proofs.size == 2 &&
     last.parents == [0,0] && last.origin == ("call",2)
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeHosted.Controls (continued)
 
 theorem continue_after_refusal : continued = some true := by decide +kernel
 

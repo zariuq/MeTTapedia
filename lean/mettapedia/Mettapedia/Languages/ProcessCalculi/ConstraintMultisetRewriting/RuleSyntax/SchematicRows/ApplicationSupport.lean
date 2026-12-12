@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationMachine
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.FreshNamespaces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationMachine
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.FreshNamespaces
 
 /-!
 # A finite protected prefix for an application store
@@ -9,6 +11,9 @@ caller namespace. The private terms inside a schematic datum do not. A bound
 on this finite support makes independently paired openings genuinely fresh
 even when the source contains unresolved shared unknowns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

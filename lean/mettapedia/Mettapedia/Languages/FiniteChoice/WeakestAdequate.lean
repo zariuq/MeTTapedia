@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Basic
-import Mettapedia.Languages.FiniteChoice.OrderObservability
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mettapedia.Languages.FiniteChoice.OrderObservability
 
 /-!
 # Weakest adequate carriers: is a set weaker than a bag?
@@ -37,6 +39,8 @@ So the bag is the weakest adequate carrier, not merely the preferred one.
 weakest adequate carrier is unique up to mutual determination, so "choose the
 weakest" names a specific object rather than a direction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.FiniteChoice.Weakness
 

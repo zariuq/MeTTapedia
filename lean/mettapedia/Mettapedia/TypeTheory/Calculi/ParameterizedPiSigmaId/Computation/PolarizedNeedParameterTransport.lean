@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedParameterMap
-import Mettapedia.Machines.BranchLocalNeed.LocalRepresentation
-import Mettapedia.Machines.BranchLocalNeed.LocalStepPaths
-import Mettapedia.GSLT.Causality.OccurrenceMachineHistory
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedParameterMap
+public import Mettapedia.Machines.BranchLocalNeed.LocalRepresentation
+public import Mettapedia.Machines.BranchLocalNeed.LocalStepPaths
+public import Mettapedia.GSLT.Causality.OccurrenceMachineHistory
 
 /-!
 # Execution commutes with polarized parameter instantiation
@@ -10,6 +12,9 @@ Primitive compatibility is checked locally on native arguments/results. All
 source constructors and actual Need transitions then commute, including
 ordinary force, lexical application, shared cache replay and ordered choices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

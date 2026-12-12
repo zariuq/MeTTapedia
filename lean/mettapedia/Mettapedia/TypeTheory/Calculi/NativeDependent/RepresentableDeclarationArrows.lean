@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationConservativity
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualQuotient
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationConservativity
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualQuotient
 
 /-!
 # Generated substitutions between represented source contexts
@@ -13,6 +15,9 @@ independently supplied representable scopes.
 This is the category on the represented context image, not the whole native
 context category or a closed dependent classifying category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

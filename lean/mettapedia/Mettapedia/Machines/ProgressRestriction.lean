@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ProgressObservation
+module
+
+public import Mettapedia.Machines.ProgressObservation
 
 /-!
 # Progress on an invariant domain
@@ -8,6 +10,8 @@ quiver to a predicate is sound for executions starting there only when every
 event preserves that predicate. Otherwise a restriction may delete an escaping
 execution and conceal its divergence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

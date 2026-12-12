@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationCaptureCutSupport
-import Mettapedia.GSLT.LanguageDef.ContextSubstitution
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationCaptureCutSupport
+public import Mettapedia.GSLT.LanguageDef.ContextSubstitution
 
 /-! # Original indices, compact indices and open ambient variables
 
@@ -7,6 +9,9 @@ The scope goal consumes exactly the withheld local slots. Restoring those
 slots embeds the retained variables in their original order and shifts
 the complete ambient suffix by the change of prefix length.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationCaptureCuts
 open Mettapedia.OSLF.MeTTaIL

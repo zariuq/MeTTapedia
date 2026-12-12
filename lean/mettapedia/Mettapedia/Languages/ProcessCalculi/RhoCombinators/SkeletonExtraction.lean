@@ -43,9 +43,13 @@ case `positionallyAssemblable` rejects. The admissibility condition and the
 limit of the encoding are the same condition, which is the reason to state
 both.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RuleSkeleton
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Admissibility
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RuleSkeleton
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Admissibility
+
+@[expose] public section
 
 set_option autoImplicit false
 

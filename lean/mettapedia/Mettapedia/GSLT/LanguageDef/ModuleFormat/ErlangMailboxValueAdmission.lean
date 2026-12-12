@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangValueTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangValueShape
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangValueCanonical
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxModelAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangValueTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangValueShape
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangValueCanonical
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxModelAgreement
 
 /-! Uniform admission for source-valued mailbox requests. Typing, canonical
 binder metadata, object shape and scope follow from the shared declarations
 and structural encoding. No queue-length, pid-size or closure-capture bound
 is imposed by this proof. Operational enabling remains separate from typing. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

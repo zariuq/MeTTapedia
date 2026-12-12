@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.DoCalculus.RungBridge
-import Mettapedia.GSLT.Causality.DoCalculus.Rule1Collider
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.RungBridge
+public import Mettapedia.GSLT.Causality.DoCalculus.Rule1Collider
 
 /-!
 # An intervention as an admissible context
@@ -13,6 +15,8 @@ in the graph that still has the arrows into `X` leaves the trail `Z — X — Y`
 active. That is a path through a conditioned collider. It is not, by itself, a
 count of top-level inputs and outputs on ρ-calculus names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CanonicalCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CanonicalCode
 
 /-!
 # Filling a sealed template with values
@@ -19,6 +21,9 @@ Filling an open argument and substituting into it later gives a different
 name from substituting first and then filling. Filling therefore happens when
 the construction runs, on closed values, never beneath a binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

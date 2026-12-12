@@ -1,10 +1,12 @@
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mettapedia.UniversalAI.UniversalPrediction.LossBounds
-import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumerationTheorem
-import Mettapedia.UniversalAI.UniversalPrediction.OptimalWeights
+module
+
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mettapedia.UniversalAI.UniversalPrediction.LossBounds
+public import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumerationTheorem
+public import Mettapedia.UniversalAI.UniversalPrediction.OptimalWeights
 
 /-!
 # Optimality and Pareto Results (Hutter 2005, Sections 3.5-3.6)
@@ -32,6 +34,8 @@ is Pareto optimal among all predictors.
 
 - Hutter, M. (2005). "Universal Artificial Intelligence", Sections 3.5-3.6
 -/
+
+@[expose] public section
 
 noncomputable section
 

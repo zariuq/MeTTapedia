@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTwoWay
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTwoWay
 
 /-!
 # Types of hereditarily finite sets
@@ -18,6 +20,9 @@ the hereditarily finite sets behave like a finite algebra of types, whatever the
 
 Which closures are local is a question about the formulas; fixed points are taken up in `SetMembershipFixedPoints`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

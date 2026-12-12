@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericFresh
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericFresh
 
 /-!
 # Actual direct and two-stage results carry the same information
@@ -8,6 +10,8 @@ their real result fields. The final information is exactly the direct read's
 information, and both output readings agree at each common model. No solver,
 value-variable object or adequacy assumption is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

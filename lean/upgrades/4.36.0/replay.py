@@ -10,12 +10,12 @@ import subprocess
 import tempfile
 
 
-def git(repo, *args, env=None):
-    return subprocess.check_output(["git", "-C", str(repo), *args], env=env)
+def git(repo, *args, env=None, data=None):
+    return subprocess.check_output(["git", "-C", str(repo), *args], env=env, input=data)
 
 
 def check_patches(repo, patches, revision="HEAD"):
-    """Replay sequential patches in a private index and object store."""
+    """Replay sequential patches in a private index and return their combined diff."""
     objects = Path(git(repo, "rev-parse", "--git-path", "objects").decode().strip())
     if not objects.is_absolute():
         objects = repo / objects
@@ -29,6 +29,7 @@ def check_patches(repo, patches, revision="HEAD"):
         for patch in patches:
             if patch.stat().st_size:
                 git(repo, "apply", "--cached", str(patch), env=env)
+        return git(repo, "diff", "--cached", "--binary", "--full-index", revision, env=env)
 
 
 def contained(root, relative):
@@ -42,15 +43,20 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def checked_patch(bundle, record):
+    patch = contained(bundle, record["patch"])
+    if sha256(patch.read_bytes()) != record["patch_sha256"]:
+        raise ValueError(f"Patch fingerprint differs: {record['patch']}")
+    return patch
+
+
 def checked_patches(bundle, entry):
-    patch = contained(bundle, entry["patch"])
-    if sha256(patch.read_bytes()) != entry["patch_sha256"]:
-        raise ValueError("Migration patch fingerprint differs")
+    patch = checked_patch(bundle, entry)
     overlay = entry.get("overlay")
-    overlay_patch = contained(bundle, overlay["patch"]) if overlay else None
-    if overlay and sha256(overlay_patch.read_bytes()) != overlay["patch_sha256"]:
-        raise ValueError("Compatibility overlay fingerprint differs")
-    return patch, overlay, overlay_patch
+    if overlay is None:
+        return patch, None, []
+    records = overlay["patches"] if "patches" in overlay else [overlay]
+    return patch, overlay, [checked_patch(bundle, record) for record in records]
 
 
 def required_repositories(lean):
@@ -117,7 +123,7 @@ def main():
         parser.error("provide a repository or --verify-required")
     entry = manifest["repositories"][args.repository]
     repo = contained(lean, args.repository)
-    patch, overlay, overlay_patch = checked_patches(bundle, entry)
+    patch, overlay, overlay_patches = checked_patches(bundle, entry)
     if args.verify:
         verify_sources(repo, entry)
         print(f"Verified migration: {args.repository}")
@@ -129,8 +135,9 @@ def main():
             if git(repo, "status", "--porcelain", "--untracked-files=all").strip():
                 raise ValueError("Compatibility overlay requires a clean checkout; existing work is preserved")
             verify_sources(repo, entry, overlay=False)
-            git(repo, "apply", "--check", str(overlay_patch))
-            git(repo, "apply", str(overlay_patch))
+            changes = check_patches(repo, overlay_patches)
+            if changes:
+                git(repo, "apply", "-", data=changes)
         verify_sources(repo, entry)
         print(f"Prepared published sources: {args.repository}")
         return
@@ -142,17 +149,13 @@ def main():
         verify_sources(repo, entry)
         print(f"No migration changes: {args.repository}")
         return
+    changes = check_patches(repo, [patch, *overlay_patches])
     if args.apply:
-        check_patches(repo, [patch] + ([overlay_patch] if overlay else []))
-        if patch.stat().st_size:
-            git(repo, "apply", str(patch))
-        if overlay:
-            git(repo, "apply", "--check", str(overlay_patch))
-            git(repo, "apply", str(overlay_patch))
+        if changes:
+            git(repo, "apply", "-", data=changes)
         verify_sources(repo, entry)
         print(f"Applied migration: {args.repository}")
     else:
-        check_patches(repo, [patch] + ([overlay_patch] if overlay else []))
         print(f"Recorded patches apply cleanly: {args.repository}")
 
 

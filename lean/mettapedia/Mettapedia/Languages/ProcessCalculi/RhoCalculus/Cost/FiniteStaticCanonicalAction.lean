@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticAction
-import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalAction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventorySubstitution
-import Mettapedia.GSLT.LanguageDef.ReflectiveConstructorSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticAction
+public import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalAction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventorySubstitution
+public import Mettapedia.GSLT.LanguageDef.ReflectiveConstructorSupport
 
 /-!
 # Source-typed canonical action for finite rho Cost profiles
@@ -11,6 +13,9 @@ admitted finite constructor, including synchronous output. The proof uses
 Name-result sealing in the target, not the false claim that arbitrary mixed
 Cost normalization preserves a target Drop argument's typing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

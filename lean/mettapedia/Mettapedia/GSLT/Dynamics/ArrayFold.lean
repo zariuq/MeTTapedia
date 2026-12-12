@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.OrderedListFold
-import Mettapedia.GSLT.LanguageDef.CArray0SequenceHosting
-import Mettapedia.GraphTheory.Representation.CostModel
+module
+
+public import Mettapedia.GSLT.Dynamics.OrderedListFold
+public import Mettapedia.GSLT.LanguageDef.CArray0SequenceHosting
+public import Mettapedia.GraphTheory.Representation.CostModel
 
 /-!
 # Direct indexed array execution of ordered folds
@@ -15,6 +17,9 @@ cursor advances. It counts these target operations, not CPU instructions,
 pointer accesses or elapsed time. Allocation, ownership transfer and C memory
 safety are not inferred from Lean's immutable-array semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

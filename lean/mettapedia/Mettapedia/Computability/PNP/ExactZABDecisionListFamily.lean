@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactABDecisionListFamily
+module
+
+public import Mettapedia.Computability.PNP.ExactABDecisionListFamily
 
 /-!
 # P vs NP grassroots: decision-list families on `(z,a,b)` via a shared `z` extractor
@@ -17,6 +19,8 @@ Given a shared extractor `zfeat : Z → BitVec r`, we concatenate
 and run the same fixed-order decision-list family on that combined bit vector.
 The resulting exact-data domain budget is `r + 2k + 1`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

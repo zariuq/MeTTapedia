@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Operations
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Patterns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Operations
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Patterns
 
 /-!
 # One shared template traversal with a qualified variable resolver
@@ -9,6 +11,8 @@ The resolver may extend the canonical store, but its value must be stable
 under extension of the original store. Plain substitution and contextual
 grafting discharge this primitive contract independently.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

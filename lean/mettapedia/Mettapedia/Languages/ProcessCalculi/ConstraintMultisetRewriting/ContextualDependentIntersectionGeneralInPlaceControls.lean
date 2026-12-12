@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralInPlaceRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralOlderControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralInPlaceRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralOlderControls
 
 /-!
 # Controls for the in-place round
@@ -16,6 +18,9 @@ store is separated at `b` (neither equation mentions `b`), general intersection 
 strengthened store, and the answer is carried past `b`, whose type becomes `H`. In the second store the other equation
 becomes `λ x y. H ≐ λ x y. x`, refuted as before.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

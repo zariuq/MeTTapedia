@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.AtomNegativeSchematicReads
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.AtomNegativeSchematicReads
 
 /-!
 # Independent captured readings construct the negative-frame protocol model
@@ -8,6 +10,8 @@ judgment. Constructed freshness combines them into a morphism satisfying the
 actual direct firing's matching information. The existing two-event protocol
 then executes that read while retaining the caller's negative frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

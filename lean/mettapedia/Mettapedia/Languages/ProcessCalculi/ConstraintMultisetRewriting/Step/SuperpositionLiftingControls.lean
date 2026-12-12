@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLiftingOverlap
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLiftingRedundancy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLiftingInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLiftingOverlap
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLiftingRedundancy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLiftingInterpretation
 
 /-!
 # Controls for the lifting of superposition
@@ -29,6 +31,8 @@ ordering (`subtermOrder`), which is linked to every ground simplification orderi
   (superposition, equality resolution, superposition, equality resolution) make the empty clause.
   This is a run of the step, not the output of a given-clause loop.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

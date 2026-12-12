@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportMomentum
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportMomentum
 
 /-!
 # Vector Calculus R3: Transport Vorticity
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportMomentum
 This module contains vorticity formulas and pressure-obstruction results for
 transported arbitrary-amplitude heat-shear fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

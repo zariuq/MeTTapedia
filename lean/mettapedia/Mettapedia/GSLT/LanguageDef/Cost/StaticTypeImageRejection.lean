@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImage
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImage
 
 /-! Reserved apparatus and wrapped sorts are outside the uniform base fibre. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CostStaticTypeImage
 

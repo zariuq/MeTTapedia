@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13RealRungTwoBitJunta
+module
+
+public import Mettapedia.Computability.PNP.V13RealRungTwoBitJunta
+
+@[expose] public section
 
 /-!
 # Regression canaries for PNP v13 real rung-two bit-junta observers
@@ -1787,3 +1791,5 @@ example {m : Nat} (i₀ : Fin m) (hm : 4 < m) :
 #print axioms v13RealLinearNoTargetSequentialTraceFirstCosetHitGeneratedPrefixCellToFixedMapTranscriptCylinder
 
 end Mettapedia.Computability.PNP
+
+end

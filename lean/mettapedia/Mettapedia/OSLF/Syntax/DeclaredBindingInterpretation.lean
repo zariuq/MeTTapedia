@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingCloneEquationTransport
-import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
-import Mettapedia.OSLF.Syntax.LambdaContextualRung
+module
+
+public import Mettapedia.OSLF.Syntax.BindingCloneEquationTransport
+public import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
+public import Mettapedia.OSLF.Syntax.LambdaContextualRung
 
 /-!
 # Context-respecting interpretation of the declared binding package
@@ -18,6 +20,9 @@ its operation/substitution obligations are proved from the target operations.
 The established initial fold then supplies simultaneous-substitution and
 renaming preservation, including arbitrary ambient contexts and binder lifts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

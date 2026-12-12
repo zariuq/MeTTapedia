@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualDependentSequencing
-import Mettapedia.GSLT.Dynamics.ContextualStrategyQualification
+module
+
+public import Mettapedia.TypeTheory.ContextualDependentSequencing
+public import Mettapedia.GSLT.Dynamics.ContextualStrategyQualification
 
 /-!
 # Qualified use of first-class contextual computations
@@ -17,6 +19,8 @@ they do not assert work equality, divergence preservation or an implementation
 by the owned Need machine. Native mathematical terms are not classified as
 CBPV values by these semantic interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

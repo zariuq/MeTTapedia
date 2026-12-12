@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationBoxes
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationBoxes
 
 /-!
 # Navier-Stokes Schwartz Periodization Boxes Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationBo
 Theorem-level checks for the finite cubic-box exhaustion family used in the
 manuscript's large-torus Schwartz-data route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,12 @@
-import Mettapedia.Logic.EvidenceKinds.Dependencies
-import Mettapedia.Logic.EvidenceKinds.Verdicts
-import Mettapedia.Logic.EvidenceKinds.Instances
-import Mettapedia.Logic.EvidenceKinds.Beliefs
-import Mettapedia.Logic.EvidenceKinds.Feedback
-import Mettapedia.Logic.EvidenceKinds.Race
-import Mettapedia.Logic.EvidenceKinds.Knowledge
+module
+
+public import Mettapedia.Logic.EvidenceKinds.Dependencies
+public import Mettapedia.Logic.EvidenceKinds.Verdicts
+public import Mettapedia.Logic.EvidenceKinds.Instances
+public import Mettapedia.Logic.EvidenceKinds.Beliefs
+public import Mettapedia.Logic.EvidenceKinds.Feedback
+public import Mettapedia.Logic.EvidenceKinds.Race
+public import Mettapedia.Logic.EvidenceKinds.Knowledge
 
 /-!
 # Evidence kinds and their lawful combination
@@ -31,3 +33,5 @@ admitted run, tested, believed with PLN evidence, hypothesized, trusted, or unkn
 * `Knowledge`: one store per shape, merged componentwise; verdicts are readers' policies over
   granted atoms; counts are a valuation of the ledger.
 -/
+
+@[expose] public section

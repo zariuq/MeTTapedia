@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InitialModalSchema
+module
+
+public import Mettapedia.OSLF.Framework.InitialModalSchema
 
 /-!
 # Initial syntax and exact replay do not imply consistency
@@ -13,6 +15,9 @@ This module records that boundary as executable positive and negative
 controls.  Consistency begins only after a rule set is shown sound in a model
 that does not satisfy bottom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mettapedia.OSLF.Framework.KSUnificationSketch
+module
+
+public import Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.OSLF.Framework.KSUnificationSketch
 
 /-!
 # Dynamic Distinction Graph (World-Model Layer)
@@ -20,6 +22,9 @@ Connects the weighted distinction graph to world-model dynamics:
 - Goertzel, "MetaGoal Stability" (2026)
 - Meredith & Stay, "Operational Semantics in Logical Form"
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.DistinctionGraph.WorldModel
 

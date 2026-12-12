@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedConstructorPadding
-import Mettapedia.OSLF.Syntax.SortedConstructorContextFaithfulness
+module
+
+public import Mettapedia.OSLF.Syntax.SortedConstructorPadding
+public import Mettapedia.OSLF.Syntax.SortedConstructorContextFaithfulness
 
 /-!
 # Authored padding equations on actual typed context paths
@@ -10,6 +12,8 @@ context equations independently allow padding removal, sibling equations and
 composition. Their generated closure is proved equivalent to normalization,
 including the full term-filling square.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeFoldSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeFoldSource
 
 /-!
 # The source readout after a captured mode fold
@@ -13,6 +15,9 @@ Input sortedness is explicit. The downstream IntegerSortSource bridge connects
 source integer msort to this adapter. General fold dispatch and the enclosing
 label-generation effects remain outside this captured-input adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.AuthoredConstructorPlaces
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.AuthoredConstructorPlaces
 
 /-! # Rewriting a dependent constructor argument by conversion
 
@@ -10,6 +12,9 @@ order. A checked occurrence installs an entry rule and a structural return
 rule around the child machine. The return checks the conversion of the
 actual child answer and preserves the caller's displayed type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.ConvertedConstructorPlaces
@@ -193,7 +198,7 @@ private theorem fields_iff (cv : ConversionChoices (n := n) D) (reply : Expr) (�
   · rintro ⟨r,rfl,good,rfl⟩
     simp [fields,(wire codec scalars).read_store,good]
 
-private abbrev template := StructuralOpenPrograms.lowerAt codec scalars 0 (body s.constructor s.arguments s.field)
+abbrev template := StructuralOpenPrograms.lowerAt codec scalars 0 (body s.constructor s.arguments s.field)
 
 omit [DecidableEq H] in
 private theorem rebuilt (r : Tm H n) :

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.StaticLeafBoundaryRefinement
-import Mettapedia.GSLT.LanguageDef.Cost.RetainedBoundaryOriginTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticLeafBoundaryRefinement
+public import Mettapedia.GSLT.LanguageDef.Cost.RetainedBoundaryOriginTransport
 
 /-!
 # Constructive boundary insertion in a retained argument spine
@@ -13,6 +15,9 @@ occurrence order.
 This is structural grafting in the existing planner and semantic carrier.
 It does not yet supply a general source substitution or binder weakening.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

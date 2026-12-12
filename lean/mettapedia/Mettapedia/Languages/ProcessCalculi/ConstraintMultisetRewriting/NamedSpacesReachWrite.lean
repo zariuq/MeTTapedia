@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesReach
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesReach
 
 /-!
 # A write capability, atomic delivery, and attenuation as erasure
@@ -44,6 +46,8 @@ permits produce ports at its space and nothing else: no take, no read, no absenc
   every admitted firing of the payer leaves the ledger's entry in place (`payer_confined`).
 * Gap: the mailbox version lets an auditor see the settlement before the receipt arrives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

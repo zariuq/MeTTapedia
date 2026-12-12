@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Named
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Named
 
 /-!
 # The bag of answers is the bag over complete classes of histories of the step
@@ -25,6 +27,8 @@ the alternative (`Tracing.uniform`), together with the words of the alternatives
 (`Tracing.graveyard`). The words are distinct and none is a prefix of another, and every complete
 history passes through the frontier or ends at a failed alternative (`Tracing.cover`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IndexedQueryExtraction
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IndexedQueryExtraction
 
 /-! Source, observer and declaration controls for indexed-query extraction. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

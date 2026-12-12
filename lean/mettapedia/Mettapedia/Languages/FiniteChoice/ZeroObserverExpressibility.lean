@@ -1,4 +1,6 @@
-import Mettapedia.Languages.FiniteChoice.ObserverLattice
+module
+
+public import Mettapedia.Languages.FiniteChoice.ObserverLattice
 
 /-!
 # Which observers can detect absence, and which can reconstruct answers
@@ -42,6 +44,8 @@ macro**, whatever its shape (`no_macro_of_not_determines`).  The positives do
 not transfer automatically — semantic recoverability is necessary but not
 sufficient for a local macro definition — and are recorded as candidates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.FiniteChoice.ZeroObservers
 

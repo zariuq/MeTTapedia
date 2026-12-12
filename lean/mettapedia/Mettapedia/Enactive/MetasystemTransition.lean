@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.ConstrainedVariety
-import Mettapedia.Enactive.CompletionFibre
-import Mettapedia.Enactive.ScopedGeneration
+module
+
+public import Mettapedia.Cybernetics.ConstrainedVariety
+public import Mettapedia.Enactive.CompletionFibre
+public import Mettapedia.Enactive.ScopedGeneration
 
 /-!
 # Metasystem transitions as constrained variation of constraints
@@ -24,6 +26,8 @@ References:
   the definition of a metasystem as constrained variation of constrained
   varieties and the distinction between constraint and external control.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

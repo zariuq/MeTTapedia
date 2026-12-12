@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.Basic
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Qualified
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.Basic
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Qualified
+import all Init.Prelude
 
 /-!
 # Answers up to universe heads
@@ -45,6 +48,9 @@ reading; both come from the complete development of constructor systems.
   related to itself. Its answers of the full reduction are the answers of the package
   (`answer_directed_iff`), heads included, and the equivalence fails at `U₀` (`directed_control`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -12,8 +12,11 @@ No imports beyond IndepSetFunc — these are purely about unfolding the Bool com
   consumer (e.g. ramsey36/IndepSetBridge.lean)
 - SimpleGraph bridge theorems: similarly Mathlib-dependent, live in the consumer
 -/
+module
 
-import Algorithms.Graph.IndepSetFunc
+public import Algorithms.Graph.IndepSetFunc
+
+@[expose] public section
 
 /-- When pigeonhole prunes (not enough vertices remain), returns false. -/
 theorem hasIndepSetAux_false_of_pig

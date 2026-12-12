@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.MarkovChain.Restart
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.MarkovChain.Restart
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Personalized PageRank is a successor representation
@@ -10,6 +12,8 @@ PageRank with restart probability α is α times the successor representation
 applied to the seed. The partial sums converge to the PageRank vector, and after
 k terms every coordinate is within (1 - α)^k times its ℓ¹ norm.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace Mettapedia.ProbabilityTheory.MarkovChain.Restart.RestartWalk

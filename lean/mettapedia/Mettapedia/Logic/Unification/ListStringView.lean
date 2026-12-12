@@ -1,5 +1,7 @@
-import Mettapedia.Data.String.ByteString
-import Mettapedia.Logic.Unification.ListSpliceEncoding
+module
+
+public import Mettapedia.Data.String.ByteString
+public import Mettapedia.Logic.Unification.ListSpliceEncoding
 
 /-!
 # Unicode scalar string views as ordinary list patterns
@@ -16,6 +18,8 @@ the same substitution and splice equations, rather than a new string matcher.
 These are scalar values, not grapheme clusters. This view supplies no symbol
 declaration, binding authority, evaluator demand or native implementation claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

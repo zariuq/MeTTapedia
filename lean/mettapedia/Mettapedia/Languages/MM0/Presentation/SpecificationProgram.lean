@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MM0.Presentation.SpecificationData
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SpecificationData
+
+@[expose] public section
 
 /-!
 # Authored MM0 specification alignment
@@ -16,14 +20,15 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalSpecification
 
 open Kernel ComputationalContext ComputationalTyping ComputationalArguments
 open ComputationalDefinitions ComputationalConversion ComputationalProof ComputationalDeclaration
-open ComputationalDefinitionAdmission ComputationalAdmission
+open ComputationalDefinitionAdmission
+open ComputationalAdmission hiding c v
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
-private def sameKey : Term := c "nik:data-eq"
+def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+def v (name : String) : Term := .var name
+def sameKey : Term := c "nik:data-eq"
   [.list [v "index", v "payload"], .list [v "actual", v "stored"]]
-private def state : Term := .list [.sym "MM0:SpecificationState", v "theory", v "pending"]
+def state : Term := .list [.sym "MM0:SpecificationState", v "theory", v "pending"]
 
 def specificationEquations : Program := [
   ⟨"spec-match-sort", "mm0:spec-match",
@@ -92,14 +97,14 @@ def specificationProgram : Program := admissionProgram ++ specificationEquations
 theorem specificationEquations_disjoint :
     ∀ equation ∈ specificationEquations, equation.head ∉ admissionProgram.calledHeads := by
   simp only [admissionProgram, bodyProgram, bodyBase, declarationProgram, proofProgram, conversionProgram,
-    unfoldingProgram, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies,
+    unfoldingProgram, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies_eq_sort,
     encodeNaturals, Finset.sort_empty]
   decide
 
 theorem specificationProgram_leftLinear : LeftLinear specificationProgram := by
   simp only [specificationProgram, LeftLinear, List.mem_append, or_imp, forall_and]
-  refine ⟨admissionProgram_leftLinear, ?_⟩
-  simp [specificationEquations, c, v, state, patternVarsList, patternVars]
+  have hAll : specificationEquations.all (fun e => decide (patternVarsList e.params).Nodup) = true := by decide +kernel
+  exact ⟨admissionProgram_leftLinear, fun eq hMem => of_decide_eq_true (List.all_eq_true.mp hAll eq hMem)⟩
 
 theorem specificationProgram_dataSeparated : DataSeparated specificationProgram dataEqualityHost where
   undefined := by
@@ -143,3 +148,5 @@ theorem admission_suffix_reused (head : String) (used : head ∈ admissionEquati
     exact Or.inr used) arguments result computed
 
 end Mettapedia.Languages.MM0.Presentation.ComputationalSpecification
+
+end

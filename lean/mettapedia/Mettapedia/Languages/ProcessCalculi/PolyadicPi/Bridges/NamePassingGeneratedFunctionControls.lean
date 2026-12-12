@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedEvidenceControls
-import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitutionCoherence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedEvidenceControls
+public import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitutionCoherence
 
 /-!
 # Generated native functions under the actual compiler pullback
@@ -14,6 +16,9 @@ execution retain their separate mathematical roles.
 These are native certificate calculations. They do not add natural-number
 data or a dependent typing judgment to the compiled lambda language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

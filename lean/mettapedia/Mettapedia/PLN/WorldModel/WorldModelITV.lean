@@ -1,8 +1,10 @@
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
+module
+
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
 -- PLNWorldModelCalculusTyped merged into PLNWorldModelCalculus
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
-import Mettapedia.PLN.TruthValues.PLNTruthTower
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
+public import Mettapedia.PLN.TruthValues.PLNTruthTower
 
 /-!
 # PLN World-Model ITV Semantics
@@ -15,6 +17,8 @@ This module adds an explicit semantics layer for ITV-valued query views:
 The WM state remains evidence-valued; ITV is a derived query view chosen by an
 explicit semantics object.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel
 

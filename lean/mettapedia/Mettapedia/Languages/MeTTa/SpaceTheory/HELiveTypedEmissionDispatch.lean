@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEntryCoordinates
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEGroundedEmissionRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawGroundedEvaluation
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEntryCoordinates
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEGroundedEmissionRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawGroundedEvaluation
 
 /-!
 # Ordinary native dispatch to the generated typed return
@@ -10,6 +12,8 @@ The operator may change the world. The renewed emission word is then
 queued in order in that reached world, without publishing any part of
 it at the producer boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

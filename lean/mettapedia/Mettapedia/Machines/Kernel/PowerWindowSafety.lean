@@ -3,6 +3,10 @@
   firmware-window hardware isolation, laptop battery/thermal safety policies, and
   ring-3 AML work-budget termination.
 -/
+module
+
+@[expose] public section
+
 namespace Mettapedia.Machines.Kernel.PowerWindowSafety
 
 /-! ### 1. Firmware Window Reserved I/O Port Isolation -/

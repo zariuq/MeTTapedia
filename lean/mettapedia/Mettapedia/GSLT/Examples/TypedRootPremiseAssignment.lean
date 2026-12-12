@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TypedRootPremiseAssignment
-import Mettapedia.GSLT.Examples.TypedPremiseOutput
-import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedRootPremiseAssignment
+public import Mettapedia.GSLT.Examples.TypedPremiseOutput
+public import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 
 /-!
 # An open authored premise output through the typed assignment fold
@@ -9,6 +11,9 @@ The equality premise of the authored rule produces `Y` from the ambient
 variable held by `X`. The executable fold retains that variable in both
 contextual values. This instance exercises the general typed fold theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Examples.TypedRootPremiseAssignment
 
@@ -24,47 +29,47 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 
 set_option autoImplicit false
 
-private abbrev term : TypeExpr := .base "Term"
-private abbrev free : FreeTypeContext :=
+protected abbrev term : TypeExpr := .base "Term"
+abbrev free : FreeTypeContext :=
   FreeTypeContext.ofList sortedPremiseRule.typeContext
-private def spec : RuleBindingSpec :=
+def spec : RuleBindingSpec :=
   { dependencies := [("X", []), ("Y", [])] }
-private def initial : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment :=
+def initial : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment :=
   [("X", { dependencies := [], ambient := 1, body := .bvar 0 })]
-private def raw : Mettapedia.OSLF.MeTTaIL.Match.Bindings :=
+def raw : Mettapedia.OSLF.MeTTaIL.Match.Bindings :=
   [("Y", .bvar 0), ("X", .bvar 0)]
-private def completed : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment :=
+def completed : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment :=
   [("Y", { dependencies := [], ambient := 1, body := .bvar 0 }),
    ("X", { dependencies := [], ambient := 1, body := .bvar 0 })]
 
 private theorem variable_typed :
-    HasType sortedPremiseLanguage free [term] (.bvar 0) term :=
+    HasType sortedPremiseLanguage free [TypedRootPremiseAssignment.term] (.bvar 0) TypedRootPremiseAssignment.term :=
   checkSchemaHasType_sound (by decide +kernel)
 
 theorem initial_typed :
-    AssignmentHasTypes sortedPremiseLanguage free spec [term] initial := by
+    AssignmentHasTypes sortedPremiseLanguage free spec [TypedRootPremiseAssignment.term] initial := by
   intro name value member
   simp only [initial, List.mem_singleton] at member
   cases member
-  exact ⟨[], term, by decide +kernel, by decide +kernel,
+  exact ⟨[], TypedRootPremiseAssignment.term, by decide +kernel, by decide +kernel,
     ⟨rfl, rfl, variable_typed⟩⟩
 
 theorem raw_typed :
-    RootOutputsHaveTypes sortedPremiseLanguage free [term] raw := by
+    RootOutputsHaveTypes sortedPremiseLanguage free [TypedRootPremiseAssignment.term] raw := by
   intro name result member
   simp [raw] at member
   rcases member with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   ·
-    exact ⟨term, by decide +kernel, variable_typed⟩
+    exact ⟨TypedRootPremiseAssignment.term, by decide +kernel, variable_typed⟩
   ·
-    exact ⟨term, by decide +kernel, variable_typed⟩
+    exact ⟨TypedRootPremiseAssignment.term, by decide +kernel, variable_typed⟩
 
 theorem actual_fold : extendRoot? spec 1 initial raw = some completed := by
   decide +kernel
 
 theorem completed_typed :
-    AssignmentHasTypes sortedPremiseLanguage free spec [term] completed :=
-  extendRoot?_preserves_types sortedPremiseLanguage free spec [term]
+    AssignmentHasTypes sortedPremiseLanguage free spec [TypedRootPremiseAssignment.term] completed :=
+  extendRoot?_preserves_types sortedPremiseLanguage free spec [TypedRootPremiseAssignment.term]
     initial completed raw initial_typed raw_typed actual_fold
 
 theorem output_keeps_ambient_variable :
@@ -101,8 +106,8 @@ theorem actual_root_event :
 /-- This proof uses the selected root event and the premise machine's exact
 output list, so the generic event theorem applies to the authored rule. -/
 theorem actual_root_event_preserves_types :
-    AssignmentHasTypes sortedPremiseLanguage free spec [term] completed := by
-  apply rootResults_preserves_types sortedPremiseLanguage free spec [term]
+    AssignmentHasTypes sortedPremiseLanguage free spec [TypedRootPremiseAssignment.term] completed := by
+  apply rootResults_preserves_types sortedPremiseLanguage free spec [TypedRootPremiseAssignment.term]
     RelationEnv.empty 0
     (.relationQuery "eq" [.fvar "X", .fvar "Y"])
     initial completed (PremiseEvent.root 0 0 : PremiseEvent Unit)
@@ -121,15 +126,15 @@ theorem actual_root_event_has_typed_output :
       ((PremiseEvent.root 0 0 : PremiseEvent Unit), completedAssignment) ∈
         rootResults RelationEnv.empty sortedPremiseLanguage spec 1 0
           (.relationQuery "eq" [.fvar "X", .fvar "Y"]) initial ∧
-      AssignmentHasTypes sortedPremiseLanguage free spec [term]
+      AssignmentHasTypes sortedPremiseLanguage free spec [TypedRootPremiseAssignment.term]
         completedAssignment ∧
       lookup completedAssignment "Y" =
         some { dependencies := [], ambient := 1, body := Pattern.bvar 0 } := by
   exact ⟨completed, actual_root_event, actual_root_event_preserves_types,
     output_keeps_ambient_variable⟩
 
-private def dependentSpec : RuleBindingSpec :=
-  { dependencies := [("X", []), ("Y", [term])] }
+def dependentSpec : RuleBindingSpec :=
+  { dependencies := [("X", []), ("Y", [TypedRootPremiseAssignment.term])] }
 
 /-- A root premise cannot supply a value that requires a local binder it
 does not have. Such a value requires a scoped premise occurrence. -/

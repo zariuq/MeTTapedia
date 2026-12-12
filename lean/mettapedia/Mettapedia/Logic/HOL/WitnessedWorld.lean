@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.WitnessedSaturation
-import Mettapedia.Logic.HOL.PrimeHenkinExtension
+module
+
+public import Mettapedia.Logic.HOL.WitnessedSaturation
+public import Mettapedia.Logic.HOL.PrimeHenkinExtension
 
 /-!
 # Witnessed prime extension (Henkin existence)
@@ -18,6 +20,8 @@ provided one-variable bodies are enumerated.  This is four of the five
 verified parts.  (The remaining `all_counterexample` field is the deeper ∀-case,
 handled separately in the canonical model.)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

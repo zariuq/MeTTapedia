@@ -14,7 +14,12 @@ Main exports:
   NormalizedAlphaGoalsAgree.localCallHead,
   TaskPayloadAgrees.applyLocalCall
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRecursiveCallPayloadBridge
 
@@ -848,16 +853,16 @@ theorem TaskPayloadAgrees.representativeNormalizedCallAgrees
 
 /-! ## Anti-vacuity: recursive calls really need the representative -/
 
-private def recursiveWitnessX : LogicVar := .source "$recursive_x"
-private def recursiveWitnessY : LogicVar := .source "$recursive_y"
-private def recursiveWitnessAlpha : List (LogicVar × String) :=
+def recursiveWitnessX : LogicVar := .source "$recursive_x"
+def recursiveWitnessY : LogicVar := .source "$recursive_y"
+def recursiveWitnessAlpha : List (LogicVar × String) :=
   [(recursiveWitnessX, "$runtime_x"),
    (recursiveWitnessY, "$runtime_y")]
-private def recursiveWitnessCanonical : TreeSubstitution :=
+def recursiveWitnessCanonical : TreeSubstitution :=
   [(recursiveWitnessX, .variable recursiveWitnessY)]
 private def recursiveWitnessRepresentative : TreeSubstitution :=
   [(recursiveWitnessY, .variable recursiveWitnessX)]
-private def recursiveWitnessRuntime : Subst :=
+def recursiveWitnessRuntime : Subst :=
   [("$runtime_y", .var "$runtime_x")]
 
 /-- Opposite residual alias orientations satisfy the cumulative call
@@ -1144,7 +1149,7 @@ theorem recursive_call_other_endpoint_requires_representative :
 
 /-- Minimal call token used to show that the representative relation is
 strictly more expressive than syntactic normalized-call agreement. -/
-private def recursiveWitnessCursor : PreparedCursor where
+def recursiveWitnessCursor : PreparedCursor where
   callGeneration := 0
   predicate := "recursive"
   arguments := [.variable recursiveWitnessX]

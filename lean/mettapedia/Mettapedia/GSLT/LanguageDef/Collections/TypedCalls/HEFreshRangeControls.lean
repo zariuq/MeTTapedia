@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
 
 /-! # Composed fresh-range entry and operator-cast controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

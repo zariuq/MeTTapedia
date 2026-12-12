@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.VectorTreePayloadMaps
+module
+
+public import Mettapedia.Logic.HOL.VectorTreePayloadMaps
 
 /-!
 # Guarded recovery for the complete solved/branch payload programs
@@ -8,6 +10,9 @@ row keeps its supplied two-field condition. Recovery is derived field by
 field and then lifted through the existing constructor-data guard; no
 inverse on arbitrary payload functions is an input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

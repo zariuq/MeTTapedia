@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.UniversalHyperprior.DyadicRealization
-import Mathlib.Algebra.Field.ZMod
+module
+
+public import Mettapedia.UniversalAI.UniversalHyperprior.DyadicRealization
+public import Mathlib.Algebra.Field.ZMod
 
 /-!
 # Accuracy-sensitive dyadic convergence and an impossible posterior interface
@@ -23,6 +25,8 @@ or correctness theorem for posterior means or log marginal likelihoods.
 Only the completed realization layer and Mathlib are imported.  The unfinished
 posterior arithmetic and approximation-bound modules are not used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.UniversalAI.UniversalHyperprior.Dyadic.ApproximationControls

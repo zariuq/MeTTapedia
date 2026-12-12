@@ -1,7 +1,9 @@
-import Mettapedia.Machines.RevisionedOccurrenceStore
-import Mettapedia.Cybernetics.ObservedVariety
-import Mettapedia.CognitiveArchitecture.Agent.MultiAgentFusionNoGo
-import Mettapedia.GSLT.Dynamics.ContextualWorldMerge
+module
+
+public import Mettapedia.Machines.RevisionedOccurrenceStore
+public import Mettapedia.Cybernetics.ObservedVariety
+public import Mettapedia.CognitiveArchitecture.Agent.MultiAgentFusionNoGo
+public import Mettapedia.GSLT.Dynamics.ContextualWorldMerge
 
 /-!
 # Occurrence-preserving revision lineage
@@ -15,6 +17,8 @@ Fork and merge introduce fresh descendants.  They do not identify parents,
 children, or equal payloads.  Comparison is observer-indexed and therefore
 does not recover occurrence identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

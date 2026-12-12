@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.SemiringFactStores
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactStores
 
 /-! # Semi-naive rounds for semiring-annotated positive facts
 An increment is a contribution of new derivations, not a newly occupied
@@ -6,6 +8,9 @@ key and not subtraction in the semiring. Each product is charged to
 the first premise occurrence using its increment. Earlier premises use
 the previous stage, later ones may use the whole current stage.
 Nullary firings and seeds belong to the initial round only. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Causality.ResourceInteraction.Deltas
 

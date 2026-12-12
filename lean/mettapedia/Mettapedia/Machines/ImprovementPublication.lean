@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ImprovementInformation
-import Mettapedia.Machines.RevisionedOccurrenceStore
+module
+
+public import Mettapedia.Machines.ImprovementInformation
+public import Mettapedia.Machines.RevisionedOccurrenceStore
 
 /-!
 # Keyed publication with revision-scoped references
@@ -13,6 +15,8 @@ This is a logical publication and lifetime model. Generations are unbounded
 naturals. Native allocation, reclamation, counter wraparound and concurrent
 linearization are not supplied by the payload refinement theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

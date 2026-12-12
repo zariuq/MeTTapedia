@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerInductionControls
-import Mettapedia.Tools.StageData
+module
+
+public import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerInductionControls
+public import Mettapedia.Tools.StageData
 
 /-!
 # Original admitted Vector child-premise construction
@@ -10,6 +12,9 @@ position. Its strengthened child condition and Peano facts remain explicit
 premises. Lookup, child membership and the non-bottom motive are retained
 under one slot witness, with an open child-array variable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

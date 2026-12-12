@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeightedOverlap
+module
+
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeightedOverlap
 
 /-!
 # Weighted Overlap Regression Fixtures
@@ -8,6 +10,8 @@ Concrete positive/negative fixtures for provenance-overlap behavior:
 * positive: disjoint sources recover additive revision via fallback,
 * negative: overlapping sources reject merge and fallback to left state.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeightedOverlapRegression
 

@@ -1,5 +1,11 @@
-import Mettapedia.Languages.Megalodon.ComparisonRecording
-import Mettapedia.GSLT.Compilation.ProgramTextFirstHalt
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonRecording
+public import Mettapedia.GSLT.Compilation.ProgramTextFirstHalt
+import all Init.Data.ToString.Basic
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-! # Recording preserves the first verdict and its native-model work
 

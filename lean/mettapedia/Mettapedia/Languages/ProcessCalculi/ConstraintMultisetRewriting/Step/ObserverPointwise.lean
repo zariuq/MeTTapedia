@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloControls
 
 /-!
 # Solution-indexed transport: the obstruction
@@ -21,6 +23,8 @@ solution, taking `4` is admitted and keeps the second, and together they keep th
 original firing keeps. A solution-indexed transport must therefore move a firing to a family of
 firings indexed by a cover of the solutions, not to one firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

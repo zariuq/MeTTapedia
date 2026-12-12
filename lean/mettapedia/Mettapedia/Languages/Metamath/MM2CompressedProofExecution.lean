@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Metamath.MM2DataEncoding
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
+module
+
+public import Mettapedia.Languages.Metamath.MM2DataEncoding
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
+import all Mettapedia.Languages.Metamath.MM2DataEncoding
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
 
 /-!
 # Incremental compressed Metamath proof execution in MM2
@@ -18,6 +23,9 @@ before resuming compact scanning.  Continuous composition with that normal
 machine, strict faults for every hostile byte/reference shape, and
 source-theorem reflection remain open obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -365,16 +373,16 @@ def compressedPrefixByteRows : List Atom :=
   (List.range 5).map fun offset =>
     compressedPrefixByteRow (85 + offset) (offset + 1)
 
-private def compressedBetweenPhase : Atom :=
+def compressedBetweenPhase : Atom :=
   .symbol "mm-compressed-between-steps"
 
-private def compressedOpenPhase : Atom :=
+def compressedOpenPhase : Atom :=
   .symbol "mm-compressed-open-index"
 
-private def compressedJustCompletedPhase : Atom :=
+def compressedJustCompletedPhase : Atom :=
   .symbol "mm-compressed-just-completed-step"
 
-private def compressedFinalPhaseRows : List Atom :=
+def compressedFinalPhaseRows : List Atom :=
   [.expression
       [.symbol "mm-compressed-final-phase", compressedBetweenPhase],
    .expression
@@ -382,7 +390,7 @@ private def compressedFinalPhaseRows : List Atom :=
 
 /-! ## Canonical surface helpers -/
 
-private def sinkSurface : Sink → Atom
+def sinkSurface : Sink → Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom =>
@@ -390,13 +398,13 @@ private def sinkSurface : Sink → Atom
   | .tail count atom =>
       .expression [.symbol "tail", natAtom count, atom]
 
-private def outputSurface (sinks : List Sink) : Atom :=
+def outputSurface (sinks : List Sink) : Atom :=
   .expression (.symbol "O" :: sinks.map sinkSurface)
 
-private def inputSurface (patterns : List Atom) : Atom :=
+def inputSurface (patterns : List Atom) : Atom :=
   .expression (.symbol "," :: patterns)
 
-private def compressedOwnedRuleTemplate (kind variableName : String) : Atom :=
+def compressedOwnedRuleTemplate (kind variableName : String) : Atom :=
   .expression
     [.symbol "mm-compressed-owned-runtime-rule", .symbol kind,
       .var variableName]
@@ -404,19 +412,19 @@ private def compressedOwnedRuleTemplate (kind variableName : String) : Atom :=
 def compressedOwnedRuntimeRuleRow (kind : String) (rule : Atom) : Atom :=
   .expression [.symbol "mm-compressed-owned-runtime-rule", .symbol kind, rule]
 
-private def compressedPrefixRuleCaptureTemplate : Atom :=
+def compressedPrefixRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "prefix" "compressed-prefix-rule"
 
-private def compressedTerminalRuleCaptureTemplate : Atom :=
+def compressedTerminalRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "terminal" "compressed-terminal-rule"
 
-private def compressedProofRuleCaptureTemplate : Atom :=
+def compressedProofRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "proof" "compressed-proof-rule"
 
-private def compressedSaveRuleCaptureTemplate : Atom :=
+def compressedSaveRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "save" "compressed-save-rule"
 
-private def compressedAssertionLaunchRuleCaptureTemplate : Atom :=
+def compressedAssertionLaunchRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "assertion-launch" "compressed-assertion-launch-rule"
 
 /-- Verifier-owned opaque assertion rejoin continuation.  Target-level
@@ -425,114 +433,114 @@ boundary; compact source data never constructs the executable rule value. -/
 def compressedAssertionRejoinRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "assertion-rejoin" "compressed-assertion-rejoin-rule"
 
-private def compressedAssertionResumeRuleCaptureTemplate : Atom :=
+def compressedAssertionResumeRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "assertion-resume" "compressed-assertion-resume-rule"
 
-private def compressedHeapLookupAdvanceRuleCaptureTemplate : Atom :=
+def compressedHeapLookupAdvanceRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "lookup-advance" "compressed-lookup-advance-rule"
 
-private def compressedHeapLookupFaultRuleCaptureTemplate : Atom :=
+def compressedHeapLookupFaultRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "lookup-fault" "compressed-lookup-fault-rule"
 
-private def compressedWordAdvanceRuleCaptureTemplate : Atom :=
+def compressedWordAdvanceRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "word-advance" "compressed-word-advance-rule"
 
-private def compressedAcceptRuleCaptureTemplate : Atom :=
+def compressedAcceptRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "accept" "compressed-accept-rule"
 
-private def compressedIncompleteRuleCaptureTemplate : Atom :=
+def compressedIncompleteRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "incomplete" "compressed-incomplete-rule"
 
-private def compressedInvalidByteRuleCaptureTemplate : Atom :=
+def compressedInvalidByteRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "invalid-byte" "compressed-invalid-byte-rule"
 
-private def compressedQuestionRuleCaptureTemplate : Atom :=
+def compressedQuestionRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "question" "compressed-question-rule"
 
-private def compressedQuestionOpenFaultRuleCaptureTemplate : Atom :=
+def compressedQuestionOpenFaultRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "question-open-fault"
     "compressed-question-open-fault-rule"
 
-private def compressedSaveFaultRuleCaptureTemplate : Atom :=
+def compressedSaveFaultRuleCaptureTemplate : Atom :=
   compressedOwnedRuleTemplate "save-fault" "compressed-save-fault-rule"
 
 /-! ## Incremental scanner and compact proof machine -/
 
-private def compressedStartLocation : Atom :=
+def compressedStartLocation : Atom :=
   .expression [.symbol "05", .symbol "mm-compressed-start"]
 
-private def compressedPrefixLocation : Atom :=
+def compressedPrefixLocation : Atom :=
   .expression [.symbol "06", .symbol "mm-compressed-prefix"]
 
-private def compressedTerminalLocation : Atom :=
+def compressedTerminalLocation : Atom :=
   .expression [.symbol "07", .symbol "mm-compressed-terminal"]
 
-private def compressedInvalidByteLocation : Atom :=
+def compressedInvalidByteLocation : Atom :=
   .expression [.symbol "07", .symbol "mm-compressed-invalid-byte"]
 
-private def compressedQuestionOpenFaultLocation : Atom :=
+def compressedQuestionOpenFaultLocation : Atom :=
   .expression [.symbol "07", .symbol "mm-compressed-question-open-fault"]
 
-private def compressedQuestionLocation : Atom :=
+def compressedQuestionLocation : Atom :=
   .expression [.symbol "07", .symbol "mm-compressed-question-step"]
 
-private def compressedProofStepLocation : Atom :=
+def compressedProofStepLocation : Atom :=
   .expression [.symbol "08", .symbol "mm-compressed-proof-step"]
 
-private def compressedSaveLocation : Atom :=
+def compressedSaveLocation : Atom :=
   .expression [.symbol "09", .symbol "mm-compressed-save"]
 
-private def compressedSaveFaultLocation : Atom :=
+def compressedSaveFaultLocation : Atom :=
   .expression [.symbol "09", .symbol "mm-compressed-save-phase-fault"]
 
-private def compressedWordAdvanceLocation : Atom :=
+def compressedWordAdvanceLocation : Atom :=
   .expression [.symbol "10", .symbol "mm-compressed-word-advance"]
 
-private def compressedAcceptLocation : Atom :=
+def compressedAcceptLocation : Atom :=
   .expression [.symbol "11", .symbol "mm-compressed-accept"]
 
-private def compressedIncompleteLocation : Atom :=
+def compressedIncompleteLocation : Atom :=
   .expression [.symbol "11", .symbol "mm-compressed-incomplete"]
 
-private def compressedHeapLookupAdvanceLocation : Atom :=
+def compressedHeapLookupAdvanceLocation : Atom :=
   .expression [.symbol "09", .symbol "mm-compressed-heap-lookup-advance"]
 
-private def compressedHeapLookupFaultLocation : Atom :=
+def compressedHeapLookupFaultLocation : Atom :=
   .expression [.symbol "08", .symbol "mm-compressed-heap-lookup-fault"]
 
-private def compressedStartSelf : Atom :=
+def compressedStartSelf : Atom :=
   .expression
     [.symbol "exec", compressedStartLocation,
       .var "start-input", .var "start-output"]
 
-private def compressedInitialControlTemplate : Atom :=
+def compressedInitialControlTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-control", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "stack-position"]
 
-private def compressedBodyWordTemplate : Atom :=
+def compressedBodyWordTemplate : Atom :=
   .expression
     [.symbol "mm-row", stringAtom "compressed-body-word",
       .var "proof-owner", .var "word-position", .var "word"]
 
-private def compressedMachineTemplate : Atom :=
+def compressedMachineTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-machine", .var "scope-owner",
       .var "proof-owner", .var "heap-next", .var "node-next",
       .var "stack-position"]
 
-private def compressedInitialScanTemplate : Atom :=
+def compressedInitialScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "word",
       compressedBetweenPhase, listAtom natAtom []]
 
-private def compressedStartPatterns : List Atom :=
+def compressedStartPatterns : List Atom :=
   [compressedStartSelf, compressedInitialControlTemplate,
    compressedBodyWordTemplate,
    compressedMachineTemplate]
 
-private def compressedStartSinks : List Sink :=
+def compressedStartSinks : List Sink :=
   [.remove compressedInitialControlTemplate,
    .add compressedInitialScanTemplate]
 
@@ -557,7 +565,7 @@ theorem extract_compressedStartRule_exact :
       some compressedStartDirective := by
   rfl
 
-private def compressedByteScanTemplate : Atom :=
+def compressedByteScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position",
@@ -565,12 +573,12 @@ private def compressedByteScanTemplate : Atom :=
         [.symbol consTag, .var "compressed-byte", .var "remaining-bytes"],
       .var "compressed-phase", .var "reverse-prefix"]
 
-private def compressedPrefixClassTemplate : Atom :=
+def compressedPrefixClassTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-prefix-byte", .var "compressed-byte",
       .var "prefix-digit"]
 
-private def compressedPrefixNextScanTemplate : Atom :=
+def compressedPrefixNextScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
@@ -578,16 +586,16 @@ private def compressedPrefixNextScanTemplate : Atom :=
       .expression
         [.symbol consTag, .var "prefix-digit", .var "reverse-prefix"]]
 
-private def compressedPrefixSelf : Atom :=
+def compressedPrefixSelf : Atom :=
   .expression
     [.symbol "exec", compressedPrefixLocation,
       .var "prefix-input", .var "prefix-output"]
 
-private def compressedPrefixPatterns : List Atom :=
+def compressedPrefixPatterns : List Atom :=
   [compressedPrefixSelf, compressedByteScanTemplate,
    compressedPrefixClassTemplate]
 
-private def compressedPrefixSinks : List Sink :=
+def compressedPrefixSinks : List Sink :=
   [.add compressedPrefixSelf,
    .remove compressedByteScanTemplate,
    .add compressedPrefixNextScanTemplate]
@@ -613,27 +621,27 @@ theorem extract_compressedPrefixRule_exact :
       some compressedPrefixDirective := by
   rfl
 
-private def compressedInvalidByteClassTemplate : Atom :=
+def compressedInvalidByteClassTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-invalid-byte", .var "compressed-byte"]
 
-private def compressedInvalidByteFaultTemplate : Atom :=
+def compressedInvalidByteFaultTemplate : Atom :=
   .expression
     [.symbol "mm-proof-fault", .var "scope-owner", .var "proof-owner",
       .var "word-position", .symbol "compressed-invalid-byte",
       .var "compressed-byte", .var "compressed-phase",
       .var "reverse-prefix"]
 
-private def compressedInvalidByteSelf : Atom :=
+def compressedInvalidByteSelf : Atom :=
   .expression
     [.symbol "exec", compressedInvalidByteLocation,
       .var "invalid-byte-input", .var "invalid-byte-output"]
 
-private def compressedInvalidBytePatterns : List Atom :=
+def compressedInvalidBytePatterns : List Atom :=
   [compressedInvalidByteSelf, compressedByteScanTemplate,
    compressedInvalidByteClassTemplate]
 
-private def compressedInvalidByteSinks : List Sink :=
+def compressedInvalidByteSinks : List Sink :=
   [.remove compressedByteScanTemplate,
    .add compressedInvalidByteFaultTemplate]
 
@@ -658,12 +666,12 @@ theorem extract_compressedInvalidByteRule_exact :
       some compressedInvalidByteDirective := by
   rfl
 
-private def compressedTerminalClassTemplate : Atom :=
+def compressedTerminalClassTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-terminal-byte", .var "compressed-byte",
       .var "terminal-digit"]
 
-private def compressedStepPendingTemplate : Atom :=
+def compressedStepPendingTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-step-pending", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
@@ -675,14 +683,14 @@ private def compressedStepPendingTemplate : Atom :=
 cursor advances only through verifier-visible successor rows.  The current
 heap frontier in `mm-compressed-machine` is therefore an explicit failure
 boundary rather than an absence test. -/
-private def compressedHeapLookupTemplate : Atom :=
+def compressedHeapLookupTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-heap-lookup", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
       .var "compressed-index",
       .var "heap-lookup-cursor"]
 
-private def compressedHeapLookupInitialTemplate : Atom :=
+def compressedHeapLookupInitialTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-heap-lookup", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
@@ -691,19 +699,19 @@ private def compressedHeapLookupInitialTemplate : Atom :=
           .var "terminal-digit"],
       compressedIndexCodeAtom [] 0]
 
-private def compressedHeapLookupExactTemplate : Atom :=
+def compressedHeapLookupExactTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-heap-lookup", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
       .var "compressed-index", .var "compressed-index"]
 
-private def compressedHeapLookupSuccessorTemplate : Atom :=
+def compressedHeapLookupSuccessorTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-index-successor",
       .expression [.symbol "mm-compressed-heap-owner", .var "proof-owner"],
       .var "heap-lookup-cursor", .var "next-heap-lookup-cursor"]
 
-private def compressedHeapLookupNextTemplate : Atom :=
+def compressedHeapLookupNextTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-heap-lookup", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
@@ -716,38 +724,38 @@ Compact stack indices remain compact atoms; the normal machine treats those
 indices parametrically and returns its result through an exact continuation.
 -/
 
-private def compressedAssertionLaunchLocation : Atom :=
+def compressedAssertionLaunchLocation : Atom :=
   .expression [.symbol "08", .symbol "mm-compressed-proof-step-assertion"]
 
-private def compressedAssertionRejoinLocation : Atom :=
+def compressedAssertionRejoinLocation : Atom :=
   .expression [.symbol "32", .symbol "mm-compressed-assertion-rejoin"]
 
-private def compressedAssertionResumeLocation : Atom :=
+def compressedAssertionResumeLocation : Atom :=
   .expression [.symbol "34", .symbol "mm-compressed-assertion-resume"]
 
-private def compressedHeapAssertionTemplate : Atom :=
+def compressedHeapAssertionTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-heap-assertion", .var "proof-owner",
       .var "compressed-index", .var "assertion-position",
       .var "assertion-label"]
 
-private def compressedAssertionHeaderTemplate : Atom :=
+def compressedAssertionHeaderTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-header", .var "scope-owner",
       .var "assertion-position", .var "assertion-label",
       .var "assertion-hypothesis-count"]
 
-private def compressedAssertionPCTemplate : Atom :=
+def compressedAssertionPCTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-assertion-pc", .var "word-position",
       .var "remaining-bytes", .var "compressed-index"]
 
-private def compressedAssertionNextPCTemplate : Atom :=
+def compressedAssertionNextPCTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-assertion-done",
       compressedAssertionPCTemplate]
 
-private def compressedAssertionNormalControlTemplate : Atom :=
+def compressedAssertionNormalControlTemplate : Atom :=
   .expression
     [.symbol "mm-normal-control", .var "scope-owner", .var "proof-owner",
       compressedAssertionPCTemplate, .var "stack-position"]
@@ -760,71 +768,71 @@ def compressedAssertionNormalReloadRequest : Atom :=
   .expression [.symbol "mm-reload-compressed-normal-dispatch",
     .var "proof-owner"]
 
-private def compressedAssertionNormalLabelRowTemplate : Atom :=
+def compressedAssertionNormalLabelRowTemplate : Atom :=
   .expression
     [.symbol "mm-linked-row", stringAtom "normal-proof-label",
       .var "proof-owner", compressedAssertionPCTemplate,
       compressedAssertionNextPCTemplate, .var "assertion-label"]
 
-private def compressedAssertionContextTemplate : Atom :=
+def compressedAssertionContextTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-assertion-context", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
       compressedAssertionPCTemplate, compressedAssertionNextPCTemplate,
       .var "assertion-label", .var "heap-next", .var "node-next"]
 
-private def compressedAssertionResumeTemplate : Atom :=
+def compressedAssertionResumeTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-assertion-resume", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes"]
 
-private def compressedAssertionReturnedControlTemplate : Atom :=
+def compressedAssertionReturnedControlTemplate : Atom :=
   .expression
     [.symbol "mm-normal-control", .var "scope-owner", .var "proof-owner",
       compressedAssertionNextPCTemplate, .var "next-stack-position"]
 
-private def compressedAssertionOccurrenceTemplate : Atom :=
+def compressedAssertionOccurrenceTemplate : Atom :=
   compressedAssertionOccurrenceSurface compressedAssertionPCTemplate
     (.var "assertion-label")
 
-private def compressedAssertionReturnedStackTemplate : Atom :=
+def compressedAssertionReturnedStackTemplate : Atom :=
   .expression
     [.symbol "mm-stack-cell", .var "proof-owner", .var "stack-base",
       .var "result-formula", compressedAssertionOccurrenceTemplate]
 
-private def compressedAssertionNormalStackSuccessorTemplate : Atom :=
+def compressedAssertionNormalStackSuccessorTemplate : Atom :=
   .expression
     [.symbol "mm-index-successor", .var "proof-owner", .var "stack-base",
       .var "next-stack-position"]
 
-private def compressedNodeSuccessorTemplate : Atom :=
+def compressedNodeSuccessorTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-index-successor",
       .expression [.symbol "mm-compressed-node-owner", .var "proof-owner"],
       .var "node-next", .var "next-node"]
 
-private def compressedAssertionResultNodeTemplate : Atom :=
+def compressedAssertionResultNodeTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-node", .var "proof-owner", .var "node-next",
       .var "result-formula", compressedAssertionOccurrenceTemplate]
 
-private def compressedAssertionResultStackTemplate : Atom :=
+def compressedAssertionResultStackTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-stack-cell", .var "proof-owner",
       .var "stack-base", .var "node-next"]
 
-private def compressedAssertionReturnedMachineTemplate : Atom :=
+def compressedAssertionReturnedMachineTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-machine", .var "scope-owner",
       .var "proof-owner", .var "heap-next", .var "next-node",
       .var "next-stack-position"]
 
-private def compressedAssertionRejoinSelf : Atom :=
+def compressedAssertionRejoinSelf : Atom :=
   .expression
     [.symbol "exec", compressedAssertionRejoinLocation,
       .var "assertion-rejoin-input", .var "assertion-rejoin-output"]
 
-private def compressedAssertionRejoinPatterns : List Atom :=
+def compressedAssertionRejoinPatterns : List Atom :=
   [compressedAssertionRejoinSelf, compressedAssertionContextTemplate,
    compressedAssertionReturnedControlTemplate,
    compressedAssertionReturnedStackTemplate,
@@ -833,7 +841,7 @@ private def compressedAssertionRejoinPatterns : List Atom :=
    compressedAssertionNormalLabelRowTemplate,
    compressedAssertionResumeRuleCaptureTemplate]
 
-private def compressedAssertionRejoinSinks : List Sink :=
+def compressedAssertionRejoinSinks : List Sink :=
   [.remove compressedAssertionContextTemplate,
    .remove compressedAssertionReturnedControlTemplate,
    .remove compressedAssertionNormalLabelRowTemplate,
@@ -909,19 +917,19 @@ theorem compressedAssertionRejoin_preserves_normal_stack_row
   · exact Or.inl ⟨_, rfl⟩
   · exact Or.inl ⟨_, rfl⟩
 
-private def compressedAssertionLaunchSelf : Atom :=
+def compressedAssertionLaunchSelf : Atom :=
   .expression
     [.symbol "exec", compressedAssertionLaunchLocation,
       .var "assertion-launch-input", .var "assertion-launch-output"]
 
-private def compressedAssertionLaunchPatterns : List Atom :=
+def compressedAssertionLaunchPatterns : List Atom :=
   [compressedAssertionLaunchSelf, compressedStepPendingTemplate,
    compressedHeapLookupExactTemplate,
    compressedHeapAssertionTemplate, compressedMachineTemplate,
    compressedAssertionHeaderTemplate,
    compressedAssertionRejoinRuleCaptureTemplate]
 
-private def compressedAssertionLaunchSinks : List Sink :=
+def compressedAssertionLaunchSinks : List Sink :=
   [.remove compressedStepPendingTemplate,
    .remove compressedHeapLookupExactTemplate,
    .remove compressedMachineTemplate,
@@ -952,19 +960,19 @@ theorem extract_compressedAssertionLaunchRule_exact :
       some compressedAssertionLaunchDirective := by
   rfl
 
-private def compressedTerminalSelf : Atom :=
+def compressedTerminalSelf : Atom :=
   .expression
     [.symbol "exec", compressedTerminalLocation,
       .var "terminal-input", .var "terminal-output"]
 
-private def compressedTerminalPatterns : List Atom :=
+def compressedTerminalPatterns : List Atom :=
   [compressedTerminalSelf, compressedByteScanTemplate,
    compressedTerminalClassTemplate, compressedProofRuleCaptureTemplate,
    compressedAssertionLaunchRuleCaptureTemplate,
    compressedHeapLookupFaultRuleCaptureTemplate,
    compressedHeapLookupAdvanceRuleCaptureTemplate]
 
-private def compressedTerminalSinks : List Sink :=
+def compressedTerminalSinks : List Sink :=
   [.remove compressedByteScanTemplate,
    .add (.var "compressed-proof-rule"),
    .add (.var "compressed-assertion-launch-rule"),
@@ -994,29 +1002,29 @@ theorem extract_compressedTerminalRule_exact :
       some compressedTerminalDirective := by
   rfl
 
-private def compressedHeapProofTemplate : Atom :=
+def compressedHeapProofTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-heap-proof", .var "proof-owner",
       .var "compressed-index", .var "node-id"]
 
-private def compressedNodeTemplate : Atom :=
+def compressedNodeTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-node", .var "proof-owner", .var "node-id",
       .var "node-formula", .var "node-occurrence"]
 
-private def compressedStackSuccessorTemplate : Atom :=
+def compressedStackSuccessorTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-index-successor",
       .expression [.symbol "mm-compressed-stack-owner", .var "proof-owner"],
       .var "stack-position", .var "next-stack-position"]
 
-private def compressedNextMachineTemplate : Atom :=
+def compressedNextMachineTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-machine", .var "scope-owner",
       .var "proof-owner", .var "heap-next", .var "node-next",
       .var "next-stack-position"]
 
-private def compressedStackCellTemplate : Atom :=
+def compressedStackCellTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-stack-cell", .var "proof-owner",
       .var "stack-position", .var "node-id"]
@@ -1024,23 +1032,23 @@ private def compressedStackCellTemplate : Atom :=
 /-- The normal assertion machine reads the same live proof occurrence through
 its generic stack interface.  The compact node record remains authoritative;
 this row is a representation view, not a second proof result. -/
-private def compressedNormalStackCellTemplate : Atom :=
+def compressedNormalStackCellTemplate : Atom :=
   .expression
     [.symbol "mm-stack-cell", .var "proof-owner",
       .var "stack-position", .var "node-formula", .var "node-occurrence"]
 
-private def compressedResumedScanTemplate : Atom :=
+def compressedResumedScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
       compressedJustCompletedPhase, listAtom natAtom []]
 
-private def compressedProofStepSelf : Atom :=
+def compressedProofStepSelf : Atom :=
   .expression
     [.symbol "exec", compressedProofStepLocation,
       .var "proof-step-input", .var "proof-step-output"]
 
-private def compressedProofStepPatterns : List Atom :=
+def compressedProofStepPatterns : List Atom :=
   [compressedProofStepSelf, compressedStepPendingTemplate,
    compressedHeapLookupExactTemplate,
    compressedHeapProofTemplate,
@@ -1051,7 +1059,7 @@ private def compressedProofStepPatterns : List Atom :=
    compressedQuestionRuleCaptureTemplate,
    compressedQuestionOpenFaultRuleCaptureTemplate]
 
-private def compressedProofStepSinks : List Sink :=
+def compressedProofStepSinks : List Sink :=
   [.add compressedProofStepSelf,
    .add (.var "compressed-prefix-rule"),
    .add (.var "compressed-terminal-rule"),
@@ -1098,28 +1106,28 @@ theorem compressedProofStepRule_exec_shape :
 
 /-! ## Total compact heap lookup on the generated frontier -/
 
-private def compressedHeapLookupAtEndTemplate : Atom :=
+def compressedHeapLookupAtEndTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-heap-lookup", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
       .var "compressed-index", .var "heap-next"]
 
-private def compressedHeapLookupFaultTemplate : Atom :=
+def compressedHeapLookupFaultTemplate : Atom :=
   .expression
     [.symbol "mm-proof-fault", .var "scope-owner", .var "proof-owner",
       .var "word-position", .symbol "compressed-missing-heap-reference",
       .symbol "compressed-heap", .var "compressed-index", .var "heap-next"]
 
-private def compressedHeapLookupFaultSelf : Atom :=
+def compressedHeapLookupFaultSelf : Atom :=
   .expression
     [.symbol "exec", compressedHeapLookupFaultLocation,
       .var "heap-lookup-fault-input", .var "heap-lookup-fault-output"]
 
-private def compressedHeapLookupFaultPatterns : List Atom :=
+def compressedHeapLookupFaultPatterns : List Atom :=
   [compressedHeapLookupFaultSelf, compressedStepPendingTemplate,
    compressedHeapLookupAtEndTemplate, compressedMachineTemplate]
 
-private def compressedHeapLookupFaultSinks : List Sink :=
+def compressedHeapLookupFaultSinks : List Sink :=
   [.remove compressedStepPendingTemplate,
    .remove compressedHeapLookupAtEndTemplate,
    .remove compressedMachineTemplate,
@@ -1156,17 +1164,17 @@ theorem compressedHeapLookupFaultRule_exec_shape :
            input, output] := by
   exact ⟨_, _, rfl⟩
 
-private def compressedHeapLookupProofHandlerTemplate : Atom :=
+def compressedHeapLookupProofHandlerTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-owned-lookup-handler", .symbol "proof",
       .var "compressed-proof-handler"]
 
-private def compressedHeapLookupAssertionHandlerTemplate : Atom :=
+def compressedHeapLookupAssertionHandlerTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-owned-lookup-handler", .symbol "assertion",
       .var "compressed-assertion-handler"]
 
-private def compressedHeapLookupFaultHandlerTemplate : Atom :=
+def compressedHeapLookupFaultHandlerTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-owned-lookup-handler", .symbol "fault",
       .var "compressed-lookup-fault-handler"]
@@ -1184,12 +1192,12 @@ def compressedHeapLookupReloadRows : List Atom :=
       [.symbol "mm-compressed-owned-lookup-handler", .symbol "fault",
         compressedHeapLookupFaultRule]]
 
-private def compressedHeapLookupAdvanceSelf : Atom :=
+def compressedHeapLookupAdvanceSelf : Atom :=
   .expression
     [.symbol "exec", compressedHeapLookupAdvanceLocation,
       .var "heap-lookup-advance-input", .var "heap-lookup-advance-output"]
 
-private def compressedHeapLookupAdvancePatterns : List Atom :=
+def compressedHeapLookupAdvancePatterns : List Atom :=
   [compressedHeapLookupAdvanceSelf, compressedHeapLookupTemplate,
    compressedHeapLookupSuccessorTemplate,
    compressedHeapLookupProofHandlerTemplate,
@@ -1199,7 +1207,7 @@ private def compressedHeapLookupAdvancePatterns : List Atom :=
 /-- Advancing the cursor reinstalls every lookup consumer that may have been
 tried and removed at the previous cursor.  No proof rule is generated from
 the source data; these are the fixed verifier-owned handlers. -/
-private def compressedHeapLookupAdvanceSinks : List Sink :=
+def compressedHeapLookupAdvanceSinks : List Sink :=
   [.add compressedHeapLookupAdvanceSelf,
    .add (.var "compressed-lookup-fault-handler"),
    .add (.var "compressed-proof-handler"),
@@ -1238,58 +1246,58 @@ theorem compressedHeapLookupAdvanceRule_exec_shape :
            input, output] := by
   exact ⟨_, _, rfl⟩
 
-private def compressedSaveScanTemplate : Atom :=
+def compressedSaveScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position",
       .expression [.symbol consTag, natAtom 90, .var "remaining-bytes"],
       compressedJustCompletedPhase, listAtom natAtom []]
 
-private def compressedStackTopSuccessorTemplate : Atom :=
+def compressedStackTopSuccessorTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-index-successor",
       .expression [.symbol "mm-compressed-stack-owner", .var "proof-owner"],
       .var "stack-top", .var "stack-position"]
 
-private def compressedStackTopCellTemplate : Atom :=
+def compressedStackTopCellTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-stack-cell", .var "proof-owner",
       .var "stack-top", .var "node-id"]
 
-private def compressedHeapSuccessorTemplate : Atom :=
+def compressedHeapSuccessorTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-index-successor",
       .expression [.symbol "mm-compressed-heap-owner", .var "proof-owner"],
       .var "heap-next", .var "next-heap-position"]
 
-private def compressedSavedHeapTemplate : Atom :=
+def compressedSavedHeapTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-heap-proof", .var "proof-owner",
       .var "heap-next", .var "node-id"]
 
-private def compressedSaveReceiptTemplate : Atom :=
+def compressedSaveReceiptTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-save-receipt", .var "proof-owner",
       .var "heap-next", .var "node-id", .var "node-occurrence"]
 
-private def compressedAfterSaveMachineTemplate : Atom :=
+def compressedAfterSaveMachineTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-machine", .var "scope-owner",
       .var "proof-owner", .var "next-heap-position",
       .var "node-next", .var "stack-position"]
 
-private def compressedAfterSaveScanTemplate : Atom :=
+def compressedAfterSaveScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
       compressedBetweenPhase, listAtom natAtom []]
 
-private def compressedSaveSelf : Atom :=
+def compressedSaveSelf : Atom :=
   .expression
     [.symbol "exec", compressedSaveLocation,
       .var "save-input", .var "save-output"]
 
-private def compressedSavePatterns : List Atom :=
+def compressedSavePatterns : List Atom :=
   [compressedSaveSelf, compressedSaveScanTemplate,
    compressedMachineTemplate,
    compressedStackTopSuccessorTemplate, compressedStackTopCellTemplate,
@@ -1301,7 +1309,7 @@ private def compressedSavePatterns : List Atom :=
    compressedQuestionRuleCaptureTemplate,
    compressedQuestionOpenFaultRuleCaptureTemplate]
 
-private def compressedSaveSinks : List Sink :=
+def compressedSaveSinks : List Sink :=
   [.add compressedSaveSelf,
    .add (.var "compressed-prefix-rule"),
    .add (.var "compressed-terminal-rule"),
@@ -1337,34 +1345,34 @@ theorem extract_compressedSaveRule_exact :
       some compressedSaveDirective := by
   rfl
 
-private def compressedSaveDisallowedPhaseTemplate : Atom :=
+def compressedSaveDisallowedPhaseTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-save-disallowed-phase",
       .var "compressed-phase"]
 
-private def compressedSaveFaultScanTemplate : Atom :=
+def compressedSaveFaultScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position",
       .expression [.symbol consTag, natAtom 90, .var "remaining-bytes"],
       .var "compressed-phase", .var "reverse-prefix"]
 
-private def compressedSaveFaultTemplate : Atom :=
+def compressedSaveFaultTemplate : Atom :=
   .expression
     [.symbol "mm-proof-fault", .var "scope-owner", .var "proof-owner",
       .var "word-position", .symbol "compressed-save-placement",
       natAtom 90, .var "compressed-phase", .var "reverse-prefix"]
 
-private def compressedSaveFaultSelf : Atom :=
+def compressedSaveFaultSelf : Atom :=
   .expression
     [.symbol "exec", compressedSaveFaultLocation,
       .var "save-fault-input", .var "save-fault-output"]
 
-private def compressedSaveFaultPatterns : List Atom :=
+def compressedSaveFaultPatterns : List Atom :=
   [compressedSaveFaultSelf, compressedSaveFaultScanTemplate,
    compressedSaveDisallowedPhaseTemplate]
 
-private def compressedSaveFaultSinks : List Sink :=
+def compressedSaveFaultSinks : List Sink :=
   [.remove compressedSaveFaultScanTemplate,
    .add compressedSaveFaultTemplate]
 
@@ -1389,34 +1397,34 @@ theorem extract_compressedSaveFaultRule_exact :
       some compressedSaveFaultDirective := by
   rfl
 
-private def compressedEmptyScanTemplate : Atom :=
+def compressedEmptyScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position", listAtom natAtom [],
       .var "compressed-phase", .var "reverse-prefix"]
 
-private def compressedWordSuccessorTemplate : Atom :=
+def compressedWordSuccessorTemplate : Atom :=
   .expression
     [.symbol "mm-index-successor", .var "proof-owner",
       .var "word-position", .var "next-word-position"]
 
-private def compressedNextBodyWordTemplate : Atom :=
+def compressedNextBodyWordTemplate : Atom :=
   .expression
     [.symbol "mm-row", stringAtom "compressed-body-word",
       .var "proof-owner", .var "next-word-position", .var "next-word"]
 
-private def compressedNextWordScanTemplate : Atom :=
+def compressedNextWordScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "next-word-position", .var "next-word",
       .var "compressed-phase", .var "reverse-prefix"]
 
-private def compressedWordAdvanceSelf : Atom :=
+def compressedWordAdvanceSelf : Atom :=
   .expression
     [.symbol "exec", compressedWordAdvanceLocation,
       .var "word-advance-input", .var "word-advance-output"]
 
-private def compressedWordAdvancePatterns : List Atom :=
+def compressedWordAdvancePatterns : List Atom :=
   [compressedWordAdvanceSelf, compressedEmptyScanTemplate,
    compressedWordSuccessorTemplate,
    compressedNextBodyWordTemplate, compressedPrefixRuleCaptureTemplate,
@@ -1427,7 +1435,7 @@ private def compressedWordAdvancePatterns : List Atom :=
    compressedQuestionOpenFaultRuleCaptureTemplate,
    compressedSaveFaultRuleCaptureTemplate]
 
-private def compressedWordAdvanceSinks : List Sink :=
+def compressedWordAdvanceSinks : List Sink :=
   [.add compressedWordAdvanceSelf,
    .add (.var "compressed-prefix-rule"),
    .add (.var "compressed-terminal-rule"),
@@ -1461,83 +1469,83 @@ theorem extract_compressedWordAdvanceRule_exact :
       some compressedWordAdvanceDirective := by
   rfl
 
-private def compressedFinalPhaseTemplate : Atom :=
+def compressedFinalPhaseTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-final-phase", .var "compressed-phase"]
 
-private def compressedProofEndTemplate : Atom :=
+def compressedProofEndTemplate : Atom :=
   .expression
     [.symbol "mm-proof-end", .var "proof-owner",
       .var "next-word-position"]
 
-private def compressedDescriptorTemplate : Atom :=
+def compressedDescriptorTemplate : Atom :=
   .expression
     [.symbol "mm-proof", .var "scope-owner", .var "proof-owner",
       .symbol "compressed", .var "theorem-label", .var "expected-formula"]
 
-private def compressedQuestionAllowedPhaseTemplate : Atom :=
+def compressedQuestionAllowedPhaseTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-question-allowed-phase",
       .var "compressed-phase"]
 
-private def compressedQuestionScanTemplate : Atom :=
+def compressedQuestionScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position",
       .expression [.symbol consTag, natAtom 63, .var "remaining-bytes"],
       .var "compressed-phase", listAtom natAtom []]
 
-private def compressedQuestionOpenScanTemplate : Atom :=
+def compressedQuestionOpenScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position",
       .expression [.symbol consTag, natAtom 63, .var "remaining-bytes"],
       compressedOpenPhase, .var "reverse-prefix"]
 
-private def compressedQuestionOccurrenceTemplate : Atom :=
+def compressedQuestionOccurrenceTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-question-occurrence", .var "proof-owner",
       .var "word-position", .var "remaining-bytes"]
 
-private def compressedQuestionNodeTemplate : Atom :=
+def compressedQuestionNodeTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-node", .var "proof-owner", .var "node-next",
       .var "expected-formula", compressedQuestionOccurrenceTemplate]
 
-private def compressedQuestionStackTemplate : Atom :=
+def compressedQuestionStackTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-stack-cell", .var "proof-owner",
       .var "stack-position", .var "node-next"]
 
-private def compressedQuestionNormalStackTemplate : Atom :=
+def compressedQuestionNormalStackTemplate : Atom :=
   .expression
     [.symbol "mm-stack-cell", .var "proof-owner", .var "stack-position",
       .var "expected-formula", compressedQuestionOccurrenceTemplate]
 
-private def compressedQuestionNextMachineTemplate : Atom :=
+def compressedQuestionNextMachineTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-machine", .var "scope-owner",
       .var "proof-owner", .var "heap-next", .var "next-node",
       .var "next-stack-position"]
 
-private def compressedQuestionResumedScanTemplate : Atom :=
+def compressedQuestionResumedScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
       compressedBetweenPhase, listAtom natAtom []]
 
-private def compressedQuestionIncompleteTemplate : Atom :=
+def compressedQuestionIncompleteTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-proof-incomplete", .var "scope-owner",
       .var "proof-owner", .var "word-position",
       compressedQuestionOccurrenceTemplate]
 
-private def compressedQuestionSelf : Atom :=
+def compressedQuestionSelf : Atom :=
   .expression
     [.symbol "exec", compressedQuestionLocation,
       .var "question-input", .var "question-output"]
 
-private def compressedQuestionPatterns : List Atom :=
+def compressedQuestionPatterns : List Atom :=
   [compressedQuestionSelf, compressedQuestionScanTemplate,
    compressedQuestionAllowedPhaseTemplate, compressedMachineTemplate,
    compressedNodeSuccessorTemplate, compressedStackSuccessorTemplate,
@@ -1546,7 +1554,7 @@ private def compressedQuestionPatterns : List Atom :=
    compressedInvalidByteRuleCaptureTemplate,
    compressedQuestionOpenFaultRuleCaptureTemplate]
 
-private def compressedQuestionSinks : List Sink :=
+def compressedQuestionSinks : List Sink :=
   [.add compressedQuestionSelf,
    .add (.var "compressed-prefix-rule"),
    .add (.var "compressed-terminal-rule"),
@@ -1582,21 +1590,21 @@ theorem extract_compressedQuestionRule_exact :
       some compressedQuestionDirective := by
   rfl
 
-private def compressedQuestionOpenFaultTemplate : Atom :=
+def compressedQuestionOpenFaultTemplate : Atom :=
   .expression
     [.symbol "mm-proof-fault", .var "scope-owner", .var "proof-owner",
       .var "word-position", .symbol "compressed-question-in-open-index",
       natAtom 63, compressedOpenPhase, .var "reverse-prefix"]
 
-private def compressedQuestionOpenFaultSelf : Atom :=
+def compressedQuestionOpenFaultSelf : Atom :=
   .expression
     [.symbol "exec", compressedQuestionOpenFaultLocation,
       .var "question-open-input", .var "question-open-output"]
 
-private def compressedQuestionOpenFaultPatterns : List Atom :=
+def compressedQuestionOpenFaultPatterns : List Atom :=
   [compressedQuestionOpenFaultSelf, compressedQuestionOpenScanTemplate]
 
-private def compressedQuestionOpenFaultSinks : List Sink :=
+def compressedQuestionOpenFaultSinks : List Sink :=
   [.remove compressedQuestionOpenScanTemplate,
    .add compressedQuestionOpenFaultTemplate]
 
@@ -1621,41 +1629,41 @@ theorem extract_compressedQuestionOpenFaultRule_exact :
       some compressedQuestionOpenFaultDirective := by
   rfl
 
-private def compressedTerminalMachineTemplate : Atom :=
+def compressedTerminalMachineTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-machine", .var "scope-owner",
       .var "proof-owner", .var "heap-next", .var "node-next",
       compressedIndexCodeAtom [] 1]
 
-private def compressedRootStackTemplate : Atom :=
+def compressedRootStackTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-stack-cell", .var "proof-owner",
       compressedIndexCodeAtom [] 0, .var "root-node"]
 
-private def compressedRootNodeTemplate : Atom :=
+def compressedRootNodeTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-node", .var "proof-owner", .var "root-node",
       .var "expected-formula", .var "root-occurrence"]
 
-private def compressedAcceptedTemplate : Atom :=
+def compressedAcceptedTemplate : Atom :=
   .expression
     [.symbol "mm-accepted", .var "scope-owner", .var "proof-owner",
       .var "theorem-label", .var "expected-formula",
       .var "root-occurrence"]
 
-private def compressedAcceptSelf : Atom :=
+def compressedAcceptSelf : Atom :=
   .expression
     [.symbol "exec", compressedAcceptLocation,
       .var "accept-input", .var "accept-output"]
 
-private def compressedAcceptPatterns : List Atom :=
+def compressedAcceptPatterns : List Atom :=
   [compressedAcceptSelf, compressedEmptyScanTemplate,
    compressedFinalPhaseTemplate,
    compressedWordSuccessorTemplate, compressedProofEndTemplate,
    compressedDescriptorTemplate, compressedTerminalMachineTemplate,
    compressedRootStackTemplate, compressedRootNodeTemplate]
 
-private def compressedAcceptSinks : List Sink :=
+def compressedAcceptSinks : List Sink :=
   [.remove compressedEmptyScanTemplate,
    .add compressedAcceptedTemplate]
 
@@ -1680,30 +1688,30 @@ theorem extract_compressedAcceptRule_exact :
       some compressedAcceptDirective := by
   rfl
 
-private def compressedOpenEndScanTemplate : Atom :=
+def compressedOpenEndScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position", listAtom natAtom [],
       compressedOpenPhase, .var "reverse-prefix"]
 
-private def compressedIncompleteFaultTemplate : Atom :=
+def compressedIncompleteFaultTemplate : Atom :=
   .expression
     [.symbol "mm-proof-fault", .var "scope-owner", .var "proof-owner",
       .var "word-position", .symbol "compressed-incomplete-index",
       .symbol "compressed-proof", .var "reverse-prefix",
       .symbol "end-of-proof"]
 
-private def compressedIncompleteSelf : Atom :=
+def compressedIncompleteSelf : Atom :=
   .expression
     [.symbol "exec", compressedIncompleteLocation,
       .var "incomplete-input", .var "incomplete-output"]
 
-private def compressedIncompletePatterns : List Atom :=
+def compressedIncompletePatterns : List Atom :=
   [compressedIncompleteSelf, compressedOpenEndScanTemplate,
    compressedWordSuccessorTemplate,
    compressedProofEndTemplate]
 
-private def compressedIncompleteSinks : List Sink :=
+def compressedIncompleteSinks : List Sink :=
   [.remove compressedOpenEndScanTemplate,
    .add compressedIncompleteFaultTemplate]
 
@@ -1728,18 +1736,18 @@ theorem extract_compressedIncompleteRule_exact :
       some compressedIncompleteDirective := by
   rfl
 
-private def compressedAssertionResumeSelf : Atom :=
+def compressedAssertionResumeSelf : Atom :=
   .expression
     [.symbol "exec", compressedAssertionResumeLocation,
       .var "assertion-resume-input", .var "assertion-resume-output"]
 
-private def compressedAssertionResumedScanTemplate : Atom :=
+def compressedAssertionResumedScanTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
       compressedJustCompletedPhase, listAtom natAtom []]
 
-private def compressedAssertionResumePatterns : List Atom :=
+def compressedAssertionResumePatterns : List Atom :=
   [compressedAssertionResumeSelf, compressedAssertionResumeTemplate,
    compressedPrefixRuleCaptureTemplate,
    compressedTerminalRuleCaptureTemplate,
@@ -1754,7 +1762,7 @@ private def compressedAssertionResumePatterns : List Atom :=
    compressedQuestionOpenFaultRuleCaptureTemplate,
    compressedSaveFaultRuleCaptureTemplate]
 
-private def compressedAssertionResumeSinks : List Sink :=
+def compressedAssertionResumeSinks : List Sink :=
   [.remove compressedAssertionResumeTemplate,
    .add compressedAssertionResumedScanTemplate,
    .add (.var "compressed-prefix-rule"),

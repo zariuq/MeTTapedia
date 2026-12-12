@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IncrementalCalculusGenerator
-import Mettapedia.GSLT.LanguageDef.ConstructorPermutation
-import Mettapedia.OSLF.Framework.ContextualModalExtension
-import Mettapedia.OSLF.Framework.GroundedRewriteOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.IncrementalCalculusGenerator
+public import Mettapedia.GSLT.LanguageDef.ConstructorPermutation
+public import Mettapedia.OSLF.Framework.ContextualModalExtension
+public import Mettapedia.OSLF.Framework.GroundedRewriteOccurrence
 
 /-!
 # Incremental compilation of contextual modal signatures
@@ -23,6 +25,9 @@ This compiler consumes exactly the profile-free grounded typing demand needed
 to build a signature. Local `star`/`box` choices belong to the later proof-
 calculus generator; they are deliberately absent from this API.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

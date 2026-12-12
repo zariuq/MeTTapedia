@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedSourceEntry
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedSourceEntry
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointCanonical
 
 /-! Ordinary source-step entry through the actual equation-saturated and
 canonical runner. A tick may keep searching; a committed step enters a
 control point for the independently specified source successor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

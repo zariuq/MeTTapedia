@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRetainedContextual
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.RuleEvidenceControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRetainedContextual
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.RuleEvidenceControls
 
 /-!
 # Variable-type comprehension and erasure collisions
@@ -10,6 +12,8 @@ annotation. Separate controls use two supplied proofs of the same judgment:
 their retained contexts, terms and pairing arrows differ, although the
 formation-sensitive erasure identifies them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

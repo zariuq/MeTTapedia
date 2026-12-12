@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.IntegerWrapAlgorithm
+module
+
+public import Mettapedia.Languages.OCaml.IntegerWrapAlgorithm
 
 /-! Signed boundary controls exercise the exact 63-bit OCaml profile.
 Magnitude wrapping and signed modular wrapping agree at every integer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Logic.DDLPlus.Core
-import Mettapedia.PLN.WorldModel.WorldModelAdditive
-import Mettapedia.Ethics.Core
-import Mettapedia.Ethics.GewirthBridge
+module
+
+public import Mettapedia.Logic.DDLPlus.Core
+public import Mettapedia.PLN.WorldModel.WorldModelAdditive
+public import Mettapedia.Ethics.Core
+public import Mettapedia.Ethics.GewirthBridge
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,13 +1,18 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeWorld
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservation
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeReachable
-import Mettapedia.Languages.HOLLight.ProofExecution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeWorld
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeReachable
+public import Mettapedia.Languages.HOLLight.ProofExecution
 
 /-! # Conservative declaration construction on graph addresses
 
 A constant definition produces a single equality. A type definition checks
 a closed existence witness and constructs both representation laws. Each
 result carries the graph writes and signature extension used for its issue. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarations
@@ -91,17 +96,17 @@ theorem typeLicensed_mono_schemes {reg : Registry} {k : TyKey} (s : Id)
 
 /-! ### Checks on the nodes reachable from a declaration -/
 
-private def termChildIds (g : Graph) (i : Id) : List Id :=
+def termChildIds (g : Graph) (i : Id) : List Id :=
   match g.terms[i]? with
   | some n => HOLNativeInference.children n.key
   | none => []
 
-private def typeChildIds (g : Graph) (i : Id) : List Id :=
+def typeChildIds (g : Graph) (i : Id) : List Id :=
   match g.types[i]? with
   | some (.op _ args) => args
   | _ => []
 
-private def directTypeRoots (key : TermKey) : List Id :=
+def directTypeRoots (key : TermKey) : List Id :=
   match key with
   | .const _ ty => [ty]
   | .free _ ty => [ty]
@@ -455,12 +460,12 @@ theorem sortedGlobalParams_eq_sortedParameters {pred : SourceTerm} {vs params : 
 
 /-! ### Constant definition -/
 
-private def resultOpt {α : Type*} (action : Option α) : Option {x // action = some x} :=
+def resultOpt {α : Type*} (action : Option α) : Option {x // action = some x} :=
   match action with
   | none => none
   | some x => some ⟨x, rfl⟩
 
-private theorem intern_mkArrow {g out : Graph} {d c i : Id}
+theorem intern_mkArrow {g out : Graph} {d c i : Id}
     (ok : mkArrow g d c = some (out, i)) : Interns g out :=
   intern_mkType ok
 

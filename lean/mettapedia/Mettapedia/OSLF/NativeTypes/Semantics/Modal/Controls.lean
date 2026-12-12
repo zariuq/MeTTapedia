@@ -1,7 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Root
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Possibility
-import Mettapedia.OSLF.NativeTypes.Modal.ContextControls
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoPaidControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Root
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Possibility
+public import Mettapedia.OSLF.NativeTypes.Modal.ContextControls
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoPaidControls
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 
@@ -132,6 +136,7 @@ theorem equal_targets_distinct_native_receipts :
   rw [family_occurrence, family_occurrence] at origins
   exact distinct_duplicate_occurrences origins
 
+set_option maxRecDepth 8192 in
 theorem actual_distinct_matcher_origins :
     (family true ⟨0, by decide⟩).1.val.firing.matcherTrace = GeneralRho.firstInputTrace ∧
       (family true ⟨1, by decide⟩).1.val.firing.matcherTrace = GeneralRho.secondInputTrace := by

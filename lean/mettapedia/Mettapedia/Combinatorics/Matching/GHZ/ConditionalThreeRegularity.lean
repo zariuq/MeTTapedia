@@ -1,8 +1,10 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.GHZ.PurePartner
-import Mettapedia.Combinatorics.Matching.GHZ.CycleCoordinates
-import Mettapedia.Combinatorics.Matching.GHZ.LiveDegree
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.GHZ.PurePartner
+public import Mettapedia.Combinatorics.Matching.GHZ.CycleCoordinates
+public import Mettapedia.Combinatorics.Matching.GHZ.LiveDegree
 
 /-!
 # The conjecture, modulo one statement
@@ -24,6 +26,8 @@ results needing no monochromaticity, and the splitting of a matching along a set
 two involutions.  It also states the hypothesis in positive form, as the existence of a
 surviving mixed colouring.
 -/
+
+@[expose] public section
 
 namespace GHZ.ConditionalThreeRegularity
 

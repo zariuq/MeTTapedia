@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralClosedPrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PatternTelescopes
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralClosedPrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PatternTelescopes
+public import Mathlib.Data.Nat.Pairing
 
 /-! # Encoding open root patterns using scoped arguments
 
@@ -8,6 +10,9 @@ Each schematic unknown names a pair consisting of the argument's slot
 and the number of local binders above the occurrence. Actual dependent
 substitution weakens the ambient argument through exactly those binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +28,7 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open NamesOnTheStep (Expr)
 open RuleSyntax.Presentation.Schematic (toTerm inst inst_toTerm)
 
-private abbrev Row := RuleSyntax.Presentation.Schematic.Tm
+abbrev Row := RuleSyntax.Presentation.Schematic.Tm
 variable {H : Type} {k n : Nat}
 variable (codec : KernelAuthority.Checker.PartialCodec H Pattern) (scalars : PatternCodec.ScalarCodecs)
 

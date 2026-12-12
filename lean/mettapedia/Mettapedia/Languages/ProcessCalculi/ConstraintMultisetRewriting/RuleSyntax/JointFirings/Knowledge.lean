@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # A bag that no member can begin: one member tells what another's guard asks
@@ -25,6 +27,8 @@ terms (`admitsOwn_of_fixed`); the two rows here mention an unknown each, the one
 
 The result of the bag keeps both rows and knows both tells (`both_result_present`, `both_binds`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -57,10 +61,10 @@ def start : State Tm ℕ := ⟨PUnit.unit, [], {0, 1}, fun o => v o⟩
 def shiftBy (k : ℕ) : Subst atoms := fun n => Term.var (n + k)
 
 /-- The match of `tellFirst` on the two rows. -/
-def first : OneMember action ℕ program := ⟨tellFirst, Or.inl rfl, shiftBy 2, ⟨[], [0, 1], []⟩, []⟩
+def first : OneMember action ℕ program := ⟨tellFirst, ⟨none, rfl⟩, shiftBy 2, ⟨[], [0, 1], []⟩, []⟩
 
 /-- The match of `tellSecond` on the two rows. -/
-def second : OneMember action ℕ program := ⟨tellSecond, Or.inr rfl, shiftBy 4, ⟨[], [0, 1], []⟩, []⟩
+def second : OneMember action ℕ program := ⟨tellSecond, ⟨some PUnit.unit, rfl⟩, shiftBy 4, ⟨[], [0, 1], []⟩, []⟩
 
 /-- **The bag of the two matches.** -/
 def both : Bag ℕ E program PUnit.unit := bagOf action [first, second]
@@ -216,7 +220,8 @@ fails. -/
 theorem no_firing (g : Firing ℕ E program PUnit.unit) : ¬ g.Admits X start := by
   obtain ⟨rule, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := g
   rintro ⟨⟨fresh, -, -, -, readLength, -, -⟩, enabled, -, asks⟩
-  rcases member with rfl | rfl
+  have inProgram : rule ∈ program := ⟨member.1, member.2⟩
+  rcases (Program.mem_insert.mp inProgram).imp_right Program.mem_singleton.mp with rfl | rfl
   · obtain ⟨o₁, o₂, rfl⟩ := List.length_eq_two.mp readLength.symm
     obtain ⟨u, state, rules⟩ := fresh PUnit.unit (Examples.everywhere 5) (Examples.everywhere 5)
     have present₁ : o₁ ∈ start.present :=

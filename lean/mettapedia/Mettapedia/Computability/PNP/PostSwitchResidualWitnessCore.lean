@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.PostSwitchForkObstruction
-import Mettapedia.Computability.PNP.VisiblePostSwitchData
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.Computability.PNP.PostSwitchForkObstruction
+public import Mettapedia.Computability.PNP.VisiblePostSwitchData
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Active post-switch residual witness core
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

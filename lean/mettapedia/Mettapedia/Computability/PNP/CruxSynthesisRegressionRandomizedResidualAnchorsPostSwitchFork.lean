@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFork
+module
+
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFork
 
 /-!
 # Regression checks for randomized-residual post-switch fork anchors
 
 Regression wrappers for post-switch fork b-resolution and nonzero-column witness anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

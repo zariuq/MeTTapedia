@@ -1,7 +1,9 @@
-import Mettapedia.Logic.TheoryModel.Universe
-import Mathlib.CategoryTheory.Quotient
-import Mathlib.CategoryTheory.Category.Cat
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+module
+
+public import Mettapedia.Logic.TheoryModel.Universe
+public import Mathlib.CategoryTheory.Quotient
+public import Mathlib.CategoryTheory.Category.Cat
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # Functors and identifications of parallel arrows
@@ -26,6 +28,8 @@ two arrows.
   the identity functor distinguishes them, the functor to a point identifies
   them, and thin targets validate the identification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

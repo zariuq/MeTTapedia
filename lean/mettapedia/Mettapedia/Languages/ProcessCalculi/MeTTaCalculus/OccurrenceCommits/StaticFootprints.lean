@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceCompilation
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceCompilation
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
 
 /-!
 # Static footprints: what a transform can touch, from its text
@@ -44,6 +46,8 @@ makes.
   exactly what `serializable` does; without read sources too, `snapshot` suffices; without takes
   as well, its commits are monotone, and every mode admits the same rounds of them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

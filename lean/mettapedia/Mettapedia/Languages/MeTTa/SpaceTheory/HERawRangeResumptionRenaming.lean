@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadback
-import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadback
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
+import all Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation
+
+@[expose] public section
 
 /-!
 # A saved range chain reads its reached scope in the same coordinates
@@ -47,7 +52,6 @@ open Spec.Bindings.ScopeObservation (renameTypeVars_perm_injective)
 open HERawFunctionFrames (Chain SharedScopes fill_renamed shared_renamed)
 open RawBindingReadout (renamedGraph_has_renamed_lookups resolve_renames_reply)
 open RawBindingReconciliation (termSupport termSupport_renamed)
-open private privateBinding from Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation
 
 def Args.rename (p : Equiv.Perm String) (args : Args) : Args :=
   ⟨args.invocation.rename p,args.received.rename p,args.range.rename p,args.space⟩
@@ -186,3 +190,5 @@ theorem checkedWord_renamed (p : Equiv.Perm String) (layout : ReturnLayout) (arg
 #print axioms checkedWord_renamed
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation
+
+end

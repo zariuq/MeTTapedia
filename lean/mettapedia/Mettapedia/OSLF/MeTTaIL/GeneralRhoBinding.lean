@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Examples.ScopedRhoBinding
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+module
+
+public import Mettapedia.GSLT.Examples.ScopedRhoBinding
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+
+@[expose] public section
 
 /-!
 # An admitted companion to the original rho declarations
@@ -90,7 +94,7 @@ theorem rule_plan_compiled : GeneralExecutionAdmission.rulePlan? snapshot 0 comm
     show snapshot.language = language from rfl,
     binding_compiled, Option.bind_some, show declaration.binding.spec = scopedCommBindingSpec from rfl,
     show declaration.binding.elaborate comm = comm from rfl,
-    premises_admitted, canonical_comm, canonical_spines, Bool.and_self, ↓reduceIte]
+    premises_admitted, canonical_comm, canonical_spines, Bool.and_self]
   rfl
 
 theorem selected_rules : GeneralExecutionAdmission.selectedRules snapshot permissions = [(comm, 0)] := rfl
@@ -110,13 +114,10 @@ theorem compilation_complete : plan.complete = true := by
     rfl
   have ruleChecks : (GeneralExecutionAdmission.selectedRules snapshot permissions).flatMap
       (fun (rule, index) => GeneralExecutionAdmission.ruleObligations snapshot index rule) = [] := by
+    have admitted := (GeneralExecutionAdmission.ruleObligations_empty_iff snapshot 0 comm).mpr
+      ⟨declaration, rule_plan_compiled⟩
     rw [selected_rules]
-    simp only [List.flatMap_cons, List.flatMap_nil, GeneralExecutionAdmission.ruleObligations,
-      show snapshot.language = language from rfl, binding_compiled,
-      show declaration.binding.elaborate comm = comm from rfl,
-      show declaration.binding.spec = scopedCommBindingSpec from rfl, premises_admitted,
-      canonical_comm, canonical_spines, Bool.and_self,
-      ↓reduceIte, List.nil_append]
+    simp only [List.flatMap_cons, List.flatMap_nil, admitted, List.nil_append]
   have equationSelection : GeneralExecutionAdmission.selectedEquations snapshot permissions = [] := rfl
   have freeChecked : GeneralExecutionAdmission.checkFreeContext snapshot = true := rfl
   have providerChecked : GeneralPremise.checkProviderClosed snapshot.language snapshot.free

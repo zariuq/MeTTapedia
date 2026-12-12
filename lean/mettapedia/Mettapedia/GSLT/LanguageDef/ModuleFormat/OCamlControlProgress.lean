@@ -1,19 +1,24 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlForwardSource
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlForwardApplication
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlForwardPattern
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceServiceRequest
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedSelectionSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedOrderedSelection
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBuildSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedPrimitiveAnswers
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceEpochInvariant
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCompletedPreservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlForwardSource
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlForwardApplication
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlForwardPattern
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceServiceRequest
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedSelectionSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedOrderedSelection
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBuildSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedPrimitiveAnswers
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceEpochInvariant
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCompletedPreservation
 
 /-! Every source control point of a finite successful source evaluation can
 step, request one of the existing services, or expose a terminal result.
 An actually exhausted runner excludes the step case. All administrative
 constructors are covered, including duplicate pattern occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

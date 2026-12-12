@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ObservationSpans
-import Mettapedia.GSLT.Topos.PresheafEventModalControls
+module
+
+public import Mettapedia.GSLT.Logic.ObservationSpans
+public import Mettapedia.GSLT.Topos.PresheafEventModalControls
 
 /-!
 # Controls for observing reduction spans
@@ -10,6 +12,8 @@ pasts. A further control distinguishes modal adequacy from preservation of
 event occurrences: adding an event with existing endpoints is invisible to
 state modalities and visible to an event-sensitive consumer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

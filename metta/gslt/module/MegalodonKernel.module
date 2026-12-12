@@ -49,6 +49,8 @@ Module MegalodonKernel {
     Types {
       Nat; Bool; Cmp; Yes; Name; Names; Tp; Tm; Pf; TpList; TmList; Ctx;
       PrimEntry; Prims; Decl; Decls; Sel; Sels; Thy; TermEntry; KnownEntry; SelEntry;
+      KnownAuth; NameSet; Deps; KnownMeta;
+      TermTrie; KnownTrie; SelTrie; TermEnv; TermRanked; SpArg; Spine; Whnf; WhClass; ReachRes;
     }
     Terms {
       -- naturals, booleans, comparisons
@@ -63,9 +65,13 @@ Module MegalodonKernel {
       "nat.cmp". a:Nat, b:Nat |- "nat.cmp" a b : Cmp;
       "nat.eq". a:Nat, b:Nat |- "nat.eq" a b : Bool;
       "nat.add". a:Nat, b:Nat |- "nat.add" a b : Nat;
+      "nat.max". a:Nat, b:Nat |- "nat.max" a b : Nat;
+      "nat.max.cmp". o:Cmp, a:Nat, b:Nat |- "nat.max.cmp" o a b : Nat;
+      "nat.pred0". n:Nat |- "nat.pred0" n : Nat;
       "bool.and". a:Bool, b:Bool |- "bool.and" a b : Bool;
       "bool.or". a:Bool, b:Bool |- "bool.or" a b : Bool;
       "bool.not". a:Bool |- "bool.not" a : Bool;
+      "bool.eq". a:Bool, b:Bool |- "bool.eq" a b : Bool;
 
       -- names
       "nm.nil". |- "nm.nil" : Name;
@@ -108,16 +114,36 @@ Module MegalodonKernel {
       "Tm.typeLam". b:Tm |- "Tm.typeLam" b : Tm;
       "Tm.typeAll". b:Tm |- "Tm.typeAll" b : Tm;
       "tm.shift". c:Nat, k:Nat, m:Tm |- "tm.shift" c k m : Tm;
+      "tm.shift.go". o:Cmp, c:Nat, k:Nat, m:Tm |- "tm.shift.go" o c k m : Tm;
+      "tm.shift.rec". c:Nat, k:Nat, m:Tm |- "tm.shift.rec" c k m : Tm;
       "tm.down". c:Nat, m:Tm |- "tm.down" c m : Tm;
       "tm.tshift". c:Nat, k:Nat, m:Tm |- "tm.tshift" c k m : Tm;
+      "tm.tshift.rec". c:Nat, k:Nat, m:Tm |- "tm.tshift.rec" c k m : Tm;
       "tm.tdown". c:Nat, m:Tm |- "tm.tdown" c m : Tm;
       "tm.inst". d:Nat, n:Tm, m:Tm |- "tm.inst" d n m : Tm;
+      "tm.inst.go". o:Cmp, d:Nat, n:Tm, m:Tm |- "tm.inst.go" o d n m : Tm;
+      "tm.inst.rec". d:Nat, n:Tm, m:Tm |- "tm.inst.rec" d n m : Tm;
       "tm.tinst". d:Nat, b:Tp, m:Tm |- "tm.tinst" d b m : Tm;
+      "tm.fv". m:Tm |- "tm.fv" m : Nat;
       "tm.free". k:Nat, m:Tm |- "tm.free" k m : Bool;
       "tm.tfree". k:Nat, m:Tm |- "tm.tfree" k m : Bool;
       "tm.closed". k:Nat, m:Tm |- "tm.closed" k m : Bool;
       "tm.prot". m:Tm |- "tm.prot" m : Bool;
-      "tm.mentions". n:Name, m:Tm |- "tm.mentions" n m : Bool;
+      "reach.hit". |- "reach.hit" : ReachRes;
+      "reach.miss". seen:NameSet |- "reach.miss" seen : ReachRes;
+      "reach.bool". r:ReachRes |- "reach.bool" r : Bool;
+      "tm.reaches.ds". ds:Decls, n:Name, m:Tm |- "tm.reaches.ds" ds n m : Bool;
+      "tm.reaches.ds.go". ds:Decls, n:Name, seen:NameSet, m:Tm |- "tm.reaches.ds.go" ds n seen m : ReachRes;
+      "tm.reaches.ds.bin". ds:Decls, n:Name, r1:ReachRes, m2:Tm |- "tm.reaches.ds.bin" ds n r1 m2 : ReachRes;
+      "tm.reaches.ds.nm". ds:Decls, n:Name, seen:NameSet, m:Name, eq:Bool |- "tm.reaches.ds.nm" ds n seen m eq : ReachRes;
+      "tm.reaches.ds.seen". ds:Decls, n:Name, seen:NameSet, m:Name, vis:Bool |- "tm.reaches.ds.seen" ds n seen m vis : ReachRes;
+      "tm.reaches.ds.ent". ds:Decls, n:Name, seen:NameSet, e:TermEntry |- "tm.reaches.ds.ent" ds n seen e : ReachRes;
+      "tm.reaches.tt". tt:TermTrie, n:Name, m:Tm |- "tm.reaches.tt" tt n m : Bool;
+      "tm.reaches.tt.go". tt:TermTrie, n:Name, seen:NameSet, m:Tm |- "tm.reaches.tt.go" tt n seen m : ReachRes;
+      "tm.reaches.tt.bin". tt:TermTrie, n:Name, r1:ReachRes, m2:Tm |- "tm.reaches.tt.bin" tt n r1 m2 : ReachRes;
+      "tm.reaches.tt.nm". tt:TermTrie, n:Name, seen:NameSet, m:Name, eq:Bool |- "tm.reaches.tt.nm" tt n seen m eq : ReachRes;
+      "tm.reaches.tt.seen". tt:TermTrie, n:Name, seen:NameSet, m:Name, vis:Bool |- "tm.reaches.tt.seen" tt n seen m vis : ReachRes;
+      "tm.reaches.tt.ent". tt:TermTrie, n:Name, seen:NameSet, e:TermEntry |- "tm.reaches.tt.ent" tt n seen e : ReachRes;
       "tm.tag". m:Tm |- "tm.tag" m : Nat;
       "tm.eq". a:Tm, b:Tm |- "tm.eq" a b : Bool;
       "tm.nf". m:Tm |- "tm.nf" m : Tm;
@@ -172,6 +198,7 @@ Module MegalodonKernel {
       "d.def". n:Name, a:Tp, b:Tm |- "d.def" n a b : Decl;
       "d.real". n:Name, a:Tp, b:Tm |- "d.real" n a b : Decl;
       "d.axiom". n:Name, p:Tm |- "d.axiom" n p : Decl;
+      "d.hole". n:Name, p:Tm |- "d.hole" n p : Decl;
       "d.thm". n:Name, p:Tm |- "d.thm" n p : Decl;
       "ds.nil". |- "ds.nil" : Decls;
       "ds.cons". d:Decl, rest:Decls |- "ds.cons" d rest : Decls;
@@ -204,8 +231,111 @@ Module MegalodonKernel {
       "thy.admit-param". t:Thy, n:Name, a:Tp |- "thy.admit-param" t n a : Thy;
       "thy.admit-def". t:Thy, n:Name, a:Tp, b:Tm |- "thy.admit-def" t n a b : Thy;
       "thy.admit-axiom". t:Thy, n:Name, p:Tm |- "thy.admit-axiom" t n p : Thy;
+      "thy.admit-hole". t:Thy, n:Name, p:Tm |- "thy.admit-hole" t n p : Thy;
+      "thy.fill-hole". t:Thy, n:Name, d:Pf |- "thy.fill-hole" t n d : Thy;
       "thy.admit-thm". t:Thy, n:Name, p:Tm, d:Pf |- "thy.admit-thm" t n p d : Thy;
+      "thy.check-thm-deps". t:Thy, p:Tm, d:Pf |- "thy.check-thm-deps" t p d : Deps;
+      "thy.known-meta". t:Thy, n:Name |- "thy.known-meta" t n : KnownMeta;
       "thy.conjecture". t:Thy, p:Tm |- "thy.conjecture" t p : Yes;
+
+      -- hole authority, radix NameSet tries, and transitive (axioms, holes) dependencies
+      "ka.axiom". |- "ka.axiom" : KnownAuth;
+      "ka.hole". |- "ka.hole" : KnownAuth;
+      "ka.thm". |- "ka.thm" : KnownAuth;
+      "ns.nil". |- "ns.nil" : NameSet;
+      "ns.node". present:Bool, l:NameSet, r:NameSet |- "ns.node" present l r : NameSet;
+      "ns.eq". a:NameSet, b:NameSet |- "ns.eq" a b : Bool;
+      "ns.has". s:NameSet, n:Name |- "ns.has" s n : Bool;
+      "ns.single". n:Name |- "ns.single" n : NameSet;
+      "ns.union". a:NameSet, b:NameSet |- "ns.union" a b : NameSet;
+      "ns.union.ne". same:Bool, a:NameSet, b:NameSet |- "ns.union.ne" same a b : NameSet;
+      "deps". axs:NameSet, hs:NameSet |- "deps" axs hs : Deps;
+      "deps.union". a:Deps, b:Deps |- "deps.union" a b : Deps;
+      "km.absent". |- "km.absent" : KnownMeta;
+      "km.entry". p:Tm, auth:KnownAuth, d:Deps |- "km.entry" p auth d : KnownMeta;
+      "pf.deps". kt:KnownTrie, d:Pf |- "pf.deps" kt d : Deps;
+      "deps.resolve". kt:KnownTrie, d:Deps |- "deps.resolve" kt d : Deps;
+      "ns.resolve". root:KnownTrie, cur:KnownTrie, hs:NameSet |- "ns.resolve" root cur hs : Deps;
+      "ns.resolve.here". root:KnownTrie, b:Bool, e:KnownEntry, auth:KnownAuth, d:Deps |- "ns.resolve.here" root b e auth d : Deps;
+      "km.resolve". kt:KnownTrie, m:KnownMeta |- "km.resolve" kt m : KnownMeta;
+
+      -- indexed theory tries (radix tries over Name bit strings)
+      "tt.nil". |- "tt.nil" : TermTrie;
+      "tt.node". e:TermEntry, rank:Nat, l:TermTrie, r:TermTrie |- "tt.node" e rank l r : TermTrie;
+      "kt.nil". |- "kt.nil" : KnownTrie;
+      "kt.node". e:KnownEntry, auth:KnownAuth, d:Deps, l:KnownTrie, r:KnownTrie |- "kt.node" e auth d l r : KnownTrie;
+      "st.nil". |- "st.nil" : SelTrie;
+      "st.node". e:SelEntry, l:SelTrie, r:SelTrie |- "st.node" e l r : SelTrie;
+      "tenv". ps:Prims, tt:TermTrie |- "tenv" ps tt : TermEnv;
+      "tr.absent". |- "tr.absent" : TermRanked;
+      "tr.param". a:Tp |- "tr.param" a : TermRanked;
+      "tr.def". rank:Nat, a:Tp, b:Tm |- "tr.def" rank a b : TermRanked;
+      "thy.idx". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie |- "thy.idx" te rs nseq kt sp sk : Thy;
+      "tt.get". tt:TermTrie, n:Name |- "tt.get" tt n : TermEntry;
+      "tt.get-ranked". tt:TermTrie, n:Name |- "tt.get-ranked" tt n : TermRanked;
+      "tt.entry-ranked". e:TermEntry, rank:Nat |- "tt.entry-ranked" e rank : TermRanked;
+      "tt.put". tt:TermTrie, n:Name, e:TermEntry, rank:Nat |- "tt.put" tt n e rank : TermTrie;
+      "kt.get". kt:KnownTrie, n:Name |- "kt.get" kt n : KnownEntry;
+      "kt.get-meta". kt:KnownTrie, n:Name |- "kt.get-meta" kt n : KnownMeta;
+      "kt.entry-meta". e:KnownEntry, auth:KnownAuth, d:Deps |- "kt.entry-meta" e auth d : KnownMeta;
+      "kt.put". kt:KnownTrie, n:Name, e:KnownEntry, auth:KnownAuth, d:Deps |- "kt.put" kt n e auth d : KnownTrie;
+      "st.get". st:SelTrie, n:Name |- "st.get" st n : SelEntry;
+      "st.put". st:SelTrie, n:Name, e:SelEntry |- "st.put" st n e : SelTrie;
+      "te.has". e:TermEntry |- "te.has" e : Bool;
+      "ke.has". e:KnownEntry |- "ke.has" e : Bool;
+
+      -- term-environment-keyed inference, delta and normalization (invariant across known admissions)
+      "tm.delta.tt". tt:TermTrie, m:Tm |- "tm.delta.tt" tt m : Tm;
+      "delta.tt.named". tt:TermTrie, n:Name, e:TermEntry |- "delta.tt.named" tt n e : Tm;
+      "tm.norm.tt". tt:TermTrie, m:Tm |- "tm.norm.tt" tt m : Tm;
+      "tm.infer.env". te:TermEnv, d:Nat, ts:TpList, m:Tm |- "tm.infer.env" te d ts m : Tp;
+      "tm.isprop.env". te:TermEnv, d:Nat, ts:TpList, m:Tm |- "tm.isprop.env" te d ts m : Yes;
+      "tms.formed.env". te:TermEnv, d:Nat, ts:TpList, l:TmList |- "tms.formed.env" te d ts l : Yes;
+
+      -- lazy conversion (beta WHNF spine machine, eta on either side, later-admitted delta)
+      "spa.tm". x:Tm |- "spa.tm" x : SpArg;
+      "spa.tp". a:Tp |- "spa.tp" a : SpArg;
+      "sp.nil". |- "sp.nil" : Spine;
+      "sp.cons". a:SpArg, rest:Spine |- "sp.cons" a rest : Spine;
+      "sp.eq". a:Spine, b:Spine |- "sp.eq" a b : Bool;
+      "spa.eq". a:SpArg, b:SpArg |- "spa.eq" a b : Bool;
+      "wh". h:Tm, sp:Spine |- "wh" h sp : Whnf;
+      "whc.lam". a:Tp, b:Tm |- "whc.lam" a b : WhClass;
+      "whc.tlam". b:Tm |- "whc.tlam" b : WhClass;
+      "whc.imp". p:Tm, q:Tm |- "whc.imp" p q : WhClass;
+      "whc.all". a:Tp, b:Tm |- "whc.all" a b : WhClass;
+      "whc.tall". b:Tm |- "whc.tall" b : WhClass;
+      "whc.neu". h:Tm, sp:Spine |- "whc.neu" h sp : WhClass;
+      "whnf.peel". m:Tm, sp:Spine |- "whnf.peel" m sp : Whnf;
+      "tm.whnf". m:Tm |- "tm.whnf" m : Whnf;
+      "sp.rebuild". h:Tm, sp:Spine |- "sp.rebuild" h sp : Tm;
+      "wh.class". w:Whnf |- "wh.class" w : WhClass;
+      "tm.def-info". tt:TermTrie, h:Tm |- "tm.def-info" tt h : TermRanked;
+      "conv.lazy". tt:TermTrie, a:Tm, b:Tm |- "conv.lazy" tt a b : Bool;
+      "conv.lazy.ne". tt:TermTrie, e:Bool, a:Tm, b:Tm |- "conv.lazy.ne" tt e a b : Bool;
+      "conv.guard". tt:TermTrie, ok:Bool, a:Tm, b:Tm |- "conv.guard" tt ok a b : Bool;
+      "conv.cls". tt:TermTrie, ca:WhClass, cb:WhClass |- "conv.cls" tt ca cb : Bool;
+      "conv.unfold.r". tt:TermTrie, ca:WhClass, hb:Tm, sb:Spine |- "conv.unfold.r" tt ca hb sb : Bool;
+      "conv.unfold.r.info". tt:TermTrie, ca:WhClass, sb:Spine, info:TermRanked |- "conv.unfold.r.info" tt ca sb info : Bool;
+      "conv.unfold.l". tt:TermTrie, ha:Tm, sa:Spine, cb:WhClass |- "conv.unfold.l" tt ha sa cb : Bool;
+      "conv.unfold.l.info". tt:TermTrie, sa:Spine, info:TermRanked, cb:WhClass |- "conv.unfold.l.info" tt sa info cb : Bool;
+      "conv.neu". tt:TermTrie, ha:Tm, sa:Spine, hb:Tm, sb:Spine |- "conv.neu" tt ha sa hb sb : Bool;
+      "conv.neu.eq". tt:TermTrie, same:Bool, ha:Tm, sa:Spine, hb:Tm, sb:Spine |- "conv.neu.eq" tt same ha sa hb sb : Bool;
+      "conv.neu.same". tt:TermTrie, ok:Bool, ha:Tm, sa:Spine, sb:Spine |- "conv.neu.same" tt ok ha sa sb : Bool;
+      "conv.neu.same.info". tt:TermTrie, sa:Spine, sb:Spine, info:TermRanked |- "conv.neu.same.info" tt sa sb info : Bool;
+      "conv.neu.diff". tt:TermTrie, ha:Tm, sa:Spine, ia:TermRanked, hb:Tm, sb:Spine, ib:TermRanked |- "conv.neu.diff" tt ha sa ia hb sb ib : Bool;
+      "conv.neu.pick". tt:TermTrie, ord:Cmp, ha:Tm, sa:Spine, ba:Tm, hb:Tm, sb:Spine, bb:Tm |- "conv.neu.pick" tt ord ha sa ba hb sb bb : Bool;
+      "conv.sp". tt:TermTrie, sa:Spine, sb:Spine |- "conv.sp" tt sa sb : Bool;
+      "conv.sp.ne". tt:TermTrie, same:Bool, sa:Spine, sb:Spine |- "conv.sp.ne" tt same sa sb : Bool;
+      "conv.sp.guard". tt:TermTrie, ok:Bool, sa:Spine, sb:Spine |- "conv.sp.guard" tt ok sa sb : Bool;
+
+      -- lazy proof inference (keeps propositions un-normalized, unfolds heads on demand)
+      "whnf.head". tt:TermTrie, m:Tm |- "whnf.head" tt m : WhClass;
+      "whnf.head.cls". tt:TermTrie, c:WhClass |- "whnf.head.cls" tt c : WhClass;
+      "whnf.head.neu". tt:TermTrie, h:Tm, sp:Spine, info:TermRanked |- "whnf.head.neu" tt h sp info : WhClass;
+      "pf.lazy". t:Thy, c:Ctx, d:Pf |- "pf.lazy" t c d : Tm;
+      "pf.check.lazy". t:Thy, c:Ctx, d:Pf |- "pf.check.lazy" t c d : Tm;
+      "thm.check.lazy". t:Thy, p:Tm, d:Pf |- "thm.check.lazy" t p d : Yes;
     }
     Rewrites {
       -- ── naturals and booleans ─────────────────────────────────────────────────────────────────
@@ -218,12 +348,22 @@ Module MegalodonKernel {
       "NAT-EQ-GT". a:Nat, b:Nat | "nat.cmp"(a, b) ~> "cmp.gt"() |- "nat.eq"(a, b) ~> "bool.f"();
       "NAT-ADD-Z". b:Nat |- "nat.add"("nat.z"(), b) ~> b;
       "NAT-ADD-S". a:Nat, b:Nat, c:Nat | "nat.add"(a, b) ~> c |- "nat.add"("nat.s"(a), b) ~> "nat.s"(c);
+      "NAT-MAX". a:Nat, b:Nat, o:Cmp, r:Nat | "nat.cmp"(a, b) ~> o, "nat.max.cmp"(o, a, b) ~> r |- "nat.max"(a, b) ~> r;
+      "NAT-MAX-LT". a:Nat, b:Nat |- "nat.max.cmp"("cmp.lt"(), a, b) ~> b;
+      "NAT-MAX-EQ". a:Nat, b:Nat |- "nat.max.cmp"("cmp.eq"(), a, b) ~> a;
+      "NAT-MAX-GT". a:Nat, b:Nat |- "nat.max.cmp"("cmp.gt"(), a, b) ~> a;
+      "NAT-PRED0-Z". |- "nat.pred0"("nat.z"()) ~> "nat.z"();
+      "NAT-PRED0-S". n:Nat |- "nat.pred0"("nat.s"(n)) ~> n;
       "AND-T". b:Bool |- "bool.and"("bool.t"(), b) ~> b;
       "AND-F". b:Bool |- "bool.and"("bool.f"(), b) ~> "bool.f"();
       "OR-T". b:Bool |- "bool.or"("bool.t"(), b) ~> "bool.t"();
       "OR-F". b:Bool |- "bool.or"("bool.f"(), b) ~> b;
       "NOT-T". |- "bool.not"("bool.t"()) ~> "bool.f"();
       "NOT-F". |- "bool.not"("bool.f"()) ~> "bool.t"();
+      "BOOL-EQ-TT". |- "bool.eq"("bool.t"(), "bool.t"()) ~> "bool.t"();
+      "BOOL-EQ-TF". |- "bool.eq"("bool.t"(), "bool.f"()) ~> "bool.f"();
+      "BOOL-EQ-FT". |- "bool.eq"("bool.f"(), "bool.t"()) ~> "bool.f"();
+      "BOOL-EQ-FF". |- "bool.eq"("bool.f"(), "bool.f"()) ~> "bool.t"();
 
       -- ── names ─────────────────────────────────────────────────────────────────────────────────
       "NAME-EQ-NN". |- "name.eq"("nm.nil"(), "nm.nil"()) ~> "bool.t"();
@@ -297,19 +437,34 @@ Module MegalodonKernel {
       "TPS-SHIFT1-NIL". |- "tps.shift1"("tps.nil"()) ~> "tps.nil"();
       "TPS-SHIFT1-CONS". a:Tp, rest:TpList, a2:Tp, rest2:TpList | "tp.shift"("nat.z"(), "nat.s"("nat.z"()), a) ~> a2, "tps.shift1"(rest) ~> rest2 |- "tps.shift1"("tps.cons"(a, rest)) ~> "tps.cons"(a2, rest2);
 
-      -- ── terms: term-variable shifting, lowering, instantiation ────────────────────────────────
-      "TM-SHIFT-DB-LT". c:Nat, k:Nat, i:Nat | "nat.cmp"(i, c) ~> "cmp.lt"() |- "tm.shift"(c, k, "Tm.db"(i)) ~> "Tm.db"(i);
-      "TM-SHIFT-DB-EQ". c:Nat, k:Nat, i:Nat, j:Nat | "nat.cmp"(i, c) ~> "cmp.eq"(), "nat.add"(k, i) ~> j |- "tm.shift"(c, k, "Tm.db"(i)) ~> "Tm.db"(j);
-      "TM-SHIFT-DB-GT". c:Nat, k:Nat, i:Nat, j:Nat | "nat.cmp"(i, c) ~> "cmp.gt"(), "nat.add"(k, i) ~> j |- "tm.shift"(c, k, "Tm.db"(i)) ~> "Tm.db"(j);
-      "TM-SHIFT-NAMED". c:Nat, k:Nat, n:Name |- "tm.shift"(c, k, "Tm.named"(n)) ~> "Tm.named"(n);
-      "TM-SHIFT-PRIM". c:Nat, k:Nat, i:Nat |- "tm.shift"(c, k, "Tm.prim"(i)) ~> "Tm.prim"(i);
-      "TM-SHIFT-APP". c:Nat, k:Nat, f:Tm, x:Tm, f2:Tm, x2:Tm | "tm.shift"(c, k, f) ~> f2, "tm.shift"(c, k, x) ~> x2 |- "tm.shift"(c, k, "Tm.app"(f, x)) ~> "Tm.app"(f2, x2);
-      "TM-SHIFT-LAM". c:Nat, k:Nat, a:Tp, b:Tm, b2:Tm | "tm.shift"("nat.s"(c), k, b) ~> b2 |- "tm.shift"(c, k, "Tm.lam"(a, b)) ~> "Tm.lam"(a, b2);
-      "TM-SHIFT-IMP". c:Nat, k:Nat, p:Tm, q:Tm, p2:Tm, q2:Tm | "tm.shift"(c, k, p) ~> p2, "tm.shift"(c, k, q) ~> q2 |- "tm.shift"(c, k, "Tm.imp"(p, q)) ~> "Tm.imp"(p2, q2);
-      "TM-SHIFT-ALL". c:Nat, k:Nat, a:Tp, b:Tm, b2:Tm | "tm.shift"("nat.s"(c), k, b) ~> b2 |- "tm.shift"(c, k, "Tm.all"(a, b)) ~> "Tm.all"(a, b2);
-      "TM-SHIFT-TAPP". c:Nat, k:Nat, f:Tm, a:Tp, f2:Tm | "tm.shift"(c, k, f) ~> f2 |- "tm.shift"(c, k, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f2, a);
-      "TM-SHIFT-TLAM". c:Nat, k:Nat, b:Tm, b2:Tm | "tm.shift"(c, k, b) ~> b2 |- "tm.shift"(c, k, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b2);
-      "TM-SHIFT-TALL". c:Nat, k:Nat, b:Tm, b2:Tm | "tm.shift"(c, k, b) ~> b2 |- "tm.shift"(c, k, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b2);
+      -- ── terms: free-variable bound, term-variable shifting, lowering, instantiation ───────────
+      "TM-FV-DB". i:Nat |- "tm.fv"("Tm.db"(i)) ~> "nat.s"(i);
+      "TM-FV-NAMED". n:Name |- "tm.fv"("Tm.named"(n)) ~> "nat.z"();
+      "TM-FV-PRIM". i:Nat |- "tm.fv"("Tm.prim"(i)) ~> "nat.z"();
+      "TM-FV-APP". f:Tm, x:Tm, a:Nat, b:Nat, r:Nat | "tm.fv"(f) ~> a, "tm.fv"(x) ~> b, "nat.max"(a, b) ~> r |- "tm.fv"("Tm.app"(f, x)) ~> r;
+      "TM-FV-LAM". a:Tp, b:Tm, n:Nat, r:Nat | "tm.fv"(b) ~> n, "nat.pred0"(n) ~> r |- "tm.fv"("Tm.lam"(a, b)) ~> r;
+      "TM-FV-IMP". p:Tm, q:Tm, a:Nat, b:Nat, r:Nat | "tm.fv"(p) ~> a, "tm.fv"(q) ~> b, "nat.max"(a, b) ~> r |- "tm.fv"("Tm.imp"(p, q)) ~> r;
+      "TM-FV-ALL". a:Tp, b:Tm, n:Nat, r:Nat | "tm.fv"(b) ~> n, "nat.pred0"(n) ~> r |- "tm.fv"("Tm.all"(a, b)) ~> r;
+      "TM-FV-TAPP". f:Tm, a:Tp, r:Nat | "tm.fv"(f) ~> r |- "tm.fv"("Tm.typeApp"(f, a)) ~> r;
+      "TM-FV-TLAM". b:Tm, r:Nat | "tm.fv"(b) ~> r |- "tm.fv"("Tm.typeLam"(b)) ~> r;
+      "TM-FV-TALL". b:Tm, r:Nat | "tm.fv"(b) ~> r |- "tm.fv"("Tm.typeAll"(b)) ~> r;
+      "TM-SHIFT-ZERO". c:Nat, m:Tm |- "tm.shift"(c, "nat.z"(), m) ~> m;
+      "TM-SHIFT-POS". c:Nat, k:Nat, m:Tm, fv:Nat, o:Cmp, r:Tm | "tm.fv"(m) ~> fv, "nat.cmp"(c, fv) ~> o, "tm.shift.go"(o, c, "nat.s"(k), m) ~> r |- "tm.shift"(c, "nat.s"(k), m) ~> r;
+      "TM-SHIFT-GO-EQ". c:Nat, k:Nat, m:Tm |- "tm.shift.go"("cmp.eq"(), c, k, m) ~> m;
+      "TM-SHIFT-GO-GT". c:Nat, k:Nat, m:Tm |- "tm.shift.go"("cmp.gt"(), c, k, m) ~> m;
+      "TM-SHIFT-GO-LT". c:Nat, k:Nat, m:Tm, r:Tm | "tm.shift.rec"(c, k, m) ~> r |- "tm.shift.go"("cmp.lt"(), c, k, m) ~> r;
+      "TM-SHIFT-DB-LT". c:Nat, k:Nat, i:Nat | "nat.cmp"(i, c) ~> "cmp.lt"() |- "tm.shift.rec"(c, k, "Tm.db"(i)) ~> "Tm.db"(i);
+      "TM-SHIFT-DB-EQ". c:Nat, k:Nat, i:Nat, j:Nat | "nat.cmp"(i, c) ~> "cmp.eq"(), "nat.add"(k, i) ~> j |- "tm.shift.rec"(c, k, "Tm.db"(i)) ~> "Tm.db"(j);
+      "TM-SHIFT-DB-GT". c:Nat, k:Nat, i:Nat, j:Nat | "nat.cmp"(i, c) ~> "cmp.gt"(), "nat.add"(k, i) ~> j |- "tm.shift.rec"(c, k, "Tm.db"(i)) ~> "Tm.db"(j);
+      "TM-SHIFT-NAMED". c:Nat, k:Nat, n:Name |- "tm.shift.rec"(c, k, "Tm.named"(n)) ~> "Tm.named"(n);
+      "TM-SHIFT-PRIM". c:Nat, k:Nat, i:Nat |- "tm.shift.rec"(c, k, "Tm.prim"(i)) ~> "Tm.prim"(i);
+      "TM-SHIFT-APP". c:Nat, k:Nat, f:Tm, x:Tm, f2:Tm, x2:Tm | "tm.shift"(c, k, f) ~> f2, "tm.shift"(c, k, x) ~> x2 |- "tm.shift.rec"(c, k, "Tm.app"(f, x)) ~> "Tm.app"(f2, x2);
+      "TM-SHIFT-LAM". c:Nat, k:Nat, a:Tp, b:Tm, b2:Tm | "tm.shift"("nat.s"(c), k, b) ~> b2 |- "tm.shift.rec"(c, k, "Tm.lam"(a, b)) ~> "Tm.lam"(a, b2);
+      "TM-SHIFT-IMP". c:Nat, k:Nat, p:Tm, q:Tm, p2:Tm, q2:Tm | "tm.shift"(c, k, p) ~> p2, "tm.shift"(c, k, q) ~> q2 |- "tm.shift.rec"(c, k, "Tm.imp"(p, q)) ~> "Tm.imp"(p2, q2);
+      "TM-SHIFT-ALL". c:Nat, k:Nat, a:Tp, b:Tm, b2:Tm | "tm.shift"("nat.s"(c), k, b) ~> b2 |- "tm.shift.rec"(c, k, "Tm.all"(a, b)) ~> "Tm.all"(a, b2);
+      "TM-SHIFT-TAPP". c:Nat, k:Nat, f:Tm, a:Tp, f2:Tm | "tm.shift"(c, k, f) ~> f2 |- "tm.shift.rec"(c, k, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f2, a);
+      "TM-SHIFT-TLAM". c:Nat, k:Nat, b:Tm, b2:Tm | "tm.shift"(c, k, b) ~> b2 |- "tm.shift.rec"(c, k, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b2);
+      "TM-SHIFT-TALL". c:Nat, k:Nat, b:Tm, b2:Tm | "tm.shift"(c, k, b) ~> b2 |- "tm.shift.rec"(c, k, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b2);
       "TM-DOWN-DB-LT". c:Nat, i:Nat | "nat.cmp"(i, c) ~> "cmp.lt"() |- "tm.down"(c, "Tm.db"(i)) ~> "Tm.db"(i);
       "TM-DOWN-DB-GT". c:Nat, j:Nat | "nat.cmp"("nat.s"(j), c) ~> "cmp.gt"() |- "tm.down"(c, "Tm.db"("nat.s"(j))) ~> "Tm.db"(j);
       "TM-DOWN-NAMED". c:Nat, n:Name |- "tm.down"(c, "Tm.named"(n)) ~> "Tm.named"(n);
@@ -321,30 +476,36 @@ Module MegalodonKernel {
       "TM-DOWN-TAPP". c:Nat, f:Tm, a:Tp, f2:Tm | "tm.down"(c, f) ~> f2 |- "tm.down"(c, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f2, a);
       "TM-DOWN-TLAM". c:Nat, b:Tm, b2:Tm | "tm.down"(c, b) ~> b2 |- "tm.down"(c, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b2);
       "TM-DOWN-TALL". c:Nat, b:Tm, b2:Tm | "tm.down"(c, b) ~> b2 |- "tm.down"(c, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b2);
-      "TM-INST-DB-LT". d:Nat, n:Tm, i:Nat | "nat.cmp"(i, d) ~> "cmp.lt"() |- "tm.inst"(d, n, "Tm.db"(i)) ~> "Tm.db"(i);
-      "TM-INST-DB-EQ". d:Nat, n:Tm, i:Nat, r:Tm | "nat.cmp"(i, d) ~> "cmp.eq"(), "tm.shift"("nat.z"(), d, n) ~> r |- "tm.inst"(d, n, "Tm.db"(i)) ~> r;
-      "TM-INST-DB-GT". d:Nat, n:Tm, j:Nat | "nat.cmp"("nat.s"(j), d) ~> "cmp.gt"() |- "tm.inst"(d, n, "Tm.db"("nat.s"(j))) ~> "Tm.db"(j);
-      "TM-INST-NAMED". d:Nat, n:Tm, k:Name |- "tm.inst"(d, n, "Tm.named"(k)) ~> "Tm.named"(k);
-      "TM-INST-PRIM". d:Nat, n:Tm, i:Nat |- "tm.inst"(d, n, "Tm.prim"(i)) ~> "Tm.prim"(i);
-      "TM-INST-APP". d:Nat, n:Tm, f:Tm, x:Tm, f2:Tm, x2:Tm | "tm.inst"(d, n, f) ~> f2, "tm.inst"(d, n, x) ~> x2 |- "tm.inst"(d, n, "Tm.app"(f, x)) ~> "Tm.app"(f2, x2);
-      "TM-INST-LAM". d:Nat, n:Tm, a:Tp, b:Tm, b2:Tm | "tm.inst"("nat.s"(d), n, b) ~> b2 |- "tm.inst"(d, n, "Tm.lam"(a, b)) ~> "Tm.lam"(a, b2);
-      "TM-INST-IMP". d:Nat, n:Tm, p:Tm, q:Tm, p2:Tm, q2:Tm | "tm.inst"(d, n, p) ~> p2, "tm.inst"(d, n, q) ~> q2 |- "tm.inst"(d, n, "Tm.imp"(p, q)) ~> "Tm.imp"(p2, q2);
-      "TM-INST-ALL". d:Nat, n:Tm, a:Tp, b:Tm, b2:Tm | "tm.inst"("nat.s"(d), n, b) ~> b2 |- "tm.inst"(d, n, "Tm.all"(a, b)) ~> "Tm.all"(a, b2);
-      "TM-INST-TAPP". d:Nat, n:Tm, f:Tm, a:Tp, f2:Tm | "tm.inst"(d, n, f) ~> f2 |- "tm.inst"(d, n, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f2, a);
-      "TM-INST-TLAM". d:Nat, n:Tm, b:Tm, b2:Tm | "tm.inst"(d, n, b) ~> b2 |- "tm.inst"(d, n, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b2);
-      "TM-INST-TALL". d:Nat, n:Tm, b:Tm, b2:Tm | "tm.inst"(d, n, b) ~> b2 |- "tm.inst"(d, n, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b2);
+      "TM-INST-ENTRY". d:Nat, n:Tm, m:Tm, fv:Nat, o:Cmp, r:Tm | "tm.fv"(m) ~> fv, "nat.cmp"(d, fv) ~> o, "tm.inst.go"(o, d, n, m) ~> r |- "tm.inst"(d, n, m) ~> r;
+      "TM-INST-GO-EQ". d:Nat, n:Tm, m:Tm |- "tm.inst.go"("cmp.eq"(), d, n, m) ~> m;
+      "TM-INST-GO-GT". d:Nat, n:Tm, m:Tm |- "tm.inst.go"("cmp.gt"(), d, n, m) ~> m;
+      "TM-INST-GO-LT". d:Nat, n:Tm, m:Tm, r:Tm | "tm.inst.rec"(d, n, m) ~> r |- "tm.inst.go"("cmp.lt"(), d, n, m) ~> r;
+      "TM-INST-DB-LT". d:Nat, n:Tm, i:Nat | "nat.cmp"(i, d) ~> "cmp.lt"() |- "tm.inst.rec"(d, n, "Tm.db"(i)) ~> "Tm.db"(i);
+      "TM-INST-DB-EQ". d:Nat, n:Tm, i:Nat, r:Tm | "nat.cmp"(i, d) ~> "cmp.eq"(), "tm.shift"("nat.z"(), d, n) ~> r |- "tm.inst.rec"(d, n, "Tm.db"(i)) ~> r;
+      "TM-INST-DB-GT". d:Nat, n:Tm, j:Nat | "nat.cmp"("nat.s"(j), d) ~> "cmp.gt"() |- "tm.inst.rec"(d, n, "Tm.db"("nat.s"(j))) ~> "Tm.db"(j);
+      "TM-INST-NAMED". d:Nat, n:Tm, k:Name |- "tm.inst.rec"(d, n, "Tm.named"(k)) ~> "Tm.named"(k);
+      "TM-INST-PRIM". d:Nat, n:Tm, i:Nat |- "tm.inst.rec"(d, n, "Tm.prim"(i)) ~> "Tm.prim"(i);
+      "TM-INST-APP". d:Nat, n:Tm, f:Tm, x:Tm, f2:Tm, x2:Tm | "tm.inst"(d, n, f) ~> f2, "tm.inst"(d, n, x) ~> x2 |- "tm.inst.rec"(d, n, "Tm.app"(f, x)) ~> "Tm.app"(f2, x2);
+      "TM-INST-LAM". d:Nat, n:Tm, a:Tp, b:Tm, b2:Tm | "tm.inst"("nat.s"(d), n, b) ~> b2 |- "tm.inst.rec"(d, n, "Tm.lam"(a, b)) ~> "Tm.lam"(a, b2);
+      "TM-INST-IMP". d:Nat, n:Tm, p:Tm, q:Tm, p2:Tm, q2:Tm | "tm.inst"(d, n, p) ~> p2, "tm.inst"(d, n, q) ~> q2 |- "tm.inst.rec"(d, n, "Tm.imp"(p, q)) ~> "Tm.imp"(p2, q2);
+      "TM-INST-ALL". d:Nat, n:Tm, a:Tp, b:Tm, b2:Tm | "tm.inst"("nat.s"(d), n, b) ~> b2 |- "tm.inst.rec"(d, n, "Tm.all"(a, b)) ~> "Tm.all"(a, b2);
+      "TM-INST-TAPP". d:Nat, n:Tm, f:Tm, a:Tp, f2:Tm | "tm.inst"(d, n, f) ~> f2 |- "tm.inst.rec"(d, n, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f2, a);
+      "TM-INST-TLAM". d:Nat, n:Tm, b:Tm, b2:Tm | "tm.inst"(d, n, b) ~> b2 |- "tm.inst.rec"(d, n, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b2);
+      "TM-INST-TALL". d:Nat, n:Tm, b:Tm, b2:Tm | "tm.inst"(d, n, b) ~> b2 |- "tm.inst.rec"(d, n, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b2);
 
       -- ── terms: type-variable shifting, lowering, instantiation ────────────────────────────────
-      "TM-TSHIFT-DB". c:Nat, k:Nat, i:Nat |- "tm.tshift"(c, k, "Tm.db"(i)) ~> "Tm.db"(i);
-      "TM-TSHIFT-NAMED". c:Nat, k:Nat, n:Name |- "tm.tshift"(c, k, "Tm.named"(n)) ~> "Tm.named"(n);
-      "TM-TSHIFT-PRIM". c:Nat, k:Nat, i:Nat |- "tm.tshift"(c, k, "Tm.prim"(i)) ~> "Tm.prim"(i);
-      "TM-TSHIFT-APP". c:Nat, k:Nat, f:Tm, x:Tm, f2:Tm, x2:Tm | "tm.tshift"(c, k, f) ~> f2, "tm.tshift"(c, k, x) ~> x2 |- "tm.tshift"(c, k, "Tm.app"(f, x)) ~> "Tm.app"(f2, x2);
-      "TM-TSHIFT-LAM". c:Nat, k:Nat, a:Tp, b:Tm, a2:Tp, b2:Tm | "tp.shift"(c, k, a) ~> a2, "tm.tshift"(c, k, b) ~> b2 |- "tm.tshift"(c, k, "Tm.lam"(a, b)) ~> "Tm.lam"(a2, b2);
-      "TM-TSHIFT-IMP". c:Nat, k:Nat, p:Tm, q:Tm, p2:Tm, q2:Tm | "tm.tshift"(c, k, p) ~> p2, "tm.tshift"(c, k, q) ~> q2 |- "tm.tshift"(c, k, "Tm.imp"(p, q)) ~> "Tm.imp"(p2, q2);
-      "TM-TSHIFT-ALL". c:Nat, k:Nat, a:Tp, b:Tm, a2:Tp, b2:Tm | "tp.shift"(c, k, a) ~> a2, "tm.tshift"(c, k, b) ~> b2 |- "tm.tshift"(c, k, "Tm.all"(a, b)) ~> "Tm.all"(a2, b2);
-      "TM-TSHIFT-TAPP". c:Nat, k:Nat, f:Tm, a:Tp, f2:Tm, a2:Tp | "tm.tshift"(c, k, f) ~> f2, "tp.shift"(c, k, a) ~> a2 |- "tm.tshift"(c, k, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f2, a2);
-      "TM-TSHIFT-TLAM". c:Nat, k:Nat, b:Tm, b2:Tm | "tm.tshift"("nat.s"(c), k, b) ~> b2 |- "tm.tshift"(c, k, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b2);
-      "TM-TSHIFT-TALL". c:Nat, k:Nat, b:Tm, b2:Tm | "tm.tshift"("nat.s"(c), k, b) ~> b2 |- "tm.tshift"(c, k, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b2);
+      "TM-TSHIFT-ZERO". c:Nat, m:Tm |- "tm.tshift"(c, "nat.z"(), m) ~> m;
+      "TM-TSHIFT-POS". c:Nat, k:Nat, m:Tm, r:Tm | "tm.tshift.rec"(c, "nat.s"(k), m) ~> r |- "tm.tshift"(c, "nat.s"(k), m) ~> r;
+      "TM-TSHIFT-DB". c:Nat, k:Nat, i:Nat |- "tm.tshift.rec"(c, k, "Tm.db"(i)) ~> "Tm.db"(i);
+      "TM-TSHIFT-NAMED". c:Nat, k:Nat, n:Name |- "tm.tshift.rec"(c, k, "Tm.named"(n)) ~> "Tm.named"(n);
+      "TM-TSHIFT-PRIM". c:Nat, k:Nat, i:Nat |- "tm.tshift.rec"(c, k, "Tm.prim"(i)) ~> "Tm.prim"(i);
+      "TM-TSHIFT-APP". c:Nat, k:Nat, f:Tm, x:Tm, f2:Tm, x2:Tm | "tm.tshift"(c, k, f) ~> f2, "tm.tshift"(c, k, x) ~> x2 |- "tm.tshift.rec"(c, k, "Tm.app"(f, x)) ~> "Tm.app"(f2, x2);
+      "TM-TSHIFT-LAM". c:Nat, k:Nat, a:Tp, b:Tm, a2:Tp, b2:Tm | "tp.shift"(c, k, a) ~> a2, "tm.tshift"(c, k, b) ~> b2 |- "tm.tshift.rec"(c, k, "Tm.lam"(a, b)) ~> "Tm.lam"(a2, b2);
+      "TM-TSHIFT-IMP". c:Nat, k:Nat, p:Tm, q:Tm, p2:Tm, q2:Tm | "tm.tshift"(c, k, p) ~> p2, "tm.tshift"(c, k, q) ~> q2 |- "tm.tshift.rec"(c, k, "Tm.imp"(p, q)) ~> "Tm.imp"(p2, q2);
+      "TM-TSHIFT-ALL". c:Nat, k:Nat, a:Tp, b:Tm, a2:Tp, b2:Tm | "tp.shift"(c, k, a) ~> a2, "tm.tshift"(c, k, b) ~> b2 |- "tm.tshift.rec"(c, k, "Tm.all"(a, b)) ~> "Tm.all"(a2, b2);
+      "TM-TSHIFT-TAPP". c:Nat, k:Nat, f:Tm, a:Tp, f2:Tm, a2:Tp | "tm.tshift"(c, k, f) ~> f2, "tp.shift"(c, k, a) ~> a2 |- "tm.tshift.rec"(c, k, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f2, a2);
+      "TM-TSHIFT-TLAM". c:Nat, k:Nat, b:Tm, b2:Tm | "tm.tshift"("nat.s"(c), k, b) ~> b2 |- "tm.tshift.rec"(c, k, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b2);
+      "TM-TSHIFT-TALL". c:Nat, k:Nat, b:Tm, b2:Tm | "tm.tshift"("nat.s"(c), k, b) ~> b2 |- "tm.tshift.rec"(c, k, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b2);
       "TM-TDOWN-DB". c:Nat, i:Nat |- "tm.tdown"(c, "Tm.db"(i)) ~> "Tm.db"(i);
       "TM-TDOWN-NAMED". c:Nat, n:Name |- "tm.tdown"(c, "Tm.named"(n)) ~> "Tm.named"(n);
       "TM-TDOWN-PRIM". c:Nat, i:Nat |- "tm.tdown"(c, "Tm.prim"(i)) ~> "Tm.prim"(i);
@@ -409,16 +570,49 @@ Module MegalodonKernel {
       "TM-PROT-TAPP". f:Tm, a:Tp, x:Bool, y:Bool, r:Bool | "tm.closed"("nat.z"(), f) ~> x, "tm.prot"(f) ~> y, "bool.and"(x, y) ~> r |- "tm.prot"("Tm.typeApp"(f, a)) ~> r;
       "TM-PROT-TLAM". b:Tm, x:Bool, y:Bool, r:Bool | "tm.closed"("nat.z"(), b) ~> x, "tm.prot"(b) ~> y, "bool.and"(x, y) ~> r |- "tm.prot"("Tm.typeLam"(b)) ~> r;
       "TM-PROT-TALL". b:Tm, x:Bool, y:Bool, r:Bool | "tm.closed"("nat.z"(), b) ~> x, "tm.prot"(b) ~> y, "bool.and"(x, y) ~> r |- "tm.prot"("Tm.typeAll"(b)) ~> r;
-      "TM-MENTIONS-DB". n:Name, i:Nat |- "tm.mentions"(n, "Tm.db"(i)) ~> "bool.f"();
-      "TM-MENTIONS-NAMED". n:Name, m:Name, r:Bool | "name.eq"(n, m) ~> r |- "tm.mentions"(n, "Tm.named"(m)) ~> r;
-      "TM-MENTIONS-PRIM". n:Name, i:Nat |- "tm.mentions"(n, "Tm.prim"(i)) ~> "bool.f"();
-      "TM-MENTIONS-APP". n:Name, f:Tm, x:Tm, a:Bool, b:Bool, r:Bool | "tm.mentions"(n, f) ~> a, "tm.mentions"(n, x) ~> b, "bool.or"(a, b) ~> r |- "tm.mentions"(n, "Tm.app"(f, x)) ~> r;
-      "TM-MENTIONS-LAM". n:Name, a:Tp, b:Tm, r:Bool | "tm.mentions"(n, b) ~> r |- "tm.mentions"(n, "Tm.lam"(a, b)) ~> r;
-      "TM-MENTIONS-IMP". n:Name, p:Tm, q:Tm, a:Bool, b:Bool, r:Bool | "tm.mentions"(n, p) ~> a, "tm.mentions"(n, q) ~> b, "bool.or"(a, b) ~> r |- "tm.mentions"(n, "Tm.imp"(p, q)) ~> r;
-      "TM-MENTIONS-ALL". n:Name, a:Tp, b:Tm, r:Bool | "tm.mentions"(n, b) ~> r |- "tm.mentions"(n, "Tm.all"(a, b)) ~> r;
-      "TM-MENTIONS-TAPP". n:Name, f:Tm, a:Tp, r:Bool | "tm.mentions"(n, f) ~> r |- "tm.mentions"(n, "Tm.typeApp"(f, a)) ~> r;
-      "TM-MENTIONS-TLAM". n:Name, b:Tm, r:Bool | "tm.mentions"(n, b) ~> r |- "tm.mentions"(n, "Tm.typeLam"(b)) ~> r;
-      "TM-MENTIONS-TALL". n:Name, b:Tm, r:Bool | "tm.mentions"(n, b) ~> r |- "tm.mentions"(n, "Tm.typeAll"(b)) ~> r;
+      "REACH-BOOL-HIT". |- "reach.bool"("reach.hit"()) ~> "bool.t"();
+      "REACH-BOOL-MISS". seen:NameSet |- "reach.bool"("reach.miss"(seen)) ~> "bool.f"();
+      -- transitive reachability through term definitions (cycle-safe, linear in reachable defs)
+      "TM-REACHES-DS". ds:Decls, n:Name, m:Tm, r:ReachRes, res:Bool | "tm.reaches.ds.go"(ds, n, "ns.nil"(), m) ~> r, "reach.bool"(r) ~> res |- "tm.reaches.ds"(ds, n, m) ~> res;
+      "TM-REACHES-DS-DB". ds:Decls, n:Name, seen:NameSet, i:Nat |- "tm.reaches.ds.go"(ds, n, seen, "Tm.db"(i)) ~> "reach.miss"(seen);
+      "TM-REACHES-DS-PRIM". ds:Decls, n:Name, seen:NameSet, i:Nat |- "tm.reaches.ds.go"(ds, n, seen, "Tm.prim"(i)) ~> "reach.miss"(seen);
+      "TM-REACHES-DS-NAMED". ds:Decls, n:Name, seen:NameSet, m:Name, eq:Bool, r:ReachRes | "name.eq"(n, m) ~> eq, "tm.reaches.ds.nm"(ds, n, seen, m, eq) ~> r |- "tm.reaches.ds.go"(ds, n, seen, "Tm.named"(m)) ~> r;
+      "TM-REACHES-DS-APP". ds:Decls, n:Name, seen:NameSet, f:Tm, x:Tm, r1:ReachRes, r:ReachRes | "tm.reaches.ds.go"(ds, n, seen, f) ~> r1, "tm.reaches.ds.bin"(ds, n, r1, x) ~> r |- "tm.reaches.ds.go"(ds, n, seen, "Tm.app"(f, x)) ~> r;
+      "TM-REACHES-DS-LAM". ds:Decls, n:Name, seen:NameSet, a:Tp, b:Tm, r:ReachRes | "tm.reaches.ds.go"(ds, n, seen, b) ~> r |- "tm.reaches.ds.go"(ds, n, seen, "Tm.lam"(a, b)) ~> r;
+      "TM-REACHES-DS-IMP". ds:Decls, n:Name, seen:NameSet, p:Tm, q:Tm, r1:ReachRes, r:ReachRes | "tm.reaches.ds.go"(ds, n, seen, p) ~> r1, "tm.reaches.ds.bin"(ds, n, r1, q) ~> r |- "tm.reaches.ds.go"(ds, n, seen, "Tm.imp"(p, q)) ~> r;
+      "TM-REACHES-DS-ALL". ds:Decls, n:Name, seen:NameSet, a:Tp, b:Tm, r:ReachRes | "tm.reaches.ds.go"(ds, n, seen, b) ~> r |- "tm.reaches.ds.go"(ds, n, seen, "Tm.all"(a, b)) ~> r;
+      "TM-REACHES-DS-TAPP". ds:Decls, n:Name, seen:NameSet, f:Tm, a:Tp, r:ReachRes | "tm.reaches.ds.go"(ds, n, seen, f) ~> r |- "tm.reaches.ds.go"(ds, n, seen, "Tm.typeApp"(f, a)) ~> r;
+      "TM-REACHES-DS-TLAM". ds:Decls, n:Name, seen:NameSet, b:Tm, r:ReachRes | "tm.reaches.ds.go"(ds, n, seen, b) ~> r |- "tm.reaches.ds.go"(ds, n, seen, "Tm.typeLam"(b)) ~> r;
+      "TM-REACHES-DS-TALL". ds:Decls, n:Name, seen:NameSet, b:Tm, r:ReachRes | "tm.reaches.ds.go"(ds, n, seen, b) ~> r |- "tm.reaches.ds.go"(ds, n, seen, "Tm.typeAll"(b)) ~> r;
+      "TM-REACHES-DS-BIN-HIT". ds:Decls, n:Name, m2:Tm |- "tm.reaches.ds.bin"(ds, n, "reach.hit"(), m2) ~> "reach.hit"();
+      "TM-REACHES-DS-BIN-MISS". ds:Decls, n:Name, seen:NameSet, m2:Tm, r:ReachRes | "tm.reaches.ds.go"(ds, n, seen, m2) ~> r |- "tm.reaches.ds.bin"(ds, n, "reach.miss"(seen), m2) ~> r;
+      "TM-REACHES-DS-NM-HIT". ds:Decls, n:Name, seen:NameSet, m:Name |- "tm.reaches.ds.nm"(ds, n, seen, m, "bool.t"()) ~> "reach.hit"();
+      "TM-REACHES-DS-NM-NE". ds:Decls, n:Name, seen:NameSet, m:Name, vis:Bool, r:ReachRes | "ns.has"(seen, m) ~> vis, "tm.reaches.ds.seen"(ds, n, seen, m, vis) ~> r |- "tm.reaches.ds.nm"(ds, n, seen, m, "bool.f"()) ~> r;
+      "TM-REACHES-DS-SEEN-T". ds:Decls, n:Name, seen:NameSet, m:Name |- "tm.reaches.ds.seen"(ds, n, seen, m, "bool.t"()) ~> "reach.miss"(seen);
+      "TM-REACHES-DS-SEEN-F". ds:Decls, n:Name, seen:NameSet, m:Name, ms:NameSet, seen1:NameSet, e:TermEntry, r:ReachRes | "ns.single"(m) ~> ms, "ns.union"(seen, ms) ~> seen1, "ds.term"(ds, m) ~> e, "tm.reaches.ds.ent"(ds, n, seen1, e) ~> r |- "tm.reaches.ds.seen"(ds, n, seen, m, "bool.f"()) ~> r;
+      "TM-REACHES-DS-ENT-ABS". ds:Decls, n:Name, seen:NameSet |- "tm.reaches.ds.ent"(ds, n, seen, "te.absent"()) ~> "reach.miss"(seen);
+      "TM-REACHES-DS-ENT-PAR". ds:Decls, n:Name, seen:NameSet, a:Tp |- "tm.reaches.ds.ent"(ds, n, seen, "te.param"(a)) ~> "reach.miss"(seen);
+      "TM-REACHES-DS-ENT-DEF". ds:Decls, n:Name, seen:NameSet, a:Tp, b:Tm, r:ReachRes | "tm.reaches.ds.go"(ds, n, seen, b) ~> r |- "tm.reaches.ds.ent"(ds, n, seen, "te.def"(a, b)) ~> r;
+      "TM-REACHES-TT". tt:TermTrie, n:Name, m:Tm, r:ReachRes, res:Bool | "tm.reaches.tt.go"(tt, n, "ns.nil"(), m) ~> r, "reach.bool"(r) ~> res |- "tm.reaches.tt"(tt, n, m) ~> res;
+      "TM-REACHES-TT-DB". tt:TermTrie, n:Name, seen:NameSet, i:Nat |- "tm.reaches.tt.go"(tt, n, seen, "Tm.db"(i)) ~> "reach.miss"(seen);
+      "TM-REACHES-TT-PRIM". tt:TermTrie, n:Name, seen:NameSet, i:Nat |- "tm.reaches.tt.go"(tt, n, seen, "Tm.prim"(i)) ~> "reach.miss"(seen);
+      "TM-REACHES-TT-NAMED". tt:TermTrie, n:Name, seen:NameSet, m:Name, eq:Bool, r:ReachRes | "name.eq"(n, m) ~> eq, "tm.reaches.tt.nm"(tt, n, seen, m, eq) ~> r |- "tm.reaches.tt.go"(tt, n, seen, "Tm.named"(m)) ~> r;
+      "TM-REACHES-TT-APP". tt:TermTrie, n:Name, seen:NameSet, f:Tm, x:Tm, r1:ReachRes, r:ReachRes | "tm.reaches.tt.go"(tt, n, seen, f) ~> r1, "tm.reaches.tt.bin"(tt, n, r1, x) ~> r |- "tm.reaches.tt.go"(tt, n, seen, "Tm.app"(f, x)) ~> r;
+      "TM-REACHES-TT-LAM". tt:TermTrie, n:Name, seen:NameSet, a:Tp, b:Tm, r:ReachRes | "tm.reaches.tt.go"(tt, n, seen, b) ~> r |- "tm.reaches.tt.go"(tt, n, seen, "Tm.lam"(a, b)) ~> r;
+      "TM-REACHES-TT-IMP". tt:TermTrie, n:Name, seen:NameSet, p:Tm, q:Tm, r1:ReachRes, r:ReachRes | "tm.reaches.tt.go"(tt, n, seen, p) ~> r1, "tm.reaches.tt.bin"(tt, n, r1, q) ~> r |- "tm.reaches.tt.go"(tt, n, seen, "Tm.imp"(p, q)) ~> r;
+      "TM-REACHES-TT-ALL". tt:TermTrie, n:Name, seen:NameSet, a:Tp, b:Tm, r:ReachRes | "tm.reaches.tt.go"(tt, n, seen, b) ~> r |- "tm.reaches.tt.go"(tt, n, seen, "Tm.all"(a, b)) ~> r;
+      "TM-REACHES-TT-TAPP". tt:TermTrie, n:Name, seen:NameSet, f:Tm, a:Tp, r:ReachRes | "tm.reaches.tt.go"(tt, n, seen, f) ~> r |- "tm.reaches.tt.go"(tt, n, seen, "Tm.typeApp"(f, a)) ~> r;
+      "TM-REACHES-TT-TLAM". tt:TermTrie, n:Name, seen:NameSet, b:Tm, r:ReachRes | "tm.reaches.tt.go"(tt, n, seen, b) ~> r |- "tm.reaches.tt.go"(tt, n, seen, "Tm.typeLam"(b)) ~> r;
+      "TM-REACHES-TT-TALL". tt:TermTrie, n:Name, seen:NameSet, b:Tm, r:ReachRes | "tm.reaches.tt.go"(tt, n, seen, b) ~> r |- "tm.reaches.tt.go"(tt, n, seen, "Tm.typeAll"(b)) ~> r;
+      "TM-REACHES-TT-BIN-HIT". tt:TermTrie, n:Name, m2:Tm |- "tm.reaches.tt.bin"(tt, n, "reach.hit"(), m2) ~> "reach.hit"();
+      "TM-REACHES-TT-BIN-MISS". tt:TermTrie, n:Name, seen:NameSet, m2:Tm, r:ReachRes | "tm.reaches.tt.go"(tt, n, seen, m2) ~> r |- "tm.reaches.tt.bin"(tt, n, "reach.miss"(seen), m2) ~> r;
+      "TM-REACHES-TT-NM-HIT". tt:TermTrie, n:Name, seen:NameSet, m:Name |- "tm.reaches.tt.nm"(tt, n, seen, m, "bool.t"()) ~> "reach.hit"();
+      "TM-REACHES-TT-NM-NE". tt:TermTrie, n:Name, seen:NameSet, m:Name, vis:Bool, r:ReachRes | "ns.has"(seen, m) ~> vis, "tm.reaches.tt.seen"(tt, n, seen, m, vis) ~> r |- "tm.reaches.tt.nm"(tt, n, seen, m, "bool.f"()) ~> r;
+      "TM-REACHES-TT-SEEN-T". tt:TermTrie, n:Name, seen:NameSet, m:Name |- "tm.reaches.tt.seen"(tt, n, seen, m, "bool.t"()) ~> "reach.miss"(seen);
+      "TM-REACHES-TT-SEEN-F". tt:TermTrie, n:Name, seen:NameSet, m:Name, ms:NameSet, seen1:NameSet, e:TermEntry, r:ReachRes | "ns.single"(m) ~> ms, "ns.union"(seen, ms) ~> seen1, "tt.get"(tt, m) ~> e, "tm.reaches.tt.ent"(tt, n, seen1, e) ~> r |- "tm.reaches.tt.seen"(tt, n, seen, m, "bool.f"()) ~> r;
+      "TM-REACHES-TT-ENT-ABS". tt:TermTrie, n:Name, seen:NameSet |- "tm.reaches.tt.ent"(tt, n, seen, "te.absent"()) ~> "reach.miss"(seen);
+      "TM-REACHES-TT-ENT-PAR". tt:TermTrie, n:Name, seen:NameSet, a:Tp |- "tm.reaches.tt.ent"(tt, n, seen, "te.param"(a)) ~> "reach.miss"(seen);
+      "TM-REACHES-TT-ENT-DEF". tt:TermTrie, n:Name, seen:NameSet, a:Tp, b:Tm, r:ReachRes | "tm.reaches.tt.go"(tt, n, seen, b) ~> r |- "tm.reaches.tt.ent"(tt, n, seen, "te.def"(a, b)) ~> r;
 
       -- ── terms: structural equality ────────────────────────────────────────────────────────────
       "TM-TAG-DB". i:Nat |- "tm.tag"("Tm.db"(i)) ~> "nat.z"();
@@ -598,7 +792,7 @@ Module MegalodonKernel {
       "PROOF-APP". t:Thy, c:Ctx, e:Pf, f:Pf, p:Tm, q:Tm | "pf.ref"(t, c, e) ~> "Tm.imp"(p, q), "pf.ref"(t, c, f) ~> p |- "pf.ref"(t, c, "Pf.proofApp"(e, f)) ~> q;
       "TERM-LAM". t:Thy, d:Nat, ts:TpList, hs:TmList, a:Tp, e:Pf, hs2:TmList, b:Tm | "tp.plain"(d, a) ~> "bool.t"(), "tms.shift1"(hs) ~> hs2, "pf.ref"(t, "ctx"(d, "tps.cons"(a, ts), hs2), e) ~> b |- "pf.ref"(t, "ctx"(d, ts, hs), "Pf.termLam"(a, e)) ~> "Tm.all"(a, b);
       "PROOF-LAM". t:Thy, d:Nat, ts:TpList, hs:TmList, p:Tm, e:Pf, p2:Tm, q:Tm | "tm.infer"(t, d, ts, p) ~> "Tp.prop"(), "tm.norm"(t, p) ~> p2, "pf.ref"(t, "ctx"(d, ts, "tms.cons"(p2, hs)), e) ~> q |- "pf.ref"(t, "ctx"(d, ts, hs), "Pf.proofLam"(p, e)) ~> "Tm.imp"(p2, q);
-      "TYPE-APP". t:Thy, c:Ctx, e:Pf, a:Tp, b:Tm, r:Tm | "pf.ref"(t, c, e) ~> "Tm.typeAll"(b), "tm.tinst"("nat.z"(), a, b) ~> r |- "pf.ref"(t, c, "Pf.typeApp"(e, a)) ~> r;
+      "TYPE-APP". t:Thy, d:Nat, ts:TpList, hs:TmList, e:Pf, a:Tp, b:Tm, r:Tm | "tp.plain"(d, a) ~> "bool.t"(), "pf.ref"(t, "ctx"(d, ts, hs), e) ~> "Tm.typeAll"(b), "tm.tinst"("nat.z"(), a, b) ~> r |- "pf.ref"(t, "ctx"(d, ts, hs), "Pf.typeApp"(e, a)) ~> r;
       "TYPE-LAM". t:Thy, d:Nat, e:Pf, q:Tm | "pf.ref"(t, "ctx"("nat.s"(d), "tps.nil"(), "tms.nil"()), e) ~> q |- "pf.ref"(t, "ctx"(d, "tps.nil"(), "tms.nil"()), "Pf.typeLam"(e)) ~> "Tm.typeAll"(q);
 
       -- ── checking a proof: in a context given as data; a closed claim ──────────────────────────
@@ -624,25 +818,30 @@ Module MegalodonKernel {
       "TERM-REAL-HIT". m:Name, a:Tp, b:Tm, rest:Decls, n:Name | "name.eq"(n, m) ~> "bool.t"() |- "ds.term"("ds.cons"("d.real"(m, a, b), rest), n) ~> "te.def"(a, b);
       "TERM-REAL-NEXT". m:Name, a:Tp, b:Tm, rest:Decls, n:Name, r:TermEntry | "name.eq"(n, m) ~> "bool.f"(), "ds.term"(rest, n) ~> r |- "ds.term"("ds.cons"("d.real"(m, a, b), rest), n) ~> r;
       "TERM-SKIP-AXIOM". m:Name, p:Tm, rest:Decls, n:Name, r:TermEntry | "ds.term"(rest, n) ~> r |- "ds.term"("ds.cons"("d.axiom"(m, p), rest), n) ~> r;
+      "TERM-SKIP-HOLE". m:Name, p:Tm, rest:Decls, n:Name, r:TermEntry | "ds.term"(rest, n) ~> r |- "ds.term"("ds.cons"("d.hole"(m, p), rest), n) ~> r;
       "TERM-SKIP-THM". m:Name, p:Tm, rest:Decls, n:Name, r:TermEntry | "ds.term"(rest, n) ~> r |- "ds.term"("ds.cons"("d.thm"(m, p), rest), n) ~> r;
       "KNOWN-NIL". n:Name |- "ds.known"("ds.nil"(), n) ~> "ke.absent"();
       "KNOWN-AXIOM-HIT". m:Name, p:Tm, rest:Decls, n:Name | "name.eq"(n, m) ~> "bool.t"() |- "ds.known"("ds.cons"("d.axiom"(m, p), rest), n) ~> "ke.known"(p);
       "KNOWN-AXIOM-NEXT". m:Name, p:Tm, rest:Decls, n:Name, r:KnownEntry | "name.eq"(n, m) ~> "bool.f"(), "ds.known"(rest, n) ~> r |- "ds.known"("ds.cons"("d.axiom"(m, p), rest), n) ~> r;
+      "KNOWN-HOLE-HIT". m:Name, p:Tm, rest:Decls, n:Name | "name.eq"(n, m) ~> "bool.t"() |- "ds.known"("ds.cons"("d.hole"(m, p), rest), n) ~> "ke.known"(p);
+      "KNOWN-HOLE-NEXT". m:Name, p:Tm, rest:Decls, n:Name, r:KnownEntry | "name.eq"(n, m) ~> "bool.f"(), "ds.known"(rest, n) ~> r |- "ds.known"("ds.cons"("d.hole"(m, p), rest), n) ~> r;
       "KNOWN-THM-HIT". m:Name, p:Tm, rest:Decls, n:Name | "name.eq"(n, m) ~> "bool.t"() |- "ds.known"("ds.cons"("d.thm"(m, p), rest), n) ~> "ke.known"(p);
       "KNOWN-THM-NEXT". m:Name, p:Tm, rest:Decls, n:Name, r:KnownEntry | "name.eq"(n, m) ~> "bool.f"(), "ds.known"(rest, n) ~> r |- "ds.known"("ds.cons"("d.thm"(m, p), rest), n) ~> r;
       "KNOWN-SKIP-PARAM". m:Name, a:Tp, rest:Decls, n:Name, r:KnownEntry | "ds.known"(rest, n) ~> r |- "ds.known"("ds.cons"("d.param"(m, a), rest), n) ~> r;
       "KNOWN-SKIP-DEF". m:Name, a:Tp, b:Tm, rest:Decls, n:Name, r:KnownEntry | "ds.known"(rest, n) ~> r |- "ds.known"("ds.cons"("d.def"(m, a, b), rest), n) ~> r;
       "KNOWN-SKIP-REAL". m:Name, a:Tp, b:Tm, rest:Decls, n:Name, r:KnownEntry | "ds.known"(rest, n) ~> r |- "ds.known"("ds.cons"("d.real"(m, a, b), rest), n) ~> r;
-      -- a name is used in a namespace once a parameter or definition (terms), an axiom or theorem
-      -- (knowns) carries it
+      -- a name is used in a namespace once a parameter or definition (terms), an axiom, hole, or
+      -- theorem (knowns) carries it
       "HAS-TERM-NIL". n:Name |- "ds.has-term"("ds.nil"(), n) ~> "bool.f"();
       "HAS-TERM-PARAM". m:Name, a:Tp, rest:Decls, n:Name, x:Bool, y:Bool, r:Bool | "name.eq"(n, m) ~> x, "ds.has-term"(rest, n) ~> y, "bool.or"(x, y) ~> r |- "ds.has-term"("ds.cons"("d.param"(m, a), rest), n) ~> r;
       "HAS-TERM-DEF". m:Name, a:Tp, b:Tm, rest:Decls, n:Name, x:Bool, y:Bool, r:Bool | "name.eq"(n, m) ~> x, "ds.has-term"(rest, n) ~> y, "bool.or"(x, y) ~> r |- "ds.has-term"("ds.cons"("d.def"(m, a, b), rest), n) ~> r;
       "HAS-TERM-REAL". m:Name, a:Tp, b:Tm, rest:Decls, n:Name, x:Bool, y:Bool, r:Bool | "name.eq"(n, m) ~> x, "ds.has-term"(rest, n) ~> y, "bool.or"(x, y) ~> r |- "ds.has-term"("ds.cons"("d.real"(m, a, b), rest), n) ~> r;
       "HAS-TERM-AXIOM". m:Name, p:Tm, rest:Decls, n:Name, r:Bool | "ds.has-term"(rest, n) ~> r |- "ds.has-term"("ds.cons"("d.axiom"(m, p), rest), n) ~> r;
+      "HAS-TERM-HOLE". m:Name, p:Tm, rest:Decls, n:Name, r:Bool | "ds.has-term"(rest, n) ~> r |- "ds.has-term"("ds.cons"("d.hole"(m, p), rest), n) ~> r;
       "HAS-TERM-THM". m:Name, p:Tm, rest:Decls, n:Name, r:Bool | "ds.has-term"(rest, n) ~> r |- "ds.has-term"("ds.cons"("d.thm"(m, p), rest), n) ~> r;
       "HAS-KNOWN-NIL". n:Name |- "ds.has-known"("ds.nil"(), n) ~> "bool.f"();
       "HAS-KNOWN-AXIOM". m:Name, p:Tm, rest:Decls, n:Name, x:Bool, y:Bool, r:Bool | "name.eq"(n, m) ~> x, "ds.has-known"(rest, n) ~> y, "bool.or"(x, y) ~> r |- "ds.has-known"("ds.cons"("d.axiom"(m, p), rest), n) ~> r;
+      "HAS-KNOWN-HOLE". m:Name, p:Tm, rest:Decls, n:Name, x:Bool, y:Bool, r:Bool | "name.eq"(n, m) ~> x, "ds.has-known"(rest, n) ~> y, "bool.or"(x, y) ~> r |- "ds.has-known"("ds.cons"("d.hole"(m, p), rest), n) ~> r;
       "HAS-KNOWN-THM". m:Name, p:Tm, rest:Decls, n:Name, x:Bool, y:Bool, r:Bool | "name.eq"(n, m) ~> x, "ds.has-known"(rest, n) ~> y, "bool.or"(x, y) ~> r |- "ds.has-known"("ds.cons"("d.thm"(m, p), rest), n) ~> r;
       "HAS-KNOWN-PARAM". m:Name, a:Tp, rest:Decls, n:Name, r:Bool | "ds.has-known"(rest, n) ~> r |- "ds.has-known"("ds.cons"("d.param"(m, a), rest), n) ~> r;
       "HAS-KNOWN-DEF". m:Name, a:Tp, b:Tm, rest:Decls, n:Name, r:Bool | "ds.has-known"(rest, n) ~> r |- "ds.has-known"("ds.cons"("d.def"(m, a, b), rest), n) ~> r;
@@ -673,11 +872,343 @@ Module MegalodonKernel {
       -- body of that type
       "ADMIT-DEF". ps:Prims, rs:Names, ds:Decls, ss:Sels, n:Name, a:Tp, b:Tm | "thy.fresh-term"("thy"(ps, rs, ds, ss), n) ~> "bool.t"(), "tp.poly"("nat.z"(), a) ~> "bool.t"(), "tm.prot"(b) ~> "bool.t"(), "tm.nf"(b) ~> b, "tm.infer"("thy"(ps, rs, ds, ss), "nat.z"(), "tps.nil"(), b) ~> a |- "thy.admit-def"("thy"(ps, rs, ds, ss), n, a, b) ~> "thy"(ps, rs, "ds.cons"("d.def"(n, a, b), ds), ss);
       -- a definition realizing a parameter of the same type, unrealized, whose name is the identity
-      -- of the body, and whose body does not name it
-      "ADMIT-DEF-REALIZE". ps:Prims, rs:Names, ds:Decls, ss:Sels, n:Name, a:Tp, b:Tm | "thy.fresh-term"("thy"(ps, rs, ds, ss), n) ~> "bool.f"(), "thy.term"("thy"(ps, rs, ds, ss), n) ~> "te.param"(a), "tp.poly"("nat.z"(), a) ~> "bool.t"(), "tm.prot"(b) ~> "bool.t"(), "tm.nf"(b) ~> b, "tm.infer"("thy"(ps, rs, ds, ss), "nat.z"(), "tps.nil"(), b) ~> a, "identity"(n, a, b), "tm.mentions"(n, b) ~> "bool.f"() |- "thy.admit-def"("thy"(ps, rs, ds, ss), n, a, b) ~> "thy"(ps, rs, "ds.cons"("d.real"(n, a, b), ds), ss);
+      -- of the body, and whose body does not reach it through definitions
+      "ADMIT-DEF-REALIZE". ps:Prims, rs:Names, ds:Decls, ss:Sels, n:Name, a:Tp, b:Tm | "thy.fresh-term"("thy"(ps, rs, ds, ss), n) ~> "bool.f"(), "thy.term"("thy"(ps, rs, ds, ss), n) ~> "te.param"(a), "tp.poly"("nat.z"(), a) ~> "bool.t"(), "tm.prot"(b) ~> "bool.t"(), "tm.nf"(b) ~> b, "tm.infer"("thy"(ps, rs, ds, ss), "nat.z"(), "tps.nil"(), b) ~> a, "identity"(n, a, b), "tm.reaches.ds"(ds, n, b) ~> "bool.f"() |- "thy.admit-def"("thy"(ps, rs, ds, ss), n, a, b) ~> "thy"(ps, rs, "ds.cons"("d.real"(n, a, b), ds), ss);
       "ADMIT-AXIOM". ps:Prims, rs:Names, ds:Decls, ss:Sels, n:Name, p:Tm | "thy.fresh-known"("thy"(ps, rs, ds, ss), n) ~> "bool.t"(), "tm.prot"(p) ~> "bool.t"(), "tm.isprop"("thy"(ps, rs, ds, ss), "nat.z"(), "tps.nil"(), p) ~> "yes"(), "ss.known"(ss, n) ~> "se.known"(p) |- "thy.admit-axiom"("thy"(ps, rs, ds, ss), n, p) ~> "thy"(ps, rs, "ds.cons"("d.axiom"(n, p), ds), ss);
+      "ADMIT-HOLE". ps:Prims, rs:Names, ds:Decls, ss:Sels, n:Name, p:Tm | "thy.fresh-known"("thy"(ps, rs, ds, ss), n) ~> "bool.t"(), "tm.prot"(p) ~> "bool.t"(), "tm.isprop"("thy"(ps, rs, ds, ss), "nat.z"(), "tps.nil"(), p) ~> "yes"() |- "thy.admit-hole"("thy"(ps, rs, ds, ss), n, p) ~> "thy"(ps, rs, "ds.cons"("d.hole"(n, p), ds), ss);
       "ADMIT-THEOREM". ps:Prims, rs:Names, ds:Decls, ss:Sels, n:Name, p:Tm, e:Pf | "thy.fresh-known"("thy"(ps, rs, ds, ss), n) ~> "bool.t"(), "thm.check"("thy"(ps, rs, ds, ss), p, e) ~> "yes"() |- "thy.admit-thm"("thy"(ps, rs, ds, ss), n, p, e) ~> "thy"(ps, rs, "ds.cons"("d.thm"(n, p), ds), ss);
-      "CONJECTURE". t:Thy, p:Tm | "tm.prot"(p) ~> "bool.t"(), "tm.isprop"(t, "nat.z"(), "tps.nil"(), p) ~> "yes"() |- "thy.conjecture"(t, p) ~> "yes"();
+      "CONJECTURE". ps:Prims, rs:Names, ds:Decls, ss:Sels, p:Tm | "tm.prot"(p) ~> "bool.t"(), "tm.isprop"("thy"(ps, rs, ds, ss), "nat.z"(), "tps.nil"(), p) ~> "yes"() |- "thy.conjecture"("thy"(ps, rs, ds, ss), p) ~> "yes"();
+
+      -- ── radix-trie indexed theory (O(log N) lookups, term-env invariant across knowns) ────────
+      "TT-GET-NIL". n:Name |- "tt.get"("tt.nil"(), n) ~> "te.absent"();
+      "TT-GET-HERE". e:TermEntry, rk:Nat, l:TermTrie, r:TermTrie |- "tt.get"("tt.node"(e, rk, l, r), "nm.nil"()) ~> e;
+      "TT-GET-O". e:TermEntry, rk:Nat, l:TermTrie, r:TermTrie, n:Name, res:TermEntry | "tt.get"(l, n) ~> res |- "tt.get"("tt.node"(e, rk, l, r), "nm.o"(n)) ~> res;
+      "TT-GET-I". e:TermEntry, rk:Nat, l:TermTrie, r:TermTrie, n:Name, res:TermEntry | "tt.get"(r, n) ~> res |- "tt.get"("tt.node"(e, rk, l, r), "nm.i"(n)) ~> res;
+      "TT-ENTRY-ABSENT". rk:Nat |- "tt.entry-ranked"("te.absent"(), rk) ~> "tr.absent"();
+      "TT-ENTRY-PARAM". a:Tp, rk:Nat |- "tt.entry-ranked"("te.param"(a), rk) ~> "tr.param"(a);
+      "TT-ENTRY-DEF". a:Tp, b:Tm, rk:Nat |- "tt.entry-ranked"("te.def"(a, b), rk) ~> "tr.def"(rk, a, b);
+      "TT-GETR-NIL". n:Name |- "tt.get-ranked"("tt.nil"(), n) ~> "tr.absent"();
+      "TT-GETR-HERE". e:TermEntry, rk:Nat, l:TermTrie, r:TermTrie, res:TermRanked | "tt.entry-ranked"(e, rk) ~> res |- "tt.get-ranked"("tt.node"(e, rk, l, r), "nm.nil"()) ~> res;
+      "TT-GETR-O". e:TermEntry, rk:Nat, l:TermTrie, r:TermTrie, n:Name, res:TermRanked | "tt.get-ranked"(l, n) ~> res |- "tt.get-ranked"("tt.node"(e, rk, l, r), "nm.o"(n)) ~> res;
+      "TT-GETR-I". e:TermEntry, rk:Nat, l:TermTrie, r:TermTrie, n:Name, res:TermRanked | "tt.get-ranked"(r, n) ~> res |- "tt.get-ranked"("tt.node"(e, rk, l, r), "nm.i"(n)) ~> res;
+      "TT-PUT-NIL-HERE". e:TermEntry, rk:Nat |- "tt.put"("tt.nil"(), "nm.nil"(), e, rk) ~> "tt.node"(e, rk, "tt.nil"(), "tt.nil"());
+      "TT-PUT-NIL-O". n:Name, e:TermEntry, rk:Nat, l2:TermTrie | "tt.put"("tt.nil"(), n, e, rk) ~> l2 |- "tt.put"("tt.nil"(), "nm.o"(n), e, rk) ~> "tt.node"("te.absent"(), "nat.z"(), l2, "tt.nil"());
+      "TT-PUT-NIL-I". n:Name, e:TermEntry, rk:Nat, r2:TermTrie | "tt.put"("tt.nil"(), n, e, rk) ~> r2 |- "tt.put"("tt.nil"(), "nm.i"(n), e, rk) ~> "tt.node"("te.absent"(), "nat.z"(), "tt.nil"(), r2);
+      "TT-PUT-NODE-HERE". old:TermEntry, ork:Nat, l:TermTrie, r:TermTrie, e:TermEntry, rk:Nat |- "tt.put"("tt.node"(old, ork, l, r), "nm.nil"(), e, rk) ~> "tt.node"(e, rk, l, r);
+      "TT-PUT-NODE-O". old:TermEntry, ork:Nat, l:TermTrie, r:TermTrie, n:Name, e:TermEntry, rk:Nat, l2:TermTrie | "tt.put"(l, n, e, rk) ~> l2 |- "tt.put"("tt.node"(old, ork, l, r), "nm.o"(n), e, rk) ~> "tt.node"(old, ork, l2, r);
+      "TT-PUT-NODE-I". old:TermEntry, ork:Nat, l:TermTrie, r:TermTrie, n:Name, e:TermEntry, rk:Nat, r2:TermTrie | "tt.put"(r, n, e, rk) ~> r2 |- "tt.put"("tt.node"(old, ork, l, r), "nm.i"(n), e, rk) ~> "tt.node"(old, ork, l, r2);
+
+      "KT-GET-NIL". n:Name |- "kt.get"("kt.nil"(), n) ~> "ke.absent"();
+      "KT-GET-HERE". e:KnownEntry, auth:KnownAuth, d:Deps, l:KnownTrie, r:KnownTrie |- "kt.get"("kt.node"(e, auth, d, l, r), "nm.nil"()) ~> e;
+      "KT-GET-O". e:KnownEntry, auth:KnownAuth, d:Deps, l:KnownTrie, r:KnownTrie, n:Name, res:KnownEntry | "kt.get"(l, n) ~> res |- "kt.get"("kt.node"(e, auth, d, l, r), "nm.o"(n)) ~> res;
+      "KT-GET-I". e:KnownEntry, auth:KnownAuth, d:Deps, l:KnownTrie, r:KnownTrie, n:Name, res:KnownEntry | "kt.get"(r, n) ~> res |- "kt.get"("kt.node"(e, auth, d, l, r), "nm.i"(n)) ~> res;
+      "KT-META-ABSENT". auth:KnownAuth, d:Deps |- "kt.entry-meta"("ke.absent"(), auth, d) ~> "km.absent"();
+      "KT-META-KNOWN". p:Tm, auth:KnownAuth, d:Deps |- "kt.entry-meta"("ke.known"(p), auth, d) ~> "km.entry"(p, auth, d);
+      "KT-GETM-NIL". n:Name |- "kt.get-meta"("kt.nil"(), n) ~> "km.absent"();
+      "KT-GETM-HERE". e:KnownEntry, auth:KnownAuth, d:Deps, l:KnownTrie, r:KnownTrie, res:KnownMeta | "kt.entry-meta"(e, auth, d) ~> res |- "kt.get-meta"("kt.node"(e, auth, d, l, r), "nm.nil"()) ~> res;
+      "KT-GETM-O". e:KnownEntry, auth:KnownAuth, d:Deps, l:KnownTrie, r:KnownTrie, n:Name, res:KnownMeta | "kt.get-meta"(l, n) ~> res |- "kt.get-meta"("kt.node"(e, auth, d, l, r), "nm.o"(n)) ~> res;
+      "KT-GETM-I". e:KnownEntry, auth:KnownAuth, d:Deps, l:KnownTrie, r:KnownTrie, n:Name, res:KnownMeta | "kt.get-meta"(r, n) ~> res |- "kt.get-meta"("kt.node"(e, auth, d, l, r), "nm.i"(n)) ~> res;
+      "KT-PUT-NIL-HERE". e:KnownEntry, auth:KnownAuth, d:Deps |- "kt.put"("kt.nil"(), "nm.nil"(), e, auth, d) ~> "kt.node"(e, auth, d, "kt.nil"(), "kt.nil"());
+      "KT-PUT-NIL-O". n:Name, e:KnownEntry, auth:KnownAuth, d:Deps, l2:KnownTrie | "kt.put"("kt.nil"(), n, e, auth, d) ~> l2 |- "kt.put"("kt.nil"(), "nm.o"(n), e, auth, d) ~> "kt.node"("ke.absent"(), "ka.thm"(), "deps"("ns.nil"(), "ns.nil"()), l2, "kt.nil"());
+      "KT-PUT-NIL-I". n:Name, e:KnownEntry, auth:KnownAuth, d:Deps, r2:KnownTrie | "kt.put"("kt.nil"(), n, e, auth, d) ~> r2 |- "kt.put"("kt.nil"(), "nm.i"(n), e, auth, d) ~> "kt.node"("ke.absent"(), "ka.thm"(), "deps"("ns.nil"(), "ns.nil"()), "kt.nil"(), r2);
+      "KT-PUT-NODE-HERE". old:KnownEntry, oauth:KnownAuth, od:Deps, l:KnownTrie, r:KnownTrie, e:KnownEntry, auth:KnownAuth, d:Deps |- "kt.put"("kt.node"(old, oauth, od, l, r), "nm.nil"(), e, auth, d) ~> "kt.node"(e, auth, d, l, r);
+      "KT-PUT-NODE-O". old:KnownEntry, oauth:KnownAuth, od:Deps, l:KnownTrie, r:KnownTrie, n:Name, e:KnownEntry, auth:KnownAuth, d:Deps, l2:KnownTrie | "kt.put"(l, n, e, auth, d) ~> l2 |- "kt.put"("kt.node"(old, oauth, od, l, r), "nm.o"(n), e, auth, d) ~> "kt.node"(old, oauth, od, l2, r);
+      "KT-PUT-NODE-I". old:KnownEntry, oauth:KnownAuth, od:Deps, l:KnownTrie, r:KnownTrie, n:Name, e:KnownEntry, auth:KnownAuth, d:Deps, r2:KnownTrie | "kt.put"(r, n, e, auth, d) ~> r2 |- "kt.put"("kt.node"(old, oauth, od, l, r), "nm.i"(n), e, auth, d) ~> "kt.node"(old, oauth, od, l, r2);
+
+      -- ── radix NameSet tries and transitive (axioms, holes) dependencies ───────────────────────
+      "NS-EQ-NN". |- "ns.eq"("ns.nil"(), "ns.nil"()) ~> "bool.t"();
+      "NS-EQ-NC". b:Bool, l:NameSet, r:NameSet |- "ns.eq"("ns.nil"(), "ns.node"(b, l, r)) ~> "bool.f"();
+      "NS-EQ-CN". b:Bool, l:NameSet, r:NameSet |- "ns.eq"("ns.node"(b, l, r), "ns.nil"()) ~> "bool.f"();
+      "NS-EQ-CC". b1:Bool, l1:NameSet, r1:NameSet, b2:Bool, l2:NameSet, r2:NameSet, x:Bool, y:Bool, z:Bool, xy:Bool, res:Bool | "bool.eq"(b1, b2) ~> x, "ns.eq"(l1, l2) ~> y, "ns.eq"(r1, r2) ~> z, "bool.and"(x, y) ~> xy, "bool.and"(xy, z) ~> res |- "ns.eq"("ns.node"(b1, l1, r1), "ns.node"(b2, l2, r2)) ~> res;
+      "NS-HAS-NIL". n:Name |- "ns.has"("ns.nil"(), n) ~> "bool.f"();
+      "NS-HAS-HERE". b:Bool, l:NameSet, r:NameSet |- "ns.has"("ns.node"(b, l, r), "nm.nil"()) ~> b;
+      "NS-HAS-O". b:Bool, l:NameSet, r:NameSet, n:Name, res:Bool | "ns.has"(l, n) ~> res |- "ns.has"("ns.node"(b, l, r), "nm.o"(n)) ~> res;
+      "NS-HAS-I". b:Bool, l:NameSet, r:NameSet, n:Name, res:Bool | "ns.has"(r, n) ~> res |- "ns.has"("ns.node"(b, l, r), "nm.i"(n)) ~> res;
+      "NS-SINGLE-NIL". |- "ns.single"("nm.nil"()) ~> "ns.node"("bool.t"(), "ns.nil"(), "ns.nil"());
+      "NS-SINGLE-O". n:Name, s:NameSet | "ns.single"(n) ~> s |- "ns.single"("nm.o"(n)) ~> "ns.node"("bool.f"(), s, "ns.nil"());
+      "NS-SINGLE-I". n:Name, s:NameSet | "ns.single"(n) ~> s |- "ns.single"("nm.i"(n)) ~> "ns.node"("bool.f"(), "ns.nil"(), s);
+      "NS-UNION". a:NameSet, b:NameSet, same:Bool, r:NameSet | "ns.eq"(a, b) ~> same, "ns.union.ne"(same, a, b) ~> r |- "ns.union"(a, b) ~> r;
+      "NS-UNION-EQ". a:NameSet, b:NameSet |- "ns.union.ne"("bool.t"(), a, b) ~> a;
+      "NS-UNION-NL". b:NameSet |- "ns.union.ne"("bool.f"(), "ns.nil"(), b) ~> b;
+      "NS-UNION-NR". p:Bool, l:NameSet, r:NameSet |- "ns.union.ne"("bool.f"(), "ns.node"(p, l, r), "ns.nil"()) ~> "ns.node"(p, l, r);
+      "NS-UNION-CC". p1:Bool, l1:NameSet, r1:NameSet, p2:Bool, l2:NameSet, r2:NameSet, p:Bool, l:NameSet, r:NameSet | "bool.or"(p1, p2) ~> p, "ns.union"(l1, l2) ~> l, "ns.union"(r1, r2) ~> r |- "ns.union.ne"("bool.f"(), "ns.node"(p1, l1, r1), "ns.node"(p2, l2, r2)) ~> "ns.node"(p, l, r);
+
+      "DEPS-UNION". a1:NameSet, h1:NameSet, a2:NameSet, h2:NameSet, a3:NameSet, h3:NameSet | "ns.union"(a1, a2) ~> a3, "ns.union"(h1, h2) ~> h3 |- "deps.union"("deps"(a1, h1), "deps"(a2, h2)) ~> "deps"(a3, h3);
+
+      "PF-DEPS-HYP". kt:KnownTrie, i:Nat |- "pf.deps"(kt, "Pf.hyp"(i)) ~> "deps"("ns.nil"(), "ns.nil"());
+      "PF-DEPS-KNOWN". kt:KnownTrie, n:Name, p:Tm, auth:KnownAuth, d:Deps | "kt.get-meta"(kt, n) ~> "km.entry"(p, auth, d) |- "pf.deps"(kt, "Pf.known"(n)) ~> d;
+      "PF-DEPS-TMAP". kt:KnownTrie, e:Pf, m:Tm, d:Deps | "pf.deps"(kt, e) ~> d |- "pf.deps"(kt, "Pf.termApp"(e, m)) ~> d;
+      "PF-DEPS-PFAP". kt:KnownTrie, e:Pf, f:Pf, d1:Deps, d2:Deps, d:Deps | "pf.deps"(kt, e) ~> d1, "pf.deps"(kt, f) ~> d2, "deps.union"(d1, d2) ~> d |- "pf.deps"(kt, "Pf.proofApp"(e, f)) ~> d;
+      "PF-DEPS-PLAM". kt:KnownTrie, p:Tm, e:Pf, d:Deps | "pf.deps"(kt, e) ~> d |- "pf.deps"(kt, "Pf.proofLam"(p, e)) ~> d;
+      "PF-DEPS-TLAM". kt:KnownTrie, a:Tp, e:Pf, d:Deps | "pf.deps"(kt, e) ~> d |- "pf.deps"(kt, "Pf.termLam"(a, e)) ~> d;
+      "PF-DEPS-TPAP". kt:KnownTrie, e:Pf, a:Tp, d:Deps | "pf.deps"(kt, e) ~> d |- "pf.deps"(kt, "Pf.typeApp"(e, a)) ~> d;
+      "PF-DEPS-TPLAM". kt:KnownTrie, e:Pf, d:Deps | "pf.deps"(kt, e) ~> d |- "pf.deps"(kt, "Pf.typeLam"(e)) ~> d;
+
+      "NS-RESOLVE-NIL". root:KnownTrie, cur:KnownTrie |- "ns.resolve"(root, cur, "ns.nil"()) ~> "deps"("ns.nil"(), "ns.nil"());
+      "NS-RESOLVE-KTNIL". root:KnownTrie, b:Bool, hl:NameSet, hr:NameSet |- "ns.resolve"(root, "kt.nil"(), "ns.node"(b, hl, hr)) ~> "deps"("ns.nil"(), "ns.node"(b, hl, hr));
+      "NS-RESOLVE-NODE". root:KnownTrie, e:KnownEntry, auth:KnownAuth, d:Deps, kl:KnownTrie, kr:KnownTrie, b:Bool, hl:NameSet, hr:NameSet, d0:Deps, dl:Deps, dr:Deps, dlr:Deps, res:Deps | "ns.resolve.here"(root, b, e, auth, d) ~> d0, "ns.resolve"(root, kl, hl) ~> dl, "ns.resolve"(root, kr, hr) ~> dr, "deps.union"(dl, dr) ~> dlr, "deps.union"(d0, dlr) ~> res |- "ns.resolve"(root, "kt.node"(e, auth, d, kl, kr), "ns.node"(b, hl, hr)) ~> res;
+      "NS-RESOLVE-HERE-F". root:KnownTrie, e:KnownEntry, auth:KnownAuth, d:Deps |- "ns.resolve.here"(root, "bool.f"(), e, auth, d) ~> "deps"("ns.nil"(), "ns.nil"());
+      "NS-RESOLVE-HERE-ABS". root:KnownTrie, auth:KnownAuth, d:Deps |- "ns.resolve.here"(root, "bool.t"(), "ke.absent"(), auth, d) ~> "deps"("ns.nil"(), "ns.nil"());
+      "NS-RESOLVE-HERE-AXIOM". root:KnownTrie, p:Tm, d:Deps |- "ns.resolve.here"(root, "bool.t"(), "ke.known"(p), "ka.axiom"(), d) ~> d;
+      "NS-RESOLVE-HERE-HOLE". root:KnownTrie, p:Tm, d:Deps |- "ns.resolve.here"(root, "bool.t"(), "ke.known"(p), "ka.hole"(), d) ~> d;
+      "NS-RESOLVE-HERE-THM". root:KnownTrie, p:Tm, d:Deps, r:Deps | "deps.resolve"(root, d) ~> r |- "ns.resolve.here"(root, "bool.t"(), "ke.known"(p), "ka.thm"(), d) ~> r;
+
+      "DEPS-RESOLVE-EMPTY". root:KnownTrie, axs:NameSet |- "deps.resolve"(root, "deps"(axs, "ns.nil"())) ~> "deps"(axs, "ns.nil"());
+      "DEPS-RESOLVE-NODE". root:KnownTrie, axs:NameSet, b:Bool, hl:NameSet, hr:NameSet, axs2:NameSet, hs2:NameSet, axs3:NameSet | "ns.resolve"(root, root, "ns.node"(b, hl, hr)) ~> "deps"(axs2, hs2), "ns.union"(axs, axs2) ~> axs3 |- "deps.resolve"(root, "deps"(axs, "ns.node"(b, hl, hr))) ~> "deps"(axs3, hs2);
+
+      "KM-RESOLVE-ABS". kt:KnownTrie |- "km.resolve"(kt, "km.absent"()) ~> "km.absent"();
+      "KM-RESOLVE-ENTRY". kt:KnownTrie, p:Tm, auth:KnownAuth, d:Deps, d2:Deps | "deps.resolve"(kt, d) ~> d2 |- "km.resolve"(kt, "km.entry"(p, auth, d)) ~> "km.entry"(p, auth, d2);
+
+      "ST-GET-NIL". n:Name |- "st.get"("st.nil"(), n) ~> "se.absent"();
+      "ST-GET-HERE". e:SelEntry, l:SelTrie, r:SelTrie |- "st.get"("st.node"(e, l, r), "nm.nil"()) ~> e;
+      "ST-GET-O". e:SelEntry, l:SelTrie, r:SelTrie, n:Name, res:SelEntry | "st.get"(l, n) ~> res |- "st.get"("st.node"(e, l, r), "nm.o"(n)) ~> res;
+      "ST-GET-I". e:SelEntry, l:SelTrie, r:SelTrie, n:Name, res:SelEntry | "st.get"(r, n) ~> res |- "st.get"("st.node"(e, l, r), "nm.i"(n)) ~> res;
+      "ST-PUT-NIL-HERE". e:SelEntry |- "st.put"("st.nil"(), "nm.nil"(), e) ~> "st.node"(e, "st.nil"(), "st.nil"());
+      "ST-PUT-NIL-O". n:Name, e:SelEntry, l2:SelTrie | "st.put"("st.nil"(), n, e) ~> l2 |- "st.put"("st.nil"(), "nm.o"(n), e) ~> "st.node"("se.absent"(), l2, "st.nil"());
+      "ST-PUT-NIL-I". n:Name, e:SelEntry, r2:SelTrie | "st.put"("st.nil"(), n, e) ~> r2 |- "st.put"("st.nil"(), "nm.i"(n), e) ~> "st.node"("se.absent"(), "st.nil"(), r2);
+      "ST-PUT-NODE-HERE". old:SelEntry, l:SelTrie, r:SelTrie, e:SelEntry |- "st.put"("st.node"(old, l, r), "nm.nil"(), e) ~> "st.node"(e, l, r);
+      "ST-PUT-NODE-O". old:SelEntry, l:SelTrie, r:SelTrie, n:Name, e:SelEntry, l2:SelTrie | "st.put"(l, n, e) ~> l2 |- "st.put"("st.node"(old, l, r), "nm.o"(n), e) ~> "st.node"(old, l2, r);
+      "ST-PUT-NODE-I". old:SelEntry, l:SelTrie, r:SelTrie, n:Name, e:SelEntry, r2:SelTrie | "st.put"(r, n, e) ~> r2 |- "st.put"("st.node"(old, l, r), "nm.i"(n), e) ~> "st.node"(old, l, r2);
+
+      "TE-HAS-ABSENT". |- "te.has"("te.absent"()) ~> "bool.f"();
+      "TE-HAS-PARAM". a:Tp |- "te.has"("te.param"(a)) ~> "bool.t"();
+      "TE-HAS-DEF". a:Tp, b:Tm |- "te.has"("te.def"(a, b)) ~> "bool.t"();
+      "KE-HAS-ABSENT". |- "ke.has"("ke.absent"()) ~> "bool.f"();
+      "KE-HAS-KNOWN". p:Tm |- "ke.has"("ke.known"(p)) ~> "bool.t"();
+
+      -- ── term-env-keyed delta, normalization, inference ────────────────────────────────────────
+      "DELTA-TT-DB". tt:TermTrie, i:Nat |- "tm.delta.tt"(tt, "Tm.db"(i)) ~> "Tm.db"(i);
+      "DELTA-TT-NAMED". tt:TermTrie, n:Name, e:TermEntry, r:Tm | "tt.get"(tt, n) ~> e, "delta.tt.named"(tt, n, e) ~> r |- "tm.delta.tt"(tt, "Tm.named"(n)) ~> r;
+      "DELTA-TT-UNFOLD". tt:TermTrie, n:Name, a:Tp, b:Tm, r:Tm | "tm.delta.tt"(tt, b) ~> r |- "delta.tt.named"(tt, n, "te.def"(a, b)) ~> r;
+      "DELTA-TT-PARAM". tt:TermTrie, n:Name, a:Tp |- "delta.tt.named"(tt, n, "te.param"(a)) ~> "Tm.named"(n);
+      "DELTA-TT-ABSENT". tt:TermTrie, n:Name |- "delta.tt.named"(tt, n, "te.absent"()) ~> "Tm.named"(n);
+      "DELTA-TT-PRIM". tt:TermTrie, i:Nat |- "tm.delta.tt"(tt, "Tm.prim"(i)) ~> "Tm.prim"(i);
+      "DELTA-TT-APP". tt:TermTrie, f:Tm, x:Tm, f2:Tm, x2:Tm | "tm.delta.tt"(tt, f) ~> f2, "tm.delta.tt"(tt, x) ~> x2 |- "tm.delta.tt"(tt, "Tm.app"(f, x)) ~> "Tm.app"(f2, x2);
+      "DELTA-TT-LAM". tt:TermTrie, a:Tp, b:Tm, b2:Tm | "tm.delta.tt"(tt, b) ~> b2 |- "tm.delta.tt"(tt, "Tm.lam"(a, b)) ~> "Tm.lam"(a, b2);
+      "DELTA-TT-IMP". tt:TermTrie, p:Tm, q:Tm, p2:Tm, q2:Tm | "tm.delta.tt"(tt, p) ~> p2, "tm.delta.tt"(tt, q) ~> q2 |- "tm.delta.tt"(tt, "Tm.imp"(p, q)) ~> "Tm.imp"(p2, q2);
+      "DELTA-TT-ALL". tt:TermTrie, a:Tp, b:Tm, b2:Tm | "tm.delta.tt"(tt, b) ~> b2 |- "tm.delta.tt"(tt, "Tm.all"(a, b)) ~> "Tm.all"(a, b2);
+      "DELTA-TT-TAPP". tt:TermTrie, f:Tm, a:Tp, f2:Tm | "tm.delta.tt"(tt, f) ~> f2 |- "tm.delta.tt"(tt, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f2, a);
+      "DELTA-TT-TLAM". tt:TermTrie, b:Tm, b2:Tm | "tm.delta.tt"(tt, b) ~> b2 |- "tm.delta.tt"(tt, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b2);
+      "DELTA-TT-TALL". tt:TermTrie, b:Tm, b2:Tm | "tm.delta.tt"(tt, b) ~> b2 |- "tm.delta.tt"(tt, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b2);
+      "NORM-TT". tt:TermTrie, m:Tm, d:Tm, r:Tm | "tm.delta.tt"(tt, m) ~> d, "tm.nf"(d) ~> r |- "tm.norm.tt"(tt, m) ~> r;
+
+      "INFER-ENV-DB". te:TermEnv, d:Nat, ts:TpList, i:Nat, a:Tp | "tps.nth"(ts, i) ~> a |- "tm.infer.env"(te, d, ts, "Tm.db"(i)) ~> a;
+      "INFER-ENV-PRIM". ps:Prims, tt:TermTrie, d:Nat, ts:TpList, i:Nat, a:Tp | "prims.nth"(ps, i) ~> "prim.some"(a) |- "tm.infer.env"("tenv"(ps, tt), d, ts, "Tm.prim"(i)) ~> a;
+      "INFER-ENV-NAMED". ps:Prims, tt:TermTrie, d:Nat, ts:TpList, n:Name, e:TermEntry, a:Tp | "tt.get"(tt, n) ~> e, "infer.named"(e) ~> a |- "tm.infer.env"("tenv"(ps, tt), d, ts, "Tm.named"(n)) ~> a;
+      "INFER-ENV-APP". te:TermEnv, d:Nat, ts:TpList, f:Tm, x:Tm, a:Tp, b:Tp | "tm.infer.env"(te, d, ts, f) ~> "Tp.arr"(a, b), "tm.infer.env"(te, d, ts, x) ~> a |- "tm.infer.env"(te, d, ts, "Tm.app"(f, x)) ~> b;
+      "INFER-ENV-TAPP". te:TermEnv, d:Nat, ts:TpList, f:Tm, a:Tp, b:Tp, r:Tp | "tp.plain"(d, a) ~> "bool.t"(), "tm.infer.env"(te, d, ts, f) ~> "Tp.all"(b), "tp.inst"("nat.z"(), a, b) ~> r |- "tm.infer.env"(te, d, ts, "Tm.typeApp"(f, a)) ~> r;
+      "INFER-ENV-LAM". te:TermEnv, d:Nat, ts:TpList, a:Tp, m:Tm, b:Tp | "tp.plain"(d, a) ~> "bool.t"(), "tm.infer.env"(te, d, "tps.cons"(a, ts), m) ~> b |- "tm.infer.env"(te, d, ts, "Tm.lam"(a, m)) ~> "Tp.arr"(a, b);
+      "INFER-ENV-TLAM". te:TermEnv, d:Nat, ts:TpList, m:Tm, ts2:TpList, b:Tp | "tps.shift1"(ts) ~> ts2, "tm.infer.env"(te, "nat.s"(d), ts2, m) ~> b |- "tm.infer.env"(te, d, ts, "Tm.typeLam"(m)) ~> "Tp.all"(b);
+      "INFER-ENV-IMP". te:TermEnv, d:Nat, ts:TpList, p:Tm, q:Tm | "tm.infer.env"(te, d, ts, p) ~> "Tp.prop"(), "tm.infer.env"(te, d, ts, q) ~> "Tp.prop"() |- "tm.infer.env"(te, d, ts, "Tm.imp"(p, q)) ~> "Tp.prop"();
+      "INFER-ENV-ALL". te:TermEnv, d:Nat, ts:TpList, a:Tp, m:Tm | "tp.plain"(d, a) ~> "bool.t"(), "tm.infer.env"(te, d, "tps.cons"(a, ts), m) ~> "Tp.prop"() |- "tm.infer.env"(te, d, ts, "Tm.all"(a, m)) ~> "Tp.prop"();
+
+      "PROP-ENV-TALL". te:TermEnv, d:Nat, ts:TpList, m:Tm | "tm.isprop.env"(te, "nat.s"(d), "tps.nil"(), m) ~> "yes"() |- "tm.isprop.env"(te, d, ts, "Tm.typeAll"(m)) ~> "yes"();
+      "PROP-ENV-DB". te:TermEnv, d:Nat, ts:TpList, i:Nat | "tm.infer.env"(te, d, ts, "Tm.db"(i)) ~> "Tp.prop"() |- "tm.isprop.env"(te, d, ts, "Tm.db"(i)) ~> "yes"();
+      "PROP-ENV-NAMED". te:TermEnv, d:Nat, ts:TpList, n:Name | "tm.infer.env"(te, d, ts, "Tm.named"(n)) ~> "Tp.prop"() |- "tm.isprop.env"(te, d, ts, "Tm.named"(n)) ~> "yes"();
+      "PROP-ENV-PRIM". te:TermEnv, d:Nat, ts:TpList, i:Nat | "tm.infer.env"(te, d, ts, "Tm.prim"(i)) ~> "Tp.prop"() |- "tm.isprop.env"(te, d, ts, "Tm.prim"(i)) ~> "yes"();
+      "PROP-ENV-APP". te:TermEnv, d:Nat, ts:TpList, f:Tm, x:Tm | "tm.infer.env"(te, d, ts, "Tm.app"(f, x)) ~> "Tp.prop"() |- "tm.isprop.env"(te, d, ts, "Tm.app"(f, x)) ~> "yes"();
+      "PROP-ENV-LAM". te:TermEnv, d:Nat, ts:TpList, a:Tp, m:Tm | "tm.infer.env"(te, d, ts, "Tm.lam"(a, m)) ~> "Tp.prop"() |- "tm.isprop.env"(te, d, ts, "Tm.lam"(a, m)) ~> "yes"();
+      "PROP-ENV-IMP". te:TermEnv, d:Nat, ts:TpList, p:Tm, q:Tm | "tm.infer.env"(te, d, ts, "Tm.imp"(p, q)) ~> "Tp.prop"() |- "tm.isprop.env"(te, d, ts, "Tm.imp"(p, q)) ~> "yes"();
+      "PROP-ENV-ALL". te:TermEnv, d:Nat, ts:TpList, a:Tp, m:Tm | "tm.infer.env"(te, d, ts, "Tm.all"(a, m)) ~> "Tp.prop"() |- "tm.isprop.env"(te, d, ts, "Tm.all"(a, m)) ~> "yes"();
+      "PROP-ENV-TAPP". te:TermEnv, d:Nat, ts:TpList, f:Tm, a:Tp | "tm.infer.env"(te, d, ts, "Tm.typeApp"(f, a)) ~> "Tp.prop"() |- "tm.isprop.env"(te, d, ts, "Tm.typeApp"(f, a)) ~> "yes"();
+      "PROP-ENV-TLAM". te:TermEnv, d:Nat, ts:TpList, m:Tm | "tm.infer.env"(te, d, ts, "Tm.typeLam"(m)) ~> "Tp.prop"() |- "tm.isprop.env"(te, d, ts, "Tm.typeLam"(m)) ~> "yes"();
+
+      "TMS-FORMED-ENV-NIL". te:TermEnv, d:Nat, ts:TpList |- "tms.formed.env"(te, d, ts, "tms.nil"()) ~> "yes"();
+      "TMS-FORMED-ENV-CONS". te:TermEnv, d:Nat, ts:TpList, m:Tm, rest:TmList | "tm.infer.env"(te, d, ts, m) ~> "Tp.prop"(), "tms.formed.env"(te, d, ts, rest) ~> "yes"() |- "tms.formed.env"(te, d, ts, "tms.cons"(m, rest)) ~> "yes"();
+
+      -- ── lazy conversion: beta WHNF spine machine, eta on either side, later-admitted delta ────
+      "SPA-EQ-TMTM". x:Tm, y:Tm, r:Bool | "tm.eq"(x, y) ~> r |- "spa.eq"("spa.tm"(x), "spa.tm"(y)) ~> r;
+      "SPA-EQ-TMTP". x:Tm, a:Tp |- "spa.eq"("spa.tm"(x), "spa.tp"(a)) ~> "bool.f"();
+      "SPA-EQ-TPTM". a:Tp, x:Tm |- "spa.eq"("spa.tp"(a), "spa.tm"(x)) ~> "bool.f"();
+      "SPA-EQ-TPTP". a:Tp, b:Tp, r:Bool | "tp.eq"(a, b) ~> r |- "spa.eq"("spa.tp"(a), "spa.tp"(b)) ~> r;
+      "SP-EQ-NN". |- "sp.eq"("sp.nil"(), "sp.nil"()) ~> "bool.t"();
+      "SP-EQ-NC". a:SpArg, r:Spine |- "sp.eq"("sp.nil"(), "sp.cons"(a, r)) ~> "bool.f"();
+      "SP-EQ-CN". a:SpArg, r:Spine |- "sp.eq"("sp.cons"(a, r), "sp.nil"()) ~> "bool.f"();
+      "SP-EQ-CC". a:SpArg, ra:Spine, b:SpArg, rb:Spine, x:Bool, y:Bool, r:Bool | "spa.eq"(a, b) ~> x, "sp.eq"(ra, rb) ~> y, "bool.and"(x, y) ~> r |- "sp.eq"("sp.cons"(a, ra), "sp.cons"(b, rb)) ~> r;
+
+      "WHNF-APP". f:Tm, x:Tm, sp:Spine, r:Whnf | "whnf.peel"(f, "sp.cons"("spa.tm"(x), sp)) ~> r |- "whnf.peel"("Tm.app"(f, x), sp) ~> r;
+      "WHNF-TAPP". f:Tm, a:Tp, sp:Spine, r:Whnf | "whnf.peel"(f, "sp.cons"("spa.tp"(a), sp)) ~> r |- "whnf.peel"("Tm.typeApp"(f, a), sp) ~> r;
+      "WHNF-LAM-BETA". a:Tp, b:Tm, x:Tm, rest:Spine, b2:Tm, r:Whnf | "tm.inst"("nat.z"(), x, b) ~> b2, "whnf.peel"(b2, rest) ~> r |- "whnf.peel"("Tm.lam"(a, b), "sp.cons"("spa.tm"(x), rest)) ~> r;
+      "WHNF-LAM-NIL". a:Tp, b:Tm |- "whnf.peel"("Tm.lam"(a, b), "sp.nil"()) ~> "wh"("Tm.lam"(a, b), "sp.nil"());
+      "WHNF-LAM-TP". a:Tp, b:Tm, t:Tp, rest:Spine |- "whnf.peel"("Tm.lam"(a, b), "sp.cons"("spa.tp"(t), rest)) ~> "wh"("Tm.lam"(a, b), "sp.cons"("spa.tp"(t), rest));
+      "WHNF-TLAM-BETA". b:Tm, a:Tp, rest:Spine, b2:Tm, r:Whnf | "tm.tinst"("nat.z"(), a, b) ~> b2, "whnf.peel"(b2, rest) ~> r |- "whnf.peel"("Tm.typeLam"(b), "sp.cons"("spa.tp"(a), rest)) ~> r;
+      "WHNF-TLAM-NIL". b:Tm |- "whnf.peel"("Tm.typeLam"(b), "sp.nil"()) ~> "wh"("Tm.typeLam"(b), "sp.nil"());
+      "WHNF-TLAM-TM". b:Tm, x:Tm, rest:Spine |- "whnf.peel"("Tm.typeLam"(b), "sp.cons"("spa.tm"(x), rest)) ~> "wh"("Tm.typeLam"(b), "sp.cons"("spa.tm"(x), rest));
+      "WHNF-DB". i:Nat, sp:Spine |- "whnf.peel"("Tm.db"(i), sp) ~> "wh"("Tm.db"(i), sp);
+      "WHNF-NAMED". n:Name, sp:Spine |- "whnf.peel"("Tm.named"(n), sp) ~> "wh"("Tm.named"(n), sp);
+      "WHNF-PRIM". i:Nat, sp:Spine |- "whnf.peel"("Tm.prim"(i), sp) ~> "wh"("Tm.prim"(i), sp);
+      "WHNF-IMP". p:Tm, q:Tm, sp:Spine |- "whnf.peel"("Tm.imp"(p, q), sp) ~> "wh"("Tm.imp"(p, q), sp);
+      "WHNF-ALL". a:Tp, b:Tm, sp:Spine |- "whnf.peel"("Tm.all"(a, b), sp) ~> "wh"("Tm.all"(a, b), sp);
+      "WHNF-TALL". b:Tm, sp:Spine |- "whnf.peel"("Tm.typeAll"(b), sp) ~> "wh"("Tm.typeAll"(b), sp);
+      "TM-WHNF". m:Tm, r:Whnf | "whnf.peel"(m, "sp.nil"()) ~> r |- "tm.whnf"(m) ~> r;
+
+      "SP-REBUILD-NIL". h:Tm |- "sp.rebuild"(h, "sp.nil"()) ~> h;
+      "SP-REBUILD-TM". h:Tm, x:Tm, rest:Spine, r:Tm | "sp.rebuild"("Tm.app"(h, x), rest) ~> r |- "sp.rebuild"(h, "sp.cons"("spa.tm"(x), rest)) ~> r;
+      "SP-REBUILD-TP". h:Tm, a:Tp, rest:Spine, r:Tm | "sp.rebuild"("Tm.typeApp"(h, a), rest) ~> r |- "sp.rebuild"(h, "sp.cons"("spa.tp"(a), rest)) ~> r;
+
+      "WHC-LAM". a:Tp, b:Tm |- "wh.class"("wh"("Tm.lam"(a, b), "sp.nil"())) ~> "whc.lam"(a, b);
+      "WHC-LAM-SP". a:Tp, b:Tm, arg:SpArg, rest:Spine |- "wh.class"("wh"("Tm.lam"(a, b), "sp.cons"(arg, rest))) ~> "whc.neu"("Tm.lam"(a, b), "sp.cons"(arg, rest));
+      "WHC-TLAM". b:Tm |- "wh.class"("wh"("Tm.typeLam"(b), "sp.nil"())) ~> "whc.tlam"(b);
+      "WHC-TLAM-SP". b:Tm, arg:SpArg, rest:Spine |- "wh.class"("wh"("Tm.typeLam"(b), "sp.cons"(arg, rest))) ~> "whc.neu"("Tm.typeLam"(b), "sp.cons"(arg, rest));
+      "WHC-IMP". p:Tm, q:Tm |- "wh.class"("wh"("Tm.imp"(p, q), "sp.nil"())) ~> "whc.imp"(p, q);
+      "WHC-IMP-SP". p:Tm, q:Tm, arg:SpArg, rest:Spine |- "wh.class"("wh"("Tm.imp"(p, q), "sp.cons"(arg, rest))) ~> "whc.neu"("Tm.imp"(p, q), "sp.cons"(arg, rest));
+      "WHC-ALL". a:Tp, b:Tm |- "wh.class"("wh"("Tm.all"(a, b), "sp.nil"())) ~> "whc.all"(a, b);
+      "WHC-ALL-SP". a:Tp, b:Tm, arg:SpArg, rest:Spine |- "wh.class"("wh"("Tm.all"(a, b), "sp.cons"(arg, rest))) ~> "whc.neu"("Tm.all"(a, b), "sp.cons"(arg, rest));
+      "WHC-TALL". b:Tm |- "wh.class"("wh"("Tm.typeAll"(b), "sp.nil"())) ~> "whc.tall"(b);
+      "WHC-TALL-SP". b:Tm, arg:SpArg, rest:Spine |- "wh.class"("wh"("Tm.typeAll"(b), "sp.cons"(arg, rest))) ~> "whc.neu"("Tm.typeAll"(b), "sp.cons"(arg, rest));
+      "WHC-DB". i:Nat, sp:Spine |- "wh.class"("wh"("Tm.db"(i), sp)) ~> "whc.neu"("Tm.db"(i), sp);
+      "WHC-NAMED". n:Name, sp:Spine |- "wh.class"("wh"("Tm.named"(n), sp)) ~> "whc.neu"("Tm.named"(n), sp);
+      "WHC-PRIM". i:Nat, sp:Spine |- "wh.class"("wh"("Tm.prim"(i), sp)) ~> "whc.neu"("Tm.prim"(i), sp);
+      "WHC-APP". f:Tm, x:Tm, sp:Spine |- "wh.class"("wh"("Tm.app"(f, x), sp)) ~> "whc.neu"("Tm.app"(f, x), sp);
+      "WHC-TAPP". f:Tm, a:Tp, sp:Spine |- "wh.class"("wh"("Tm.typeApp"(f, a), sp)) ~> "whc.neu"("Tm.typeApp"(f, a), sp);
+
+      "DEF-INFO-NAMED". tt:TermTrie, n:Name, r:TermRanked | "tt.get-ranked"(tt, n) ~> r |- "tm.def-info"(tt, "Tm.named"(n)) ~> r;
+      "DEF-INFO-DB". tt:TermTrie, i:Nat |- "tm.def-info"(tt, "Tm.db"(i)) ~> "tr.absent"();
+      "DEF-INFO-PRIM". tt:TermTrie, i:Nat |- "tm.def-info"(tt, "Tm.prim"(i)) ~> "tr.absent"();
+      "DEF-INFO-APP". tt:TermTrie, f:Tm, x:Tm |- "tm.def-info"(tt, "Tm.app"(f, x)) ~> "tr.absent"();
+      "DEF-INFO-LAM". tt:TermTrie, a:Tp, b:Tm |- "tm.def-info"(tt, "Tm.lam"(a, b)) ~> "tr.absent"();
+      "DEF-INFO-IMP". tt:TermTrie, p:Tm, q:Tm |- "tm.def-info"(tt, "Tm.imp"(p, q)) ~> "tr.absent"();
+      "DEF-INFO-ALL". tt:TermTrie, a:Tp, b:Tm |- "tm.def-info"(tt, "Tm.all"(a, b)) ~> "tr.absent"();
+      "DEF-INFO-TAPP". tt:TermTrie, f:Tm, a:Tp |- "tm.def-info"(tt, "Tm.typeApp"(f, a)) ~> "tr.absent"();
+      "DEF-INFO-TLAM". tt:TermTrie, b:Tm |- "tm.def-info"(tt, "Tm.typeLam"(b)) ~> "tr.absent"();
+      "DEF-INFO-TALL". tt:TermTrie, b:Tm |- "tm.def-info"(tt, "Tm.typeAll"(b)) ~> "tr.absent"();
+
+      "CONV-LAZY". tt:TermTrie, a:Tm, b:Tm, e:Bool, r:Bool | "tm.eq"(a, b) ~> e, "conv.lazy.ne"(tt, e, a, b) ~> r |- "conv.lazy"(tt, a, b) ~> r;
+      "CONV-LAZY-EQ". tt:TermTrie, a:Tm, b:Tm |- "conv.lazy.ne"(tt, "bool.t"(), a, b) ~> "bool.t"();
+      "CONV-LAZY-NE". tt:TermTrie, a:Tm, b:Tm, wa:Whnf, wb:Whnf, ca:WhClass, cb:WhClass, r:Bool | "tm.whnf"(a) ~> wa, "tm.whnf"(b) ~> wb, "wh.class"(wa) ~> ca, "wh.class"(wb) ~> cb, "conv.cls"(tt, ca, cb) ~> r |- "conv.lazy.ne"(tt, "bool.f"(), a, b) ~> r;
+      "CONV-GUARD-F". tt:TermTrie, a:Tm, b:Tm |- "conv.guard"(tt, "bool.f"(), a, b) ~> "bool.f"();
+      "CONV-GUARD-T". tt:TermTrie, a:Tm, b:Tm, r:Bool | "conv.lazy"(tt, a, b) ~> r |- "conv.guard"(tt, "bool.t"(), a, b) ~> r;
+
+      "CONV-CLS-LAM-LAM". tt:TermTrie, ta:Tp, ba:Tm, tb:Tp, bb:Tm, e:Bool, r:Bool | "tp.eq"(ta, tb) ~> e, "conv.guard"(tt, e, ba, bb) ~> r |- "conv.cls"(tt, "whc.lam"(ta, ba), "whc.lam"(tb, bb)) ~> r;
+      "CONV-CLS-LAM-TLAM". tt:TermTrie, ta:Tp, ba:Tm, bb:Tm |- "conv.cls"(tt, "whc.lam"(ta, ba), "whc.tlam"(bb)) ~> "bool.f"();
+      "CONV-CLS-LAM-IMP". tt:TermTrie, ta:Tp, ba:Tm, p:Tm, q:Tm |- "conv.cls"(tt, "whc.lam"(ta, ba), "whc.imp"(p, q)) ~> "bool.f"();
+      "CONV-CLS-LAM-ALL". tt:TermTrie, ta:Tp, ba:Tm, tb:Tp, bb:Tm |- "conv.cls"(tt, "whc.lam"(ta, ba), "whc.all"(tb, bb)) ~> "bool.f"();
+      "CONV-CLS-LAM-TALL". tt:TermTrie, ta:Tp, ba:Tm, bb:Tm |- "conv.cls"(tt, "whc.lam"(ta, ba), "whc.tall"(bb)) ~> "bool.f"();
+      "CONV-CLS-LAM-NEU". tt:TermTrie, ta:Tp, ba:Tm, hb:Tm, sb:Spine, mb:Tm, mb1:Tm, r:Bool | "sp.rebuild"(hb, sb) ~> mb, "tm.shift"("nat.z"(), "nat.s"("nat.z"()), mb) ~> mb1, "conv.lazy"(tt, ba, "Tm.app"(mb1, "Tm.db"("nat.z"()))) ~> r |- "conv.cls"(tt, "whc.lam"(ta, ba), "whc.neu"(hb, sb)) ~> r;
+
+      "CONV-CLS-TLAM-LAM". tt:TermTrie, ba:Tm, tb:Tp, bb:Tm |- "conv.cls"(tt, "whc.tlam"(ba), "whc.lam"(tb, bb)) ~> "bool.f"();
+      "CONV-CLS-TLAM-TLAM". tt:TermTrie, ba:Tm, bb:Tm, r:Bool | "conv.lazy"(tt, ba, bb) ~> r |- "conv.cls"(tt, "whc.tlam"(ba), "whc.tlam"(bb)) ~> r;
+      "CONV-CLS-TLAM-IMP". tt:TermTrie, ba:Tm, p:Tm, q:Tm |- "conv.cls"(tt, "whc.tlam"(ba), "whc.imp"(p, q)) ~> "bool.f"();
+      "CONV-CLS-TLAM-ALL". tt:TermTrie, ba:Tm, tb:Tp, bb:Tm |- "conv.cls"(tt, "whc.tlam"(ba), "whc.all"(tb, bb)) ~> "bool.f"();
+      "CONV-CLS-TLAM-TALL". tt:TermTrie, ba:Tm, bb:Tm |- "conv.cls"(tt, "whc.tlam"(ba), "whc.tall"(bb)) ~> "bool.f"();
+      "CONV-CLS-TLAM-NEU". tt:TermTrie, ba:Tm, hb:Tm, sb:Spine, mb:Tm, mb1:Tm, r:Bool | "sp.rebuild"(hb, sb) ~> mb, "tm.tshift"("nat.z"(), "nat.s"("nat.z"()), mb) ~> mb1, "conv.lazy"(tt, ba, "Tm.typeApp"(mb1, "Tp.var"("nat.z"()))) ~> r |- "conv.cls"(tt, "whc.tlam"(ba), "whc.neu"(hb, sb)) ~> r;
+
+      "CONV-CLS-IMP-LAM". tt:TermTrie, p:Tm, q:Tm, tb:Tp, bb:Tm |- "conv.cls"(tt, "whc.imp"(p, q), "whc.lam"(tb, bb)) ~> "bool.f"();
+      "CONV-CLS-IMP-TLAM". tt:TermTrie, p:Tm, q:Tm, bb:Tm |- "conv.cls"(tt, "whc.imp"(p, q), "whc.tlam"(bb)) ~> "bool.f"();
+      "CONV-CLS-IMP-IMP". tt:TermTrie, p1:Tm, q1:Tm, p2:Tm, q2:Tm, e:Bool, r:Bool | "conv.lazy"(tt, p1, p2) ~> e, "conv.guard"(tt, e, q1, q2) ~> r |- "conv.cls"(tt, "whc.imp"(p1, q1), "whc.imp"(p2, q2)) ~> r;
+      "CONV-CLS-IMP-ALL". tt:TermTrie, p:Tm, q:Tm, tb:Tp, bb:Tm |- "conv.cls"(tt, "whc.imp"(p, q), "whc.all"(tb, bb)) ~> "bool.f"();
+      "CONV-CLS-IMP-TALL". tt:TermTrie, p:Tm, q:Tm, bb:Tm |- "conv.cls"(tt, "whc.imp"(p, q), "whc.tall"(bb)) ~> "bool.f"();
+      "CONV-CLS-IMP-NEU". tt:TermTrie, p:Tm, q:Tm, hb:Tm, sb:Spine, r:Bool | "conv.unfold.r"(tt, "whc.imp"(p, q), hb, sb) ~> r |- "conv.cls"(tt, "whc.imp"(p, q), "whc.neu"(hb, sb)) ~> r;
+
+      "CONV-CLS-ALL-LAM". tt:TermTrie, ta:Tp, ba:Tm, tb:Tp, bb:Tm |- "conv.cls"(tt, "whc.all"(ta, ba), "whc.lam"(tb, bb)) ~> "bool.f"();
+      "CONV-CLS-ALL-TLAM". tt:TermTrie, ta:Tp, ba:Tm, bb:Tm |- "conv.cls"(tt, "whc.all"(ta, ba), "whc.tlam"(bb)) ~> "bool.f"();
+      "CONV-CLS-ALL-IMP". tt:TermTrie, ta:Tp, ba:Tm, p:Tm, q:Tm |- "conv.cls"(tt, "whc.all"(ta, ba), "whc.imp"(p, q)) ~> "bool.f"();
+      "CONV-CLS-ALL-ALL". tt:TermTrie, ta:Tp, ba:Tm, tb:Tp, bb:Tm, e:Bool, r:Bool | "tp.eq"(ta, tb) ~> e, "conv.guard"(tt, e, ba, bb) ~> r |- "conv.cls"(tt, "whc.all"(ta, ba), "whc.all"(tb, bb)) ~> r;
+      "CONV-CLS-ALL-TALL". tt:TermTrie, ta:Tp, ba:Tm, bb:Tm |- "conv.cls"(tt, "whc.all"(ta, ba), "whc.tall"(bb)) ~> "bool.f"();
+      "CONV-CLS-ALL-NEU". tt:TermTrie, ta:Tp, ba:Tm, hb:Tm, sb:Spine, r:Bool | "conv.unfold.r"(tt, "whc.all"(ta, ba), hb, sb) ~> r |- "conv.cls"(tt, "whc.all"(ta, ba), "whc.neu"(hb, sb)) ~> r;
+
+      "CONV-CLS-TALL-LAM". tt:TermTrie, ba:Tm, tb:Tp, bb:Tm |- "conv.cls"(tt, "whc.tall"(ba), "whc.lam"(tb, bb)) ~> "bool.f"();
+      "CONV-CLS-TALL-TLAM". tt:TermTrie, ba:Tm, bb:Tm |- "conv.cls"(tt, "whc.tall"(ba), "whc.tlam"(bb)) ~> "bool.f"();
+      "CONV-CLS-TALL-IMP". tt:TermTrie, ba:Tm, p:Tm, q:Tm |- "conv.cls"(tt, "whc.tall"(ba), "whc.imp"(p, q)) ~> "bool.f"();
+      "CONV-CLS-TALL-ALL". tt:TermTrie, ba:Tm, tb:Tp, bb:Tm |- "conv.cls"(tt, "whc.tall"(ba), "whc.all"(tb, bb)) ~> "bool.f"();
+      "CONV-CLS-TALL-TALL". tt:TermTrie, ba:Tm, bb:Tm, r:Bool | "conv.lazy"(tt, ba, bb) ~> r |- "conv.cls"(tt, "whc.tall"(ba), "whc.tall"(bb)) ~> r;
+      "CONV-CLS-TALL-NEU". tt:TermTrie, ba:Tm, hb:Tm, sb:Spine, r:Bool | "conv.unfold.r"(tt, "whc.tall"(ba), hb, sb) ~> r |- "conv.cls"(tt, "whc.tall"(ba), "whc.neu"(hb, sb)) ~> r;
+
+      "CONV-CLS-NEU-LAM". tt:TermTrie, ha:Tm, sa:Spine, tb:Tp, bb:Tm, ma:Tm, ma1:Tm, r:Bool | "sp.rebuild"(ha, sa) ~> ma, "tm.shift"("nat.z"(), "nat.s"("nat.z"()), ma) ~> ma1, "conv.lazy"(tt, "Tm.app"(ma1, "Tm.db"("nat.z"())), bb) ~> r |- "conv.cls"(tt, "whc.neu"(ha, sa), "whc.lam"(tb, bb)) ~> r;
+      "CONV-CLS-NEU-TLAM". tt:TermTrie, ha:Tm, sa:Spine, bb:Tm, ma:Tm, ma1:Tm, r:Bool | "sp.rebuild"(ha, sa) ~> ma, "tm.tshift"("nat.z"(), "nat.s"("nat.z"()), ma) ~> ma1, "conv.lazy"(tt, "Tm.typeApp"(ma1, "Tp.var"("nat.z"())), bb) ~> r |- "conv.cls"(tt, "whc.neu"(ha, sa), "whc.tlam"(bb)) ~> r;
+      "CONV-CLS-NEU-IMP". tt:TermTrie, ha:Tm, sa:Spine, p:Tm, q:Tm, r:Bool | "conv.unfold.l"(tt, ha, sa, "whc.imp"(p, q)) ~> r |- "conv.cls"(tt, "whc.neu"(ha, sa), "whc.imp"(p, q)) ~> r;
+      "CONV-CLS-NEU-ALL". tt:TermTrie, ha:Tm, sa:Spine, tb:Tp, bb:Tm, r:Bool | "conv.unfold.l"(tt, ha, sa, "whc.all"(tb, bb)) ~> r |- "conv.cls"(tt, "whc.neu"(ha, sa), "whc.all"(tb, bb)) ~> r;
+      "CONV-CLS-NEU-TALL". tt:TermTrie, ha:Tm, sa:Spine, bb:Tm, r:Bool | "conv.unfold.l"(tt, ha, sa, "whc.tall"(bb)) ~> r |- "conv.cls"(tt, "whc.neu"(ha, sa), "whc.tall"(bb)) ~> r;
+      "CONV-CLS-NEU-NEU". tt:TermTrie, ha:Tm, sa:Spine, hb:Tm, sb:Spine, r:Bool | "conv.neu"(tt, ha, sa, hb, sb) ~> r |- "conv.cls"(tt, "whc.neu"(ha, sa), "whc.neu"(hb, sb)) ~> r;
+
+      "CONV-UNFOLD-R". tt:TermTrie, ca:WhClass, hb:Tm, sb:Spine, info:TermRanked, r:Bool | "tm.def-info"(tt, hb) ~> info, "conv.unfold.r.info"(tt, ca, sb, info) ~> r |- "conv.unfold.r"(tt, ca, hb, sb) ~> r;
+      "CONV-UNFOLD-R-ABS". tt:TermTrie, ca:WhClass, sb:Spine |- "conv.unfold.r.info"(tt, ca, sb, "tr.absent"()) ~> "bool.f"();
+      "CONV-UNFOLD-R-PAR". tt:TermTrie, ca:WhClass, sb:Spine, a:Tp |- "conv.unfold.r.info"(tt, ca, sb, "tr.param"(a)) ~> "bool.f"();
+      "CONV-UNFOLD-R-DEF". tt:TermTrie, ca:WhClass, sb:Spine, rk:Nat, a:Tp, b:Tm, wb:Whnf, cb:WhClass, r:Bool | "whnf.peel"(b, sb) ~> wb, "wh.class"(wb) ~> cb, "conv.cls"(tt, ca, cb) ~> r |- "conv.unfold.r.info"(tt, ca, sb, "tr.def"(rk, a, b)) ~> r;
+
+      "CONV-UNFOLD-L". tt:TermTrie, ha:Tm, sa:Spine, cb:WhClass, info:TermRanked, r:Bool | "tm.def-info"(tt, ha) ~> info, "conv.unfold.l.info"(tt, sa, info, cb) ~> r |- "conv.unfold.l"(tt, ha, sa, cb) ~> r;
+      "CONV-UNFOLD-L-ABS". tt:TermTrie, sa:Spine, cb:WhClass |- "conv.unfold.l.info"(tt, sa, "tr.absent"(), cb) ~> "bool.f"();
+      "CONV-UNFOLD-L-PAR". tt:TermTrie, sa:Spine, a:Tp, cb:WhClass |- "conv.unfold.l.info"(tt, sa, "tr.param"(a), cb) ~> "bool.f"();
+      "CONV-UNFOLD-L-DEF". tt:TermTrie, sa:Spine, rk:Nat, a:Tp, b:Tm, cb:WhClass, wa:Whnf, ca:WhClass, r:Bool | "whnf.peel"(b, sa) ~> wa, "wh.class"(wa) ~> ca, "conv.cls"(tt, ca, cb) ~> r |- "conv.unfold.l.info"(tt, sa, "tr.def"(rk, a, b), cb) ~> r;
+
+      "CONV-NEU". tt:TermTrie, ha:Tm, sa:Spine, hb:Tm, sb:Spine, same:Bool, r:Bool | "tm.eq"(ha, hb) ~> same, "conv.neu.eq"(tt, same, ha, sa, hb, sb) ~> r |- "conv.neu"(tt, ha, sa, hb, sb) ~> r;
+      "CONV-NEU-EQ-T". tt:TermTrie, ha:Tm, sa:Spine, hb:Tm, sb:Spine, ok:Bool, r:Bool | "conv.sp"(tt, sa, sb) ~> ok, "conv.neu.same"(tt, ok, ha, sa, sb) ~> r |- "conv.neu.eq"(tt, "bool.t"(), ha, sa, hb, sb) ~> r;
+      "CONV-NEU-EQ-F". tt:TermTrie, ha:Tm, sa:Spine, hb:Tm, sb:Spine, ia:TermRanked, ib:TermRanked, r:Bool | "tm.def-info"(tt, ha) ~> ia, "tm.def-info"(tt, hb) ~> ib, "conv.neu.diff"(tt, ha, sa, ia, hb, sb, ib) ~> r |- "conv.neu.eq"(tt, "bool.f"(), ha, sa, hb, sb) ~> r;
+      "CONV-NEU-SAME-T". tt:TermTrie, ha:Tm, sa:Spine, sb:Spine |- "conv.neu.same"(tt, "bool.t"(), ha, sa, sb) ~> "bool.t"();
+      "CONV-NEU-SAME-F". tt:TermTrie, ha:Tm, sa:Spine, sb:Spine, info:TermRanked, r:Bool | "tm.def-info"(tt, ha) ~> info, "conv.neu.same.info"(tt, sa, sb, info) ~> r |- "conv.neu.same"(tt, "bool.f"(), ha, sa, sb) ~> r;
+      "CONV-NEU-SAME-ABS". tt:TermTrie, sa:Spine, sb:Spine |- "conv.neu.same.info"(tt, sa, sb, "tr.absent"()) ~> "bool.f"();
+      "CONV-NEU-SAME-PAR". tt:TermTrie, sa:Spine, sb:Spine, a:Tp |- "conv.neu.same.info"(tt, sa, sb, "tr.param"(a)) ~> "bool.f"();
+      "CONV-NEU-SAME-DEF". tt:TermTrie, sa:Spine, sb:Spine, rk:Nat, a:Tp, b:Tm, wa:Whnf, wb:Whnf, ca:WhClass, cb:WhClass, r:Bool | "whnf.peel"(b, sa) ~> wa, "whnf.peel"(b, sb) ~> wb, "wh.class"(wa) ~> ca, "wh.class"(wb) ~> cb, "conv.cls"(tt, ca, cb) ~> r |- "conv.neu.same.info"(tt, sa, sb, "tr.def"(rk, a, b)) ~> r;
+
+      "CONV-NEU-DIFF-AA". tt:TermTrie, ha:Tm, sa:Spine, hb:Tm, sb:Spine |- "conv.neu.diff"(tt, ha, sa, "tr.absent"(), hb, sb, "tr.absent"()) ~> "bool.f"();
+      "CONV-NEU-DIFF-AP". tt:TermTrie, ha:Tm, sa:Spine, hb:Tm, sb:Spine, tb:Tp |- "conv.neu.diff"(tt, ha, sa, "tr.absent"(), hb, sb, "tr.param"(tb)) ~> "bool.f"();
+      "CONV-NEU-DIFF-PA". tt:TermTrie, ha:Tm, sa:Spine, ta:Tp, hb:Tm, sb:Spine |- "conv.neu.diff"(tt, ha, sa, "tr.param"(ta), hb, sb, "tr.absent"()) ~> "bool.f"();
+      "CONV-NEU-DIFF-PP". tt:TermTrie, ha:Tm, sa:Spine, ta:Tp, hb:Tm, sb:Spine, tb:Tp |- "conv.neu.diff"(tt, ha, sa, "tr.param"(ta), hb, sb, "tr.param"(tb)) ~> "bool.f"();
+      "CONV-NEU-DIFF-DA". tt:TermTrie, ha:Tm, sa:Spine, rka:Nat, ta:Tp, ba:Tm, hb:Tm, sb:Spine, wa:Whnf, ca:WhClass, r:Bool | "whnf.peel"(ba, sa) ~> wa, "wh.class"(wa) ~> ca, "conv.cls"(tt, ca, "whc.neu"(hb, sb)) ~> r |- "conv.neu.diff"(tt, ha, sa, "tr.def"(rka, ta, ba), hb, sb, "tr.absent"()) ~> r;
+      "CONV-NEU-DIFF-DP". tt:TermTrie, ha:Tm, sa:Spine, rka:Nat, ta:Tp, ba:Tm, hb:Tm, sb:Spine, tb:Tp, wa:Whnf, ca:WhClass, r:Bool | "whnf.peel"(ba, sa) ~> wa, "wh.class"(wa) ~> ca, "conv.cls"(tt, ca, "whc.neu"(hb, sb)) ~> r |- "conv.neu.diff"(tt, ha, sa, "tr.def"(rka, ta, ba), hb, sb, "tr.param"(tb)) ~> r;
+      "CONV-NEU-DIFF-AD". tt:TermTrie, ha:Tm, sa:Spine, hb:Tm, sb:Spine, rkb:Nat, tb:Tp, bb:Tm, wb:Whnf, cb:WhClass, r:Bool | "whnf.peel"(bb, sb) ~> wb, "wh.class"(wb) ~> cb, "conv.cls"(tt, "whc.neu"(ha, sa), cb) ~> r |- "conv.neu.diff"(tt, ha, sa, "tr.absent"(), hb, sb, "tr.def"(rkb, tb, bb)) ~> r;
+      "CONV-NEU-DIFF-PD". tt:TermTrie, ha:Tm, sa:Spine, ta:Tp, hb:Tm, sb:Spine, rkb:Nat, tb:Tp, bb:Tm, wb:Whnf, cb:WhClass, r:Bool | "whnf.peel"(bb, sb) ~> wb, "wh.class"(wb) ~> cb, "conv.cls"(tt, "whc.neu"(ha, sa), cb) ~> r |- "conv.neu.diff"(tt, ha, sa, "tr.param"(ta), hb, sb, "tr.def"(rkb, tb, bb)) ~> r;
+      "CONV-NEU-DIFF-DD". tt:TermTrie, ha:Tm, sa:Spine, rka:Nat, ta:Tp, ba:Tm, hb:Tm, sb:Spine, rkb:Nat, tb:Tp, bb:Tm, ord:Cmp, r:Bool | "nat.cmp"(rka, rkb) ~> ord, "conv.neu.pick"(tt, ord, ha, sa, ba, hb, sb, bb) ~> r |- "conv.neu.diff"(tt, ha, sa, "tr.def"(rka, ta, ba), hb, sb, "tr.def"(rkb, tb, bb)) ~> r;
+      "CONV-NEU-PICK-LT". tt:TermTrie, ha:Tm, sa:Spine, ba:Tm, hb:Tm, sb:Spine, bb:Tm, wb:Whnf, cb:WhClass, r:Bool | "whnf.peel"(bb, sb) ~> wb, "wh.class"(wb) ~> cb, "conv.cls"(tt, "whc.neu"(ha, sa), cb) ~> r |- "conv.neu.pick"(tt, "cmp.lt"(), ha, sa, ba, hb, sb, bb) ~> r;
+      "CONV-NEU-PICK-EQ". tt:TermTrie, ha:Tm, sa:Spine, ba:Tm, hb:Tm, sb:Spine, bb:Tm, wa:Whnf, ca:WhClass, r:Bool | "whnf.peel"(ba, sa) ~> wa, "wh.class"(wa) ~> ca, "conv.cls"(tt, ca, "whc.neu"(hb, sb)) ~> r |- "conv.neu.pick"(tt, "cmp.eq"(), ha, sa, ba, hb, sb, bb) ~> r;
+      "CONV-NEU-PICK-GT". tt:TermTrie, ha:Tm, sa:Spine, ba:Tm, hb:Tm, sb:Spine, bb:Tm, wa:Whnf, ca:WhClass, r:Bool | "whnf.peel"(ba, sa) ~> wa, "wh.class"(wa) ~> ca, "conv.cls"(tt, ca, "whc.neu"(hb, sb)) ~> r |- "conv.neu.pick"(tt, "cmp.gt"(), ha, sa, ba, hb, sb, bb) ~> r;
+
+      "CONV-SP". tt:TermTrie, sa:Spine, sb:Spine, same:Bool, r:Bool | "sp.eq"(sa, sb) ~> same, "conv.sp.ne"(tt, same, sa, sb) ~> r |- "conv.sp"(tt, sa, sb) ~> r;
+      "CONV-SP-EQ". tt:TermTrie, sa:Spine, sb:Spine |- "conv.sp.ne"(tt, "bool.t"(), sa, sb) ~> "bool.t"();
+      "CONV-SP-NN". tt:TermTrie |- "conv.sp.ne"(tt, "bool.f"(), "sp.nil"(), "sp.nil"()) ~> "bool.t"();
+      "CONV-SP-NC". tt:TermTrie, b:SpArg, rb:Spine |- "conv.sp.ne"(tt, "bool.f"(), "sp.nil"(), "sp.cons"(b, rb)) ~> "bool.f"();
+      "CONV-SP-CN". tt:TermTrie, a:SpArg, ra:Spine |- "conv.sp.ne"(tt, "bool.f"(), "sp.cons"(a, ra), "sp.nil"()) ~> "bool.f"();
+      "CONV-SP-TMTM". tt:TermTrie, x:Tm, ra:Spine, y:Tm, rb:Spine, ok:Bool, r:Bool | "conv.lazy"(tt, x, y) ~> ok, "conv.sp.guard"(tt, ok, ra, rb) ~> r |- "conv.sp.ne"(tt, "bool.f"(), "sp.cons"("spa.tm"(x), ra), "sp.cons"("spa.tm"(y), rb)) ~> r;
+      "CONV-SP-TMTP". tt:TermTrie, x:Tm, ra:Spine, b:Tp, rb:Spine |- "conv.sp.ne"(tt, "bool.f"(), "sp.cons"("spa.tm"(x), ra), "sp.cons"("spa.tp"(b), rb)) ~> "bool.f"();
+      "CONV-SP-TPTM". tt:TermTrie, a:Tp, ra:Spine, y:Tm, rb:Spine |- "conv.sp.ne"(tt, "bool.f"(), "sp.cons"("spa.tp"(a), ra), "sp.cons"("spa.tm"(y), rb)) ~> "bool.f"();
+      "CONV-SP-TPTP". tt:TermTrie, a:Tp, ra:Spine, b:Tp, rb:Spine, ok:Bool, r:Bool | "tp.eq"(a, b) ~> ok, "conv.sp.guard"(tt, ok, ra, rb) ~> r |- "conv.sp.ne"(tt, "bool.f"(), "sp.cons"("spa.tp"(a), ra), "sp.cons"("spa.tp"(b), rb)) ~> r;
+      "CONV-SP-GUARD-F". tt:TermTrie, sa:Spine, sb:Spine |- "conv.sp.guard"(tt, "bool.f"(), sa, sb) ~> "bool.f"();
+      "CONV-SP-GUARD-T". tt:TermTrie, sa:Spine, sb:Spine, r:Bool | "conv.sp"(tt, sa, sb) ~> r |- "conv.sp.guard"(tt, "bool.t"(), sa, sb) ~> r;
+
+      -- ── lazy proof inference: head unfolding on demand + lazy conversion ──────────────────────
+      "WHNF-HEAD". tt:TermTrie, m:Tm, w:Whnf, c:WhClass, r:WhClass | "tm.whnf"(m) ~> w, "wh.class"(w) ~> c, "whnf.head.cls"(tt, c) ~> r |- "whnf.head"(tt, m) ~> r;
+      "WHNF-HEAD-LAM". tt:TermTrie, a:Tp, b:Tm |- "whnf.head.cls"(tt, "whc.lam"(a, b)) ~> "whc.lam"(a, b);
+      "WHNF-HEAD-TLAM". tt:TermTrie, b:Tm |- "whnf.head.cls"(tt, "whc.tlam"(b)) ~> "whc.tlam"(b);
+      "WHNF-HEAD-IMP". tt:TermTrie, p:Tm, q:Tm |- "whnf.head.cls"(tt, "whc.imp"(p, q)) ~> "whc.imp"(p, q);
+      "WHNF-HEAD-ALL". tt:TermTrie, a:Tp, b:Tm |- "whnf.head.cls"(tt, "whc.all"(a, b)) ~> "whc.all"(a, b);
+      "WHNF-HEAD-TALL". tt:TermTrie, b:Tm |- "whnf.head.cls"(tt, "whc.tall"(b)) ~> "whc.tall"(b);
+      "WHNF-HEAD-NEU". tt:TermTrie, h:Tm, sp:Spine, info:TermRanked, r:WhClass | "tm.def-info"(tt, h) ~> info, "whnf.head.neu"(tt, h, sp, info) ~> r |- "whnf.head.cls"(tt, "whc.neu"(h, sp)) ~> r;
+      "WHNF-HEAD-NEU-ABS". tt:TermTrie, h:Tm, sp:Spine |- "whnf.head.neu"(tt, h, sp, "tr.absent"()) ~> "whc.neu"(h, sp);
+      "WHNF-HEAD-NEU-PAR". tt:TermTrie, h:Tm, sp:Spine, a:Tp |- "whnf.head.neu"(tt, h, sp, "tr.param"(a)) ~> "whc.neu"(h, sp);
+      "WHNF-HEAD-NEU-DEF". tt:TermTrie, h:Tm, sp:Spine, rk:Nat, a:Tp, b:Tm, w:Whnf, c:WhClass, r:WhClass | "whnf.peel"(b, sp) ~> w, "wh.class"(w) ~> c, "whnf.head.cls"(tt, c) ~> r |- "whnf.head.neu"(tt, h, sp, "tr.def"(rk, a, b)) ~> r;
+
+      "LAZY-HYP". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, d:Nat, ts:TpList, hs:TmList, i:Nat, h:Tm | "tms.nth"(hs, i) ~> h |- "pf.lazy"("thy.idx"(te, rs, nseq, kt, sp, sk), "ctx"(d, ts, hs), "Pf.hyp"(i)) ~> h;
+      "LAZY-KNOWN". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, c:Ctx, n:Name, p:Tm | "kt.get"(kt, n) ~> "ke.known"(p) |- "pf.lazy"("thy.idx"(te, rs, nseq, kt, sp, sk), c, "Pf.known"(n)) ~> p;
+      "LAZY-TERM-APP". ps:Prims, tt:TermTrie, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, d:Nat, ts:TpList, hs:TmList, e:Pf, m:Tm, pe:Tm, a:Tp, b:Tm, r:Tm | "pf.lazy"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), "ctx"(d, ts, hs), e) ~> pe, "whnf.head"(tt, pe) ~> "whc.all"(a, b), "tm.infer.env"("tenv"(ps, tt), d, ts, m) ~> a, "tm.inst"("nat.z"(), m, b) ~> r |- "pf.lazy"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), "ctx"(d, ts, hs), "Pf.termApp"(e, m)) ~> r;
+      "LAZY-PROOF-APP". ps:Prims, tt:TermTrie, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, c:Ctx, e:Pf, f:Pf, pe:Tm, p:Tm, q:Tm, pf:Tm | "pf.lazy"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), c, e) ~> pe, "whnf.head"(tt, pe) ~> "whc.imp"(p, q), "pf.lazy"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), c, f) ~> pf, "conv.lazy"(tt, pf, p) ~> "bool.t"() |- "pf.lazy"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), c, "Pf.proofApp"(e, f)) ~> q;
+      "LAZY-TERM-LAM". t:Thy, d:Nat, ts:TpList, hs:TmList, a:Tp, e:Pf, hs2:TmList, b:Tm | "tp.plain"(d, a) ~> "bool.t"(), "tms.shift1"(hs) ~> hs2, "pf.lazy"(t, "ctx"(d, "tps.cons"(a, ts), hs2), e) ~> b |- "pf.lazy"(t, "ctx"(d, ts, hs), "Pf.termLam"(a, e)) ~> "Tm.all"(a, b);
+      "LAZY-PROOF-LAM". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, d:Nat, ts:TpList, hs:TmList, p:Tm, e:Pf, q:Tm | "tm.infer.env"(te, d, ts, p) ~> "Tp.prop"(), "pf.lazy"("thy.idx"(te, rs, nseq, kt, sp, sk), "ctx"(d, ts, "tms.cons"(p, hs)), e) ~> q |- "pf.lazy"("thy.idx"(te, rs, nseq, kt, sp, sk), "ctx"(d, ts, hs), "Pf.proofLam"(p, e)) ~> "Tm.imp"(p, q);
+      "LAZY-TYPE-APP". ps:Prims, tt:TermTrie, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, d:Nat, ts:TpList, hs:TmList, e:Pf, a:Tp, pe:Tm, b:Tm, r:Tm | "tp.plain"(d, a) ~> "bool.t"(), "pf.lazy"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), "ctx"(d, ts, hs), e) ~> pe, "whnf.head"(tt, pe) ~> "whc.tall"(b), "tm.tinst"("nat.z"(), a, b) ~> r |- "pf.lazy"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), "ctx"(d, ts, hs), "Pf.typeApp"(e, a)) ~> r;
+      "LAZY-TYPE-LAM". t:Thy, d:Nat, e:Pf, q:Tm | "pf.lazy"(t, "ctx"("nat.s"(d), "tps.nil"(), "tms.nil"()), e) ~> q |- "pf.lazy"(t, "ctx"(d, "tps.nil"(), "tms.nil"()), "Pf.typeLam"(e)) ~> "Tm.typeAll"(q);
+
+      "CHECK-LAZY". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, d:Nat, ts:TpList, hs:TmList, e:Pf, p:Tm | "ctx.safe"("ctx"(d, ts, hs)) ~> "bool.t"(), "pf.prot"(e) ~> "bool.t"(), "tms.formed.env"(te, d, ts, hs) ~> "yes"(), "pf.lazy"("thy.idx"(te, rs, nseq, kt, sp, sk), "ctx"(d, ts, hs), e) ~> p |- "pf.check.lazy"("thy.idx"(te, rs, nseq, kt, sp, sk), "ctx"(d, ts, hs), e) ~> p;
+      "THEOREM-LAZY". ps:Prims, tt:TermTrie, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, p:Tm, e:Pf, q:Tm | "tm.prot"(p) ~> "bool.t"(), "pf.prot"(e) ~> "bool.t"(), "tm.isprop.env"("tenv"(ps, tt), "nat.z"(), "tps.nil"(), p) ~> "yes"(), "pf.lazy"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), "ctx"("nat.z"(), "tps.nil"(), "tms.nil"()), e) ~> q, "conv.lazy"(tt, q, p) ~> "bool.t"() |- "thm.check.lazy"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), p, e) ~> "yes"();
+
+      -- ── indexed theory access and admission (mirrors "thy" rules in O(log N)) ─────────────────
+      "THY-PRIM-IDX". ps:Prims, tt:TermTrie, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, i:Nat, r:PrimEntry | "prims.nth"(ps, i) ~> r |- "thy.prim"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), i) ~> r;
+      "THY-TERM-IDX". ps:Prims, tt:TermTrie, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, r:TermEntry | "tt.get"(tt, n) ~> r |- "thy.term"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), n) ~> r;
+      "THY-KNOWN-IDX". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, r:KnownEntry | "kt.get"(kt, n) ~> r |- "thy.known"("thy.idx"(te, rs, nseq, kt, sp, sk), n) ~> r;
+      "FRESH-TERM-IDX". ps:Prims, tt:TermTrie, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, x:Bool, e:TermEntry, y:Bool, z:Bool, r:Bool | "names.has"(rs, n) ~> x, "tt.get"(tt, n) ~> e, "te.has"(e) ~> y, "bool.or"(x, y) ~> z, "bool.not"(z) ~> r |- "thy.fresh-term"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), n) ~> r;
+      "FRESH-KNOWN-IDX". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, x:Bool, e:KnownEntry, y:Bool, z:Bool, r:Bool | "names.has"(rs, n) ~> x, "kt.get"(kt, n) ~> e, "ke.has"(e) ~> y, "bool.or"(x, y) ~> z, "bool.not"(z) ~> r |- "thy.fresh-known"("thy.idx"(te, rs, nseq, kt, sp, sk), n) ~> r;
+      "SELECT-PARAM-IDX-NEW". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, a:Tp, sp2:SelTrie | "tp.poly"("nat.z"(), a) ~> "bool.t"(), "st.get"(sp, n) ~> "se.absent"(), "st.put"(sp, n, "se.param"(a)) ~> sp2 |- "thy.select-param"("thy.idx"(te, rs, nseq, kt, sp, sk), n, a) ~> "thy.idx"(te, rs, nseq, kt, sp2, sk);
+      "SELECT-PARAM-IDX-SAME". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, a:Tp | "tp.poly"("nat.z"(), a) ~> "bool.t"(), "st.get"(sp, n) ~> "se.param"(a) |- "thy.select-param"("thy.idx"(te, rs, nseq, kt, sp, sk), n, a) ~> "thy.idx"(te, rs, nseq, kt, sp, sk);
+      "SELECT-KNOWN-IDX-NEW". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, p:Tm, sk2:SelTrie | "st.get"(sk, n) ~> "se.absent"(), "st.put"(sk, n, "se.known"(p)) ~> sk2 |- "thy.select-known"("thy.idx"(te, rs, nseq, kt, sp, sk), n, p) ~> "thy.idx"(te, rs, nseq, kt, sp, sk2);
+      "SELECT-KNOWN-IDX-SAME". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, p:Tm | "st.get"(sk, n) ~> "se.known"(p) |- "thy.select-known"("thy.idx"(te, rs, nseq, kt, sp, sk), n, p) ~> "thy.idx"(te, rs, nseq, kt, sp, sk);
+      "ADMIT-PARAM-IDX". ps:Prims, tt:TermTrie, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, a:Tp, tt2:TermTrie | "thy.fresh-term"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), n) ~> "bool.t"(), "tp.poly"("nat.z"(), a) ~> "bool.t"(), "st.get"(sp, n) ~> "se.param"(a), "tt.put"(tt, n, "te.param"(a), nseq) ~> tt2 |- "thy.admit-param"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), n, a) ~> "thy.idx"("tenv"(ps, tt2), rs, "nat.s"(nseq), kt, sp, sk);
+      "ADMIT-DEF-IDX". ps:Prims, tt:TermTrie, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, a:Tp, b:Tm, tt2:TermTrie | "thy.fresh-term"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), n) ~> "bool.t"(), "tp.poly"("nat.z"(), a) ~> "bool.t"(), "tm.prot"(b) ~> "bool.t"(), "tm.nf"(b) ~> b, "tm.infer.env"("tenv"(ps, tt), "nat.z"(), "tps.nil"(), b) ~> a, "tt.put"(tt, n, "te.def"(a, b), nseq) ~> tt2 |- "thy.admit-def"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), n, a, b) ~> "thy.idx"("tenv"(ps, tt2), rs, "nat.s"(nseq), kt, sp, sk);
+      "ADMIT-DEF-REALIZE-IDX". ps:Prims, tt:TermTrie, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, a:Tp, b:Tm, tt2:TermTrie | "thy.fresh-term"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), n) ~> "bool.f"(), "tt.get"(tt, n) ~> "te.param"(a), "tp.poly"("nat.z"(), a) ~> "bool.t"(), "tm.prot"(b) ~> "bool.t"(), "tm.nf"(b) ~> b, "tm.infer.env"("tenv"(ps, tt), "nat.z"(), "tps.nil"(), b) ~> a, "identity"(n, a, b), "tm.reaches.tt"(tt, n, b) ~> "bool.f"(), "tt.put"(tt, n, "te.def"(a, b), nseq) ~> tt2 |- "thy.admit-def"("thy.idx"("tenv"(ps, tt), rs, nseq, kt, sp, sk), n, a, b) ~> "thy.idx"("tenv"(ps, tt2), rs, "nat.s"(nseq), kt, sp, sk);
+      "ADMIT-AXIOM-IDX". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, p:Tm, ax:NameSet, kt2:KnownTrie | "thy.fresh-known"("thy.idx"(te, rs, nseq, kt, sp, sk), n) ~> "bool.t"(), "tm.prot"(p) ~> "bool.t"(), "tm.isprop.env"(te, "nat.z"(), "tps.nil"(), p) ~> "yes"(), "st.get"(sk, n) ~> "se.known"(p), "ns.single"(n) ~> ax, "kt.put"(kt, n, "ke.known"(p), "ka.axiom"(), "deps"(ax, "ns.nil"())) ~> kt2 |- "thy.admit-axiom"("thy.idx"(te, rs, nseq, kt, sp, sk), n, p) ~> "thy.idx"(te, rs, "nat.s"(nseq), kt2, sp, sk);
+      "ADMIT-HOLE-IDX". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, p:Tm, hs:NameSet, kt2:KnownTrie | "thy.fresh-known"("thy.idx"(te, rs, nseq, kt, sp, sk), n) ~> "bool.t"(), "tm.prot"(p) ~> "bool.t"(), "tm.isprop.env"(te, "nat.z"(), "tps.nil"(), p) ~> "yes"(), "ns.single"(n) ~> hs, "kt.put"(kt, n, "ke.known"(p), "ka.hole"(), "deps"("ns.nil"(), hs)) ~> kt2 |- "thy.admit-hole"("thy.idx"(te, rs, nseq, kt, sp, sk), n, p) ~> "thy.idx"(te, rs, "nat.s"(nseq), kt2, sp, sk);
+      "FILL-HOLE-IDX". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, e:Pf, p:Tm, d0:Deps, d1:Deps, axs:NameSet, hs:NameSet, kt2:KnownTrie | "kt.get-meta"(kt, n) ~> "km.entry"(p, "ka.hole"(), d0), "thm.check.lazy"("thy.idx"(te, rs, nseq, kt, sp, sk), p, e) ~> "yes"(), "pf.deps"(kt, e) ~> d1, "deps.resolve"(kt, d1) ~> "deps"(axs, hs), "ns.has"(hs, n) ~> "bool.f"(), "kt.put"(kt, n, "ke.known"(p), "ka.thm"(), "deps"(axs, hs)) ~> kt2 |- "thy.fill-hole"("thy.idx"(te, rs, nseq, kt, sp, sk), n, e) ~> "thy.idx"(te, rs, "nat.s"(nseq), kt2, sp, sk);
+      "ADMIT-THEOREM-IDX". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, p:Tm, e:Pf, d1:Deps, d2:Deps, kt2:KnownTrie | "thy.fresh-known"("thy.idx"(te, rs, nseq, kt, sp, sk), n) ~> "bool.t"(), "thm.check.lazy"("thy.idx"(te, rs, nseq, kt, sp, sk), p, e) ~> "yes"(), "pf.deps"(kt, e) ~> d1, "deps.resolve"(kt, d1) ~> d2, "kt.put"(kt, n, "ke.known"(p), "ka.thm"(), d2) ~> kt2 |- "thy.admit-thm"("thy.idx"(te, rs, nseq, kt, sp, sk), n, p, e) ~> "thy.idx"(te, rs, "nat.s"(nseq), kt2, sp, sk);
+      "THY-CHECK-THM-DEPS-IDX". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, p:Tm, e:Pf, d1:Deps, d2:Deps | "thm.check.lazy"("thy.idx"(te, rs, nseq, kt, sp, sk), p, e) ~> "yes"(), "pf.deps"(kt, e) ~> d1, "deps.resolve"(kt, d1) ~> d2 |- "thy.check-thm-deps"("thy.idx"(te, rs, nseq, kt, sp, sk), p, e) ~> d2;
+      "THY-KNOWN-META-IDX". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, n:Name, m:KnownMeta, r:KnownMeta | "kt.get-meta"(kt, n) ~> m, "km.resolve"(kt, m) ~> r |- "thy.known-meta"("thy.idx"(te, rs, nseq, kt, sp, sk), n) ~> r;
+      "CONJECTURE-IDX". te:TermEnv, rs:Names, nseq:Nat, kt:KnownTrie, sp:SelTrie, sk:SelTrie, p:Tm | "tm.prot"(p) ~> "bool.t"(), "tm.isprop.env"(te, "nat.z"(), "tps.nil"(), p) ~> "yes"() |- "thy.conjecture"("thy.idx"(te, rs, nseq, kt, sp, sk), p) ~> "yes"();
     }
   }
   theory Kernel()

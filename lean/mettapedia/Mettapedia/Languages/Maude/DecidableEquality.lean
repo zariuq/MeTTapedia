@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Maude.Syntax
+module
+
+public import Mettapedia.Languages.Maude.Syntax
 
 /-! Constructive structural equality for independent Maude IR. These
 instances support proof-producing certificate-link checks over complete
 signatures and rows, rather than comparing printed representations. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Maude
 

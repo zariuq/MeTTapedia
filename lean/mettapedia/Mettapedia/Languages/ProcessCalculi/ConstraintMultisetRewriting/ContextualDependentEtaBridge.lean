@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFrames
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Conservativity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFrames
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Conservativity
 
 /-!
 # From raw-conversion solutions to typed beta-eta solutions
@@ -16,6 +18,8 @@ Every raw-conversion solution of a qualified package becomes a typed
 beta-eta solution. The same statement is not asserted for arbitrary root
 rewriting. Nor does this forward map imply reflection of eta equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

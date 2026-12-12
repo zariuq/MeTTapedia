@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.RewriteSchemas
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.Firings
-import Mettapedia.GSLT.Compilation.Hosting.Measures
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.RewriteSchemas
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.Firings
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
 
 /-!
 # Evaluation contexts on the addressed step, by the language's own rules
@@ -28,6 +30,9 @@ The successor of a raw firing holds opened unknowns bound by its knowledge, and 
 syntax; settling is therefore part of the hosted step. The controls give a two-step run that the raw firing
 relation cannot follow.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

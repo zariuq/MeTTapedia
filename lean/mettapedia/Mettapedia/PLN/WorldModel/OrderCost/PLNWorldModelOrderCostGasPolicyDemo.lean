@@ -1,5 +1,7 @@
-import Mettapedia.Examples.PLN.WMGasSensorDriftDemo
-import Mettapedia.PLN.WorldModel.OrderCost.PLNWorldModelOrderCostAuditCertificate
+module
+
+public import Mettapedia.Examples.PLN.WMGasSensorDriftDemo
+public import Mettapedia.PLN.WorldModel.OrderCost.PLNWorldModelOrderCostAuditCertificate
 
 /-!
 # Gas-Lane Order-Cost Policy Demo (WM-PLN)
@@ -13,6 +15,8 @@ Application-lane theorem bridge for Gas Sensor Drift:
 Because merge is additive/commutative here, the batch-order swap carries zero
 schedule error at each gas query, so a zero-budget policy already passes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.OrderCost
 

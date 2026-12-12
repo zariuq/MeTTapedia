@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeOriginalAskFactorization
-import Mettapedia.OSLF.Syntax.SortedCommutativeSingletonContexts
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeOriginalAskFactorization
+public import Mettapedia.OSLF.Syntax.SortedCommutativeSingletonContexts
 
 /-!
 # Nonunit original redexes inside complete probe assays
@@ -13,6 +15,8 @@ factors through the assay label, retaining its entire body and inner context.
 The nonunit premise is essential: a source unit can be inserted beside an
 entire assay, as the independently proved unit-rule competition demonstrates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

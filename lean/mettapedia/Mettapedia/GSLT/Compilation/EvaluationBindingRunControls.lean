@@ -1,5 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingQueries
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingQueries
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingQueries
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-! # The authored lambda module at two evaluation strategies
 
@@ -7,6 +13,9 @@ Closed beta reduction retains a real outer reference while protecting the
 inserted identity's own bound variable. Its over-shifted competitor is a
 well-typed, distinct value. A second closed input has a stuck unused operand.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingExecution.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

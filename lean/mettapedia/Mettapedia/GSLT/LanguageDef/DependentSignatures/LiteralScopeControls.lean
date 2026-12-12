@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.SourceRootSearch
-import Mettapedia.GSLT.Compilation.BlackBoxHosting
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundProgramScope
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativePrimitiveRecursion
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.SourceRootSearch
+public import Mettapedia.GSLT.Compilation.BlackBoxHosting
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundProgramScope
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativePrimitiveRecursion
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.CorpusSteps
 
 /-! # One finite ground pool cannot cover all authored AddZero instances
 
@@ -9,6 +12,9 @@ Every natural numeral gives a well-typed redex. The variable in the
 authored left side is observable in that redex, so its different numeral
 values yield infinitely many distinct source states.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.LiteralScopeControls
 
@@ -20,11 +26,11 @@ open Mettapedia.GSLT.Compilation.OSLFReferenceOnTheStep (Encoding)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions
 open private checked from Mettapedia.GSLT.LanguageDef.DependentSignatures.CorpusSteps
 
-private abbrev number (n : Nat) : Tower.Tm 0 := NativePrimitiveRecursion.numeral n
-private def assignment (n : Nat) : Sub Tower.Head addZero.arity 0 := fun _ => number n
+abbrev number (n : Nat) : Tower.Tm 0 := NativePrimitiveRecursion.numeral n
+def assignment (n : Nat) : Sub Tower.Head addZero.arity 0 := fun _ => number n
 def input (n : Nat) : Tower.Tm 0 := subst (assignment n) addZero.left
 
-private theorem number_typed (n : Nat) : Typing Programs.rules (.nil : Tower.Ctx 0) (number n) natTm := by
+theorem number_typed (n : Nat) : Typing Programs.rules (.nil : Tower.Ctx 0) (number n) natTm := by
   induction n with
   | zero =>
     exact (checked (Γ := .nil) (term := (zeroTm : Tower.Tm 0)) (type := natTm) (by decide +kernel)).typing
@@ -56,7 +62,7 @@ theorem ground_pool_misses_enabled {Cert : Type}
 theorem choice_qualified : SourceRootSearch.OneSided.choose.Qualified Programs.rules :=
   ⟨checked (by decide +kernel), checked (by decide +kernel), .refl _⟩
 
-private abbrev choose := SourceRootSearch.OneSided.choose
+abbrev choose := SourceRootSearch.OneSided.choose
 
 def choices := fiber Programs.rules ∅ {choose} (.nil : Tower.Ctx 0) natTm
 

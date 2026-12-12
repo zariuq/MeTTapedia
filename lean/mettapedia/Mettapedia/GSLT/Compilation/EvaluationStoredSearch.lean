@@ -1,6 +1,38 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireAllocatedCommit
-import Mettapedia.GSLT.Compilation.EvaluationStoredEntry
-import Mettapedia.GSLT.Control.ApproximatingSearch
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireAllocatedCommit
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEntry
+public import Mettapedia.GSLT.Control.ApproximatingSearch
+
+import all Mettapedia.GSLT.Compilation.EvaluationWireAllocatedCommit
+import all Mettapedia.GSLT.Compilation.EvaluationStoredEntry
+import all Mettapedia.GSLT.Control.ApproximatingSearch
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Finite exploration of executable stored-rule contractions
 
@@ -89,3 +121,5 @@ theorem explore_exact (x : PhysicalState O) (s t : Pattern) (held : Holds snap x
   exact ⟨n,fun b hb => List.mem_filterMap.mpr ⟨z,found b hb,by simp [located]⟩⟩
 
 end Mettapedia.GSLT.Compilation.EvaluationWirePaths
+
+end

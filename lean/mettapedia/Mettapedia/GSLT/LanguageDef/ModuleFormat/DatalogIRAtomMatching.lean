@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRRequestReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRRequestReading
 
 /-! Scoped matching of a compiled atom reconstructs the matched physical
 fact in the final shared assignment. This includes vector tuples and
 repeated variables; it does not rely on a constructor-only profile. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

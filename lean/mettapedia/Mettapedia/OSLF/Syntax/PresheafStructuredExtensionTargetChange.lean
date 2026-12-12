@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionCore
-import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
+module
+
+public import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionCore
+public import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
 
 /-!
 # Qualified target change for the presheaf extension
@@ -9,6 +11,8 @@ to the extension of the transported interpretation. The comparison is
 constructed from the left Kan extension property and is natural on all
 maps. Preservation of limits, exponentials and images is not inferred.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

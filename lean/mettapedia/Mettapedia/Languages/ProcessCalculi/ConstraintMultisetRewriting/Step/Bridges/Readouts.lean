@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalReadback
+module
+
+public import Mettapedia.GSLT.Core.OperationalReadback
 
 /-!
 # Delivered observations compose through actual intermediate phases
@@ -9,6 +11,9 @@ realization laws. Their composition uses the existing operational path
 lifting, including the actual intermediate state. No progress, cost or
 universal scheduling guarantee is inferred from these may-observation laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

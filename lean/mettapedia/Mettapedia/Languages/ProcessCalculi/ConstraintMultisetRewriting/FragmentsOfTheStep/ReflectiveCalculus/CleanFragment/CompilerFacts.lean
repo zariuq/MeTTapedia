@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.CleanFragment.Readback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.CleanFragment.Readback
 
 /-!
 # A structural property of the literal compiler image
@@ -8,6 +10,9 @@ clean states can retain information, so raw onto-ness is different from the
 equational onto theorem. This property is proved by the compiler's actual
 recursive decomposition, not assumed as a property of a translation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

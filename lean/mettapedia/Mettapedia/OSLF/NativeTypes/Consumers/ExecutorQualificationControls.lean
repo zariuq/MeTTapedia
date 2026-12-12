@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.ExecutorQualification
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.RuntimeControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.ExecutorQualification
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.RuntimeControls
 
 /-! # Complete-packet contracts applied to actual native-query output. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

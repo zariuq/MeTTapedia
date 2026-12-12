@@ -1,4 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.OrderedChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.OrderedChecking
+-- cbv evaluates bag normalisation, which sorts patterns with List.mergeSort (not exposed upstream)
+import all Init.Data.List.Sort.Basic
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Rho.OrderedChecking
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

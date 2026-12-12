@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.LanguageDefScalarSequence
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarSequence
 
 /-! # Structural source syntax and its token grammar
 
@@ -9,6 +11,9 @@ source witness; the partial projection below forgets only those spans and
 rejects lexical leaves. Profiles with lexical-sort productions require their
 own leaf interpretation and are not silently identified with this profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

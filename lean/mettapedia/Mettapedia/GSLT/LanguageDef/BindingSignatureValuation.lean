@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignature
-import Mettapedia.OSLF.Syntax.CategoricalBindingStageCore
-import Mathlib.CategoryTheory.Monoidal.Types.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignature
+public import Mettapedia.OSLF.Syntax.CategoricalBindingStageCore
+public import Mathlib.CategoryTheory.Monoidal.Types.Basic
 
 /-!
 # Valuation models of declaration-derived binding signatures
@@ -15,6 +17,8 @@ including substitution of arbitrary semantic values beneath all binders.
 Equation satisfaction is a separate property of the supplied constructor
 meanings. This construction does not assert operational adequacy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

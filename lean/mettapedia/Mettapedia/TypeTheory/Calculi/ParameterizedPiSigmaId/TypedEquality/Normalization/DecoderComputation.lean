@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DeclaredComputations
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DeclaredComputations
 
 /-!
 # The decoder of proposition codes
@@ -24,6 +26,8 @@ code constructors are constructors: its steps are spine-shaped, headed by
 the decoder, deterministic, and closed under renaming and substitution, the
 laws the other declared computations carry.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

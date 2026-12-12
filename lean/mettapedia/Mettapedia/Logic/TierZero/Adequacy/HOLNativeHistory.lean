@@ -1,9 +1,14 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeHostedSoundness
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationPrimitives
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeHostedSoundness
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationPrimitives
 
 /-! A completed graph publication and the corresponding source LCF event.
 The source journal is a proof witness. Native execution stores addresses and
 never constructs or rechecks this journal. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeHistory
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeTermGraph HOLNativeInference

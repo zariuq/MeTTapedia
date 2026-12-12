@@ -1,0 +1,67 @@
+(store set)
+(prefix "admission_")
+(store-map tickets epoch-on-take)
+(store-map permissions)
+(store-map late)
+(store-map published)
+(store-map spare)
+(store-map primary)
+(ignore-make published-marker)
+(signature (collection set :sort Checks) (carrier set set))
+(host-rel backing (in $hint) (out $seal))
+(host-rel unused (in $hint) (out $seal))
+(host-rel set-of (in $set) (out $canonical))
+(host-rel revise-primary 1)
+
+(mode permit-for (in $key) (out $hint))
+(mode permitted (in $key $ticket) (out $seal))
+(mode valid-member (in $x))
+(mode value-at (in $key) (out $value))
+(family Local permitted)
+
+(infer lookup (permissions $key $hint) --- (permit-for $key $hint))
+(infer allowed --- (valid-member Allowed))
+(infer primary-value (primary $key $value) --- (value-at $key $value))
+(infer default-value --- (value-at $key Default))
+(infer candidate
+  (permit-for $key $hint)
+  (backing $hint $seal)
+  (late $seal $ticket)
+  --- (permitted $key $ticket $seal))
+
+(admit publish
+  (read (publish $key))
+  (take (tickets $key $ticket))
+  (absent (published $key $_))
+  (permitted $key $ticket $seal)
+  --- (published $key $seal))
+
+(admit publish-over
+  (read (publish-over $key))
+  (take (tickets $key $ticket))
+  (permitted $key $ticket $seal)
+  --- (published $key $seal))
+
+(admit scoped-publish
+  (read (scoped-publish $key))
+  (take (tickets $key $ticket))
+  (fresh $local (with (Local $local $ticket Seal) (permitted $local $ticket $seal)))
+  --- (published $key $seal))
+
+(admit marker (read (marker $key $value)) --- (spare $key $value) (published-marker $key $value))
+
+(admit check-revision
+  (read (check-revision $key) (revise-primary $key))
+  (value-at $key $value)
+  --- (spare $key $value))
+
+(admit publish-direct
+  (read (publish-direct $key))
+  (take (tickets $key $_ticket))
+  (backing Hint $seal)
+  --- (published $key $seal))
+
+(admit check-set
+  (read (check-set $key $members))
+  (each $member $members (valid-member $member) :carrier set)
+  --- (published $key Seal))

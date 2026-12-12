@@ -4,8 +4,13 @@ Purpose: Source-anchored representation and runtime facts for PeTTa's
   `Predicate/2` (`=../2`) conversion.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PredicateAdequacy
 
@@ -121,10 +126,10 @@ theorem nonatom_error_exact (actual first : Atom) (rest : List Atom)
   rw [chainOf_cons]
   cases actual <;> simp_all [predicateErrorAtom?, consC]
 
-private def taggedFact : Atom :=
+def taggedFact : Atom :=
   prologCompoundC "probe" (chainOf [.sym "input", .sym "output"])
 
-private def rawQuotedFact : Atom :=
+def rawQuotedFact : Atom :=
   chainOf [.sym "probe", .sym "input", .sym "output"]
 
 /-- A privately tagged function-convention fact decodes to the exact local
@@ -153,12 +158,12 @@ theorem raw_quoted_fact_rejected :
     predicateClause? pleattaTable rawQuotedFact = none := by
   rfl
 
-private def rawPredicateClause : Clause :=
+def rawPredicateClause : Clause :=
   { params := []
     result := .sym "value"
     body := [] }
 
-private def rawAssertedWorld : PWorld :=
+def rawAssertedWorld : PWorld :=
   installPredicateClause ({} : PWorld) false "raw-prolog" rawPredicateClause
 
 /-- A raw `assertzPredicate` clause becomes directly callable Prolog state
@@ -170,7 +175,7 @@ theorem raw_assertion_does_not_register :
     rawAssertedWorld.progClauses = [("raw-prolog", rawPredicateClause)] := by
   constructor <;> rfl
 
-private def rawAssertedDynamicCall : Conf :=
+def rawAssertedDynamicCall : Conf :=
   { cur := some
       ([Goal.callDyn (.sym "raw-prolog") [.sym "payload"] (.var "result")], [])
     alts := []
@@ -178,7 +183,7 @@ private def rawAssertedDynamicCall : Conf :=
     counter := 10
     qterm := .var "result" }
 
-private def emptyProg : Prog :=
+def emptyProg : Prog :=
   { clauses := []
     facts := []
     typeDecls := [] }

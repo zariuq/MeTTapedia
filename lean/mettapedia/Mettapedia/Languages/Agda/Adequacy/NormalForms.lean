@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Adequacy.Embedding
-import Mettapedia.Languages.Agda.Structural.Reduction
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.Embedding
+public import Mettapedia.Languages.Agda.Structural.Reduction
 
 /-!
 # Embedded reference terms are structural normal forms
@@ -9,6 +11,8 @@ embeds into a term with no structural reduction occurrence. This theorem is
 relative to the application-only root rules, with opaque definitions. It does
 not assert normalization, confluence, or completeness of the structural system.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

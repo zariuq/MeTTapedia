@@ -1,6 +1,49 @@
-import Mettapedia.Languages.MeTTa.SpaceKindRefinement
-import Mettapedia.Languages.MeTTa.CeTTaSpaceEngineRefinement
+module
 
+public import Mettapedia.Languages.MeTTa.SpaceKindRefinement
+import all Mettapedia.Languages.MeTTa.SpaceKindRefinement
+public import Mettapedia.Languages.MeTTa.CeTTaSpaceEngineRefinement
+import all Mettapedia.Languages.MeTTa.CeTTaSpaceEngineRefinement
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.MeTTa.AbstractMachineBoundary
+import all Mettapedia.Languages.MeTTa.HE.SpaceQuerySupport
+import all Mettapedia.Languages.MeTTa.SpaceKindContracts
+import all Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
+import all Mettapedia.Languages.MeTTa.ElaboratedCore
+import all Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
+import all Mettapedia.Languages.MeTTa.HE.BagSpaceInvariance
+import all Mettapedia.Languages.MeTTa.HE.MonadMorphismChain
+import all Mettapedia.Languages.MeTTa.RuntimeExec
+import all Mettapedia.Languages.MeTTa.SpaceEngineBoundary
+import all Mettapedia.Languages.MeTTa.SpaceKinds
+import all Mettapedia.Languages.MeTTa.SuiteBase.RuntimeKernelPackage
+import all Mettapedia.Languages.ProcessCalculi.MORK.CollectionBridge
+import all Mettapedia.Languages.ProcessCalculi.MORK.Conformance
+import all Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
+import all Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseRefinement
+import all Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+import all Mettapedia.Languages.MeTTa.HE.Space
+import all Mettapedia.Languages.MeTTa.ElaboratedCoreBase
+import all Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
+import all Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CertificateFragment
+import all Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.RuntimeFrontier
+import all Mettapedia.Languages.MeTTa.HE.BagSupportBridge
+import all Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+import all Mettapedia.Languages.MeTTa.PeTTa.SpaceEffectFragment
+import all Mettapedia.Languages.MeTTa.RuntimeSpec
+import all Mettapedia.Languages.MeTTa.SpaceQueryPolicy
+import all Mettapedia.Languages.MeTTa.SuiteBase.RuntimeKernelClassified
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+import all Mettapedia.Languages.ProcessCalculi.Common.Star
+import all Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
+import all Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
+import all Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueOrder
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Confluence
+import all Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSemantics
 /-!
 # From occurrence-level kind refinement to the support-level query seam
 
@@ -37,6 +80,9 @@ equation-query and type supports equal that space's
   longer has even the support right (`Controls.support_store_loses_support`):
   keeping the support under removal needs counts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Settler
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsHead
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Settler
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Settler
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsHead
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsHead
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The audit's programs on the converting step, admitted by a settler that runs
 
@@ -34,6 +41,9 @@ for typing in the frame, refuses all three (`nil_present_refused`, `cons_present
 * The nil row answering its first argument `tt` at `vec A (add n m)`: after the match the type is
   `vec A m`, which `tt` does not have (`nilFirst_refused`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

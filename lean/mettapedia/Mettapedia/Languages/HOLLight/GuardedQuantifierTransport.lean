@@ -1,7 +1,11 @@
-import Mettapedia.Logic.HOL.GuardedQuantifierTransport
-import Mettapedia.Languages.HOLLight.HOLSyntaxWire
+module
+
+public import Mettapedia.Logic.HOL.GuardedQuantifierTransport
+public import Mettapedia.Languages.HOLLight.HOLSyntaxWire
 
 /-! # Native statements for typed guarded quantifier transport -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

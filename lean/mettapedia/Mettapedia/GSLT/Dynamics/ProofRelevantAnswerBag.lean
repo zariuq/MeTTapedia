@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mettapedia.GSLT.Core.RelationPresentation
+module
+
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mettapedia.GSLT.Core.RelationPresentation
 
 /-! # Occurrence bags and support for proof-relevant relations -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.ProofRelevantAnswerBag
 

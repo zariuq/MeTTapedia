@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduce
-import Mettapedia.Logic.LP.RuntimePackedAcyclic
-import Mettapedia.Logic.Prolog.SourceRuntime
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduce
+public import Mettapedia.Logic.LP.RuntimePackedAcyclic
+public import Mettapedia.Logic.Prolog.SourceRuntime
 
 /-!
 # PeTTa data publication across collection
@@ -10,6 +12,9 @@ A clear graph publishes at the moved root; a cyclic result still
 advances to the next alternative without publishing. The cycle
 witness itself is preserved after address renaming.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

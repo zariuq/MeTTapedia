@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.InputStability
-import Mettapedia.Cybernetics.ApproximateAdequacy.DecisionBounds
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.InputStability
+public import Mettapedia.Cybernetics.ApproximateAdequacy.DecisionBounds
 
 /-!
 # Conditional query certificates and goal selection
@@ -10,6 +12,9 @@ regret is bounded by the two candidates' query radii plus optimization error.
 These are observational choices, not causal interventions or arbitrary rewards.
 Native ensembles retain their aggregation gap; no pooled joint law is assumed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.QueryDecision
 

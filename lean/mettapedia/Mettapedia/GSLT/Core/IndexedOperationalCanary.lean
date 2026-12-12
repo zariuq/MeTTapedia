@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Functor.OfSequence
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mathlib.CategoryTheory.Functor.OfSequence
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Positive and negative canaries for indexed operational GSLTs
@@ -14,6 +16,8 @@ use that carrier map.  A second negative witness shows that an observer which
 merely reports the stage cannot be natural under the growth map.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.IndexedOperational.Canary
 
 open CategoryTheory
@@ -22,7 +26,7 @@ open Mettapedia.GSLT
 open Mettapedia.GSLT.Ultrainfinite
 open Mettapedia.GSLT.IndexedOperational
 
-private def systemOf (Term : Type) (Step : Term → Term → Prop) : GSLT where
+def systemOf (Term : Type) (Step : Term → Term → Prop) : GSLT where
   Term := Term
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := Step
@@ -35,30 +39,30 @@ private def systemOf (Term : Type) (Step : Term → Term → Prop) : GSLT where
     subst target'
     exact step
 
-private inductive SourceState where
+inductive SourceState where
   | ready
   | done
   deriving DecidableEq
 
-private inductive SourceStep : SourceState → SourceState → Prop where
+inductive SourceStep : SourceState → SourceState → Prop where
   | finish : SourceStep .ready .done
 
-private def sourceTheory : GSLT := systemOf SourceState SourceStep
+def sourceTheory : GSLT := systemOf SourceState SourceStep
 
-private inductive TargetState where
+inductive TargetState where
   | image (state : SourceState)
   | unrelated
   deriving DecidableEq
 
-private def embed : SourceState → TargetState := .image
+def embed : SourceState → TargetState := .image
 
-private inductive TargetStep : TargetState → TargetState → Prop where
+inductive TargetStep : TargetState → TargetState → Prop where
   | image {source target : SourceState} : SourceStep source target →
       TargetStep (.image source) (.image target)
 
-private def targetTheory : GSLT := systemOf TargetState TargetStep
+def targetTheory : GSLT := systemOf TargetState TargetStep
 
-private def sourceTargetTranslation :
+def sourceTargetTranslation :
     CoveredTranslation sourceTheory targetTheory where
   mapTerm := embed
   mapEquiv := by
@@ -74,28 +78,28 @@ private def sourceTargetTranslation :
 
 /-! ## A two-stage sequence -/
 
-private def stageTheory : Nat → OperationalTheory
+def stageTheory : Nat → OperationalTheory
   | 0 => ⟨sourceTheory⟩
   | _ + 1 => ⟨targetTheory⟩
 
-private def stageArrow : ∀ stage : Nat,
+def stageArrow : ∀ stage : Nat,
     stageTheory stage ⟶ stageTheory (stage + 1)
   | 0 => sourceTargetTranslation.toOperational
   | _ + 1 => OperationalTranslation.id targetTheory
 
-private def diagram : Diagram Nat :=
+def diagram : Diagram Nat :=
   CategoryTheory.Functor.ofSequence stageArrow
 
-private def firstGrowth : (0 : Nat) ⟶ 1 :=
+def firstGrowth : (0 : Nat) ⟶ 1 :=
   CategoryTheory.homOfLE (by omega)
 
-private abbrev sourceReady : SemanticTerm sourceTheory :=
+abbrev sourceReady : SemanticTerm sourceTheory :=
   Quotient.mk sourceTheory.equations SourceState.ready
 
-private abbrev sourceDone : SemanticTerm sourceTheory :=
+abbrev sourceDone : SemanticTerm sourceTheory :=
   Quotient.mk sourceTheory.equations SourceState.done
 
-private abbrev targetReady : SemanticTerm targetTheory :=
+abbrev targetReady : SemanticTerm targetTheory :=
   Quotient.mk targetTheory.equations (TargetState.image .ready)
 
 private abbrev targetDone : SemanticTerm targetTheory :=
@@ -105,7 +109,7 @@ private theorem firstGrowth_map : diagram.map firstGrowth =
     sourceTargetTranslation.toOperational := by
   exact CategoryTheory.Functor.ofSequence_map_homOfLE_succ stageArrow 0
 
-@[simp] private theorem transport_ready :
+@[simp] theorem transport_ready :
     transportTerm diagram firstGrowth sourceReady = targetReady := by
   change (diagram.map firstGrowth).mapSemantic sourceReady = targetReady
   rw [firstGrowth_map]
@@ -117,7 +121,7 @@ private theorem firstGrowth_map : diagram.map firstGrowth =
   rw [firstGrowth_map]
   rfl
 
-private theorem sourceSemanticStep :
+theorem sourceSemanticStep :
     SemanticStep sourceTheory sourceReady sourceDone :=
   semanticStep_mk SourceStep.finish
 
@@ -152,14 +156,14 @@ theorem firstGrowth_has_generated_native_type :
 
 /-! ## Negative coverage and observation witnesses -/
 
-private inductive EscapingStep : TargetState → TargetState → Prop where
+inductive EscapingStep : TargetState → TargetState → Prop where
   | image {source target : SourceState} : SourceStep source target →
       EscapingStep (.image source) (.image target)
   | escape : EscapingStep (.image .ready) .unrelated
 
-private def escapingTheory : GSLT := systemOf TargetState EscapingStep
+def escapingTheory : GSLT := systemOf TargetState EscapingStep
 
-private def escapingForwardTranslation :
+def escapingForwardTranslation :
     OperationalTranslation sourceTheory escapingTheory where
   mapTerm := embed
   mapEquiv := by
@@ -247,14 +251,14 @@ theorem escaping_native_type_not_reflected :
 #print axioms covered_growth_semanticDiamond
 #print axioms escaping_native_type_not_reflected
 
-private inductive IncomingStep : TargetState → TargetState → Prop where
+inductive IncomingStep : TargetState → TargetState → Prop where
   | image {source target : SourceState} : SourceStep source target →
       IncomingStep (.image source) (.image target)
   | incoming : IncomingStep .unrelated (.image .done)
 
-private def incomingTheory : GSLT := systemOf TargetState IncomingStep
+def incomingTheory : GSLT := systemOf TargetState IncomingStep
 
-private def incomingCovered : CoveredTranslation sourceTheory incomingTheory where
+def incomingCovered : CoveredTranslation sourceTheory incomingTheory where
   mapTerm := embed
   mapEquiv := fun equal => congrArg embed equal
   cover :=

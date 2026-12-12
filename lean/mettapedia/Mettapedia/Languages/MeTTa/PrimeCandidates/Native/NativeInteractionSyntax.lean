@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionInterpretation
-import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionInterpretation
+public import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
 
 /-!
 # MeTTa-authored endpoints for candidate interaction computations
@@ -22,6 +24,9 @@ constructs the runtime-pattern fragment already accepted by MeTTa Native;
 the intrinsic typing and interaction witnesses remain separate proof
 obligations.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionSyntax

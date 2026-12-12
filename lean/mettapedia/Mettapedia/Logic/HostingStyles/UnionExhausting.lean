@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.Admissibility
-import Mettapedia.Logic.HostingStyles.ReducingProofTheories
-import Mettapedia.Logic.HostingStyles.ProofNodes
+module
+
+public import Mettapedia.Logic.HostingStyles.Admissibility
+public import Mettapedia.Logic.HostingStyles.ReducingProofTheories
+public import Mettapedia.Logic.HostingStyles.ProofNodes
 
 /-!
 # When the inclusion of a member into a union is exhausting
@@ -40,6 +42,8 @@ judgments.
   `intPlus_proof_iff`), and the inclusion is not exhausting
   (`atomRule_not_exhausting`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

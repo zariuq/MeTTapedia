@@ -1,6 +1,8 @@
-import Mathlib.Topology.Algebra.Ring.Real
-import Mathlib.Topology.Separation.Hausdorff
-import Mathlib.Order.Filter.Tendsto
+module
+
+public import Mathlib.Topology.Algebra.Ring.Real
+public import Mathlib.Topology.Separation.Hausdorff
+public import Mathlib.Order.Filter.Tendsto
 
 /-!
 # Cutoff Continuity Interface for the NS Grassroots Lane
@@ -14,6 +16,8 @@ it is the small reusable fact pattern:
 - if a sequence converges in the ambient topology but the cutoff factor tends to
   the wrong limit, then the cutoff potential cannot be continuous there.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

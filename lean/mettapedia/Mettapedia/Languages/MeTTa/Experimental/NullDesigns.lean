@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.Experimental.NoValueZoo
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.DoubleNegationCorners
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.NoValueZoo
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.DoubleNegationCorners
 
 /-!
 # Two designs for no-values that carry other no-values
@@ -63,6 +65,9 @@ absent: the exception monad over lists of reasons.
 (`shortCircuit_not_revision`), and a present argument's support is not evidence for the
 combined value (`present_absent_not_revision`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

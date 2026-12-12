@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
 
 /-!
 # Open-pattern admission under typed occurrence replacement
@@ -8,6 +10,8 @@ The existing one-hole zipper also preserves the remaining admission checks
 when the replacement has the same binder-metadata, object-form, and
 scope-at-every-depth profile as the selected subterm.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

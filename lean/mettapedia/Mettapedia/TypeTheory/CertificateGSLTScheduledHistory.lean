@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.CertificateGSLTProofRelevantPathBridge
+module
+
+public import Mettapedia.TypeTheory.CertificateGSLTProofRelevantPathBridge
 
 /-!
 # Scheduled proof-search histories and their justification quotient
@@ -32,6 +34,9 @@ The construction is generic in a validated calculus.  In particular it does
 not assume Horn clauses, first-order terms, a fixed search algorithm, or a
 specific object logic.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 set_option autoImplicit false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachInformation
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachInformation
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
 
 /-!+# Semantic framing by equation dependency
 
@@ -10,6 +12,8 @@ amalgamation preserves every reading on that untouched component. Different
 model declaration families are combined explicitly rather than assumed to
 have enough declarations already.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

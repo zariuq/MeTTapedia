@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRNames
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPhysicalInstances
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRNames
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPhysicalInstances
 
 /-! Finite physical substitutions for a clause instance. The domain consists
 of pool slots, source variables and the actual anonymous argument positions. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Program
-import Mettapedia.Languages.MM0.MeTTa.Data.Store
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Program
+public import Mettapedia.Languages.MM0.MeTTa.Data.Store
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Scalar computations in the retained MM0 source
@@ -10,6 +12,8 @@ Their computations are proved for every natural input and source store. These
 component theorems do not assert correctness of admission or
 of the whole MM0 checker. Native equality conformance remains a runtime boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +27,7 @@ open Eval
 open Effects (State boolean)
 open Store (natural)
 
-private def environment (value : Nat) : MORK.Subst := [("n", natural value)]
+def environment (value : Nat) : MORK.Subst := [("n", natural value)]
 
 theorem zero_clause (value : Nat) :
     clauses program "mm0:nat-zero" [natural value] =
@@ -119,7 +123,7 @@ theorem zero_has_sufficient_fuel (state : State) (value : Nat) :
       .complete state [boolean (value == 0)] [] [] :=
   pure_returns_has_sufficient_fuel program [] state state _ _ (zero_returns state value)
 
-private def equalityEnvironment (first second : Nat) : MORK.Subst :=
+def equalityEnvironment (first second : Nat) : MORK.Subst :=
   [("b", natural second), ("a", natural first)]
 
 theorem equality_clause (first second : Nat) :
@@ -151,7 +155,7 @@ theorem equality_captured_returns (bindings : MORK.Subst) (state : State)
     (by decide) (by decide) (by decide) _ (equality_body_returns state first second) (by decide)
   simpa [capturedFirst, capturedSecond] using equality_clause first second
 
-private def additionEquation : SpaceSemantics.Equation := dataSource.program.equations[18]'(by decide)
+def additionEquation : SpaceSemantics.Equation := dataSource.program.equations[18]'(by decide)
 private theorem addition_unique :
     program.equations.filter (fun entry => entry.head == "mm0:nat-add") = [additionEquation] := by decide
 private theorem addition_formals : additionEquation.arguments = [.var "a", .var "b"] := by decide
@@ -187,8 +191,8 @@ theorem addition_returns (bindings : MORK.Subst) (state : State) (first second :
 
 /-! ## Structural equality of captured data -/
 
-private def dataEqualityEquation : SpaceSemantics.Equation := dataSource.program.equations[14]'(by decide)
-private def dataEqualityEnvironment (first second : Atom) : MORK.Subst := [("second", second), ("first", first)]
+def dataEqualityEquation : SpaceSemantics.Equation := dataSource.program.equations[14]'(by decide)
+def dataEqualityEnvironment (first second : Atom) : MORK.Subst := [("second", second), ("first", first)]
 private theorem data_equality_unique :
     program.equations.filter (fun e => e.head == "mm0:data-eq") = [dataEqualityEquation] := by decide
 private theorem data_equality_formals : dataEqualityEquation.arguments = [.var "first", .var "second"] := by decide

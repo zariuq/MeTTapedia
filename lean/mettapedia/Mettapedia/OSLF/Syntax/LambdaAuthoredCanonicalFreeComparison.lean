@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LambdaAuthoredAppCongExecutionComparison
-import Mettapedia.OSLF.Syntax.CanonicalScopedOperationalClassification
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredAppCongExecutionComparison
+public import Mettapedia.OSLF.Syntax.CanonicalScopedOperationalClassification
 
 /-!
 # Canonical compilation and certified free firings for the four lambda rules
@@ -9,6 +11,9 @@ The general canonical-layer and certified-tree comparison therefore applies
 without an uninstantiated compilation premise. It retains the rule order,
 premise histories, and selected oracle occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

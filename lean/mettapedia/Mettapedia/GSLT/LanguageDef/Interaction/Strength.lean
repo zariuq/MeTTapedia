@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.GSLT.LanguageDef.Interaction.HeterogeneousCut
-import Mettapedia.GSLT.LanguageDef.InteractionCut
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.GSLT.LanguageDef.Interaction.HeterogeneousCut
+public import Mettapedia.GSLT.LanguageDef.InteractionCut
 
 /-!
 # Three strengths of "interactive"
@@ -25,6 +27,9 @@ The third is also read "up to the equations".  When the contact is a bag with
 a unit, every sorted term is equal to a cut of itself with the unit, so that
 reading holds of every rule and distinguishes nothing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

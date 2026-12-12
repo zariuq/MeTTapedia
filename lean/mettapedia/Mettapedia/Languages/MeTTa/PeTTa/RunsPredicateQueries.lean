@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RunsChained
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.RunsChained
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
 
 /-!
 # On ground spaces a request carries its predicate query
@@ -25,6 +27,9 @@ atom with its space (`Supply.located`).
 Negative example: `Controls.open_row_not_a_filter` (a stored row with a variable is
 selected by a pattern that does not match it one way, so the filter misses it).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

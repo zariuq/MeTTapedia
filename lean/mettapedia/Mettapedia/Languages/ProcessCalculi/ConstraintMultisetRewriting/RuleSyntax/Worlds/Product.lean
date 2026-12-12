@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Bag
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Bag
 
 /-!
 # Without publication and merge, side by side is a product
@@ -22,6 +24,8 @@ The product observation is reaching `Shows`; event fibres and counted histories 
 comparisons.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence (System)
@@ -36,10 +40,10 @@ variable {Obj : Type uO} {Tm : Obj → Type uT} {O : Type uOcc} {Action : Type u
 
 /-- **A firing move of a bag**: a world makes an actual local event choice at its visible program. -/
 inductive Fires (family : LocalSteps Tm O Action) : Bag Tm O → Bag Tm O → Prop
-  | fire (rest : Multiset (System Tm O)) (space : Program Tm) (S : System Tm O)
-      (choice : (family (S.program ∪ space)).Choice S.state) :
+  | fire (rest : Multiset (System Tm O)) (space : Set (Rule Tm)) (S : System Tm O)
+      (choice : (family (S.program + Program.ofSet space)).Choice S.state) :
       Fires family ⟨S ::ₘ rest, space⟩
-        ⟨(⟨S.program, (family (S.program ∪ space)).next S.state choice⟩ : System Tm O) ::ₘ rest, space⟩
+        ⟨(⟨S.program, (family (S.program + Program.ofSet space)).next S.state choice⟩ : System Tm O) ::ₘ rest, space⟩
 
 variable {family : LocalSteps Tm O Action}
 
@@ -65,7 +69,7 @@ theorem Fires.add_right {W W' : Bag Tm O} (fires : Fires family W W') (more : Mu
   cases fires with
   | fire rest space S choice =>
       show Fires family ⟨S ::ₘ rest + more, space⟩
-        ⟨(⟨S.program, (family (S.program ∪ space)).next S.state choice⟩ : System Tm O) ::ₘ rest + more, space⟩
+        ⟨(⟨S.program, (family (S.program + Program.ofSet space)).next S.state choice⟩ : System Tm O) ::ₘ rest + more, space⟩
       simp only [Multiset.cons_add]
       exact Fires.fire (rest + more) space S choice
 
@@ -75,7 +79,7 @@ theorem Fires.add_left {W W' : Bag Tm O} (fires : Fires family W W') (more : Mul
   cases fires with
   | fire rest space S choice =>
       show Fires family ⟨more + S ::ₘ rest, space⟩
-        ⟨more + (⟨S.program, (family (S.program ∪ space)).next S.state choice⟩ : System Tm O) ::ₘ rest, space⟩
+        ⟨more + (⟨S.program, (family (S.program + Program.ofSet space)).next S.state choice⟩ : System Tm O) ::ₘ rest, space⟩
       simp only [Multiset.add_cons]
       exact Fires.fire (more + rest) space S choice
 
@@ -94,7 +98,7 @@ theorem runs_add_left {W W' : Bag Tm O} (run : Relation.ReflTransGen (Fires fami
   | tail _ last ih => exact ih.tail (Fires.add_left last more)
 
 /-- **A firing of the sum of two bags is a firing of one of the two**, the other unchanged. -/
-theorem fires_split {ws₁ ws₂ : Multiset (System Tm O)} {R : Program Tm} {W' : Bag Tm O}
+theorem fires_split {ws₁ ws₂ : Multiset (System Tm O)} {R : Set (Rule Tm)} {W' : Bag Tm O}
     (fires : Fires family ⟨ws₁ + ws₂, R⟩ W') :
     (∃ ws₁', Fires family ⟨ws₁, R⟩ ⟨ws₁', R⟩ ∧ W' = ⟨ws₁' + ws₂, R⟩) ∨
       ∃ ws₂', Fires family ⟨ws₂, R⟩ ⟨ws₂', R⟩ ∧ W' = ⟨ws₁ + ws₂', R⟩ := by
@@ -111,19 +115,19 @@ theorem fires_split {ws₁ ws₂ : Multiset (System Tm O)} {R : Program Tm} {W' 
         rw [Multiset.cons_add] at hws
         have restIs : t + ws₂ = rest := (Multiset.cons_inj_right S).mp hws
         subst restIs
-        exact Or.inl ⟨(⟨S.program, (family (S.program ∪ R)).next S.state choice⟩ : System Tm O) ::ₘ t,
+        exact Or.inl ⟨(⟨S.program, (family (S.program + Program.ofSet R)).next S.state choice⟩ : System Tm O) ::ₘ t,
           Fires.fire t R S choice,
           congrArg (fun m => (⟨m, R⟩ : Bag Tm O)) (Multiset.cons_add _ _ _).symm⟩
       · obtain ⟨t, rfl⟩ := Multiset.exists_cons_of_mem inRight
         rw [Multiset.add_cons] at hws
         have restIs : ws₁ + t = rest := (Multiset.cons_inj_right S).mp hws
         subst restIs
-        exact Or.inr ⟨(⟨S.program, (family (S.program ∪ R)).next S.state choice⟩ : System Tm O) ::ₘ t,
+        exact Or.inr ⟨(⟨S.program, (family (S.program + Program.ofSet R)).next S.state choice⟩ : System Tm O) ::ₘ t,
           Fires.fire t R S choice,
           congrArg (fun m => (⟨m, R⟩ : Bag Tm O)) (Multiset.add_cons _ _ _).symm⟩
 
 /-- **Every run of firings of the sum of two bags is a pair of runs**, one of each. -/
-theorem runs_split {R : Program Tm} {ws₁ ws₂ : Multiset (System Tm O)} {W' : Bag Tm O}
+theorem runs_split {R : Set (Rule Tm)} {ws₁ ws₂ : Multiset (System Tm O)} {W' : Bag Tm O}
     (run : Relation.ReflTransGen (Fires family) ⟨ws₁ + ws₂, R⟩ W') :
     ∃ a b, W' = ⟨a + b, R⟩ ∧ Relation.ReflTransGen (Fires family) ⟨ws₁, R⟩ ⟨a, R⟩ ∧
       Relation.ReflTransGen (Fires family) ⟨ws₂, R⟩ ⟨b, R⟩ := by
@@ -142,7 +146,7 @@ def Reaches (family : LocalSteps Tm O Action) (barb : State Tm O → Prop)
 
 /-- **Without publication and merge, side by side is a product**: with one space and firings only, the
 sum of two bags reaches the observation exactly when one of the two does. -/
-theorem product (barb : State Tm O → Prop) (R : Program Tm) (ws₁ ws₂ : Multiset (System Tm O)) :
+theorem product (barb : State Tm O → Prop) (R : Set (Rule Tm)) (ws₁ ws₂ : Multiset (System Tm O)) :
     Reaches family barb ⟨ws₁ + ws₂, R⟩ ↔ Reaches family barb ⟨ws₁, R⟩ ∨ Reaches family barb ⟨ws₂, R⟩ := by
   constructor
   · rintro ⟨W', run, shows⟩

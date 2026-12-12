@@ -1,7 +1,9 @@
-import Mettapedia.UniversalAI.BayesianAgents
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mettapedia.UniversalAI.BayesianAgents
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # Joint Actions and Percepts for Multi-Agent RL
@@ -29,6 +31,8 @@ We use `Fin n → Action` rather than `Vector Action n` because:
 - Shoham & Leyton-Brown (2008). "Multiagent Systems"
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.MultiAgent
 

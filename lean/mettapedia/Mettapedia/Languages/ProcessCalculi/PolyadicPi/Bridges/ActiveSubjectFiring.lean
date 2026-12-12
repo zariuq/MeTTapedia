@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSubjectResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSubjectResidual
 
 /-!
 # Exact endpoints of private unary firings through structural equations
@@ -11,6 +13,9 @@ scope observation distinct from the ambient datum reconstructs the actual
 received name, so the conclusion concerns the supplied endpoint in its
 original context, rather than only a renamed observation of that endpoint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

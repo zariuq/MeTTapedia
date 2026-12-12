@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Presentation.ConversionData
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ComputationLists
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ConversionData
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ComputationLists
 
 /-!
 # Authored MM0 conversion checking
@@ -11,6 +13,9 @@ conversion search or normalization service is called. The result contains both
 actual endpoints and their sort; failure of a supplied witness returns None.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 2048
 
@@ -19,8 +24,6 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalConversion
 open Kernel ComputationalContext ComputationalTyping ComputationalArguments ComputationalDefinitions
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
 
 def conversionEquations : Program := [
   ⟨"apply-args", "mm0:apply-args", [v "function", v "arguments"],
@@ -116,7 +119,7 @@ def conversionProgram : Program := unfoldingProgram ++ conversionEquations
 
 theorem conversionEquations_disjoint :
     ∀ equation ∈ conversionEquations, equation.head ∉ unfoldingProgram.calledHeads := by
-  simp only [unfoldingProgram, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies, encodeNaturals, Finset.sort_empty]
+  simp only [unfoldingProgram, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies_eq_sort, encodeNaturals, Finset.sort_empty]
   decide
 
 theorem conversionProgram_leftLinear : LeftLinear conversionProgram := by
@@ -158,9 +161,9 @@ theorem unfolding_reused (head : String) (used : head ∈ unfoldingProgram.calle
     Applies conversionProgram dataEqualityHost head arguments result := by
   have hosts : computationalHost.AgreesOn dataEqualityHost unfoldingProgram.calledHeads :=
     dataEqualityHost_computational_agrees _ (by
-      simp only [unfoldingProgram, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies, encodeNaturals, Finset.sort_empty]
+      simp only [unfoldingProgram, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies_eq_sort, encodeNaturals, Finset.sort_empty]
       decide) (by
-      simp only [unfoldingProgram, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies, encodeNaturals, Finset.sort_empty]
+      simp only [unfoldingProgram, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies_eq_sort, encodeNaturals, Finset.sort_empty]
       decide)
   have run := (Applies.host_iff unfoldingProgram hosts head used arguments result).mp computed
   exact (Applies.append_iff unfoldingProgram conversionEquations dataEqualityHost conversionEquations_disjoint

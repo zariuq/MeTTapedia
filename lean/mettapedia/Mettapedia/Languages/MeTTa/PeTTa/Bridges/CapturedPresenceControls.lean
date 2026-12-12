@@ -1,9 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPresenceSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMutationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedOnceSourceControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPresenceSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPresenceSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMutationSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMutationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedOnceSourceControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedOnceSourceControls
 
 /-! Captured guards select one body; aliased mutation outputs remain logical
 variables, while constrained outputs retain reference execution before effects. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

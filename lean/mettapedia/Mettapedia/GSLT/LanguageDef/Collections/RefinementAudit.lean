@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-! Joined foundation inventory for collection unifier bases, functional
 evaluation, linear recognition and actual core-list wire-printing laws.
 This audit does not certify native layout correspondence or HE adequacy. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

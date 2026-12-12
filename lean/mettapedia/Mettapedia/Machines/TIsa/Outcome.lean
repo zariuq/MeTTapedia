@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.CellEffects
+module
+
+public import Mettapedia.Machines.TIsa.CellEffects
 
 /-!
 # Distinct exit outcomes at the resource boundary
@@ -8,6 +10,9 @@ declines, semantic refusals, invalid inputs and exhausted runs retain their
 different codes. Returning only prepares a result; external publication uses
 the existing admission and commit protocol.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -74,7 +79,7 @@ theorem Return.preserves_outside (ret : Return Key) (before after : Key → Word
 
 namespace OutcomeControls
 
-private def ret : Return Nat := ⟨0, 10, 11, 1, 2, 3, .completed⟩
+def ret : Return Nat := ⟨0, 10, 11, 1, 2, 3, .completed⟩
 
 theorem independent_payload (outcome : ExitStatus) (payload : Word) :
     ({ret with outcome := outcome}).recipe.guard [10, payload] [11, outcome.word, payload] = true := by

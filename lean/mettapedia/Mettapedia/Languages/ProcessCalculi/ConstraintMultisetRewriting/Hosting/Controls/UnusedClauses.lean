@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
 
 /-!
 # The clauses of well-formedness the run theorems do not use: the weaker hypothesis says more
@@ -15,6 +17,8 @@ an unknown to a constant, outside the pattern class) is not well formed (`not_we
 (`scoped_clauses`), so the run theorems apply to every run of it (`runs_forward_applies`,
 `runs_reflected_applies`): the `_of_scoped` forms say strictly more than the `WellFormed` forms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

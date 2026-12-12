@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.Syntax.DecidableEq
-import Mettapedia.Logic.HOL.DerivationExtensionality
-import Mettapedia.UniversalAlgebra.Certificate
-import Mettapedia.Logic.FinitaryRuleSystem.Tree
+module
+
+public import Mettapedia.Logic.HOL.Syntax.DecidableEq
+public import Mettapedia.Logic.HOL.DerivationExtensionality
+public import Mettapedia.UniversalAlgebra.Certificate
+public import Mettapedia.Logic.FinitaryRuleSystem.Tree
 
 /-!
 # A qualified ground unary-equational chart of HOL
@@ -21,6 +23,8 @@ proof size; witness functions are Lean data, not a serialized wire format.
 False eligibility or acceptance, including exhausted depth, is chart
 non-admission, never a refutation of the HOL formula.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.GroundUnaryEquationalChart
 

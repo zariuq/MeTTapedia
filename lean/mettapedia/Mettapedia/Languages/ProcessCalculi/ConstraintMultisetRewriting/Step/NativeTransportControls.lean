@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeTransport
 
 /-!
 # Controls for the renaming of native states
@@ -13,6 +15,8 @@ region with the sightings (`Interface.renameQuery`).
   (`PredicateQueryAdmission.RegionQuery.rename`) keeps the region and renames the sightings, which is sound for the
   first-order step, whose labels carry no identities, and unsound for native labels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

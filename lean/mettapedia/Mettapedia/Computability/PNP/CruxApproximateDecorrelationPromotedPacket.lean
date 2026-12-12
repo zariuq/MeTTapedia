@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxApproximateDecorrelationCoverage
+module
+
+public import Mettapedia.Computability.PNP.CruxApproximateDecorrelationCoverage
 
 /-!
 # PNP approximate-decorrelation-promoted packet
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxApproximateDecorrelationCoverage
 This module records the packet-level effect of promoting the theorem-backed
 approximate-decorrelation coverage surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

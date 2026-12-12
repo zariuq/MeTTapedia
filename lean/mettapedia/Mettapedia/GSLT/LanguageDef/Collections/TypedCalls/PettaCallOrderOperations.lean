@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallOrder
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallOrder
 
 /-!
 # Actual typed operations preserve scope-depth order
@@ -7,6 +9,9 @@ Row entry uses the reached source depth and the existing bounds on older
 frames. Every later frame update keeps that depth; return removes only the
 top frame. No service success, returned value or typing result is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

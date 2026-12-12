@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.CategoryIndexedFamilyTypeFormers
+module
+
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyTypeFormers
 
 /-!
 # Thin descent and category-indexed dependent type formers
@@ -17,6 +19,8 @@ The corresponding descent results are derived through the established exact
 criterion `ThinDescent.nonempty_iff_parallelInvariant`; no second erasure
 interface is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

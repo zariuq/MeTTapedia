@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSourceCarriers
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSourceCarriers
 
 /-!
 # Source-preserving native cube model with an actual operational injection
@@ -7,6 +9,9 @@ The old source model, the independent free code/kinding model and source-to-code
 injections use one native alphabet and one base category. Every generated raw
 header and result is compared with the common native interpreter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

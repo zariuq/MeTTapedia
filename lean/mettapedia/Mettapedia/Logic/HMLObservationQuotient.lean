@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HMLBudgetedEquivalence
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.Logic.HMLBudgetedEquivalence
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Actual modal observation classes and dependent resource restriction
@@ -15,6 +17,8 @@ classes. Dependent families on observable classes pull back coherently.
 No arbitrary hidden-state family is asserted to descend, and no selected
 representative or new runtime state is manufactured.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

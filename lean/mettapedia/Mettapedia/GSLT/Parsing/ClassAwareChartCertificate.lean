@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ClassAwareChartCoverage
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestReachabilityFrontier
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareChartCoverage
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestReachabilityFrontier
 
 /-! Warm-started whole-input coverage. Instead of iterating the reference
 chart from the empty state, it is iterated from a candidate: the families of
@@ -8,6 +10,9 @@ candidate is not trusted. Every chart step only adds consequences, and any
 fixed point is saturated, so the result is root complete exactly as the
 iterated reference chart is. Exhausted allowances are unfinished, never
 acceptance. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

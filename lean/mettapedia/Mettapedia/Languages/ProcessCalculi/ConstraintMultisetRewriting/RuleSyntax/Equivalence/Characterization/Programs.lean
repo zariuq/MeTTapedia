@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.StaticControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.StaticControls
 
 /-!
 # When two programs are equivalent at every state: mutual answering of firings
@@ -33,6 +35,8 @@ the same state whose result is statically equivalent (`Static`) to its result.
   statically.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization
@@ -62,9 +66,30 @@ def AnswersUpTo (P P' : Program Tm) : Prop :=
 program. -/
 theorem congruent_of_answersUpTo {P P' : Program Tm} (forward : AnswersUpTo X O E obs P P')
     (backward : AnswersUpTo X O E obs P' P) (Q : Program Tm) (s : State Tm O) :
-    Congruent X O E obs ⟨P ∪ Q, s⟩ ⟨P' ∪ Q, s⟩ := by
+    Congruent X O E obs ⟨P + Q, s⟩ ⟨P' + Q, s⟩ := by
+  -- Systems are related up to the supports of their programs, which is what a step sees.
   let R : System Tm O → System Tm O → Prop := fun S T => S.state = T.state ∧ ∃ Q : Program Tm,
-    (S.program = P ∪ Q ∧ T.program = P' ∪ Q) ∨ (S.program = P' ∪ Q ∧ T.program = P ∪ Q)
+    (S.program.support = (P + Q).support ∧ T.program.support = (P' + Q).support) ∨
+      (S.program.support = (P' + Q).support ∧ T.program.support = (P + Q).support)
+  -- One reduction, answered from either side.
+  have step : ∀ {A A' : Program Tm}, AnswersUpTo X O E obs A A' → ∀ {SP TP Q : Program Tm},
+      SP.support = (A + Q).support → TP.support = (A' + Q).support → ∀ {Ss : State Tm O}
+      (f : Firing O E SP Ss.frame), f.Admits X Ss →
+      ∃ g : Firing O E TP Ss.frame, g.Admits X Ss ∧
+        Congruent X O E obs ⟨SP, f.result X Ss⟩ ⟨SP, g.result X Ss⟩ := by
+    intro A A' answers SP TP Q onS onT Ss f admitted
+    have inS : f.rule ∈ (A + Q).support := onS ▸ Program.mem_support.mpr f.member
+    rcases Program.mem_add.mp (Program.mem_support.mp inS) with ⟨i, holds⟩ | ⟨j, holds⟩
+    · obtain ⟨g, admittedG, related⟩ := answers Ss (f.relocate ⟨i, holds⟩) admitted
+      have inT : g.rule ∈ TP.support :=
+        onT ▸ Program.mem_support.mpr (Program.mem_add.mpr (.inl g.member))
+      obtain ⟨k, holdsT⟩ := inT
+      exact ⟨g.relocate ⟨k, holdsT⟩, admittedG,
+        ((congruent_of_support onS _).trans (related.addRules Q)).trans (congruent_of_support onS.symm _)⟩
+    · have inT : f.rule ∈ TP.support :=
+        onT ▸ Program.mem_support.mpr (Program.mem_add.mpr (.inr ⟨j, holds⟩))
+      obtain ⟨k, holdsT⟩ := inT
+      exact ⟨f.relocate ⟨k, holdsT⟩, admitted, Congruent.refl _⟩
   refine congruent_of_upTo (R := R) ?_ ?_ ?_ ?_ ⟨rfl, Q, .inl ⟨rfl, rfl⟩⟩
   · rintro S T ⟨same, Q, orient⟩
     refine ⟨same.symm, Q, ?_⟩
@@ -75,27 +100,17 @@ theorem congruent_of_answersUpTo {P P' : Program Tm} (forward : AnswersUpTo X O 
     rw [← same]
     exact holds
   · rintro ⟨SP, Ss⟩ ⟨TP, Ts⟩ ⟨same, Q, orient⟩ ⟨S'P, S's⟩ ⟨programSame, f, admitted, reached⟩
-    simp only at same programSame
-    subst same programSame
+    simp only at same orient programSame
+    subst same S'P
     have reached' : f.result X Ss = S's := reached
     subst reached'
-    rcases orient with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · rcases (Set.mem_union _ _ _).mp f.member with inP | inQ
-      · obtain ⟨g, admittedG, related⟩ := forward Ss (reprogram f inP) admitted
-        exact ⟨⟨P' ∪ Q, g.result X Ss⟩, reduces_of_admits (reprogram g (Or.inl g.member)) admittedG,
-          ⟨P ∪ Q, g.result X Ss⟩, ⟨P' ∪ Q, g.result X Ss⟩, related.addRules Q,
-          ⟨rfl, Q, .inl ⟨rfl, rfl⟩⟩, Congruent.refl _⟩
-      · exact ⟨⟨P' ∪ Q, f.result X Ss⟩, reduces_of_admits (reprogram f (Or.inr inQ)) admitted,
-          ⟨P ∪ Q, f.result X Ss⟩, ⟨P' ∪ Q, f.result X Ss⟩, Congruent.refl _,
-          ⟨rfl, Q, .inl ⟨rfl, rfl⟩⟩, Congruent.refl _⟩
-    · rcases (Set.mem_union _ _ _).mp f.member with inP' | inQ
-      · obtain ⟨g, admittedG, related⟩ := backward Ss (reprogram f inP') admitted
-        exact ⟨⟨P ∪ Q, g.result X Ss⟩, reduces_of_admits (reprogram g (Or.inl g.member)) admittedG,
-          ⟨P' ∪ Q, g.result X Ss⟩, ⟨P ∪ Q, g.result X Ss⟩, related.addRules Q,
-          ⟨rfl, Q, .inr ⟨rfl, rfl⟩⟩, Congruent.refl _⟩
-      · exact ⟨⟨P ∪ Q, f.result X Ss⟩, reduces_of_admits (reprogram f (Or.inr inQ)) admitted,
-          ⟨P' ∪ Q, f.result X Ss⟩, ⟨P ∪ Q, f.result X Ss⟩, Congruent.refl _,
-          ⟨rfl, Q, .inr ⟨rfl, rfl⟩⟩, Congruent.refl _⟩
+    rcases orient with ⟨onS, onT⟩ | ⟨onS, onT⟩
+    · obtain ⟨g, admittedG, related⟩ := step forward onS onT f admitted
+      exact ⟨⟨TP, g.result X Ss⟩, reduces_of_admits g admittedG, ⟨SP, g.result X Ss⟩,
+        ⟨TP, g.result X Ss⟩, related, ⟨rfl, Q, .inl ⟨onS, onT⟩⟩, Congruent.refl _⟩
+    · obtain ⟨g, admittedG, related⟩ := step backward onS onT f admitted
+      exact ⟨⟨TP, g.result X Ss⟩, reduces_of_admits g admittedG, ⟨SP, g.result X Ss⟩,
+        ⟨TP, g.result X Ss⟩, related, ⟨rfl, Q, .inr ⟨onS, onT⟩⟩, Congruent.refl _⟩
   · rintro ⟨SP, Ss⟩ ⟨TP, Ts⟩ ⟨same, Q, orient⟩ c applies
     simp only at same
     subst same
@@ -104,10 +119,11 @@ theorem congruent_of_answersUpTo {P P' : Program Tm} (forward : AnswersUpTo X O 
     cases c with
     | rows ids label => exact ⟨rfl, Q, orient⟩
     | rules added =>
-        refine ⟨rfl, Q ∪ added, ?_⟩
-        rcases orient with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact .inl ⟨Set.union_assoc _ _ _, Set.union_assoc _ _ _⟩
-        · exact .inr ⟨Set.union_assoc _ _ _, Set.union_assoc _ _ _⟩
+        refine ⟨rfl, Q + added, ?_⟩
+        simp only [Basic.apply, Program.support_add] at orient ⊢
+        rcases orient with ⟨onS, onT⟩ | ⟨onS, onT⟩
+        · exact .inl ⟨by rw [onS, Set.union_assoc], by rw [onT, Set.union_assoc]⟩
+        · exact .inr ⟨by rw [onS, Set.union_assoc], by rw [onT, Set.union_assoc]⟩
     | tell equations => exact ⟨rfl, Q, orient⟩
     | extend extension => exact ⟨rfl, Q, orient⟩
 
@@ -134,8 +150,7 @@ theorem programs_iff_answersUpTo {P P' : Program Tm} :
     exact ⟨answersUpTo_of_congruent related, answersUpTo_of_congruent fun s => (related s).symm⟩
   · rintro ⟨forward, backward⟩ s
     have both := congruent_of_answersUpTo forward backward ∅ s
-    rw [Set.union_empty, Set.union_empty] at both
-    exact both
+    exact ((congruent_of_support (by simp) s).trans both).trans (congruent_of_support (by simp) s)
 
 end General
 
@@ -167,7 +182,7 @@ theorem answersStatic_of_answersUpTo {P P' : Program Tm} (bounded : Bounded P)
 /-- **A sound proof method for every pair of programs**: mutual static answering gives congruence at
 every state, beside every program. -/
 theorem congruent_of_answersStatic {P P' : Program Tm} (forward : AnswersStatic P P')
-    (backward : AnswersStatic P' P) (Q : Program Tm) (s : State Tm ℕ) : Cong ⟨P ∪ Q, s⟩ ⟨P' ∪ Q, s⟩ :=
+    (backward : AnswersStatic P' P) (Q : Program Tm) (s : State Tm ℕ) : Cong ⟨P + Q, s⟩ ⟨P' + Q, s⟩ :=
   congruent_of_answersUpTo (answersUpTo_of_answersStatic forward)
     (answersUpTo_of_answersStatic backward) Q s
 

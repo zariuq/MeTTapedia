@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopesControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullSwapControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopesControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullSwapControls
 
 /-!
 # Helper swaps: cells that keep event identity, and why they are not strict
@@ -29,6 +31,9 @@ the other.
 Where a helper's type mentions another firing's helper there is no swap at all
 (`DependentFull.SwapControls.refl_no_swap`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

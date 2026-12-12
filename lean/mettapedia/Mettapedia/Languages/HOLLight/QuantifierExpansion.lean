@@ -1,6 +1,10 @@
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
-import Mettapedia.Languages.HOLLight.HypothesisExpansion
-import Mettapedia.Languages.OpenTheory.DerivedRulesConnectives
+module
+
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
+public import Mettapedia.Languages.HOLLight.HypothesisExpansion
+public import Mettapedia.Languages.OpenTheory.DerivedRulesConnectives
+
+@[expose] public section
 
 /-!
 # Constructive universal quantifier rules in HOL Light

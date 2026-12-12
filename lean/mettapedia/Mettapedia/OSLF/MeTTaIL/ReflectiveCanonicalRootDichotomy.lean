@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
 
 /-!
 # Root dichotomy for reflective canonical equality
@@ -16,6 +18,8 @@ reflective syntax.  A client language must separately prove how its typing
 and elaboration classify a collapsing root; no Cost-region role is assumed
 here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 

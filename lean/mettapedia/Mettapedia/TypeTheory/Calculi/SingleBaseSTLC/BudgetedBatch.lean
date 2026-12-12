@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.BoundedConversion
-import Mettapedia.TypeTheory.BudgetedTraversal
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.BoundedConversion
+public import Mettapedia.TypeTheory.BudgetedTraversal
 
 /-!
 # Typed, heterogeneous normalization batches
@@ -13,6 +15,9 @@ unimplemented normalization capability.
 This reference counts stepper calls. It does not verify declaration admission
 in C, or turn normalization failure into an obstruction to typing.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

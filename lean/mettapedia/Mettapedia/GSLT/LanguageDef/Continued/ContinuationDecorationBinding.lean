@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecoration
-import Mettapedia.GSLT.LanguageDef.StructuralPatternBindingNaturality
-import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecoration
+public import Mettapedia.GSLT.LanguageDef.StructuralPatternBindingNaturality
+public import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
 
 /-!
 # Binder elimination for finite continuation decoration
@@ -13,6 +15,9 @@ operation because its symbol action leaves binding structure intact.
 These are substitution and sorting laws.  They do not identify static
 signature products, supply funding, or authorize an operational firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

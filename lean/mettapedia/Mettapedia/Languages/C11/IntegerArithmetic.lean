@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.IntegerConversion
-import Mettapedia.Languages.C11.IntegerDivision
+module
+
+public import Mettapedia.Languages.C11.IntegerConversion
+public import Mettapedia.Languages.C11.IntegerDivision
 
 /-!
 # C11 arithmetic on already-promoted integer operands
@@ -16,6 +18,8 @@ and usual arithmetic conversions. Bitwise operations, shifts, floating and
 complex arithmetic, object representations and expression sequencing remain
 separate language obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

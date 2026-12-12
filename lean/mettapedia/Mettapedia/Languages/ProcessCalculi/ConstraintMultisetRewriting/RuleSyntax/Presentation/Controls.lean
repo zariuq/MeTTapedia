@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Substitutability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Substitutability
 
 /-!
 # The barbed types are generated types, and both sides of substitutability occur
@@ -13,6 +15,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
 * **Stores that are not bisimilar** (`token_not_bisimilar`): one token `1` and the empty store, told apart by
   the row barb of `1` (`barb_separates`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -109,7 +114,7 @@ theorem demo_consumes : ∀ r ∈ demo, ∃ x ∈ consumes r, x ≠ .sym 9 := by
 
 /-- **A store of rows `9` is inert under the demo.** -/
 theorem inert {C : Conf} (nines : ∀ x ∈ bagOf Prod.fst C, x = .sym 9) :
-    ¬ ∃ C', Succ (program ground Prod.fst (bodies {r | r ∈ demo})) C C' := by
+    ¬ ∃ C', Succ (program ground Prod.fst (bodies (Program.ofList demo))) C C' := by
   rintro ⟨C', step⟩
   obtain ⟨r, member, -, rest, before, -, -⟩ := succ_bag Prod.fst step
   obtain ⟨x, inside, other⟩ := demo_consumes r member
@@ -120,7 +125,7 @@ theorem inert {C : Conf} (nines : ∀ x ∈ bagOf Prod.fst C, x = .sym 9) :
 
 /-- **One row `9` and two rows `9` are bisimilar**, observing row barbs. -/
 theorem nine_bisimilar :
-    (stepSystem (program ground Prod.fst (bodies {r | r ∈ demo})) (barbs Prod.fst)).Bisimilar nine nineTwice := by
+    (stepSystem (program ground Prod.fst (bodies (Program.ofList demo))) (barbs Prod.fst)).Bisimilar nine nineTwice := by
   refine ⟨fun A B => A = nine ∧ B = nineTwice, ⟨?_, ?_, ?_⟩, rfl, rfl⟩
   · rintro _ _ ⟨rfl, rfl⟩ _ next step
     exact absurd ⟨next, step⟩ (inert fun x inside => (mem_bag_nine x).mp inside)
@@ -169,7 +174,7 @@ theorem barb_separates :
 
 /-- **So one token `1` and the empty store are not bisimilar.** -/
 theorem token_not_bisimilar :
-    ¬ (stepSystem (program ground Prod.fst (bodies {r | r ∈ demo})) (barbs Prod.fst)).Bisimilar oneToken emptyConf := by
+    ¬ (stepSystem (program ground Prod.fst (bodies (Program.ofList demo))) (barbs Prod.fst)).Bisimilar oneToken emptyConf := by
   intro bisimilar
   have agree := (substitutability (relEnv := RelationEnv.empty) Prod.fst occSupply demo_positive
     (C := oneToken) (D := emptyConf) (fun _ member => absurd member List.not_mem_nil)

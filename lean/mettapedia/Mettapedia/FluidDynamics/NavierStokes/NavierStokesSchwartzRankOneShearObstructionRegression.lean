@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzRankOneShearObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzRankOneShearObstruction
 
 /-!
 # Regression checks for rank-one Schwartz shear obstruction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

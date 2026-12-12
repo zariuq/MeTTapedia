@@ -1,8 +1,10 @@
-import Mathlib.Data.Finset.Functor
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Multiset.Bind
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mathlib.Data.Finset.Functor
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Multiset.Bind
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Answer effects and their information-preserving maps
@@ -32,6 +34,8 @@ List -> Multiset -> Finset
 is constructed below.  Both arrows preserve answer-effect structure, while
 negative theorems state exactly what they forget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.AnswerEffects
 

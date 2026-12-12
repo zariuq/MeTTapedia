@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntaxModuloKripke
-import Mettapedia.Logic.HOL.ImpredicativeProofModulo
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxModuloKripke
+public import Mettapedia.Logic.HOL.ImpredicativeProofModulo
 
 /-!
 # The impredicative connectives in Kripke models
@@ -14,6 +16,8 @@ so the impredicative definitions of the derived connectives (`ImpredicativeProof
 * `p ∨ q := ∀r. (p → r) → (q → r) → r` holds where one of them holds (`holds_disjunctionFormula`);
 * `∃x. φ := ∀r. (∀x. φ → r) → r` holds where some element has `φ` (`holds_existentialInline`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

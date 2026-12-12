@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedConstructorChildProofs
-import Mettapedia.Logic.HOL.OrderedPositionSelection
+module
+
+public import Mettapedia.Logic.HOL.OrderedConstructorChildProofs
+public import Mettapedia.Logic.HOL.OrderedPositionSelection
 
 /-!
 # Child evidence retaining its original segment selection
@@ -8,6 +10,9 @@ The selected relation identifies the original segment occurrence as well as
 the absolute slot. Its ordinary lookup supplies membership and the indexed
 motive at that same array application. The selection remains in the result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

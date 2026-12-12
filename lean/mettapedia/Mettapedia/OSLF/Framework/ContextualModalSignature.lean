@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.DisplayedContextProfile
-import Mettapedia.OSLF.Framework.SelectedModalNaming
-import Mettapedia.OSLF.Framework.SelectedUnaryModalSignature
+module
+
+public import Mettapedia.OSLF.Framework.DisplayedContextProfile
+public import Mettapedia.OSLF.Framework.SelectedModalNaming
+public import Mettapedia.OSLF.Framework.SelectedUnaryModalSignature
 
 /-!
 # Context-sensitive modal type-former signatures
@@ -23,6 +25,9 @@ carrier-object compiler and maps each source `TypeExpr` to its generated sort
 name.  Consequently this module describes the mathematical signature once;
 positional, structural, and future intrinsic carrier encodings can share it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -298,13 +303,13 @@ theorem unary_rule_ne_contextual_of_nonempty
 
 namespace Canary
 
-private def resolve : TypeExpr → String
+def resolve : TypeExpr → String
   | .base name => "generated:" ++ name
   | .arrow _ _ => "generated:arrow"
   | .multiBinder _ => "generated:multibinder"
   | .collection _ _ => "generated:collection"
 
-private def twoBindings : List (String × TypeExpr) :=
+def twoBindings : List (String × TypeExpr) :=
   [("left", .base "Left"), ("right", .base "Right")]
 
 /-- Two fixed-context variables yield two rely inputs and one dependent result
@@ -360,7 +365,7 @@ def sourceLanguage : LanguageDef :=
     equations := []
     rewrites := [contextualRewrite] }
 
-private theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
+theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes => decide

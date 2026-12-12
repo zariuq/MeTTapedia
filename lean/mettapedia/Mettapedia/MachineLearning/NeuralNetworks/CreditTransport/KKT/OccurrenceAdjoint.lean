@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Core
-import Mathlib.Analysis.Calculus.FDeriv.Pi
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Core
+public import Mathlib.Analysis.Calculus.FDeriv.Pi
+public import Mathlib.Tactic
 
 /-!
 # Occurrence-aware reverse covectors on finite DAGs
@@ -12,6 +14,8 @@ the same reason.  This module establishes the metric-free aggregation layer;
 the residual-Lagrangian module connects these coefficients to actual
 Fréchet derivatives.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT
 

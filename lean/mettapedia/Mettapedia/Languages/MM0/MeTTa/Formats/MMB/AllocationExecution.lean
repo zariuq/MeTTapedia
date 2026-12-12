@@ -1,6 +1,36 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremSignatureExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecursiveMatchExecution
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Application
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremSignatureExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecursiveMatchExecution
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Application
+
+public meta import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremSignatureExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremSignatureExecution
+public meta import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecursiveMatchExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecursiveMatchExecution
+public meta import Mettapedia.Languages.MM0.MeTTa.Kernel.Application
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Application
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Chronological expression allocation in the original binary frontend
@@ -1255,3 +1285,5 @@ theorem term_authorized_returns (bindings : Subst) (state : State) (published : 
     term_coherent history stack heap hypotheses arguments rest binary identifier formalArguments.length values save coherent popped⟩
 
 end Mettapedia.Languages.MM0.MeTTa.MMBAllocationExecution
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ObserverRefinement
-import Mettapedia.TypeTheory.EqualityFamilyObserverFactorization
+module
+
+public import Mettapedia.GSLT.Logic.ObserverRefinement
+public import Mettapedia.TypeTheory.EqualityFamilyObserverFactorization
 
 /-!
 # Behavioral identity and dependent-family descent
@@ -16,6 +18,8 @@ Thus observer-relative behavioral identity may be used as an extensional
 readout, but it does not manufacture intensional identity evidence and does
 not support arbitrary dependent elimination back into distinctions it erased.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

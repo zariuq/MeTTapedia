@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ExecutionControl
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Machines.ExecutionControl
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Selecting a branch from a completed condition
@@ -15,6 +17,9 @@ spelling, C ownership, expression/conditional packet admission and source debit
 remain separate correspondence obligations. HE's error and undecided-condition
 policies retain their existing selector rather than this PeTTa-specific law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

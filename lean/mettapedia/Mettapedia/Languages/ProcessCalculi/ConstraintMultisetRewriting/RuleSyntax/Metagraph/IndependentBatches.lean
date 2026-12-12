@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressPublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressPublication
 
 /-! # Independent addressed publications
 The diamond concerns writes which were both enabled on the same entry state.
 Read and guard admission is separate. A common address is not proof of
 noncommutation; separation is a sufficient, checkable license. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.Publication
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 variable {O : Type} [DecidableEq O]

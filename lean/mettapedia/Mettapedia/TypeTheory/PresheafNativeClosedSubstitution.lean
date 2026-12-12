@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PresheafNativeLogicalAction
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeLogicalAction
 
 /-!
 # Closed slice semantics of native context substitution
@@ -11,6 +13,9 @@ through the selected comprehension pullback comparison. Consequently the
 existing closed pullback and its evaluation law apply to these native
 specifications and actual substitutions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSupport
 
 /-!
 # Realizing a reading through an independently opened datum
@@ -8,6 +10,9 @@ then realizes that witness when it retains the ambient arguments and agrees
 on the datum's private namespace. Both requirements are discharged by the
 paired-namespace construction, rather than by solving caller unknowns anew.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

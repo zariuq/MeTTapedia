@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationWakeups
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FairFiringRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationWakeups
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FairFiringRuns
 
 /-!
 # A proved coarse recheck trigger on the actual equation-appending step
@@ -9,6 +11,8 @@ an actual ordinary CMR step. It is not a new queue, a scheduler, an assumed
 NoLostWakeup contract, or an identity for arbitrary equation-store branches.
 Native registration/recheck and awake retention remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

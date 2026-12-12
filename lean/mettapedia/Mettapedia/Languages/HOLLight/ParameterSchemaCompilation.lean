@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.VariableSchemaInstantiation
-import Mettapedia.Languages.HOLLight.RetainedCompilation
+module
+
+public import Mettapedia.Languages.OpenTheory.VariableSchemaInstantiation
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
 
 /-!
 # Total native specialization of typed parameter schemas
@@ -9,6 +11,9 @@ The resulting native map specializes an accepted schema with two primitive
 inferences. Its hypotheses and conclusion are the exact typed HOL images.
 Hypotheses retain the existing finite-set observation contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

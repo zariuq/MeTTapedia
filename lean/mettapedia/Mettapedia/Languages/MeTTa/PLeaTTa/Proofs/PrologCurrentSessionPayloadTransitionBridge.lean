@@ -11,7 +11,12 @@ Main exports:
   SpinedActiveProductPayloadResourceRelatesAt.afterBodyAnswer,
   SpinedActiveProductPayloadResourceRelatesAt.afterCut
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCurrentSessionPayloadTransitionBridge
 

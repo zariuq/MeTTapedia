@@ -1,4 +1,6 @@
-import Mathlib.Data.Nat.Basic
+module
+
+public import Mathlib.Data.Nat.Basic
 
 /-!
 # Bounded command runs
@@ -7,6 +9,8 @@ A request owns one contiguous interval. Drive moves its prefix in commands
 limited by the controller, and Files publishes the interval after settlement.
 This model covers the interval arithmetic used by the command loop.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.Kernel.BlockReadRun
 

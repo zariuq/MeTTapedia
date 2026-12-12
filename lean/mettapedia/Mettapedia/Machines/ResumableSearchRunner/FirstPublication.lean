@@ -1,8 +1,12 @@
-import Mettapedia.Machines.ResumableSearchRunner
+module
+
+public import Mettapedia.Machines.ResumableSearchRunner
 
 /-! A runner may commit the first published receipt without spending the rest
 of its quantum. Prefix growth keeps that receipt first. A tick which publishes
 nothing still retains exactly the ordinary resumed search. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

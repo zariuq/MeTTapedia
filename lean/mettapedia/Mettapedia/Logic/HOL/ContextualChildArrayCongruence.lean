@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+module
+
+public import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
 
 /-!
 # Pointwise congruence of complete child contracts
@@ -10,6 +12,9 @@ padding equation. The proof compares observations at each slot and then
 closes that same slot binder. It introduces neither eta nor whole-function
 equality, and makes no assertion about a parent's arbitrary value observer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

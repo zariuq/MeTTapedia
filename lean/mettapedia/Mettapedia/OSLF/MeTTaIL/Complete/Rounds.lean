@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Deep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Deep
 
 /-!
 # Fair rounds over deepening lanes, with a chronological log
@@ -13,6 +15,9 @@ first time is mapped and appended to the log.
 - `complete_iff`: the rounds are complete exactly when every lane is complete;
 - `eventually_complete`: if every lane finishes, the rounds finish.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

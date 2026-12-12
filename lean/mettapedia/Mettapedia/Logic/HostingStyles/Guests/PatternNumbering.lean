@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mathlib.Logic.Encodable.Basic
-import Mathlib.Logic.Equiv.List
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mathlib.Logic.Encodable.Basic
+public import Mathlib.Logic.Equiv.List
+public import Mathlib.Data.Nat.Pairing
 
 /-!
 # A number for every pattern and every rule instance
@@ -16,6 +18,8 @@ list of the numbers of its characters, a pattern is the pair of the number of
 its constructor and the numbers of its parts.  No instance is declared and
 nothing is assumed of the strings beyond what they are.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

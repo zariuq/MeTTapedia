@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Equivalence
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ErrorStateReparameterization
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Equivalence
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ErrorStateReparameterization
 
 /-!
 # Predictive-credit instances
@@ -10,6 +12,8 @@ finite-trajectory and update equivalent.  A frozen-parameter prospective
 schedule is then separated from an interleaved-plasticity schedule at two
 steps, while their first credit read agrees.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

@@ -1,5 +1,24 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Admission
-import Mettapedia.Languages.MM0.Presentation.SpecificationControls
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Admission
+public import Mettapedia.Languages.MM0.Presentation.SpecificationControls
+
+public meta import Mettapedia.Logic.HostingStyles.StoredPrograms.Admission
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Admission
+public meta import Mettapedia.Languages.MM0.Presentation.SpecificationControls
+import all Mettapedia.Languages.MM0.Presentation.SpecificationControls
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-!
 # The verification of a development against a specification, run by the candidate
@@ -385,3 +404,5 @@ theorem secondAxiom_admitted :
 #print axioms secondAxiom_admitted
 
 end Mettapedia.Logic.HostingStyles.StoredPrograms
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.RetentionSafeUpdate
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.RetentionSafeUpdate
 
 /-!
 # Low-rank forgetting: the angle/curvature boundary
@@ -22,6 +24,8 @@ The source's fitted separation law, effective-rank saturation, and
 rank-invariance observation remain empirical claims.  They are not promoted
 to deductive consequences of smoothness or principal-angle geometry here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

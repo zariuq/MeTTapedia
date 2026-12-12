@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnTransform
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceInstructionControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnTransform
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceInstructionControls
 
 /-!
 # Observing Prime's selected Transform rounds
@@ -7,6 +9,9 @@ import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceInstructionControls
 These examples distinguish sharing from resampling, preserve duplicate
 answers, and distinguish a silent source tick from a published result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +26,7 @@ open CallTimeChoice (Comp Outcome Program Store)
 open CallTimeChoiceInstructions (Control Instruction)
 open CallTimeChoiceInstructions.Controls
 
-private def withTrace (result : CallTimeChoice.Result) : Outcome × List Nat :=
+def withTrace (result : CallTimeChoice.Result) : Outcome × List Nat :=
   (result.1, result.2.trace)
 
 def reportsWithTrace (program : Program) (code : Comp)
@@ -63,7 +68,7 @@ theorem need_cannot_replay_the_effect :
   rw [ordered_of_execution shared_effect_occurs_once]
   simp
 
-private def emitAndReturn : Comp := .emit 7 (.ret (.sym 8))
+def emitAndReturn : Comp := .emit 7 (.ret (.sym 8))
 
 private def emitted : Control := .task (.eval (Store.empty.emit 7) [] (.ret (.sym 8))) []
 

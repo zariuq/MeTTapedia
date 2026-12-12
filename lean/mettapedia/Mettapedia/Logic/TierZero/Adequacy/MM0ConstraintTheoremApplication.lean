@@ -1,6 +1,10 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintParameters
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingRuleLibrary
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestResolution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintParameters
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingRuleLibrary
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestResolution
+
+@[expose] public section
 
 /-!
 # MM0 theorem requests activate through their actual source metadata
@@ -143,3 +147,5 @@ theorem firing_preserves {O : Type*} [DecidableEq O]
     (resolved_source_step signature target name declaration assignment computed bindings valid candidate models)
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintTheoremApplication
+
+end

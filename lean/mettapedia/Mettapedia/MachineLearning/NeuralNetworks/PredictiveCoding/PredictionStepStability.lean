@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.CoupledDynamics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.CoupledDynamics
 
 /-!
 # Discrete prediction-step stability
@@ -16,6 +18,8 @@ for an arbitrary real normed vector space.  It includes convergence inside
 the sharp interval, a nonconvergent period-two endpoint, and norm divergence
 above the interval.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

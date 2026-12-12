@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.Trie.Morphisms
-import Mettapedia.OSLF.PathMap.Trie.MorphismCorrectness
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.Morphisms
+public import Mettapedia.OSLF.PathMap.Trie.MorphismCorrectness
 
 /-!
 # Trie Merkleization: Content-Addressable Hashing
@@ -19,6 +21,8 @@ catamorphism. The hash of a node depends on its value and children's hashes.
 - PathMap crate `morphisms.rs` hash algebra
 - Content-addressable identity for lazy cache invalidation
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

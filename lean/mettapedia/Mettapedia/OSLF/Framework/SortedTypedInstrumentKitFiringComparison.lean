@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitTransitions
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitTransitions
 
 /-!
 # Unique whole firing reconstruction at old supported bounds
@@ -9,6 +11,8 @@ and label, support of the actual square reconstructs every supplied larger
 receipt with the same authored occurrence and complete result. Uniqueness
 concerns the preimage of a supplied receipt, not all firings at one label.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelPredCodeInfinitary
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOLInfinitary
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelPredCodeInfinitary
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOLInfinitary
 
 /-!
 # Infinitary WM Regression Fixtures (PredCode + FOL)
@@ -11,6 +13,9 @@ Concrete theorem-level fixtures exercising the new countable-connective wrappers
 
 for both infinitary predicate-code and infinitary FOL WM layers.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelInfinitaryRegression
 

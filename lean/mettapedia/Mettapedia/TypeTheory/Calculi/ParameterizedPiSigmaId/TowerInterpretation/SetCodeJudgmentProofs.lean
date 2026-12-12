@@ -1,4 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeReductionProofs
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeReductionProofs
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeReductionProofs
+@[expose] public section
 
 /-!
 # Opening and closing retained guarded source judgments
@@ -22,7 +27,7 @@ def familyBeta {n : Nat} (family : CTm Head (n+1)) (argument : CTm Head n)
     ProofSyntax (PrimitiveSymbol Head) Δ (.eq (.app (.lam (opened family bound)) (code argument bound))
       (code (CTm.inst0 argument family) bound)) := by
   apply ProofSyntax.castIndices rfl ?_ (.beta (code argument bound) (opened family bound))
-  dsimp only [code,opened]
+  dsimp only [AbstractionProofs.code, opened]
   rw [AnnotatedCodedReading.readAt_inst0]
 
 theorem familyBeta_free {n : Nat} (family : CTm Head (n+1)) (argument : CTm Head n)
@@ -95,3 +100,5 @@ theorem closeEquality_free {n : Nat} (context : CCtx Head n) (left right type : 
   (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr ⟨equalFree,typedFree⟩
 
 end Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.CodedHOL.SetCode.JudgmentProofs
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
-import MeTTailCore.Crypto.SHA256
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public import MeTTailCore.Crypto.SHA256
 
 /-!
 # HE Runtime Contract
@@ -32,6 +34,9 @@ For each HE op that Rust may execute, this artifact exports:
 - `HEPremises.lean` — computable premise relations for rewrite-lane interface ops
 - `Types.lean` — Bindings, ResultSet, legacy structural serialization
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.RuntimeContract
 
@@ -792,26 +797,26 @@ def heRuntimeContractArtifact : HERuntimeContractArtifact where
 
 /-! ## JSON Rendering -/
 
-private def jsonEscape (s : String) : String :=
+def jsonEscape (s : String) : String :=
   s.foldl (fun acc c =>
     if c == '"' then acc ++ "\\\""
     else if c == '\\' then acc ++ "\\\\"
     else if c == '\n' then acc ++ "\\n"
     else acc.push c) ""
 
-private def jsonStr (s : String) : String := s!"\"{jsonEscape s}\""
-private def jsonBool (b : Bool) : String := if b then "true" else "false"
-private def jsonNat (n : Nat) : String := s!"{n}"
+def jsonStr (s : String) : String := s!"\"{jsonEscape s}\""
+def jsonBool (b : Bool) : String := if b then "true" else "false"
+def jsonNat (n : Nat) : String := s!"{n}"
 
-private def jsonStrList (xs : List String) : String :=
+def jsonStrList (xs : List String) : String :=
   "[" ++ String.intercalate ", " (xs.map jsonStr) ++ "]"
 
-private def determinismToString : Determinism → String
+def determinismToString : Determinism → String
   | .deterministic => "deterministic"
   | .nondeterministic => "nondeterministic"
   | .branchingTwoWay => "branchingTwoWay"
 
-private def bindingsFlowToString : BindingsFlow → String
+def bindingsFlowToString : BindingsFlow → String
   | .passthrough => "passthrough"
   | .mergeFromMatch => "mergeFromMatch"
   | .fromNested => "fromNested"
@@ -825,7 +830,7 @@ private def jsonOptStrList : Option (List (String × String)) → String
     let entries := pairs.map fun (k, v) => s!"{jsonStr k}: {jsonStr v}"
     "{" ++ String.intercalate ", " entries ++ "}"
 
-private def renderFixture (f : ConformanceFixture) : String :=
+def renderFixture (f : ConformanceFixture) : String :=
   "      {"
     ++ s!" \"label\": {jsonStr f.label}"
     ++ s!", \"positive\": {jsonBool f.positive}"
@@ -833,7 +838,7 @@ private def renderFixture (f : ConformanceFixture) : String :=
     ++ s!", \"expectedResults\": {jsonStrList f.expectedResults}"
     ++ " }"
 
-private def renderContract (c : OpRuntimeContract) : String :=
+def renderContract (c : OpRuntimeContract) : String :=
   let fixtureLines := String.intercalate ",\n" (c.fixtures.map renderFixture)
   "    {\n"
     ++ s!"      \"head\": {jsonStr c.head},\n"

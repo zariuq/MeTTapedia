@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.OccurrenceAdjoint
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.OccurrenceAdjoint
 
 /-!
 # Gradient routing on occurrence-aware computation DAGs
@@ -19,6 +21,8 @@ The theorems concern the routed derivative recurrence itself.  They do not
 claim that a learned route localizes representations, improves an optimizer,
 or reproduces the empirical absorption measurements in the source paper.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT
 

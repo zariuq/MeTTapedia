@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingRendering
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
-import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingRendering
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
+public import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
 
 /-!
 # Alpha readout of actual contextual program substitutions
@@ -9,6 +11,9 @@ Original binder display labels are retained in authored declarations and
 receipts. Their semantic readout erases display metadata, with an earned
 comparison to substitution by actual canonical program arguments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

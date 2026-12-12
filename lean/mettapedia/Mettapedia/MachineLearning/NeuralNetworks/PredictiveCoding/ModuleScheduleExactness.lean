@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
 
 /-!
 # Module-valued scheduled aggregation
@@ -9,6 +11,8 @@ module, including finite-dimensional vector spaces.  Universal exactness is
 therefore characterized by the same grouped target-gain criterion as in the
 scalar case.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

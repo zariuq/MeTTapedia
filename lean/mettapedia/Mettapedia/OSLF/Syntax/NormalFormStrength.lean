@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ObservationClosure
-import Mathlib.Algebra.Order.Group.Nat
+module
+
+public import Mettapedia.OSLF.Syntax.ObservationClosure
+public import Mathlib.Algebra.Order.Group.Nat
 
 /-!
 # One canonical form, three relations, and which of them licenses deciding equality
@@ -50,6 +52,8 @@ Stability is taken from the observation ladder, so the sample tier is indexed by
 the same notion of observation the equational layer uses rather than a second
 one.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Syntax.NormalFormStrength
 

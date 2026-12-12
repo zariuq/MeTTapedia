@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeIdentityPaths
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeIdentityPaths
 
 /-!
 # Internal Hedberg construction over native identity terms
@@ -9,6 +11,9 @@ terms with independently checked types. The construction uses the native J
 declaration, its ordinary computation, and derived path operations. It does
 not invoke the external route-family Hedberg theorem or declare UIP.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

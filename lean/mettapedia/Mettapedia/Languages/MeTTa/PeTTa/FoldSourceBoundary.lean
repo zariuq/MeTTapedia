@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.FoldSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.FoldSource
 
 /-!
 # Operand preparation and the host-fold boundary
@@ -13,6 +15,8 @@ handed off with the current outcome and phase. No post-evaluation refusal is
 encoded as a fresh invocation of the original source. These are formal host
 adapter semantics, not a change to the general evaluator's primitive table.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

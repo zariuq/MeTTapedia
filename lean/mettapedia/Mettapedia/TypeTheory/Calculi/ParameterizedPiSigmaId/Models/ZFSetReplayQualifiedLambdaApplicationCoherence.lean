@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedApplicationComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedApplicationComparison
 
 /-!
 # Coherence of checked applications of a common dependent lambda
@@ -13,6 +15,8 @@ This compares the results of the checked applications, not the whole lambda
 values outside their retained domains. The terminal need not have a structural
 interpretation, so an annotated lambda terminal is permitted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.RunObservation
-import Mathlib.Data.Finset.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.RunObservation
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Tactic
 
 /-!
 # Demand-relative completion and owned-resource finalization
@@ -17,6 +19,8 @@ a later acknowledgement cannot erase a recorded failure. The monitor is proved
 against a separate occurrence-list completion relation. This is an abstract
 protocol theorem, not native CLI correspondence or a liveness guarantee.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

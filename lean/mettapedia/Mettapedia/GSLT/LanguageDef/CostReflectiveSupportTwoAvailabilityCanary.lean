@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportTwoAvailabilitySubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportTwoAvailabilitySubstitution
 
 /-!
 # Canary for two-regime reflective substitution callbacks
@@ -7,6 +9,9 @@ The exposed and sealed callbacks must be inhabited only by occurrences of
 their corresponding regime.  Name indexing alone cannot establish that fact
 when each embedding is total over every frame occurrence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

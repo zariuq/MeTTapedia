@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsLookup
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsLookup
+import all Init.Prelude
 
 /-!
 # Head by the dependent eliminator, with a large motive
@@ -17,6 +20,9 @@ the projection `fst v`. `head_pair`: `head A k (pair a w) ≡ a`.
 
 Every program is a judgment in the context of its variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

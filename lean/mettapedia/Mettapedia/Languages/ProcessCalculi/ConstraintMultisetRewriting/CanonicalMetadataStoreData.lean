@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CanonicalMetadataStore
-import Mettapedia.OSLF.Syntax.BindingWireBinary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CanonicalMetadataStore
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
 
 /-!
 # Finite data for the existing canonical private registry and physical store
@@ -8,6 +10,8 @@ The ordered unique keys determine their original indices and actual rows.
 Decoding checks uniqueness and reconstructs the same canonical Store; it
 neither invents fresh identities nor replays source declarations or proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

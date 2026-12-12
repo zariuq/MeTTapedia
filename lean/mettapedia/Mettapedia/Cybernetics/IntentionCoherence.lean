@@ -1,5 +1,8 @@
-import Mathlib.Data.Finset.Basic
-import Mettapedia.Cybernetics.Individuation
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Finset.Basic
+public import Mettapedia.Cybernetics.Individuation
 
 /-!
 # Standing intentions and dependency-respecting coordination
@@ -28,6 +31,8 @@ by D. Weinbaum and V. Veitas, *Open Ended Intelligence: The Individuation of
 Intelligent Agents* (2015), arXiv:1505.06366.  It makes no experiential or
 moral assignment to task completion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -250,7 +255,8 @@ namespace Controls
 inductive CoordinatedTask
   | prepare
   | deliver
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Cybernetics.IntentionCoherence.Plan.Controls.CoordinatedTask
 
 def coordinated : Plan CoordinatedTask where
   standing := {.prepare, .deliver}

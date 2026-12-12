@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompleteClauseService
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledTick
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompleteClauseService
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledTick
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
 /-! Settled pattern failure restarts through the actual controller tick,
 retaining both failure and primitive meanings across the provider epoch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

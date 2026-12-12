@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveCompletedRelatorPreservation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeRelatorCompatibility
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveCompletedRelatorPreservation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeRelatorCompatibility
+import all Init.Prelude
 
 /-!
 # Entirely formed conversion in the completed native relation
@@ -16,6 +19,9 @@ raw receipt or preservation of its route identity. The auxiliary parallel
 relation need not be one authored runtime step. No normalization, decision
 procedure for conversion search, or full semantic model is asserted.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.GraphTheory.PartialPairCompletion
-import Mettapedia.GSLT.Core.WebSemanticsControls
-import Mettapedia.GSLT.GraphTheory.Interpretation
+module
+
+public import Mettapedia.GSLT.GraphTheory.PartialPairCompletion
+public import Mettapedia.GSLT.Core.WebSemanticsControls
+public import Mettapedia.GSLT.GraphTheory.Interpretation
 
 /-!
 # Completed-model controls
@@ -11,23 +13,25 @@ fresh-dependent inputs. Its native lambda identity retains distinct actual
 inputs rather than returning a fixed result.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.CompletionControls
 
 open Mettapedia.GSLT.Core CompletionStages
 
-private abbrev natPair : PartialPair :=
+abbrev natPair : PartialPair :=
   disjointUnion GraphModel.naturalModel GraphModel.naturalModel
 
-private def mixedInput : CompletionStep.Missing natPair :=
+def mixedInput : CompletionStep.Missing natPair :=
   ⟨(({Sum.inr 0} : Finset (Nat ⊕ Nat)), Sum.inl (0 : Nat)),
     disjointUnionCode_inl_none_of_inr_mem GraphModel.naturalModel GraphModel.naturalModel
       _ (0 : Nat) (0 : Nat)
       (Finset.mem_singleton_self (Sum.inr (0 : Nat)))⟩
 
-private def freshOutputInput : CompletionStep.Missing (stage natPair 1) :=
+def freshOutputInput : CompletionStep.Missing (stage natPair 1) :=
   ⟨((∅ : Finset (stage natPair 1).Carrier), Sum.inr mixedInput), rfl⟩
 
-private def freshSupportInput : CompletionStep.Missing (stage natPair 1) :=
+def freshSupportInput : CompletionStep.Missing (stage natPair 1) :=
   ⟨(({Sum.inr mixedInput} : Finset (stage natPair 1).Carrier), Sum.inr mixedInput), rfl⟩
 
 theorem completed_pure_code_preserved (support : Finset Nat) (output : Nat) :

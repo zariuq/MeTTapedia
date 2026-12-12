@@ -42,9 +42,16 @@ The deeper judgment is: Pain IS-A sensation that IS-CAUSED-BY a process.
 Literature evidence and causal analysis break the tie that raw counts can't.
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.Core
-import Mettapedia.Languages.GF.SUMO.EvidenceModel
-import Mettapedia.Languages.GF.SUMO.DocEvidence
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Core
+public import Mettapedia.Languages.GF.SUMO.EvidenceModel
+public meta import Mettapedia.Languages.GF.SUMO.EvidenceModel
+public import Mettapedia.Languages.GF.SUMO.DocEvidence
+public meta import Mettapedia.Languages.GF.SUMO.DocEvidence
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.SUMO.RepairLog
 

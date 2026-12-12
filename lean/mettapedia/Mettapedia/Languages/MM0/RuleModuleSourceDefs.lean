@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.RuleModuleSourceMmbDefs
-import Mettapedia.Languages.MM0.RuleModuleSourceSemDefs
+module
+
+public import Mettapedia.Languages.MM0.RuleModuleSourceMmbDefs
+public import Mettapedia.Languages.MM0.RuleModuleSourceSemDefs
 
 /-!
 # Complete 386-Head Soundness Specification (`MM0HeadSound`) for `MM0Kernel.module`
@@ -8,6 +10,9 @@ Assembles the single-column head-indexed soundness predicate `MM0HeadSound` cove
 **all 386 judgment heads** of `MM0Kernel.module` with exact mathematical specifications
 and a **`| _, _, _ => False`** catch-all (zero heads fall through to `True`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

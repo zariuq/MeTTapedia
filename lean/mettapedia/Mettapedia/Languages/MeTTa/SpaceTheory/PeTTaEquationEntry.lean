@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaExecution
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaExecution
 
 /-!
 # An explicit equation view at PeTTa function entry
@@ -10,6 +12,9 @@ A selected ordered alternative list, including its captured bindings, is
 an ordinary value of the continuation and is not quotiented. Primitives
 and argument evaluation remain at their original source boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -169,14 +174,14 @@ section Controls
 
 open Mettapedia.Languages.MeTTa.SpaceTheory.Atoms (Content)
 
-private def left : Atom := .symbol "A"
-private def right : Atom := .symbol "B"
-private def sameDefinition : Atom :=
+def left : Atom := .symbol "A"
+def right : Atom := .symbol "B"
+def sameDefinition : Atom :=
   (Content.definition (.expression [.symbol "same", .var "x", .var "x"]) (.symbol "OK")).syntax
-private def equation : Atom :=
+def equation : Atom :=
   (Content.equation .indifferent left right []).syntax
-private def written : List Atom := [sameDefinition, equation]
-private def differentCall : Atom := .expression [.symbol "same", left, right]
+def written : List Atom := [sameDefinition, equation]
+def differentCall : Atom := .expression [.symbol "same", left, right]
 private def equalCall : Atom := .expression [.symbol "same", left, left]
 
 theorem different_arguments_have_no_plain_alternatives :

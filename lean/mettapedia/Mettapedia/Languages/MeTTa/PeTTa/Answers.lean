@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Ordered PeTTa answers
@@ -12,6 +14,8 @@ The former Pattern list algebra is in `PatternRewrite.Answers`, under the explic
 name `RewriteResults`. Its collection operation is a list operation; the
 control forms `superpose` and `collapse` are specified in `DeclarativeSpec`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa
 

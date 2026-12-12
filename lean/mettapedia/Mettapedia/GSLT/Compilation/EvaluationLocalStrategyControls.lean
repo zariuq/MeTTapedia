@@ -1,11 +1,26 @@
-import Mettapedia.GSLT.Compilation.EvaluationStrategyNames
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStrategyNames
+public meta import Mettapedia.GSLT.Compilation.EvaluationStrategyNames
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public meta import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public import Mettapedia.GSLT.Compilation.EvaluationLocalStrategies
+public meta import Mettapedia.GSLT.Compilation.EvaluationLocalStrategies
+public import Mettapedia.GSLT.Control.AuthoredEvaluationStrategy
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationStrategy
 
 /-! # Local strategies enter through ordinary module loading and evaluation -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses.LocalControls
 open Control.AuthoredEvaluation.Named (StrategyBlock)
+open Control.AuthoredEvaluation.Named.StrategyBlock (renameTheory)
 open Control.AuthoredEvaluation.Examples (CallByValue.module ignored ok)
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open LanguageDef.ModuleSource (Document StrategyError selectStrategy)

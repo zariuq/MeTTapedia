@@ -1,10 +1,13 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Reverse.Program
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Extensional
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.NeutralHeads
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationRewriting
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectConfluence
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Reverse.Program
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Extensional
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.NeutralHeads
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationRewriting
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectConfluence
+import all Init.Prelude
 
 /-!
 # Two reversals of a list as sets, and the three faces joined
@@ -72,6 +75,9 @@ Negative example: the wrong equation that appends at the front,
 (`setWrongRev_eq_self`), a different set from the reversal (`setWrongRev_ne_setRev`), and the
 typed term of `rev` does not mean it (`wrongRev_not_meaning`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

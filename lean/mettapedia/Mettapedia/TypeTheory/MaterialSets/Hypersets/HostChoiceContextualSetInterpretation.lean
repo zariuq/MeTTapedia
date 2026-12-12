@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualCoalgebraFinality
-import Mettapedia.TypeTheory.HostChoiceContextualSmallMapClassifier
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerLogic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualCoalgebraFinality
+public import Mettapedia.TypeTheory.HostChoiceContextualSmallMapClassifier
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerLogic
 
 /-!
 # Internal membership in the final covered-power coalgebra
@@ -15,6 +17,9 @@ projection fibres, including graphs with wider node carriers. External host
 Choice is inherited from full covered-coalgebra finality and small-relation
 classification. No unrestricted powerset or internal Choice is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

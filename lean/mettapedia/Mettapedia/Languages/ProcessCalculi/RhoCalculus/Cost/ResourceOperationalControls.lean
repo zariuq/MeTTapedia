@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceOperationalEquivalence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWaveControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceOperationalEquivalence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWaveControls
 
 /-!
 # Located resource support and scheduling controls
@@ -9,6 +11,8 @@ each resource firing is the corresponding ordinary funded branch. Their
 different targets and shared purse exclude a joint wave. Removing funding
 blocks the same event even though its communicating endpoints remain.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

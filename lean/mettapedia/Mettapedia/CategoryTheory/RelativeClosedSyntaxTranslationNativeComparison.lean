@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeModelAction
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorModelEquivalence
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationCells
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeModelAction
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorModelEquivalence
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationCells
 
 /-!
 # Native translation comparisons from independent complete models
@@ -12,6 +14,9 @@ functors. Applied to the earned native model laws, this constructs the
 native identity and composition comparisons without identifying raw
 equalizer presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -31,7 +36,7 @@ variable {signature : Signature (C := C) (symbols := symbols)}
 variable {next : Signature (C := D) (symbols := nextSymbols)}
 variable {final : Signature (C := H) (symbols := lastSymbols)}
 
-private instance identity_closed (A : Type k) [Category.{k} A]
+instance identity_closed (A : Type k) [Category.{k} A]
     [CartesianMonoidalCategory A] [MonoidalClosed A] : MonoidalClosedFunctor (𝟭 A) where
   comparison_iso argument := by
     suffices ∀ result : A, IsIso ((expComparison (𝟭 A) argument).natTrans.app result) from
@@ -127,7 +132,7 @@ variable [PreservesFiniteLimits last.data.base] [MonoidalClosedFunctor last.data
 private instance composite_lex : PreservesFiniteLimits (first.compose last).data.base :=
   comp_preservesFiniteLimits first.data.base last.data.base
 
-private instance composite_closed : MonoidalClosedFunctor (first.compose last).data.base :=
+instance composite_closed : MonoidalClosedFunctor (first.compose last).data.base :=
   CartesianClosedFunctorCoherence.closed_composition first.data.base last.data.base
 
 def compose (formed : HeaderFormation final) :

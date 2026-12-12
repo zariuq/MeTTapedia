@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeContextProofs
-import Mettapedia.Logic.HOL.ProofSyntaxFreshBeta
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeContextProofs
+public import Mettapedia.Logic.HOL.ProofSyntaxFreshBeta
 
 /-!
 # Retained source abstraction with a shared body receipt
@@ -8,6 +10,9 @@ The body judgment is opened under the actual context and argument guards.
 Its pointwise result is supplied once to a schema that types the constructed
 trace. Implication introduction and elimination perform that retained cut.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -24,11 +29,11 @@ abbrev code {n : Nat} (source : CTm Head n) (bound : Fin n → Term (CodedHOL.Sy
 abbrev opened {n : Nat} (source : CTm Head (n+1)) (bound : Fin n → Term (CodedHOL.Symbol Head) Γ object) :=
   readAt operations (lift (fun index => expand (bound index))) source
 
-private theorem mappedLift {n : Nat} (bound : Fin n → Term (CodedHOL.Symbol Head) Γ object) :
+theorem mappedLift {n : Nat} (bound : Fin n → Term (CodedHOL.Symbol Head) Γ object) :
     (fun index => expand (lift bound index)) = lift (fun index => expand (bound index)) :=
   AnnotatedCodedReading.substConst_lift images bound
 
-private def newestBeta {n : Nat} (source : CTm Head (n+1))
+def newestBeta {n : Nat} (source : CTm Head (n+1))
     (bound : Fin n → Term (CodedHOL.Symbol Head) Γ object)
     {assumptions : List (Formula (PrimitiveSymbol Head) (object :: Γ))} :
     ProofSyntax (PrimitiveSymbol Head) assumptions (.eq

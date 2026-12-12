@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedRecordedExecution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedRecordedExecution
 
 /-!
 # Captured source application on the recorded execution machines
@@ -7,6 +9,9 @@ These are operational controls over raw native-domain functions. They do not
 assert a dependent typing judgment without its independent source formation
 and primitive contracts. Both machines retain the actual shared Need cells.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

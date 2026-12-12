@@ -1,2 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.Chaitin.TablePrograms
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.Chaitin.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.Chaitin.TablePrograms
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.Chaitin.Controls
+
+@[expose] public section

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.Basic
-import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
-import Mathlib.Computability.Primrec.List
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.Basic
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
+public import Mathlib.Computability.Primrec.List
 
 /-!
 # Effective finite binary enumeration and fixed-width index words
@@ -10,6 +12,8 @@ This adds computability, exact cardinalities and an index decoder without
 creating a second binary enumeration. Fixed-width words retain leading zeros;
 their index is not an arbitrary encodable natural-number representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

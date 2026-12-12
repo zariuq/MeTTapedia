@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2GivenClause
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2FiniteListMembership
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2GivenClause
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2FiniteListMembership
 
 /-!
 # Retaining generated occurrences in MM2 support storage
@@ -12,6 +14,9 @@ occurrence bag when identities are fresh. Storing untagged values first loses
 that information. Reusing an identity remains idempotent; ordinary support
 union is not a faithful implementation of unrestricted bag addition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

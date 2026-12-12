@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDLocalLockedCore
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDLocalLockedCore
 
 /-!
 # PNP v13: public syntax discipline for Appendix D locked cores
@@ -13,6 +15,8 @@ neutral public syntax record.  Thus bounded-local `Lock`/`Read`, D.7,
 deterministic readout, and public syntax normalization still do not imply
 locked-message rigidity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

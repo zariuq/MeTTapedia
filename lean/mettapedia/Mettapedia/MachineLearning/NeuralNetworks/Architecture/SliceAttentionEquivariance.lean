@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.EncoderEquivariance
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ScaledDotProductAttention
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.EncoderEquivariance
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ScaledDotProductAttention
 
 /-!
 # Equivariance of finite vector-slice attention
@@ -18,6 +20,8 @@ The negative fixture changes only the query coordinates while keeping the key
 coordinates fixed.  Its dot product changes from one to zero, recording why
 the feature transport must be shared.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

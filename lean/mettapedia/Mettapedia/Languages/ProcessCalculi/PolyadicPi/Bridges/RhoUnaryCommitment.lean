@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryDelivery
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPairInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryDelivery
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPairInversion
 
 /-!
 # Public core-rho receipt commits the exact source pi communication
@@ -9,6 +11,9 @@ does not delay that commitment. The supplied continuation, arbitrary active
 frame, private scopes inside the released body and duplicate frame
 occurrences are retained in the concrete target image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

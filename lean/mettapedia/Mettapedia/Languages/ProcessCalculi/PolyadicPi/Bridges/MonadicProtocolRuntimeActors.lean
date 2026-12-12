@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolIdleFrame
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolIdleFrame
 
 /-!
 # Actual heads of a mixed offered and committed tuple registry
@@ -8,6 +10,9 @@ three committed private phases. Actor descriptors retain the actual source
 occurrence and lowered guard. Their computed list is an equation about the
 existing process syntax; equal payloads and simultaneous offers stay distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

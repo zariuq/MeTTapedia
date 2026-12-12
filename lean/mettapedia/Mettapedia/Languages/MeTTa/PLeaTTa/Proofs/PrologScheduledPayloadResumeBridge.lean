@@ -10,8 +10,13 @@ Main exports:
   RepresentativePrivateScheduledResume.sourceStepsN,
   RepresentativePersistentFreeScheduledPayloadState.privateScheduledResume
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledAnswerPropagationBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledAnswerPropagationBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledPayloadResumeBridge
 

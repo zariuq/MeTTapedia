@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ResourceSemantics
+module
+
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ResourceSemantics
 
 /-!
 # Work/span projection of credit-transport resources
@@ -9,6 +11,8 @@ two of ten coordinates.  This module proves that projecting those coordinates
 preserves both sequential and parallel composition, so the reusable algebra is
 factored out rather than reimplemented.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

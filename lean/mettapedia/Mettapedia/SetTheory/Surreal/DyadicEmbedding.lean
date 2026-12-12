@@ -1,7 +1,9 @@
-import Mettapedia.SetTheory.Surreal.HalvingLadder
-import Mettapedia.SetTheory.Surreal.AdditionBirthday
-import Mettapedia.Algebra.Order.Dyadic
-import Mathlib.Algebra.Order.Group.Basic
+module
+
+public import Mettapedia.SetTheory.Surreal.HalvingLadder
+public import Mettapedia.SetTheory.Surreal.AdditionBirthday
+public import Mettapedia.Algebra.Order.Dyadic
+public import Mathlib.Algebra.Order.Group.Basic
 
 /-!
 # The executable dyadics inside the surreals
@@ -44,6 +46,8 @@ structure avoids it.
 The type is written out as `Algebra.Order.Dyadic` rather than opened, because
 the short name is ambiguous in this namespace.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

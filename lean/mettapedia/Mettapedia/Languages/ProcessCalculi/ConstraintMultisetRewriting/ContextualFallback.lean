@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingEvents
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingEvents
 
 /-!
 # Resolved fallback retains a complete rejection at its entry cut
@@ -13,6 +15,8 @@ The fallback's own equations cannot retroactively justify taking its branch.
 Its effects may enable a primary after publication. Unfinished source jobs,
 allocation refusal and errors are not completed negative observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

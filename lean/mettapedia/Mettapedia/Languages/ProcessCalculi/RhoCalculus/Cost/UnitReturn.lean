@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitPolicyControls
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceTransition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitPolicyControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceTransition
+
+@[expose] public section
 
 /-!
 # Authored unit syntax returned by actual funded computations
@@ -169,3 +173,5 @@ theorem pure_and_firing_share_actual_source :
   exact authored_unit_no_step (engineBasePremises RelationEnv.empty)
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitReturn
+
+end

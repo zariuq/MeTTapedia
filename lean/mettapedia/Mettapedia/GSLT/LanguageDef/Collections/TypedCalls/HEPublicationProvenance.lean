@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # A resolved value does not determine the retained-cell update
@@ -12,6 +14,9 @@ This obstruction does not assert that the full certified Frame lacks enough
 information: its raw constraints and a native representation relation may
 retain more than the resolved value used in the counterexample.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

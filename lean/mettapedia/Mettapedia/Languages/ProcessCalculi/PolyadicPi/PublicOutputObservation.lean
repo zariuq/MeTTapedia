@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveHeaderInvariant
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkedNames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveHeaderInvariant
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkedNames
 
 /-!
 # Public output observations of scoped polyadic pi
@@ -13,6 +15,9 @@ ambient channel is lifted, so a newly private subject is not mistaken for
 that public channel. The observation admits the stated structural equations;
 it is independent of any compiler or implementation scheduler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

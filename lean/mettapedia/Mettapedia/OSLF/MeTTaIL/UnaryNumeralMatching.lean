@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Unary numerals under matching and instantiation
@@ -10,6 +12,8 @@ no binder metadata.  These facts let a rule generated from a table entry,
 which mentions numerals of unknown size, be analysed like a rule written out
 literally.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

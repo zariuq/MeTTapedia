@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelMaps
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelMaps
 
 /-!
 # Binding clones on equivalent represented carriers
@@ -6,6 +8,9 @@ import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelMaps
 Transport across contextwise equivalences preserves the entire binding clone,
 including the environments lifted beneath operator arguments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

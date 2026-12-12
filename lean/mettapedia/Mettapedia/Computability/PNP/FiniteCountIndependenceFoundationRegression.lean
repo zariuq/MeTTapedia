@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCountIndependenceFoundation
+module
+
+public import Mettapedia.Computability.PNP.FiniteCountIndependenceFoundation
 
 /-!
 # Regression checks for the finite-count conditional-independence API
@@ -7,6 +9,8 @@ These wrappers pin the grassroots interface around exact and approximate
 finite-count conditional independence.  They deliberately avoid the
 recoding-specific crux statements and check only the reusable foundation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteCountIndependenceFoundationRegression
 

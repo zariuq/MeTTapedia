@@ -1,6 +1,8 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic
-import Mettapedia.Sequences.OEIS.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic
+public import Mettapedia.Sequences.OEIS.Basic
 
 /-!
 # Reusable constructors for OEIS sequence specifications
@@ -9,6 +11,8 @@ The constructors in this module keep offsets, finite domains, and recurrence
 positions explicit.  They are deliberately independent of any program
 language or synthesized candidate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Sequences.OEIS.Constructions
 

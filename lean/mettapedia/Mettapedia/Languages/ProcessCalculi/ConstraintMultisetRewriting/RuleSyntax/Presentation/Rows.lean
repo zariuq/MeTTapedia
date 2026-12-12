@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.StructuralCodes
-import Mettapedia.OSLF.MeTTaIL.UnaryNumeralMatching
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.StructuralCodes
+public import Mettapedia.OSLF.MeTTaIL.UnaryNumeralMatching
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 /-!
 # Rows and stores as terms of a presented language
@@ -25,6 +27,9 @@ definition, and stores as bags of them.
   permutation (`storeCode_of_equationEquiv`), since without authored equations and algebra every generator
   is a permutation (`bagSteps_of_equationEquiv`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

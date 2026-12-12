@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
-import Mathlib.CategoryTheory.Endofunctor.Algebra
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
+public import Mathlib.CategoryTheory.Endofunctor.Algebra
 
 /-!
 # The hypersets as a final coalgebra of the powerset functor
@@ -27,6 +29,8 @@ J. J. M. M. Rutten, *Universal coalgebra: a theory of systems*, Theoretical Comp
 249, 2000; P. Aczel and N. Mendler, *A final coalgebra theorem*, Category Theory and Computer
 Science, LNCS 389, 1989.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

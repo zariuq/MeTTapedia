@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.VerdictProgramProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.CheckedRowsControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalTypingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.VerdictProgramProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.CheckedRowsControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalTypingControls
 
 /-!
 # Compiled append remains typed inside actual mixed developments
@@ -10,6 +12,8 @@ public query returns the dependent vector result, even in a fresh development
 whose unrelated raw row is refused by typing qualification. Named raw calls
 retain their separately proved declaration and agreement conditions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

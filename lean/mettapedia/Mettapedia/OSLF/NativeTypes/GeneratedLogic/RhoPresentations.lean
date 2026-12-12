@@ -1,7 +1,112 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalPresentations
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalParts
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoCanonicalForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalPresentations
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalPresentations
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalParts
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalParts
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalParts
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+import all Mettapedia.OSLF.NativeTypes.Instances.Rho.Canonical
+import all Mettapedia.OSLF.NativeTypes.Instances.Rho.TypedEquations
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BackwardReach
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
+import all Mettapedia.OSLF.Framework.FiniteModelSearch
+import all Mettapedia.OSLF.MeTTaIL.CanonicalBags
+import all Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepTabled
+import all Mettapedia.Data.List.OptionMapM
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.ClosedCarrierAgreement
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
+import all Mettapedia.Machines.LevinSearch
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Exploration
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
+import all Mettapedia.OSLF.Framework.FiniteModelContexts
+import all Mettapedia.OSLF.Framework.FiniteModelContextual
+import all Mettapedia.OSLF.Framework.GSLTQuotientCoherence
+import all Mettapedia.OSLF.Framework.HerbrandBridge
+import all Mettapedia.OSLF.Framework.TypeSynthesis
+import all Mettapedia.OSLF.MeTTaIL.CollectionLaws
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.DeclaredMatching
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+import all Mettapedia.OSLF.MeTTaIL.PatternLexOrder
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepPresented
+import all Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+import all Mettapedia.OSLF.MeTTaIL.ScopedDerivedPresentationSyntax
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+import all Mettapedia.OSLF.Framework.BackwardNarrowing
+import all Mettapedia.OSLF.Framework.DerivedModalities
+import all Mettapedia.OSLF.Framework.FiniteModels
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+import all Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
+import all Mettapedia.OSLF.Framework.NativeBasis
+import all Mettapedia.OSLF.Framework.PredFiniteSufficient
+import all Mettapedia.OSLF.Framework.RewriteSystem
+import all Mettapedia.OSLF.MeTTaIL.CanonicalTyping
+import all Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.LogicSemantics
+import all Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+import all Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStep
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+import all Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+import all Mettapedia.OSLF.MeTTaIL.SetFree
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
+import all Mettapedia.OSLF.Framework.BackwardSearch
+import all Mettapedia.OSLF.Framework.BackwardSearchPlans
+import all Mettapedia.OSLF.Framework.ImageFinite
+import all Mettapedia.OSLF.Framework.SubstitutabilityTheorem1
+import all Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+import all Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+import all Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderRootComparison
+import all Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCertificate
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.MeTTaIL.RuleBinding
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.Syntax.ObservationClosure
+import all Mettapedia.Data.List.CachedMergeSort
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.Core.IndexedOperational
+import all Mettapedia.GSLT.Core.StructuralIsomorphism
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+import all Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
+import all Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.GSLT.LanguageDef.LogicExtension
 /-!
 # ρ's presentations at the front door
 
@@ -17,6 +122,9 @@ splits, emptiness and types modulo ρ's equations (`decider`):
   the other two (`typed_iff`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.Rho
@@ -26,6 +134,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.ScopedPattern (binderSafeAt isWellScopedAt_of_binderSafeAt)
 open Mettapedia.GSLT.LanguageDef.WellSorted
+open Mettapedia.GSLT.LanguageDef.BagNormalForm (hasCanonicalBinderMetadataList_iff)
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
   (canonicalize canonicalizeList normalizeQuote collapseBag bagContents bagSplice sortPatterns normalizeBagElements
     IsCanonical IsCanonicalList canonicalize_isCanonical canonicalize_eq_of_isCanonical canonicalizeList_isCanonical
@@ -50,17 +159,19 @@ theorem apply_cases {constructor : String} {parts : List Pattern}
       (∃ channel body, constructor = "PInput" ∧ parts = [channel, body] ∧ name channel = true ∧
         continuation body = true) := by
   have formed : ∃ sort, HasSort rhoCalc FreeTypeContext.empty [] (.apply constructor parts) sort ∧
-      isObjectPattern (.apply constructor parts) = true ∧ Sealed 0 (.apply constructor parts) := by
+      isObjectPattern (.apply constructor parts) = true ∧ Sealed 0 (.apply constructor parts) ∧
+      (Pattern.apply constructor parts).hasCanonicalBinderMetadata = true := by
     simp only [domain, Bool.or_eq_true] at admitted
     rcases admitted with (admitted | admitted) | admitted
     · exact ⟨"Proc", process_iff.mp admitted⟩
     · exact ⟨"Name", name_iff.mp admitted⟩
     · simp [continuation] at admitted
-  obtain ⟨sort, typed, object, sealed⟩ := formed
+  obtain ⟨sort, typed, object, sealed, canonical⟩ := formed
   obtain ⟨rule, member, label, notBare, -, argumentsTyped⟩ := hasType_apply_inversion typed
   subst label
   simp only [rhoCalc, List.mem_cons, List.not_mem_nil, or_false] at member
   simp only [isObjectPattern] at object
+  simp only [Pattern.hasCanonicalBinderMetadata] at canonical
   rcases member with rfl | rfl | rfl | rfl | rfl | rfl
   · cases argumentsTyped
     exact Or.inl ⟨rfl, rfl⟩
@@ -71,8 +182,9 @@ theorem apply_cases {constructor : String} {parts : List Pattern}
         simpa [parameterType?, TypeExpr.name, TypeExpr.baseType] using parameterType.symm
       subst expected
       simp only [isObjectPatternList, Bool.and_true] at object
+      simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_true] at canonical
       exact Or.inr (Or.inl ⟨channel, rfl, rfl,
-        name_iff.mpr ⟨channelTyped, object, (sealed_unary (by decide)).mp sealed⟩⟩)
+        name_iff.mpr ⟨channelTyped, object, (sealed_unary (by decide)).mp sealed, canonical⟩⟩)
   · cases argumentsTyped with
     | @cons _ quoted arguments parameter parameters expected _ parameterType quotedTyped argumentsTyped =>
       cases argumentsTyped
@@ -80,8 +192,9 @@ theorem apply_cases {constructor : String} {parts : List Pattern}
         simpa [parameterType?, TypeExpr.proc, TypeExpr.baseType] using parameterType.symm
       subst expected
       simp only [isObjectPatternList, Bool.and_true] at object
+      simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_true] at canonical
       exact Or.inr (Or.inr (Or.inl ⟨quoted, rfl, rfl,
-        process_iff.mpr ⟨quotedTyped, object, sealed_quote.mp sealed⟩⟩))
+        process_iff.mpr ⟨quotedTyped, object, sealed_quote.mp sealed, canonical⟩⟩))
   · simp [UsesBareCollection, TypeExpr.bag, TypeExpr.proc, TypeExpr.baseType] at notBare
   · cases argumentsTyped with
     | @cons _ channel arguments parameter parameters channelType _ channelParameterType channelTyped
@@ -97,10 +210,11 @@ theorem apply_cases {constructor : String} {parts : List Pattern}
         subst channelType
         subst payloadType
         simp only [isObjectPatternList, Bool.and_true, Bool.and_eq_true] at object
+        simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_true, Bool.and_eq_true] at canonical
         obtain ⟨channelSealed, payloadSealed⟩ := sealed_binary.mp sealed
         exact Or.inr (Or.inr (Or.inr (Or.inl ⟨channel, payload, rfl, rfl,
-          name_iff.mpr ⟨channelTyped, object.1, channelSealed⟩,
-          process_iff.mpr ⟨payloadTyped, object.2, payloadSealed⟩⟩)))
+          name_iff.mpr ⟨channelTyped, object.1, channelSealed, canonical.1⟩,
+          process_iff.mpr ⟨payloadTyped, object.2, payloadSealed, canonical.2⟩⟩)))
   · cases argumentsTyped with
     | @cons _ channel arguments parameter parameters channelType _ channelParameterType channelTyped
         argumentsTyped =>
@@ -116,6 +230,7 @@ theorem apply_cases {constructor : String} {parts : List Pattern}
         subst channelType
         subst bodyType
         simp only [isObjectPatternList, Bool.and_true, Bool.and_eq_true] at object
+        simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_true, Bool.and_eq_true] at canonical
         obtain ⟨channelSealed, abstractionSealed⟩ := sealed_binary.mp sealed
         cases abstraction with
         | lambda binder body =>
@@ -124,10 +239,11 @@ theorem apply_cases {constructor : String} {parts : List Pattern}
             cases abstractionTyped with
             | lambda bodyTyped =>
               exact Or.inr (Or.inr (Or.inr (Or.inr ⟨channel, .lambda none body, rfl, rfl,
-                name_iff.mpr ⟨channelTyped, object.1, channelSealed⟩,
-                continuation_lambda_iff.mpr ⟨by simpa [isObjectPattern] using object.2, bodyTyped,
-                  sealed_lambda.mp abstractionSealed⟩⟩)))
-          | some binderName => simp [MatchesParameterRepresentation] at bodyRepresentation
+                name_iff.mpr ⟨channelTyped, object.1, channelSealed, canonical.1⟩,
+                continuation_lambda_iff.mpr ⟨⟨by simpa [isObjectPattern] using object.2, bodyTyped,
+                  sealed_lambda.mp abstractionSealed⟩,
+                  by simpa [Pattern.hasCanonicalBinderMetadata] using canonical.2⟩⟩)))
+          | some binderName => simp [Pattern.hasCanonicalBinderMetadata] at canonical
         | bvar index => simp [MatchesParameterRepresentation] at bodyRepresentation
         | fvar name => simp [MatchesParameterRepresentation] at bodyRepresentation
         | apply name arguments => simp [MatchesParameterRepresentation] at bodyRepresentation
@@ -143,10 +259,24 @@ theorem name_label {constructor : String} {parts : List Pattern}
   simp only [rhoCalc, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl | rfl | rfl | rfl <;> simp_all
 
+private theorem name_of_quote {term : Pattern} (admitted : process term = true) :
+    name (.apply "NQuote" [term]) = true := by
+  obtain ⟨typed, object, sealed, canonical⟩ := process_iff.mp admitted
+  exact name_iff.mpr ⟨rho_quote_hasSort typed,
+    by simpa [isObjectPattern, isObjectPatternList] using object, sealed_quote.mpr sealed,
+    by simpa [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList] using canonical⟩
+
+private theorem process_of_drop {term : Pattern} (admitted : name term = true) :
+    process (.apply "PDrop" [term]) = true := by
+  obtain ⟨typed, object, sealed, canonical⟩ := name_iff.mp admitted
+  exact process_iff.mpr ⟨rho_drop_hasSort typed,
+    by simpa [isObjectPattern, isObjectPatternList] using object, (sealed_unary (by decide)).mpr sealed,
+    by simpa [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList] using canonical⟩
+
 /-- **An admitted name is the quotation of an admitted process.** -/
 theorem name_cases {term : Pattern} (admitted : name term = true) :
     ∃ quoted, term = .apply "NQuote" [quoted] ∧ process quoted = true := by
-  obtain ⟨typed, object, sealed⟩ := name_iff.mp admitted
+  obtain ⟨typed, object, -, -⟩ := name_iff.mp admitted
   cases term with
   | apply constructor parts =>
     have quote := name_label typed
@@ -213,6 +343,33 @@ theorem atoms_good {term : Pattern} (good : Good FreeTypeContext.empty [] 0 term
   rcases mem_bagSplice spliced with ⟨elements, rfl, inside⟩ | ⟨rfl, -⟩
   · exact good_of_bag good atom inside
   · exact good
+
+/-- A closed parallel bag is admitted exactly when each of its components is admitted. -/
+theorem process_bag_iff {elements : List Pattern} :
+    process (.collection .hashBag elements none) = true ↔
+      ∀ element ∈ elements, process element = true := by
+  constructor
+  · intro admitted element mem
+    obtain ⟨typed, object, sealed, canonical⟩ := process_iff.mp admitted
+    have labels : Pattern.hasCanonicalBinderMetadataList elements = true := canonical
+    have good := good_of_bag ⟨object, typed, sealed⟩ element mem
+    exact process_iff.mpr ⟨good.typed, good.object, good.formed,
+      hasCanonicalBinderMetadataList_iff.mp labels element mem⟩
+  · intro admitted
+    have good := bag_good fun element mem => by
+      obtain ⟨typed, object, sealed, -⟩ := process_iff.mp (admitted element mem)
+      exact ⟨object, typed, sealed⟩
+    have labels : Pattern.hasCanonicalBinderMetadataList elements = true :=
+      hasCanonicalBinderMetadataList_iff.mpr fun element mem => (process_iff.mp (admitted element mem)).2.2.2
+    exact process_iff.mpr ⟨good.typed, good.object, good.formed, labels⟩
+
+/-- Every parallel component of an admitted process inherits its carrier membership. -/
+theorem atoms_process {term : Pattern} (admitted : process term = true) {atom : Pattern}
+    (member : atom ∈ atoms term) : process atom = true := by
+  obtain ⟨spliced, -⟩ := mem_atoms member
+  rcases mem_bagSplice spliced with ⟨elements, rfl, inside⟩ | ⟨rfl, -⟩
+  · exact process_bag_iff.mp admitted atom inside
+  · exact admitted
 
 theorem bagContents_atomic {elements : List Pattern} (atomic : ∀ atom ∈ elements, Atomic atom) :
     bagContents elements = elements := by
@@ -326,14 +483,11 @@ theorem splits_complete {state : Pattern} {kind : CollType} {first second : Patt
   obtain ⟨-, left, right, equivalent, rfl, rfl⟩ := split
   obtain ⟨bagProcess, rfl, -⟩ := process_of_collection (invariant admitted equivalent)
   have stateProcess := process_invariant bagProcess (ObjectEquivalent.equivalence.symm equivalent)
-  have bagGood : Good FreeTypeContext.empty [] 0 (.collection .hashBag (left ++ right) none) := by
-    obtain ⟨typed, object, sealed⟩ := process_iff.mp bagProcess
-    exact ⟨object, typed, sealed⟩
-  have elementsGood := good_of_bag bagGood
-  have leftGood := bag_good fun element member => elementsGood element (List.mem_append_left _ member)
-  have rightGood := bag_good fun element member => elementsGood element (List.mem_append_right _ member)
-  refine ⟨domain_of_process (process_iff.mpr ⟨leftGood.typed, leftGood.object, leftGood.formed⟩),
-    domain_of_process (process_iff.mpr ⟨rightGood.typed, rightGood.object, rightGood.formed⟩), ?_⟩
+  have elementsAdmitted := process_bag_iff.mp bagProcess
+  refine ⟨domain_of_process (process_bag_iff.mpr
+      (fun element member => elementsAdmitted element (List.mem_append_left _ member))),
+    domain_of_process (process_bag_iff.mpr
+      (fun element member => elementsAdmitted element (List.mem_append_right _ member))), ?_⟩
   rw [ite_eq_left ⟨rfl, stateProcess⟩]
   have canonBag : canonicalize (.collection .hashBag (left ++ right) none) = state :=
     (canonicalize_eq_of_objectEquivalent equivalent).symm.trans canonState
@@ -360,23 +514,20 @@ theorem splits_sound {state : Pattern} {kind : CollType} {pair : Pattern × Patt
   split_ifs at member with guard
   · obtain ⟨rfl, stateProcess⟩ := guard
     obtain ⟨deal, dealMember, rfl⟩ := List.mem_map.mp member
-    obtain ⟨stateTyped, stateObject, stateSealed⟩ := process_iff.mp stateProcess
+    have stateObject := (process_iff.mp stateProcess).2.1
     have stateCanonical := isCanonical_of_canonical canonState
     have dealPerm := perm_of_mem_deals dealMember
-    have dealGood : ∀ atom ∈ deal.1 ++ deal.2, Good FreeTypeContext.empty [] 0 atom :=
-      fun atom inside => atoms_good ⟨stateObject, stateTyped, stateSealed⟩ (dealPerm.subset inside)
+    have dealAdmitted : ∀ atom ∈ deal.1 ++ deal.2, process atom = true :=
+      fun atom inside => atoms_process stateProcess (dealPerm.subset inside)
     have atomic : ∀ atom ∈ deal.1 ++ deal.2, Atomic atom :=
       fun atom inside => atoms_atomic stateCanonical (dealPerm.subset inside)
-    have bagGood := bag_good dealGood
-    have firstGood := bag_good fun atom inside => dealGood atom (List.mem_append_left _ inside)
-    have secondGood := bag_good fun atom inside => dealGood atom (List.mem_append_right _ inside)
     have equivalent : ObjectEquivalent relEnv rhoCalc reading state (.collection .hashBag (deal.1 ++ deal.2) none) := by
-      refine (objectEquivalent_iff admitted
-        (domain_of_process (process_iff.mpr ⟨bagGood.typed, bagGood.object, bagGood.formed⟩))).mpr ?_
+      refine (objectEquivalent_iff admitted (domain_of_process (process_bag_iff.mpr dealAdmitted))).mpr ?_
       rw [canonState, canonicalize_bag_atomic atomic, sortPatterns_eq_of_perm dealPerm, collapse_atoms stateCanonical]
     exact ⟨_, _, ⟨stateObject, deal.1, deal.2, equivalent, rfl, rfl⟩,
-      domain_of_process (process_iff.mpr ⟨firstGood.typed, firstGood.object, firstGood.formed⟩),
-      domain_of_process (process_iff.mpr ⟨secondGood.typed, secondGood.object, secondGood.formed⟩), rfl, rfl⟩
+      domain_of_process (process_bag_iff.mpr (fun atom inside => dealAdmitted atom (List.mem_append_left _ inside))),
+      domain_of_process (process_bag_iff.mpr (fun atom inside => dealAdmitted atom (List.mem_append_right _ inside))),
+      rfl, rfl⟩
   · simp at member
 
 /-- **An admitted canonical term is empty exactly when it is `0`.** -/
@@ -386,10 +537,8 @@ theorem empty_iff {state : Pattern} {kind : CollType} (admitted : domain state =
       (referenceStructure relEnv rhoCalc reading).empty state kind) := by
   rw [canonicalizeSorted_eq_fun] at canonState
   simp only [Bool.and_eq_true, beq_iff_eq]
-  have emptyGood := bag_good (free := FreeTypeContext.empty) (bound := []) (depth := 0) (elements := [])
-    fun _ member => nomatch member
   have emptyProcess : process (.collection .hashBag [] none) = true :=
-    process_iff.mpr ⟨emptyGood.typed, emptyGood.object, emptyGood.formed⟩
+    process_bag_iff.mpr (fun _ member => nomatch member)
   have emptyCanon : canonicalize (.collection .hashBag [] none) = .apply "PZero" [] := by
     rw [← canonicalizeSorted_eq]
     rfl
@@ -430,10 +579,7 @@ theorem builds_complete {state : Pattern} {constructor : String} {parts : List P
   · exact ⟨(fun _ member => nomatch member), ordinary (by simp)⟩
   · exact ⟨by simp [domain, channelName], ordinary (by simp)⟩
   · refine ⟨by simp [domain_of_process quotedProcess], ?_⟩
-    obtain ⟨quotedTyped, quotedObject, quotedSealed⟩ := process_iff.mp quotedProcess
-    have quoteName : name (.apply "NQuote" [quoted]) = true :=
-      name_iff.mpr ⟨rho_quote_hasSort quotedTyped, by simpa [isObjectPattern, isObjectPatternList] using quotedObject,
-        sealed_quote.mpr quotedSealed⟩
+    have quoteName := name_of_quote quotedProcess
     have stateName : name state = true := (kinds_of_equivalent equivalent).2.1.mpr quoteName
     obtain ⟨canonical, rfl, -⟩ := name_cases stateName
     change normalizeQuote (canonicalize quoted) = .apply "NQuote" [canonical] at same
@@ -483,19 +629,11 @@ theorem builds_sound {state : Pattern} {constructor : String} {arguments : List 
       · exact absurd equal (by decide)
       · exact absurd equal (by decide)
       · cases same
-        obtain ⟨quotedTyped, quotedObject, quotedSealed⟩ := process_iff.mp quotedProcess
-        exact name_iff.mpr ⟨rho_quote_hasSort quotedTyped,
-          by simpa [isObjectPattern, isObjectPatternList] using quotedObject, sealed_quote.mpr quotedSealed⟩
+        exact name_of_quote quotedProcess
       · exact absurd equal (by decide)
       · exact absurd equal (by decide)
-    obtain ⟨nameTyped, nameObject, nameSealed⟩ := name_iff.mp stateName
-    have dropProcess : process (.apply "PDrop" [.apply "NQuote" [quoted]]) = true :=
-      process_iff.mpr ⟨rho_drop_hasSort nameTyped, by simpa [isObjectPattern, isObjectPatternList] using nameObject,
-        (sealed_unary (by decide)).mpr nameSealed⟩
-    obtain ⟨dropTyped, dropObject, dropSealed⟩ := process_iff.mp dropProcess
-    have quoteDropName : name (.apply "NQuote" [.apply "PDrop" [.apply "NQuote" [quoted]]]) = true :=
-      name_iff.mpr ⟨rho_quote_hasSort dropTyped, by simpa [isObjectPattern, isObjectPatternList] using dropObject,
-        sealed_quote.mpr dropSealed⟩
+    have dropProcess := process_of_drop stateName
+    have quoteDropName := name_of_quote dropProcess
     have dropCanon : canonicalize (.apply "PDrop" [.apply "NQuote" [quoted]]) =
         .apply "PDrop" [.apply "NQuote" [quoted]] := by
       rw [canonicalize_apply_general _ _ (by simp)]
@@ -520,12 +658,12 @@ theorem typed_iff {state : Pattern} {type : TypeExpr} (admitted : domain state =
     refine ⟨object, state, Relation.EqvGen.refl _, carrierTyped_of_wellSorted ?_⟩
     rcases member with rfl | rfl | rfl <;>
       simp [typedAt, TypeExpr.proc, TypeExpr.name, TypeExpr.baseType] at typed
-    · obtain ⟨typed, object, sealed⟩ := process_iff.mp typed
-      exact ⟨typed, metadata_proc typed object, object, isWellScopedAt_of_binderSafeAt "NQuote" sealed⟩
-    · obtain ⟨typed, object, sealed⟩ := name_iff.mp typed
-      exact ⟨typed, metadata_name typed object, object, isWellScopedAt_of_binderSafeAt "NQuote" sealed⟩
-    · obtain ⟨body, rfl, good⟩ := continuation_cases typed
-      exact ⟨.lambda good.typed, by simpa [Pattern.hasCanonicalBinderMetadata] using metadata_proc good.typed good.object,
+    · obtain ⟨typed, object, sealed, metadata⟩ := process_iff.mp typed
+      exact ⟨typed, metadata, object, isWellScopedAt_of_binderSafeAt "NQuote" sealed⟩
+    · obtain ⟨typed, object, sealed, metadata⟩ := name_iff.mp typed
+      exact ⟨typed, metadata, object, isWellScopedAt_of_binderSafeAt "NQuote" sealed⟩
+    · obtain ⟨body, rfl, good, metadata⟩ := continuation_cases typed
+      exact ⟨.lambda good.typed, by simpa [Pattern.hasCanonicalBinderMetadata] using metadata,
         by simpa [isObjectPattern] using good.object,
         by simpa [ScopeSafeAt, Pattern.isWellScopedAt] using isWellScopedAt_of_binderSafeAt "NQuote" good.formed⟩
   · rintro ⟨-, representative, equivalent, typedRepresentative⟩
@@ -536,14 +674,15 @@ theorem typed_iff {state : Pattern} {type : TypeExpr} (admitted : domain state =
     obtain ⟨processes, names, continuations⟩ := kinds_of_equivalent equivalent
     rcases member with rfl | rfl | rfl
     · simp [typedAt, TypeExpr.proc, TypeExpr.name, TypeExpr.baseType,
-        processes.mpr (process_iff.mpr ⟨typed, representativeObject, sealed⟩)]
+        processes.mpr (process_iff.mpr ⟨typed, representativeObject, sealed, metadata⟩)]
     · simp [typedAt, TypeExpr.proc, TypeExpr.name, TypeExpr.baseType,
-        names.mpr (name_iff.mpr ⟨typed, representativeObject, sealed⟩)]
+        names.mpr (name_iff.mpr ⟨typed, representativeObject, sealed, metadata⟩)]
     · obtain ⟨binder, body, rfl, good⟩ := lambda_of_arrow ⟨representativeObject, typed, sealed⟩
       cases binder with
       | none =>
         simp [typedAt, TypeExpr.proc, TypeExpr.name, TypeExpr.baseType,
-          continuations.mpr (continuation_lambda_iff.mpr good)]
+          continuations.mpr (continuation_lambda_iff.mpr
+            ⟨good, by simpa [Pattern.hasCanonicalBinderMetadata] using metadata⟩)]
       | some _ => simp [Pattern.hasCanonicalBinderMetadata] at metadata
 
 /-- **ρ's presentations, listed**, for its canonical forms. -/

@@ -1,5 +1,7 @@
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTerms
+module
+
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTerms
 
 /-!
 # Proofs modulo the structural equations are free on the declarations
@@ -24,6 +26,8 @@ Composition and the two frame actions are free. The exchange of two uses is not 
 structural equations (`ProofTerm.swap_is_not_structural`): it is a further equation, and it is
 not sound for every pair of uses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -302,7 +306,7 @@ theorem eqv_iff_every_frameMonoid (p q : ProofTerm K Atom Rule) :
   · intro all
     have here := all (FreeMonoid (FramedUse Atom Rule)) (framedUses Atom Rule) unframed
     rw [eval_framedUses, eval_framedUses] at here
-    exact (eqv_iff_leaves p q).mpr (FreeMonoid.ofList.injective here)
+    exact (eqv_iff_leaves p q).mpr (congrArg FreeMonoid.toList here)
 
 end ProofTerm
 

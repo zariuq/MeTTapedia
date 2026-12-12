@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAllPrimitiveExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAllPrimitiveExecution
 
 /-! The exhaustive dispatcher theorem admits a genuine result and refuses
 invented values, wrapped-overflow mistakes and the wrong remainder policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

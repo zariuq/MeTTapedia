@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPredicates
-import Mettapedia.CategoryTheory.CopresheafToposDoctrine
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPredicates
+public import Mettapedia.CategoryTheory.CopresheafToposDoctrine
 
 /-!
 # Higher-order logic over runs: the copresheaf topos of the run category
@@ -66,6 +68,8 @@ Controls, on the taker and the reader:
 * the truth values at the start are not two (`start_truth_values`): the empty cosieve, the
   cosieve of runs that fire the taker, and the maximal cosieve are three distinct ones.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueProgramGuards
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueProgramGuards
 
 /-!
 # The value stage inside the actual compiled program
@@ -7,6 +9,9 @@ Literal phase checks rule out the other fixed clauses, the substitution
 helper, and generated native rows. Thus the full program can only take a
 worker step or its actual finish rule while the worker invariant holds.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

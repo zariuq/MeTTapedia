@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.TermInterpretationLaws
-import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
+module
+
+public import Mettapedia.Logic.HOL.TermInterpretationLaws
+public import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
 
 /-!
 # Typed field vectors under closed-term interpretation
@@ -8,6 +10,9 @@ The complete ordered field vector is translated without choosing an inverse
 of the type map. Handler application commutes with interpretation, with the
 necessary result-type transport retained explicitly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -18,7 +23,7 @@ variable {Base : Type u} {Const : Ty Base → Type v}
   (interpretation : TermInterpretation Base Const Target Symbols)
   {Γ : Ctx Base}
 
-private def retype {Γ : Ctx Target} {first second : Ty Target} (same : first = second)
+def retype {Γ : Ctx Target} {first second : Ty Target} (same : first = second)
     (term : Term Symbols Γ first) : Term Symbols Γ second := same ▸ term
 
 private theorem retype_app {Γ : Ctx Target} {domain first second : Ty Target}

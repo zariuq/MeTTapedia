@@ -1,20 +1,25 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Names
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Owner
-import Mettapedia.Languages.OpenTheory.EtaNotDerivable
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Names
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Owner
+public import Mettapedia.Languages.OpenTheory.EtaNotDerivable
 
 /-! Source names of two independently declared constants with the same final
 component. The variable used as their argument is global. -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleConstantIdentity
 open Mettapedia.Languages.OpenTheory
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Logic (Derives)
 open TaggedFunctions
 
 def mapName (ns : String) : Name := ⟨[ns],"map"⟩
 def mapConstant (ns : String) : Const := .mk (mapName ns) .undefined
 def input : SourceVar := ⟨Name.global "p",Ty.bool⟩
-private abbrev arrow := Ty.function Ty.bool Ty.bool
+abbrev arrow := Ty.function Ty.bool Ty.bool
 
 /-- A fixed undefined function constant applied to the global Boolean input. -/
 def formulaAt (n : Name) : CanonicalTerm :=
@@ -119,30 +124,30 @@ theorem rename_reflects_iff_injective (rename : String → String) :
   simp only [source_closure_iff]
   exact ⟨fun h _ _ e => (h _ _).mpr e, fun inj _ _ => ⟨congrArg rename,fun e => inj e⟩⟩
 
-private def left := "left"
-private def right := "right"
-private def label (full : Bool) (ns : String) := if full then ArticleNames.key (mapName ns) else "map"
-private def funType := funT boolT boolT
-private def arg := varT "p" boolT
-private def app (full : Bool) (ns : String) := combT (constT (label full ns) funType) arg
+def left := "left"
+def right := "right"
+def label (full : Bool) (ns : String) := if full then ArticleNames.key (mapName ns) else "map"
+def funType := funT boolT boolT
+def arg := varT "p" boolT
+def app (full : Bool) (ns : String) := combT (constT (label full ns) funType) arg
 
 theorem full_formula (s : String) : ArticleNames.term (formula s).term = app true s := by rfl
 
-private def rules (full : Bool) : List (String × Rule) :=
+def rules (full : Bool) : List (String × Rule) :=
   [("bool",newTypeRule "bool" 0),("arrow",newTypeRule "fun" 2),
     ("left map",declaredUndefinedConstantRule (label full left)),
     ("right map",declaredUndefinedConstantRule (label full right)),
     ("variable",tmVarRule),("application",tmCombRule),("assume",assumeRule)]
 
-private def fr : Frame := ⟨0,[]⟩
-private abbrev pres (f : Bool) := presOf (envOf (rules f)) fr
-private theorem determined (f : Bool) : EnvDetermined (envOf (rules f)) := by
+def fr : Frame := ⟨0,[]⟩
+abbrev pres (f : Bool) := presOf (envOf (rules f)) fr
+theorem determined (f : Bool) : EnvDetermined (envOf (rules f)) := by
   apply envOf_determined
   cases f <;> decide
-private def childMatcher (f : Bool) := matcherOf (envOf (rules f)) fr (determined f)
+def childMatcher (f : Bool) := matcherOf (envOf (rules f)) fr (determined f)
 
-private def data (f : Bool) := [givenTm (str "p"),givenTm (setT [app f left])]
-private def proof (f : Bool) : List (ChildBound.CNode (pres f)) :=
+def data (f : Bool) := [givenTm (str "p"),givenTm (setT [app f left])]
+def proof (f : Bool) : List (ChildBound.CNode (pres f)) :=
   [("bool",[]),("arrow",[.node 0,.node 0]),("variable",[.hyp 0,.node 0]),
    ("left map",[.node 1]),("right map",[.node 1]),
    ("application",[.node 3,.node 2]),("application",[.node 4,.node 2]),

@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEvidence
-import Mettapedia.OSLF.NativeTypes.Modal.Formation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEvidence
+public import Mettapedia.OSLF.NativeTypes.Modal.Formation
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

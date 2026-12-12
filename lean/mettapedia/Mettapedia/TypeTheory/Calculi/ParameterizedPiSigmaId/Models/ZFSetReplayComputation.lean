@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayInterpretation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayInterpretation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
 
 /-!
 # Computation with the domains retained by replay interpretation
@@ -9,6 +11,8 @@ Application uses the lambda's original formation-domain value. Argument
 membership is explicit; no equality of product sets supplies it. Projection
 computation uses the same Kuratowski pair representation as dependent sums.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

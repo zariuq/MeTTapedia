@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRules
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PartialConstants
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRules
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PartialConstants
+import all Init.Prelude
 
 /-!
 # A rigid constant on the object package
@@ -12,6 +15,9 @@ side do not mention it. The extension is therefore conservative, keeps
 consistency for types in which `search` does not occur, and keeps strong
 normalization of typed terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -489,9 +495,9 @@ theorem search_typeAbsent : avoids searchType = true := by
 
 /-! ## The witness is typed -/
 
-theorem declared_num : objectRules.constantType numN = some U0 := rfl
+theorem declared_num : objectRules.constantType numN = some U0 := by rfl
 
-theorem declared_zero : objectRules.constantType zeroN = some numT := rfl
+theorem declared_zero : objectRules.constantType zeroN = some numT := by rfl
 
 theorem num_typed {n : Nat} {Γ : Tower.Ctx n} : Typed objectRules Γ numT U0 :=
   .const declared_num (.headType (.sort Tower.zero)) (.sort _)

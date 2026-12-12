@@ -1,8 +1,10 @@
-import Mettapedia.Machines.Cursor.SharedFactor
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mettapedia.GSLT.Distinction.SimulationComposition
-import Mettapedia.GSLT.Dynamics.MemoizationObserver
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.Machines.Cursor.SharedFactor
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mettapedia.GSLT.Distinction.SimulationComposition
+public import Mettapedia.GSLT.Dynamics.MemoizationObserver
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Shared answer factors in the common resumable machine interface
@@ -16,6 +18,8 @@ effect. An owner may handle that request using the existing service interface.
 This connects a regional delivery machine to the shared contract. It does not
 identify eager, logic-programming and call-by-need evaluation strategies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -257,7 +261,7 @@ theorem spent_resume_exact (first second : Nat) (state : Checked Input Value cli
         (indexed client).spentAfter (price client) second ((indexed client).run first state).2 :=
   Machine.spent_add _ _ first second state
 
-private def sample : Checked Nat Nat 2 :=
+def sample : Checked Nat Nat 2 :=
   ⟨⟨#[7, 7, 9], ⟨41, 0, 3, true⟩, fun _ => some 0⟩, by constructor <;> decide⟩
 
 theorem repeated_payloads_are_distinct_occurrences :
@@ -292,10 +296,10 @@ theorem decoded_observation_sound (fuel : Nat) (client : Fin clients) :
       ((indexed client).observe fuel) :=
   (decoded_observation_factors fuel client).constantOnFibers
 
-private def prefixLeft : Checked Nat Nat 1 :=
+def prefixLeft : Checked Nat Nat 1 :=
   ⟨⟨#[7, 8], ⟨41, 0, 2, true⟩, fun _ => some 0⟩, by constructor <;> decide⟩
 
-private def prefixRight : Checked Nat Nat 1 :=
+def prefixRight : Checked Nat Nat 1 :=
   ⟨⟨#[7, 9], ⟨41, 0, 2, true⟩, fun _ => some 0⟩, by constructor <;> decide⟩
 
 /-- Two computations have the same first delivery and different unread work.
@@ -314,7 +318,7 @@ theorem prefix_cannot_key_future :
       ((indexed 0).observe 2) :=
   prefixFiber.not_constantOnFibers
 
-private def layoutSample : Checked Nat Nat 1 :=
+def layoutSample : Checked Nat Nat 1 :=
   ⟨⟨#[7, 8, 9], ⟨41, 2, 3, true⟩, fun _ => some 0⟩, by constructor <;> decide⟩
 
 /-- Compaction preserves the full delivery readback while changing allocation

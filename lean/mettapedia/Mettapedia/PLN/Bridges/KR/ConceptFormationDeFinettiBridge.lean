@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
+module
+
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
 
 /-!
 # de Finetti Adapter for Credal Concept Formation
@@ -12,6 +14,9 @@ states the exact theorem available once a caller supplies the gluing map from a
 Bernoulli mixture to a compatible precise completion of the finite gate
 projective specification.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
 

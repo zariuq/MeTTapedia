@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.MemoryCompare
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.MemoryCompare
 
 /-!
 # Binding an optional projected subterm
@@ -8,6 +10,9 @@ Its term cell need not be initialized. A present path runs the
 same fetched binding gate as any other subterm. A refusal never
 changes the selected variable slot.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

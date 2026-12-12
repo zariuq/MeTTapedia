@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.Intuitionistic
-import Mettapedia.Logic.HostingStyles.JudgmentsAsTypes
+module
+
+public import Mettapedia.Logic.HostingStyles.Intuitionistic
+public import Mettapedia.Logic.HostingStyles.JudgmentsAsTypes
 
 /-!
 # An encoding in which the framework computes proofs
@@ -36,6 +38,8 @@ The other axioms of the worked logic conclude formulas whose translated type
 may be a function type; reading them as constants would need constants of
 function type results, which the signatures of this framework do not have.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

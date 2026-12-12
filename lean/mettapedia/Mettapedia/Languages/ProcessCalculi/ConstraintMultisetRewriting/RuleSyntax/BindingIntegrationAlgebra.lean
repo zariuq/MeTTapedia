@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
 
 /-!
 # Equality and observation at a transform instance
@@ -13,6 +15,9 @@ The positive control below uses the quotient frame's actual COMM rule,
 opening, occurrence selection and admission. No executable AC solver or
 correspondence with another language is inferred from semantic admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

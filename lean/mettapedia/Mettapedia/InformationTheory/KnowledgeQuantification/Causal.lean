@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.KnowledgeQuantification.Entropic
-import Mettapedia.GSLT.Causality.StructuralModels
+module
+
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Entropic
+public import Mettapedia.GSLT.Causality.StructuralModels
 
 /-!
 # Causal knowledge
@@ -35,6 +37,8 @@ factorization):
 * `direct_causal_knowledge`: when the outcome copies the treatment, the interventional
   kernel is the identity and causal knowledge is positive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

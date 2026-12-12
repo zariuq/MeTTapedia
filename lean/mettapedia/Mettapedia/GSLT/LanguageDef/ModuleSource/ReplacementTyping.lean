@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
-import Mathlib.Data.List.Perm.Subperm
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+public import Mathlib.Data.List.Perm.Subperm
 
 /-!
 # Typed argument transport for actual module replacements
@@ -10,6 +12,9 @@ binding representation at each selected parameter position. The proofs below
 relate its successful name permutation to `argumentMap`, including the fact
 that the map's out-of-range default is never used on a typed argument spine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

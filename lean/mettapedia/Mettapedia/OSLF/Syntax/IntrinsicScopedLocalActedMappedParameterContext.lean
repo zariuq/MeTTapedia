@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaProgramProducts
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaProgramProducts
 
 /-!
 # Mapping ordered parameter products
@@ -7,6 +9,9 @@ The product, recursive context, and variable projection laws are proved
 before the target category is specialized. Source context and coordinate
 objects remain explicit throughout the comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

@@ -1,9 +1,14 @@
-import Mettapedia.Algorithms.Compression.CostedArtifact
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Algorithms.Compression.CostedArtifact
 
 /-! Operation-local sharing for a deterministic artifact decoder. Equality is
 on the complete artifact, never on approximate observations. No observation
 from a previous operation is trusted. The read counter records decoder
 applications, not native allocations or evaluator transitions. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -16,7 +21,8 @@ structure Batch (Observation : Type) where
   before : Option Observation
   after : Option Observation
   reads : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algorithms.Compression.SharedObservation.Batch
 
 def separate (read : Artifact → Option Observation) (original current candidate : Artifact) :
     Batch Observation :=
@@ -75,7 +81,8 @@ inductive Decision (Artifact : Type) where
   | reconstruction
   | notSmaller
   | accepted (artifact : Artifact) (before after : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algorithms.Compression.SharedObservation.Decision
 
 def classify (policy : Observation → Observation → Bool) (cost : Artifact → Nat)
     (current candidate : Artifact)

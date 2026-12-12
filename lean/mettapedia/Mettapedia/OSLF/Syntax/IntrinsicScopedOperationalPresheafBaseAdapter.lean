@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafReadback
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafReadback
 
 /-!
 # The original binding clone inside every operational presheaf stage
@@ -7,6 +9,9 @@ An original contextual value determines a natural family by substituting the
 ordinary environment into that value. This construction retains the actual
 variables, substitution, and ordered binder operations of the original clone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

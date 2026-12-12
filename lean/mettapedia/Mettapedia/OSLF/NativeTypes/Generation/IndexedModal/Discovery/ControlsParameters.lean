@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusQuery
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Consumers
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusQuery
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Consumers
 
 /-!
 # Independently authored finite contextual questions
@@ -9,6 +11,9 @@ running an executor. Each supplied body is checked in its generated slot's
 actual dependency context. No completed assignment or receipt determines a
 domain or restricts its requested inputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

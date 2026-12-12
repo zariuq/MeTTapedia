@@ -1,12 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RulePositions
-import Mettapedia.Computability.RegularLanguages.Regex
-import Mettapedia.Computability.RegularLanguages.Search
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RulePositions
+public import Mettapedia.Computability.RegularLanguages.Regex
+public import Mettapedia.Computability.RegularLanguages.Search
 
 /-! # Regular queries at occurrences
 A path letter is the constructor and the port, not just the value reached
 there. The least consequence relation below has a base clause and a linear
 recursive clause. Symbol capture is a separate word operation on a leaf
 which the host actually classifies as a symbol. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RegularParts
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open KolmogorovComplexity (BinString)

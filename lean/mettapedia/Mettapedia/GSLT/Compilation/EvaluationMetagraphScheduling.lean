@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationMetagraphRuns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMetagraphRuns
 
 /-! # Universal eventual observations under interleaved root firings
 
@@ -7,6 +9,9 @@ root. An unrestricted scheduler can nevertheless keep choosing such firings.
 Local must-reachability lifts exactly when no pre-hit reachable world starts an
 infinite sequence of foreign firings. No bound on a finite delay is required.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DependentProductArgumentTransport
-import Mettapedia.TypeTheory.DisplayedPresheafLogicalActionCoherence
+module
+
+public import Mettapedia.TypeTheory.DependentProductArgumentTransport
+public import Mettapedia.TypeTheory.DisplayedPresheafLogicalActionCoherence
 
 /-!
 # Dependent-product coherence of theory transformations
@@ -9,6 +11,9 @@ transports contravariantly. The mixed comparison retains that distinction
 for every theory transformation. Reversible world restriction requires the
 separate future-argument coverage condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

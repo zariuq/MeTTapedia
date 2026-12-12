@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RefusalRetention.PollLoop
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RefusalRetention.FairnessAndSearch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RefusalRetention.PollLoop
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RefusalRetention.FairnessAndSearch
 
 /-!
 # A refused call retained and polled

@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Basic
+public import Mathlib.Tactic
 
 /-!
 # Proper weighting for finite Monte Carlo algorithms
@@ -15,6 +17,8 @@ The defensive-mixture terminology follows Hesterberg, *Weighted Average
 Importance Sampling and Defensive Mixture Distributions*, Technometrics 37
 (1995), 185–194, DOI 10.1080/00401706.1995.10484303.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.ProbabilityTheory.WeightedInference

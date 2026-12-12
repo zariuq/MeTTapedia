@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestStructuralValidation
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestStructuralValidation
 
 /-!
 # Finite semantic identities for a native packed forest
@@ -12,6 +14,9 @@ checker rejects duplicate keys and requires a meaning for every identifier
 used by a node or choice.  It does not infer meanings from C names, enum
 values, or table positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -314,7 +319,7 @@ theorem validateForPlan_sound
 
 /-! ## Positive and negative controls -/
 
-private def canarySymbolNode : Node := {
+protected def canarySymbolNode : Node := {
   kind := .symbol 3
   scalarStart := 0
   scalarStop := 1
@@ -324,7 +329,7 @@ private def canarySymbolNode : Node := {
   choiceCount := 1
 }
 
-private def canaryTerminalNode : Node := {
+protected def canaryTerminalNode : Node := {
   kind := .terminal 10 (.scalar 65)
   scalarStart := 0
   scalarStop := 1
@@ -334,7 +339,7 @@ private def canaryTerminalNode : Node := {
   choiceCount := 0
 }
 
-private def canaryChoice : Choice := {
+protected def canaryChoice : Choice := {
   parent := 0
   prefixNode := none
   childNode := 1
@@ -343,21 +348,21 @@ private def canaryChoice : Choice := {
   bytePivot := 0
 }
 
-private def canaryView : ForestView := {
-  nodes := [canarySymbolNode, canaryTerminalNode]
-  choices := [canaryChoice]
+protected def canaryView : ForestView := {
+  nodes := [ClassAwareNativeForestIdentityInventory.canarySymbolNode, ClassAwareNativeForestIdentityInventory.canaryTerminalNode]
+  choices := [ClassAwareNativeForestIdentityInventory.canaryChoice]
   roots := [0]
   codepoints := [65]
   byteOffsets := [0, 1]
 }
 
-private def canaryInventory : Inventory := {
+def canaryInventory : Inventory := {
   symbols := [{ identifier := 3, meaning := "Value" }]
   terminals := [{ identifier := 10, meaning := .char 65 }]
   productions := [{ identifier := 7, meaning := .lexical 0 }]
 }
 
-private def canaryPlan : CompiledParserPackPlan := {
+def canaryPlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "NativeForestIdentityCanary"
     startSort := "Value"
@@ -372,24 +377,24 @@ private def canaryPlan : CompiledParserPackPlan := {
   structural := []
 }
 
-theorem canary_validate : validate canaryView canaryInventory = true := by
+theorem canary_validate : validate ClassAwareNativeForestIdentityInventory.canaryView canaryInventory = true := by
   decide
 
-theorem canary_covered : Covers canaryView canaryInventory :=
+theorem canary_covered : Covers ClassAwareNativeForestIdentityInventory.canaryView canaryInventory :=
   validate_sound canary_validate
 
 theorem canary_validateForPlan :
-    validateForPlan canaryView canaryInventory canaryPlan = true := by
+    validateForPlan ClassAwareNativeForestIdentityInventory.canaryView canaryInventory canaryPlan = true := by
   decide
 
 theorem canary_coversPlan :
-    CoversPlan canaryView canaryInventory canaryPlan :=
+    CoversPlan ClassAwareNativeForestIdentityInventory.canaryView canaryInventory canaryPlan :=
   validateForPlan_sound canary_validateForPlan
 
 /-- A duplicate symbol key is rejected even when both rows claim the same
 meaning; otherwise a later row could be misleading shadow data. -/
 theorem duplicate_symbol_key_rejected :
-    validate canaryView
+    validate ClassAwareNativeForestIdentityInventory.canaryView
       { canaryInventory with symbols :=
           [{ identifier := 3, meaning := "Value" },
            { identifier := 3, meaning := "Value" }] } = false := by
@@ -397,20 +402,20 @@ theorem duplicate_symbol_key_rejected :
 
 /-- Every used terminal identifier needs an independently supplied matcher. -/
 theorem missing_terminal_identity_rejected :
-    validate canaryView { canaryInventory with terminals := [] } = false := by
+    validate ClassAwareNativeForestIdentityInventory.canaryView { canaryInventory with terminals := [] } = false := by
   decide
 
 /-- A mutation of a physical production occurrence cannot silently reuse the
 meaning attached to a different occurrence. -/
 theorem changed_production_occurrence_rejected :
-    validate { canaryView with choices :=
-      [{ canaryChoice with productionIndex := 8 }] }
+    validate { ClassAwareNativeForestIdentityInventory.canaryView with choices :=
+      [{ ClassAwareNativeForestIdentityInventory.canaryChoice with productionIndex := 8 }] }
       canaryInventory = false := by
   decide
 
 /-- A total table cannot introduce a result sort absent from the plan. -/
 theorem invented_symbol_meaning_rejected :
-    validateForPlan canaryView
+    validateForPlan ClassAwareNativeForestIdentityInventory.canaryView
       { canaryInventory with symbols :=
           [{ identifier := 3, meaning := "Invented" }] }
       canaryPlan = false := by
@@ -418,7 +423,7 @@ theorem invented_symbol_meaning_rejected :
 
 /-- A total table cannot introduce a terminal matcher absent from the plan. -/
 theorem invented_terminal_meaning_rejected :
-    validateForPlan canaryView
+    validateForPlan ClassAwareNativeForestIdentityInventory.canaryView
       { canaryInventory with terminals :=
           [{ identifier := 10, meaning := .any }] }
       canaryPlan = false := by
@@ -426,7 +431,7 @@ theorem invented_terminal_meaning_rejected :
 
 /-- A production row must point to an actual physical plan occurrence. -/
 theorem unresolved_production_meaning_rejected :
-    validateForPlan canaryView
+    validateForPlan ClassAwareNativeForestIdentityInventory.canaryView
       { canaryInventory with productions :=
           [{ identifier := 7, meaning := .lexical 1 }] }
       canaryPlan = false := by

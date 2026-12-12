@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.ObservationSpaceBoundary
-import Mettapedia.OSLF.Framework.WMCalculusBehavioralFamilyTransport
+module
+
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.ObservationSpaceBoundary
+public import Mettapedia.OSLF.Framework.WMCalculusBehavioralFamilyTransport
 
 /-!
 # Extensional type-space support is a strict quotient of WM observation
@@ -11,6 +13,9 @@ different multiplicity observations may support the same extensional type.
 Consequently dependent transport over candidate type spaces is strictly
 weaker than dependent transport over the WM observational state quotient.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false

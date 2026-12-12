@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ConversionRuns
-import Mettapedia.TypeTheory.KnowledgeFramesCore
+module
+
+public import Mettapedia.TypeTheory.ConversionRuns
+public import Mettapedia.TypeTheory.KnowledgeFramesCore
 
 /-!
 # Typing in a bubble is global typing and a run
@@ -30,6 +32,8 @@ Scope: the comparison core of `SimpleSliceOfDependent`, whose bubble typing appl
 once, at the end. The frame's equations in `withKnowledge` are raw rewrite rules; they are the
 frame's knowledge at positions outside binders (`KnowledgeUnderBinders`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedContext
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedContext
 
 /-!
 # Actual typed operations under an inherited caller context
@@ -7,6 +9,9 @@ An owned frame is pushed or popped only in the local prefix. Flattening keeps
 the inherited suffix, and the local protection service accounts for its
 operands. Every operation below is the existing occurrence overlay operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

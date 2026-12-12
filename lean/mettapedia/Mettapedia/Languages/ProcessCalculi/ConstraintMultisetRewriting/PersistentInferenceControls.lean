@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceObservation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceProjectionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceObservation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceProjectionControls
 
 /-!
 # Persistent inference controls: exact cut and observable premise positions
@@ -9,6 +11,9 @@ observations. Conversely, an actual public request post can change physical
 history without changing the entire protected proof vector. The latter is
 why the result is an equivalence at a declared observation, not of raw paths.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

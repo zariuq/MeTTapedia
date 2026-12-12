@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedStoreOperations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedSnapshotControls
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceInstructionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedStoreOperations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedSnapshotControls
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceInstructionControls
 
 /-!
 # Retained snapshot editing controls
@@ -10,6 +12,9 @@ Four ordinary firings edit that world in sequence, comparing the result to
 the independently defined Store operations. The original source snapshot
 remains unchanged throughout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

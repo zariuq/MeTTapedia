@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerAssays
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerAssays
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerControls
+
+@[expose] public section
 
 /-!
 # Complete COMM assays retain inventories and addressed firing origins
@@ -99,3 +103,5 @@ theorem full_inventory_is_nonconstant :
   simp [empty] at sizes
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerAssayControls
+
+end

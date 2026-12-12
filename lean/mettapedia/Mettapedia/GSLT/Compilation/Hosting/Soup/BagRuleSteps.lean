@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.BagRewritesOnTheStep
-import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
+module
+
+public import Mettapedia.GSLT.Compilation.BagRewritesOnTheStep
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
 
 /-!
 # Bag rewrites of a language definition, read on components
@@ -20,6 +22,9 @@ presentation with the language's own semantics uses.
   step, and the target is the bag with that element replaced.
 * Negative example: a constructor application is no bag, so no bag rewrite fires at it (`no_match_of_apply`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

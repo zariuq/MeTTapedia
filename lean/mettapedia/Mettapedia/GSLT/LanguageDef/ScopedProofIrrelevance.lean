@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILObservationSelection
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.TypeTheory.UnityIsNotUIP
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILObservationSelection
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.TypeTheory.UnityIsNotUIP
 
 /-!
 # Scoped proof irrelevance and observer-indexed elaboration admission
@@ -24,6 +26,9 @@ elimination plus decidable equality.  This file deliberately does not infer
 that evidence from decidable syntax, proposition-valued support, or a Boolean
 checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

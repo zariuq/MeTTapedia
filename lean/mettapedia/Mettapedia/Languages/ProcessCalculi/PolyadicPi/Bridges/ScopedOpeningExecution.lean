@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningReassembly
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningReassembly
 
 /-!
 # Opening actual private-scope communications
@@ -8,6 +10,9 @@ telescope. Structural equations may move its original private binder, but
 the physical binder is opened exactly once and its supplied result is closed
 again. Communication arity and the actual target endpoint are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

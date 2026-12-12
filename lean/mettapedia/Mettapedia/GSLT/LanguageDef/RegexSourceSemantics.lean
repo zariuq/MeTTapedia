@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RegexSelectionGraph
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionGraph
 
 /-!
 # Structural operational semantics of selection patterns
@@ -12,6 +14,8 @@ The compiler theorem preserves and reflects every authorized control operation,
 including priorities, assertions and capture writes. Recognition erasure is
 not used in this correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

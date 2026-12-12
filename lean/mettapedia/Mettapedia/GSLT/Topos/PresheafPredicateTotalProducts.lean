@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateProjection
-import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateProjection
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
 
 /-!
 # Finite products of the total presheaf predicate category
@@ -38,6 +40,8 @@ projection's preservation of a closed structure are not constructed here.
 - Jacobs, "Categorical Logic and Type Theory" (1999), Ch. 1 and Ch. 9
   (fibred products and the structure of total categories).
 -/
+
+@[expose] public section
 
 open _root_.CategoryTheory _root_.CategoryTheory.Functor Opposite MonoidalCategory
 open CartesianMonoidalCategory

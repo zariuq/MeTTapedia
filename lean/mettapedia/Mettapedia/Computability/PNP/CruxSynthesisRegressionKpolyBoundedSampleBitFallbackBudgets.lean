@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackPolynomialEnvelope
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackSampleEnvelopeAnchors
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackZeroSampleObstructions
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackPolynomialEnvelope
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackSampleEnvelopeAnchors
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackZeroSampleObstructions
 
 /-!
 # Regression checks for PNP Kpoly bounded-sample anchors: bit-fallback asymptotic budget checks
@@ -9,6 +11,8 @@ This module is part of the decomposed bounded-sample Kpoly regression ledger.
 It keeps the historical `CruxSynthesisRegression` theorem namespace while
 separating checks by mathematical role.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

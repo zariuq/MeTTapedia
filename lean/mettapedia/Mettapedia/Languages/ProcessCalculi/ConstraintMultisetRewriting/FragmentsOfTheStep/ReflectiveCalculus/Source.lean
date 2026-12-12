@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Terms
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Terms
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionControls
 
 /-!
 # The source: the reflective higher-order calculus, read against its paper
@@ -44,6 +46,9 @@ communication with ordinary substitution:
   (`RhoSchema.comm`, instantiated by the term algebra's substitution, which also enters quotes)
   produces the ordinary contractum by definition (`RhoSchema.rhs_under_unquote`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

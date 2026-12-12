@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSchemaTelescopes
+module
+
+public import Mettapedia.TypeTheory.ContextualSchemaTelescopes
 
 /-! # Dependent contextual arities
 
@@ -7,6 +9,8 @@ result type lives at the end of that telescope. Evaluation at the generic
 substitution represents all of its substitution-natural instances by one
 body. Application to explicit typed arguments uses iterated comprehension.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ContextualOperationArity
 
@@ -96,7 +100,7 @@ theorem recover (body : element.Body) : (fun p : element.locals.target => tabula
   cases p
   rfl
 
-private def useIndex : element.Body := fun p => ⟨p.2.val, Nat.lt_succ_self _⟩
+def useIndex : element.Body := fun p => ⟨p.2.val, Nat.lt_succ_self _⟩
 
 /-- A binder-blind implementation returning one value for each size
 cannot tabulate even this single admissible body. -/

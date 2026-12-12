@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaApplicationContexts
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaApplicationContexts
 
 /-! Executable source controls for strict and held application contexts. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaApplicationContexts
 

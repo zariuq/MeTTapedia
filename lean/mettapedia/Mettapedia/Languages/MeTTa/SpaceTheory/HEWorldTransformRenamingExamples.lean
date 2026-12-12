@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldTransformRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldRenamingExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldTransformRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldRenamingExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
 
 /-! Two native publications, with the same sharing, on either encoding of the shared rules. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -16,7 +21,7 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
 open HEControlOnTransform (Shows encodeFocus)
 open EvaluationObservations (heView heEmit)
 
-private abbrev codec := HESnapshotExamples.code
+abbrev codec := HESnapshotExamples.code
 
 theorem native_reports_on_the_same_rules :
     ∃ original renamed : SState Nat,

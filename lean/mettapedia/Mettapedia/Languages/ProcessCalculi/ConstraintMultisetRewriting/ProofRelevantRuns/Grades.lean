@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrameGrades
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Rearrangements
+module
+
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrameGrades
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Rearrangements
 
 /-!
 # The grade of an interchange cell, for checks that read the frame
@@ -21,6 +23,8 @@ The controls file shows that counting and absence do not: a counting cell is not
 more counted atom although one of its two runs still runs there, and an absence check has two runs
 of the same uses, in two orders, joined by no cell.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

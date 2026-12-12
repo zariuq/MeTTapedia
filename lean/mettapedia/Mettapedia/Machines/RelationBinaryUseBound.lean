@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RelationOccurrenceBounds
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.Machines.RelationOccurrenceBounds
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # A sharper counter bound for unique binary relations
@@ -10,6 +12,8 @@ of the number of pairs. Together with the numbering table's load bound this
 provides word capacity without a per-insertion count guard. Higher arities
 do not inherit this binary bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

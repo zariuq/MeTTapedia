@@ -8,8 +8,16 @@ Trusted boundary: none
 Main exports: ResolutionScan, resolveAlts_scan,
   resolveAlts_counter_exact, resolveAlts_alts_leading_full_head_eq
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalAlpha
-import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalAlpha
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologActivationMacro
 
@@ -510,53 +518,53 @@ theorem leading_full_head_eq_failure_is_silent
 
 /-! ## Anti-vacuity witnesses for the activation macro -/
 
-private def incompatibleParameterClause : Clause :=
+def incompatibleParameterClause : Clause :=
   { params := [.sym "other"]
     result := .var "out"
     body := [.eq (.sym "parameter-body") (.sym "parameter-body")] }
 
-private def incompatibleOutputClause : Clause :=
+def incompatibleOutputClause : Clause :=
   { params := [.sym "input"]
     result := .sym "other-output"
     body := [.eq (.sym "output-body") (.sym "output-body")] }
 
-private def repeatedVariableClause : Clause :=
+def repeatedVariableClause : Clause :=
   { params := [.var "shared", .var "shared"]
     result := .sym "ok"
     body := [.eq (.sym "body") (.sym "body")] }
 
-private def firstOrderedClause : Clause :=
+def firstOrderedClause : Clause :=
   { params := [.sym "input"]
     result := .sym "first"
     body := [.eq (.sym "first-body") (.sym "first-body")] }
 
-private def secondOrderedClause : Clause :=
+def secondOrderedClause : Clause :=
   { params := [.sym "input"]
     result := .sym "second"
     body := [.eq (.sym "second-body") (.sym "second-body")] }
 
-private def retainedVariableOutputClause : Clause :=
+def retainedVariableOutputClause : Clause :=
   { params := [.sym "input"]
     result := .var "out"
     body := [] }
 
-private def droppedReferenceClause : LocalClause :=
+def droppedReferenceClause : LocalClause :=
   { predicate := "p"
     arguments := [.atom "other", .variable (.source "droppedOut")]
     body := [] }
 
-private def retainedReferenceClause : LocalClause :=
+def retainedReferenceClause : LocalClause :=
   { predicate := "p"
     arguments := [.atom "input", .variable (.source "retainedOut")]
     body := [] }
 
-private def frontierGapSession : LocalSession :=
+def frontierGapSession : LocalSession :=
   { database :=
       (Database.empty.assertz droppedReferenceClause).assertz
         retainedReferenceClause
     nextFresh := 0 }
 
-private def frontierGapRequest : CallRequest :=
+def frontierGapRequest : CallRequest :=
   { predicate := "p"
     arguments := [.atom "input", .variable (.source "queryOut")]
     bindings := [] }

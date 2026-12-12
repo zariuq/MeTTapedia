@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.SemanticContextualMetavariables
-import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
-import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
-import Mettapedia.OSLF.Syntax.IndexedOperationalModelsOver
+module
+
+public import Mettapedia.OSLF.Syntax.SemanticContextualMetavariables
+public import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
+public import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
+public import Mettapedia.OSLF.Syntax.IndexedOperationalModelsOver
 
 /-!
 # Positioned authored rewrites over semantic binding models
@@ -17,6 +19,8 @@ the varying-semantic-model counterpart of the fixed-state event-graph
 presentation; conditional and congruence rules require additional premise
 positions and their local binder contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

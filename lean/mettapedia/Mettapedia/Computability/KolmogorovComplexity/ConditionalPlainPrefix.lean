@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
-import Mettapedia.Computability.KolmogorovComplexity.LogarithmicBounds
-import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
+public import Mettapedia.Computability.KolmogorovComplexity.LogarithmicBounds
+public import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
 
 /-!
 # From plain to self-delimiting conditional programs
@@ -22,6 +24,8 @@ Mettapedia keeps the names `ConditionalAlgorithm` and
 `ConditionalPrefixFreeMachine` at this boundary because they state the two
 machine contracts explicitly.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

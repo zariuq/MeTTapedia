@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelTermReadback
-import Mettapedia.Logic.HOL.SetOperationSignature
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelTermReadback
+public import Mettapedia.Logic.HOL.SetOperationSignature
 
 /-!
 # The six material operations in the native HOL syntax reader
@@ -9,6 +11,8 @@ MM0-to-HOL reader. The seven-entry prefix contains their base type parameter
 and prevents native binders from capturing these declarations. Syntax reading
 is independent of material-model validation and source proof reconstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelSetOperationReadback

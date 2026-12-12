@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicInfiniteCylinderDLR
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteCylinderDLR
 
 /-!
 # Infinite MLN Fixed-Region Cylinder DLR Preliminaries
@@ -22,6 +24,9 @@ fixed-region cylinder law
 
 `∫ γ_Λ(MeasureTheory.cylinder I S | ω) ∂μ = μ (MeasureTheory.cylinder I S)`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteFixedRegionDLR
 

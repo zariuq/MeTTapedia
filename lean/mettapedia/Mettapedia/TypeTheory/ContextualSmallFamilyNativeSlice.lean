@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualNaturalSlices
+module
+
+public import Mettapedia.TypeTheory.ContextualNaturalSlices
 
 /-!
 # Original-bound dependent products in actual contextual slices
@@ -9,6 +11,9 @@ are compared by explicit inverse natural maps. The resulting codomain
 product universal property retains original source values and all future
 arguments while the function fibres stay in the original context universe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

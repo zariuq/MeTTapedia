@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Decision
+module
+
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Decision
 
 /-!
 # Definitional unfolding diverges at an abstract accessibility proof
@@ -26,6 +28,9 @@ The hypotheses are jointly unsatisfiable (a relation whose accessibility
 proof is abstract, with a step that calls itself at its own argument); the
 divergence needs no closed term, only an abstract proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

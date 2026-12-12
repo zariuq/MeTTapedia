@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.SpaceExtension
-import Mettapedia.GSLT.Dedukti.LanguageDefSteps
-import Mathlib.Logic.Equiv.List
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.SpaceExtension
+public import Mettapedia.GSLT.Dedukti.LanguageDefSteps
+public import Mathlib.Logic.Equiv.List
 
 /-!
 # The matching evaluator: rules as equations stored in a space
@@ -32,6 +34,9 @@ against the equations stored in a space.  With a space that is a term
   a right side that mentions another variable is not hosted
   (`freeInstances_not_hostedBy_matching`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

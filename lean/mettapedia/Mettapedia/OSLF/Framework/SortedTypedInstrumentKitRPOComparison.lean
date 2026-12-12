@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitCategory
-import Mettapedia.GSLT.Logic.RelativePushoutFunctor
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitCategory
+public import Mettapedia.GSLT.Logic.RelativePushoutFunctor
 
 /-!
 # Complete RPO and IPO comparison for supported typed kits
@@ -11,6 +13,8 @@ This earns RPO preservation and reflection, redex-RPO existence and context
 congruence of actual all-label IPO bisimilarity. Increasing a kit preserves
 the same complete minimality comparisons without ambient fullness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -43,7 +47,7 @@ private theorem candidate_eq_of_readouts {C : Type u₁} [Category.{v₁} C]
   cases eq_of_heq down
   rfl
 
-private theorem factors_supported {first second third : ContextCategory source Parallel}
+theorem factors_supported {first second third : ContextCategory source Parallel}
     (before : first ⟶ second) (after : second ⟶ third) (supported : ArrowSupported opened (before ≫ after)) :
     ArrowSupported opened before ∧ ArrowSupported opened after :=
   (arrow_supported_comp_iff opened before after).mp supported

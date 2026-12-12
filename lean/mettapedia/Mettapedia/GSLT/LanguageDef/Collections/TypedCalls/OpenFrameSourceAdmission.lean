@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameEffects
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CapturedUninterpretedRegions
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameEffects
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CapturedUninterpretedRegions
 
 /-!
 # Recursive source admission with open retained frames
@@ -14,6 +16,9 @@ Support is first-order syntactic support. A native closure, seal or opaque
 resource can retain additional dependency ports; a native adapter must expose
 those ports in its observation or exclude such values from this contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

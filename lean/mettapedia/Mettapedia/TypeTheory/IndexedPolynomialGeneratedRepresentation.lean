@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialRepresentation
-import Mettapedia.TypeTheory.IndexedPolynomialEquivalence
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialRepresentation
+public import Mettapedia.TypeTheory.IndexedPolynomialEquivalence
 
 /-!
 # Logical generation and structured inductive representations
@@ -14,6 +16,8 @@ The inverse equivalences are semantic and noncomputable. Executable decoding,
 universe bounds for a material-set model and judgmental computation remain
 separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

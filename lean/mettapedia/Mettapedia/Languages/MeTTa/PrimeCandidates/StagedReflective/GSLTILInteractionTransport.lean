@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.OperationalPathFibration
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILTypedOperationComposition
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFibration
+module
+
+public import Mettapedia.GSLT.Core.OperationalPathFibration
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILTypedOperationComposition
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFibration
 
 /-!
 # Proof-relevant interaction transport along typed GSLT-IL routes
@@ -18,6 +20,9 @@ representability.  Conversely, raw nondeterministic branches require no
 independence certificate.  A many-to-one translation may merge their visible
 targets while the pushed-forward occurrence histories remain distinct.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILInteractionTransport
 

@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Gluing
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Semantics
-import Mettapedia.GSLT.Scope.Interaction
-import Mettapedia.GSLT.Logic.ObserverPresheaf
-import Mettapedia.GSLT.Scope.Holonomy
-import Mettapedia.GSLT.Logic.PrivilegedView
-import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Gluing
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Semantics
+public import Mettapedia.GSLT.Scope.Interaction
+public import Mettapedia.GSLT.Logic.ObserverPresheaf
+public import Mettapedia.GSLT.Scope.Holonomy
+public import Mettapedia.GSLT.Logic.PrivilegedView
+public import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
 
 /-!
 # Semantic gluing over a shared binding signature
@@ -18,6 +20,9 @@ therefore retains these parameters even when that ancestor has no equations.
 This is the equation-presentation boundary. Signature-changing elaboration,
 rewrites and runtime realization have separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

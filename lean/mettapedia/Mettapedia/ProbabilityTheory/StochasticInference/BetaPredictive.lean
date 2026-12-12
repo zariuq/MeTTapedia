@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.CPTLearning
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.CPTLearning
 
 /-!
 # Exact predictive mass for repeated uses of a Bernoulli parameter
@@ -8,6 +10,8 @@ are retained when scoring the next occurrence of that same parameter. The
 mass here is for a particular ordered outcome sequence, with no binomial
 multiplicity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

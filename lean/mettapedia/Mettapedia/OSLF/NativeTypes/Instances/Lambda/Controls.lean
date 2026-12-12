@@ -1,4 +1,18 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Generated
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Generated
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Generated
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+public meta import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+public import Mettapedia.OSLF.Syntax.LambdaContextualRung
+public meta import Mettapedia.OSLF.Syntax.LambdaContextualRung
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Frontier
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Frontier
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Decode
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Decode
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

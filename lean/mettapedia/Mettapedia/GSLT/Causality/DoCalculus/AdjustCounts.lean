@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.DoCalculus.BackDoorCheck
-import Mettapedia.GSLT.Causality.DoCalculus.Identification
-import Mettapedia.GSLT.Causality.DoCalculus.QueryCounts
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.BackDoorCheck
+public import Mettapedia.GSLT.Causality.DoCalculus.Identification
+public import Mettapedia.GSLT.Causality.DoCalculus.QueryCounts
 
 /-!
 # Interventional counts read off the adjustment formula
@@ -11,6 +13,9 @@ table. `backDoorCounts` is the canonical state of the back-door ratio on the
 door table. Neither ratio is the observational conditional. Pooling an
 experimental observation revises only the interventional state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

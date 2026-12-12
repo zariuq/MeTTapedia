@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFunctorModelLaws
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelMaps
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFunctorModelLaws
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelMaps
 
 /-!
 # Models are the structure-preserving functors out of the classifier
@@ -10,6 +12,9 @@ model, compatibly with arrows: evaluating a firing tree at the valuation of a
 map into a value is the functor's value at the tree's arrow. So every
 structure-preserving functor is the classifying functor of its model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

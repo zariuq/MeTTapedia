@@ -1,4 +1,6 @@
-import Mettapedia.Machines.AdmissionRewriting.Normalizer
+module
+
+public import Mettapedia.Machines.AdmissionRewriting.Normalizer
 
 /-!
 # The meaning of the admission fragment, per dialect, and the soundness of each rule
@@ -54,6 +56,8 @@ dialect a step at any position keeps the trace, in every environment that respec
 facts.  The
 consequences for the normalizer, `N_sound` and `conv_sound`, follow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

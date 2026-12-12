@@ -1,5 +1,38 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairNameComparison
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionTyping
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairNameComparison
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionTyping
+
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairNameComparison
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairNameComparison
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionTyping
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionTyping
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Canonical channel matching in the funded scoped COMM interpreter
@@ -12,6 +45,7 @@ open received payload. Signature observations remain exact.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Synchronous.ActivePairCanonicalExecution
 
@@ -38,7 +72,7 @@ def fundedPairChannels (receiver sender body sent after signature tail : Pattern
 
 theorem fundedPairChannels_same (channel body sent after signature tail : Pattern) :
     fundedPairChannels channel channel body sent after signature tail =
-      ActivePair.fundedPair channel body sent after signature tail := rfl
+      ActivePair.fundedPair channel body sent after signature tail := by rfl
 
 private theorem left_shape : rule.left = fundedPairChannels
     (.fvar (costSourceSchemaName "n")) (.fvar (costSourceSchemaName "n"))
@@ -358,7 +392,7 @@ theorem different_channel_blocks :
         FiniteWhole.unitSignature FiniteWhole.retainedTail) = [] := by
   decide +kernel
 
-private def closedSourceWithStack (stack : Pattern) : Pattern :=
+def closedSourceWithStack (stack : Pattern) : Pattern :=
   .apply costContactConstructorName
     [.apply costSignedConstructorName
       [.collection .hashBag
@@ -397,3 +431,5 @@ theorem rejected_sources_typed :
     checkHasType_sound (by decide +kernel)⟩
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Synchronous.ActivePairCanonicalExecution
+
+end

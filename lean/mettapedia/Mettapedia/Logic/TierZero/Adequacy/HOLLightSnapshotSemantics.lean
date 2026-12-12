@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotExecution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotExecution
 
 /-!
 # Independent source judgments extracted from actual snapshot-selected premises
@@ -8,6 +10,9 @@ supply its cited theorem authority, in the protected judgment location. The
 one original command then licenses the successor context and every exact
 published theorem. No source derivability test runs inside activation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

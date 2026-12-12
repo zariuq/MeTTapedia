@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.Seal.Capability
-import Mettapedia.Languages.MeTTa.Seal.Observation
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.MeTTa.Seal.Capability
+public import Mettapedia.Languages.MeTTa.Seal.Observation
+public import Mathlib.Data.List.Forall2
+
+@[expose] public section
 
 /-!
 # Identity-bearing native seals over the existing capability calculus
@@ -1005,3 +1009,5 @@ theorem newSealFor_wellFormed {c next : Config D} {issuer recipient sealer unsea
         exact (program_original ran).wellFormed initial
 
 end Mettapedia.Languages.MeTTa.Seal.NativeContract
+
+end

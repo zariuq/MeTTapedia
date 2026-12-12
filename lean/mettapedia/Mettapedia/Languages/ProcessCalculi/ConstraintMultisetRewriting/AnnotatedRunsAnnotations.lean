@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsRounds
-import Mettapedia.GSLT.Causality.TraceCostValuation
-import Mettapedia.GSLT.Core.SpendLiftInterchange
-import Mettapedia.Algebra.WorkSpan
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsRounds
+public import Mettapedia.GSLT.Causality.TraceCostValuation
+public import Mettapedia.GSLT.Core.SpendLiftInterchange
+public import Mettapedia.Algebra.WorkSpan
 
 /-!
 # Annotations of runs: functors out of the run category, and how they weave
@@ -48,6 +50,8 @@ the other's accumulator.
 * **Not at all:** the ordered word of firings (`Controls.history_not_traced`) and a cost that
   reads the space it fires in (`Controls.space_cost_not_traced`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

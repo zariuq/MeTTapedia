@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixIsolation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFrameAsks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixIsolation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFrameAsks
 
 /-!
 # Actual solver-backed publication preserves an isolated prefix
@@ -10,6 +12,8 @@ Its reusable output keeps the actual residual equations, while its value
 uses only the copied prefix declarations. Prefix instances and original-cut
 guard asks are preserved without a solver-completion assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

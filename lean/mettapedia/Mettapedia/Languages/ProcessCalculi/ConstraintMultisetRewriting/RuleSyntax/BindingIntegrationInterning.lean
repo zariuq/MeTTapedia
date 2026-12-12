@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationSyntax
-import Mettapedia.Machines.ResourceWeakInterning
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationSyntax
+public import Mettapedia.Machines.ResourceWeakInterning
 
 /-! # Live interning of binding trees and capture-avoiding application
 A handle denotes structural content in its heap. Binding fields retain their
@@ -7,6 +9,9 @@ declared depths. The caller supplies live inputs and fresh storage on a miss.
 No address law crosses heaps or reclamation. This is a specification at the
 content boundary, not a proof of an in-place native DAG traversal.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegration.Interning
 open Mettapedia.Machines.ResourceWeakInterning
@@ -14,10 +19,11 @@ open Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.Binding
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private abbrev Tree := Presentation.Payloads.Term
-private abbrev Bank := Mettapedia.Machines.ResourceWeakInterning.State Nat Nat Tree
+protected abbrev Tree := Presentation.Payloads.Term
+protected abbrev Bank := Mettapedia.Machines.ResourceWeakInterning.State Nat Nat Interning.Tree
+open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegration.Interning (Bank)
 
-private instance treeEq : DecidableEq Tree := fun a b =>
+protected instance treeEq : DecidableEq Interning.Tree := fun a b =>
   decidable_of_iff (Presentation.Payloads.termPattern a = Presentation.Payloads.termPattern b)
     ⟨fun h => Option.some.inj (by
       simpa only [Presentation.Payloads.readTerm_pattern] using congrArg Presentation.Payloads.readTerm h),
@@ -32,7 +38,7 @@ def applyHandles (bank : Bank) (owner fresh arity : Nat) (args : List Nat) (body
   return intern bank owner result 1 fresh
 
 theorem decoded_graft (bank : Bank) (owner fresh arity body : Nat) (args : List Nat)
-    (bt : Tree) (atrees : List Tree) (bodyLive : readContent bank.heap body = some bt)
+    (bt : Interning.Tree) (atrees : List Interning.Tree) (bodyLive : readContent bank.heap body = some bt)
     (argLive : args.mapM (readContent bank.heap) = some atrees) (valid : CacheValid bank.heap bank.cache)
     (room : fresh ∉ bank.heap.allocated) :
     (applyHandles bank owner fresh arity args body).bind (fun r => readContent r.2.heap r.1) =
@@ -57,7 +63,7 @@ theorem intrinsic_readback {S : Signature} [DecidableEq S.Srt]
   (decoded_graft bank owner fresh _ _ _ _ _ bodyLive argLive valid room).trans (Syntax.intrinsic_graft code term args)
 
 theorem no_handle_on_refusal (bank : Bank) (owner fresh arity body : Nat) (args : List Nat)
-    (bt : Tree) (atrees : List Tree) (bodyLive : readContent bank.heap body = some bt)
+    (bt : Interning.Tree) (atrees : List Interning.Tree) (bodyLive : readContent bank.heap body = some bt)
     (argLive : args.mapM (readContent bank.heap) = some atrees)
     (refused : SignatureIndexedABT.ScopedApplication.graft arity atrees bt = none) :
     applyHandles bank owner fresh arity args body = none := by simp [applyHandles,bodyLive,argLive,refused]
@@ -94,12 +100,16 @@ theorem live_address_iff_alpha (bank : Bank) (owner fresh addr : Nat) (x y : Pat
 #print axioms live_address_iff_alpha
 
 namespace Controls
-private def emptyBank : Bank := Mettapedia.Machines.ResourceWeakInterning.Controls.empty
-private def openBody : Tree := .node (.symbol 0) (.cons 1 (.idx 1) .nil)
-private def shifted : Tree := .node (.symbol 0) (.cons 1 (.idx 3) .nil)
-private def ready : Bank :=
+protected def emptyBank : Bank := Mettapedia.Machines.ResourceWeakInterning.Controls.empty
+open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegration.Interning.Controls (emptyBank)
+protected def openBody : Interning.Tree := .node (.symbol 0) (.cons 1 (.idx 1) .nil)
+open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegration.Interning.Controls (openBody)
+protected def shifted : Interning.Tree := .node (.symbol 0) (.cons 1 (.idx 3) .nil)
+open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegration.Interning.Controls (shifted)
+protected def ready : Bank :=
   let first := intern emptyBank 0 openBody 1 4
   (intern first.2 0 (.idx 2) 1 5).2
+open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegration.Interning.Controls (ready)
 
 /-- Inserting an open argument under one binder shifts its index, not its
 head. An unavailable argument or the wrong arity cannot return any handle. -/
@@ -107,13 +117,33 @@ theorem open_application :
     ((applyHandles ready 1 6 1 [5] 4).bind (fun r => readContent r.2.heap r.1)) = some shifted ∧
       (applyHandles ready 1 6 1 [99] 4).isNone ∧ (applyHandles ready 1 6 2 [5] 4).isNone := by decide +kernel
 
-private def bound (name : String) : Pattern := .lambda (some name) (.bvar 0)
-private def outer : Pattern := .lambda (some "unused") (.bvar 1)
+protected def bound (name : String) : Pattern := .lambda (some name) (.bvar 0)
+open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegration.Interning.Controls (bound)
+protected def outer : Pattern := .lambda (some "unused") (.bvar 1)
+open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegration.Interning.Controls (outer)
 
 theorem alpha_shares_but_scope_separates :
     let first := intern emptyBank 0 (Presentation.Binding.lowerPattern (bound "x")) 1 4
     (intern first.2 1 (Presentation.Binding.lowerPattern (bound "y")) 1 5).1 = first.1 ∧
-      (intern first.2 1 (Presentation.Binding.lowerPattern outer) 1 5).1 ≠ first.1 := by decide +kernel
+      (intern first.2 1 (Presentation.Binding.lowerPattern outer) 1 5).1 ≠ first.1 := by
+  dsimp only
+  have hEntry : find (Presentation.Binding.lowerPattern (bound "x"))
+      (intern emptyBank 0 (Presentation.Binding.lowerPattern (bound "x")) 1 4).2.cache =
+      some (intern emptyBank 0 (Presentation.Binding.lowerPattern (bound "x")) 1 4).1 :=
+    find_after_intern emptyBank 0 _ 1 4
+  have hValid : CacheValid
+      (intern emptyBank 0 (Presentation.Binding.lowerPattern (bound "x")) 1 4).2.heap
+      (intern emptyBank 0 (Presentation.Binding.lowerPattern (bound "x")) 1 4).2.cache :=
+    (intern_correct emptyBank 0 _ 1 4 Mettapedia.Machines.ResourceWeakInterning.Controls.empty_cache_valid
+      (by simp [emptyBank, Mettapedia.Machines.ResourceWeakInterning.Controls.empty,
+        Mettapedia.Machines.ResourceWeakInterning.Controls.emptyHeap])).2.2
+  have hRoom : (5 : Nat) ∉ (intern emptyBank 0 (Presentation.Binding.lowerPattern (bound "x")) 1 4).2.heap.allocated := by
+    simp [intern, find, emptyBank, Mettapedia.Machines.ResourceWeakInterning.Controls.empty,
+      Mettapedia.Machines.ResourceWeakInterning.Controls.emptyHeap, putLeaf]
+  refine ⟨(live_address_iff_alpha _ 1 5 _ (bound "x") (bound "y") hEntry hValid hRoom).mpr rfl, ?_⟩
+  intro hSame
+  have hAlpha := (live_address_iff_alpha _ 1 5 _ (bound "x") outer hEntry hValid hRoom).mp hSame
+  simp [Pattern.AlphaEquiv, bound, outer, Pattern.eraseBinderMetadata] at hAlpha
 end Controls
 #print axioms Controls.open_application
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegration.Interning

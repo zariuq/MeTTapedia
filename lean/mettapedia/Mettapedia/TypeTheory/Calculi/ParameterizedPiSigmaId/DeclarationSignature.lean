@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
 
 /-!
 # Declaration-aware presentations
@@ -13,6 +16,8 @@ every old entry and every old root computation, so typing derivations transport
 by theorem.  Conversely, the empty signature recovers the underlying rules.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 namespace Declaration
 
@@ -20,7 +25,7 @@ namespace Declaration
 structure Entry (Head : Type) where
   type : Tm Head 0
   value? : Option (Tm Head 0) := none
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.Declaration.Entry
 
 /-- A raw global signature.  Its root computation must already carry the
 renaming and substitution closure needed by conversion under binders. -/

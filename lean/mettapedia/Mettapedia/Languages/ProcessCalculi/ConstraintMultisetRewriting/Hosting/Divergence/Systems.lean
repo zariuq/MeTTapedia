@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalNormalization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
+module
+
+public import Mettapedia.GSLT.Core.OperationalNormalization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
 
 /-!
 # The hosting as an operational correspondence, and divergence reflected
@@ -41,6 +43,9 @@ the translated program from the start gives an infinite run of the source from t
 translation adds no divergence. It is `infinite_reflected`, for any readback in which no step of the
 target is silent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

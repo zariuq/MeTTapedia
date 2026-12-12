@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.OracleTraces
-import Mettapedia.GSLT.Dynamics.ResumptionAlgebra
+module
+
+public import Mettapedia.GSLT.LanguageDef.OracleTraces
+public import Mettapedia.GSLT.Dynamics.ResumptionAlgebra
 
 /-!
 # Free programs over an admitted oracle interface
@@ -9,6 +11,8 @@ the reply drives the remaining computation. The program is the existing
 polynomial W-tree. A recursive control machine instead supplies one
 observable return/request layer on demand. Both use the same receipt check.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.OraclePrograms

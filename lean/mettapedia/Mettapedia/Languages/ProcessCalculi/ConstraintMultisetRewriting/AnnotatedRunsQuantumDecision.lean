@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantum
 
 /-!
 # The disjunction effect in the Prisoner's Dilemma: total probability and two unrecorded histories
@@ -43,6 +45,9 @@ other player had defected, 84% when told that the other had cooperated, and 63% 
   model above is not orthogonal: its cross terms sum to `-1500` (`model_not_orthogonal`), and its
   readout is normalized after interference, as the candidate step's Born readout is.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

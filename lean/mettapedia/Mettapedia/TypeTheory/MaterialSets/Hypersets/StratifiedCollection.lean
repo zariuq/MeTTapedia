@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLiftCoherence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLiftCoherence
 
 /-!
 # Constructed relational collection at explicit universe bounds
@@ -16,6 +18,8 @@ of a fixed-level collection schema. The unrestricted true relation illustrates
 the distinction: its all-witness collection is the complete smaller carrier,
 which cannot be a lifted smaller set.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mathlib.CategoryTheory.Discrete.Basic
-import Mathlib.CategoryTheory.Functor.Const
-import Mathlib.CategoryTheory.Types.Basic
-import Mettapedia.Computability.ComputationalTrinity
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.GSLT.Dynamics.EvidenceIndexedBranchingRealization
+module
+
+public import Mathlib.CategoryTheory.Discrete.Basic
+public import Mathlib.CategoryTheory.Functor.Const
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mettapedia.Computability.ComputationalTrinity
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.GSLT.Dynamics.EvidenceIndexedBranchingRealization
 
 /-!
 # Dependent evidence as a computational-trinity comparison
@@ -25,6 +27,9 @@ This theorem does not prescribe which face is a language, proof calculus, or
 space semantics.  It identifies the exact information boundary for any such
 interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -220,7 +225,7 @@ theorem comparison_loses_congr_fibreEquiv
 
 /-! ## Information loss in the comparison -/
 
-private def here : Contextᵒᵖ :=
+def here : Contextᵒᵖ :=
   _root_.Opposite.op
     (_root_.CategoryTheory.Discrete.mk PUnit.unit)
 

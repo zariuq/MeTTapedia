@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceDisplayedSubstitution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceFamilyRealization
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceDisplayedSubstitution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceFamilyRealization
 
 /-!
 # Native beta retains the actual trace section through substitution
@@ -13,6 +15,9 @@ This theorem concerns supplied body and argument meanings. It does not claim
 uniqueness of every possible denotation of unannotated syntax, soundness of
 arbitrary conversion, or implementation correspondence.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

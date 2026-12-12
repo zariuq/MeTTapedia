@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedEquationPresentation
-import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedEquationPresentation
+public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationFamily
 
 /-!
 # Generated rho source equations and collection laws in one binding model
@@ -15,6 +17,9 @@ transformer, does not interpret purse affordability or R1, and does not identify
 ordinary clone substitution with quote-sealing receiver substitution. No
 signature unit/product equations are added.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaUnification
-import Std.Data.HashMap
-import Std.Data.HashSet
-import Std.Data.String.ToNat
-import Std.Data.TreeMap.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaUnification
+public import Std.Data.HashMap
+public import Std.Data.HashSet
+public import Std.Data.String.ToNat
+public import Std.Data.TreeMap.Basic
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

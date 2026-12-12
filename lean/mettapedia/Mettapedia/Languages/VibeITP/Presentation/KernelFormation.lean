@@ -1,6 +1,38 @@
-import Mettapedia.Languages.VibeITP.Presentation.AdmissionCorrespondence
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.AdmissionCorrespondence
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+
+import all Mettapedia.Languages.VibeITP.Presentation.AdmissionCorrespondence
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.SemanticEvidence
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Native Vibe proof identity and the checked computational entry
@@ -124,3 +156,5 @@ theorem checked_entry_derivable (declarations : List Declaration) (claim : Spec.
     exact ⟨proof, (checked_entry declarations proof claim).mpr ⟨after, run, checked⟩⟩
 
 end Mettapedia.Languages.VibeITP.Presentation.KernelFormation
+
+end

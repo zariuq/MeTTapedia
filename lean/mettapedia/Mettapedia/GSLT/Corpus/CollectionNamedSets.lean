@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 
 /-!
 # A rule over sets of nodes written as set literals: the certified view of `CollectionNamedSets.module`
@@ -10,6 +12,9 @@ the elaborated value (`namedSets_loaded`), with the relation signatures elaborat
 (`namedSetsSignatures`, `namedSets_signatures`); its binders carry no display names, so it is its own canonical
 presentation (`namedSets_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

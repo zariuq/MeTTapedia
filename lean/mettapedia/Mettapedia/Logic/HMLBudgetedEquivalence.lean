@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HMLFundedObservationCodes
+module
+
+public import Mettapedia.Logic.HMLFundedObservationCodes
 
 /-!
 # The observational ceiling of affordable modal tests
@@ -13,6 +15,8 @@ Across all budgets even the public answers recover the exact eager work
 price. Consequently ordinary modal agreement suffices for paid agreement
 only when the occurrence-sensitive work accounts also agree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologScanPrefix
-import Mettapedia.Logic.Prolog.ReaderTermSentence
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologScanPrefix
+public import Mettapedia.Logic.Prolog.ReaderTermSentence
 
 /-! Segmentation of printed sentences. A printed text is a stream of
 sentences, each its lexemes, a full stop and a newline. Whenever the text is
@@ -8,13 +10,15 @@ the pieces are the printed sentences, up to the newline between them
 (`segments`). The reader invariant `readOneWith_sentence` and the cut-scanning
 lemmas decide where each piece can end. -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologTermReadback
 
 open Mettapedia.Logic.Prolog
 open Mettapedia.Logic.Prolog.ReaderLexer
-open private scanAux fullStopFollows from Mettapedia.Logic.Prolog.ReaderLexer
+open Mettapedia.Logic.Prolog.ReaderLexer (scanAux fullStopFollows)
 open Printed
 
 /-! ## Cutting a lexeme stream -/

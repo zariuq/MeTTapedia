@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetValues
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetValues
 
 /-!
 # Typed scalar initializer normalization
@@ -8,6 +10,8 @@ retain a generic typed-zero initializer. The rewrite below changes only that
 pure initializer and preserves every result in both directions. Pointer,
 array and record zeros retain their respective types and constructors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

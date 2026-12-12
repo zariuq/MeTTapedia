@@ -1,6 +1,21 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftSize
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftSubstitution
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowersControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftSize
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftSubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowersControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftSize
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftSubstitution
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowersControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite and cyclic controls for the actual contextual model lift
@@ -139,10 +154,9 @@ theorem new_upper_value_at_every_stage (stage : ℕ) :
 
 /-- The native comparison decodes the actual acquired child value. -/
 noncomputable def acquiredMemberCode (threshold : ℕ) : lowerNative.obj
-    ⟨raisedWorld (threshold+1), (lowerThreshold threshold).val (raisedWorld (threshold+1))⟩ :=
+    { obj := raisedWorld (threshold+1), val := (lowerThreshold threshold).val (raisedWorld (threshold+1)) } :=
   (HostChoiceContextualHypersetModel.memberDecoder
-    ⟨world (threshold+1), (HostChoiceContextualSetPowersControls.Infinite.thresholdSet threshold).val
-      (world (threshold+1))⟩).symm
+    { obj := world (threshold+1), val := (HostChoiceContextualSetPowersControls.Infinite.thresholdSet threshold).val (world (threshold+1)) }).symm
     ⟨emptySet.val (world (threshold+1)),
       (HostChoiceContextualSetPowersControls.Infinite.threshold_future threshold
         _ _ (𝟙 _) _).mpr ⟨Nat.le_refl _, rfl⟩⟩
@@ -150,12 +164,12 @@ noncomputable def acquiredMemberCode (threshold : ℕ) : lowerNative.obj
 theorem acquiredMemberCode_value (threshold : ℕ) :
     (HostChoiceContextualHypersetModel.memberDecoder
       (upperContext.obj
-        ⟨raisedWorld (threshold+1), (lowerThreshold threshold).val (raisedWorld (threshold+1))⟩)
+        { obj := raisedWorld (threshold+1), val := (lowerThreshold threshold).val (raisedWorld (threshold+1)) })
       (codeEquiv _ (acquiredMemberCode threshold))).val =
         embedding.app (raisedWorld (threshold+1)) (emptySet.val (world (threshold+1))) := by
   have value := code_value (D := Stagesᵒᵖ)
     (show (source (D := Stagesᵒᵖ)).Elements from
-      ⟨raisedWorld (threshold+1), (lowerThreshold threshold).val (raisedWorld (threshold+1))⟩)
+      { obj := raisedWorld (threshold+1), val := (lowerThreshold threshold).val (raisedWorld (threshold+1)) })
     (acquiredMemberCode threshold)
   exact value.symm.trans (congrArg (embedding.app (raisedWorld (threshold+1)))
     (congrArg Subtype.val ((HostChoiceContextualHypersetModel.memberDecoder _).apply_symm_apply _)))
@@ -188,7 +202,7 @@ theorem collapseTags_noninjective (point : site) :
   exact Bool.false_ne_true (congrArg Prod.fst same)
 
 theorem original_parameters_remain_distinct (point : site) (parent : source.obj point) :
-    (⟨point, (false, parent)⟩ : taggedParameters.Elements) ≠ ⟨point, (true, parent)⟩ := by
+    ({ obj := point, val := (false, parent) } : taggedParameters.Elements) ≠ { obj := point, val := (true, parent) } := by
   intro same
   exact Bool.false_ne_true (congrArg (fun parameter : taggedParameters.Elements => parameter.2.1) same)
 
@@ -206,3 +220,5 @@ theorem noninjective_parameter_section_square (term : (lowerUnder taggedParent).
 end Infinite
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftControls
+
+end

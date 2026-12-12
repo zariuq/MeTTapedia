@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Unifying
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Unifying
 
 /-!
 # The ground sub-profile: unification against ground values is matching
@@ -26,6 +28,8 @@ the same substitution, as long as every value bound so far is ground
 Where a value has a variable the two part: the head `(z 0)` has no match against
 the argument `$u` and has the unifier `$u = 0` (`open_argument_separates`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedBodyExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedBodyExecution
 
 /-!
 # Ordinary held-body lowering fuses quotation into the actual return unifier
@@ -13,6 +15,9 @@ classifier below exposes exactly where it differs from plain source holding;
 the ordinary fusion refuses that case. It does not add the escape to PeTTa's
 source language or establish native C storage and installation correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

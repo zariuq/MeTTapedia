@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.ProofJudgment
-import Mettapedia.Languages.Megalodon.ProofCompilation
-import Mettapedia.Languages.Megalodon.RetainedDefinitionControls
+module
+
+public import Mettapedia.Languages.Megalodon.ProofJudgment
+public import Mettapedia.Languages.Megalodon.ProofCompilation
+public import Mettapedia.Languages.Megalodon.RetainedDefinitionControls
+
+@[expose] public section
 
 /-!
 # Definition-unfolding boundary of retained proof compilation
@@ -98,3 +102,5 @@ theorem checked_source_reflexivity :
 #print axioms compiled_cyclic_rejected
 
 end Mettapedia.Languages.Megalodon.ProofCompilationDefinitionBoundary
+
+end

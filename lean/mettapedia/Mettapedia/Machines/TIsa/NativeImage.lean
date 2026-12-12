@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.RelativeBranch
-import Init.Data.RArray
+module
+
+public import Mettapedia.Machines.TIsa.RelativeBranch
+public import Init.Data.RArray
 
 /-!
 # Native byte-image layout and relative-branch checking
@@ -9,6 +11,8 @@ establish wrapper identity, contiguous recorded spans and exact branch fields.
 Instruction semantics, instruction-boundary decoding and the absence of stack
 accesses in ordinary body instructions remain separate refinement obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

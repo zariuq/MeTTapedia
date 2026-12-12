@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Rank-independent dense tensor values
@@ -13,6 +15,8 @@ overflow, allocation, mutable aliases, devices, foreign ownership and numerical
 kernel refinement are separate implementation obligations. Elementwise lifting
 does not define matrix multiplication or an arbitrary coefficient algebra.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

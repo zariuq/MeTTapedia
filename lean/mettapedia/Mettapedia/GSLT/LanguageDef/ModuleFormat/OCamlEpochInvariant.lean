@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochClauseAuthorization
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochClauseAuthorization
 
 /-! One failure-cache extension retains both independent obligations:
 actual plan admission and the source meaning of every cached failure row.
 Earlier rows remain at their original positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

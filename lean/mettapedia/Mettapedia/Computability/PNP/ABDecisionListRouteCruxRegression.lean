@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ABDecisionListRouteCrux
+module
+
+public import Mettapedia.Computability.PNP.ABDecisionListRouteCrux
 
 /-!
 # Regression checks for the `(a,b)` decision-list route crux
 
 These wrappers keep the route-facing contradiction surface small and reusable.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ABDecisionListRouteCruxRegression
 

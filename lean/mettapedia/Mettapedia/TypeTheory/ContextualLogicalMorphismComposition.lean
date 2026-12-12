@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualStrictMorphismComposition
-import Mettapedia.TypeTheory.ContextualLogicalMorphism
+module
+
+public import Mettapedia.TypeTheory.ContextualStrictMorphismComposition
+public import Mettapedia.TypeTheory.ContextualLogicalMorphism
 
 /-!
 # Identity and composition of local logical preservation
@@ -8,6 +10,9 @@ The intermediate binder family and every supplied section are transported
 along the first actual comprehension equality. The second local constructor
 law then acts on those values. No compatibility with whole syntax is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

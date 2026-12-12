@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.NativeImage
-import Mettapedia.Machines.TIsa.SourceSyntaxCodec
+module
+
+public import Mettapedia.Machines.TIsa.NativeImage
+public import Mettapedia.Machines.TIsa.SourceSyntaxCodec
 
 /-!
 # Pure coherence checks for actual t-ISA captures
@@ -9,6 +11,9 @@ metadata. Recorded span paths resolve to the expected source constructors;
 wrapper bytes and contiguous extents are checked against the actual image.
 These checks do not establish instruction decoding or native refinement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -115,7 +120,7 @@ def Program.view (program : Program) : NativeImage.View :=
       if Nat.ble value 255 then some (BitVec.ofNat 8 value) else none
     else none⟩
 
-private def Program.imageCheckWith (program : Program) (view : NativeImage.View)
+def Program.imageCheckWith (program : Program) (view : NativeImage.View)
     (prologue epilogue : List NativeImage.Byte) (sourceCheck : Span → Stmt → Bool) : Bool :=
   prologue.length + epilogue.length ≤ program.size &&
     view.size == program.size &&

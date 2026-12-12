@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDispatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDispatch
 
 /-! # Rules are read from a chosen occurrence and part, at the step
 The code source is an ordinary metagraph store. It may be another space
@@ -6,6 +8,9 @@ or the very space being rewritten. The catalogue is supplied explicitly:
 an inert rule-shaped atom is never executed by loading it. The address
 is part of a labelled step; forgetting it below preserves possible data
 successors, not the number of proofs, grants, or selected occurrences. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveRuleDispatch
 open Publication RulePositions RuleDomains RuleData
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

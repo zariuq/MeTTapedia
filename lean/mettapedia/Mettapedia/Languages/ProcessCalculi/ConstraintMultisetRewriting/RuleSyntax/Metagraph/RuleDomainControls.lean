@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundDomain
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundDomain
 
 /-! # A real Transform rule selecting parts and a different root
 The two equal children occupy different ports. Count and collect see both,
 and one firing can replace them differently while reading another occurrence.
 There is no intermediate visible update. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains.Controls
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open Interface RulePositions Publication
@@ -27,9 +32,9 @@ def clause : Clause Unit := {core := change, outputs := places}
 def declared : Rules Unit := {clauses := {clause}}
 def prog : Program T := rulesOf declared
 def f : Firing (Slot Nat) E prog () :=
-  ⟨change,⟨clause,rfl,[],rfl⟩,PUnit.unit,(),⟨[left,right],[mark],[.output (0,[0]),.output (0,[1])]⟩,[{left,right}]⟩
+  ⟨change,⟨⟨(clause,[]),rfl⟩,rfl⟩,PUnit.unit,(),⟨[left,right],[mark],[.output (0,[0]),.output (0,[1])]⟩,[{left,right}]⟩
 
-private abbrev v := expose anywhere start
+abbrev v := expose anywhere start
 
 private theorem domain : v.present = {Slot.site (0,[]),left,right,mark} := by
   decide +kernel

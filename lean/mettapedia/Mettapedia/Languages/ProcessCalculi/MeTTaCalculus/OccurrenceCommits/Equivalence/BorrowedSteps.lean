@@ -1,8 +1,11 @@
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.UnionInter
-import Mathlib.Data.Multiset.Filter
-import Mathlib.Tactic
-import Mettapedia.GSLT.Logic.BagRelativePushout
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.UnionInter
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.Logic.BagRelativePushout
 
 /-!
 # The borrowed-context transition system of commits over bags
@@ -64,6 +67,8 @@ token, unconditionally; a step guarded by the absence of the lock borrows nothin
 lock's region; beside a lock it does not fire, and it fires once the lock is gone, which is the
 environment's own step (`Controls.absence_label`, `Controls.absence_blocked_by_lock`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -418,7 +423,8 @@ inductive Atom where
   | tok
   | lock
   | out
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.Controls.Atom
 
 open Atom
 

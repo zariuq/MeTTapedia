@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostFunctor
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostFunctor
 
 /-!
 # The declaration-derived whole-redex Cost interaction
@@ -13,6 +15,9 @@ This module first constructs the exact schema data.  Validation, sorting, and
 closure back into wrappable theories are proved in the subsequent
 layer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MM0.ArtifactBundle
+module
+
+public import Mettapedia.Languages.MM0.ArtifactBundle
+
+@[expose] public section
 
 open Mettapedia.Languages.MM0.ArtifactBundle in
 def main (args : List String) : IO UInt32 := do

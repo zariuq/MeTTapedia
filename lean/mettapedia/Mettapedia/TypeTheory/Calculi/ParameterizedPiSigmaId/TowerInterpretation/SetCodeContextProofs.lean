@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeTypingProofs
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeTypingProofs
 
 /-!
 # Source contexts and retained variable receipts
@@ -8,6 +10,9 @@ context exposes its earlier guard and the newest variable's membership.
 Variable lookup follows the original context recursively and retains the
 corresponding membership receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

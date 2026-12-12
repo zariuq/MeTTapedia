@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedCallPaths
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedMatchFailure
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedCallPaths
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedMatchFailure
 
 /-! Source-authorized cached failures complete the actual closure and let
 paths to Match_failure. The failed source body is never entered, and a
 source fault is independent of the target's administrative path length.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

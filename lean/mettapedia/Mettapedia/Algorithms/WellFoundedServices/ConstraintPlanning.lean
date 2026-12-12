@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.WellFoundedServices.MeasuredLoop
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Algorithms.WellFoundedServices.MeasuredLoop
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Finite constraint planning by backtracking
@@ -23,6 +25,8 @@ accessibility route, and `solveAcc_eq` says the two agree for every inert
 recursor. Two strategies are provided: the first pending variable, and the
 variable with the fewest values that survive the constraints (`fewestValues`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

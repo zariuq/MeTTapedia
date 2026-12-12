@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeCertificates
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeCertificates
 
 /-!
 # Independent cube formation witnesses in the common native grammar
@@ -8,6 +10,9 @@ to ordinary native terms and complete native evidence trees. No predicate
 oracle interprets kinding, and no new checker substitutes for native rules.
 Operational injections have their separate source-preserving declaration join.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

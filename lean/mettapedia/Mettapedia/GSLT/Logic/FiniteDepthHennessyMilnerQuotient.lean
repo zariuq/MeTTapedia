@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.FiniteDepthHennessyMilnerControls
+module
+
+public import Mettapedia.GSLT.Logic.FiniteDepthHennessyMilnerControls
 
 /-!
 # Finite observation classes and exact predicate descent
@@ -12,6 +14,8 @@ equivalence. The descended predicate is unique. This does not supply
 dependent receipt erasure: the controls identify different original states
 while rejecting a readout that recovers their original identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

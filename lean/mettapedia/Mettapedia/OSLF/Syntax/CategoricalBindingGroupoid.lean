@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingTheorem
-import Mathlib.CategoryTheory.Core
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTheorem
+public import Mathlib.CategoryTheory.Core
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # The groupoid of models is the groupoid of structure-preserving functors
@@ -20,6 +22,8 @@ the reconstruction of every structure-preserving functor from its own model,
 the groupoid of models is equivalent to the groupoid of structure-preserving
 functors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

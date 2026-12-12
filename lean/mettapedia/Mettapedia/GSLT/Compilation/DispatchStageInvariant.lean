@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.DispatchStageAdmission
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchStageAdmission
 
 /-! # The worlds carried by reachable dispatch states
 
@@ -6,6 +8,9 @@ Every active service and store is an object built from the original guest's
 constructors. This invariant excludes injected dispatch controls even when
 the guest has infinitely many well-formed stores.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchStageMachine
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

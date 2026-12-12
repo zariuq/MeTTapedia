@@ -1,15 +1,34 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEHostPresentation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEApplicationPresentation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnPresentation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotPresentation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotOffers
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEHostPresentation
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEHostPresentation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEApplicationPresentation
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEApplicationPresentation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnPresentation
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnPresentation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotPresentation
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotPresentation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotOffers
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotOffers
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+public meta import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Languages.MeTTa.HE.ContextualData
+public meta import Mettapedia.Languages.MeTTa.HE.ContextualData
+public import Mettapedia.Languages.MeTTa.HE.FramePresentation
+public meta import Mettapedia.Languages.MeTTa.HE.FramePresentation
 
 /-! Keeping a binding theory is not keeping its physical presentation.
 The two restored activations use different records. Both runs retain the
 same reads, exact continuation order and reached definition space. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,7 +58,7 @@ example : canonical argumentAliasFrame = canonical representedAliasFrame := cano
 #guard frameData argumentAliasFrame != frameData representedAliasFrame
 #guard frameData (canonical argumentAliasFrame) == frameData (canonical representedAliasFrame)
 
-private def inertName : Frame :=
+def inertName : Frame :=
   ⟨⟨[], [("reserved", "reserved")]⟩, [], ReadoutCertificate.of_normal_theory Frame.empty.certified.normal
     (fun valuation => by simp [TypeSubstSatisfied, TypeBindingSatisfied, Entry.Value.eraseEnvironment])⟩
 
@@ -52,17 +71,17 @@ theorem canonical_ne_when_support_differs : canonical Frame.empty ≠ canonical 
   have reserved := (canonical_eq_iff.mp equal).bindings.support "reserved"
   simp [Frame.empty, Bindings.empty, inertName, specBindingVars] at reserved
 
-private def advance (label : Bool) (world : Nat) := if label then world + 1 else world
+def advance (label : Bool) (world : Nat) := if label then world + 1 else world
 
-private def nativeEcho : HEFinitePorts.NativeList Bool Nat := fun label world _ _ operand frame =>
+def nativeEcho : HEFinitePorts.NativeList Bool Nat := fun label world _ _ operand frame =>
   let result := (frame.read .unmarked (Entry.Value.ofAtom operand), frame)
   [([result, result], advance label world)]
 
-private def groundedEcho : HEGroundedInvocationPort.GroundedList Bool Nat := fun label world _ _ frame value =>
+def groundedEcho : HEGroundedInvocationPort.GroundedList Bool Nat := fun label world _ _ frame value =>
   let result := (frame.read .unmarked value, Bindings.empty)
   [(.ok [result, result], advance label world), (.noReduce, world)]
 
-private def echoes (base : WorldServices Bool Nat) : WorldServices Bool Nat :=
+def echoes (base : WorldServices Bool Nat) : WorldServices Bool Nat :=
   HEFinitePorts.listService (HEGroundedInvocationPort.listService base groundedEcho) nativeEcho
 
 theorem echo_ports (base : WorldServices Bool Nat) : HEHostPresentation.Ports (echoes base) Eq where
@@ -87,7 +106,7 @@ theorem echo_ports (base : WorldServices Bool Nat) : HEHostPresentation.Ports (e
 #guard (nativeEcho true 7 (.symbol "host") (.symbol "get") (.var "x") argumentAliasFrame).map Prod.snd == [8]
 #guard (groundedEcho true 7 [] [] representedAliasFrame (.var "x")).map Prod.snd == [8, 7]
 
-private def inspectingService : HEFinitePorts.NativeList Bool Nat := fun _ world _ _ _ frame =>
+def inspectingService : HEFinitePorts.NativeList Bool Nat := fun _ world _ _ _ frame =>
   if frame.bindings.assignments.isEmpty then [] else [([], world + 1)]
 
 theorem inspecting_host_distinguishes_presentations (base : WorldServices Bool Nat) :

@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MachineConditionSyntax
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MachineConditionSyntax
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -6,8 +11,8 @@ namespace Mettapedia.Languages.MeTTa.PeTTa.MachineConditionSyntax.Controls
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private def pattern : Atom := .expression [.symbol "pm:state", .var "x", .var "x"]
-private def computation : Atom := .expression [.symbol "pm:chains-for", .var "f",
+def pattern : Atom := .expression [.symbol "pm:state", .var "x", .var "x"]
+def computation : Atom := .expression [.symbol "pm:chains-for", .var "f",
   .expression [.symbol "pm:items-length", .var "written"]]
 
 theorem nested_computation_is_kept :

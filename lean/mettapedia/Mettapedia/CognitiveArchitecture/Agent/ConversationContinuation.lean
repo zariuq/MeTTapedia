@@ -1,5 +1,8 @@
-import Mettapedia.CognitiveArchitecture.Agent.GoalCommitment
-import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.CognitiveArchitecture.Agent.GoalCommitment
+public import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
 
 /-!
 # Conversational requests across turns and interruptions
@@ -33,24 +36,29 @@ The theorems do not establish that checker, a natural-language decoder, the
 filesystem, an external tool, or a model's free-form answer correct.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation
 
 structure RequestKey where
   owner : Nat
   epoch : Nat
   serial : Nat
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.RequestKey
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.RequestKey
 
 structure Ticket where
   request : RequestKey
   serial : Nat
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.Ticket
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.Ticket
 
 structure Receipt where
   ticket : Ticket
   outcome : EffectReceiptProjection.Receipt
   payload : Nat
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.Receipt
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.Receipt
 
 /-- Reuse the receipt contract: returning alone is not domain success. -/
 def Receipt.successful (receipt : Receipt) : Bool :=
@@ -63,7 +71,8 @@ def Receipt.successful (receipt : Receipt) : Bool :=
 inductive DischargeEvidence where
   | result (receipt : Receipt)
   | operatorCancellation (input : Nat)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.DischargeEvidence
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.DischargeEvidence
 
 abbrev Status := GoalCommitment.Status DischargeEvidence
 
@@ -71,7 +80,8 @@ inductive Phase where
   | ready
   | awaitingBroker (ticket : Ticket)
   | awaitingObservation (receipt : Receipt)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.Phase
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.Phase
 
 structure State where
   commitments : RequestKey → Status
@@ -186,7 +196,8 @@ structure View where
   commitment : Status
   phase : Phase
   receipts : List Receipt
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.View
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.View
 
 /-- A selected obligation is read from the durable ledger, independently of
 how much historical evidence fits in the prompt. -/
@@ -351,17 +362,18 @@ inductive ControlEvent where
   | proposed (ticket : Ticket)
   | returned (receipt : Receipt)
   | observed (ticket : Ticket)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.ControlEvent
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.ConversationContinuation.ControlEvent
 
 def controlStep (state : State) : ControlEvent → State
-  | .accepted key => accept state key
-  | .acknowledged key => acknowledge state key
+  | .accepted a => accept state a
+  | .acknowledged a => acknowledge state a
   | .interrupted => interrupt state
   | .resumed => resume state
-  | .compacted budget => compact state (fun log => log.drop (log.length - budget))
-  | .proposed ticket => propose state ticket
-  | .returned receipt => brokerResult state receipt
-  | .observed ticket => observeResult state ticket
+  | .compacted a => compact state (fun log => log.drop (log.length - a))
+  | .proposed a => propose state a
+  | .returned a => brokerResult state a
+  | .observed a => observeResult state a
 
 def controlTrace : State → List ControlEvent → State
   | state, [] => state

@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.Parsing.DeclaredConstructorPrinterComposition
-import Mettapedia.GSLT.Parsing.GrammarArgumentLayout
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.GSLT.Parsing.DeclaredConstructorPrinterComposition
+public import Mettapedia.GSLT.Parsing.GrammarArgumentLayout
+public import Mathlib.Data.List.Forall2
 
 /-! An authored row's ordered base-sort layout composes successful child
 printing into successful row printing. No particular language punctuation or
 constructor numbering occurs in this theorem. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.UltrainfiniteTransport
+module
+
+public import Mettapedia.GSLT.Core.UltrainfiniteTransport
 
 /-!
 # Canaries for carried bisimulation transport
@@ -13,12 +15,14 @@ unrelated target state.  Forward step preservation still holds, but no
 `StepCover` exists.  Thus the lifting field is semantically load-bearing.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Ultrainfinite.TransportCanary
 
 open Mettapedia.GSLT
 open Mettapedia.GSLT.Ultrainfinite
 
-private def systemOf (Term : Type) (Step : Term → Term → Prop) : GSLT where
+def systemOf (Term : Type) (Step : Term → Term → Prop) : GSLT where
   Term := Term
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := Step
@@ -31,32 +35,32 @@ private def systemOf (Term : Type) (Step : Term → Term → Prop) : GSLT where
     subst target'
     exact step
 
-private inductive SourceState where
+inductive SourceState where
   | left
   | right
   | done
   deriving DecidableEq
 
-private inductive SourceTransition : SourceState → SourceState → Prop where
+inductive SourceTransition : SourceState → SourceState → Prop where
   | leftDone : SourceTransition .left .done
   | rightDone : SourceTransition .right .done
 
-private def sourceSystem : GSLT := systemOf SourceState SourceTransition
+def sourceSystem : GSLT := systemOf SourceState SourceTransition
 
-private inductive TargetState where
+inductive TargetState where
   | image (source : SourceState)
   | unrelated
   deriving DecidableEq
 
-private def embed : SourceState → TargetState := .image
+def embed : SourceState → TargetState := .image
 
-private inductive TargetTransition : TargetState → TargetState → Prop where
+inductive TargetTransition : TargetState → TargetState → Prop where
   | image {source target : SourceState} : SourceTransition source target →
       TargetTransition (.image source) (.image target)
 
-private def targetSystem : GSLT := systemOf TargetState TargetTransition
+def targetSystem : GSLT := systemOf TargetState TargetTransition
 
-private def sourceTargetCover :
+def sourceTargetCover :
     StepCover sourceSystem targetSystem embed where
   mapStep := fun step => .image step
   liftStep := by
@@ -64,28 +68,28 @@ private def sourceTargetCover :
     cases step with
     | image sourceStep => exact ⟨_, sourceStep, rfl⟩
 
-private inductive Mirror : SourceState → SourceState → Type where
+inductive Mirror : SourceState → SourceState → Type where
   | initial : Mirror .left .right
   | finished : Mirror .done .done
 
-private theorem left_step_target {target : SourceState}
+theorem left_step_target {target : SourceState}
     (step : SourceTransition .left target) : target = .done := by
   cases step
   rfl
 
-private theorem right_step_target {target : SourceState}
+theorem right_step_target {target : SourceState}
     (step : SourceTransition .right target) : target = .done := by
   cases step
   rfl
 
-private theorem done_has_no_step {target : SourceState} :
+theorem done_has_no_step {target : SourceState} :
     ¬ SourceTransition .done target := by
   intro step
   cases step
 
 /-- The distinct initial states are behaviorally identical because each has
 exactly one transition to the common terminal state. -/
-private def sourceMirror : BisimulationWitness sourceSystem where
+def sourceMirror : BisimulationWitness sourceSystem where
   Related := Mirror
   forward := by
     intro _left _right related leftTarget step
@@ -133,13 +137,13 @@ theorem covered_translation_identifies_target_ontology :
         (embed .right) :=
   sourceMirror.map_toBisimClass_eq sourceTargetCover Mirror.initial
 
-private inductive EscapingTargetTransition :
+inductive EscapingTargetTransition :
     TargetState → TargetState → Prop where
   | image {source target : SourceState} : SourceTransition source target →
       EscapingTargetTransition (.image source) (.image target)
   | escape : EscapingTargetTransition (.image .left) .unrelated
 
-private def escapingTargetSystem : GSLT :=
+def escapingTargetSystem : GSLT :=
   systemOf TargetState EscapingTargetTransition
 
 /-- Negative result: preserving every source step is not enough.  The added

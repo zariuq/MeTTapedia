@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsTypedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTypedViews
 
 /-!
 # Memory extension by filling previously absent cells
@@ -7,6 +9,8 @@ Existing values and nested field reads survive an extension. Missing cells may
 be filled; ownership is not inferred from their contents. Overwriting or
 releasing an existing cell does not satisfy this relation in general.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

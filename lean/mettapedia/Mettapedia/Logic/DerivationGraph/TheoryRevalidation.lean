@@ -1,5 +1,31 @@
-import Mettapedia.Logic.DerivationGraph.Schedules
-import Mettapedia.Logic.DerivationGraph.BorrowedCursor
+module
+
+public import Mettapedia.Logic.DerivationGraph.Schedules
+public import Mettapedia.Logic.DerivationGraph.BorrowedCursor
+
+import all Mettapedia.Logic.DerivationGraph.Schedules
+import all Mettapedia.Logic.DerivationGraph.BorrowedCursor
+import all Mettapedia.Logic.DerivationGraph
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-!
 # Reusing retained evidence across theory changes
@@ -134,7 +160,7 @@ def CheckedJudgment.extend {rules rules' : List J → J → Prop}
 
 @[simp] theorem CheckedJudgment.extend_judgment {rules rules' : List J → J → Prop}
     (mono : ∀ premises conclusion, rules premises conclusion → rules' premises conclusion)
-    (checked : CheckedJudgment rules) : (checked.extend mono).judgment = checked.judgment := rfl
+    (checked : CheckedJudgment rules) : (checked.extend mono).judgment = checked.judgment := by rfl
 
 namespace BorrowedCursor
 
@@ -191,3 +217,5 @@ theorem run_reinterpret {rules rules' : List J → J → Prop} (interface : Rule
 end BorrowedCursor
 
 end Mettapedia.Logic.DerivationGraph
+
+end

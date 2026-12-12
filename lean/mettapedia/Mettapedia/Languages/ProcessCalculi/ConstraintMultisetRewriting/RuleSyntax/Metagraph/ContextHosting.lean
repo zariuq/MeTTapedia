@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootedValues
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootedValues
 
 /-! # One-hole contextual rewriting without administrative space occurrences
 A source match rewrites one redex in an ordered constructor context. The
@@ -6,6 +8,8 @@ addressed semantics finds that value through child ports and copies its
 ancestors. A restricted evaluation strategy must also restrict the allowed
 contexts. This rule does not descend into a hypothetical instantiation of a
 leaf. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

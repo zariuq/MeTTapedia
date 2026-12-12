@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
-import Mettapedia.Logic.HOL.SevenVirtues.Completeness
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
+public import Mettapedia.Logic.HOL.SevenVirtues.Completeness
 
 /-!
 # Controls for the counting-capacity definable cuts
@@ -27,6 +29,8 @@ Negative: the theory decides neither `∃ x, P x` nor its negation (standard mod
 individual and `P` false or true), so the cut does not collapse
 (`existsCut_width_ne_zero`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

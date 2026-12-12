@@ -1,14 +1,16 @@
-import Mettapedia.TypeTheory.DependentFamilySectionDescent
-import Mettapedia.TypeTheory.MaterialSets.DependentProduct
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ProductsFromSmallSections
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyDescent
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.SmallMembers
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFoundedFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyCwf
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresheafFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresheafProducts
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CodedFamilies
+module
+
+public import Mettapedia.TypeTheory.DependentFamilySectionDescent
+public import Mettapedia.TypeTheory.MaterialSets.DependentProduct
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ProductsFromSmallSections
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyDescent
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.SmallMembers
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFoundedFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyCwf
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresheafFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresheafProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CodedFamilies
 
 /-!
 # Hypersets and dependent families
@@ -42,3 +44,5 @@ coding model and the host's selected categorical constructions retain their
 classical dependencies. Model equality here is ordinary extensional equality;
 no native higher identity rules or set-theory axiom package are selected.
 -/
+
+@[expose] public section

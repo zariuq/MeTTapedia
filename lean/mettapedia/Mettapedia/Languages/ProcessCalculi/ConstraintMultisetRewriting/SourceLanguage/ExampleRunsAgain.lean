@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # A computed value inside text that is run is read as code again
@@ -17,6 +19,8 @@ control: it fails exactly the hypothesis "no explicit `run` mark".
 The call `(f)` computes the value `(g 1)`; the `run` dereferences `$v` to it and reads it as the call
 `(g 1)` (`called_again`), which answers `done`: the bag is `{done}`, not `{(g 1)}` (`runs_again`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

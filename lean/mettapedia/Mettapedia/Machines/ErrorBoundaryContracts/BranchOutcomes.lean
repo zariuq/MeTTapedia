@@ -1,7 +1,9 @@
-import Mettapedia.Machines.OrderedProtocol.CheckedCompletion
-import Mettapedia.Machines.RunContracts.ScopedOutcome
-import Mettapedia.Machines.TypedBoundary
-import Mathlib.Data.Multiset.Bind
+module
+
+public import Mettapedia.Machines.OrderedProtocol.CheckedCompletion
+public import Mettapedia.Machines.RunContracts.ScopedOutcome
+public import Mettapedia.Machines.TypedBoundary
+public import Mathlib.Data.Multiset.Bind
 
 /-!
 # Alternatives, strict dependencies, and completed publication
@@ -12,6 +14,8 @@ type. The same tagged result carrier supports a priority boundary and a
 scope that treats the error as control. Publication at a priority boundary
 is not distributed through an arbitrary continuation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

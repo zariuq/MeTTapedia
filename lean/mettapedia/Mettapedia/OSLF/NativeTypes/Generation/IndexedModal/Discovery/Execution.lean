@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusChecking
-import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusChecking
+public import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
 
 /-!
 # Retained execution for finite candidate source programs
@@ -10,6 +12,9 @@ certificate contains the full source receipts in source and occurrence order.
 Draining a replayed agenda earns complete receipt coverage independently of
 the response checker; an empty unfinished agenda cannot be forged here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

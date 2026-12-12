@@ -11,8 +11,15 @@ The parser layer is shared with `E1.lean`: `Signature` entries are first-class d
 table indices, and `recognize_sound` checks well-formedness for this table without a new parser proof.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Gauthier.E1
-import Mettapedia.GSLT.LanguageDef.Gauthier.Number
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+public meta import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+public import Mettapedia.GSLT.LanguageDef.Gauthier.Number
+public meta import Mettapedia.GSLT.LanguageDef.Gauthier.Number
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierCTree
 

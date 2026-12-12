@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeNamedGeneralization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeFieldPacking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeNamedGeneralization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeFieldPacking
 
 /-!
 # Checked proof-only accumulation for the actual native products
@@ -10,12 +12,18 @@ Product readings are constructed only by the exact reader in the final state.
 No semantic model is computed or independently selected by this executable layer.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NativeProductClosure
 
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
-open ProofExecution NativeClauseData
+open ProofExecution 
+open NativeFieldSchema (FieldIndex RecordSignature)
+
+variable {Field : Type} [DecidableEq Field] [FieldIndex Field] {n : Nat}
 
 structure ProofRun (before : Registered.State) where
   after : Registered.State
@@ -107,22 +115,24 @@ def appendBlock? {before : Registered.State} (run : ProofRun before)
         else none
       else none
 
-structure Result (before : Registered.State) (ops : Operations) extends ProofRun before where
-  readings : NativeFieldPacking.Readings ops after
+structure Result (before : Registered.State) (R : RecordSignature Field) extends ProofRun before where
+  readings : NativeFieldPacking.Readings R after
 
 /-- A finite exact-reading bundle, not a supplied semantic product law. -/
-def readAll? (ops : Operations) (state : Registered.State)
-    (indices : Fin 9 → NativeFieldPacking.Indices) : Option (NativeFieldPacking.Readings ops state) :=
-  if available : ∀ index : Fin 9,
-      (NativeFieldPacking.readProduct? (NativeFieldPacking.products ops index) state (indices index)).isSome = true then
+def readAll? (R : RecordSignature Field) (state : Registered.State)
+    (indices : NativeFieldPacking.ProductIndex Field → NativeFieldPacking.Indices) :
+    Option (NativeFieldPacking.Readings R state) :=
+  if available : ∀ index : NativeFieldPacking.ProductIndex Field,
+      (NativeFieldPacking.readProduct? (NativeFieldPacking.products R index) state (indices index)).isSome = true then
     some ⟨fun index =>
-      (NativeFieldPacking.readProduct? (NativeFieldPacking.products ops index) state (indices index)).get
+      (NativeFieldPacking.readProduct? (NativeFieldPacking.products R index) state (indices index)).get
         (available index)⟩
   else none
 
-def finishReadings? {before : Registered.State} (run : ProofRun before) (ops : Operations)
-    (indices : Fin 9 → NativeFieldPacking.Indices) : Option (Result before ops) := do
-  let readings ← readAll? ops run.after indices
+def finishReadings? {before : Registered.State} (run : ProofRun before) (R : RecordSignature Field)
+    (indices : NativeFieldPacking.ProductIndex Field → NativeFieldPacking.Indices) :
+    Option (Result before R) := do
+  let readings ← readAll? R run.after indices
   return { toProofRun := run, readings := readings }
 
 def emitRequest? {before : Registered.State} (run : ProofRun before) (roots : List Nat)
@@ -156,51 +166,51 @@ def generalizeAt? {before : Registered.State} (run : ProofRun before)
   let named ← NativeNamedGeneralization.namedGenBlock? SourceProfileModels.policy input conversion binder origin
   appendBlock? run [root, conversionRoot] named.block
 
-def rawProducts (ops : Operations) : Fin 9 → Ty × Ty × Ty :=
-  ![(t1 ops, t21 ops, t22 ops), (t4 ops, t20 ops, t21 ops),
-    (t8 ops, t19 ops, t20 ops), (t11 ops, t18 ops, t19 ops),
-    (t8 ops, t17 ops, t18 ops), (t12 ops, t16 ops, t17 ops),
-    (t13 ops, t15 ops, t16 ops), (t13 ops, t14 ops, t15 ops),
-    (t12 ops, t5 ops, t14 ops)]
+/-- The source types of each product of the state: the field there, the nesting after it, and their
+pair. -/
+def rawProducts (R : RecordSignature Field) (index : NativeFieldPacking.ProductIndex Field) : Ty × Ty × Ty :=
+  (R.type (FieldIndex.front (Field := Field))[index],
+    R.nest ((FieldIndex.front (Field := Field)).drop (index.val + 1)),
+    R.nest ((FieldIndex.front (Field := Field)).drop index.val))
 
-def projectionSeed (ops : Operations) (first second pair : Ty) (left : Bool) :
+def projectionSeed (R : RecordSignature Field) (first second pair : Ty) (left : Bool) :
     HOL.ClosedFormula Symbol :=
-  let product := NativeFieldPacking.productSignature ops first second pair
+  let product := NativeFieldPacking.productSignature R first second pair
   let x : HOL.ClosedTerm Symbol first.toHOL := .const (.variable ⟨.global "x", first⟩ rfl)
   let y : HOL.ClosedTerm Symbol second.toHOL := .const (.variable ⟨.global "y", second⟩ rfl)
   let packed := HOL.Term.app (HOL.Term.app product.constructor x) y
   if left then .eq (.app product.left packed) x else .eq (.app product.right packed) y
 
-structure Inputs where
+structure Inputs (Field : Type) [FieldIndex Field] where
   truth : Nat
   universalSchema : Nat
   universalParameter : Name
   pairSchema : Nat
   pairFirstParameter : Name
   pairSecondParameter : Name
-  firstSeed : Fin 9 → Nat
-  secondSeed : Fin 9 → Nat
+  firstSeed : NativeFieldPacking.ProductIndex Field → Nat
+  secondSeed : NativeFieldPacking.ProductIndex Field → Nat
 
 /-- The complete constructor earns every reading through actual existing
 checks. It does not accept an assumed product interpretation or final model. -/
-def closeProducts? (before : Registered.State) (ops : Operations) (inputs : Inputs)
-    (origin : String) : Option (Result before ops) := do
+def closeProducts? (before : Registered.State) (R : RecordSignature Field) (inputs : Inputs Field)
+    (origin : String) : Option (Result before R) := do
   let genericFirst := Ty.var inputs.pairFirstParameter
   let genericSecond := Ty.var inputs.pairSecondParameter
-  let genericPair := Ty.op ops.o4 [genericFirst, genericSecond]
-  let generic := NativeFieldPacking.productSignature ops genericFirst genericSecond genericPair
+  let genericPair := Ty.op R.product [genericFirst, genericSecond]
+  let generic := NativeFieldPacking.productSignature R genericFirst genericSecond genericPair
   let _ ← ExactFormulaReadback.read? before inputs.pairSchema generic.pairLaw
   let mut run := ProofRun.start before
   let mut collected : Array NativeFieldPacking.Indices := #[]
-  for index in List.finRange 9 do
-    let types := rawProducts ops index
+  for index in List.finRange (FieldIndex.front (Field := Field)).length do
+    let types := rawProducts R index
     let first := types.1
     let second := types.2.1
     let pair := types.2.2
     let _ ← ExactFormulaReadback.read? run.after (inputs.firstSeed index)
-      (projectionSeed ops first second pair true)
+      (projectionSeed R first second pair true)
     let _ ← ExactFormulaReadback.read? run.after (inputs.secondSeed index)
-      (projectionSeed ops first second pair false)
+      (projectionSeed R first second pair false)
     let base := 20 * index.val
     let (next, firstDefinition) ← instantiateAt? run inputs.universalSchema
       [(first, .var inputs.universalParameter)] (origin, base)
@@ -229,8 +239,8 @@ def closeProducts? (before : Registered.State) (ops : Operations) (inputs : Inpu
       (origin, base+8)
     run := next
     collected := collected.push ⟨firstRoot, secondRoot, pairRoot⟩
-  if complete : collected.size = 9 then
-    finishReadings? run ops (fun index => collected[index.val]'(by omega))
+  if complete : collected.size = (FieldIndex.front (Field := Field)).length then
+    finishReadings? run R (fun index => collected[index.val]'(by omega))
   else none
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NativeProductClosure
