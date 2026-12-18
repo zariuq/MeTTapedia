@@ -202,7 +202,7 @@ theorem emitted_typed_contraction (m : Control.AuthoredEvaluation.Machine) (base
   intro free bound s k out input
   rw [directional_fires_iff _ _ _ _ _ specified admitted quiet direct different]
   exact ⟨fun ⟨t,fire,eq⟩ => ⟨t,fire,reference_preserves typed Engine.RelationEnv.empty input
-    (fire.step _ (List.mem_of_getElem? member)),eq⟩,fun ⟨t,fire,_,eq⟩ => ⟨t,fire,eq⟩⟩
+    ((step_reading typed _ input).mp (fire.step _ (List.mem_of_getElem? member))),eq⟩,fun ⟨t,fire,_,eq⟩ => ⟨t,fire,eq⟩⟩
 
 #print axioms emitted_typed_contraction
 #print axioms directional_reduct

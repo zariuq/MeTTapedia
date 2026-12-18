@@ -3,6 +3,7 @@ module
 public import Mettapedia.Languages.Micromath.Kernel
 public import Mettapedia.Languages.Micromath.ModelExtension
 public import Mettapedia.Languages.Micromath.Checking
+public import Mettapedia.Languages.Micromath.Implication
 public import Mettapedia.Languages.Micromath.InstructionSemantics
 public import Mettapedia.Languages.Micromath.SharedChecking
 
@@ -15,6 +16,8 @@ Fresh interpretation extension is conservative on the allocated vocabulary;
 future symbol occurrences require uniform validity beyond that vocabulary.
 `InstructionSemantics.run_extends` covers arbitrary finite streams of the logical
 operations on overwritable slots, including opaque allocation and fresh definition.
+`Implication` builds specialization and detachment proofs from the two
+substitution rules and explicit equalities for the chosen connectives.
 
 The source reference is revision `41ea90e86d04762b411bac67af43d75986297ecb`:
 https://git.olsak.net/mirek/Micromath/src/commit/41ea90e86d04762b411bac67af43d75986297ecb/README.md

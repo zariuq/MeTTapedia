@@ -3,7 +3,7 @@ module
 public import Mettapedia.OSLF.MeTTaIL.CanonicalTyping
 public import Mathlib.Data.List.Sublists
 public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
-public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.OSLF.MeTTaIL.ConditionalEquations
 public import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
 
 /-!
@@ -22,10 +22,14 @@ A language's equations hold in every context and in both directions. The generat
 - the laws the presentation derives for its declared collections, exactly the canonical ones
   (`EquationSemantics.DerivedInstance`).
 
-Closing the generators under one-hole contexts and under equivalence gives `Equivalent`. The reference
-relation modulo equations takes one reference step between equivalent representatives (`StepModulo`).
+The declared equality `Equivalent` is the least fixed point for these generators. A condition
+may itself use conversions proved by finite derivations, including inside its child steps.
+`StepModulo` uses that equality at the outside and inside. The restricted computation
+`OnePass.Equivalent` checks conditions once on fixed inputs. Its unconditional successes are retained by the declared equality
+(`literal_inclusion`). Both computations agree on purely structural
+presentations (`equivalentSetoid_structural`).
 
-On an aligned language whose equations are aligned (`EquationsAligned`: premises aligned, and every
+For the one-pass reading, on an aligned language whose equations are aligned (`EquationsAligned`: premises aligned, and every
 metavariable under its capture binders on both sides), this is the canonical relation
 modulo equations (`stepModuloEquations_iff`). On an equation-free language, equivalence is equality
 (`equivalent_iff_eq_of_isEquationFree`).
@@ -70,7 +74,7 @@ def DeclaredPremised (equation : Equation) (orientation : Orientation) (ambient 
     admittedFor (orientedRule equation orientation) spec = true ∧
     source.isWellScopedAt ambient = true ∧
     captured ∈ matchRuleAt (orientedRule equation orientation) spec ambient source ∧
-    PremisesValid relEnv language (closedSites equation.premises) (closedRoot captured) equation.premises witnesses
+    Fixed.PremisesValid relEnv language (closedSites equation.premises) (closedRoot captured) equation.premises witnesses
       final ∧
     reduct? (orientedRule equation orientation) spec ambient (extendClosed ambient captured final) = some target ∧
     target.isWellScopedAt ambient = true
@@ -82,14 +86,14 @@ inductive AuthoredEquation : Pattern → Pattern → Prop
   | forward {equation : Equation} {source : Pattern} {initial final : Bindings} {witnesses : List Witness} :
       equation ∈ language.equations → readsOriented equation .forward = true →
       initial ∈ matchPattern equation.left source →
-      PremisesValid relEnv language (captureSitesOf equation.left equation.premises) initial equation.premises
+      Fixed.PremisesValid relEnv language (captureSitesOf equation.left equation.premises) initial equation.premises
         witnesses final →
       AuthoredEquation source (applyBindingsScoped (captureSitesOf equation.left equation.premises) final 0
         equation.right)
   | reverse {equation : Equation} {source : Pattern} {initial final : Bindings} {witnesses : List Witness} :
       equation ∈ language.equations → readsOriented equation .reverse = true →
       initial ∈ matchPattern equation.right source →
-      PremisesValid relEnv language (captureSitesOf equation.right equation.premises) initial equation.premises
+      Fixed.PremisesValid relEnv language (captureSitesOf equation.right equation.premises) initial equation.premises
         witnesses final →
       AuthoredEquation source (applyBindingsScoped (captureSitesOf equation.right equation.premises) final 0
         equation.left)
@@ -119,47 +123,178 @@ inductive EquationStep : Pattern → Pattern → Prop
       EquationStep (context.fill redex) (context.fill contractum)
 
 /-- **Equivalence modulo the equations.** -/
-def Equivalent : Pattern → Pattern → Prop :=
+def OnePass.Equivalent : Pattern → Pattern → Prop :=
   Relation.EqvGen (EquationStep relEnv language)
 
 /-- **The reference relation modulo equations**: one reference step between equivalent representatives. -/
-def StepModulo (source target : Pattern) : Prop :=
-  ∃ redex contractum, Equivalent relEnv language source redex ∧ Step relEnv language redex contractum ∧
-    Equivalent relEnv language contractum target
+def OnePass.StepModulo (source target : Pattern) : Prop :=
+  ∃ redex contractum, OnePass.Equivalent relEnv language source redex ∧ Fixed.Step relEnv language redex contractum ∧
+    OnePass.Equivalent relEnv language contractum target
 
 
 /-- The existing presentation-derived equivalence, packaged as the authority for internal
 boundaries. No new generators or equation meaning are introduced. -/
-def equivalentSetoid : Setoid Pattern where
-  r := Equivalent relEnv language
+def OnePass.equivalentSetoid : Setoid Pattern where
+  r := OnePass.Equivalent relEnv language
   iseqv := ⟨fun value => Relation.EqvGen.refl value,
     fun same => Relation.EqvGen.symm _ _ same,
     fun first second => Relation.EqvGen.trans _ _ _ first second⟩
 
-/-- The initial internal equation policy is selected only for languages whose authored equations
-have no premises. Conditional equation evidence continues to use the literal reference family. -/
+/-- Presentations for which one application of the generator is enough. -/
 def UnconditionalEquations (selected : LanguageDef) : Prop :=
   ∀ equation ∈ selected.equations, equation.premises = []
 
-/-- Select the actual source equivalence at internal provider and child boundaries. The guard
-excludes recursive dependence through conditional equations; typing preservation is separate. -/
-def declaredBoundaryPolicy (_ : UnconditionalEquations language) : InternalBoundaryPolicy :=
-  .equational (equivalentSetoid relEnv language)
-
 /-- Outer equation closure of the same reference family with an explicit internal policy. -/
+def OnePass.StepModuloWith (policy : InternalBoundaryPolicy) (source target : Pattern) : Prop :=
+  ∃ redex contractum, OnePass.Equivalent relEnv language source redex ∧
+    Fixed.StepWith policy relEnv language redex contractum ∧ OnePass.Equivalent relEnv language contractum target
+
+theorem stepModuloWith_presentation {source target : Pattern} :
+    OnePass.StepModuloWith relEnv language .presentation source target ↔ OnePass.StepModulo relEnv language source target :=
+  Iff.rfl
+
+theorem stepModuloWith_equational_of_presentation (theory : Setoid Pattern) {source target : Pattern}
+    (stepped : OnePass.StepModulo relEnv language source target) :
+    OnePass.StepModuloWith relEnv language (.equational theory) source target := by
+  obtain ⟨redex,contractum,before,step,after⟩ := stepped
+  obtain ⟨w,ok⟩ := step
+  exact ⟨redex,contractum,before,⟨w,stepValid_equational_of_presentation theory w ok⟩,after⟩
+
+/-- The rules of a language determine the equality used by their own conditions.
+Only equalities with finite derivations contribute. -/
+def equivalentSetoid : Setoid Pattern := EquationClosure.equality .schematic relEnv language
+
+def Equivalent : Pattern → Pattern → Prop := (equivalentSetoid relEnv language).r
+
+/-- At every internal conversion use the same generated equality. -/
+def declaredBoundaryPolicy : InternalBoundaryPolicy := .equational (equivalentSetoid relEnv language)
+
 def StepModuloWith (policy : InternalBoundaryPolicy) (source target : Pattern) : Prop :=
   ∃ redex contractum, Equivalent relEnv language source redex ∧
     StepWith policy relEnv language redex contractum ∧ Equivalent relEnv language contractum target
 
-theorem stepModuloWith_presentation {source target : Pattern} :
-    StepModuloWith relEnv language .presentation source target ↔ StepModulo relEnv language source target :=
-  Iff.rfl
+/-- The outside representatives and every premise use the same theory. -/
+def StepModulo : Pattern → Pattern → Prop :=
+  StepModuloWith relEnv language (declaredBoundaryPolicy relEnv language)
 
-theorem stepModuloWith_equational_of_presentation (theory : Setoid Pattern) {source target : Pattern}
-    (stepped : StepModulo relEnv language source target) :
-    StepModuloWith relEnv language (.equational theory) source target := by
-  obtain ⟨redex,contractum,before,step,after⟩ := stepped
-  exact ⟨redex,contractum,before,stepWith_equational_of_presentation theory step,after⟩
+theorem equivalent_fixed :
+    EquationClosure.generate .schematic relEnv language (equivalentSetoid relEnv language) =
+      equivalentSetoid relEnv language :=
+  EquationClosure.fixed .schematic relEnv language
+
+theorem equivalent_least {T : Setoid Pattern}
+    (closed : EquationClosure.Below (EquationClosure.generate .schematic relEnv language T) T) :
+    EquationClosure.Below (equivalentSetoid relEnv language) T :=
+  EquationClosure.least .schematic relEnv language closed
+
+open ScopedEquationExecution (mem_applyEquationAt_iff orientedRule_premises)
+
+/-- The old fixed-input computation is exactly one application of the
+equation generator to equality. This comparison includes declared
+spines, quantified conditions and both orientations. -/
+theorem first_instance {s t : Pattern} :
+    (∃ e ∈ language.equations, ∃ d k, EquationClosure.Instance .literal relEnv language
+      (EquationClosure.level .literal relEnv language 0) e d k s t) ↔
+    AuthoredEquation relEnv language s t := by
+  let T := EquationClosure.level .literal relEnv language 0
+  have trivial (x y : Pattern) : T.r x y ↔ x = y := Iff.rfl
+  constructor
+  · rintro ⟨e, mem, d, k, h⟩
+    unfold EquationClosure.Instance at h
+    dsimp only at h
+    split at h
+    next raw =>
+      obtain ⟨read, bs, hit, ws, final, ok, out⟩ := h
+      have valid := premisesValid_presentation_of_equational trivial ws ok
+      cases Option.some.inj out
+      cases d with
+      | forward => exact .forward mem read hit valid
+      | reverse => exact .reverse mem read hit valid
+    next raw =>
+      obtain ⟨spec, decl, adm, src, dst, captured, hit, actual, guard, out⟩ := h
+      have no : readsRaw e = false := Bool.eq_false_iff.mpr raw
+      simp only [EquationClosure.guardFrame, orientedRule_premises] at guard
+      split at guard
+      next empty =>
+        subst actual
+        exact .declared (orientation := d) (ambient := k) mem no
+          ((mem_applyEquationAt_iff ..).mpr ⟨List.isEmpty_iff.mp empty,src,dst,spec,captured,decl,adm,hit,out⟩)
+      next nonempty =>
+        obtain ⟨ws, final, ok, returned⟩ := guard
+        have same : extendClosed k captured final = actual := Option.some.inj returned
+        subst actual
+        exact .premised (orientation := d) (ambient := k) (witnesses := ws) mem no
+          (fun nil => nonempty (List.isEmpty_iff.mpr nil))
+          ⟨spec, captured, final, decl, adm, src, hit,
+            premisesValid_presentation_of_equational trivial ws ok, out, dst⟩
+  · intro h
+    cases h with
+    | @forward e source bs final ws mem read hit checked =>
+      refine ⟨e, mem, .forward, 0, ?_⟩
+      simp only [EquationClosure.Instance, readsRaw_of_readsOriented read, ite_true]
+      exact ⟨read, bs, hit, ws, final, premisesValid_equational_of_presentation T ws checked, rfl⟩
+    | @reverse e source bs final ws mem read hit checked =>
+      refine ⟨e, mem, .reverse, 0, ?_⟩
+      simp only [EquationClosure.Instance, readsRaw_of_readsOriented read, ite_true]
+      exact ⟨read, bs, hit, ws, final, premisesValid_equational_of_presentation T ws checked, rfl⟩
+    | @declared e d k source target mem no ok =>
+      obtain ⟨nil, src, dst, spec, captured, decl, adm, hit, out⟩ := (mem_applyEquationAt_iff ..).mp ok
+      refine ⟨e, mem, d, k, ?_⟩
+      unfold readsRaw at no
+      simp only [EquationClosure.Instance, no, Bool.false_eq_true, ite_false,
+        orientedRule_premises, nil, List.isEmpty_nil, ite_true]
+      exact ⟨spec, decl, adm, src, dst, captured, hit, captured, rfl, out⟩
+    | @premised e d k ws source target mem no nonempty ok =>
+      obtain ⟨spec, captured, final, decl, adm, src, hit, checked, out, dst⟩ := ok
+      refine ⟨e, mem, d, k, ?_⟩
+      unfold readsRaw at no
+      simp only [EquationClosure.Instance, no, Bool.false_eq_true, ite_false,
+        EquationClosure.guardFrame, orientedRule_premises, List.isEmpty_iff, nonempty]
+      exact ⟨spec, decl, adm, src, dst, captured, hit, _, ⟨ws, final,
+        premisesValid_equational_of_presentation T ws checked, rfl⟩, out⟩
+
+theorem first_layer :
+    EquationClosure.level .literal relEnv language 1 = OnePass.equivalentSetoid relEnv language := by
+  have same : EquationClosure.Edge .literal relEnv language (EquationClosure.level .literal relEnv language 0) =
+      EquationStep relEnv language := by
+    funext a b
+    apply propext
+    constructor
+    · rintro ⟨ctx, alternatives⟩
+      exact .inContext ctx (alternatives.elim Or.inr (fun h => .inl ((first_instance ..).mp h)))
+    · rintro ⟨ctx, alternatives⟩
+      exact .apply ctx (alternatives.elim (fun h => .inr ((first_instance ..).mpr h)) Or.inl)
+  exact congrArg EquationClosure.close same
+
+/-- Unconditional equations need exactly one application of the
+generator. Repeated occurrences still use the chosen equality. -/
+theorem equivalentSetoid_unconditional (empty : UnconditionalEquations language) :
+    equivalentSetoid relEnv language = EquationClosure.level .schematic relEnv language 1 :=
+  EquationClosure.unconditional .schematic relEnv language empty
+
+/-- Literal successes of unconditional equations remain successes when
+repeated captures may also agree by renaming the local binders. -/
+theorem literal_inclusion (empty : UnconditionalEquations language) {s t : Pattern}
+    (seen : OnePass.Equivalent relEnv language s t) : Equivalent relEnv language s t := by
+  apply EquationClosure.literal_below relEnv language empty s t
+  rw [first_layer]
+  exact seen
+
+theorem equivalentSetoid_structural (none : language.equations = []) :
+    equivalentSetoid relEnv language = OnePass.equivalentSetoid relEnv language :=
+  (EquationClosure.purely_structural relEnv language none).trans (first_layer relEnv language)
+
+theorem declaredBoundaryPolicy_structural (none : language.equations = []) :
+    declaredBoundaryPolicy relEnv language = .equational (OnePass.equivalentSetoid relEnv language) :=
+  congrArg InternalBoundaryPolicy.equational (equivalentSetoid_structural relEnv language none)
+
+#print axioms literal_inclusion
+#print axioms equivalentSetoid_structural
+
+#print axioms equivalent_fixed
+#print axioms equivalent_least
+#print axioms first_layer
+#print axioms equivalentSetoid_unconditional
 
 /-! ## Aligned equations -/
 
@@ -263,7 +398,7 @@ theorem equationStep_iff (profile : ReferenceProfile language) (equations : Equa
 /-- **On aligned equations, equivalence is the canonical equivalence.** -/
 theorem equivalent_iff (profile : ReferenceProfile language) (equations : EquationsAligned language)
     {source target : Pattern} :
-    EquationEquiv (engineBasePremises relEnv) language source target ↔ Equivalent relEnv language source target :=
+    EquationEquiv (engineBasePremises relEnv) language source target ↔ OnePass.Equivalent relEnv language source target :=
   ⟨fun equivalent =>
       Relation.EqvGen.mono (fun _ _ step => (equationStep_iff profile equations).mp step) _ _ equivalent,
     fun equivalent =>
@@ -274,7 +409,7 @@ canonical one.** -/
 theorem stepModuloEquations_iff (profile : ReferenceProfile language) (equations : EquationsAligned language)
     {source target : Pattern} :
     StepModuloEquations (engineBasePremises relEnv) language source target ↔
-      StepModulo relEnv language source target := by
+      OnePass.StepModulo relEnv language source target := by
   constructor
   · rintro ⟨redex, contractum, before, step, after⟩
     exact ⟨redex, contractum, (equivalent_iff profile equations).mp before,
@@ -288,7 +423,7 @@ theorem stepModuloEquations_iff (profile : ReferenceProfile language) (equations
 /-- **In an equation-free language, equivalence is equality**: it has no authored equations and no
 collection laws. -/
 theorem equivalent_iff_eq_of_isEquationFree (free : language.isEquationFree = true) {first second : Pattern} :
-    Equivalent relEnv language first second ↔ first = second := by
+    OnePass.Equivalent relEnv language first second ↔ first = second := by
   constructor
   · intro equivalent
     induction equivalent with
@@ -309,63 +444,78 @@ theorem equivalent_iff_eq_of_isEquationFree (free : language.isEquationFree = tr
 /-- In an equation-free language, selecting the explicit internal equation policy retains the
 literal witness, including the exact bindings and child/quantifier history. -/
 theorem stepValid_declared_iff_of_isEquationFree
-    (unconditional : UnconditionalEquations language) (free : language.isEquationFree = true)
+    (free : language.isEquationFree = true)
     {source target : Pattern} (witness : Witness) :
-    StepValid relEnv language source witness target (declaredBoundaryPolicy relEnv language unconditional) ↔
+    StepValid relEnv language source witness target (declaredBoundaryPolicy relEnv language) ↔
       StepValid relEnv language source witness target := by
+  rw [declaredBoundaryPolicy_structural relEnv language
+    (Mettapedia.GSLT.LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree free)]
   constructor
   · exact stepValid_presentation_of_equational
       (fun _ _ => equivalent_iff_eq_of_isEquationFree free) witness
-  · exact stepValid_equational_of_presentation (equivalentSetoid relEnv language) witness
+  · exact stepValid_equational_of_presentation (OnePass.equivalentSetoid relEnv language) witness
 
 theorem premiseValid_declared_iff_of_isEquationFree
-    (unconditional : UnconditionalEquations language) (free : language.isEquationFree = true)
-    {sites : Pattern} {initial final : Bindings} {premise : Premise} (witness : Witness) :
+    (free : language.isEquationFree = true)
+    {sites : Frame} {initial final : Bindings} {premise : Premise} (witness : Witness) :
     PremiseValid relEnv language sites initial premise witness final
-        (declaredBoundaryPolicy relEnv language unconditional) ↔
+        (declaredBoundaryPolicy relEnv language) ↔
       PremiseValid relEnv language sites initial premise witness final := by
+  rw [declaredBoundaryPolicy_structural relEnv language
+    (Mettapedia.GSLT.LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree free)]
   constructor
   · exact premiseValid_presentation_of_equational
       (fun _ _ => equivalent_iff_eq_of_isEquationFree free) witness
-  · exact premiseValid_equational_of_presentation (equivalentSetoid relEnv language) witness
+  · exact premiseValid_equational_of_presentation (OnePass.equivalentSetoid relEnv language) witness
 
 theorem premisesValid_declared_iff_of_isEquationFree
-    (unconditional : UnconditionalEquations language) (free : language.isEquationFree = true)
-    {sites : Pattern} {initial final : Bindings} {premises : List Premise} (witnesses : List Witness) :
+    (free : language.isEquationFree = true)
+    {sites : Frame} {initial final : Bindings} {premises : List Premise} (witnesses : List Witness) :
     PremisesValid relEnv language sites initial premises witnesses final
-        (declaredBoundaryPolicy relEnv language unconditional) ↔
+        (declaredBoundaryPolicy relEnv language) ↔
       PremisesValid relEnv language sites initial premises witnesses final := by
+  rw [declaredBoundaryPolicy_structural relEnv language
+    (Mettapedia.GSLT.LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree free)]
   constructor
   · exact premisesValid_presentation_of_equational
       (fun _ _ => equivalent_iff_eq_of_isEquationFree free) witnesses
-  · exact premisesValid_equational_of_presentation (equivalentSetoid relEnv language) witnesses
+  · exact premisesValid_equational_of_presentation (OnePass.equivalentSetoid relEnv language) witnesses
 
 theorem forAllValid_declared_iff_of_isEquationFree
-    (unconditional : UnconditionalEquations language) (free : language.isEquationFree = true)
-    {sites : Pattern} {bindings : Bindings} {parameter : String} {body : Premise} {elements : List Pattern}
+    (free : language.isEquationFree = true)
+    {sites : Frame} {bindings : Bindings} {parameter : String} {body : Premise} {elements : List Pattern}
     (witnesses : List Witness) :
     ForAllValid relEnv language sites bindings parameter body elements witnesses
-        (declaredBoundaryPolicy relEnv language unconditional) ↔
+        (declaredBoundaryPolicy relEnv language) ↔
       ForAllValid relEnv language sites bindings parameter body elements witnesses := by
+  rw [declaredBoundaryPolicy_structural relEnv language
+    (Mettapedia.GSLT.LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree free)]
   constructor
   · exact forAllValid_presentation_of_equational
       (fun _ _ => equivalent_iff_eq_of_isEquationFree free) witnesses
-  · exact forAllValid_equational_of_presentation (equivalentSetoid relEnv language) witnesses
+  · exact forAllValid_equational_of_presentation (OnePass.equivalentSetoid relEnv language) witnesses
 
 theorem stepWith_declared_iff_of_isEquationFree
-    (unconditional : UnconditionalEquations language) (free : language.isEquationFree = true)
+    (free : language.isEquationFree = true)
     {source target : Pattern} :
-    StepWith (declaredBoundaryPolicy relEnv language unconditional) relEnv language source target ↔
+    StepWith (declaredBoundaryPolicy relEnv language) relEnv language source target ↔
       Step relEnv language source target :=
-  stepWith_equational_iff_presentation (fun _ _ => equivalent_iff_eq_of_isEquationFree free)
+  by
+    rw [declaredBoundaryPolicy_structural relEnv language
+    (Mettapedia.GSLT.LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree free)]
+    exact stepWith_equational_iff_presentation (fun _ _ => equivalent_iff_eq_of_isEquationFree free)
 
 theorem stepModuloWith_declared_iff_of_isEquationFree
-    (unconditional : UnconditionalEquations language) (free : language.isEquationFree = true)
+    (free : language.isEquationFree = true)
     {source target : Pattern} :
-    StepModuloWith relEnv language (declaredBoundaryPolicy relEnv language unconditional) source target ↔
+    StepModuloWith relEnv language (declaredBoundaryPolicy relEnv language) source target ↔
       Step relEnv language source target := by
-  simp only [StepModuloWith,equivalent_iff_eq_of_isEquationFree free,
-    stepWith_declared_iff_of_isEquationFree unconditional free]
+  have eq (s t : Pattern) : Equivalent relEnv language s t ↔ s = t := by
+    unfold Equivalent
+    rw [equivalentSetoid_structural relEnv language
+      (Mettapedia.GSLT.LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree free)]
+    exact equivalent_iff_eq_of_isEquationFree free
+  simp only [StepModuloWith, eq, stepWith_declared_iff_of_isEquationFree free]
   constructor
   · rintro ⟨redex,contractum,rfl,stepped,rfl⟩
     exact stepped
@@ -416,7 +566,7 @@ stated source-row/declaration hypotheses. No converse is assumed for an
 undeclared collection occurrence. -/
 theorem equivalent_same (noEquations : language.equations = [])
     (noAlgebra : language.hasAlgebraDeclarations = false) {source target : Pattern}
-    (related : Equivalent relEnv language source target) : CanonicalBags.Same source target := by
+    (related : OnePass.Equivalent relEnv language source target) : CanonicalBags.Same source target := by
   induction related with
   | rel _ _ step =>
       cases step with
@@ -429,8 +579,8 @@ theorem equivalent_same (noEquations : language.equations = [])
 /-- The actual reference equivalence is closed under the existing structural
 one-hole contexts; this grants no contextual rewrite permission. -/
 theorem equivalent_fill (context : OneHoleContext) {source target : Pattern}
-    (related : Equivalent relEnv language source target) :
-    Equivalent relEnv language (context.fill source) (context.fill target) := by
+    (related : OnePass.Equivalent relEnv language source target) :
+    OnePass.Equivalent relEnv language (context.fill source) (context.fill target) := by
   induction related with
   | rel _ _ step =>
       cases step with
@@ -559,7 +709,7 @@ theorem SourceCollections.of_same {source target : Pattern}
   | tail _ step ih => exact SourceCollections.of_bagStep step ih
 
 private theorem intrinsic_source_law {source target : Pattern} (law : DerivedInstance language source target) :
-    Equivalent relEnv language source target :=
+    OnePass.Equivalent relEnv language source target :=
   Relation.EqvGen.rel _ _ (.inContext .hole (.inr law))
 
 /-- A declared typed set reaches its arranged presentation using actual
@@ -568,7 +718,7 @@ theorem set_arrange_equivalent {rule : GrammarRule}
     (declaration : rule ∈ language.terms) :
     ∀ (fuel : Nat) (values : List Pattern),values.length ≤ fuel →
     Mettapedia.GSLT.LanguageDef.WellSorted.CollectionTypedAt language rule .hashSet values →
-    Equivalent relEnv language (.collection .hashSet values none)
+    OnePass.Equivalent relEnv language (.collection .hashSet values none)
       (.collection .hashSet (arrange .hashSet values) none)
   | fuel,values,short,sorted => by
       by_cases distinct : values.Nodup
@@ -612,7 +762,7 @@ theorem set_members_equivalent {rule : GrammarRule} {first second : List Pattern
     (declaration : rule ∈ language.terms)
     (sorted : Mettapedia.GSLT.LanguageDef.WellSorted.CollectionTypedAt language rule .hashSet first)
     (same : ∀ value,value ∈ first ↔ value ∈ second) :
-    Equivalent relEnv language (.collection .hashSet first none) (.collection .hashSet second none) := by
+    OnePass.Equivalent relEnv language (.collection .hashSet first none) (.collection .hashSet second none) := by
   have secondSorted := collectionTypedAt_bagStep (.members same) sorted
   have toFirst := set_arrange_equivalent (relEnv := relEnv) declaration first.length first le_rfl sorted
   have toSecond := set_arrange_equivalent (relEnv := relEnv) declaration second.length second le_rfl secondSorted
@@ -628,7 +778,7 @@ theorem set_members_equivalent {rule : GrammarRule} {first second : List Pattern
 source equations. The local declared-type certificate is consumed at its real
 focus, before lifting through the structural context. -/
 theorem bagStep_equivalent {source target : Pattern} (step : BagStep source target) :
-    SourceCollections language source → Equivalent relEnv language source target := by
+    SourceCollections language source → OnePass.Equivalent relEnv language source target := by
   induction step with
   | @permute kind elements permuted rest unordered permutation =>
       intro good
@@ -678,10 +828,10 @@ theorem bagStep_equivalent {source target : Pattern} (step : BagStep source targ
 /-- Intrinsic equality earns an actual reference-equation witness when every
 unordered source occurrence has its declaration and collection-data typing. -/
 theorem equivalent_of_same {source target : Pattern} (good : SourceCollections language source)
-    (same : Same source target) : Equivalent relEnv language source target := by
+    (same : Same source target) : OnePass.Equivalent relEnv language source target := by
   have chain := CanonicalBags.eqvGen_reflTransGen ((CanonicalBags.same_iff _ _).mp same)
   clear same
-  have lifted : SourceCollections language target ∧ Equivalent relEnv language source target := by
+  have lifted : SourceCollections language target ∧ OnePass.Equivalent relEnv language source target := by
     induction chain with
     | refl => exact ⟨good,.refl _⟩
     | tail _ step ih =>
@@ -694,7 +844,7 @@ generators, not supplied as an eligibility field. -/
 theorem equivalent_iff_same (noEquations : language.equations = [])
     (noAlgebra : language.hasAlgebraDeclarations = false) {source target : Pattern}
     (good : SourceCollections language source) :
-    Equivalent relEnv language source target ↔ Same source target :=
+    OnePass.Equivalent relEnv language source target ↔ Same source target :=
   ⟨equivalent_same noEquations noAlgebra,equivalent_of_same good⟩
 
 #print axioms bagStep_equivalent
@@ -724,7 +874,7 @@ theorem equivalent_openPatternWellSorted
     (noAlgebra : language.hasAlgebraDeclarations = false)
     {free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
-    (related : Equivalent relEnv language source target)
+    (related : OnePass.Equivalent relEnv language source target)
     (typed : Mettapedia.GSLT.LanguageDef.WellSorted.OpenPatternWellSorted language free bound type source) :
     Mettapedia.GSLT.LanguageDef.WellSorted.OpenPatternWellSorted language free bound type target := by
   exact CanonicalBags.openPatternWellSorted_of_eqvGen
@@ -760,7 +910,7 @@ theorem equivalent_iff_of_terms_subset {first second : LanguageDef}
     (secondEquations : second.equations = [])
     (secondAlgebra : second.hasAlgebraDeclarations = false)
     {source target : Pattern} (good : SourceCollections first source) :
-    Equivalent relEnv first source target ↔ Equivalent relEnv second source target := by
+    OnePass.Equivalent relEnv first source target ↔ OnePass.Equivalent relEnv second source target := by
   rw [equivalent_iff_same firstEquations firstAlgebra good,
     equivalent_iff_same secondEquations secondAlgebra (good.of_terms_subset included)]
 
@@ -781,7 +931,7 @@ theorem authoredEquation_iff_unconditional (unconditional : UnconditionalEquatio
     cases instanceEvidence with
     | @forward equation _ _ initial final member _ matched premises targetEq =>
         obtain ⟨⟨read, -⟩, -, -, forwardRight, -⟩ := equationAligned_parts (equations equation member)
-        obtain ⟨witnesses,valid⟩ : ∃ witnesses,PremisesValid relEnv language
+        obtain ⟨witnesses,valid⟩ : ∃ witnesses,Fixed.PremisesValid relEnv language
             (captureSitesOf equation.left equation.premises) initial equation.premises witnesses final := by
           rw [unconditional equation member] at premises ⊢
           cases premises
@@ -792,7 +942,7 @@ theorem authoredEquation_iff_unconditional (unconditional : UnconditionalEquatio
         exact .forward member read matched valid
     | @reverse equation _ _ initial final member _ matched premises targetEq =>
         obtain ⟨⟨-, read⟩, -, -, -, reverseLeft⟩ := equationAligned_parts (equations equation member)
-        obtain ⟨witnesses,valid⟩ : ∃ witnesses,PremisesValid relEnv language
+        obtain ⟨witnesses,valid⟩ : ∃ witnesses,Fixed.PremisesValid relEnv language
             (captureSitesOf equation.right equation.premises) initial equation.premises witnesses final := by
           rw [unconditional equation member] at premises ⊢
           cases premises
@@ -852,7 +1002,7 @@ semantics on unconditional aligned rows, independently of directed rule
 premise shapes and without changing any source generators. -/
 theorem equivalent_iff_unconditional (unconditional : UnconditionalEquations language)
     (equations : EquationsAligned language) {source target : Pattern} :
-    EquationEquiv (engineBasePremises relEnv) language source target ↔ Equivalent relEnv language source target :=
+    EquationEquiv (engineBasePremises relEnv) language source target ↔ OnePass.Equivalent relEnv language source target :=
   ⟨fun related => Relation.EqvGen.mono
       (fun _ _ step => (equationStep_iff_unconditional unconditional equations).mp step) _ _ related,
     fun related => Relation.EqvGen.mono

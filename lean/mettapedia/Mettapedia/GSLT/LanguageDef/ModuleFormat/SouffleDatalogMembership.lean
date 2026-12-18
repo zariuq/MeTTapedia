@@ -2,9 +2,11 @@ module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogKernel
 public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.MatchProjection
 
-/-! Source membership is implemented by the actual authored set-pattern rule.
-The result is uniform in the fact store, rather than a finite fixture claim. -/
+/-! The authored set pattern repeats the selected variable. Thus raw
+membership compares the underlying terms up to binder labels. On
+canonical payloads this agrees exactly with literal list membership. -/
 
 
 @[expose] public section
@@ -109,25 +111,61 @@ theorem membership_rule_at : language.rewrites[0]? = some membershipRule := by
 /-- The kernel's rules read their left sides by capture. -/
 theorem rules_leftByCapture : language.rewrites.all ReferenceStep.leftByCapture = true := by decide +kernel
 
-/-- **A kernel rule is matched plainly.** -/
-theorem matchRule_eq {index : Nat} {rule : RewriteRule} (found : language.rewrites[index]? = some rule)
-    (source : Pattern) : ReferenceStep.matchRule rule source = matchPattern rule.left source :=
-  ReferenceStep.matchRule_eq_matchPattern_of_mem rules_leftByCapture (List.mem_of_getElem? found) source
+open ReferenceStep
+
+/-- The selected term can have a different spelling of bound names.
+Its free names and occurrences must still agree. -/
+def Member (selected : Pattern) (facts : List Pattern) : Prop :=
+  ∃ x ∈ facts, x.AlphaEquiv selected
+
+theorem Member.of_mem {selected : Pattern} {facts : List Pattern} (h : selected ∈ facts) :
+    Member selected facts := ⟨selected,h,rfl⟩
+
+theorem Member.canonical {selected : Pattern} {facts : List Pattern}
+    (stored : ∀ x ∈ facts, x.hasCanonicalBinderMetadata) (clean : selected.hasCanonicalBinderMetadata) :
+    Member selected facts ↔ selected ∈ facts := by
+  refine ⟨fun h => ?_,Member.of_mem⟩
+  obtain ⟨x,hit,eq⟩ := h
+  rw [Pattern.AlphaEquiv,Pattern.eraseBinderMetadata_eq_self_of_canonical (stored x hit),
+    Pattern.eraseBinderMetadata_eq_self_of_canonical clean] at eq
+  exact eq ▸ hit
+
+theorem matchAt {index : Nat} {rule : RewriteRule} (found : language.rewrites[index]? = some rule)
+    (source : Pattern) :
+    (∃ bs, bs ∈ Inputs.schematic.matchLeft rule source) ↔
+      ∃ bs, bs ∈ matchPattern rule.left source.eraseBinderMetadata := by
+  have capture := List.all_eq_true.mp rules_leftByCapture rule (List.mem_of_getElem? found)
+  rw [Fixed.at_capture capture,← MatchProjection.term [] 0]
+  simp only [Inputs.equality,List.mem_map]
+  exact ⟨fun ⟨bs,m⟩ => ⟨_,bs,m,rfl⟩,fun ⟨_,bs,m,_⟩ => ⟨bs,m⟩⟩
+
+theorem membership_input (facts : List Pattern) (selected : Pattern) :
+    (∃ bs, bs ∈ Inputs.schematic.matchLeft membershipRule (.apply "HasFact" [factStore facts,selected])) ↔
+      Member selected facts := by
+  rw [matchAt membership_rule_at]
+  have projected :
+      (Pattern.apply "HasFact" [factStore facts,selected]).eraseBinderMetadata =
+        .apply "HasFact" [factStore (facts.map Pattern.eraseBinderMetadata),selected.eraseBinderMetadata] := by
+    simp [factStore,Pattern.eraseBinderMetadata]
+  rw [projected,membership_match_iff]
+  exact List.mem_map
+
+theorem membership_result (bs : Bindings) :
+    ruleReduct? membershipRule bs .schematic = some (.apply "FactPresent" []) := by
+  rw [ruleReduct?,show membershipRule.bindings = none from by decide +kernel,membership_rule_right]
+  simp [applyBindingsMoved?_apply,applyBindingsMovedList?_nil]
+
+theorem membership_step_of_member (environment : Engine.RelationEnv)
+    {facts : List Pattern} {selected : Pattern} (member : Member selected facts) :
+    Step environment language (.apply "HasFact" [factStore facts, selected]) (.apply "FactPresent" []) := by
+  obtain ⟨bs,matched⟩ := (membership_input facts selected).mpr member
+  exact ⟨.rule 0 bs [],.rule membership_rule_at matched
+    (by rw [membership_rule_premises];exact .nil _) (membership_result _)⟩
 
 theorem membership_step_of_mem (environment : Engine.RelationEnv)
     {facts : List Pattern} {selected : Pattern} (member : selected ∈ facts) :
-    ReferenceStep.Step environment language (.apply "HasFact" [factStore facts, selected])
-      (.apply "FactPresent" []) := by
-  obtain ⟨bindings, matched⟩ := membership_match_of_mem member
-  have premises : ReferenceStep.PremisesValid environment language
-      (ReferenceStep.captureSites membershipRule) bindings membershipRule.premises [] bindings := by
-    rw [membership_rule_premises]
-    exact .nil bindings
-  have valid := ReferenceStep.StepValid.rule membership_rule_at
-    (by rw [matchRule_eq membership_rule_at]; exact matched) premises
-    (ReferenceStep.ruleReduct?_of_readsByCapture (by decide +kernel) _)
-  rw [membership_rule_right] at valid
-  exact ⟨.rule 0 bindings [], valid⟩
+    Step environment language (.apply "HasFact" [factStore facts, selected]) (.apply "FactPresent" []) :=
+  membership_step_of_member environment (Member.of_mem member)
 
 private theorem other_rule_left : (language.rewrites[1]'(by decide +kernel)).left =
     .apply "ApplyGround"
@@ -135,49 +173,43 @@ private theorem other_rule_left : (language.rewrites[1]'(by decide +kernel)).lef
         .apply "GroundBody" [.fvar "B"]], .apply "FactStore" [.fvar "known"]] := by
   decide +kernel
 
-private theorem other_rule_has_no_membership_match (facts : List Pattern) (selected : Pattern) :
-    matchPattern (language.rewrites[1]'(by decide +kernel)).left
-      (.apply "HasFact" [factStore facts, selected]) = [] := by
-  rw [other_rule_left]
-  simp only [matchPattern]
-  rfl
-
-theorem membership_step_only_mem (environment : Engine.RelationEnv)
+theorem membership_step_shape (environment : Engine.RelationEnv)
     {facts : List Pattern} {selected target : Pattern}
-    (step : ReferenceStep.Step environment language
-      (.apply "HasFact" [factStore facts, selected]) target) : selected ∈ facts := by
+    (step : Step environment language (.apply "HasFact" [factStore facts, selected]) target) :
+    Member selected facts ∧ target = .apply "FactPresent" [] := by
   obtain ⟨witness, valid⟩ := step
   cases valid with
-  | @rule _ _ index rule initial final witnesses found matched premises =>
-    rw [matchRule_eq found] at matched
-    have bound : index < language.rewrites.length := by
-      by_contra outside
-      rw [List.getElem?_eq_none (by omega)] at found
-      cases found
-    have length : language.rewrites.length = 2 := authored_kernel_nonempty
-    have possibilities : index = 0 ∨ index = 1 := by omega
-    rcases possibilities with rfl | rfl
-    · rw [membership_rule_at] at found
-      cases Option.some.inj found
-      exact membership_match_only_mem matched
-    · have ruleAt : language.rewrites[1]? =
-          some (language.rewrites[1]'(by decide +kernel)) := by simp
-      rw [ruleAt] at found
-      cases Option.some.inj found
-      simp only [other_rule_has_no_membership_match] at matched
-      cases matched
+  | @rule _ _ index rule initial final witnesses found matched premises reduced =>
+    have bound := (List.getElem?_eq_some_iff.mp found).1
+    rw [authored_kernel_nonempty] at bound
+    have choices : index = 0 ∨ index = 1 := by omega
+    rcases choices with rfl | rfl
+    · obtain rfl := Option.some.inj (found.symm.trans membership_rule_at)
+      exact ⟨(membership_input ..).mp ⟨_,matched⟩, Option.some.inj (reduced.symm.trans (membership_result _))⟩
+    · obtain ⟨_,bad⟩ := (matchAt found _).mp ⟨_,matched⟩
+      obtain rfl := Option.some.inj (found.symm.trans
+        (show language.rewrites[1]? = some (language.rewrites[1]'(by decide +kernel)) by simp))
+      rw [other_rule_left,Pattern.eraseBinderMetadata,matchPattern] at bad
+      contradiction
 
 theorem membership_step_iff (environment : Engine.RelationEnv) (facts : List Pattern) (selected : Pattern) :
-    ReferenceStep.Step environment language (.apply "HasFact" [factStore facts, selected])
-      (.apply "FactPresent" []) ↔ selected ∈ facts :=
-  ⟨membership_step_only_mem environment, membership_step_of_mem environment⟩
+    Step environment language (.apply "HasFact" [factStore facts, selected])
+      (.apply "FactPresent" []) ↔ Member selected facts :=
+  ⟨fun step => (membership_step_shape environment step).1, membership_step_of_member environment⟩
+
+theorem spelling (environment : Engine.RelationEnv) :
+    let a := Pattern.lambda (some "u") (.bvar 0)
+    let b := Pattern.lambda (some "v") (.bvar 0)
+    Step environment language (.apply "HasFact" [factStore [a],b]) (.apply "FactPresent" []) ∧ b ∉ [a] :=
+  ⟨membership_step_of_member environment ⟨_,List.mem_cons_self,rfl⟩,by decide +kernel⟩
 
 #print axioms membership_match_at
 #print axioms membership_match_of_mem
 #print axioms membership_match_only_mem
 #print axioms membership_match_iff
 #print axioms membership_step_of_mem
-#print axioms membership_step_only_mem
+#print axioms membership_step_shape
+#print axioms spelling
 #print axioms membership_step_iff
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.Kernel

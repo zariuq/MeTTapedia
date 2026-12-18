@@ -2,6 +2,8 @@ module
 
 public import Mettapedia.Logic.TierZero.Certification.Signature
 public import Mettapedia.Logic.TierZero.Certification.LCF
+public import Mettapedia.Logic.TierZero.Certification.Detachment
+public import Mettapedia.Logic.TierZero.Certification.ReconstructionSource
 public import Mettapedia.Logic.TierZero.Certification.DeBruijn
 public import Mettapedia.Logic.TierZero.Certification.Graphs
 public import Mettapedia.Logic.TierZero.Certification.Hypothetical
@@ -104,7 +106,7 @@ machine-checked theorem, in Lean unless the cell names HOL4.
 | System (artifact) | LCF: the kernel's theorems are the provable judgments | De Bruijn: a checker of its own certificates (read-back) | Both: record or replay | Tier | Trust |
 | --- | --- | --- | --- | --- | --- |
 | Lean 4, the C++ kernel | not stated | not stated | not stated | 1 | read |
-| Lean 4, lean4lean | — | not stated here (its own verification is partial upstream); its inductive-block check agrees with ours (`Spec.Block.wf_iff_lean4lean`) | not stated | 1 | read |
+| Lean 4, lean4lean | — | upstream leaves the block check unspecified. `Spec.Block.wf_ofV_iff` relates two representations of MeTTapedia's extension | not stated | 1 | read |
 | Lean 4, the specification's checker (`Spec.Check`) | — | sound: `Systems.Lean.termChecker_sound`, `defEqChecker_sound`, `declChecker_sound`, `declsChecker_sound`; completeness and read-back not stated | replays the C++ kernel's first forty `Init.Prelude` declaration groups: `Validation.Lean.PreludeReplay.prelude_prefix_admitted` | 1 | verified-sound |
 | Metamath, metamath.exe | — | not stated | — | 0 | read |
 | Metamath, mm-lean4 (normal proofs) | — | exact in the active frame: `Systems.Metamath.ParsedDatabase.checker_authority`; sound for the semantics with every variable typed, not complete at a fixed frame (`checker_sound_declarative`, `Controls.refuses_without_dummy`); read-back not stated | not stated | 0 | verified-exact (active frame) |

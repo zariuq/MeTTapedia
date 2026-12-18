@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
 
 An exploration proves existential formulas. A **closed** region (`closedRegion`) decides every forward
 formula at its terms, in an equation-free language:
-- each of its states is completely listed at the fuel (`enough`), and its successors are in the
+- each of its states is completely listed at the fuel (`ScopedSearch.completeAt`), and its successors are in the
   region;
 - each of its terms has its arguments, halves, members and bodies in the region (`shapeParts`).
 
@@ -31,6 +31,7 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
+open Mettapedia.GSLT.Compilation.Correctness
 open Mettapedia.GSLT.LanguageDef.WellSorted
   (isObjectPattern FreeTypeContext)
 
@@ -67,7 +68,7 @@ successors in the region, and every term has its parts in the region. -/
 def closedRegion : Bool :=
   decide region.Nodup && region.all fun term =>
     (!isStateBool term ||
-      (enough relEnv language fuel term && (stepsAt relEnv language fuel term).all fun entry => entry.2 ∈ region)) &&
+      (ScopedSearch.completeAt relEnv language fuel term && (ScopedSearch.steps relEnv language fuel term).all fun entry => entry.2 ∈ region)) &&
     (shapeParts term).all (· ∈ region)
 
 variable {relEnv language fuel region}
@@ -88,8 +89,8 @@ theorem exists_indices : ∀ {terms : List Pattern}, (∀ term ∈ terms, term �
 
 theorem closed_at (closed : closedRegion relEnv language fuel region = true) (index : Fin region.length) :
     (isStateBool region[index] = true →
-      enough relEnv language fuel region[index] = true ∧
-        ∀ entry ∈ stepsAt relEnv language fuel region[index], entry.2 ∈ region) ∧
+      ScopedSearch.completeAt relEnv language fuel region[index] = true ∧
+        ∀ entry ∈ ScopedSearch.steps relEnv language fuel region[index], entry.2 ∈ region) ∧
     ∀ part ∈ shapeParts region[index], part ∈ region := by
   simp only [closedRegion, List.all_eq_true, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_true_eq] at closed
@@ -116,7 +117,7 @@ def closedMorphism (free : language.isEquationFree = true) (closed : closedRegio
     rw [objectEquivalent_iff_eq_of_isEquationFree free] at before after
     subst before after
     obtain ⟨listed, successors⟩ := (closed_at closed source).1 (isStateBool_of_isState sourceState)
-    have member := mem_stepsAt_of_enough listed valid
+    have member := ScopedSearch.steps_complete relEnv language listed valid
     obtain ⟨target, same⟩ := exists_index (successors _ member)
     refine ⟨target, ?_, same⟩
     show (_ && _ && _) = true
@@ -254,7 +255,7 @@ def grow (term : Pattern) : ℕ → List Pattern
   | rounds + 1 =>
     let earlier := grow term rounds
     addNew earlier (earlier.flatMap fun state =>
-      (if isStateBool state then (stepsAt relEnv language fuel state).map (·.2) else []) ++ shapeParts state)
+      (if isStateBool state then (ScopedSearch.steps relEnv language fuel state).map (·.2) else []) ++ shapeParts state)
 
 theorem grow_first (term : Pattern) : ∀ rounds, ∃ rest, grow relEnv language fuel term rounds = term :: rest
   | 0 => ⟨[], rfl⟩
@@ -262,7 +263,7 @@ theorem grow_first (term : Pattern) : ∀ rounds, ∃ rest, grow relEnv language
     obtain ⟨rest, same⟩ := grow_first term rounds
     obtain ⟨extra, extended⟩ := addNew_extends (grow relEnv language fuel term rounds)
       ((grow relEnv language fuel term rounds).flatMap fun state =>
-        (if isStateBool state then (stepsAt relEnv language fuel state).map (·.2) else []) ++ shapeParts state)
+        (if isStateBool state then (ScopedSearch.steps relEnv language fuel state).map (·.2) else []) ++ shapeParts state)
     refine ⟨rest ++ extra, ?_⟩
     simp only [grow]
     rw [extended, same, List.cons_append]

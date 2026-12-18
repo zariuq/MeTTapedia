@@ -26,9 +26,10 @@
 -- variable.  Levels: zero, successor, max, imax and the parameter of a declaration.  Names:
 -- anonymous, a string component, a numeric component.
 --
--- Theories.  `Lean` is the core logic: lean4lean's thirteen rules less the two of the context
--- lookup.  `LeanExt` adds `let` (a let-bound variable is a hypothesis with its value), the
--- steps of a projection's telescope past a field, and their judgments.
+-- Eleven rules of lean4lean's typed equality are written in Lean below. The environment
+-- supplies the other two, constDF and extra. Lookup uses local hypotheses. The explicit
+-- context presentation gives lookup its own two rules.
+-- LeanExt adds let, a let-bound variable's value hypothesis, and projection telescope steps.
 
 Module LeanLogic {
   Theory Lean() {

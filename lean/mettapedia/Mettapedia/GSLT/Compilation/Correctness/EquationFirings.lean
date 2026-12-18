@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Compilation.Correctness.EquationPatterns
 public import Mettapedia.GSLT.Compilation.Correctness.SyntacticCalls
+public import Mettapedia.GSLT.Compilation.Correctness.RequestInputs
 
 /-!
 # Equation instances by scoped calls
@@ -23,8 +24,9 @@ open ScopedEquationExecution (Orientation orientedRule)
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (closedRoot extendClosed DerivedInstance)
 open ScopedPremiseCorrespondence
 open ScopedPremiseCorrespondence.ToTransform
-open ScopedPatterns (Template Port Use outputPattern lowerAt build useBindings)
-open EquationPatterns (Slot annotate collect instantiate shift)
+open ScopedPatterns (Template Port outputPattern lowerAt build useBindings)
+open ContextualMatching (Site locate)
+open EquationPatterns (collect instantiate shift)
 open Hosting.Premises.CallReturn.Enumeration (bodyAnswers)
 
 variable {size : Nat}
@@ -50,7 +52,7 @@ theorem finish_exact (depth : Nat) (sites : Pattern) (ps : List Premise) (initia
 
 theorem finish_iff (sites : Pattern) (ps : List Premise) (initial final : Bindings) :
     (∃ depth, final ∈ finish (translate env lang) depth (testsAt sites ps) initial) ↔
-      ∃ ws, PremisesValid env lang sites initial ps ws final := by
+      ∃ ws, Fixed.PremisesValid env lang sites initial ps ws final := by
   simp only [finish_exact, List.mem_map]
   constructor
   · rintro ⟨depth, ⟨ws, result⟩, seen, rfl⟩
@@ -61,38 +63,84 @@ theorem finish_iff (sites : Pattern) (ps : List Premise) (initial final : Bindin
       (fun h d => mem_stepsAt_of_stepValid env lang h d) valid
       (Witness.depthList_le_iff.mp le_rfl), rfl⟩
 
+/-- An orientation over an explicitly scoped assignment checks both
+ends in the ambient context. Capture-only laws act directly on open terms. -/
+inductive Domain where
+  | openTerm
+  | inContext
+
+def Domain.accepts : Domain → Nat → Pattern → Bool
+  | .openTerm, _, _ => true
+  | .inContext, n, t => t.isWellScopedAt n
+
 inductive Reading where
   | disabled
-  | ordinary (left : Template Port) (tests : List Test) (right : Template Use)
-  | scoped (left : Template Slot) (tests : List Test) (right : Template Slot)
+  | rule (domain : Domain) (code : ToTransform.Code)
+  | scoped (input : Inputs) (spec : RuleBindingSpec) (left : Template Site)
+      (tests : List Test) (right : Template Site)
 
-def ordinary (r : RewriteRule) : Reading :=
-  let sites := captureSitesOf r.left r.premises
-  .ordinary (outputPattern r.left) (testsAt sites r.premises) (lowerAt (shift sites) [] 0 r.right)
+/-- A raw equation does no scope movement at the match. The
+comparison of repeated values is still that of the reading. -/
+def ordinaryMatcher (mode : Inputs) (p : Pattern) : ScopedPatterns.Matcher :=
+  match mode with
+  | .literal => outputPattern p
+  | .schematic => ⟨.schematic,lowerAt (ScopedPatterns.backTo p) [] 0 p⟩
 
-def declared (r : RewriteRule) (spec : RuleBindingSpec) : Reading :=
-  .scoped (lowerAt (annotate r spec .left) [] 0 r.left)
-    (testsAt (closedSites r.premises) r.premises) (lowerAt (annotate r spec .right) [] 0 r.right)
+theorem ordinary_match (mode : Inputs) (p value : Pattern) :
+    ScopedPatterns.run (ordinaryMatcher mode p) value = EquationClosure.ordinary mode p value := by
+  cases mode with
+  | literal => exact ScopedPatterns.output_exact _ _
+  | schematic =>
+    apply ScopedPatterns.runWith_lower (ScopedPatterns.backTo p)
+      (Inputs.atBinding p) Frame.agrees (fun _ _ _ => rfl)
+    intro x path d t
+    simp only [ScopedPatterns.backTo,Inputs.atBinding,moveBVars]
+    split <;> rfl
 
-def orient (e : Equation) (dir : Orientation) : Reading :=
+/-- Each orientation retains the same input telescope as a rewrite.
+At fixed inputs the right side is known to keep every capture. A
+schematic result may have to leave a binder and must be checked. -/
+def ordinary (r : RewriteRule) (mode : Inputs := .literal) : Reading :=
+  let sites := mode.sitesOf r.left r.premises
+  let action := match mode with
+    | .literal => shift sites
+    | .schematic => ScopedPatterns.moved sites
+  .rule .openTerm ⟨ordinaryMatcher mode r.left, RequestInputs.tests mode (mode.start r) r.premises,
+    .move (lowerAt action [] 0 r.right)⟩
+
+def declared (r : RewriteRule) (spec : RuleBindingSpec) (mode : Inputs := .literal) : Reading :=
+  .scoped mode spec (lowerAt (locate r spec .left) [] 0 r.left)
+    (RequestInputs.tests mode (EquationClosure.guardFrame mode r spec) r.premises) (lowerAt (locate r spec .right) [] 0 r.right)
+
+def orient (e : Equation) (dir : Orientation) (mode : Inputs := .literal) : Reading :=
   let r := orientedRule e dir
   if readsRaw e then
-    if readsOriented e dir then ordinary r else .disabled
+    if EquationClosure.usable mode e dir then ordinary r mode else .disabled
+  else if EquationClosure.needsAssignment mode r then
+    .rule .inContext (RequestInputs.encode mode r)
   else
     match r.bindings with
     | none => .disabled
-    | some spec => if RuleBinding.admittedFor r spec then declared r spec else .disabled
+    | some spec => if RuleBinding.admittedFor r spec then declared r spec mode else .disabled
+
+theorem fixed_tests (sites : Pattern) (ps : List Premise) :
+    RequestInputs.tests .literal ⟨sites,none,0⟩ ps = testsAt sites ps :=
+  RequestInputs.fixed_tests sites ps
 
 def fire (image : Image size) (depth ambient : Nat) (source : Pattern) : Reading → List Pattern
   | .disabled => []
-  | .ordinary left tests right =>
-    (ScopedPatterns.run left source).flatMap fun initial =>
-      (finish image depth tests initial).filterMap fun final => build (useBindings final) right
-  | .scoped left tests right =>
+  | .rule domain code =>
+    if domain.accepts ambient source then
+      (ScopedPatterns.run code.left source).flatMap fun initial =>
+        ((finish image depth code.tests initial).filterMap
+          (ScopedPatterns.emit code.right)).filter (domain.accepts ambient)
+    else []
+  | .scoped input spec left tests right =>
     if source.isWellScopedAt ambient then
-      (collect ambient [] left source).flatMap fun captured =>
+      (collect input ambient [] left source).flatMap fun captured =>
         let assignments := if tests.isEmpty then [captured] else
-          (finish image depth tests (closedRoot captured)).map (extendClosed ambient captured)
+          (finish image depth tests (EquationClosure.arguments input captured)).filterMap
+            (EquationClosure.reconcile input spec ambient captured)
         (assignments.filterMap (instantiate right ambient)).filter fun t => t.isWellScopedAt ambient
     else []
 
@@ -102,9 +150,9 @@ def Fires (image : Image size) (reading : Reading) (ambient : Nat) (s t : Patter
 theorem ordinary_iff (r : RewriteRule) (ambient : Nat) (s t : Pattern) :
     Fires (translate env lang) (ordinary r) ambient s t ↔
       ∃ initial ∈ matchPattern r.left s, ∃ final ws,
-        PremisesValid env lang (captureSitesOf r.left r.premises) initial r.premises ws final ∧
+        Fixed.PremisesValid env lang (captureSitesOf r.left r.premises) initial r.premises ws final ∧
         applyBindingsScoped (captureSitesOf r.left r.premises) final 0 r.right = t := by
-  simp only [Fires, ordinary, fire, ScopedPatterns.output_exact, List.mem_flatMap, List.mem_filterMap,
+  simp only [Fires, ordinary, Inputs.start, fixed_tests, Inputs.sitesOf, fire, Domain.accepts,ite_true,List.mem_filter, and_true,ScopedPatterns.emit, ordinary_match, EquationClosure.ordinary, List.mem_flatMap, List.mem_filterMap,
     EquationPatterns.build_shift, Option.some.injEq]
   constructor
   · rintro ⟨depth, initial, seen, final, finished, rfl⟩
@@ -121,7 +169,7 @@ theorem unconditional (r : RewriteRule) (spec : RuleBindingSpec) (nil : r.premis
     Fires (translate env lang) (declared r spec) ambient s t ↔
       s.isWellScopedAt ambient = true ∧ t.isWellScopedAt ambient = true ∧
         ∃ captured ∈ matchRuleAt r spec ambient s, reduct? r spec ambient captured = some t := by
-  simp only [Fires, declared, fire, nil, testsAt, List.map_nil, List.isEmpty_nil, ite_true]
+  simp only [Fires, declared, fire, nil, RequestInputs.tests, List.isEmpty_nil, ite_true]
   by_cases good : s.isWellScopedAt ambient = true
   · simp [good, EquationPatterns.captures_exact, EquationPatterns.instantiate_exact]
     exact ⟨fun ⟨a, m, eq, gt⟩ => ⟨gt, a, m, eq⟩, fun ⟨gt, a, m, eq⟩ => ⟨a, m, eq, gt⟩⟩
@@ -132,11 +180,14 @@ theorem conditional (r : RewriteRule) (spec : RuleBindingSpec) (ne : r.premises 
     Fires (translate env lang) (declared r spec) ambient s t ↔
       s.isWellScopedAt ambient = true ∧ t.isWellScopedAt ambient = true ∧
         ∃ captured ∈ matchRuleAt r spec ambient s, ∃ final ws,
-          PremisesValid env lang (closedSites r.premises) (closedRoot captured) r.premises ws final ∧
+          Fixed.PremisesValid env lang (closedSites r.premises) (closedRoot captured) r.premises ws final ∧
           reduct? r spec ambient (extendClosed ambient captured final) = some t := by
   have someTest : (testsAt (closedSites r.premises) r.premises).isEmpty = false := by
     simp [testsAt, ne]
-  simp only [Fires, declared, fire, someTest, Bool.false_eq_true, ite_false]
+  simp only [Fires, declared, fire, EquationClosure.guardFrame, EquationClosure.arguments, fixed_tests, show Inputs.literal.sitesOf (.apply "" []) = closedSites from rfl,
+    someTest, Bool.false_eq_true, ite_false,
+    show ∀ a : ScopedRuleMatching.Assignment, EquationClosure.reconcile .literal spec ambient a =
+        Option.some ∘ extendClosed ambient a from fun _ => rfl, List.filterMap_eq_map]
   split
   next ok =>
     simp only [ok, true_and, EquationPatterns.captures_exact, List.mem_flatMap, List.mem_filter,
@@ -159,7 +210,7 @@ theorem declared_iff (e : Equation) (dir : Orientation) (nonraw : readsRaw e = f
       t ∈ ScopedEquationExecution.applyEquationAt lang ambient e dir s ∨
       (e.premises ≠ [] ∧ ∃ ws, DeclaredPremised env lang e dir ambient ws s t) := by
   rw [ScopedEquationExecution.mem_applyEquationAt_iff, orient]
-  simp only [nonraw, Bool.false_eq_true, ite_false, DeclaredPremised]
+  simp only [nonraw, EquationClosure.needsAssignment_literal, Bool.false_eq_true, ite_false, DeclaredPremised]
   cases decl : (orientedRule e dir).bindings with
   | none => simp [Fires, fire]
   | some spec =>
@@ -192,7 +243,13 @@ def Law.atSide (law : Law) : Orientation → Reading
   | .forward => law.forward
   | .reverse => law.reverse
 
-def declare (e : Equation) : Law := ⟨orient e .forward, orient e .reverse⟩
+def declareWith (mode : Inputs) (e : Equation) : Law :=
+  ⟨orient e .forward mode, orient e .reverse mode⟩
+
+theorem atSide_declareWith (mode : Inputs) (e : Equation) (dir : Orientation) :
+    (declareWith mode e).atSide dir = orient e dir mode := by cases dir <;> rfl
+
+def declare := declareWith .literal
 
 theorem atSide_declare (e : Equation) (dir : Orientation) :
     (declare e).atSide dir = orient e dir := by cases dir <;> rfl

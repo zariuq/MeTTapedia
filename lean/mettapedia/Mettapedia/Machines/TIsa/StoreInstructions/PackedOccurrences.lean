@@ -57,10 +57,10 @@ theorem row_roundtrip {occurrence : ℕ × V} {row : Row} (packed : packRow code
   obtain ⟨identity, value⟩ := occurrence
   by_cases fits : identity < 2 ^ 64
   · have wordPacked : (codes.encode value).map (fun word => (BitVec.ofNat 64 identity, word)) = some row :=
-      by simpa only [packRow, if_pos fits] using packed
+      by simpa only [packRow, ite_eq_left fits] using packed
     obtain ⟨word, written, rfl⟩ := Option.map_eq_some_iff.mp wordPacked
     simp only [unpackRow, codes.reads written, Option.map_some, BitVec.toNat_ofNat, Nat.mod_eq_of_lt fits]
-  · simp only [packRow, if_neg fits] at packed
+  · simp only [packRow, ite_eq_right fits] at packed
     cases packed
 
 theorem rows_roundtrip (records : List (ℕ × V)) {words : List Row}
@@ -95,7 +95,7 @@ theorem pack_roundtrip {store : Store V} {packed : Layout} (formed : pack codes 
     unpack codes packed = some store ∧ packed.sizeWord.toNat = store.occurrences.length := by
   by_cases fits : store.occurrences.length < 2 ^ 64 ∧ store.fresh < 2 ^ 64
   · unfold pack at formed
-    rw [if_pos fits] at formed
+    rw [ite_eq_left fits] at formed
     obtain ⟨rows, filled, rfl⟩ := Option.map_eq_some_iff.mp formed
     obtain ⟨inverse, width⟩ := rows_roundtrip codes store.occurrences filled
     have small : rows.length < 2 ^ 64 := width ▸ fits.1
@@ -105,12 +105,12 @@ theorem pack_roundtrip {store : Store V} {packed : Layout} (formed : pack codes 
     constructor
     · unfold unpack
       dsimp only
-      rw [if_pos len]
+      rw [ite_eq_left len]
       change (rows.mapM (unpackRow codes)).map
         (fun occurrences => ⟨occurrences, (BitVec.ofNat 64 store.fresh).toNat⟩) = some store
       rw [inverse, Option.map_some, BitVec.toNat_ofNat, Nat.mod_eq_of_lt fits.2]
     · rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt small, width]
-  · simp only [pack, if_neg fits] at formed
+  · simp only [pack, ite_eq_right fits] at formed
     cases formed
 
 theorem packed_count {store : Store V} {packed : Layout} (formed : pack codes store = some packed) :
@@ -162,13 +162,12 @@ theorem lower_size_word {T : Type u} {B : Type w} [DecidableEq V] (matcher : Mat
     {code : Instruction} {native : X86RegisterRefinement.State} (facts : X86Bounds.Facts (layout code) native)
     (view : CapabilityView facts st.machine)
     (inside : (facts.pointer - facts.base).toNat + code.offset.val + 8 ≤ facts.length.toNat)
-    (aligned : (facts.pointer.toNat + code.offset.val) % 8 = 0)
-    (header : st.machine.memory (facts.pointer.toNat + code.offset.val) = some packed.sizeWord) :
+    (header : st.machine.word (facts.pointer.toNat + code.offset.val) = some packed.sizeWord) :
     ∃ next, executeInstruction matcher st (.transform (.size code.destination)) = .ok next ∧
       WordExecution.execute st.machine (.instruction (X86PlacedQwordLoad.source code)) =
         .continuing next.machine := by
   refine ⟨st.write code.destination packed.sizeWord, ?_,
-    X86PlacedQwordLoad.source_reads facts st.machine view inside aligned _ header⟩
+    X86PlacedQwordLoad.source_reads facts st.machine view inside _ header⟩
   rw [packed_count codes formed]
   rfl
 

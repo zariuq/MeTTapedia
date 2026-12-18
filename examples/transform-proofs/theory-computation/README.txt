@@ -30,7 +30,7 @@ The inbound readers inspect proof bodies and their declared types. They use
 Lean's environment, Agda reflection on clauses and Ltac2 on Rocq terms.
 The library probes read proof_irrel, Relation.Binary.PropositionalEquality.
 Properties.J, and Corelib.Classes.RelationClasses.eq_Reflexive. The Agda
-library J has its branch after its scrutinee; KBase.agda recovers both
+library J has its branch after its scrutinee; source/KBase.agda recovers both
 positions from the actual clause. The scope adapter covers a fixed telescope
 per example. The network of source typing judgments in this probe is pinned
 to those telescopes. It is not a general importer for an arbitrary package.

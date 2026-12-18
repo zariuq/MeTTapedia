@@ -1,4 +1,5 @@
-import scripts.CheckJudgmentSources
+import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 import Mettapedia.GSLT.Compilation.Correctness.GeneratorSeparation
 
 /-!
@@ -15,7 +16,6 @@ namespace CheckDiagramSeparation
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.GSLT.Compilation.Correctness
 open Mettapedia.OSLF.MeTTaIL Syntax
-open Mettapedia.GSLT.Compilation.ScopedPremiseCorrespondence.ToTransform (translate)
 open GeneratorSeparation (Cell Arrow graph)
 open CheckJudgmentSources (Surface readTree)
 
@@ -60,9 +60,8 @@ def read (root : System.FilePath) (query : String) : IO (List String) := do
     "(= (source) " ++ stage false ++ ")\n" ++
     "(= (links) (arrows (arrow (source) (grow \"NewEdge\"))))\n" ++
     "(= (term-at $h) (at (source) \"Term\" ($h (\"Seed\"))))\n"
-  let r ← IO.Process.output {cmd := (root / "cetta").toString, args := #["-e",start ++ query], cwd := some root}
-  unless r.exitCode == 0 do throw (IO.userError r.stderr)
-  let "true" :: answers := r.stdout.trimAscii.toString.splitOn "\n"
+  let stdout ← CheckJudgmentSources.runCeTTa root #["-e",start ++ query]
+  let "true" :: answers := stdout.trimAscii.toString.splitOn "\n"
     | throw (IO.userError "the stage reader failed")
   return answers
 
@@ -96,7 +95,7 @@ def checkGarden (root : System.FilePath) : IO Unit := do
   let seed := Pattern.apply "Seed" []
   let term := Pattern.apply "Bud" [seed]
   let grow := Pattern.apply "Bud" [.apply "Branch" [.lambda (some "sun") (.apply "Pair" [.bvar 0,seed])]]
-  let run := fun l => ListedExecution.endpoints (fun x => [x]) (translate Engine.RelationEnv.empty l) 1 term
+  let run := fun l => ListedExecution.endpoints (fun x => [x]) (PresentedCalls.code Engine.RelationEnv.empty l) 1 term
   unless run initial == [grow] && run final == [grow,.apply "Flower" []] do
     throw (IO.userError "unexpected growth or binding in the compiled program")
   IO.println "Garden adds exactly one new move and retains the bound occurrence."

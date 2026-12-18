@@ -163,6 +163,6 @@ theorem execute_prefix (a : Prepared (rules := rules) (before := before))
         SymbolicExecution.execute before.state.knowledge entry
           (SymbolicPortCode.emit before.live .take 0 (takes a)
             (SymbolicPortCode.emit before.live .read (takes a).length (reads a) next))) = _
-    rw [ranOpen, Flow.thenContinue, ranTakes, ranReads]
+    rw [ranOpen, Structured.Flow.thenContinue, ranTakes, ranReads]
 
 end Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPrepared

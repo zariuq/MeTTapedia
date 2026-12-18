@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Compilation.DerivedEvaluator
 public import Mettapedia.GSLT.Compilation.Uniform.Totality
+public import Mettapedia.GSLT.Compilation.EvaluationSelectedReading
 
 /-! # Source admission for directional binding rules
 
@@ -136,9 +137,39 @@ theorem DirectionalRow.lowers {r : RewriteRule} (source : DirectionalRow r) :
     obtain ⟨c,lowered⟩ := Totality.declaredTriple_some (relation := DemandRules.stepRelation) read
     exact ⟨c,by simp [lower?,captureReadable,captureCompatible,direct,different,declared,read,lowered]⟩
 
+
+/-- A fixed directional compiler may be queried at the public reading
+when its result occurrences have static arguments. For capture
+declarations every right-hand splice must have its matching source. -/
+def staticUses (l : LanguageDef) : Bool :=
+  l.rewrites.all fun r => r.bindings.all (Administration.Selected.static r)
+
+theorem static_iff {l : LanguageDef}
+    (rows : ∀ r ∈ l.rewrites, r.premises = [] ∧ DirectLeftMatching.admits r)
+    (uses : staticUses l)
+    (env : Engine.RelationEnv) {s t : Pattern} (canon : s.hasCanonicalBinderMetadata) :
+    ReferenceStep.Fixed.Step env l s t ↔ ReferenceStep.Step env l s t := by
+  have reading : ReferenceStep.LocalReading env l s := by
+    refine Administration.Selected.local_reading (canonical := true) (fun _ => canon) ?_
+    intro r m _ _ _
+    have allowed := List.all_eq_true.mp uses r m
+    obtain ⟨empty,direct⟩ := rows r m
+    simp [Administration.Selected.accepts,Administration.Selected.eligible,empty,direct,allowed]
+  exact exists_congr fun _ => reading.iff
+
+theorem DirectionalRow.same {l : LanguageDef}
+    (rows : ∀ r ∈ l.rewrites, DirectionalRow r) (uses : staticUses l)
+    (env : Engine.RelationEnv) {s t : Pattern} (canon : s.hasCanonicalBinderMetadata) :
+    ReferenceStep.Fixed.Step env l s t ↔ ReferenceStep.Step env l s t := by
+  refine static_iff ?_ uses env canon
+  intro r m
+  cases rows r m with
+  | capture raw empty => exact ⟨empty,(Bool.and_eq_true_iff.mp raw).1⟩
+  | declaredUse _ _ ok _ empty => exact ⟨empty,ok⟩
+
 /-- The selected forward compiler emits a program at every declared base
-sort. Its public move query finds precisely the reference successors of any
-well-sorted input at that sort. -/
+sort. At static uses, its public move query finds precisely the schematic
+successors of any well-sorted input at that sort. -/
 theorem directional_coverage (e : ModuleProgram.Entry) (sort : String)
     (valid : e.language.eraseBinderMetadata.validate = [])
     (free : e.language.eraseBinderMetadata.isEquationFree = true)
@@ -146,9 +177,9 @@ theorem directional_coverage (e : ModuleProgram.Entry) (sort : String)
     (rows : ∀ r ∈ e.language.eraseBinderMetadata.rewrites, DirectionalRow r)
     (genuine : ∃ r ∈ e.language.eraseBinderMetadata.rewrites, r.bindings.isSome = true ∧ readsByCapture r = false) :
     ∃ out, compileAt? e (.base sort) = some out ∧
-      ∀ (env : Engine.RelationEnv) (bound : List TypeExpr) (ctx : LanguageDef.WellSorted.FreeTypeContext)
+      (staticUses e.language.eraseBinderMetadata → ∀ (env : Engine.RelationEnv) (bound : List TypeExpr) (ctx : LanguageDef.WellSorted.FreeTypeContext)
         (s t : Pattern), LanguageDef.WellSorted.OpenPatternWellSorted e.language.eraseBinderMetadata ctx bound (.base sort) s →
-        ((∃ fuel, out.askMove env bound s t fuel = .yes) ↔ ReferenceStep.Step env e.language.eraseBinderMetadata s t) := by
+        ((∃ fuel, out.askMove env bound s t fuel = .yes) ↔ ReferenceStep.Step env e.language.eraseBinderMetadata s t)) := by
   obtain ⟨clauses,all⟩ := mapM_total lower? _ (fun r mem => (rows r mem).lowers)
   obtain ⟨r,member,decl,forward⟩ := genuine
   have someForward : e.language.eraseBinderMetadata.rewrites.any (fun q => q.bindings.isSome && !readsByCapture q) = true :=
@@ -156,7 +187,8 @@ theorem directional_coverage (e : ModuleProgram.Entry) (sort : String)
   have ok : ∃ out, compileAt? e (.base sort) = some out := by
     simp [compileAt?,valid,present,someForward,compile?,free,all]
   obtain ⟨out,compiled⟩ := ok
-  exact ⟨out,compiled,fun env bound _ _ _ typed => eventual_move_iff compiled env bound typed⟩
+  exact ⟨out,compiled,fun uses env bound _ _ _ typed =>
+    (eventual_move_iff compiled env bound typed).trans (DirectionalRow.same rows uses env typed.2.1)⟩
 
 /-- The public installer accepts the same source fragment for every name supply. -/
 theorem installs_directional (e : ModuleProgram.Entry) (sort : String) (supply : List String)

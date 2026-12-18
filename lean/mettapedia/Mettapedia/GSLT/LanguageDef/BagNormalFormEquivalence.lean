@@ -54,7 +54,7 @@ theorem equationEquiv_iff_normalForm_eq (laws : BareBagTheory language bag unit)
     (collectionless : collectionFree type = true) :
     EquationEquiv base language left right ↔ normalForm unit left = normalForm unit right := by
   constructor
-  · exact normalForm_eq_of_equationEquiv laws.toBagTheory
+  · exact normalForm_eq_of_equationEquiv laws
   · intro equal
     exact .trans _ _ _ (equationEquiv_normalForm laws base leftAdmissible collectionless)
       (equal ▸ (equationEquiv_normalForm laws base rightAdmissible collectionless).symm)

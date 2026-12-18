@@ -15,9 +15,8 @@ shows it is a property of the isomorphism class.
 * The term map of a morphism of interactive theories is tracked on codes by a
   primitive recursive function: a term of the source uses only the finitely
   many declared constructors.
-* A morphism whose relation map keeps the name of the built-in equality and
-  whose constructor map keeps the declared units respects the static
-  equivalence.
+* A morphism whose relation map keeps the name of the built-in equality
+  respects static equivalence, including any renaming of a collection unit.
 * So along an isomorphism the two static equivalences are decided together:
   if one theory has an effective section, the static equivalence of the other
   is decidable along every computable family of its terms.
@@ -71,19 +70,16 @@ theorem interactingInterface_map (morphism : source ⟶ target) :
   congr 1
   simpa [mapTypeExpr, InteractivePresentation.interactingLangSort] using sorts
 
-/-- **A morphism that keeps the built-in equality and the declared units
-respects the static equivalence.** -/
+/-- **A morphism that keeps the built-in equality respects the static equivalence.** -/
 theorem mapTerm_resp (morphism : source ⟶ target)
     (relationFixesEq : morphism.structural.structural.symbols.relation "eq" = "eq")
-    (units : FixesDeclaredUnits morphism.structural.structural.symbols
-      source.presentation.presentation.language)
     {left right : source.toGSLT.Term} (equivalent : source.toGSLT.equations.r left right) :
     target.toGSLT.equations.r (Morphism.mapTerm morphism left)
       (Morphism.mapTerm morphism right) := by
   have atInterface := (termSetoid_ofInteracting_iff defaultBasePremises
     (presentation := source.presentation) left right).mpr equivalent
-  have mapped := preservesEquations_default morphism.structural.structural relationFixesEq
-    units atInterface
+  have mapped := preservesEquations_transport_default morphism.structural.structural relationFixesEq
+    atInterface
   have moved := termSetoid_of_interface_eq (engineBasePremises RelationEnv.empty)
     (interactingInterface_map morphism)
     (left' := ofInteracting (Morphism.mapTerm morphism left))
@@ -115,30 +111,22 @@ theorem mapTerm_hom_inv (iso : source ≅ target) (term : target.presentation.Te
 /-- **Along an isomorphism the two static equivalences agree.** -/
 theorem equations_iff_of_iso (iso : source ≅ target)
     (relationFixesEq : iso.hom.structural.structural.symbols.relation "eq" = "eq")
-    (homUnits : FixesDeclaredUnits iso.hom.structural.structural.symbols
-      source.presentation.presentation.language)
-    (invUnits : FixesDeclaredUnits iso.inv.structural.structural.symbols
-      target.presentation.presentation.language)
     {left right : target.toGSLT.Term} :
     source.toGSLT.equations.r (Morphism.mapTerm iso.inv left) (Morphism.mapTerm iso.inv right) ↔
       target.toGSLT.equations.r left right := by
   constructor
   · intro equivalent
-    have mapped := mapTerm_resp iso.hom relationFixesEq homUnits equivalent
+    have mapped := mapTerm_resp iso.hom relationFixesEq equivalent
     have leftBack := mapTerm_hom_inv iso left
     have rightBack := mapTerm_hom_inv iso right
     exact leftBack ▸ rightBack ▸ mapped
-  · exact mapTerm_resp iso.inv (inv_relation_eq iso relationFixesEq) invUnits
+  · exact mapTerm_resp iso.inv (inv_relation_eq iso relationFixesEq)
 
 /-- **An effective section of one theory decides the static equivalence of
 every isomorphic theory**, along every family of its terms whose codes are
 computable. -/
 theorem computablePred_of_iso (iso : source ≅ target)
     (relationFixesEq : iso.hom.structural.structural.symbols.relation "eq" = "eq")
-    (homUnits : FixesDeclaredUnits iso.hom.structural.structural.symbols
-      source.presentation.presentation.language)
-    (invUnits : FixesDeclaredUnits iso.inv.structural.structural.symbols
-      target.presentation.presentation.language)
     {canonical : ComputableCanonicalSection source} (effective : canonical.Effective)
     {left right : ℕ → target.toGSLT.Term}
     (leftComputable : Computable fun index => target.termCode (left index))
@@ -152,7 +140,7 @@ theorem computablePred_of_iso (iso : source ≅ target)
       source.termCode (Morphism.mapTerm iso.inv (right index)) :=
     (trackComputable.comp rightComputable).of_eq fun index => (tracks (right index)).symm
   exact (effective.computablePred leftBack rightBack).of_eq fun index =>
-    equations_iff_of_iso iso relationFixesEq homUnits invUnits
+    equations_iff_of_iso iso relationFixesEq
 
 end IGSLT
 

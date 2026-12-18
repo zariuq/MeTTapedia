@@ -3,6 +3,7 @@ module
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
 public import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+public import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
 
 /-!
 # Canonical forms for a bag algebra
@@ -249,7 +250,7 @@ theorem derived_hasType_back (laws : BareBagTheory language bag unit) (sorted : 
     (typed : HasType language FreeTypeContext.empty bound target type) (object : isObjectPattern target = true) :
     HasType language FreeTypeContext.empty bound source type ∧ Represents target source := by
   have collectionless := sortedType_collectionFree position
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare laws.toBareBagPresentation.algebra_bare with
   | bagPerm _ _ permutation =>
     obtain ⟨-, rfl, elementsTyped⟩ := bag_typing laws.toBareBagPresentation typed collectionless
     exact ⟨bag_hasType laws.toBareBagPresentation (elementsHaveType_iff.mpr fun element member =>
@@ -318,81 +319,6 @@ theorem derived_hasType_back (laws : BareBagTheory language bag unit) (sorted : 
     intro parameter matched
     cases parameter <;> simp_all [MatchesParameterRepresentation]
 
-/-- Each bag law, read from right to left, relates object patterns to object patterns. -/
-theorem derived_isObjectPattern_back {source target : Pattern} (derived : DerivedInstance language source target)
-    (object : isObjectPattern target = true) : isObjectPattern source = true := by
-  cases derived with
-  | bagPerm _ _ permutation =>
-    simp only [isObjectPattern, Option.isNone_none, Bool.true_and, isObjectPatternList_iff] at object ⊢
-    exact fun pattern membership => object pattern (permutation.mem_iff.mp membership)
-  | setPerm _ _ permutation =>
-    simp only [isObjectPattern, Option.isNone_none, Bool.true_and, isObjectPatternList_iff] at object ⊢
-    exact fun pattern membership => object pattern (permutation.mem_iff.mp membership)
-  | setDedup _ _ =>
-    simp only [isObjectPattern, Option.isNone_none, Bool.true_and, isObjectPatternList_iff] at object ⊢
-    intro pattern membership
-    rcases List.mem_cons.mp membership with rfl | inTail
-    · exact object _ (by simp)
-    · exact object pattern inTail
-  | flatten _ _ _ =>
-    simp only [isObjectPattern, Option.isNone_none, Bool.true_and, isObjectPatternList_iff, List.mem_append,
-      List.mem_cons] at object ⊢
-    rintro pattern (inBefore | rfl | inAfter)
-    · exact object pattern (Or.inl (Or.inl inBefore))
-    · simp only [isObjectPattern, Option.isNone_none, Bool.true_and, isObjectPatternList_iff]
-      exact fun element member => object element (Or.inl (Or.inr member))
-    · exact object pattern (Or.inr inAfter)
-  | singleton _ _ _ =>
-    simp only [isObjectPattern, Option.isNone_none, Bool.true_and, isObjectPatternList_iff, List.mem_singleton]
-    rintro pattern rfl
-    exact object
-  | unitElim _ _ _ =>
-    simp only [isObjectPattern, Option.isNone_none, Bool.true_and, isObjectPatternList_iff, List.mem_append,
-      List.mem_cons] at object ⊢
-    rintro pattern (inBefore | rfl | inAfter)
-    · exact object pattern (Or.inl inBefore)
-    · simp [isObjectPattern, isObjectPatternList]
-    · exact object pattern (Or.inr inAfter)
-  | emptyUnit _ _ _ => simp [isObjectPattern, isObjectPatternList]
-
-/-- Each bag law, read from right to left, relates canonically bound patterns to canonically bound patterns. -/
-theorem derived_hasCanonicalBinderMetadata_back {source target : Pattern}
-    (derived : DerivedInstance language source target) (canonical : target.hasCanonicalBinderMetadata = true) :
-    source.hasCanonicalBinderMetadata = true := by
-  cases derived with
-  | bagPerm _ _ permutation =>
-    simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff] at canonical ⊢
-    exact fun pattern membership => canonical pattern (permutation.mem_iff.mp membership)
-  | setPerm _ _ permutation =>
-    simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff] at canonical ⊢
-    exact fun pattern membership => canonical pattern (permutation.mem_iff.mp membership)
-  | setDedup _ _ =>
-    simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff] at canonical ⊢
-    intro pattern membership
-    rcases List.mem_cons.mp membership with rfl | inTail
-    · exact canonical _ (by simp)
-    · exact canonical pattern inTail
-  | flatten _ _ _ =>
-    simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff, List.mem_append,
-      List.mem_cons] at canonical ⊢
-    rintro pattern (inBefore | rfl | inAfter)
-    · exact canonical pattern (Or.inl (Or.inl inBefore))
-    · simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff]
-      exact fun element member => canonical element (Or.inl (Or.inr member))
-    · exact canonical pattern (Or.inr inAfter)
-  | singleton _ _ _ =>
-    simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff, List.mem_singleton]
-    rintro pattern rfl
-    exact canonical
-  | unitElim _ _ _ =>
-    simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff, List.mem_append,
-      List.mem_cons] at canonical ⊢
-    rintro pattern (inBefore | rfl | inAfter)
-    · exact canonical pattern (Or.inl inBefore)
-    · simp [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList]
-    · exact canonical pattern (Or.inr inAfter)
-  | emptyUnit _ _ _ => simp [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList]
-
 /-- **A step of the laws, read from right to left, keeps a closed term of the sort one**, in one sort. -/
 theorem step_admissible_back (laws : BareBagTheory language bag unit) (sorted : singleSorted language bag = true)
     {base : BasePremiseEvaluator} {source target : Pattern} (step : EquationContextStep base language source target)
@@ -411,8 +337,8 @@ theorem step_admissible_back (laws : BareBagTheory language bag unit) (sorted : 
       exact
         { typed := rebuild redex represents redexTyped
           canonical := hasCanonicalBinderMetadata_fill_replace context admissible.canonical
-            (derived_hasCanonicalBinderMetadata_back derived)
-          object := isObjectPattern_fill_replace context admissible.object (derived_isObjectPattern_back derived) }
+            derived.hasCanonicalBinderMetadata_iff.mpr
+          object := isObjectPattern_fill_replace context admissible.object derived.isObjectPattern_iff.mpr }
 
 theorem admissible_iff_of_step (laws : BareBagTheory language bag unit) (sorted : singleSorted language bag = true)
     {base : BasePremiseEvaluator} {source target : Pattern} (step : EquationContextStep base language source target) :
@@ -527,7 +453,7 @@ theorem canonicalDetermined (laws : BareBagTheory language bag unit) (sorted : s
     have secondAdmitted := (admissible_iff_of_equivalent laws sorted equivalent).mp (domain_iff.mp admitted)
     unfold canon
     rw [ite_eq_left admitted, ite_eq_left (domain_iff.mpr secondAdmitted)]
-    exact normalForm_eq_of_equationEquiv laws.toBagTheory
+    exact normalForm_eq_of_equationEquiv laws
       (equationEquiv_of_objectEquivalent laws.equationsEmpty defaultBasePremises equivalent)
   closed {term} admitted := by
     unfold canon

@@ -12,6 +12,10 @@ region-aware type inferred by admission. Register, width, frame-slot, scale and
 word fields have their actual finite domains. Semantic admission is separate:
 the data can retain a zero FUND or an invalid return outcome for rejection.
 
+A checked signed sum or difference is its own instruction form: it writes
+the wrapped result, or ends the run with the overflow status when the integer
+result leaves the signed word range. The pure binary operations stay total.
+
 The cost functions reproduce the natural bound and its overflow flag; they do
 not move payment points. Source paths follow the live export's child convention.
 The word profile is the default. The Transform profile adds store operations
@@ -48,9 +52,25 @@ inductive Operand where
   | immediate (value : Word)
   deriving DecidableEq, Repr
 
+/-- Signed operations on 64-bit words that end the run on overflow. -/
+inductive Checked where
+  | sadd | ssub
+  deriving DecidableEq, Repr
+
+/-- The wrapped result of a checked operation. -/
+def Checked.evaluate : Checked → Word → Word → Word
+  | .sadd, left, right => left + right
+  | .ssub, left, right => left - right
+
+/-- A checked operation overflows when its integer result leaves `[-2^63, 2^63)`. -/
+def Checked.overflows : Checked → Word → Word → Bool
+  | .sadd, left, right => left.saddOverflow right
+  | .ssub, left, right => left.ssubOverflow right
+
 /-- Operands of the Transform operations. A semantic instantiation supplies
 its premise-role, pattern and guard types; a lowered one may use certified
-descriptor indices instead. -/
+descriptor indices instead. `read level slot dst` observes the identity of an
+occurrence the match at `level` reads; `take` and `make` publish. -/
 inductive StoreOp (Role : Type) (Pattern Guard : Type u) where
   | size (dst : Reg)
   | «open» (level : ℕ)
@@ -58,6 +78,7 @@ inductive StoreOp (Role : Type) (Pattern Guard : Type u) where
   | test (guard : Guard) (level : ℕ) (dst : Reg)
   | take (level slot : ℕ)
   | make (level slot : ℕ)
+  | read (level slot : ℕ) (dst : Reg)
   deriving DecidableEq, Repr
 
 /-- A word instruction is available in either profile; only the Transform
@@ -74,6 +95,7 @@ inductive Instruction (Effect : Type u) : Bool → Type u where
   | load {withStore : Bool} (ty : TypeTag) (width : Width) (region : Region) (dst base : Reg) (displacement : BitVec 32) : Instruction Effect withStore
   | loadFrame {withStore : Bool} (ty : TypeTag) (dst : Reg) (slot : Fin 24) : Instruction Effect withStore
   | store {withStore : Bool} (width : Width) (region : Region) (base : Reg) (displacement : BitVec 32) (source : Reg) : Instruction Effect withStore
+  | checked {withStore : Bool} (operation : Checked) (dst left right : Reg) : Instruction Effect withStore
   | transform (operation : Effect) : Instruction Effect true
   deriving DecidableEq, Repr
 
@@ -105,6 +127,7 @@ namespace Instr
 @[match_pattern] abbrev load := @Instruction.load (PEmpty : Type) false
 @[match_pattern] abbrev loadFrame := @Instruction.loadFrame (PEmpty : Type) false
 @[match_pattern] abbrev store := @Instruction.store (PEmpty : Type) false
+@[match_pattern] abbrev checked := @Instruction.checked (PEmpty : Type) false
 end Instr
 
 namespace Stmt
@@ -132,6 +155,7 @@ def Instruction.toStore : Instr → Instruction Effect true
   | .load ty width region dst base disp => .load ty width region dst base disp
   | .loadFrame ty dst slot => .loadFrame ty dst slot
   | .store width region base disp source => .store width region base disp source
+  | .checked operation dst left right => .checked operation dst left right
 
 def Instruction.view : Instruction Effect true → (Instr ⊕ Effect)
   | .immediate ty dst v => .inl (.immediate ty dst v)
@@ -145,6 +169,7 @@ def Instruction.view : Instruction Effect true → (Instr ⊕ Effect)
   | .load ty width region dst base disp => .inl (.load ty width region dst base disp)
   | .loadFrame ty dst slot => .inl (.loadFrame ty dst slot)
   | .store width region base disp source => .inl (.store width region base disp source)
+  | .checked operation dst left right => .inl (.checked operation dst left right)
   | .transform operation => .inr operation
 
 @[simp] theorem Instruction.view_toStore (i : Instr) : (i.toStore (Effect := Effect)).view = .inl i := by
@@ -198,7 +223,7 @@ end Program
 def Instruction.reads : Instr → List Reg
   | .immediate .. => []
   | .move _ _ source | .shift _ _ _ source _ | .extract _ _ source .. => [source]
-  | .binary _ _ _ left right => [left, right]
+  | .binary _ _ _ left right | .checked _ _ left right => [left, right]
   | .compare _ _ _ left (.register right) => [left, right]
   | .compare _ _ _ left (.immediate _) => [left]
   | .select _ _ condition yes no => [condition, yes, no]
@@ -210,7 +235,7 @@ def Instruction.reads : Instr → List Reg
 def Instruction.destination? : Instr → Option Reg
   | .immediate _ dst _ | .move _ dst _ | .binary _ _ dst .. | .shift _ _ dst ..
   | .extract _ dst .. | .compare _ _ dst .. | .select _ dst ..
-  | .address _ dst .. | .load _ _ _ dst .. | .loadFrame _ dst _ => some dst
+  | .address _ dst .. | .load _ _ _ dst .. | .loadFrame _ dst _ | .checked _ dst .. => some dst
   | .store .. => none
 
 def Statement.fundPoints : Stmt → Nat
@@ -268,6 +293,10 @@ theorem overflowing_nested_bound :
 
 theorem repeated_operands_share_register :
     (Instr.binary .add .u64 3 1 1).reads.toFinset = {1} := by decide
+
+theorem checked_reads_operands_writes_result :
+    (Instr.checked .ssub 3 1 2).reads = [1, 2] ∧ (Instr.checked .ssub 3 1 2).destination? = some 3 :=
+  ⟨rfl, rfl⟩
 end Controls
 
 end Mettapedia.Machines.TIsa.SourceSyntax

@@ -57,37 +57,38 @@ theorem deltaRuleOf_mono (hle : E.LE E') {safety : DefinitionSafety} {c : Name} 
   · next ci hc => rw [hle.lookup hc]; exact h
   · cases h
 
-theorem projRuleOf_mono (hle : E.LE E') {tn : Name} {i : ℕ} {guarded : Bool} {ru : Rule}
-    (h : projRuleOf E tn i guarded = some ru) : projRuleOf E' tn i guarded = some ru := by
-  unfold projRuleOf at h ⊢
+/-- The checker's reader of a structure's records reads the same records in every larger
+environment. -/
+theorem structRec?_mono (hle : E.LE E') {tn : Name} {r : Check.StructRec}
+    (h : Check.structRec? E tn = some r) : Check.structRec? E' tn = some r := by
+  unfold Check.structRec? at h ⊢
   split at h
   · next hc =>
     rw [hle.lookup hc]
     split at h
     · next hc' => simp only; rw [hle.lookup hc']; exact h
     · cases h
+  · cases h
+
+theorem projRuleOf_mono (hle : E.LE E') {tn : Name} {i : ℕ} {guarded : Bool} {ru : Rule}
+    (h : projRuleOf E tn i guarded = some ru) : projRuleOf E' tn i guarded = some ru := by
+  unfold projRuleOf at h ⊢
+  split at h
+  · next r hr => rw [structRec?_mono hle hr]; exact h
   · cases h
 
 theorem projBetaRuleOf_mono (hle : E.LE E') {tn : Name} {i : ℕ} {ru : Rule}
     (h : projBetaRuleOf E tn i = some ru) : projBetaRuleOf E' tn i = some ru := by
   unfold projBetaRuleOf at h ⊢
   split at h
-  · next hc =>
-    rw [hle.lookup hc]
-    split at h
-    · next hc' => simp only; rw [hle.lookup hc']; exact h
-    · cases h
+  · next r hr => rw [structRec?_mono hle hr]; exact h
   · cases h
 
 theorem structEtaRuleOf_mono (hle : E.LE E') {tn : Name} {ru : Rule}
     (h : structEtaRuleOf E tn = some ru) : structEtaRuleOf E' tn = some ru := by
   unfold structEtaRuleOf at h ⊢
   split at h
-  · next hc =>
-    rw [hle.lookup hc]
-    split at h
-    · next hc' => simp only; rw [hle.lookup hc']; exact h
-    · cases h
+  · next r hr => rw [structRec?_mono hle hr]; exact h
   · cases h
 
 theorem natPreludeB_mono (hle : E.LE E') (h : natPreludeB E = true) : natPreludeB E' = true :=
@@ -198,7 +199,7 @@ theorem accepts_iff_typedDefEq_admitted {ext₀ : Bool} {E : Spec.Env} {eqs : Eq
     (fr : Frame) {ns : List ℕ} {Γ : List LocalDecl} (nodup : ns.Nodup) (len : ns.length = Γ.length)
     (e e' A : Expr) :
     (∃ gs : List Tm, (∀ g ∈ gs, IsGiven g) ∧ ∃ proof root,
-      ChildBound.checkCB (matcherOf (extTable ext pg E eqs U safety) fr
+      ProofReconstruction.checkImplicit (matcherOf (extTable ext pg E eqs U safety) fr
         (extTable_determined ext pg E eqs U safety)) gs proof root (encEqX ns Γ e e' A) = true) ↔
       TypedDefEq ext pg E eqs U safety Γ e e' A :=
   accepts_iff_typedDefEq hist.envClosed_of_empty fr nodup len e e' A

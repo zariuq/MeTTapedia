@@ -1,0 +1,20 @@
+import "base.module" as M
+import "extras.module" as N
+Module Application {
+  Theory Left(x : M.Base) {
+    x
+    Judgments { seen(T); }
+    Inferences { See . t:T | can(t) |- seen(t); }
+  }
+  Theory Right(x : M.Base) {
+    x
+    Judgments { ready(T); }
+    Inferences { Init . t:T | can(t), fresh u:T in {with can(u) in {can(u)}} |- ready(t); }
+  }
+  Theory Finish(x : M.Base, y : N.Material) {
+    ((Left(x) \/ Right(x)) \/ y)
+    Judgments { done(T,U); }
+    Inferences { Complete . p:T, q:U | seen(p), ready(p), useful(q) |- done(p,q); }
+  }
+  theory Finish(M.Base(),N.Material())
+}

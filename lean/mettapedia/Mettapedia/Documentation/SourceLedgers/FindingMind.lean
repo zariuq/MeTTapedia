@@ -29,12 +29,16 @@ separately: whether the *source* proves what it states.  A statement the source
 asserts without proof is not thereby a gap in this development, and it must not
 be turned into an axiom, a premise or a placeholder in order to look closed.
 
-Chapters six to ten and sixteen to twenty are inventoried below. The recorded
-definition, remark, proposition, theorem and corollary counts stay in
-`chapterObligationCount`; claims a chapter makes in prose are entered as section
-rows beside them.
-Conditions 20.1 (redex RPOs) and 20.2 (context congruence) are additional source
-preconditions, not rows in that denominator, and require their own certification.
+Chapters seven to eleven and eighteen to twenty-three of Draft 34 are
+inventoried below (preserving each Draft-26 row's original citation in
+`draft26Citation`). Recorded numbered-environment counts stay in
+`chapterObligationCount`; prose claims are entered as section rows beside them.
+Conditions 22.1 (redex RPOs) and 22.2 (context congruence) remain separate
+source preconditions outside the Chapter 22 denominator, whereas Condition 23.1
+(finitely many derivations) is entered directly as a row in Chapter 23.
+Companion ledgers cover Chapter 15 (`FindingMindInterventions`), Chapters 24–26
+(`FindingMindRealization`), Chapter 27 (`FindingMindLearning`), and the
+standalone poset-derivative paper (`PosetDerivative`).
 -/
 
 @[expose] public section
@@ -69,8 +73,10 @@ derive_exposed_repr _root_.Mettapedia.Documentation.SourceLedgers.FindingMind.St
 structure Obligation where
   /-- Chapter of the pinned source. -/
   chapter : Nat
-  /-- Its citation, as the source numbers it. -/
+  /-- Its citation, as the pinned source numbers it. -/
   citation : String
+  /-- Its Draft-26 citation when carried forward from the Draft-26 ledger (empty for new Draft-34 rows). -/
+  draft26Citation : String := ""
   /-- What it says, stated faithfully rather than as we would prefer it. -/
   statement : String
   /-- Whether this row records a source proof. A false value does not establish
@@ -91,34 +97,43 @@ structure Obligation where
   standing : Standing
 derive_exposed_repr _root_.Mettapedia.Documentation.SourceLedgers.FindingMind.Obligation
 
-/-- Recorded counts of definitions, remarks, propositions, theorems and
-corollaries at the source revision. Numbered source conditions are not included. -/
+/-- Recorded counts of numbered obligations per chapter at the pinned Draft-34
+source revision. Conditions 22.1 and 22.2 remain header preconditions;
+Condition 23.1 is included directly as one of Chapter 23's 28 rows. -/
 def chapterObligationCount : List (Nat × Nat) :=
-  [(6, 0), (7, 5), (8, 3), (9, 7), (10, 8), (16, 9), (17, 5), (18, 11), (19, 7), (20, 28)]
+  [(7, 0), (8, 5), (9, 3), (10, 7), (11, 8), (18, 9), (19, 5), (20, 11), (21, 7), (22, 28), (23, 28)]
 
-/-- Publication revision supplying the draft-26 obligation numbering. -/
-def sourceRevision : String := "1f7bd34b11e65d707dde4b3638d08a181e1b8028"
+/-- Publication revision supplying the Draft-34 obligation numbering. -/
+def sourceRevision : String := "816ff1b0c21ed3fa97b4ed88d80865715ff3b6e7"
+
+/-- SHA-256 of the pinned Draft-34 compiled PDF. -/
+def sourcePdfSha256 : String :=
+  "db60c4968b32be844d43afeef2de9a8b09769a7002add16cbcc7c3eff49ab755"
+
+/-- Historical Draft-26 revision carried by `draft26Citation` on migrated rows. -/
+def draft26Revision : String := "1f7bd34b11e65d707dde4b3638d08a181e1b8028"
 
 /-- The compiled source carrying these chapter and section numbers. -/
-def sourceDocument : String := "FindingMind/draft26/finding_mind.pdf"
+def sourceDocument : String := "FindingMind/draft34/finding_mind-draft34.pdf"
 
-/-- The denominator: eighty-three numbered obligations across chapters six to
-ten and sixteen to twenty. -/
+/-- The denominator: 111 numbered obligations across Chapters 7–11 and 18–23
+(83 migrated from Draft 26 plus 28 new in Chapter 23). -/
 def totalObligations : Nat :=
   (chapterObligationCount.map (·.2)).foldl (· + ·) 0
 
-theorem totalObligations_eq : totalObligations = 83 := by decide
+theorem totalObligations_eq : totalObligations = 111 := by decide
 
-/-! ## Chapter 6
+/-! ## Chapter 7 (Draft-26 Chapter 6)
 
 The chapter numbers no environment. It fixes the running example and previews
 the three definitions of the following chapters, and both are entered as
 section rows.
 -/
 
-/-- Chapter 6's rows. -/
-def chapter6 : List Obligation :=
-  [ { chapter := 6, citation := "Section 6.2, the three definitions in advance"
+/-- Chapter 7 (Draft-26 Chapter 6)'s rows. -/
+def chapter7 : List Obligation :=
+  [ { chapter := 7, citation := "Section 7.2, the three definitions in advance"
+      draft26Citation := "Section 6.2, the three definitions in advance"
       statement :=
         "A GSLT is any rewrite theory; an interactive GSLT names the site at "
         ++ "which two things meet and separates the base rule from the context "
@@ -147,7 +162,8 @@ def chapter6 : List Obligation :=
         ++ "contextualOnly_not_interactive"
       audited := true
       standing := .provedHere }
-  , { chapter := 6, citation := "Section 6.3, the rho calculus"
+  , { chapter := 7, citation := "Section 7.3, the rho calculus"
+      draft26Citation := "Section 6.3, the rho calculus"
       statement :=
         "Processes are 0, for(y <- x) P, x!(Q), P | Q and *x, and names are @P, "
         ++ "with y bound in for(y <- x) P. Structural equivalence is the least "
@@ -177,16 +193,17 @@ def chapter6 : List Obligation :=
       standing := .provedHere }
   ]
 
-/-! ## Chapter 7
+/-! ## Chapter 8 (Draft-26 Chapter 7)
 
 Definition 7.1 and four remarks are numbered. The claims of Sections 7.4 to
 7.6 and the four worked presentations of Sections 7.8 to 7.11 are entered as
 section rows.
 -/
 
-/-- Chapter 7's rows. -/
-def chapter7 : List Obligation :=
-  [ { chapter := 7, citation := "Definition 7.1"
+/-- Chapter 8 (Draft-26 Chapter 7)'s rows. -/
+def chapter8 : List Obligation :=
+  [ { chapter := 8, citation := "Definition 8.1"
+      draft26Citation := "Definition 7.1"
       statement :=
         "A graph-structured lambda theory is a triple G = (Sigma, E, R) of a "
         ++ "signature Sigma that is in general a lambda theory, so that terms may "
@@ -210,7 +227,8 @@ def chapter7 : List Obligation :=
         ++ "tree, even after substitution"
       audited := true
       standing := .provedHere }
-  , { chapter := 7, citation := "Remark 7.1"
+  , { chapter := 8, citation := "Remark 8.1"
+      draft26Citation := "Remark 7.1"
       statement :=
         "The theory written G = (Sigma, E, R) in this part is written "
         ++ "S = (T, E, R) in later parts; nothing turns on the difference."
@@ -221,7 +239,8 @@ def chapter7 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 7, citation := "Section 7.4, lambda theories and not Lawvere theories"
+  , { chapter := 8, citation := "Section 8.4, lambda theories and not Lawvere theories"
+      draft26Citation := "Section 7.4, lambda theories and not Lawvere theories"
       statement :=
         "A Lawvere theory absorbs variables into arities and cannot present a "
         ++ "binder; lambda theories generate term languages with variables, and in "
@@ -245,7 +264,8 @@ def chapter7 : List Obligation :=
         ++ "but no exponentials"
       audited := true
       standing := .provedHere }
-  , { chapter := 7, citation := "Section 7.5, adjoined and not enriched"
+  , { chapter := 8, citation := "Section 8.5, adjoined and not enriched"
+      draft26Citation := "Section 7.5, adjoined and not enriched"
       statement :=
         "The rewrites are adjoined to the theory as a graph: sources and targets "
         ++ "are given and the source and target maps satisfy the minimal requisite "
@@ -269,7 +289,8 @@ def chapter7 : List Obligation :=
         ++ "so events are not a subobject of pairs of terms"
       audited := true
       standing := .provedHere }
-  , { chapter := 7, citation := "Remark 7.2"
+  , { chapter := 8, citation := "Remark 8.2"
+      draft26Citation := "Remark 7.2"
       statement :=
         "Lambda theory captures term languages with variables; graph-structured "
         ++ "captures the rewrite rules; a GSLT is a term language with variables "
@@ -279,7 +300,8 @@ def chapter7 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 7, citation := "Remark 7.3"
+  , { chapter := 8, citation := "Remark 8.3"
+      draft26Citation := "Remark 7.3"
       statement :=
         "Because the graph structure is adjoined, the rewrites block of a "
         ++ "specification is more algebraic structure over the same signature as "
@@ -290,7 +312,8 @@ def chapter7 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 7, citation := "Section 7.6, the classifying structure"
+  , { chapter := 8, citation := "Section 8.6, the classifying structure"
+      draft26Citation := "Section 7.6, the classifying structure"
       statement :=
         "The classifying theory of a presentation is a category with finite limits "
         ++ "and a chosen cartesian closed structure, its subobject fibration, a "
@@ -331,7 +354,8 @@ def chapter7 : List Obligation :=
         ++ "the two-summand retained-event presheaf and actual extension"
       audited := true
       standing := .provedHere }
-  , { chapter := 7, citation := "Section 7.6, the classifying property"
+  , { chapter := 8, citation := "Section 8.6, the classifying property"
+      draft26Citation := "Section 7.6, the classifying property"
       statement :=
         "The classifying structure interprets the authored presentation by "
         ++ "structure-preserving functors. Precisely: the combined context "
@@ -407,7 +431,8 @@ def chapter7 : List Obligation :=
         ++ "of exact diamond transport after an additional target step"
       audited := true
       standing := .provedHere }
-  , { chapter := 7, citation := "Section 7.8, rung one: JSON"
+  , { chapter := 8, citation := "Section 8.8, rung one: JSON"
+      draft26Citation := "Section 7.8, rung one: JSON"
       statement :=
         "With no equations and no rewrites, a presentation is a multi-sorted "
         ++ "signature whose terms are the inhabitants of an algebraic data type; "
@@ -423,7 +448,8 @@ def chapter7 : List Obligation :=
         ++ "jsonNoFiring and jsonExecutorEmpty -- no firing and no executor step"
       audited := true
       standing := .provedHere }
-  , { chapter := 7, citation := "Section 7.9, rung two: Monoid"
+  , { chapter := 8, citation := "Section 8.9, rung two: Monoid"
+      draft26Citation := "Section 7.9, rung two: Monoid"
       statement :=
         "With equations, terms are quotiented by a congruence and the presentation "
         ++ "is a finitely presentable algebra; the Monoid presentation with "
@@ -439,7 +465,8 @@ def chapter7 : List Obligation :=
         ++ "monoidNoFiring and monoidExecutorEmpty"
       audited := true
       standing := .provedHere }
-  , { chapter := 7, citation := "Section 7.10, rung three: Lambda"
+  , { chapter := 8, citation := "Section 8.10, rung three: Lambda"
+      draft26Citation := "Section 7.10, rung three: Lambda"
       statement :=
         "With rewrites, the presentation describes a language with behaviour; the "
         ++ "Lambda presentation with Beta, AppCongL, AppCongR and LamCong is the "
@@ -456,7 +483,8 @@ def chapter7 : List Obligation :=
         ++ "variable_has_no_intrinsic_firing"
       audited := true
       standing := .provedHere }
-  , { chapter := 7, citation := "Remark 7.4"
+  , { chapter := 8, citation := "Remark 8.4"
+      draft26Citation := "Remark 7.4"
       statement :=
         "A reader arriving at rung three from rung one crosses from data to "
         ++ "computation without changing tools."
@@ -465,7 +493,8 @@ def chapter7 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 7, citation := "Section 7.11, the rho calculus"
+  , { chapter := 8, citation := "Section 8.11, the rho calculus"
+      draft26Citation := "Section 7.11, the rho calculus"
       statement :=
         "The RhoCalc presentation has sorts Proc and Name, terms PZero, PDrop, "
         ++ "POutput, PInput binding a name, PPar over a hash bag and NQuote, the "
@@ -505,7 +534,7 @@ def chapter7 : List Obligation :=
       standing := .provedHere }
   ]
 
-/-! ## Chapter 8
+/-! ## Chapter 9 (Draft-26 Chapter 8)
 
 Definitions 8.1 and 8.2 and Remark 8.1 are numbered. The interaction cut of
 Section 8.2, the two claims of Section 8.3, the two non-examples and the
@@ -513,10 +542,11 @@ distinction of Section 8.7 are entered as section rows. Paths in the rows of
 Chapters 8 to 10 are relative to the library root.
 -/
 
-/-- Chapter 8's rows: interactive theories, their category, the cut, and the
+/-- Chapter 9 (Draft-26 Chapter 8)'s rows: interactive theories, their category, the cut, and the
 machines that are not interactive. -/
-def chapter8 : List Obligation :=
-  [ { chapter := 8, citation := "Definition 8.1"
+def chapter9 : List Obligation :=
+  [ { chapter := 9, citation := "Definition 9.1"
+      draft26Citation := "Definition 8.1"
       statement :=
         "A GSLT is interactive when it carries a distinguished interacting sort "
         ++ "of programs, a binary interaction constructor whose environment "
@@ -540,7 +570,8 @@ def chapter8 : List Obligation :=
         ++ "from directed arithmetic rules."
       audited := true
       standing := .provedHere }
-  , { chapter := 8, citation := "Definition 8.2"
+  , { chapter := 9, citation := "Definition 9.2"
+      draft26Citation := "Definition 8.2"
       statement :=
         "iGSLT is the category whose objects are interactive GSLTs and whose "
         ++ "morphisms are theory maps, sort- and operator-preserving translations "
@@ -564,7 +595,8 @@ def chapter8 : List Obligation :=
         ++ "sort, contact and rule over which no morphism lies)"
       audited := true
       standing := .constructedHere }
-  , { chapter := 8, citation := "Remark 8.1"
+  , { chapter := 9, citation := "Remark 9.1"
+      draft26Citation := "Remark 8.1"
       statement :=
         "Binding is not the point: substitution through a binder is one mode by "
         ++ "which a datum migrates from the environment continuation into the "
@@ -584,7 +616,8 @@ def chapter8 : List Obligation :=
         ++ "lambda_residual_depends_on_argument / rho_binds_through_substitution"
       audited := true
       standing := .provedHere }
-  , { chapter := 8, citation := "Section 8.2, the interaction cut"
+  , { chapter := 9, citation := "Section 9.2, the interaction cut"
+      draft26Citation := "Section 8.2, the interaction cut"
       statement :=
         "The generating rule has the shape of an interaction cut: the interaction "
         ++ "constructor brings together two introductions, each separating a "
@@ -605,7 +638,8 @@ def chapter8 : List Obligation :=
         ++ "deep_no_cut (a rule that looks inside an operand has no cut)"
       audited := true
       standing := .provedHere }
-  , { chapter := 8, citation := "Section 8.3, nominal and structural surfaces"
+  , { chapter := 9, citation := "Section 9.3, nominal and structural surfaces"
+      draft26Citation := "Section 8.3, nominal and structural surfaces"
       statement :=
         "A surface is carried nominally, as an explicit subject that must match, "
         ++ "or structurally, by the rigidity of a free interaction constructor, "
@@ -624,7 +658,8 @@ def chapter8 : List Obligation :=
         ++ "handshake_swaps"
       audited := true
       standing := .provedHere }
-  , { chapter := 8, citation := "Section 8.3, equations forge position"
+  , { chapter := 9, citation := "Section 9.3, equations forge position"
+      draft26Citation := "Section 8.3, equations forge position"
       statement :=
         "An equation on the interaction constructor rewrites adjacency without "
         ++ "firing a cut: associativity re-brackets, a unit law inserts and "
@@ -646,7 +681,8 @@ def chapter8 : List Obligation :=
         ++ "constructor alone is not rigidity)"
       audited := true
       standing := .provedHere }
-  , { chapter := 8, citation := "Non-example 8.1"
+  , { chapter := 9, citation := "Non-example 9.1"
+      draft26Citation := "Non-example 8.1"
       statement :=
         "The Turing machine has no naive presentation as an interactive GSLT: "
         ++ "the cut would be between automaton and tape, which are of different "
@@ -665,7 +701,8 @@ def chapter8 : List Obligation :=
         ++ "same-sort contact)"
       audited := true
       standing := .provedHere }
-  , { chapter := 8, citation := "Non-example 8.2"
+  , { chapter := 9, citation := "Non-example 9.2"
+      draft26Citation := "Non-example 8.2"
       statement :=
         "Neither a Moore nor a Mealy machine has a naive presentation as an "
         ++ "interactive GSLT, for the reason of Non-example 8.1. Under a forced "
@@ -696,7 +733,8 @@ def chapter8 : List Obligation :=
         ++ "value only)"
       audited := true
       standing := .provedHere }
-  , { chapter := 8, citation := "Section 8.7, presentation versus encoding"
+  , { chapter := 9, citation := "Section 9.7, presentation versus encoding"
+      draft26Citation := "Section 8.7, presentation versus encoding"
       statement :=
         "A theory having an interactive presentation differs from a theory "
         ++ "admitting an encoding into one that does: the interaction sites of "
@@ -726,16 +764,17 @@ def chapter8 : List Obligation :=
       standing := .provedHere }
   ]
 
-/-! ## Chapter 9
+/-! ## Chapter 10 (Draft-26 Chapter 9)
 
 Four definitions, one proposition and two remarks are numbered. The two
 tables of Section 9.4 are entered as section rows.
 -/
 
-/-- Chapter 9's rows: sections, wrappability, continued interactive theories,
+/-- Chapter 10 (Draft-26 Chapter 9)'s rows: sections, wrappability, continued interactive theories,
 the forgetful functor, and the tables of instances. -/
-def chapter9 : List Obligation :=
-  [ { chapter := 9, citation := "Definition 9.1"
+def chapter10 : List Obligation :=
+  [ { chapter := 10, citation := "Definition 10.1"
+      draft26Citation := "Definition 9.1"
       statement :=
         "An interactive GSLT is section-equipped when it comes with a computable "
         ++ "section of the quotient of the interacting sort by structural "
@@ -770,7 +809,8 @@ def chapter9 : List Obligation :=
         ++ "no_effective_section_of_iso"
       audited := true
       standing := .provedHere }
-  , { chapter := 9, citation := "Definition 9.2"
+  , { chapter := 10, citation := "Definition 10.2"
+      draft26Citation := "Definition 9.2"
       statement :=
         "The contraction is wrappable when it is well-sorted as an operation on "
         ++ "wrapped continuations, mapping decorated inputs to decorated outputs."
@@ -793,7 +833,8 @@ def chapter9 : List Obligation :=
         ++ "profiles, not every possible continuation decoration."
       audited := true
       standing := .constructedHere }
-  , { chapter := 9, citation := "Definition 9.3"
+  , { chapter := 10, citation := "Definition 10.3"
+      draft26Citation := "Definition 9.3"
       statement :=
         "A continued interactive GSLT is an interactive GSLT equipped with a "
         ++ "presentation of its dynamics in interaction-cut form, a section, and "
@@ -819,7 +860,8 @@ def chapter9 : List Obligation :=
         ++ "obstruction is separately isEmpty_retypingPlan_of_contractum_headed_by_program."
       audited := true
       standing := .constructedHere }
-  , { chapter := 9, citation := "Definition 9.4"
+  , { chapter := 10, citation := "Definition 10.4"
+      draft26Citation := "Definition 9.4"
       statement :=
         "The forgetful functor sends a continued interactive GSLT to its "
         ++ "underlying interactive GSLT and acts as the identity on the "
@@ -842,7 +884,8 @@ def chapter9 : List Obligation :=
         ++ "not determine)"
       audited := true
       standing := .constructedHere }
-  , { chapter := 9, citation := "Proposition 9.1"
+  , { chapter := 10, citation := "Proposition 10.1"
+      draft26Citation := "Proposition 9.1"
       statement :=
         "The forgetful functor is faithful but neither full nor essentially "
         ++ "surjective; hence continued interactive GSLTs form a genuine, proper "
@@ -869,7 +912,8 @@ def chapter9 : List Obligation :=
         ++ "prevent interpreting this forgetful functor as a literal subcategory inclusion."
       audited := true
       standing := .constructedHere }
-  , { chapter := 9, citation := "Remark 9.1"
+  , { chapter := 10, citation := "Remark 10.1"
+      draft26Citation := "Remark 9.1"
       statement :=
         "The lambda calculus is an interactive GSLT as such and becomes a "
         ++ "continued one only once the added structure is chosen: continued is "
@@ -890,7 +934,8 @@ def chapter9 : List Obligation :=
         ++ "is exhibited on CCS)"
       audited := true
       standing := .constructedHere }
-  , { chapter := 9, citation := "Remark 9.2"
+  , { chapter := 10, citation := "Remark 10.2"
+      draft26Citation := "Remark 9.2"
       statement :=
         "The instances are ordered by how much information the contraction moves "
         ++ "from the environment continuation into the program continuation: no "
@@ -913,7 +958,8 @@ def chapter9 : List Obligation :=
         ++ "visible one"
       audited := true
       standing := .provedHere }
-  , { chapter := 9, citation := "Table 9.1"
+  , { chapter := 10, citation := "Table 10.1"
+      draft26Citation := "Table 9.1"
       statement :=
         "The interaction-cut data of each instance: the interaction constructor, "
         ++ "its equations, the surfaces, the continuations and the mode of the "
@@ -933,7 +979,8 @@ def chapter9 : List Obligation :=
         ++ "controls on chosen decoration profiles, not negative source verdicts."
       audited := true
       standing := .constructedHere }
-  , { chapter := 9, citation := "Table 9.2"
+  , { chapter := 10, citation := "Table 10.2"
+      draft26Citation := "Table 9.2"
       statement :=
         "Verdicts: the calculator and the three machines are GSLTs only; CCS, "
         ++ "the interaction categories, rho and pi synchronous and asynchronous, "
@@ -959,16 +1006,17 @@ def chapter9 : List Obligation :=
       standing := .constructedHere }
   ]
 
-/-! ## Chapter 10
+/-! ## Chapter 11 (Draft-26 Chapter 10)
 
 Four definitions and four remarks are numbered. The three defects of
 Section 10.1 and the construction of Section 10.2 are entered as section rows.
 -/
 
-/-- Chapter 10's rows: the defects of the naive definition, contexts as the
+/-- Chapter 11 (Draft-26 Chapter 10)'s rows: the defects of the naive definition, contexts as the
 primary structure, morphisms of theories, hosting and exhausting. -/
-def chapter10 : List Obligation :=
-  [ { chapter := 10, citation := "Section 10.1, the constant map"
+def chapter11 : List Obligation :=
+  [ { chapter := 11, citation := "Section 11.1, the constant map"
+      draft26Citation := "Section 10.1, the constant map"
       statement :=
         "Under the naive definition the map sending every term to one term "
         ++ "preserves bisimulation trivially, so it is a morphism from anything "
@@ -987,7 +1035,8 @@ def chapter10 : List Obligation :=
         ++ "transporting a genuine source step must have a self-transition at its target value."
       audited := true
       standing := .provedHere }
-  , { chapter := 10, citation := "Section 10.1, an encoding is not a map of terms"
+  , { chapter := 11, citation := "Section 11.1, an encoding is not a map of terms"
+      draft26Citation := "Section 10.1, an encoding is not a map of terms"
       statement :=
         "The canonical encoding of the lambda calculus into the pi calculus "
         ++ "sends a term to a process parameterised by a name, and no "
@@ -1024,7 +1073,8 @@ def chapter10 : List Obligation :=
         ++ "does not respect the static equivalence"
       audited := true
       standing := .constructedHere }
-  , { chapter := 10, citation := "Section 10.1, target contexts observe too much"
+  , { chapter := 11, citation := "Section 11.1, target contexts observe too much"
+      draft26Citation := "Section 10.1, target contexts observe too much"
       statement :=
         "A context of the target may observe the syntactic form of what it is "
         ++ "handed, so bisimulation computed over all target contexts separates "
@@ -1043,7 +1093,8 @@ def chapter10 : List Obligation :=
         ++ "images_not_bisimilar / images_not_bisimilar_targetProbe"
       audited := true
       standing := .provedHere }
-  , { chapter := 10, citation := "Section 10.2, contexts as the primary structure"
+  , { chapter := 11, citation := "Section 11.2, contexts as the primary structure"
+      draft26Citation := "Section 10.2, contexts as the primary structure"
       statement :=
         "A theory presents a symmetric multicategory of contexts: its objects "
         ++ "are interfaces, recording the sort of a hole, its binding stage and "
@@ -1073,7 +1124,8 @@ def chapter10 : List Obligation :=
         ++ "fill_injective"
       audited := true
       standing := .constructedHere }
-  , { chapter := 10, citation := "Definition 10.1"
+  , { chapter := 11, citation := "Definition 11.1"
+      draft26Citation := "Definition 10.1"
       statement :=
         "A morphism of GSLTs is a pseudofunctor of context multicategories that "
         ++ "is bisimulation-preserving for context-labelled transitions, where "
@@ -1108,7 +1160,8 @@ def chapter10 : List Obligation :=
         ++ "profiles_distinguish_cost / reply_no_macroStep."
       audited := true
       standing := .constructedHere }
-  , { chapter := 10, citation := "Remark 10.1"
+  , { chapter := 11, citation := "Remark 11.1"
+      draft26Citation := "Remark 10.1"
       statement :=
         "A morphism is a pair of a map on terms and a functor on contexts, with "
         ++ "an equivariance condition up to the equivalence and preservation of "
@@ -1134,7 +1187,8 @@ def chapter10 : List Obligation :=
         ++ "Controls/LongerRun.lean: lengthen_faithful / lengthen_not_hosting."
       audited := true
       standing := .constructedHere }
-  , { chapter := 10, citation := "Definition 10.2"
+  , { chapter := 11, citation := "Definition 11.2"
+      draft26Citation := "Definition 10.2"
       statement :=
         "GSLT is the category whose 0-cells are GSLTs and whose morphisms are "
         ++ "the maps of Definition 10.1: bisimulation-preserving for the "
@@ -1153,7 +1207,8 @@ def chapter10 : List Obligation :=
         ++ "images_not_bisimilar_over_image"
       audited := true
       standing := .constructedHere }
-  , { chapter := 10, citation := "Definition 10.3"
+  , { chapter := 11, citation := "Definition 11.3"
+      draft26Citation := "Definition 10.3"
       statement :=
         "A morphism is hosting, faithful, when the target can run the source: "
         ++ "the encoding reflects as well as preserves the context-labelled "
@@ -1178,7 +1233,8 @@ def chapter10 : List Obligation :=
         ++ "backward transition lifting."
       audited := true
       standing := .constructedHere }
-  , { chapter := 10, citation := "Definition 10.4"
+  , { chapter := 11, citation := "Definition 11.4"
+      draft26Citation := "Definition 10.4"
       statement :=
         "A morphism is exhausting, dense, when the target is nothing the source "
         ++ "cannot assemble: every context of the target relevant to the image "
@@ -1213,7 +1269,8 @@ def chapter10 : List Obligation :=
         ++ "hostingMorphism_not_exhausting"
       audited := true
       standing := .constructedHere }
-  , { chapter := 10, citation := "Remark 10.2"
+  , { chapter := 11, citation := "Remark 11.2"
+      draft26Citation := "Remark 10.2"
       statement :=
         "Hosting is faithfulness of the functor on contexts and exhausting is "
         ++ "its density. The constant map fails hosting immediately. Together "
@@ -1236,7 +1293,8 @@ def chapter10 : List Obligation :=
         ++ "Turing completeness as a degree of a weaker trace comparison remains open."
       audited := true
       standing := .constructedHere }
-  , { chapter := 10, citation := "Remark 10.3"
+  , { chapter := 11, citation := "Remark 11.3"
+      draft26Citation := "Remark 10.3"
       statement :=
         "Expressiveness is not anchored to Turing completeness, a statement "
         ++ "about the input/output relation; Definition 10.1 replaces the "
@@ -1260,7 +1318,8 @@ def chapter10 : List Obligation :=
         ++ "not bisimilar)"
       audited := true
       standing := .constructedHere }
-  , { chapter := 10, citation := "Remark 10.4"
+  , { chapter := 11, citation := "Remark 11.4"
+      draft26Citation := "Remark 10.4"
       statement :=
         "A note on complexity: equivalence of regular languages is "
         ++ "PSPACE-complete and the corresponding bisimulation problem is "
@@ -1273,7 +1332,7 @@ def chapter10 : List Obligation :=
       standing := .openHere }
   ]
 
-/-! ## Chapter 19
+/-! ## Chapter 21 (Draft-26 Chapter 19)
 
 The chapter the construction is centred on states almost nothing numbered: one
 proposition and six remarks, no definitions, no theorems, and no algorithm
@@ -1281,10 +1340,11 @@ environment.  Its algorithm therefore has to be read off the prose, and the four
 generated rule forms are entered below under the section that introduces them.
 -/
 
-/-- Chapter 19's rows. -/
-def chapter19 : List Obligation :=
-  [ { chapter := 19
-      citation := "Proposition 19.1"
+/-- Chapter 21 (Draft-26 Chapter 19)'s rows. -/
+def chapter21 : List Obligation :=
+  [ { chapter := 21
+      citation := "Proposition 21.1"
+      draft26Citation := "Proposition 19.1"
       statement :=
         "There is a forgetful functor U from the category of theories equipped "
         ++ "with the modal, structural and propositional layers to the category "
@@ -1347,8 +1407,9 @@ def chapter19 : List Obligation :=
         ++ "this monad from unchecked declaration growth alone"
       audited := true
       standing := .provedHere }
-  , { chapter := 19
-      citation := "Section 19.3, authored rewrite and redex generation"
+  , { chapter := 21
+      citation := "Section 21.3, authored rewrite and redex generation"
+      draft26Citation := "Section 19.3, authored rewrite and redex generation"
       statement := "Generate each authored rewrite at every one-hole redex position, retaining the focus, "
         ++ "rely variables, matched variables and declaration origin. Every independently typed "
         ++ "occurrence has a finite checked annotation; executable schemas additionally require "
@@ -1379,8 +1440,9 @@ def chapter19 : List Obligation :=
         ++ "rather than a certified empty schema catalogue."
       audited := true
       standing := .provedHere }
-  , { chapter := 19
-      citation := "Section 19.4, M-FORM"
+  , { chapter := 21
+      citation := "Section 21.4, M-FORM"
+      draft26Citation := "Section 19.4, M-FORM"
       statement := "For a rewrite rule and an admissible redex position, form the modality from typed rely "
         ++ "codes and an assignment-indexed continuation at the computed output sort, before "
         ++ "requiring any inhabitant."
@@ -1412,8 +1474,9 @@ def chapter19 : List Obligation :=
         ++ "expressions from malformed universe formation."
       audited := true
       standing := .provedHere }
-  , { chapter := 19
-      citation := "Section 19.4, M-INTRO"
+  , { chapter := 21
+      citation := "Section 21.4, M-INTRO"
+      draft26Citation := "Section 19.4, M-INTRO"
       statement := "The generated introduction law types the authored focus when every admitted rely "
         ++ "instance has the specified reduct in the continuation after substitution. Conditional "
         ++ "rules retain their actual premise witnesses."
@@ -1445,8 +1508,9 @@ def chapter19 : List Obligation :=
         ++ "shows why matched variables must remain in the continuation assignment."
       audited := true
       standing := .provedHere }
-  , { chapter := 19
-      citation := "Section 19.4, M-STEP"
+  , { chapter := 21
+      citation := "Section 21.4, M-STEP"
+      draft26Citation := "Section 19.4, M-STEP"
       statement := "For every inhabitant of the generated modality, filling its context with rely values "
         ++ "steps to the specified authored right-hand-side instance."
       sourceProves := false
@@ -1473,8 +1537,9 @@ def chapter19 : List Obligation :=
         ++ "unlicensed context."
       audited := true
       standing := .refutedHere }
-  , { chapter := 19
-      citation := "Section 19.4, M-ELIM"
+  , { chapter := 21
+      citation := "Section 21.4, M-ELIM"
+      draft26Citation := "Section 19.4, M-ELIM"
       statement := "The specified authored right-hand-side instance inhabits the continuation after the rely "
         ++ "substitution."
       sourceProves := false
@@ -1497,8 +1562,9 @@ def chapter19 : List Obligation :=
         ++ "origins."
       audited := true
       standing := .refutedHere }
-  , { chapter := 19
-      citation := "Section 19.5, structural and propositional generation"
+  , { chapter := 21
+      citation := "Section 21.5, structural and propositional generation"
+      draft26Citation := "Section 19.5, structural and propositional generation"
       statement := "Each constructor freely induces a structural former whose inhabitants are exactly terms "
         ++ "with that representative root; binary constructors induce positional or "
         ++ "associative-commutative splits, and connectives are supplied at the selected logical "
@@ -1532,8 +1598,9 @@ def chapter19 : List Obligation :=
         ++ "rejects a wrongly represented abstraction."
       audited := true
       standing := .refutedHere }
-  , { chapter := 19
-      citation := "Section 19.6, sort slots and the equational center"
+  , { chapter := 21
+      citation := "Section 21.6, sort slots and the equational center"
+      draft26Citation := "Section 19.6, sort slots and the equational center"
       statement := "Each modal former has one slot per rely input and one output slot. Equations and rewrite "
         ++ "laws restrict the generated cube to stable assignments in the chosen sort interpretation. "
         ++ "The precise local interpretation here is partial typed formation; full operation-table "
@@ -1583,8 +1650,9 @@ def chapter19 : List Obligation :=
         ++ "unresolved; these boundaries do not refute a richer arbitrary-language construction."
       audited := true
       standing := .provedHere }
-  , { chapter := 19
-      citation := "Section 19.7, rho continuation cube and channel face"
+  , { chapter := 21
+      citation := "Section 21.7, rho continuation cube and channel face"
+      draft26Citation := "Section 19.7, rho continuation cube and channel face"
       statement := "The no-tail arity-one COMM continuation has two rely inputs and one output, seven "
         ++ "nonempty lifting directions, and the four-corner Barendregt square at the fixed channel "
         ++ "slot."
@@ -1604,8 +1672,9 @@ def chapter19 : List Obligation :=
         ++ "three."
       audited := true
       standing := .provedHere }
-  , { chapter := 19
-      citation := "Remark 19.1"
+  , { chapter := 21
+      citation := "Remark 21.1"
+      draft26Citation := "Remark 19.1"
       statement := "Generating a type system alone does not establish adequacy for its operational "
         ++ "observations."
       sourceProves := true
@@ -1622,8 +1691,9 @@ def chapter19 : List Obligation :=
         ++ "index."
       audited := true
       standing := .provedHere }
-  , { chapter := 19
-      citation := "Remark 19.2"
+  , { chapter := 21
+      citation := "Remark 21.2"
+      draft26Citation := "Remark 19.2"
       statement := "Adequacy is relative to a chosen observation index."
       sourceProves := true
       construction := "NativeTypes/Structural/ObservationControls.lean compares the actual generated reduction "
@@ -1638,8 +1708,9 @@ def chapter19 : List Obligation :=
         ++ "The formula readout theorem ranges over the complete formed fragment."
       audited := true
       standing := .provedHere }
-  , { chapter := 19
-      citation := "Remark 19.3"
+  , { chapter := 21
+      citation := "Remark 21.3"
+      draft26Citation := "Remark 19.3"
       statement := "An interaction cut privileges a family of positions; the generator is obtained by "
         ++ "considering every position rather than privileging a family."
       sourceProves := true
@@ -1659,8 +1730,9 @@ def chapter19 : List Obligation :=
         ++ "that every context is a reduction context."
       audited := true
       standing := .provedHere }
-  , { chapter := 19
-      citation := "Remark 19.4"
+  , { chapter := 21
+      citation := "Remark 21.4"
+      draft26Citation := "Remark 19.4"
       statement := "The specification supplies the categorical/connective fragment; finite limits give a "
         ++ "conjunctive fragment, and refusal to elaborate an unavailable connective is distinct "
         ++ "from falsehood."
@@ -1690,8 +1762,9 @@ def chapter19 : List Obligation :=
         ++ "separate malformed code kinds from an overly broad complement interpretation."
       audited := true
       standing := .provedHere }
-  , { chapter := 19
-      citation := "Remark 19.5"
+  , { chapter := 21
+      citation := "Remark 21.5"
+      draft26Citation := "Remark 19.5"
       statement := "Without built-in equations the E-center is the whole raw cube; the lambda example does "
         ++ "not require an equational restriction."
       sourceProves := true
@@ -1709,8 +1782,9 @@ def chapter19 : List Obligation :=
         ++ "promoting the E-center theorem to unconditional directed-law equality."
       audited := true
       standing := .provedHere }
-  , { chapter := 19
-      citation := "Section 19.9, independent dials and budgeted checking"
+  , { chapter := 21
+      citation := "Section 21.9, independent dials and budgeted checking"
+      draft26Citation := "Section 19.9, independent dials and budgeted checking"
       statement := "Language fragment, connective fragment and cube vertex independently control one "
         ++ "generator; a checking budget prevents runaway search without turning exhaustion into "
         ++ "falsehood."
@@ -1745,10 +1819,13 @@ def chapter19 : List Obligation :=
         ++ "vertex changes actual code sorts."
       audited := true
       standing := .provedHere }
-  , { chapter := 19
-      citation := "Remark 19.6"
+  , { chapter := 21
+      citation := "Remark 21.6"
+      draft26Citation := "Remark 19.6"
       statement := "Adequacy requires negation; choosing a finitely checkable fragment generally leaves the "
-        ++ "adequate region."
+        ++ "adequate region. (Draft-33 qualification: adds that needing negation for adequacy is specific "
+        ++ "to sets; over distributions, conjunction and thresholded modalities without negation already "
+        ++ "suffice, citing Remark 23.3 / DEP02.)"
       sourceProves := true
       construction := "The universal necessity claim is false. NativeTypes/Structural/ObservationControls.lean "
         ++ "supplies a nontrivial finite instrument language with adequate negation-free generated "
@@ -1768,11 +1845,12 @@ def chapter19 : List Obligation :=
   ]
 
 
-/-! ## Chapter 16 -/
+/-! ## Chapter 18 (Draft-26 Chapter 16) -/
 
-/-- Chapter 16's rows: contexts, context-decorated HML, adequacy, the metric. -/
-def chapter16 : List Obligation :=
-  [ { chapter := 16, citation := "Definition 16.1"
+/-- Chapter 18 (Draft-26 Chapter 16)'s rows: contexts, context-decorated HML, adequacy, the metric. -/
+def chapter18 : List Obligation :=
+  [ { chapter := 18, citation := "Definition 18.1"
+      draft26Citation := "Definition 16.1"
       statement := "A context for a theory is a term with a distinguished hole; "
         ++ "it is minimal for a term and a rule when it enables a reduction and "
         ++ "no proper sub-context does."
@@ -1801,7 +1879,8 @@ def chapter16 : List Obligation :=
         ++ "COMM occurrence; operational events themselves commute with substitution"
       audited := true
       standing := .constructedHere }
-  , { chapter := 16, citation := "Remark 16.1"
+  , { chapter := 18, citation := "Remark 18.1"
+      draft26Citation := "Remark 16.1"
       statement := "Minimality is a universal property, and the ambient object "
         ++ "goes."
       sourceProves := true
@@ -1812,15 +1891,24 @@ def chapter16 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 16, citation := "Remark 16.2"
-      statement := "Labels carry processes and are matched up to bisimilarity."
+  , { chapter := 18, citation := "Remark 18.2"
+      draft26Citation := "Remark 16.2"
+      statement := "Draft-33 pivot (formerly 'Labels carry processes, and are "
+        ++ "matched up to bisimilarity'): Labels are contexts, and contexts are "
+        ++ "compared up to the equations E; the book now rejects Sangiorgi's "
+        ++ "bisimilarity-on-payloads remedy and adopts strict context-labeled "
+        ++ "bisimulation modulo E, deferring payload visibility to Chapter 22 "
+        ++ "probes (Remark 23.6)."
       sourceProves := true
-      construction := "GSLT/Logic/HigherOrderBisimulation.lean: Vocabulary / "
-        ++ "Label.Relates / System.progressHom / System.Bisimilar. Skeletons "
-        ++ "agree literally; payloads at corresponding declared interfaces "
-        ++ "use the same greatest-fixed-point relation as successors. The "
-        ++ "actual reflective label decomposition, its binding/substitution "
-        ++ "laws and its contextual congruence are not yet instantiated"
+      construction := "Draft-26 formulation (payloads compared by bisimilarity) "
+        ++ "is constructed in GSLT/Logic/HigherOrderBisimulation.lean: "
+        ++ "Vocabulary / Label.Relates / System.progressHom / System.Bisimilar. "
+        ++ "Draft-33 strict modulo-E label comparison is constructed in "
+        ++ "GSLT/Logic/MinimalEnablingContext.lean and "
+        ++ "OSLF/Framework/InstrumentCutExposure.lean / "
+        ++ "SortedInstrumentCongruenceSystem.lean. Full reflective label "
+        ++ "decomposition and contextual congruence over arbitrary GSLTs remain "
+        ++ "partial"
       provedTheorem := "HigherOrderBisimulation.System.progress_mono / "
         ++ "bisimilar_unfold / bisimilar_refl / bisimilar_symm / bisimilar_trans / "
         ++ "quotientStep_from_class_iff / bisimilar_classLabel_iff; the latter "
@@ -1840,7 +1928,8 @@ def chapter16 : List Obligation :=
         ++ "constant_result_is_rejected / successor_classes_are_distinct"
       audited := true
       standing := .constructedHere }
-  , { chapter := 16, citation := "Remark 16.3"
+  , { chapter := 18, citation := "Remark 18.3"
+      draft26Citation := "Remark 16.3"
       statement := "The congruence is relative to a class of contexts."
       sourceProves := true
       construction := "Languages/ProcessCalculi/RhoCalculus/AdmissibleContexts.lean; "
@@ -1876,7 +1965,8 @@ def chapter16 : List Obligation :=
         ++ "unchecked_constructor_is_not_respectful"
       audited := true
       standing := .constructedHere }
-  , { chapter := 16, citation := "Definition 16.2"
+  , { chapter := 18, citation := "Definition 18.2"
+      draft26Citation := "Definition 16.2"
       statement := "The formulae of context-decorated Hennessy-Milner logic, "
         ++ "whose diamond is indexed by a context label."
       sourceProves := true
@@ -1908,7 +1998,8 @@ def chapter16 : List Obligation :=
         ++ "false_postcondition_rejected -- an actual scoped rho separator"
       audited := true
       standing := .constructedHere }
-  , { chapter := 16, citation := "Remark 16.4"
+  , { chapter := 18, citation := "Remark 18.4"
+      draft26Citation := "Remark 16.4"
       statement := "Which logic this is adequate for: the observation index is "
         ++ "part of the claim."
       sourceProves := true
@@ -1919,7 +2010,8 @@ def chapter16 : List Obligation :=
       negativeControl := ""
       audited := true
       standing := .constructedHere }
-  , { chapter := 16, citation := "Theorem 16.1"
+  , { chapter := 18, citation := "Theorem 18.1"
+      draft26Citation := "Theorem 16.1"
       statement := "Adequacy: for a theory equipped with the "
         ++ "Milner-Sewell-Leifer labels, logical equivalence in "
         ++ "context-decorated HML coincides with bisimilarity."
@@ -1958,7 +2050,8 @@ def chapter16 : List Obligation :=
         ++ "separates finite outcomes from infinitely many authored assignments"
       audited := true
       standing := .constructedHere }
-  , { chapter := 16, citation := "Definition 16.3"
+  , { chapter := 18, citation := "Definition 18.3"
+      draft26Citation := "Definition 16.3"
       statement := "The logical metric on terms modulo bisimilarity, given by "
         ++ "the least formula rank separating two terms."
       sourceProves := true
@@ -1993,7 +2086,8 @@ def chapter16 : List Obligation :=
         ++ "while changing numerical ranks"
       audited := true
       standing := .provedHere }
-  , { chapter := 16, citation := "Proposition 16.1"
+  , { chapter := 18, citation := "Proposition 18.1"
+      draft26Citation := "Proposition 16.1"
       statement := "The logical metric is an ultrametric on terms modulo "
         ++ "bisimilarity; terms differing only at greater rank are closer."
       sourceProves := true
@@ -2019,36 +2113,68 @@ def chapter16 : List Obligation :=
       standing := .provedHere }
   ]
 
-/-! ## Chapter 17 -/
+/-! ## Chapter 19 (Draft-26 Chapter 17) -/
 
-/-- Chapter 17's rows: the context type, splittings, the bundle of events. -/
-def chapter17 : List Obligation :=
-  [ { chapter := 17, citation := "Remark 17.1"
-      statement := "The state of this chapter: its constructions are indicated "
-        ++ "rather than completed."
+/-- Chapter 19 (Draft-26 Chapter 17)'s rows: the context type, splittings, the bundle of events. -/
+def chapter19 : List Obligation :=
+  [ { chapter := 19, citation := "Remark 19.1"
+      draft26Citation := "Remark 17.1"
+      statement := "The state of this chapter (Draft-33 update): the logic "
+        ++ "construction is now supplied in Chapter 23 via a coalgebraic "
+        ++ "presentation over positive semirings rather than the previously "
+        ++ "planned SOS/adjunction/internal-language route."
       sourceProves := true
-      construction := "Syntax/ContextualSplitting.lean and "
-        ++ "Syntax/FireSparseness.lean construct algebraic cuts and a concrete "
-        ++ "sparsity witness. The structural derivative and its connection "
-        ++ "to linear executable locations remain obligations"
+      construction := "Syntax/ContextualSplitting.lean, "
+        ++ "Syntax/FireSparseness.lean, GSLT/Poly/SortedSignature.lean, "
+        ++ "Machines/PolynomialContexts.lean, and GSLT/Logic/WeightedAdequacy.lean "
+        ++ "(for Chapter 23's coalgebraic adequacy). Connecting formal "
+        ++ "derivatives across arbitrary binding/equational GSLTs remains an "
+        ++ "obligation"
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 17, citation := "Definition 17.1"
-      statement := "The context type of a theory, as the structural derivative "
-        ++ "of its term type presented as a polynomial functor over its "
-        ++ "signature."
+  , { chapter := 19, citation := "Definition 19.1"
+      draft26Citation := "Definition 17.1"
+      statement := "The context type ∂Terms(GSLT) of a theory, as the "
+        ++ "structural derivative of its term type presented as a polynomial "
+        ++ "functor over its signature, with substitution c[t]."
       sourceProves := true
-      construction := "Framework/RedexPosition.lean: Position / children / "
-        ++ "positions; Syntax/ContextualSplitting.lean"
-      provedTheorem := "Framework/RedexPosition.lean: enumeration completeness "
-        ++ "for the binder-free fragment; this is not a structural-derivative "
-        ++ "characterization for the signature term functor"
-      instanceWitness := "Syntax/ContextualSplitting.lean: fire_gives_a_step"
-      negativeControl := "Syntax/ContextualSplitting.lean: shape_does_not_locate"
+      construction := "GSLT/Poly/SortedSignature.lean: polynomial / "
+        ++ "DerivativeHead / derivative / fillDerivative / frameDerivativeEquiv "
+        ++ "/ Dissection / diagonalEquiv (sorted first-order signatures); "
+        ++ "GSLT/Poly/BindingSignature.lean (polynomial / termEquiv / "
+        ++ "scopedTermEquiv) and GSLT/Poly/CollectionLanguage.lean "
+        ++ "(listPolynomial / multisetQPF); Machines/PolynomialContexts.lean: "
+        ++ "derivative / derivativeHoleEquiv / productRule / chainRule / "
+        ++ "plugAll_append; Machines/PolyCursor.lean: Hole / Zipper / plugAll; "
+        ++ "Machines/OrderedDissection.lean: orderedPolynomial / Cursor; "
+        ++ "Machines/Refocusing.lean & RefocusingAuthored.lean (Biernacka et "
+        ++ "al. FSCD 2017 Def. 4 kinded refocusing over authored MeTTaIL "
+        ++ "one-hole contexts); Framework/RedexPosition.lean and "
+        ++ "Syntax/ContextualSplitting.lean. Full one-hole derivative "
+        ++ "characterization modulo binders and equations for arbitrary GSLTs "
+        ++ "remains partial"
+      provedTheorem := "GSLT/Poly/SortedSignature.lean: "
+        ++ "derivativeToFrame_frameToDerivative / "
+        ++ "frameToDerivative_derivativeToFrame / assemble_fillDerivative / "
+        ++ "toDerivative_ofDerivative; Machines/PolynomialContexts.lean: "
+        ++ "productRule_plug / chainRule_plug / plugAll_append; "
+        ++ "Machines/PolyCursor.lean: plug_unplug / unplug_plug; "
+        ++ "Machines/OrderedDissection.lean: complete_next / seek_add; "
+        ++ "Machines/Refocusing.lean: plug_comp; "
+        ++ "Machines/RefocusingAuthored.lean: decode_plug / decode_comp / "
+        ++ "ruleScan_simulation"
+      instanceWitness := "GSLT/Poly/SortedSignatureControls.lean: dropFrame / "
+        ++ "lambdaBodyFrame / lambda_body_fill; Machines/RefocusingControls.lean: "
+        ++ "strategy / credits; Syntax/ContextualSplitting.lean: fire_gives_a_step"
+      negativeControl := "GSLT/Poly/SortedSignatureControls.lean: "
+        ++ "no_nil_derivative / no_process_hole_in_drop / "
+        ++ "equal_payloads_distinct_positions / no_closed_scope_lambda_body; "
+        ++ "Syntax/ContextualSplitting.lean: shape_does_not_locate"
       audited := true
       standing := .constructedHere }
-  , { chapter := 17, citation := "Definition 17.2"
+  , { chapter := 19, citation := "Definition 19.2"
+      draft26Citation := "Definition 17.2"
       statement := "A splitting of a term is a context paired with a subterm "
         ++ "that plugs into it to give the term back."
       sourceProves := true
@@ -2069,7 +2195,8 @@ def chapter17 : List Obligation :=
         ++ "GSLT/LanguageDef/Interaction/Fire.lean: fill_injective"
       audited := true
       standing := .provedHere }
-  , { chapter := 17, citation := "Remark 17.2"
+  , { chapter := 19, citation := "Remark 19.2"
+      draft26Citation := "Remark 17.2"
       statement := "Dedekind's move: the pattern of identifying an object with "
         ++ "the family of its splittings."
       sourceProves := true
@@ -2082,7 +2209,8 @@ def chapter17 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 17, citation := "Definition 17.3"
+  , { chapter := 19, citation := "Definition 19.3"
+      draft26Citation := "Definition 17.3"
       statement := "The bundle of available events is the subbundle of "
         ++ "splittings whose subterm matches a rule."
       sourceProves := true
@@ -2114,11 +2242,12 @@ def chapter17 : List Obligation :=
       standing := .provedHere }
   ]
 
-/-! ## Chapter 18 -/
+/-! ## Chapter 20 (Draft-26 Chapter 18) -/
 
-/-- Chapter 18's rows: scopes, fixed points, strata and generator length. -/
-def chapter18 : List Obligation :=
-  [ { chapter := 18, citation := "Definition 18.1"
+/-- Chapter 20 (Draft-26 Chapter 18)'s rows: scopes, fixed points, strata and generator length. -/
+def chapter20 : List Obligation :=
+  [ { chapter := 20, citation := "Definition 20.1"
+      draft26Citation := "Definition 18.1"
       statement := "A scope is a name predicate; its extension is the set of "
         ++ "names satisfying it."
       sourceProves := true
@@ -2139,7 +2268,8 @@ def chapter18 : List Obligation :=
         ++ "activating_substitution_has_no_section"
       audited := true
       standing := .constructedHere }
-  , { chapter := 18, citation := "Remark 18.1"
+  , { chapter := 20, citation := "Remark 20.1"
+      draft26Citation := "Remark 18.1"
       statement := "The extensional version is the flat case: a finite set of "
         ++ "channels is a scope."
       sourceProves := true
@@ -2149,7 +2279,8 @@ def chapter18 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 18, citation := "Proposition 18.1"
+  , { chapter := 20, citation := "Proposition 20.1"
+      draft26Citation := "Proposition 18.1"
       statement := "Unique decomposition of a composite scope under disjoint "
         ++ "extensions and grade-zero separation: its parts are determined "
         ++ "up to structural congruence."
@@ -2182,7 +2313,8 @@ def chapter18 : List Obligation :=
         ++ "even with exposed bodies; original_name_detection_is_not_automatic"
       audited := true
       standing := .constructedHere }
-  , { chapter := 18, citation := "Corollary 18.1"
+  , { chapter := 20, citation := "Corollary 20.1"
+      draft26Citation := "Corollary 18.1"
       statement := "Under the preceding proposition's hypotheses, description "
         ++ "length is additive up to a constant and membership testing "
         ++ "decomposes."
@@ -2220,7 +2352,8 @@ def chapter18 : List Obligation :=
         ++ "equal_predicates_can_have_unbounded_distinct_descriptions"
       audited := true
       standing := .constructedHere }
-  , { chapter := 18, citation := "Remark 18.2"
+  , { chapter := 20, citation := "Remark 20.2"
+      draft26Citation := "Remark 18.2"
       statement := "Overlap is where you pay, and it is the same payment as "
         ++ "before."
       sourceProves := true
@@ -2230,7 +2363,8 @@ def chapter18 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 18, citation := "Definition 18.2"
+  , { chapter := 20, citation := "Definition 20.2"
+      draft26Citation := "Definition 18.2"
       statement := "A generated scope is the least fixed point of a formula in "
         ++ "a scope variable."
       sourceProves := true
@@ -2250,7 +2384,8 @@ def chapter18 : List Obligation :=
         ++ "no_selfCode_right -- a name is never its own code under a part"
       audited := true
       standing := .constructedHere }
-  , { chapter := 18, citation := "Definition 18.3"
+  , { chapter := 20, citation := "Definition 20.3"
+      draft26Citation := "Definition 18.3"
       statement := "The stratum of a name is the number of unfoldings needed to "
         ++ "reach it."
       sourceProves := true
@@ -2277,7 +2412,8 @@ def chapter18 : List Obligation :=
         ++ "not uniformly positive"
       audited := true
       standing := .constructedHere }
-  , { chapter := 18, citation := "Remark 18.3"
+  , { chapter := 20, citation := "Remark 20.3"
+      draft26Citation := "Remark 18.3"
       statement := "What is doing the work: two hypotheses carry the descent "
         ++ "and neither is free."
       sourceProves := true
@@ -2289,7 +2425,8 @@ def chapter18 : List Obligation :=
       negativeControl := ""
       audited := true
       standing := .constructedHere }
-  , { chapter := 18, citation := "Proposition 18.2"
+  , { chapter := 20, citation := "Proposition 20.2"
+      draft26Citation := "Proposition 18.2"
       statement := "Membership in a generated scope is decidable by descent."
       sourceProves := true
       construction := "Framework/GeneratedScope.lean: inScope -- the deciding "
@@ -2303,7 +2440,8 @@ def chapter18 : List Obligation :=
         ++ "sizeOf_quote_lt_right -- the descent measure the procedure needs"
       audited := true
       standing := .constructedHere }
-  , { chapter := 18, citation := "Remark 18.4"
+  , { chapter := 20, citation := "Remark 20.4"
+      draft26Citation := "Remark 18.4"
       statement := "The least fixed point rather than the greatest, and that is "
         ++ "a claim rather than a convention."
       sourceProves := true
@@ -2313,7 +2451,8 @@ def chapter18 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 18, citation := "Definition 18.4"
+  , { chapter := 20, citation := "Definition 20.4"
+      draft26Citation := "Definition 18.4"
       statement := "The generator length of a generated scope."
       sourceProves := true
       construction := "Framework/ScopeStratum.lean: generatorLength -- the "
@@ -2332,23 +2471,26 @@ def chapter18 : List Obligation :=
   ]
 
 
-/-! ## Chapter 20 -/
+/-! ## Chapter 22 (Draft-26 Chapter 20) -/
 
-/-- Chapter 20's rows: the measure, admissible equations, the observer
+/-- Chapter 22 (Draft-26 Chapter 20)'s rows: the measure, admissible equations, the observer
 extension, exposure and reconstruction, the gap, and the characterization
 conjecture with its three obstacles. -/
-def chapter20 : List Obligation :=
-  [ { chapter := 20, citation := "Remark 20.1"
+def chapter22 : List Obligation :=
+  [ { chapter := 22, citation := "Remark 22.1"
+      draft26Citation := "Remark 20.1"
       statement := "Three things to keep apart."
       sourceProves := true, construction := "", provedTheorem := ""
       audited := true
       instanceWitness := "", negativeControl := "", standing := .openHere }
-  , { chapter := 20, citation := "Remark 20.2"
+  , { chapter := 22, citation := "Remark 22.2"
+      draft26Citation := "Remark 20.2"
       statement := "What is not being claimed."
       sourceProves := true, construction := "", provedTheorem := ""
       audited := true
       instanceWitness := "", negativeControl := "", standing := .openHere }
-  , { chapter := 20, citation := "Definition 20.1"
+  , { chapter := 22, citation := "Definition 22.1"
+      draft26Citation := "Definition 20.1"
       statement := "The measure of a term is the least constructor count among "
         ++ "its equational representatives."
       sourceProves := true
@@ -2356,7 +2498,8 @@ def chapter20 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .constructedHere }
-  , { chapter := 20, citation := "Definition 20.2"
+  , { chapter := 22, citation := "Definition 22.2"
+      draft26Citation := "Definition 20.2"
       statement := "An equation set is admissible when leanness is hereditary "
         ++ "with a strictly decreasing measure and the sort does not move."
       sourceProves := true
@@ -2366,7 +2509,8 @@ def chapter20 : List Obligation :=
       instanceWitness := "", negativeControl := ""
       audited := true
       standing := .constructedHere }
-  , { chapter := 20, citation := "Remark 20.3"
+  , { chapter := 22, citation := "Remark 22.3"
+      draft26Citation := "Remark 20.3"
       statement := "Why the size-respecting condition is not free."
       sourceProves := true
       construction := "StructuralModal/AdmissibleEquations.lean: the hereditary "
@@ -2376,12 +2520,14 @@ def chapter20 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 20, citation := "Remark 20.4"
+  , { chapter := 22, citation := "Remark 22.4"
+      draft26Citation := "Remark 20.4"
       statement := "Not lists, and not Turing completeness."
       sourceProves := true, construction := "", provedTheorem := ""
       audited := true
       instanceWitness := "", negativeControl := "", standing := .openHere }
-  , { chapter := 20, citation := "Definition 20.3"
+  , { chapter := 22, citation := "Definition 22.3"
+      draft26Citation := "Definition 20.3"
       statement := "The observer extension of a theory by an observation "
         ++ "signature: the authored theory with instrument vocabulary adjoined "
         ++ "per opened constructor."
@@ -2404,7 +2550,8 @@ def chapter20 : List Obligation :=
         ++ "that a presentation can fail"
       audited := true
       standing := .constructedHere }
-  , { chapter := 20, citation := "Proposition 20.1"
+  , { chapter := 22, citation := "Proposition 22.1"
+      draft26Citation := "Proposition 20.1"
       statement := "The observer extension is still an interactive theory."
       sourceProves := true
       construction := "Framework/ObserverExtension.lean: mem_terms_of_mem / "
@@ -2427,12 +2574,14 @@ def chapter20 : List Obligation :=
         ++ "observedCCS_not_everyRuleIsCut"
       audited := true
       standing := .constructedHere }
-  , { chapter := 20, citation := "Remark 20.5"
+  , { chapter := 22, citation := "Remark 22.5"
+      draft26Citation := "Remark 20.5"
       statement := "Equations, or rewrite pairs."
       sourceProves := true, construction := "", provedTheorem := ""
       audited := true
       instanceWitness := "", negativeControl := "", standing := .openHere }
-  , { chapter := 20, citation := "Lemma 20.1"
+  , { chapter := 22, citation := "Lemma 22.1"
+      draft26Citation := "Lemma 20.1"
       statement := "Minimal opening-request labels enumerate a term's "
         ++ "top-level E-decompositions; argument projection is deterministic "
         ++ "up to E."
@@ -2461,7 +2610,8 @@ def chapter20 : List Obligation :=
         ++ "necessity theorems for every individual presentation"
       audited := true
       standing := .constructedHere }
-  , { chapter := 20, citation := "Lemma 20.2"
+  , { chapter := 22, citation := "Lemma 22.2"
+      draft26Citation := "Lemma 20.2"
       statement := "Calibration: equal terms are bisimilar in the extension."
       sourceProves := true
       construction := "Framework/SortedInstrumentCongruenceSystem.lean: system -- a "
@@ -2483,7 +2633,8 @@ def chapter20 : List Obligation :=
         ++ "related"
       audited := true
       standing := .provedHere }
-  , { chapter := 20, citation := "Theorem 20.1"
+  , { chapter := 22, citation := "Theorem 22.1"
+      draft26Citation := "Theorem 20.1"
       statement := "With admissible E and the complete observation signature, "
         ++ "observer-extension context-labeled bisimilarity coincides with "
         ++ "equality modulo E on closed authored first-order terms."
@@ -2524,7 +2675,8 @@ def chapter20 : List Obligation :=
         ++ "complete_kit_separates / gap"
       audited := true
       standing := .provedHere }
-  , { chapter := 20, citation := "Remark 20.6"
+  , { chapter := 22, citation := "Remark 22.6"
+      draft26Citation := "Remark 20.6"
       statement := "Domains: the reconstruction theorem is about a restricted "
         ++ "relation, and the restriction is part of the statement."
       sourceProves := true
@@ -2537,7 +2689,8 @@ def chapter20 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 20, citation := "Remark 20.7"
+  , { chapter := 22, citation := "Remark 22.7"
+      draft26Citation := "Remark 20.7"
       statement := "Infinite branching is not a problem."
       sourceProves := true
       construction := "Framework/ObserverReconstruction.lean: reconstruction is "
@@ -2551,7 +2704,8 @@ def chapter20 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 20, citation := "Remark 20.8"
+  , { chapter := 22, citation := "Remark 22.8"
+      draft26Citation := "Remark 20.8"
       statement := "Binding, and the largest gap: for a binding constructor the "
         ++ "arguments are abstractions rather than closed terms, and the kit "
         ++ "has no instrument for them."
@@ -2601,7 +2755,8 @@ def chapter20 : List Obligation :=
         ++ "complete_ipo_receipt_cannot_keep_both_mapped_readouts"
       audited := true
       standing := .respectedHere }
-  , { chapter := 20, citation := "Proposition 20.2"
+  , { chapter := 22, citation := "Proposition 22.2"
+      draft26Citation := "Proposition 20.2"
       statement := "Bisimilarity in the twice-extended and once-extended "
         ++ "theories agrees on terms of the once-extended signature."
       sourceProves := true
@@ -2625,7 +2780,8 @@ def chapter20 : List Obligation :=
         ++ "vocabulary already adjoined"
       audited := true
       standing := .constructedHere }
-  , { chapter := 20, citation := "Theorem 20.2"
+  , { chapter := 22, citation := "Theorem 22.2"
+      draft26Citation := "Theorem 20.2"
       statement := "Structural separation for closed terms of the authored "
         ++ "signature under an admissible equation set."
       sourceProves := true
@@ -2646,12 +2802,14 @@ def chapter20 : List Obligation :=
         ++ "characteristic_separates"
       audited := true
       standing := .provedHere }
-  , { chapter := 20, citation := "Remark 20.9"
+  , { chapter := 22, citation := "Remark 22.9"
+      draft26Citation := "Remark 20.9"
       statement := "What the direct proof buys."
       sourceProves := true, construction := "", provedTheorem := ""
       audited := true
       instanceWitness := "", negativeControl := "", standing := .openHere }
-  , { chapter := 20, citation := "Corollary 20.1"
+  , { chapter := 22, citation := "Corollary 22.1"
+      draft26Citation := "Corollary 20.1"
       statement := "Logical correspondence, under the hypotheses of the two "
         ++ "theorems."
       sourceProves := true
@@ -2671,7 +2829,8 @@ def chapter20 : List Obligation :=
         ++ "the complete one"
       audited := true
       standing := .provedHere }
-  , { chapter := 20, citation := "Proposition 20.3"
+  , { chapter := 22, citation := "Proposition 22.3"
+      draft26Citation := "Proposition 20.3"
       statement := "The gap is generically nonempty: a theory with two distinct "
         ++ "inert constructors has terms the authored theory cannot "
         ++ "separate and the instruments can."
@@ -2692,7 +2851,8 @@ def chapter20 : List Obligation :=
         ++ "unfolded_bisimilar -- terms in one class are not separated"
       audited := true
       standing := .constructedHere }
-  , { chapter := 20, citation := "Example 20.1"
+  , { chapter := 22, citation := "Example 22.1"
+      draft26Citation := "Example 20.1"
       statement := "Replication, and a caveat."
       sourceProves := true
       construction := "Syntax/UnfoldingBreaksDecomposition.lean: unfolding a "
@@ -2701,12 +2861,14 @@ def chapter20 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 20, citation := "Remark 20.10"
+  , { chapter := 22, citation := "Remark 22.10"
+      draft26Citation := "Remark 20.10"
       statement := "Why minimality is load-bearing for the gap result."
       sourceProves := true, construction := "", provedTheorem := ""
       audited := true
       instanceWitness := "", negativeControl := "", standing := .openHere }
-  , { chapter := 20, citation := "Proposition 20.4"
+  , { chapter := 22, citation := "Proposition 22.4"
+      draft26Citation := "Proposition 20.4"
       statement := "Monotonicity: enlarging the instrument set refines the "
         ++ "bisimilarity."
       sourceProves := true
@@ -2726,7 +2888,8 @@ def chapter20 : List Obligation :=
         ++ "one-probe kits with different reach"
       audited := true
       standing := .provedHere }
-  , { chapter := 20, citation := "Conjecture 20.1"
+  , { chapter := 22, citation := "Conjecture 22.1"
+      draft26Citation := "Conjecture 20.1"
       statement := "Partial characterization: bisimilarity in the observer "
         ++ "extension coincides with logical equivalence in the fragment "
         ++ "of the generated logic whose structural connectives are those "
@@ -2735,7 +2898,11 @@ def chapter20 : List Obligation :=
         ++ "beneath an unopened one; equations may relate terms whose "
         ++ "roots lie on opposite sides of the signature; and a binder may "
         ++ "move material across an apparent structural boundary.  "
-        ++ "Relativizing the reconstruction theorem handles none of them."
+        ++ "Relativizing the reconstruction theorem handles none of them.  "
+        ++ "(Draft-33 update: post-conjecture prose notes that keeping "
+        ++ "extension modalities with O-connectives is now answered positively "
+        ++ "under Condition 23.1 by Corollary 23.1 / Remark 23.7; the "
+        ++ "base-modalities-only reading remains open.)"
       sourceProves := false
       construction := "Framework/SortedInstrumentCongruenceLogic.lean: Fragment / "
         ++ "Fragment.equivalent_iff_bisimilar -- the structural connective "
@@ -2771,7 +2938,8 @@ def chapter20 : List Obligation :=
         ++ "alone do not suffice for a partial kit"
       audited := true
       standing := .provedHere }
-  , { chapter := 20, citation := "Proposition 20.5"
+  , { chapter := 22, citation := "Proposition 22.5"
+      draft26Citation := "Proposition 20.5"
       statement := "Downward closure: the conjecture holds when the observation "
         ++ "signature is closed under the subterm relation of lean "
         ++ "representatives."
@@ -2793,14 +2961,16 @@ def chapter20 : List Obligation :=
         ++ "separated"
       audited := true
       standing := .provedHere }
-  , { chapter := 20, citation := "Remark 20.11"
+  , { chapter := 22, citation := "Remark 22.11"
+      draft26Citation := "Remark 20.11"
       statement := "Three restrictions, kept apart: an agent observing its "
         ++ "environment faces three different limits and collapsing them "
         ++ "loses information."
       sourceProves := true, construction := "", provedTheorem := ""
       audited := true
       instanceWitness := "", negativeControl := "", standing := .openHere }
-  , { chapter := 20, citation := "Remark 20.12"
+  , { chapter := 22, citation := "Remark 22.12"
+      draft26Citation := "Remark 20.12"
       statement := "The factory is an import."
       sourceProves := true
       construction := "Framework/ObserverExtension.lean: the minting apparatus "
@@ -2809,7 +2979,8 @@ def chapter20 : List Obligation :=
       provedTheorem := "", instanceWitness := "", negativeControl := ""
       audited := true
       standing := .respectedHere }
-  , { chapter := 20, citation := "Remark 20.13"
+  , { chapter := 22, citation := "Remark 22.13"
+      draft26Citation := "Remark 20.13"
       statement := "Factories resist the construction: the extension must not "
         ++ "be applied to a minting former, since a token that can be opened "
         ++ "can be rebuilt, and one that can be rebuilt can be forged."
@@ -2821,10 +2992,466 @@ def chapter20 : List Obligation :=
       standing := .constructedHere }
   ]
 
-/-- The ledger: chapters six, seven and sixteen to twenty of the pinned source. -/
+
+/-! ## Chapter 23 (New in Draft 34: The Manufacture — A Logic With Its Adequacy Theorem)
+
+Source: `FindingMind/draft34/src/TheTurn/turn_gslt_ch14.tex` (28 numbered environments:
+7 definitions, 1 condition, 3 lemmas, 4 propositions, 1 theorem, 2 corollaries,
+1 example, and 9 remarks).
+-/
+
+/-- Chapter 23's rows: positive-semiring weighted transition systems, R-bisimulation,
+adequacy, structural-connective desugaring, and strict-morphism transport. -/
+def chapter23 : List Obligation :=
+  [ { chapter := 23, citation := "Definition 23.1"
+      statement := "Collection M_R(X) of finitely supported functions X -> R "
+        ++ "over a semiring R, natural preorder r ⊑ s iff exists r' with "
+        ++ "r + r' = s, and positive semiring (⊑ antisymmetric). (§23.2, L82-L92, os:def:collection)"
+      sourceProves := false
+      construction := "GSLT/Logic/WeightedAdequacy.lean: NaturalLE / Positive "
+        ++ "over any AddCommMonoid K; GSLT/Logic/GradedSupport.lean: "
+        ++ "NoCancellation; GSLT/Distinction/Probabilistic/Semiring.lean: closedSum"
+      provedTheorem := "GSLT/Logic/WeightedAdequacy.lean: naturalLE_refl / "
+        ++ "naturalLE_trans / zero_naturalLE / positive_of_canonicallyOrdered / "
+        ++ "Positive.eq_zero_of_add_eq_zero"
+      instanceWitness := "GSLT/Logic/WeightedAdequacyControls.lean: positive_nat; "
+        ++ "GSLT/Distinction/Probabilistic/Semiring.lean: nnreal_noCancellation; "
+        ++ "GSLT/Logic/GradedSupport.lean: nat_noCancellation / nonnegative_rat_noCancellation"
+      negativeControl := "GSLT/Logic/WeightedAdequacyControls.lean: "
+        ++ "naturalLE_int / not_positive; GSLT/Logic/GradedSupport.lean: "
+        ++ "int_deficit / xor_deficit"
+      audited := true
+      standing := .provedHere }
+  , { chapter := 23, citation := "Remark 23.1"
+      statement := "What positivity excludes: Bool, N, and R>=0 are positive and "
+        ++ "zero-sum-free; rings such as Z and C fail positivity (every element "
+        ++ "is below every other under ⊑) and leave the scope of Theorem 23.1. "
+        ++ "(§23.2, L100-L111, os:rem:positive)"
+      sourceProves := false
+      construction := "GSLT/Logic/WeightedAdequacyControls.lean (Z-weighted "
+        ++ "counterexample to positivity and threshold separation) and "
+        ++ "GSLT/Amplitude/GradedDenotation.lean (complex amplitude cancellation)"
+      provedTheorem := "GSLT/Logic/WeightedAdequacyControls.lean: naturalLE_int / "
+        ++ "not_positive / not_separating / weight_form_needs_positivity; "
+        ++ "GSLT/Amplitude/GradedDenotation.lean: interference_deficit"
+      instanceWitness := "GSLT/Logic/WeightedAdequacyControls.lean: positive_nat"
+      negativeControl := "GSLT/Logic/WeightedAdequacyControls.lean: "
+        ++ "weight_form_needs_positivity (edge-finite Z-span where threshold "
+        ++ "equivalence fails to imply weight bisimilarity); "
+        ++ "GSLT/Logic/GradedSupport.lean: int_deficit"
+      audited := true
+      standing := .provedHere }
+  , { chapter := 23, citation := "Definition 23.2"
+      statement := "Derivation of t at label c: a pair of a rule and a minimal "
+        ++ "enabling square up to isomorphism of squares; Der(t, c) and target "
+        ++ "tgt(d). (§23.4, L145-L151, os:def:derivation)"
+      sourceProves := false
+      construction := "GSLT/Logic/WeightedAdequacy.lean: WeightedSpan "
+        ++ "(abstracts labeled weighted edges, sources, and targets); "
+        ++ "GSLT/Compilation/Correctness/ScopedWeights.lean: occurrence_eq "
+        ++ "(authored compiled firing occurrences). General RPO minimal-enabling "
+        ++ "square derivations Der(t, c) on arbitrary authored GSLTs are not yet "
+        ++ "packaged into a single constructor into WeightedSpan"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Condition 23.1"
+      statement := "Finitely many derivations: for every term t and label c, "
+        ++ "Der(t, c) is well defined on the =_E-class of t and is finite. "
+        ++ "(§23.4, L162-L166, os:cond:fin)"
+      sourceProves := false
+      construction := "GSLT/Logic/WeightedAdequacy.lean: EdgeFinite / "
+        ++ "ImageFiniteUpTo / imageFiniteUpTo_of_edgeFinite (source precondition "
+        ++ "formalized at the WeightedSpan layer; certifying finiteness of "
+        ++ "Der(t, c) modulo =_E remains a per-language obligation)"
+      provedTheorem := ""
+      instanceWitness := "GSLT/Logic/WeightedPartitionRefinement.lean: "
+        ++ "edgeFinite_of_fintype"
+      negativeControl := "GSLT/Logic/WeightedAdequacyControls.lean: "
+        ++ "completeness_needs_imageFiniteness / not_imageFinite"
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Definition 23.3"
+      statement := "Derived weighted transition system δ : T -> M_R(T)^Lab "
+        ++ "given by δ(t)(c)(u) = sum over d in Der(t, c) with tgt(d) = u of "
+        ++ "w(d). (§23.4, L176-L182, os:def:delta)"
+      sourceProves := false
+      construction := "GSLT/Logic/WeightedAdequacy.lean: WeightedSpan.weightInto "
+        ++ "/ weightInto_eq_of_edges; GSLT/Distinction/Probabilistic/Semiring.lean: "
+        ++ "WeightedSystem / closedSum. Exact at the coalgebraic WeightedSpan / "
+        ++ "WeightedSystem level; building δ from arbitrary RPO derivations "
+        ++ "Der(t, c) is modular"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Lemma 23.1"
+      statement := "Support lemma: if R is positive then δ(t)(c)(A) ≠ 0 iff "
+        ++ "t ->^c u for some u in A (carrying nonzero weight). "
+        ++ "(§23.4, L208-L212, os:lem:support)"
+      sourceProves := true
+      construction := "GSLT/Distinction/Probabilistic/Semiring.lean: closedSum "
+        ++ "under GradedSupport.NoCancellation; GSLT/Logic/WeightedAdequacy.lean: "
+        ++ "supportTest / Reaches / weightInto under Positive K"
+      provedTheorem := "GSLT/Distinction/Probabilistic/Semiring.lean: "
+        ++ "finset_sum_eq_zero_iff / closedSum_ne_zero_iff; "
+        ++ "GSLT/Logic/WeightedAdequacy.lean: Positive.upwardClosed_supportTest / "
+        ++ "reaches_supportTest_iff / reaches_iff_weightInto"
+      instanceWitness := "GSLT/Logic/GradedSupport.lean: orBool_keeps_sink; "
+        ++ "GSLT/Distinction/Probabilistic/Semiring.lean: support_toWeighted"
+      negativeControl := "GSLT/Logic/GradedSupport.lean: int_deficit / xor_deficit "
+        ++ "(sums over cancelling carriers vanish despite reachable paths)"
+      audited := true
+      standing := .provedHere }
+  , { chapter := 23, citation := "Definition 23.4"
+      statement := "R-bisimulation: an equivalence relation B on T such that "
+        ++ "t B t' implies δ(t)(c)(B-class) = δ(t')(c)(B-class) for all labels c "
+        ++ "and B-classes; R-bisimilarity ~_R is the union of all "
+        ++ "R-bisimulations. (§23.5, L224-L234, os:def:bisim)"
+      sourceProves := false
+      construction := "GSLT/Logic/WeightedAdequacy.lean: Saturated / "
+        ++ "IsWeightBisimulation / WeightBisimilar; "
+        ++ "GSLT/Logic/WeightedPartitionRefinement.lean: weightInto_eq_of_classes"
+      provedTheorem := "GSLT/Logic/WeightedAdequacy.lean: "
+        ++ "bisimilar_iff_weightBisimilar; "
+        ++ "GSLT/Logic/WeightedPartitionRefinement.lean: weightInto_eq_of_classes "
+        ++ "(on finite state spaces, matching totals on equivalence classes "
+        ++ "equals matching totals on all saturated predicates)"
+      instanceWitness := "GSLT/Logic/WeightedAdequacyControls.lean: weightBisimilar"
+      negativeControl := "GSLT/Logic/WeightedAdequacyControls.lean: "
+        ++ "not_weightBisimilar_single; GSLT/Distinction/Probabilistic/Controls.lean: "
+        ++ "fair_biased_not_lsBisimilar"
+      audited := true
+      standing := .provedHere }
+  , { chapter := 23, citation := "Lemma 23.2"
+      statement := "~_R is an R-bisimulation, and hence the largest one. "
+        ++ "(§23.5, L240-L243, os:lem:largest)"
+      sourceProves := true
+      construction := "GSLT/Logic/WeightedAdequacy.lean: Bisimilar / "
+        ++ "WeightBisimilar via upward-closed separating threshold tests over "
+        ++ "positive additive monoids"
+      provedTheorem := "GSLT/Logic/WeightedAdequacy.lean: "
+        ++ "isBisimulation_bisimilar / equivalence_bisimilar / "
+        ++ "isWeightBisimulation_of_isBisimulation / bisimilar_iff_weightBisimilar "
+        ++ "(under EdgeFinite and Positive K, WeightBisimilar equals Bisimilar "
+        ++ "and is itself a weight bisimulation and an equivalence)"
+      instanceWitness := "GSLT/Logic/WeightedAdequacyControls.lean: weightBisimilar"
+      negativeControl := "GSLT/Logic/WeightedAdequacyControls.lean: "
+        ++ "weight_form_needs_positivity (positivity needed to identify "
+        ++ "threshold bisimilarity with weight bisimilarity)"
+      audited := true
+      standing := .provedHere }
+  , { chapter := 23, citation := "Proposition 23.1"
+      statement := "The three instances: R = Bool gives context-labeled "
+        ++ "bisimilarity; R = N gives counting bisimilarity; normalized R>=0 "
+        ++ "gives probabilistic (Larsen-Skou) bisimilarity. "
+        ++ "(§23.5, L257-L269, os:prop:instances)"
+      sourceProves := true
+      construction := "GSLT/Logic/HennessyMilnerAdequacy.lean (Bool/support "
+        ++ "instance via supportTest); GSLT/Logic/WeightedAdequacyControls.lean "
+        ++ "(N counting instance); GSLT/Distinction/Probabilistic/System.lean "
+        ++ "(normalized R>=0 Larsen-Skou instance via moreTest)"
+      provedTheorem := "GSLT/Logic/HennessyMilnerAdequacy.lean: "
+        ++ "isBisimulation_weighted / isBisimulation_of_weighted / "
+        ++ "logicallyEquivalent_iff_weighted; "
+        ++ "GSLT/Distinction/Probabilistic/System.lean: "
+        ++ "IsLSBisimulation.isBisimulation_weighted / "
+        ++ "logicallyEquivalent_iff_weighted / lsBisimilar_iff_logicallyEquivalent"
+      instanceWitness := "GSLT/Logic/WeightedAdequacyControls.lean: "
+        ++ "weightBisimilar / threshold_two_separates (N counting); "
+        ++ "GSLT/Distinction/Probabilistic/Controls.lean: fair_prob / biased_prob"
+      negativeControl := "GSLT/Distinction/Probabilistic/Controls.lean: "
+        ++ "fair_biased_support_bisimilar ∧ fair_biased_not_lsBisimilar "
+        ++ "(separates Bool support from R>=0 probabilistic bisimilarity); "
+        ++ "GSLT/Logic/WeightedAdequacyControls.lean: not_weightBisimilar_single"
+      audited := true
+      standing := .provedHere }
+  , { chapter := 23, citation := "Lemma 23.3"
+      statement := "Weights refine support: if R is positive, every "
+        ++ "R-bisimulation is a Bool-bisimulation of the underlying unweighted "
+        ++ "system, so ~_R is contained in ~. (§23.5, L280-L284, os:lem:refine)"
+      sourceProves := true
+      construction := "GSLT/Distinction/Probabilistic/System.lean proves this "
+        ++ "explicitly for ProbabilisticSystem "
+        ++ "(IsLSBisimulation.isBisimulation_support / "
+        ++ "LSBisimilar.support_bisimilar); GSLT/Logic/WeightedAdequacy.lean "
+        ++ "supplies the direct pieces for arbitrary positive K "
+        ++ "(Positive.upwardClosed_supportTest, "
+        ++ "isBisimulation_of_isWeightBisimulation, "
+        ++ "transfer_of_isBisimulation_supportTest) though not yet bundled as "
+        ++ "one standalone lemma over general positive K"
+      provedTheorem := "GSLT/Distinction/Probabilistic/System.lean: "
+        ++ "IsLSBisimulation.isBisimulation_support / LSBisimilar.support_bisimilar"
+      instanceWitness := "GSLT/Distinction/Probabilistic/Controls.lean: "
+        ++ "fair_biased_support_bisimilar"
+      negativeControl := "GSLT/Distinction/Probabilistic/Controls.lean: "
+        ++ "fair_biased_not_lsBisimilar (containment is strict)"
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Definition 23.5"
+      statement := "The generated logic L_R(GSLT, O): top, negation, "
+        ++ "conjunction, support diamond <c> phi (δ(t)(c)([[phi]]) ≠ 0), and "
+        ++ "thresholded diamond <c>_r phi (r ⊑ δ(t)(c)([[phi]])). "
+        ++ "(§23.6, L295-L313, os:def:logic)"
+      sourceProves := false
+      construction := "GSLT/Logic/WeightedAdequacy.lean: Threshold / "
+        ++ "thresholdTest / Formula / sat / LogicallyEquivalent (exact syntax "
+        ++ "and satisfaction over arbitrary WeightedSpan; instantiating the "
+        ++ "label set from arbitrary Obs(GSLT, O) is modular)"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Theorem 23.1"
+      statement := "Adequacy: for a positive semiring R and any R-weighted "
+        ++ "transition system δ : T -> M_R(T)^Lab with finite support at each "
+        ++ "label (in particular one derived from (GSLT, O, w) under "
+        ++ "Conditions 22.1 and 23.1), t ~_R t' iff t ≡_{L_R} t'. "
+        ++ "(§23.7, L340-L349, os:thm:adequacy)"
+      sourceProves := true
+      construction := "GSLT/Logic/WeightedAdequacy.lean: coalgebraic adequacy "
+        ++ "for edge-finite WeightedSpan over any positive additive commutative "
+        ++ "monoid K (and authored compiled stages in "
+        ++ "GSLT/Compilation/Correctness/ScopedWeights.lean)"
+      provedTheorem := "GSLT/Logic/WeightedAdequacy.lean: "
+        ++ "logicallyEquivalent_iff_weightBisimilar_of_positive / "
+        ++ "logicallyEquivalent_iff_weightBisimilar_of_canonicallyOrdered "
+        ++ "(explicit assumptions: Positive K and WeightedSpan.EdgeFinite; "
+        ++ "deriving WeightedSpan from raw Obs(GSLT, O) under Conditions 22.1 "
+        ++ "and 23.1 is separate); GSLT/Compilation/Correctness/ScopedWeights.lean: "
+        ++ "total_iff"
+      instanceWitness := "GSLT/Logic/WeightedAdequacyControls.lean: "
+        ++ "weightBisimilar / threshold_two_separates; "
+        ++ "GSLT/Distinction/Probabilistic/System.lean: "
+        ++ "lsBisimilar_iff_logicallyEquivalent"
+      negativeControl := "GSLT/Logic/WeightedAdequacyControls.lean: "
+        ++ "completeness_needs_imageFiniteness (drops EdgeFinite) and "
+        ++ "weight_form_needs_positivity (drops Positive over Z)"
+      audited := true
+      standing := .provedHere }
+  , { chapter := 23, citation := "Remark 23.2"
+      statement := "The theorem is about the coalgebra: nothing in the proof "
+        ++ "refers to contexts, pushouts, or the cut; Condition 22.1 is needed "
+        ++ "for the LTS and congruence, not for modal characterization. "
+        ++ "(§23.7, L392-L400, os:rem:coalgebra)"
+      sourceProves := false
+      construction := "GSLT/Logic/WeightedAdequacy.lean directly respects this "
+        ++ "separation: WeightedSpan and "
+        ++ "logicallyEquivalent_iff_weightBisimilar_of_positive take no GSLT, "
+        ++ "context, or RPO assumptions"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .respectedHere }
+  , { chapter := 23, citation := "Remark 23.3"
+      statement := "Negation: needed for R = Bool (without it, characterizes "
+        ++ "simulation equivalence), droppable for normalized R>=0 (DEP02), "
+        ++ "kept uniformly in L_R. (§23.7, L402-L414, os:rem:negation)"
+      sourceProves := false
+      construction := "GSLT/Logic/HennessyMilnerAdequacy.lean: PosFormula / "
+        ++ "logicalPreorder_iff_similar (proves negation-free Bool logic "
+        ++ "characterizes simulation); "
+        ++ "GSLT/Distinction/Probabilistic/LogicalDistance.lean: "
+        ++ "bisimulationMetric_eq_logicalDistance / logicalDistance_eq_zero_iff "
+        ++ "(negation-free functional DGJP characterization for Markov chains). "
+        ++ "Probabilistic/System.LSFormula retains negation, so pure "
+        ++ "negation-free DEP02 threshold-modality adequacy on "
+        ++ "ProbabilisticSystem is not separately packaged"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Remark 23.4"
+      statement := "Thresholds: for R = R>=0, rational thresholds q in Q "
+        ++ "suffice to separate distinct weights with countably many formulae. "
+        ++ "(§23.7, L416-L421, os:rem:thresholds)"
+      sourceProves := false
+      construction := "GSLT/Distinction/Probabilistic/System.lean: LSFormula "
+        ++ "indexed by rational thresholds q : Q via moreTest"
+      provedTheorem := "GSLT/Distinction/Probabilistic/System.lean: "
+        ++ "eq_of_forall_rat_lt_iff / upwardClosed_moreTest / "
+        ++ "separating_moreTest / lsBisimilar_iff_logicallyEquivalent"
+      instanceWitness := "GSLT/Distinction/Probabilistic/Semiring.lean: "
+        ++ "oneThirdObserver / coins_lsObserverReading_pos"
+      negativeControl := "GSLT/Distinction/Probabilistic/Semiring.lean: "
+        ++ "coins_observerReading_zero (support-only observers cannot separate "
+        ++ "fair vs biased coins without a rational threshold)"
+      audited := true
+      standing := .provedHere }
+  , { chapter := 23, citation := "Remark 23.5"
+      statement := "Infinite branching: without Condition 23.1, Bool "
+        ++ "generalizes via infinitary conjunctions; N and R>=0 require "
+        ++ "completed semirings (unchecked in the source as well). "
+        ++ "(§23.7, L423-L435, os:rem:infinitary)"
+      sourceProves := false
+      construction := "GSLT/Logic/WeightedAdequacyControls.lean: "
+        ++ "completeness_needs_imageFiniteness respects the boundary by "
+        ++ "proving finitary completeness fails under infinite branching; "
+        ++ "completed-semiring infinite-branching adequacy remains open"
+      provedTheorem := "", instanceWitness := ""
+      negativeControl := "GSLT/Logic/WeightedAdequacyControls.lean: "
+        ++ "completeness_needs_imageFiniteness / not_imageFinite"
+      audited := true
+      standing := .respectedHere }
+  , { chapter := 23, citation := "Definition 23.6"
+      statement := "Structural connectives as syntactic sugar: for n-ary "
+        ++ "C in O, C(phi_1..phi_n) := <Ask_C> ∧_{i=1}^n <Get_{C,i}> phi_i. "
+        ++ "(§23.8, L440-L448, os:def:sugar)"
+      sourceProves := false
+      construction := "OSLF/Framework/InstrumentCutExposure.lean and "
+        ++ "OSLF/Framework/SortedInstrumentCongruenceLogic.lean define the "
+        ++ "ask/get structural-connective encoding for unweighted Boolean OSLF; "
+        ++ "not yet defined as sugar inside WeightedAdequacy.Formula over "
+        ++ "arbitrary positive R"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Proposition 23.2"
+      statement := "Desugaring (from Lemma 22.1): over positive R, "
+        ++ "t |= C(phi_1..phi_n) iff t =_E C(t_1..t_n) with t_i |= phi_i for "
+        ++ "each i. (§23.8, L450-L459, os:prop:desugar)"
+      sourceProves := true
+      construction := "OSLF/Framework/InstrumentCutExposure.lean "
+        ++ "(probe_exposure_iff) and "
+        ++ "OSLF/Framework/InstrumentEquationReconstruction.lean "
+        ++ "(complete_class_kit_reconstruction) prove unweighted exposure and "
+        ++ "reconstruction; positive-semiring desugaring inside "
+        ++ "WeightedAdequacy remains open"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Corollary 23.1"
+      statement := "Adequacy with spatial connectives: under Conditions 22.1 "
+        ++ "and 23.1 for Obs(GSLT, O), the logic with primitive structural "
+        ++ "connectives C(phi_vec) for C in O plus the modalities of "
+        ++ "Definition 23.5 has logical equivalence ~_R on T. "
+        ++ "(§23.8, L479-L487, os:cor:sbl)"
+      sourceProves := true
+      construction := "OSLF/Framework/RhoScopedInstrumentProperBase.lean "
+        ++ "(instrumented_partial_adequacy) and "
+        ++ "OSLF/Framework/SortedTypedInstrumentKitModalComparison.lean "
+        ++ "(actual_ipo_iff_modal_observation_of_generated) prove unweighted "
+        ++ "instrumented spatial adequacy; the general positive-R weighted "
+        ++ "spatial corollary over arbitrary Obs(GSLT, O) remains open"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Corollary 23.2"
+      statement := "The two endpoints (for positive R with trivial "
+        ++ "administrative weights): (1) O = empty gives context-indexed modal "
+        ++ "logic characterizing ~_R on GSLT; (2) O = Sigma (first-order, "
+        ++ "admissible E) recovers =_E on closed terms. "
+        ++ "(§23.8.1, L502-L513, os:cor:endpoints)"
+      sourceProves := true
+      construction := "Endpoint 1 holds at the WeightedSpan level in "
+        ++ "GSLT/Logic/WeightedAdequacy.lean "
+        ++ "(logicallyEquivalent_iff_weightBisimilar_of_positive); Endpoint 2 "
+        ++ "holds in the unweighted instrument-reconstruction setting in "
+        ++ "OSLF/Framework/InstrumentEquationReconstruction.lean "
+        ++ "(complete_class_kit_reconstruction). Unifying both endpoints over "
+        ++ "arbitrary positive R on Obs(GSLT, O) remains open"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Remark 23.6"
+      statement := "Too fine, relative to whom: comparing context labels "
+        ++ "modulo E is not a defect; how fine bisimilarity is depends on "
+        ++ "which probes O the observer holds. (§23.8.1, L530-L544, os:rem:toofine)"
+      sourceProves := false
+      construction := "OSLF/Framework/SortedInstrumentCongruenceSystem.lean "
+        ++ "(bisimilar_mono) and SortedInstrumentCongruenceControls.lean "
+        ++ "respect the observer-index dependence of coarseness"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .respectedHere }
+  , { chapter := 23, citation := "Remark 23.7"
+      statement := "On Conjecture 22.1: Corollary 23.1 positively answers the "
+        ++ "reading whose fragment includes extension modalities and "
+        ++ "O-connectives under Condition 23.1; the base-modalities-only "
+        ++ "reading remains open. (§23.8.1, L546-L557, os:rem:partial)"
+      sourceProves := false
+      construction := "OSLF/Framework/RhoScopedInstrumentProperBase.lean "
+        ++ "(instrumented_partial_adequacy) and "
+        ++ "OSLF/Framework/SortedInstrumentCongruenceLogic.lean match the "
+        ++ "unweighted extension-modalities reading; weighted positive-R case "
+        ++ "tracks Corollary 23.1"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Remark 23.8"
+      statement := "Counted and weighted structure: thresholded <Ask_C>_r "
+        ++ "yields graded spatial connectives (e.g. >= k ways to split at the "
+        ++ "cut); unstudied in the source. (§23.8.1, L559-L568, os:rem:counted)"
+      sourceProves := false
+      construction := "", provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .openHere }
+  , { chapter := 23, citation := "Example 23.1"
+      statement := "Worked rho-calculus example with O = {0, |, out, @, *} "
+        ++ "(input excluded as binding). (§23.9, L604-L625, os:ex:rho)"
+      sourceProves := false
+      construction := "OSLF/Framework/RhoScopedInstrumentProperBase.lean "
+        ++ "(instrumented_partial_adequacy / instrumented_reconstruction) "
+        ++ "covers scoped rho partial-kit adequacy in the unweighted infinitary "
+        ++ "setting; the weighted finitary rho example is not separately packaged"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Remark 23.9"
+      statement := "Checking a formula: decidable for a single formula when "
+        ++ "derivations are enumerable; deciding ~_R or fixed-point/quantified "
+        ++ "extensions is separate. (§23.9, L627-L634, os:rem:check)"
+      sourceProves := false
+      construction := "GSLT/Logic/WeightedPartitionRefinement.lean (refine / "
+        ++ "exists_stable / weightBisimilar_iff_refine / "
+        ++ "logicallyEquivalent_iff_refine) proves a terminating decision "
+        ++ "procedure for WeightBisimilar on finite-state WeightedSpans"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Proposition 23.3"
+      statement := "Labels are instantiated redex positions (source sketch): "
+        ++ "for first-order GSLT under BIHOL redex-enumeration hypotheses, "
+        ++ "every label of a closed term is up to =_E a closed instance of a "
+        ++ "Hypercube context. (§23.10, L659-L664, os:prop:labels)"
+      sourceProves := true
+      construction := "", provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .openHere }
+  , { chapter := 23, citation := "Definition 23.7"
+      statement := "Strict morphism (F, Phi) between R-weighted transition "
+        ++ "systems: δ_Y(F t)(Phi c)(A) = δ_X(t)(c)(F⁻¹ A) for all t, c, and "
+        ++ "A ⊆ Y. (§23.11, L703-L710, os:def:strict)"
+      sourceProves := false
+      construction := "GSLT/Logic/WeightedTransport.lean: Relabeling / "
+        ++ "Outgoing (with total-weight preservation condition in "
+        ++ "sat_of_totals); GSLT/Compilation/Correctness/IndWeights.lean: Preserves"
+      provedTheorem := "", instanceWitness := "", negativeControl := ""
+      audited := true
+      standing := .constructedHere }
+  , { chapter := 23, citation := "Proposition 23.4"
+      statement := "Transport: for a strict morphism (F, Phi), every t in X "
+        ++ "and every formula phi over Lab_X satisfies t |= phi iff "
+        ++ "F t |= Phi* phi. (§23.11, L717-L721, os:prop:transport)"
+      sourceProves := true
+      construction := "GSLT/Logic/WeightedTransport.lean: Formula.map / "
+        ++ "Relabeling; GSLT/Compilation/Correctness/IndWeights.lean: "
+        ++ "Preserves / Valuation"
+      provedTheorem := "GSLT/Logic/WeightedTransport.lean: sat_iff_tests / "
+        ++ "sat_of_reaches / sat_of_bijection / sat_of_totals (explicit "
+        ++ "assumptions: edge-finite source/target, upward-closed tests, "
+        ++ "atom/total-weight preservation); "
+        ++ "GSLT/Compilation/Correctness/IndWeights.lean: Preserves.sat / natural"
+      instanceWitness := "GSLT/Compilation/Correctness/ScopedWeights.lean: "
+        ++ "sat_iff; GSLT/Compilation/Correctness/ObservationControls.lean: "
+        ++ "aggregate"
+      negativeControl := "GSLT/Compilation/Correctness/GradeObservations.lean: "
+        ++ "charges_differ / descent_changes (adding an equation along a "
+        ++ "non-strict stage map breaks predicate descent)"
+      audited := true
+      standing := .provedHere }
+  ]
+
+/-- The ledger: Draft-34 Chapters 7–11 and 18–23 of the pinned source. -/
 def ledger : List Obligation :=
-  chapter6 ++ chapter7 ++ chapter8 ++ chapter9 ++ chapter10 ++ chapter16 ++ chapter17
-    ++ chapter18 ++ chapter19 ++ chapter20
+  chapter7 ++ chapter8 ++ chapter9 ++ chapter10 ++ chapter11 ++ chapter18 ++ chapter19
+    ++ chapter20 ++ chapter21 ++ chapter22 ++ chapter23
 
 /-! ## The discipline the ledger enforces -/
 
@@ -2846,178 +3473,186 @@ private theorem string_isEmpty_append (s t : String) :
   apply Bool.eq_iff_iff.mpr
   simp [String.isEmpty_iff, String.append_eq_empty_iff]
 
-/-- Chapter 6 satisfies the ledger's named-field requirements. -/
-theorem chapter6_integrity : chapter6.all rowIntegrity = true := by
-  simp only [chapter6, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append]
-  decide
-
-/-- Chapter 7 satisfies the ledger's named-field requirements. -/
+/-- Chapter 7 (Draft-26 Chapter 6) satisfies the ledger's named-field requirements. -/
 theorem chapter7_integrity : chapter7.all rowIntegrity = true := by
   simp only [chapter7, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append]
   decide
 
-/-- Chapter 8 satisfies the ledger's named-field requirements. -/
+/-- Chapter 8 (Draft-26 Chapter 7) satisfies the ledger's named-field requirements. -/
 theorem chapter8_integrity : chapter8.all rowIntegrity = true := by
   simp only [chapter8, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append]
   decide
 
-/-- Chapter 9 satisfies the ledger's named-field requirements. -/
+/-- Chapter 9 (Draft-26 Chapter 8) satisfies the ledger's named-field requirements. -/
 theorem chapter9_integrity : chapter9.all rowIntegrity = true := by
   simp only [chapter9, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append]
   decide
 
-/-- Chapter 10 satisfies the ledger's named-field requirements. -/
+/-- Chapter 10 (Draft-26 Chapter 9) satisfies the ledger's named-field requirements. -/
 theorem chapter10_integrity : chapter10.all rowIntegrity = true := by
   simp only [chapter10, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append]
   decide
 
-/-- Chapter 16 satisfies the ledger's named-field requirements. -/
-theorem chapter16_integrity : chapter16.all rowIntegrity = true := by
-  simp only [chapter16, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append]
+/-- Chapter 11 (Draft-26 Chapter 10) satisfies the ledger's named-field requirements. -/
+theorem chapter11_integrity : chapter11.all rowIntegrity = true := by
+  simp only [chapter11, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append]
   decide
 
-/-- Chapter 17 satisfies the ledger's named-field requirements. -/
-theorem chapter17_integrity : chapter17.all rowIntegrity = true := by
-  simp only [chapter17, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append]
-  decide
-
-/-- Chapter 18 satisfies the ledger's named-field requirements. -/
+/-- Chapter 18 (Draft-26 Chapter 16) satisfies the ledger's named-field requirements. -/
 theorem chapter18_integrity : chapter18.all rowIntegrity = true := by
   simp only [chapter18, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append]
   decide
 
-/-- Chapter 19 satisfies the ledger's named-field requirements. -/
+/-- Chapter 19 (Draft-26 Chapter 17) satisfies the ledger's named-field requirements. -/
 theorem chapter19_integrity : chapter19.all rowIntegrity = true := by
-  simp only [chapter19, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append,
-    Bool.and_eq_true]
-  repeat' constructor <;> decide +kernel
+  simp only [chapter19, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append]
+  decide
 
-/-- Chapter 20 satisfies the ledger's named-field requirements. -/
+/-- Chapter 20 (Draft-26 Chapter 18) satisfies the ledger's named-field requirements. -/
 theorem chapter20_integrity : chapter20.all rowIntegrity = true := by
   simp only [chapter20, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append]
   decide
+
+/-- Chapter 21 (Draft-26 Chapter 19) satisfies the ledger's named-field requirements. -/
+theorem chapter21_integrity : chapter21.all rowIntegrity = true := by
+  simp only [chapter21, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append,
+    Bool.and_eq_true]
+  repeat' constructor <;> decide +kernel
+
+/-- Chapter 22 (Draft-26 Chapter 20) satisfies the ledger's named-field requirements. -/
+theorem chapter22_integrity : chapter22.all rowIntegrity = true := by
+  simp only [chapter22, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append]
+  decide
+
+/-- Chapter 23 (new in Draft 34) satisfies the ledger's named-field requirements. -/
+theorem chapter23_integrity : chapter23.all rowIntegrity = true := by
+  simp only [chapter23, List.all_cons, List.all_nil, rowIntegrity, string_isEmpty_append,
+    Bool.and_eq_true]
+  repeat' constructor <;> decide +kernel
 
 /-- Every row satisfies the named-field requirements for its recorded standing.
 The proof composes separately checked chapter metadata; it does not certify
 the mathematical adequacy of the cited evidence. -/
 theorem ledger_integrity : ledger.all rowIntegrity = true := by
-  simp only [ledger, List.all_append, chapter6_integrity, chapter7_integrity,
-    chapter8_integrity, chapter9_integrity, chapter10_integrity, chapter16_integrity, chapter17_integrity, chapter18_integrity, chapter19_integrity,
-    chapter20_integrity, Bool.and_self]
+  simp only [ledger, List.all_append, chapter7_integrity, chapter8_integrity,
+    chapter9_integrity, chapter10_integrity, chapter11_integrity, chapter18_integrity,
+    chapter19_integrity, chapter20_integrity, chapter21_integrity, chapter22_integrity,
+    chapter23_integrity, Bool.and_self]
 
 /-- Rows entered so far, against the denominator. -/
 def entered : Nat := ledger.length
 
-theorem entered_eq : entered = 114 := by decide
+theorem entered_eq : entered = 142 := by decide +kernel
 
-/-- Chapter 19's numbered obligations are one proposition and six remarks; the
-remaining rows are the algorithm's own steps, which the chapter states in prose
-rather than as numbered statements. -/
-def chapter19NumberedCitations : List String :=
-  ["Proposition 19.1", "Remark 19.1", "Remark 19.2", "Remark 19.3",
-   "Remark 19.4", "Remark 19.5", "Remark 19.6"]
+/-- Chapter 21's (Draft-26 Chapter 19's) numbered obligations are one proposition
+and six remarks; the remaining rows are the algorithm's own steps, which the
+chapter states in prose rather than as numbered statements. -/
+def chapter21NumberedCitations : List String :=
+  ["Proposition 21.1", "Remark 21.1", "Remark 21.2", "Remark 21.3",
+   "Remark 21.4", "Remark 21.5", "Remark 21.6"]
 
-theorem chapter19_numbered_count :
+theorem chapter21_numbered_count :
     (ledger.filter
-      (fun row => chapter19NumberedCitations.contains row.citation)).length = 7
-      ∧ chapter19NumberedCitations.length = 7 := by
+      (fun row => chapter21NumberedCitations.contains row.citation)).length = 7
+      ∧ chapter21NumberedCitations.length = 7 := by
   refine ⟨by decide, by decide⟩
 
 /-- The recorded source row cites no source proof of the central proposition.
 The Boolean metadata does not establish an absence theorem about the source. -/
-theorem proposition_19_1_source_proof_not_cited :
-    (ledger.filter (fun row => row.citation == "Proposition 19.1")).all
+theorem proposition_21_1_source_proof_not_cited :
+    (ledger.filter (fun row => row.citation == "Proposition 21.1")).all
       (fun row => row.sourceProves == false) = true := by decide
 
 /-- The recorded adjunction and monad are proved at the explicit logical profile.
 This metadata check does not replace their universal-property proofs. -/
-theorem proposition_19_1_recorded_proved :
-    (ledger.filter (fun row => row.citation == "Proposition 19.1")).all
+theorem proposition_21_1_recorded_proved :
+    (ledger.filter (fun row => row.citation == "Proposition 21.1")).all
       (fun row => row.standing == Standing.provedHere) = true := by decide
-
 
 /-! ## What the ledger currently reports -/
 
 /-- The nine rows that are algorithm steps rather than numbered statements: the
 chapter the construction turns on states its algorithm in prose. -/
 def algorithmRowCitations : List String :=
-  ["Section 19.4, M-FORM", "Section 19.4, M-INTRO", "Section 19.4, M-STEP",
-   "Section 19.4, M-ELIM", "Section 19.6, sort slots and the equational center",
-   "Section 19.3, authored rewrite and redex generation",
-   "Section 19.5, structural and propositional generation",
-   "Section 19.7, rho continuation cube and channel face",
-   "Section 19.9, independent dials and budgeted checking"]
+  ["Section 21.4, M-FORM", "Section 21.4, M-INTRO", "Section 21.4, M-STEP",
+   "Section 21.4, M-ELIM", "Section 21.6, sort slots and the equational center",
+   "Section 21.3, authored rewrite and redex generation",
+   "Section 21.5, structural and propositional generation",
+   "Section 21.7, rho continuation cube and channel face",
+   "Section 21.9, independent dials and budgeted checking"]
 
-/-- The prose claims, non-examples and tables of chapters six to ten, entered
-as section rows. -/
+/-- The prose claims, non-examples and tables of Draft-34 Chapters 7 to 11,
+entered as section rows. -/
 def sectionRowCitations : List String :=
-  ["Section 6.2, the three definitions in advance", "Section 6.3, the rho calculus",
-   "Section 7.4, lambda theories and not Lawvere theories",
-   "Section 7.5, adjoined and not enriched",
-   "Section 7.6, the classifying structure", "Section 7.6, the classifying property",
-   "Section 7.8, rung one: JSON", "Section 7.9, rung two: Monoid",
-   "Section 7.10, rung three: Lambda", "Section 7.11, the rho calculus",
-   "Section 8.2, the interaction cut", "Section 8.3, nominal and structural surfaces",
-   "Section 8.3, equations forge position", "Non-example 8.1", "Non-example 8.2",
-   "Section 8.7, presentation versus encoding", "Table 9.1", "Table 9.2",
-   "Section 10.1, the constant map",
-   "Section 10.1, an encoding is not a map of terms",
-   "Section 10.1, target contexts observe too much",
-   "Section 10.2, contexts as the primary structure"]
+  ["Section 7.2, the three definitions in advance", "Section 7.3, the rho calculus",
+   "Section 8.4, lambda theories and not Lawvere theories",
+   "Section 8.5, adjoined and not enriched",
+   "Section 8.6, the classifying structure", "Section 8.6, the classifying property",
+   "Section 8.8, rung one: JSON", "Section 8.9, rung two: Monoid",
+   "Section 8.10, rung three: Lambda", "Section 8.11, the rho calculus",
+   "Section 9.2, the interaction cut", "Section 9.3, nominal and structural surfaces",
+   "Section 9.3, equations forge position", "Non-example 9.1", "Non-example 9.2",
+   "Section 9.7, presentation versus encoding", "Table 10.1", "Table 10.2",
+   "Section 11.1, the constant map",
+   "Section 11.1, an encoding is not a map of terms",
+   "Section 11.1, target contexts observe too much",
+   "Section 11.2, contexts as the primary structure"]
 
-/-- Numbered rows meet the recorded eighty-three-row denominator. This
-arithmetic does not certify exhaustive source coverage, including the separate
-conditions. -/
+/-- Numbered rows meet the recorded 111-row denominator. This arithmetic does
+not certify exhaustive source coverage, including Conditions 22.1–22.2. -/
 theorem numbered_entered :
     (ledger.filter
       (fun row => !algorithmRowCitations.contains row.citation
         && !sectionRowCitations.contains row.citation)).length
         = totalObligations
-      ∧ totalObligations = 83 := by
+      ∧ totalObligations = 111 := by
   refine ⟨by decide, by decide⟩
 
 /-- How many rows carry each standing. -/
 def countBy (st : Standing) : Nat :=
   (ledger.filter (fun row => row.standing == st)).length
 
-/-- Exact counts of recorded standings, not a semantic completion certificate. -/
+/-- Exact counts of recorded standings, not a semantic completion certificate.
+(Migrated 114 rows: 46 proved, 40 constructed, 4 refuted, 16 respected, 8 open;
+Chapter 23's 28 rows add 9 proved, 14 constructed, 3 respected, 2 open.) -/
 theorem standing_tally :
-    countBy .provedHere = 46 ∧ countBy .constructedHere = 40
-      ∧ countBy .refutedHere = 4 ∧ countBy .respectedHere = 16
-      ∧ countBy .openHere = 8 := by
+    countBy .provedHere = 55 ∧ countBy .constructedHere = 54
+      ∧ countBy .refutedHere = 4 ∧ countBy .respectedHere = 19
+      ∧ countBy .openHere = 10 := by
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- Every Chapter 7 row records a proof or a respected constraint.
-This is a status check on cited evidence, not a substitute for checking it. -/
-theorem chapter7_recorded_closed :
-    chapter7.all (fun row => row.standing == Standing.provedHere ||
+/-- Every Chapter 8 (Draft-26 Chapter 7) row records a proof or a respected
+constraint. This is a status check on cited evidence, not a substitute for
+checking it. -/
+theorem chapter8_recorded_closed :
+    chapter8.all (fun row => row.standing == Standing.provedHere ||
       row.standing == Standing.respectedHere) = true := by decide
 
-/-- Chapters 8 to 10: every row but the note on complexity records a proof, a
-construction or a respected constraint. This is a status check on cited
-evidence, not a substitute for checking it. -/
-theorem chapters8to10_recorded :
-    (chapter8 ++ chapter9 ++ chapter10).all (fun row =>
-      row.standing != Standing.openHere || row.citation == "Remark 10.4") = true := by decide
+/-- Chapters 9 to 11 (Draft-26 Chapters 8 to 10): every row but the note on
+complexity records a proof, a construction or a respected constraint. -/
+theorem chapters9to11_recorded :
+    (chapter9 ++ chapter10 ++ chapter11).all (fun row =>
+      row.standing != Standing.openHere || row.citation == "Remark 11.4") = true := by decide
 
 /-- The tally accounts for every row. -/
 theorem tally_is_total :
     countBy .provedHere + countBy .constructedHere + countBy .refutedHere
       + countBy .observedHere + countBy .respectedHere + countBy .openHere
-      = entered := by decide
+      = entered := by decide +kernel
 
-/-- Every Chapter 19 row records a proof or a named source refutation.
-This metadata statement does not widen the admitted theorem profiles. -/
-theorem chapter19_recorded_resolved :
-    chapter19.all (fun row => row.standing == Standing.provedHere ||
+/-- Every Chapter 21 (Draft-26 Chapter 19) row records a proof or a named
+source refutation. This metadata statement does not widen the admitted theorem
+profiles. -/
+theorem chapter21_recorded_resolved :
+    chapter21.all (fun row => row.standing == Standing.provedHere ||
       row.standing == Standing.refutedHere) = true := by decide
 
 /-- Exact source claims carrying kernel-checked separating counterexamples. -/
-theorem chapter19_refuted_claims :
+theorem chapter21_refuted_claims :
     (ledger.filter (fun row => row.standing == Standing.refutedHere)).map (·.citation) =
-      ["Section 19.4, M-STEP", "Section 19.4, M-ELIM",
-       "Section 19.5, structural and propositional generation",
-       "Remark 19.6"] := by decide
+      ["Section 21.4, M-STEP", "Section 21.4, M-ELIM",
+       "Section 21.5, structural and propositional generation",
+       "Remark 21.6"] := by decide
 
 /-- Rows for which a search for existing coverage has been made. -/
 def auditedCount : Nat := (ledger.filter (·.audited)).length
@@ -3033,8 +3668,8 @@ def openUnaudited : Nat :=
 /-- Counts of recorded audit flags. Flags do not establish exhaustive absence
 of coverage or discharge the source obligations. -/
 theorem audit_coverage :
-    auditedCount = 114 ∧ openAudited = 8 ∧ openUnaudited = 0
+    auditedCount = 142 ∧ openAudited = 10 ∧ openUnaudited = 0
       ∧ openAudited + openUnaudited = countBy .openHere := by
-  refine ⟨by decide, by decide, by decide, by decide⟩
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 end Mettapedia.Documentation.SourceLedgers.FindingMind

@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Corpus
 public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Operational
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramEvidence
 import all Init.Prelude
 import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
@@ -83,8 +84,100 @@ private theorem checked {n : Nat} {Γ : Tower.Ctx n} {term type : Tower.Tm n} (h
   obtain ⟨code, ok⟩ := Option.isSome_iff_exists.mp h
   exact FormationSensitiveElaboration.elaborate_sound _ _ _ _ _ _ _ code ok
 
-private theorem checked_lhs : checks consContext cons.left cons.leftType = true := by decide +kernel
-private theorem checked_rhs : checks consContext cons.right cons.rightType = true := by decide +kernel
+open FormationSensitiveElaboration
+
+private abbrev Certificate (n : Nat) := Code Tower.Head decoder.Code n
+
+private def verifies {n : Nat} (Γ : Tower.Ctx n) (term type : Tower.Tm n)
+    (code : Certificate n) : Bool :=
+  StructuralTypingReplay.check Programs.rules
+    (fun c l r => c.check Programs.rules.headEq decoder.decode l r) Γ term type code
+
+private theorem under {n : Nat} {Γ : Tower.Ctx n} {term codomain : Tower.Tm (n+1)}
+    {domain : Tower.Tm n} {u : Tower.Head} {formation : Certificate n}
+    {body : Certificate (n+1)}
+    (ok : verifies Γ (.lam term) (.pi domain codomain) (.lamIntro u formation body) = true) :
+    verifies (.snoc Γ domain) term codomain body = true := by
+  unfold verifies at ok ⊢
+  rw [StructuralTypingReplay.check] at ok
+  exact (Bool.and_eq_true_iff.mp ok).2
+
+/-- The append function already has a checked derivation under its five
+binders. Specialization to constructor inputs uses substitution. -/
+private theorem append_body :
+    FormationSensitive.Typing Programs.rules appendContext appendBody appendResult := by
+  have observed := Programs.appendChecked_true
+  unfold appendChecked FormationSensitiveElaboration.replay StructuralTypingReplay.checkJudgment at observed
+  rw [Bool.and_eq_true] at observed
+  have closed : verifies .nil appendTerm appendType appendEvidence.term = true := observed.2
+  have opened := under (under (under (under (under closed))))
+  exact StructuralTypingReplay.check_sound
+    (ConversionCode := FormationSensitiveElaboration.ConversionCode Tower.Head decoder.Code) Programs.rules
+    (fun c l r => c.check Programs.rules.headEq decoder.decode l r)
+    (fun ok => StructuralConversionCode.Code.check_sound decoder ok) _ opened
+
+private theorem apply_append {n : Nat} {Γ : Tower.Ctx n} {a k m xs ys : Tower.Tm n}
+    (element : FormationSensitive.Typing Programs.rules Γ a (sortTm elementLevel))
+    (first : FormationSensitive.Typing Programs.rules Γ k natTm)
+    (second : FormationSensitive.Typing Programs.rules Γ m natTm)
+    (left : FormationSensitive.Typing Programs.rules Γ xs (vecApp a k))
+    (right : FormationSensitive.Typing Programs.rules Γ ys (vecApp a m)) :
+    FormationSensitive.Typing Programs.rules Γ (append a k m xs ys) (vecApp a (add k m)) := by
+  let σ : Sub Tower.Head 5 n := fun i =>
+    match i.val with | 0 => ys | 1 => xs | 2 => m | 3 => k | _ => a
+  have args : FormationSensitive.CtxMor Programs.rules appendContext Γ σ := by
+    refine Fin.cases ?_ ?_
+    · exact right
+    refine Fin.cases ?_ ?_
+    · exact left
+    refine Fin.cases ?_ ?_
+    · exact second
+    refine Fin.cases ?_ ?_
+    · exact first
+    refine Fin.cases ?_ (fun i => Fin.elim0 i)
+    exact element
+  have result := append_body.substitute args
+  rw [appendBody,Computation.append_substitute] at result
+  exact result
+
+private def constructorContext : Tower.Ctx 4 :=
+  .snoc (.snoc (.snoc (.snoc .nil (sortTm elementLevel)) natTm)
+    (.var 1)) (vecApp (.var 2) (.var 1))
+
+private theorem constructor_typed :
+    Judgment Programs.rules constructorContext (vconsApp (.var 3) (.var 2) (.var 1) (.var 0))
+      (vecApp (.var 3) (succApp (.var 2))) :=
+  checked (by decide +kernel)
+
+private theorem apply_cons {n : Nat} {Γ : Tower.Ctx n} {a k x xs : Tower.Tm n}
+    (element : FormationSensitive.Typing Programs.rules Γ a (sortTm elementLevel))
+    (index : FormationSensitive.Typing Programs.rules Γ k natTm)
+    (head : FormationSensitive.Typing Programs.rules Γ x a)
+    (tail : FormationSensitive.Typing Programs.rules Γ xs (vecApp a k)) :
+    FormationSensitive.Typing Programs.rules Γ (vconsApp a k x xs) (vecApp a (succApp k)) := by
+  let σ : Sub Tower.Head 4 n := fun i =>
+    match i.val with | 0 => xs | 1 => x | 2 => k | _ => a
+  have args : FormationSensitive.CtxMor Programs.rules constructorContext Γ σ := by
+    refine Fin.cases ?_ ?_
+    · exact tail
+    refine Fin.cases ?_ ?_
+    · exact head
+    refine Fin.cases ?_ ?_
+    · exact index
+    refine Fin.cases ?_ (fun i => Fin.elim0 i)
+    exact element
+  exact constructor_typed.typing.substitute args
+
+private theorem checked_lhs : Judgment Programs.rules consContext cons.left cons.leftType := by
+  have k : Judgment Programs.rules consContext (succApp (.var 3)) natTm := checked (by decide +kernel)
+  exact ⟨k.context,apply_append (.var 5) k.typing (.var 4)
+    (apply_cons (.var 5) (.var 3) (.var 2) (.var 1)) (.var 0)⟩
+
+private theorem checked_rhs : Judgment Programs.rules consContext cons.right cons.rightType := by
+  have length : Judgment Programs.rules consContext (add (.var 3) (.var 4)) natTm :=
+    checked (by decide +kernel)
+  exact ⟨length.context,apply_cons (.var 5) length.typing (.var 2)
+    (apply_append (.var 5) (.var 3) (.var 4) (.var 1) (.var 0))⟩
 
 private def conversion := StructuralConversionSearch.compare decoder searchRoot (headEq := Programs.rules.headEq) 32
   cons.rightType cons.leftType
@@ -95,7 +188,7 @@ theorem result_conversion : Conv Programs.rules.headEq cons.rightType cons.leftT
   exact StructuralConversionSearch.compare_sound _ _ _ _ _ recipe accepted
 
 theorem cons_qualified : cons.Qualified Programs.rules :=
-  ⟨checked checked_lhs, checked checked_rhs, result_conversion⟩
+  ⟨checked_lhs,checked_rhs,result_conversion⟩
 
 theorem conversion_needed : cons.leftType ≠ cons.rightType := by decide +kernel
 
@@ -115,9 +208,11 @@ def addZero : Schema Tower.Head :=
 def addSucc : Schema Tower.Head :=
   ⟨2, .snoc (.snoc .nil natTm) natTm, add (succApp (.var 1)) (.var 0),
     succApp (add (.var 1) (.var 0)), natTm, natTm⟩
+def nilContext : Tower.Ctx 3 :=
+  .snoc (.snoc (.snoc .nil (sortTm elementLevel)) natTm) (vecApp (.var 1) (.var 0))
+
 def nilRow : Schema Tower.Head :=
-  ⟨3, .snoc (.snoc (.snoc .nil (sortTm elementLevel)) natTm) (vecApp (.var 1) (.var 0)),
-    Computation.nilSource, .var 0, vecApp (.var 2) (add zeroTm (.var 1)), vecApp (.var 2) (.var 1)⟩
+  ⟨3, nilContext, Computation.nilSource, .var 0, vecApp (.var 2) (add zeroTm (.var 1)), vecApp (.var 2) (.var 1)⟩
 
 theorem addZero_qualified : addZero.Qualified Programs.rules :=
   ⟨checked (by decide +kernel), checked (by decide +kernel), .refl _⟩
@@ -129,7 +224,15 @@ private def nilConversion := StructuralConversionSearch.compare decoder searchRo
   (headEq := Programs.rules.headEq) 32 nilRow.rightType nilRow.leftType
 
 theorem nil_qualified : nilRow.Qualified Programs.rules := by
-  refine ⟨checked (by decide +kernel), checked (by decide +kernel), ?_⟩
+  have zero : Judgment Programs.rules nilContext zeroTm natTm := checked (by decide +kernel)
+  have empty : Judgment Programs.rules nilContext (vnilApp (.var 2)) (vecApp (.var 2) zeroTm) :=
+    checked (by decide +kernel)
+  have start : FormationSensitive.Typing Programs.rules nilContext Computation.nilSource
+      (vecApp (.var 2) (add zeroTm (.var 1))) :=
+    apply_append (.var 2) zero.typing (.var 1) empty.typing (.var 0)
+  have last : FormationSensitive.Typing Programs.rules nilContext (.var 0)
+      (vecApp (.var 2) (.var 1)) := .var 0
+  refine ⟨⟨zero.context,start⟩,⟨zero.context,last⟩,?_⟩
   have accepted : nilConversion.isSome = true := by decide +kernel
   obtain ⟨code,h⟩ := Option.isSome_iff_exists.mp accepted
   exact StructuralConversionSearch.compare_sound _ _ _ _ _ code h
@@ -144,6 +247,9 @@ theorem inventory_qualified : ∀ s ∈ inventory, s.Qualified Programs.rules :=
   · exact addSucc_qualified
   · exact nil_qualified
   · exact cons_qualified
+
+#print axioms cons_qualified
+#print axioms inventory_qualified
 
 end Append
 

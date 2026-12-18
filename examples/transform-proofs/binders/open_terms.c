@@ -78,7 +78,13 @@ static void cite(const char *what, tr_occ lemma, tr_term instance, bool valid) {
   made[0] = k_fire(is_turned ? &turned_law : &lemma_law, 0, NULL, NULL, proposed, &instance);
   bool admitted = made[0] != 0;
 #else
-  bool admitted = tr_fire(S, &f, &r) == TR_ADMITTED;
+  tr_verdict verdict = tr_fire(S, &f, &r);
+  if (verdict != TR_ADMITTED && verdict != TR_REFUSED) {
+    printf("%-52s no decision (verdict %d)\n", what, (int)verdict);
+    wrong++;
+    return;
+  }
+  bool admitted = verdict == TR_ADMITTED;
 #endif
   tr_term label = TR_NONE;
   if (admitted) tr_present(S, made[0], &label);

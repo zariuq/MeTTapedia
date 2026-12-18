@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace BindingExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine)

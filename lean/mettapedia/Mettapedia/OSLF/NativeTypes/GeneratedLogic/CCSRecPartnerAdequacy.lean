@@ -242,7 +242,7 @@ theorem reduces_canonical (admitted : admits definitions = true) {source target 
   have targetIn := reduces_process admitted sourceIn reduces
   obtain ⟨-, -, redex, contractum, witness, before, -, valid, -, after, -⟩ := reduces
   have redexIn : processes redex := (domain_iff_of_equivalent before).mp sourceIn
-  have raw := reference_iff_raw.mp ⟨witness, valid⟩
+  have raw := (reference_iff_raw admitted redexIn).mp ⟨witness, valid⟩
   obtain ⟨next, raw', same⟩ := simulation admitted names_context raw (typed_of_domain redexIn).1
     (typed_of_domain redexIn).2
   have canonSame : blockCanon redex = blockCanon source := (canon_eq_of_equivalent sourceIn before).symm
@@ -259,7 +259,7 @@ theorem reduces_canonical (admitted : admits definitions = true) {source target 
   obtain ⟨contractumTyped, contractumObject⟩ :=
     typed_of_raw admitted raw (typed_of_domain redexIn).1 (typed_of_domain redexIn).2
   have contractumIn : processes contractum := domain_of_typed contractumTyped contractumObject
-  obtain ⟨witness', valid'⟩ := reference_iff_raw.mpr raw'
+  obtain ⟨witness', valid'⟩ := (reference_iff_raw admitted canonIn).mpr raw'
   refine ⟨next, mem_recSuccessors raw', ⟨isState_of_process sourceIn, isState_of_process nextIn, _, next, witness',
     objectEquivalent_of_sortedEquiv _ canonEquivalent sourceObject, isState_of_process canonIn, valid',
     isState_of_process nextIn, .refl _, rfl⟩, ?_⟩
@@ -449,7 +449,7 @@ theorem reduces_of_listed (admitted : admits definitions = true) {source next : 
   have canonIn : processes (blockCanon source) := domain_of_typed canonTyped canonObject
   obtain ⟨nextTyped, nextObject⟩ := typed_of_raw admitted raw canonTyped canonObject
   have nextIn : processes next := domain_of_typed nextTyped nextObject
-  obtain ⟨witness, valid⟩ := reference_iff_raw.mpr raw
+  obtain ⟨witness, valid⟩ := (reference_iff_raw admitted canonIn).mpr raw
   exact ⟨isState_of_process sourceIn, isState_of_process nextIn, _, next, witness,
     objectEquivalent_of_sortedEquiv _ canonEquivalent sourceObject, isState_of_process canonIn, valid,
     isState_of_process nextIn, .refl _, rfl⟩

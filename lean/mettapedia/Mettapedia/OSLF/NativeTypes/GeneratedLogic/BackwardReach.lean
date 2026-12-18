@@ -4,7 +4,7 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
 public import Mettapedia.OSLF.Framework.HerbrandBridge
 public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
-public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+public import Mettapedia.OSLF.MeTTaIL.AlgebraicRoots
 
 /-!
 # Backward search as evidence: reaching named goals
@@ -167,20 +167,51 @@ theorem applyBindings_of_encode (bindings : Bindings) {pattern : Pattern} :
 
 variable {relEnv : RelationEnv} {language : LanguageDef}
 
-/-- **The reference steps of an equation-free, unconditional, aligned language are its root rewrites.** -/
+open Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection (FirstOrder)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Algebraic)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.MatchedOccurrences (Comparable at_subject)
+open Mettapedia.OSLF.Framework.HerbrandBridge (encode_apply_some encodeRule_some)
+
+private theorem ordinary_of_encoding {names : List String} {p : Pattern} :
+    ∀ {t}, encode names p = some t → FirstOrder p := by
+  induction p using Pattern.inductionOn with
+  | hfvar x => intro _ _; exact .metavariable x
+  | happly op args ih =>
+    intro _ read
+    apply FirstOrder.constructor
+    intro x member
+    rcases encode_apply_some read with ⟨rfl,_⟩ | ⟨terms,_,read,_⟩
+    · cases member
+    obtain ⟨_,encoded⟩ := exists_of_forall₂ ((encodeList_some_iff names args terms).mp read) x member
+    exact ih x member encoded
+  | _ => intro _ read; simp [encode] at read
+
+private theorem algebraic_of_herbrand (h : Profile language) : Algebraic language := by
+  intro r m
+  obtain ⟨_,encoded⟩ := Option.isSome_iff_exists.mp (h.encodable r m)
+  obtain ⟨a,b⟩ := encodeRule_some encoded
+  have left := ordinary_of_encoding a
+  have right := ordinary_of_encoding b
+  exact ⟨left,right,by rw [← left.free_names, ← right.free_names]; exact h.bound r m⟩
+
+/-- The scoped reading agrees with ordinary root reduction on a
+canonical subject, or on every subject when the left sides are linear. -/
 theorem step_iff_rootReducts (free : language.isEquationFree = true) (profile : ReferenceProfile language)
     (unconditional : isUnconditionalAligned language = true) {reading : LanguageReading}
-    (reference : reading.rules = .reference) {source target : Pattern} :
+    (reference : reading.rules = .reference) {source target : Pattern} (ordinary : Algebraic language)
+    (subject : Comparable language source) :
     (referenceStructure relEnv language reading).step source .any target ↔
       IsState source ∧ IsState target ∧ target ∈ rootReducts language source := by
+  have direct := ordinary.direct profile unconditional
   rw [referenceStructure_eq_of_isEquationFree free reading, reference]
   constructor
   · rintro ⟨sourceState, targetState, redex, contractum, witness, before, _, valid, _, after, _⟩
-    rw [(objectEquivalent_iff_eq_of_isEquationFree free).mp before] at sourceState ⊢
+    rw [(objectEquivalent_iff_eq_of_isEquationFree free).mp before] at sourceState subject ⊢
     rw [← (objectEquivalent_iff_eq_of_isEquationFree free).mp after]
     refine ⟨sourceState, (objectEquivalent_iff_eq_of_isEquationFree free).mp after ▸ targetState, ?_⟩
     obtain ⟨fuel, member⟩ := Mettapedia.OSLF.MeTTaIL.ContextualStep.exists_mem_rewriteAt_iff_step.mpr
-      ((contextualStep_iff_step relEnv language profile).mpr ⟨witness, valid⟩)
+      ((contextualStep_iff_step relEnv language profile).mpr
+        ((at_subject relEnv direct subject).mpr ⟨witness, valid⟩))
     cases fuel with
     | zero => simp [Mettapedia.OSLF.MeTTaIL.ContextualStep.rewriteAt] at member
     | succ fuel => rwa [rewriteAt_succ_eq_rootReducts _ language unconditional fuel] at member
@@ -189,7 +220,8 @@ theorem step_iff_rootReducts (free : language.isEquationFree = true) (profile : 
         (Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises relEnv) language source target :=
       Mettapedia.OSLF.MeTTaIL.ContextualStep.exists_mem_rewriteAt_iff_step.mp
         ⟨1, by rwa [rewriteAt_succ_eq_rootReducts _ language unconditional 0]⟩
-    obtain ⟨witness, valid⟩ := (contextualStep_iff_step relEnv language profile).mp stepped
+    obtain ⟨witness, valid⟩ := (at_subject relEnv direct subject).mp
+      ((contextualStep_iff_step relEnv language profile).mp stepped)
     exact ⟨sourceState, targetState, source, target, witness, Relation.EqvGen.refl _, sourceState, valid, targetState,
       Relation.EqvGen.refl _, rfl⟩
 
@@ -231,10 +263,12 @@ theorem sat_reachFormula_iff_reaches (free : language.isEquationFree = true) (pr
     constructor
     · rintro ⟨⟨⟨_, _⟩, member⟩, rfl, rfl⟩
       obtain ⟨targetEncoded, targetRead, _⟩ := step_forward herbrand sourceRead member
-      exact ⟨⟨_, (step_iff_rootReducts free profile unconditional reference).mpr
+      exact ⟨⟨_, (step_iff_rootReducts free profile unconditional reference
+        (algebraic_of_herbrand herbrand) (.inl (ordinary_of_encoding sourceRead).canonical)).mpr
         ⟨isState_of_encode sourceRead, isState_of_encode targetRead, member⟩⟩, rfl, rfl⟩
     · rintro ⟨⟨⟨_, _⟩, step⟩, rfl, rfl⟩
-      exact ⟨⟨_, ((step_iff_rootReducts free profile unconditional reference).mp step).2.2⟩, rfl, rfl⟩
+      exact ⟨⟨_, ((step_iff_rootReducts free profile unconditional reference
+        (algebraic_of_herbrand herbrand) (.inl (ordinary_of_encoding sourceRead).canonical)).mp step).2.2⟩, rfl, rfl⟩
   · rintro state ⟨_, stateRead⟩
     constructor
     · rintro ⟨goal, member, bindings, applied⟩

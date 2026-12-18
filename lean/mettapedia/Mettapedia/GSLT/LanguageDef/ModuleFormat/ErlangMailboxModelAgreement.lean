@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxExecution
 public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
+public import Mettapedia.OSLF.MeTTaIL.LinearCongruence
 public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
 public import Mettapedia.OSLF.MeTTaIL.Complete.Termination
 
@@ -55,7 +56,7 @@ theorem roots_readback {source target : Pattern}
     Engine.RelationEnv.empty).mp reference
   exact (ReferenceStep.contextualStep_iff_step Engine.RelationEnv.empty language aligned).mpr original
 
-theorem roots_iff_reference {source target : Pattern} (typed : Sorted source) :
+theorem roots_iff_contextual {source target : Pattern} (typed : Sorted source) :
     (∃ index trace captured completed history,
       GeneralPremise.RootFiring environment [] (.base "ErMailboxConfig") source
         index trace captured completed history target) ↔
@@ -68,6 +69,15 @@ theorem roots_iff_reference {source target : Pattern} (typed : Sorted source) :
       (fun rule member => ReferenceStep.ruleAligned_leftByCapture (aligned rule member))
       Engine.RelationEnv.empty).trans
       (ReferenceStep.contextualStep_iff_step Engine.RelationEnv.empty language aligned).symm)
+
+theorem linear : ReferenceStep.LinearCongruence.checked language := by decide_cbv
+
+theorem roots_iff_reference {source target : Pattern} (typed : Sorted source) :
+    (∃ index trace captured completed history,
+      GeneralPremise.RootFiring environment [] (.base "ErMailboxConfig") source
+        index trace captured completed history target) ↔
+      ReferenceStep.Step Engine.RelationEnv.empty language source target :=
+  (roots_iff_contextual typed).trans (ReferenceStep.LinearCongruence.contextual_iff _ aligned linear)
 
 theorem equations_empty : plan.equations = [] := by cbv
 
@@ -98,7 +108,7 @@ theorem primitive_complete {source target : Pattern} (typed : Sorted source)
     (step : ContextualStep.Step (ContextualStep.engineBasePremises Engine.RelationEnv.empty) language source target) :
     ∃ receipt : GeneralRuleJobs.Receipt,
       receipt.Valid plan [] (.base "ErMailboxConfig") source ∧ receipt.target = target := by
-  obtain ⟨index, trace, captured, completed, history, firing⟩ := (roots_iff_reference typed).mpr step
+  obtain ⟨index, trace, captured, completed, history, firing⟩ := (roots_iff_contextual typed).mpr step
   have targetTyped : Sorted target := by
     cases firing with
     | fire _ _ _ _ _ _ _ _ sorted => exact sorted
@@ -136,7 +146,7 @@ theorem step_readback {source target : Pattern}
   rw [← endpoint]
   exact ⟨primitive_readback valid, typed⟩
 
-theorem step_iff_reference {source target : Pattern} (typed : Sorted source) :
+theorem step_iff_contextual {source target : Pattern} (typed : Sorted source) :
     (GeneralOccurrenceSemantics.gslt plan [] (.base "ErMailboxConfig")).Step source target ↔
       ContextualStep.Step (ContextualStep.engineBasePremises Engine.RelationEnv.empty) language source target := by
   constructor
@@ -144,5 +154,13 @@ theorem step_iff_reference {source target : Pattern} (typed : Sorted source) :
   · intro step
     obtain ⟨receipt, valid, endpoint⟩ := primitive_complete typed step
     exact ⟨source, receipt, .refl _, valid, endpoint ▸ Relation.EqvGen.refl _⟩
+
+theorem step_iff_reference {source target : Pattern} (typed : Sorted source) :
+    (GeneralOccurrenceSemantics.gslt plan [] (.base "ErMailboxConfig")).Step source target ↔
+      ReferenceStep.Step Engine.RelationEnv.empty language source target :=
+  (step_iff_contextual typed).trans (ReferenceStep.LinearCongruence.contextual_iff _ aligned linear)
+
+#print axioms roots_iff_reference
+#print axioms step_iff_reference
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailbox.Execution.Model

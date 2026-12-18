@@ -9,7 +9,9 @@ Every judgment of the specification is derivable in the presentation from cited 
 (`completeX`): a derivation of `TypedDefEq ext pg E eqs U safety Γ e e' A` gives, rule by rule, a
 derivation of its encoding in any distinct names. A binder rule, `let` included, extends the names
 by one that is not among them (`freshName`); a projection walks the constructor's telescope with
-the values `projVal` assigns to the rule's formals (`proj_derivGX`).
+the values `walkVal` assigns to the rule's formals (`proj_derivGX`), and so does a projection
+reduction (`projBeta_derivGX`); both rules are read off the literal records the checker's reader
+gives (`structRec?_eq`).
 
 **Adequacy** (`derivable_iff_typedDefEq`, `derivable_iff_typedHasType`): for an environment whose
 declared types, values and equations are closed, the encoding of `Γ ⊢ e ≡ e' : A` in distinct
@@ -138,13 +140,9 @@ theorem abstractVal_encX {n : ℕ} {ns : List ℕ} (fresh : n ∉ ns) (e : Expr)
     abstractVal (fvar n) (encX (n :: ns) 0 e) = some (encX ns 1 e) := by
   simp [abstractVal, supported_fvar, supported_encX, abstractT_encX fresh]
 
-theorem openVal_encX (ns : List ℕ) (b v : Expr) :
-    openVal (encX ns 1 b) (encX ns 0 v) = some (encX ns 0 (b.inst v)) := by
-  simp [openVal, supported_encX, openT_encX]
-
 attribute [local simp] Rule.kinds Premise.kind KindHolds instAll substOf inst_pex inst_pbnd inst_psym
   inst_pv inst_pnum inst_idx eqJ lookupJ levelJ pjd sortP appP lamP piP snocP zeroP succP imaxP
-  givenPat snocLetP letP vlookupJ fstepJ
+  givenPat snocLetP letP vlookupJ
 
 /-! ## Level facts and lookups -/
 
@@ -551,99 +549,241 @@ theorem strLit_derivGX (hext : ext = true)
     cases iq
     exact ih
 
-/-! ## Steps past a field, projection reduction and structure eta -/
+/-! ## Projection reduction and structure eta -/
 
-/-- **A step past a field is derivable** from its typed product and, when the rest of the telescope
-mentions the field, from the field's type being a proposition. -/
-theorem fstep_derivGX (hext : ext = true) {Γ : List LocalDecl} {r d b : Expr} {l : VLevel}
-    (ns : List ℕ) (h₁ : DerivGX ext pg E eqs U safety fr (encEqX ns Γ r (.forallE d b) (.sort l)))
-    (h₂ : b.hasLooseBVar 0 = true →
-      DerivGX ext pg E eqs U safety fr (encEqX ns Γ d d (.sort .zero))) :
-    DerivGX ext pg E eqs U safety fr
-      (fstepT (encCtxX ns Γ) (encX ns 0 r) (piT (encX ns 0 d) (encX ns 1 b)) (encL l)) := by
-  subst hext
-  cases hb : b.hasLooseBVar 0 with
-  | false =>
-      refine derivGX_rule (r := .core "lean:fstep.free") (ru := fstepFreeRule)
-        (a := [encCtxX ns Γ, encX ns 0 r, encX ns 0 d, encX ns 1 b, encL l]) rfl rfl ?_
-        (by simp [fstepFreeRule, fstepT, jd, piT]) (by simp [fstepFreeRule]) ?_
-      · simp [fstepFreeRule, absentOk, occursIn_idx, freeAt_encX ns b 1 0 (by omega), hb]
-      · intro q mq j iq
-        simp [fstepFreeRule] at mq
-        subst mq
-        simp at iq
-        subst iq
-        simpa [encEqX, eqT, jd, encX, piT, sortT] using h₁
-  | true =>
-      refine derivGX_rule (r := .core "lean:fstep.prop") (ru := fstepPropRule)
-        (a := [encCtxX ns Γ, encX ns 0 r, encX ns 0 d, encX ns 1 b, encL l]) rfl rfl
-        (by simp [fstepPropRule]) (by simp [fstepPropRule, fstepT, jd, piT]) (by simp [fstepPropRule]) ?_
-      intro q mq j iq
-      simp [fstepPropRule] at mq
-      rcases mq with rfl | rfl <;> simp at iq <;> subst iq
-      · simpa [encEqX, eqT, jd, encX, piT, sortT] using h₁
-      · simpa [encEqX, eqT, jd, encX, sortT, encL] using h₂ hb
+theorem getD_of_lt {α : Type} {l : List α} {n : ℕ} {d : α} (hn : n < l.length) :
+    l.getD n d = l[n] := by
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hn]
+  rfl
+
+/-- **The checker's reader gives a structure's literal records**: when the type former and the
+constructor are declared at literal telescopes of the records' lengths, `Check.structRec?` reads
+them. -/
+theorem structRec?_eq {tn : Name} {indU nP nI nN : ℕ} {allNms : List Name} {ctorNm : Name}
+    {isRec isRefl uInd : Bool} {ctorU nF : ℕ} {uCtor : Bool} {ΓT ΔC : List Expr} {lT : VLevel}
+    {BC : Expr}
+    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
+      [ctorNm] isRec isRefl uInd))
+    (hctor : E.lookup ctorNm =
+      some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
+    (hΓ : ΓT.length = nP + nI) (hΔ : ΔC.length = nP + nF) :
+    Check.structRec? E tn = some ⟨indU, nP, nI, isRec, ctorNm, ctorU, nF, ΓT, lT, ΔC, BC⟩ := by
+  unfold Check.structRec?
+  simp only [htn, hctor, nameEqB_iff, and_self, ↓reduceIte, ← hΓ, ← hΔ,
+    Expr.peelForall_forallTel]
+
+/-- The values of a rule's formals: `head k` below `w`, then two for each of `m` steps of a walk,
+the domain and the body of the product the step computes, then `tail`. -/
+def walkVal (w m : ℕ) (head : ℕ → Tm) (D B : ℕ → Tm) (tail : Tm) (k : ℕ) : Tm :=
+  if k < w then head k
+  else if k < w + 2 * m then
+    (if (k - w) % 2 = 0 then D ((k - w) / 2 + 1) else B ((k - w) / 2 + 1))
+  else tail
+
+section WalkVal
+
+variable {w m : ℕ} {head : ℕ → Tm} {D B : ℕ → Tm} {tail : Tm}
+
+theorem walkVal_head {k : ℕ} (hk : k < w) : walkVal w m head D B tail k = head k := by
+  simp [walkVal, hk]
+
+theorem walkVal_dom {t : ℕ} (ht : t < m) : walkVal w m head D B tail (w + 2 * t) = D (t + 1) := by
+  have e1 : ¬ (w + 2 * t < w) := by omega
+  have e2 : w + 2 * t < w + 2 * m := by omega
+  have e3 : (w + 2 * t - w) % 2 = 0 := by omega
+  have e4 : (w + 2 * t - w) / 2 = t := by omega
+  simp only [walkVal, e1, e2, e3, e4, ↓reduceIte]
+
+theorem walkVal_body {t : ℕ} (ht : t < m) :
+    walkVal w m head D B tail (w + 2 * t + 1) = B (t + 1) := by
+  have e1 : ¬ (w + 2 * t + 1 < w) := by omega
+  have e2 : w + 2 * t + 1 < w + 2 * m := by omega
+  have e3 : ¬ ((w + 2 * t + 1 - w) % 2 = 0) := by omega
+  have e4 : (w + 2 * t + 1 - w) / 2 = t := by omega
+  simp only [walkVal, e1, e2, e3, e4, ↓reduceIte]
+
+theorem walkVal_tail : walkVal w m head D B tail (w + 2 * m) = tail := by
+  have e1 : ¬ (w + 2 * m < w + 2 * m) := Nat.lt_irrefl _
+  have e2 : ¬ (w + 2 * m < w) := by omega
+  simp only [walkVal, e1, e2, ↓reduceIte]
+
+end WalkVal
+
+/-- The formals of a rule valued by `walkVal`, as patterns. -/
+theorem inst_walkVal {w m n : ℕ} {head : ℕ → Tm} {D B : ℕ → Tm} {tail : Tm} {k : ℕ}
+    (hk : k < n) :
+    (pv k : Pat).inst (substOf ((List.range n).map (walkVal w m head D B tail))) =
+      some (walkVal w m head D B tail k) := by
+  simp [inst_pv, substOf, List.getElem?_map, List.getElem?_range hk]
+
+/-- **A walk's patterns at its values**: with the levels' values, the domain and body of the
+type before each step instantiate to the encodings of a literal walk, the step-`0` patterns to
+the constructor's own type at the levels. -/
+theorem walk_inst {σ : Subst ℕ Tm} {ls : List VLevel} (args : LevelArgs σ 1 ls) {nL : ℕ}
+    (hl : ls.length = nL) (ns : List ℕ) {ΔC : List Expr} {BC : Expr} (hne : ΔC ≠ [])
+    (cl : (Expr.forallTel ΔC BC).ClosedN 0) {w m : ℕ} {dL bL : ℕ → Expr}
+    (h0 : Expr.forallE (dL 0) (bL 0) = (Expr.forallTel ΔC BC).instL ls)
+    (hD : ∀ t, t < m → σ (w + 2 * t) = some (encX ns 0 (dL (t + 1))))
+    (hB : ∀ t, t < m → σ (w + 2 * t + 1) = some (encX ns 1 (bL (t + 1)))) :
+    ∀ t, t ≤ m → (walkDomP nL ΔC w t).inst σ = some (encX ns 0 (dL t)) ∧
+      (walkBodyP nL ΔC BC w t).inst σ = some (encX ns 1 (bL t)) := by
+  intro t ht
+  cases t with
+  | zero =>
+      obtain ⟨hD0, hB0, h0eq⟩ := walk_inst_zero args hl ns hne cl w
+      obtain ⟨hd, hb⟩ := Expr.forallE.inj (h0.trans h0eq.symm)
+      rw [hd, hb]
+      exact ⟨hD0, hB0⟩
+  | succ t => exact ⟨hD t (by omega), hB t (by omega)⟩
 
 /-- **Projection reduction is derivable.** -/
-theorem projBeta_derivGX (hext : ext = true) {tn : Name} {indU : ℕ} {indTy : Expr} {nP nI nN : ℕ}
-    {allNms : List Name} {isRec isRefl uInd : Bool} {ctorNm : Name} {ctorU : ℕ} {ctorTy : Expr}
-    {nF : ℕ} {uCtor : Bool} {i : ℕ} {ls : List VLevel} {args : List Expr} {fieldTy val : Expr}
-    (htn : E.lookup tn = some (.inductInfo tn indU indTy nP nI nN allNms [ctorNm] isRec isRefl uInd))
-    (hctor : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor)) (hi : i < nF)
-    (hlen : args.length = nP + nF) (hget : args[nP + i]? = some val) (ns : List ℕ)
-    (Γ : List LocalDecl)
-    (ih₁ : DerivGX ext pg E eqs U safety fr (encEqX ns Γ (.proj tn i ((Expr.const ctorNm ls).appN args))
+theorem projBeta_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {tn : Name}
+    {indU nP nI nN : ℕ} {allNms : List Name} {isRec isRefl uInd : Bool} {ctorNm : Name}
+    {ctorU nF : ℕ} {uCtor : Bool} {i : ℕ} {ls : List VLevel} {args : List Expr}
+    {fieldTy val : Expr} {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
+    {aTys aDoms aBodies : List Expr}
+    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
+      [ctorNm] isRec isRefl uInd))
+    (hctor : E.lookup ctorNm =
+      some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
+    (hΓ : ΓT.length = nP + nI) (hΔ : ΔC.length = nP + nF) (hls : ls.length = ctorU)
+    (hi : i < nF) (hlen : args.length = nP + nF) (hget : args[nP + i]? = some val)
+    (hT0 : aTys[0]? = some ((Expr.forallTel ΔC BC).instL ls))
+    (hlit : ∀ k : Fin (nP + nF), aTys[k.val]? = some (.forallE (aDoms.getD k.val (.sort .zero))
+      (aBodies.getD k.val (.sort .zero))))
+    (hnext : ∀ k : Fin (nP + nF), aTys[k.val + 1]? =
+      some ((aBodies.getD k.val (.sort .zero)).inst (args.getD k.val (.sort .zero))))
+    (ns : List ℕ) (Γ : List LocalDecl)
+    (ihArgs : ∀ k : Fin (nP + nF), DerivGX ext pg E eqs U safety fr
+      (encEqX ns Γ (args.getD k.val (.sort .zero)) (args.getD k.val (.sort .zero))
+        (aDoms.getD k.val (.sort .zero))))
+    (ih₁ : DerivGX ext pg E eqs U safety fr (encEqX ns Γ
+      (.proj tn i ((Expr.const ctorNm ls).appN args))
       (.proj tn i ((Expr.const ctorNm ls).appN args)) fieldTy))
     (ih₂ : DerivGX ext pg E eqs U safety fr (encEqX ns Γ val val fieldTy)) :
     DerivGX ext pg E eqs U safety fr
       (encEqX ns Γ (.proj tn i ((Expr.const ctorNm ls).appN args)) val fieldTy) := by
-  have hr : extTable ext pg E eqs U safety (.projBeta tn i) = some (projBetaRule tn ctorNm nP nF i) := by
-    simp [extTable, hext, projBetaRuleOf, htn, hctor, hi]
-  obtain ⟨vals, hvals⟩ : ∃ vals : List Tm, vals =
-      encCtxX ns Γ :: ex (ls.map encL) :: (args.map (encX ns 0) ++ [encX ns 0 fieldTy]) := ⟨_, rfl⟩
-  have hlv : vals.length = (projBetaRule tn ctorNm nP nF i).nformals := by
-    simp [hvals, projBetaRule, hlen]
-  have h0 : (pv 0 : Pat).inst (substOf vals) = some (encCtxX ns Γ) := by
-    simp [hvals, inst_pv, substOf]
-  have h1 : (pv 1 : Pat).inst (substOf vals) = some (ex (ls.map encL)) := by
-    simp [hvals, inst_pv, substOf]
-  have h2 : ∀ j, j < nP + nF + 1 →
-      (pv (2 + j) : Pat).inst (substOf vals) = (args.map (encX ns 0) ++ [encX ns 0 fieldTy])[j]? := by
-    intro j _
-    simp only [hvals, inst_pv, substOf]
-    rw [show 2 + j = j + 1 + 1 by omega]
-    rfl
-  have hargs : ((List.range (nP + nF)).map (fun j => pv (2 + j))).mapM (TreePat.inst (substOf vals)) =
-      some (args.map (encX ns 0)) := by
-    refine inst_formals_of (by simp [hlen]) (fun j hj => ?_)
-    have := h2 j (by omega)
+  have cl : (Expr.forallTel ΔC BC).ClosedN 0 := closed.type_closed hctor
+  have hne : ΔC ≠ [] := fun h => by simp [h] at hΔ; omega
+  have hr : extTable ext pg E eqs U safety (.projBeta tn i) =
+      some (projBetaRule tn ctorNm ctorU nP nF ΔC BC i) := by
+    simp [extTable, hext, projBetaRuleOf, structRec?_eq htn hctor hΓ hΔ, hi]
+  -- the values of the formals
+  obtain ⟨head, hhead⟩ : ∃ head : ℕ → Tm, head = fun k =>
+      if k = 0 then encCtxX ns Γ
+      else if k < 1 + ctorU then encL (ls.getD (k - 1) .zero)
+      else if k < 1 + ctorU + (nP + nF) then encX ns 0 (args.getD (k - 1 - ctorU) (.sort .zero))
+      else encX ns 0 fieldTy := ⟨_, rfl⟩
+  obtain ⟨a, ha⟩ : ∃ a : List Tm, a = (List.range (2 + ctorU + (nP + nF) + 2 * (nP + nF - 1))).map
+      (walkVal (2 + ctorU + (nP + nF)) (nP + nF - 1) head
+        (fun t => encX ns 0 (aDoms.getD t (.sort .zero)))
+        (fun t => encX ns 1 (aBodies.getD t (.sort .zero))) (encCtxX ns Γ)) := ⟨_, rfl⟩
+  have hσ : ∀ k, k < 2 + ctorU + (nP + nF) + 2 * (nP + nF - 1) →
+      (pv k : Pat).inst (substOf a) = some (walkVal (2 + ctorU + (nP + nF)) (nP + nF - 1) head
+        (fun t => encX ns 0 (aDoms.getD t (.sort .zero)))
+        (fun t => encX ns 1 (aBodies.getD t (.sort .zero))) (encCtxX ns Γ) k) := by
+    intro k hk
+    rw [ha]
+    exact inst_walkVal hk
+  have p0 : (pv 0 : Pat).inst (substOf a) = some (encCtxX ns Γ) := by
+    rw [hσ 0 (by omega), walkVal_head (by omega), hhead]
+    simp
+  have pL : ∀ j, j < ctorU →
+      (pv (1 + j) : Pat).inst (substOf a) = some (encL (ls.getD j .zero)) := by
+    intro j hj
+    rw [hσ _ (by omega), walkVal_head (by omega), hhead]
+    dsimp only
+    rw [ite_eq_right (show ¬ (1 + j = 0) by omega), ite_eq_left (show 1 + j < 1 + ctorU by omega),
+      show 1 + j - 1 = j by omega]
+  have pA : ∀ t, t < nP + nF → (pv (1 + ctorU + t) : Pat).inst (substOf a) =
+      some (encX ns 0 (args.getD t (.sort .zero))) := by
+    intro t ht
+    rw [hσ _ (by omega), walkVal_head (by omega), hhead]
+    dsimp only
+    rw [ite_eq_right (show ¬ (1 + ctorU + t = 0) by omega),
+      ite_eq_right (show ¬ (1 + ctorU + t < 1 + ctorU) by omega),
+      ite_eq_left (show 1 + ctorU + t < 1 + ctorU + (nP + nF) by omega),
+      show 1 + ctorU + t - 1 - ctorU = t by omega]
+  have pF : (pv (1 + ctorU + (nP + nF)) : Pat).inst (substOf a) = some (encX ns 0 fieldTy) := by
+    rw [hσ _ (by omega), walkVal_head (by omega), hhead]
+    dsimp only
+    rw [ite_eq_right (show ¬ (1 + ctorU + (nP + nF) = 0) by omega),
+      ite_eq_right (show ¬ (1 + ctorU + (nP + nF) < 1 + ctorU) by omega),
+      ite_eq_right (show ¬ (1 + ctorU + (nP + nF) < 1 + ctorU + (nP + nF)) by omega)]
+  have args' : LevelArgs (substOf a) 1 ls := fun j hj => by
+    have := pL j (by omega)
     rw [inst_pv] at this
-    rw [this, List.getElem?_append_left (by simp; omega)]
-  have hred : (projP (nameP tn) i (ctorAppP ctorNm (nP + nF))).inst (substOf vals) =
+    rw [this, getD_of_lt hj]
+  -- the walk
+  have h0 : Expr.forallE (aDoms.getD 0 (.sort .zero)) (aBodies.getD 0 (.sort .zero)) =
+      (Expr.forallTel ΔC BC).instL ls := by
+    have := hlit ⟨0, by omega⟩
+    rw [hT0] at this
+    exact (Option.some.inj this).symm
+  have hW := walk_inst args' hls ns hne cl (w := 2 + ctorU + (nP + nF)) (m := nP + nF - 1)
+    (dL := fun t => aDoms.getD t (.sort .zero)) (bL := fun t => aBodies.getD t (.sort .zero)) h0
+    (fun t ht => by
+      have := hσ (2 + ctorU + (nP + nF) + 2 * t) (by omega)
+      rw [inst_pv, walkVal_dom ht] at this
+      exact this)
+    (fun t ht => by
+      have := hσ (2 + ctorU + (nP + nF) + 2 * t + 1) (by omega)
+      rw [inst_pv, walkVal_body ht] at this
+      exact this)
+  -- the projection and the field
+  have hLS : (formalsP 1 ctorU).mapM (TreePat.inst (substOf a)) = some (ls.map encL) := by
+    refine inst_formalsP (by simp [hls]) (fun j hj => ?_)
+    have := pL j hj
+    rw [inst_pv] at this
+    rw [this, List.getElem?_map, List.getElem?_eq_getElem (by omega), getD_of_lt (by omega)]
+    rfl
+  have hAS : (formalsP (1 + ctorU) (nP + nF)).mapM (TreePat.inst (substOf a)) =
+      some (args.map (encX ns 0)) := by
+    refine inst_formalsP (by simp [hlen]) (fun j hj => ?_)
+    have := pA j hj
+    rw [inst_pv] at this
+    rw [this, List.getElem?_map, List.getElem?_eq_getElem (by omega), getD_of_lt (by omega)]
+    rfl
+  have hP : (projAppP tn ctorNm ctorU (nP + nF) i).inst (substOf a) =
       some (encX ns 0 (.proj tn i ((Expr.const ctorNm ls).appN args))) := by
     rw [show encX ns 0 (.proj tn i ((Expr.const ctorNm ls).appN args)) =
-        projT (encName tn) i (appsT (ex [sym "lean:const", encName ctorNm, ex (ls.map encL)])
+        projT (encName tn) i (appsT (constT (encName ctorNm) (ls.map encL))
           (args.map (encX ns 0))) by simp [encX, encX_appN, constT]]
-    exact inst_projP_of i (inst_nameP _ tn) (inst_appsP (inst_constLP_of h1) hargs)
-  have hA : (pv (2 + (nP + i)) : Pat).inst (substOf vals) = some (encX ns 0 val) := by
-    rw [h2 _ (by omega), List.getElem?_append_left (by simp; omega), List.getElem?_map, hget]
+    exact inst_projP_of i (inst_nameP _ tn) (inst_appsP (inst_constP_of hLS) hAS)
+  have hV : (pv (1 + ctorU + (nP + i)) : Pat).inst (substOf a) = some (encX ns 0 val) := by
+    rw [pA _ (by omega), List.getD_eq_getElem?_getD, hget]
     rfl
-  have hF : (pv (2 + (nP + nF)) : Pat).inst (substOf vals) = some (encX ns 0 fieldTy) := by
-    rw [h2 _ (by omega), List.getElem?_append_right (by simp; omega)]
-    simp [hlen]
-  refine derivGX_prems hr hlv (by simp only [projBetaRule]; exact inst_eqJ_of h0 hred hA hF) ?_
+  have hlen' : a.length = (projBetaRule tn ctorNm ctorU nP nF ΔC BC i).nformals := by
+    simp [ha, projBetaRule]
+  refine derivGX_prems hr hlen' (by simp only [projBetaRule]; exact inst_eqJ_of p0 hP hV pF) ?_
   intro pr mpr
-  simp only [projBetaRule, List.mem_cons, List.not_mem_nil, or_false] at mpr
-  rcases mpr with rfl | rfl
-  · exact premOK_judg (inst_eqJ_of h0 hred hred hF) ih₁
-  · exact premOK_judg (inst_eqJ_of h0 hA hA hF) ih₂
+  simp only [projBetaRule, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
+    List.mem_map, List.mem_range] at mpr
+  rcases mpr with ((rfl | ⟨t, ht, rfl⟩) | ⟨t, ht, rfl⟩) | rfl
+  · exact premOK_judg (inst_eqJ_of p0 hP hP pF) ih₁
+  · have hlit' := hlit ⟨t + 1, by omega⟩
+    rw [hnext ⟨t, by omega⟩] at hlit'
+    have ho : openVal (encX ns 1 (aBodies.getD t (.sort .zero)))
+        (encX ns 0 (args.getD t (.sort .zero))) =
+        some (piT (encX ns 0 (aDoms.getD (t + 1) (.sort .zero)))
+          (encX ns 1 (aBodies.getD (t + 1) (.sort .zero)))) := by
+      rw [openVal_encX, Option.some.inj hlit']
+      rfl
+    exact premOK_open (hW t (by omega)).2 (pA t (by omega))
+      (inst_piP_of (hW (t + 1) (by omega)).1 (hW (t + 1) (by omega)).2) ho
+  · exact premOK_judg (inst_eqJ_of p0 (pA t ht) (pA t ht) (hW t (by omega)).1) (ihArgs ⟨t, ht⟩)
+  · exact premOK_judg (inst_eqJ_of p0 hV hV pF) ih₂
 
 /-- **Structure eta is derivable.** -/
-theorem structEta_derivGX (hext : ext = true) {tn : Name} {indU : ℕ} {indTy : Expr} {nP nN : ℕ}
-    {allNms : List Name} {isRefl uInd : Bool} {ctorNm : Name} {ctorU : ℕ} {ctorTy : Expr} {nF : ℕ}
-    {uCtor : Bool} {ls : List VLevel} {params : List Expr} {e : Expr}
-    (htn : E.lookup tn = some (.inductInfo tn indU indTy nP 0 nN allNms [ctorNm] false isRefl uInd))
-    (hctor : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor))
+theorem structEta_derivGX (hext : ext = true) {tn : Name} {indU nP nN : ℕ}
+    {allNms : List Name} {isRefl uInd : Bool} {ctorNm : Name} {ctorU nF : ℕ} {uCtor : Bool}
+    {ls : List VLevel} {params : List Expr} {e : Expr} {ΓT ΔC : List Expr} {lT : VLevel}
+    {BC : Expr}
+    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP 0 nN allNms
+      [ctorNm] false isRefl uInd))
+    (hctor : E.lookup ctorNm =
+      some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
+    (hΓ : ΓT.length = nP) (hΔ : ΔC.length = nP + nF) (hls : ls.length = indU)
     (hlen : params.length = nP) (ns : List ℕ) (Γ : List LocalDecl)
     (ih₁ : DerivGX ext pg E eqs U safety fr (encEqX ns Γ e e ((Expr.const tn ls).appN params)))
     (ih₂ : DerivGX ext pg E eqs U safety fr (encEqX ns Γ
@@ -653,35 +793,43 @@ theorem structEta_derivGX (hext : ext = true) {tn : Name} {indU : ℕ} {indTy : 
     DerivGX ext pg E eqs U safety fr (encEqX ns Γ e
       ((Expr.const ctorNm ls).appN (params ++ (List.range nF).map (fun j => Expr.proj tn j e)))
       ((Expr.const tn ls).appN params)) := by
-  have hr : extTable ext pg E eqs U safety (.structEta tn) = some (structEtaRule tn ctorNm nP nF) := by
-    simp [extTable, hext, structEtaRuleOf, htn, hctor]
+  have hr : extTable ext pg E eqs U safety (.structEta tn) =
+      some (structEtaRule tn ctorNm indU nP nF) := by
+    simp [extTable, hext, structEtaRuleOf, structRec?_eq htn hctor (by simpa using hΓ) hΔ]
   obtain ⟨vals, hvals⟩ : ∃ vals : List Tm, vals =
-      encCtxX ns Γ :: encX ns 0 e :: ex (ls.map encL) :: params.map (encX ns 0) := ⟨_, rfl⟩
-  have hlv : vals.length = (structEtaRule tn ctorNm nP nF).nformals := by
-    simp [hvals, structEtaRule, hlen]
+      encCtxX ns Γ :: encX ns 0 e :: (ls.map encL ++ params.map (encX ns 0)) := ⟨_, rfl⟩
+  have hlv : vals.length = (structEtaRule tn ctorNm indU nP nF).nformals := by
+    simp [hvals, structEtaRule, hls, hlen]
+    omega
   have h0 : (pv 0 : Pat).inst (substOf vals) = some (encCtxX ns Γ) := by
     simp [hvals, inst_pv, substOf]
   have h1 : (pv 1 : Pat).inst (substOf vals) = some (encX ns 0 e) := by
     simp [hvals, inst_pv, substOf]
-  have h2 : (pv 2 : Pat).inst (substOf vals) = some (ex (ls.map encL)) := by
-    simp [hvals, inst_pv, substOf]
-  have hps : ((List.range nP).map (fun j => pv (3 + j))).mapM (TreePat.inst (substOf vals)) =
-      some (params.map (encX ns 0)) := by
-    refine inst_formals_of (by simp [hlen]) (fun j hj => ?_)
+  have hLS : (formalsP 2 indU).mapM (TreePat.inst (substOf vals)) = some (ls.map encL) := by
+    refine inst_formalsP (by simp [hls]) (fun j hj => ?_)
     simp only [hvals, substOf]
-    rw [show 3 + j = j + 1 + 1 + 1 by omega]
-    rfl
+    rw [show 2 + j = j + 1 + 1 by omega, List.getElem?_cons_succ, List.getElem?_cons_succ,
+      List.getElem?_append_left (by simp; omega)]
+  have hps : (formalsP (2 + indU) nP).mapM (TreePat.inst (substOf vals)) =
+      some (params.map (encX ns 0)) := by
+    refine inst_formalsP (by simp [hlen]) (fun j hj => ?_)
+    simp only [hvals, substOf]
+    rw [show 2 + indU + j = indU + j + 1 + 1 by omega, List.getElem?_cons_succ,
+      List.getElem?_cons_succ, List.getElem?_append_right (by simp; omega)]
+    simp [hls]
   have hprojs : ((List.range nF).map (fun j => projP (nameP tn) j (pv 1))).mapM
       (TreePat.inst (substOf vals)) =
       some ((List.range nF).map (fun j => projT (encName tn) j (encX ns 0 e))) :=
     inst_mapM_range (fun j _ => inst_projP_of j (inst_nameP _ tn) h1)
-  have hT : (etaTyP tn nP).inst (substOf vals) = some (encX ns 0 ((Expr.const tn ls).appN params)) := by
+  have hT : (etaTyP tn indU nP).inst (substOf vals) =
+      some (encX ns 0 ((Expr.const tn ls).appN params)) := by
     rw [encX_appN]
-    exact inst_appsP (inst_constLP_of h2) hps
-  have hK : (etaCtorP tn ctorNm nP nF).inst (substOf vals) = some (encX ns 0
-      ((Expr.const ctorNm ls).appN (params ++ (List.range nF).map (fun j => Expr.proj tn j e)))) := by
+    exact inst_appsP (inst_constP_of hLS) hps
+  have hK : (etaCtorP tn ctorNm indU nP nF).inst (substOf vals) = some (encX ns 0
+      ((Expr.const ctorNm ls).appN
+        (params ++ (List.range nF).map (fun j => Expr.proj tn j e)))) := by
     rw [encX_appN, List.map_append, List.map_map]
-    exact inst_appsP (inst_constLP_of h2) (inst_mapM_append hps hprojs)
+    exact inst_appsP (inst_constP_of hLS) (inst_mapM_append hps hprojs)
   refine derivGX_prems hr hlv (by simp only [structEtaRule]; exact inst_eqJ_of h0 h1 hK hT) ?_
   intro pr mpr
   simp only [structEtaRule, List.mem_cons, List.not_mem_nil, or_false] at mpr
@@ -691,269 +839,173 @@ theorem structEta_derivGX (hext : ext = true) {tn : Name} {indU : ℕ} {indTy : 
 
 /-! ## Projections -/
 
-theorem getD_of_lt {α : Type} {l : List α} {n : ℕ} {d : α} (hn : n < l.length) :
-    l.getD n d = l[n] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hn]
-  rfl
-
-/-- The value of formal `k` of a projection rule over `b` head formals and `N` steps: the head; the
-structure's sort and the two structures; each step's domain, body, level and the type after it; the
-field's type, the last body, the last level and the field's sort. -/
-def projVal (b N : ℕ) (head : ℕ → Tm) (sL S₁ S₂ : Tm) (D B L R : ℕ → Tm) (F FB FL FF : Tm)
-    (k : ℕ) : Tm :=
-  if k < b then head k
-  else if k = b then sL
-  else if k = b + 1 then S₁
-  else if k = b + 2 then S₂
-  else if k < projFin b N then
-    (if (k - (b + 3)) % 4 = 0 then D ((k - (b + 3)) / 4)
-    else if (k - (b + 3)) % 4 = 1 then B ((k - (b + 3)) / 4)
-    else if (k - (b + 3)) % 4 = 2 then L ((k - (b + 3)) / 4)
-    else R ((k - (b + 3)) / 4))
-  else if k = projFin b N then F
-  else if k = projFin b N + 1 then FB
-  else if k = projFin b N + 2 then FL
-  else FF
-
-section ProjVal
-
-variable {b N : ℕ} {head : ℕ → Tm} {sL S₁ S₂ : Tm} {D B L R : ℕ → Tm} {F FB FL FF : Tm}
-
-theorem projVal_head {k : ℕ} (hk : k < b) :
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF k = head k := by
-  simp [projVal, hk]
-
-theorem projVal_mid :
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF b = sL ∧
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF (b + 1) = S₁ ∧
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF (b + 2) = S₂ := by
-  have e1 : ¬ (b + 1 < b) := by omega
-  have e3 : ¬ (b + 2 < b) := by omega
-  refine ⟨?_, ?_, ?_⟩
-  · simp [projVal]
-  · simp [projVal, e1]
-  · simp [projVal, e3]
-
-/-- The step region, at the offset `4 t + r` past the structures. -/
-theorem projVal_stepAt {t r : ℕ} (ht : t < N) (hr : r < 4) :
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF (b + 3 + (4 * t + r)) =
-      (if r = 0 then D t else if r = 1 then B t else if r = 2 then L t else R t) := by
-  have hpf : projFin b N = b + 3 + 4 * N := rfl
-  have e1 : ¬ (b + 3 + (4 * t + r) < b) := by omega
-  have e2 : b + 3 + (4 * t + r) ≠ b := by omega
-  have e3 : b + 3 + (4 * t + r) ≠ b + 1 := by omega
-  have e4 : b + 3 + (4 * t + r) ≠ b + 2 := by omega
-  have e5 : b + 3 + (4 * t + r) < projFin b N := by omega
-  have e6 : (b + 3 + (4 * t + r) - (b + 3)) % 4 = r := by omega
-  have e7 : (b + 3 + (4 * t + r) - (b + 3)) / 4 = t := by omega
-  simp only [projVal, e1, e2, e3, e4, e5, e6, e7, ↓reduceIte]
-
-theorem projVal_step {t : ℕ} (ht : t < N) :
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF (stepD b t) = D t ∧
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF (stepB b t) = B t ∧
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF (stepL b t) = L t ∧
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF (stepR b t) = R t := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [show stepD b t = b + 3 + (4 * t + 0) by simp only [stepD]; omega,
-      projVal_stepAt ht (by omega)]
-    simp
-  · rw [show stepB b t = b + 3 + (4 * t + 1) by simp only [stepB]; omega,
-      projVal_stepAt ht (by omega)]
-    simp
-  · rw [show stepL b t = b + 3 + (4 * t + 2) by simp only [stepL]; omega,
-      projVal_stepAt ht (by omega)]
-    simp
-  · rw [show stepR b t = b + 3 + (4 * t + 3) by simp only [stepR]; omega,
-      projVal_stepAt ht (by omega)]
-    simp
-
-/-- The last region, at the offset `j` past the steps. -/
-theorem projVal_finAt {j : ℕ} (hj : j < 4) :
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF (projFin b N + j) =
-      (if j = 0 then F else if j = 1 then FB else if j = 2 then FL else FF) := by
-  have hpf : b + 3 ≤ projFin b N := by simp only [projFin]; omega
-  have e0 : ¬ (projFin b N + j < b) := by omega
-  have e1 : ¬ (projFin b N + j = b) := by omega
-  have e2 : ¬ (projFin b N + j = b + 1) := by omega
-  have e3 : ¬ (projFin b N + j = b + 2) := by omega
-  have e4 : ¬ (projFin b N + j < projFin b N) := by omega
-  have e5 : (projFin b N + j = projFin b N) ↔ j = 0 := by omega
-  have e6 : (projFin b N + j = projFin b N + 1) ↔ j = 1 := by omega
-  have e7 : (projFin b N + j = projFin b N + 2) ↔ j = 2 := by omega
-  unfold projVal
-  rw [ite_eq_right e0, ite_eq_right e1, ite_eq_right e2, ite_eq_right e3, ite_eq_right e4]
-  simp only [e5, e6, e7]
-
-theorem projVal_fin :
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF (projFin b N) = F ∧
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF (projFin b N + 1) = FB ∧
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF (projFin b N + 2) = FL ∧
-    projVal b N head sL S₁ S₂ D B L R F FB FL FF (projFin b N + 3) = FF := by
-  have h0 := projVal_finAt (head := head) (sL := sL) (S₁ := S₁) (S₂ := S₂) (D := D) (B := B)
-    (L := L) (R := R) (F := F) (FB := FB) (FL := FL) (FF := FF) (b := b) (N := N) (j := 0) (by omega)
-  have h1 := projVal_finAt (head := head) (sL := sL) (S₁ := S₁) (S₂ := S₂) (D := D) (B := B)
-    (L := L) (R := R) (F := F) (FB := FB) (FL := FL) (FF := FF) (b := b) (N := N) (j := 1) (by omega)
-  have h2 := projVal_finAt (head := head) (sL := sL) (S₁ := S₁) (S₂ := S₂) (D := D) (B := B)
-    (L := L) (R := R) (F := F) (FB := FB) (FL := FL) (FF := FF) (b := b) (N := N) (j := 2) (by omega)
-  have h3 := projVal_finAt (head := head) (sL := sL) (S₁ := S₁) (S₂ := S₂) (D := D) (B := B)
-    (L := L) (R := R) (F := F) (FB := FB) (FL := FL) (FF := FF) (b := b) (N := N) (j := 3) (by omega)
-  simp only [Nat.add_zero, ↓reduceIte, Nat.reduceEqDiff] at h0 h1 h2 h3
-  exact ⟨h0, h1, h2, h3⟩
-
-end ProjVal
-
 /-- **A projection is derivable**: its rule's values are read off a derivation of `projDF`, the
-guard chosen by the structure's sort. -/
+guard chosen by the structure's sort; a field the rest of the telescope depends on in the declared
+telescope is one the walked step depends on (`walk_stepDepends`), so its premise is one of
+`projDF`'s. -/
 theorem proj_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {Γ : List LocalDecl}
-    {tn : Name} {indU : ℕ} {indTy : Expr} {nP nI nN : ℕ} {allNms : List Name}
-    {isRec isRefl uInd : Bool} {ctorNm : Name} {ctorU : ℕ} {ctorTy : Expr} {nF : ℕ} {uCtor : Bool}
-    {i : ℕ} {ls : List VLevel} {params indices : List Expr} {s₁ s₂ : Expr}
-    {structLvl fieldLvl : VLevel} {fieldTy : Expr} {rTys stepDoms stepBodies : List Expr}
-    {stepLvls : List VLevel} {finalLvl : VLevel} {finalBody : Expr}
-    (htn : E.lookup tn = some (.inductInfo tn indU indTy nP nI nN allNms [ctorNm] isRec isRefl uInd))
-    (hctor : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor)) (hi : i < nF)
+    {tn : Name} {indU nP nI nN : ℕ} {allNms : List Name} {isRec isRefl uInd : Bool}
+    {ctorNm : Name} {ctorU nF : ℕ} {uCtor : Bool} {i : ℕ} {ls : List VLevel}
+    {params indices : List Expr} {s₁ s₂ : Expr} {fieldLvl : VLevel} {fieldTy : Expr}
+    {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} {rTys stepDoms stepBodies : List Expr}
+    {finalBody : Expr}
+    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
+      [ctorNm] isRec isRefl uInd))
+    (hctor : E.lookup ctorNm =
+      some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
+    (hΓ : ΓT.length = nP + nI) (hΔ : ΔC.length = nP + nF) (hi : i < nF)
     (hpl : params.length = nP) (hil : indices.length = nI) (hlsU : ls.length = indU)
-    (hlsC : ls.length = ctorU) (wls : ∀ l ∈ ls, l.WF U) (hwf : ctorTy.LevelWF ctorU)
-    (hr0 : rTys[0]? = some (ctorTy.instL ls))
-    (hrs : ∀ k : Fin (nP + i), rTys[k.val + 1]? = some ((stepBodies.getD k.val (.sort .zero)).inst
-      ((params ++ (List.range i).map (fun j => Expr.proj tn j s₁)).getD k.val (.sort .zero))))
-    (hallow : projFieldAllowed pg structLvl fieldLvl)
+    (hlsC : ls.length = ctorU) (wls : ∀ l ∈ ls, l.WF U)
+    (hwf : (Expr.forallTel ΔC BC).LevelWF ctorU)
+    (hdl : stepDoms.length = nP + i) (hbl : stepBodies.length = nP + i)
+    (hr0 : rTys[0]? = some ((Expr.forallTel ΔC BC).instL ls))
+    (hlit : ∀ k : Fin (nP + i), rTys[k.val]? = some (.forallE (stepDoms.getD k.val (.sort .zero))
+      (stepBodies.getD k.val (.sort .zero))))
+    (hnext : ∀ k : Fin (nP + i), rTys[k.val + 1]? =
+      some ((stepBodies.getD k.val (.sort .zero)).inst
+        ((params ++ (List.range i).map (fun j => Expr.proj tn j s₁)).getD k.val (.sort .zero))))
+    (hfin : rTys[nP + i]? = some (.forallE fieldTy finalBody))
+    (hallow : projFieldAllowed pg (lT.inst ls) fieldLvl)
     (ihT : ∀ ns : List ℕ, ns.Nodup → ns.length = Γ.length → DerivGX ext pg E eqs U safety fr
       (encEqX ns Γ ((Expr.const tn ls).appN (params ++ indices))
-        ((Expr.const tn ls).appN (params ++ indices)) (.sort structLvl)))
+        ((Expr.const tn ls).appN (params ++ indices)) (.sort (lT.inst ls))))
     (ihS : ∀ ns : List ℕ, ns.Nodup → ns.length = Γ.length → DerivGX ext pg E eqs U safety fr
       (encEqX ns Γ s₁ s₂ ((Expr.const tn ls).appN (params ++ indices))))
-    (ihsteps : ∀ k : Fin (nP + i), ∀ ns : List ℕ, ns.Nodup → ns.length = Γ.length →
-      DerivGX ext pg E eqs U safety fr (encEqX ns Γ (rTys.getD k.val (.sort .zero))
-        (.forallE (stepDoms.getD k.val (.sort .zero)) (stepBodies.getD k.val (.sort .zero)))
-        (.sort (stepLvls.getD k.val .zero))))
-    (ihguard : ∀ k : Fin (nP + i), nP ≤ k.val → ¬ projStructNeverProp pg structLvl →
+    (ihguard : ∀ k : Fin (nP + i), nP ≤ k.val → ¬ projStructNeverProp pg (lT.inst ls) →
       (stepBodies.getD k.val (.sort .zero)).hasLooseBVar 0 = true →
       ∀ ns : List ℕ, ns.Nodup → ns.length = Γ.length → DerivGX ext pg E eqs U safety fr
         (encEqX ns Γ (stepDoms.getD k.val (.sort .zero)) (stepDoms.getD k.val (.sort .zero))
           (.sort .zero)))
-    (ihlast : ∀ ns : List ℕ, ns.Nodup → ns.length = Γ.length → DerivGX ext pg E eqs U safety fr
-      (encEqX ns Γ (rTys.getD (nP + i) (.sort .zero)) (.forallE fieldTy finalBody) (.sort finalLvl)))
     (ihfield : ∀ ns : List ℕ, ns.Nodup → ns.length = Γ.length → DerivGX ext pg E eqs U safety fr
       (encEqX ns Γ fieldTy fieldTy (.sort fieldLvl)))
     (ns : List ℕ) (nodup : ns.Nodup) (len : ns.length = Γ.length) :
     DerivGX ext pg E eqs U safety fr (encEqX ns Γ (.proj tn i s₁) (.proj tn i s₂) fieldTy) := by
   obtain rfl : indU = ctorU := hlsU.symm.trans hlsC
-  have cl : ctorTy.ClosedN 0 := closed.type_closed hctor
+  have cl : (Expr.forallTel ΔC BC).ClosedN 0 := closed.type_closed hctor
+  have hne : ΔC ≠ [] := fun h => by simp [h] at hΔ; omega
   -- the guard: the structure is ruled out of `Prop`, or every field the rest depends on is checked
-  obtain ⟨guarded, hgd⟩ : ∃ g : Bool, g = !neverPropB pg structLvl := ⟨_, rfl⟩
-  have gT : guarded = true → ¬ projStructNeverProp pg structLvl := fun h hn => by
-    rw [hgd, (neverPropB_iff pg structLvl).mpr hn] at h
+  obtain ⟨guarded, hgd⟩ : ∃ g : Bool, g = !neverPropB pg (lT.inst ls) := ⟨_, rfl⟩
+  have gT : guarded = true → ¬ projStructNeverProp pg (lT.inst ls) := fun h hn => by
+    rw [hgd, (neverPropB_iff pg (lT.inst ls)).mpr hn] at h
     cases h
-  have gF : guarded = false → projStructNeverProp pg structLvl := fun h => by
+  have gF : guarded = false → projStructNeverProp pg (lT.inst ls) := fun h => by
     rw [hgd] at h
-    exact (neverPropB_iff pg structLvl).mp (by simpa using h)
+    exact (neverPropB_iff pg (lT.inst ls)).mp (by simpa using h)
   have hr : extTable ext pg E eqs U safety (.proj tn i guarded) =
-      some (projRule tn indU nP nI ctorTy i guarded) := by
-    simp [extTable, hext, projRuleOf, htn, hctor, hi, hwf]
+      some (projRule tn indU nP nI lT ΔC BC i guarded) := by
+    simp [extTable, hext, projRuleOf, structRec?_eq htn hctor hΓ hΔ, hi, hwf]
+  -- the walk's types, products up to the field
+  obtain ⟨dL, hdL⟩ : ∃ f : ℕ → Expr, ∀ t, f t = (stepDoms ++ [fieldTy]).getD t (.sort .zero) :=
+    ⟨_, fun _ => rfl⟩
+  obtain ⟨bL, hbL⟩ : ∃ f : ℕ → Expr, ∀ t, f t = (stepBodies ++ [finalBody]).getD t (.sort .zero) :=
+    ⟨_, fun _ => rfl⟩
+  have hdLt : ∀ t, t < nP + i → dL t = stepDoms.getD t (.sort .zero) := fun t ht => by
+    rw [hdL, List.getD_eq_getElem?_getD, List.getElem?_append_left (by omega),
+      List.getD_eq_getElem?_getD]
+  have hbLt : ∀ t, t < nP + i → bL t = stepBodies.getD t (.sort .zero) := fun t ht => by
+    rw [hbL, List.getD_eq_getElem?_getD, List.getElem?_append_left (by omega),
+      List.getD_eq_getElem?_getD]
+  have hdLN : dL (nP + i) = fieldTy := by
+    rw [hdL, List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega), hdl,
+      Nat.sub_self]
+    rfl
+  have hbLN : bL (nP + i) = finalBody := by
+    rw [hbL, List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega), hbl,
+      Nat.sub_self]
+    rfl
+  have hprod : ∀ t, t ≤ nP + i → rTys[t]? = some (.forallE (dL t) (bL t)) := by
+    intro t ht
+    by_cases htN : t < nP + i
+    · rw [hdLt t htN, hbLt t htN]
+      exact hlit ⟨t, htN⟩
+    · obtain rfl : t = nP + i := by omega
+      rw [hdLN, hbLN]
+      exact hfin
+  have h0 : Expr.forallE (dL 0) (bL 0) = (Expr.forallTel ΔC BC).instL ls := by
+    have := hprod 0 (Nat.zero_le _)
+    rw [hr0] at this
+    exact (Option.some.inj this).symm
+  obtain ⟨argE, hargE⟩ : ∃ f : ℕ → Expr, ∀ t, f t =
+      (params ++ (List.range i).map (fun j => Expr.proj tn j s₁)).getD t (.sort .zero) :=
+    ⟨_, fun _ => rfl⟩
+  have hstep : ∀ t, t < nP + i → (bL t).inst (argE t) = .forallE (dL (t + 1)) (bL (t + 1)) := by
+    intro t ht
+    have h1 := hnext ⟨t, ht⟩
+    rw [hprod (t + 1) ht] at h1
+    rw [hbLt t ht, hargE]
+    exact (Option.some.inj h1).symm
+  have hdep := walk_stepDepends (by omega : nP + i < ΔC.length) h0 hstep
   -- the values of the formals
-  have hb : projBase indU nP nI = 1 + indU + nP + nI := rfl
-  have hfin : projFin (projBase indU nP nI) (nP + i) = projBase indU nP nI + 3 + 4 * (nP + i) := rfl
   obtain ⟨head, hhead⟩ : ∃ head : ℕ → Tm, head = fun k =>
       if k = 0 then encCtxX ns Γ
       else if k < 1 + indU then encL (ls.getD (k - 1) .zero)
-      else encX ns 0 ((params ++ indices).getD (k - 1 - indU) (.sort .zero)) := ⟨_, rfl⟩
-  obtain ⟨val, hval⟩ : ∃ val : ℕ → Tm, val = projVal (projBase indU nP nI) (nP + i) head
-      (encL structLvl) (encX ns 0 s₁) (encX ns 0 s₂)
-      (fun t => encX ns 0 (stepDoms.getD t (.sort .zero)))
-      (fun t => encX ns 1 (stepBodies.getD t (.sort .zero)))
-      (fun t => encL (stepLvls.getD t .zero))
-      (fun t => encX ns 0 (rTys.getD (t + 1) (.sort .zero)))
-      (encX ns 0 fieldTy) (encX ns 1 finalBody) (encL finalLvl) (encL fieldLvl) := ⟨_, rfl⟩
+      else if k < projBase indU nP nI then
+        encX ns 0 ((params ++ indices).getD (k - 1 - indU) (.sort .zero))
+      else if k = projBase indU nP nI then encX ns 0 s₁
+      else encX ns 0 s₂ := ⟨_, rfl⟩
   obtain ⟨a, ha⟩ : ∃ a : List Tm,
-      a = (List.range (projFin (projBase indU nP nI) (nP + i) + 4)).map val := ⟨_, rfl⟩
-  have hσ : ∀ k, k < projFin (projBase indU nP nI) (nP + i) + 4 →
-      (pv k : Pat).inst (substOf a) = some (val k) := by
+      a = (List.range (projFieldLvl (projBase indU nP nI) (nP + i) + 1)).map
+        (walkVal (projBase indU nP nI + 2) (nP + i) head (fun t => encX ns 0 (dL t))
+          (fun t => encX ns 1 (bL t)) (encL fieldLvl)) := ⟨_, rfl⟩
+  have hfl : projFieldLvl (projBase indU nP nI) (nP + i) =
+      projBase indU nP nI + 2 + 2 * (nP + i) := rfl
+  have hb : projBase indU nP nI = 1 + indU + nP + nI := rfl
+  have hσ : ∀ k, k < projFieldLvl (projBase indU nP nI) (nP + i) + 1 →
+      (pv k : Pat).inst (substOf a) = some (walkVal (projBase indU nP nI + 2) (nP + i) head
+        (fun t => encX ns 0 (dL t)) (fun t => encX ns 1 (bL t)) (encL fieldLvl) k) := by
     intro k hk
-    simp [ha, inst_pv, substOf, List.getElem?_map, List.getElem?_range hk]
-  have vh : ∀ k, k < projBase indU nP nI → val k = head k := fun k hk => by
-    rw [hval]
-    exact projVal_head hk
-  have vmid : val (projBase indU nP nI) = encL structLvl ∧
-      val (projBase indU nP nI + 1) = encX ns 0 s₁ ∧ val (projBase indU nP nI + 2) = encX ns 0 s₂ := by
-    rw [hval]
-    exact projVal_mid
-  have vstep : ∀ t, t < nP + i →
-      val (stepD (projBase indU nP nI) t) = encX ns 0 (stepDoms.getD t (.sort .zero)) ∧
-      val (stepB (projBase indU nP nI) t) = encX ns 1 (stepBodies.getD t (.sort .zero)) ∧
-      val (stepL (projBase indU nP nI) t) = encL (stepLvls.getD t .zero) ∧
-      val (stepR (projBase indU nP nI) t) = encX ns 0 (rTys.getD (t + 1) (.sort .zero)) :=
-    fun t ht => by
-      rw [hval]
-      exact projVal_step ht
-  have vfin : val (projFin (projBase indU nP nI) (nP + i)) = encX ns 0 fieldTy ∧
-      val (projFin (projBase indU nP nI) (nP + i) + 1) = encX ns 1 finalBody ∧
-      val (projFin (projBase indU nP nI) (nP + i) + 2) = encL finalLvl ∧
-      val (projFin (projBase indU nP nI) (nP + i) + 3) = encL fieldLvl := by
-    rw [hval]
-    exact projVal_fin
-  -- the formals, as patterns
+    rw [ha]
+    exact inst_walkVal hk
   have p0 : (pv 0 : Pat).inst (substOf a) = some (encCtxX ns Γ) := by
-    rw [hσ 0 (by omega), vh 0 (by omega), hhead]
+    rw [hσ 0 (by omega), walkVal_head (by omega), hhead]
     simp
-  have pL : ∀ j, j < indU → (pv (1 + j) : Pat).inst (substOf a) = some (encL (ls.getD j .zero)) := by
+  have pL : ∀ j, j < indU →
+      (pv (1 + j) : Pat).inst (substOf a) = some (encL (ls.getD j .zero)) := by
     intro j hj
-    rw [hσ _ (by omega), vh _ (by omega), hhead]
+    rw [hσ _ (by omega), walkVal_head (by omega), hhead]
     dsimp only
     rw [ite_eq_right (show ¬ (1 + j = 0) by omega), ite_eq_left (show 1 + j < 1 + indU by omega),
       show 1 + j - 1 = j by omega]
   have pA : ∀ j, j < nP + nI → (pv (1 + indU + j) : Pat).inst (substOf a) =
       some (encX ns 0 ((params ++ indices).getD j (.sort .zero))) := by
     intro j hj
-    rw [hσ _ (by omega), vh _ (by omega), hhead]
+    rw [hσ _ (by omega), walkVal_head (by omega), hhead]
     dsimp only
     rw [ite_eq_right (show ¬ (1 + indU + j = 0) by omega),
       ite_eq_right (show ¬ (1 + indU + j < 1 + indU) by omega),
+      ite_eq_left (show 1 + indU + j < projBase indU nP nI by omega),
       show 1 + indU + j - 1 - indU = j by omega]
-  have pSL : (pv (projBase indU nP nI) : Pat).inst (substOf a) = some (encL structLvl) := by
-    rw [hσ _ (by omega), vmid.1]
-  have pS1 : (pv (projBase indU nP nI + 1) : Pat).inst (substOf a) = some (encX ns 0 s₁) := by
-    rw [hσ _ (by omega), vmid.2.1]
-  have pS2 : (pv (projBase indU nP nI + 2) : Pat).inst (substOf a) = some (encX ns 0 s₂) := by
-    rw [hσ _ (by omega), vmid.2.2]
-  have pD : ∀ t, t < nP + i → (pv (stepD (projBase indU nP nI) t) : Pat).inst (substOf a) =
-      some (encX ns 0 (stepDoms.getD t (.sort .zero))) := fun t ht => by
-    rw [hσ _ (by simp only [stepD]; omega), (vstep t ht).1]
-  have pB : ∀ t, t < nP + i → (pv (stepB (projBase indU nP nI) t) : Pat).inst (substOf a) =
-      some (encX ns 1 (stepBodies.getD t (.sort .zero))) := fun t ht => by
-    rw [hσ _ (by simp only [stepB]; omega), (vstep t ht).2.1]
-  have pLv : ∀ t, t < nP + i → (pv (stepL (projBase indU nP nI) t) : Pat).inst (substOf a) =
-      some (encL (stepLvls.getD t .zero)) := fun t ht => by
-    rw [hσ _ (by simp only [stepL]; omega), (vstep t ht).2.2.1]
-  have pR : ∀ t, t < nP + i → (pv (stepR (projBase indU nP nI) t) : Pat).inst (substOf a) =
-      some (encX ns 0 (rTys.getD (t + 1) (.sort .zero))) := fun t ht => by
-    rw [hσ _ (by simp only [stepR]; omega), (vstep t ht).2.2.2]
-  have pF0 : (pv (projFin (projBase indU nP nI) (nP + i)) : Pat).inst (substOf a) =
-      some (encX ns 0 fieldTy) := by
-    rw [hσ _ (by omega), vfin.1]
-  have pF1 : (pv (projFin (projBase indU nP nI) (nP + i) + 1) : Pat).inst (substOf a) =
-      some (encX ns 1 finalBody) := by
-    rw [hσ _ (by omega), vfin.2.1]
-  have pF2 : (pv (projFin (projBase indU nP nI) (nP + i) + 2) : Pat).inst (substOf a) =
-      some (encL finalLvl) := by
-    rw [hσ _ (by omega), vfin.2.2.1]
-  have pF3 : (pv (projFin (projBase indU nP nI) (nP + i) + 3) : Pat).inst (substOf a) =
+  have pS1 : (pv (projBase indU nP nI) : Pat).inst (substOf a) = some (encX ns 0 s₁) := by
+    rw [hσ _ (by omega), walkVal_head (by omega), hhead]
+    dsimp only
+    rw [ite_eq_right (show ¬ (projBase indU nP nI = 0) by omega),
+      ite_eq_right (show ¬ (projBase indU nP nI < 1 + indU) by omega),
+      ite_eq_right (show ¬ (projBase indU nP nI < projBase indU nP nI) by omega),
+      ite_eq_left rfl]
+  have pS2 : (pv (projBase indU nP nI + 1) : Pat).inst (substOf a) = some (encX ns 0 s₂) := by
+    rw [hσ _ (by omega), walkVal_head (by omega), hhead]
+    dsimp only
+    rw [ite_eq_right (show ¬ (projBase indU nP nI + 1 = 0) by omega),
+      ite_eq_right (show ¬ (projBase indU nP nI + 1 < 1 + indU) by omega),
+      ite_eq_right (show ¬ (projBase indU nP nI + 1 < projBase indU nP nI) by omega),
+      ite_eq_right (show ¬ (projBase indU nP nI + 1 = projBase indU nP nI) by omega)]
+  have pFL : (pv (projFieldLvl (projBase indU nP nI) (nP + i)) : Pat).inst (substOf a) =
       some (encL fieldLvl) := by
-    rw [hσ _ (by omega), vfin.2.2.2]
+    rw [hσ _ (by omega), hfl, walkVal_tail]
   -- the structure's type
   have args : LevelArgs (substOf a) 1 ls := fun j hj => by
     have := pL j (by omega)
     rw [inst_pv] at this
     rw [this, getD_of_lt hj]
-  have hLS : (projLevelsP indU).mapM (TreePat.inst (substOf a)) = some (ls.map encL) := by
-    refine inst_formals_of (by simp [hlsU]) (fun j hj => ?_)
+  have hLS : (formalsP 1 indU).mapM (TreePat.inst (substOf a)) = some (ls.map encL) := by
+    refine inst_formalsP (by simp [hlsU]) (fun j hj => ?_)
     have := pL j hj
     rw [inst_pv] at this
     rw [this, List.getElem?_map, List.getElem?_eq_getElem (by omega), getD_of_lt (by omega)]
     rfl
-  have hARGS : (projArgsP indU (nP + nI)).mapM (TreePat.inst (substOf a)) =
+  have hARGS : (formalsP (1 + indU) (nP + nI)).mapM (TreePat.inst (substOf a)) =
       some ((params ++ indices).map (encX ns 0)) := by
-    refine inst_formals_of (by simp [hpl, hil]) (fun j hj => ?_)
+    refine inst_formalsP (by simp [hpl, hil]) (fun j hj => ?_)
     have := pA j hj
     rw [inst_pv] at this
     rw [this, List.getElem?_map, List.getElem?_eq_getElem (by simp; omega),
@@ -963,24 +1015,25 @@ theorem proj_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {Γ : L
       some (encX ns 0 ((Expr.const tn ls).appN (params ++ indices))) := by
     rw [encX_appN]
     exact inst_appsP (inst_constP_of hLS) hARGS
-  -- the types before the steps
-  have hRt : ∀ t, t ≤ nP + i → (stepRP indU (projBase indU nP nI) ctorTy t).inst (substOf a) =
-      some (encX ns 0 (rTys.getD t (.sort .zero))) := by
+  have hsort : (patL 1 indU lT).inst (substOf a) = some (encL (lT.inst ls)) := by
+    have := inst_patL args lT
+    rwa [hlsU] at this
+  -- the walk
+  have hW := walk_inst args hlsU ns hne cl (w := projBase indU nP nI + 2) (m := nP + i)
+    (dL := dL) (bL := bL) h0
+    (fun t ht => by
+      have := hσ (projBase indU nP nI + 2 + 2 * t) (by omega)
+      rw [inst_pv, walkVal_dom ht] at this
+      exact this)
+    (fun t ht => by
+      have := hσ (projBase indU nP nI + 2 + 2 * t + 1) (by omega)
+      rw [inst_pv, walkVal_body ht] at this
+      exact this)
+  have hArg : ∀ t, t < nP + i →
+      (stepArgP tn indU nP (projBase indU nP nI) t).inst (substOf a) =
+        some (encX ns 0 (argE t)) := by
     intro t ht
-    cases t with
-    | zero =>
-        have h0r : rTys.getD 0 (.sort .zero) = ctorTy.instL ls := by
-          simp [List.getD_eq_getElem?_getD, hr0]
-        rw [h0r]
-        have := inst_patX args ns ctorTy 0 cl
-        rw [hlsU] at this
-        exact this
-    | succ t => exact pR t (by omega)
-  -- the arguments of the steps
-  have hArg : ∀ t, t < nP + i → (stepArgP tn indU nP (projBase indU nP nI) t).inst (substOf a) =
-      some (encX ns 0 ((params ++ (List.range i).map (fun j => Expr.proj tn j s₁)).getD t
-        (.sort .zero))) := by
-    intro t ht
+    rw [hargE]
     by_cases htp : t < nP
     · simp only [stepArgP, htp, ↓reduceIte]
       rw [pA t (by omega), List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
@@ -990,80 +1043,66 @@ theorem proj_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {Γ : L
         List.getElem?_append_right (by omega), hpl, List.getElem?_map,
         List.getElem?_range (by omega)]
       rfl
-  have hopen : ∀ t, t < nP + i → openVal (encX ns 1 (stepBodies.getD t (.sort .zero)))
-      (encX ns 0 ((params ++ (List.range i).map (fun j => Expr.proj tn j s₁)).getD t (.sort .zero))) =
-      some (encX ns 0 (rTys.getD (t + 1) (.sort .zero))) := by
-    intro t ht
-    have h := hrs ⟨t, ht⟩
-    dsimp only at h
-    rw [openVal_encX, List.getD_eq_getElem?_getD (l := rTys), h]
-    rfl
-  -- the step judgments
-  have hstepJ : ∀ t, t < nP + i → PremOK ext pg E eqs U safety fr (substOf a)
-      (.judg (stepJ indU nP (projBase indU nP nI) ctorTy guarded t)) := by
-    intro t ht
-    have hR := hRt t (by omega)
-    have hpi := inst_piP_of (pD t ht) (pB t ht)
-    have ih₁ := ihsteps ⟨t, ht⟩ ns nodup len
-    cases hg : (guarded && decide (nP ≤ t)) with
-    | false =>
-        have hj : (stepJ indU nP (projBase indU nP nI) ctorTy guarded t).inst (substOf a) =
-            some (eqT (encCtxX ns Γ) (encX ns 0 (rTys.getD t (.sort .zero)))
-              (piT (encX ns 0 (stepDoms.getD t (.sort .zero)))
-                (encX ns 1 (stepBodies.getD t (.sort .zero))))
-              (sortT (encL (stepLvls.getD t .zero)))) := by
-          simp only [stepJ, hg, Bool.false_eq_true, ↓reduceIte]
-          exact inst_eqJ_of p0 hR hpi (inst_sortP_of (pLv t ht))
-        exact premOK_judg hj ih₁
-    | true =>
-        have hj : (stepJ indU nP (projBase indU nP nI) ctorTy guarded t).inst (substOf a) =
-            some (fstepT (encCtxX ns Γ) (encX ns 0 (rTys.getD t (.sort .zero)))
-              (piT (encX ns 0 (stepDoms.getD t (.sort .zero)))
-                (encX ns 1 (stepBodies.getD t (.sort .zero))))
-              (encL (stepLvls.getD t .zero))) := by
-          simp only [stepJ, hg, ↓reduceIte]
-          exact inst_fstepJ_of p0 hR hpi (pLv t ht)
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at hg
-        exact premOK_judg hj (fstep_derivGX hext ns ih₁
-          (fun hlb => ihguard ⟨t, ht⟩ hg.2 (gT hg.1) hlb ns nodup len))
   -- the rule
-  have hlen : a.length = (projRule tn indU nP nI ctorTy i guarded).nformals := by
+  have hlen : a.length = (projRule tn indU nP nI lT ΔC BC i guarded).nformals := by
     simp [ha, projRule]
-  have hconcl : (projRule tn indU nP nI ctorTy i guarded).concl.inst (substOf a) =
+  have hconcl : (projRule tn indU nP nI lT ΔC BC i guarded).concl.inst (substOf a) =
       some (encEqX ns Γ (.proj tn i s₁) (.proj tn i s₂) fieldTy) := by
     simp only [projRule]
+    rw [← hdLN]
     exact inst_eqJ_of p0 (inst_projP_of i (inst_nameP _ tn) pS1)
-      (inst_projP_of i (inst_nameP _ tn) pS2) pF0
+      (inst_projP_of i (inst_nameP _ tn) pS2) (hW (nP + i) le_rfl).1
   refine derivGX_prems hr hlen hconcl (fun pr mpr => ?_)
-  simp only [projRule, List.mem_append, List.mem_flatMap, List.mem_range] at mpr
-  rcases mpr with (mh | ⟨t, ht, mt⟩) | mf
+  simp only [projRule, List.mem_append] at mpr
+  rcases mpr with ((mh | mw) | mg) | mf
   · simp only [projHeadPrems, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
       List.mem_map, List.mem_range] at mh
     rcases mh with (rfl | rfl) | ⟨j, hj, rfl⟩
-    · exact premOK_judg (inst_eqJ_of p0 hT hT (inst_sortP_of pSL)) (ihT ns nodup len)
+    · exact premOK_judg (inst_eqJ_of p0 hT hT (inst_sortP_of hsort)) (ihT ns nodup len)
     · exact premOK_judg (inst_eqJ_of p0 pS1 pS2 hT) (ihS ns nodup len)
     · have hjl : j < ls.length := by omega
       have pj : (pv (1 + j) : Pat).inst (substOf a) = some (encL ls[j]) := by
         rw [pL j hj, getD_of_lt hjl]
       have w := wls _ (List.getElem_mem hjl)
       exact premOK_judg (inst_levelJ_of pj pj) (level_derivGX ⟨w, w, rfl⟩)
-  · simp only [stepPrems, List.mem_cons, List.not_mem_nil, or_false] at mt
-    rcases mt with rfl | rfl
-    · exact hstepJ t ht
-    · exact premOK_open (pB t ht) (hArg t ht) (pR t ht) (hopen t ht)
+  · simp only [projWalkPrems, List.mem_map, List.mem_range] at mw
+    obtain ⟨t, ht, rfl⟩ := mw
+    have ho : openVal (encX ns 1 (bL t)) (encX ns 0 (argE t)) =
+        some (piT (encX ns 0 (dL (t + 1))) (encX ns 1 (bL (t + 1)))) := by
+      rw [openVal_encX, hstep t ht]
+      rfl
+    exact premOK_open (hW t (by omega)).2 (hArg t ht)
+      (inst_piP_of (hW (t + 1) ht).1 (hW (t + 1) ht).2) ho
+  · simp only [projGuardPrems, List.mem_map] at mg
+    obtain ⟨t, ht, rfl⟩ := mg
+    cases guarded with
+    | false => simp at ht
+    | true =>
+        simp only [↓reduceIte] at ht
+        obtain ⟨htr, htd⟩ := List.mem_filter.mp ht
+        have htN : t < nP + i := List.mem_range.mp htr
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at htd
+        have hloose : (stepBodies.getD t (.sort .zero)).hasLooseBVar 0 = true := by
+          rw [← hbLt t htN, hdep t (by omega)]
+          exact htd.2
+        have d := ihguard ⟨t, htN⟩ htd.1 (gT rfl) hloose ns nodup len
+        rw [← hdLt t htN] at d
+        exact premOK_judg (inst_eqJ_of p0 (hW t (by omega)).1 (hW t (by omega)).1
+          (inst_sortP_zero _)) d
   · simp only [projFinalPrems, List.mem_cons, List.not_mem_nil, or_false] at mf
-    rcases mf with rfl | rfl | rfl
-    · exact premOK_judg (inst_eqJ_of p0 (hRt _ le_rfl) (inst_piP_of pF0 pF1) (inst_sortP_of pF2))
-        (ihlast ns nodup len)
-    · exact premOK_judg (inst_eqJ_of p0 pF0 pF0 (inst_sortP_of pF3)) (ihfield ns nodup len)
+    rcases mf with rfl | rfl
+    · have d := ihfield ns nodup len
+      rw [← hdLN] at d
+      exact premOK_judg (inst_eqJ_of p0 (hW (nP + i) le_rfl).1 (hW (nP + i) le_rfl).1
+        (inst_sortP_of pFL)) d
     · cases guarded with
       | true =>
           simp only [↓reduceIte]
-          exact premOK_judg (inst_levelZeroJ_of pF3)
+          exact premOK_judg (inst_levelZeroJ_of pFL)
             (levelZero_derivGX hext (Or.resolve_left hallow (gT rfl)))
       | false =>
           simp only [Bool.false_eq_true, ↓reduceIte]
-          exact premOK_judg (inst_neverPropJ_of pSL) (neverProp_derivGX hext (gF rfl))
+          exact premOK_judg (inst_neverPropJ_of hsort) (neverProp_derivGX hext (gF rfl))
 
 /-! ## Completeness -/
 
@@ -1235,17 +1274,19 @@ theorem completeX (closed : Spec.EnvClosed E eqs) {Γ : List LocalDecl} {e e' A 
   | @strLitDF Γ s hext hstr _ ih =>
       intro ns nodup len
       exact strLit_derivGX hext hstr s ns Γ (ih ns nodup len)
-  | projDF hext htn hctor hi hpl hil hlsU hlsC wls hwf _ _ _ _ _ _ hr0 _ hrs _ _ _ hallow
-      ihT ihS ihsteps ihguard ihlast ihfield =>
+  | projDF hext htn hctor hΓ hΔ hi hpl hil hlsU hlsC wls hwf _ _ _ hdl hbl hr0 hlit hnext _ hfin _
+      hallow ihT ihS ihguard ihfield =>
       intro ns nodup len
-      exact proj_derivGX closed hext htn hctor hi hpl hil hlsU hlsC wls hwf hr0 hrs hallow ihT ihS
-        ihsteps ihguard ihlast ihfield ns nodup len
-  | projBeta hext htn hctor hi hlen hget _ _ ih₁ ih₂ =>
+      exact proj_derivGX closed hext htn hctor hΓ hΔ hi hpl hil hlsU hlsC wls hwf hdl hbl hr0 hlit
+        hnext hfin hallow ihT ihS ihguard ihfield ns nodup len
+  | projBeta hext htn hctor hΓ hΔ hls hi hlen hget _ _ _ hT0 hlit hnext _ _ _ ihArgs ih₁ ih₂ =>
       intro ns nodup len
-      exact projBeta_derivGX hext htn hctor hi hlen hget ns _ (ih₁ ns nodup len) (ih₂ ns nodup len)
-  | structEta hext htn hctor hlen _ _ ih₁ ih₂ =>
+      exact projBeta_derivGX closed hext htn hctor hΓ hΔ hls hi hlen hget hT0 hlit hnext ns _
+        (fun k => ihArgs k ns nodup len) (ih₁ ns nodup len) (ih₂ ns nodup len)
+  | structEta hext htn hctor hΓ hΔ hls hlen _ _ ih₁ ih₂ =>
       intro ns nodup len
-      exact structEta_derivGX hext htn hctor hlen ns _ (ih₁ ns nodup len) (ih₂ ns nodup len)
+      exact structEta_derivGX hext htn hctor hΓ hΔ hls hlen ns _ (ih₁ ns nodup len)
+        (ih₂ ns nodup len)
 
 end Completeness
 

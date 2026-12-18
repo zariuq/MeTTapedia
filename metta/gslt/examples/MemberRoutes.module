@@ -1,0 +1,33 @@
+Module MemberRoutes {
+  Theory Checks() {
+    Types { Item; Mid; Verdict; }
+    Terms {
+      A . |- "a" : Item;
+      B . |- "b" : Item;
+      C . |- "c" : Item;
+      Probe . x:Item |- "probe" x : Item;
+      Pass . x:Item |- "pass" x : Mid;
+      Test . items:HashSet(Item) |- "test" "{" items sep(",") "}" : Verdict ![wrapped];
+      ListTest . items:Vec(Item) |- "list" "[" items sep(",") "]" : Verdict ![wrapped];
+      Done . |- "done" : Verdict;
+    }
+    Judgments { good(); bad(); empty(); pair(); twice(); }
+    Rewrites {
+      Start . x:Item |- "Probe"(x) ~> "Pass"(x);
+      Finish : "Pass"("A") ~> "Done";
+      Other : "Pass"("C") ~> "Done";
+      AllSlots . items:Vec(Item) | forAll(items,x,"Probe"(x) ~>* "Done")
+        |- "ListTest"(items) ~> "Done";
+      Every . items:HashSet(Item) | forAll(items,x,"Probe"(x) ~>* "Done")
+        |- "Test"(items) ~> "Done";
+    }
+    Inferences {
+      Good . | [Verdict] "Test"(#{"A"}) ~> "Done" |- good();
+      Empty . | [Verdict] "Test"(#{}) ~> "Done" |- empty();
+      Pair . | [Verdict] "Test"(#{"A","C"}) ~> "Done" |- pair();
+      Twice . | [Verdict] "Test"(#{"A","A"}) ~> "Done" |- twice();
+      Bad . | [Verdict] "Test"(#{"A","B"}) ~> "Done" |- bad();
+    }
+  }
+  theory Checks()
+}

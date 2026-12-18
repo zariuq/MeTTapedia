@@ -227,7 +227,7 @@ theorem nested_transfer {bounds : List ℕ} {pattern : Pattern} (element : Neste
 /-- **Premises that transfer between alike captures**: whenever they hold from some captures, they hold from any
 captures alike to them, to alike results, and neither derivation takes a premise step. -/
 def PremisesTransfer (relEnv : RelationEnv) (language : LanguageDef) (premises : List Premise) : Prop :=
-  ∀ {sites : Pattern} {initial initial' final : Bindings} {witnesses : List Witness},
+  ∀ {sites : Frame} {initial initial' final : Bindings} {witnesses : List Witness},
     BagForms.BindingsSame initial initial' → PremisesValid relEnv language sites initial premises witnesses final →
       premiseStepsList witnesses = [] ∧ ∃ witnesses' final',
         PremisesValid relEnv language sites initial' premises witnesses' final' ∧
@@ -238,6 +238,18 @@ theorem premisesTransfer_nil {relEnv : RelationEnv} : PremisesTransfer relEnv la
   intro sites initial initial' final witnesses same valid
   cases valid
   exact ⟨rfl, [], initial', .nil _, same, rfl⟩
+
+/-- No field of a nullary relation inspects a binding occurrence. -/
+theorem nullary (frame : Frame) (relEnv : RelationEnv) (language : LanguageDef)
+    (bindings : Bindings) (n : String) :
+    Guard.observe (some frame) relEnv language bindings (.relationQuery n []) =
+      Guard.observe none relEnv language bindings (.relationQuery n []) := by
+  rw [Guard.read_query,Guard.read_query,Guard.query,Guard.query]
+  have same (ts : List Pattern) :
+      Guard.accept (some frame) bindings [] ts = Guard.accept none bindings [] ts := by
+    cases ts <;> simp [Guard.accept,Frame.readFields,
+      Mettapedia.OSLF.MeTTaIL.Engine.matchRelationArgs]
+  simp only [Guard.provided,Guard.offer,Frame.offer,List.map_nil,same]
 
 /-- **Guards transfer**: relation queries with no arguments read no capture, hold whatever the captures, and take no
 step. -/
@@ -253,20 +265,21 @@ theorem premisesTransfer_guards {relEnv : RelationEnv} : ∀ {premises : List Pr
       cases premise with
       | relationQuery relation arguments =>
         cases arguments with
-        | cons _ _ => simp [BagForms.guard] at isGuard
+        | cons _ _ => cases isGuard
         | nil =>
           cases head with
           | base _ member =>
+            rw [Inputs.scope,nullary] at member
             obtain ⟨rfl, holds⟩ := BagForms.guard_result member
             obtain ⟨noSteps, witnesses', final', valid', sameFinal, noSteps'⟩ :=
               premisesTransfer_guards restGuards same tail
             exact ⟨by simpa [premiseStepsList, premiseSteps] using noSteps, .base _ :: witnesses', final',
-              .cons (.base rfl (holds _)) valid', sameFinal, by simpa [premiseStepsList, premiseSteps] using noSteps'⟩
+              .cons (.base rfl (by rw [Inputs.scope,nullary]; exact holds _)) valid', sameFinal, by simpa [premiseStepsList, premiseSteps] using noSteps'⟩
           | step endpoints _ _ _ => simp [stepEndpoints] at endpoints
-      | freshness _ => simp [BagForms.guard] at isGuard
-      | congruence _ _ => simp [BagForms.guard] at isGuard
-      | scopedStep _ => simp [BagForms.guard] at isGuard
-      | forAll _ _ _ => simp [BagForms.guard] at isGuard
+      | freshness _ => cases isGuard
+      | congruence _ _ => cases isGuard
+      | scopedStep _ => cases isGuard
+      | forAll _ _ _ => cases isGuard
 
 /-- **A nested set language with premises, under bounds by depth**: a hereditary set language whose rules' left sides
 are nested element patterns under the bounds, with distinct names, and whose rules' premises transfer between alike
@@ -276,6 +289,7 @@ structure NestedSetLanguageWith (relEnv : RelationEnv) (language : LanguageDef) 
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, NestedElement language carrier.category bounds rule.left ∧
     (patternNames rule.left).Nodup ∧ PremisesTransfer relEnv language rule.premises
+  depths : ∀ rule ∈ language.rewrites, Fixed.SameDepths (captureSites rule) (Inputs.schematic.sites rule)
   byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
   leftByCapture : ∀ rule ∈ language.rewrites, leftByCapture rule = true
 
@@ -298,6 +312,7 @@ theorem NestedSetLanguage.withPremises (lang : NestedSetLanguage language carrie
   rules rule member := by
     obtain ⟨element, distinct, noPremises⟩ := lang.rules rule member
     exact ⟨element, distinct, noPremises ▸ premisesTransfer_nil⟩
+  depths rule member := CapturedResult.empty (lang.rules rule member).2.2
   byCapture := lang.byCapture
   leftByCapture := lang.leftByCapture
 
@@ -316,10 +331,12 @@ theorem nested_coherent_with (lang : NestedSetLanguageWith relEnv language carri
   | @rule _ _ index rule initial final witnesses found matched premises reduced =>
     have reads := lang.byCapture rule (List.mem_of_getElem? found)
     have plain := lang.leftByCapture rule (List.mem_of_getElem? found)
-    rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
-    subst reduced
+    have sites := lang.depths rule (List.mem_of_getElem? found)
+    have coverage := CapturedResult.complete reads sites reduced
+    have result := CapturedResult.result reads sites reduced
+    subst contractum
     obtain ⟨element, distinct, transfers⟩ := lang.rules rule (List.mem_of_getElem? found)
-    rw [matchRule_eq_matchPattern plain] at matched
+    rw [Fixed.left (.inr plain) redexHolds.canonical,matchRule_eq_matchPattern plain] at matched
     obtain ⟨partner, listed, bindings', matched', same⟩ :=
       nested_transfer element redexHolds (matchPattern_iff_matchRel.mp matched) distinct
     obtain ⟨noSteps, witnesses', final', premises', sameFinal, noSteps'⟩ := transfers same premises
@@ -327,10 +344,10 @@ theorem nested_coherent_with (lang : NestedSetLanguageWith relEnv language carri
     have matchedFinal : bindings' ∈ matchRule rule partner := by
       rw [matchRule_eq_matchPattern plain]
       exact matchPattern_iff_matchRel.mpr matched'
-    have fired := StepValid.rule (relEnv := relEnv) found matchedFinal premises'
-      (ruleReduct?_of_readsByCapture reads _)
+    have fired := StepValid.rule (relEnv := relEnv) found ((Fixed.included plain _).subset matchedFinal) premises'
+      (CapturedResult.emit reads sites (sameFinal.complete coverage))
     refine ⟨(.rule index bindings' witnesses', applyBindingsScoped (captureSites rule) final' 0 rule.right),
-      mem_listedAt.mpr ⟨_, listed, mem_stepsAt_of_enough (enoughAt_iff.mp complete _ listed) fired⟩,
+      mem_listedAt.mpr ⟨_, listed, BagForms.listed (enoughAt_iff.mp complete _ listed) fired⟩,
       fun label => BagForms.admits_rule label index _ _ (noSteps.trans noSteps'.symm), ?_⟩
     rw [BagForms.sortBags_eq_canon]
     exact (BagForms.applyBindingsScoped_same (captureSites rule) sameFinal 0 rule.right).symm

@@ -84,7 +84,7 @@ nonzero scoped-step transport or the declared equational boundary policy.
 `ReferenceStep` now indexes its existing source family by an explicit internal
 boundary policy. The presentation policy preserves the original witnesses,
 checker and literal provider-output and child-target matching. The declared
-equational policy uses the language's actual `ReferenceStep.Equivalent` and
+equational policy uses the language's actual `ReferenceStep.OnePass.Equivalent` and
 ordinary matches at related presentations. Its child boundary closes both
 step endpoints and the target match. The initial declared-policy selector
 requires unconditional authored equations. Equation-free languages have the same

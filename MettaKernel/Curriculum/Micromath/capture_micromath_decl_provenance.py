@@ -160,7 +160,8 @@ def parse_umd(path: Path) -> dict:
 
 
 def write_umd(path: Path, last_const: int, slots: list[list[int]], roles: dict, meta: bytes = b"") -> None:
-    out = bytearray(b"MLMETA\x00\x04")
+    # Upstream's current header; parse_umd also reads the earlier spelling MLMETA.
+    out = bytearray(b"MiMATH\x00\x04")
     out += struct.pack("<QQ", last_const, len(slots))
     for body in slots:
         out += struct.pack("<4Q", *body)
@@ -715,12 +716,23 @@ def reconcile_replay_with_umd(replayed: dict, umd: dict, *, expected_roles: dict
         raise ProvenanceError(
             f"UMD last_const {umd['last_const']} != trace frontier {replayed['frontier']}"
         )
-    if len(umd["slots"]) != replayed["slot_count"]:
+    for t, umd_body in enumerate(umd["slots"]):
+        beyond = [v for v in umd_body if v > umd["last_const"]]
+        if beyond:
+            raise ProvenanceError(
+                f"UMD slot {t} mentions symbol {beyond[0]} beyond last_const {umd['last_const']}"
+            )
+    written = replayed["slot_count"]
+    if len(umd["slots"]) > written:
         raise ProvenanceError(
-            f"UMD slot count {len(umd['slots'])} != trace slot count {replayed['slot_count']}"
+            f"UMD slot {written} holds {umd['slots'][written]}, but the builder wrote only {written} slots"
         )
+    if len(umd["slots"]) < written:
+        raise ProvenanceError(f"UMD has {len(umd['slots'])} slots, but the builder wrote {written}")
     for t, (umd_body, slot_entry) in enumerate(zip(umd["slots"], replayed["final_slots"])):
         if umd_body != slot_entry["body"]:
+            if slot_entry["kind"] == "zero_unwritten":
+                raise ProvenanceError(f"UMD slot {t} holds {umd_body}, but the builder never wrote slot {t}")
             raise ProvenanceError(
                 f"UMD slot {t} body {umd_body} != trace body {slot_entry['body']}"
             )
@@ -987,8 +999,95 @@ int main(void) {
     assert replayed["final_slots"][2]["body"] == [0, 0, 0, 1]
 
 
+def run_unwritten_slot_controls(upstream: Path, work: Path) -> None:
+    """Tampering with a slot the builder never wrote. The stock builders write every
+    slot they dump, so this builder, on the same stock kernel and snapshot writer,
+    leaves slot 0 unwritten and defines its challenge in slot 1."""
+    work.mkdir(parents=True, exist_ok=True)
+    harness_c = work / "unwritten_slot_builder.c"
+    harness_c.write_text(
+        """\
+#include <stdio.h>
+#include <stdlib.h>
+#include "snapshot.h"    /* and, through symbols.h, kernel.h */
+
+int main(int argc, char **argv) {
+    if (argc != 2 || !init()) return EXIT_FAILURE;
+    Symbol truth = new_node_opaque();                   /* sym 2 */
+    Symbol falsity = new_node_opaque();                 /* sym 3 */
+    Symbol challenge = new_node_def(truth, 0, 1, 1);    /* sym 4 := 2(0,1) @ slot 1 */
+    if (truth != 2 || falsity != 3 || challenge != 4) return EXIT_FAILURE;
+    if (!_set_thm(falsity, truth, 0, 0, 2)) return EXIT_FAILURE;  /* grant @ slot 2; slot 0 stays unwritten */
+    FILE *out = fopen(argv[1], "wb");
+    if (!out || !snapshot_dump_prefix(out, (SnapshotRoles){truth, falsity, challenge}, 0)) return EXIT_FAILURE;
+    return fclose(out) == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+""",
+        encoding="utf-8",
+    )
+    harness_bin = work / "unwritten_slot_builder"
+    compile_binary(upstream, ("kernel.c", "snapshot.c"), harness_bin, wrapped=True, extra_sources=(harness_c,))
+    trace_path, umd_path = work / "unwritten.trace", work / "unwritten.umd"
+    env = dict(os.environ, MICROMATH_DECL_TRACE=str(trace_path), MICROMATH_DECL_PHASE="unwritten-slot-builder")
+    subprocess.run([str(harness_bin), str(umd_path)], check=True, env=env)
+    replayed = replay_raw_phases([parse_raw_trace(trace_path)])
+    base = parse_umd(umd_path)
+    T, F, C = base["roles"]["truth"], base["roles"]["falsity"], base["roles"]["challenge"]
+    lc = base["last_const"]
+    assert replayed["zero_unwritten_slots"] == [0], replayed["zero_unwritten_slots"]
+    assert base["slots"][0] == [0, 0, 0, 0] and len(base["slots"]) == replayed["slot_count"] == 3
+
+    # Positive twin: the builder's own dump, with slot 0 empty, reconciles.
+    reconcile_replay_with_umd(replayed, base)
+    print("  [PASS positive] dump with the unwritten slot 0 left empty reconciles")
+
+    # N1: a grant of the challenge in the unwritten slot, with the slot count unchanged.
+    s1 = copy.deepcopy(base["slots"])
+    s1[0] = [T, C, 0, 1]
+    p1 = work / "neg_n1_unwritten_grant.umd"
+    write_umd(p1, lc, s1, base["roles"])
+    must_refuse("N1 challenge grant in a slot the builder never wrote", "but the builder never wrote slot 0",
+                lambda: reconcile_replay_with_umd(replayed, parse_umd(p1)))
+
+    # N2b: a claim about a symbol beyond the frontier in the unwritten slot.
+    s2 = copy.deepcopy(base["slots"])
+    s2[0] = [lc + 1, C, 0, 1]
+    p2 = work / "neg_n2b_unwritten_future.umd"
+    write_umd(p2, lc, s2, base["roles"])
+    must_refuse("N2b claim about a symbol beyond the frontier in a slot the builder never wrote",
+                f"mentions symbol {lc + 1} beyond last_const",
+                lambda: reconcile_replay_with_umd(replayed, parse_umd(p2)))
+
+    # Forged trace event: a grant beyond the frontier into the unwritten slot.
+    events = [{k: v for k, v in e.items() if not k.startswith("metadata_")} for e in replayed["events"]]
+    forged = events + [{
+        "index": len(events), "phase": "forged", "kind": "grant",
+        "frontier_before": lc, "frontier_after": lc, "slot": 0, "write_epoch": 1,
+        "overwrote": False, "previous_event_index": None, "previous_body": None,
+        "body": [lc + 1, C, 0, 1],
+    }]
+    replay_json_events(events, slot_count=replayed["slot_count"])
+    print("  [PASS positive] the unforged events replay")
+    must_refuse("forged trace grant beyond the frontier into the unwritten slot", "exceeds frontier",
+                lambda: replay_json_events(forged, slot_count=replayed["slot_count"]))
+
+
+def must_refuse(label: str, reason: str, fn) -> None:
+    """A negative control: refused, and for the stated reason."""
+    try:
+        fn()
+    except ProvenanceError as err:
+        if reason not in str(err):
+            raise AssertionError(f"negative control {label!r} refused for another reason: {err}")
+        print(f"  [PASS negative] {label}: refused ({err})")
+        return
+    raise AssertionError(f"negative control {label!r} unexpectedly reconciled!")
+
+
 def run_negative_controls(trace_path: Path, stock_ch: Path, work: Path) -> None:
-    """Verify positive metadata-stripped reconcile and refusal on 7 tampered controls."""
+    """Verify positive metadata-stripped reconcile and refusal on tampered controls.
+    The stock builders write every slot they dump, so tampering with an unwritten
+    slot is tested on a builder that leaves one (run_unwritten_slot_controls)."""
     work.mkdir(parents=True, exist_ok=True)
     base = parse_umd(stock_ch)
     T, F, C = base["roles"]["truth"], base["roles"]["falsity"], base["roles"]["challenge"]
@@ -1002,90 +1101,63 @@ def run_negative_controls(trace_path: Path, stock_ch: Path, work: Path) -> None:
     assert audit["metadata_present"] is False
     assert audit["reconciled_slots"] == len(base["slots"])
 
-    def must_refuse(label: str, fn) -> None:
-        try:
-            fn()
-        except ProvenanceError as err:
-            print(f"  [PASS negative] {label}: refused ({err})")
-            return
-        raise AssertionError(f"negative control {label!r} unexpectedly reconciled!")
-
     must_refuse(
-        "strict-sha256 on metadata-stripped UMD",
+        "strict-sha256 on metadata-stripped UMD", "!= pinned trace SHA-256",
         lambda: reconcile_trace_file(trace_path, stripped, strict_sha256=True),
     )
 
-    # N1: Non-zero slot 0 grant injection
+    # N1b: the builder writes slot 0 (an ordinary theorem slot); a grant of the
+    # challenge there replaces the builder's theorem.
     s1 = copy.deepcopy(base["slots"])
     s1[0] = [T, C, 0, 1]
-    p1 = work / "neg_n1_slot0.umd"
+    p1 = work / "neg_n1b_slot0.umd"
     write_umd(p1, lc, s1, base["roles"])
-    must_refuse("N1 slot-0 grant", lambda: reconcile_trace_file(trace_path, p1))
+    must_refuse("N1b challenge grant over the builder's slot-0 theorem", "UMD slot 0 body",
+                lambda: reconcile_trace_file(trace_path, p1))
 
-    # N2: Future-symbol > last_const slot appended + same-slot-count hole overwrite (slot 7)
+    # N2: an appended claim about a symbol beyond the frontier
     s2 = copy.deepcopy(base["slots"]) + [[lc + 1, C, 0, 1]]
     p2 = work / "neg_n2_future.umd"
     write_umd(p2, lc, s2, base["roles"])
-    must_refuse("N2 future-symbol slot (append)", lambda: reconcile_trace_file(trace_path, p2))
+    must_refuse("N2 appended claim about a symbol beyond the frontier", f"mentions symbol {lc + 1} beyond last_const",
+                lambda: reconcile_trace_file(trace_path, p2))
 
-    s2b = copy.deepcopy(base["slots"])
-    s2b[7] = [lc + 1, C, 0, 1]
-    p2b = work / "neg_n2_slot7.umd"
-    write_umd(p2b, lc, s2b, base["roles"])
-    must_refuse("N2 future-symbol slot (slot-7 hole)", lambda: reconcile_trace_file(trace_path, p2b))
-
-    # N3a: Opaque-symbol unique definition_candidate hijack
+    # N3a: an appended definition of the opaque symbol 2
     s3 = copy.deepcopy(base["slots"]) + [[2, 0, 1, 1]]
     p3 = work / "neg_n3a_opaque_hijack.umd"
     write_umd(p3, lc, s3, base["roles"])
-    must_refuse("N3a opaque-symbol hijack", lambda: reconcile_trace_file(trace_path, p3))
+    must_refuse("N3a appended definition of an opaque symbol", "but the builder wrote only",
+                lambda: reconcile_trace_file(trace_path, p3))
 
-    # N4b: Shadowed 2nd definition_candidate for challenge
+    # N4b: an appended second definition of the challenge
     s4 = copy.deepcopy(base["slots"]) + [[C, T, 0, 1]]
     p4 = work / "neg_n4b_shadow_challenge.umd"
     write_umd(p4, lc, s4, base["roles"])
-    must_refuse("N4b shadowed challenge def", lambda: reconcile_trace_file(trace_path, p4))
+    must_refuse("N4b appended second definition of the challenge", "but the builder wrote only",
+                lambda: reconcile_trace_file(trace_path, p4))
 
-    # N6: Role-header challenge swap (roles.challenge = 203)
+    # N6: the challenge role moved to a new symbol lc+1
     s6 = copy.deepcopy(base["slots"]) + [[lc + 1, T, 0, 1]]
     p6 = work / "neg_n6_role_swap.umd"
     write_umd(p6, lc + 1, s6, {"truth": T, "falsity": F, "challenge": lc + 1})
-    must_refuse("N6 role-header swap", lambda: reconcile_trace_file(trace_path, p6))
+    must_refuse("N6 challenge role moved to a new symbol", "!= trace frontier",
+                lambda: reconcile_trace_file(trace_path, p6))
 
     # Mutated body of real DEFINE slot (challenge definition)
     s7 = copy.deepcopy(base["slots"])
     s7[-1] = [C, T, 0, 1]
     p7 = work / "neg_mutated_define.umd"
     write_umd(p7, lc, s7, base["roles"])
-    must_refuse("mutated DEFINE slot", lambda: reconcile_trace_file(trace_path, p7))
+    must_refuse("mutated DEFINE slot", f"UMD slot {len(s7) - 1} body",
+                lambda: reconcile_trace_file(trace_path, p7))
 
     # Tampered JSON: final_slots mislabels a real grant slot (slot 1) as define
     tampered_doc = json.loads(trace_path.read_text(encoding="utf-8"))
     tampered_doc["final_slots"][1]["kind"] = "define"
     tampered_json = work / "neg_tampered_trace.json"
     tampered_json.write_text(json.dumps(tampered_doc), encoding="utf-8")
-    must_refuse("tampered JSON final_slots", lambda: reconcile_trace_file(tampered_json, stock_ch))
-
-    # Forged event: out-of-frontier grant event injected directly into events stream
-    forged_doc = json.loads(trace_path.read_text(encoding="utf-8"))
-    forged_doc["events"].append(
-        {
-            "index": len(forged_doc["events"]),
-            "phase": "forged",
-            "kind": "grant",
-            "frontier_before": lc,
-            "frontier_after": lc,
-            "slot": 7,
-            "write_epoch": 1,
-            "overwrote": False,
-            "previous_event_index": None,
-            "previous_body": None,
-            "body": [lc + 1, C, 0, 1],
-        }
-    )
-    forged_json = work / "neg_forged_event.json"
-    forged_json.write_text(json.dumps(forged_doc), encoding="utf-8")
-    must_refuse("forged out-of-frontier event", lambda: reconcile_trace_file(forged_json, p2b))
+    must_refuse("tampered JSON final_slots", "serialized final_slots disagrees",
+                lambda: reconcile_trace_file(tampered_json, stock_ch))
 
 
 def main() -> int:
@@ -1137,6 +1209,8 @@ def main() -> int:
         if args.self_test:
             run_wrapper_unit_test(upstream, work)
             print("[PASS] wrapper unit test (all 10 kernel hooks, inferences, slot overwrite)")
+            run_unwritten_slot_controls(upstream, work / "unwritten")
+            print("[PASS] controls on a slot the builder never wrote")
 
         for case in cases:
             out_json = out_dir / f"{case.replace('-', '_')}.decl_provenance.json"

@@ -104,8 +104,10 @@ theorem empty_rows : b.stageEntry.SortedRows RelationEnv.empty := by
   intro rel req row ts sig member
   cases member
 
+/-- The installed evaluator executes the fixed-input rules. Its service
+calls are interpreted by the schematic judgment of the original guest. -/
 theorem reference_value (w : Pattern) (r : Result) (accepted : b.acceptsStore w = true) :
-    Relation.ReflTransGen (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step RelationEnv.empty b.out.entry.language.eraseBinderMetadata)
+    Relation.ReflTransGen (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step RelationEnv.empty b.out.entry.language.eraseBinderMetadata)
       (b.start w) (b.goal r) ↔ Resolves (guest b.dispatch RelationEnv.empty) b.dispatch.declaration.arms w r := by
   obtain ⟨⟨object,typed⟩,_⟩ := (by simpa only [acceptsStore,Bool.and_eq_true] using accepted : _ ∧ _)
   let run := EvaluationMachineLowering.SortedExecution.realization b.read b.aligned b.signatures b.frames
@@ -115,6 +117,15 @@ theorem reference_value (w : Pattern) (r : Result) (accepted : b.acceptsStore w 
   have live : run.Invariant (initial b.stage input) := ⟨trivial,checkOpenPatternWellSorted_sound typed⟩
   have value_ : b.stage.spec.declaration.isValue result = true := DispatchStageMachine.done_value b.qualifies r
   exact (run.value_iff live result).trans ((and_iff_left value_).trans (source_reach b.qualifies w object r))
+
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.LinearCongruence (enabled steps_eq)
+
+theorem schematic_value (w : Pattern) (r : Result) (accepted : b.acceptsStore w = true)
+    (reading : enabled b.out.entry.language.eraseBinderMetadata) :
+    Relation.ReflTransGen (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step RelationEnv.empty b.out.entry.language.eraseBinderMetadata)
+      (b.start w) (b.goal r) ↔ Resolves (guest b.dispatch RelationEnv.empty) b.dispatch.declaration.arms w r := by
+  rw [← steps_eq RelationEnv.empty reading]
+  exact b.reference_value w r accepted
 
 /-- This equivalence applies to cyclic and unbounded computations. A
 bounded negative is used only when the compiled observer certifies it. -/
@@ -146,7 +157,7 @@ theorem realize (w : Pattern) (r : Result) (accepted : b.acceptsStore w = true)
     cases member
   have initially := checkOpenPatternWellSorted_sound (Bool.and_eq_true_iff.mp accepted).2
   have path := (b.reference_value w r accepted).mpr found
-  have preserve {t : Pattern} (run : Relation.ReflTransGen (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step
+  have preserve {t : Pattern} (run : Relation.ReflTransGen (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step
       RelationEnv.empty b.out.entry.language.eraseBinderMetadata) (b.start w) t) :
       LanguageDef.WellSorted.OpenPatternWellSorted b.out.entry.language.eraseBinderMetadata FreeTypeContext.empty
         [] (.base b.out.code.sort) t := by

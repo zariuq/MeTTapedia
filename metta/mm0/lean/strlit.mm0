@@ -1,0 +1,119 @@
+import "conj.mm0";
+
+-- Hand-written MM0 extension for compact Unicode scalar string literals
+-- (`Expr.lit (.strVal s)`), certified directly by `Spec.TypedDefEq.strLitDF`
+-- (`String.ofList (List.cons.{0} Char (Char.ofNat c_0) ... (List.nil.{0} Char))`).
+-- Adds zero new world facts; leaves `core.mm0`, `alpha.mm0`, `proj.mm0`, `natlit.mm0`, and `conj.mm0` untouched.
+
+-- Compact Unicode scalar code-point list (`cplist`) and compact string literal (`strLit`).
+strict sort cplist;
+
+term cpNil : cplist;
+term cpCons : bnum > cplist > cplist;
+
+-- Compact string literal expression: `(strLit cs)` represents `Expr.lit (.strVal s)`
+-- whenever every code point in `cs` satisfies `validCP` (`Nat.isValidChar`).
+term strLit : cplist > expr;
+
+axiom instStrLit (ls: levels) (cs: cplist): $ instExpr ls (strLit cs) (strLit cs) $;
+axiom substStrLit {x: expr} (a: expr) (cs: cplist): $ subst x a (strLit cs) (strLit cs) $;
+axiom alphaStrLit (cs: cplist): $ alpha (strLit cs) (strLit cs) $;
+
+-- Pure Unicode scalar-value validity (`Nat.isValidChar`: `< 0xD800` or `0xDFFF < c < 0x110000`),
+-- derived directly from `natlit.mm0`'s `bAdd` (zero new binary arithmetic axioms).
+term validCP : bnum > claim;
+term validCPs : cplist > claim;
+
+axiom validCPLo (c: bnum) (d: pos):
+  $ bAdd c (bpos d) (bpos (pO (pO (pO (pO (pO (pO (pO (pO (pO (pO (pO (pI (pI (pO (pI p1)))))))))))))))) $ >
+  $ validCP c $;
+
+axiom validCPHi (c: bnum) (d1 d2: pos):
+  $ bAdd (bpos (pI (pI (pI (pI (pI (pI (pI (pI (pI (pI (pI (pI (pI (pO (pI p1)))))))))))))))) (bpos d1) c $ >
+  $ bAdd c (bpos d2) (bpos (pO (pO (pO (pO (pO (pO (pO (pO (pO (pO (pO (pO (pO (pO (pO (pO (pI (pO (pO (pO p1))))))))))))))))))))) $ >
+  $ validCP c $;
+
+axiom validCPsNil : $ validCPs cpNil $;
+axiom validCPsCons (c: bnum) (cs: cplist):
+  $ validCP c $ > $ validCPs cs $ > $ validCPs (cpCons c cs) $;
+
+-- Syntactic character-list builder matching `Spec.charListToConstructor`
+-- (every `cpCons` step requires `validCP c`).
+term charListOf : name > name > name > name > cplist > expr > claim;
+
+axiom charListNil (charN charOfNatN nilN consN: name):
+  $ charListOf charN charOfNatN nilN consN cpNil
+      (app (constant nilN (cons base nil)) (constant charN nil)) $;
+
+axiom charListCons (charN charOfNatN nilN consN: name) (c: bnum) (cs: cplist) (rest: expr):
+  $ validCP c $ >
+  $ charListOf charN charOfNatN nilN consN cs rest $ >
+  $ charListOf charN charOfNatN nilN consN (cpCons c cs)
+      (app (app (app (constant consN (cons base nil)) (constant charN nil))
+        (app (constant charOfNatN nil) (natLit c))) rest) $;
+
+-- Fixed specification names (`String`, `String.ofList`, `Char`, `Char.ofNat`,
+-- `List`, `List.nil`, `List.cons`) anchored once in `strNamesFixed`.
+term isStrNames : name > name > name > name > name > name > name > claim;
+
+axiom strNamesFixed :
+  $ isStrNames
+      (strName anon (bitOne (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitOne (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitZero (bitOne (bitZero (bitOne endBits))))))))))))))))))))))))))))))))))))))))))))))))))
+      (strName (strName anon (bitOne (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitOne (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitZero (bitOne (bitZero (bitOne endBits)))))))))))))))))))))))))))))))))))))))))))))))))) (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitZero (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitZero (bitOne (bitOne (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitOne endBits))))))))))))))))))))))))))))))))))))))))))))))))))
+      (strName anon (bitZero (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitZero (bitZero (bitZero (bitZero (bitOne (bitOne (bitZero (bitZero (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitZero (bitZero (bitOne (bitZero (bitOne endBits))))))))))))))))))))))))))))))))))
+      (strName (strName anon (bitZero (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitZero (bitZero (bitZero (bitZero (bitOne (bitOne (bitZero (bitZero (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitZero (bitZero (bitOne (bitZero (bitOne endBits)))))))))))))))))))))))))))))))))) (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitZero (bitZero (bitZero (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitZero (bitOne (bitZero (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitZero (bitOne (bitOne (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitOne endBits))))))))))))))))))))))))))))))))))))))))))
+      (strName anon (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitZero (bitOne endBits))))))))))))))))))))))))))))))))))
+      (strName (strName anon (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitZero (bitOne endBits)))))))))))))))))))))))))))))))))) (bitZero (bitZero (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitOne (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitOne endBits))))))))))))))))))))))))))
+      (strName (strName anon (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitZero (bitZero (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitZero (bitOne (bitOne (bitZero (bitZero (bitOne (bitZero (bitOne endBits)))))))))))))))))))))))))))))))))) (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitZero (bitOne (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitOne (bitOne (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitOne (bitOne (bitZero (bitZero (bitZero (bitOne (bitOne (bitZero (bitOne endBits)))))))))))))))))))))))))))))))))) $;
+
+-- Self-certifying per-file string-literal readiness certificate (proved once as a `0x0E` local
+-- theorem at `U = zero`, `G = empty`; never licensed as a world hypothesis).
+term isStrLit : world > name > name > name > name > name > name > name > claim;
+
+axiom mkStrLit {x y z: expr} (E: world) (strU: num) (strTy: expr)
+    (natN zeroN succN strN ofListN charN charOfNatN listN nilN consN: name):
+  $ isStrNames strN ofListN charN charOfNatN listN nilN consN $ >
+  $ natInduct E natN zeroN succN $ >
+  $ has E strN strU strTy $ >
+  $ eq E zero empty (constant zeroN nil) (constant zeroN nil) (constant natN nil) $ >
+  $ eq E zero empty (constant succN nil) (constant succN nil)
+      (pi x (constant natN nil) (constant natN nil)) $ >
+  $ eq E zero empty (constant charN nil) (constant charN nil) (univ (succ base)) $ >
+  $ eq E zero empty (constant charOfNatN nil) (constant charOfNatN nil)
+      (pi x (constant natN nil) (constant charN nil)) $ >
+  $ eq E zero empty (constant nilN (cons base nil)) (constant nilN (cons base nil))
+      (pi x (univ (succ base)) (app (constant listN (cons base nil)) x)) $ >
+  $ eq E zero empty (constant consN (cons base nil)) (constant consN (cons base nil))
+      (pi x (univ (succ base))
+        (pi y x
+          (pi z (app (constant listN (cons base nil)) x)
+            (app (constant listN (cons base nil)) x)))) $ >
+  $ eq E zero empty (constant ofListN nil) (constant ofListN nil)
+      (pi x (app (constant listN (cons base nil)) (constant charN nil))
+        (constant strN nil)) $ >
+  $ isStrLit E strN ofListN charN charOfNatN listN nilN consN $;
+
+-- Compact reflexivity typing (`Spec.PreludeLiterals.strLit_typed`): 0 dummy bound variables.
+axiom strLitRefl (E: world) (n: num) (G: scope)
+    (strN ofListN charN charOfNatN listN nilN consN: name) (cs: cplist):
+  $ isStrLit E strN ofListN charN charOfNatN listN nilN consN $ >
+  $ validCPs cs $ >
+  $ eq E n G (strLit cs) (strLit cs) (constant strN nil) $;
+
+-- Fast kernel constructor expansion (`Spec.TypedDefEq.strLitDF` via `isStrLit`): 0 dummy bound vars.
+axiom strLitExpand (E: world) (n: num) (G: scope)
+    (strN ofListN charN charOfNatN listN nilN consN: name) (cs: cplist) (cl: expr):
+  $ isStrLit E strN ofListN charN charOfNatN listN nilN consN $ >
+  $ charListOf charN charOfNatN nilN consN cs cl $ >
+  $ eq E n G (strLit cs) (app (constant ofListN nil) cl) (constant strN nil) $;
+
+-- Direct 1-to-1 reflection of `Spec.TypedDefEq.strLitDF` (complete even for non-standard
+-- lookalike `List`/`Char` universes or empty string without `Nat`).
+axiom strLitExpandDirect (E: world) (n: num) (G: scope) (strU: num) (strTy: expr)
+    (strN ofListN charN charOfNatN listN nilN consN: name) (cs: cplist) (cl: expr):
+  $ isStrNames strN ofListN charN charOfNatN listN nilN consN $ >
+  $ has E strN strU strTy $ >
+  $ charListOf charN charOfNatN nilN consN cs cl $ >
+  $ eq E n G (app (constant ofListN nil) cl)
+      (app (constant ofListN nil) cl) (constant strN nil) $ >
+  $ eq E n G (strLit cs) (app (constant ofListN nil) cl) (constant strN nil) $;

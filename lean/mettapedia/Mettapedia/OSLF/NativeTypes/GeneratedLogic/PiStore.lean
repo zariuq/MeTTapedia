@@ -364,7 +364,7 @@ theorem reduces_commSuccessors {term target : Pattern} (termIn : processes term)
       ObjectEquivalent RelationEnv.empty piCalc reading target next := by
   obtain ⟨-, -, redex, contractum, witness, before, -, valid, -, after, -⟩ := step
   have redexIn := (domain_iff_of_equivalent before).mp termIn
-  have raw := step_iff_raw.mp ⟨witness, valid⟩
+  have raw := (step_iff_raw redexIn).mp ⟨witness, valid⟩
   have fresh := replicate_not_emptyUnit (block := piRepBlock) (language := piCalc)
   have restrictFresh := replicate_ne_restrict (block := piRepBlock) (language := piCalc)
   obtain ⟨typed, object⟩ := typed_of_domain redexIn

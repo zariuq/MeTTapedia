@@ -126,10 +126,14 @@ def Mode.call (mode : Mode) (arguments : List String) : String :=
   let (inputs, outputs) := partition mode.inputs arguments
   form mode.name (inputs ++ outputs)
 
-def Mode.declaration (mode : Mode) (arity : Nat) : String :=
+/-- A retained image requests answer tables and exports only the output
+relations. These linking attributes belong to the development image. -/
+def Mode.declaration (mode : Mode) (arity : Nat) (image : Bool) (visible : List Nat) : String :=
   let fields := (List.range arity).map fun i => s!"$a{i}"
   let (inputs, outputs) := partition mode.inputs fields
-  form "mode" [mode.name, form "in" inputs, form "out" outputs]
+  let attributes := if !image then [] else if inputs.isEmpty && visible.contains mode.relation then
+    ["nondet", "export"] else ["nondet"]
+  form "mode" ([mode.name, form "in" inputs, form "out" outputs] ++ attributes)
 
 def decodedIndex (stem name : String) : Option Nat :=
   if name.startsWith stem then (name.drop stem.length).toString.toNat? else none
@@ -292,8 +296,8 @@ def inputPlan (mode : Mode) (arity access : Nat) : String :=
   let members := form "dl-members" ["$tree", spine outputs]
   form "infer" [s!"input-{access}", fetch, members, "---", mode.call fields]
 
-def treeRules : List String :=
-  [ "(mode dl-members (in $tree) (out $tuple))",
+def treeRules (image : Bool) : List String :=
+  [ form "mode" (["dl-members", "(in $tree)", "(out $tuple)"] ++ if image then ["nondet"] else []),
     "(infer dl-leaf --- (dl-members (DlLeaf $tuple) $tuple))",
     "(infer dl-left (dl-members $left $tuple) --- (dl-members (DlBranch $left $_) $tuple))",
     "(infer dl-right (dl-members $right $tuple) --- (dl-members (DlBranch $_ $right) $tuple))" ]
@@ -318,7 +322,7 @@ def residentTriangle? (program : Program) (relations : Array QualifiedName)
     inputs.contains id && (relations[id]?.bind (ProgramStatic.signature program)) == some [.symbol, .symbol])
   return readers
 
-def emit (program : Program) (facts : List GroundFact) (strategy : Strategy) :
+def emit (program : Program) (facts : List GroundFact) (strategy : Strategy) (image : Bool := false) :
     Except String (String × Json × String) := do
   let some typed := DatalogIR.Join.Program.prepare? program []
     | throw s!"Datalog preparation refused: {reprStr (ProgramStatic.diagnose program)}"
@@ -356,7 +360,7 @@ def emit (program : Program) (facts : List GroundFact) (strategy : Strategy) :
   for i in [:bound] do
     let some mode := modes[i]? | break
     let width := arity program relations mode.relation
-    plans := plans.push (mode.declaration width)
+    plans := plans.push (mode.declaration width image outputs)
     if inputRelations.contains mode.relation then
       plans := plans.push (inputPlan mode width accesses.size)
       accesses := accesses.push mode
@@ -386,11 +390,11 @@ def emit (program : Program) (facts : List GroundFact) (strategy : Strategy) :
   let input := facts.map fun fact =>
     String.intercalate " " (toString (relations.toList.idxOf fact.relation) ::
       fact.values.map (fun value => toString (codes[value]?.getD values.length)))
-  let paper := ["(store set)"] ++
+  let paper := (if image then ["(prefix \"dl_\")"] else []) ++ ["(store set)"] ++
     (if ordered then ["(host-rel dl-order 3)"] else []) ++
     (if accesses.isEmpty then [] else ["(host-rel dl-fetch (in $access $key) (out $tree))"]) ++
     (if regions.isEmpty then [] else ["(host-rel dl-match (in $access $key) (out $tree))"]) ++
-    (if accesses.isEmpty && regions.isEmpty then [] else treeRules) ++ plans.toList
+    (if accesses.isEmpty && regions.isEmpty then [] else treeRules image) ++ plans.toList
   let dictionary := String.intercalate " " (toString values.length :: ranks.map toString)
   return (String.intercalate "\n" paper ++ "\n", layout, String.intercalate "\n" (dictionary :: input) ++ "\n")
 
@@ -410,8 +414,8 @@ end DatalogRuleC
 
 open Mettapedia.Languages.Datalog in
 private def writePlan (program : Program) (facts : List GroundFact) (strategy : DatalogRuleC.Strategy)
-    (outputPath : String) : IO Unit := do
-  let (paper, layout, encoded) ← IO.ofExcept (DatalogRuleC.emit program facts strategy)
+    (outputPath : String) (image : Bool := false) : IO Unit := do
+  let (paper, layout, encoded) ← IO.ofExcept (DatalogRuleC.emit program facts strategy image)
   let wire ← IO.ofExcept (Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogRuntimeCompiler.checkedProgramWire program)
   let directory := System.FilePath.mk outputPath
   IO.FS.createDirAll directory
@@ -424,7 +428,7 @@ def main (arguments : List String) : IO Unit := do
   if let ["--image", programPath, outputPath] := arguments then
     let wire ← IO.FS.readFile programPath
     let program ← IO.ofExcept (Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogRuntimeCompiler.program? wire)
-    return ← writePlan program [] .«match» outputPath
+    return ← writePlan program [] .«match» outputPath (image := true)
   let (program, factsPath, outputPath, policy) ← match arguments with
     | [programPath, factsPath, outputPath, policy] => do
       let wire ← IO.FS.readFile programPath

@@ -12,13 +12,13 @@ declared types, values and equations are closed (`Spec.EnvClosed`).
 
 The proof is an invariant of every derivable judgment (`GoodX`): an equality in a context that
 encodes a context in distinct names encodes a judgment of `TypedDefEq`; a lookup or a value lookup
-encodes one; a step past a field encodes a typed step whose rest depends on the field only when
-the field is a proof; the level facts are facts about levels. Every rule of the table keeps it
-(`extTable_sound`): the fixed rules, `let` and the steps past a field (`coreRulesX_soundX`), the
-literals (`natLit_soundX`, `strLit_soundX`), constants,
-unfoldings and equations (`constX_soundX`, `delta_soundX`, `extra_soundX`), projections
-(`proj_soundX`, which decodes the premises step by step along the constructor's telescope into
-those of `projDF`), projection reduction and structure eta (`projBeta_soundX`, `structEta_soundX`).
+encodes one; the level facts are facts about levels. Every rule of the table keeps it
+(`extTable_sound`): the fixed rules and `let` (`coreRulesX_soundX`), the literals
+(`natLit_soundX`, `strLit_soundX`), constants, unfoldings and equations (`constX_soundX`,
+`delta_soundX`, `extra_soundX`), projections (`proj_soundX`), projection reduction
+(`projBeta_soundX`) and structure eta (`structEta_soundX`). A projection rule's walk decodes step by
+step into a literal walk of the constructor's telescope (`walk_decode`), whose steps depend on
+their binders exactly as the declared telescope does (`walk_stepDepends`).
 -/
 
 open Lean (DefinitionSafety)
@@ -71,9 +71,8 @@ def CtxEncX (ns : List ℕ) (Γ : List LocalDecl) (G : Tm) : Prop :=
   G = encCtxX ns Γ ∧ ns.Nodup ∧ ns.length = Γ.length
 
 /-- **The invariant of derivable judgments.** An equality in a context that encodes a context in
-distinct names encodes a judgment of `TypedDefEq`; a lookup encodes a lookup; a step past a field
-encodes a typed step whose rest depends on the field only when the field is a proof; level facts
-are facts about levels. -/
+distinct names encodes a judgment of `TypedDefEq`; a lookup encodes a lookup; level facts are
+facts about levels. -/
 def GoodX (ext : Bool) (pg : ProjGuardPolicy) (E : Spec.Env) (eqs : Equation → Prop) (U : ℕ)
     (safety : DefinitionSafety) (j : Tm) : Prop :=
   (∀ G A A' T, j = eqT G A A' T → ∀ ns Γ, CtxEncX ns Γ G →
@@ -84,10 +83,6 @@ def GoodX (ext : Bool) (pg : ProjGuardPolicy) (E : Spec.Env) (eqs : Equation →
   (∀ G X V T, j = vlookupT G X V T → ∀ ns Γ, CtxEncX ns Γ G →
       ∃ i v t, X = encX ns 0 (.bvar i) ∧ V = encX ns 0 v ∧ T = encX ns 0 t ∧
         LocalValLookup Γ i v t) ∧
-  (∀ G R P L, j = fstepT G R P L → ∀ ns Γ, CtxEncX ns Γ G →
-      ∃ r d b l, R = encX ns 0 r ∧ P = piT (encX ns 0 d) (encX ns 1 b) ∧ L = encL l ∧
-        TypedDefEq ext pg E eqs U safety Γ r (.forallE d b) (.sort l) ∧
-        (b.hasLooseBVar 0 = true → TypedDefEq ext pg E eqs U safety Γ d d (.sort .zero))) ∧
   (∀ L L', j = levelT L L' → ∃ l l', L = encL l ∧ L' = encL l' ∧ l.WF U ∧ l'.WF U ∧ l ≈ l') ∧
   (∀ L, j = levelZeroT L → ∃ l, L = encL l ∧ l ≈ .zero) ∧
   (∀ L, j = neverPropT L → ∃ l, L = encL l ∧ projStructNeverProp pg l)
@@ -99,88 +94,78 @@ theorem vlookupT_inj {G X V T G' Y W S : Tm} (h : vlookupT G X V T = vlookupT G'
     G = G' ∧ X = Y ∧ V = W ∧ T = S := by
   simpa [vlookupT, jd, ex_inj] using h
 
-theorem fstepT_inj {G R P L G' R' P' L' : Tm} (h : fstepT G R P L = fstepT G' R' P' L') :
-    G = G' ∧ R = R' ∧ P = P' ∧ L = L' := by
-  simpa [fstepT, jd, ex_inj] using h
-
 theorem goodX_eq {G A A' T : Tm}
     (h : ∀ ns Γ, CtxEncX ns Γ G → ∃ e e' t, A = encX ns 0 e ∧ A' = encX ns 0 e' ∧ T = encX ns 0 t ∧
       TypedDefEq ext pg E eqs U safety Γ e e' t) :
     GoodX ext pg E eqs U safety (eqT G A A' T) := by
-  refine ⟨fun G' F F' S e => ?_, fun _ _ _ e => ?_, fun _ _ _ _ e => ?_, fun _ _ _ _ e => ?_,
-    fun _ _ e => ?_, fun _ e => ?_, fun _ e => ?_⟩
+  refine ⟨fun G' F F' S e => ?_, fun _ _ _ e => ?_, fun _ _ _ _ e => ?_, fun _ _ e => ?_,
+    fun _ e => ?_, fun _ e => ?_⟩
   · obtain ⟨rfl, rfl, rfl, rfl⟩ := eqT_inj e
     exact h
-  all_goals simp [eqT, LeanCore.lookupT, vlookupT, fstepT, levelT, levelZeroT, neverPropT, jd, ex_inj, sym_inj] at e
+  all_goals simp [eqT, LeanCore.lookupT, vlookupT, levelT, levelZeroT, neverPropT, jd, ex_inj,
+    sym_inj] at e
 
 theorem goodX_lookup {G X T : Tm}
     (h : ∀ ns Γ, CtxEncX ns Γ G → ∃ i t, X = encX ns 0 (.bvar i) ∧ T = encX ns 0 t ∧ LocalTyLookup Γ i t) :
     GoodX ext pg E eqs U safety (LeanCore.lookupT G X T) := by
-  refine ⟨fun _ _ _ _ e => ?_, fun G' Y S e => ?_, fun _ _ _ _ e => ?_, fun _ _ _ _ e => ?_,
-    fun _ _ e => ?_, fun _ e => ?_, fun _ e => ?_⟩
+  refine ⟨fun _ _ _ _ e => ?_, fun G' Y S e => ?_, fun _ _ _ _ e => ?_, fun _ _ e => ?_,
+    fun _ e => ?_, fun _ e => ?_⟩
   case refine_2 =>
     obtain ⟨rfl, rfl, rfl⟩ := lookupT_inj e
     exact h
-  all_goals simp [eqT, LeanCore.lookupT, vlookupT, fstepT, levelT, levelZeroT, neverPropT, jd, ex_inj, sym_inj] at e
+  all_goals simp [eqT, LeanCore.lookupT, vlookupT, levelT, levelZeroT, neverPropT, jd, ex_inj,
+    sym_inj] at e
 
 theorem goodX_vlookup {G X V T : Tm}
     (h : ∀ ns Γ, CtxEncX ns Γ G → ∃ i v t, X = encX ns 0 (.bvar i) ∧ V = encX ns 0 v ∧
       T = encX ns 0 t ∧ LocalValLookup Γ i v t) :
     GoodX ext pg E eqs U safety (vlookupT G X V T) := by
-  refine ⟨fun _ _ _ _ e => ?_, fun _ _ _ e => ?_, fun G' Y W S e => ?_, fun _ _ _ _ e => ?_,
-    fun _ _ e => ?_, fun _ e => ?_, fun _ e => ?_⟩
+  refine ⟨fun _ _ _ _ e => ?_, fun _ _ _ e => ?_, fun G' Y W S e => ?_, fun _ _ e => ?_,
+    fun _ e => ?_, fun _ e => ?_⟩
   case refine_3 =>
     obtain ⟨rfl, rfl, rfl, rfl⟩ := vlookupT_inj e
     exact h
-  all_goals simp [eqT, LeanCore.lookupT, vlookupT, fstepT, levelT, levelZeroT, neverPropT, jd, ex_inj, sym_inj] at e
-
-theorem goodX_fstep {G R P L : Tm}
-    (h : ∀ ns Γ, CtxEncX ns Γ G → ∃ r d b l, R = encX ns 0 r ∧ P = piT (encX ns 0 d) (encX ns 1 b) ∧
-      L = encL l ∧ TypedDefEq ext pg E eqs U safety Γ r (.forallE d b) (.sort l) ∧
-      (b.hasLooseBVar 0 = true → TypedDefEq ext pg E eqs U safety Γ d d (.sort .zero))) :
-    GoodX ext pg E eqs U safety (fstepT G R P L) := by
-  refine ⟨fun _ _ _ _ e => ?_, fun _ _ _ e => ?_, fun _ _ _ _ e => ?_, fun G' R' P' L' e => ?_,
-    fun _ _ e => ?_, fun _ e => ?_, fun _ e => ?_⟩
-  case refine_4 =>
-    obtain ⟨rfl, rfl, rfl, rfl⟩ := fstepT_inj e
-    exact h
-  all_goals simp [eqT, LeanCore.lookupT, vlookupT, fstepT, levelT, levelZeroT, neverPropT, jd, ex_inj, sym_inj] at e
+  all_goals simp [eqT, LeanCore.lookupT, vlookupT, levelT, levelZeroT, neverPropT, jd, ex_inj,
+    sym_inj] at e
 
 theorem goodX_level {L L' : Tm}
     (h : ∃ l l', L = encL l ∧ L' = encL l' ∧ l.WF U ∧ l'.WF U ∧ l ≈ l') :
     GoodX ext pg E eqs U safety (levelT L L') := by
-  refine ⟨fun _ _ _ _ e => ?_, fun _ _ _ e => ?_, fun _ _ _ _ e => ?_, fun _ _ _ _ e => ?_,
-    fun M M' e => ?_, fun _ e => ?_, fun _ e => ?_⟩
-  case refine_5 =>
+  refine ⟨fun _ _ _ _ e => ?_, fun _ _ _ e => ?_, fun _ _ _ _ e => ?_, fun M M' e => ?_,
+    fun _ e => ?_, fun _ e => ?_⟩
+  case refine_4 =>
     obtain ⟨rfl, rfl⟩ := levelT_inj e
     exact h
-  all_goals simp [eqT, LeanCore.lookupT, vlookupT, fstepT, levelT, levelZeroT, neverPropT, jd, ex_inj, sym_inj] at e
+  all_goals simp [eqT, LeanCore.lookupT, vlookupT, levelT, levelZeroT, neverPropT, jd, ex_inj,
+    sym_inj] at e
 
 theorem goodX_levelZero {L : Tm} (h : ∃ l, L = encL l ∧ l ≈ .zero) :
     GoodX ext pg E eqs U safety (levelZeroT L) := by
-  refine ⟨fun _ _ _ _ e => ?_, fun _ _ _ e => ?_, fun _ _ _ _ e => ?_, fun _ _ _ _ e => ?_,
-    fun _ _ e => ?_, fun M e => ?_, fun _ e => ?_⟩
-  case refine_6 =>
+  refine ⟨fun _ _ _ _ e => ?_, fun _ _ _ e => ?_, fun _ _ _ _ e => ?_, fun _ _ e => ?_,
+    fun M e => ?_, fun _ e => ?_⟩
+  case refine_5 =>
     have : L = M := by simpa [levelZeroT, jd, ex_inj] using e
     subst this
     exact h
-  all_goals simp [eqT, LeanCore.lookupT, vlookupT, fstepT, levelT, levelZeroT, neverPropT, jd, ex_inj, sym_inj] at e
+  all_goals simp [eqT, LeanCore.lookupT, vlookupT, levelT, levelZeroT, neverPropT, jd, ex_inj,
+    sym_inj] at e
 
 theorem goodX_neverProp {L : Tm} (h : ∃ l, L = encL l ∧ projStructNeverProp pg l) :
     GoodX ext pg E eqs U safety (neverPropT L) := by
-  refine ⟨fun _ _ _ _ e => ?_, fun _ _ _ e => ?_, fun _ _ _ _ e => ?_, fun _ _ _ _ e => ?_,
-    fun _ _ e => ?_, fun _ e => ?_, fun M e => ?_⟩
-  case refine_7 =>
+  refine ⟨fun _ _ _ _ e => ?_, fun _ _ _ e => ?_, fun _ _ _ _ e => ?_, fun _ _ e => ?_,
+    fun _ e => ?_, fun M e => ?_⟩
+  case refine_6 =>
     have : L = M := by simpa [neverPropT, jd, ex_inj] using e
     subst this
     exact h
-  all_goals simp [eqT, LeanCore.lookupT, vlookupT, fstepT, levelT, levelZeroT, neverPropT, jd, ex_inj, sym_inj] at e
+  all_goals simp [eqT, LeanCore.lookupT, vlookupT, levelT, levelZeroT, neverPropT, jd, ex_inj,
+    sym_inj] at e
 
 theorem goodX_given {j : Tm} (h : IsGiven j) : GoodX ext pg E eqs U safety j := by
   obtain ⟨t, rfl⟩ := h
-  refine ⟨fun _ _ _ _ e => ?_, fun _ _ _ e => ?_, fun _ _ _ _ e => ?_, fun _ _ _ _ e => ?_,
-    fun _ _ e => ?_, fun _ e => ?_, fun _ e => ?_⟩ <;>
-    simp [givenTm, eqT, LeanCore.lookupT, vlookupT, fstepT, levelT, levelZeroT, neverPropT, jd, ex_inj,
+  refine ⟨fun _ _ _ _ e => ?_, fun _ _ _ e => ?_, fun _ _ _ _ e => ?_, fun _ _ e => ?_,
+    fun _ e => ?_, fun _ e => ?_⟩ <;>
+    simp [givenTm, eqT, LeanCore.lookupT, vlookupT, levelT, levelZeroT, neverPropT, jd, ex_inj,
       sym_inj] at e
 
 theorem GoodX.eq {G A A' T : Tm} (h : GoodX ext pg E eqs U safety (eqT G A A' T)) {ns : List ℕ}
@@ -199,24 +184,17 @@ theorem GoodX.vlookup {G X V T : Tm} (h : GoodX ext pg E eqs U safety (vlookupT 
     ∃ i v t, X = encX ns 0 (.bvar i) ∧ V = encX ns 0 v ∧ T = encX ns 0 t ∧ LocalValLookup Γ i v t :=
   h.2.2.1 G X V T rfl ns Γ hc
 
-theorem GoodX.fstep {G R P L : Tm} (h : GoodX ext pg E eqs U safety (fstepT G R P L)) {ns : List ℕ}
-    {Γ : List LocalDecl} (hc : CtxEncX ns Γ G) :
-    ∃ r d b l, R = encX ns 0 r ∧ P = piT (encX ns 0 d) (encX ns 1 b) ∧ L = encL l ∧
-      TypedDefEq ext pg E eqs U safety Γ r (.forallE d b) (.sort l) ∧
-      (b.hasLooseBVar 0 = true → TypedDefEq ext pg E eqs U safety Γ d d (.sort .zero)) :=
-  h.2.2.2.1 G R P L rfl ns Γ hc
-
 theorem GoodX.level {L L' : Tm} (h : GoodX ext pg E eqs U safety (levelT L L')) :
     ∃ l l', L = encL l ∧ L' = encL l' ∧ l.WF U ∧ l'.WF U ∧ l ≈ l' :=
-  h.2.2.2.2.1 L L' rfl
+  h.2.2.2.1 L L' rfl
 
 theorem GoodX.levelZero {L : Tm} (h : GoodX ext pg E eqs U safety (levelZeroT L)) :
     ∃ l, L = encL l ∧ l ≈ .zero :=
-  h.2.2.2.2.2.1 L rfl
+  h.2.2.2.2.1 L rfl
 
 theorem GoodX.neverProp {L : Tm} (h : GoodX ext pg E eqs U safety (neverPropT L)) :
     ∃ l, L = encL l ∧ projStructNeverProp pg l :=
-  h.2.2.2.2.2.2 L rfl
+  h.2.2.2.2.2 L rfl
 
 /-! ## Contexts -/
 
@@ -313,7 +291,7 @@ theorem absent_of_mem {fr : Frame} {ru : Rule} {a ps : List Tm} {c : Tm}
 
 attribute [local simp] Rule.kinds Premise.kind KindHolds instAll substOf inst_pex inst_pbnd inst_psym
   inst_pv inst_pnum inst_idx eqJ lookupJ levelJ pjd sortP appP lamP piP snocP zeroP succP imaxP
-  givenPat snocLetP letP vlookupJ fstepJ
+  givenPat snocLetP letP vlookupJ
 
 theorem var_soundX : RuleSoundX ext pg E eqs U safety varRule := by
   intro fr a ps c hi ih
@@ -778,60 +756,13 @@ theorem zeta_soundX (hext : ext = true) : RuleSoundX ext pg E eqs U safety zetaR
     openT_encX]
   exact ⟨.letE A₀ v₀ b₀, b₀.inst v₀, B₀.inst v₀, rfl, rfl, rfl, .zeta hext d₁ d₂⟩
 
-theorem fstepFree_soundX : RuleSoundX ext pg E eqs U safety fstepFreeRule := by
-  intro fr a ps c hi ih
-  obtain ⟨len, holds, hc, cons⟩ := instance_holds hi
-  simp only [fstepFreeRule] at len
-  rcases a with _ | ⟨g, _ | ⟨r, _ | ⟨d, _ | ⟨b, _ | ⟨l, _ | ⟨_, _⟩⟩⟩⟩⟩⟩ <;> simp at len
-  simp [fstepFreeRule] at holds hc
-  have p1 := cons (eqJ (pv 0) (pv 1) (piP (pv 2) (pv 3)) (sortP (pv 4))) (by simp [fstepFreeRule])
-  simp at p1
-  have g1 : GoodX ext pg E eqs U safety (eqT g r (piT d b) (sortT l)) := ih _ p1
-  subst hc
-  show GoodX ext pg E eqs U safety (fstepT g r (piT d b) l)
-  apply goodX_fstep
-  intro ns Γ hctx
-  obtain ⟨r₀, p₀, s₀, rfl, hp, hs, d₁⟩ := g1.eq hctx
-  obtain ⟨d₀, b₀, rfl, rfl, rfl⟩ := encX_eq_piT hp.symm
-  obtain ⟨l₀, rfl, rfl⟩ := encX_eq_sortT hs.symm
-  refine ⟨r₀, d₀, b₀, l₀, rfl, rfl, rfl, d₁, fun hb => ?_⟩
-  have hfree : freeAt (encX ns 1 b₀) 0 = false := by simpa [absentOk, occursIn_idx] using holds
-  rw [freeAt_encX ns b₀ 1 0 (by omega)] at hfree
-  rw [hfree] at hb
-  cases hb
-
-theorem fstepProp_soundX : RuleSoundX ext pg E eqs U safety fstepPropRule := by
-  intro fr a ps c hi ih
-  obtain ⟨len, holds, hc, cons⟩ := instance_holds hi
-  simp only [fstepPropRule] at len
-  rcases a with _ | ⟨g, _ | ⟨r, _ | ⟨d, _ | ⟨b, _ | ⟨l, _ | ⟨_, _⟩⟩⟩⟩⟩⟩ <;> simp at len
-  simp [fstepPropRule] at hc
-  have p1 := cons (eqJ (pv 0) (pv 1) (piP (pv 2) (pv 3)) (sortP (pv 4))) (by simp [fstepPropRule])
-  have p2 := cons (eqJ (pv 0) (pv 2) (pv 2) (sortP zeroP)) (by simp [fstepPropRule])
-  simp at p1 p2
-  have g1 : GoodX ext pg E eqs U safety (eqT g r (piT d b) (sortT l)) := ih _ p1
-  have g2 : GoodX ext pg E eqs U safety (eqT g d d (sortT (ex [sym "lean:zero"]))) := ih _ p2
-  subst hc
-  show GoodX ext pg E eqs U safety (fstepT g r (piT d b) l)
-  apply goodX_fstep
-  intro ns Γ hctx
-  have nodup := hctx.2.1
-  obtain ⟨r₀, p₀, s₀, rfl, hp, hs, d₁⟩ := g1.eq hctx
-  obtain ⟨d₀, b₀, rfl, rfl, rfl⟩ := encX_eq_piT hp.symm
-  obtain ⟨l₀, rfl, rfl⟩ := encX_eq_sortT hs.symm
-  obtain ⟨d₂, d₂', s₂, hd, hd', hs₂, dd⟩ := g2.eq hctx
-  rw [← encX_inj nodup hd, ← encX_inj nodup hd'] at dd
-  have hz : s₂ = .sort .zero := encX_inj nodup (d := 0) (e₂ := .sort .zero) hs₂.symm
-  subst hz
-  exact ⟨r₀, d₀, b₀, l₀, rfl, rfl, rfl, d₁, fun _ => dd⟩
-
 theorem extRulesX_soundX (hext : ext = true) :
     ∀ x ∈ extRulesX, RuleSoundX ext pg E eqs U safety x.2 := by
   intro x m
   simp only [extRulesX, List.mem_cons, List.not_mem_nil, or_false] at m
-  rcases m with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases m with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [vlookupHere_soundX, vlookupThere_soundX, vlookupThereLet_soundX, varZeta_soundX hext,
-    let_soundX hext, zeta_soundX hext, fstepFree_soundX, fstepProp_soundX]
+    let_soundX hext, zeta_soundX hext]
 
 /-- **Every fixed rule of the fragment keeps the invariant.** -/
 theorem coreRulesX_soundX : ∀ x ∈ coreRulesX ext, RuleSoundX ext pg E eqs U safety x.2 := by
@@ -1089,35 +1020,459 @@ theorem getD_map_range {α : Type} (f : ℕ → α) {n k : ℕ} (h : k < n) (d :
     ((List.range n).map f).getD k d = f k := by
   simp [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range h]
 
+/-! ## Walking a constructor's telescope -/
+
+theorem piT_inj {A B A' B' : Tm} (h : piT A B = piT A' B') : A = A' ∧ B = B' := by
+  simpa [piT, bnd, ex_inj, Term.node.injEq, Fields.cons.injEq] using h
+
+theorem inst_sortP_of {σ : Subst ℕ Tm} {l : Pat} {L : Tm} (h : l.inst σ = some L) :
+    (sortP l).inst σ = some (sortT L) := by
+  simp [h, sortT]
+
+theorem inst_piP_of {σ : Subst ℕ Tm} {d b : Pat} {D B : Tm} (hd : d.inst σ = some D)
+    (hb : b.inst σ = some B) : (piP d b).inst σ = some (piT D B) := by
+  simp [hd, hb, piT]
+
+theorem inst_sortP_zero (σ : Subst ℕ Tm) : (sortP zeroP).inst σ = some (sortT (encL .zero)) := by
+  simp [sortT, encL]
+
+theorem openVal_encX (ns : List ℕ) (b v : Expr) :
+    openVal (encX ns 1 b) (encX ns 0 v) = some (encX ns 0 (b.inst v)) := by
+  simp [openVal, supported_encX, openT_encX]
+
+/-- `e'` is `e` with some of its loose bound variables at or above `k` instantiated, one at a
+time. -/
+inductive InstAbove (k : ℕ) (e : Expr) : Expr → Prop
+  | refl : InstAbove k e e
+  | inst {e' : Expr} (x : Expr) {j : ℕ} : k ≤ j → InstAbove k e e' →
+      InstAbove k e (e'.inst x j)
+
+namespace InstAbove
+
+/-- Instantiating at or above `k` leaves the occurrences of the variables below `k`. -/
+theorem hasLooseBVar {k : ℕ} {e e' : Expr} (h : InstAbove k e e') {i : ℕ} (hi : i < k) :
+    e'.hasLooseBVar i = e.hasLooseBVar i := by
+  induction h with
+  | refl => rfl
+  | inst x hj _ ih => rw [Expr.hasLooseBVar_inst_lt _ x (Nat.lt_of_lt_of_le hi hj), ih]
+
+/-- An instance above `k + 1` is an instance above `k`. -/
+theorem succ {k : ℕ} {e e' : Expr} (h : InstAbove (k + 1) e e') : InstAbove k e e' := by
+  induction h with
+  | refl => exact .refl
+  | inst x hj _ ih => exact .inst x (by omega) ih
+
+/-- An instance of a product is a product of instances, its body's above `k + 1`. -/
+theorem forallE {k : ℕ} {A B e' : Expr} (h : InstAbove k (.forallE A B) e') :
+    ∃ A' B', e' = .forallE A' B' ∧ InstAbove k A A' ∧ InstAbove (k + 1) B B' := by
+  induction h with
+  | refl => exact ⟨A, B, rfl, .refl, .refl⟩
+  | @inst e' x j hj _ ih =>
+      obtain ⟨A', B', rfl, hA, hB⟩ := ih
+      exact ⟨A'.inst x j, B'.inst x (j + 1), rfl, .inst x hj hA, .inst x (by omega) hB⟩
+
+end InstAbove
+
+/-- **A literal walk depends on its binders as the declared telescope does**: walking
+`(∀ ΔC, BC)[ls]` literally, the body of each step mentions the step's binder exactly when the rest
+of the declared telescope does (`stepDepends`), whatever the earlier binders are instantiated
+at. -/
+theorem walk_stepDepends {ΔC : List Expr} {BC : Expr} {ls : List VLevel} {m : ℕ}
+    (hm : m < ΔC.length) {dF bF arg : ℕ → Expr}
+    (h0 : Expr.forallE (dF 0) (bF 0) = (Expr.forallTel ΔC BC).instL ls)
+    (hstep : ∀ t, t < m → (bF t).inst (arg t) = .forallE (dF (t + 1)) (bF (t + 1))) :
+    ∀ t, t ≤ m → (bF t).hasLooseBVar 0 = stepDepends ΔC BC t := by
+  have body : ∀ t, t ≤ m → InstAbove 0 ((Expr.forallTel (ΔC.drop t) BC).instL ls)
+      (.forallE (dF t) (bF t)) →
+      InstAbove 1 ((Expr.forallTel (ΔC.drop (t + 1)) BC).instL ls) (bF t) := by
+    intro t ht h
+    rw [List.drop_eq_getElem_cons (by omega), Expr.forallTel_cons] at h
+    simp only [Expr.instL] at h
+    obtain ⟨A', B', he, -, hB⟩ := InstAbove.forallE h
+    obtain ⟨-, rfl⟩ := Expr.forallE.inj he
+    exact hB
+  have inv : ∀ t, t ≤ m →
+      InstAbove 0 ((Expr.forallTel (ΔC.drop t) BC).instL ls) (.forallE (dF t) (bF t)) := by
+    intro t
+    induction t with
+    | zero =>
+        intro _
+        rw [List.drop_zero, ← h0]
+        exact .refl
+    | succ t ih =>
+        intro ht
+        rw [← hstep t (by omega)]
+        exact .inst (arg t) (Nat.le_refl 0) (body t (by omega) (ih (by omega))).succ
+  intro t ht
+  rw [(body t ht (inv t ht)).hasLooseBVar Nat.zero_lt_one, Expr.hasLooseBVar_instL]
+  rfl
+
+/-- **Decoding a walk**: values whose openings, step by step, are products, starting from the
+encoding of a product, are the encodings of a literal walk. -/
+theorem walk_decode {ns : List ℕ} (nodup : ns.Nodup) {m : ℕ} {Dv Bv : ℕ → Tm} {d0 b0 : Expr}
+    {arg : ℕ → Expr} (hD0 : Dv 0 = encX ns 0 d0) (hB0 : Bv 0 = encX ns 1 b0)
+    (hopen : ∀ t, t < m →
+      openVal (Bv t) (encX ns 0 (arg t)) = some (piT (Dv (t + 1)) (Bv (t + 1)))) :
+    ∃ dF bF : ℕ → Expr, dF 0 = d0 ∧ bF 0 = b0 ∧
+      (∀ t, t ≤ m → Dv t = encX ns 0 (dF t) ∧ Bv t = encX ns 1 (bF t)) ∧
+      ∀ t, t < m → (bF t).inst (arg t) = .forallE (dF (t + 1)) (bF (t + 1)) := by
+  have ex : ∀ t, ∃ d b : Expr, t ≤ m → Dv t = encX ns 0 d ∧ Bv t = encX ns 1 b := by
+    intro t
+    induction t with
+    | zero => exact ⟨d0, b0, fun _ => ⟨hD0, hB0⟩⟩
+    | succ t ih =>
+        obtain ⟨d, b, hdb⟩ := ih
+        by_cases ht : t + 1 ≤ m
+        · have ho := hopen t ht
+          rw [(hdb (by omega)).2, openVal_encX] at ho
+          obtain ⟨d', b', -, hd', hb'⟩ := encX_eq_piT (Option.some.inj ho)
+          exact ⟨d', b', fun _ => ⟨hd', hb'⟩⟩
+        · exact ⟨.sort .zero, .sort .zero, fun h => absurd h ht⟩
+  choose dF bF hdb using ex
+  refine ⟨dF, bF, encX_inj nodup ((hdb 0 (Nat.zero_le _)).1.symm.trans hD0),
+    encX_inj nodup ((hdb 0 (Nat.zero_le _)).2.symm.trans hB0), hdb, fun t ht => ?_⟩
+  have ho := hopen t ht
+  rw [(hdb t (by omega)).2, openVal_encX, (hdb (t + 1) ht).1, (hdb (t + 1) ht).2] at ho
+  have he : encX ns 0 ((bF t).inst (arg t)) = encX ns 0 (.forallE (dF (t + 1)) (bF (t + 1))) :=
+    Option.some.inj ho
+  exact encX_inj nodup he
+
+/-- At step `0` a walk reads the constructor's own type at the level arguments: its first binder
+and the rest of its telescope. -/
+theorem walk_inst_zero {σ : Subst ℕ Tm} {ls : List VLevel} (args : LevelArgs σ 1 ls) {nL : ℕ}
+    (hl : ls.length = nL) (ns : List ℕ) {ΔC : List Expr} {BC : Expr} (hne : ΔC ≠ [])
+    (cl : (Expr.forallTel ΔC BC).ClosedN 0) (w : ℕ) :
+    (walkDomP nL ΔC w 0).inst σ = some (encX ns 0 ((ΔC.getD 0 (.sort .zero)).instL ls)) ∧
+    (walkBodyP nL ΔC BC w 0).inst σ =
+      some (encX ns 1 ((Expr.forallTel (ΔC.drop 1) BC).instL ls)) ∧
+    Expr.forallE ((ΔC.getD 0 (.sort .zero)).instL ls)
+        ((Expr.forallTel (ΔC.drop 1) BC).instL ls) = (Expr.forallTel ΔC BC).instL ls := by
+  subst hl
+  obtain ⟨A, Δ, rfl⟩ := List.exists_cons_of_ne_nil hne
+  simp only [Expr.forallTel_cons, Expr.ClosedN] at cl
+  exact ⟨inst_patX args ns A 0 cl.1, inst_patX args ns _ 1 cl.2, by simp [Expr.instL]⟩
+
+/-! ## Projections -/
+
+section ProjMem
+
+variable {tn : Name} {nL nP nI : ℕ} {lT : VLevel} {ΔC : List Expr} {BC : Expr} {i : ℕ}
+  {guarded : Bool}
+
+theorem projRule_mem_ty :
+    Premise.judg (eqJ (pv 0) (projTyP tn nL nP nI) (projTyP tn nL nP nI)
+      (sortP (patL 1 nL lT))) ∈ (projRule tn nL nP nI lT ΔC BC i guarded).prems :=
+  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
+    (List.mem_append_left _ List.mem_cons_self)))
+
+theorem projRule_mem_s :
+    Premise.judg (eqJ (pv 0) (pv (projBase nL nP nI)) (pv (projBase nL nP nI + 1))
+      (projTyP tn nL nP nI)) ∈ (projRule tn nL nP nI lT ΔC BC i guarded).prems :=
+  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
+    (List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self))))
+
+theorem projRule_mem_level {j : ℕ} (hj : j < nL) :
+    Premise.judg (levelJ (pv (1 + j)) (pv (1 + j))) ∈
+      (projRule tn nL nP nI lT ΔC BC i guarded).prems :=
+  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
+    (List.mem_append_right _ (List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩))))
+
+theorem projRule_mem_walk {t : ℕ} (ht : t < nP + i) :
+    walkPrem nL ΔC BC (projBase nL nP nI + 2) (stepArgP tn nL nP (projBase nL nP nI)) t ∈
+      (projRule tn nL nP nI lT ΔC BC i guarded).prems :=
+  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _
+    (List.mem_map.mpr ⟨t, List.mem_range.mpr ht, rfl⟩)))
+
+theorem projRule_mem_guard {t : ℕ} (ht : t ∈ guardSteps nP i ΔC BC) :
+    Premise.judg (eqJ (pv 0) (walkDomP nL ΔC (projBase nL nP nI + 2) t)
+      (walkDomP nL ΔC (projBase nL nP nI + 2) t) (sortP zeroP)) ∈
+      (projRule tn nL nP nI lT ΔC BC i true).prems :=
+  List.mem_append_left _ (List.mem_append_right _ (List.mem_map.mpr ⟨t, ht, rfl⟩))
+
+theorem projRule_mem_field :
+    Premise.judg (eqJ (pv 0) (walkDomP nL ΔC (projBase nL nP nI + 2) (nP + i))
+      (walkDomP nL ΔC (projBase nL nP nI + 2) (nP + i))
+      (sortP (pv (projFieldLvl (projBase nL nP nI) (nP + i))))) ∈
+      (projRule tn nL nP nI lT ΔC BC i guarded).prems :=
+  List.mem_append_right _ List.mem_cons_self
+
+theorem projRule_mem_zero :
+    Premise.judg (levelZeroJ (pv (projFieldLvl (projBase nL nP nI) (nP + i)))) ∈
+      (projRule tn nL nP nI lT ΔC BC i true).prems :=
+  List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self)
+
+theorem projRule_mem_never :
+    Premise.judg (neverPropJ (patL 1 nL lT)) ∈ (projRule tn nL nP nI lT ΔC BC i false).prems :=
+  List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self)
+
+end ProjMem
+
+/-- **A projection rule keeps the invariant**: its premises decode into those of `projDF`, its
+walk step by step into a literal walk of the constructor's telescope (`walk_decode`), whose steps
+depend on their binders as the declared telescope does (`walk_stepDepends`), so the guard's
+premises are those of the dependent fields. -/
+theorem proj_soundX (hext : ext = true) {tn : Name} {indU nP nI nN : ℕ} {allNms : List Name}
+    {isRec isRefl uInd : Bool} {ctorNm : Name} {nF : ℕ} {uCtor : Bool} {i : ℕ} {guarded : Bool}
+    {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
+    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
+      [ctorNm] isRec isRefl uInd))
+    (hctor : E.lookup ctorNm =
+      some (.ctorInfo ctorNm indU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
+    (hΓ : ΓT.length = nP + nI) (hΔ : ΔC.length = nP + nF) (hi : i < nF)
+    (hwf : (Expr.forallTel ΔC BC).LevelWF indU) (cl : (Expr.forallTel ΔC BC).ClosedN 0) :
+    RuleSoundX ext pg E eqs U safety (projRule tn indU nP nI lT ΔC BC i guarded) := by
+  intro fr a ps c hinst ih
+  obtain ⟨len, -, hc, -⟩ := instance_holds hinst
+  simp only [projRule] at len
+  have hne : ΔC ≠ [] := fun h => by simp [h] at hΔ; omega
+  have hb : projBase indU nP nI = 1 + indU + nP + nI := rfl
+  have hfl : projFieldLvl (projBase indU nP nI) (nP + i) =
+      projBase indU nP nI + 2 + 2 * (nP + i) := rfl
+  obtain ⟨v, hσ⟩ : ∃ v : ℕ → Tm, ∀ k, k < projFieldLvl (projBase indU nP nI) (nP + i) + 1 →
+      (pv k : Pat).inst (substOf a) = some (v k) :=
+    ⟨fun k => a.getD k (.idx 0), fun k hk => substOf_lt (by omega)⟩
+  have good : ∀ {p : Pat}, Premise.judg p ∈ (projRule tn indU nP nI lT ΔC BC i guarded).prems →
+      ∀ {j : Tm}, p.inst (substOf a) = some j → GoodX ext pg E eqs U safety j :=
+    fun hp _ hj => goodX_of_judg hinst ih hp hj
+  have h0 := hσ 0 (by omega)
+  -- the levels
+  have hlev : ∀ j, j < indU → GoodX ext pg E eqs U safety (levelT (v (1 + j)) (v (1 + j))) :=
+    fun j hj => good (projRule_mem_level hj)
+      (inst_levelJ_of (hσ (1 + j) (by omega)) (hσ (1 + j) (by omega)))
+  obtain ⟨ls, -, hls, -, ws, -, -⟩ := levels_of_pointwise (U := U)
+    (as := (List.range indU).map (fun j => v (1 + j)))
+    (bs := (List.range indU).map (fun j => v (1 + j))) rfl (fun j hj _ => by
+      have hj' : j < indU := by simpa using hj
+      simpa using (hlev j hj').level)
+  obtain ⟨lls, hlsj⟩ := map_range_eq_map hls
+  have args : LevelArgs (substOf a) 1 ls := fun j hj => by
+    rw [← hlsj j hj]
+    exact hσ (1 + j) (by omega)
+  have hLS : (formalsP 1 indU).mapM (TreePat.inst (substOf a)) =
+      some ((List.range indU).map (fun j => v (1 + j))) :=
+    inst_mapM_range (fun j hj => hσ (1 + j) (by omega))
+  have hARGS : (formalsP (1 + indU) (nP + nI)).mapM (TreePat.inst (substOf a)) =
+      some ((List.range (nP + nI)).map (fun j => v (1 + indU + j))) :=
+    inst_mapM_range (fun j hj => hσ (1 + indU + j) (by omega))
+  have hTy : (projTyP tn indU nP nI).inst (substOf a) =
+      some (appsT (constT (encName tn) ((List.range indU).map (fun j => v (1 + j))))
+        ((List.range (nP + nI)).map (fun j => v (1 + indU + j)))) :=
+    inst_appsP (inst_constP_of hLS) hARGS
+  have hsort : (patL 1 indU lT).inst (substOf a) = some (encL (lT.inst ls)) := by
+    have := inst_patL args lT
+    rwa [lls] at this
+  have hs1 := hσ (projBase indU nP nI) (by omega)
+  have hs2 := hσ (projBase indU nP nI + 1) (by omega)
+  have hFL := hσ (projFieldLvl (projBase indU nP nI) (nP + i)) (by omega)
+  -- the guard, which does not depend on the context
+  have hguard : (guarded = true → ∃ l, v (projFieldLvl (projBase indU nP nI) (nP + i)) = encL l ∧
+      l ≈ .zero) ∧ (guarded = false → projStructNeverProp pg (lT.inst ls)) := by
+    cases guarded
+    · refine ⟨fun h => (nomatch h), fun _ => ?_⟩
+      obtain ⟨l, hl, hn⟩ := (good projRule_mem_never (inst_neverPropJ_of hsort)).neverProp
+      rwa [encL_inj hl]
+    · exact ⟨fun _ => (good projRule_mem_zero (inst_levelZeroJ_of hFL)).levelZero,
+        fun h => (nomatch h)⟩
+  -- the walk's patterns
+  obtain ⟨Dv, hDv⟩ : ∃ Dv : ℕ → Tm, ∀ t, t ≤ nP + i →
+      (walkDomP indU ΔC (projBase indU nP nI + 2) t).inst (substOf a) = some (Dv t) := by
+    refine ⟨fun t => match t with
+      | 0 => encX [] 0 ((ΔC.getD 0 (.sort .zero)).instL ls)
+      | t + 1 => v (projBase indU nP nI + 2 + 2 * t), fun t ht => ?_⟩
+    cases t with
+    | zero => exact (walk_inst_zero args lls [] hne cl _).1
+    | succ t => exact hσ _ (by omega)
+  obtain ⟨Bv, hBv⟩ : ∃ Bv : ℕ → Tm, ∀ t, t ≤ nP + i →
+      (walkBodyP indU ΔC BC (projBase indU nP nI + 2) t).inst (substOf a) = some (Bv t) := by
+    refine ⟨fun t => match t with
+      | 0 => encX [] 1 ((Expr.forallTel (ΔC.drop 1) BC).instL ls)
+      | t + 1 => v (projBase indU nP nI + 2 + 2 * t + 1), fun t ht => ?_⟩
+    cases t with
+    | zero => exact (walk_inst_zero args lls [] hne cl _).2.1
+    | succ t => exact hσ _ (by omega)
+  -- the conclusion
+  simp only [projRule] at hc
+  rw [inst_eqJ_of h0 (inst_projP_of i (inst_nameP _ tn) hs1)
+    (inst_projP_of i (inst_nameP _ tn) hs2) (hDv (nP + i) le_rfl)] at hc
+  cases hc
+  apply goodX_eq
+  intro ns Γ hctx
+  have nodup := hctx.2.1
+  -- the structure's type and the two structures
+  obtain ⟨eT, eT', sT, hT1, hT2, hS, dT⟩ :=
+    (good projRule_mem_ty (inst_eqJ_of h0 hTy hTy (inst_sortP_of hsort))).eq hctx
+  rw [← encX_inj nodup (hT1.symm.trans hT2)] at dT
+  obtain ⟨sl, rfl, hsl⟩ := encX_eq_sortT hS.symm
+  obtain rfl : lT.inst ls = sl := encL_inj hsl
+  obtain ⟨c₀, ls', es, rfl, hcn, hls', hes⟩ := encX_eq_constSpine hT1.symm
+  have ec : tn = c₀ := encName_inj hcn
+  subst ec
+  have els : ls' = ls := encL_list_inj ((ex_inj.mp hls').symm.trans hls)
+  subst ls'
+  obtain ⟨hesl, hesj⟩ := map_range_eq_map hes
+  obtain ⟨s₁, s₂, tS, hs₁, hs₂, htS, dS⟩ :=
+    (good projRule_mem_s (inst_eqJ_of h0 hs1 hs2 hTy)).eq hctx
+  rw [encX_inj nodup (htS.symm.trans hT1)] at dS
+  -- the arguments of the steps
+  obtain ⟨argE, hargE⟩ : ∃ f : ℕ → Expr, ∀ t, f t = (es.take nP ++
+      (List.range i).map (fun j => Expr.proj tn j s₁)).getD t (.sort .zero) := ⟨_, fun _ => rfl⟩
+  have hArg : ∀ t, t < nP + i →
+      (stepArgP tn indU nP (projBase indU nP nI) t).inst (substOf a) =
+        some (encX ns 0 (argE t)) := by
+    intro t ht
+    rw [hargE]
+    by_cases htp : t < nP
+    · simp only [stepArgP, htp, ↓reduceIte]
+      rw [hσ (1 + indU + t) (by omega), hesj t (by omega), List.getD_eq_getElem?_getD,
+        List.getElem?_append_left (by simp; omega), List.getElem?_take_of_lt htp,
+        List.getElem?_eq_getElem (by omega)]
+      rfl
+    · simp only [stepArgP, htp, ↓reduceIte]
+      rw [inst_projP_of _ (inst_nameP _ tn) hs1, List.getD_eq_getElem?_getD,
+        List.getElem?_append_right (by simp; omega)]
+      have hlen : (es.take nP).length = nP := by simp; omega
+      rw [hlen, List.getElem?_map, List.getElem?_range (by omega), hs₁]
+      rfl
+  -- the walk
+  have hopen : ∀ t, t < nP + i →
+      openVal (Bv t) (encX ns 0 (argE t)) = some (piT (Dv (t + 1)) (Bv (t + 1))) := by
+    intro t ht
+    obtain ⟨R, hR, ho⟩ := open_of_mem hinst (projRule_mem_walk ht) (hBv t (by omega))
+      (hArg t ht)
+    rw [inst_piP_of (hDv (t + 1) ht) (hBv (t + 1) ht)] at hR
+    cases hR
+    exact ho
+  obtain ⟨hD0, hB0, h0eq⟩ := walk_inst_zero args lls ns hne cl (projBase indU nP nI + 2)
+  rw [hDv 0 (Nat.zero_le _)] at hD0
+  rw [hBv 0 (Nat.zero_le _)] at hB0
+  obtain ⟨dF, bF, hdF0, hbF0, hdb, hstep⟩ :=
+    walk_decode nodup (Option.some.inj hD0) (Option.some.inj hB0) hopen
+  have hdep := walk_stepDepends (by omega : nP + i < ΔC.length) (ls := ls)
+    (by rw [hdF0, hbF0]; exact h0eq) hstep
+  -- the guard's premises on the earlier fields
+  have hdom : guarded = true → ∀ t, t ∈ guardSteps nP i ΔC BC →
+      TypedDefEq ext pg E eqs U safety Γ (dF t) (dF t) (.sort .zero) := by
+    intro hg t ht
+    have htN : t < nP + i := List.mem_range.mp (List.mem_filter.mp ht).1
+    subst hg
+    obtain ⟨d, d', s, hd, hd', hs, dd⟩ := (good (projRule_mem_guard ht)
+      (inst_eqJ_of h0 (hDv t (by omega)) (hDv t (by omega)) (inst_sortP_zero _))).eq hctx
+    rw [(hdb t (by omega)).1] at hd hd'
+    have hz : s = .sort .zero := (encX_inj nodup (d := 0) (e₁ := .sort .zero) hs).symm
+    rw [← encX_inj nodup hd, ← encX_inj nodup hd', hz] at dd
+    exact dd
+  -- the field's type and sort
+  obtain ⟨f₁, f₁', s₃, hf1, hf1', hs₃, dField⟩ :=
+    (good projRule_mem_field (inst_eqJ_of h0 (hDv (nP + i) le_rfl) (hDv (nP + i) le_rfl)
+      (inst_sortP_of hFL))).eq hctx
+  rw [(hdb (nP + i) le_rfl).1] at hf1 hf1'
+  rw [← encX_inj nodup hf1, ← encX_inj nodup hf1'] at dField
+  obtain ⟨fieldLvl, rfl, hflv⟩ := encX_eq_sortT hs₃.symm
+  have hgz : guarded = true → fieldLvl ≈ .zero := fun hg => by
+    obtain ⟨l, hl, hz⟩ := hguard.1 hg
+    rw [hflv] at hl
+    rwa [encL_inj hl]
+  -- the judgment
+  have hparams : (es.take nP).length = nP := by simp; omega
+  have hindices : (es.drop nP).length = nI := by simp; omega
+  rw [← List.take_append_drop nP es] at dT dS
+  refine ⟨.proj tn i s₁, .proj tn i s₂, dF (nP + i), by rw [hs₁]; rfl, by rw [hs₂]; rfl,
+    (hdb (nP + i) le_rfl).1, ?_⟩
+  refine .projDF (rTys := (List.range (nP + i + 1)).map (fun t => .forallE (dF t) (bF t)))
+    (stepDoms := (List.range (nP + i)).map dF) (stepBodies := (List.range (nP + i)).map bF)
+    (finalBody := bF (nP + i))
+    hext htn hctor hΓ hΔ hi hparams hindices lls lls ws hwf dT dS (by simp) (by simp) (by simp)
+    ?_ (fun k => ?_) (fun k => ?_) (fun k hk hnp hloose => ?_) ?_ dField ?_
+  · rw [List.getElem?_map, List.getElem?_range (by omega), Option.map_some, hdF0, hbF0, h0eq]
+  · rw [List.getElem?_map, List.getElem?_range (by omega), Option.map_some, getD_map_range _ k.2,
+      getD_map_range _ k.2]
+  · rw [List.getElem?_map, List.getElem?_range (by omega), Option.map_some, getD_map_range _ k.2,
+      ← hargE, hstep k k.2]
+  · rw [getD_map_range _ k.2] at hloose ⊢
+    rw [hdep k (by omega)] at hloose
+    cases guarded
+    · exact absurd (hguard.2 rfl) hnp
+    · refine hdom rfl k (List.mem_filter.mpr ⟨List.mem_range.mpr k.2, ?_⟩)
+      simp only [Bool.and_eq_true, decide_eq_true_eq]
+      exact ⟨hk, hloose⟩
+  · rw [List.getElem?_map, List.getElem?_range (by omega), Option.map_some]
+  · cases guarded
+    · exact Or.inl (hguard.2 rfl)
+    · exact Or.inr (hgz rfl)
+
 /-! ## Projection reduction and structure eta -/
 
-theorem projBeta_soundX (hext : ext = true) {tn : Name} {indU : ℕ} {indTy : Expr} {nP nI nN : ℕ}
-    {allNms : List Name} {isRec isRefl uInd : Bool} {ctorNm : Name} {ctorU : ℕ} {ctorTy : Expr}
-    {nF : ℕ} {uCtor : Bool} {i : ℕ}
-    (htn : E.lookup tn = some (.inductInfo tn indU indTy nP nI nN allNms [ctorNm] isRec isRefl uInd))
-    (hctor : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor)) (hi : i < nF) :
-    RuleSoundX ext pg E eqs U safety (projBetaRule tn ctorNm nP nF i) := by
+section ProjBetaMem
+
+variable {tn ctorNm : Name} {nL nP nF : ℕ} {ΔC : List Expr} {BC : Expr} {i : ℕ}
+
+theorem projBetaRule_mem_proj :
+    Premise.judg (eqJ (pv 0) (projAppP tn ctorNm nL (nP + nF) i)
+      (projAppP tn ctorNm nL (nP + nF) i) (pv (1 + nL + (nP + nF)))) ∈
+      (projBetaRule tn ctorNm nL nP nF ΔC BC i).prems :=
+  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ List.mem_cons_self))
+
+theorem projBetaRule_mem_walk {t : ℕ} (ht : t < nP + nF - 1) :
+    walkPrem nL ΔC BC (2 + nL + (nP + nF)) (fun t => pv (1 + nL + t)) t ∈
+      (projBetaRule tn ctorNm nL nP nF ΔC BC i).prems :=
+  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _
+    (List.mem_map.mpr ⟨t, List.mem_range.mpr ht, rfl⟩)))
+
+theorem projBetaRule_mem_arg {t : ℕ} (ht : t < nP + nF) :
+    Premise.judg (eqJ (pv 0) (pv (1 + nL + t)) (pv (1 + nL + t))
+      (walkDomP nL ΔC (2 + nL + (nP + nF)) t)) ∈
+      (projBetaRule tn ctorNm nL nP nF ΔC BC i).prems :=
+  List.mem_append_left _ (List.mem_append_right _
+    (List.mem_map.mpr ⟨t, List.mem_range.mpr ht, rfl⟩))
+
+theorem projBetaRule_mem_field :
+    Premise.judg (eqJ (pv 0) (pv (1 + nL + (nP + i))) (pv (1 + nL + (nP + i)))
+      (pv (1 + nL + (nP + nF)))) ∈ (projBetaRule tn ctorNm nL nP nF ΔC BC i).prems :=
+  List.mem_append_right _ List.mem_cons_self
+
+end ProjBetaMem
+
+/-- **Projection reduction keeps the invariant**: the projection's typing decodes the levels and
+the arguments, the walk decodes into a literal walk of the constructor's telescope over the
+arguments, and each argument is typed at its domain. -/
+theorem projBeta_soundX (hext : ext = true) {tn : Name} {indU nP nI nN : ℕ}
+    {allNms : List Name} {isRec isRefl uInd : Bool} {ctorNm : Name} {ctorU nF : ℕ}
+    {uCtor : Bool} {i : ℕ} {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
+    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
+      [ctorNm] isRec isRefl uInd))
+    (hctor : E.lookup ctorNm =
+      some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
+    (hΓ : ΓT.length = nP + nI) (hΔ : ΔC.length = nP + nF) (hi : i < nF)
+    (cl : (Expr.forallTel ΔC BC).ClosedN 0) :
+    RuleSoundX ext pg E eqs U safety (projBetaRule tn ctorNm ctorU nP nF ΔC BC i) := by
   intro fr a ps c hinst ih
   obtain ⟨len, -, hc, -⟩ := instance_holds hinst
   simp only [projBetaRule] at len
-  obtain ⟨v, hσ⟩ : ∃ v : ℕ → Tm, ∀ k, k < nP + nF + 3 → (pv k : Pat).inst (substOf a) = some (v k) :=
+  have hne : ΔC ≠ [] := fun h => by simp [h] at hΔ; omega
+  obtain ⟨v, hσ⟩ : ∃ v : ℕ → Tm, ∀ k, k < 2 + ctorU + (nP + nF) + 2 * (nP + nF - 1) →
+      (pv k : Pat).inst (substOf a) = some (v k) :=
     ⟨fun k => a.getD k (.idx 0), fun k hk => substOf_lt (by omega)⟩
-  have hargs : ((List.range (nP + nF)).map (fun j => pv (2 + j))).mapM (TreePat.inst (substOf a)) =
-      some ((List.range (nP + nF)).map (fun j => v (2 + j))) :=
-    inst_mapM_range (fun j hj => hσ (2 + j) (by omega))
-  have hred : (projP (nameP tn) i (ctorAppP ctorNm (nP + nF))).inst (substOf a) =
-      some (projT (encName tn) i (appsT (ex [sym "lean:const", encName ctorNm, v 1])
-        ((List.range (nP + nF)).map (fun j => v (2 + j))))) :=
-    inst_projP_of i (inst_nameP _ tn) (inst_appsP (inst_constLP_of (hσ 1 (by omega))) hargs)
-  have hF := hσ (2 + (nP + nF)) (by omega)
-  have hA := hσ (2 + (nP + i)) (by omega)
+  have good : ∀ {p : Pat}, Premise.judg p ∈ (projBetaRule tn ctorNm ctorU nP nF ΔC BC i).prems →
+      ∀ {j : Tm}, p.inst (substOf a) = some j → GoodX ext pg E eqs U safety j :=
+    fun hp _ hj => goodX_of_judg hinst ih hp hj
+  have hLS : (formalsP 1 ctorU).mapM (TreePat.inst (substOf a)) =
+      some ((List.range ctorU).map (fun j => v (1 + j))) :=
+    inst_mapM_range (fun j hj => hσ (1 + j) (by omega))
+  have hAS : (formalsP (1 + ctorU) (nP + nF)).mapM (TreePat.inst (substOf a)) =
+      some ((List.range (nP + nF)).map (fun j => v (1 + ctorU + j))) :=
+    inst_mapM_range (fun j hj => hσ (1 + ctorU + j) (by omega))
+  have hP : (projAppP tn ctorNm ctorU (nP + nF) i).inst (substOf a) =
+      some (projT (encName tn) i (appsT (constT (encName ctorNm)
+        ((List.range ctorU).map (fun j => v (1 + j))))
+        ((List.range (nP + nF)).map (fun j => v (1 + ctorU + j))))) :=
+    inst_projP_of i (inst_nameP _ tn) (inst_appsP (inst_constP_of hLS) hAS)
   have h0 := hσ 0 (by omega)
-  have p1 := goodX_of_judg (ext := ext) (pg := pg) (E := E) (eqs := eqs) (U := U) (safety := safety)
-    hinst ih (by simp [projBetaRule]) (inst_eqJ_of h0 hred hred hF)
-  have p2 := goodX_of_judg (ext := ext) (pg := pg) (E := E) (eqs := eqs) (U := U) (safety := safety)
-    hinst ih (by simp [projBetaRule]) (inst_eqJ_of h0 hA hA hF)
+  have hF := hσ (1 + ctorU + (nP + nF)) (by omega)
+  have hA := hσ (1 + ctorU + (nP + i)) (by omega)
+  have p1 := good projBetaRule_mem_proj (inst_eqJ_of h0 hP hP hF)
+  have p2 := good projBetaRule_mem_field (inst_eqJ_of h0 hA hA hF)
   simp only [projBetaRule] at hc
-  rw [inst_eqJ_of h0 hred hA hF] at hc
+  rw [inst_eqJ_of h0 hP hA hF] at hc
   cases hc
   apply goodX_eq
   intro ns Γ hctx
@@ -1125,44 +1480,124 @@ theorem projBeta_soundX (hext : ext = true) {tn : Name} {indU : ℕ} {indTy : Ex
   obtain ⟨e₁, e₁', f₀, h₁, h₁', hf, d₁⟩ := p1.eq hctx
   rw [← encX_inj nodup (h₁.symm.trans h₁')] at d₁
   obtain ⟨t, s, rfl, ht, hs⟩ := encX_eq_projT h₁.symm
-  obtain ⟨c, ls, es, rfl, hcn, -, hes⟩ := encX_eq_constSpine hs.symm
+  obtain ⟨c, ls, es, rfl, hcn, hls, hes⟩ := encX_eq_constSpine hs.symm
+  obtain ⟨lls, hlsj⟩ := map_range_eq_map (ex_inj.mp hls)
   obtain ⟨hlen, hget⟩ := map_range_eq_map hes
-  obtain ⟨a₀, a₀', f₁, ha, ha', hf', d₂⟩ := p2.eq hctx
-  rw [← encX_inj nodup (ha.symm.trans ha'), encX_inj nodup (hf'.symm.trans hf)] at d₂
   have et : t = tn := (encName_inj ht).symm
   have ec : c = ctorNm := (encName_inj hcn).symm
   subst et ec
+  have args : LevelArgs (substOf a) 1 ls := fun j hj => by
+    rw [← hlsj j hj]
+    exact hσ (1 + j) (by omega)
+  obtain ⟨a₀, a₀', f₁, ha, ha', hf', d₂⟩ := p2.eq hctx
+  rw [← encX_inj nodup (ha.symm.trans ha'), encX_inj nodup (hf'.symm.trans hf)] at d₂
   have hai : es[nP + i]? = some a₀ := by
     have := hget (nP + i) (by omega)
     rw [List.getElem?_eq_getElem (by omega)]
     exact congrArg some (encX_inj nodup (this.symm.trans ha))
-  exact ⟨_, a₀, f₀, h₁, ha, hf, .projBeta hext htn hctor hi hlen hai d₁ d₂⟩
+  -- the arguments
+  have hargv : ∀ t, t < nP + nF → v (1 + ctorU + t) = encX ns 0 (es.getD t (.sort .zero)) := by
+    intro t ht
+    rw [hget t (by omega), List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]
+    rfl
+  -- the walk over the first `n - 1` arguments
+  obtain ⟨Dv, hDv⟩ : ∃ Dv : ℕ → Tm, ∀ t, t ≤ nP + nF - 1 →
+      (walkDomP ctorU ΔC (2 + ctorU + (nP + nF)) t).inst (substOf a) = some (Dv t) := by
+    refine ⟨fun t => match t with
+      | 0 => encX ns 0 ((ΔC.getD 0 (.sort .zero)).instL ls)
+      | t + 1 => v (2 + ctorU + (nP + nF) + 2 * t), fun t ht => ?_⟩
+    cases t with
+    | zero => exact (walk_inst_zero args lls ns hne cl _).1
+    | succ t => exact hσ _ (by omega)
+  obtain ⟨Bv, hBv⟩ : ∃ Bv : ℕ → Tm, ∀ t, t ≤ nP + nF - 1 →
+      (walkBodyP ctorU ΔC BC (2 + ctorU + (nP + nF)) t).inst (substOf a) = some (Bv t) := by
+    refine ⟨fun t => match t with
+      | 0 => encX ns 1 ((Expr.forallTel (ΔC.drop 1) BC).instL ls)
+      | t + 1 => v (2 + ctorU + (nP + nF) + 2 * t + 1), fun t ht => ?_⟩
+    cases t with
+    | zero => exact (walk_inst_zero args lls ns hne cl _).2.1
+    | succ t => exact hσ _ (by omega)
+  have hopen : ∀ t, t < nP + nF - 1 → openVal (Bv t) (encX ns 0 (es.getD t (.sort .zero))) =
+      some (piT (Dv (t + 1)) (Bv (t + 1))) := by
+    intro t ht
+    obtain ⟨R, hR, ho⟩ := open_of_mem hinst (projBetaRule_mem_walk ht) (hBv t (by omega))
+      ((hσ (1 + ctorU + t) (by omega)).trans (congrArg some (hargv t (by omega))))
+    rw [inst_piP_of (hDv (t + 1) ht) (hBv (t + 1) ht)] at hR
+    cases hR
+    exact ho
+  obtain ⟨hD0, hB0, h0eq⟩ := walk_inst_zero args lls ns hne cl (2 + ctorU + (nP + nF))
+  rw [hDv 0 (Nat.zero_le _)] at hD0
+  rw [hBv 0 (Nat.zero_le _)] at hB0
+  obtain ⟨dF, bF, hdF0, hbF0, hdb, hstep⟩ :=
+    walk_decode nodup (Option.some.inj hD0) (Option.some.inj hB0) hopen
+  -- each argument at its domain
+  have hargT : ∀ t, t < nP + nF → TypedDefEq ext pg E eqs U safety Γ (es.getD t (.sort .zero))
+      (es.getD t (.sort .zero)) (dF t) := by
+    intro t ht
+    obtain ⟨x, x', y, hx, hx', hy, dx⟩ := (good (projBetaRule_mem_arg ht)
+      (inst_eqJ_of h0 (hσ _ (by omega)) (hσ _ (by omega)) (hDv t (by omega)))).eq hctx
+    rw [hargv t ht] at hx hx'
+    rw [(hdb t (by omega)).1] at hy
+    rw [← encX_inj nodup hx, ← encX_inj nodup hx', ← encX_inj nodup hy] at dx
+    exact dx
+  -- the judgment
+  refine ⟨_, a₀, f₀, h₁, ha, hf, ?_⟩
+  refine .projBeta
+    (aTys := (List.range (nP + nF)).map (fun t => .forallE (dF t) (bF t)) ++
+      [(bF (nP + nF - 1)).inst (es.getD (nP + nF - 1) (.sort .zero))])
+    (aDoms := (List.range (nP + nF)).map dF) (aBodies := (List.range (nP + nF)).map bF)
+    hext htn hctor hΓ hΔ lls hi hlen hai (by simp) (by simp) (by simp) ?_ (fun k => ?_)
+    (fun k => ?_) (fun k => ?_) d₁ d₂
+  · rw [List.getElem?_append_left (by simp; omega), List.getElem?_map,
+      List.getElem?_range (by omega), Option.map_some, hdF0, hbF0, h0eq]
+  · rw [List.getElem?_append_left (by simp), List.getElem?_map, List.getElem?_range k.2,
+      Option.map_some, getD_map_range _ k.2, getD_map_range _ k.2]
+  · by_cases hk : k.val + 1 < nP + nF
+    · rw [List.getElem?_append_left (by simpa using hk), List.getElem?_map,
+        List.getElem?_range hk, Option.map_some, getD_map_range _ k.2, ← hstep k (by omega)]
+    · have hk' : k.val = nP + nF - 1 := by omega
+      rw [List.getElem?_append_right (by simp; omega), getD_map_range _ k.2, List.length_map,
+        List.length_range, show k.val + 1 - (nP + nF) = 0 by omega, hk']
+      rfl
+  · rw [getD_map_range _ k.2]
+    exact hargT k k.2
 
-theorem structEta_soundX (hext : ext = true) {tn : Name} {indU : ℕ} {indTy : Expr} {nP nN : ℕ}
-    {allNms : List Name} {isRefl uInd : Bool} {ctorNm : Name} {ctorU : ℕ} {ctorTy : Expr} {nF : ℕ}
-    {uCtor : Bool}
-    (htn : E.lookup tn = some (.inductInfo tn indU indTy nP 0 nN allNms [ctorNm] false isRefl uInd))
-    (hctor : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor)) :
-    RuleSoundX ext pg E eqs U safety (structEtaRule tn ctorNm nP nF) := by
+/-- **Structure eta keeps the invariant**: the premises decode the structure's type, at the
+declared number of levels, and the expansion. -/
+theorem structEta_soundX (hext : ext = true) {tn : Name} {indU nP nN : ℕ}
+    {allNms : List Name} {isRefl uInd : Bool} {ctorNm : Name} {ctorU nF : ℕ} {uCtor : Bool}
+    {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
+    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP 0 nN allNms
+      [ctorNm] false isRefl uInd))
+    (hctor : E.lookup ctorNm =
+      some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
+    (hΓ : ΓT.length = nP) (hΔ : ΔC.length = nP + nF) :
+    RuleSoundX ext pg E eqs U safety (structEtaRule tn ctorNm indU nP nF) := by
   intro fr a ps c hinst ih
   obtain ⟨len, -, hc, -⟩ := instance_holds hinst
   simp only [structEtaRule] at len
-  obtain ⟨v, hσ⟩ : ∃ v : ℕ → Tm, ∀ k, k < nP + 3 → (pv k : Pat).inst (substOf a) = some (v k) :=
+  obtain ⟨v, hσ⟩ : ∃ v : ℕ → Tm, ∀ k, k < 2 + indU + nP →
+      (pv k : Pat).inst (substOf a) = some (v k) :=
     ⟨fun k => a.getD k (.idx 0), fun k hk => substOf_lt (by omega)⟩
-  have hps : ((List.range nP).map (fun j => pv (3 + j))).mapM (TreePat.inst (substOf a)) =
-      some ((List.range nP).map (fun j => v (3 + j))) :=
-    inst_mapM_range (fun j hj => hσ (3 + j) (by omega))
+  have hLS : (formalsP 2 indU).mapM (TreePat.inst (substOf a)) =
+      some ((List.range indU).map (fun j => v (2 + j))) :=
+    inst_mapM_range (fun j hj => hσ (2 + j) (by omega))
+  have hps : (formalsP (2 + indU) nP).mapM (TreePat.inst (substOf a)) =
+      some ((List.range nP).map (fun j => v (2 + indU + j))) :=
+    inst_mapM_range (fun j hj => hσ (2 + indU + j) (by omega))
   have hprojs : ((List.range nF).map (fun j => projP (nameP tn) j (pv 1))).mapM
-      (TreePat.inst (substOf a)) = some ((List.range nF).map (fun j => projT (encName tn) j (v 1))) :=
+      (TreePat.inst (substOf a)) =
+        some ((List.range nF).map (fun j => projT (encName tn) j (v 1))) :=
     inst_mapM_range (fun j _ => inst_projP_of j (inst_nameP _ tn) (hσ 1 (by omega)))
-  have hT : (etaTyP tn nP).inst (substOf a) =
-      some (appsT (ex [sym "lean:const", encName tn, v 2]) ((List.range nP).map (fun j => v (3 + j)))) :=
-    inst_appsP (inst_constLP_of (hσ 2 (by omega))) hps
-  have hK : (etaCtorP tn ctorNm nP nF).inst (substOf a) =
-      some (appsT (ex [sym "lean:const", encName ctorNm, v 2])
-        ((List.range nP).map (fun j => v (3 + j)) ++
+  have hT : (etaTyP tn indU nP).inst (substOf a) =
+      some (appsT (constT (encName tn) ((List.range indU).map (fun j => v (2 + j))))
+        ((List.range nP).map (fun j => v (2 + indU + j)))) :=
+    inst_appsP (inst_constP_of hLS) hps
+  have hK : (etaCtorP tn ctorNm indU nP nF).inst (substOf a) =
+      some (appsT (constT (encName ctorNm) ((List.range indU).map (fun j => v (2 + j))))
+        ((List.range nP).map (fun j => v (2 + indU + j)) ++
           (List.range nF).map (fun j => projT (encName tn) j (v 1)))) :=
-    inst_appsP (inst_constLP_of (hσ 2 (by omega))) (inst_mapM_append hps hprojs)
+    inst_appsP (inst_constP_of hLS) (inst_mapM_append hps hprojs)
   have h0 := hσ 0 (by omega)
   have h1 := hσ 1 (by omega)
   have p1 := goodX_of_judg (ext := ext) (pg := pg) (E := E) (eqs := eqs) (U := U) (safety := safety)
@@ -1180,322 +1615,19 @@ theorem structEta_soundX (hext : ext = true) {tn : Name} {indU : ℕ} {indTy : E
   obtain ⟨c, ls, ps₀, rfl, hcn, hls, hps₀⟩ := encX_eq_constSpine ht.symm
   have ec : tn = c := encName_inj hcn
   subst ec
+  obtain ⟨lls, -⟩ := map_range_eq_map (ex_inj.mp hls)
   obtain ⟨hlen, -⟩ := map_range_eq_map hps₀
-  have hKe : appsT (ex [sym "lean:const", encName ctorNm, v 2])
-      ((List.range nP).map (fun j => v (3 + j)) ++
+  have hKe : appsT (constT (encName ctorNm) ((List.range indU).map (fun j => v (2 + j))))
+      ((List.range nP).map (fun j => v (2 + indU + j)) ++
         (List.range nF).map (fun j => projT (encName tn) j (v 1))) =
       encX ns 0 ((Expr.const ctorNm ls).appN
         (ps₀ ++ (List.range nF).map (fun j => Expr.proj tn j e₀))) := by
-    rw [encX_appN, List.map_append, List.map_map, hls, hps₀, he]
+    rw [encX_appN, List.map_append, List.map_map, ex_inj.mp hls, hps₀, he]
     rfl
   obtain ⟨k₀, k₀', t₁, hk, hk', ht', d₂⟩ := p2.eq hctx
   rw [hKe] at hk hk'
   rw [← encX_inj nodup hk, ← encX_inj nodup hk', encX_inj nodup (ht'.symm.trans ht)] at d₂
-  exact ⟨e₀, _, _, he, hKe, ht, .structEta hext htn hctor hlen d₁ d₂⟩
-
-/-! ## Projections -/
-
-theorem piT_inj {A B A' B' : Tm} (h : piT A B = piT A' B') : A = A' ∧ B = B' := by
-  simpa [piT, bnd, ex_inj, Term.node.injEq, Fields.cons.injEq] using h
-
-theorem inst_sortP_of {σ : Subst ℕ Tm} {l : Pat} {L : Tm} (h : l.inst σ = some L) :
-    (sortP l).inst σ = some (sortT L) := by
-  simp [h, sortT]
-
-theorem inst_piP_of {σ : Subst ℕ Tm} {d b : Pat} {D B : Tm} (hd : d.inst σ = some D)
-    (hb : b.inst σ = some B) : (piP d b).inst σ = some (piT D B) := by
-  simp [hd, hb, piT]
-
-section ProjMem
-
-variable {tn : Name} {nL nP nI : ℕ} {ctorTy : Expr} {i : ℕ} {guarded : Bool}
-
-theorem projRule_mem_ty :
-    Premise.judg (eqJ (pv 0) (projTyP tn nL nP nI) (projTyP tn nL nP nI)
-      (sortP (pv (projBase nL nP nI)))) ∈ (projRule tn nL nP nI ctorTy i guarded).prems := by
-  simp [projRule, projHeadPrems]
-
-theorem projRule_mem_s :
-    Premise.judg (eqJ (pv 0) (pv (projBase nL nP nI + 1)) (pv (projBase nL nP nI + 2))
-      (projTyP tn nL nP nI)) ∈ (projRule tn nL nP nI ctorTy i guarded).prems := by
-  simp [projRule, projHeadPrems]
-
-theorem projRule_mem_level {j : ℕ} (hj : j < nL) :
-    Premise.judg (levelJ (pv (1 + j)) (pv (1 + j))) ∈ (projRule tn nL nP nI ctorTy i guarded).prems := by
-  apply List.mem_append_left
-  apply List.mem_append_left
-  apply List.mem_append_right
-  exact List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩
-
-theorem projRule_mem_stepJ {t : ℕ} (ht : t < nP + i) :
-    Premise.judg (stepJ nL nP (projBase nL nP nI) ctorTy guarded t) ∈
-      (projRule tn nL nP nI ctorTy i guarded).prems := by
-  apply List.mem_append_left
-  apply List.mem_append_right
-  exact List.mem_flatMap.mpr ⟨t, List.mem_range.mpr ht, by simp [stepPrems]⟩
-
-theorem projRule_mem_open {t : ℕ} (ht : t < nP + i) :
-    Premise.isOpen (pv (stepR (projBase nL nP nI) t)) (pv (stepB (projBase nL nP nI) t))
-      (stepArgP tn nL nP (projBase nL nP nI) t) ∈ (projRule tn nL nP nI ctorTy i guarded).prems := by
-  apply List.mem_append_left
-  apply List.mem_append_right
-  exact List.mem_flatMap.mpr ⟨t, List.mem_range.mpr ht, by simp [stepPrems]⟩
-
-theorem projRule_mem_last :
-    Premise.judg (eqJ (pv 0) (stepRP nL (projBase nL nP nI) ctorTy (nP + i))
-      (piP (pv (projFin (projBase nL nP nI) (nP + i))) (pv (projFin (projBase nL nP nI) (nP + i) + 1)))
-      (sortP (pv (projFin (projBase nL nP nI) (nP + i) + 2)))) ∈
-      (projRule tn nL nP nI ctorTy i guarded).prems := by
-  apply List.mem_append_right
-  simp [projFinalPrems]
-
-theorem projRule_mem_field :
-    Premise.judg (eqJ (pv 0) (pv (projFin (projBase nL nP nI) (nP + i)))
-      (pv (projFin (projBase nL nP nI) (nP + i)))
-      (sortP (pv (projFin (projBase nL nP nI) (nP + i) + 3)))) ∈
-      (projRule tn nL nP nI ctorTy i guarded).prems := by
-  apply List.mem_append_right
-  simp [projFinalPrems]
-
-theorem projRule_mem_zero :
-    Premise.judg (levelZeroJ (pv (projFin (projBase nL nP nI) (nP + i) + 3))) ∈
-      (projRule tn nL nP nI ctorTy i true).prems := by
-  apply List.mem_append_right
-  simp [projFinalPrems]
-
-theorem projRule_mem_never :
-    Premise.judg (neverPropJ (pv (projBase nL nP nI))) ∈ (projRule tn nL nP nI ctorTy i false).prems := by
-  apply List.mem_append_right
-  simp [projFinalPrems]
-
-end ProjMem
-
-/-- **A projection rule keeps the invariant**: the premises decode, step by step along the
-constructor's telescope, into the premises of `projDF`. -/
-theorem proj_soundX (hext : ext = true) {tn : Name} {indU : ℕ} {indTy : Expr} {nP nI nN : ℕ}
-    {allNms : List Name} {isRec isRefl uInd : Bool} {ctorNm : Name} {ctorTy : Expr} {nF : ℕ}
-    {uCtor : Bool} {i : ℕ} {guarded : Bool}
-    (htn : E.lookup tn = some (.inductInfo tn indU indTy nP nI nN allNms [ctorNm] isRec isRefl uInd))
-    (hctor : E.lookup ctorNm = some (.ctorInfo ctorNm indU ctorTy tn 0 nP nF uCtor)) (hi : i < nF)
-    (hwf : ctorTy.LevelWF indU) (cl : ctorTy.ClosedN 0) :
-    RuleSoundX ext pg E eqs U safety (projRule tn indU nP nI ctorTy i guarded) := by
-  intro fr a ps c hinst ih
-  obtain ⟨len, -, hc, -⟩ := instance_holds hinst
-  simp only [projRule] at len
-  have hb : projBase indU nP nI = 1 + indU + nP + nI := rfl
-  have hF : projFin (projBase indU nP nI) (nP + i) = projBase indU nP nI + 3 + 4 * (nP + i) := rfl
-  obtain ⟨v, hσ⟩ : ∃ v : ℕ → Tm, ∀ k, k < projFin (projBase indU nP nI) (nP + i) + 4 →
-      (pv k : Pat).inst (substOf a) = some (v k) :=
-    ⟨fun k => a.getD k (.idx 0), fun k hk => substOf_lt (by omega)⟩
-  have good : ∀ {p : Pat}, Premise.judg p ∈ (projRule tn indU nP nI ctorTy i guarded).prems →
-      ∀ {j : Tm}, p.inst (substOf a) = some j → GoodX ext pg E eqs U safety j :=
-    fun hp _ hj => goodX_of_judg hinst ih hp hj
-  have h0 := hσ 0 (by omega)
-  -- the levels
-  have hLS : (projLevelsP indU).mapM (TreePat.inst (substOf a)) =
-      some ((List.range indU).map (fun j => v (1 + j))) :=
-    inst_mapM_range (fun j hj => hσ (1 + j) (by omega))
-  have hlev : ∀ j, j < indU → GoodX ext pg E eqs U safety (levelT (v (1 + j)) (v (1 + j))) :=
-    fun j hj => good (projRule_mem_level hj)
-      (inst_levelJ_of (hσ (1 + j) (by omega)) (hσ (1 + j) (by omega)))
-  obtain ⟨ls, -, hls, -, ws, -, -⟩ := levels_of_pointwise (U := U)
-    (as := (List.range indU).map (fun j => v (1 + j)))
-    (bs := (List.range indU).map (fun j => v (1 + j))) rfl (fun j hj _ => by
-      have hj' : j < indU := by simpa using hj
-      simpa using (hlev j hj').level)
-  obtain ⟨lls, hlsj⟩ := map_range_eq_map hls
-  have args : LevelArgs (substOf a) 1 ls := fun j hj => by
-    rw [← hlsj j hj]
-    exact hσ (1 + j) (by omega)
-  have hARGS : (projArgsP indU (nP + nI)).mapM (TreePat.inst (substOf a)) =
-      some ((List.range (nP + nI)).map (fun j => v (1 + indU + j))) :=
-    inst_mapM_range (fun j hj => hσ (1 + indU + j) (by omega))
-  have hTy : (projTyP tn indU nP nI).inst (substOf a) =
-      some (appsT (constT (encName tn) ((List.range indU).map (fun j => v (1 + j))))
-        ((List.range (nP + nI)).map (fun j => v (1 + indU + j)))) :=
-    inst_appsP (inst_constP_of hLS) hARGS
-  have hsl := hσ (projBase indU nP nI) (by omega)
-  have hs1 := hσ (projBase indU nP nI + 1) (by omega)
-  have hs2 := hσ (projBase indU nP nI + 2) (by omega)
-  have hF1 := hσ (projFin (projBase indU nP nI) (nP + i)) (by omega)
-  have hF2 := hσ (projFin (projBase indU nP nI) (nP + i) + 1) (by omega)
-  have hF3 := hσ (projFin (projBase indU nP nI) (nP + i) + 2) (by omega)
-  have hF4 := hσ (projFin (projBase indU nP nI) (nP + i) + 3) (by omega)
-  -- the guard, which does not depend on the context
-  have hguard : (guarded = true → ∃ l, v (projFin (projBase indU nP nI) (nP + i) + 3) = encL l ∧
-      l ≈ .zero) ∧ (guarded = false → ∃ l, v (projBase indU nP nI) = encL l ∧
-      projStructNeverProp pg l) := by
-    cases guarded
-    · exact ⟨fun h => (nomatch h), fun _ => (good projRule_mem_never (inst_neverPropJ_of hsl)).neverProp⟩
-    · exact ⟨fun _ => (good projRule_mem_zero (inst_levelZeroJ_of hF4)).levelZero, fun h => (nomatch h)⟩
-  -- the conclusion
-  simp only [projRule] at hc
-  rw [inst_eqJ_of h0 (inst_projP_of i (inst_nameP _ tn) hs1) (inst_projP_of i (inst_nameP _ tn) hs2)
-    hF1] at hc
-  cases hc
-  apply goodX_eq
-  intro ns Γ hctx
-  have nodup := hctx.2.1
-  -- the structure's type and the two structures
-  obtain ⟨eT, eT', sT, hT1, hT2, hS, dT⟩ :=
-    (good projRule_mem_ty (inst_eqJ_of h0 hTy hTy (inst_sortP_of hsl))).eq hctx
-  rw [← encX_inj nodup (hT1.symm.trans hT2)] at dT
-  obtain ⟨structLvl, rfl, hslv⟩ := encX_eq_sortT hS.symm
-  obtain ⟨c₀, ls', es, rfl, hcn, hls', hes⟩ := encX_eq_constSpine hT1.symm
-  have ec : tn = c₀ := encName_inj hcn
-  subst ec
-  have els : ls' = ls := encL_list_inj ((ex_inj.mp hls').symm.trans hls)
-  subst els
-  obtain ⟨hesl, hesj⟩ := map_range_eq_map hes
-  obtain ⟨s₁, s₂, tS, hs₁, hs₂, htS, dS⟩ := (good projRule_mem_s (inst_eqJ_of h0 hs1 hs2 hTy)).eq hctx
-  rw [encX_inj nodup (htS.symm.trans hT1)] at dS
-  -- the types before the steps
-  obtain ⟨Rt, hRt0, hRtS⟩ : ∃ Rt : ℕ → Tm, Rt 0 = encX ns 0 (ctorTy.instL ls') ∧
-      ∀ t, Rt (t + 1) = v (stepR (projBase indU nP nI) t) :=
-    ⟨fun t => match t with
-      | 0 => encX ns 0 (ctorTy.instL ls')
-      | t + 1 => v (stepR (projBase indU nP nI) t), rfl, fun _ => rfl⟩
-  have hRt : ∀ t, t ≤ nP + i →
-      (stepRP indU (projBase indU nP nI) ctorTy t).inst (substOf a) = some (Rt t) := by
-    intro t ht
-    cases t with
-    | zero =>
-        rw [hRt0]
-        have := inst_patX args ns ctorTy 0 cl
-        rw [lls] at this
-        exact this
-    | succ t =>
-        rw [hRtS]
-        exact hσ _ (by simp only [stepR]; omega)
-  -- the arguments of the steps
-  obtain ⟨argTm, hargTm⟩ : ∃ f : ℕ → Tm, ∀ t, f t = if t < nP then v (1 + indU + t)
-      else projT (encName tn) (t - nP) (v (projBase indU nP nI + 1)) := ⟨_, fun _ => rfl⟩
-  have hArg : ∀ t, (stepArgP tn indU nP (projBase indU nP nI) t).inst (substOf a) = some (argTm t) := by
-    intro t
-    rw [hargTm]
-    by_cases ht : t < nP
-    · simp only [stepArgP, ht, ↓reduceIte]
-      exact hσ (1 + indU + t) (by omega)
-    · simp only [stepArgP, ht, ↓reduceIte]
-      exact inst_projP_of _ (inst_nameP _ tn) hs1
-  obtain ⟨argE, hargE⟩ : ∃ f : ℕ → Expr, ∀ t,
-      f t = (es.take nP ++ (List.range i).map (fun j => Expr.proj tn j s₁)).getD t (.sort .zero) :=
-    ⟨_, fun _ => rfl⟩
-  have hArgE : ∀ t, t < nP + i → argTm t = encX ns 0 (argE t) := by
-    intro t ht
-    rw [hargTm, hargE]
-    by_cases htp : t < nP
-    · simp only [htp, ↓reduceIte]
-      rw [hesj t (by omega), List.getD_eq_getElem?_getD,
-        List.getElem?_append_left (by simp; omega), List.getElem?_take_of_lt htp,
-        List.getElem?_eq_getElem (by omega)]
-      rfl
-    · simp only [htp, ↓reduceIte]
-      rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by simp; omega)]
-      have hlen : (es.take nP).length = nP := by simp; omega
-      rw [hlen, List.getElem?_map, List.getElem?_range (by omega), hs₁]
-      rfl
-  -- the steps
-  have hstep : ∀ t, ∃ r d bb l, t < nP + i →
-      Rt t = encX ns 0 r ∧ v (stepD (projBase indU nP nI) t) = encX ns 0 d ∧
-      v (stepB (projBase indU nP nI) t) = encX ns 1 bb ∧ v (stepL (projBase indU nP nI) t) = encL l ∧
-      TypedDefEq ext pg E eqs U safety Γ r (.forallE d bb) (.sort l) ∧
-      (guarded = true → nP ≤ t → bb.hasLooseBVar 0 = true →
-        TypedDefEq ext pg E eqs U safety Γ d d (.sort .zero)) := by
-    intro t
-    by_cases ht : t < nP + i
-    · have hD := hσ (stepD (projBase indU nP nI) t) (by simp only [stepD]; omega)
-      have hB := hσ (stepB (projBase indU nP nI) t) (by simp only [stepB]; omega)
-      have hL := hσ (stepL (projBase indU nP nI) t) (by simp only [stepL]; omega)
-      have hmem := projRule_mem_stepJ (tn := tn) (nI := nI) (guarded := guarded) (ctorTy := ctorTy)
-        (nL := indU) ht
-      cases hg : (guarded && decide (nP ≤ t))
-      · have hj : (stepJ indU nP (projBase indU nP nI) ctorTy guarded t).inst (substOf a) =
-            some (eqT (v 0) (Rt t) (piT (v (stepD (projBase indU nP nI) t))
-              (v (stepB (projBase indU nP nI) t))) (sortT (v (stepL (projBase indU nP nI) t)))) := by
-          simp only [stepJ, hg, Bool.false_eq_true, ↓reduceIte]
-          exact inst_eqJ_of h0 (hRt t (by omega)) (inst_piP_of hD hB) (inst_sortP_of hL)
-        obtain ⟨r, p, s, hr, hp, hs, d⟩ := (good hmem hj).eq hctx
-        obtain ⟨d₀, b₀, rfl, hd, hbb⟩ := encX_eq_piT hp.symm
-        obtain ⟨l₀, rfl, hl⟩ := encX_eq_sortT hs.symm
-        refine ⟨r, d₀, b₀, l₀, fun _ => ⟨hr, hd, hbb, hl, d, fun hg' hle => ?_⟩⟩
-        simp [hg', hle] at hg
-      · have hj : (stepJ indU nP (projBase indU nP nI) ctorTy guarded t).inst (substOf a) =
-            some (fstepT (v 0) (Rt t) (piT (v (stepD (projBase indU nP nI) t))
-              (v (stepB (projBase indU nP nI) t))) (v (stepL (projBase indU nP nI) t))) := by
-          simp only [stepJ, hg, ↓reduceIte]
-          exact inst_fstepJ_of h0 (hRt t (by omega)) (inst_piP_of hD hB) hL
-        obtain ⟨r, d₀, b₀, l₀, hr, hp, hl, d, dep⟩ := (good hmem hj).fstep hctx
-        obtain ⟨hd, hbb⟩ := piT_inj hp
-        exact ⟨r, d₀, b₀, l₀, fun _ => ⟨hr, hd, hbb, hl, d, fun _ _ => dep⟩⟩
-    · exact ⟨.sort .zero, .sort .zero, .sort .zero, .zero, fun h => absurd h ht⟩
-  choose rF dF bF lF hstep using hstep
-  -- the types after the steps
-  have hopen : ∀ t, t < nP + i →
-      v (stepR (projBase indU nP nI) t) = encX ns 0 ((bF t).inst (argE t)) := by
-    intro t ht
-    obtain ⟨-, -, hbb, -, -, -⟩ := hstep t ht
-    obtain ⟨R, hR, hov⟩ := open_of_mem hinst (projRule_mem_open ht)
-      (hσ (stepB (projBase indU nP nI) t) (by simp only [stepB]; omega)) (hArg t)
-    rw [hσ (stepR (projBase indU nP nI) t) (by simp only [stepR]; omega)] at hR
-    cases hR
-    rw [openVal_eq hov, hbb, hArgE t ht, openT_encX]
-  obtain ⟨rTy, hrTy0, hrTyS⟩ : ∃ f : ℕ → Expr, f 0 = ctorTy.instL ls' ∧
-      ∀ t, f (t + 1) = (bF t).inst (argE t) :=
-    ⟨fun t => match t with
-      | 0 => ctorTy.instL ls'
-      | t + 1 => (bF t).inst (argE t), rfl, fun _ => rfl⟩
-  have hRtE : ∀ t, t ≤ nP + i → Rt t = encX ns 0 (rTy t) := by
-    intro t ht
-    cases t with
-    | zero => rw [hRt0, hrTy0]
-    | succ t => rw [hRtS, hrTyS, hopen t (by omega)]
-  have hrF : ∀ t, t < nP + i → rF t = rTy t := fun t ht =>
-    encX_inj nodup ((hstep t ht).1.symm.trans (hRtE t (by omega)))
-  -- the last step and the field
-  obtain ⟨rN, p, s, hrN, hp, hs, dFin⟩ :=
-    (good projRule_mem_last (inst_eqJ_of h0 (hRt (nP + i) le_rfl) (inst_piP_of hF1 hF2)
-      (inst_sortP_of hF3))).eq hctx
-  rw [hRtE (nP + i) le_rfl] at hrN
-  rw [← encX_inj nodup hrN] at dFin
-  obtain ⟨fieldTy, finalBody, rfl, hft, -⟩ := encX_eq_piT hp.symm
-  obtain ⟨finalLvl, rfl, -⟩ := encX_eq_sortT hs.symm
-  obtain ⟨f₁, f₁', s₃, hf1, hf1', hs₃, dField⟩ :=
-    (good projRule_mem_field (inst_eqJ_of h0 hF1 hF1 (inst_sortP_of hF4))).eq hctx
-  rw [← encX_inj nodup (hft.symm.trans hf1), ← encX_inj nodup (hft.symm.trans hf1')] at dField
-  obtain ⟨fieldLvl, rfl, hflv⟩ := encX_eq_sortT hs₃.symm
-  have hgz : guarded = true → fieldLvl ≈ .zero := fun hg => by
-    obtain ⟨l, hl, hz⟩ := hguard.1 hg
-    rw [hflv] at hl
-    rwa [encL_inj hl]
-  have hgn : guarded = false → projStructNeverProp pg structLvl := fun hg => by
-    obtain ⟨l, hl, hz⟩ := hguard.2 hg
-    rw [hslv] at hl
-    rwa [encL_inj hl]
-  -- the judgment
-  have hparams : (es.take nP).length = nP := by simp; omega
-  have hindices : (es.drop nP).length = nI := by simp; omega
-  rw [← List.take_append_drop nP es] at dT dS
-  refine ⟨.proj tn i s₁, .proj tn i s₂, fieldTy, by rw [hs₁]; rfl, by rw [hs₂]; rfl, hft, ?_⟩
-  refine .projDF (rTys := (List.range (nP + i + 1)).map rTy) (stepDoms := (List.range (nP + i)).map dF)
-    (stepBodies := (List.range (nP + i)).map bF) (stepLvls := (List.range (nP + i)).map lF)
-    (finalBody := finalBody) (finalLvl := finalLvl)
-    hext htn hctor hi hparams hindices lls lls ws hwf dT dS (by simp) (by simp) (by simp) (by simp)
-    (by simp [hrTy0]) (fun k => ?_) (fun k => ?_) (fun k hk hnp hloose => ?_) ?_ dField ?_
-  · rw [getD_map_range _ (by omega), getD_map_range _ k.2, getD_map_range _ k.2,
-      getD_map_range _ k.2, ← hrF k k.2]
-    exact (hstep k k.2).2.2.2.2.1
-  · rw [List.getElem?_map, List.getElem?_range (by omega), getD_map_range _ k.2, ← hargE]
-    simp [hrTyS]
-  · rw [getD_map_range _ k.2] at hloose ⊢
-    cases guarded
-    · exact absurd (hgn rfl) hnp
-    · exact (hstep k k.2).2.2.2.2.2 rfl hk hloose
-  · rw [getD_map_range _ (by omega)]
-    exact dFin
-  · cases guarded
-    · exact Or.inl (hgn rfl)
-    · exact Or.inr (hgz rfl)
+  exact ⟨e₀, _, _, he, hKe, ht, .structEta hext htn hctor hΓ hΔ lls hlen d₁ d₂⟩
 
 /-! ## The table keeps the invariant -/
 
@@ -1531,59 +1663,42 @@ theorem deltaRuleOf_eq_some {c : Name} {ru : Rule} (h : deltaRuleOf safety E c =
 
 theorem projRuleOf_eq_some {tn : Name} {i : ℕ} {guarded : Bool} {ru : Rule}
     (h : projRuleOf E tn i guarded = some ru) :
-    ∃ indU indTy nP nI nN allNms ctorNm isRec isRefl uInd ctorTy nF uCtor,
-      E.lookup tn = some (.inductInfo tn indU indTy nP nI nN allNms [ctorNm] isRec isRefl uInd) ∧
-      E.lookup ctorNm = some (.ctorInfo ctorNm indU ctorTy tn 0 nP nF uCtor) ∧ i < nF ∧
-      ctorTy.LevelWF indU ∧ ru = projRule tn indU nP nI ctorTy i guarded := by
+    ∃ r, Check.structRec? E tn = some r ∧ i < r.nF ∧ r.indU = r.ctorU ∧
+      r.ctorTy.LevelWF r.ctorU ∧ ru = projRule tn r.indU r.nP r.nI r.lT r.ΔC r.BC i guarded := by
   unfold projRuleOf at h
   split at h
-  next tn' indU indTy nP nI nN allNms ctorNm isRec isRefl uInd htn =>
+  next r hr =>
     split at h
-    next ctorNm' ctorU ctorTy tn'' cidx nP' nF uCtor hctor =>
-      split at h
-      next hc =>
-        obtain ⟨rfl, rfl, rfl, rfl, rfl, hi, rfl, hwf⟩ := hc
-        cases h
-        exact ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, htn, hctor, hi, hwf, rfl⟩
-      next => cases h
+    next hc =>
+      cases h
+      exact ⟨r, hr, hc.1, hc.2.1, hc.2.2, rfl⟩
     next => cases h
   next => cases h
 
-theorem projBetaRuleOf_eq_some {tn : Name} {i : ℕ} {ru : Rule} (h : projBetaRuleOf E tn i = some ru) :
-    ∃ indU indTy nP nI nN allNms ctorNm isRec isRefl uInd ctorU ctorTy nF uCtor,
-      E.lookup tn = some (.inductInfo tn indU indTy nP nI nN allNms [ctorNm] isRec isRefl uInd) ∧
-      E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor) ∧ i < nF ∧
-      ru = projBetaRule tn ctorNm nP nF i := by
+theorem projBetaRuleOf_eq_some {tn : Name} {i : ℕ} {ru : Rule}
+    (h : projBetaRuleOf E tn i = some ru) :
+    ∃ r, Check.structRec? E tn = some r ∧ i < r.nF ∧
+      ru = projBetaRule tn r.ctorNm r.ctorU r.nP r.nF r.ΔC r.BC i := by
   unfold projBetaRuleOf at h
   split at h
-  next tn' indU indTy nP nI nN allNms ctorNm isRec isRefl uInd htn =>
+  next r hr =>
     split at h
-    next ctorNm' ctorU ctorTy tn'' cidx nP' nF uCtor hctor =>
-      split at h
-      next hc =>
-        obtain ⟨rfl, rfl, rfl, rfl, rfl, hi⟩ := hc
-        cases h
-        exact ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, htn, hctor, hi, rfl⟩
-      next => cases h
+    next hc =>
+      cases h
+      exact ⟨r, hr, hc, rfl⟩
     next => cases h
   next => cases h
 
 theorem structEtaRuleOf_eq_some {tn : Name} {ru : Rule} (h : structEtaRuleOf E tn = some ru) :
-    ∃ indU indTy nP nN allNms ctorNm isRefl uInd ctorU ctorTy nF uCtor,
-      E.lookup tn = some (.inductInfo tn indU indTy nP 0 nN allNms [ctorNm] false isRefl uInd) ∧
-      E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor) ∧
-      ru = structEtaRule tn ctorNm nP nF := by
+    ∃ r, Check.structRec? E tn = some r ∧ r.nI = 0 ∧ r.isRec = false ∧
+      ru = structEtaRule tn r.ctorNm r.indU r.nP r.nF := by
   unfold structEtaRuleOf at h
   split at h
-  next tn' indU indTy nP nI nN allNms ctorNm isRec isRefl uInd htn =>
+  next r hr =>
     split at h
-    next ctorNm' ctorU ctorTy tn'' cidx nP' nF uCtor hctor =>
-      split at h
-      next hc =>
-        obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := hc
-        cases h
-        exact ⟨_, _, _, _, _, _, _, _, _, _, _, _, htn, hctor, rfl⟩
-      next => cases h
+    next hc =>
+      cases h
+      exact ⟨r, hr, hc.1, hc.2, rfl⟩
     next => cases h
   next => cases h
 
@@ -1625,25 +1740,28 @@ theorem extTable_sound [DecidablePred eqs]
       simp only [extTable] at h
       split at h
       next hext =>
-        obtain ⟨indU, indTy, nP, nI, nN, allNms, ctorNm, isRec, isRefl, uInd, ctorTy, nF, uCtor,
-          htn, hctor, hi, hwf, rfl⟩ := projRuleOf_eq_some h
-        exact proj_soundX hext htn hctor hi hwf (closed.type_closed hctor)
+        obtain ⟨r, hr, hi, hU, hwf, rfl⟩ := projRuleOf_eq_some h
+        obtain ⟨nN, allNms, isRefl, uInd, uCtor, htn, hctor, hΓ, hΔ⟩ := Check.structRec?_sound hr
+        rw [← hU] at hctor hwf
+        exact proj_soundX hext htn hctor hΓ hΔ hi hwf (closed.type_closed hctor)
       next => cases h
   | projBeta tn i =>
       simp only [extTable] at h
       split at h
       next hext =>
-        obtain ⟨indU, indTy, nP, nI, nN, allNms, ctorNm, isRec, isRefl, uInd, ctorU, ctorTy, nF, uCtor,
-          htn, hctor, hi, rfl⟩ := projBetaRuleOf_eq_some h
-        exact projBeta_soundX hext htn hctor hi
+        obtain ⟨r, hr, hi, rfl⟩ := projBetaRuleOf_eq_some h
+        obtain ⟨nN, allNms, isRefl, uInd, uCtor, htn, hctor, hΓ, hΔ⟩ := Check.structRec?_sound hr
+        exact projBeta_soundX hext htn hctor hΓ hΔ hi (closed.type_closed hctor)
       next => cases h
   | structEta tn =>
       simp only [extTable] at h
       split at h
       next hext =>
-        obtain ⟨indU, indTy, nP, nN, allNms, ctorNm, isRefl, uInd, ctorU, ctorTy, nF, uCtor,
-          htn, hctor, rfl⟩ := structEtaRuleOf_eq_some h
-        exact structEta_soundX hext htn hctor
+        obtain ⟨r, hr, hI, hR, rfl⟩ := structEtaRuleOf_eq_some h
+        obtain ⟨nN, allNms, isRefl, uInd, uCtor, htn, hctor, hΓ, hΔ⟩ := Check.structRec?_sound hr
+        rw [hI, hR] at htn
+        rw [hI, Nat.add_zero] at hΓ
+        exact structEta_soundX hext htn hctor hΓ hΔ
       next => cases h
   | level l l' =>
       simp only [extTable] at h

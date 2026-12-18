@@ -26,10 +26,12 @@ of `ext` and all of its constructors, by induction on derivations, following lea
 * **Environment hypothesis** (`EnvClosed`): stored signatures, values and equations are closed.
   Weakening and substitution need it; `TypedDefEq.closedN` (every derivable judgment is closed
   over its context) and `EnvClosed.extend` discharge it at admission.
-* **Projections and structure eta** (`projDF_transport`, `structEta_transport`): one lemma each
-  rebuilds the constructor after any operation that commutes with the term constructors and with
-  instantiation, leaves `projDF`'s dependence test unchanged and preserves its guard; the three
-  operations instantiate them. The dependence test is exactly stable above the field binder
+* **Projections and structure eta** (`projDF_transport`, `projBeta_transport`,
+  `structEta_transport`): one lemma each rebuilds the constructor after any operation that
+  commutes with the term constructors and with instantiation, leaves `projDF`'s dependence test
+  unchanged, preserves its guard and commutes with the instantiation of the structure's declared
+  sort; the literal walks go through the operation, and the three operations instantiate them.
+  The dependence test is exactly stable above the field binder
   (`Expr.hasLooseBVar_liftN_lt`, `Expr.hasLooseBVar_inst_lt`, `Expr.hasLooseBVar_instL`), and only
   there (`MetatheoryControl.hasLooseBVar_lift_at_field`,
   `MetatheoryControl.hasLooseBVar_inst_at_field`).
@@ -178,14 +180,17 @@ structure EnvClosed (E : Env) (eqs : Equation → Prop) : Prop where
     E.lookup c = some ci → ci.deltaValue? = some val → val.ClosedN 0
   eqn_closed : ∀ {df : Equation}, eqs df → df.lhs.ClosedN 0 ∧ df.rhs.ClosedN 0 ∧ df.type.ClosedN 0
 
-/-! ## 3. `projDF` and `structEta` under a structural operation
+/-! ## 3. `projDF`, `projBeta` and `structEta` under a structural operation
 
 `projDF_transport` rebuilds a `projDF` derivation after an operation `f` on terms (`fb` under the
 field binder) and `g` on levels, from the transported recursive premises. Its hypotheses are
 exactly what the constructor's premises need to be stable: `f` commutes with the term
 constructors and with instantiation, `fb` leaves the dependence test unchanged, and `g` keeps
-levels in scope, keeps `0` equivalent to `0`, and preserves `projStructNeverProp pg` (the
-projection guard). -/
+levels in scope, keeps `0` equivalent to `0`, preserves `projStructNeverProp pg` (the projection
+guard) and commutes with the instantiation of the structure's declared sort. The records'
+telescopes are untouched; the literal steps of the walk go through `f` because `f` commutes with
+products and instantiation. `projBeta_transport` does the same for the walk of the constructor's
+type over its arguments, and `structEta_transport` for structure eta. -/
 
 theorem projDF_transport {ext : Bool} {pg : ProjGuardPolicy} {E : Env} {eqs : Equation → Prop}
     {U U' : Nat} {safety : DefinitionSafety} {Γ' : List LocalDecl}
@@ -202,86 +207,147 @@ theorem projDF_transport {ext : Bool} {pg : ProjGuardPolicy} {E : Env} {eqs : Eq
     (hg_scope : ∀ l, l.WF U → (g l).WF U')
     (hg_guard : ∀ l, projStructNeverProp pg l → projStructNeverProp pg (g l))
     (hg_semZero : ∀ l, l ≈ .zero → g l ≈ .zero)
-    {tn : Name} {indU : Nat} {indTy : Expr} {nP nI nN : Nat} {allNms : List Name}
+    {tn : Name} {indU : Nat} {nP nI nN : Nat} {allNms : List Name}
     {isRec isRefl uInd : Bool}
-    {ctorNm : Name} {ctorU : Nat} {ctorTy : Expr} {nF : Nat} {uCtor : Bool} {i : Nat}
-    {ls : List VLevel} {params indices : List Expr} {s₁ s₂ : Expr} {structLvl fieldLvl : VLevel}
-    {fieldTy : Expr} {rTys stepDoms stepBodies : List Expr} {stepLvls : List VLevel}
-    {finalLvl : VLevel} {finalBody : Expr}
-    (hctor : f (ctorTy.instL ls) = ctorTy.instL (ls.map g))
+    {ctorNm : Name} {ctorU : Nat} {nF : Nat} {uCtor : Bool} {i : Nat}
+    {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
+    {ls : List VLevel} {params indices : List Expr} {s₁ s₂ : Expr} {fieldLvl : VLevel}
+    {fieldTy : Expr} {rTys stepDoms stepBodies : List Expr} {finalBody : Expr}
+    (hctor : f ((Expr.forallTel ΔC BC).instL ls) = (Expr.forallTel ΔC BC).instL (ls.map g))
+    (hsortL : g (lT.inst ls) = lT.inst (ls.map g))
     (hext : ext = true)
-    (hlk : E.lookup tn =
-      some (.inductInfo tn indU indTy nP nI nN allNms [ctorNm] isRec isRefl uInd))
-    (hlkc : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor))
+    (hlk : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
+      [ctorNm] isRec isRefl uInd))
+    (hlkc : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
+    (hΓT : ΓT.length = nP + nI) (hΔC : ΔC.length = nP + nF)
     (hi : i < nF) (hparams : params.length = nP) (hindices : indices.length = nI)
     (hls1 : ls.length = indU) (hls2 : ls.length = ctorU) (hlsScope : ∀ l ∈ ls, l.WF U)
-    (hctorScope : ctorTy.LevelWF ctorU)
+    (hctorScope : (Expr.forallTel ΔC BC).LevelWF ctorU)
     (hsort : TypedDefEq ext pg E eqs U' safety Γ'
       (f ((Expr.const tn ls).appN (params ++ indices)))
-      (f ((Expr.const tn ls).appN (params ++ indices))) (f (.sort structLvl)))
+      (f ((Expr.const tn ls).appN (params ++ indices))) (f (.sort (lT.inst ls))))
     (hs : TypedDefEq ext pg E eqs U' safety Γ' (f s₁) (f s₂)
       (f ((Expr.const tn ls).appN (params ++ indices))))
-    (hrTys : rTys.length = nP + i + 1) (hstepLvls : stepLvls.length = nP + i)
+    (hrTys : rTys.length = nP + i + 1)
     (hstepDoms : stepDoms.length = nP + i) (hstepBodies : stepBodies.length = nP + i)
-    (hr0 : rTys[0]? = some (ctorTy.instL ls))
+    (hr0 : rTys[0]? = some ((Expr.forallTel ΔC BC).instL ls))
     (hsteps : ∀ k : Fin (nP + i),
-      TypedDefEq ext pg E eqs U' safety Γ'
-        (f (rTys.getD k.val (.sort .zero)))
-        (f (.forallE (stepDoms.getD k.val (.sort .zero)) (stepBodies.getD k.val (.sort .zero))))
-        (f (.sort (stepLvls.getD k.val .zero))))
+      rTys[k.val]? = some (.forallE (stepDoms.getD k.val (.sort .zero))
+        (stepBodies.getD k.val (.sort .zero))))
     (hrnext : ∀ k : Fin (nP + i),
       rTys[k.val + 1]? = some ((stepBodies.getD k.val (.sort .zero)).inst
         ((params ++ (List.range i).map (fun j => Expr.proj tn j s₁)).getD k.val (.sort .zero))))
     (hdep : ∀ k : Fin (nP + i),
-      nP ≤ k.val → ¬ projStructNeverProp pg structLvl →
+      nP ≤ k.val → ¬ projStructNeverProp pg (lT.inst ls) →
       (stepBodies.getD k.val (.sort .zero)).hasLooseBVar 0 = true →
       TypedDefEq ext pg E eqs U' safety Γ'
         (f (stepDoms.getD k.val (.sort .zero))) (f (stepDoms.getD k.val (.sort .zero)))
         (f (.sort .zero)))
-    (hfinal : TypedDefEq ext pg E eqs U' safety Γ'
-      (f (rTys.getD (nP + i) (.sort .zero))) (f (.forallE fieldTy finalBody)) (f (.sort finalLvl)))
+    (hfinal : rTys[nP + i]? = some (.forallE fieldTy finalBody))
     (hfield : TypedDefEq ext pg E eqs U' safety Γ' (f fieldTy) (f fieldTy) (f (.sort fieldLvl)))
-    (hallowed : projFieldAllowed pg structLvl fieldLvl) :
+    (hallowed : projFieldAllowed pg (lT.inst ls) fieldLvl) :
     TypedDefEq ext pg E eqs U' safety Γ' (.proj tn i (f s₁)) (.proj tn i (f s₂)) (f fieldTy) := by
   have hfz : f (.sort .zero) = .sort .zero := by rw [hf_sort, hg_zero]
   have hmk : f ((Expr.const tn ls).appN (params ++ indices)) =
       (Expr.const tn (ls.map g)).appN (params.map f ++ indices.map f) := by
     rw [appN_hom f hf_app, hf_const, List.map_append]
-  rw [hmk, hf_sort] at hsort
+  rw [hmk, hf_sort, hsortL] at hsort
   rw [hmk] at hs
-  rw [hf_forallE, hf_sort] at hfinal
   rw [hf_sort] at hfield
   refine TypedDefEq.projDF (ls := ls.map g) (params := params.map f) (indices := indices.map f)
+    (ΓT := ΓT) (lT := lT) (ΔC := ΔC) (BC := BC)
     (rTys := rTys.map f) (stepDoms := stepDoms.map f) (stepBodies := stepBodies.map fb)
-    (stepLvls := stepLvls.map g) (structLvl := g structLvl) (fieldLvl := g fieldLvl)
-    (finalLvl := g finalLvl) (finalBody := fb finalBody)
-    hext hlk hlkc hi (by simpa using hparams) (by simpa using hindices)
+    (fieldLvl := g fieldLvl) (finalBody := fb finalBody)
+    hext hlk hlkc hΓT hΔC hi (by simpa using hparams) (by simpa using hindices)
     (by simpa using hls1) (by simpa using hls2) ?_ hctorScope hsort hs (by simpa using hrTys)
-    (by simpa using hstepLvls) (by simpa using hstepDoms) (by simpa using hstepBodies)
+    (by simpa using hstepDoms) (by simpa using hstepBodies)
     ?_ ?_ ?_ ?_ ?_ hfield ?_
   · intro l hl
     obtain ⟨l', hl', rfl⟩ := List.mem_map.mp hl
     exact hg_scope l' (hlsScope l' hl')
   · rw [List.getElem?_map, hr0, Option.map_some, hctor]
   · intro k
-    have := hsteps k
-    rw [hf_forallE, hf_sort] at this
-    rw [getD_map_fix f rTys _ hfz, getD_map_fix f stepDoms _ hfz,
-      getD_map_fix fb stepBodies _ hfbz, getD_map_fix g stepLvls _ hg_zero]
-    exact this
+    rw [List.getElem?_map, hsteps k, Option.map_some, hf_forallE,
+      getD_map_fix f stepDoms _ hfz, getD_map_fix fb stepBodies _ hfbz]
   · intro k
     rw [List.getElem?_map, hrnext k, Option.map_some, hf_inst, getD_map_fix fb stepBodies _ hfbz,
       ← projArgs_map f tn params i s₁ (fun j => hf_proj tn j s₁), getD_map_fix f _ _ hfz]
   · intro k hk hnp htest
     rw [getD_map_fix fb stepBodies _ hfbz, hfb_dep] at htest
     rw [getD_map_fix f stepDoms _ hfz]
-    have := hdep k hk (fun h => hnp (hg_guard _ h)) htest
+    have := hdep k hk (fun h => hnp (by rw [← hsortL]; exact hg_guard _ h)) htest
     rwa [hfz] at this
-  · rw [getD_map_fix f rTys _ hfz]
-    exact hfinal
-  · rcases hallowed with h | h
+  · rw [List.getElem?_map, hfinal, Option.map_some, hf_forallE]
+  · rw [← hsortL]
+    rcases hallowed with h | h
     · exact Or.inl (hg_guard _ h)
     · exact Or.inr (hg_semZero _ h)
+
+/-- `projBeta_transport` rebuilds a `projBeta` derivation after an operation `f` on terms (`fb`
+under a binder) and `g` on levels: the literal walk of the constructor's type over its arguments
+goes through `f` as `projDF`'s walk does, and the recursive premises are the transported ones. -/
+theorem projBeta_transport {ext : Bool} {pg : ProjGuardPolicy} {E : Env}
+    {eqs : Equation → Prop} {U' : Nat} {safety : DefinitionSafety} {Γ' : List LocalDecl}
+    (f fb : Expr → Expr) (g : VLevel → VLevel)
+    (hf_sort : ∀ l, f (.sort l) = .sort (g l))
+    (hf_const : ∀ c ls, f (.const c ls) = .const c (ls.map g))
+    (hf_app : ∀ x y, f (.app x y) = .app (f x) (f y))
+    (hf_forallE : ∀ A B, f (.forallE A B) = .forallE (f A) (fb B))
+    (hf_proj : ∀ tn j s, f (.proj tn j s) = .proj tn j (f s))
+    (hf_inst : ∀ B a, f (B.inst a) = (fb B).inst (f a))
+    (hfbz : fb (.sort .zero) = .sort .zero)
+    (hg_zero : g .zero = .zero)
+    {tn : Name} {indU nP nI nN : Nat} {allNms : List Name} {isRec isRefl uInd : Bool}
+    {ctorNm : Name} {ctorU nF : Nat} {uCtor : Bool} {i : Nat} {ls : List VLevel}
+    {args : List Expr} {fieldTy val : Expr}
+    {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} {aTys aDoms aBodies : List Expr}
+    (hctor : f ((Expr.forallTel ΔC BC).instL ls) = (Expr.forallTel ΔC BC).instL (ls.map g))
+    (hext : ext = true)
+    (hlk : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
+      [ctorNm] isRec isRefl uInd))
+    (hlkc : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
+    (hΓT : ΓT.length = nP + nI) (hΔC : ΔC.length = nP + nF) (hls : ls.length = ctorU)
+    (hi : i < nF) (hargs : args.length = nP + nF) (hval : args[nP + i]? = some val)
+    (haTys : aTys.length = nP + nF + 1) (haDoms : aDoms.length = nP + nF)
+    (haBodies : aBodies.length = nP + nF)
+    (ha0 : aTys[0]? = some ((Expr.forallTel ΔC BC).instL ls))
+    (hasteps : ∀ k : Fin (nP + nF),
+      aTys[k.val]? = some (.forallE (aDoms.getD k.val (.sort .zero))
+        (aBodies.getD k.val (.sort .zero))))
+    (hanext : ∀ k : Fin (nP + nF),
+      aTys[k.val + 1]? = some ((aBodies.getD k.val (.sort .zero)).inst
+        (args.getD k.val (.sort .zero))))
+    (hatyped : ∀ k : Fin (nP + nF),
+      TypedDefEq ext pg E eqs U' safety Γ'
+        (f (args.getD k.val (.sort .zero))) (f (args.getD k.val (.sort .zero)))
+        (f (aDoms.getD k.val (.sort .zero))))
+    (hproj : TypedDefEq ext pg E eqs U' safety Γ'
+      (f (.proj tn i ((Expr.const ctorNm ls).appN args)))
+      (f (.proj tn i ((Expr.const ctorNm ls).appN args))) (f fieldTy))
+    (hfield : TypedDefEq ext pg E eqs U' safety Γ' (f val) (f val) (f fieldTy)) :
+    TypedDefEq ext pg E eqs U' safety Γ'
+      (f (.proj tn i ((Expr.const ctorNm ls).appN args))) (f val) (f fieldTy) := by
+  have hfz : f (.sort .zero) = .sort .zero := by rw [hf_sort, hg_zero]
+  have hmk : f (.proj tn i ((Expr.const ctorNm ls).appN args)) =
+      .proj tn i ((Expr.const ctorNm (ls.map g)).appN (args.map f)) := by
+    rw [hf_proj, appN_hom f hf_app, hf_const]
+  rw [hmk] at hproj ⊢
+  refine TypedDefEq.projBeta (ls := ls.map g) (args := args.map f)
+    (ΓT := ΓT) (lT := lT) (ΔC := ΔC) (BC := BC)
+    (aTys := aTys.map f) (aDoms := aDoms.map f) (aBodies := aBodies.map fb)
+    hext hlk hlkc hΓT hΔC (by simpa using hls) hi (by simpa using hargs)
+    (by rw [List.getElem?_map, hval]; rfl) (by simpa using haTys) (by simpa using haDoms)
+    (by simpa using haBodies) ?_ ?_ ?_ ?_ hproj hfield
+  · rw [List.getElem?_map, ha0, Option.map_some, hctor]
+  · intro k
+    rw [List.getElem?_map, hasteps k, Option.map_some, hf_forallE,
+      getD_map_fix f aDoms _ hfz, getD_map_fix fb aBodies _ hfbz]
+  · intro k
+    rw [List.getElem?_map, hanext k, Option.map_some, hf_inst, getD_map_fix fb aBodies _ hfbz,
+      getD_map_fix f args _ hfz]
+  · intro k
+    rw [getD_map_fix f args _ hfz, getD_map_fix f aDoms _ hfz]
+    exact hatyped k
 
 /-- `structEta_transport` rebuilds a `structEta` derivation after an operation `f` on terms and
 `g` on levels that commutes with constants, applications and projections: the type applied to
@@ -293,13 +359,15 @@ theorem structEta_transport {ext : Bool} {pg : ProjGuardPolicy} {E : Env}
     (hf_const : ∀ c ls, f (.const c ls) = .const c (ls.map g))
     (hf_app : ∀ x y, f (.app x y) = .app (f x) (f y))
     (hf_proj : ∀ tn j s, f (.proj tn j s) = .proj tn j (f s))
-    {tn : Name} {indU : Nat} {indTy : Expr} {nP nN : Nat} {allNms : List Name}
-    {isRefl uInd : Bool} {ctorNm : Name} {ctorU : Nat} {ctorTy : Expr} {nF : Nat}
+    {tn : Name} {indU : Nat} {nP nN : Nat} {allNms : List Name}
+    {isRefl uInd : Bool} {ctorNm : Name} {ctorU : Nat} {nF : Nat}
     {uCtor : Bool} {ls : List VLevel} {params : List Expr} {e : Expr}
+    {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
     (hext : ext = true)
-    (hlk : E.lookup tn =
-      some (.inductInfo tn indU indTy nP 0 nN allNms [ctorNm] false isRefl uInd))
-    (hlkc : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor))
+    (hlk : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP 0 nN allNms
+      [ctorNm] false isRefl uInd))
+    (hlkc : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
+    (hΓT : ΓT.length = nP) (hΔC : ΔC.length = nP + nF) (hls : ls.length = indU)
     (hparams : params.length = nP)
     (he : TypedDefEq ext pg E eqs U' safety Γ' (f e) (f e) (f ((Expr.const tn ls).appN params)))
     (hs : TypedDefEq ext pg E eqs U' safety Γ'
@@ -322,7 +390,8 @@ theorem structEta_transport {ext : Bool} {pg : ProjGuardPolicy} {E : Env}
     rw [appN_hom f hf_app, hf_const, projArgs_map f tn params nF e (fun j => hf_proj tn j e)]
   rw [hT, hR] at hs ⊢
   rw [hT] at he
-  exact TypedDefEq.structEta hext hlk hlkc (by rw [List.length_map]; exact hparams) he hs
+  exact TypedDefEq.structEta hext hlk hlkc hΓT hΔC (by rw [List.length_map]; exact hls)
+    (by rw [List.length_map]; exact hparams) he hs
 
 /-! ## 4. Weakening -/
 
@@ -394,9 +463,9 @@ theorem TypedDefEq.weakN {ext : Bool} {pg : ProjGuardPolicy} {E : Env} {eqs : Eq
     have h := ih W
     rw [(strLitToConstructor_closed _ 0).liftN_eq (Nat.zero_le k)] at h ⊢
     exact .strLitDF hext hstr h
-  | projDF hext hlk hlkc hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
-      hrTys hstepLvls hstepDoms hstepBodies hr0 _ hrnext _ _ _ hallowed
-      ihsort ihs ihsteps ihdep ihfinal ihfield =>
+  | projDF hext hlk hlkc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
+      hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
+      ihsort ihs ihdep ihfield =>
     intro k Γ' W
     exact projDF_transport (fun e => e.liftN n k) (fun e => e.liftN n (k + 1)) id
       (fun _ => rfl) (fun _ _ => by simp [Expr.liftN]) (fun _ _ => rfl) (fun _ _ => rfl)
@@ -404,19 +473,23 @@ theorem TypedDefEq.weakN {ext : Bool} {pg : ProjGuardPolicy} {E : Env} {eqs : Eq
       (fun B => hasLooseBVar_liftN_lt B (Nat.succ_pos k) n)
       rfl rfl (fun _ h => h) (fun _ h => h) (fun _ h => h)
       (by rw [List.map_id]; exact ((henv.type_closed hlkc).instL _).liftN_eq (Nat.zero_le k))
-      hext hlk hlkc hi hparams hindices hls1 hls2 hlsScope hctorScope (ihsort W) (ihs W)
-      hrTys hstepLvls hstepDoms hstepBodies hr0 (fun j => ihsteps j W) hrnext
-      (fun j hj hnp htest => ihdep j hj hnp htest W) (ihfinal W) (ihfield W) hallowed
-  | projBeta hext hlk hlkc hi hargs hval _ _ ih1 ih2 =>
+      (by rw [List.map_id]; rfl)
+      hext hlk hlkc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope (ihsort W) (ihs W)
+      hrTys hstepDoms hstepBodies hr0 hsteps hrnext
+      (fun j hj hnp htest => ihdep j hj hnp htest W) hfinal (ihfield W) hallowed
+  | projBeta hext hlk hlkc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+      _ _ _ ihargs ih1 ih2 =>
     intro k Γ' W
-    have h1 := ih1 W
-    simp only [Expr.liftN, liftN_appN] at h1 ⊢
-    exact .projBeta hext hlk hlkc hi (by simpa using hargs)
-      (by rw [List.getElem?_map, hval]; rfl) h1 (ih2 W)
-  | structEta hext hlk hlkc hparams _ _ ihe ihs =>
+    exact projBeta_transport (fun e => e.liftN n k) (fun e => e.liftN n (k + 1)) id
+      (fun _ => rfl) (fun _ _ => by simp [Expr.liftN]) (fun _ _ => rfl) (fun _ _ => rfl)
+      (fun _ _ _ => rfl) (fun B a => liftN_inst_zero B a n k) rfl rfl
+      (by rw [List.map_id]; exact ((henv.type_closed hlkc).instL _).liftN_eq (Nat.zero_le k))
+      hext hlk hlkc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+      (fun j => ihargs j W) (ih1 W) (ih2 W)
+  | structEta hext hlk hlkc hΓT hΔC hls hparams _ _ ihe ihs =>
     intro k Γ' W
     exact structEta_transport (fun e => e.liftN n k) id (fun _ _ => by simp [Expr.liftN])
-      (fun _ _ => rfl) (fun _ _ _ => rfl) hext hlk hlkc hparams (ihe W) (ihs W)
+      (fun _ _ => rfl) (fun _ _ _ => rfl) hext hlk hlkc hΓT hΔC hls hparams (ihe W) (ihs W)
 
 /-- Weakening by one declaration. -/
 theorem TypedDefEq.weak {ext : Bool} {pg : ProjGuardPolicy} {E : Env} {eqs : Equation → Prop}
@@ -498,23 +571,26 @@ theorem TypedDefEq.instL {ext : Bool} {pg : ProjGuardPolicy} {E : Env} {eqs : Eq
   | strLitDF hext hstr _ ih =>
     rw [instL_strLitToConstructor] at ih ⊢
     exact .strLitDF hext hstr ih
-  | projDF hext hlk hlkc hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
-      hrTys hstepLvls hstepDoms hstepBodies hr0 _ hrnext _ _ _ hallowed
-      ihsort ihs ihsteps ihdep ihfinal ihfield =>
+  | projDF hext hlk hlkc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
+      hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
+      ihsort ihs ihdep ihfield =>
     exact projDF_transport (·.instL us) (·.instL us) (VLevel.inst us)
       (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ _ => rfl)
       (fun B a => instL_inst us B a 0) (fun B => hasLooseBVar_instL us B 0)
       rfl rfl (fun _ _ => VLevel.WF.inst hus) (hpg hext)
-      (fun _ h => VLevel.inst_congr_l h) (instL_instL _ _ us)
-      hext hlk hlkc hi hparams hindices hls1 hls2 hlsScope hctorScope ihsort ihs
-      hrTys hstepLvls hstepDoms hstepBodies hr0 ihsteps hrnext ihdep ihfinal ihfield hallowed
-  | projBeta hext hlk hlkc hi hargs hval _ _ ih1 ih2 =>
-    simp only [Expr.instL, instL_appN] at ih1 ⊢
-    exact .projBeta hext hlk hlkc hi (by simpa using hargs)
-      (by rw [List.getElem?_map, hval]; rfl) ih1 ih2
-  | structEta hext hlk hlkc hparams _ _ ihe ihs =>
+      (fun _ h => VLevel.inst_congr_l h) (instL_instL _ _ us) VLevel.inst_inst
+      hext hlk hlkc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope ihsort ihs
+      hrTys hstepDoms hstepBodies hr0 hsteps hrnext ihdep hfinal ihfield hallowed
+  | projBeta hext hlk hlkc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+      _ _ _ ihargs ih1 ih2 =>
+    exact projBeta_transport (·.instL us) (·.instL us) (VLevel.inst us)
+      (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ _ => rfl)
+      (fun B a => instL_inst us B a 0) rfl rfl (instL_instL _ _ us)
+      hext hlk hlkc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+      ihargs ih1 ih2
+  | structEta hext hlk hlkc hΓT hΔC hls hparams _ _ ihe ihs =>
     exact structEta_transport (·.instL us) (VLevel.inst us) (fun _ _ => rfl)
-      (fun _ _ => rfl) (fun _ _ _ => rfl) hext hlk hlkc hparams ihe ihs
+      (fun _ _ => rfl) (fun _ _ _ => rfl) hext hlk hlkc hΓT hΔC hls hparams ihe ihs
 
 /-- Level instantiation for the core judgment (`ext = false`), which has no projections. -/
 theorem TypedDefEq.instL_core {pg : ProjGuardPolicy} {E : Env} {eqs : Equation → Prop}
@@ -688,9 +764,9 @@ theorem TypedDefEq.instN {ext : Bool} {pg : ProjGuardPolicy} {E : Env} {eqs : Eq
     have h := ih W
     rw [(strLitToConstructor_closed _ 0).inst_eq' e₀ k] at h ⊢
     exact .strLitDF hext hstr h
-  | projDF hext hlk hlkc hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
-      hrTys hstepLvls hstepDoms hstepBodies hr0 _ hrnext _ _ _ hallowed
-      ihsort ihs ihsteps ihdep ihfinal ihfield =>
+  | projDF hext hlk hlkc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
+      hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
+      ihsort ihs ihdep ihfield =>
     intro k Γ W
     exact projDF_transport (fun e => e.inst e₀ k) (fun e => e.inst e₀ (k + 1)) id
       (fun _ => rfl) (fun _ _ => by rw [List.map_id]; rfl) (fun _ _ => rfl) (fun _ _ => rfl)
@@ -698,19 +774,23 @@ theorem TypedDefEq.instN {ext : Bool} {pg : ProjGuardPolicy} {E : Env} {eqs : Eq
       (fun B => hasLooseBVar_inst_lt B e₀ (Nat.succ_pos k))
       rfl rfl (fun _ h => h) (fun _ h => h) (fun _ h => h)
       (by rw [List.map_id]; exact ((henv.type_closed hlkc).instL _).inst_eq' e₀ k)
-      hext hlk hlkc hi hparams hindices hls1 hls2 hlsScope hctorScope (ihsort W) (ihs W)
-      hrTys hstepLvls hstepDoms hstepBodies hr0 (fun j => ihsteps j W) hrnext
-      (fun j hj hnp htest => ihdep j hj hnp htest W) (ihfinal W) (ihfield W) hallowed
-  | projBeta hext hlk hlkc hi hargs hval _ _ ih1 ih2 =>
+      (by rw [List.map_id]; rfl)
+      hext hlk hlkc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope (ihsort W) (ihs W)
+      hrTys hstepDoms hstepBodies hr0 hsteps hrnext
+      (fun j hj hnp htest => ihdep j hj hnp htest W) hfinal (ihfield W) hallowed
+  | projBeta hext hlk hlkc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+      _ _ _ ihargs ih1 ih2 =>
     intro k Γ W
-    have h1 := ih1 W
-    simp only [Expr.inst, inst_appN] at h1 ⊢
-    exact .projBeta hext hlk hlkc hi (by simpa using hargs)
-      (by rw [List.getElem?_map, hval]; rfl) h1 (ih2 W)
-  | structEta hext hlk hlkc hparams _ _ ihe ihs =>
+    exact projBeta_transport (fun e => e.inst e₀ k) (fun e => e.inst e₀ (k + 1)) id
+      (fun _ => rfl) (fun _ _ => by rw [List.map_id]; rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+      (fun _ _ _ => rfl) (fun B a => inst_inst_zero B a e₀ k) rfl rfl
+      (by rw [List.map_id]; exact ((henv.type_closed hlkc).instL _).inst_eq' e₀ k)
+      hext hlk hlkc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+      (fun j => ihargs j W) (ih1 W) (ih2 W)
+  | structEta hext hlk hlkc hΓT hΔC hls hparams _ _ ihe ihs =>
     intro k Γ W
     exact structEta_transport (fun e => e.inst e₀ k) id (fun _ _ => by rw [List.map_id]; rfl)
-      (fun _ _ => rfl) (fun _ _ _ => rfl) hext hlk hlkc hparams (ihe W) (ihs W)
+      (fun _ _ => rfl) (fun _ _ _ => rfl) hext hlk hlkc hΓT hΔC hls hparams (ihe W) (ihs W)
 
 /-- Substitution for the outermost hypothesis. -/
 theorem TypedDefEq.inst_cdecl {ext : Bool} {pg : ProjGuardPolicy} {E : Env}
@@ -833,13 +913,13 @@ theorem TypedDefEq.closedN {ext : Bool} {pg : ProjGuardPolicy} {E : Env}
     exact ⟨⟨hA, hv, hb⟩, ClosedN.inst (k := 0) hb hv, ClosedN.inst (k := 0) hB hv⟩
   | natLitDF => intro _; exact ⟨trivial, natLitToConstructor_closed _ _, trivial⟩
   | strLitDF => intro _; exact ⟨trivial, strLitToConstructor_closed _ _, trivial⟩
-  | projDF _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ihs _ _ _ ihfield =>
+  | projDF _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ihs _ ihfield =>
     intro hΓ
     exact ⟨(ihs hΓ).1, (ihs hΓ).2.1, (ihfield hΓ).1⟩
-  | projBeta _ _ _ _ _ _ _ _ ih1 ih2 =>
+  | projBeta _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ih1 ih2 =>
     intro hΓ
     exact ⟨(ih1 hΓ).1, (ih2 hΓ).1, (ih2 hΓ).2.2⟩
-  | structEta _ _ _ _ _ _ ihe ihs =>
+  | structEta _ _ _ _ _ _ _ _ _ ihe ihs =>
     intro hΓ
     exact ⟨(ihe hΓ).1, (ihs hΓ).1, (ihe hΓ).2.2⟩
 
@@ -1005,16 +1085,15 @@ theorem const_S_sort (Γ : List LocalDecl) :
 theorem proj_poly :
     TypedDefEq true .semEqZero wEnv (fun _ => False) 1 .safe []
       (.proj kS 0 (.const kC [.param 0])) (.proj kS 0 (.const kC [.param 0])) (.sort .zero) :=
-  TypedDefEq.projDF (ls := [.param 0]) (params := []) (indices := []) (structLvl := .param 0)
+  TypedDefEq.projDF (ls := [.param 0]) (params := []) (indices := [])
+    (ΓT := []) (lT := .param 0) (ΔC := [.sort .zero]) (BC := .const kS [.param 0])
     (fieldLvl := .succ .zero) (rTys := [mkTy]) (stepDoms := []) (stepBodies := [])
-    (stepLvls := []) (finalLvl := .imax (.succ .zero) (.param 0))
     (finalBody := .const kS [.param 0])
-    rfl wEnv_lookup_S wEnv_lookup_mk (by decide) rfl rfl rfl rfl (by decide)
+    rfl wEnv_lookup_S wEnv_lookup_mk rfl rfl (by decide) rfl rfl rfl rfl (by decide)
     (by decide) (const_S_sort [])
     (TypedDefEq.constDF wEnv_lookup_c ⟨fun h => (by cases h), fun h => (by cases h)⟩ (by decide)
       (by decide) (by decide) rfl (forall₂_equiv_refl _))
-    rfl rfl rfl rfl rfl (fun k => k.elim0) (fun k => k.elim0) (fun k => k.elim0)
-    (.forallEDF (.sortDF trivial trivial rfl) (const_S_sort _))
+    rfl rfl rfl rfl (fun k => k.elim0) (fun k => k.elim0) (fun k => k.elim0) rfl
     (.sortDF trivial trivial rfl)
     (Or.inl param_not_zero)
 

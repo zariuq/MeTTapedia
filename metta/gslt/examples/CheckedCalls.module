@@ -1,0 +1,155 @@
+-- Typed comparison by checked calls. Every cut keeps the setting, context
+-- and type. Each leaf supplies its own fuel. Exhaustion supplies no leaf.
+import "../module/LeanKernel.module" as lean
+
+Module CheckedCalls {
+  Theory Comparisons() {
+    lean.Standalone()
+    Types { Evidence; }
+    Terms {
+      "ev.check". f:Num |- "check" f : Evidence;
+      "ev.synth". f:Num, g:Num |- "synth" f g : Evidence;
+      "ev.step". f:Num, d:Bool, n:Bool |- "step" f d n : Evidence;
+      "ev.symm". p:Evidence |- "symm" p : Evidence;
+      "ev.trans". m:Expr, p:Evidence, q:Evidence |- "through" m p q : Evidence;
+      "ev.cast". a:Expr, u:Level, p:Evidence, q:Evidence |- "convert" a u p q : Evidence;
+      "ev.app". a:Expr, b:Expr, p:Evidence, q:Evidence |- "apply" a b p q : Evidence;
+      "ev.lam". u:Level, p:Evidence, q:Evidence |- "abstract" u p q : Evidence;
+      "ev.pi". u:Level, v:Level, p:Evidence, q:Evidence |- "product" u v p q : Evidence;
+      "ev.beta". t:Expr, p:Evidence, q:Evidence |- "contract" t p q : Evidence;
+      "ev.eqn". c:Name, ls:Levels, i:Nat |- "equation" c ls i : Evidence;
+      "ev.irrel". p:Evidence, q:Evidence, r:Evidence |- "irrelevant" p q r : Evidence;
+      "ev.proj". a:Expr, f:Num, p:Evidence |- "project" a f p : Evidence;
+      "ev.field". fuel:Num, p:Evidence, q:Evidence |- "field" fuel p q : Evidence;
+      "ev.outer". s:Ctx, p:Evidence |- "under" s p : Evidence;
+      "ev.let". u:Level, t:Expr, p:Evidence, q:Evidence, r:Evidence |- "local" u t p q r : Evidence;
+      "ev.zeta". t:Expr, p:Evidence, q:Evidence |- "unfold-local" t p q : Evidence;
+      "ctx.prefix". s:Ctx, g:Ctx |- "initial-context" s g : Yes;
+      "eqns.get". ds:Eqns, i:Nat |- "equation-at" ds i : Equation;
+      "settled". k:Kx, f:Num, g:Num, t:Task |- "settled" k f g t : Res(Expr);
+      "compare". k:Kx, Γ:Ctx, a:Expr, b:Expr, t:Expr, p:Evidence |- "compare" k Γ a b t p : Yes;
+      "judge.safe". ext:Bool, pg:ProjPolicy, e:Env, eqs:Eqns, ops:NatOps, l:Level, p:Evidence, q:Evidence, d:Decl
+        |- "admit" ext pg e eqs ops l p q d : Yes;
+    }
+    Rewrites {
+      SettledValue. k:Kx, f:Num, g:Num, t:Task, a:Expr |
+        "num.le"(f,g) ~> "bool.t"(), "chk.run"(k,f,t) ~> "res.ok"(a)
+        |- "settled"(k,f,g,t) ~> "res.ok"(a);
+      SettledRefusal. k:Kx, f:Num, g:Num, t:Task |
+        "num.le"(f,g) ~> "bool.t"(), "chk.run"(k,f,t) ~> "res.no"()
+        |- "settled"(k,f,g,t) ~> "res.no"();
+      CheckedType. k:Kx, Γ:Ctx, a:Expr, b:Expr, t:Expr, f:Num |
+        "chk.checkRes"(k,f,Γ,a,b,t) ~> "res.ok"("unit.mk"())
+        |- "compare"(k,Γ,a,b,t,"ev.check"(f)) ~> "yes"();
+      SynthesizedType. k:Kx, Γ:Ctx, a:Expr, b:Expr, t:Expr, f:Num, g:Num |
+        "settled"(k,f,g,"task.synth"(Γ,a,b)) ~> "res.ok"(t)
+        |- "compare"(k,Γ,a,b,t,"ev.synth"(f,g)) ~> "yes"();
+      CheckedStep. k:Kx, Γ:Ctx, a:Expr, b:Expr, t:Expr, f:Num, d:Bool, n:Bool |
+        "chk.stepJ"(k,f,Γ,d,n,a) ~> "res.ok"("pr.mk"(b,t))
+        |- "compare"(k,Γ,a,b,t,"ev.step"(f,d,n)) ~> "yes"();
+      Symmetry. k:Kx, Γ:Ctx, a:Expr, b:Expr, t:Expr, p:Evidence |
+        "compare"(k,Γ,b,a,t,p) ~> "yes"()
+        |- "compare"(k,Γ,a,b,t,"ev.symm"(p)) ~> "yes"();
+      Transitivity. k:Kx, Γ:Ctx, a:Expr, b:Expr, m:Expr, t:Expr, p:Evidence, q:Evidence |
+        "compare"(k,Γ,a,m,t,p) ~> "yes"(), "compare"(k,Γ,m,b,t,q) ~> "yes"()
+        |- "compare"(k,Γ,a,b,t,"ev.trans"(m,p,q)) ~> "yes"();
+      Conversion. k:Kx, Γ:Ctx, x:Expr, y:Expr, a:Expr, b:Expr, u:Level, p:Evidence, q:Evidence |
+        "compare"(k,Γ,a,b,"e.sort"(u),p) ~> "yes"(), "compare"(k,Γ,x,y,a,q) ~> "yes"()
+        |- "compare"(k,Γ,x,y,b,"ev.cast"(a,u,p,q)) ~> "yes"();
+      Application. k:Kx, Γ:Ctx, f:Expr, g:Expr, x:Expr, y:Expr, a:Expr, b:Expr, t:Expr, p:Evidence, q:Evidence |
+        "compare"(k,Γ,f,g,"e.pi"(a,b),p) ~> "yes"(), "compare"(k,Γ,x,y,a,q) ~> "yes"(),
+        "e.inst"(b,x,"nat.z"()) ~> t
+        |- "compare"(k,Γ,"e.app"(f,x),"e.app"(g,y),t,"ev.app"(a,b,p,q)) ~> "yes"();
+      Abstraction. k:Kx, Γ:Ctx, a:Expr, b:Expr, x:Expr, y:Expr, t:Expr, u:Level, p:Evidence, q:Evidence |
+        "compare"(k,Γ,a,b,"e.sort"(u),p) ~> "yes"(),
+        "compare"(k,"lds.cons"("ld.c"(a),Γ),x,y,t,q) ~> "yes"()
+        |- "compare"(k,Γ,"e.lam"(a,x),"e.lam"(b,y),"e.pi"(a,t),"ev.lam"(u,p,q)) ~> "yes"();
+      Product. k:Kx, Γ:Ctx, a:Expr, b:Expr, x:Expr, y:Expr, u:Level, v:Level, p:Evidence, q:Evidence |
+        "compare"(k,Γ,a,b,"e.sort"(u),p) ~> "yes"(),
+        "compare"(k,"lds.cons"("ld.c"(a),Γ),x,y,"e.sort"(v),q) ~> "yes"()
+        |- "compare"(k,Γ,"e.pi"(a,x),"e.pi"(b,y),"e.sort"("lv.imax"(u,v)),"ev.pi"(u,v,p,q)) ~> "yes"();
+      Theorem. ext:Bool, pg:ProjPolicy, e:Env, eqs:Eqns, ops:NatOps, n:Name, u:Nat, t:Expr, v:Expr, p:Evidence, q:Evidence |
+        "decl.fresh"(e,n) ~> "bool.t"(), "name.quot"(n) ~> "bool.f"(),
+        "e.levelWF"(u,t) ~> "bool.t"(), "e.levelWF"(u,v) ~> "bool.t"(),
+        "compare"("kx"(ext,pg,e,eqs,ops,u,"safety.safe"()),"lds.nil"(),t,t,"e.sort"("lv.zero"()),p) ~> "yes"(),
+        "compare"("kx"(ext,pg,e,eqs,ops,u,"safety.safe"()),"lds.nil"(),v,v,t,q) ~> "yes"()
+        |- "judge.safe"(ext,pg,e,eqs,ops,"lv.zero"(),p,q,"d.thm"(n,u,t,v)) ~> "yes"();
+      Definition. ext:Bool, pg:ProjPolicy, e:Env, eqs:Eqns, ops:NatOps, n:Name, u:Nat, t:Expr, v:Expr, l:Level, p:Evidence, q:Evidence |
+        "decl.fresh"(e,n) ~> "bool.t"(), "name.quot"(n) ~> "bool.f"(),
+        "e.levelWF"(u,t) ~> "bool.t"(), "e.levelWF"(u,v) ~> "bool.t"(),
+        "compare"("kx"(ext,pg,e,eqs,ops,u,"safety.safe"()),"lds.nil"(),t,t,"e.sort"(l),p) ~> "yes"(),
+        "compare"("kx"(ext,pg,e,eqs,ops,u,"safety.safe"()),"lds.nil"(),v,v,t,q) ~> "yes"()
+        |- "judge.safe"(ext,pg,e,eqs,ops,l,p,q,"d.defn"(n,u,t,v,"safety.safe"())) ~> "yes"();
+      Beta. k:Kx, Γ:Ctx, a:Expr, b:Expr, x:Expr, y:Expr, t:Expr, u:Expr, p:Evidence, q:Evidence |
+        "compare"(k,"lds.cons"("ld.c"(a),Γ),b,b,t,p) ~> "yes"(),
+        "compare"(k,Γ,x,x,a,q) ~> "yes"(),
+        "e.inst"(b,x,"nat.z"()) ~> y, "e.inst"(t,x,"nat.z"()) ~> u
+        |- "compare"(k,Γ,"e.app"("e.lam"(a,b),x),y,u,"ev.beta"(t,p,q)) ~> "yes"();
+
+      LawHead. d:Equation, ds:Eqns |- "eqns.get"("eqns.cons"(d,ds),"nat.z"()) ~> d;
+      LawTail. d:Equation, ds:Eqns, i:Nat, df:Equation |
+        "eqns.get"(ds,i) ~> df
+        |- "eqns.get"("eqns.cons"(d,ds),"nat.s"(i)) ~> df;
+      LawInstance. ext:Bool, pg:ProjPolicy, e:Env, ops:NatOps, U:Nat, sf:Safety, Γ:Ctx, c:Name, ls:Levels,
+        i:Nat, ds:Eqns, u:Nat, x:Expr, y:Expr, t:Expr, b:Bool, a:Expr, z:Expr, T:Expr |
+        "eqns-for"(c,ds), "eqns.get"(ds,i) ~> "eqn.mk"(u,x,y,t,b),
+        "eqn.allowed"(sf,b) ~> "bool.t"(), "e.levelWF"(u,x) ~> "bool.t"(),
+        "e.levelWF"(u,y) ~> "bool.t"(), "e.levelWF"(u,t) ~> "bool.t"(),
+        "lvs.wf"(U,ls) ~> "bool.t"(), "lvs.len"(ls) ~> u,
+        "e.instL"(ls,x) ~> a, "e.instL"(ls,y) ~> z, "e.instL"(ls,t) ~> T
+        |- "compare"("kx"(ext,pg,e,"eqns.host"(),ops,U,sf),Γ,a,z,T,"ev.eqn"(c,ls,i)) ~> "yes"();
+
+      ByIrrelevance. k:Kx, Γ:Ctx, t:Expr, h:Expr, g:Expr, p:Evidence, q:Evidence, r:Evidence |
+        "compare"(k,Γ,t,t,"e.sort"("lv.zero"()),p) ~> "yes"(),
+        "compare"(k,Γ,h,h,t,q) ~> "yes"(), "compare"(k,Γ,g,g,t,r) ~> "yes"()
+        |- "compare"(k,Γ,h,g,t,"ev.irrel"(p,q,r)) ~> "yes"();
+      Projection. k:Kx, Γ:Ctx, n:Name, i:Nat, x:Expr, y:Expr, a:Expr, t:Expr, f:Num, p:Evidence |
+        "compare"(k,Γ,x,y,a,p) ~> "yes"(), "chk.projAt"(k,f,Γ,n,i,x,a) ~> "res.ok"(t)
+        |- "compare"(k,Γ,"e.proj"(n,i,x),"e.proj"(n,i,y),t,"ev.proj"(a,f,p)) ~> "yes"();
+      ProjectionBeta. pg:ProjPolicy, e:Env, ds:Eqns, ops:NatOps, U:Nat, sf:Safety, Γ:Ctx,
+        n:Name, i:Nat, x:Expr, y:Expr, t:Expr, p:Evidence, q:Evidence,
+        u:Nat, a:Nat, b:Nat, r:Bool, c:Name, v:Nat, f:Nat, ts:Exprs, l:Level, doms:Exprs, body:Expr,
+        ls:Levels, args:Exprs, j:Nat, m:Nat, ty:Expr, tyL:Expr, rest:Expr, fuel:Num |
+        "chk.structRec"(e,n) ~> "opt.some"("sr.mk"(u,a,b,r,c,v,f,ts,l,doms,body)),
+        "e.spine"(x,"es.nil"()) ~> "pr.mk"("e.const"(c,ls),args),
+        "nat.lt"(i,f) ~> "bool.t"(), "nat.add"(a,f) ~> m, "es.len"(args) ~> m,
+        "nat.add"(a,i) ~> j, "es.get"(args,j) ~> "opt.some"(y), "lvs.len"(ls) ~> v,
+        "e.forallTel"(doms,body) ~> ty, "e.instL"(ls,ty) ~> tyL,
+        "chk.walk"("kx"("bool.t"(),pg,e,ds,ops,U,sf),fuel,Γ,"gd.arg"(),"nat.z"(),tyL,args)
+          ~> "res.ok"(rest),
+        "compare"("kx"("bool.t"(),pg,e,ds,ops,U,sf),Γ,"e.proj"(n,i,x),"e.proj"(n,i,x),t,p) ~> "yes"(),
+        "compare"("kx"("bool.t"(),pg,e,ds,ops,U,sf),Γ,y,y,t,q) ~> "yes"()
+        |- "compare"("kx"("bool.t"(),pg,e,ds,ops,U,sf),Γ,"e.proj"(n,i,x),y,t,"ev.field"(fuel,p,q)) ~> "yes"();
+
+      -- Nearest binders come first. The comparison retains its complete
+      -- original telescope and each declaration shared with the larger one.
+      PrefixNil. Γ:Ctx |- "ctx.prefix"("lds.nil"(),Γ) ~> "yes"();
+      PrefixCons. d:LocalDecl, s:Ctx, Γ:Ctx |
+        "ctx.prefix"(s,Γ) ~> "yes"()
+        |- "ctx.prefix"("lds.cons"(d,s),"lds.cons"(d,Γ)) ~> "yes"();
+      OuterContext. k:Kx, s:Ctx, Γ:Ctx, x:Expr, y:Expr, t:Expr, p:Evidence |
+        "ctx.prefix"(s,Γ) ~> "yes"(), "compare"(k,s,x,y,t,p) ~> "yes"()
+        |- "compare"(k,Γ,x,y,t,"ev.outer"(s,p)) ~> "yes"();
+
+      -- A local definition supplies both the type and the value to its body.
+      -- The conclusion instantiates the result type at that same value.
+      Let. pg:ProjPolicy, e:Env, ds:Eqns, ops:NatOps, U:Nat, sf:Safety, Γ:Ctx,
+        a:Expr, b:Expr, x:Expr, y:Expr, v:Expr, w:Expr, t:Expr, T:Expr, u:Level,
+        p:Evidence, q:Evidence, r:Evidence |
+        "compare"("kx"("bool.t"(),pg,e,ds,ops,U,sf),Γ,a,b,"e.sort"(u),p) ~> "yes"(),
+        "compare"("kx"("bool.t"(),pg,e,ds,ops,U,sf),Γ,x,y,a,q) ~> "yes"(),
+        "compare"("kx"("bool.t"(),pg,e,ds,ops,U,sf),"lds.cons"("ld.l"(a,x),Γ),v,w,t,r) ~> "yes"(),
+        "e.inst"(t,x,"nat.z"()) ~> T
+        |- "compare"("kx"("bool.t"(),pg,e,ds,ops,U,sf),Γ,"e.let"(a,x,v),"e.let"(b,y,w),
+             T,"ev.let"(u,t,p,q,r)) ~> "yes"();
+      Zeta. pg:ProjPolicy, e:Env, ds:Eqns, ops:NatOps, U:Nat, sf:Safety, Γ:Ctx,
+        a:Expr, x:Expr, b:Expr, y:Expr, t:Expr, T:Expr, p:Evidence, q:Evidence |
+        "compare"("kx"("bool.t"(),pg,e,ds,ops,U,sf),Γ,x,x,a,p) ~> "yes"(),
+        "compare"("kx"("bool.t"(),pg,e,ds,ops,U,sf),"lds.cons"("ld.l"(a,x),Γ),b,b,t,q) ~> "yes"(),
+        "e.inst"(b,x,"nat.z"()) ~> y, "e.inst"(t,x,"nat.z"()) ~> T
+        |- "compare"("kx"("bool.t"(),pg,e,ds,ops,U,sf),Γ,"e.let"(a,x,b),y,T,
+             "ev.zeta"(t,p,q)) ~> "yes"();
+    }
+  }
+  theory Comparisons()
+}

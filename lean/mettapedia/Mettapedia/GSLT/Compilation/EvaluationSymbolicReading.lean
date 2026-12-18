@@ -65,8 +65,8 @@ private theorem closed_repr {key : String} {v : Value} (lex : v.lexical = []) (b
   have eq := flatten_first_order key v b (raw ▸ fo)
   have repr := represented_eq_flatten key v eq.1 (fun r mem => fo r (raw ▸ (eq.2 ▸ mem)))
   apply core_eq
-  · unfold represent; rw [canonical eq.1]; change (flatten key v).name = _; rw [f]; rfl
-  · unfold represent; rw [canonical eq.1]; change (flatten key v).types = _; rw [f]; rfl
+  · unfold represent normalizeSyntax; rw [canonical eq.1]; change (flatten key v).name = _; rw [f]; rfl
+  · unfold represent normalizeSyntax; rw [canonical eq.1]; change (flatten key v).types = _; rw [f]; rfl
   · change _ = written.terms; exact shape.1.trans (congrArg LanguageDef.terms raw)
   · exact shape.2.trans empty.symm
   · change _ = written.rewrites; exact repr.trans (eq.2.trans (congrArg LanguageDef.rewrites raw))

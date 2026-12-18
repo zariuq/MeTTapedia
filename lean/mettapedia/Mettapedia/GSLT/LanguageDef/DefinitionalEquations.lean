@@ -69,6 +69,7 @@ structure Defines (equation : Equation) (row : Row) : Prop where
   noPremises : equation.premises = []
   left : equation.left = row.left
   right : equation.right = row.body
+  arity : nullary equation = true
 
 private theorem formals_binderFree (names : List String) :
     binderFreeList (names.map Pattern.fvar) = true := by
@@ -77,18 +78,17 @@ private theorem formals_binderFree (names : List String) :
   | cons name rest previous =>
       simp only [List.map_cons, binderFreeList, binderFree, previous, Bool.and_self]
 
-/-- A well-formed first-order definition is read by the raw matcher even
-when binding metadata is present: neither schema side introduces a binder. -/
+/-- A binder-free definition can carry explicit nullary declarations. -/
 theorem readsRaw_of_defines {equation : Equation} {row : Row}
     (defines : Defines equation row) (formed : row.WellFormed) : readsRaw equation = true := by
   simp only [readsRaw, defines.left, defines.right, Row.left, binderFree,
-    formals_binderFree, formed.schema.binderFree, Bool.and_self, Bool.or_true]
+    formals_binderFree, formed.schema.binderFree, defines.arity, Bool.and_self, Bool.or_true]
 
 /-- A well-formed first-order definition keeps its places: neither side has a binder. -/
 theorem keepsPlace_of_defines {equation : Equation} {row : Row}
     (defines : Defines equation row) (formed : row.WellFormed) : keepsPlace equation = true :=
   keepsPlace_of_binderFree (by simp only [defines.left, Row.left, binderFree, formals_binderFree])
-    (by rw [defines.right]; exact formed.schema.binderFree)
+    (by rw [defines.right]; exact formed.schema.binderFree) defines.arity
 
 /-! ## Binding application on first-order schemas -/
 
@@ -134,7 +134,7 @@ theorem applyBindings_schema_congr {names : List String} {first second : Binding
   | .subst _ _, schema => by cases schema
   | .collection _ _ _, schema => by cases schema
 termination_by pattern => sizeOf pattern
-decreasing_by all_goals sizeOf_pattern_dec
+decreasing_by sizeOf_pattern_dec
 
 /-- Apply a function to every bound value. -/
 def mapValues (function : Pattern → Pattern) (bindings : Bindings) : Bindings :=
@@ -185,7 +185,7 @@ theorem isMatchCorrect_of_schema {names : List String} :
   | .subst _ _, schema => by cases schema
   | .collection _ _ _, schema => by cases schema
 termination_by pattern => sizeOf pattern
-decreasing_by all_goals sizeOf_pattern_dec
+decreasing_by sizeOf_pattern_dec
 
 theorem isMatchCorrect_left (row : Row) : isMatchCorrectAux row.left = true := by
   have all : ∀ names : List String,
@@ -398,7 +398,7 @@ theorem unfoldOne_applyBindings (row : Row) {names : List String} (bindings : Bi
   | .subst _ _, schema, _ => by cases schema
   | .collection _ _ _, schema, _ => by cases schema
 termination_by pattern => sizeOf pattern
-decreasing_by all_goals sizeOf_pattern_dec
+decreasing_by sizeOf_pattern_dec
 
 /-! ## One unfolding pass on instances -/
 
@@ -523,7 +523,7 @@ theorem equationEquiv_instantiate {language : LanguageDef} (names : List String)
   | .subst _ _, schema => by cases schema
   | .collection _ _ _, schema => by cases schema
 termination_by pattern => sizeOf pattern
-decreasing_by all_goals sizeOf_pattern_dec
+decreasing_by sizeOf_pattern_dec
 
 theorem forall₂_middle {relation : Pattern → Pattern → Prop}
     (reflexive : ∀ pattern, relation pattern pattern) {left right : Pattern}

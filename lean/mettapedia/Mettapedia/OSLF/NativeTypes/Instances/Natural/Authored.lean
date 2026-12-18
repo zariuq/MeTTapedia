@@ -123,8 +123,7 @@ theorem check_buchi_iff (base : BasePremiseEvaluator) (phases : Finset (Fin 2))
   rw [accepting_preimage] at authoredMeaning
   exact finiteMeaning.trans (parityMeaning.trans authoredMeaning.symm)
 
-/-- The same verdict checks the native formula on the authored GSLT, not
-just a reachability proposition on the finite observation. -/
+/-- The finite verdict also decides the native formula on the authored GSLT. -/
 theorem check_formula_iff (base : BasePremiseEvaluator) (phases : Finset (Fin 2))
     (budget number : Nat)
     (enough : FiniteMuCalculus.requiredBudget (State := Fin 2)
@@ -132,19 +131,8 @@ theorem check_formula_iff (base : BasePremiseEvaluator) (phases : Finset (Fin 2)
     (Finite.check Counter.table (Formula.buchi .future) (fun _ => phases)
       budget (Counter.phase number)).map Outcome.answer = some (some true) ↔
     satisfies (transitionSystem (gsltSpan (theory base))) (fun _ => accepting phases)
-      (Formula.buchi .future) (NativeNaturalCounter.counter number) := by
-  have finiteMeaning := Finite.check_positive_iff Counter.table (Formula.buchi .future)
-    (Formula.buchi_positive _) (fun _ => phases) budget (Counter.phase number) enough
-  have parityMeaning := satisfies_pullback Counter.observation (Formula.buchi .future)
-    Counter.coverage (Formula.buchi_positive _) (fun _ => (↑phases : Set (Fin 2))) number
-  have authoredMeaning := satisfies_pullback (observation base) (Formula.buchi .future)
-    (Finite.buchi_coverage _ (outgoing_coverage base)) (Formula.buchi_positive _)
-    (fun _ => accepting phases) number
-  have environments : pullEnvironment (observation base).states (fun _ : Fin 1 => accepting phases) =
-      pullEnvironment Counter.observation.states (fun _ : Fin 1 => (↑phases : Set (Fin 2))) :=
-    funext fun _ => accepting_preimage base phases
-  rw [environments] at authoredMeaning
-  exact finiteMeaning.trans (parityMeaning.trans authoredMeaning.symm)
+      (Formula.buchi .future) (NativeNaturalCounter.counter number) :=
+  (check_buchi_iff base phases budget number enough).trans (satisfies_buchi_iff_path _ _ _ _).symm
 
 theorem check_negative_iff (base : BasePremiseEvaluator) (phases : Finset (Fin 2))
     (budget number : Nat)

@@ -29,8 +29,8 @@ theorem rule_at : language.rewrites[20]? = some rule := by simp [rule]
 
 /-- The rule captures every metavariable at the root. -/
 theorem rule_sites_root :
-    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites rule) = some depth → depth = 0 :=
-  sites_root (List.mem_of_getElem? rule_at)
+    ∀ name depth, captureDepth name 0 (ReferenceStep.Inputs.schematic.sites rule) = some depth → depth = 0 :=
+  captures (List.mem_of_getElem? rule_at)
 theorem rule_left : rule.left = .apply "ProjectFact" [.apply "dl-src:fact"
     [.fvar "source",.fvar "gap"]] := by decide +kernel
 theorem rule_right : rule.right = .fvar "result" := by decide +kernel
@@ -53,13 +53,15 @@ theorem result_instantiated (sites atom gap result : Pattern) :
 theorem step (environment : Engine.RelationEnv) (atom gap result : Pattern)
     (projected : Reference.groundAtom? atom = some result) :
     ReferenceStep.Step environment language (call (source atom gap)) result := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨20,rule,rule_at,initial atom gap,?_,extended atom gap result,?_,result_instantiated _ _ _ _⟩
   · rw [match_source]
     exact List.mem_singleton_self _
   · rw [rule_premises,ReferenceStep.premises_cons_iff]
     refine ⟨extended atom gap result,?_,⟨[],.nil _⟩⟩
-    rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
+    rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root]
+    rotate_left
+    · rfl
     refine ⟨result,[("result",result)],?_,by simp [matchPattern],?_⟩
     · rw [child_instantiated,GroundAtoms.reference_exact]
       exact projected
@@ -69,7 +71,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
     (stepped : ReferenceStep.Step environment language (call input) target) :
     Reference.fact? input = some target := by
   obtain ⟨index,candidate,selected,found,bindings,matched,final,holds,output⟩ :=
-    (step_candidates_iff environment "ProjectFact" [input] target).mp stepped
+    (step_candidates_iff environment "ProjectFact" [input] target (by decide +kernel)).mp stepped
   rw [fact_candidates] at candidate
   have same : index = 20 := List.mem_singleton.mp candidate
   subst index
@@ -86,7 +88,9 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   obtain ⟨middle,child,remaining⟩ := holds
   have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
   subst final
-  rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
+  rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root] at child
+  rotate_left
+  · rfl
   obtain ⟨result,extension,childStep,resultMatched,merged⟩ := child
   change ReferenceStep.Step environment language (applyBindingsScoped _ (initial atom gap) 0 childSource) result at childStep
   rw [child_instantiated,GroundAtoms.reference_exact] at childStep

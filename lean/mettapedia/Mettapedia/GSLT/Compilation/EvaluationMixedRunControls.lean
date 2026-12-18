@@ -6,6 +6,17 @@ public import Mettapedia.GSLT.Compilation.EvaluationBindingReaderControls
 public meta import Mettapedia.GSLT.Compilation.EvaluationBindingReaderControls
 public meta import Mettapedia.GSLT.Compilation.EvaluationMixedRuns
 
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.String.Defs
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.TakeDrop
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Slice
+
 /-! # Source-side conditions for complete traversal and contraction
 
 The exchange uses both binder orders. The separate sorted box example

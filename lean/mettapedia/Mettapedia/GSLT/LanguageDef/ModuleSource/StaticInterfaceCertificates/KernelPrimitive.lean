@@ -67,12 +67,14 @@ private theorem program_of_view {name : String} {v : Value} {l : LanguageDef} {s
 theorem primitive_program : ∃ x, elaborateValue primName required = .ok x ∧ x.1 = primLanguage ∧
     x.2.1.relationDeclarations = [] := by
   apply program_of_view
-  rw [CheckedViews.projectedValue _ _ required_arity,prim_represented,prim_inferred]
+  rw [CheckedViews.projectedValue _ _ required_arity,prim_represented,
+    CheckedViews.ordinary (l := primLanguage) (by rfl),prim_inferred]
 
 theorem kernel_program (n : Nat) : ∃ x, elaborateValue kernelName (supplied n) = .ok x ∧
     x.1 = kernelLanguage ∧ x.2.1.relationDeclarations = kernelRelations := by
   apply program_of_view
-  rw [CheckedViews.projectedValue _ _ (supplied_arity n),kernel_represented,kernel_inferred]
+  rw [CheckedViews.projectedValue _ _ (supplied_arity n),kernel_represented,
+    CheckedViews.ordinary (l := kernelLanguage) (by rfl),kernel_inferred]
 
 theorem includes_primitive : DeclarationInclusion primLanguage kernelLanguage := by
   obtain ⟨sorts,terms,rules⟩ := ordered_declarations
@@ -94,7 +96,8 @@ kernel through its positive program inclusion. -/
 theorem admits_kernel (n : Nat) :
     admitArgument .positiveInclusion "LeanExport.AST" "p" expected (supplied n) = .ok () := by
   apply (StaticApplication.admit_iff ..).mpr
-  refine Or.inr ⟨formal.2.2.2,required,?_,checked n⟩
+  refine Or.inr ⟨required,?_,checked n⟩
+  rw [StaticApplication.generic_nullary formal.2.2.2]
   simp [StateT.run',formal_value,Functor.map,Except.map]
 
 theorem nominal_refuses (n : Nat) :
@@ -109,8 +112,8 @@ theorem static_refuses (n : Nat) :
     simp [StateT.run',formal_value,Functor.map,Except.map]
   have structural : ApplicationPolicy.realizes .staticInclusion expected.name required (supplied n) =
       .ok false := rfl
-  simp only [admitArgument,provenance,Bool.false_eq_true,ite_false,formal.2.2.2,List.isEmpty_nil,
-    Bool.and_true,runs,bind,Except.bind,structural]
+  simp only [admitArgument,provenance,Bool.false_eq_true,ite_false,
+    StaticApplication.generic_nullary formal.2.2.2,runs,bind,Except.bind,structural]
   rfl
 
 theorem reference_step {env s t} (step : Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step env primLanguage s t) :

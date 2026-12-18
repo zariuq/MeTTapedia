@@ -331,7 +331,7 @@ theorem ambient_instance_shape {base : BasePremiseEvaluator} {fuel : Nat} {sourc
 /-- **Every law of the bag has a shape.** -/
 theorem ambient_derived_shape {source target : Pattern} (derived : DerivedInstance ambientCoreCalc source target) :
     LawShape ambientRepBlock source target := by
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare coreSignature.algebra_bare with
   | bagPerm _ _ permutation => exact .bagPerm permutation
   | setPerm member typed => exact absurd typed (coreSignature.no_set_rule member)
   | setDedup member typed => exact absurd typed (coreSignature.no_set_rule member)

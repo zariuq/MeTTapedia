@@ -106,7 +106,7 @@ variable {relEnv : RelationEnv} {language : LanguageDef} {signature : List (Stri
 theorem derives_unequal_iff_sharp_apart (rules : ∀ rule ∈ disequalityRules signature, rule ∈ language.rewrites)
     (privacy : Private language signature) (names : (signature.map Prod.fst).Nodup) {first second : Pattern}
     (firstOver : TermOf signature first) (secondOver : TermOf signature second) :
-    Derives relEnv language unequalJudgment [first, second] ↔ sharp.Apart first second :=
+    DerivesFixed relEnv language unequalJudgment [first, second] ↔ sharp.Apart first second :=
   (derives_unequal_iff rules privacy names firstOver secondOver).trans sharp_apart_iff.symm
 
 /-- **The language derives non-membership exactly where every element is apart for the sharp observer.** -/
@@ -114,7 +114,7 @@ theorem derives_nonMember_iff_sharp (rules : ∀ rule ∈ membershipRules signat
     (privacy : MembershipPrivate language signature kind) (names : (signature.map Prod.fst).Nodup)
     (notVector : kind ≠ .vec) {element : Pattern} {elements : List Pattern}
     (elementOver : TermOf signature element) (elementsOver : ∀ value ∈ elements, TermOf signature value) :
-    Derives relEnv language nonMemberJudgment [element, .collection kind elements none] ↔
+    DerivesFixed relEnv language nonMemberJudgment [element, .collection kind elements none] ↔
       ∀ x ∈ elements, sharp.Apart x element := by
   rw [derives_nonMember_iff rules privacy names notVector elementOver elementsOver]
   simp only [sharp_apart_iff]
@@ -176,7 +176,7 @@ theorem index_misses_iff_derives_nonMember (key : Pattern → K) (injective : Fu
     (notVector : kind ≠ .vec) {element : Pattern} {elements : List Pattern}
     (elementOver : TermOf signature element) (elementsOver : ∀ value ∈ elements, TermOf signature value) :
     indexContains key elements element = false ↔
-      Derives relEnv language nonMemberJudgment [element, .collection kind elements none] := by
+      DerivesFixed relEnv language nonMemberJudgment [element, .collection kind elements none] := by
   rw [derives_nonMember_iff rules privacy names notVector elementOver elementsOver, ← Bool.not_eq_true,
     indexContains_iff]
   constructor

@@ -1,0 +1,9 @@
+Module Supplies {
+  Theory Material() {
+    Types { U; }
+    Terms { Fruit . |- "fruit" : U; }
+    Judgments { useful(U); }
+    Inferences { Pick . |- useful("Fruit"); }
+  }
+  theory Material()
+}

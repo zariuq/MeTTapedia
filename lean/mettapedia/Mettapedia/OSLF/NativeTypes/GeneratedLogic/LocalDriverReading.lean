@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.OSLF.MeTTaIL.RootQueries
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DriverBridge
 public import Mettapedia.OSLF.NativeTypes.Instances.Local.Driver
 public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
@@ -9,8 +10,8 @@ public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
 
 The authored local profile turns an admitted language into a runtime driver: its terms are well-sorted patterns, its
 steps are the general typed semantics of the language's compiled plan, and its tests are constructor tests
-(`Instances.Local.Driver`). On a language whose rules fire at the root, are first-order and are aligned with the
-reference relation, this driver is read faithfully in the language's reference structure:
+(`Instances.Local.Driver`). On a language whose rules fire at the root, are first-order, and whose local premise
+calculations agree at canonical inputs, this driver is read faithfully in the language's reference structure:
 
 - **Without equations a step is one firing** (`step_iff_firing`), and its target is well sorted
   (`step_target_typed`), so the well-sorted closed terms are a region the driver's steps do not leave.
@@ -104,16 +105,25 @@ theorem reference_step_any_iff {relEnv : RelationEnv} {language : LanguageDef} (
 
 variable {language : LanguageDef} {provider : GeneralPremise.ProviderSnapshot}
 
-/-- **On an aligned first-order profile, at a well-sorted closed term, the reference structure's steps are the
+/-- Agreement concerns each rule and its supplied operands separately.
+The original display names in the language and in replies are retained. -/
+def AlignedCalls (relEnv : RelationEnv) (language : LanguageDef) : Prop :=
+  ∀ s : Pattern, s.hasCanonicalBinderMetadata → ReferenceStep.LocalReading relEnv language s
+
+/-- **On an aligned first-order profile with compatible calls, at a well-sorted closed term, the reference structure's steps are the
 general typed semantics' steps.** -/
 theorem rootStep_iff_reference (profile : FirstOrderProfile language provider)
     (aligned : ReferenceStep.ReferenceProfile language) (relEnv : RelationEnv) (reads : ReadsProvider relEnv provider)
-    (expected : TypeExpr) {source target : Pattern}
+    (calls : AlignedCalls relEnv language) (expected : TypeExpr) {source target : Pattern}
     (typed : OpenPatternWellSorted (rootPlan language provider).snapshot.language
       (rootPlan language provider).snapshot.free [] expected source) :
     (referenceStructure relEnv language).step source .any target ↔
       (GeneralOccurrenceSemantics.gslt (rootPlan language provider) [] expected).Step source target := by
   rw [reference_step_any_iff profile.equationFree]
+  have same : ReferenceStep.Fixed.Step relEnv language source target ↔
+      ReferenceStep.Step relEnv language source target :=
+    exists_congr fun _ => (calls source typed.2.1).iff
+  rw [← same]
   constructor
   · rintro ⟨-, -, step⟩
     exact (profile.general_step_iff_reference aligned relEnv reads [] expected typed).mpr step
@@ -616,7 +626,8 @@ its well-sorted
 closed terms its steps are the reference steps, and its constructor tests for represented declarations with
 everything accepted are constructor formulas. -/
 def reading (profile : FirstOrderProfile language provider) (aligned : ReferenceStep.ReferenceProfile language)
-    (relEnv : RelationEnv) (reads : ReadsProvider relEnv provider) (generated : Generated)
+    (relEnv : RelationEnv) (reads : ReadsProvider relEnv provider) (calls : AlignedCalls relEnv language)
+    (generated : Generated)
     (samePlan : generated.plan = rootPlan language provider) (expected : TypeExpr)
     (foundation : generated.plan.complete = true) (equationFree : generated.plan.equations = [])
     (generic : checkGeneric generated.plan = true)
@@ -637,7 +648,7 @@ def reading (profile : FirstOrderProfile language provider) (aligned : Reference
       rw [samePlan] at inside'
       exact inside'
     rw [samePlan]
-    exact rootStep_iff_reference profile aligned relEnv reads expected typed
+    exact rootStep_iff_reference profile aligned relEnv reads calls expected typed
   closed := fun _ _ _ step => step_target_typed equationFree step
   rendering := (BoundedMorphism.identity _).toSplit
   renders := rfl
@@ -696,7 +707,8 @@ theorem lookup_accepts {generated : Generated} {expected : TypeExpr} {label : St
 
 /-- **Every test a name looks up is covered by the reading**, when every declaration is first-order. -/
 theorem lookup_covered (profile : FirstOrderProfile language provider) (aligned : ReferenceStep.ReferenceProfile language)
-    (relEnv : RelationEnv) (reads : ReadsProvider relEnv provider) (generated : Generated)
+    (relEnv : RelationEnv) (reads : ReadsProvider relEnv provider) (calls : AlignedCalls relEnv language)
+    (generated : Generated)
     (samePlan : generated.plan = rootPlan language provider) (expected : TypeExpr)
     (foundation : generated.plan.complete = true) (equationFree : generated.plan.equations = [])
     (generic : checkGeneric generated.plan = true)
@@ -704,7 +716,7 @@ theorem lookup_covered (profile : FirstOrderProfile language provider) (aligned 
     (admits : MaskAdmits generated mask) (carriers : CarrierTyping.NoBuiltinCarriers language = true)
     (represented : ∀ index, RepresentedDeclaration (structuralDeclaration generated index)) :
     ∀ name leaf, (driver generated [] expected foundation equationFree generic mask).lookup name = some leaf →
-      (reading profile aligned relEnv reads generated samePlan expected foundation equationFree generic mask
+      (reading profile aligned relEnv reads calls generated samePlan expected foundation equationFree generic mask
         admits carriers).covers leaf :=
   fun _ _ found => ⟨lookup_accepts found, represented _⟩
 

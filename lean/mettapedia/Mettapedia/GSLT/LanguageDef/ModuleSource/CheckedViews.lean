@@ -27,30 +27,73 @@ def inferOutput (language : LanguageDef) : Option (LanguageDef × List LogicRela
 def views (lib : List (String × «Module»)) (m : «Module») (policy : ApplicationPolicy := .nominal) :=
   (elaborateWithLogic lib m policy).toOption.map (fun v => (v.1,v.2.1.relationDeclarations))
 
-theorem projectedValue (name : String) (value : Value) (arity : BinderArity.first? (flattenRaw name value) = none) :
-    (elaborateValue name value).toOption.map (fun v => (v.1,v.2.1.relationDeclarations)) =
-      inferOutput (represent name value) := by
-  unfold elaborateValue inferOutput
-  rw [arity]
-  cases h : inferSorts (represent name value) with
+/-- The public stage reads applications before inferring the sorts
+of their result positions. The source remains available to compare
+each application with the addresses in the final declaration. -/
+def readOutput (language : LanguageDef) : Option (LanguageDef × List LogicRelationDecl) := do
+  let addressed ← (ContextualApplications.language language).toOption
+  let total ← (inferSorts (interpreted language addressed)).toOption
+  let sigs := total.2.1.relationDeclarations
+  let output ← (AppliedDeclarations.install sigs language total.1).toOption
+  return (output,sigs)
+
+private theorem unchanged {l : LanguageDef} {total : LogicExtension.layer.Total}
+    (sorted : inferSorts l = .ok total) :
+    AppliedDeclarations.install total.2.1.relationDeclarations l total.1 =
+      CheckedBindingRead.install total.2.1.relationDeclarations total.1 := by
+  obtain ⟨_,middle,_,eqs,rs,_⟩ := inferSorts_spec sorted
+  obtain ⟨first,laws⟩ := inferEquationSorts_spec eqs
+  obtain ⟨last,rules⟩ := inferRuleSorts_spec rs
+  refine AppliedDeclarations.unchanged ?_ ?_
+  · have same : middle.rewrites = l.rewrites := by rw [first]
+    rw [← same]
+    exact rules.imp (by rintro r _ ⟨_,_,rfl⟩; rfl)
+  · have same : total.1.equations = middle.equations := by rw [last]
+    rw [same]
+    exact laws.imp (by rintro r _ ⟨_,_,rfl⟩; rfl)
+
+theorem ordinary {l : LanguageDef} (unchangedSites : ContextualApplications.language l = .ok l) :
+    readOutput l = inferOutput l := by
+  simp only [readOutput,unchangedSites,Except.toOption,bind,Option.bind,interpreted,↓reduceIte]
+  unfold inferOutput
+  cases h : inferSorts l with
   | error err => rfl
   | ok pair =>
-    rcases pair with ⟨l,program,evidence⟩
-    simp only [bind,Except.bind]
-    split
-    · rename_i reason fixed
-      change none = (CheckedBindingRead.install program.relationDeclarations l).toOption.map (·,program.relationDeclarations)
-      rw [fixed]
-      rfl
-    · rename_i out fixed
-      change some (out,program.relationDeclarations) =
-        (CheckedBindingRead.install program.relationDeclarations l).toOption.map (·,program.relationDeclarations)
-      rw [fixed]
-      rfl
+    simp only [Except.toOption,unchanged h,Option.bind]
+    cases CheckedBindingRead.install pair.2.1.relationDeclarations pair.1 <;> rfl
+
+theorem source_projection (l : LanguageDef) :
+    (readSource l).toOption.map (fun v => (v.1,v.2.1.relationDeclarations)) =
+      readOutput l := by
+  unfold readSource readOutput
+  cases e : ContextualApplications.language l with
+  | error msg => rfl
+  | ok addressed =>
+    have ready : (Except.ok addressed : Except String _).toOption = some addressed := rfl
+    simp only [ready,bind,Option.bind,Except.bind]
+    cases h : inferSorts (interpreted l addressed) with
+    | error err => rfl
+    | ok pair =>
+      rcases pair with ⟨language,program,evidence⟩
+      have sorted : (Except.ok ⟨language,program,evidence⟩ :
+          Except Error LogicExtension.layer.Total).toOption = some ⟨language,program,evidence⟩ := rfl
+      simp only [sorted]
+      split
+      · rename_i reason fixed
+        conv_rhs => rw [fixed]
+        rfl
+      · rename_i out fixed
+        conv_rhs => rw [fixed]
+        rfl
+
+theorem projectedValue (name : String) (value : Value) (arity : BinderArity.first? (flattenRaw name value) = none) :
+    (elaborateValue name value).toOption.map (fun v => (v.1,v.2.1.relationDeclarations)) =
+      readOutput (represent name value) := by
+  simp only [elaborateValue,arity,source_projection]
 
 theorem value_views (name : String) (value : Value) :
     (elaborateValue name value).toOption.map (fun v => (v.1,v.2.1.relationDeclarations)) =
-      (rows name value).toOption.bind inferOutput := by
+      (rows name value).toOption.bind readOutput := by
   unfold rows
   cases h : BinderArity.first? (flattenRaw name value) with
   | none =>
@@ -59,7 +102,7 @@ theorem value_views (name : String) (value : Value) :
   | some fault => simp [elaborateValue,h,Except.toOption]
 
 theorem stages (lib : List (String × «Module»)) (m : «Module») (policy : ApplicationPolicy := .nominal) :
-    views lib m policy = (withEntry lib m rows policy).toOption.bind inferOutput := by
+    views lib m policy = (withEntry lib m rows policy).toOption.bind readOutput := by
   unfold views elaborateWithLogic withEntry
   cases he : m.entry with
   | none => rfl
@@ -81,7 +124,7 @@ theorem projections (lib : List (String × «Module»)) (m : «Module») (policy
 theorem of_rows {lib : List (String × «Module»)} {m : «Module»} {policy : ApplicationPolicy}
     {raw language : LanguageDef} {sigs : List LogicRelationDecl}
     (source : (withEntry lib m rows policy).toOption = some raw)
-    (inferred : inferOutput raw = some (language,sigs)) :
+    (inferred : readOutput raw = some (language,sigs)) :
     (elaborate lib m policy).toOption = some language ∧
     ((elaborateWithLogic lib m policy).map (fun v => v.2.1.relationDeclarations)).toOption = some sigs := by
   have pair : views lib m policy = some (language,sigs) := by

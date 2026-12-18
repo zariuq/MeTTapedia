@@ -41,46 +41,27 @@ theorem source_instantiated (sites source : Pattern) :
 
 /-- The rule captures every metavariable at the root. -/
 theorem rule_sites_root :
-    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites rule) = some depth → depth = 0 :=
-  sites_root (List.mem_of_getElem? rule_at)
-
-theorem source_moved (source : Pattern) :
-    ReferenceStep.applyBindingsMoved? (ReferenceStep.captureSites rule) (initial source) 0 premiseSource =
-      some (.apply "ProjectConstant" [source]) := by
-  rw [ReferenceStep.applyBindingsMoved?_of_keepsCaptures
-    (ReferenceStep.keepsCaptures_of_captureDepth_zero rule_sites_root _), source_instantiated]
+    ReferenceStep.RootCalls.Rooted (ReferenceStep.Inputs.schematic.sites rule) :=
+  captures (List.mem_of_getElem? rule_at)
 
 theorem result_instantiated (sites source value : Pattern) :
     applyBindingsScoped sites (extended source value) 0 rule.right = result value := by
   rw [rule_right]
   simp [result, extended, applyBindingsScoped_apply, applyBindingsScoped_fvar_zero, applyBindings]
 
-theorem rule_byCapture : ReferenceStep.readsByCapture rule = true := by decide +kernel
-
-theorem rule_reduct (source value : Pattern) :
-    ReferenceStep.ruleReduct? rule (extended source value) = some (result value) := by
-  rw [ReferenceStep.ruleReduct?_of_readsByCapture rule_byCapture, result_instantiated]
-
 theorem step (environment : Engine.RelationEnv) {source value : Pattern}
     (projected : Reference.constant? source = some value) :
     ReferenceStep.Step environment language (call source) (result value) := by
-  obtain ⟨child, childValid⟩ := (Constants.reference_exact environment source value).mpr projected
-  have conditional : ReferenceStep.PremiseValid environment language (ReferenceStep.captureSites rule)
-      (initial source) premise
-      (.premiseStep child value [("value",value)] (extended source value)) (extended source value) := by
-    refine ReferenceStep.PremiseValid.step (matched := [("value",value)]) rfl (source_moved source) childValid ?_ ?_
-    · simp [matchPattern]
-    · simp [initial, extended, mergeBindings]
-  have premises : ReferenceStep.PremisesValid environment language (ReferenceStep.captureSites rule)
-      (initial source) rule.premises
-      [.premiseStep child value [("value",value)] (extended source value)] (extended source value) := by
-    rw [rule_premises]
-    exact .cons conditional (.nil _)
-  have matched : initial source ∈ ReferenceStep.matchRule rule (call source) := by
-    rw [ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? rule_at),
-      match_call]
-    exact List.mem_singleton_self _
-  exact ⟨_, ReferenceStep.StepValid.rule rule_at matched premises (rule_reduct source value)⟩
+  apply step_of_applier
+  refine ⟨36,rule,rule_at,initial source,?_,extended source value,?_,result_instantiated ..⟩
+  · simp [match_call]
+  · rw [rule_premises,ReferenceStep.premises_cons_iff]
+    refine ⟨extended source value,?_,⟨[],.nil _⟩⟩
+    rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root]
+    · refine ⟨value,[("value",value)],?_,by simp [matchPattern],?_⟩
+      · rw [source_instantiated];exact (Constants.reference_exact ..).mpr projected
+      · simp [initial,extended,mergeBindings]
+    · rfl
 
 private theorem variable_rule_left :
     (language.rewrites[34]'(by rw [authored_rule_count]; decide)).left =
@@ -93,52 +74,43 @@ private theorem anonymous_rule_left :
 theorem step_readback (environment : Engine.RelationEnv) {source target : Pattern}
     (stepped : ReferenceStep.Step environment language (call source) target) :
     ∃ value, Reference.constant? source = some value ∧ target = result value := by
-  obtain ⟨witness, valid⟩ := stepped
-  cases valid with
-  | @rule _ _ ruleIndex selected start final witnesses found matched premises reduced =>
-    rw [ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? found)] at matched
-    have candidate := candidate_of_match found (by simpa only [call] using matched)
-    rw [term_candidates] at candidate
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at candidate
-    rcases candidate with rfl | rfl | rfl
-    · have atRule : language.rewrites[34]? =
-          some (language.rewrites[34]'(by rw [authored_rule_count]; decide)) := by simp
-      rw [atRule] at found
-      cases Option.some.inj found
-      simp only [variable_rule_left] at matched
-      simp [call, matchPattern, matchArgs] at matched
-    · have atRule : language.rewrites[35]? =
-          some (language.rewrites[35]'(by rw [authored_rule_count]; decide)) := by simp
-      rw [atRule] at found
-      cases Option.some.inj found
-      simp only [anonymous_rule_left] at matched
-      simp [call, matchPattern, matchArgs] at matched
-    · rw [rule_at] at found
-      cases Option.some.inj found
-      simp only [match_call, List.mem_singleton] at matched
-      subst start
-      rw [rule_premises] at premises
-      cases premises with
-      | cons conditional tail =>
-        cases conditional with
-        | base base _ => cases base
-        | @step _ _ extension resultBindings _ childSource childTarget instantiated candidate childWitness
-            endpoints moved child matchedValue merged =>
-          simp only [premise, ReferenceStep.stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
-          obtain ⟨rfl, rfl⟩ := endpoints
-          change ReferenceStep.applyBindingsMoved? _ (initial source) 0 premiseSource = _ at moved
-          rw [source_moved, Option.some.injEq] at moved
-          subst moved
-          have projected : Reference.constant? source = some candidate :=
-            (Constants.reference_exact environment _ _).mp ⟨_, child⟩
-          simp only [matchPattern, List.mem_singleton] at matchedValue
-          subst extension
-          simp [initial, mergeBindings] at merged
-          cases merged
-          cases tail
-          rw [show ReferenceStep.ruleReduct? rule [("value", candidate), ("source", source)] = some (result candidate)
-            from rule_reduct source candidate] at reduced
-          exact ⟨_, projected, (Option.some.inj reduced).symm⟩
+  obtain ⟨ruleIndex,candidate,selected,found,start,matched,final,premises,reduced⟩ :=
+    (step_candidates_iff environment "ProjectTerm" _ target (by decide +kernel)).mp stepped
+  rw [term_candidates] at candidate
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at candidate
+  rcases candidate with rfl | rfl | rfl
+  · have atRule : language.rewrites[34]? =
+        some (language.rewrites[34]'(by rw [authored_rule_count]; decide)) := by simp
+    rw [atRule] at found
+    cases Option.some.inj found
+    simp only [variable_rule_left] at matched
+    simp [matchPattern, matchArgs] at matched
+  · have atRule : language.rewrites[35]? =
+        some (language.rewrites[35]'(by rw [authored_rule_count]; decide)) := by simp
+    rw [atRule] at found
+    cases Option.some.inj found
+    simp only [anonymous_rule_left] at matched
+    simp [matchPattern, matchArgs] at matched
+  · rw [rule_at] at found
+    cases Option.some.inj found
+    change start ∈ matchPattern rule.left (call source) at matched
+    simp only [match_call, List.mem_singleton] at matched
+    subst start
+    rw [rule_premises] at premises
+    rw [ReferenceStep.premises_cons_iff] at premises
+    obtain ⟨b,child,remaining⟩ := premises
+    have same := (ReferenceStep.premises_nil_iff ..).mp remaining
+    subst final
+    rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root] at child
+    · obtain ⟨v,m,step,hit,used⟩ := child
+      rw [source_instantiated] at step
+      simp only [matchPattern,List.mem_singleton] at hit
+      subst m
+      have actual : b = extended source v := by
+        exact (Option.some.inj used).symm
+      subst b
+      exact ⟨v,(Constants.reference_exact ..).mp step,reduced.symm.trans (result_instantiated ..)⟩
+    · rfl
 
 theorem reference_exact (environment : Engine.RelationEnv) (source target : Pattern) :
     ReferenceStep.Step environment language (call source) target ↔

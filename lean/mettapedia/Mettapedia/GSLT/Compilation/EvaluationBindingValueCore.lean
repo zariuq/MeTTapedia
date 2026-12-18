@@ -21,7 +21,7 @@ open LanguageDef.EquationSortInference (rootSorts constructorRule? Occurrence)
 open LanguageDef.SchemaSortInference (inferRuleTypeContext)
 
 def authored (label source target head x k : String) (cod kont : TypeExpr) : AuthoredRule :=
-  ⟨label,context x k cod kont,[],side source head x k,side target head x k⟩
+  ⟨label,context x k cod kont,[],side source head x k,side target head x k,.rewrite⟩
 
 private theorem fixed_side (l : LanguageDef) (op head x k sort kont : String) (keep : op ≠ Pattern.evalHead)
     (user : head ≠ Pattern.evalHead) (control : paramsOf l op = [baseParam "term" sort,baseParam "kont" kont])
@@ -34,16 +34,12 @@ private theorem fixed_side (l : LanguageDef) (op head x k sort kont : String) (k
 
 private theorem resolved (op head x k : String) (outer : op ≠ Pattern.evalHead) (inner : head ≠ Pattern.evalHead) :
     resolve [] (side op head x k) = side op head x k := by
-  simp [resolve,side,bindNames,explicitSubst,applicationOf,outer,inner,Pattern.eraseBinderMetadata,Pattern.eraseBinderMetadataList]
+  simp [resolve,side,bindNames,explicitSubst,applicationOf,outer,inner]
 
 private theorem found_sites (site : RulePatternSite) (op head x k : String) :
     sites site [] [] (side op head x k) =
       [⟨x,site,[0,0,0],[none]⟩,⟨k,site,[1],[]⟩] := by
   simp [sites,siteList,side]
-
-private theorem bound_names (op head x k : String) :
-    LanguageDef.patternBinderNames (side op head x k) = [] := by
-  simp [side,LanguageDef.patternBinderNames]
 
 private theorem core_read {x k : String} (apart : x ≠ k) (l : LanguageDef) (label source target head : String)
     (dom cod kont : TypeExpr) (left : source ≠ Pattern.evalHead) (right : target ≠ Pattern.evalHead) (user : head ≠ Pattern.evalHead)
@@ -58,8 +54,10 @@ private theorem core_read {x k : String} (apart : x ≠ k) (l : LanguageDef) (la
   have reverse := Ne.symm apart
   have neq₁ : (k == x) = false := beq_eq_false_iff_ne.mpr reverse
   have neq₂ : (x == k) = false := beq_eq_false_iff_ne.mpr apart
-  simp [coreAt,authored,L,R,bound_names,found_sites,resolved _ _ _ _ left user,resolved _ _ _ _ right user,coreAt.lowerPremises,body,tail,
-    List.eraseDups,List.eraseDupsBy,List.eraseDupsBy.loop,neq₁,neq₂,arguments,spec,context,
+  simp [coreAt,authored,L,R,found_sites,supportTest,resolved _ _ _ _ left user,resolved _ _ _ _ right user,
+    coreAt.lowerPremises,body,tail,
+    List.eraseDups,List.eraseDupsBy,List.eraseDupsBy.loop,neq₁,neq₂,arguments,excluded,BinderPositions.arguments,BinderPositions.select,
+    BinderPositions.named,BinderPositions.slot,spec,context,
     bind,Except.bind,pure,Except.pure,Option.orElse]
 
 /-- The two actual lookups needed to read the administrative constructor.
@@ -118,8 +116,13 @@ theorem checked_binding {l : LanguageDef} (sigs : List LogicRelationDecl)
     exact ite_eq_left same
   have named : CheckedBindingRead.alreadySpecified r ≠ true := by
     simp [CheckedBindingRead.alreadySpecified,r,row,side,controlRule,Match.binderFree,Match.binderFreeList]
-  have decl : CheckedBindingRead.declaration .rewrite sigs l r = .ok (CaptureBindingSpec.canonicalDeclaration {r with bindings := some d}) := CheckedBindingRead.declaration_iff.mpr
-    (CheckedBindingRead.Reads.named _ named read ok rfl (by rw [canon]; rfl))
+  have decl : CheckedBindingRead.declaration .rewrite sigs l r =
+      .ok (CaptureBindingSpec.canonicalDeclaration {r with bindings := some d}) := by
+    have issued : CheckedBindingRead.valid l r (CaptureBindingSpec.canonicalDeclaration {r with bindings := some d}) := by
+      rw [canon]; rfl
+    rw [←CheckedBindingRead.fromCore_admitted issued named]
+    apply CheckedBindingRead.declaration_iff.mpr
+    exact .named _ named read ok rfl (by rwa [CheckedBindingRead.fromCore_admitted issued named])
   change CheckedBindingRead.rewrite sigs l r = .ok r
   rw [canon] at decl
   unfold CheckedBindingRead.rewrite

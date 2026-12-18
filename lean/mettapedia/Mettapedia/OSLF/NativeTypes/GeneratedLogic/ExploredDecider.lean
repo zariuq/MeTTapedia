@@ -34,7 +34,8 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExploredDecider
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile Algebraic)
+open Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection (checkRuleShape_sound)
 open Mettapedia.Logic.ModalMuCalculus (satisfies satisfies_congr)
 open Mettapedia.OSLF.Framework.DerivedModalities (ReductionSpan)
 open Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula (Traversal transitionSystem pullEnvironment satisfies_pullback)
@@ -42,7 +43,7 @@ open Mettapedia.OSLF.NativeTypes.Executable.Explored (Atoms FutureOnly ForwardCl
   inclusion_sourceLifts covers_of_futureOnly)
 open Mettapedia.OSLF.NativeTypes.Executable.Explored.Compiled (theory verdict Abstraction verdict_proved verdict_refuted)
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (gsltSpan)
-open Mettapedia.OSLF.Framework.GeneralCanonicalAgreement (rootPlan RootProfile)
+open Mettapedia.OSLF.Framework.GeneralCanonicalAgreement (rootPlan RootProfile sides)
 open Mettapedia.OSLF.Framework.HerbrandBridge (Sorted compiled_steps_agree sorted_closed language_sorted_closed)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic.Embeddings (ofMu muConsistent traversal sat_ofMu realizes_transitionSystem)
 open Mettapedia.GSLT.LanguageDef.CertificateGSLT.MuCalculusBoundary (fixedPointsPositive)
@@ -98,6 +99,20 @@ variable {relEnv : RelationEnv} {language : LanguageDef} {type : TypeExpr}
 theorem isState_of_sorted {pattern : Pattern} (sorted : Sorted language type pattern) : IsState pattern :=
   ⟨sorted.2.2.2, sorted.2.2.1⟩
 
+/-- The declarations executed by the plan cover the same two sides
+as the source. Hence the plan's shape check supplies a derivation on
+these very sides, even if it replaced the dependency declaration. -/
+theorem algebraic (root : RootProfile language type) : Algebraic language := by
+  intro r member
+  have found := List.mem_map_of_mem (f := sides) member
+  rw [← root.sides] at found
+  obtain ⟨q,seen,eq⟩ := List.mem_map.mp found
+  obtain ⟨i,index⟩ := List.mem_iff_getElem?.mp seen
+  obtain ⟨a,b,_,_,names⟩ := checkRuleShape_sound (root.row index).2.2.1
+  obtain ⟨l,h⟩ := Prod.mk.inj eq
+  rw [← l,← h]
+  exact ⟨a,b,names⟩
+
 /-- **Between well-sorted states, the compiled root plan's steps are the reference steps.** -/
 theorem plan_steps_agree (root : RootProfile language type) (aligned : ReferenceProfile language) {source target : Pattern}
     (sourceSorted : Sorted language type source) (targetSorted : Sorted language type target) :
@@ -110,21 +125,25 @@ theorem plan_steps_agree (root : RootProfile language type) (aligned : Reference
   rw [compiled_steps_agree root sourceSorted]
   constructor
   · rintro ⟨⟨⟨_, _⟩, member⟩, rfl, rfl⟩
-    exact ⟨⟨_, (step_iff_rootReducts root.equationFree aligned root.unconditional rfl).mpr
+    exact ⟨⟨_, (step_iff_rootReducts root.equationFree aligned root.unconditional rfl
+      (algebraic root) (.inl sourceSorted.2.1)).mpr
       ⟨isState_of_sorted sourceSorted, isState_of_sorted targetSorted, member⟩⟩, rfl, rfl⟩
   · rintro ⟨⟨⟨_, _⟩, step⟩, rfl, rfl⟩
-    exact ⟨⟨_, ((step_iff_rootReducts root.equationFree aligned root.unconditional rfl).mp step).2.2⟩, rfl, rfl⟩
+    exact ⟨⟨_, ((step_iff_rootReducts root.equationFree aligned root.unconditional rfl
+      (algebraic root) (.inl sourceSorted.2.1)).mp step).2.2⟩, rfl, rfl⟩
 
 /-- Reference steps from well-sorted states end at well-sorted states. -/
 theorem reference_sorted_closed (root : RootProfile language type) (aligned : ReferenceProfile language) :
     ForwardClosed (HigherOrder.stepSpan (referenceStructure relEnv language)) (Sorted language type) := by
   rintro ⟨⟨source, target⟩, step⟩ sourceSorted
   exact language_sorted_closed root ⟨(source, target),
-    ((step_iff_rootReducts root.equationFree aligned root.unconditional rfl).mp step).2.2⟩ sourceSorted
+    ((step_iff_rootReducts root.equationFree aligned root.unconditional rfl
+      (algebraic root) (.inl sourceSorted.2.1)).mp step).2.2⟩ sourceSorted
 
-/-- **The runs of a first-order language between object states are its reference steps**, as transition systems. -/
+/-- **The runs of a left-linear algebraic language between object states are its reference steps**, as transition systems. -/
 theorem runs_transitions_agree (free : language.isEquationFree = true) (aligned : ReferenceProfile language)
     (unconditional : Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction.isUnconditionalAligned language = true)
+    (ordinary : Algebraic language) (linear : ∀ r ∈ language.rewrites, r.left.freeFvarNames.Nodup)
     (source : Pattern) (direction : Traversal) (target : Pattern) :
     (transitionSystem (Mettapedia.OSLF.Framework.BackwardSearch.between
         (Mettapedia.OSLF.Framework.HerbrandBridge.languageSpan language)
@@ -133,23 +152,24 @@ theorem runs_transitions_agree (free : language.isEquationFree = true) (aligned 
   cases direction
   · constructor
     · rintro ⟨⟨⟨⟨first, second⟩, member⟩, sourceState, targetState⟩, rfl, rfl⟩
-      exact ⟨⟨(first, second), (step_iff_rootReducts free aligned unconditional rfl).mpr
+      exact ⟨⟨(first, second), (step_iff_rootReducts free aligned unconditional rfl ordinary (.inr linear)).mpr
         ⟨sourceState, targetState, member⟩⟩, rfl, rfl⟩
     · rintro ⟨⟨⟨_, _⟩, step⟩, rfl, rfl⟩
-      obtain ⟨sourceState, targetState, member⟩ := (step_iff_rootReducts free aligned unconditional rfl).mp step
+      obtain ⟨sourceState, targetState, member⟩ := (step_iff_rootReducts free aligned unconditional rfl ordinary (.inr linear)).mp step
       exact ⟨⟨⟨⟨_, _⟩, member⟩, sourceState, targetState⟩, rfl, rfl⟩
   · constructor
     · rintro ⟨⟨⟨⟨first, second⟩, member⟩, sourceState, targetState⟩, rfl, rfl⟩
-      exact ⟨⟨(first, second), (step_iff_rootReducts free aligned unconditional rfl).mpr
+      exact ⟨⟨(first, second), (step_iff_rootReducts free aligned unconditional rfl ordinary (.inr linear)).mpr
         ⟨sourceState, targetState, member⟩⟩, rfl, rfl⟩
     · rintro ⟨⟨⟨_, _⟩, step⟩, rfl, rfl⟩
-      obtain ⟨sourceState, targetState, member⟩ := (step_iff_rootReducts free aligned unconditional rfl).mp step
+      obtain ⟨sourceState, targetState, member⟩ := (step_iff_rootReducts free aligned unconditional rfl ordinary (.inr linear)).mp step
       exact ⟨⟨⟨⟨_, _⟩, member⟩, sourceState, targetState⟩, rfl, rfl⟩
 
-/-- **A μ-calculus formula about the runs of a first-order language holds exactly where its generated formula does**,
+/-- **A μ-calculus formula about the runs of a left-linear algebraic language holds exactly where its generated formula does**,
 with the truth sets of the atoms' formulas as its environment. -/
 theorem satisfies_runs_iff_sat (free : language.isEquationFree = true) (aligned : ReferenceProfile language)
     (unconditional : Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction.isUnconditionalAligned language = true)
+    (ordinary : Algebraic language) (linear : ∀ r ∈ language.rewrites, r.left.freeFvarNames.Nodup)
     {atomCount : ℕ} (formula : Mettapedia.Logic.ModalMuCalculus.Formula Traversal atomCount)
     (consistent : muConsistent (fun _ => true) true formula = true) (atomFormulas : Fin atomCount → Formula 0)
     (term : Pattern) :
@@ -161,7 +181,7 @@ theorem satisfies_runs_iff_sat (free : language.isEquationFree = true) (aligned 
   rw [(referenceStructure relEnv language).sat_close]
   rw [satisfies_congr (lts' := transitionSystem (HigherOrder.stepSpan (referenceStructure relEnv language)))
     (ρ' := fun index => {other | (referenceStructure relEnv language).sat Env.closed (atomFormulas index) other})
-    (runs_transitions_agree free aligned unconditional) (fun _ _ => Iff.rfl) formula term]
+    (runs_transitions_agree free aligned unconditional ordinary linear) (fun _ _ => Iff.rfl) formula term]
   exact (sat_ofMu (realizes_transitionSystem _) formula consistent (fun _ _ => Iff.rfl) term).symm
 
 /-! ## Queries -/

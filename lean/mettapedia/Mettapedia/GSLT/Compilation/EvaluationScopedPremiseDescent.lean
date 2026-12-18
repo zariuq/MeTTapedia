@@ -296,11 +296,11 @@ private theorem premiseBound {environment : Engine.RelationEnv} {language : Lang
     (shape : tree rule.left = true)
     (capture : leftByCapture rule = true) (matched : initial ∈ matchRule rule input)
     (children : ∀ {source witness target}, sourceHeight source < sourceHeight input →
-      StepValid environment language source witness target → witness.depth ≤ sourceHeight source)
+      Fixed.StepValid environment language source witness target → witness.depth ≤ sourceHeight source)
     {remaining : List Premise} (admitted : ∀ p ∈ remaining, atCapture rule p = true)
     {current final : Bindings} {witnesses : List Witness}
     (grows : BindingsExtends initial current)
-    (valid : PremisesValid environment language (captureSites rule) current remaining witnesses final) :
+    (valid : Fixed.PremisesValid environment language (captureSites rule) current remaining witnesses final) :
     ∀ w ∈ witnesses, w.depth < sourceHeight input := by
   induction remaining generalizing current final witnesses with
   | nil => cases valid; simp
@@ -324,7 +324,7 @@ private theorem premiseBound {environment : Engine.RelationEnv} {language : Lang
 
 theorem witness_bound {language : LanguageDef} {environment : Engine.RelationEnv}
     (admitted : Admitted language) {source target : Pattern} {witness : Witness}
-    (valid : StepValid environment language source witness target) : witness.depth ≤ sourceHeight source := by
+    (valid : Fixed.StepValid environment language source witness target) : witness.depth ≤ sourceHeight source := by
   induction bound : sourceHeight source using Nat.strong_induction_on generalizing source target witness with
   | ind height ih =>
     cases valid with
@@ -351,7 +351,7 @@ theorem witness_bound {language : LanguageDef} {environment : Engine.RelationEnv
 theorem roots_exact {language : LanguageDef} {environment : Engine.RelationEnv} (admitted : Admitted language)
     (source target : Pattern) (witness : Witness) :
     (witness,target) ∈ stepsAt environment language (sourceHeight source) source ↔
-      StepValid environment language source witness target :=
+      Fixed.StepValid environment language source witness target :=
   ⟨stepValid_of_mem_stepsAt environment language,
     fun valid => mem_stepsAt_of_stepValid environment language valid (witness_bound admitted valid)⟩
 
@@ -394,7 +394,7 @@ theorem steps_environment {language : LanguageDef} (admitted : Admitted language
 
 theorem step_environment {language : LanguageDef} {environment : Engine.RelationEnv}
     (admitted : Admitted language) (source : Pattern) (witness : Witness) (target : Pattern) :
-    StepValid .empty language source witness target ↔ StepValid environment language source witness target := by
+    Fixed.StepValid .empty language source witness target ↔ Fixed.StepValid environment language source witness target := by
   rw [← roots_exact admitted,← roots_exact admitted,steps_environment admitted .empty environment]
 
 end Mettapedia.GSLT.Compilation.EvaluationScopedPremiseDescent

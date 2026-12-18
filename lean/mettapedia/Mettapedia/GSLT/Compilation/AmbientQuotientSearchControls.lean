@@ -171,7 +171,7 @@ theorem replicated_step :
   refine ⟨namedOpen, ⟨[],by simp,rfl⟩, ?_⟩
   have inDomain : Nu.profile.domain loopClass = true := by decide +kernel
   exact (Labels.sound Nu.profile (fun good => ⟨by simpa using (AmbientNuForms.typed_of_domain good).1.isWellScopedAt,
-    (AmbientNuForms.typed_of_domain good).2⟩) rfl inDomain hit).2
+    (AmbientNuForms.typed_of_domain good).2⟩) rfl Labels.nu_agrees inDomain hit).2
 
 theorem arbitrarily_many_openings (n : Nat) :
     Profile.Path (Reactions.Step (L := Full.ambientNuCalc) (reading := AmbientNuForms.reading)

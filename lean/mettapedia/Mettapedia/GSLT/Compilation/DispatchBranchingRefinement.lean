@@ -18,6 +18,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.LinearCongruence (enabled steps_eq)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
 open DerivedEvaluator (Output)
 open AuthoredDispatchMachine (Derived)
@@ -289,11 +290,12 @@ theorem checked_must (out : Output) (env : RelationEnv) (budget : Budget) (w : P
   have spec := inspect_exact ⟨out,d,env,budget⟩ d.declaration.arms 0 w ok
   exact ⟨spec.allGuest p,spec.allPhysical p⟩
 
-/-- On an equation-free installed target, every returned alternative (and
-only those alternatives) has a physical compiled reach witness. -/
+/-- When the emitted declarations pass the agreement test, the compiled
+reach query finds exactly the returned alternatives. -/
 theorem public_exact (out : Output) (env : RelationEnv) (budget : Budget) (w : Pattern) (d : Derived)
     (port : out.boundary = .dispatch d) {as : List Result} (ok : check out env budget w = some as)
     (free : out.entry.language.eraseBinderMetadata.isEquationFree = true) (provider : out.Provider env)
+    (reading : enabled out.entry.language.eraseBinderMetadata)
     (r : Result) (startTyped : LanguageDef.WellSorted.OpenPatternWellSorted out.entry.language.eraseBinderMetadata
       LanguageDef.WellSorted.FreeTypeContext.empty [] (.base out.code.sort) (checkpoint out d (.scan 0 w)))
     (goalTyped : LanguageDef.WellSorted.OpenPatternWellSorted out.entry.language.eraseBinderMetadata
@@ -303,7 +305,7 @@ theorem public_exact (out : Output) (env : RelationEnv) (budget : Budget) (w : P
     (∀ fuel depth, out.target.reach env [] (checkpoint out d (.scan 0 w)) (publish out d r) fuel depth = .no →
       ¬ Resolves (guest d env) d.declaration.arms w r) := by
   obtain ⟨src,dst⟩ := checked out env budget w d port ok r
-  rw [src,← dst]
+  rw [src,← dst,← steps_eq env reading]
   exact DerivedEvaluator.equationFree_reach_exact out env provider free []
     (fun _ => LanguageDef.SortedRewriting.nil_mem_collectionFreeContexts_empty) ⟨_,startTyped⟩ ⟨_,goalTyped⟩
 

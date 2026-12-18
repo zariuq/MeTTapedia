@@ -25,7 +25,7 @@ protected def sanitizeForRust (s : String) : String :=
   s.replace "⊛" "sem_"
 
 protected def ctorName (raw : String) : String :=
-  Export.sanitizeForRust raw
+  Export.sanitizeForRust (Pattern.displayHead raw)
 
 protected def renderCollType : CollType → String
   | .vec => "Vec"

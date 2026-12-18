@@ -20,167 +20,149 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.Correctness.EquationPatterns
 
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching
+open ReferenceStep (Inputs)
+open ContextualMatching (Choices Site both locate immediate solve align)
 open ScopedPatterns (Template Annotate lowerAt lowerList build useValues)
 
-structure Slot where
-  name : String
-  depth : Nat
-  domains : Option (List TypeExpr)
-  args : Option (List Pattern)
-
-def annotate (r : RewriteRule) (spec : RuleBindingSpec) (site : RulePatternSite) : Annotate Slot :=
-  fun name path depth => ⟨name, depth, dependencies? spec name, arguments? r spec name site path⟩
-
-def Slot.read (op : Slot) (ambient : Nat) (known : Assignment) (t : Pattern) : Option Assignment := do
-  let deps ← op.domains
-  let spine ← op.args
-  let captured ← recoverValue? deps ambient op.depth spine t
-  assign known op.name captured
-
-def Slot.write (op : Slot) (ambient : Nat) (known : Assignment) : Option Pattern := do
+def write (op : Site) (d : Nat) (known : Assignment) : Option Pattern := do
   let value ← lookup known op.name
   let spine ← op.args
-  instantiateValue? value ambient op.depth spine
+  instantiateValue? value d op.depth spine
 
-def instantiate (template : Template Slot) (ambient : Nat) (known : Assignment) : Option Pattern :=
-  build (useValues (fun op : Slot => op.write ambient known)) template
+def instantiate (template : Template Site) (ambient : Nat) (known : Assignment) : Option Pattern :=
+  build (useValues (fun op => write op ambient known)) template
 
 theorem instantiate_exact (r : RewriteRule) (spec : RuleBindingSpec) (ambient : Nat) (known : Assignment) :
-    instantiate (lowerAt (annotate r spec .right) [] 0 r.right) ambient known =
+    instantiate (lowerAt (locate r spec .right) [] 0 r.right) ambient known =
       reduct? r spec ambient known :=
-  ScopedPatterns.build_resolved r spec ambient (annotate r spec .right)
-    (fun op => op.write ambient known) known (fun _ _ _ => rfl) [] 0 r.right
+  ScopedPatterns.build_resolved r spec ambient (locate r spec .right)
+    (fun op => write op ambient known) known (fun _ _ _ => rfl) [] 0 r.right
 
-variable (ambient : Nat)
+/-! A compiled template contains the selectors and the actual
+substitutions. Its interpreter looks at neither source paths nor
+syntax declarations. -/
 
 mutual
-def collect (known : Assignment) : Template Slot → Pattern → List Assignment
-  | .unknown op, t => (op.read ambient known t).toList
-  | .bound i, .bvar j => if i == j then [known] else []
-  | .node c fields, .apply d args => if c == d then sequence known fields args else []
-  | .bind _ body, .lambda _ t => collect known body t
-  | .bindMany n _ body, .multiLambda m _ t => if n == m then collect known body t else []
-  | .openAt body argument, .subst s t =>
-    (collect known body s).flatMap fun found => collect found argument t
+def choices : Template Site → Pattern → Choices
+  | .unknown op, t => [[(op,t)]]
+  | .bound i, .bvar j => if i == j then [[]] else []
+  | .node c fields, .apply d args => if c == d then sequence fields args else []
+  | .bind _ body, .lambda _ t => choices body t
+  | .bindMany n _ body, .multiLambda m _ t => if n == m then choices body t else []
+  | .openAt body argument, .subst s t => both (choices body s) (choices argument t)
   | .carrier kind fields rest, .collection actual values tail =>
     if kind == actual && tail.isNone then
       if kind == .vec then
         match rest with
-        | none => sequence known fields values
-        | some op =>
-          (sequence known fields (values.take fields.length)).filterMap fun found =>
-            op.read ambient found (.collection kind (values.drop fields.length) none)
-      else select kind rest known fields values
+        | none => sequence fields values
+        | some op => both (sequence fields (values.take fields.length))
+            [[(op,.collection kind (values.drop fields.length) none)]]
+      else select kind rest fields values
     else []
   | _, _ => []
 termination_by structural code _ => code
 
-def sequence (known : Assignment) : List (Template Slot) → List Pattern → List Assignment
-  | [], [] => [known]
-  | field :: fields, t :: ts =>
-    (collect known field t).flatMap fun found => sequence found fields ts
+def sequence : List (Template Site) → List Pattern → Choices
+  | [], [] => [[]]
+  | field :: fields, t :: ts => both (choices field t) (sequence fields ts)
   | _, _ => []
 termination_by structural fields _ => fields
 
-def select (kind : CollType) (rest : Option Slot) (known : Assignment) :
-    List (Template Slot) → List Pattern → List Assignment
+def select (kind : CollType) (rest : Option Site) :
+    List (Template Site) → List Pattern → Choices
   | [], values =>
     match rest with
-    | none => if values.isEmpty then [known] else []
-    | some op => (op.read ambient known (.collection kind values none)).toList
+    | none => if values.isEmpty then [[]] else []
+    | some op => [[(op,.collection kind values none)]]
   | field :: fields, values =>
     values.zipIdx.flatMap fun (v, i) =>
-      (collect known field v).flatMap fun found => select kind rest found fields (values.eraseIdx i)
+      both (choices field v) (select kind rest fields (values.eraseIdx i))
 termination_by structural fields _ => fields
 end
 
 section Simulation
 
-variable (r : RewriteRule) (spec : RuleBindingSpec)
-
-theorem read_exact (known : Assignment) (name : String) (path : List Nat) (depth : Nat) (t : Pattern) :
-    (annotate r spec .left name path depth).read ambient known t =
-      captureWith? literalBodyComparison r spec ambient depth .left path known name t := by
-  rw [captureWith?_literal]
-  rfl
+variable (op : Annotate Site)
 
 mutual
-theorem collect_exact (known : Assignment) (path : List Nat) (depth : Nat) : ∀ p t : Pattern,
-    collect ambient known (lowerAt (annotate r spec .left) path depth p) t =
-      matchAtWith literalBodyComparison r spec ambient .left path depth known p t
-  | .fvar name, t => by
-    simp only [lowerAt, collect, matchAtWith, read_exact]
-  | .bvar _, t => by cases t <;> simp only [lowerAt, collect, matchAtWith]
+theorem choices_exact (path : List Nat) (depth : Nat) : ∀ p t : Pattern,
+    choices (lowerAt op path depth p) t = align op path depth p t
+  | .fvar name, _ => rfl
+  | .bvar _, t => by cases t <;> rfl
   | .apply _ fields, t => by
-    cases t <;> simp only [lowerAt, collect, matchAtWith, sequence_exact known path depth 0 fields]
+    cases t <;> simp only [lowerAt,choices,align,sequence_exact path depth 0 fields]
   | .lambda _ body, t => by
-    cases t <;> simp only [lowerAt, collect, matchAtWith, collect_exact known _ _ body]
+    cases t <;> simp only [lowerAt,choices,align,choices_exact _ _ body]
   | .multiLambda _ _ body, t => by
-    cases t <;> simp only [lowerAt, collect, matchAtWith, collect_exact known _ _ body]
+    cases t <;> simp only [lowerAt,choices,align,choices_exact _ _ body]
   | .subst body arg, t => by
-    cases t <;> simp only [lowerAt, collect, matchAtWith, collect_exact known _ _ body, collect_exact _ _ _ arg]
+    cases t <;> simp only [lowerAt,choices,align,choices_exact _ _ body,choices_exact _ _ arg]
   | .collection kind ps rest, t => by
-    cases t <;> simp only [lowerAt, collect, matchAtWith, ScopedPatterns.lowerList_length]
-    rw [matchAtWith.eq_def]
-    dsimp only
+    cases t <;> simp only [lowerAt,choices,align,ScopedPatterns.lowerList_length]
     split
     · split
       · cases rest <;>
-          simp only [Option.map_none, Option.map_some, sequence_exact known path depth 0 ps,
-            read_exact, captureRestWith?]
-      · simpa only [Nat.zero_add] using select_exact known path depth 0 ps rest kind _
+          simp only [Option.map_none, Option.map_some, sequence_exact path depth 0 ps]
+      · simpa only [Nat.zero_add] using select_exact path depth 0 ps rest kind _
     · rfl
 termination_by structural p _ => p
 
-theorem sequence_exact (known : Assignment) (path : List Nat) (depth i : Nat) :
-    ∀ ps ts : List Pattern,
-    sequence ambient known (lowerList (annotate r spec .left) path depth i ps) ts =
-      matchArgsAtWith literalBodyComparison r spec ambient .left path depth known i ps ts
-  | [], ts => by cases ts <;> simp only [lowerList, sequence, matchArgsAtWith]
+theorem sequence_exact (path : List Nat) (depth i : Nat) : ∀ ps ts : List Pattern,
+    sequence (lowerList op path depth i ps) ts = ContextualMatching.ordered op path depth i ps ts
+  | [], ts => by cases ts <;> rfl
   | p :: ps, ts => by
-    cases ts <;> simp only [lowerList, sequence, matchArgsAtWith, collect_exact known _ _ p,
-      sequence_exact _ path depth (i + 1) ps]
+    cases ts <;> simp only [lowerList,sequence,ContextualMatching.ordered,choices_exact _ _ p,
+      sequence_exact path depth (i + 1) ps]
 termination_by structural ps _ => ps
 
-theorem select_exact (known : Assignment) (path : List Nat) (depth i : Nat) :
+theorem select_exact (path : List Nat) (depth i : Nat) :
     ∀ (ps : List Pattern) (rest : Option String) (kind : CollType) (ts : List Pattern),
-    select ambient kind (rest.map fun x => annotate r spec .left x (path ++ [i + ps.length]) depth)
-        known (lowerList (annotate r spec .left) path depth i ps) ts =
-      matchBagAtWith literalBodyComparison r spec ambient .left path depth known i ps rest kind ts
+    select kind (rest.map fun x => op x (path ++ [i + ps.length]) depth)
+        (lowerList op path depth i ps) ts =
+      ContextualMatching.unordered op path depth i ps rest kind ts
   | [], rest, kind, ts => by
-    cases rest <;> simp only [lowerList, select, matchBagAtWith, List.length_nil, Nat.add_zero,
-      Option.map_none, Option.map_some, read_exact, captureRestWith?]
+    cases rest <;> simp [lowerList,select,ContextualMatching.unordered]
   | p :: ps, rest, kind, ts => by
-    simp only [lowerList, select, matchBagAtWith, List.length_cons]
+    simp only [lowerList,select,ContextualMatching.unordered,List.length_cons]
     rw [show i + (ps.length + 1) = i + 1 + ps.length by omega]
-    simp only [collect_exact known _ _ p, select_exact _ path depth (i + 1) ps]
+    simp only [choices_exact _ _ p,select_exact path depth (i + 1) ps]
 termination_by structural ps _ _ _ => ps
 end
 
-theorem captures_exact (t : Pattern) :
-    collect ambient [] (lowerAt (annotate r spec .left) [] 0 r.left) t = matchRuleAt r spec ambient t :=
-  collect_exact ambient r spec [] [] 0 r.left t
-
 end Simulation
 
+def collect (mode : Inputs) (ambient : Nat) (known : Assignment) (p : Template Site) (t : Pattern) :
+    List Assignment :=
+  match mode with
+  | .literal => immediate literalBodyComparison ambient known (choices p t)
+  | .schematic => (choices p t).filterMap (solve (fun _ => ReferenceStep.Frame.agrees) ambient known)
+
+theorem captures_exact (mode : Inputs) (ambient : Nat) (r : RewriteRule) (spec : RuleBindingSpec) (t : Pattern) :
+    collect mode ambient [] (lowerAt (locate r spec .left) [] 0 r.left) t =
+      ReferenceStep.EquationClosure.captures mode r spec ambient t := by
+  cases mode <;> rw [collect,choices_exact]
+  · exact ContextualMatching.immediate_rule ..
+  · rfl
+
+#print axioms choices_exact
 #print axioms captures_exact
 #print axioms instantiate_exact
 
 open Match
-open ScopedPatterns (Use Movement useBindings Writer buildList)
+open ScopedPatterns (Port Capture useBindings Writer buildList)
 
 /-- The ordinary equation orientation has already passed the source's
 capture test. Its instantiation shifts a value by the additional depth. -/
-def shift (sites : Pattern) : Annotate Use :=
+def shift (sites : Pattern) : Annotate Port :=
   fun name _ depth => ⟨name, match captureDepth name 0 sites with
-    | none => .same
+    | none => .direct
     | some d => .raise (depth - d)⟩
 
 theorem shifts (n : Nat) (values : List Pattern) :
-    values.mapM (Movement.raise n).act = some (values.map (Substitution.liftBVars 0 n)) := by
+    values.mapM (Capture.raise n).read = some (values.map (Substitution.liftBVars 0 n)) := by
   induction values with
   | nil => rfl
-  | cons p tail ih => simp [List.mapM_cons, ih, Movement.act]
+  | cons p tail ih => simp [List.mapM_cons, ih, Capture.read]
 
 theorem suffix_shift (sites : Pattern) (bs : Bindings) (path : List Nat) (depth : Nat)
     (kind : CollType) (rest : Option String) :

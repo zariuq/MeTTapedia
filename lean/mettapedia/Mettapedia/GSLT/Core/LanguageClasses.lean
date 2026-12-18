@@ -8,7 +8,8 @@ public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 /-!
 # Classes of languages
 
-A language presents a GSLT: patterns modulo its equations, closed under contexts and equivalence, with
+This file uses the fixed-input, one-pass presentation. Its terms are patterns modulo
+the equations, closed under contexts and equivalence, with
 its reference steps between equivalent representatives (`theoryOf`). Where a language lies among the
 semantic and computability classes is read off what it presents:
 
@@ -18,7 +19,7 @@ semantic and computability classes is read off what it presents:
 * a language whose premises never ask the step has computable successor lists, so decidable steps, when
   its relation environment is computable on codes (`successors_of_noStepPremises`,
   `decidable_of_noStepPremises`);
-* the steps of every language are enumerable when its relation environment is computable on codes
+* fixed-input steps are enumerable when the relation environment is computable on codes
   (`EnumerableSteps.referenceSteps_enumerable`), every recursively enumerable relation on numbers is the
   step relation of a language (`RewritingUniversality.re_iff_steps`), and so some language has steps that
   are not decidable (`undecidable_steps`).
@@ -43,12 +44,12 @@ open Mettapedia.GSLT.EnumerableSteps
 
 /-! ## The theory a language presents -/
 
-/-- **The GSLT a language presents**: patterns modulo its equations, and its reference steps between
+/-- **The GSLT of the fixed-input, one-pass reading**: patterns modulo its equations, and its reference steps between
 equivalent representatives. -/
 def theoryOf (relEnv : RelationEnv) (language : LanguageDef) : GSLT.{0} where
   Term := Pattern
-  equations := Mettapedia.OSLF.MeTTaIL.ReferenceStep.equivalentSetoid relEnv language
-  rewrites := Mettapedia.OSLF.MeTTaIL.ReferenceStep.StepModulo relEnv language
+  equations := Mettapedia.OSLF.MeTTaIL.ReferenceStep.OnePass.equivalentSetoid relEnv language
+  rewrites := Mettapedia.OSLF.MeTTaIL.ReferenceStep.OnePass.StepModulo relEnv language
   rewrites_resp_left := fun {_ _ target} same moved => by
     obtain ⟨redex, contractum, before, step, after⟩ := moved
     exact ⟨target, ⟨redex, contractum, Relation.EqvGen.trans _ _ _ (Relation.EqvGen.symm _ _ same) before, step,
@@ -64,7 +65,7 @@ theorem equationFree {relEnv : RelationEnv} {language : LanguageDef} (free : lan
 
 /-- The steps of a language without equations are its reference steps. -/
 theorem stepModulo_iff_step {relEnv : RelationEnv} {language : LanguageDef} (free : language.isEquationFree = true)
-    {source target : Pattern} : StepModulo relEnv language source target ↔ Step relEnv language source target := by
+    {source target : Pattern} : OnePass.StepModulo relEnv language source target ↔ Fixed.Step relEnv language source target := by
   constructor
   · rintro ⟨redex, contractum, before, step, after⟩
     rw [(equivalent_iff_eq_of_isEquationFree (relEnv := relEnv) free).mp before,
@@ -190,7 +191,7 @@ theorem undecidable_steps : ∃ language : LanguageDef, ¬ DecidableSteps (refer
   beta_reduce
   rw [numbered, numbered]
   refine Iff.trans ?_ (agrees (num (Encodable.encode c)) (num 0)).symm
-  show _ ↔ Step RelationEnv.empty language (num (Encodable.encode c)) (num 0)
+  show _ ↔ Fixed.Step RelationEnv.empty language (num (Encodable.encode c)) (num 0)
   rw [steps]
   constructor
   · intro halts

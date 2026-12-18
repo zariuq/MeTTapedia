@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceCapture
+public import Mettapedia.GSLT.Compilation.EvaluationSelectedReading
 public import Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
 /-! # Complete raw contraction tables for directional source rows
@@ -55,7 +56,8 @@ theorem raw_contractions_iff {l : LanguageDef} {s : Control.AuthoredEvaluation.S
     (base : BaseSlotsFor l s) (located : LocatedRootsFor l)
     (heads : ∀ r ∈ l.rewrites, ∃ h args, r.left = .apply h args)
     {g : GrammarRule} (inLang : g ∈ l.terms)
-    (source : ∀ r ∈ l.rewrites, possibleHead g.label r.left = true → contractionClass r = true) :
+    (source : ∀ r ∈ l.rewrites, possibleHead g.label r.left = true → contractionClass r = true)
+    (aligned : Administration.Selected.check (layout l) l g.category g.label) :
     let n := layout l
     ∃ c, emitFor l s false = .ok c ∧ ∀ (src dst : Engine.RelationEnv) (xs : List Pattern) (k out : Pattern),
       ReferenceStep.Step dst {l with «rewrites» := rawRows c} (.apply (n.reduce g.category) [.apply g.label xs,k]) out ↔
@@ -77,8 +79,8 @@ theorem raw_contractions_iff {l : LanguageDef} {s : Control.AuthoredEvaluation.S
       dsimp only at selected
       rw [selected]
       simp [rows,wrap,n,List.map_map,Function.comp_def]
-  exact ⟨c,em,fun src dst xs k out => Administration.checkedTable_step_iff checked
-    (contraction_law n g.category) dst src xs k out⟩
+  exact ⟨c,em,fun src dst xs k out => Administration.Selected.contracts checked
+    (contraction_law n g.category) aligned dst src xs k out (by simp) (by simp)⟩
 
 #print axioms raw_contractions_iff
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource

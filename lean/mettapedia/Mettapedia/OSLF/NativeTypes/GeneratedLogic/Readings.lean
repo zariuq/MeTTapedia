@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
-public import Mettapedia.OSLF.MeTTaIL.ReferenceStepTabled
+public import Mettapedia.GSLT.Compilation.Correctness.PresentedTables
 
 /-!
 # Readings: a language's rules fired at a chosen presentation
@@ -13,7 +13,7 @@ member copied, so that a matched member stays.
 
 The reading holds at every boundary inside a step as well: a premise steps its child as the reading presents a
 state (the canonical form of the child, then its presentation), a premise target and a relation's answers are
-matched as presented, and a relation is asked about presented arguments (the presented internal boundary policy,
+matched as presented, and a relation sees the caller's actual request (the presented internal boundary policy,
 `InternalBoundaryPolicy.presented`, with `presentedOf present canon`).
 
 - **The structure of a reading** (`readingStructure`): states, with the steps the rules take at the presentation
@@ -43,6 +43,7 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
+open Mettapedia.GSLT.Compilation.Correctness
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern)
 
 variable (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) (present canon : Pattern → Pattern)
@@ -108,16 +109,16 @@ structure ReadingListing where
 /-- **The fuel's listing**: the steps whose derivations fit within the fuel, complete where no derivation is cut
 off, alike on every label. -/
 def fuelListing : ReadingListing relEnv language present canon where
-  steps := presentedStepsAt relEnv language (presentedOf present canon) fuel
-  enough := presentedEnough relEnv language (presentedOf present canon) fuel
+  steps := PresentedCalls.explore (PresentedCalls.code relEnv language) (presentedOf present canon) [] fuel
+  enough := PresentedCalls.enough (PresentedCalls.code relEnv language) (presentedOf present canon) [] fuel
   admitted _ := true
-  sound := stepValid_of_mem_presentedStepsAt
-  complete enoughAt valid := ⟨_, mem_presentedStepsAt_of_enough enoughAt valid, fun _ _ => rfl⟩
+  sound := PresentedCalls.explore_sound _ _ _ _ _ _ _ _
+  complete enoughAt valid := ⟨_, PresentedCalls.explore_complete _ _ _ _ enoughAt valid, fun _ _ => rfl⟩
 
 /-- **A table's listing**: the table's steps once it is certified, complete at the presentations it visits, alike on
 the rule labels. -/
 def tableListing (todo : List Pattern) (table : List Entry) (certified : Bool)
-    (checked : certified = true → TableCertified relEnv language (presentedOf present canon) todo table = true) :
+    (checked : certified = true → PresentedCalls.certified (presentedOf present canon) [] relEnv language todo table = true) :
     ReadingListing relEnv language present canon where
   steps shown := if certified then tableStepper table shown else []
   enough shown := certified && decide (shown ∈ todo)
@@ -126,22 +127,19 @@ def tableListing (todo : List Pattern) (table : List Entry) (certified : Bool)
     intro shown witness target member
     split at member
     · rename_i isCertified
-      exact tableStepper_sound (TableCertified.valid (checked isCertified)) member
+      exact PresentedCalls.checked (checked isCertified) _ _ _ member
     · cases member
   complete := by
     intro shown witness target enoughAt valid
     simp only [Bool.and_eq_true, decide_eq_true_eq] at enoughAt
     obtain ⟨isCertified, visited⟩ := enoughAt
-    obtain ⟨entry, inside, sameRedex, sameRule, sameTarget⟩ := TableCertified.complete (checked isCertified) visited valid
-    refine ⟨entry.2.1, ?_, admits_of_ruleIndex sameRule⟩
-    rw [ite_eq_left isCertified]
-    simp only [tableStepper, List.mem_map, List.mem_filter, beq_iff_eq]
-    exact ⟨entry, ⟨inside, sameRedex⟩, by rw [← sameTarget]⟩
+    obtain ⟨other,seen,idx⟩ := PresentedCalls.covers (Bool.and_eq_true_iff.mp (checked isCertified)).2 visited valid
+    exact ⟨other,by rwa [ite_eq_left isCertified], admits_of_ruleIndex idx⟩
 
 /-- **The listing of a tabulated region**, certified once. -/
 def tabledListing (region : List Pattern × List Entry) : ReadingListing relEnv language present canon :=
   tableListing relEnv language present canon region.1 region.2
-    (TableCertified relEnv language (presentedOf present canon) region.1 region.2) id
+    (PresentedCalls.certified (presentedOf present canon) [] relEnv language region.1 region.2) id
 
 /-! ## Closed regions -/
 
@@ -306,7 +304,7 @@ presentation of the term's canonical form, tabulated within the fuel and certifi
 def decideTabled (formula : Formula 0) (term : Pattern) (rounds : ℕ) : Option Bool :=
   if formula.behaviouralIn (keptLabel false) then
     decideListed (tabledListing relEnv language present canon
-      (regionTabulate relEnv language (presentedOf present canon) fuel [present (canon term)] [])) formula term rounds
+      (PresentedCalls.grow (PresentedCalls.code relEnv language) (presentedOf present canon) [] fuel [present (canon term)] [])) formula term rounds
   else none
 
 variable {relEnv language fuel present canon}

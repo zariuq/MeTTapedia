@@ -34,8 +34,7 @@ substituted, becomes one ordered contextual inference (`elaborate`), and that in
   language definition's core, from `Derives` of the extension's rules; the core is not touched.
 * `specialization_one_to_one`: one transform rule per authored rule, at its position, reading back to the
   rule's elaboration. `specialization_traces`: derivations on both sides have the same call traces.
-* `StrategySection.kept_le`: a strategy, any choice among the calls, answers only what the compiled
-  program answers. `Derives.append_left`, `Derives.append_right`: stages only add derivations.
+* `CallPruning.kept_le`: pruning a set of calls can only remove derivable answers. `Derives.append_left`, `Derives.append_right`: stages only add derivations.
 
 **Exactly what the class leaves out.**
 * Side conditions that are not solvable (`RawPatterns.Solvable`). Two side conditions solving one formal
@@ -396,13 +395,14 @@ theorem validated_specialization (definition : ValidatedCalculusLanguageDef)
           judgment () :=
   calculus_specialization definition (supported_of_validated definition solvable) pattern
 
-/-! ## Strategies are sub-relations
+/-! ## Pruning calls
 
-The compilation fixes no strategy: every rule occurrence, every instance and every choice of premise
-citations is a call. A strategy keeps some of these calls; whatever it keeps, it answers only what the
-compiled program answers. -/
+Every rule occurrence, instance and choice of premise citations is
+available before pruning. This section treats a fixed predicate on
+these calls. A general controller can use a separate state and history.
+Its soundness, termination and coverage are distinct questions. -/
 
-namespace StrategySection
+namespace CallPruning
 
 open Mettapedia.GSLT.Compilation.Hosting.Premises.CallReturn (Program)
 
@@ -410,15 +410,14 @@ variable {S : Mettapedia.OSLF.Binding.Signature} {Head : Type} {arity : Head →
   (G : Presentation arity) {B : Frame S} {Request Value : Type} [DecidableEq Value]
   (label : Request → Value → Judgment arity B)
 
-/-- **The calls a strategy keeps**: a predicate on calls, deciding some choice points. -/
+/-- Retain a selected set of calls with their original premises and sites. -/
 def keptFirings (keep : ∀ {q : Request} {v : Value}, G.Call label q v → Prop) :
     OrderedRuleSystem Request Value G.Site where
   Rule answer := {call : G.Call label answer.1 answer.2 // keep call}
   premises call := call.1.choice.premises
   site call := call.1.site
 
-/-- **A strategy is a sub-relation**: whatever calls it keeps, its transform step answers only what the
-transform step of the compiled program answers. -/
+/-- Every derivable answer after pruning has an unrestricted derivation. -/
 theorem kept_le (keep : ∀ {q : Request} {v : Value}, G.Call label q v → Prop) :
     (keptFirings G label keep).calls.leastModel ≤ (G.firings label).calls.leastModel := by
   apply Program.leastModel_le
@@ -426,7 +425,7 @@ theorem kept_le (keep : ∀ {q : Request} {v : Value}, G.Call label q v → Prop
   rw [← Program.consequence_leastModel]
   exact ⟨call.site, _, ⟨value, call, rfl, rfl⟩, holds⟩
 
-end StrategySection
+end CallPruning
 
 /-! ## Over a core: the extension stage of an extended language -/
 
@@ -493,7 +492,7 @@ theorem Derives.append_left {rules : List RuleSchema} (before : List RuleSchema)
 #print axioms extension_specialization
 #print axioms calculus_specialization
 #print axioms validated_specialization
-#print axioms StrategySection.kept_le
+#print axioms CallPruning.kept_le
 #print axioms derivation_iff_derives
 
 end Mettapedia.GSLT.Compilation.Correctness.Extensions

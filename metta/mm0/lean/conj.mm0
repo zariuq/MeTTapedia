@@ -1,0 +1,12 @@
+import "natlit.mm0";
+
+-- Generic additive propositional conjunction layer for bundling world-fact
+-- hypotheses into a balanced binary tree when a theorem's world-fact count
+-- exceeds stock `mm0-c`'s direct hypothesis capacity (`HYP_STACK_SIZE = 256`).
+-- Elimination-only (`wfst`, `wsnd`); leaves `core.mm0`, `alpha.mm0`,
+-- `proj.mm0`, and `natlit.mm0` untouched.
+
+term wconj : claim > claim > claim;
+
+axiom wfst (P Q: claim): $ wconj P Q $ > $ P $;
+axiom wsnd (P Q: claim): $ wconj P Q $ > $ Q $;

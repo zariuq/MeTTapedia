@@ -793,6 +793,110 @@ renamings of the control are distinct, so they are not compatible even on the em
 Per-solution renaming cannot move one firing to one firing (\lean{pointwise\_not\_congruence}
 \inmod{Step.ObserverPointwise}); a family of firings covers the solutions instead (\lean{counterparts\_cover}).
 
+\subsection{Evidence during a change of interpretation}
+\label{sec:retained-proof-support}
+
+An old derivation can cite several occurrences, including the version
+of an interpretation used to move between spaces. The question here is
+whether this \emph{derivation} survives. A new derivation of the same
+answer need not suffice.
+
+\begin{theorem}[Continuous presence]
+Let $D$ be a list of derivation occurrences whose positive requirements
+$U(d)$ are present initially, and $r$ an admitted finite run. At each
+firing discard the entries using a taken occurrence. The result, in
+the original order and with repeats, is
+\[
+  [d\in D\mid U(d)\cap \textstyle\bigcup_{e\in r}\mathrm{take}(e)
+                     =\varnothing].
+\]
+Its members are precisely the original entries whose requirements are
+present at every cut. In a native run with the initial store logged as
+born and no reuse of births, this is equivalent to presence in the
+last store.
+\end{theorem}
+\begin{proof}
+A present occurrence survives a step iff it is not taken, since made
+occurrences must be fresh for the entry store. Filter composition
+implements union of withdrawals. For the last assertion work backwards:
+a cited name already in the birth record cannot be among the new
+allocations. Without that condition it can disappear and return.
+See \lean{Run.continuous\_iff}, \lean{replay\_spent},
+\lean{replay\_append}, \lean{replay\_iff} in \lean{Step.RetainedEvidence}
+and \lean{NativeRun.old\_witnesses} in \lean{Step.NativeRetention}.
+\end{proof}
+
+Continuous presence does not imply that a mutable interpretation still
+gives the same answer. For scoped part transfers a review can depend on
+the actual assignment from matching below a binder. Give each link of
+the chosen route a finite collection of required tokens. Each token is
+tested by a read-only query on the reached store. Extend the writer by
+first checking the original writer, then testing the union of those
+requirements. The empty route introduces no test. A check which reads
+an address is not a grant to write it.
+
+\begin{theorem}[Reviewed publication]
+For each assignment and successor store, the extended transfer
+publishes iff the original transfer admits that assignment and
+successor and every link is currently usable. The equivalence persists
+when a previously matched body is reused along a checked edit history.
+\end{theorem}
+\begin{proof}
+Induct on the list of tokens to identify success of the extra query
+with inclusion in the current stock. Compose with the original writer
+and project the resulting read trace back to its original prefix.
+Conversely append the reads made by successful tests. Neither operation
+changes the binding substitution. Reuse preserves precisely the
+original capture when its separation test succeeds and performs a
+fresh match otherwise. Two such transfers commute under the ordinary
+guarded square with the \emph{extended} read lists. With a constraint
+request determined by the assignment, the further equivalence with
+logical admission uses a decided solver verdict; an unresolved request
+does not publish. See \lean{attempt\_iff}, \lean{reuse\_iff},
+\lean{interchange} and \lean{guarded\_iff} in
+\lean{Metagraph.ReviewedTransfer}.
+\end{proof}
+
+If several routes are offered at one entry store, a single demand,
+capture and original writer check suffice. Filter the ordered list by
+the extra questions on the returned assignment. The result is exactly
+the list obtained by testing each proposal at that \emph{same} store,
+even when it contains two occurrences of the same route. A client
+asking only for existence may test the minimal footprints. This is
+not permission to execute all of the proposals as a sequence
+(\lean{Reviewed.once\_exact}, \lean{any\_proposal},
+\lean{ReviewCases.repeated\_choice}).
+
+The extra questions may themselves be adaptive. For a finite binary
+decision tree, ignore inconsistent paths and take the inclusion-minimal
+positive reply sets of accepting paths. They compute precisely whether
+\emph{some substock} would pass. An accepting path's positive set
+disjoint from a rejecting path's negative set witnesses a change from
+yes to no as facts are added. If such a pair exists, retain the
+original decision tree. Otherwise testing the minimal sets preserves
+the verdict at every stock.
+This gives a second equivalence for the scoped transfer: the direct
+and compiled reviews admit exactly the same assignment and successor.
+It holds for the saved capture as well. A paused review resumes to the
+fresh verdict when its performed reads, including absences, validate.
+The two plans need not make the same reads. The interchange test uses
+the reads of the plan that ran
+(\lean{PositiveReads.check\_exact}, \lean{Programs.exact\_plan},
+\lean{resumed}, \lean{transfer}, \lean{retained}).
+The executable \lean{ReviewTransferCheck.lean} checks all $202$ binary
+programs of depth at most two on two keys over all four stocks. It
+also distinguishes the three outcomes of the scoped example: a
+publication, a guard refusal and an unresolved request.
+
+The writer tests membership in an explicitly specified stock. A
+positive verdict does not assert that the reports are true, or that
+the holder may duplicate an effectful investigation. A race between
+publication and retirement of a review is not an interchange: only
+publication first leaves a receipt. The two terminal stores in
+\texttt{reviewed-correspondence.tcalc} exhibit this difference with a
+two-argument continuation. This is a separate executable test, not a
+verification of the text reader.
+
 \subsection{Symmetry}
 
 \begin{theorem}[\lean{AnnotatedRuns.no\_equivariant\_selection}, \lean{no\_selection\_from\_pair}, \lean{ChoiceControls.choice\_recorded\_identified} \inmod{Step.ObserverChoices}; \lean{no\_deterministic\_equivariant\_commit}, \lean{commitsWithRecord\_equivariant}, \lean{commitsWithRecord\_breaks\_symmetry} \inmod{Step.RaceCommit}; \lean{Twins.uniform\_commit} \inmod{Step.RaceProbability}]

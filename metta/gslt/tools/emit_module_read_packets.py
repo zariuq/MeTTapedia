@@ -15,7 +15,7 @@ def read_with_grammar(binary, library, grammar, inputs, driver, timeout=None):
         f"""!(bind! &module-fixture-parser (let $read (lbnf:read-file {quote(grammar)})
   (case (lbnf:finish-read $read)
     (((LbnfReadValueV1 $binding $origin $document)
-      (let $syntax (lbnf:lower-document $document "ModuleV1" "ModuleFile" (SyntaxLexicalPolicyV1 bnfc-documented))
+      (let $syntax (gslt:module-syntax $document "ModuleFile")
         (case $syntax (((SyntaxGSLTAdmittedV1 $entry) (langdef:load-syntax-gslt-parser $syntax)) ($other $other)))))
      ($other $other)))))""",
         *(f"!(langdef:parse-authored-file &module-fixture-parser {quote(p.resolve())})" for p in inputs),
@@ -41,14 +41,14 @@ def main():
     args = parser.parse_args()
     tool = Path(__file__).resolve().parent
     checker = tool / "check_module_reader.lean"
-    inputs = [tool / name for name in re.findall(r'^#module_file\s+"([^"]+)"',
+    inputs = [tool / name for name in re.findall(r'^#(?:judgment_)?module_file\s+"([^"]+)"',
                                                   checker.read_text(), re.M)]
     if not inputs or len(set(p.resolve() for p in inputs)) != len(inputs):
         parser.error("missing or repeated .module fixture")
     binary = args.cetta.resolve()
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    rows = read_with_grammar(binary, binary.parent / "lib/lib_lbnf.metta",
+    rows = read_with_grammar(binary, binary.parent / "lib/tcalc_gslt_ident.metta",
                              tool.parent / "module/module_v1.cf", inputs, out / "read_modules.metta")
     packet = re.compile(rb'^\[\(LangDef:AuthoredParseAccepted ModuleV1 "([0-9a-f]{64})" "([0-9a-f]{64})" ')
     grammar_ids = set()

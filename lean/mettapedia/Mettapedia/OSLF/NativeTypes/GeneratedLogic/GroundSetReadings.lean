@@ -159,8 +159,10 @@ theorem ground_fires {index : ℕ} {rule : RewriteRule} {takes gives : List Stri
       [(rest, .collection .hashSet residual none)] ∈ matchRule rule (.collection .hashSet values none) := by
     rw [matchRule_eq_matchPattern ground.leftByCapture, ground.left]
     exact matchPattern_iff_matchRel.mpr (.collection (by decide) bag)
-  have fired := StepValid.rule (relEnv := relEnv) found matched (by rw [ground.noPremises]; exact .nil _)
-    (ruleReduct?_of_readsByCapture ground.byCapture _)
+  have admitted := (Fixed.included ground.leftByCapture _).subset matched
+  have fired := StepValid.rule (relEnv := relEnv) (witnesses := []) found admitted
+    (by rw [ground.noPremises]; exact .nil _)
+    (CapturedResult.collection_emit ground.right ground.noPremises ground.byCapture residual)
   rw [ground.right] at fired
   simpa only [applyBindingsScoped, restSplice_keeps (by simp : List.find? (·.1 == rest)
       [(rest, Pattern.collection .hashSet residual none)] = some (rest, .collection .hashSet residual none)),
@@ -179,9 +181,11 @@ theorem ground_step {witness : Witness} {values : List Pattern} {target : Patter
     obtain ⟨takes, gives, rest, ground⟩ := rules rule (List.mem_of_getElem? found)
     rw [ground.noPremises] at premises
     cases premises
-    rw [ruleReduct?_of_readsByCapture ground.byCapture, Option.some.injEq] at reduced
-    subst reduced
-    rw [matchRule_eq_matchPattern ground.leftByCapture, ground.left] at matched
+    have obtained := CapturedResult.result ground.byCapture (CapturedResult.empty ground.noPremises) reduced
+    subst target
+    rw [MatchedOccurrences.identical (.inr ground.leftByCapture)
+      (.inr (CapturedResult.collection_linear ground.left)),matchRule_eq_matchPattern ground.leftByCapture,
+      ground.left] at matched
     have related := matchPattern_iff_matchRel.mp matched
     cases related with
     | collection _ bag =>

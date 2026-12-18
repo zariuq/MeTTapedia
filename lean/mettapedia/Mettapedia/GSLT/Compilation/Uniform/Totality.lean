@@ -1460,7 +1460,8 @@ theorem compile_total {language : LanguageDef}
 /-! ## Exact on typed terms -/
 
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step ReferenceProfile)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile)
 open Mettapedia.GSLT.LanguageDef.WellSorted (OpenPatternWellSorted CollectionChoiceDeterministic)
 open Mettapedia.GSLT.LanguageDef.SortedRewriting (RowSorted TypesRedexesAt TypesRedexesOn ObjectTerm objectGSLT
   objectEquations relationArgTypes?)

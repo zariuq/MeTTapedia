@@ -410,6 +410,16 @@ theorem levels_aligned : Mettapedia.OSLF.MeTTaIL.ReferenceStep.ReferenceProfile 
   fun rule member => List.all_eq_true.mp (show levels.rewrites.all Mettapedia.OSLF.MeTTaIL.ReferenceStep.ruleAligned =
     true by decide) rule member
 
+theorem levels_algebraic : Mettapedia.OSLF.MeTTaIL.ReferenceStep.Algebraic levels := by
+  intro r mem
+  change r ∈ [_,_] at mem
+  rcases List.mem_cons.mp mem with rfl | m
+  · exact ⟨.constructor _ _ (by simp),.constructor _ _ (by simp),by decide⟩
+  · cases List.mem_singleton.mp m
+    exact ⟨.constructor _ _ (by simp),.constructor _ _ (by simp),by decide⟩
+
+theorem levels_linear : ∀ r ∈ levels.rewrites, r.left.freeFvarNames.Nodup := by decide
+
 /-- A constant, named: the states the reference structure names it. -/
 theorem named_constant {label : String} (state : Pattern) :
     (referenceStructure RelationEnv.empty levels).sat Env.closed (.is (.apply label [])) state ↔ state = .apply label [] := by
@@ -452,7 +462,7 @@ theorem high_then_mid_answer :
 theorem low_never_high_then_mid_asked :
     ¬ satisfies (transitionSystem levelRuns)
       (Mettapedia.OSLF.Framework.FiniteModels.Certificate.goalEnv highMid) highThenMid low := by
-  rw [highMid_env, satisfies_runs_iff_sat levels_free levels_aligned levels_unconditional highThenMid (by decide)]
+  rw [highMid_env, satisfies_runs_iff_sat levels_free levels_aligned levels_unconditional levels_algebraic levels_linear highThenMid (by decide)]
   exact ask_refuted high_then_mid_answer
 
 theorem high_step_answer :
@@ -467,7 +477,7 @@ theorem empty_env : (Mettapedia.Logic.ModalMuCalculus.Env.empty : Mettapedia.Log
 
 /-- **`High` has no step**, asked at the front door. -/
 theorem high_stuck_asked : ¬ satisfies (transitionSystem levelRuns) Mettapedia.Logic.ModalMuCalculus.Env.empty canStep high := by
-  rw [empty_env, satisfies_runs_iff_sat levels_free levels_aligned levels_unconditional canStep (by decide)]
+  rw [empty_env, satisfies_runs_iff_sat levels_free levels_aligned levels_unconditional levels_algebraic levels_linear canStep (by decide)]
   exact ask_refuted high_step_answer
 
 theorem high_no_step_answer :
@@ -477,7 +487,7 @@ theorem high_no_step_answer :
 
 /-- **Every step of `High` leads nowhere**, asked at the front door. -/
 theorem high_no_step_asked : satisfies (transitionSystem levelRuns) Mettapedia.Logic.ModalMuCalculus.Env.empty noStep high := by
-  rw [empty_env, satisfies_runs_iff_sat levels_free levels_aligned levels_unconditional noStep (by decide)]
+  rw [empty_env, satisfies_runs_iff_sat levels_free levels_aligned levels_unconditional levels_algebraic levels_linear noStep (by decide)]
   exact ask_proved high_no_step_answer
 
 /-- The ancestry formula of `High`: the embedding of `μX. high ∨ ⧫X`. -/
@@ -497,7 +507,7 @@ theorem mid_has_no_high_ancestor_asked
     funext _
     ext state
     exact (named_constant state).symm
-  rw [env, satisfies_runs_iff_sat levels_free levels_aligned levels_unconditional highAncestor (by decide)]
+  rw [env, satisfies_runs_iff_sat levels_free levels_aligned levels_unconditional levels_algebraic levels_linear highAncestor (by decide)]
   exact ask_refuted read
 
 end Levels

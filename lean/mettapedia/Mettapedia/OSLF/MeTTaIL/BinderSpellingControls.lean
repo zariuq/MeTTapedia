@@ -15,9 +15,9 @@ write the application as `(eval (eval P Q) V)`. All three reduce to one core rul
 two single binders, and the right side two substitutions. Firing it substitutes both, in the core
 semantics.
 
-A constructor may declare the binder with every name, `^[X, d].p:[Proc -> Data -> Proc]`; its core
-declaration names the first binder and its syntax no longer prints the second, exactly as if it had
-been declared `^X.p`.
+A constructor may declare the binder with every name, `^[X, d].p:[Proc -> Data -> Proc]`; its named
+presentation retains the whole group and its optional concrete syntax. The core uses
+one curried declaration with no change to the checked occurrence arguments.
 
 Negative controls: an application chain whose second argument mentions the first binder's name renames
 the binder rather than capturing; a simultaneous spelling with more names than the type's telescope
@@ -96,14 +96,33 @@ def expected : Pattern × Pattern :=
 #guard coreRule simultaneousLanguage == some expected
 #guard coreRule namedLanguage == some expected
 
-/-- The named declaration's core form is the single-name declaration. -/
-def coreReceive (language : LanguageDef) : Option (List TermParam × List SyntaxItem) :=
-  match language.toCore with
-  | .ok core => (core.language.terms.find? (·.label == "In")).map fun rule => (rule.params, rule.syntaxPattern)
+def namedLeft (language : LanguageDef) : Option Pattern := do
+  let named ← (present language).toOption
+  return (← named.rewrites.head?).left
+
+#guard namedLeft nestedLanguage == some (communication nested nested).left
+#guard namedLeft simultaneousLanguage == namedLeft nestedLanguage
+#guard namedLeft namedLanguage == namedLeft nestedLanguage
+#guard namedLeft bareLanguage == some expected.1
+
+-- Renaming both binders changes the presentation while the entire
+-- reduced language, including the dependency declaration, stays fixed.
+def renamedLanguage : LanguageDef :=
+  let binder := Pattern.lambda (some "Y") (.lambda (some "v") (.fvar "P"))
+  withRule inputSingle (communication binder binder)
+
+#guard (namedLeft renamedLanguage).isSome && namedLeft renamedLanguage != namedLeft nestedLanguage
+#guard renamedLanguage.toCore.toOption.map (·.language) == nestedLanguage.toCore.toOption.map (·.language)
+#guard namedLanguage.toCore.toOption.map (·.language) == nestedLanguage.toCore.toOption.map (·.language)
+
+/-- Both names and the associated syntax remain available for display. -/
+def namedReceive (language : LanguageDef) : Option (List TermParam × List SyntaxItem) :=
+  match present language with
+  | .ok named => (named.terms.find? (·.label == "In")).map fun rule => (rule.params, rule.syntaxPattern)
   | .error _ => none
 
-#guard (coreReceive namedLanguage).map (·.1) == some inputSingle.params
-#guard reprStr ((coreReceive namedLanguage).map (·.2)) == reprStr (some inputSingle.syntaxPattern)
+#guard (namedReceive namedLanguage).map (·.1) == some inputNamed.params
+#guard reprStr ((namedReceive namedLanguage).map (·.2)) == reprStr (some inputNamed.syntaxPattern)
 
 /-- Receive `0` and the datum `D` on `N`, and continue as `0 | N!(0, D)`. -/
 def receiving : Pattern :=
@@ -135,7 +154,7 @@ def coreOf (language : LanguageDef) : LanguageDef :=
 
 -- A simultaneous abstraction applied to one argument is the substitution for its outermost binder.
 #guard resolve [] (apply (.multiLambda 2 ["x", "y"] (.apply "Pair" [.fvar "x", .fvar "y"])) (.fvar "a")) ==
-  .subst (.multiLambda 1 [] (.apply "Pair" [.bvar 1, .bvar 0])) (.fvar "a")
+  .subst (.multiLambda 1 ["y"] (.apply "Pair" [.bvar 1, .bvar 0])) (.fvar "a")
 
 -- Applied to two arguments, it is two substitutions, one per binder.
 #guard resolve [] (apply (apply (.multiLambda 2 ["x", "y"] (.apply "Pair" [.fvar "x", .fvar "y"])) (.fvar "a"))

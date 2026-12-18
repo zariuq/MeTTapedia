@@ -241,10 +241,10 @@ back reverses the cited equality.
     python3 spellings.py
     python3 run.py --controls
 
-Use python3 run.py --chapter all for all 60 teaching sources. The inventory
-counts 503 declarations, including definitions, instances and explicit
-axioms. Anonymous examples and instances have ordinals within their source
-file. The spelling comparison counts the proof expression alone, with one
+Use python3 run.py --chapter all for all 60 chapter sources. The inventory
+indexes 508 declarations across 61 teaching files (503 with an exact replay
+gate), including definitions, instances and explicit axioms. Anonymous examples
+and instances have ordinals within their source file. The spelling comparison counts the proof expression alone, with one
 space between tokens. It also checks that the two spellings return the
 same proof term and type.
 

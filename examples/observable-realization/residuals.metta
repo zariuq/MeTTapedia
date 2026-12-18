@@ -1,0 +1,31 @@
+; Three kinds of binding: syntax read live, an explicit value
+; captured under a lambda, and the same body in a pinned equation set.
+!(import! &self tmetta)
+(= (tag) red)
+(= (Apply (lam (ctx $body (idx 0))) $x) (run (ctx $body $x)))
+!(let* (($world (equations:snapshot &self))
+        ($syntax (hold (tag)))
+        ($initial (tag))
+        ($captured (lam (Pair (idx 0) $initial))))
+   (delay $early (tag)
+     (delay $late (tag)
+       (let* (($once (force $early))
+              ($_ (transform &self (take (= (tag) red)) (= (tag) blue)))
+              ($again (force $early))
+              ($later (force $late))
+              ($live (run $syntax))
+              ($pinned (equations:reduce $world $syntax))
+              ($pair (Apply $captured 1)))
+         (Result $once $again $later $live $pinned $pair)))))
+
+; Yield the current tag and a *description* of the next computation.
+; Descriptions are data. They are not native continuation handles.
+(= (step first) (let $t (tag) (Yield 0 $t second)))
+(= (step second) (let $t (tag) (Yield 1 $t done)))
+(= (step done) Exhausted)
+!(let (Yield $i $before $k) (step first)
+   (let* (($_ (transform &self (take (= (tag) blue)) (= (tag) green)))
+          ($after (step $k))
+          ($restart (step first)))
+      (Advance $i $before $after $restart)))
+!(step done)

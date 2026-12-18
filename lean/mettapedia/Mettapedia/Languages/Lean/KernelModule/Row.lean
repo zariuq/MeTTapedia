@@ -87,7 +87,7 @@ elab "kernel_row% " label:str : term => do
 def readerNames : List Name :=
   [``Read.list, ``Read.nat, ``Read.bool, ``Read.cmp, ``Read.yes, ``Read.unit, ``Read.pos,
     ``Read.num, ``Read.code, ``Read.text, ``Read.level, ``Read.atom, ``Read.expr, ``Read.opt,
-    ``Read.pair, ``Read.triple, ``Read.quad, ``Read.res, ``Read.ld, ``Read.safety, ``Read.pg,
+    ``Read.pair, ``Read.triple, ``Read.res, ``Read.ld, ``Read.safety, ``Read.pg,
     ``Read.quotKind, ``Read.recRule, ``Read.ci, ``Read.env, ``Read.eqn, ``Read.eqns, ``Read.op,
     ``Read.kx, ``Read.task, ``Read.policy, ``Read.structRec, ``Read.fieldKind, ``Read.field,
     ``Read.leanKey, ``Read.ctor, ``Read.container, ``Read.itype, ``Read.inductDecl, ``Read.defn,

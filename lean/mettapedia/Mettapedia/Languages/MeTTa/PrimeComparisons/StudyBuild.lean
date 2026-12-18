@@ -1,5 +1,9 @@
 module
 
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.TransformOptions
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeEquationNeedControls
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeWeightedHistoryControls
+
 public import Mettapedia.Languages.MeTTa.PrimeComparisons.MegalodonSimpleFragment
 public import Mettapedia.Languages.MeTTa.PrimeComparisons.Trinity.GradedIdentity.Joined
 public import Mettapedia.Languages.MeTTa.PrimeComparisons.BootstrapCell.ReplayCalculusCalibration

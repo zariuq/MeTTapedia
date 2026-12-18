@@ -4,6 +4,7 @@ public import Mettapedia.GSLT.LanguageDef.SortedStepCompleteness
 public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
 public import Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
 public import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+public import Mettapedia.OSLF.MeTTaIL.RootQueries
 
 /-!
 # Conformance: closed terms keep their sort, match without junk, and are the only terms admitted
@@ -16,7 +17,9 @@ with canonical binder metadata, and in scope. Conformance at a sort is decided b
 * **Subject reduction.** A sorted step from a closed term of a sort reaches a closed term of that sort
   (`ClosedTermWellSorted.of_sortedStep`). On a validated presentation that types its redexes, the step of the language
   from a closed term is the sorted step at its sort, so it too keeps the sort (`ClosedTermWellSorted.of_step`), and so
-  does the reference step on an aligned presentation (`ClosedTermWellSorted.of_referenceStep`).
+  does the public reference step for rules with local agreement (`ClosedTermWellSorted.of_referenceStep`),
+  in particular direct rules (`ClosedTermWellSorted.of_directStep`), or a scoped proof with supplied
+  inputs and stationary replies (`ClosedTermWellSorted.of_alignedStep`).
 * **Matched closed data is no junk.** Under a typed premise-free row, a reference match of an object term binds every
   variable of the row to a sorted value and every rest of its right side to a closed collection (`sorted_of_matchRule`);
   so the declared reading of a declaration that reads by capture is the scope-correct applier's there, and does not
@@ -92,22 +95,48 @@ theorem ClosedTermWellSorted.of_step {signatures : List LogicRelationDecl} {base
     ClosedTermWellSorted language sort target :=
   .of_sortedStep ((step_iff_sortedStep valid choice evaluator presentation closedContext closed.openWellSorted).mp step)
 
-/-- **On an aligned, validated presentation that types its redexes, the reference step keeps closed terms at their
-sort.** -/
-theorem ClosedTermWellSorted.of_referenceStep {signatures : List LogicRelationDecl}
+section Reference
+
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep
+
+variable {signatures : List LogicRelationDecl}
     {relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv} {language : LanguageDef}
-    (profile : Mettapedia.OSLF.MeTTaIL.ReferenceStep.ReferenceProfile language) (valid : language.validate = [])
+    (profile : ReferenceProfile language) (valid : language.validate = [])
     (choice : CollectionChoiceDeterministic language)
-    (evaluator : SortedEvaluator signatures (Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises relEnv) language
-      FreeTypeContext.empty)
+    (evaluator : SortedEvaluator signatures (Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises relEnv)
+      language FreeTypeContext.empty)
     {contexts : Set (List TypeExpr)} (presentation : TypesRedexes signatures language FreeTypeContext.empty contexts)
     (closedContext : [] ∈ contexts) {sort : LangSort language} {source target : Pattern}
     (closed : ClosedTermWellSorted language sort source)
-    (step : Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step relEnv language source target) :
+
+include profile valid choice evaluator presentation closedContext closed
+
+/-- A scoped proof preserves the sort when the requests have fixed
+inputs and all replies can be read at their receiving occurrences. -/
+theorem ClosedTermWellSorted.of_alignedStep {w : Witness}
+    (aligned : Fixed.Aligned language w) (step : StepValid relEnv language source w target) :
     ClosedTermWellSorted language sort target :=
   .of_step valid choice evaluator presentation closedContext closed
-    ((Mettapedia.OSLF.MeTTaIL.ReferenceStep.contextualStep_iff_step relEnv language profile).mpr step)
+    ((contextualStep_iff_step relEnv language profile).mpr
+      ⟨w,(Fixed.valid_iff relEnv aligned closed.2.2.1).mpr step⟩)
 
+/-- It suffices to compare each rule at this subject. For example
+RootQueries.reading derives the condition from declared columns and
+a provider that echoes supplied arguments. -/
+theorem ClosedTermWellSorted.of_referenceStep (same : LocalReading relEnv language source)
+    (step : Step relEnv language source target) : ClosedTermWellSorted language sort target := by
+  obtain ⟨w,h⟩ := step
+  exact ClosedTermWellSorted.of_step valid choice evaluator presentation closedContext closed
+    ((contextualStep_iff_step relEnv language profile).mpr ⟨w,same.iff.mpr h⟩)
+
+/-- For direct declarations the necessary agreement follows from the
+source syntax and the canonical spelling of the closed input alone. -/
+theorem ClosedTermWellSorted.of_directStep (direct : MatchedOccurrences.Direct language)
+    (step : Step relEnv language source target) : ClosedTermWellSorted language sort target :=
+  ClosedTermWellSorted.of_referenceStep profile valid choice evaluator presentation closedContext closed
+    (LocalReading.direct profile direct _ closed.2.2.1) step
+
+end Reference
 
 end Mettapedia.GSLT.LanguageDef.WellSorted
 

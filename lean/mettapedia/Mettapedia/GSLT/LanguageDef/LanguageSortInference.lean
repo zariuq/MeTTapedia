@@ -114,11 +114,13 @@ def partialReadings (language : LanguageDef) (relationSorts : RelationArgument �
     | .ok found => if consistent schema found then some found else none
     | .error _ => none
 
-/-- **What a schema determines** of the sorts of relation arguments: what every one of its partial readings gives. -/
+/-- Use the evidence common to all partial readings. A transition
+between different sorts may have no homogeneous reading. Its written
+argument types and the roots of its premises still constrain calls. -/
 def consensus (language : LanguageDef) (relationSorts : RelationArgument → Option TypeExpr) (schema : Schema)
     (sorts : List TypeExpr) : List (RelationArgument × TypeExpr) :=
   match partialReadings language relationSorts schema sorts with
-  | [] => []
+  | [] => schema.premises.flatMap (premiseEvidence language relationSorts schema.typeContext)
   | first :: others => (schemaEvidence language relationSorts schema first).filter fun entry =>
       others.all fun found => decide (entry ∈ schemaEvidence language relationSorts schema found)
 
@@ -339,6 +341,23 @@ theorem premiseEvidence_sound {scope : BinderScope} :
             exact agree name (List.mem_cons_of_mem _
               (List.mem_filter.mpr ⟨inside, by simpa using Ne.symm isParameter⟩)) sort found
 
+/-- No common sort for the endpoints is needed to justify a query's
+declared argument types. Every typing of its premises agrees. -/
+theorem consensus_of_premises {schema : Schema} {sorts : List TypeExpr}
+    (empty : partialReadings language relationSorts schema sorts = [])
+    {context : List (String × TypeExpr)} {scope : BinderScope}
+    (keeps : ∀ name ∈ schema.variables, ∀ sort,
+      FreeTypeContext.ofList schema.typeContext name = some sort → FreeTypeContext.ofList context name = some sort)
+    (premisesTyped : ∀ premise ∈ schema.premises, ∃ binders,
+      PremiseTyping language signatures scope context binders premise) :
+    ∀ entry ∈ consensus language relationSorts schema sorts, signatureSorts signatures entry.1 = some entry.2 := by
+  intro entry member
+  rw [consensus,empty] at member
+  obtain ⟨premise,inside,seen⟩ := List.mem_flatMap.mp member
+  obtain ⟨_,typed⟩ := premisesTyped premise inside
+  exact premiseEvidence_sound typed (fun name occurs => keeps name
+    (premiseTypedVariables_subset inside occurs)) entry seen
+
 /-- **A reading that stands at a typing's sorts determines the typing's sorts.** -/
 theorem schemaEvidence_sound {schema : Schema} {context : List (String × TypeExpr)} {found : List Occurrence}
     (keeps : ∀ name ∈ schema.variables, ∀ sort,
@@ -411,6 +430,8 @@ theorem roundEvidence_sound (valid : language.validate = []) (choice : Collectio
   obtain ⟨schema, inQuerying, fromSchema⟩ := List.mem_flatMap.mp member
   obtain ⟨context, type, candidate, keeps, schemaTyped⟩ := typed schema (List.mem_filter.mp inQuerying).1
   exact consensus_sound valid choice keepsRelations keeps candidate schemaTyped entry fromSchema
+
+#print axioms consensus_of_premises
 
 end Evidence
 

@@ -3,7 +3,8 @@ module
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
-public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public import Mettapedia.OSLF.MeTTaIL.LinearCongruence
+public import Mettapedia.GSLT.Compilation.Correctness.ScopedDecisions
 public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
@@ -50,7 +51,8 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
   (DerivedInstance CollectionCarrierRule usesCollection_eq_true_of_collectionTypedAt
     no_algebraRule_of_hasAlgebraDeclarations_eq_false)
-open Formula NativeStructure
+open Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula NativeStructure
+open Mettapedia.GSLT.Compilation.Correctness
 
 /-! ## The languages -/
 
@@ -103,11 +105,11 @@ theorem tiny_equivalent {first second : Pattern} :
 /-- A listed step between states, whose witness the label admits, is a step of the structure. -/
 theorem step_of_listed {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ} {source target : Pattern}
     {label : StepLabel} (sourceState : IsState source) (targetState : IsState target)
-    (listed : ∃ entry ∈ stepsAt relEnv language fuel source, entry.2 = target ∧ label.admits entry.1 = true) :
+    (listed : ∃ entry ∈ ScopedSearch.steps relEnv language fuel source, entry.2 = target ∧ label.admits entry.1 = true) :
     (referenceStructure relEnv language).step source label target := by
   obtain ⟨⟨witness, result⟩, member, rfl, admitted⟩ := listed
   exact ⟨sourceState, targetState, source, result, witness, placed_self admitted _, sourceState,
-    stepValid_of_mem_stepsAt relEnv language member, targetState, Relation.EqvGen.refl _, StepLabel.base_admits admitted⟩
+    ScopedSearch.steps_sound relEnv language member, targetState, Relation.EqvGen.refl _, StepLabel.base_admits admitted⟩
 
 /-- In `tiny`, a step with a label of the term's own is a valid witness between states that the label admits. -/
 theorem tiny_step {source target : Pattern} {label : StepLabel} (own : label.isContext = false) :
@@ -123,14 +125,20 @@ theorem tiny_step {source target : Pattern} {label : StepLabel} (own : label.isC
     exact ⟨sourceState, targetState, source, target, witness, placed_self admitted _, sourceState, valid, targetState,
       Relation.EqvGen.refl _, StepLabel.base_admits admitted⟩
 
+private theorem tiny_fixed {s t : Pattern} {w : Witness} :
+    Fixed.StepValid RelationEnv.empty tiny s w t ↔ StepValid RelationEnv.empty tiny s w t :=
+  LinearCongruence.witness_iff _ (fun r h => List.all_eq_true.mp
+    (by decide +kernel : tiny.rewrites.all ruleAligned = true) r h) (by decide +kernel)
+
 /-- No step starts where no rule matches. -/
 theorem no_stepValid_of_unmatched {source target : Pattern} {witness : Witness}
     (unmatched : ∀ rule ∈ tiny.rewrites, matchPattern rule.left source = []) :
     ¬ StepValid RelationEnv.empty tiny source witness target := by
   intro valid
+  rw [← tiny_fixed] at valid
   cases valid with
   | rule found matched _ =>
-    rw [matchRule_eq_matchPattern_of_mem (by decide +kernel : tiny.rewrites.all leftByCapture = true)
+    rw [Inputs.left_literal, matchRule_eq_matchPattern_of_mem (by decide +kernel : tiny.rewrites.all leftByCapture = true)
       (List.mem_of_getElem? found), unmatched _ (List.mem_of_getElem? found)] at matched
     cases matched
 
@@ -143,11 +151,12 @@ theorem not_fire {source target : Pattern} {initial : Bindings} {witnesses : Lis
     (unmatched : matchPattern fire.left source = []) :
     ¬ StepValid RelationEnv.empty tiny source (.rule 0 initial witnesses) target := by
   intro valid
+  rw [← tiny_fixed] at valid
   cases valid with
   | rule found matched _ =>
     simp only [tiny, List.getElem?_cons_zero, Option.some.injEq] at found
     subst found
-    rw [matchRule_eq_matchPattern (by decide +kernel), unmatched] at matched
+    rw [Inputs.left_literal, matchRule_eq_matchPattern (by decide +kernel), unmatched] at matched
     cases matched
 
 /-- `tiny` has two rules. -/
@@ -160,11 +169,12 @@ theorem not_beyond {source target : Pattern} {index : ℕ} {initial : Bindings} 
 theorem out_no_congruence {target : Pattern} {initial : Bindings} {witnesses : List Witness} :
     ¬ StepValid RelationEnv.empty tiny (out nilTerm) (.rule 1 initial witnesses) target := by
   intro valid
+  rw [← tiny_fixed] at valid
   cases valid with
   | rule found matched _ =>
     simp only [tiny, List.getElem?_cons_succ, List.getElem?_cons_zero, Option.some.injEq] at found
     subst found
-    rw [matchRule_eq_matchPattern (by decide +kernel),
+    rw [Inputs.left_literal, matchRule_eq_matchPattern (by decide +kernel),
       show matchPattern parLeft.left (out nilTerm) = [] by decide +kernel] at matched
     cases matched
 
@@ -173,11 +183,12 @@ theorem parLeft_premise {first second target : Pattern} {initial : Bindings} {wi
     (valid : StepValid RelationEnv.empty tiny (par first second) (.rule 1 initial witnesses) target) :
     ∃ step candidate matched result, witnesses = [.premiseStep step candidate matched result] ∧
       ∃ stepTarget, StepValid RelationEnv.empty tiny first step stepTarget := by
+  rw [← tiny_fixed] at valid
   cases valid with
   | rule found matched premises =>
     simp only [tiny, List.getElem?_cons_succ, List.getElem?_cons_zero, Option.some.injEq] at found
     subst found
-    rw [matchRule_eq_matchPattern (by decide +kernel)] at matched
+    rw [Inputs.left_literal, matchRule_eq_matchPattern (by decide +kernel)] at matched
     have bindings : matchPattern parLeft.left (par first second) = [[("q", second), ("p", first)]] := by
       simp [parLeft, par, matchPattern, Mettapedia.OSLF.MeTTaIL.Match.matchArgs,
         Mettapedia.OSLF.MeTTaIL.Match.mergeBindings]
@@ -193,10 +204,11 @@ theorem parLeft_premise {first second target : Pattern} {initial : Bindings} {wi
       | @step _ _ _ _ _ _ _ instantiated candidate innerStep endpoints moved innerValid _ _ =>
         simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
         obtain ⟨rfl, rfl⟩ := endpoints
-        simp [Mettapedia.OSLF.MeTTaIL.ReferenceStep.applyBindingsMoved?, stepDepth, inPlaceDepth, depth,
+        simp [Inputs.request?, Inputs.enter?, Inputs.send, Inputs.level, Inputs.start,
+          Mettapedia.OSLF.MeTTaIL.ReferenceStep.applyBindingsMoved?, stepDepth, inPlaceDepth, depth,
           Mettapedia.OSLF.MeTTaIL.ReferenceStep.moveBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_zero] at moved
         subst moved
-        exact ⟨innerStep, candidate, _, _, rfl, candidate, innerValid⟩
+        exact ⟨innerStep, candidate, _, _, rfl, candidate, tiny_fixed.mp innerValid⟩
 
 /-! ## Sites -/
 
@@ -252,10 +264,10 @@ def schemaDrop : Pattern := .apply "Drop" [nilTerm, .subst (.bvar 0) nilTerm]
 /-- The raw reference relation steps the schema pattern to `Nil`. -/
 theorem schema_raw_step : Step RelationEnv.empty dropLanguage schemaDrop nilTerm := by
   obtain ⟨⟨witness, result⟩, member, same⟩ :
-      ∃ entry ∈ stepsAt RelationEnv.empty dropLanguage 1 schemaDrop, entry.2 = nilTerm := by decide +kernel
+      ∃ entry ∈ ScopedSearch.steps RelationEnv.empty dropLanguage 1 schemaDrop, entry.2 = nilTerm := by decide +kernel
   simp only at same
   subst same
-  exact ⟨witness, stepValid_of_mem_stepsAt RelationEnv.empty dropLanguage member⟩
+  exact ⟨witness, ScopedSearch.steps_sound RelationEnv.empty dropLanguage member⟩
 
 /-- **A schema pattern is no predecessor** in the language's structure: it is not a state. -/
 theorem schema_not_predecessor :
@@ -435,9 +447,10 @@ theorem label_of_mem_matchPattern {label : String} {arguments : List Pattern} {s
 theorem mayFire_of_step {source target : Pattern} {label : StepLabel} (own : label.isContext = false)
     (step : Tiny.step source label target) : mayFire source = true := by
   obtain ⟨-, -, witness, valid, -⟩ := (tiny_step own).mp step
+  rw [← tiny_fixed] at valid
   cases valid with
   | @rule _ _ index rule _ _ _ found matched _ _ =>
-    rw [matchRule_eq_matchPattern_of_mem (by decide +kernel : tiny.rewrites.all leftByCapture = true)
+    rw [Inputs.left_literal, matchRule_eq_matchPattern_of_mem (by decide +kernel : tiny.rewrites.all leftByCapture = true)
       (List.mem_of_getElem? found)] at matched
     match index, found with
     | 0, found =>
@@ -567,7 +580,7 @@ theorem countA_fill (context : OneHoleContext) {first second : Pattern} (same : 
 
 /-- **The equations of `soup` keep the number of `A`s**: its only laws permute bags. -/
 theorem countA_equivalent {first second : Pattern}
-    (equivalent : Equivalent RelationEnv.empty soupLanguage first second) : countA first = countA second := by
+    (equivalent : OnePass.Equivalent RelationEnv.empty soupLanguage first second) : countA first = countA second := by
   induction equivalent with
   | rel _ _ step =>
     cases step with

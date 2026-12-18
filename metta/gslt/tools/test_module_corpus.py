@@ -35,7 +35,7 @@ def main():
     work.mkdir(parents=True, exist_ok=False)
     binary = args.cetta.resolve()
     library_root = (args.library_root or binary.parent / "lib").resolve()
-    library = library_root / "lib_lbnf.metta"
+    library = library_root / "tcalc_gslt_ident.metta"
     files = sorted((gslt / "module").rglob("*.module"))
     if not files:
         raise RuntimeError("empty module corpus")

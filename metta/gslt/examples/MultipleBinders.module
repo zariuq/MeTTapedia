@@ -1,0 +1,19 @@
+Module MultipleBinders {
+  Theory Expressions() {
+    Types { Key; Expr; }
+    Terms {
+      Nil . |- "nil" : Expr;
+      Pair . first:Key, second:Key |- "pair" first second : Expr;
+      Fixed . ^[x,y].body:[Key -> Key -> Expr] |- "fixed" body : Expr;
+      Many . ^[xs].body:[Key* -> Expr] |- "many" body : Expr;
+      Block . ^[].body:[Key* -> Expr] |- "block" body : Expr;
+    }
+    Rewrites {
+      EmptyBlock . |- "Many"(^[]."Nil") ~> "Nil";
+      Two . |- "Many"(^[u,v]."Pair"(u,v)) ~> "Fixed"(^[a,b]."Pair"(a,b));
+      Three . |- "Block"(^[3]."Pair"(#2,#0)) ~> "Many"(^[a,b,c]."Pair"(a,c));
+      Swap . p:Expr |- "Many"(^[u,v].p) ~> "Block"(^[v,u].p);
+    }
+  }
+  theory Expressions()
+}

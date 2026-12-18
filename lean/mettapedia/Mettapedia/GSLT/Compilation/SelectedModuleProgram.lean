@@ -30,16 +30,24 @@ def compileTheoryAt (library : Library) (m : Module) (path : Path) (args : List 
     (type : TypeExpr) (supply : List String) (policy : ApplicationPolicy := .nominal) :=
   compileAt library (selectEntry m path args) type supply policy
 
+/-- The selected theory supplies both the written source and the actual
+contextual application addresses used for sort inference and binding. -/
 theorem selected_application {library : Library} {m : Module} {path : Path} {args : List Expr}
     {type : TypeExpr} {supply : List String} {policy : ApplicationPolicy} {out : Output type}
     (ok : compileTheoryAt library m path args type supply policy = .ok out) :
-    ∃ name value, ∃ input : Mettapedia.GSLT.LanguageDef.LogicExtension.layer.Total,
+    ∃ name value addressed, ∃ input : Mettapedia.GSLT.LanguageDef.LogicExtension.layer.Total,
       applyTheory library m path args policy = .ok (name,value) ∧
-      LanguageDef.ModuleSource.inferSorts (LanguageDef.ModuleSource.represent name value) = .ok input ∧
-      LanguageDef.ModuleSource.CheckedBindingRead.Installed input.2.1.relationDeclarations input.1 out.entry.language := by
+      LanguageDef.ModuleSource.ContextualApplications.language
+        (LanguageDef.ModuleSource.represent name value) = .ok addressed ∧
+      LanguageDef.ModuleSource.inferSorts
+        (LanguageDef.ModuleSource.interpreted (LanguageDef.ModuleSource.represent name value) addressed) = .ok input ∧
+      LanguageDef.ModuleSource.AppliedDeclarations.Installed input.2.1.relationDeclarations
+        (LanguageDef.ModuleSource.represent name value) input.1 out.entry.language := by
   obtain ⟨reading,_,_⟩ := (compileAt_iff (policy := policy) ..).mp ok
-  obtain ⟨p,as,n,v,t,chosen,applied,_,sorted,installed,_⟩ := binding_evidence reading
+  obtain ⟨p,as,n,v,a,t,chosen,applied,_,app,sorted,installed,_⟩ := binding_evidence reading
   obtain ⟨rfl,rfl⟩ := Prod.mk.inj (Option.some.inj chosen)
-  exact ⟨n,v,t,by simpa only [applyTheory_selectEntry] using applied,sorted,installed⟩
+  exact ⟨n,v,a,t,by simpa only [applyTheory_selectEntry] using applied,app,sorted,installed⟩
+
+#print axioms selected_application
 
 end Mettapedia.GSLT.Compilation.ModuleProgram

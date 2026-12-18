@@ -121,6 +121,10 @@ theorem guardedDeep_nested (relEnv : RelationEnv) : NestedSetLanguageWith relEnv
     rw [show guardedDeep.rewrites = [guardedRule] from rfl, List.mem_singleton] at member
     subst member
     exact ⟨deepLeft_nested guardedDeep, by decide, premisesTransfer_guards (by decide)⟩
+  depths rule member := by
+    rw [show guardedDeep.rewrites = [guardedRule] from rfl, List.mem_singleton] at member
+    subst rule
+    exact Mettapedia.OSLF.MeTTaIL.ReferenceStep.sameDepths (by decide +kernel)
   byCapture := List.all_eq_true.mp (by decide +kernel)
   leftByCapture := List.all_eq_true.mp (by decide +kernel)
 

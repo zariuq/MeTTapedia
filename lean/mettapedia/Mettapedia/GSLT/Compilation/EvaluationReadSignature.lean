@@ -41,7 +41,7 @@ theorem flatten_raw_grammar (key : String) (v : Value) (lex : v.lexical = []) (b
   have noBare : keepDeclaredBare [] src = src := by simp [keepDeclaredBare]
   have binary : binaryCollectionLabels v = [] := by simp [binaryCollectionLabels,bin]
   have proj : presentationGrammar key v = src := by simp [presentationGrammar,lex,src]
-  simp only [flatten,binary,proj,keep,bare,noBare,declareAlgebras_nil]
+  simp only [flatten,presented,binary,proj,keep,bare,noBare,declareAlgebras_nil]
   rfl
 
 private theorem raw_signature (key : String) (v : Value) (lex : v.lexical = []) (bin : v.binaryCollections = [])
@@ -52,7 +52,7 @@ private theorem raw_signature (key : String) (v : Value) (lex : v.lexical = []) 
   have same : (flatten key v).terms = src.terms := by rw [norm]; rfl
   have none : (flatten key v).equations = [] := by rw [norm]; change src.equations.map _ = []; rw [empty]; rfl
   have flatBase : BaseGrammar (flatten key v) := fun g mem => base g (same ▸ mem)
-  unfold represent
+  unfold represent normalizeSyntax
   rw [canonical flatBase]
   exact ⟨same,by change ((((flatten key v).equations.map _).map _).map _).map _ = []; rw [none]; rfl⟩
 
@@ -81,7 +81,7 @@ theorem read_signature {m : Machine} (src : OrdinarySource m.language) {c : Code
   have names := BlockProvenance.uniqueHeaders_of_names (DeclarationKeys.distinct_type_headers l m.admitted.valid)
     (DeclarationKeys.distinct_term_headers l s m.admitted.valid) (DeclarationKeys.distinct_rewrite_headers l s m.admitted.valid)
   have app := BlockProvenance.application ((layout l).stem ++ "Evaluator") "Evaluation" (allTypes l) (allTerms l s) (rows l s false) names
-  obtain ⟨path,args,key,v,input,at_,made,_,infer_,attached,_⟩ := ModuleProgram.binding_evidence read
+  obtain ⟨path,args,key,v,addressed,input,at_,made,_,apps,infer_,attached,_⟩ := ModuleProgram.binding_evidence read
   rw [prog] at at_ made
   change some (["Evaluation"],[]) = some (path,args) at at_
   obtain ⟨rfl,rfl⟩ := Prod.ext_iff.mp (Option.some.inj at_)
@@ -98,10 +98,30 @@ theorem read_signature {m : Machine} (src : OrdinarySource m.language) {c : Code
     exact ⟨congrArg LanguageDef.terms (Except.ok.inj raw),congrArg LanguageDef.equations (Except.ok.inj raw)⟩
   have base : BaseGrammar (flattenRaw key v) := fun g member => emitted_base_params l s src g (madeRaw.1 ▸ member)
   have shape := raw_signature key v lex bin bare base madeRaw.2
-  obtain ⟨terms,none⟩ := inferred shape.2 infer_
+  have interpretedShape :
+      (interpreted (represent key v) addressed).terms = (represent key v).terms ∧
+      (interpreted (represent key v) addressed).equations = [] := by
+    unfold interpreted
+    split
+    · exact ⟨rfl,shape.2⟩
+    have same := ContextualApplications.preserves apps
+    have empty : addressed.equations = [] := by
+      simpa [shape.2] using same.laws.length_eq.symm
+    have basic : BaseGrammar (unwrapLanguage addressed) := by
+      intro g mem
+      change g ∈ addressed.terms at mem
+      rw [same.constructors,shape.1] at mem
+      exact base g mem
+    unfold normalizeSyntax
+    rw [canonical basic]
+    refine ⟨same.constructors,?_⟩
+    change ((((addressed.equations.map _).map _).map _).map _).map _ = []
+    rw [empty]
+    rfl
+  obtain ⟨terms,none⟩ := inferred interpretedShape.2 infer_
   have eql := attached.equations
   rw [none] at eql
-  exact ⟨attached.terms.trans (terms.trans (shape.1.trans madeRaw.1)),by simpa using eql.length_eq.symm⟩
+  exact ⟨attached.terms.trans (terms.trans (interpretedShape.1.trans (shape.1.trans madeRaw.1))),by simpa using eql.length_eq.symm⟩
 
 #print axioms read_signature
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory

@@ -51,8 +51,8 @@ theorem rule_at (kind : Fin 2) : language.rewrites[10 + kind.val]? = some (rule 
 
 /-- The rule captures every metavariable at the root. -/
 theorem rule_sites_root (kind : Fin 2) :
-    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites (rule kind)) = some depth → depth = 0 :=
-  sites_root (List.mem_of_getElem? (rule_at kind))
+    ∀ name depth, captureDepth name 0 (ReferenceStep.Inputs.schematic.sites (rule kind)) = some depth → depth = 0 :=
+  captures (List.mem_of_getElem? (rule_at kind))
 theorem rule_left (kind : Fin 2) : (rule kind).left = lhs kind := by fin_cases kind <;> decide +kernel
 theorem rule_right (kind : Fin 2) : (rule kind).right = rhs := by fin_cases kind <;> decide +kernel
 theorem one_premises : (rule 0).premises = [] := by decide +kernel
@@ -96,7 +96,7 @@ theorem child_instantiated (sites identifier before after rest : Pattern) (attri
 theorem one_step (environment : Engine.RelationEnv) (identifier : Pattern) (attributes tail : List Pattern) :
     ReferenceStep.Step environment language (call (one identifier) attributes tail)
       (program (declaration identifier attributes :: tail)) := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨10,rule 0,rule_at 0,oneBindings identifier attributes tail,?_,oneBindings identifier attributes tail,?_,
     one_instantiated _ _ _ _⟩
   · rw [match_one]
@@ -109,14 +109,16 @@ theorem more_step (environment : Engine.RelationEnv) (identifier before after re
     (child : ReferenceStep.Step environment language (call rest attributes tail) (program result)) :
     ReferenceStep.Step environment language (call (more identifier before after rest) attributes tail)
       (program (declaration identifier attributes :: result)) := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨11,rule 1,rule_at 1,moreBindings identifier before after rest attributes tail,?_,
     extended identifier before after rest attributes tail result,?_,more_instantiated _ _ _ _ _ _ _ _⟩
   · rw [match_more]
     exact List.mem_singleton_self _
   · rw [more_premises,ReferenceStep.premises_cons_iff]
     refine ⟨extended identifier before after rest attributes tail result,?_,⟨[],.nil _⟩⟩
-    rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)]
+    rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ (rule_sites_root _)]
+    rotate_left
+    · rfl
     refine ⟨program result,[("rest",vector result)],?_,?_,?_⟩
     · rw [child_instantiated]
       exact child
@@ -127,7 +129,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
     (stepped : ReferenceStep.Step environment language (call input attributes tail) target) :
     ∃ result, Reference.relationsInto? input attributes tail = some result ∧ target = program result := by
   obtain ⟨index,candidate,selected,found,bindings,matched,final,holds,output⟩ :=
-    (step_candidates_iff environment "ProjectRelationsInto" [input,projectedAttributes attributes,program tail] target).mp stepped
+    (step_candidates_iff environment "ProjectRelationsInto" [input,projectedAttributes attributes,program tail] target (by decide +kernel)).mp stepped
   rw [relations_candidates] at candidate
   simp only [List.mem_cons,List.not_mem_nil,or_false] at candidate
   rcases candidate with rfl | rfl
@@ -166,7 +168,9 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
     obtain ⟨middle,child,remaining⟩ := holds
     have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
     subst final
-    rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)] at child
+    rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ (rule_sites_root _)] at child
+    rotate_left
+    · rfl
     obtain ⟨candidate,extension,childStep,resultMatched,merged⟩ := child
     change ReferenceStep.Step environment language
       (applyBindingsScoped _ (moreBindings identifier before after rest attributes tail) 0 childSource) candidate at childStep

@@ -22,8 +22,8 @@ comparison theorem it owes to its inputs:
   spendLift            Term × V     base step, grade      erasure: preserves
                                      multiplied onto an    always; reflects
                                      accumulator           exactly when total
-  restrict              Term         pruned by a policy    simulation only,
-                                                           strict at refusals
+  restrict              Term         pruned steps          simulation and a
+                                                           normal-form test
   synchronousProduct    A × B        both components       projections erase
                                      step together         to component steps
   interleavingProduct   A × B        exactly one           each component
@@ -211,8 +211,9 @@ structure StepFilter where
   resp_right : ∀ {source target target' : S.Term},
     keep source target → S.Equiv target target' → keep source target'
 
-/-- **Restriction**: same carrier, same equations, pruned steps.  The
-shape of every resolution policy. -/
+/-- Prune steps on a fixed carrier with the same equations. This can
+create new normal forms. Stateful controllers can make their choices on
+a larger space that also records the history. -/
 def restrict (filter : StepFilter S) : GSLT where
   Term := S.Term
   equations := S.equations
@@ -230,8 +231,7 @@ theorem restrict_step_iff {source target : S.Term} :
     (S.restrict filter).Step source target ↔ filter.keep source target :=
   Iff.rfl
 
-/-- Simulation — the only comparison theorem restriction can owe: every
-kept step is a base step. -/
+/-- Every retained step belongs to the underlying theory. -/
 theorem restrict_simulation {source target : S.Term}
     (kept : (S.restrict filter).Step source target) :
     S.Step source target :=
@@ -243,6 +243,43 @@ theorem restrict_strict {source target : S.Term}
     S.Step source target ∧
       ¬ (S.restrict filter).Step source target :=
   ⟨step, refused⟩
+
+/-- A reduction strategy can discard alternatives while preserving
+exactly the normal forms. This property alone entails neither fairness
+nor termination of a chosen sequence of reductions. -/
+def StepFilter.SameNormalForms : Prop :=
+  ∀ x, (S.restrict filter).IsNormalForm x ↔ S.IsNormalForm x
+
+theorem StepFilter.sameNormalForms_iff :
+    filter.SameNormalForms ↔ ∀ x, S.IsRedex x → (S.restrict filter).IsRedex x := by
+  constructor
+  · intro same x next
+    by_contra blocked
+    exact (same x).mp blocked next
+  · intro moves x
+    constructor
+    · exact fun stopped next => stopped (moves x next)
+    · rintro terminal ⟨y,h⟩
+      exact terminal ⟨y,filter.keep_sound h⟩
+
+theorem StepFilter.path {x y : S.Term} (p : (S.restrict filter).MultiStep x y) :
+    S.MultiStep x y := by
+  exact @MultiStep.rec (S.restrict filter) (fun u v _ => S.MultiStep u v)
+    (fun u => @MultiStep.refl S u)
+    (fun {_ _ _} h _ ih => @MultiStep.step S _ _ _ (filter.keep_sound h) ih) x y p
+
+/-- Termination of the selected steps is the extra hypothesis needed
+here. Every terminal state of the resulting run is a base normal form. -/
+theorem StepFilter.SameNormalForms.normalize (same : filter.SameNormalForms)
+    {x : S.Term} (terminates : Acc (fun y x => (S.restrict filter).Step x y) x) :
+    ∃ y, (S.restrict filter).MultiStep x y ∧ S.MultiStep x y ∧ S.IsNormalForm y := by
+  induction terminates with
+  | intro x _ ih =>
+    by_cases active : S.IsRedex x
+    · obtain ⟨y,h⟩ := (filter.sameNormalForms_iff.mp same) x active
+      obtain ⟨z,follows,path,normal⟩ := ih y h
+      exact ⟨z,.step h follows,.step (filter.keep_sound h) path,normal⟩
+    · exact ⟨x,.refl _,.refl _,active⟩
 
 end Restrict
 

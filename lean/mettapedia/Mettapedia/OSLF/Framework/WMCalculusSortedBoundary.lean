@@ -157,7 +157,7 @@ def congruencePatternChecks (ctx : String) (constructors : List String)
   (if [left, right, first, second].all Pattern.isWellScoped then [] else
     [{ context := ctx, message := "rule contains an out-of-scope de Bruijn index" }]) ++
   ((left.freeFvarNames ++ right.freeFvarNames ++ (first.freeFvarNames ++ second.freeFvarNames)).eraseDups.flatMap
-    fun n => if constructors.contains n then
+    fun n => if constructors.contains n && !(typeCtx.map Prod.fst).contains n then
       [{ context := ctx, message := s!"pattern variable `{n}` collides with declared constructor label `{n}` (silent wildcard)" }]
     else []) ++
   ((LanguageDef.patternBinderNames left ++ LanguageDef.patternBinderNames right ++
@@ -165,11 +165,12 @@ def congruencePatternChecks (ctx : String) (constructors : List String)
     fun n => if constructors.contains n then
       [{ context := ctx, message := s!"binder `{n}` shadows declared constructor label `{n}`" }]
     else []) ++
-  (typeCtx.filterMap fun (n, _) => if constructors.contains n then
-    some { context := ctx, message := s!"typeContext declares `{n}` which is also a constructor label" }
+  (typeCtx.filterMap fun (n, _) => if constructors.contains n &&
+      !(left.freeFvarNames ++ right.freeFvarNames ++ (first.freeFvarNames ++ second.freeFvarNames)).eraseDups.contains n then
+    some { context := ctx, message := s!"unused variable `{n}` shadows a constructor label" }
     else none) ++
   ((right.freeFvarNames).eraseDups.flatMap fun n =>
-    if (left.freeFvarNames ++ second.freeFvarNames).contains n || constructors.contains n then []
+    if (left.freeFvarNames ++ second.freeFvarNames).contains n then []
     else [{ context := ctx, message := s!"right-hand side variable `{n}` is bound neither on the left nor by a premise" }])
 
 /-- Replace only the validator's well-founded traversals, before supplying

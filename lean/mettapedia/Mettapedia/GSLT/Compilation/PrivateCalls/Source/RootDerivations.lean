@@ -38,8 +38,7 @@ theorem eval_answer_at_least_trace {code : Table} {t : Pattern} {answer trace}
   rw [← answersAt_eq_runAt]
   exact Enumeration.evaluated_mem_answersAt evaluated bound
 
-/-- Every returned receipt is a source derivation, and every source
-derivation can be returned by a finite walk of its emitted call program. -/
+/-- Finite return traces agree exactly with the emitted root table. -/
 theorem closed_root_walk_iff {l : LanguageDef} (source : ClosedPremises.Program l) (t : Pattern)
     (answer : Answer) :
     (∃ trace, Walk (program (table l)) ⟨.call t,[]⟩ trace ⟨.returned answer,[]⟩) ↔
@@ -59,11 +58,22 @@ theorem closed_root_walk_iff {l : LanguageDef} (source : ClosedPremises.Program 
     obtain ⟨trace,eval⟩ := evaluation_of_mem_at (table l) (sourceHeight t) t answer found
     exact ⟨trace,(walk_iff _).mpr eval⟩
 
-theorem source_occurrence_iff_walk {l : LanguageDef} (source : ClosedPremises.Program l) (t out : Pattern)
+theorem scan_iff_walk {l : LanguageDef} (source : ClosedPremises.Program l) (t out : Pattern)
     (proof : Witness) (env : Engine.RelationEnv) :
     (∃ trace, Walk (program (table l)) ⟨.call t,[]⟩ trace ⟨.returned (proof,out),[]⟩) ↔
-      StepValid env l t proof out :=
+      Fixed.StepValid env l t proof out :=
   (closed_root_walk_iff source t (proof,out)).trans
     (EvaluationPremiseMachine.run_iff l env source.admitted t out proof)
+
+/-- Constructor subjects have canonical metadata. The very same
+ordered occurrence is valid at the scoped source reading. -/
+theorem source_occurrence_iff_walk {l : LanguageDef} (source : ClosedPremises.Program l) (t out : Pattern)
+    (proof : Witness) (env : Engine.RelationEnv) (clean : t.hasCanonicalBinderMetadata) :
+    (∃ trace, Walk (program (table l)) ⟨.call t,[]⟩ trace ⟨.returned (proof,out),[]⟩) ↔
+      StepValid env l t proof out :=
+  (scan_iff_walk source t out proof env).trans
+    ⟨fun h => (source.transport .schematic clean h).2,fun h => (source.transport .literal clean h).2⟩
+
+#print axioms source_occurrence_iff_walk
 
 end Mettapedia.GSLT.Compilation.PrivateCalls.Source.RootCalls

@@ -67,7 +67,7 @@ protected theorem parameter_names {p : TermParam} {ty : TypeExpr} (got : paramet
     | _ => contradiction
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (parameter_names)
 
-private theorem position_sorts {l : LanguageDef} (s : Spec) {x : Pattern} (ordinary : FirstOrder x)
+private theorem position_sorts {l : LanguageDef} (valid : l.validate = []) (s : Spec) {x : Pattern} (ordinary : FirstOrder x)
     (Γ : List TypeExpr) : ∀ t : TypeExpr, t.baseNames ⊆ (rowPresentation l s).typeNames →
       ∀ o ∈ occurrences (rowPresentation l s) Γ t x, o.sort.baseNames ⊆ (rowPresentation l s).typeNames := by
   let sig := rowPresentation l s
@@ -82,7 +82,7 @@ private theorem position_sorts {l : LanguageDef} (s : Spec) {x : Pattern} (ordin
       have inside := List.mem_of_find?_eq_some (show sig.terms.find? _ = some g from select)
       suffices ∀ ps, (∀ p ∈ ps, ∀ {ty}, parameterType? p = some ty → ty.baseNames ⊆ sig.typeNames) →
           ∀ o ∈ argumentOccurrences sig Γ xs ps, o.sort.baseNames ⊆ sig.typeNames from
-        this g.params (fun p hp _ pt name bound => parameter_declared inside hp (parameter_names pt bound)) o mem
+        this g.params (fun p hp _ pt name bound => parameter_declared valid inside hp (parameter_names pt bound)) o mem
       clear children mem
       induction xs with
       | nil => intro ps; cases ps <;> simp [argumentOccurrences]
@@ -119,7 +119,7 @@ private theorem original_types {l : LanguageDef} {s : Spec} {g : GrammarRule} (s
   obtain rfl := List.mem_singleton.mp listed
   exact continuation_sort_declared s (LanguageDef.termCategory_mem_of_validate_eq_nil l valid g source)
 
-private theorem at_positions {l : LanguageDef} (s : Spec) {ty : TypeExpr} (decl : ty.baseNames ⊆ (rowPresentation l s).typeNames)
+private theorem at_positions {l : LanguageDef} (valid : l.validate = []) (s : Spec) {ty : TypeExpr} (decl : ty.baseNames ⊆ (rowPresentation l s).typeNames)
     {r : RewriteRule} (a : FirstOrder r.left) (b : FirstOrder r.right)
     (original : ∀ e ∈ r.typeContext, e.2.baseNames ⊆ (rowPresentation l s).typeNames) :
     ∀ e ∈ positionContext (rowPresentation l s) ty r, e.2.baseNames ⊆ (rowPresentation l s).typeNames := by
@@ -132,8 +132,8 @@ private theorem at_positions {l : LanguageDef} (s : Spec) {ty : TypeExpr} (decl 
     · contradiction
     · obtain ⟨o,seen,rfl⟩ := Option.map_eq_some_iff.mp lookup
       rcases List.mem_append.mp (List.mem_of_find?_eq_some seen) with left | right
-      · exact position_sorts s a [] ty decl o left
-      · exact position_sorts s b [] ty decl o right
+      · exact position_sorts valid s a [] ty decl o left
+      · exact position_sorts valid s b [] ty decl o right
 
 protected theorem valid_ordered_row {sig : LanguageDef} {ty : TypeExpr} {r : RewriteRule}
     (unique : (sig.terms.map GrammarRule.label).Nodup) (w : RowWitness sig ty r) (quiet : r.premises = [])
@@ -153,9 +153,9 @@ protected theorem valid_ordered_row {sig : LanguageDef} {ty : TypeExpr} {r : Rew
   · simpa [quiet,Pattern.isWellScoped] using (And.intro one.isWellScopedAt two.isWellScopedAt)
   · intro x mem
     simp [LanguageDef.patternFvarNames,quiet] at mem
-    exact clean x (mem.elim id (fun used => w.uses used))
+    exact fun _ => clean x (mem.elim id (fun used => w.uses used))
   · simp [quiet,no_binders a,no_binders b]
-  · exact fun e mem => clean _ (bound e mem)
+  · exact fun e mem _ => clean _ (bound e mem)
   · intro x mem
     simp [LanguageDef.patternFvarNames,quiet] at mem ⊢
     exact w.uses mem
@@ -178,9 +178,11 @@ theorem ordinary_control_valid {m : Machine} {c : Code} (em : emit m = .ok c) {g
     have contained : constructorLabels sig ⊆ (constructors c).map GrammarRule.label := by rw [actual_constructors em]; exact fun _ h => h
     have fixed := InsertionHygiene.control_left_resolves (show emitFor m.language m.spec false = .ok c from em)
       source (constructorLabels sig) contained r mem
-    exact fixed ▸ resolved_variables (constructorLabels sig) a
+    have fresh := resolved_variables (constructorLabels sig) [] a
+    rw [fixed] at fresh
+    exact fun x seen => fresh x seen (by simp)
   apply valid_ordered_row (DeclarationKeys.distinct_term_headers _ _ m.admitted.valid) witness quiet a b hygiene
-    (at_positions m.spec stated a b (original_types source m.admitted.valid mem))
+    (at_positions m.admitted.valid m.spec stated a b (original_types source m.admitted.valid mem))
   intro e inside
   apply (position_bound sig ty quiet witness.names witness.declared witness.uses).supplied e
   simpa [instanceContext,premiseContext,bodyLocalNames,quiet] using inside

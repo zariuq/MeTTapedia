@@ -187,29 +187,29 @@ def Strategies.Evaluates (p : Strategies) (environment : Engine.RelationEnv)
     (history : List Witness) (value : Pattern) : Prop :=
   ∃ roots closed,
     (∀ t (answer : Witness × Pattern), answer ∈ roots t →
-      StepValid environment p.presentation t answer.1 answer.2 boundary) ∧
+      Fixed.StepValid environment p.presentation t answer.1 answer.2 boundary) ∧
     (∀ t, roots t = [] → closed t = true →
-      ∀ answer : Witness × Pattern, ¬ StepValid environment p.presentation t answer.1 answer.2 boundary) ∧
+      ∀ answer : Witness × Pattern, ¬ Fixed.StepValid environment p.presentation t answer.1 answer.2 boundary) ∧
     Control.LocalStrategy.Evaluates (p.interface roots closed) mode term (p.word mode term) history value
 
 theorem Strategies.evaluates_at_stage_iff (p : Strategies) (environment : Engine.RelationEnv)
     (boundary : InternalBoundaryPolicy) (menus : Nat → Pattern → List (Witness × Pattern))
     (complete : Nat → Pattern → Bool)
     (sound : ∀ k t answer, answer ∈ menus k t →
-      StepValid environment p.presentation t answer.1 answer.2 boundary)
+      Fixed.StepValid environment p.presentation t answer.1 answer.2 boundary)
     (miss : ∀ k t, menus k t = [] → complete k t = true →
-      ∀ answer : Witness × Pattern, ¬ StepValid environment p.presentation t answer.1 answer.2 boundary)
+      ∀ answer : Witness × Pattern, ¬ Fixed.StepValid environment p.presentation t answer.1 answer.2 boundary)
     (cover : ∀ t (answer : Witness × Pattern),
-      StepValid environment p.presentation t answer.1 answer.2 boundary →
+      Fixed.StepValid environment p.presentation t answer.1 answer.2 boundary →
       ∃ n, ∀ k ≥ n, answer ∈ menus k t)
     (settle : ∀ t, (∀ answer : Witness × Pattern,
-      ¬ StepValid environment p.presentation t answer.1 answer.2 boundary) →
+      ¬ Fixed.StepValid environment p.presentation t answer.1 answer.2 boundary) →
       ∃ n, ∀ k ≥ n, complete k t = true)
     {mode : String} {term value : Pattern} {history : List Witness} :
     (∃ n, Control.LocalStrategy.Evaluates (p.interface (menus n) (complete n))
       mode term (p.word mode term) history value) ↔ p.Evaluates environment boundary mode term history value :=
   Control.LocalStrategy.evaluates_at_stage_iff (language := p.interface (menus 0) (complete 0))
-    (fun t answer => StepValid environment p.presentation t answer.1 answer.2 boundary)
+    (fun t answer => Fixed.StepValid environment p.presentation t answer.1 answer.2 boundary)
     menus complete sound miss cover settle
 
 /-- Compile the terminal instruction of a structural value-return clause.
@@ -317,7 +317,7 @@ def Program.explain (p : Program) (target key : String) : Except String Control.
     return .structural key target rows (.words .declaredValue r.rows)
 
 theorem root_occurrences (p : Program) (env : Engine.RelationEnv) (t v : Pattern) (w : Witness) :
-    (w,v) ∈ p.interface.roots t ↔ StepValid env p.presentation t w v := by
+    (w,v) ∈ p.interface.roots t ↔ Fixed.StepValid env p.presentation t w v := by
   change (w,v) ∈ p.source.roots.run t ↔ _
   cases p.source.roots with
   | ordinary good =>

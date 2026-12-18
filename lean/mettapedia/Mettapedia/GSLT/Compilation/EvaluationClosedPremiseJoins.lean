@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.EvaluationNonlinearPattern
+public import Mettapedia.OSLF.MeTTaIL.CanonicalCongruence
 public import Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
 import all Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
 public import Mettapedia.GSLT.LanguageDef.CostCanonicalSection
@@ -174,8 +175,10 @@ private theorem captureDepthList_zero {sites : List Pattern} (root : RootCapture
 current captures are at the root and the target has no binders, appending
 the target's capture sites maintains that invariant. -/
 private theorem requestCaptureSites (qs : List Request) (targets : ∀ q ∈ qs, FirstOrder q.target)
-    (sites : List Pattern) (root : RootCaptures sites) :
-    RootCaptures ((qs.map Request.premise).foldl (fun sites premise => sites ++ premiseSites sites premise) sites) := by
+    (sites : List Pattern) (root : RootCaptures sites) (addInputs := false) :
+    RootCaptures ((qs.map Request.premise).foldl
+      (fun sites premise => (if addInputs then sites ++ Inputs.inputSites premise else sites) ++
+        premiseSites sites premise) sites) := by
   induction qs generalizing sites with
   | nil => exact root
   | cons q rest ih =>
@@ -191,7 +194,13 @@ private theorem requestCaptureSites (qs : List Request) (targets : ∀ q ∈ qs,
     apply ih (fun r member => targets r (List.mem_cons_of_mem _ member))
     intro site member name k found
     rcases List.mem_append.mp member with old | new
-    · exact root site old name k found
+    · split at old
+      · rcases List.mem_append.mp old with m | m
+        · exact root site m name k found
+        · have eq : site = .fvar q.input := List.mem_singleton.mp m
+          subst site
+          exact captureDepth_of_binderFree name 0 _ rfl k found
+      · exact root site old name k found
     · obtain rfl : site = .multiLambda 0 [] q.target := List.mem_singleton.mp new
       exact captureDepth_of_binderFree name 0 q.target (targets q List.mem_cons_self).binderFree k
         (by simpa [captureDepth] using found)
@@ -281,9 +290,9 @@ theorem Program.scan_iff {l} (p : Program l) (call : Pattern → Answers) (s t :
       refine ⟨a,List.mem_of_getElem? found,(a.fires_iff i call s t).mpr ⟨w,?_⟩⟩
       simpa [table,←p.inventory,List.getElem?_map,found,row?,a.requests] using atRow
 
-theorem Program.derives_step {l} (p : Program l) (rel : Engine.RelationEnv) (s t : Pattern) :
-    p.derives (Step rel l) s t ↔ Step rel l s t := by
-  have one : Step rel l = support (run (table l)) := by
+theorem Program.derives_fixed {l} (p : Program l) (rel : Engine.RelationEnv) (s t : Pattern) :
+    p.derives (Fixed.Step rel l) s t ↔ Fixed.Step rel l s t := by
+  have one : Fixed.Step rel l = support (run (table l)) := by
     funext a b; apply propext; exact exists_congr (fun w => (run_iff l rel p.admitted a b w).symm)
   rw [one,p.scan_iff]; simp only [support,full_scan]
 
@@ -321,5 +330,254 @@ theorem Program.local {l} (p : Program l) {R S : Relation_} {t v}
   rintro ⟨arm,member,b,eq,reads,out⟩
   exact ⟨arm,member,b,eq,(fun q m => included _ (eq ▸ arm.proper b m) _ (reads q m)),out⟩
 
+
+open LanguageDef.BagNormalForm (hasCanonicalBinderMetadataList_iff)
+open private captured_below from Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
+
+/-- All the child's free variables are read at the root of its reply. -/
+private theorem at_root {t v : Pattern} {n k : Nat} {x : String} {p : Pattern}
+    (shape : FirstOrder p) (h : Fixed.Capture n p t x k v) : k = n := by
+  induction shape generalizing t with
+  | metavariable => cases h; rfl
+  | constructor _ _ _ ih =>
+    cases h with
+    | argument here _ hit => exact ih _ here hit
+
+private theorem canonical_output {s : Pattern} {b : Bindings}
+    (clean : Canonical.Values b) (shape : FirstOrder s) :
+    (applyBindings b s).hasCanonicalBinderMetadata := by
+  induction shape with
+  | metavariable x =>
+    rw [applyBindings]
+    split
+    · rename_i h
+      exact clean _ (List.mem_of_find?_eq_some h)
+    · rfl
+  | constructor _ _ _ ih =>
+    rw [applyBindings.eq_def]
+    apply hasCanonicalBinderMetadataList_iff.mpr
+    intro v m
+    obtain ⟨p,h,rfl⟩ := List.mem_map.mp m
+    exact ih _ h
+
+private def Root (f : Frame) : Prop :=
+  f.address = none ∧ f.depth = 0 ∧ ∀ x d, captureDepth x 0 f.sites = some d → d = 0
+
+private theorem Arm.root (a : Arm) (i : Inputs) : Root (i.start a.rule) := by
+  have raw : RootCaptures [a.rule.left] := by
+    intro p member key amount found
+    obtain rfl : p = a.rule.left := List.mem_singleton.mp member
+    exact captureDepth_of_binderFree key 0 a.rule.left a.firstOrder.binderFree amount found
+  cases i with
+  | literal =>
+    refine ⟨rfl,rfl,fun _ _ h => ?_⟩
+    simp only [Inputs.start,captureSites,captureSitesOf,← (EvaluationPremiseMachine.request_fields a.requests).1] at h
+    exact captureDepthList_zero (requestCaptureSites a.qs a.targets _ raw) h
+  | schematic =>
+    refine ⟨by simp [Inputs.start,Address.start,a.plain],rfl,fun _ _ h => ?_⟩
+    simp only [Inputs.start,Inputs.sites,Inputs.sitesOf,dependencySites,a.plain,ite_self,
+        ← (EvaluationPremiseMachine.request_fields a.requests).1] at h
+    exact captureDepthList_zero (requestCaptureSites a.qs a.targets _ raw true) h
+
+private theorem Arm.result (a : Arm) (i : Inputs) (b : Bindings) :
+    ruleReduct? a.rule b i = some (applyBindings b a.rule.right) := by
+  cases i with
+  | literal => exact a.outcome b
+  | schematic =>
+    obtain ⟨mask,read⟩ := Option.isSome_iff_exists.mp a.resultShape
+    have root : ReferenceStep.keepsCaptures (Inputs.schematic.sites a.rule) a.rule.right :=
+      keepsCaptures_of_captureDepth_zero (a.root .schematic).2.2 _
+    simp only [ruleReduct?, a.plain]
+    rw [applyBindingsMoved?_of_keepsCaptures root,LinearRootPatterns.scoped_zero _ _ _ read]
+
+private theorem at_zero {f : Frame} (root : Root f) (i : Inputs) (q : Request) :
+    i.level f q.premise = 0 := by
+  obtain ⟨bare,level,depth⟩ := root
+  have z : (captureDepth q.input 0 f.sites).getD 0 = 0 := by
+    cases v : captureDepth q.input 0 f.sites with
+    | none => rfl
+    | some k => exact depth _ _ v
+  cases i <;> simp [Inputs.level,bare,level,Request.premise,stepDepth,inPlaceDepth,z]
+
+private theorem request_known {f : Frame} {bs : Bindings} {q : Request}
+    (root : Root f) (i : Inputs) (final : Bindings)
+    (given : Inputs.missing bs (.fvar q.input) = []) :
+    i.request? f bs (i.level f q.premise) (.fvar q.input) final = some (applyBindings bs (.fvar q.input)) := by
+  have sent := instantiate_source f.sites bs (premise := q.premise) rfl rfl
+  have level : stepDepth f.sites q.premise = 0 := at_zero root .literal q
+  rw [level] at sent
+  rw [at_zero root]
+  cases i with
+  | literal => exact sent
+  | schematic =>
+    rw [Inputs.request?,Fixed.supplied given]
+    simpa only [Inputs.send,root.1,Option.bind_eq_bind,Option.bind_some] using sent
+
+private theorem outputs_at {f : Frame} (root : Root f) (i : Inputs) (q : Request)
+    (shape : FirstOrder q.target) {v : Pattern} (clean : v.hasCanonicalBinderMetadata) (e : Option Bindings) :
+    i.outputs f (i.level f q.premise) q.target v e = matchPattern q.target v := by
+  rw [at_zero root]
+  cases i with
+  | literal => rfl
+  | schematic =>
+    obtain ⟨sites,addr,level⟩ := f
+    obtain ⟨rfl,rfl,depth⟩ := root
+    apply Fixed.outputs _ _ clean
+    intro x d t c
+    rw [at_root shape c]
+    left
+    cases h : captureDepth x 0 sites with
+    | none => rfl
+    | some k => exact (depth _ _ h).symm
+
+private theorem merge_known {bs matched : Bindings} {q : Request}
+    (i : Inputs) (given : Inputs.missing bs (.fvar q.input) = []) (final : Bindings)
+    (clean : Canonical.Values bs) (next : Canonical.Values matched) :
+    i.resolve? bs (.fvar q.input) matched final = mergeBindings bs matched := by
+  cases i with
+  | literal => rfl
+  | schematic =>
+    rw [Inputs.resolve?,Fixed.supplied given]
+    exact (Canonical.merge clean next).1
+
+
+private theorem next_root {f : Frame} (root : Root f) (i : Inputs) : i.next f = f := by
+  cases i with
+  | literal => rfl
+  | schematic => cases f; simp [Inputs.next,Root] at *; simp [root.1]
+
+private theorem transfer_calls {env : Engine.RelationEnv} {l m : LanguageDef} {i j : Inputs}
+    {f g : Frame} (first : Root f) (second : Root g)
+    {qs : List Request} {b final : Bindings} {ws : List Witness}
+    (shapes : ∀ q ∈ qs, FirstOrder q.target) (clean : Canonical.Values b)
+    (given : Covers b (inputs qs))
+    (children : ∀ middle, BindingsExtends b middle → Canonical.Values middle →
+      ∀ q ∈ qs, ∀ w v, i.StepValid env l (applyBindings middle (.fvar q.input)) w v →
+        v.hasCanonicalBinderMetadata ∧ j.StepValid env m (applyBindings middle (.fvar q.input)) w v)
+    (ps : i.PremisesValid env l f b (qs.map Request.premise) ws final) :
+    Canonical.Values final ∧ j.PremisesValid env m g b (qs.map Request.premise) ws final := by
+  induction qs generalizing b ws with
+  | nil => cases ps; exact ⟨clean,.nil _⟩
+  | cons q qs ih =>
+    have here : q.input ∈ inputs (q::qs) := List.mem_cons_self
+    obtain ⟨v,hv⟩ := given q.input here
+    have filled : Inputs.missing b (.fvar q.input) = [] := by
+      simp [Inputs.missing,Pattern.freeFvarNames,Bindings.lookup,hv]
+    rw [List.map_cons] at ps ⊢
+    cases ps with
+    | @cons _ _ mid _ _ _ _ _ cond rest =>
+      cases cond with
+      | base wrong => contradiction
+      | @step _ _ bs _ _ _ _ _ value w endpoints request child hit merged =>
+        obtain ⟨rfl,rfl⟩ := Prod.mk.inj (Option.some.inj endpoints)
+        have eq := Option.some.inj ((request_known first i mid filled).symm.trans request)
+        subst eq
+        obtain ⟨reply,valid⟩ := children b (fun _ _ h => h) clean q List.mem_cons_self w value child
+        have fo := shapes q List.mem_cons_self
+        rw [outputs_at first i q fo reply] at hit
+        have cleanHit : Canonical.Values bs := by
+          apply (Canonical.matching Canonical.identity [] 0 q.target value reply).values
+          rwa [matchPatternReading_identity]
+        rw [merge_known i filled mid clean cleanHit] at merged
+        have more : BindingsExtends b mid := fun _ _ prev => mergeBindings_subsumed_left merged prev
+        have ready := (Canonical.merge clean cleanHit).2 mid merged
+        rw [next_root first] at rest
+        obtain ⟨last,tail⟩ := ih (fun q' mem => shapes q' (List.mem_cons_of_mem _ mem)) ready
+          (covers_extends (fun x mem => given x (List.mem_cons_of_mem _ mem)) more)
+          (fun m ext safe q' mem => children m (extends_trans more ext) safe q' (List.mem_cons_of_mem _ mem)) rest
+        exact ⟨last,.cons (.step rfl (request_known second j mid filled) valid
+          (by rwa [outputs_at second j q fo reply]) (by rwa [merge_known j filled mid clean cleanHit]))
+          (by rwa [next_root second])⟩
+
+/-- Renaming a closed clause and recording its types in a different
+order leave all computations on its variables unchanged. -/
+def Arm.presents (a : Arm) (r : RewriteRule) : Prop :=
+  r.bindings = none ∧ r.left = a.rule.left ∧ r.right = a.rule.right ∧ r.premises = a.rule.premises
+
+theorem Arm.self (a : Arm) : a.presents a.rule := ⟨a.plain,rfl,rfl,rfl⟩
+
+private theorem Arm.presents.read {a : Arm} {r : RewriteRule} (h : a.presents r)
+    (i : Inputs) (t : Pattern) (b : Bindings) :
+    i.matchLeft r t = i.matchLeft a.rule t ∧ i.start r = i.start a.rule ∧
+    ruleReduct? r b i = ruleReduct? a.rule b i := by
+  obtain ⟨plain,left,right,ps⟩ := h
+  cases i <;> simp [Inputs.matchLeft,Inputs.leftValue,ruleReading,Inputs.start,
+    Inputs.sites,captureSites,Address.start,dependencySites,ruleReduct?,a.plain,plain,left,right,ps]
+
+/-- At each subterm reachable by a request, a matching row must have
+the same body at the same ordinal. Unrelated rows need not agree. -/
+theorem transfer {l m : LanguageDef} {env : Engine.RelationEnv}
+    {i : Inputs} (j : Inputs) {s t : Pattern} {w : Witness} (clean : s.hasCanonicalBinderMetadata)
+    (select : ∀ x, Relation.ReflTransGen Child x s → ∀ (k : Nat) (r : RewriteRule), l.rewrites[k]? = some r →
+      ∀ b, b ∈ i.matchLeft r x → ∃ a : Arm, ∃ q, a.presents r ∧ m.rewrites[k]? = some q ∧ a.presents q)
+    (step : i.StepValid env l s w t) : t.hasCanonicalBinderMetadata ∧ j.StepValid env m s w t := by
+  induction n : sourceHeight s using Nat.strongRecOn generalizing s t w with
+  | ind n ih =>
+    cases step with
+    | @rule _ _ k r b last ws chosen hit ps out =>
+      obtain ⟨a,r',src,chosen',dst⟩ := select s .refl k r chosen b hit
+      obtain ⟨lhs,frame,result⟩ := src.read i s last
+      obtain ⟨lhs',frame',result'⟩ := dst.read j s last
+      rw [lhs] at hit
+      rw [frame,src.2.2.2] at ps
+      rw [result] at out
+      have same := MatchedOccurrences.identical (s := s) (r := a.rule) (.inr a.capture) (.inl clean)
+      rw [same] at hit
+      have raw := LinearCongruence.canonical_match a.capture clean hit
+      have full : Covers b (inputs a.qs) := by
+        intro x m
+        obtain ⟨q,mem,rfl⟩ := List.mem_map.mp m
+        rw [matchRule_eq_matchPattern a.capture] at hit
+        exact covers_match a.firstOrder hit _ (a.moded q mem)
+      have requested := (EvaluationPremiseMachine.request_fields a.requests)
+      rw [←requested.1] at ps
+      obtain ⟨done_,checks⟩ := transfer_calls (a.root i) (a.root j) a.targets raw full
+        (fun middle more good q m word v child => by
+          rcases requested.2 with empty | desc
+          · rw [empty] at m; cases m
+          · have lt := captured_below desc hit more q m
+            rw [matchRule_eq_matchPattern a.capture] at hit
+            have part := matchRel_correct_of_extends (matchPattern_sound hit) a.firstOrder.isMatchCorrect more
+            have below : Below (applyBindings middle (.fvar q.input)) s := part ▸ a.proper middle m
+            exact ih _ (n ▸ lt) (canonical_output good (.metavariable q.input))
+              (fun x mem => select x (mem.trans below.to_reflTransGen)) child rfl) ps
+      rw [a.result,Option.some.injEq] at out
+      subst t
+      exact ⟨canonical_output done_ a.resultFO,.rule chosen' (by rwa [lhs',same])
+        (by rwa [frame',dst.2.2.2,←requested.1]) (result'.trans (a.result _ _))⟩
+
+theorem Program.transport {l} (p : Program l) {env : Engine.RelationEnv}
+    {i : Inputs} (j : Inputs) {s t : Pattern} {w : Witness} (clean : s.hasCanonicalBinderMetadata)
+    (step : i.StepValid env l s w t) : t.hasCanonicalBinderMetadata ∧ j.StepValid env l s w t := by
+  refine transfer j clean ?_ step
+  intro _ _ k r chosen _ _
+  have atRow := List.mem_of_getElem? chosen
+  rw [←p.inventory] at atRow
+  obtain ⟨a,_,rfl⟩ := List.mem_map.mp atRow
+  exact ⟨a,_,a.self,chosen,a.self⟩
+
+theorem Program.reading {l} (p : Program l) (rel : Engine.RelationEnv) {s t : Pattern}
+    (clean : s.hasCanonicalBinderMetadata) :
+    Fixed.Step rel l s t ↔ Step rel l s t :=
+  exists_congr fun _ => ⟨fun h => (p.transport .schematic clean h).2,fun h => (p.transport .literal clean h).2⟩
+
+theorem Below.canonical {s x} (below : Below x s) (clean : s.hasCanonicalBinderMetadata) :
+    x.hasCanonicalBinderMetadata := by
+  induction below with
+  | single one =>
+    obtain ⟨_,_,rfl,m⟩ := one
+    exact hasCanonicalBinderMetadataList_iff.mp clean _ m
+  | tail _ one ih =>
+    obtain ⟨_,_,rfl,m⟩ := one
+    exact ih (hasCanonicalBinderMetadataList_iff.mp clean _ m)
+
+theorem Program.derives_step {l} (p : Program l) (rel : Engine.RelationEnv) (s t : Pattern)
+    (clean : s.hasCanonicalBinderMetadata) : p.derives (Step rel l) s t ↔ Step rel l s t := by
+  rw [←p.reading rel clean,←p.derives_fixed]
+  exact ⟨p.local (fun _ d _ => (p.reading rel (Below.canonical d clean)).mpr),
+    p.local (fun _ d _ => (p.reading rel (Below.canonical d clean)).mp)⟩
+
+#print axioms Program.transport
+#print axioms Program.derives_step
 
 end Mettapedia.GSLT.Compilation.ClosedPremises

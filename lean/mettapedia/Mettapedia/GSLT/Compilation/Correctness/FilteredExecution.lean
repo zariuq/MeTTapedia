@@ -28,9 +28,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open _root_.CategoryTheory IndexedOperational IndexedOperational.OperationalColimits
 open Mettapedia.GSLT.Ultrainfinite
 
-inductive Reading where
-  | presentation
-  | equational
+open ScopedContexts (Reading)
 
 structure Stage where
   language : LanguageDef
@@ -39,30 +37,20 @@ structure Stage where
 
 namespace Stage
 
-def policy (s : Stage) : InternalBoundaryPolicy :=
-  match s.reading with
-  | .presentation => .presentation
-  | .equational => .equational (equivalentSetoid s.provider s.language)
+abbrev policy (s : Stage) := ScopedContexts.policy s.provider s.language s.reading
 
-abbrev source (s : Stage) := PathsModulo.sourceWith s.provider s.language s.policy
+abbrev source (s : Stage) := ScopedContexts.source s.provider s.language s.reading
 
-def compile (s : Stage) := PathsModulo.compile s.provider s.language
+abbrev compile (s : Stage) := ScopedContexts.compile s.provider s.language
 
 /-- Conversion at internal calls is a choice of interpretation. It does
 not change which rules the declaration vector contains. -/
 def Run (s : Stage) (select : Nat → Bool) : Pattern → Pattern → Prop :=
-  let lib := s.compile
-  let root := match s.reading with
-    | .presentation => ScopedContexts.contracts select lib.image
-    | .equational => ScopedContexts.contractsModulo select lib
-  Relation.ReflTransGen (lib.moveWith root)
+  Relation.ReflTransGen (ScopedContexts.move s.reading select s.compile)
 
 theorem run_iff (s : Stage) (select : Nat → Bool) (x y : Pattern) :
-    s.Run select x y ↔ s.source.closure.Step x y := by
-  rcases s with ⟨language, env, mode⟩
-  cases mode with
-  | presentation => exact ScopedContexts.reachability env language select x y
-  | equational => exact ScopedContexts.reachability_modulo env language select x y
+    s.Run select x y ↔ s.source.closure.Step x y :=
+  ScopedContexts.run_iff s.provider s.language s.reading select x y
 
 theorem transport {s t : Stage} (f : PathTranslation s.source t.source) {x y : Pattern}
     {first : Nat → Bool} (second : Nat → Bool) (run : s.Run first x y) :
@@ -176,8 +164,10 @@ open ScopedPremiseCorrespondence.Controls (atom)
 def early : Stage := ⟨LanguageDef.empty "Initial", Engine.RelationEnv.empty, .presentation⟩
 def late : Stage := ⟨CallConversion.Examples.language, Engine.RelationEnv.empty, .equational⟩
 
-theorem early_eq {x y : Pattern} (same : early.source.Equiv x y) : x = y :=
-  (equivalent_iff_eq_of_isEquationFree (relEnv := Engine.RelationEnv.empty) (language := early.language) rfl).mp same
+theorem early_eq {x y : Pattern} (same : early.source.Equiv x y) : x = y := by
+  change (equivalentSetoid early.provider early.language).r x y at same
+  rw [equivalentSetoid_structural early.provider early.language rfl] at same
+  exact (equivalent_iff_eq_of_isEquationFree (relEnv := early.provider) (language := early.language) rfl).mp same
 
 theorem early_no_step {x y : Pattern} (edge : early.source.Step x y) : False := by
   obtain ⟨_,_,_,⟨w,valid⟩,_⟩ := edge
@@ -211,6 +201,24 @@ def growing : Diagram ℕ where
   identity _ _ := rfl
   compose _ _ _ := rfl
 
+theorem alias_equivalent : late.source.Equiv (atom "A") (atom "B") := by
+  refine ⟨1, .rel _ _ (.apply .hole (.inr ?_))⟩
+  refine ⟨CallConversion.Examples.aliasLaw,List.mem_singleton_self _,.forward,0,?_⟩
+  unfold EquationClosure.Instance
+  dsimp only
+  rw [ite_eq_left (by decide +kernel)]
+  exact ⟨by decide +kernel, [], by decide +kernel, [], [], .equationalNil _, by decide +kernel⟩
+
+theorem late_step : late.source.Step (atom "Ask") (atom "Done") := by
+  have E := late.source.equations.iseqv
+  refine ⟨_,_,E.refl _,⟨CallConversion.Examples.exampleProof,
+    .equationalRule (rule := CallConversion.Examples.second) (final := []) (by decide +kernel)
+      (by decide +kernel) (.equationalCons ?_ (.equationalNil _)) (by decide +kernel)⟩,E.refl _⟩
+  exact .equationalStep (source := atom "A") (target := atom "C") rfl (by decide +kernel)
+    alias_equivalent (.equationalRule (rule := CallConversion.Examples.first) (final := [])
+      (target := atom "C") (by decide +kernel) (by decide +kernel) (.equationalNil _) (by decide +kernel))
+    (E.refl _) ⟨_, E.refl _, by decide +kernel⟩ (by decide +kernel)
+
 theorem later_answer (select : ℕ → Nat → Bool) :
     ¬ early.Run (select 0) (atom "Ask") (atom "Done") ∧
       (theory growing.system).MultiStep (growing.atStage 0 (atom "Ask")) (growing.atStage 0 (atom "Done")) := by
@@ -228,8 +236,7 @@ theorem later_answer (select : ℕ → Nat → Bool) :
     change late.Run (select 1) (atom "Ask") (atom "Done")
     apply (late.run_iff _ _ _).mpr
     apply GSLT.closure_step_of_step
-    exact ⟨_,_,.refl _,(CallConversion.application_iff _ _ _ _).mp
-      CallConversion.Examples.inner_required.1,.refl _⟩
+    exact late_step
 
 end Examples
 

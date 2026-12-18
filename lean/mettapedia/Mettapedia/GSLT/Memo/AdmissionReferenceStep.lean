@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Memo.Admission
 public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public import Mettapedia.OSLF.MeTTaIL.LinearCongruence
 
 /-!
 # Admission on the reference step
@@ -13,7 +14,8 @@ The theorem of `Memo.Admission` on OSLF's reference step relation (`ReferenceSte
 A context is a tower of `c` applications of a constructor `ctor`, the hole at the top of the tower
 (`tower`); `peel` recovers the hole. The frame takes the language's own step for the term's step, and normal forms
 for completed terms (`towerFrame`). **A finite check proves the frame laws** on a finite set of states
-(`laws_of_check`): every state's successors are listed completely (`ReferenceStepExecution.enough`), the set is
+(`laws_of_check`). The rules read their inputs and replies by capture (`LinearCongruence.witness_iff`),
+every state's successors are listed completely (`enough`), the set is
 closed under them, and for every way of reading a state as a tower over a term, the term's steps lift into the
 tower and are the tower's only steps.
 
@@ -86,12 +88,18 @@ def towerFrame (ctor : String) : Frame Pattern ℕ Pattern where
   inner := Step relEnv language
   answer := Normal relEnv language
 
+/-- A finite traversal alone cannot settle questions with a schematic
+input. Check that the ordinary table and open reading agree on each
+witness before using the traversal's stopping test. -/
+def covered (p : Pattern) : Bool :=
+  language.rewrites.all ruleAligned && LinearCongruence.checked language && enough relEnv language fuel p
+
 /-- The check at one reading of a state as a tower of height `c`. -/
 def checkAt (ctor : String) (p : Pattern) (c : ℕ) : Bool :=
   match peel ctor c p with
   | none => true
   | some t =>
-      enough relEnv language fuel t &&
+      covered relEnv language fuel t &&
         (targets relEnv language fuel t).all (fun t' => (targets relEnv language fuel p).contains (tower ctor c t')) &&
         ((targets relEnv language fuel t).isEmpty ||
           (targets relEnv language fuel p).all
@@ -100,14 +108,19 @@ def checkAt (ctor : String) (p : Pattern) (c : ℕ) : Bool :=
 /-- **The finite check of the frame laws** on a list of states, reading towers of height below `B`. -/
 def checkFrame (ctor : String) (states : List Pattern) (B : ℕ) : Bool :=
   states.all fun p =>
-    enough relEnv language fuel p && (targets relEnv language fuel p).all (fun q => states.contains q) &&
+    covered relEnv language fuel p && (targets relEnv language fuel p).all (fun q => states.contains q) &&
       (List.range B).all (checkAt relEnv language fuel ctor p)
 
-theorem step_iff_targets {p q : Pattern} (checked : enough relEnv language fuel p = true) :
-    Step relEnv language p q ↔ q ∈ targets relEnv language fuel p :=
-  step_iff_mem_of_enough checked
+theorem step_iff_targets {p q : Pattern} (checked : covered relEnv language fuel p = true) :
+    Step relEnv language p q ↔ q ∈ targets relEnv language fuel p := by
+  obtain ⟨classOk,done⟩ := Bool.and_eq_true_iff.mp checked
+  obtain ⟨profile,linear⟩ := Bool.and_eq_true_iff.mp classOk
+  have same : Fixed.Step relEnv language p q ↔ Step relEnv language p q :=
+    exists_congr fun _ =>
+      LinearCongruence.witness_iff relEnv (List.all_eq_true.mp profile) linear
+  exact same.symm.trans (step_iff_mem_of_enough done)
 
-theorem normal_iff {p : Pattern} (checked : enough relEnv language fuel p = true) :
+theorem normal_iff {p : Pattern} (checked : covered relEnv language fuel p = true) :
     Normal relEnv language p ↔ targets relEnv language fuel p = [] := by
   constructor
   · intro normal
@@ -125,7 +138,7 @@ theorem laws_of_check (ctor : String) (states : List Pattern) (B : ℕ)
     (towerFrame relEnv language ctor).Laws (Step relEnv language) (Normal relEnv language) (· ∈ states) := by
   simp only [checkFrame, List.all_eq_true, Bool.and_eq_true, List.contains_iff_mem, List.mem_range] at check
   have reading : ∀ c t, tower ctor c t ∈ states →
-      enough relEnv language fuel (tower ctor c t) = true ∧ enough relEnv language fuel t = true ∧
+      covered relEnv language fuel (tower ctor c t) = true ∧ covered relEnv language fuel t = true ∧
         (∀ t' ∈ targets relEnv language fuel t, tower ctor c t' ∈ targets relEnv language fuel (tower ctor c t)) ∧
         (targets relEnv language fuel t ≠ [] → ∀ s ∈ targets relEnv language fuel (tower ctor c t),
           ∃ t' ∈ targets relEnv language fuel t, s = tower ctor c t') := by
@@ -168,7 +181,7 @@ theorem laws_of_check (ctor : String) (states : List Pattern) (B : ℕ)
 
 /-- Within a list closed under the listed successors, every reachable state stays in the list. -/
 theorem reach_mem (R : List Pattern)
-    (closed : ∀ q ∈ R, enough relEnv language fuel q = true ∧ ∀ r ∈ targets relEnv language fuel q, r ∈ R)
+    (closed : ∀ q ∈ R, covered relEnv language fuel q = true ∧ ∀ r ∈ targets relEnv language fuel q, r ∈ R)
     {p q : Pattern} (inside : p ∈ R) (path : ReflTransGen (Step relEnv language) p q) : q ∈ R := by
   induction path with
   | refl => exact inside
@@ -253,7 +266,7 @@ def region : Region Pattern Pattern Pattern :=
 theorem decomposes : ∀ p, p ∈ calls → p ∈ states ∧ tower "S" (ctx p) (term p) = p ∧
     ¬ Normal RelationEnv.empty dblCoin (term p) := by
   intro p member
-  have enough : ∀ p ∈ calls, enough RelationEnv.empty dblCoin 4 (term p) = true := by decide +kernel
+  have enough : ∀ p ∈ calls, covered RelationEnv.empty dblCoin 4 (term p) = true := by decide +kernel
   have stepping : ∀ p ∈ calls, succs (term p) ≠ [] := by decide +kernel
   have shape : ∀ p ∈ calls, p ∈ states ∧ tower "S" (ctx p) (term p) = p := by decide +kernel
   exact ⟨(shape p member).1, (shape p member).2,
@@ -274,14 +287,14 @@ theorem served_results_eq {memo : Pattern → Option (Set Pattern)}
 /-! ## Answers, computed -/
 
 theorem enough_of_mem {p : Pattern} (inside : p ∈ states ∨ p ∈ [zero, dbl zero, coin, succ (dbl zero)]) :
-    enough RelationEnv.empty dblCoin 4 p = true := by
+    covered RelationEnv.empty dblCoin 4 p = true := by
   have all : ∀ p ∈ states ++ [zero, dbl zero, coin, succ (dbl zero)],
-      enough RelationEnv.empty dblCoin 4 p = true := by decide +kernel
+      covered RelationEnv.empty dblCoin 4 p = true := by decide +kernel
   exact all p (List.mem_append.mpr inside)
 
 /-- The answers of a term, from a closed list of the states it reaches. -/
 theorem answers_eq (t : Pattern) (R : List Pattern) (start : t ∈ R)
-    (closed : ∀ q ∈ R, enough RelationEnv.empty dblCoin 4 q = true ∧ ∀ r ∈ succs q, r ∈ R)
+    (closed : ∀ q ∈ R, covered RelationEnv.empty dblCoin 4 q = true ∧ ∀ r ∈ succs q, r ∈ R)
     (reached : ∀ a ∈ R, succs a = [] → ReflTransGen step t a) :
     (towerFrame RelationEnv.empty dblCoin "S").answers t = {a | a ∈ R ∧ succs a = []} := by
   ext a
@@ -293,7 +306,7 @@ theorem answers_eq (t : Pattern) (R : List Pattern) (start : t ∈ R)
     exact ⟨reached a inside empty, (normal_iff RelationEnv.empty dblCoin 4 (closed a inside).1).mpr empty⟩
 
 /-- A listed successor is a step. -/
-theorem step_of_succs {p q : Pattern} (checked : enough RelationEnv.empty dblCoin 4 p = true) (listed : q ∈ succs p) :
+theorem step_of_succs {p q : Pattern} (checked : covered RelationEnv.empty dblCoin 4 p = true) (listed : q ∈ succs p) :
     step p q :=
   (step_iff_targets RelationEnv.empty dblCoin 4 checked).mpr listed
 

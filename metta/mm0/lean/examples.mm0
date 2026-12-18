@@ -1,0 +1,108 @@
+-- Statements maintained independently of the executable proof producer.
+import "core.mm0";
+
+-- Structural consequences of typed equality.
+theorem leftTyping (E: world) (n: num) (G: scope) (a b A: expr):
+  $ eq E n G a b A $ > $ eq E n G a a A $;
+
+theorem rightTyping (E: world) (n: num) (G: scope) (a b A: expr):
+  $ eq E n G a b A $ > $ eq E n G b b A $;
+
+theorem convertRight (E: world) (n: num) (G: scope) (a b A B: expr) (u: level):
+  $ eq E n G a b A $ > $ eq E n G A B (univ u) $ > $ eq E n G b b B $;
+
+theorem positiveImax (E: world):
+  $ eq E (next (next zero)) empty
+    (univ (imax (param zero) (succ (param (next zero)))))
+    (univ (join (param zero) (succ (param (next zero)))))
+    (univ (succ (imax (param zero) (succ (param (next zero)))))) $;
+
+theorem nestedSuccessor (E: world):
+  $ eq E (next (next zero)) empty
+    (univ (succ (succ (join (param zero) (param (next zero))))))
+    (univ (join (succ (succ (param zero))) (succ (succ (param (next zero))))))
+    (univ (succ (succ (succ (join (param zero) (param (next zero))))))) $;
+
+theorem sourceId (E: world) {x0: expr}:
+  $ eq E zero empty (lam x0 (univ base) x0) (lam x0 (univ base) x0)
+    (pi x0 (univ base) (univ base)) $;
+
+theorem implicitId (E: world) {x0 x1: expr}:
+  $ eq E (next zero) empty
+    (lam x0 (univ (param zero)) (lam x1 x0 x1))
+    (lam x0 (univ (param zero)) (lam x1 x0 x1))
+    (pi x0 (univ (param zero)) (pi x1 x0 x0)) $;
+
+theorem polyId (E: world) {x0 x1: expr}:
+  $ eq E (next zero) empty
+    (lam x0 (univ (param zero)) (lam x1 x0 x1))
+    (lam x0 (univ (param zero)) (lam x1 x0 x1))
+    (pi x0 (univ (param zero)) (pi x1 x0 x0)) $;
+
+theorem applyId (E: world) {x0: expr}:
+  $ eq E zero empty (app (lam x0 (univ (succ base)) x0) (univ base))
+                    (app (lam x0 (univ (succ base)) x0) (univ base)) (univ (succ base)) $;
+
+theorem betaId (E: world) {x0: expr}:
+  $ eq E zero empty (app (lam x0 (univ (succ base)) x0) (univ base))
+                    (univ base) (univ (succ base)) $;
+
+theorem byTrans (E: world) {x0: expr}:
+  $ eq E zero empty (app (lam x0 (univ (succ base)) x0) (univ base))
+                    (app (lam x0 (univ (succ base)) x0) (univ base)) (univ (succ base)) $;
+
+theorem byConv (E: world):
+  $ eq E zero empty (univ base) (univ base) (univ (succ base)) $;
+
+theorem depPi (E: world) {x0: expr}:
+  $ eq E zero empty (pi x0 (univ base) x0) (pi x0 (univ base) x0)
+    (univ (imax (succ base) base)) $;
+
+theorem byEta (E: world) {x0 x1: expr}:
+  $ eq E zero (push empty x0 (pi x1 (univ base) (univ base)))
+    (lam x1 (univ base) (app x0 x1)) x0 (pi x1 (univ base) (univ base)) $;
+
+theorem irrelevance (E: world) {x0 x1 x2: expr}:
+  $ eq E zero (push (push (push empty x0 (univ base)) x1 x0) x2 x0) x1 x2 x0 $;
+
+theorem levelMask (E: world):
+  $ eq E (next zero) empty (univ (imax (succ (param zero)) base)) (univ base)
+    (univ (succ (imax (succ (param zero)) base))) $;
+
+theorem byConst (E: world):
+  $ has E anon (next zero) (univ (succ (param zero))) $ >
+  $ eq E zero empty (constant anon (cons base nil)) (constant anon (cons base nil))
+    (univ (succ base)) $;
+
+theorem byEquation (E: world):
+  $ equation E (next zero) (constant anon (cons (param zero) nil))
+    (univ (param zero)) (univ (succ (param zero))) $ >
+  $ eq E zero empty (constant anon (cons base nil)) (univ base) (univ (succ base)) $;
+-- Structural judgments. These statements make no typing assertions.
+theorem levelScope:
+  $ equiv (next (next zero)) (imax (param (next zero)) (join base (param zero)))
+    (imax (param (next zero)) (join base (param zero))) $;
+
+theorem caseOnJoin:
+  $ equiv (next zero) (imax base (join base (param zero))) (param zero) $;
+
+theorem caseOnRaisedJoin:
+  $ equiv (next zero) (imax base (succ (join base (param zero)))) (succ (param zero)) $;
+
+theorem dominated:
+  $ equiv (next zero) (join (param zero) (succ (param zero))) (succ (param zero)) $;
+
+theorem defaultLevel:
+  $ select nil zero base $;
+
+theorem instantiateUnderBinders {x0 x1: expr}:
+  $ instExpr (cons base (cons (succ base) nil))
+    (lam x0 (univ (imax (param (next zero)) (join base (param zero))))
+      (pi x1 (univ (param zero)) (app x0 x1)))
+    (lam x0 (univ (imax (succ base) (join base base)))
+      (pi x1 (univ base) (app x0 x1))) $;
+
+theorem openUnderBinders {x0 x1 x2: expr}:
+  $ subst x0 (univ base)
+    (lam x1 (univ base) (pi x2 x0 (app x0 x2)))
+    (lam x1 (univ base) (pi x2 (univ base) (app (univ base) x2))) $;

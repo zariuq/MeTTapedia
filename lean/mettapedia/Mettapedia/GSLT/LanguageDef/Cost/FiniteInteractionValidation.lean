@@ -232,8 +232,8 @@ theorem costWholeRedexRewrite_certificate (profile : ContinuationDecorationProfi
       profile.costWholeRedexTarget.isWellScoped && true) = true
     rw [left, right]
     rfl
-  fvarsAvoidConstructors := by
-    intro name member
+  unboundAvoidConstructors := by
+    intro name member _
     apply generatedName_not_constructor profile name
     apply fvars_generated profile name
     simpa only [costWholeRedexRewrite, List.flatMap_nil, List.append_nil] using member
@@ -243,7 +243,7 @@ theorem costWholeRedexRewrite_certificate (profile : ContinuationDecorationProfi
     apply Or.inl
     apply binders_generated profile name
     simpa only [costWholeRedexRewrite, List.flatMap_nil, List.append_nil] using member
-  contextAvoidsConstructors := fun entry member =>
+  unusedAvoidConstructors := fun entry member _ =>
     generatedName_not_constructor profile entry.1 (contextName_generated profile entry member)
   rightBound := by
     intro name member

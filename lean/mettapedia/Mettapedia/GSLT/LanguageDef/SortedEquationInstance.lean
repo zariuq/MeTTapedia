@@ -48,7 +48,7 @@ This module supplies that disciplined theory beside the permissive one.
 * **Derived laws at a typed place** (`SortedDerivedInstance`).  A law of a
   collection kind is a law at every sort of its collection; a law of a declared
   collection algebra is a law of the algebra's category, read through the
-  algebra rule's own bare typing.
+  algebra rule's operation at its result sort.
 * **The typed-place closure** (`SortedEquationContextStep`).  A generator is
   placed in a one-hole context only through a typing descent of the context to
   its hole (`WellSorted.TypedAt`), at the hole's binder context and type, with
@@ -260,7 +260,7 @@ theorem SortedEquationInstance.source_object
 `bound` and the type of the place.  A law of a collection kind is a law at
 every sort of its collection, so it is read wherever the collection stands.  A
 law of a declared collection algebra is a law of the algebra's category: it is
-read only at a place of that category, through the algebra rule's own bare
+read only at a place of that category, through the algebra rule's own
 typing, so the elements it rearranges are terms of the category under the
 place's binders. -/
 inductive SortedDerivedInstance (language : LanguageDef) (bound : List TypeExpr) :
@@ -288,37 +288,33 @@ inductive SortedDerivedInstance (language : LanguageDef) (bound : List TypeExpr)
       {pre inner post : List Pattern} :
       AlgebraRule language rule kind algebra →
       algebra.flatten = true →
-      rule.collectionRepresentation = .bare →
       ElementsHaveType language FreeTypeContext.empty bound (pre ++ inner ++ post)
         (.base rule.category) →
       SortedDerivedInstance language bound (.base rule.category)
-        (.collection kind (pre ++ (.collection kind inner none) :: post) none)
-        (.collection kind (pre ++ inner ++ post) none)
+        (collectionValue rule kind (pre ++ (collectionValue rule kind inner) :: post))
+        (collectionValue rule kind (pre ++ inner ++ post))
   | singleton {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
       {element : Pattern} :
       AlgebraRule language rule kind algebra →
       algebra.flatten = true →
-      rule.collectionRepresentation = .bare →
       HasType language FreeTypeContext.empty bound element (.base rule.category) →
       SortedDerivedInstance language bound (.base rule.category)
-        (.collection kind [element] none) element
+        (collectionValue rule kind [element]) element
   | unitElim {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
       {unit : String} {pre post : List Pattern} :
       AlgebraRule language rule kind algebra →
       algebra.unit = some unit →
-      rule.collectionRepresentation = .bare →
       ElementsHaveType language FreeTypeContext.empty bound (pre ++ post)
         (.base rule.category) →
       SortedDerivedInstance language bound (.base rule.category)
-        (.collection kind (pre ++ (.apply unit []) :: post) none)
-        (.collection kind (pre ++ post) none)
+        (collectionValue rule kind (pre ++ (.apply unit []) :: post))
+        (collectionValue rule kind (pre ++ post))
   | emptyUnit {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
       {unit : String} :
       AlgebraRule language rule kind algebra →
       algebra.unit = some unit →
-      rule.collectionRepresentation = .bare →
       SortedDerivedInstance language bound (.base rule.category)
-        (.collection kind [] none) (.apply unit [])
+        (collectionValue rule kind []) (.apply unit [])
 
 /-- A bare algebra rule types a collection of terms of its category. -/
 theorem AlgebraRule.collection_hasType {language : LanguageDef} {rule : GrammarRule}
@@ -333,6 +329,25 @@ theorem AlgebraRule.collection_hasType {language : LanguageDef} {rule : GrammarR
   obtain ⟨parameterName, parameters⟩ := algebraRule.selfSorted
   exact .collectionConstructor algebraRule.authored
     (by rw [GrammarRule.bareParams_of_bare _ bare, parameters]) typed
+
+/-- Both presentations use the same element typing and the same sort.
+The retained head takes the structural collection as its one argument. -/
+theorem AlgebraRule.value_hasType {language : LanguageDef} {rule : GrammarRule}
+    {kind : CollType} {algebra : CollectionAlgebra} (h : AlgebraRule language rule kind algebra)
+    {bound : List TypeExpr} {xs : List Pattern}
+    (typed : ElementsHaveType language FreeTypeContext.empty bound xs (.base rule.category)) :
+    HasType language FreeTypeContext.empty bound (collectionValue rule kind xs)
+      (.base rule.category) := by
+  cases mode : rule.collectionRepresentation with
+  | bare => rw [collectionValue_bare mode]; exact h.collection_hasType mode typed
+  | wrapped =>
+    rw [collectionValue_wrapped mode]
+    refine .constructor h.authored ?_ ?_
+    · simp [UsesBareCollection,GrammarRule.bareParams,mode]
+    · obtain ⟨name,shape⟩ := h.selfSorted
+      rw [shape]
+      exact .cons (expected := .collection kind (.base rule.category)) trivial rfl
+        (.collection typed) .nil
 
 /-- The unit of an algebra rule is a term of its category. -/
 theorem AlgebraRule.unit_hasType {language : LanguageDef} {rule : GrammarRule}
@@ -361,31 +376,31 @@ theorem derivedInstance_of_sorted {language : LanguageDef} {bound : List TypeExp
   | bagPerm member typed permutation => exact .bagPerm member typed permutation
   | setPerm member typed permutation => exact .setPerm member typed permutation
   | setDedup member typed => exact .setDedup member typed
-  | flatten algebraRule flattens bare typed =>
+  | flatten algebraRule flattens typed =>
       refine .flatten algebraRule flattens ⟨_, bound,
-        algebraRule.collection_hasType bare (elementsHaveType_iff.mpr ?_)⟩
+        algebraRule.value_hasType (elementsHaveType_iff.mpr ?_)⟩
       intro element member
       simp only [List.mem_append, List.mem_cons] at member
       rcases member with inPre | rfl | inPost
       · exact elementsHaveType_iff.mp typed element (by simp [inPre])
-      · exact algebraRule.collection_hasType bare (elementsHaveType_iff.mpr
+      · exact algebraRule.value_hasType (elementsHaveType_iff.mpr
           fun inner member => elementsHaveType_iff.mp typed inner (by simp [member]))
       · exact elementsHaveType_iff.mp typed element (by simp [inPost])
-  | singleton algebraRule flattens bare typed =>
+  | singleton algebraRule flattens typed =>
       exact .singleton algebraRule flattens
-        ⟨_, bound, algebraRule.collection_hasType bare (.cons typed (.nil _ _))⟩
-  | unitElim algebraRule declared bare typed =>
+        ⟨_, bound, algebraRule.value_hasType (.cons typed (.nil _ _))⟩
+  | unitElim algebraRule declared typed =>
       refine .unitElim algebraRule declared ⟨_, bound,
-        algebraRule.collection_hasType bare (elementsHaveType_iff.mpr ?_)⟩
+        algebraRule.value_hasType (elementsHaveType_iff.mpr ?_)⟩
       intro element member
       simp only [List.mem_append, List.mem_cons] at member
       rcases member with inPre | rfl | inPost
       · exact elementsHaveType_iff.mp typed element (by simp [inPre])
       · exact algebraRule.unit_hasType declared bound
       · exact elementsHaveType_iff.mp typed element (by simp [inPost])
-  | emptyUnit algebraRule declared bare =>
+  | emptyUnit algebraRule declared =>
       exact .emptyUnit algebraRule declared
-        ⟨_, bound, algebraRule.collection_hasType bare (.nil _ _)⟩
+        ⟨_, bound, algebraRule.value_hasType (.nil _ _)⟩
 
 /-- **A derived law keeps the type of its place.**  A law of a collection kind
 keeps the elements' type, whichever typing the place gives the collection; an
@@ -413,11 +428,11 @@ theorem SortedDerivedInstance.target_typed {language : LanguageDef}
   | setPerm _ _ permutation =>
       exact kindLaw typed fun _ member => permutation.mem_iff.mpr member
   | setDedup _ _ => exact kindLaw typed fun _ member => List.mem_cons_of_mem _ member
-  | flatten algebraRule _ bare elementsTyped => exact algebraRule.collection_hasType bare elementsTyped
-  | singleton _ _ _ elementTyped => exact elementTyped
-  | unitElim algebraRule _ bare elementsTyped =>
-      exact algebraRule.collection_hasType bare elementsTyped
-  | emptyUnit algebraRule declared _ => exact algebraRule.unit_hasType declared bound
+  | flatten algebraRule _ elementsTyped => exact algebraRule.value_hasType elementsTyped
+  | singleton _ _ elementTyped => exact elementTyped
+  | unitElim algebraRule _ elementsTyped =>
+      exact algebraRule.value_hasType elementsTyped
+  | emptyUnit algebraRule declared => exact algebraRule.unit_hasType declared bound
 
 /-- **A derived law relates object patterns exactly to object patterns.** -/
 theorem DerivedInstance.isObjectPattern_iff {language : LanguageDef} {source target : Pattern}
@@ -441,27 +456,27 @@ theorem DerivedInstance.isObjectPattern_iff {language : LanguageDef} {source tar
       · exact object _ (Or.inl rfl)
       · exact object pattern (Or.inr inTail)
   | flatten _ _ _ =>
-      simp only [isObjectPattern, Option.isNone_none, Bool.true_and,
+      simp only [collectionValue_object,
         isObjectPatternList_iff, List.mem_append, List.mem_cons] at object ⊢
       rintro pattern (inPre | rfl | inPost)
       · exact object pattern (Or.inl (Or.inl inPre))
-      · simp only [isObjectPattern, Option.isNone_none, Bool.true_and,
+      · simp only [collectionValue_object,
           isObjectPatternList_iff]
         exact fun inner member => object inner (Or.inl (Or.inr member))
       · exact object pattern (Or.inr inPost)
   | singleton _ _ _ =>
-      simp only [isObjectPattern, Option.isNone_none, Bool.true_and,
+      simp only [collectionValue_object,
         isObjectPatternList_iff, List.mem_singleton]
       rintro _ rfl
       exact object
   | unitElim _ _ _ =>
-      simp only [isObjectPattern, Option.isNone_none, Bool.true_and,
+      simp only [collectionValue_object,
         isObjectPatternList_iff, List.mem_append, List.mem_cons] at object ⊢
       rintro pattern (inPre | rfl | inPost)
       · exact object pattern (Or.inl inPre)
       · simp [isObjectPattern, isObjectPatternList]
       · exact object pattern (Or.inr inPost)
-  | emptyUnit _ _ _ => simp [isObjectPattern, isObjectPatternList]
+  | emptyUnit _ _ _ => simp [collectionValue_object, isObjectPatternList]
 
 /-- **A derived law relates canonically bound patterns exactly to canonically
 bound patterns.** -/
@@ -486,27 +501,27 @@ theorem DerivedInstance.hasCanonicalBinderMetadata_iff {language : LanguageDef}
       · exact canonical _ (Or.inl rfl)
       · exact canonical pattern (Or.inr inTail)
   | flatten _ _ _ =>
-      simp only [Pattern.hasCanonicalBinderMetadata,
+      simp only [collectionValue_metadata,
         hasCanonicalBinderMetadataList_iff, List.mem_append, List.mem_cons] at canonical ⊢
       rintro pattern (inPre | rfl | inPost)
       · exact canonical pattern (Or.inl (Or.inl inPre))
-      · simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff]
+      · simp only [collectionValue_metadata, hasCanonicalBinderMetadataList_iff]
         exact fun inner member => canonical inner (Or.inl (Or.inr member))
       · exact canonical pattern (Or.inr inPost)
   | singleton _ _ _ =>
-      simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff,
+      simp only [collectionValue_metadata, hasCanonicalBinderMetadataList_iff,
         List.mem_singleton]
       rintro _ rfl
       exact canonical
   | unitElim _ _ _ =>
-      simp only [Pattern.hasCanonicalBinderMetadata,
+      simp only [collectionValue_metadata,
         hasCanonicalBinderMetadataList_iff, List.mem_append, List.mem_cons] at canonical ⊢
       rintro pattern (inPre | rfl | inPost)
       · exact canonical pattern (Or.inl inPre)
       · simp [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList]
       · exact canonical pattern (Or.inr inPost)
   | emptyUnit _ _ _ =>
-      simp [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList]
+      simp [collectionValue_metadata, Pattern.hasCanonicalBinderMetadataList]
 
 /-! ### The algebra laws at their category
 
@@ -523,13 +538,13 @@ variable {language : LanguageDef} {bound : List TypeExpr} {rule : GrammarRule}
 
 /-- With deterministic collection choice, a collection of the algebra's kind at
 the algebra's category has elements of the category. -/
-theorem AlgebraRule.elements_of_hasType (deterministic : CollectionChoiceDeterministic language)
+theorem AlgebraRule.elements_of_hasType {free : FreeTypeContext} (deterministic : CollectionChoiceDeterministic language)
     (algebraRule : AlgebraRule language rule kind algebra)
     (bare : rule.collectionRepresentation = .bare) {elements : List Pattern}
     {rest : Option String}
-    (typed : HasType language FreeTypeContext.empty bound (.collection kind elements rest)
+    (typed : HasType language free bound (.collection kind elements rest)
       (.base rule.category)) :
-    ElementsHaveType language FreeTypeContext.empty bound elements (.base rule.category) := by
+    ElementsHaveType language free bound elements (.base rule.category) := by
   rcases hasType_collection_inversion typed with
     ⟨_, typeEq, _⟩ | ⟨carrier, parameterName, elementType, member, shape, typeEq,
       elementsTyped⟩
@@ -541,54 +556,81 @@ theorem AlgebraRule.elements_of_hasType (deterministic : CollectionChoiceDetermi
         (TypeExpr.base.inj typeEq).symm
     exact elementEq ▸ elementsTyped
 
+/-- A stored head selects the constructor directly. In the compact
+representation its kind and result sort must determine the element sort. -/
+theorem AlgebraRule.value_elements {free : FreeTypeContext} (valid : language.validate = [])
+    (deterministic : rule.collectionRepresentation = .bare → CollectionChoiceDeterministic language)
+    (h : AlgebraRule language rule kind algebra) {xs : List Pattern}
+    (typed : HasType language free bound (collectionValue rule kind xs)
+      (.base rule.category)) :
+    ElementsHaveType language free bound xs (.base rule.category) := by
+  cases mode : rule.collectionRepresentation with
+  | bare =>
+    rw [collectionValue_bare mode] at typed
+    exact h.elements_of_hasType (deterministic mode) mode typed
+  | wrapped =>
+    rw [collectionValue_wrapped mode] at typed
+    obtain ⟨r,mem,head,_,_,args⟩ := hasType_apply_inversion typed
+    have same : rule = r := List.inj_on_of_nodup_map
+      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid) h.authored mem head
+    subst r
+    obtain ⟨_,shape⟩ := h.selfSorted
+    rw [shape] at args
+    cases args with
+    | cons _ found field _ =>
+      simp only [parameterType?,Option.some.injEq] at found
+      subst_vars
+      cases field with
+      | collection elems => exact elems
+
 /-- **Flattening at the category.** -/
 theorem SortedDerivedInstance.flatten_of_hasType
-    (deterministic : CollectionChoiceDeterministic language)
+    (valid : language.validate = []) (deterministic : CollectionChoiceDeterministic language)
     (algebraRule : AlgebraRule language rule kind algebra) (flattens : algebra.flatten = true)
-    (bare : rule.collectionRepresentation = .bare) {pre inner post : List Pattern}
+    {pre inner post : List Pattern}
     (typed : HasType language FreeTypeContext.empty bound
-      (.collection kind (pre ++ (.collection kind inner none) :: post) none)
+      (collectionValue rule kind (pre ++ (collectionValue rule kind inner) :: post))
       (.base rule.category)) :
     SortedDerivedInstance language bound (.base rule.category)
-      (.collection kind (pre ++ (.collection kind inner none) :: post) none)
-      (.collection kind (pre ++ inner ++ post) none) := by
-  have elementsTyped := algebraRule.elements_of_hasType deterministic bare typed
-  refine .flatten algebraRule flattens bare (elementsHaveType_iff.mpr ?_)
+      (collectionValue rule kind (pre ++ (collectionValue rule kind inner) :: post))
+      (collectionValue rule kind (pre ++ inner ++ post)) := by
+  have elementsTyped := algebraRule.value_elements valid (fun _ => deterministic) typed
+  refine .flatten algebraRule flattens (elementsHaveType_iff.mpr ?_)
   intro element member
   simp only [List.mem_append] at member
   rcases member with (inPre | inInner) | inPost
   · exact elementsHaveType_iff.mp elementsTyped element (by simp [inPre])
-  · have nested := elementsHaveType_iff.mp elementsTyped (.collection kind inner none) (by simp)
-    exact elementsHaveType_iff.mp (algebraRule.elements_of_hasType deterministic bare nested)
+  · have nested := elementsHaveType_iff.mp elementsTyped (collectionValue rule kind inner) (by simp)
+    exact elementsHaveType_iff.mp (algebraRule.value_elements valid (fun _ => deterministic) nested)
       element inInner
   · exact elementsHaveType_iff.mp elementsTyped element (by simp [inPost])
 
 /-- **The singleton law at the category.** -/
 theorem SortedDerivedInstance.singleton_of_hasType
-    (deterministic : CollectionChoiceDeterministic language)
+    (valid : language.validate = []) (deterministic : CollectionChoiceDeterministic language)
     (algebraRule : AlgebraRule language rule kind algebra) (flattens : algebra.flatten = true)
-    (bare : rule.collectionRepresentation = .bare) {element : Pattern}
-    (typed : HasType language FreeTypeContext.empty bound (.collection kind [element] none)
+    {element : Pattern}
+    (typed : HasType language FreeTypeContext.empty bound (collectionValue rule kind [element])
       (.base rule.category)) :
     SortedDerivedInstance language bound (.base rule.category)
-      (.collection kind [element] none) element :=
-  .singleton algebraRule flattens bare
-    (elementsHaveType_iff.mp (algebraRule.elements_of_hasType deterministic bare typed) element
+      (collectionValue rule kind [element]) element :=
+  .singleton algebraRule flattens
+    (elementsHaveType_iff.mp (algebraRule.value_elements valid (fun _ => deterministic) typed) element
       (by simp))
 
 /-- **Absorption of the unit at the category.** -/
 theorem SortedDerivedInstance.unitElim_of_hasType
-    (deterministic : CollectionChoiceDeterministic language)
+    (valid : language.validate = []) (deterministic : CollectionChoiceDeterministic language)
     (algebraRule : AlgebraRule language rule kind algebra) {unit : String}
-    (declared : algebra.unit = some unit) (bare : rule.collectionRepresentation = .bare)
+    (declared : algebra.unit = some unit)
     {pre post : List Pattern}
     (typed : HasType language FreeTypeContext.empty bound
-      (.collection kind (pre ++ (.apply unit []) :: post) none) (.base rule.category)) :
+      (collectionValue rule kind (pre ++ (.apply unit []) :: post)) (.base rule.category)) :
     SortedDerivedInstance language bound (.base rule.category)
-      (.collection kind (pre ++ (.apply unit []) :: post) none)
-      (.collection kind (pre ++ post) none) := by
-  have elementsTyped := algebraRule.elements_of_hasType deterministic bare typed
-  refine .unitElim algebraRule declared bare (elementsHaveType_iff.mpr ?_)
+      (collectionValue rule kind (pre ++ (.apply unit []) :: post))
+      (collectionValue rule kind (pre ++ post)) := by
+  have elementsTyped := algebraRule.value_elements valid (fun _ => deterministic) typed
+  refine .unitElim algebraRule declared (elementsHaveType_iff.mpr ?_)
   intro element member
   simp only [List.mem_append] at member
   rcases member with inPre | inPost
@@ -695,9 +737,13 @@ theorem SortedDerivedInstance.representationCompatible {language : LanguageDef}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (derived : SortedDerivedInstance language bound type source target) :
     RepresentationCompatible source target := by
-  cases derived <;>
-    exact representationCompatible_of_not_binder _ (fun _ _ shape => Pattern.noConfusion shape)
-      (fun _ _ _ shape => Pattern.noConfusion shape)
+  have op (r : GrammarRule) (k : CollType) (xs : List Pattern) (p : Pattern) :
+      RepresentationCompatible (collectionValue r k xs) p := by
+    cases h : r.collectionRepresentation <;> simp only [collectionValue,h] <;>
+      apply representationCompatible_of_not_binder <;> simp
+  cases derived <;> first
+    | exact op _ _ _ _
+    | apply representationCompatible_of_not_binder <;> simp
 
 /-- A typed step stays a typed step inside a further context whose typing
 descends to the step's place. -/

@@ -1,0 +1,29 @@
+Module SortParameters {
+  Theory Families() {
+    Types { Expr; Exprs; Pair(A,B); Opt(A); Res(A); }
+    Terms {
+      Atom. |- "atom" : Expr;
+      Nil. |- "nil" : Exprs;
+      "pr.mk"[A,B]. a:A, b:B |- "pair" a b : Pair(A,B);
+      "opt.none"[A]. |- "none" : Opt(A);
+      "opt.some"[A]. x:A |- "some" x : Opt(A);
+      "res.ok"[A]. x:A |- "ok" x : Res(A);
+      Fst[A,B]. p:Pair(A,B) |- "fst" p : A;
+      Both[A,B]. a:A, b:B |- "both" a b : Pair(Pair(A,B),Pair(B,A));
+      Missing. |- "missing" : Opt(Expr);
+      Gather[A,B]. xs:HashBag(Pair(A,B)) |- "gather" xs : Res(Opt(A));
+      Bind[A,B]. a:A, ^x.body:[A -> B] |- "bind" a body : B;
+    }
+    Rewrites {
+      First[A,B]. A:A, y:B |- (Fst "pr.mk"(A, y)) ~> A;
+      Mirror[A,B]. x:A, y:B |- (Both x y) ~> "pr.mk"("pr.mk"(x, y), "pr.mk"(y, x));
+      Absent. |- (Missing) ~> "opt.none"();
+      Open[A,B]. a:A, f:A -> B |- (Bind a ^x.?f[x]) ~> ?f[a];
+    }
+    Judgments { Seen[A](A); }
+    Inferences {
+      PairSeen[A,B]. a:A, b:B | Seen(a), Seen(b) |- Seen("pr.mk"(a, b));
+    }
+  }
+  theory Families()
+}

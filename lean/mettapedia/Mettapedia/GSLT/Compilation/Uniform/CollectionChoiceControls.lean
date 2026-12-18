@@ -109,7 +109,7 @@ private theorem empty_unit (right : Bool) : SortedDerivedInstance language [] (.
   have lawful : AlgebraRule language (items right) .hashBag (algebra right) :=
     ⟨by cases right <;> simp [language], rfl, ⟨"items", rfl⟩, fun unit name =>
       ⟨unitRule right, by cases right <;> simp [language], Option.some.inj name, rfl, rfl⟩⟩
-  exact .emptyUnit lawful rfl rfl
+  exact .emptyUnit lawful rfl
 
 private theorem derives_unit (relEnv : RelationEnv) {program : List Clause}
     (computed : clausesOf language [] = .ok program) (right : Bool) :

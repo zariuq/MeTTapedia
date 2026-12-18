@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.Logic.TierZero.ChildBound
+public import Mettapedia.Logic.TierZero.ProofReconstruction
 public import Mettapedia.Logic.TierZero.LogicalFramework.Syntax
 
 /-!
@@ -42,8 +42,8 @@ every side condition's inputs are bound by earlier premises and every formal is 
   judgments;
 * `solve_instance`: for a determined rule, `solve` applied to an instance's judgment premises
   returns exactly that instance's values;
-* `matcherOf`: so `solve` is a `ChildBound.Matcher` for `presOf env fr`, and
-  `ChildBound.checkCB_iff_derivable` and `Kernel.check_iff_derivable` apply
+* `matcherOf`: so `solve` is a `ProofReconstruction.Matcher` for `presOf env fr`, and
+  `ProofReconstruction.checkImplicit_iff_derivable` and `Kernel.check_iff_derivable` apply
   (`accepts_iff_derivable`).
 
 Negative example: a rule `(differ a b)` before the premises that bind `a` and `b` is not
@@ -828,8 +828,8 @@ theorem solve_instance (fr : Frame) {ru : Rule} (det : ru.determinedB = true) {a
 def EnvDetermined {R : Type} (env : Env R) : Prop := ∀ r ru, env r = some ru → ru.determinedB = true
 
 theorem judgmentPremises_presOf {R : Type} (env : Env R) (fr : Frame) (ps : List (presOf env fr).J) :
-    ChildBound.judgmentPremises (presOf env fr) ps = ps := by
-  unfold ChildBound.judgmentPremises
+    ProofReconstruction.judgmentPremises (presOf env fr) ps = ps := by
+  unfold ProofReconstruction.judgmentPremises
   exact List.filter_eq_self.mpr fun _ _ => rfl
 
 /-- The kernel's matching at a rule name. -/
@@ -838,10 +838,10 @@ def solveEnv {R : Type} (env : Env R) (fr : Frame) (r : R) (js : List Tm) : Opti
   | some ru => ru.solve fr js
   | none => none
 
-/-- **The kernel's matching is a `ChildBound.Matcher`** for the presentation of a table of
+/-- **The kernel's matching is a `ProofReconstruction.Matcher`** for the presentation of a table of
 determined rules. -/
 def matcherOf {R : Type} (env : Env R) (fr : Frame) (wf : EnvDetermined env) :
-    ChildBound.Matcher (presOf env fr) where
+    ProofReconstruction.Matcher (presOf env fr) where
   solve := solveEnv env fr
   sound := by
     intro r js a h
@@ -878,12 +878,12 @@ def matcherOf {R : Type} (env : Env R) (fr : Frame) (wf : EnvDetermined env) :
         exact ⟨rfl, rfl⟩
 
 /-- **The logical framework over rule data accepts exactly the derivable judgments** of the
-presentation, by the refinement `ChildBound.checkCB_iff_derivable` of `Kernel.check_iff_derivable`. -/
+presentation, by the refinement `ProofReconstruction.checkImplicit_iff_derivable` of `Kernel.check_iff_derivable`. -/
 theorem accepts_iff_derivable {R : Type} (env : Env R) (fr : Frame) (wf : EnvDetermined env)
     (hyps : List Tm) (goal : Tm) :
-    (∃ proof root, ChildBound.checkCB (matcherOf env fr wf) hyps proof root goal = true) ↔
+    (∃ proof root, ProofReconstruction.checkImplicit (matcherOf env fr wf) hyps proof root goal = true) ↔
       Derivable (presOf env fr) hyps goal :=
-  ChildBound.checkCB_iff_derivable (matcherOf env fr wf) hyps goal
+  ProofReconstruction.checkImplicit_iff_derivable (matcherOf env fr wf) hyps goal
 
 /-! ## Rule tables from lists -/
 
@@ -961,7 +961,7 @@ def wiT (a b : Tm) : Tm := ex [sym "wi", a, b]
 abbrev P1 : Presentation.{0} := presOf (envOf rules) ⟨1, []⟩
 
 /-- `|- (wi ph ph)` from the hypothesis `wff ph`: every node is a rule and its children. -/
-def idProof : List (ChildBound.CNode P1) :=
+def idProof : List (ProofReconstruction.ImplicitNode P1) :=
   [ ("wi", [.hyp 0, .hyp 0]),                       -- 0: wff (ph → ph)
     ("wi", [.hyp 0, .node 0]),                      -- 1: wff (ph → (ph → ph))
     ("wi", [.node 0, .hyp 0]),                      -- 2: wff ((ph → ph) → ph)
@@ -975,29 +975,29 @@ def idProof : List (ChildBound.CNode P1) :=
   ]
 
 theorem id_accepted :
-    ChildBound.checkCB (matcherOf (envOf rules) ⟨1, []⟩ (envOf_determined rules_determined))
+    ProofReconstruction.checkImplicit (matcherOf (envOf rules) ⟨1, []⟩ (envOf_determined rules_determined))
       [jd "wff" [ph]] idProof (.node 9) (jd "|-" [wiT ph ph]) = true := by
   decide
 
 /-- The last `ax-mp` with its two `|-` children swapped is refused. -/
 theorem swapped_refused :
-    ChildBound.checkCB (matcherOf (envOf rules) ⟨1, []⟩ (envOf_determined rules_determined))
+    ProofReconstruction.checkImplicit (matcherOf (envOf rules) ⟨1, []⟩ (envOf_determined rules_determined))
       [jd "wff" [ph]]
       (idProof.take 9 ++ ([("ax-mp", [Kid.node 1, Kid.node 0, Kid.node 7, Kid.node 8])] :
-        List (ChildBound.CNode P1)))
+        List (ProofReconstruction.ImplicitNode P1)))
       (.node 9) (jd "|-" [wiT ph ph]) = false := by
   decide
 
 /-- Reflexivity at a term cited from the claim's store: the child is the term's `given`. -/
 theorem refl_accepted :
-    ChildBound.checkCB (matcherOf (envOf rules) ⟨0, []⟩ (envOf_determined rules_determined))
+    ProofReconstruction.checkImplicit (matcherOf (envOf rules) ⟨0, []⟩ (envOf_determined rules_determined))
       [givenTm (ex [sym "f", sym "c"])] [("refl", [.hyp 0])] (.node 0)
       (jd "eqj" [ex [sym "f", sym "c"], ex [sym "f", sym "c"]]) = true := by
   decide
 
 /-- A `given` premise is not discharged by an ordinary judgment. -/
 theorem refl_needs_given :
-    ChildBound.checkCB (matcherOf (envOf rules) ⟨1, []⟩ (envOf_determined rules_determined))
+    ProofReconstruction.checkImplicit (matcherOf (envOf rules) ⟨1, []⟩ (envOf_determined rules_determined))
       [jd "wff" [ph]] [("refl", [.hyp 0])] (.node 0) (jd "eqj" [ph, ph]) = false := by
   decide
 

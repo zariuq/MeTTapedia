@@ -144,13 +144,13 @@ def wordReplacement : Replacement :=
 theorem word_replacement_is_authored : wordReplacement? = some wordReplacement := by decide +kernel
 
 def replacedWordValue : Value :=
-  (replaceRow sourceMonoidValue wordReplacement).toOption.getD sourceMonoidValue
+  (elaborateReplacement sourceMonoidValue wordReplacement).toOption.getD sourceMonoidValue
 
 theorem actual_word_replacement_succeeds :
-    replaceRow sourceMonoidValue wordReplacement = .ok replacedWordValue := by
-  have checked : (replaceRow sourceMonoidValue wordReplacement).isOk = true := by decide +kernel
+    elaborateReplacement sourceMonoidValue wordReplacement = .ok replacedWordValue := by
+  have checked : (elaborateReplacement sourceMonoidValue wordReplacement).isOk = true := by decide +kernel
   unfold replacedWordValue
-  generalize computed : replaceRow sourceMonoidValue wordReplacement = result at checked ⊢
+  generalize computed : elaborateReplacement sourceMonoidValue wordReplacement = result at checked ⊢
   cases result with
   | error _ => cases checked
   | ok _ => rfl

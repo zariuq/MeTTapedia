@@ -91,7 +91,7 @@ theorem checkOrders_iff (code : Code) (l : LanguageDef) : code.checkOrders l = .
     exact fun agree => bad (agree row (List.mem_of_find?_eq_some h))
 
 def Code.strategy (code : Code) (l : LanguageDef) (env : Engine.RelationEnv) : Strategy TermView.ofPattern Witness :=
-  ⟨code.fields,code.demand.order,fun t w u => StepValid env l t w u⟩
+  ⟨code.fields,code.demand.order,fun t w u => Fixed.StepValid env l t w u⟩
 
 theorem coherent {code : Code} (ok : code.Agrees) (l : LanguageDef) (env : Engine.RelationEnv) :
     Coherent (code.strategy l env) := by

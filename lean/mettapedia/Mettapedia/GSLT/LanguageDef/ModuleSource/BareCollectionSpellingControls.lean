@@ -4,6 +4,7 @@ public import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
 public import Mettapedia.GSLT.Compilation.Uniform.EquationRules
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepInputAgreement
 
 import all Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
 import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
@@ -159,6 +160,13 @@ theorem written_not_compiled : ∃ program, clausesOf petriAsWritten [] = .ok pr
   rw [← Mettapedia.OSLF.MeTTaIL.MatchSpec.matchPattern_iff_matchRel, none] at matched
   exact List.not_mem_nil matched
 
+/-- The two inspections preserve the bindings and reduct of every match at this marking. -/
+theorem marking_agrees (t : Pattern) :
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step RelationEnv.empty petri marking t ↔
+      Step RelationEnv.empty petri marking t :=
+  Mettapedia.OSLF.MeTTaIL.ReferenceStep.fixed_iff_step_of_transfers
+    (by decide +kernel) (by decide +kernel) RelationEnv.empty t
+
 /-- **Positive, after.** The compiled program of the elaborated language derives exactly the reference steps from
 `{A, B}`, and among them the step `ConsumeAB` takes to `{C, D}`. -/
 theorem petri_compiled : ∃ program, clausesOf petri [] = .ok program ∧
@@ -170,7 +178,9 @@ theorem petri_compiled : ∃ program, clausesOf petri [] = .ok program ∧
     DemandRules.derives_step_iff (s := marking) (w := w) (EquationRules.Controls.empty_dataRows _)
     (EquationRules.LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide +kernel) _) (by decide +kernel)
-  refine ⟨program, computed, correspondence, (correspondence _).mpr ⟨_, rfl,
+  have publicStep := fun w => (correspondence w).trans (exists_congr fun t =>
+    and_congr Iff.rfl (marking_agrees t))
+  refine ⟨program, computed, publicStep, (publicStep _).mpr ⟨_, rfl,
     .rule 0 [("rest", .collection .hashBag [] none)] [], ?_⟩⟩
   exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty petri _).mp
     (by decide +kernel)
@@ -204,8 +214,8 @@ private def joinRows : LanguageDef := module_language_view%
 
 theorem join_loaded : BinaryCollectionJoin.language.toOption = some join := by
   have source : (withEntry BinaryCollectionJoin.library BinaryCollectionJoin.module CheckedViews.rows).toOption =
-      some joinRows := by decide_cbv
-  have sorted : CheckedViews.inferOutput joinRows = some (join,[]) := by decide_cbv
+      some joinRows := by decide +kernel
+  have sorted : CheckedViews.readOutput joinRows = some (join,[]) := by decide +kernel
   exact (CheckedViews.of_rows source sorted).1
 
 def joinWritten : LanguageDef :=
@@ -213,7 +223,7 @@ def joinWritten : LanguageDef :=
 
 set_option maxHeartbeats 4000000 in
 theorem joinWritten_loaded :
-    writtenLanguage BinaryCollectionJoin.library BinaryCollectionJoin.module = some joinWritten := by decide_cbv
+    writtenLanguage BinaryCollectionJoin.library BinaryCollectionJoin.module = some joinWritten := by decide +kernel
 
 /-- The elaborated equations with their sides as written, and their inferred sorts. -/
 def joinAsWritten : LanguageDef :=

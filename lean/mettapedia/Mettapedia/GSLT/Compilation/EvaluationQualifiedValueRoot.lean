@@ -66,7 +66,7 @@ def Certificate.site {p mode head tbl} (s : Certificate p mode head tbl) : Nativ
 
 private theorem projected {l : LanguageDef} (admitted : EvaluationPremiseMachine.Admitted l) (rel : Engine.RelationEnv)
     (tag : RewriteRule → Option String) (s t : Pattern) :
-    Step rel l s t ↔ ∃ id, (id,t) ∈ scanEvents l tag s := by
+    Fixed.Step rel l s t ↔ ∃ id, (id,t) ∈ scanEvents l tag s := by
   constructor
   · rintro ⟨w,step_⟩
     have read := (EvaluationPremiseMachine.run_iff l rel admitted s t w).mpr step_
@@ -79,7 +79,17 @@ private theorem projected {l : LanguageDef} (admitted : EvaluationPremiseMachine
     cases step_ with
     | rule found matched prems reduct =>
       simp only [label,found,Option.map_some,Option.some.injEq,Prod.mk.injEq] at seen
-      exact ⟨_,seen.2 ▸ StepValid.rule found matched prems reduct⟩
+      exact ⟨_,seen.2 ▸ Inputs.StepValid.rule found matched prems reduct⟩
+
+private theorem wrapped_linear {stage dest a b} (w : NativeRootFallback.Wrapped stage dest a b)
+    (linear : a.freeFvarNames.Nodup) : w.row.left.freeFvarNames.Nodup := by
+  rw [w.input]
+  change (a.freeFvarNames ++ ([w.k] ++ [])).Nodup
+  rw [List.append_nil,List.nodup_append]
+  exact ⟨linear,List.nodup_singleton _,fun x hx y hy => by
+    simp only [List.mem_singleton] at hy
+    subst y
+    exact fun eq => w.freshLeft (eq ▸ hx)⟩
 
 def visible (source l : LanguageDef) (s : Pattern) := (scanEvents l (guestTag source) s).any (fun row => row.1.isSome)
 
@@ -156,7 +166,33 @@ theorem Certificate.observation {p mode head tbl} (cert : Certificate p mode hea
     · change ∃ n, block_ n (state direct.atRoot.stage t k) (state (NativeTable.layout.ret direct.atRoot.constructor.category) t k)
       rw [←stageEq,←sortEq]
       have quiet : visible p.presentation l (state direct.stage t k) = false := by simp [visible,physical]
-      exact ⟨1,.advance quiet (fun u => by rw [projected admitted rel (guestTag p.presentation),physical]; simp) (.nil _)⟩
+      have exactAt : LocalReading rel l (state direct.stage t k) := by
+        apply EvaluationMachineLowering.Administration.Selected.local_reading (canonical := false) (by simp)
+        intro r present mode bs hit
+        let ctl := EvaluationMachineLowering.Administration.ControlShape.first direct.stage head
+        have inside : r ∈ tbl.rows.filter (fun q => ctl.admits q.left) :=
+          List.mem_filter.mpr ⟨present,ctl.admits_of_reading r xs k hit⟩
+        have all_ : direct.group.hits.map (fun h => h.physical.row) ++
+            direct.group.misses.map (fun m => m.physical.row) =
+            tbl.rows.filter (fun q => ctl.admits q.left) := direct.physical
+        rw [←all_] at inside
+        cases List.mem_append.mp inside with
+        | inl h =>
+          obtain ⟨x,_,rfl⟩ := List.mem_map.mp h
+          simp [EvaluationMachineLowering.Administration.Selected.accepts,
+            EvaluationMachineLowering.Administration.Selected.eligible,x.physical.unconditional,
+            Uniform.DirectLeftMatching.admits,x.physical.implicit_,x.physical.capture,
+            wrapped_linear x.physical x.arm.linear]
+        | inr h =>
+          obtain ⟨x,_,rfl⟩ := List.mem_map.mp h
+          simp [EvaluationMachineLowering.Administration.Selected.accepts,
+            EvaluationMachineLowering.Administration.Selected.eligible,x.physical.unconditional,
+            Uniform.DirectLeftMatching.admits,x.physical.implicit_,x.physical.capture,
+            wrapped_linear x.physical x.linear]
+      exact ⟨1,.advance quiet (fun u => by
+        rw [show Step rel l (state direct.stage t k) u ↔ Fixed.Step rel l (state direct.stage t k) u from
+          (exists_congr fun _ => exactAt.iff).symm,
+          projected admitted rel (guestTag p.presentation),physical]; simp) (.nil _)⟩
     · change ∃ n q, block_ n (state direct.atRoot.stage t k) q ∧ List.Forall₂ (Delivers _ (NativeTable.layout.eval direct.atRoot.constructor.category) _) _ _
       rw [←stageEq,←sortEq]
       exact ⟨0,_,.nil _,physical⟩

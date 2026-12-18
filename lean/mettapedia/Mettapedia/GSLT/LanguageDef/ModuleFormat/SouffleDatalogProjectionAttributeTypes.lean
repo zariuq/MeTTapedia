@@ -54,7 +54,7 @@ theorem result_instantiated (sites : Pattern) (kind : Fin 4) :
 
 theorem step (environment : Engine.RelationEnv) (kind : Fin 4) :
     ReferenceStep.Step environment language (call (source kind)) (result kind) := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨16 + kind.val,rule kind,rule_at kind,[],?_,[],?_,result_instantiated _ _⟩
   · rw [match_call]
     exact List.mem_singleton_self _
@@ -65,7 +65,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
     (stepped : ReferenceStep.Step environment language (call input) target) :
     Reference.attributeType? input = some target := by
   obtain ⟨index,candidate,selected,found,initial,matched,final,holds,output⟩ :=
-    (step_candidates_iff environment "ProjectAttributeType" [input] target).mp stepped
+    (step_candidates_iff environment "ProjectAttributeType" [input] target (by decide +kernel)).mp stepped
   rw [attribute_type_candidates] at candidate
   have represented : ∃ kind : Fin 4, index = 16 + kind.val := by
     simp only [List.mem_cons,List.not_mem_nil,or_false] at candidate

@@ -116,7 +116,8 @@ theorem read_checked_source {m : Machine} (src : OrdinarySource m.language) (fo 
       SortedExecution.check m c.layout entry.language.eraseBinderMetadata root = true := by
   have raw := inserted em m.admitted.valid (LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree m.admitted.equationFree)
     (fun r mem => (fo r mem).1)
-  have exactRows := read_first_order (congrArg Except.toOption raw) (emitted_base_params _ _ src) (rows_first_order em fo) read
+  have exactRows := read_first_order (congrArg Except.toOption raw) (emitted_base_params _ _ src) (rows_first_order em fo) rfl
+    (by rw [emitted_rows em]; exact src.scopes.instructions m.spec) read
   exact ⟨exactRows,(check_respects_operational_rows (b := {m.language with «rewrites» := rawRows c}) exactRows m c.layout root).trans (raw_checks src em root decl)⟩
 
 #print axioms read_checked_source

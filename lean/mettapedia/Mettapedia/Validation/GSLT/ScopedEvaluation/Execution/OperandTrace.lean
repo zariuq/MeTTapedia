@@ -1,5 +1,6 @@
 module
 
+public import Std.Data.String.ToNat
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.Tabling.OrderedReplies
 public import Mettapedia.Validation.GSLT.ScopedEvaluation.Execution.Clauses
 import all Mettapedia.Validation.GSLT.ScopedEvaluation.Execution.Clauses

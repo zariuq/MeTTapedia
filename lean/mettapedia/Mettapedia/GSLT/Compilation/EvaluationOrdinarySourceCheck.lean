@@ -36,27 +36,36 @@ private theorem checked_tree {p : Pattern} : checkFirstOrder p = true ↔ FirstO
     | nil => simp [checkFirstOrderArguments]
     | cons x xs rec_ => simp [checkFirstOrderArguments,ih _ List.mem_cons_self,rec_ (fun y mem => ih y (List.mem_cons_of_mem _ mem))]
 
+open LanguageDef.ModuleSource.ContextualApplications (Unapplied Resolved)
+
 def ordinarySourceCheck (l : LanguageDef) : Bool :=
-  l.terms.all (fun g => SortedExecution.ordinaryParams g && !LanguageDef.WellSorted.usesBareCollection? g) &&
+  l.terms.all (fun g => (SortedExecution.ordinaryParams g && !LanguageDef.WellSorted.usesBareCollection? g) &&
+      g.label != Pattern.evalHead) &&
     l.rewrites.all (fun r => declaredHead l r.left && r.premises.isEmpty && r.bindings.isNone &&
-      checkFirstOrder r.left && checkFirstOrder r.right)
+      checkFirstOrder r.left && checkFirstOrder r.right && (Unapplied.test r.left && Unapplied.test r.right))
 
 /-- Exact recognition of the source fragment of the preparation theorem. -/
 theorem ordinarySourceCheck_iff (l : LanguageDef) :
     ordinarySourceCheck l = true ↔ OrdinarySource l ∧ FirstOrderRows l := by
   simp only [ordinarySourceCheck,Bool.and_eq_true,List.all_eq_true,Bool.not_eq_true',recognized_head,
-    List.isEmpty_iff,Option.isNone_iff_eq_none,checked_tree]
+    List.isEmpty_iff,Option.isNone_iff_eq_none,checked_tree,bne_iff_ne,Unapplied.test_iff]
   constructor
   · rintro ⟨terms,rules⟩
-    refine ⟨⟨terms,fun r h => (rules r h).1.1.1.1,fun r h => ?_⟩,fun r h => ?_⟩
-    · obtain ⟨⟨⟨⟨_,q⟩,b⟩,lhs⟩,_⟩ := rules r h
+    refine ⟨⟨fun g h => (terms g h).1,fun r h => (rules r h).1.1.1.1.1,fun r h => ?_,
+      ⟨fun g h => (terms g h).2,fun r h => ?_⟩⟩,fun r h => ?_⟩
+    · obtain ⟨⟨⟨⟨_,q⟩,b⟩,lhs⟩,_⟩ := (rules r h).1
       exact ⟨q,b,lhs.binderFree⟩
-    · obtain ⟨⟨⟨⟨_,q⟩,_⟩,a⟩,b⟩ := rules r h
+    · obtain ⟨⟨⟨⟨_,b⟩,_⟩,_⟩,a,t⟩ := rules r h
+      exact .implicit b a t
+    · obtain ⟨⟨⟨⟨_,q⟩,_⟩,a⟩,b⟩ := (rules r h).1
       exact ⟨q,a,b⟩
   · rintro ⟨src,fo⟩
-    refine ⟨src.ordinary,fun r h => ?_⟩
+    refine ⟨fun g mem => ⟨src.ordinary g mem,src.scopes.regular g mem⟩,fun r h => ?_⟩
     obtain ⟨q,a,b⟩ := fo r h
-    exact ⟨⟨⟨⟨src.headed r h,q⟩,(src.direct r h).2.1⟩,a⟩,b⟩
+    refine ⟨⟨⟨⟨⟨src.headed r h,q⟩,(src.direct r h).2.1⟩,a⟩,b⟩,?_⟩
+    cases src.scopes.resolved r h with
+    | implicit _ s t => exact ⟨s,t⟩
+    | declared d _ => rw [(src.direct r h).2.1] at d; contradiction
 
 theorem prepares_of_guest_check {lib : ModuleProgram.Library} {source : LanguageDef.ModuleSource.Module} {text root : String}
     {policy : ApplicationPolicy} {m : Machine} {guest : ModuleProgram.Entry} (supply : List String)

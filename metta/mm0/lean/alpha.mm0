@@ -1,0 +1,19 @@
+import "core.mm0";
+
+-- Structural alpha-equivalence on expressions (same de Bruijn reading).
+term alpha : expr > expr > claim;
+axiom alphaRefl (a: expr): $ alpha a a $;
+axiom alphaTrans (a b c: expr): $ alpha a b $ > $ alpha b c $ > $ alpha a c $;
+axiom alphaApp (f g a b: expr):
+  $ alpha f g $ > $ alpha a b $ > $ alpha (app f a) (app g b) $;
+axiom alphaLamCong {x: expr} (A B: expr x) (b d: expr x):
+  $ alpha A B $ > $ alpha b d $ > $ alpha (lam x A b) (lam x B d) $;
+axiom alphaPiCong {x: expr} (A B: expr x) (b d: expr x):
+  $ alpha A B $ > $ alpha b d $ > $ alpha (pi x A b) (pi x B d) $;
+axiom alphaLamRename {x y: expr} (A: expr x y) (b: expr x) (c: expr y):
+  $ subst x y b c $ > $ alpha (lam x A b) (lam y A c) $;
+axiom alphaPiRename {x y: expr} (A: expr x y) (b: expr x) (c: expr y):
+  $ subst x y b c $ > $ alpha (pi x A b) (pi y A c) $;
+axiom eqAlpha (E: world) (n: num) (G: scope) (a b a1 b1 A B: expr):
+  $ eq E n G a b A $ > $ alpha a a1 $ > $ alpha b b1 $ > $ alpha A B $ >
+  $ eq E n G a1 b1 B $;

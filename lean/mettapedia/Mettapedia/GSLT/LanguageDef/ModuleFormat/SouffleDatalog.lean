@@ -53,7 +53,7 @@ complete origin-bearing packet beside the typed reply. -/
 def lexicalReplyAt? (portName : String) (request : Pattern) :
     Option (ModuleSource.Item × Parsing.ParserProfileSemantics.ParserProfileLayer) := do
   let (_, fragment) ← lexicalFragment.toOption
-  match fragment.entries.filter (fun entry => entry.label == (.rewrite,portName)) with
+  match fragment.entries.filter (fun entry => entry.label == (.rewrite entry.origin.inst,portName)) with
   | [entry] =>
       match entry.body with
       | .rewrite rule =>

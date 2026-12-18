@@ -183,12 +183,6 @@ def triple {α β γ : Type} (ra : KVal → Option α) (rb : KVal → Option β)
     let x ← ra a; let y ← rb b; let z ← rc c; some (x, y, z)
   | _ => none
 
-def quad {α β γ δ : Type} (ra : KVal → Option α) (rb : KVal → Option β)
-    (rc : KVal → Option γ) (rd : KVal → Option δ) : KVal → Option (α × β × γ × δ)
-  | .app (.app (.app (.app (.atom "q4.mk") a) b) c) d => do
-    let x ← ra a; let y ← rb b; let z ← rc c; let w ← rd d; some (x, y, z, w)
-  | _ => none
-
 /-- An answer of the checker's search. -/
 def res {α : Type} (rd : KVal → Option α) : KVal → Option (Res α)
   | .app (.atom "res.ok") x => (rd x).map .ok
@@ -352,12 +346,14 @@ def task : KVal → Option Task
     let g ← ctx h g; let t ← expr h t; some (.whnfTy g t)
   | _ => none
 
-/-- A projection's guard as the module builds it (`gd.proj`): the setting, the fuel, the context,
-the number of parameters and the structure's sort. -/
-def guard : KVal → Option (Setting × ℕ × List LocalDecl × ℕ × VLevel)
-  | .app (.app (.app (.app (.app (.atom "gd.proj") k) f) g) n) l => do
-    let k ← kx h k; let f ← num f; let g ← ctx h g; let n ← nat n; let l ← level l
-    some (k, f, g, n, l)
+/-- A telescope checks constructor arguments or guards earlier projections.
+Only the latter need the parameter count and declared level. -/
+def guard : KVal → Option (Option (Nat × VLevel))
+  | .atom "gd.arg" => some none
+  | .app (.app (.atom "gd.proj") n) l => do
+    let n ← nat n
+    let l ← level l
+    return some (n, l)
   | _ => none
 
 /-- The axiom policy of a session. -/
@@ -367,11 +363,12 @@ def policy : KVal → Option AxiomPolicy
   | _ => none
 
 def structRec : KVal → Option StructRec
-  | .app (.app (.app (.app (.app (.app (.app (.app (.atom "sr.mk") iu) np) ni) r) c) cu) ct)
-      nf => do
+  | .app (.app (.app (.app (.app (.app (.app (.app (.app (.app (.app (.atom "sr.mk")
+      iu) np) ni) r) c) cu) nf) ts) l) ds) b => do
     let iu ← nat iu; let np ← nat np; let ni ← nat ni; let r ← bool r; let c ← name h c
-    let cu ← nat cu; let ct ← expr h ct; let nf ← nat nf
-    some ⟨iu, np, ni, r, c, cu, ct, nf⟩
+    let cu ← nat cu; let nf ← nat nf; let ts ← exprs h ts; let l ← level l
+    let ds ← exprs h ds; let b ← expr h b
+    some ⟨iu, np, ni, r, c, cu, nf, ts, l, ds, b⟩
   | _ => none
 
 def fieldKind : KVal → Option FieldKind
@@ -539,24 +536,6 @@ theorem res_eq_some_out {α : Type} {rd : KVal → Option α} {v : KVal} :
     split at hv <;> simp_all
   · rintro rfl
     simp [res]
-
-/-- A value read as a projection's guard is the module's guard, built from values read as its
-setting, fuel, context, number of parameters and sort. -/
-theorem guard_eq_some {v : KVal} {x : Setting × ℕ × List LocalDecl × ℕ × VLevel} :
-    guard h v = some x ↔ ∃ k f g n l,
-      v = .app (.app (.app (.app (.app (.atom "gd.proj") k) f) g) n) l ∧ kx h k = some x.1 ∧
-        num f = some x.2.1 ∧ ctx h g = some x.2.2.1 ∧ nat n = some x.2.2.2.1 ∧
-        level l = some x.2.2.2.2 := by
-  constructor
-  · intro hv
-    unfold guard at hv
-    split at hv
-    · simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.some.injEq] at hv
-      obtain ⟨K, hK, Fu, hFu, Γ, hΓ, N, hN, L, hL, rfl⟩ := hv
-      exact ⟨_, _, _, _, _, rfl, hK, hFu, hΓ, hN, hL⟩
-    · cases hv
-  · rintro ⟨k, f, g, n, l, rfl, hk, hf, hg, hn, hl⟩
-    simp [guard, hk, hf, hg, hn, hl]
 
 /-- Codes compare as the names they stand for. -/
 theorem name_eqB (x y : List Bool) : nameEqB (h.name x) (h.name y) = decide (x = y) := by

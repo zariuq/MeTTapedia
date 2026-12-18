@@ -86,17 +86,11 @@ def swapStructural : StructuralMorphism bareValidated bareValidated where
 theorem swap_inverse : Inverse swapStructural swapStructural :=
   ⟨swap_involutive, swap_involutive⟩
 
-/-- The contact theory declares no collection algebra, so the exchange has no
-declared unit to fix. -/
-theorem swap_fixesUnits :
-    EquationSimulation.FixesDeclaredUnits swapStructural.symbols bareValidated.language :=
-  EquationSimulation.fixesDeclaredUnits_of_no_algebra _ (by decide)
-
 theorem swap_preservesEquations : PreservesEquations base swapStructural :=
-  preservesEquations_default swapStructural rfl swap_fixesUnits
+  preservesEquations_transport_default swapStructural rfl
 
 theorem swap_preservesSteps : PreservesSteps base swapStructural :=
-  preservesSteps_default swapStructural rfl swap_fixesUnits
+  preservesSteps_transport_default swapStructural rfl
 
 /-- **The exchange is a morphism of theories.** -/
 def swapMorphism :

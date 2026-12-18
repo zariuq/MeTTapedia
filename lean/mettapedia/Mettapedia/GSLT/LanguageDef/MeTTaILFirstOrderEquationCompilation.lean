@@ -114,7 +114,7 @@ theorem equations_of_compileEquations? (source : List Equation) (plans : List Ru
 
 /-- An admitted plan's equation keeps its places: neither side has a binder. -/
 theorem keepsPlace_equationOfPlan (plan : RulePlan) : keepsPlace (equationOfPlan plan) = true :=
-  keepsPlace_of_binderFree (binderFree_erase plan.left) (binderFree_erase plan.right)
+  keepsPlace_of_binderFree (binderFree_erase plan.left) (binderFree_erase plan.right) rfl
 
 /-- Exact ordered admission of the authored equation list. Existing `RulePlan`
 is the executable row carrier; the source identity remains an equation. -/

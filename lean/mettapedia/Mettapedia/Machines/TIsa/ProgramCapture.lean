@@ -62,7 +62,7 @@ def instructionTemplate : Instr → String
   | .immediate .. => "IMM" | .move .. => "MOV" | .binary .. => "BIN"
   | .shift .. => "SHIFT" | .extract .. => "EXTRACT" | .compare .. => "CMP"
   | .select .. => "SELECT" | .address .. => "ADDR" | .load .. => "LOAD"
-  | .loadFrame .. => "LOAD-FRAME" | .store .. => "STORE"
+  | .loadFrame .. => "LOAD-FRAME" | .store .. => "STORE" | .checked .. => "BIN"
 
 def Span.sourceCheck (span : Span) (source : Stmt) : Bool :=
   match span.path with

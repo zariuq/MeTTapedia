@@ -100,6 +100,92 @@ structure Ticket (F : Judgments.{c, j, u}) [DecidableEq F.Context]
 def Ticket.Allows (ticket : Ticket F K V A) (scope : OpenScopes F.Context) (view : K → V) : Prop :=
   ticket.receipt.Licensed scope view ticket.fuel ticket.witness
 
+/-- Completion checks precisely the retained and future scopes of the
+supplied derivation. A value alone does not determine its authority. -/
+theorem run_finished_iff (world : OpenScopes F.Context) (plan : Agenda F A)
+    (kept : List (Scope F.Context)) (fuel : Nat) (answer : A) :
+    run world fuel ⟨kept, plan⟩ = .finished answer ↔
+      plan.openings.length ≤ fuel ∧
+      (∀ s ∈ kept ++ plan.openings, s.live world = true) ∧ plan.conclusion = answer := by
+  refine ⟨?_, fun ⟨enough, live, eq⟩ => eq ▸ run_completed world plan kept fuel enough live⟩
+  induction plan generalizing kept fuel with
+  | finish value =>
+    intro success
+    rw [run] at success
+    cases e : firstExpired world (F := F) (Answer := A) ⟨kept, .finish value⟩ with
+    | some => simp [e] at success
+    | none =>
+      have live := List.find?_eq_none.mp (show kept.find? (fun s => !s.live world) = none from e)
+      simpa [Agenda.openings, Agenda.conclusion] using
+        And.intro (show ∀ s ∈ kept, s.live world = true from by simpa using live)
+          (show value = answer from by simpa [e] using success)
+  | @use Γ p owner witness next ih =>
+    let s : Scope F.Context := ⟨owner, Γ⟩
+    intro success
+    rw [run] at success
+    cases e : firstExpired world (F := F) (Answer := A)
+        ⟨kept, .use (claim := p) owner witness next⟩ with
+    | some => simp [e] at success
+    | none =>
+      cases fuel with
+      | zero => simp [e] at success
+      | succ fuel =>
+        have live : s.live world = true := by
+          by_contra bad
+          simp [e, show (Scope.mk owner Γ).live world ≠ true from bad] at success
+        have rest : run world fuel ⟨s :: kept, next witness⟩ = .finished answer := by
+          simpa [e, s, show (Scope.mk owner Γ).live world = true from live] using success
+        obtain ⟨enough, all, eq⟩ := ih witness _ _ rest
+        refine ⟨Nat.succ_le_succ enough, ?_, eq⟩
+        intro t mem
+        apply all
+        simp only [Agenda.openings, List.mem_append, List.mem_cons] at mem ⊢
+        exact mem.elim (fun h => .inl (.inr h))
+          (fun h => h.elim (fun h => .inl (.inl h)) .inr)
+
+/-- Checking an already retained derivation need not re-elaborate it.
+The bound counts remaining uses only, but the live test includes the past. -/
+theorem Ticket.allows_iff (t : Ticket F K V A) (world : OpenScopes F.Context)
+    (view : K → V) :
+    t.Allows world view ↔ Agrees view t.receipt.reads ∧
+      t.receipt.suspended.next.openings.length ≤ t.fuel ∧
+      (∀ s ∈ t.receipt.suspended.retained ++ t.receipt.suspended.next.openings,
+        s.live world = true) ∧ t.receipt.suspended.next.conclusion = t.witness :=
+  and_congr_right (fun _ => run_finished_iff world _ _ _ _)
+
+section Pair
+
+variable (key : K) (view : K → V) (scopes : OpenScopes F.Context)
+  (left right : Scope F.Context) (active : left.live scopes = true)
+  {p : F.Claim left.telescope} {q : F.Claim right.telescope}
+  (x : F.Witness p) (y : F.Witness q)
+  (combine : V → F.Witness p → F.Witness q → A) (expected : A)
+
+/-- Read once, consume the first witness, then suspend *before* asking
+for the second. Its scope need not yet be live. -/
+def Ticket.pair (active : left.live scopes = true) : Ticket F K V A :=
+  let query : Premise F K V A := .read key fun v => .pure ⟨[],
+    .use (claim := p) left.owner x fun a =>
+      .use (claim := q) right.owner y fun b => .finish (combine v a b)⟩
+  let saved : Pending F A := ⟨[left], .use (claim := q) right.owner y
+    fun b => .finish (combine (view key) x b)⟩
+  ⟨query, Retained.issue query view scopes 1 saved (by
+      simp [query, saved, Mettapedia.Machines.ReadOnlyQuery.run, run, firstExpired, active]),
+    1, expected⟩
+
+theorem Ticket.pair_iff (now : OpenScopes F.Context) (current : K → V) :
+    (Ticket.pair (F := F) key view scopes left right x y combine expected active).Allows now current ↔
+      current key = view key ∧ left.live now = true ∧ right.live now = true ∧
+        combine (current key) x y = expected := by
+  rw [Ticket.allows_iff]
+  simp only [Ticket.pair, Retained.issue, Mettapedia.Machines.ReadOnlyQuery.run,
+    Agrees, Agenda.openings, Agenda.conclusion]
+  simp only [List.mem_singleton, forall_eq, List.length_cons, List.length_nil, le_refl,
+    true_and, List.cons_append, List.nil_append, List.forall_mem_cons, and_assoc]
+  exact and_congr_right (fun eq => by rw [eq])
+
+end Pair
+
 namespace OnStep
 
 universe uO uT uH uOcc uS uF

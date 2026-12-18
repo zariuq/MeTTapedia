@@ -36,6 +36,9 @@ scope extrusion it is `ν x. {open a. 0, a[0]}`, which opens to `ν x. {0, 0}`, 
 **Negative: an ambient is not opened by a different name.** Over the names `a` and `b`, no step leaves
 `{open a. 0, b[0]}`, so every move of the run from its row is an equation move (`ambientComm_apartOpen_no_step`,
 `ambientNu_apartOpen_no_step`). The controls of the exchange itself are in `DeclaredCalculiControls`.
+
+**Step relation.** Like `TypedEquationsProcessCalculi`, this module uses `ReferenceStep.Fixed.Step` because the ambient
+capability rules have nonlinear repeated channel variables in bags, outside linear-capture schematic agreement.
 -/
 
 set_option autoImplicit false
@@ -47,7 +50,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises rewriteAt mem_rewriteAt_iff_stepAt)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step ReferenceProfile)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting

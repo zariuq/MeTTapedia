@@ -385,7 +385,7 @@ theorem sorted_singleton {element : Pattern}
     (langSortedGSLTUsing relEnv platform).Equiv
       (.collection .hashBag [element] none) element :=
   sortedDerivedInstance_equivalent
-    (SortedDerivedInstance.singleton (parDeclaration_isAlgebra [2]) rfl rfl typed)
+    (SortedDerivedInstance.singleton (parDeclaration_isAlgebra [2]) rfl typed)
     (HasType.collectionConstructor (parDeclaration_mem [2]) rfl (.cons typed (.nil _ _)))
 
 /-- **The singleton law, in the disciplined theory**, at every link of the

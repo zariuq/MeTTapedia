@@ -33,8 +33,8 @@ theorem rule_at : language.rewrites[15]? = some rule := by simp [rule]
 
 /-- The rule captures every metavariable at the root. -/
 theorem rule_sites_root :
-    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites rule) = some depth → depth = 0 :=
-  sites_root (List.mem_of_getElem? rule_at)
+    ∀ name depth, captureDepth name 0 (ReferenceStep.Inputs.schematic.sites rule) = some depth → depth = 0 :=
+  captures (List.mem_of_getElem? rule_at)
 theorem rule_left : rule.left = .apply "ProjectAttribute" [.apply "dl-src:attr"
     [.fvar "identifier",.fvar "before",.fvar "after",.fvar "sourceType"]] := by decide +kernel
 theorem rule_right : rule.right = .apply "Attribute" [.fvar "identifier",.fvar "targetType"] := by decide +kernel
@@ -61,14 +61,16 @@ theorem step (environment : Engine.RelationEnv) (identifier before after sourceT
     (projected : Reference.attributeType? sourceType = some targetType) :
     ReferenceStep.Step environment language (call (source identifier before after sourceType))
       (result identifier targetType) := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨15,rule,rule_at,initial identifier before after sourceType,?_,
     extended identifier before after sourceType targetType,?_,result_instantiated _ _ _ _ _ _⟩
   · rw [match_source]
     exact List.mem_singleton_self _
   · rw [rule_premises,ReferenceStep.premises_cons_iff]
     refine ⟨extended identifier before after sourceType targetType,?_,⟨[],.nil _⟩⟩
-    rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
+    rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root]
+    rotate_left
+    · rfl
     refine ⟨targetType,[("targetType",targetType)],?_,by simp [matchPattern],?_⟩
     · rw [child_instantiated,AttributeTypes.reference_exact]
       exact projected
@@ -78,7 +80,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
     (stepped : ReferenceStep.Step environment language (call input) target) :
     Reference.attribute? input = some target := by
   obtain ⟨index,candidate,selected,found,bindings,matched,final,holds,output⟩ :=
-    (step_candidates_iff environment "ProjectAttribute" [input] target).mp stepped
+    (step_candidates_iff environment "ProjectAttribute" [input] target (by decide +kernel)).mp stepped
   rw [attribute_candidates] at candidate
   have same : index = 15 := List.mem_singleton.mp candidate
   subst index
@@ -97,7 +99,9 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   obtain ⟨middle,child,remaining⟩ := holds
   have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
   subst final
-  rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
+  rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root] at child
+  rotate_left
+  · rfl
   obtain ⟨targetType,extension,childStep,resultMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (initial identifier before after sourceType) 0 childSource) targetType at childStep

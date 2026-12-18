@@ -253,7 +253,7 @@ theorem accepts_iff_isDefEq {env : VEnv} [DecidablePred env.defeqs] {U : ℕ} (c
     (fr : Frame) {ns : List ℕ} {Γ : List VExpr} (nodup : ns.Nodup) (len : ns.length = Γ.length)
     (e e' A : VExpr) :
     (∃ gs : List Tm, (∀ g ∈ gs, IsGiven g) ∧ ∃ proof root,
-      ChildBound.checkCB (matcherOf (leanTable env U) fr (leanTable_determined env U)) gs proof root
+      ProofReconstruction.checkImplicit (matcherOf (leanTable env U) fr (leanTable_determined env U)) gs proof root
         (encEq ns Γ e e' A) = true) ↔ env.IsDefEq U Γ e e' A := by
   rw [← derivable_iff_isDefEq closed fr nodup len]
   constructor

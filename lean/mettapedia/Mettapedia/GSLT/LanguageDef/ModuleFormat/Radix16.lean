@@ -104,16 +104,26 @@ theorem nibble_typed (value : Fin 16) :
   apply checkHasType_sound
   fin_cases value <;> decide +kernel
 
+private def pack : GrammarRule :=
+  (language.terms.find? (·.label == "R16Pack24")).get (by decide +kernel)
+
 theorem word_typed (n5 n4 n3 n2 n1 n0 : Fin 16) :
     HasType language FreeTypeContext.empty [] (word n5 n4 n3 n2 n1 n0) (.base "R16Word24") := by
-  apply HasType.constructor (rule := language.terms[16])
+  have label : pack.label = "R16Pack24" := by decide +kernel
+  have result : pack.category = "R16Word24" := by decide +kernel
+  unfold word
+  rw [← label, ← result]
+  apply HasType.constructor (rule := pack)
   · decide +kernel
-  · have length : language.terms[16].bareParams.length = 6 := by decide +kernel
+  · have length : pack.bareParams.length = 6 := by decide +kernel
     rintro ⟨parameterName, collectionKind, elementType, same⟩
     have lengths := congrArg List.length same
     rw [length] at lengths
     norm_num at lengths
-  · exact .cons trivial rfl (nibble_typed n5)
+  · have params : pack.params = List.map (fun x => TermParam.simple x (.base "R16Nibble"))
+        ["n5", "n4", "n3", "n2", "n1", "n0"] := by decide +kernel
+    rw [params]
+    exact .cons trivial rfl (nibble_typed n5)
       (.cons trivial rfl (nibble_typed n4)
       (.cons trivial rfl (nibble_typed n3)
       (.cons trivial rfl (nibble_typed n2)

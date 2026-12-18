@@ -63,8 +63,9 @@ theorem ready_of_direct (a : Alignment P s v) (hot : ∀ o ∈ s.present, spine 
     hot _ (participants a f).1.2,hot _ (participants a f).2.2,
     (a.reads _).trans f.inputAt_fullAddress,(a.reads _).trans f.outputAt_fullAddress⟩
 
-theorem ready_fires (rep : RepresentsBy s P v) {e : Event} (ready : Ready s v e) :
-    ∃ t, Selected s e.receiver e.sender t := by
+theorem Ready.matches (rep : RepresentsBy s P v) {e : Event} (ready : Ready s v e) :
+    ∃ c b d q, v e.receiver = inputT c b ∧ v e.sender = outputT d q ∧
+      Closed c ∧ Closed d ∧ canonicalize (read c) = canonicalize (read d) := by
   obtain ⟨c,b,li,ci,_⟩ := input_value ready.receiver_hot ready.receiver_read
   obtain ⟨d,q,lj,cj,_⟩ := output_value ready.sender_hot ready.sender_read
   have hc := rep.closed e.receiver ready.receiver_mem
@@ -83,6 +84,11 @@ theorem ready_fires (rep : RepresentsBy s P v) {e : Event} (ready : Ready s v e)
   rw [Canonical.canonicalize_eq_of_isCanonical e.rule.inputPrime.2.1.1,
       Canonical.canonicalize_eq_of_isCanonical e.rule.outputPrime.2.1.1] at same
   have channels := ci.trans (same.trans cj.symm)
+  exact ⟨c,b,d,q,li,lj,closedI,closedJ,channels⟩
+
+theorem ready_fires (rep : RepresentsBy s P v) {e : Event} (ready : Ready s v e) :
+    ∃ t, Selected s e.receiver e.sender t := by
+  obtain ⟨c,b,d,q,li,lj,closedI,closedJ,channels⟩ := ready.matches rep
   obtain ⟨g,code,ok,chosen⟩ := comm_exists rep ready.receiver_mem ready.sender_mem ready.distinct li lj
     (.name closedI closedJ (StructuralCongruence.trans _ _ _ (Canonical.canonicalize_sound _)
       (channels ▸ StructuralCongruence.symm _ _ (Canonical.canonicalize_sound _))))

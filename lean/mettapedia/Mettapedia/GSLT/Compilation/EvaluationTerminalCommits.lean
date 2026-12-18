@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DerivedEvaluator
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open RuleSyntax.Presentation.Schematic (SState)
 open RuleSyntax.Machines (ReadsBag)

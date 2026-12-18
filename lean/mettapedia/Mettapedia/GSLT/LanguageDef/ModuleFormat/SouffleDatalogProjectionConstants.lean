@@ -78,55 +78,40 @@ theorem result_instantiated (sites : Pattern) (kind : Kind) (payload : Pattern) 
   rw [rule_right]
   simp [applyBindingsScoped_apply, applyBindingsScoped_fvar_zero, bindings, applyBindings, result]
 
-theorem rule_byCapture (kind : Kind) : ReferenceStep.readsByCapture (rule kind) = true := by
-  cases kind <;> decide +kernel
-
-theorem rule_reduct (kind : Kind) (payload : Pattern) :
-    ReferenceStep.ruleReduct? (rule kind) (bindings payload) = some (result kind payload) := by
-  rw [ReferenceStep.ruleReduct?_of_readsByCapture (rule_byCapture kind), result_instantiated]
-
 theorem step (environment : Engine.RelationEnv) (kind : Kind) (payload : Pattern) :
     ReferenceStep.Step environment language (call kind payload) (result kind payload) := by
-  have premises : ReferenceStep.PremisesValid environment language
-      (ReferenceStep.captureSites (rule kind)) (bindings payload) (rule kind).premises []
-      (bindings payload) := by
-    rw [rule_premises]
-    exact .nil _
-  have matched : bindings payload ∈ ReferenceStep.matchRule (rule kind) (call kind payload) := by
-    rw [ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? (rule_at kind))]
-    simp only [cross_match, ↓reduceIte]
-    exact List.mem_singleton_self _
-  exact ⟨_, ReferenceStep.StepValid.rule (rule_at kind) matched premises (rule_reduct kind payload)⟩
+  apply step_of_applier
+  refine ⟨index kind,rule kind,rule_at kind,bindings payload,?_,
+    bindings payload,?_,result_instantiated ..⟩
+  · simp [cross_match]
+  · rw [rule_premises]; exact ⟨[],.nil _⟩
+
+private theorem from_candidates {n : Nat} (h : n ∈ candidates "ProjectConstant") :
+    ∃ k, n = index k := by
+  rw [constant_candidates] at h
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at h
+  rcases h with m | m | m | m
+  · exact ⟨.symbol,m⟩
+  · exact ⟨.integer,m⟩
+  · exact ⟨.unsigned,m⟩
+  · exact ⟨.floating,m⟩
 
 theorem step_only_result (environment : Engine.RelationEnv) (kind : Kind) (payload : Pattern)
     {target : Pattern} (stepped : ReferenceStep.Step environment language (call kind payload) target) :
     target = result kind payload := by
-  obtain ⟨witness, valid⟩ := stepped
-  cases valid with
-  | @rule _ _ ruleIndex selected initial final witnesses found matched premises reduced =>
-    rw [ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? found)] at matched
-    have candidate := candidate_of_match found (by simpa only [call] using matched)
-    rw [constant_candidates] at candidate
-    have selectedKind : ∃ selectedKind : Kind, ruleIndex = index selectedKind := by
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at candidate
-      rcases candidate with same | same | same | same
-      · exact ⟨.symbol, same⟩
-      · exact ⟨.integer, same⟩
-      · exact ⟨.unsigned, same⟩
-      · exact ⟨.floating, same⟩
-    obtain ⟨selectedKind, rfl⟩ := selectedKind
-    rw [rule_at] at found
-    cases Option.some.inj found
-    simp only [cross_match] at matched
-    by_cases same : selectedKind = kind
-    · subst selectedKind
-      simp only [↓reduceIte, List.mem_singleton] at matched
-      subst initial
-      rw [rule_premises] at premises
-      cases premises
-      rw [rule_reduct] at reduced
-      exact (Option.some.inj reduced).symm
-    · simp [same] at matched
+  obtain ⟨n,candidate,r,found,bs,matched,out,children,result⟩ :=
+    (step_candidates_iff environment "ProjectConstant" _ target (by decide +kernel)).mp stepped
+  obtain ⟨selected,rfl⟩ := from_candidates candidate
+  obtain rfl := Option.some.inj (found.symm.trans (rule_at selected))
+  change bs ∈ matchPattern (rule selected).left (call kind payload) at matched
+  rw [cross_match] at matched
+  split at matched
+  · subst selected
+    obtain rfl := List.mem_singleton.mp matched
+    rw [rule_premises] at children
+    obtain rfl := (ReferenceStep.premises_nil_iff ..).mp children
+    exact result.symm.trans (result_instantiated ..)
+  · contradiction
 
 theorem step_exact (environment : Engine.RelationEnv) (kind : Kind) (payload target : Pattern) :
     ReferenceStep.Step environment language (call kind payload) target ↔ target = result kind payload := by
@@ -165,26 +150,12 @@ theorem match_payload (kind : Kind) {source : Pattern} {initial : Bindings}
 theorem source_readback (environment : Engine.RelationEnv) {source target : Pattern}
     (stepped : ReferenceStep.Step environment language (.apply "ProjectConstant" [source]) target) :
     ∃ kind payload, source = .apply (sourceHead kind) [payload] := by
-  obtain ⟨witness, valid⟩ := stepped
-  cases valid with
-  | @rule _ _ ruleIndex selected initial final witnesses found matched premises _ =>
-    have ordinary : initial ∈ matchPattern selected.left (.apply "ProjectConstant" [source]) := by
-      rwa [ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? found)]
-        at matched
-    have candidate := candidate_of_match found ordinary
-    rw [constant_candidates] at candidate
-    have selectedKind : ∃ selectedKind : Kind, ruleIndex = index selectedKind := by
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at candidate
-      rcases candidate with same | same | same | same
-      · exact ⟨.symbol, same⟩
-      · exact ⟨.integer, same⟩
-      · exact ⟨.unsigned, same⟩
-      · exact ⟨.floating, same⟩
-    obtain ⟨selectedKind, rfl⟩ := selectedKind
-    rw [rule_at] at found
-    cases Option.some.inj found
-    obtain ⟨payload, sourceEqual, _⟩ := match_payload selectedKind ordinary
-    exact ⟨selectedKind, payload, sourceEqual⟩
+  obtain ⟨n,candidate,r,found,_,matched,_⟩ :=
+    (step_candidates_iff environment "ProjectConstant" [source] target (by decide +kernel)).mp stepped
+  obtain ⟨k,rfl⟩ := from_candidates candidate
+  obtain rfl := Option.some.inj (found.symm.trans (rule_at k))
+  obtain ⟨payload,m,_⟩ := match_payload k matched
+  exact ⟨k,payload,m⟩
 
 private theorem reference_source {source target : Pattern}
     (projected : Reference.constant? source = some target) :

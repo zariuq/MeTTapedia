@@ -57,7 +57,7 @@ set_option maxHeartbeats 1500000 in
 private theorem core_rows : (withEntry [] coreModule CheckedViews.rows).toOption = some coreRows := by decide_cbv
 
 set_option maxHeartbeats 1500000 in
-private theorem core_infer : CheckedViews.inferOutput coreRows = some (guest,[]) := by decide_cbv
+private theorem core_infer : CheckedViews.readOutput coreRows = some (guest,[]) := by decide_cbv
 
 /-- This actual module AST elaborates to the canonical original exchange.
 The equality is checked on the complete authored signature and all rules. -/

@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.EvaluationSourceTraversal
+public import Mettapedia.GSLT.Compilation.EvaluationApplications
 
 /-! # Exact raw contraction rows from a source presentation
 
@@ -149,12 +150,14 @@ theorem contraction_candidates {l : LanguageDef} {s : Spec} {c : Code} (em : emi
   exact wrapped_at heads inLang ri.1 (List.fst_mem_of_mem_zipIdx inside) ri.2
 
 /-- Source syntax for ordinary heterogeneous operands and direct, directional
-contractions. An arbitrary right side is checked by the existing guest sort
-theory; these inventory statements concern which physical rows are emitted. -/
+contractions. This literal inventory concerns constructor terms with no
+pending formal applications. The higher-order reader resolves those before
+it presents a tree to a consumer of this fragment. -/
 structure OrdinarySource (l : LanguageDef) : Prop where
   ordinary : ∀ g ∈ l.terms, SortedExecution.ordinaryParams g = true ∧ LanguageDef.WellSorted.usesBareCollection? g = false
   headed : ∀ r ∈ l.rewrites, ∃ g ∈ l.terms, ∃ args, r.left = .apply g.label args
   direct : ∀ r ∈ l.rewrites, r.premises = [] ∧ r.bindings = none ∧ binderFree r.left = true
+  scopes : ResolvedSource l
 
 private theorem readable (n : Layout) (r : RewriteRule) (i : Nat) (sort : String)
     (prem : r.premises = []) (plain : r.bindings = none) (free : binderFree r.left = true) :

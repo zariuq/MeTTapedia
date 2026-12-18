@@ -70,10 +70,8 @@ clone_or_sync_repo() {
   fi
 }
 
-# Editable dependencies start from published commits. Clean upstream v4.36.0
-# checkouts are verified read-only (`--verify`); forward-ported repositories
-# apply their recorded Lean 4.36.0 migration patch (`--apply`) and verify every
-# tracked source fingerprint.
+# Fresh checkouts with a migration patch or module overlay use --apply.
+# Both replay modes verify the effective source fingerprints.
 clone_or_sync_repo "externals/Foundation" "lean-upgrade/tauceti-lean__externals__Foundation" \
   "d37fa8cc888c2417d0aa04aed3ff238f2f76342b" "main-lean-4.36.0" \
   "https://github.com/zariuq/Foundation.git" \
@@ -101,7 +99,7 @@ clone_or_sync_repo "externals/provenance" "lean-upgrade/tauceti-lean__externals_
 clone_or_sync_repo "externals/lean4lean" "lean-upgrade/tauceti-lean__externals__lean4lean" \
   "23fd0341e823a332ce5df21a1897c8afcbf34471" "main-lean-4.36.0" \
   "https://github.com/zariuq/lean4lean.git" \
-  "https://github.com/digama0/lean4lean.git" "--verify"
+  "https://github.com/digama0/lean4lean.git" "--apply"
 clone_or_sync_repo "standalone/mm-lean4" "master" \
   "8502f6515012dac0b60d7a0c2117d3146ae17119" "main-lean-4.36.0" \
   "https://github.com/zariuq/mm-lean4.git" \
@@ -150,8 +148,8 @@ clone_or_sync_repo "externals/riscv-lean" "main" \
   "0e3365ac7b670d79d70e9b4a8b7fba782607c44f" "main" \
   "https://github.com/opencompl/riscv-lean.git" "" "none"
 
-# OpenAI's flat law of the asymptotic spectrum: a selection of openai/math whose own
-# history records the Lean 4.36.0 port, so its checkout is only verified.
+# The pinned spectral-books revision has the Lean 4.36 port. Its module
+# boundaries are recorded in the compatibility overlay.
 clone_or_sync_repo "externals/spectral-books" "main" \
   "62829febf60068ba2cd0ab91155236e8b86b0fc3" "main" \
-  "https://github.com/zariuq/spectral-books.git" "" "--verify"
+  "https://github.com/zariuq/spectral-books.git" "" "--apply"

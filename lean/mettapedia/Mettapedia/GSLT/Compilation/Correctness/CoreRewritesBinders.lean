@@ -149,7 +149,7 @@ theorem raw_match_at {source : Authored language n ty} (read : Authored.read lan
       ContextualCapturesInputs source.left.compiled.inputOccurrences raw bodies := by
   rw [instance_eq_scoped]
   have observed := (elaborateAuthoredSchema?_matching (ambient := Γ) source.left (read_sides read).1).1 [] bodies
-  have src := source.left.source_eq (authored := (language.rewrites.get n).left) rfl
+  have src := source.left.comparison_eq (authored := (language.rewrites.get n).left) rfl
   obtain ⟨raw, hit⟩ := observed.complete (contextualAgreesInputs_empty _ bodies)
   refine ⟨raw, ?_, observed.captures raw hit⟩
   let subject := erase (scopedInstantiation (ambient := Γ) (locals := []) bodies source.left.compiled.term)
@@ -670,14 +670,14 @@ theorem premisesValid_binder {relEnv : Engine.RelationEnv} {language : LanguageD
       List.Forall₂ (fun premise (step : String × Pattern × String × Pattern) =>
           (∃ binders ρ, premise = .scopedStep ⟨binders, ρ, .fvar step.1, .fvar step.2.2.1⟩ ∧
             captureDepth step.1 0 sites = some binders.length) ∧
-            ReferenceStep.Step relEnv language step.2.1 step.2.2.2) premises steps →
+            ReferenceStep.Fixed.Step relEnv language step.2.1 step.2.2.2) premises steps →
       (∀ step ∈ steps, bindings.lookup step.1 = some step.2.1) →
       (∀ step ∈ steps, bindings.lookup step.2.2.1 = none) →
       (steps.map fun step => step.2.2.1).Nodup →
       (∀ step ∈ steps, ∀ other ∈ steps, step.1 ≠ other.2.2.1) →
-      ∃ witnesses, ReferenceStep.PremisesValid relEnv language sites bindings premises witnesses
+      ∃ witnesses, ReferenceStep.Fixed.PremisesValid relEnv language sites bindings premises witnesses
         ((steps.map fun step => (step.2.2.1, step.2.2.2)).reverse ++ bindings)
-  | _, _, bindings, .nil, _, _, _, _ => ⟨[], by simpa using ReferenceStep.PremisesValid.nil bindings⟩
+  | _, _, bindings, .nil, _, _, _, _ => ⟨[], by simpa using ReferenceStep.Inputs.PremisesValid.nil (input := .literal) bindings⟩
   | premise :: premises, (x, value, y, candidate) :: steps, bindings,
       .cons ⟨⟨binders, ρ, shape, captured⟩, ⟨witness, valid⟩⟩ rest, sources, targets, distinct, apart => by
       subst shape
@@ -693,7 +693,7 @@ theorem premisesValid_binder {relEnv : Engine.RelationEnv} {language : LanguageD
       have merged : mergeBindings bindings [(y, candidate)] = some ((y, candidate) :: bindings) := by
         simp [mergeBindings, targetAbsent]
       simp only [List.map_cons, List.nodup_cons] at distinct
-      obtain ⟨⟨witnesses, later⟩⟩ : Nonempty (∃ witnesses, ReferenceStep.PremisesValid relEnv language sites
+      obtain ⟨⟨witnesses, later⟩⟩ : Nonempty (∃ witnesses, ReferenceStep.Fixed.PremisesValid relEnv language sites
           ((y, candidate) :: bindings) premises witnesses
           ((steps.map fun step => (step.2.2.1, step.2.2.2)).reverse ++ (y, candidate) :: bindings)) :=
         ⟨premisesValid_binder premises steps ((y, candidate) :: bindings) rest
@@ -883,7 +883,7 @@ theorem step_of_premises_binder {relEnv : Engine.RelationEnv} {source : Authored
     (read : Authored.read language n ty = some source) (inClass : binderRule source = true)
     {Γ : List TypeExpr} (bodies : AmbientBodies language (language.rewrites.get n) source.left.spec Γ)
     (premises : ∀ k : Fin (language.rewrites.get n).premises.length,
-      ReferenceStep.Step relEnv language
+      ReferenceStep.Fixed.Step relEnv language
         (erase (ContextualAssignment.instantiate bodies
           (fun _ position => .var (weakenVar (S := signatureOf language) (source.premises k).step.binders position))
           (fun _ position => .var (injPrefix (S := signatureOf language) (source.premises k).step.binders (Γ := Γ)
@@ -896,7 +896,7 @@ theorem step_of_premises_binder {relEnv : Engine.RelationEnv} {source : Authored
             position))
           (toListSchema (premiseOperand source.left (source.premises k).found (by decide)
             (source.premises k).target))))) :
-    ReferenceStep.Step relEnv language
+    ReferenceStep.Fixed.Step relEnv language
       (erase (ContextualAssignment.instantiate bodies (fun _ position => .var (weakenVar [] position))
         (fun _ position => .var (injPrefix [] position)) source.left.compiled.term))
       (erase (ContextualAssignment.instantiate bodies (fun _ position => .var (weakenVar [] position))
@@ -911,7 +911,7 @@ theorem step_of_premises_binder {relEnv : Engine.RelationEnv} {source : Authored
   obtain ⟨raw, matched, rawCaptures⟩ := raw_match_at read bodies
   obtain ⟨initial, initialMatched, agree⟩ := DeclaredInstantiation.matchRule_of_matchRuleAt source.left.attached matched
   -- The premise steps, at the bodies of their endpoints.
-  have premiseSteps : ∀ k, ReferenceStep.Step relEnv language
+  have premiseSteps : ∀ k, ReferenceStep.Fixed.Step relEnv language
       (erase (bodies (metaIndex (language.rewrites.get n) source.left.spec (ix k))))
       (erase (bodies (metaIndex (language.rewrites.get n) source.left.spec (iy k)))) := by
     intro k
@@ -1007,20 +1007,20 @@ theorem holds_sound_binder {relEnv : Engine.RelationEnv}
     {Γ : List TypeExpr} {s t : Term (signatureOf language) Γ ty}
     (holds : (presentation language).Holds (claim (F := objectFrame (signatureOf language))
       (includeTerm (noMetas (signatureOf language)) s) (includeTerm (noMetas (signatureOf language)) t))) :
-    ReferenceStep.Step relEnv language (erase s) (erase t) := by
+    ReferenceStep.Fixed.Step relEnv language (erase s) (erase t) := by
   suffices key : ∀ (judgment : Claims (signatureOf language) (objectFrame (signatureOf language))),
       (presentation language).Holds judgment →
         ∀ (Δ : List TypeExpr) (ρ : TypeExpr) (a b : Term (signatureOf language) Δ ρ),
           judgment = claim (F := objectFrame (signatureOf language)) (includeTerm (noMetas (signatureOf language)) a)
             (includeTerm (noMetas (signatureOf language)) b) →
-          ReferenceStep.Step relEnv language (erase a) (erase b) from
+          ReferenceStep.Fixed.Step relEnv language (erase a) (erase b) from
     key _ holds Γ ty s t rfl
   intro judgment holds
   refine holds_induction (motive := fun judgment => ∀ (Δ : List TypeExpr) (ρ : TypeExpr)
       (a b : Term (signatureOf language) Δ ρ),
       judgment = claim (F := objectFrame (signatureOf language)) (includeTerm (noMetas (signatureOf language)) a)
         (includeTerm (noMetas (signatureOf language)) b) →
-      ReferenceStep.Step relEnv language (erase a) (erase b)) ?_ holds
+      ReferenceStep.Fixed.Step relEnv language (erase a) (erase b)) ?_ holds
   intro site Δ bodies ih Δ' ρ a b concluded
   obtain ⟨⟨k, sort⟩, read⟩ := site
   have instanced := (conclusionAt_instance (noMetas (signatureOf language)) _ Δ bodies).symm.trans concluded
@@ -1041,7 +1041,7 @@ theorem transform_sound_binder {relEnv : Engine.RelationEnv}
     (answered : ((presentation language).firings (label language)).calls.leastModel
       (claim (F := objectFrame (signatureOf language)) (includeTerm (noMetas (signatureOf language)) s)
         (includeTerm (noMetas (signatureOf language)) t)) ()) :
-    ReferenceStep.Step relEnv language (erase s) (erase t) :=
+    ReferenceStep.Fixed.Step relEnv language (erase s) (erase t) :=
   holds_sound_binder inClass ((transform_iff_holds language _).mp answered)
 
 end BinderSoundness
@@ -1264,7 +1264,7 @@ under binders, from bindings holding each source and no target, step each source
 premise's binders, to a candidate by a smaller witness, and bind each target to its candidate, in order. -/
 theorem premisesValid_binder_inv {relEnv : Engine.RelationEnv} {language : LanguageDef} {sites : Pattern} :
     ∀ (premises : List Premise) (witnesses : List ReferenceStep.Witness) (bindings final : Bindings),
-      ReferenceStep.PremisesValid relEnv language sites bindings premises witnesses final →
+      ReferenceStep.Fixed.PremisesValid relEnv language sites bindings premises witnesses final →
       (∀ premise ∈ premises, ∃ binders x y ρ, premise = .scopedStep ⟨binders, ρ, .fvar x, .fvar y⟩ ∧
         captureDepth x 0 sites = some binders.length ∧ (bindings.lookup x).isSome = true ∧
         bindings.lookup y = none) →
@@ -1274,7 +1274,7 @@ theorem premisesValid_binder_inv {relEnv : Engine.RelationEnv} {language : Langu
           (∃ binders ρ, premise = .scopedStep ⟨binders, ρ, .fvar step.1, .fvar step.2.2.1⟩) ∧
             bindings.lookup step.1 = some step.2.1 ∧
             ∃ witness, sizeOf witness < sizeOf witnesses ∧
-              ReferenceStep.StepValid relEnv language step.2.1 witness step.2.2.2) premises steps ∧
+              ReferenceStep.Fixed.StepValid relEnv language step.2.1 witness step.2.2.2) premises steps ∧
         final = (steps.map fun step => (step.2.2.1, step.2.2.2)).reverse ++ bindings
   | [], _, bindings, _, valid, _, _ => by
       cases valid
@@ -2152,10 +2152,10 @@ theorem reading_at {n : Fin language.rewrites.length} {source : Authored languag
   have found := (read_sides read).1
   have compilation := elaborateAuthoredSchema?_compilation source.left found
   -- The match, as a relational match of the compiled left side's source at the ambient context.
-  have rootMatch : Matches (language.rewrites.get n) source.left.spec Γ.length .left [] 0 [] source.left.source
+  have rootMatch : Matches (language.rewrites.get n) source.left.spec Γ.length .left [] 0 [] source.left.source.eraseBinderMetadata
       (erase s) raw := by
     apply matchAt_sound
-    rw [source.left.source_eq (authored := (language.rewrites.get n).left) rfl,
+    rw [source.left.comparison_eq (authored := (language.rewrites.get n).left) rfl,
       Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.RawMatching.matchAt_eraseBinderMetadata]
     exact matched
   obtain ⟨readsCanonically, domain⟩ :=
@@ -2245,7 +2245,7 @@ theorem holds_of_stepValid_binder {relEnv : Engine.RelationEnv}
           (Authored.read language n ty).isSome = true) :
     ∀ (size : Nat) (witness : ReferenceStep.Witness), sizeOf witness < size →
       ∀ (Γ : List TypeExpr) (ρ : TypeExpr) (s : Term (signatureOf language) Γ ρ), CanonicalObject s →
-        ∀ p, ReferenceStep.StepValid relEnv language (erase s) witness p →
+        ∀ p, ReferenceStep.Fixed.StepValid relEnv language (erase s) witness p →
           ∃ t : Term (signatureOf language) Γ ρ,
             (presentation language).Holds (claim (F := objectFrame (signatureOf language))
               (includeTerm (noMetas (signatureOf language)) s) (includeTerm (noMetas (signatureOf language)) t)) ∧
@@ -2405,7 +2405,7 @@ theorem holds_of_stepValid_binder {relEnv : Engine.RelationEnv}
           have stepFacts : ∀ j : Fin (language.rewrites.get k).premises.length,
               (steps.get ⟨j, lengthEq ▸ j.isLt⟩).1 = x j ∧ (steps.get ⟨j, lengthEq ▸ j.isLt⟩).2.2.1 = y j ∧
               initial.lookup (x j) = some (steps.get ⟨j, lengthEq ▸ j.isLt⟩).2.1 ∧
-              ∃ witness, sizeOf witness < sizeOf witnesses ∧ ReferenceStep.StepValid relEnv language
+              ∃ witness, sizeOf witness < sizeOf witnesses ∧ ReferenceStep.Fixed.StepValid relEnv language
                 (steps.get ⟨j, lengthEq ▸ j.isLt⟩).2.1 witness (steps.get ⟨j, lengthEq ▸ j.isLt⟩).2.2.2 := by
             intro j
             obtain ⟨⟨_, _, shape'⟩, found', rest'⟩ := pointwise j.val j.isLt (lengthEq ▸ j.isLt)
@@ -2558,7 +2558,7 @@ theorem holds_complete_binder_of_reads {relEnv : Engine.RelationEnv}
       (s : Term (signatureOf language) Γ ty), CanonicalObject s →
         ReferenceStep.matchRule (language.rewrites.get n) (erase s) ≠ [] → (Authored.read language n ty).isSome = true)
     {Γ : List TypeExpr} {s : Term (signatureOf language) Γ ty} (canonical : CanonicalObject s) {p : Pattern}
-    (step : ReferenceStep.Step relEnv language (erase s) p) :
+    (step : ReferenceStep.Fixed.Step relEnv language (erase s) p) :
     ∃ t : Term (signatureOf language) Γ ty, (presentation language).Holds (claim (F := objectFrame
       (signatureOf language)) (includeTerm (noMetas (signatureOf language)) s)
         (includeTerm (noMetas (signatureOf language)) t)) ∧ erase t = p := by
@@ -2582,7 +2582,7 @@ theorem holds_adequate_binder_of_reads {relEnv : Engine.RelationEnv}
     (∃ t : Term (signatureOf language) Γ ty, (presentation language).Holds (claim (F := objectFrame
       (signatureOf language)) (includeTerm (noMetas (signatureOf language)) s)
         (includeTerm (noMetas (signatureOf language)) t)) ∧ erase t = p) ↔
-      ReferenceStep.Step relEnv language (erase s) p :=
+      ReferenceStep.Fixed.Step relEnv language (erase s) p :=
   ⟨fun ⟨_, holds, erased⟩ => erased ▸ holds_sound_binder inClass holds,
     holds_complete_binder_of_reads inClass reads canonical⟩
 
@@ -2601,7 +2601,7 @@ theorem transform_adequate_binder_of_reads {relEnv : Engine.RelationEnv}
     (∃ t : Term (signatureOf language) Γ ty, ((presentation language).firings (label language)).calls.leastModel
       (claim (F := objectFrame (signatureOf language)) (includeTerm (noMetas (signatureOf language)) s)
         (includeTerm (noMetas (signatureOf language)) t)) () ∧ erase t = p) ↔
-      ReferenceStep.Step relEnv language (erase s) p :=
+      ReferenceStep.Fixed.Step relEnv language (erase s) p :=
   (exists_congr fun _ => and_congr (transform_iff_holds language _) Iff.rfl).trans
     (holds_adequate_binder_of_reads inClass reads canonical p)
 
@@ -2844,7 +2844,7 @@ theorem holds_adequate_binder_of_core {relEnv : Engine.RelationEnv}
     (∃ t : Term (signatureOf language) Γ ty, (presentation language).Holds (claim (F := objectFrame
       (signatureOf language)) (includeTerm (noMetas (signatureOf language)) s)
         (includeTerm (noMetas (signatureOf language)) t)) ∧ erase t = p) ↔
-      ReferenceStep.Step relEnv language (erase s) p :=
+      ReferenceStep.Fixed.Step relEnv language (erase s) p :=
   holds_adequate_binder_of_reads (inClass_of_core core) (reads_of_core core) canonical p
 
 /-- **The transform step answers exactly the reference steps for every language the core reads, at every ambient
@@ -2856,7 +2856,7 @@ theorem transform_adequate_binder_of_core {relEnv : Engine.RelationEnv}
     (∃ t : Term (signatureOf language) Γ ty, ((presentation language).firings (label language)).calls.leastModel
       (claim (F := objectFrame (signatureOf language)) (includeTerm (noMetas (signatureOf language)) s)
         (includeTerm (noMetas (signatureOf language)) t)) () ∧ erase t = p) ↔
-      ReferenceStep.Step relEnv language (erase s) p :=
+      ReferenceStep.Fixed.Step relEnv language (erase s) p :=
   transform_adequate_binder_of_reads (inClass_of_core core) (reads_of_core core) canonical p
 
 end CoreReading
@@ -2866,11 +2866,11 @@ end CoreReading
 /-- A pattern that no rule matches does not step. -/
 theorem stuck_of_unmatched_in {relEnv : Engine.RelationEnv} {language : LanguageDef} {source : Pattern}
     (unmatched : ∀ rule ∈ language.rewrites, ReferenceStep.matchRule rule source = []) :
-    ∀ witness p, ¬ ReferenceStep.StepValid relEnv language source witness p := by
+    ∀ witness p, ¬ ReferenceStep.Fixed.StepValid relEnv language source witness p := by
   intro witness p valid
   cases valid with
   | @rule _ _ index rule initial final witnesses found matched premises reduced =>
-      rw [unmatched rule (List.mem_of_getElem? found)] at matched
+      rw [ReferenceStep.Inputs.left_literal, unmatched rule (List.mem_of_getElem? found)] at matched
       cases matched
 
 namespace BinderControls
@@ -3020,10 +3020,10 @@ theorem x_canonical : CanonicalObject varX ∧ erase varX = xPattern :=
 /-- **The reference step**, by its witness: the congruence rule matches `M := F(x)` under the binder, its premise
 steps the open term `F(x)` to `x` by the drop rule, and binds `M' := x` there. -/
 theorem lamF_reference (relEnv : Engine.RelationEnv) :
-    ReferenceStep.Step relEnv binderLanguage lamFPattern lamXPattern := by
-  have inner : ReferenceStep.StepValid relEnv binderLanguage fxPattern (.rule 0 [("M", .bvar 0)] []) xPattern :=
+    ReferenceStep.Fixed.Step relEnv binderLanguage lamFPattern lamXPattern := by
+  have inner : ReferenceStep.Fixed.StepValid relEnv binderLanguage fxPattern (.rule 0 [("M", .bvar 0)] []) xPattern :=
     .rule (rule := dropRule) (final := [("M", .bvar 0)]) rfl (by decide +kernel) (.nil _) (by decide +kernel)
-  have premise : ReferenceStep.PremisesValid relEnv binderLanguage (ReferenceStep.captureSites lamRule)
+  have premise : ReferenceStep.Fixed.PremisesValid relEnv binderLanguage (ReferenceStep.captureSites lamRule)
       [("M", fxPattern)] lamRule.premises
       [.premiseStep (.rule 0 [("M", .bvar 0)] []) xPattern [("M'", xPattern)] [("M'", xPattern), ("M", fxPattern)]]
       [("M'", xPattern), ("M", fxPattern)] :=
@@ -3159,7 +3159,7 @@ theorem lamF_holds : (presentation binderLanguage).Holds (objectClaim lamF lamX)
 reference step, the presentation derives the claim between the object terms, and the compiled transform step
 answers it. -/
 theorem lamF_step (relEnv : Engine.RelationEnv) :
-    ReferenceStep.Step relEnv binderLanguage (erase lamF) (erase lamX) ∧
+    ReferenceStep.Fixed.Step relEnv binderLanguage (erase lamF) (erase lamX) ∧
       (presentation binderLanguage).Holds (objectClaim lamF lamX) ∧
       ((presentation binderLanguage).firings (label binderLanguage)).calls.leastModel (objectClaim lamF lamX) () := by
   rw [lamF_canonical.2, lamX_canonical.2]
@@ -3182,11 +3182,12 @@ def lamYPattern : Pattern := .apply "Lam" [.lambda none yPattern]
 
 /-- `F(y)` steps only to `y`. -/
 theorem fy_steps {relEnv : Engine.RelationEnv} {witness : ReferenceStep.Witness} {q : Pattern}
-    (valid : ReferenceStep.StepValid relEnv binderLanguage fyPattern witness q) : q = yPattern := by
+    (valid : ReferenceStep.Fixed.StepValid relEnv binderLanguage fyPattern witness q) : q = yPattern := by
   cases valid with
   | @rule _ _ index rule initial final witnesses found matched premises reduced =>
       have member := List.mem_of_getElem? found
       simp only [binderLanguage, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+      rw [ReferenceStep.Inputs.left_literal] at matched
       rcases member with rfl | rfl | rfl
       · have only : ReferenceStep.matchRule dropRule fyPattern = [[("M", yPattern)]] := by decide +kernel
         rw [only, List.mem_singleton] at matched
@@ -3204,13 +3205,14 @@ theorem fy_steps {relEnv : Engine.RelationEnv} {witness : ReferenceStep.Witness}
 /-- **Capture is refused on the reference side.** At the ambient `y`, `Lam(x. F(y))` steps to `Lam(x. y)` and to
 nothing else; in particular not to `Lam(x. x)`, which would capture `y` by the binder. -/
 theorem lamFy_reference (relEnv : Engine.RelationEnv) (p : Pattern) :
-    ReferenceStep.Step relEnv binderLanguage lamFyPattern p ↔ p = lamYPattern := by
+    ReferenceStep.Fixed.Step relEnv binderLanguage lamFyPattern p ↔ p = lamYPattern := by
   constructor
   · rintro ⟨witness, valid⟩
     cases valid with
     | @rule _ _ index rule initial final witnesses found matched premises reduced =>
         have member := List.mem_of_getElem? found
         simp only [binderLanguage, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+        rw [ReferenceStep.Inputs.left_literal] at matched
         rcases member with rfl | rfl | rfl
         · have none : ReferenceStep.matchRule dropRule lamFyPattern = [] := by decide +kernel
           rw [none] at matched
@@ -3234,7 +3236,7 @@ theorem lamFy_reference (relEnv : Engine.RelationEnv) (p : Pattern) :
                   obtain rfl : fyPattern = instantiated := Option.some.inj (computed.symm.trans moved)
                   obtain rfl := fy_steps stepped
                   have bound : Match.matchPattern (.fvar "M'") yPattern = [[("M'", yPattern)]] := by decide +kernel
-                  rw [bound, List.mem_singleton] at hit
+                  simp only [ReferenceStep.Inputs.outputs, bound, List.mem_singleton] at hit
                   subst hit
                   have joined : Match.mergeBindings [("M", fyPattern)] [("M'", yPattern)] =
                       some [("M'", yPattern), ("M", fyPattern)] := by decide +kernel
@@ -3247,9 +3249,9 @@ theorem lamFy_reference (relEnv : Engine.RelationEnv) (p : Pattern) :
           rw [none] at matched
           cases matched
   · rintro rfl
-    have inner : ReferenceStep.StepValid relEnv binderLanguage fyPattern (.rule 0 [("M", yPattern)] []) yPattern :=
+    have inner : ReferenceStep.Fixed.StepValid relEnv binderLanguage fyPattern (.rule 0 [("M", yPattern)] []) yPattern :=
       .rule (rule := dropRule) (final := [("M", yPattern)]) rfl (by decide +kernel) (.nil _) (by decide +kernel)
-    have premise : ReferenceStep.PremisesValid relEnv binderLanguage (ReferenceStep.captureSites lamRule)
+    have premise : ReferenceStep.Fixed.PremisesValid relEnv binderLanguage (ReferenceStep.captureSites lamRule)
         [("M", fyPattern)] lamRule.premises
         [.premiseStep (.rule 0 [("M", yPattern)] []) yPattern [("M'", yPattern)]
           [("M'", yPattern), ("M", fyPattern)]]
@@ -3288,14 +3290,15 @@ theorem gxy_unmatched : ∀ rule ∈ binderLanguage.rewrites, ReferenceStep.matc
 `Lam(x. G(x, y))` opens `x` fresh, distinct from `y`, so the rule `G(M, M) ⟶ C` does not apply to it and
 `Lam(x. G(x, y))` does not step; identifying `x` with `y`, `Lam(x. G(y, y))` steps to `Lam(x. C)`. -/
 theorem lamGxy_reference (relEnv : Engine.RelationEnv) :
-    (∀ p, ¬ ReferenceStep.Step relEnv binderLanguage lamGxyPattern p) ∧
-      ReferenceStep.Step relEnv binderLanguage lamGyyPattern lamCPattern := by
+    (∀ p, ¬ ReferenceStep.Fixed.Step relEnv binderLanguage lamGxyPattern p) ∧
+      ReferenceStep.Fixed.Step relEnv binderLanguage lamGyyPattern lamCPattern := by
   constructor
   · rintro p ⟨witness, valid⟩
     cases valid with
     | @rule _ _ index rule initial final witnesses found matched premises reduced =>
         have member := List.mem_of_getElem? found
         simp only [binderLanguage, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+        rw [ReferenceStep.Inputs.left_literal] at matched
         rcases member with rfl | rfl | rfl
         · have none : ReferenceStep.matchRule dropRule lamGxyPattern = [] := by decide +kernel
           rw [none] at matched
@@ -3320,9 +3323,9 @@ theorem lamGxy_reference (relEnv : Engine.RelationEnv) :
         · have none : ReferenceStep.matchRule pairRule lamGxyPattern = [] := by decide +kernel
           rw [none] at matched
           cases matched
-  · have inner : ReferenceStep.StepValid relEnv binderLanguage gyyPattern (.rule 2 [("M", yPattern)] []) cPattern :=
+  · have inner : ReferenceStep.Fixed.StepValid relEnv binderLanguage gyyPattern (.rule 2 [("M", yPattern)] []) cPattern :=
       .rule (rule := pairRule) (final := [("M", yPattern)]) rfl (by decide +kernel) (.nil _) (by decide +kernel)
-    have premise : ReferenceStep.PremisesValid relEnv binderLanguage (ReferenceStep.captureSites lamRule)
+    have premise : ReferenceStep.Fixed.PremisesValid relEnv binderLanguage (ReferenceStep.captureSites lamRule)
         [("M", gyyPattern)] lamRule.premises
         [.premiseStep (.rule 2 [("M", yPattern)] []) cPattern [("M'", cPattern)]
           [("M'", cPattern), ("M", gyyPattern)]]
@@ -4008,12 +4011,12 @@ claim, the compiled transform step answers it, and the general soundness theorem
 step; neither the presentation nor the transform step derives or answers the capturing claim
 `Lam(x. F(y)) ⟶ Lam(x. x)`. -/
 theorem capture_control (relEnv : Engine.RelationEnv) :
-    (∀ p, ReferenceStep.Step relEnv binderLanguage (erase lamFy) p ↔ p = erase lamYy) ∧
+    (∀ p, ReferenceStep.Fixed.Step relEnv binderLanguage (erase lamFy) p ↔ p = erase lamYy) ∧
       ((presentation binderLanguage).firings (label binderLanguage)).calls.leastModel
         (claim (F := objectFrame (signatureOf binderLanguage))
           (includeTerm (noMetas (signatureOf binderLanguage)) lamFy)
           (includeTerm (noMetas (signatureOf binderLanguage)) lamYy)) () ∧
-      ReferenceStep.Step relEnv binderLanguage (erase lamFy) (erase lamYy) ∧
+      ReferenceStep.Fixed.Step relEnv binderLanguage (erase lamFy) (erase lamYy) ∧
       ¬ (presentation binderLanguage).Holds (claim (F := objectFrame (signatureOf binderLanguage))
         (includeTerm (noMetas (signatureOf binderLanguage)) lamFy)
         (includeTerm (noMetas (signatureOf binderLanguage)) lamXy)) ∧
@@ -4031,13 +4034,13 @@ theorem capture_control (relEnv : Engine.RelationEnv) :
 step and the compiled transform step answers no claim from it; identifying `x` with `y`, the reference semantics
 steps `Lam(x. G(y, y))` to `Lam(x. C)`, and the transform step answers that claim. -/
 theorem fresh_opening_control (relEnv : Engine.RelationEnv) :
-    (∀ p, ¬ ReferenceStep.Step relEnv binderLanguage (erase lamGxy) p) ∧
+    (∀ p, ¬ ReferenceStep.Fixed.Step relEnv binderLanguage (erase lamGxy) p) ∧
       (∀ t : Term (signatureOf binderLanguage) [T] T,
         ¬ ((presentation binderLanguage).firings (label binderLanguage)).calls.leastModel
           (claim (F := objectFrame (signatureOf binderLanguage))
             (includeTerm (noMetas (signatureOf binderLanguage)) lamGxy)
             (includeTerm (noMetas (signatureOf binderLanguage)) t)) ()) ∧
-      ReferenceStep.Step relEnv binderLanguage (erase lamGyy) (erase lamCy) ∧
+      ReferenceStep.Fixed.Step relEnv binderLanguage (erase lamGyy) (erase lamCy) ∧
       ((presentation binderLanguage).firings (label binderLanguage)).calls.leastModel
         (claim (F := objectFrame (signatureOf binderLanguage))
           (includeTerm (noMetas (signatureOf binderLanguage)) lamGyy)
@@ -4082,12 +4085,12 @@ def gzcPattern : Pattern := .apply "G" [.apply "Z" [], cPattern]
 steps the compound `F(N)`), and the reference steps `G(Z, C)` to `C` by it, its premise `F(C) ⟶ C` stepped by the
 drop rule. -/
 theorem outside_control (relEnv : Engine.RelationEnv) :
-    binderRule outsideSite = false ∧ ReferenceStep.Step relEnv outsideLanguage gzcPattern cPattern := by
+    binderRule outsideSite = false ∧ ReferenceStep.Fixed.Step relEnv outsideLanguage gzcPattern cPattern := by
   refine ⟨by decide +kernel, ?_⟩
-  have inner : ReferenceStep.StepValid relEnv outsideLanguage (.apply "F" [cPattern]) (.rule 0 [("M", cPattern)] [])
+  have inner : ReferenceStep.Fixed.StepValid relEnv outsideLanguage (.apply "F" [cPattern]) (.rule 0 [("M", cPattern)] [])
       cPattern :=
     .rule (rule := dropRule) (final := [("M", cPattern)]) rfl (by decide +kernel) (.nil _) (by decide +kernel)
-  have premise : ReferenceStep.PremisesValid relEnv outsideLanguage (ReferenceStep.captureSites outsideRule)
+  have premise : ReferenceStep.Fixed.PremisesValid relEnv outsideLanguage (ReferenceStep.captureSites outsideRule)
       [("N", cPattern), ("M", .apply "Z" [])] outsideRule.premises
       [.premiseStep (.rule 0 [("M", cPattern)] []) cPattern [("M'", cPattern)]
         [("M'", cPattern), ("N", cPattern), ("M", .apply "Z" [])]]
@@ -4138,7 +4141,7 @@ theorem fz_canonical : CanonicalObject fz ∧ erase fz = fzPattern :=
 The language validates; the reference steps the object `F(Z)`, of the sort `T`, to `K`, of the sort `U`; and the core
 refuses the rule by name: the read is none, its right side untyped at `T`. -/
 theorem sortSwap_control (relEnv : Engine.RelationEnv) :
-    sortSwapLanguage.validate = [] ∧ ReferenceStep.Step relEnv sortSwapLanguage (erase fz) kPattern ∧
+    sortSwapLanguage.validate = [] ∧ ReferenceStep.Fixed.Step relEnv sortSwapLanguage (erase fz) kPattern ∧
       (Authored.read sortSwapLanguage ⟨0, by decide⟩ T).isNone = true ∧
       coreRefusal? sortSwapLanguage ⟨0, by decide⟩ = some (.rightUntyped T) := by
   refine ⟨by decide +kernel, ?_, by decide +kernel, by decide +kernel⟩
@@ -4153,7 +4156,7 @@ theorem sortSwap_inadequate (relEnv : Engine.RelationEnv) :
     ¬ ((∃ t : Term (signatureOf sortSwapLanguage) [] T, (presentation sortSwapLanguage).Holds
       (claim (F := objectFrame (signatureOf sortSwapLanguage)) (includeTerm (noMetas (signatureOf sortSwapLanguage)) fz)
         (includeTerm (noMetas (signatureOf sortSwapLanguage)) t)) ∧ erase t = kPattern) ↔
-      ReferenceStep.Step relEnv sortSwapLanguage (erase fz) kPattern) := by
+      ReferenceStep.Fixed.Step relEnv sortSwapLanguage (erase fz) kPattern) := by
   intro adequate
   obtain ⟨t, -, erased⟩ := adequate.mpr (sortSwap_control relEnv).2.1
   obtain ⟨rule, member, labelled, sorted⟩ := erase_apply t erased
@@ -4230,7 +4233,7 @@ derivation needs a body for `D` and the sort `E` has no closed object. -/
 theorem dead_control (relEnv : Engine.RelationEnv) :
     deadLanguage.validate = [] ∧ (Authored.read deadLanguage ⟨0, by decide⟩ T).isSome = true ∧
       coreRefusal? deadLanguage ⟨0, by decide⟩ = some (.outsideClass T) ∧
-      ReferenceStep.Step relEnv deadLanguage (erase fzDead) (.apply "Z" []) ∧
+      ReferenceStep.Fixed.Step relEnv deadLanguage (erase fzDead) (.apply "Z" []) ∧
       ∀ t : Term (signatureOf deadLanguage) [] T, ¬ (presentation deadLanguage).Holds
         (claim (F := objectFrame (signatureOf deadLanguage)) (includeTerm (noMetas (signatureOf deadLanguage)) fzDead)
           (includeTerm (noMetas (signatureOf deadLanguage)) t)) := by
@@ -4281,7 +4284,7 @@ validates; the reference reads the rule by capture and steps the object `F(Z)` t
 undeclared. -/
 theorem undeclared_control (relEnv : Engine.RelationEnv) :
     undeclaredLanguage.validate = [] ∧
-      ReferenceStep.Step relEnv undeclaredLanguage (erase fzUndeclared) (.apply "Z" []) ∧
+      ReferenceStep.Fixed.Step relEnv undeclaredLanguage (erase fzUndeclared) (.apply "Z" []) ∧
       coreRefusal? undeclaredLanguage ⟨0, by decide⟩ = some .undeclared := by
   refine ⟨by decide +kernel, ?_, by decide +kernel⟩
   rw [fzUndeclared_canonical.2]
@@ -4321,7 +4324,7 @@ theorem fzStray_canonical : CanonicalObject fzStray ∧ erase fzStray = fzPatter
 the undeclared sort `Q`; the reference steps the object `F(Z)` to `Z` by the rule; the core refuses it by name. -/
 theorem strayDependency_control (relEnv : Engine.RelationEnv) :
     strayDependencyLanguage.validate = [] ∧
-      ReferenceStep.Step relEnv strayDependencyLanguage (erase fzStray) (.apply "Z" []) ∧
+      ReferenceStep.Fixed.Step relEnv strayDependencyLanguage (erase fzStray) (.apply "Z" []) ∧
       coreRefusal? strayDependencyLanguage ⟨0, by decide⟩ = some .undeclaredSorts := by
   refine ⟨by decide +kernel, ?_, by decide +kernel⟩
   rw [fzStray_canonical.2]
@@ -4366,14 +4369,14 @@ validates; the reference steps the object `F(F(Z))` to `Z` by the rule, its prem
 rule; the core refuses the rule, its premise unread at `T`. -/
 theorem congruencePremise_control (relEnv : Engine.RelationEnv) :
     congruencePremiseLanguage.validate = [] ∧
-      ReferenceStep.Step relEnv congruencePremiseLanguage (erase ffz) (.apply "Z" []) ∧
+      ReferenceStep.Fixed.Step relEnv congruencePremiseLanguage (erase ffz) (.apply "Z" []) ∧
       coreRefusal? congruencePremiseLanguage ⟨1, by decide⟩ = some (.premiseUnread T) := by
   refine ⟨by decide +kernel, ?_, by decide +kernel⟩
   rw [ffz_canonical.2]
-  have inner : ReferenceStep.StepValid relEnv congruencePremiseLanguage fzPattern
+  have inner : ReferenceStep.Fixed.StepValid relEnv congruencePremiseLanguage fzPattern
       (.rule 0 [("M", .apply "Z" [])] []) (.apply "Z" []) :=
     .rule (rule := dropRule) (final := [("M", .apply "Z" [])]) rfl (by decide +kernel) (.nil _) (by decide +kernel)
-  have premise : ReferenceStep.PremisesValid relEnv congruencePremiseLanguage
+  have premise : ReferenceStep.Fixed.PremisesValid relEnv congruencePremiseLanguage
       (ReferenceStep.captureSites congruencePremiseRule) [("M", fzPattern)] congruencePremiseRule.premises
       [.premiseStep (.rule 0 [("M", .apply "Z" [])] []) (.apply "Z" []) [("M'", .apply "Z" [])]
         [("M'", .apply "Z" []), ("M", fzPattern)]]
@@ -4453,7 +4456,7 @@ object `F(Z)` to `Z` by the rule, binding `M := Z` of the sort `T`, though `M` i
 refuses the rule by name, its left side untyped at `T`. -/
 theorem misdeclared_control (relEnv : Engine.RelationEnv) :
     misdeclaredLanguage.validate = [] ∧
-      ReferenceStep.Step relEnv misdeclaredLanguage (erase fzMisdeclared) (.apply "Z" []) ∧
+      ReferenceStep.Fixed.Step relEnv misdeclaredLanguage (erase fzMisdeclared) (.apply "Z" []) ∧
       coreRefusal? misdeclaredLanguage ⟨0, by decide⟩ = some (.leftUntyped T) := by
   refine ⟨by decide +kernel, ?_, by decide +kernel⟩
   rw [fzMisdeclared_canonical.2]
@@ -4490,7 +4493,7 @@ by the rule, its left side matching anything; the core refuses the rule by name,
 sort of its redexes. -/
 theorem unheaded_control (relEnv : Engine.RelationEnv) :
     unheadedLanguage.validate = [] ∧
-      ReferenceStep.Step relEnv unheadedLanguage (erase fzUnheaded) (.apply "Z" []) ∧
+      ReferenceStep.Fixed.Step relEnv unheadedLanguage (erase fzUnheaded) (.apply "Z" []) ∧
       coreRefusal? unheadedLanguage ⟨0, by decide⟩ = some .unheaded := by
   refine ⟨by decide +kernel, ?_, by decide +kernel⟩
   rw [fzUnheaded_canonical.2]
@@ -4527,7 +4530,7 @@ theorem dead_untyped {signatures : List Syntax.LogicRelationDecl}
 exactly the reference steps, `K` among them. -/
 theorem sortSwap_demand : ∃ program, clausesOf sortSwapLanguage [] = .ok program ∧
     ∀ w, Derives (premiseRelations Engine.RelationEnv.empty sortSwapLanguage) program stepRelation (encode fzPattern)
-      w ↔ ∃ t, w = encode t ∧ ReferenceStep.Step Engine.RelationEnv.empty sortSwapLanguage fzPattern t := by
+      w ↔ ∃ t, w = encode t ∧ ReferenceStep.Fixed.Step Engine.RelationEnv.empty sortSwapLanguage fzPattern t := by
   obtain ⟨program, computed⟩ : ∃ program, clausesOf sortSwapLanguage [] = .ok program := ⟨_, rfl⟩
   exact ⟨program, computed, fun _ => derives_step_iff (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
@@ -4537,7 +4540,7 @@ theorem sortSwap_demand : ∃ program, clausesOf sortSwapLanguage [] = .ok progr
 program derives from `F(Z)` exactly the reference steps, `Z` among them. -/
 theorem dead_demand : ∃ program, clausesOf deadLanguage [] = .ok program ∧
     ∀ w, Derives (premiseRelations Engine.RelationEnv.empty deadLanguage) program stepRelation (encode fzPattern)
-      w ↔ ∃ t, w = encode t ∧ ReferenceStep.Step Engine.RelationEnv.empty deadLanguage fzPattern t := by
+      w ↔ ∃ t, w = encode t ∧ ReferenceStep.Fixed.Step Engine.RelationEnv.empty deadLanguage fzPattern t := by
   obtain ⟨program, computed⟩ : ∃ program, clausesOf deadLanguage [] = .ok program := ⟨_, rfl⟩
   exact ⟨program, computed, fun _ => derives_step_iff (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
@@ -4547,7 +4550,7 @@ theorem dead_demand : ∃ program, clausesOf deadLanguage [] = .ok program ∧
 exactly the reference steps, `Z` among them. -/
 theorem undeclared_demand : ∃ program, clausesOf undeclaredLanguage [] = .ok program ∧
     ∀ w, Derives (premiseRelations Engine.RelationEnv.empty undeclaredLanguage) program stepRelation
-      (encode fzPattern) w ↔ ∃ t, w = encode t ∧ ReferenceStep.Step Engine.RelationEnv.empty undeclaredLanguage
+      (encode fzPattern) w ↔ ∃ t, w = encode t ∧ ReferenceStep.Fixed.Step Engine.RelationEnv.empty undeclaredLanguage
         fzPattern t := by
   obtain ⟨program, computed⟩ : ∃ program, clausesOf undeclaredLanguage [] = .ok program := ⟨_, rfl⟩
   exact ⟨program, computed, fun _ => derives_step_iff (empty_dataRows _)
@@ -4558,7 +4561,7 @@ theorem undeclared_demand : ∃ program, clausesOf undeclaredLanguage [] = .ok p
 language, and its program derives from `F(Z)` exactly the reference steps. -/
 theorem strayDependency_demand : ∃ program, clausesOf strayDependencyLanguage [] = .ok program ∧
     ∀ w, Derives (premiseRelations Engine.RelationEnv.empty strayDependencyLanguage) program stepRelation
-      (encode fzPattern) w ↔ ∃ t, w = encode t ∧ ReferenceStep.Step Engine.RelationEnv.empty strayDependencyLanguage
+      (encode fzPattern) w ↔ ∃ t, w = encode t ∧ ReferenceStep.Fixed.Step Engine.RelationEnv.empty strayDependencyLanguage
         fzPattern t := by
   obtain ⟨program, computed⟩ : ∃ program, clausesOf strayDependencyLanguage [] = .ok program := ⟨_, rfl⟩
   exact ⟨program, computed, fun _ => derives_step_iff (empty_dataRows _)
@@ -4570,7 +4573,7 @@ exactly the reference steps, `Z` among them. -/
 theorem congruencePremise_demand : ∃ program, clausesOf congruencePremiseLanguage [] = .ok program ∧
     ∀ w, Derives (premiseRelations Engine.RelationEnv.empty congruencePremiseLanguage) program stepRelation
       (encode ffzPattern) w ↔ ∃ t, w = encode t ∧
-        ReferenceStep.Step Engine.RelationEnv.empty congruencePremiseLanguage ffzPattern t := by
+        ReferenceStep.Fixed.Step Engine.RelationEnv.empty congruencePremiseLanguage ffzPattern t := by
   obtain ⟨program, computed⟩ : ∃ program, clausesOf congruencePremiseLanguage [] = .ok program := ⟨_, rfl⟩
   exact ⟨program, computed, fun _ => derives_step_iff (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
@@ -4583,7 +4586,7 @@ theorem unadmitted_demand : clausesOf unadmittedLanguage [] = .error (.declaredB
 derives from `F(Z)` exactly the reference steps. -/
 theorem misdeclared_demand : ∃ program, clausesOf misdeclaredLanguage [] = .ok program ∧
     ∀ w, Derives (premiseRelations Engine.RelationEnv.empty misdeclaredLanguage) program stepRelation
-      (encode fzPattern) w ↔ ∃ t, w = encode t ∧ ReferenceStep.Step Engine.RelationEnv.empty misdeclaredLanguage
+      (encode fzPattern) w ↔ ∃ t, w = encode t ∧ ReferenceStep.Fixed.Step Engine.RelationEnv.empty misdeclaredLanguage
         fzPattern t := by
   obtain ⟨program, computed⟩ : ∃ program, clausesOf misdeclaredLanguage [] = .ok program := ⟨_, rfl⟩
   exact ⟨program, computed, fun _ => derives_step_iff (empty_dataRows _)
@@ -4594,7 +4597,7 @@ theorem misdeclared_demand : ∃ program, clausesOf misdeclaredLanguage [] = .ok
 exactly the reference steps, `Z` among them. -/
 theorem unheaded_demand : ∃ program, clausesOf unheadedLanguage [] = .ok program ∧
     ∀ w, Derives (premiseRelations Engine.RelationEnv.empty unheadedLanguage) program stepRelation
-      (encode fzPattern) w ↔ ∃ t, w = encode t ∧ ReferenceStep.Step Engine.RelationEnv.empty unheadedLanguage
+      (encode fzPattern) w ↔ ∃ t, w = encode t ∧ ReferenceStep.Fixed.Step Engine.RelationEnv.empty unheadedLanguage
         fzPattern t := by
   obtain ⟨program, computed⟩ : ∃ program, clausesOf unheadedLanguage [] = .ok program := ⟨_, rfl⟩
   exact ⟨program, computed, fun _ => derives_step_iff (empty_dataRows _)
@@ -4620,7 +4623,7 @@ theorem misdeclared_untyped {signatures : List Syntax.LogicRelationDecl}
 `G(Z, C)` exactly the reference steps, `C` among them. -/
 theorem outside_demand : ∃ program, clausesOf outsideLanguage [] = .ok program ∧
     ∀ w, Derives (premiseRelations Engine.RelationEnv.empty outsideLanguage) program stepRelation
-      (encode gzcPattern) w ↔ ∃ t, w = encode t ∧ ReferenceStep.Step Engine.RelationEnv.empty outsideLanguage
+      (encode gzcPattern) w ↔ ∃ t, w = encode t ∧ ReferenceStep.Fixed.Step Engine.RelationEnv.empty outsideLanguage
         gzcPattern t := by
   obtain ⟨program, computed⟩ : ∃ program, clausesOf outsideLanguage [] = .ok program := ⟨_, rfl⟩
   exact ⟨program, computed, fun _ => derives_step_iff (empty_dataRows _)

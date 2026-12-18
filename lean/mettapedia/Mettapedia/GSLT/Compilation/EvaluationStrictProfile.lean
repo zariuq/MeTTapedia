@@ -131,7 +131,7 @@ theorem find_head {m : Machine} {sort head : String} {arity : Nat} (mem : (head,
 
 theorem root_preserves {m n target sort} (checked : check m n target sort = true) (env : RelationEnv)
     {s t : Pattern} (ground : Ground (alphabet m.language sort) s) (nonvalue : m.spec.declaration.isValue s = false)
-    (step : Step env m.language s t) : Ground (alphabet m.language sort) t := by
+    (step : Fixed.Step env m.language s t) : Ground (alphabet m.language sort) t := by
   obtain ⟨head,xs,rfl,decl⟩ := RootExecution.ground_root ground
   obtain ⟨g,inTerms,category,label,_⟩ := find_head decl
   subst head

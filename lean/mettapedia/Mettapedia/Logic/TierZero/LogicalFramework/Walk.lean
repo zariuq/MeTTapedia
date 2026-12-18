@@ -7,12 +7,12 @@ public import Mettapedia.Logic.TierZero.LogicalFramework.Claims
 
 What the MeTTa logical framework does at a node `(N RULE CHILDREN)`: read the children's theorems,
 match the rule's premises against them in order (binding its formals), and build the conclusion
-(`nodeStep`). `ChildBound.runCB` does more at a node: it also rebuilds the instance's premises and
+(`nodeStep`). `ProofReconstruction.replayImplicit` does more at a node: it also rebuilds the instance's premises and
 discharges them against the children. For the presentations of rule tables the extra work never
 changes the outcome, because side conditions consume no child and the matcher's instance has
 exactly the children's judgments as premises:
 
-* `runT_eq_runCB`: the walk by `nodeStep` is `ChildBound.runCB` with the kernel's matcher; so the
+* `runT_eq_replayImplicit`: the walk by `nodeStep` is `ProofReconstruction.replayImplicit` with the kernel's matcher; so the
   verdict of a claim computed by this walk (`Claim.verdictT`) is `Claim.verdict`
   (`verdictT_eq_verdict`), and its soundness and completeness are those of `Claims`.
 
@@ -126,13 +126,13 @@ theorem ruleStep_of_solve_none {fr : Frame} {ru : Rule} {js : List Tm} (h : ru.s
   | none => rfl
   | some τ => rw [hτ] at h; simp only [h]
 
-/-- **The walk by the kernel's step is the children-bound walk.** -/
-theorem runT_eq_runCB (env : Env R) (fr : Frame) (wf : EnvDetermined env) (hyps : List Tm) :
+/-- **The walk by the kernel's step is the walk with implicit arguments.** -/
+theorem runT_eq_replayImplicit (env : Env R) (fr : Frame) (wf : EnvDetermined env) (hyps : List Tm) :
     ∀ (done : List Tm) (proof : List (R × List Kid)),
-      runT env fr hyps done proof = ChildBound.runCB (matcherOf env fr wf) hyps done proof
-  | done, [] => by simp only [runT, ChildBound.runCB]
+      runT env fr hyps done proof = ProofReconstruction.replayImplicit (matcherOf env fr wf) hyps done proof
+  | done, [] => by simp only [runT, ProofReconstruction.replayImplicit]
   | done, (r, kids) :: rest => by
-      simp only [runT, ChildBound.runCB, nodeStep, lookupT_eq env fr, matcherOf_solve]
+      simp only [runT, ProofReconstruction.replayImplicit, nodeStep, lookupT_eq env fr, matcherOf_solve]
       cases hk : kids.mapM (lookup (P := presOf env fr) hyps done) with
       | none => rfl
       | some js =>
@@ -148,28 +148,28 @@ theorem runT_eq_runCB (env : Env R) (fr : Frame) (wf : EnvDetermined env) (hyps 
                   have dis := discharge_of_mapM (P := presOf env fr) (fun _ => rfl)
                     (lookup (P := presOf env fr) hyps done) js kids hk
                   simp only [ruleStep_of_solve hs, instance_concl hc, hc, dis, ↓reduceIte]
-                  exact runT_eq_runCB env fr wf hyps (done ++ [c]) rest
+                  exact runT_eq_replayImplicit env fr wf hyps (done ++ [c]) rest
 
 namespace Claim
 
 /-- The verdict computed by the walk in order. -/
 def verdictT (env : Env R) (c : Claim R) : Bool :=
   c.wellFormed &&
-    match c.cbHyps, c.goal, c.translate with
+    match c.citedHypotheses, c.goal, c.translate with
     | some hs, some g, some (pf, rt) =>
         match runT env c.frame hs [] pf with
         | some done => decide (lookupT hs done rt = some g)
         | none => false
     | _, _, _ => false
 
-theorem checkCB_eq_runT (env : Env R) (fr : Frame) (wf : EnvDetermined env) (hs : List Tm)
+theorem checkImplicit_eq_runT (env : Env R) (fr : Frame) (wf : EnvDetermined env) (hs : List Tm)
     (pf : List (R × List Kid)) (rt : Kid) (g : Tm) :
-    ChildBound.checkCB (matcherOf env fr wf) hs pf rt g =
+    ProofReconstruction.checkImplicit (matcherOf env fr wf) hs pf rt g =
       match runT env fr hs [] pf with
       | some done => decide (lookupT hs done rt = some g)
       | none => false := by
-  unfold ChildBound.checkCB
-  rw [← runT_eq_runCB env fr wf hs [] pf]
+  unfold ProofReconstruction.checkImplicit
+  rw [← runT_eq_replayImplicit env fr wf hs [] pf]
   cases runT env fr hs [] pf with
   | none => rfl
   | some done => simp only [lookupT_eq env fr]
@@ -178,8 +178,8 @@ theorem checkCB_eq_runT (env : Env R) (fr : Frame) (wf : EnvDetermined env) (hs 
 theorem verdictT_eq_verdict (env : Env R) (wf : EnvDetermined env) (c : Claim R) :
     c.verdictT env = c.verdict env wf := by
   unfold verdictT verdict
-  rcases c.cbHyps with _ | hs <;> rcases c.goal with _ | g <;> rcases c.translate with _ | ⟨pf, rt⟩ <;>
-    simp only [checkCB_eq_runT env c.frame wf]
+  rcases c.citedHypotheses with _ | hs <;> rcases c.goal with _ | g <;> rcases c.translate with _ | ⟨pf, rt⟩ <;>
+    simp only [checkImplicit_eq_runT env c.frame wf]
 
 end Claim
 

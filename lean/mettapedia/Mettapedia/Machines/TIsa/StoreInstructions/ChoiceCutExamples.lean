@@ -71,7 +71,7 @@ def machine (keep : Bool) : WordExecution.State :=
     fun r => if r = TIsa.operandRegion then ⟨8192, 24, .readOnly⟩
       else if r = TIsa.headerRegion then ⟨4096, 16, .readWrite⟩ else ⟨0, 0, .absent⟩,
     fun _ => 0,
-    fun loc => if loc = 4096 then some 3 else if loc = 4104 then some 8
+    WordExecution.alignedWords fun loc => if loc = 4096 then some 3 else if loc = 4104 then some 8
       else if loc = 8192 then some (operands initial 1 0)
       else if loc = 8200 then some (operands initial 1 1)
       else if loc = 8208 then some (operands initial 1 2)
@@ -82,10 +82,10 @@ def machine (keep : Bool) : WordExecution.State :=
 
 theorem resident (keep : Bool) : Represents (TIsa.read (machine keep)) layout codec (sample keep) := by
   have savedHandles : ∀ (k : Bool) (i : Fin 3),
-      (machine k).memory (address layout.handles i) =
+      (machine k).word (address layout.handles i) =
         some (word ((sample k).active[i.val]'i.isLt)) := by decide +kernel
   have savedRecords : ∀ (k : Bool) (i : Fin 8),
-      (machine k).memory (address layout.arena i) =
+      (machine k).word (address layout.arena i) =
         some ((sample k).records[i.val]'i.isLt) := by decide +kernel
   refine ⟨by change 3 ≤ 3; decide, by change 8 ≤ 8; decide, rfl, rfl, ?_, ?_⟩
   · intro i bound
@@ -100,13 +100,13 @@ theorem ready (keep : Bool) : TIsa.Ready layout (operands (sample keep) 1) (mach
     · intro i
       fin_cases i <;> rfl
     · intro i
-      fin_cases i <;> exact ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+      fin_cases i <;> exact ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
     · intro i
-      fin_cases i <;> exact ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+      fin_cases i <;> exact ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 def run (keep : Bool) : Option (Option Word × Option Word × Option Word) :=
   match WordExecution.execute (machine keep) TIsa.program with
-  | .continuing after => some (after.memory 4096, after.memory 4104, after.memory 16424)
+  | .continuing after => some (after.word 4096, after.word 4104, after.word 16424)
   | .returned .. => none
 
 theorem holder_moves_only_the_reusable_extent :

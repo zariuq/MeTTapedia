@@ -46,7 +46,13 @@ int main(void) {
     tr_occ made[1];
     tr_firing f = {.locals = 1, .tells = &premise, .ntells = 1, .makes = &make, .nmakes = 1};
     tr_result r = {.made = made};
-    bool admitted = tr_fire(S, &f, &r) == TR_ADMITTED;
+    tr_verdict verdict = tr_fire(S, &f, &r);
+    if (verdict != TR_ADMITTED && verdict != TR_REFUSED) {
+      printf("T written %s: no decision (verdict %d)\n", scoped ? "@apply(T)" : "bare", (int)verdict);
+      unsound++;
+      continue;
+    }
+    bool admitted = verdict == TR_ADMITTED;
     printf("%-34s %s", scoped ? "T written @apply(T):" : "T written bare:", admitted ? "admitted, made " : "refused");
     if (admitted) {
       tr_term label;

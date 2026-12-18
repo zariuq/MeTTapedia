@@ -93,7 +93,7 @@ quotient. -/
 def parallelAtomicType (depth : Nat) : EquationPredicate (langGSLT piParallelFragment) :=
   ⟨fun process => AtomicPi depth (normalForm (some "PiNil") process), by
     intro left right equivalent
-    have same := normalForm_eq_of_equationEquiv piParallelBagTheory equivalent
+    have same := normalForm_eq_of_equationEquiv (piParallelBagTheory.asBare rfl) equivalent
     simp only [same]⟩
 
 /-- A fragment step is a step of `piCalc`: the fragment keeps every rule. -/

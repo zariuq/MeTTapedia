@@ -254,7 +254,7 @@ variable {relEnv : RelationEnv}
 theorem canonicalize_eq_of_objectEquivalent {anyReading : LanguageReading} {first second : Pattern}
     (equivalent : ObjectEquivalent relEnv rhoCalc anyReading first second) :
     canonicalize first = canonicalize second :=
-  canonicalize_eq_of_equivalent equivalent.equivalent
+  canonicalize_eq_of_equivalent (rhoCalc_linear.iff_onePass.mpr equivalent.equivalent)
 
 /-- **A step of ρ's equivalence is between terms formed, sealed, at one judgment type.** -/
 theorem step_formed {first second : Pattern} (step : ObjectStep relEnv rhoCalc reading first second) :

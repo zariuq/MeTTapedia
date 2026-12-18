@@ -85,15 +85,15 @@ theorem Program.raw_instances (c : Program l n ty) (derived : derive? l n ty = s
         (reduct? r c.input.spec Γ.length raw).map Pattern.eraseBinderMetadata = some t ∧
         (r.right.hasCanonicalBinderMetadata = true → reduct? r c.input.spec Γ.length raw = some t) := by
   have observed := (elaborateAuthoredSchema?_matching (ambient := Γ) c.input (input_from_derive derived)).1 [] σ
-  have src := c.input.source_eq (authored := (l.rewrites.get n).left) rfl
+  have src := c.input.comparison_eq (authored := (l.rewrites.get n).left) rfl
   obtain ⟨raw,hit⟩ := observed.complete (contextualAgreesInputs_empty _ σ)
   have hits (a : ScopedRuleMatching.Assignment) :
       a ∈ matchRuleAt (l.rewrites.get n) c.input.spec Γ.length (erase (scopedInstantiation σ c.input.compiled.term)) ↔
-      a ∈ matchAt (l.rewrites.get n) c.input.spec Γ.length .left [] 0 [] c.input.source
+      a ∈ matchAt (l.rewrites.get n) c.input.spec Γ.length .left [] 0 [] c.input.source.eraseBinderMetadata
         (erase (scopedInstantiation σ c.input.compiled.term)) := by
     let subject := erase (scopedInstantiation σ c.input.compiled.term)
     let readMatches := fun pattern => matchAt (l.rewrites.get n) c.input.spec Γ.length .left [] 0 [] pattern subject
-    change a ∈ readMatches (l.rewrites.get n).left ↔ a ∈ readMatches c.input.source
+    change a ∈ readMatches (l.rewrites.get n).left ↔ a ∈ readMatches c.input.source.eraseBinderMetadata
     have labels := RawMatching.matchAt_eraseBinderMetadata
       (l.rewrites.get n) c.input.spec Γ.length .left [] 0 [] (l.rewrites.get n).left subject
     exact (congrArg (fun results => a ∈ results)
@@ -105,8 +105,8 @@ theorem Program.raw_instances (c : Program l n ty) (derived : derive? l n ty = s
   have read := c.output.instantiates a (c.outputBodies σ) captured
   have locals : c.output.locals = [] := Option.some.inj c.output.atBinders.symm
   refine ⟨?_, fun canonical => ?_⟩
-  · rw [eq, reduct?, instantiateAt?_eraseBinderMetadata, ← c.output.source_eq rfl]
-    rw [show (instantiateAt? (l.rewrites.get n) c.output.spec Γ.length .right [] 0 a c.output.source) =
+  · rw [eq, reduct?, instantiateAt?_eraseBinderMetadata, ← c.output.comparison_eq rfl]
+    rw [show (instantiateAt? (l.rewrites.get n) c.output.spec Γ.length .right [] 0 a c.output.source.eraseBinderMetadata) =
       some (erase (outputInstantiation (c.outputBodies σ) c.output.compiled.term)) by
         simpa only [locals, List.length_nil] using read]
     exact congrArg some (Pattern.eraseBinderMetadata_eq_self_of_canonical

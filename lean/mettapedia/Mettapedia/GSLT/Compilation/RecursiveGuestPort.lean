@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open EvaluationMachineLowering.RootExecution (Alphabet Ground)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open NamesOnTheStep (Expr)

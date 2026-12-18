@@ -36,6 +36,8 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSy
 
 open Mettapedia.Logic.LP
 open Mettapedia.OSLF.MeTTaIL.Syntax
+open Mettapedia.OSLF.MeTTaIL.Match (binderFree binderFreeList)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.StructuredQueries (checkedRule_of_queries)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic
@@ -86,6 +88,16 @@ theorem extraNotDeeperList_termCode (lhs : Pattern) (extra : List Pattern) : ∀
       simp only [List.map_cons, Mettapedia.OSLF.MeTTaIL.ReferenceStep.extraNotDeeperList,
         extraNotDeeper_termCode lhs extra p, extraNotDeeperList_termCode lhs extra ps, Bool.and_self]
 
+/-- Both reading the remainder and testing an equation call only
+the built-in equality relation on binder-free terms. -/
+theorem schematic_query {r : SRule} {p : Premise} (h : p ∈ premisesOf r) :
+    ∃ args, p = .relationQuery "eq" args ∧ binderFreeList args = true := by
+  rcases List.mem_append.mp h with read | equation
+  · obtain ⟨j, q, rfl⟩ := List.mem_mapIdx.mp read
+    exact ⟨_,rfl,by simp [binderFreeList,binderFree,binderFree_termCode]⟩
+  · obtain ⟨e, -, rfl⟩ := List.mem_map.mp equation
+    exact ⟨_,rfl,by simp [binderFreeList,binderFree_termCode]⟩
+
 /-- **The rewrite of a rule captures every metavariable at the root**: its left side and the arguments of its
 queries are binder-free. -/
 theorem schematicRewrite_sites_root (index : ℕ) (r : SRule) :
@@ -94,13 +106,8 @@ theorem schematicRewrite_sites_root (index : ℕ) (r : SRule) :
   refine Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSitesOf_root
     (by simpa [schematicRewrite, Mettapedia.OSLF.MeTTaIL.Match.binderFree] using binderFreeList_termCode (r.body.take))
     (List.all_eq_true.mpr fun p member => ?_)
-  rcases List.mem_append.mp member with read | equation
-  · obtain ⟨j, q, rfl⟩ := List.mem_mapIdx.mp read
-    simp [readPremise, Mettapedia.OSLF.MeTTaIL.ReferenceStep.addsRootSites, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList,
-      Mettapedia.OSLF.MeTTaIL.Match.binderFree, binderFree_termCode]
-  · obtain ⟨e, -, rfl⟩ := List.mem_map.mp equation
-    simp [equationPremise, Mettapedia.OSLF.MeTTaIL.ReferenceStep.addsRootSites,
-      Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, binderFree_termCode]
+  obtain ⟨_, rfl, clean⟩ := schematic_query (r := r) member
+  exact clean
 
 /-- **Every rewrite of the presentation is aligned**: it reads by capture (it declares no binding and captures
 at the root), its premises are relation queries, its right side moves no metavariable across a binder, and its
@@ -115,11 +122,8 @@ theorem schematicRewrite_ruleAligned (index : ℕ) (r : SRule) :
         binderFreeList_termCode (r.body.take))⟩
   · simp only [Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture, schematicRewrite]
     exact Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures_of_captureDepth_zero (schematicRewrite_sites_root index r) _
-  · rcases List.mem_append.mp member with read | equation
-    · obtain ⟨j, -, rfl⟩ := List.mem_mapIdx.mp read
-      rfl
-    · obtain ⟨e, -, rfl⟩ := List.mem_map.mp equation
-      rfl
+  · obtain ⟨_, rfl, -⟩ := schematic_query (r := r) member
+    rfl
   · show Mettapedia.OSLF.MeTTaIL.ReferenceStep.extraNotDeeper _ _ 0
       (.collection .hashBag (r.body.produce.map termCode) (some "rest")) = true
     simp only [Mettapedia.OSLF.MeTTaIL.ReferenceStep.extraNotDeeper, extraNotDeeperList_termCode, Bool.true_and]
@@ -157,7 +161,20 @@ theorem schematic_refStep_iff (noEq : ∀ args, relEnv.tuples "eq" args = [])
         ObjectEquivalent relEnv (presentSchematic rules) .syntax (storeCode (r.body.produce.map (inst θ) ++ rest))
           target := by
   rw [refStep_storeCode_iff_in presentSchematic_equations presentSchematic_noAlgebra presentSchematic_formers
-    presentSchematic_store schematic_referenceProfile (fun step => by
+    presentSchematic_store schematic_referenceProfile (by
+      refine List.all_eq_true.mpr (fun rule member => ?_)
+      obtain ⟨r, -, index, rfl⟩ := of_mem_rewrites member
+      refine checkedRule_of_queries rfl (binderFreeList_termCode _) (List.all_eq_true.mpr ?_)
+      intro p h
+      obtain ⟨_, rfl, clean⟩ := schematic_query (r := r) h
+      exact clean) (by
+      intro rule member n args h
+      obtain ⟨r, -, index, rfl⟩ := of_mem_rewrites member
+      obtain ⟨_, equal, -⟩ := schematic_query (r := r) h
+      cases equal
+      intro offered _ tuple received
+      rw [noEq] at received
+      cases received) (fun step => by
       obtain ⟨r, -, θ, rest, -, rfl⟩ := step_sound noEq fragment step
       exact ⟨_, rfl⟩)]
   constructor

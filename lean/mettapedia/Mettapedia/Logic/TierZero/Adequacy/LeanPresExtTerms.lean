@@ -682,11 +682,6 @@ theorem inst_vlookupJ_of {σ : Subst ℕ Tm} {g x v t : Pat} {G X V T : Tm} (hg 
     (vlookupJ g x v t).inst σ = some (vlookupT G X V T) := by
   simp [vlookupJ, pjd, inst_pex, inst_psym, hg, hx, hv, ht, vlookupT, jd]
 
-theorem inst_fstepJ_of {σ : Subst ℕ Tm} {g r p l : Pat} {G R P L : Tm} (hg : g.inst σ = some G)
-    (hr : r.inst σ = some R) (hp : p.inst σ = some P) (hl : l.inst σ = some L) :
-    (fstepJ g r p l).inst σ = some (fstepT G R P L) := by
-  simp [fstepJ, pjd, inst_pex, inst_psym, hg, hr, hp, hl, fstepT, jd]
-
 theorem inst_levelZeroJ_of {σ : Subst ℕ Tm} {l : Pat} {L : Tm} (hl : l.inst σ = some L) :
     (levelZeroJ l).inst σ = some (levelZeroT L) := by
   simp [levelZeroJ, pjd, inst_pex, inst_psym, hl, levelZeroT, jd]
@@ -699,9 +694,10 @@ theorem inst_projP_of {σ : Subst ℕ Tm} {c s : Pat} {C S : Tm} (i : ℕ) (hc :
     (hs : s.inst σ = some S) : (projP c i s).inst σ = some (projT C i S) := by
   simp [projP, inst_pex, inst_psym, inst_pnum, hc, hs, projT]
 
-theorem inst_constLP_of {σ : Subst ℕ Tm} {c : Name} {l : Pat} {L : Tm} (hl : l.inst σ = some L) :
-    (constLP (nameP c) l).inst σ = some (ex [sym "lean:const", encName c, L]) := by
-  simp [constLP, inst_pex, inst_psym, inst_nameP, hl]
+/-- The formals `off, …, off + n - 1` instantiate to the values they are given. -/
+theorem inst_formalsP {σ : Subst ℕ Tm} {off n : ℕ} {as : List Tm} (len : as.length = n)
+    (h : ∀ j, j < n → σ (off + j) = as[j]?) : (formalsP off n).mapM (TreePat.inst σ) = some as :=
+  inst_formals_of len h
 
 end Terms
 

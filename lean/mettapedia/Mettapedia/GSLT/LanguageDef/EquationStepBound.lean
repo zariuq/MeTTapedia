@@ -115,71 +115,90 @@ def dropsDuplicate : List Pattern → List Pattern → Bool
   | first :: second :: rest, target => decide (first = second) && decide (target = first :: rest)
   | _, _ => false
 
-/-- An inner collection of the kind spliced: `pre ++ {inner} :: post` to `pre ++ inner ++ post`. -/
-def splicesInner (kind : CollType) : List Pattern → List Pattern → Bool
+/-- Replace a single member by its expansion. Both flattening and
+removal of a unit leave the prefix and suffix untouched. -/
+def expandsOne (expand : Pattern → Option (List Pattern)) : List Pattern → List Pattern → Bool
   | [], _ => false
-  | element :: rest, target =>
-      (match element with
-        | .collection kind' inner none => decide (kind' = kind) && decide (target = inner ++ rest)
-        | _ => false) ||
-        match target with
-        | first :: target' => decide (first = element) && splicesInner kind rest target'
+  | x :: xs, ys =>
+      (expand x).any (fun zs => decide (ys = zs ++ xs)) ||
+        match ys with
+        | y :: rest => decide (y = x) && expandsOne expand xs rest
         | [] => false
 
-/-- A nullary constructor dropped: `pre ++ c :: post` to `pre ++ post`. -/
-def dropsNullary : List Pattern → List Pattern → Bool
-  | [], _ => false
-  | element :: rest, target =>
-      (match element with
-        | .apply _ [] => decide (target = rest)
-        | _ => false) ||
-        match target with
-        | first :: target' => decide (first = element) && dropsNullary rest target'
-        | [] => false
+theorem expands_middle {expand : Pattern → Option (List Pattern)} {x : Pattern}
+    {ys : List Pattern} (yes : expand x = some ys) (post : List Pattern) :
+    ∀ pre : List Pattern, expandsOne expand (pre ++ x :: post) (pre ++ (ys ++ post)) = true
+  | [] => by simp [expandsOne,yes]
+  | _ :: pre => by simp [expandsOne,expands_middle yes post pre]
 
-/-- **The laws between two collections of one kind**: a permutation, a duplicate dropped, an inner collection
-spliced, or a nullary constructor dropped. -/
-def sameKindLaw (kind : CollType) (elements : List Pattern) : Pattern → Bool
-  | .collection kind' elements' none =>
-      decide (kind = kind') && (decide (elements.Perm elements') || dropsDuplicate elements elements' ||
-        splicesInner kind elements elements' || dropsNullary elements elements')
-  | _ => false
+/-- A payload is opened only through the operation that built it. -/
+def payload (r : GrammarRule) (k : CollType) (p : Pattern) : Option (List Pattern) :=
+  match r.collectionRepresentation, p with
+  | .bare, .collection j xs none => if k = j then some xs else none
+  | .wrapped, .apply f [.collection j xs none] =>
+    if f = r.label ∧ k = j then some xs else none
+  | _, _ => none
 
-/-- **A collection read as an element**: a singleton as its element, the empty collection as a nullary
-constructor. -/
-def readsElement : List Pattern → Pattern → Bool
-  | [element], target => decide (element = target)
-  | [], .apply _ [] => true
+open EquationSemantics (collectionValue AlgebraRule)
+
+theorem payload_value (r : GrammarRule) (k : CollType) (xs : List Pattern) :
+    payload r k (collectionValue r k xs) = some xs := by
+  cases h : r.collectionRepresentation <;> simp [collectionValue,payload,h]
+
+def dropUnit (u : String) (x : Pattern) : Option (List Pattern) :=
+  if x = .apply u [] then some [] else none
+
+/-- All four algebra laws at one particular declaration. -/
+def operationLaw (r : GrammarRule) (k : CollType) (a : CollectionAlgebra) (xs : List Pattern)
+    (target : Pattern) : Bool :=
+  (a.flatten && (decide (xs = [target]) ||
+    (payload r k target).any (expandsOne (payload r k) xs))) ||
+  a.unit.any fun u => decide (xs = [] ∧ target = .apply u []) ||
+    (payload r k target).any (expandsOne (dropUnit u) xs)
+
+def declaredLaw (source target : Pattern) (r : GrammarRule) : Bool :=
+  match r.algebra?, r.params with
+  | some a, [.simple _ (.collection k _)] => (payload r k source).any fun xs => operationLaw r k a xs target
   | _, _ => false
 
-/-- **The laws of collections, by their shapes.** -/
-def lawBound : Pattern → Pattern → Bool
-  | .collection kind elements none, target => sameKindLaw kind elements target || readsElement elements target
-  | _, _ => false
+/-- Permutations and set idempotence act on the payload. Algebra
+laws need a declaration, including the actual name of the unit. -/
+def lawBound (language : LanguageDef) (source target : Pattern) : Bool :=
+  (match source, target with
+   | .collection .hashBag xs none, .collection .hashBag ys none => decide (xs.Perm ys)
+   | .collection .hashSet xs none, .collection .hashSet ys none => decide (xs.Perm ys) || dropsDuplicate xs ys
+   | _, _ => false) || language.terms.any (declaredLaw source target)
 
-theorem splicesInner_middle (kind : CollType) (inner post : List Pattern) :
-    ∀ pre : List Pattern,
-      splicesInner kind (pre ++ .collection kind inner none :: post) (pre ++ (inner ++ post)) = true
-  | [] => by simp [splicesInner]
-  | _ :: pre => by simp [splicesInner, splicesInner_middle kind inner post pre]
-
-theorem dropsNullary_middle (label : String) (post : List Pattern) :
-    ∀ pre : List Pattern, dropsNullary (pre ++ .apply label [] :: post) (pre ++ post) = true
-  | [] => by simp [dropsNullary]
-  | _ :: pre => by simp [dropsNullary, dropsNullary_middle label post pre]
+theorem lawBound_of_operation {language : LanguageDef} {r : GrammarRule} {k : CollType}
+    {a : CollectionAlgebra} {xs : List Pattern} {y : Pattern}
+    (law : AlgebraRule language r k a) (root : operationLaw r k a xs y) :
+    lawBound language (collectionValue r k xs) y := by
+  obtain ⟨_,params⟩ := law.selfSorted
+  refine Bool.or_eq_true_iff.mpr (.inr (List.any_eq_true.mpr ⟨r,law.authored,?_⟩))
+  simpa only [declaredLaw,law.declared,params,payload_value,Option.any_some] using root
 
 /-- **Every law of a collection is within the bound.** -/
 theorem lawBound_of_derived {language : LanguageDef} {bound : List TypeExpr} {type : TypeExpr}
     {source target : Pattern} (derived : SortedDerivedInstance language bound type source target) :
-    lawBound source target = true := by
+    lawBound language source target = true := by
   cases derived with
-  | bagPerm _ _ permutation => simp [lawBound, sameKindLaw, permutation]
-  | setPerm _ _ permutation => simp [lawBound, sameKindLaw, permutation]
-  | setDedup _ _ => simp [lawBound, sameKindLaw, dropsDuplicate]
-  | flatten _ _ _ _ => simp [lawBound, sameKindLaw, splicesInner_middle]
-  | singleton _ _ _ _ => simp [lawBound, readsElement]
-  | unitElim _ _ _ _ => simp [lawBound, sameKindLaw, dropsNullary_middle]
-  | emptyUnit _ _ _ => simp [lawBound, readsElement]
+  | bagPerm _ _ permutation | setPerm _ _ permutation => simp [lawBound,permutation]
+  | setDedup _ _ => simp [lawBound,dropsDuplicate]
+  | @flatten r k a pre inner post h flat _ =>
+    apply lawBound_of_operation h
+    simp [operationLaw,flat,payload_value,expands_middle (payload_value r k inner)]
+  | singleton h flat _ =>
+    apply lawBound_of_operation h
+    simp [operationLaw,flat]
+  | @unitElim r k a u pre post h unit _ =>
+    apply lawBound_of_operation h
+    have drop : dropUnit u (.apply u []) = some [] := by simp [dropUnit]
+    have removes := expands_middle drop post pre
+    rw [List.nil_append] at removes
+    simp [operationLaw,unit,payload_value,removes]
+  | emptyUnit h unit =>
+    apply lawBound_of_operation h
+    simp [operationLaw,unit]
 
 /-! ## The generators -/
 
@@ -209,7 +228,7 @@ def rootBound (language : LanguageDef) (source target : Pattern) : Bool :=
   language.equations.any (fun equation =>
       orientationBound language equation .forward source target ||
         orientationBound language equation .reverse source target) ||
-    lawBound source target
+    lawBound language source target
 
 /-- **An instance of an equation is the reduct of a match of one of its orientations**, when the equation has no
 premises. -/

@@ -12,6 +12,8 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTypingControls
 
 open Mettapedia.OSLF.MeTTaIL.Syntax WellSorted
+open Mettapedia.GSLT.LanguageDef.ModuleSource.SignatureInterpretation
+open Mettapedia.GSLT.LanguageDef.ModuleSource.InterpretationAgreement
 
 def a : TypeExpr := .base "A"
 def b : TypeExpr := .base "B"
@@ -31,18 +33,18 @@ def value : Value :=
       newItem 0 .term "B0" (.term (atom "B0" "B")),
       newItem 0 .term "K" (.term original)] }
 
-def after := replaceRow value ⟨"K", reordered⟩
+def after := elaborateReplacement value ⟨"K", reordered⟩
 def language := flattenRaw "Reordered" (after.toOption.getD value)
 def arguments : List Pattern := [.apply "A0" [], .apply "B0" []]
 
 theorem reordering_accepted : after.isOk = true := by decide +kernel
 
 theorem result_sort_change_refused :
-    replaceRow value ⟨"K", { reordered with category := "B" }⟩ =
+    elaborateReplacement value ⟨"K", { reordered with category := "B" }⟩ =
       .error (.replaceTyping "K" "L") := by rfl
 
 theorem argument_type_change_refused :
-    replaceRow value ⟨"K", { reordered with params := [.simple "y" a, .simple "x" a] }⟩ =
+    elaborateReplacement value ⟨"K", { reordered with params := [.simple "y" a, .simple "x" a] }⟩ =
       .error (.replaceTyping "K" "L") := by rfl
 
 def functional : GrammarRule :=
@@ -83,7 +85,7 @@ theorem changed_collection_result_refused :
 /-- Explicit sort export still renames the declaration and its parameter
 sorts together. It does not pass through constructor replacement. -/
 theorem explicit_sort_export_remains_available :
-    (exportRow 0 value ⟨"A", some "RenamedA"⟩).toOption.map
+    (elaborateExport 0 value ⟨"A", some "RenamedA"⟩).toOption.map
       (fun changed => ((flattenRaw "Renamed" changed).terms.find? (·.label == "K")).map
         (fun rule => (rule.category, rule.params))) =
       some (some ("RenamedA", [.simple "x" (.base "RenamedA"), .simple "y" b])) := by decide +kernel
@@ -97,17 +99,25 @@ theorem source_argument_spine_typed :
 theorem actual_reordered_spine_typed :
     ArgumentsHaveTypes language (fun _ => none) []
       [.apply "B0" [], .apply "A0" []] reordered.params := by
-  have actual : argumentMap original reordered = some
-      (fun args => [args[1]?.getD (.fvar "y"), args[0]?.getD (.fvar "x")]) := by
-    rfl
-  exact argumentMap_named_typed (by decide +kernel) (by decide +kernel)
-    source_argument_spine_typed actual
+  have hPlan : (buildReplacementPlan original reordered).isSome = true := by decide +kernel
+  cases h : buildReplacementPlan original reordered with
+  | none => simp [h] at hPlan
+  | some plan =>
+      have hAct : planArgAction plan arguments = [.apply "B0" [], .apply "A0" []] := by
+        rw [planArgAction_named_eq plan (by decide +kernel) arguments rfl Pattern.fvar]; rfl
+      rw [← hAct]
+      exact planArgAction_typed plan source_argument_spine_typed
 
 theorem actual_reordering_retains_occurrences :
     [.apply "B0" [], .apply "A0" []].Perm arguments := by
-  have actual : argumentMap original reordered = some
-      (fun args => [args[1]?.getD (.fvar "y"), args[0]?.getD (.fvar "x")]) := by rfl
-  exact argumentMap_named_occurrences (arguments := arguments) (by decide +kernel) rfl actual
+  have hPlan : (buildReplacementPlan original reordered).isSome = true := by decide +kernel
+  cases h : buildReplacementPlan original reordered with
+  | none => simp [h] at hPlan
+  | some plan =>
+      have hAct : planArgAction plan arguments = [.apply "B0" [], .apply "A0" []] := by
+        rw [planArgAction_named_eq plan (by decide +kernel) arguments rfl Pattern.fvar]; rfl
+      rw [← hAct]
+      exact planArgAction_named_occurrences plan (by decide +kernel) rfl
 
 theorem equal_payload_packing_is_typed :
     ArgumentsHaveTypes language (fun _ => none) []
@@ -116,8 +126,15 @@ theorem equal_payload_packing_is_typed :
       [.apply "A0" [], .apply "A0" []] homogeneous.params := by
     apply checkArgumentsHaveTypes_sound_of (fun _ _ _ checked => checkHasType_sound checked)
     decide +kernel
-  have actual : argumentMap homogeneous packed = some (fun args => [.collection .hashBag args none]) := by rfl
-  exact argumentMap_typed (by decide +kernel) sourceTyped actual
+  have hPlan : (buildReplacementPlan homogeneous packed).isSome = true := by decide +kernel
+  cases h : buildReplacementPlan homogeneous packed with
+  | none => simp [h] at hPlan
+  | some plan =>
+      have hAct : planArgAction plan [.apply "A0" [], .apply "A0" []] =
+          [.collection .hashBag [.apply "A0" [], .apply "A0" []] none] :=
+        planArgAction_pack_eq plan (by decide +kernel) rfl _
+      rw [← hAct]
+      exact planArgAction_typed plan sourceTyped
 
 theorem reordered_constructor_checks :
     checkHasType language (fun _ => none) []
@@ -144,7 +161,7 @@ def unitValue : Value :=
       newItem 0 .term "OtherFold" (.term otherDeclaration)] }
 
 def unitReplacement : Replacement := ⟨"One", { unitDeclaration with label := "Zero" }⟩
-def unitResult? := replaceRow unitValue unitReplacement
+def unitResult? := elaborateReplacement unitValue unitReplacement
 def unitResult := unitResult?.toOption.getD unitValue
 def unitLanguage := flattenRaw "RenamedUnit" unitResult
 
@@ -175,7 +192,7 @@ theorem normalization_uses_renamed_unit :
       (.collection .vec [.apply "Zero" [], .apply "OneMore" []] none) =
         .collection .vec [.apply "OneMore" []] none := by cbv
 
-def unitRenamedTwice? := replaceRow unitResult ⟨"Zero", { unitDeclaration with label := "Nil" }⟩
+def unitRenamedTwice? := elaborateReplacement unitResult ⟨"Zero", { unitDeclaration with label := "Nil" }⟩
 
 theorem sequential_unit_replacement_follows_identity :
     unitRenamedTwice?.isOk = true ∧
@@ -183,6 +200,6 @@ theorem sequential_unit_replacement_follows_identity :
         some [("Fold", true, some "Nil"), ("OtherFold", false, some "OneMore")] := by decide +kernel
 
 theorem colliding_unit_rename_refused :
-    (replaceRow unitValue ⟨"One", atom "OneMore" "A"⟩).isOk = false := by decide +kernel
+    (elaborateReplacement unitValue ⟨"One", atom "OneMore" "A"⟩).isOk = false := by decide +kernel
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTypingControls

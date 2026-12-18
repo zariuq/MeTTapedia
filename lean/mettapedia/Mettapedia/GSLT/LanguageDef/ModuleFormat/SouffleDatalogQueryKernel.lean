@@ -65,127 +65,81 @@ theorem query_answers_exact (known : List Pattern) (initial result : Bindings) (
     refine ⟨[element], List.mem_map.mpr ⟨element, present, rfl⟩, ?_⟩
     simp [matchRelationArgs, matchRelationArgument, bound, mergeBindings]
 
-theorem body_query_of_mem (known : List Pattern) (initial : Bindings) (element : Pattern)
-    (bound : initial.lookup "element" = some element) (present : element ∈ known) (sites : Pattern) :
-    ReferenceStep.PremiseValid (environment known) language sites initial premise (.base initial) initial :=
-  .base rfl ((query_answers_exact known initial initial element bound).mpr ⟨rfl, present⟩)
+open ReferenceStep
 
-theorem body_query_only_mem (known : List Pattern) (initial : Bindings) (element : Pattern)
-    (bound : initial.lookup "element" = some element) (sites : Pattern)
-    {witness : ReferenceStep.Witness} {result : Bindings}
-    (valid : ReferenceStep.PremiseValid (environment known) language sites initial premise witness result) :
-    result = initial ∧ element ∈ known := by
-  cases valid with
-  | base _ found => exact (query_answers_exact known initial result element bound).mp found
-  | step endpoints _ _ _ => cases endpoints
+def localFrame := Inputs.schematic.localSites (Inputs.schematic.start application) "B" "element" premise
 
-theorem all_query_bodies (identifier grounding conclusion : Pattern)
-    (premises known elements : List Pattern) (sites : Pattern)
-    (present : ∀ element ∈ elements, element ∈ known) :
-    ∃ witnesses, ReferenceStep.ForAllValid (environment known) language sites
-      (Kernel.applicationBindings identifier grounding conclusion premises known)
-      "element" premise elements witnesses := by
-  induction elements with
-  | nil => exact ⟨[], .nil⟩
-  | cons element elements ih =>
-    obtain ⟨rest, tail⟩ := ih (fun other inside => present other (List.mem_cons_of_mem _ inside))
-    let bound := ReferenceStep.bindParameter
-      (Kernel.applicationBindings identifier grounding conclusion premises known) "element" element
-    refine ⟨.base bound :: rest, .cons (result := bound) ?_ tail⟩
-    exact body_query_of_mem known bound element
-      (by simp [bound, ReferenceStep.bindParameter, Bindings.lookup])
-      (present element List.mem_cons_self) sites
+private theorem current (initial : Bindings) (t : Pattern) :
+    (localFrame.sending initial 0 "element" [] localFrame.depth).act t = some t := by
+  have depth : localFrame.depth = 0 := by decide +kernel
+  have site : localFrame.address = none := by decide +kernel
+  have element : captureDepth "element" 0 localFrame.sites = some 0 := by decide +kernel
+  simp [Frame.sending,Frame.resolveUse,Frame.forward,atUse,depth,site,element,
+    Passage.act,moveBVars,Substitution.liftBVars_zero]
 
-theorem application_step_of_all (identifier grounding conclusion : Pattern) (premises known : List Pattern)
-    (present : ∀ element ∈ premises, element ∈ known) :
-    ReferenceStep.Step (environment known) language
-      (Kernel.groundApplication identifier grounding conclusion premises known)
-      (Kernel.groundResult identifier grounding conclusion premises known) := by
-  obtain ⟨bodies, allValid⟩ := all_query_bodies identifier grounding conclusion premises known premises
-    (ReferenceStep.bodySites (ReferenceStep.captureSites application) "B" "element") present
-  have quantified : ReferenceStep.PremiseValid (environment known) language (ReferenceStep.captureSites application)
-      (Kernel.applicationBindings identifier grounding conclusion premises known)
-      (.forAll "B" "element" premise) (.forAll bodies)
-      (Kernel.applicationBindings identifier grounding conclusion premises known) := .forAll (by rfl) allValid
-  have matched : Kernel.applicationBindings identifier grounding conclusion premises known ∈
-      ReferenceStep.matchRule application
-        (Kernel.groundApplication identifier grounding conclusion premises known) := by
-    rw [ReferenceStep.matchRule_eq_matchPattern application_leftByCapture, application_left, Kernel.application_match]
-    exact List.mem_singleton_self _
-  have valid := ReferenceStep.StepValid.rule (index := 0) (rule := application) (by rfl) matched
-    (show ReferenceStep.PremisesValid (environment known) language (ReferenceStep.captureSites application)
-      (Kernel.applicationBindings identifier grounding conclusion premises known) application.premises
-      [.forAll bodies] (Kernel.applicationBindings identifier grounding conclusion premises known) from
-      .cons quantified (.nil _)) (ReferenceStep.ruleReduct?_of_readsByCapture application_byCapture _)
-  rw [application_right, Kernel.application_rhs_instantiated] at valid
-  exact ⟨_, valid⟩
+/-- At the scoped column the requested value retains its spelling,
+while an alpha-equivalent provider reply can discharge the check. -/
+theorem scoped_answers (known : List Pattern) (initial result : Bindings) (x : Pattern)
+    (bound : initial.lookup "element" = some x) :
+    result ∈ Guard.observe (some localFrame) (environment known) language initial premise ↔
+      result = initial ∧ Kernel.Member x known := by
+  have request : localFrame.offer initial 0 [.fvar "element"] = some [x] := by
+    obtain ⟨⟨name,value⟩,atKey,rfl⟩ := Option.map_eq_some_iff.mp bound
+    rw [Frame.offer,Frame.instantiate,atKey]
+    simp only [current,Frame.offer,Option.bind_eq_bind,Option.bind_some,Option.pure_def]
+  have builtin : builtinRelationTuples language relation [x] = [] := by rfl
+  rw [premise,Guard.read_query,Guard.query]
+  simp only [Guard.provided,Guard.offer,request,builtin,environment,ite_true,List.nil_append,
+    List.mem_flatMap,List.mem_map]
+  have accepted (y : Pattern) :
+      result ∈ (Guard.accept (some localFrame) initial [.fvar "element"] [y]).filterMap
+        (mergeBindings initial) ↔ result = initial ∧ y.AlphaEquiv x := by
+    simp only [Guard.accept,Frame.readFields,Frame.receive,bound,current,Option.any_some]
+    by_cases h : Frame.agrees y x
+    · simp [Frame.agrees_iff.mp h,h,mergeBindings]
+    · simp [h,mt Frame.agrees_iff.mpr h]
+  constructor
+  · rintro ⟨_,⟨fact,seen,rfl⟩,hit⟩
+    obtain ⟨eq,same⟩ := (accepted fact).mp hit
+    exact ⟨eq,fact,seen,same⟩
+  · rintro ⟨eq,fact,seen,same⟩
+    exact ⟨[fact],⟨fact,seen,rfl⟩,(accepted fact).mpr ⟨eq,same⟩⟩
 
-theorem all_query_bodies_only_mem (identifier grounding conclusion : Pattern)
-    (premises known elements : List Pattern) (sites : Pattern)
-    {witnesses : List ReferenceStep.Witness}
-    (valid : ReferenceStep.ForAllValid (environment known) language sites
-      (Kernel.applicationBindings identifier grounding conclusion premises known)
-      "element" premise elements witnesses) :
-    ∀ element ∈ elements, element ∈ known := by
-  induction elements generalizing witnesses with
-  | nil => simp
-  | cons element elements ih =>
+theorem member_query (known : List Pattern) (initial : Bindings) (x : Pattern) :
+    (∃ d result, PremiseValid (environment known) language localFrame
+      (bindParameter initial "element" x) premise d result) ↔ Kernel.Member x known := by
+  let bs := bindParameter initial "element" x
+  have bound : bs.lookup "element" = some x := by simp [bs,bindParameter,Bindings.lookup]
+  constructor
+  · rintro ⟨d,out,valid⟩
+    unfold premise at valid
     cases valid with
-    | cons first rest =>
-      intro other inside
-      rcases List.mem_cons.mp inside with rfl | later
-      · exact (body_query_only_mem known _ other
-          (by simp [ReferenceStep.bindParameter, Bindings.lookup]) sites first).2
-      · exact ih rest other later
-
-theorem application_step_shape (identifier grounding conclusion : Pattern)
-    (premises known : List Pattern) {target : Pattern}
-    (step : ReferenceStep.Step (environment known) language
-      (Kernel.groundApplication identifier grounding conclusion premises known) target) :
-    target = Kernel.groundResult identifier grounding conclusion premises known ∧
-      ∀ element ∈ premises, element ∈ known := by
-  obtain ⟨witness, valid⟩ := step
-  cases valid with
-  | @rule _ _ index rule initial final witnesses found matched validPremises reduced =>
-    have bound : index < language.rewrites.length := by
-      by_contra outside
-      rw [List.getElem?_eq_none (by omega)] at found
-      cases found
-    have zero : index = 0 := by change index < 1 at bound; omega
-    subst index
-    have first : language.rewrites[0]? = some application := rfl
-    rw [first] at found
-    cases Option.some.inj found
-    rw [ReferenceStep.matchRule_eq_matchPattern application_leftByCapture, application_left,
-      Kernel.application_match] at matched
-    have initialEq := List.mem_singleton.mp matched
-    subst initial
-    change ReferenceStep.PremisesValid _ _ _ _ [.forAll "B" "element" premise] _ _ at validPremises
-    cases validPremises with
-    | cons quantified rest =>
-      cases quantified with
-      | base base _ => cases base
-      | step endpoints _ _ _ => cases endpoints
-      | forAll found bodies =>
-        simp [Bindings.lookup, Kernel.applicationBindings] at found
-        rcases found with ⟨rfl, rfl⟩
-        cases rest
-        rw [ReferenceStep.ruleReduct?_of_readsByCapture application_byCapture] at reduced
-        obtain rfl := Option.some.inj reduced
-        rw [application_right]
-        exact ⟨Kernel.application_rhs_instantiated _ _ _ _ _ _,
-          all_query_bodies_only_mem identifier grounding conclusion premises known _ _ bodies⟩
+    | base _ hit => exact ((scoped_answers known bs out x bound).mp hit).2
+    | step ends => cases ends
+  · intro yes
+    exact ⟨.base bs,bs,.base rfl ((scoped_answers known bs bs x bound).mpr ⟨rfl,yes⟩)⟩
 
 theorem application_step_exact (identifier grounding conclusion : Pattern)
     (premises known : List Pattern) (target : Pattern) :
-    ReferenceStep.Step (environment known) language
+    Step (environment known) language
       (Kernel.groundApplication identifier grounding conclusion premises known) target ↔
       target = Kernel.groundResult identifier grounding conclusion premises known ∧
-        ∀ element ∈ premises, element ∈ known := by
-  constructor
-  · exact application_step_shape identifier grounding conclusion premises known
-  · rintro ⟨rfl, present⟩
-    exact application_step_of_all identifier grounding conclusion premises known present
+        ∀ x ∈ premises, Kernel.Member x known := by
+  have found : language.rewrites[0]? = some application := by rfl
+  refine (Kernel.application_readback (environment known) found application_left application_right
+    application_leftByCapture (by decide +kernel) (by decide +kernel)
+    (guard := premise) rfl identifier grounding conclusion premises known ?_ target).trans ?_
+  · intro i q atRule _ _
+    exact List.mem_singleton.mp (List.mem_of_getElem? atRule)
+  · exact and_congr_right (fun _ => forall_congr' (fun x => imp_congr_right
+      (fun _ => member_query known _ x)))
+
+theorem application_step_of_all (identifier grounding conclusion : Pattern) (premises known : List Pattern)
+    (present : ∀ element ∈ premises, element ∈ known) :
+    Step (environment known) language
+      (Kernel.groundApplication identifier grounding conclusion premises known)
+      (Kernel.groundResult identifier grounding conclusion premises known) :=
+  (application_step_exact ..).mpr ⟨rfl,fun x mem => Kernel.Member.of_mem (present x mem)⟩
 
 theorem lowering_exact (original : RelationEnv) (identifier grounding conclusion : Pattern)
     (premises known : List Pattern) (target : Pattern) :
@@ -205,7 +159,7 @@ def plan (freeTypes : List (String × TypeExpr)) (known : List Pattern) : Genera
   GeneralExecutionAdmission.compile (snapshot freeTypes known) permissions
 
 #print axioms query_answers_exact
-#print axioms body_query_only_mem
+#print axioms scoped_answers
 #print axioms application_step_of_all
 #print axioms application_step_exact
 #print axioms lowering_exact

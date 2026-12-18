@@ -222,7 +222,8 @@ theorem generator_source_sort {source target : Pattern} (generator : BlockGenera
       simp only [TypeExpr.base.injEq] at typeIs
       exact typeIs.trans ((laws.emptyUnitShape label listed).2 rule member labelIs.symm)
   | emptyUnitReverse => simpa using (laws.restriction_typed typed).2
-  | derived derivedInstance => cases derivedInstance <;> exact (laws.bag_members typed).2.1
+  | @derived source target derivedInstance =>
+      cases source, target, derivedInstance using DerivedInstance.casesBare laws.algebra_bare <;> exact (laws.bag_members typed).2.1
 
 omit laws in
 theorem erase_source_notLambda {source target : Pattern} (generator : BlockGenerator language block source target) :

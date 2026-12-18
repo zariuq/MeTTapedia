@@ -29,7 +29,7 @@ open Mettapedia.Machines.Refocusing
 open Mettapedia.GSLT.LanguageClasses (NoStepPremises asksStep stepsAt_succ_eq_one stepModulo_iff_step)
 
 def Root (env : RelationEnv) (lang : LanguageDef) (spec : Spec) (t u : Pattern) : Prop :=
-  spec.declaration.isValue t = false ∧ StepModulo env lang t u
+  spec.declaration.isValue t = false ∧ OnePass.StepModulo env lang t u
 
 def SourceStep (env : RelationEnv) (lang : LanguageDef) (spec : Spec) :=
   Declaration.Lowered spec.declaration (Root env lang spec)

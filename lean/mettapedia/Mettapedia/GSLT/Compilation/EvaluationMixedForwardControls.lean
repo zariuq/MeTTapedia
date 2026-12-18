@@ -23,7 +23,7 @@ protected abbrev exchange := DeclaredRewriteRuleControls.PermutingRule.module
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (exchange)
 protected def raw : LanguageDef := module_language_view% ((withEntry [] exchange CheckedViews.rows).toOption)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (raw)
-protected def named : LanguageDef := module_language_view% ((CheckedViews.inferOutput raw).map Prod.fst)
+protected def named : LanguageDef := module_language_view% ((CheckedViews.readOutput raw).map Prod.fst)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (named)
 protected def guest : LanguageDef := named.eraseBinderMetadata
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (guest)
@@ -35,7 +35,7 @@ protected theorem raw_read : (withEntry [] exchange CheckedViews.rows).toOption 
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (raw_read)
 
 set_option maxHeartbeats 1600000 in
-protected theorem named_read : CheckedViews.inferOutput raw = some (named,[]) := by decide_cbv
+protected theorem named_read : CheckedViews.readOutput raw = some (named,[]) := by decide_cbv
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (named_read)
 
 protected theorem guest_read :

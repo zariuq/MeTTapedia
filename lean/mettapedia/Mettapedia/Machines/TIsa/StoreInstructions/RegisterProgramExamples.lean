@@ -81,28 +81,35 @@ def bank₂ : Bank := ⟨4160, by decide, X86CanonicalSpan.area_low _ _ (by deci
 
 def banks := [bank₀, bank₁, bank₂]
 def parts := banks.zip fields
+/-- The banks' offsets in the operand region, which starts at `4096`. -/
+def offsets : List Nat := [0, 32, 64]
 
-def memory (location : Nat) : Option Word :=
+def memory : ByteMemory := WordExecution.alignedWords fun location =>
   parts.findSome? fun (bank, row) =>
     (List.finRange 4).findSome? fun slot =>
       if location = WordFrameTransfer.address bank slot then some (RegisterDispatch.words row slot) else none
 
+def regions : SourceSyntax.Region → WordExecution.Capability := fun r =>
+  if r = RegisterDispatch.TIsa.operandRegion then ⟨4096, 96, .readOnly⟩ else ⟨0,0,.absent⟩
+
 def machine (seedCode : Word) : WordExecution.State :=
   ⟨fun r => if r = 9 then seedCode else if r = 1 then 1 else 0,
-    fun r => if r = RegisterDispatch.TIsa.operandRegion then ⟨4096, 96, .readOnly⟩ else ⟨0,0,.absent⟩,
-    fun _ => 0, memory, 100, 0⟩
+    regions, FrameWords.record regions (fun _ => 0), memory, 100, 0⟩
+
+theorem placed_example : TIsa.Placed (machine 20) banks offsets := by
+  refine .cons ?_ (.cons ?_ (.cons ?_ .nil)) <;> decide
 
 theorem resident_example : TIsa.Resident (machine 20) banks fields := by
   refine .cons ?_ (.cons ?_ (.cons ?_ .nil))
   all_goals
     refine ⟨by decide, rfl, ?_, ?_⟩
     · intro slot
-      fin_cases slot <;> exact ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+      fin_cases slot <;> exact ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
     · intro slot
       fin_cases slot <;> rfl
 
 def ran (seedCode : Word) : Option (Word × Word × Word) :=
-  match WordExecution.execute (machine seedCode) (TIsa.emit banks) with
+  match WordExecution.execute (machine seedCode) (TIsa.emit offsets) with
   | .continuing after => some (after.registers 11, after.registers 9, after.registers 10)
   | .returned .. => none
 
@@ -112,13 +119,10 @@ theorem equal_answers_cannot_count_as_a_singleton : ran 20 ≠ some (1, 22, 0) :
 
 theorem refuses_a_stale_match_before_advancing : ran 19 = some (4, 19, 21) := by decide +kernel
 
-def frameTransfer : WordFrameTransfer.Layout 4 :=
-  ⟨bank₁, bank₂, Or.inl (by decide)⟩
-
 theorem a_non_choice_does_not_install_a_frame :
-    WordExecution.execute (machine 20) (RegisterChoiceFrame.TIsa.program frameTransfer) =
+    WordExecution.execute (machine 20) RegisterChoiceFrame.TIsa.program =
       .continuing ((machine 20).write 5 0) :=
-  RegisterChoiceFrame.TIsa.non_choice_preserves_memory frameTransfer (machine 20) (by decide)
+  RegisterChoiceFrame.TIsa.non_choice_preserves_memory (machine 20) (by decide)
 
 def exit : Nat := parts.length * X86.stageWidth
 

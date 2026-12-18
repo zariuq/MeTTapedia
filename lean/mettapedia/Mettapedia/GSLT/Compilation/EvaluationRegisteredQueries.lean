@@ -17,7 +17,6 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
 open Control.AuthoredEvaluation (Machine SourceStep deriveModule)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph (World)
 open EvaluationMachineLowering (load value)

@@ -105,8 +105,8 @@ theorem authored_residual (mode : Mode) (saved : Bool) :
       (Resolves s ["Offer"] (afterFailure mode saved) r ↔ r = readout mode saved) := by
   have reply := replies mode saved
   have plans := published_plans mode saved
-  have g : (source mode).guard 1 4 "Draft" (world saved) = some .yes := congrArg Prod.fst reply
-  have trial : (source mode).trial 1 4 "Draft" (world saved) = some (none,world true) := congrArg Prod.snd reply
+  unfold serviceView at reply
+  obtain ⟨g,trial⟩ := Prod.mk.inj reply
   exact ⟨(guard_exact (source mode) g _).mpr rfl,
     (trial_exact (source mode) trial _).mpr rfl,
     fun r => ⟨resolved plans.1 r,resolved plans.2 r⟩⟩

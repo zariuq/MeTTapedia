@@ -300,7 +300,7 @@ theorem derived_map {map : Pattern → Pattern} (structural : Structural block m
       HasType language free bound (map target) (.base block.proc)) :
     DerivedInstance language (map source) (map target) ∧
       HasType language free bound (map source) (.base block.proc) := by
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare laws.algebra_bare with
   | @bagPerm _ elements elements' _ _ permutation =>
       rw [structural.collection, structural.collection] at typed ⊢
       have sourceTyped : HasType language free bound (.collection .hashBag (elements.map map) none)
@@ -445,8 +445,8 @@ theorem generator_at_multiset {map : Pattern → Pattern} (structural : Structur
       obtain ⟨restrictRule, restrictMember, labelIs, -, typeIs, -⟩ := hasType_apply_inversion selectedTyped
       simp only [TypeExpr.base.injEq] at typeIs
       exact absurd (typeIs.trans (laws.restrictShape restrictRule restrictMember labelIs.symm).1) other
-  | derived derivedInstance =>
-      cases derivedInstance with
+  | @derived source target derivedInstance =>
+      cases source, target, derivedInstance using DerivedInstance.casesBare laws.algebra_bare with
       | @bagPerm _ elements elements' _ _ permutation =>
           rw [structural.collection] at sourceTyped ⊢
           rw [structural.collection]

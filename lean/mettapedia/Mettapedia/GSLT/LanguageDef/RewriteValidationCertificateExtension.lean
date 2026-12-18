@@ -173,9 +173,9 @@ theorem Certificate.extend
     rightDeclared := ?_
     premisesDeclared := ?_
     allPatternsScoped := certificate.allPatternsScoped
-    fvarsAvoidConstructors := ?_
+    unboundAvoidConstructors := ?_
     bindersAvoidConstructors := ?_
-    contextAvoidsConstructors := ?_
+    unusedAvoidConstructors := ?_
     rightBound := certificate.rightBound }
   · intro entry entryMembership name nameMembership
     rw [extension.typeNames]
@@ -198,10 +198,10 @@ theorem Certificate.extend
     exact List.mem_append_left _
       (certificate.premisesDeclared pattern patternMembership reference
         referenceMembership)
-  · intro name nameMembership
+  · intro name nameMembership unbound
     rw [extension.labels]
     simp only [List.mem_append, not_or]
-    exact ⟨certificate.fvarsAvoidConstructors name nameMembership,
+    exact ⟨certificate.unboundAvoidConstructors name nameMembership unbound,
       extension.avoidsSchema name
         (fvar_mem_schemaNames rewrite name nameMembership)⟩
   · intro name nameMembership
@@ -210,10 +210,10 @@ theorem Certificate.extend
     exact ⟨certificate.bindersAvoidConstructors name nameMembership,
       extension.avoidsSchema name
         (binder_mem_schemaNames rewrite name nameMembership)⟩
-  · intro entry entryMembership
+  · intro entry entryMembership unused
     rw [extension.labels]
     simp only [List.mem_append, not_or]
-    exact ⟨certificate.contextAvoidsConstructors entry entryMembership,
+    exact ⟨certificate.unusedAvoidConstructors entry entryMembership unused,
       extension.avoidsSchema entry.1
       (context_mem_schemaNames rewrite entry entryMembership)⟩
 
@@ -246,9 +246,9 @@ theorem Certificate.embed
     rightDeclared := ?_
     premisesDeclared := ?_
     allPatternsScoped := certificate.allPatternsScoped
-    fvarsAvoidConstructors := ?_
+    unboundAvoidConstructors := ?_
     bindersAvoidConstructors := ?_
-    contextAvoidsConstructors := ?_
+    unusedAvoidConstructors := ?_
     rightBound := certificate.rightBound }
   · intro entry entryMembership name nameMembership
     exact embedding.typeNames name
@@ -266,13 +266,13 @@ theorem Certificate.embed
     exact embedding.signatures reference
       (certificate.premisesDeclared pattern patternMembership reference
         referenceMembership)
-  · intro name nameMembership
+  · intro name nameMembership _
     exact embedding.avoidsSchema name
       (fvar_mem_schemaNames rewrite name nameMembership)
   · intro name nameMembership
     exact embedding.avoidsSchema name
       (binder_mem_schemaNames rewrite name nameMembership)
-  · intro entry entryMembership
+  · intro entry entryMembership _
     exact embedding.avoidsSchema entry.1
       (context_mem_schemaNames rewrite entry entryMembership)
 

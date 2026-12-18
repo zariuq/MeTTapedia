@@ -158,40 +158,13 @@ def equationAsRewrite (equation : Equation) : RewriteRule :=
     right := equation.right
     bindings := equation.bindings }
 
-/-- The scope and naming conditions of a certified rule hold under every
-message context.  This is `RewriteValidationCertificate.Certificate.patternsClean`
-with the context a parameter: the row of an equation is reported under another
-context than the row of a rewrite. -/
+/-- Equation and rewrite diagnostics use the same scope check. -/
 theorem rulePatterns_clean {language : LanguageDef} {rewrite : RewriteRule}
     (certificate : RewriteValidationCertificate.Certificate language rewrite) (context : String) :
     LanguageDef.validateRulePatterns context
       (RewriteValidationCertificate.constructorLabels language) rewrite.typeContext
-      rewrite.premises rewrite.left rewrite.right = [] := by
-  unfold LanguageDef.validateRulePatterns
-  simp only [certificate.allPatternsScoped, ite_true, List.append_eq_nil_iff, true_and]
-  refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
-  · apply List.flatMap_eq_nil_iff.mpr
-    intro name membership
-    simp [certificate.fvarsAvoidConstructors name membership]
-  · apply List.flatMap_eq_nil_iff.mpr
-    intro name membership
-    simp [certificate.bindersAvoidConstructors name membership]
-  · apply List.filterMap_eq_nil_iff.mpr
-    intro entry membership
-    simp [certificate.contextAvoidsConstructors entry membership]
-  · apply List.flatMap_eq_nil_iff.mpr
-    intro name membership
-    have bound := certificate.rightBound name membership
-    simp only [List.mem_append] at bound
-    rcases bound with leftBound | premiseBound
-    · unfold LanguageDef.patternFvarNames at leftBound
-      simp only [List.mem_filter] at leftBound
-      simp [leftBound.1]
-    · simp only [List.mem_flatMap] at premiseBound
-      obtain ⟨premise, premiseMembership, nameMembership⟩ := premiseBound
-      simp
-      intro _ premiseAbsent
-      exact (premiseAbsent premise premiseMembership nameMembership).elim
+      rewrite.premises rewrite.left rewrite.right = [] :=
+  certificate.patternsClean context
 
 /-- **An equation whose rewrite passes the certificate of rewrites passes its
 row of the declaration gate.**  The two rows run the same checks; the

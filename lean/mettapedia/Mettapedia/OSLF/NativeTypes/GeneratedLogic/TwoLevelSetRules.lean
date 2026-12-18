@@ -972,12 +972,14 @@ theorem twoLevel_coherent (lang : TwoLevelSetLanguage language carrier width bou
   | @rule _ _ index rule initial final witnesses found matched premises reduced =>
     have reads := lang.byCapture rule (List.mem_of_getElem? found)
     have plain := lang.leftByCapture rule (List.mem_of_getElem? found)
-    rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
-    subst reduced
     obtain ⟨patterns, rest, leftIs, short, elements, distinct, noPremises⟩ := lang.rules rule (List.mem_of_getElem? found)
+    have sites := CapturedResult.empty noPremises
+    have coverage := CapturedResult.complete reads sites reduced
+    have result := CapturedResult.result reads sites reduced
+    subst contractum
     rw [noPremises] at premises
     cases premises
-    rw [matchRule_eq_matchPattern plain, leftIs] at matched
+    rw [Fixed.left (.inr plain) redexHolds.canonical,matchRule_eq_matchPattern plain, leftIs] at matched
     have related := matchPattern_iff_matchRel.mp matched
     cases related with
     | collection _ bag =>
@@ -1006,10 +1008,11 @@ theorem twoLevel_coherent (lang : TwoLevelSetLanguage language carrier width bou
       have matchedFinal : bindings'' ∈ matchRule rule (.collection .hashSet grouped none) := by
         rw [matchRule_eq_matchPattern plain, leftIs]
         exact matchPattern_iff_matchRel.mpr (.collection (by decide) matched'')
-      have fired := StepValid.rule (relEnv := relEnv) found matchedFinal (by rw [noPremises]; exact .nil _)
-        (ruleReduct?_of_readsByCapture reads _)
+      have fired := StepValid.rule (relEnv := relEnv) (witnesses := []) found
+        ((Fixed.included plain _).subset matchedFinal) (by rw [noPremises]; exact .nil _)
+        (CapturedResult.emit reads sites (sameBindings.complete coverage))
       refine ⟨(.rule index bindings'' [], applyBindingsScoped (captureSites rule) bindings'' 0 rule.right),
-        mem_listedAt.mpr ⟨_, shown, mem_stepsAt_of_enough (enoughAt_iff.mp complete _ shown) fired⟩,
+        mem_listedAt.mpr ⟨_, shown, BagForms.listed (enoughAt_iff.mp complete _ shown) fired⟩,
         fun label => by cases label <;> rfl, ?_⟩
       rw [BagForms.sortBags_eq_canon]
       exact (BagForms.applyBindingsScoped_same (captureSites rule) sameBindings 0

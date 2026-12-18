@@ -9,6 +9,9 @@ Preparation records the original module, the evaluation strategy text, both
 public compiler results and the exact selected control rows. The caller then
 supplies only closed guest terms. The decision returned by the target
 runner observes eventual source value membership.
+
+The target in this comparison is the generated table with fixed
+request inputs. The source machine retains its declared reduction.
 -/
 
 @[expose] public section
@@ -16,7 +19,7 @@ runner observes eventual source value membership.
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine SourceStep Report deriveModule)
 open Mettapedia.Machines.Refocusing (State Context Configuration)

@@ -59,7 +59,7 @@ theorem meaning (kind : Fin 2) (space relation : Pattern) (tail : List Pattern) 
 theorem step (environment : Engine.RelationEnv) (kind : Fin 2) (space relation : Pattern) (tail : List Pattern) :
     ReferenceStep.Step environment language (call (source kind space relation) tail)
       (program (statement kind relation :: tail)) := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨8 + kind.val,rule kind,rule_at kind,initial space relation tail,?_,initial space relation tail,?_,
     result_instantiated _ _ _ _ _⟩
   · rw [match_call]
@@ -71,8 +71,8 @@ theorem readback (environment : Engine.RelationEnv) (kind : Fin 2) (input target
     (tail : List Pattern) (bindings final : Bindings)
     (matched : bindings ∈ matchPattern (rule kind).left (call input tail))
     (holds : ∃ witnesses, ReferenceStep.PremisesValid environment language
-      (ReferenceStep.captureSites (rule kind)) bindings (rule kind).premises witnesses final)
-    (output : applyBindingsScoped (ReferenceStep.captureSites (rule kind)) final 0 (rule kind).right = target) :
+      (ReferenceStep.RootQueries.frame (ReferenceStep.Inputs.schematic.sites (rule kind))) bindings (rule kind).premises witnesses final)
+    (output : applyBindingsScoped (ReferenceStep.Inputs.schematic.sites (rule kind)) final 0 (rule kind).right = target) :
     (Reference.itemInto? input tail).map program = some target := by
   obtain ⟨arguments,inputEqual,length⟩ := nested_first_argument_constructor_of_match
     "ProjectItemInto" (outerHead kind) (innerHead kind) [.fvar "space",.fvar "relation"]

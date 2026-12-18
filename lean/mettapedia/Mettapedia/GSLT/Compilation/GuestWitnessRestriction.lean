@@ -43,9 +43,11 @@ private theorem row_iff (table : combined.rewrites = guest.rewrites ++ extra) {i
   · rintro ⟨h,inside⟩
     simpa only [table,List.getElem?_append_left inside] using h
 
+variable {input : Inputs}
+
 mutual
 theorem guest_witness_iff (table : combined.rewrites = guest.rewrites ++ extra) : ∀ (w : Witness) {x y : Pattern},
-    StepValid env guest x w y ↔ StepValid env combined x w y ∧ insideRows guest.rewrites.length w = true
+    Inputs.StepValid input env guest x w y ↔ Inputs.StepValid input env combined x w y ∧ insideRows guest.rewrites.length w = true
   | .rule i initial children, x, y => by
     constructor
     · intro valid
@@ -65,23 +67,19 @@ theorem guest_witness_iff (table : combined.rewrites = guest.rewrites ++ extra) 
     · intro h; cases h
     · rintro ⟨h,_⟩; cases h
 
-theorem guest_premise_iff (table : combined.rewrites = guest.rewrites ++ extra) : ∀ (w : Witness) {sites : Pattern} {first last : Bindings} {p : Premise},
-    PremiseValid env guest sites first p w last ↔
-      PremiseValid env combined sites first p w last ∧ insideRows guest.rewrites.length w = true
+theorem guest_premise_iff (table : combined.rewrites = guest.rewrites ++ extra) : ∀ (w : Witness) {sites : Frame} {first last : Bindings} {p : Premise},
+    Inputs.PremiseValid input env guest sites first p w last ↔
+      Inputs.PremiseValid input env combined sites first p w last ∧ insideRows guest.rewrites.length w = true
   | .base _, _, _, _, p => by
     constructor
     · intro h
       cases h with
       | base kind member =>
-        cases p with
-        | freshness | relationQuery => exact ⟨.base kind member,rfl⟩
-        | _ => cases kind
+        exact ⟨.base kind (Guard.observe_mono (fun _ _ => List.Subset.refl _) kind member),rfl⟩
     · rintro ⟨h,_⟩
       cases h with
       | base kind member =>
-        cases p with
-        | freshness | relationQuery => exact .base kind member
-        | _ => cases kind
+        exact .base kind (Guard.observe_mono (fun _ _ => List.Subset.refl _) kind member)
   | .premiseStep w _ _ _, _, _, _, _ => by
     constructor
     · intro h
@@ -108,9 +106,9 @@ theorem guest_premise_iff (table : combined.rewrites = guest.rewrites ++ extra) 
     · intro h; cases h
     · rintro ⟨h,_⟩; cases h
 
-theorem guest_premises_iff (table : combined.rewrites = guest.rewrites ++ extra) : ∀ (ws : List Witness) {sites : Pattern} {first last : Bindings} {ps : List Premise},
-    PremisesValid env guest sites first ps ws last ↔
-      PremisesValid env combined sites first ps ws last ∧ insideList guest.rewrites.length ws = true
+theorem guest_premises_iff (table : combined.rewrites = guest.rewrites ++ extra) : ∀ (ws : List Witness) {sites : Frame} {first last : Bindings} {ps : List Premise},
+    Inputs.PremisesValid input env guest sites first ps ws last ↔
+      Inputs.PremisesValid input env combined sites first ps ws last ∧ insideList guest.rewrites.length ws = true
   | [], _, _, _, _ => by
     constructor
     · intro h; cases h; exact ⟨.nil _,rfl⟩
@@ -128,10 +126,10 @@ theorem guest_premises_iff (table : combined.rewrites = guest.rewrites ++ extra)
       cases h with
       | cons hd tl => exact .cons ((guest_premise_iff table w).mpr ⟨hd,a⟩) ((guest_premises_iff table ws).mpr ⟨tl,b⟩)
 
-theorem guest_forAll_iff (table : combined.rewrites = guest.rewrites ++ extra) : ∀ (ws : List Witness) {sites : Pattern} {bindings : Bindings} {param : String}
+theorem guest_forAll_iff (table : combined.rewrites = guest.rewrites ++ extra) : ∀ (ws : List Witness) {sites : Frame} {bindings : Bindings} {param : String}
     {body : Premise} {elements : List Pattern},
-    ForAllValid env guest sites bindings param body elements ws ↔
-      ForAllValid env combined sites bindings param body elements ws ∧ insideList guest.rewrites.length ws = true
+    Inputs.ForAllValid input env guest sites bindings param body elements ws ↔
+      Inputs.ForAllValid input env combined sites bindings param body elements ws ∧ insideList guest.rewrites.length ws = true
   | [], _, _, _, _, _ => by
     constructor
     · intro h; cases h; exact ⟨.nil,rfl⟩

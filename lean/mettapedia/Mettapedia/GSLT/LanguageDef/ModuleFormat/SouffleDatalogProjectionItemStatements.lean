@@ -39,8 +39,8 @@ theorem rule_at (kind : Fin 2) : language.rewrites[6 + kind.val]? = some (rule k
 
 /-- The rule captures every metavariable at the root. -/
 theorem rule_sites_root (kind : Fin 2) :
-    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites (rule kind)) = some depth → depth = 0 :=
-  sites_root (List.mem_of_getElem? (rule_at kind))
+    ∀ name depth, captureDepth name 0 (ReferenceStep.Inputs.schematic.sites (rule kind)) = some depth → depth = 0 :=
+  captures (List.mem_of_getElem? (rule_at kind))
 theorem rule_left (kind : Fin 2) : (rule kind).left = .apply "ProjectItemInto"
     [source kind (.fvar "source"),.apply "Program" [.collection .vec [] (some "rest")]] := by
   fin_cases kind <;> decide +kernel
@@ -77,14 +77,16 @@ theorem meaning (kind : Fin 2) (input : Pattern) (tail : List Pattern) :
 theorem step (environment : Engine.RelationEnv) (kind : Fin 2) (input result : Pattern) (tail : List Pattern)
     (projected : childMeaning kind input = some result) :
     ReferenceStep.Step environment language (call (source kind input) tail) (program (result :: tail)) := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨6 + kind.val,rule kind,rule_at kind,initial input tail,?_,extended input tail result,?_,
     result_instantiated _ _ _ _ _⟩
   · rw [match_call]
     exact List.mem_singleton_self _
   · rw [rule_premises,ReferenceStep.premises_cons_iff]
     refine ⟨extended input tail result,?_,⟨[],.nil _⟩⟩
-    rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)]
+    rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ (rule_sites_root _)]
+    rotate_left
+    · rfl
     refine ⟨result,[("result",result)],?_,by simp [matchPattern],?_⟩
     · rw [child_instantiated,child_exact]
       exact projected
@@ -94,8 +96,8 @@ theorem readback (environment : Engine.RelationEnv) (kind : Fin 2) (input target
     (tail : List Pattern) (bindings final : Bindings)
     (matched : bindings ∈ matchPattern (rule kind).left (call input tail))
     (holds : ∃ witnesses, ReferenceStep.PremisesValid environment language
-      (ReferenceStep.captureSites (rule kind)) bindings (rule kind).premises witnesses final)
-    (output : applyBindingsScoped (ReferenceStep.captureSites (rule kind)) final 0 (rule kind).right = target) :
+      (ReferenceStep.RootQueries.frame (ReferenceStep.Inputs.schematic.sites (rule kind))) bindings (rule kind).premises witnesses final)
+    (output : applyBindingsScoped (ReferenceStep.Inputs.schematic.sites (rule kind)) final 0 (rule kind).right = target) :
     (Reference.itemInto? input tail).map program = some target := by
   obtain ⟨arguments,inputEqual,length⟩ := first_argument_constructor_of_match "ProjectItemInto" (sourceHead kind)
     [.fvar "source"] [.apply "Program" [.collection .vec [] (some "rest")]]
@@ -110,7 +112,9 @@ theorem readback (environment : Engine.RelationEnv) (kind : Fin 2) (input target
   obtain ⟨middle,child,remaining⟩ := holds
   have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
   subst final
-  rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)] at child
+  rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ (rule_sites_root _)] at child
+  rotate_left
+  · rfl
   obtain ⟨result,extension,childStep,resultMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (initial childInput tail) 0 (childSource kind)) result at childStep

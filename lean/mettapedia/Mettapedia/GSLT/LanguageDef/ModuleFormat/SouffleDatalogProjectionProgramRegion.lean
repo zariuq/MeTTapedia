@@ -42,9 +42,7 @@ theorem native_source (environment : Engine.RelationEnv) {source target : Patter
     ReferenceStep.Step environment language source target := by
   obtain ⟨index,rule,found,bindings,matched,rest⟩ :=
     (ReferenceStep.step_rule_iff environment NativeSlice.language source target).mp stepped
-  rw [ReferenceStep.matchRule_eq_matchPattern_of_mem
-    (by decide +kernel : NativeSlice.language.rewrites.all ReferenceStep.leftByCapture = true)
-    (List.mem_of_getElem? found)] at matched
+  rw [NativeSlice.native_match (List.mem_of_getElem? found)] at matched
   exact (NativeSlice.reference_exact environment (calls_of_match found matched)).mp stepped
 
 theorem source_target_shape (environment : Engine.RelationEnv) {input target : Pattern}
@@ -60,7 +58,7 @@ theorem source_target_shape (environment : Engine.RelationEnv) {input target : P
 theorem source_result_terminal (environment : Engine.RelationEnv) (statements : List Pattern) (target : Pattern) :
     ¬ReferenceStep.Step environment language (Reference.program statements) target := by
   intro stepped
-  obtain ⟨index,missing,rest⟩ := (step_candidates_iff environment "Program" [Reference.vector statements] target).mp stepped
+  obtain ⟨index,missing,rest⟩ := (step_candidates_iff environment "Program" [Reference.vector statements] target (by decide +kernel)).mp stepped
   have absent : candidates "Program" = [] := by decide +kernel
   rw [absent] at missing
   cases missing

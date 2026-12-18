@@ -52,7 +52,7 @@ structure Model where
   plan : SharedCalls.Effective program
   observe : Answer → Option WireAnswer
 
-@[expose] def ordinary (language : LanguageDef) : Model :=
+def ordinary (language : LanguageDef) : Model :=
   ⟨program (EvaluationPremiseMachine.table language),plan language,observeAnswer⟩
 
 protected structure Active (model : Model) where
@@ -257,6 +257,7 @@ def ScanState.checkClosed {model : Model} (state : ScanState model) (closed : Bo
   else .error "closed root activation has a missing or stale final scan"
 
 structure Checked (language : LanguageDef) (asked : Pattern) (limit : Nat) where
+  canonical : asked.hasCanonicalBinderMetadata
   journal : Journal
   work : Nat
   schedule : PrivateCalls.Schedule.Journal limit work
@@ -303,6 +304,7 @@ def verifyTable (language : LanguageDef) (asked : Pattern) {limit work : Nat}
     (journal : Journal) (schedule : PrivateCalls.Schedule.Journal limit work)
     (identities : List (Nat × Option Nat)) : Except String (Checked language asked limit) := do
   unless schedule.prior + work ≤ limit do throw "root activation journal exceeds its allowance"
+  let ⟨canonical⟩ ← require (asked.hasCanonicalBinderMetadata = true) "the constructor menu compares canonical inputs"
   unless journal.subject = asked do throw "root activation journal answers a different subject"
   if limit = 0 then
     unless schedule.events.isEmpty && !journal.closed do throw "zero-work root journal contains execution"
@@ -331,7 +333,7 @@ def verifyTable (language : LanguageDef) (asked : Pattern) {limit work : Nat}
       "root table has different logical and native request counts"
     let ⟨publications⟩ ← require ((schedule.state.finished.map (·.table.publicationCount)).sum = state.table.publications.length)
       "root table has different logical and native publication counts"
-    return ⟨journal,work,schedule,state.table,state.supported,state.registry,observed,state.completed,
+    return ⟨canonical,journal,work,schedule,state.table,state.supported,state.registry,observed,state.completed,
       interrupted,accounted,charged,polls,isolated,keys,publications,fun closed => ⟨present closed,scopes.down closed⟩⟩
   else throw "published root replies differ from their active scans"
 
@@ -348,7 +350,7 @@ theorem Checked.reply_sound {language asked limit} (checked : Checked language a
   obtain ⟨⟨proof,value⟩,seen,readback⟩ :=
     (Mettapedia.Data.List.mem_option_mapM checked.observed reply).mp published
   obtain ⟨trace,ran⟩ := checked.supported asked (proof,value) seen
-  exact ⟨proof,value,(source_occurrence_iff_walk source asked value proof env).mp
+  exact ⟨proof,value,(source_occurrence_iff_walk source asked value proof env checked.canonical).mp
     ⟨trace,(Hosting.Premises.CallReturn.walk_iff _).mpr ran⟩,readback⟩
 
 theorem Checked.closed_step_iff {language asked limit} (checked : Checked language asked limit)
@@ -358,7 +360,7 @@ theorem Checked.closed_step_iff {language asked limit} (checked : Checked langua
   obtain ⟨root,scans⟩ := checked.closed closed
   let final := fun (q : Pattern) (present : q ∈ checked.table.requests) => (scans q present).some
   exact (exact_supported_at_last_scans (plan language) checked.supported final root (proof,value)).trans
-    (source_occurrence_iff_walk source asked value proof env)
+    (source_occurrence_iff_walk source asked value proof env checked.canonical)
 
 theorem Checked.closed_work {language asked limit} (checked : Checked language asked limit)
     (closed : checked.journal.closed = true) :
@@ -385,7 +387,7 @@ the constructor-local root selector. -/
 theorem Checked.root_miss_exact (p : EvaluationLocalWords.Program) (source : ClosedPremises.Program p.presentation)
     {asked limit} (checked : Checked p.presentation asked limit) (closed : checked.journal.closed = true) :
     checked.journal.replies = [] ↔ p.interface.roots asked = [] := by
-  rw [← PrivateCalls.Queries.Root.root_empty_iff]
+  rw [← PrivateCalls.Queries.Root.root_empty_iff p asked source checked.canonical]
   constructor
   · intro empty outcome
     obtain ⟨proof,value,valid⟩ := outcome

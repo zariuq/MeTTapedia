@@ -65,20 +65,29 @@ def targetBank : WordRegion.Region 4 :=
 def frameLayout : WordFrameTransfer.Layout 4 :=
   ⟨sourceBank, targetBank, Or.inr (by decide)⟩
 
+/-- The saved frame's words at `12288` and the reply words at `8192`. -/
+def cells (pos : Nat) : Nat → Option Word := fun address =>
+  if address = 12288 then some (BitVec.ofNat 64 pos)
+  else if address = 12296 then some 3
+  else if address = 12304 then some 8192
+  else if address = 12312 then some 99
+  else if address = 8192 then some 0
+  else if address = 8200 || address = 8208 then some 7
+  else none
+
+/-- The saved frame at `12288`, the reply tape at `8192` and the active frame at `4096`. -/
+def regions : SourceSyntax.Region → WordExecution.Capability := fun region =>
+  if region = WordFrameTransfer.TIsa.sourceRegion then ⟨12288, 32, .readWrite⟩
+  else if region = ConditionCursorProgram.tapeRegion then ⟨8192, 24, .readWrite⟩ else ⟨4096, 32, .readWrite⟩
+
 def state (pos : Nat) : WordExecution.State :=
-  ⟨fun index => if index = WordFrameTransfer.TIsa.sourceReg then 12288 else if index = 0 then 4096 else 0,
-    fun region => if region = WordFrameTransfer.TIsa.sourceRegion then ⟨12288, 32, .readWrite⟩
-      else if region = ConditionCursorProgram.tapeRegion then ⟨8192, 24, .readWrite⟩ else ⟨4096, 32, .readWrite⟩,
-    fun _ => 0,
-    fun address =>
-      if address = 12288 then some (BitVec.ofNat 64 pos)
-      else if address = 12296 then some 3
-      else if address = 12304 then some 8192
-      else if address = 12312 then some 99
-      else if address = 8192 then some 0
-      else if address = 8200 || address = 8208 then some 7
-      else none,
-    100, 4⟩
+  ⟨fun index => if index = WordFrameTransfer.TIsa.sourceReg then 12288
+      else if index = WordFrameTransfer.TIsa.targetReg then 4096 else 0,
+    regions, FrameWords.record regions (fun _ => 0), WordExecution.alignedWords (cells pos), 100, 4⟩
+
+theorem state_word (pos address : Nat) (word : Word) (aligned : address % 8 = 0)
+    (placed : cells pos address = some word) : (state pos).word address = some word :=
+  WordExecution.readNumber_alignedWords _ address word aligned placed
 
 theorem copy_ready (pos : Nat) :
     WordFrameTransfer.TIsa.Ready frameLayout (words saved pos (TIsa.tapeBase (state pos))) (state pos) := by
@@ -88,16 +97,23 @@ theorem copy_ready (pos : Nat) :
   · change WordExecution.Usable ⟨4096, 32, .readWrite⟩ 32
     exact ⟨rfl, by decide, by decide, by decide⟩
   · intro i
-    fin_cases i <;> rfl
+    fin_cases i
+    · exact state_word pos 12288 _ (by decide) rfl
+    · exact state_word pos 12296 _ (by decide) rfl
+    · exact state_word pos 12304 _ (by decide) rfl
+    · exact state_word pos 12312 _ (by decide) rfl
 
 theorem tape_ready (pos : Nat) : TIsa.TapeReady frameLayout saved.tape.words (state pos) := by
-  refine ⟨?_, ?_, Or.inl (by change 4096 + 32 ≤ 8192; decide)⟩
+  refine ⟨?_, ?_, Or.inl (by change 4096 + 32 ≤ 8192; decide), rfl⟩
   · change WordExecution.Usable ⟨8192, 24, .readWrite⟩ 24
     exact ⟨rfl, by decide, by decide, by decide⟩
   · intro i bounded
     change i < 3 at bounded
     have slots : i = 0 ∨ i = 1 ∨ i = 2 := by omega
-    rcases slots with rfl | rfl | rfl <;> rfl
+    rcases slots with rfl | rfl | rfl
+    · exact state_word pos 8192 _ (by decide) rfl
+    · exact state_word pos 8200 _ (by decide) rfl
+    · exact state_word pos 8208 _ (by decide) rfl
 
 def observe (flow : WordExecution.Flow) : Option (Nat × Word × Word) := do
   match flow with

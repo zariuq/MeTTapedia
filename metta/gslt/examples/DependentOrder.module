@@ -1,0 +1,56 @@
+Module DependentOrder {
+  Theory Base() {
+    Types { Point; Flag; }
+    Terms {
+      P . |- "p" : Point;
+      Q . |- "q" : Point;
+      Pair . x:Point, y:Point |- "pair" x y : Flag;
+      Under . u:Point, ^v.body:[Point -> Flag] |- "under" u body : Flag;
+    }
+    Inductives {
+      Ticket parameters () indices (flag : Flag) : Type {
+        Issue (f : Flag) : Ticket f;
+      }
+    }
+    Judgments {
+      mark[f : Flag] -> [p : Ticket f];
+      read[f : Flag];
+    }
+    Inferences {
+      Old . |- mark("Pair"("P"(),"Q"()), "Issue"("Pair"("P"(),"Q"())));
+      Shadow . |- read("Under"("P"(), ^P."Pair"(P,"P"())));
+    }
+  }
+  Theory Alias(t:Base) {
+    t
+    Replacements {
+      Pair => Across . y:Point, x:Point |- "across" y x : Flag;
+      Under => Wrap . ^a.body:[Point -> Flag], u:Point |- "wrap" body u : Flag;
+    }
+    Inferences {
+      Middle . |- mark("Across"("Q"(),"P"()), "Issue"("Across"("Q"(),"P"())));
+    }
+  }
+  Theory Target() {
+    Alias(Base())
+    Replacements {
+      Across => Link . y:Point, x:Point |- "link" y x : Flag;
+      Wrap => Bind . ^b.body:[Point -> Flag], u:Point |- "bind" body u : Flag;
+    }
+    Inferences {
+      New . |- mark("Link"("Q"(),"P"()), "Issue"("Link"("Q"(),"P"())));
+      Other . |- mark("Link"("P"(),"Q"()), "Issue"("Link"("P"(),"Q"())));
+      Open . |- read("Bind"(^x."Link"("P"(),x),"P"()));
+      Closed . |- read("Bind"(^x."Link"("P"(),"P"()),"P"()));
+    }
+  }
+  Theory Reuse() {
+    Target()
+    Exports { Point => Vertex; Flag => Signal; }
+    Terms { Pair . x:Vertex, y:Vertex |- "another" x y : Signal; }
+    Inferences {
+      Reused . |- mark("Pair"("P"(),"Q"()), "Issue"("Pair"("P"(),"Q"())));
+    }
+  }
+  theory Target()
+}

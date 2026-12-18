@@ -14,7 +14,7 @@ keep the complete enclosing stack when control returns to a different sort.
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (GrammarRule LanguageDef Pattern TypeExpr)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine SourceStep)
 open Mettapedia.Machines.Refocusing (State Context Configuration)

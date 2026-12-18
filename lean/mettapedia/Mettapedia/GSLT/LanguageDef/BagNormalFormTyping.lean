@@ -435,6 +435,7 @@ theorem derived_hasType (laws : BareBagPresentation language bag unit)
   | setDedup declaration kindTyped =>
       exact absurd (laws.collectionTyped declaration kindTyped).2 (by decide)
   | @flatten rule kind algebra before inner after algebraRule _ _ =>
+      simp only [collectionValue_bare (laws.algebra_bare algebraRule)] at typed ⊢
       obtain ⟨rfl, rfl, elementsTyped⟩ := bag_typing laws typed collectionless
       obtain ⟨beforeTyped, nestedTyped, afterTyped⟩ :=
         ElementsHaveType.append_cons_split elementsTyped
@@ -448,9 +449,11 @@ theorem derived_hasType (laws : BareBagPresentation language bag unit)
       · exact elementsHaveType_iff.mp innerTyped element inInner
       · exact elementsHaveType_iff.mp afterTyped element inAfter
   | @singleton rule kind algebra _ algebraRule _ _ =>
+      simp only [collectionValue_bare (laws.algebra_bare algebraRule)] at typed ⊢
       obtain ⟨rfl, rfl, elementsTyped⟩ := bag_typing laws typed collectionless
       exact elementsHaveType_iff.mp elementsTyped target (by simp)
   | @unitElim rule kind algebra unitName before after algebraRule _ _ =>
+      simp only [collectionValue_bare (laws.algebra_bare algebraRule)] at typed ⊢
       obtain ⟨rfl, rfl, elementsTyped⟩ := bag_typing laws typed collectionless
       apply bag_hasType laws
       apply elementsHaveType_iff.mpr
@@ -459,6 +462,7 @@ theorem derived_hasType (laws : BareBagPresentation language bag unit)
       simp only [List.mem_append, List.mem_cons] at membership ⊢
       tauto
   | @emptyUnit rule kind algebra unitName algebraRule declaredUnit _ =>
+      simp only [collectionValue_bare (laws.algebra_bare algebraRule)] at typed ⊢
       obtain ⟨-, rfl, -⟩ := bag_typing laws typed collectionless
       obtain ⟨rfl, -, -⟩ := laws.algebraRule algebraRule
       obtain ⟨unitRule, unitMember, rfl, categoryEq, parametersEq⟩ :=
@@ -491,21 +495,21 @@ theorem derived_isObjectPattern {source target : Pattern}
       exact fun pattern membership =>
         object pattern (List.mem_cons_of_mem _ membership)
   | flatten _ _ _ =>
-      simp only [isObjectPattern, Option.isNone_none, Bool.true_and,
+      simp only [collectionValue_object,
         isObjectPatternList_iff, List.mem_append, List.mem_cons] at object ⊢
       rintro pattern ((inBefore | inInner) | inAfter)
       · exact object pattern (Or.inl inBefore)
       · have nested := object _ (Or.inr (Or.inl rfl))
-        simp only [isObjectPattern, Option.isNone_none, Bool.true_and,
+        simp only [collectionValue_object,
           isObjectPatternList_iff] at nested
         exact nested pattern inInner
       · exact object pattern (Or.inr (Or.inr inAfter))
   | singleton _ _ _ =>
-      simp only [isObjectPattern, Option.isNone_none, Bool.true_and,
+      simp only [collectionValue_object,
         isObjectPatternList_iff] at object
       exact object target (by simp)
   | unitElim _ _ _ =>
-      simp only [isObjectPattern, Option.isNone_none, Bool.true_and,
+      simp only [collectionValue_object,
         isObjectPatternList_iff, List.mem_append, List.mem_cons] at object ⊢
       rintro pattern (inBefore | inAfter)
       · exact object pattern (Or.inl inBefore)
@@ -533,21 +537,21 @@ theorem derived_hasCanonicalBinderMetadata {source target : Pattern}
       exact fun pattern membership =>
         canonical pattern (List.mem_cons_of_mem _ membership)
   | flatten _ _ _ =>
-      simp only [Pattern.hasCanonicalBinderMetadata,
+      simp only [collectionValue_metadata,
         hasCanonicalBinderMetadataList_iff, List.mem_append, List.mem_cons] at canonical ⊢
       rintro pattern ((inBefore | inInner) | inAfter)
       · exact canonical pattern (Or.inl inBefore)
       · have nested := canonical _ (Or.inr (Or.inl rfl))
-        simp only [Pattern.hasCanonicalBinderMetadata,
+        simp only [collectionValue_metadata,
           hasCanonicalBinderMetadataList_iff] at nested
         exact nested pattern inInner
       · exact canonical pattern (Or.inr (Or.inr inAfter))
   | singleton _ _ _ =>
-      simp only [Pattern.hasCanonicalBinderMetadata,
+      simp only [collectionValue_metadata,
         hasCanonicalBinderMetadataList_iff] at canonical
       exact canonical target (by simp)
   | unitElim _ _ _ =>
-      simp only [Pattern.hasCanonicalBinderMetadata,
+      simp only [collectionValue_metadata,
         hasCanonicalBinderMetadataList_iff, List.mem_append, List.mem_cons] at canonical ⊢
       rintro pattern (inBefore | inAfter)
       · exact canonical pattern (Or.inl inBefore)
@@ -555,11 +559,18 @@ theorem derived_hasCanonicalBinderMetadata {source target : Pattern}
   | emptyUnit _ _ _ =>
       simp [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList]
 
-/-- The source of a bag law is a collection node, so its target may stand
-wherever it stood. -/
+/-- A collection law acts at an ordinary argument, whether the
+operation keeps its head or exposes the collection directly. -/
+private theorem represents_operation (rule : GrammarRule) (k : CollType)
+    (xs : List Pattern) (other : Pattern) : Represents (collectionValue rule k xs) other := by
+  intro parameter matched
+  cases h : rule.collectionRepresentation <;> cases parameter <;>
+    simp_all [MatchesParameterRepresentation,collectionValue]
+
 theorem derived_represents {source target : Pattern}
     (derived : DerivedInstance language source target) : Represents source target := by
-  cases derived <;> exact represents_collection _ _ _ _
+  cases derived <;>
+    first | exact represents_collection _ _ _ _ | exact represents_operation _ _ _ _
 
 /-- **A step of the static equivalence of a bag theory preserves
 admissibility.**  The step is a bag law in a context; the law keeps the type at

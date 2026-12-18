@@ -40,9 +40,9 @@ theorem projects_iff_walk_one (fr : Frame) (hs before : List Tm) (label : String
   · intro walked
     cases solved : m.solve label ps with
     | none =>
-      rw [runT_eq_runCB _ _ article_rules_determined] at walked
-      change ChildBound.runCB m hs before [(label,kids)] = _ at walked
-      simp only [ChildBound.runCB,observed,solved] at walked
+      rw [runT_eq_replayImplicit _ _ article_rules_determined] at walked
+      change ProofReconstruction.replayImplicit m hs before [(label,kids)] = _ at walked
+      simp only [ProofReconstruction.replayImplicit,observed,solved] at walked
       cases walked
     | some args =>
       obtain ⟨required,out,inst,inputs⟩ := m.sound label ps args solved

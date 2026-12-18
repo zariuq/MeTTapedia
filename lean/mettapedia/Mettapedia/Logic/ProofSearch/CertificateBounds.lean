@@ -197,6 +197,41 @@ theorem computableMeaning_of_bound [Primcodable Claim]
   exact ComputablePred.computable_iff.mpr
     ⟨decideMeaning, computable, funext (fun claim => propext (exactSearch claim))⟩
 
+/-- Conversely, given a decision procedure, search for the first
+successful length on positive inputs alone. The bound is for this
+particular checker, including its choice of representation. -/
+theorem computable_iff_bound [Primcodable Claim]
+    (checker : Checker Claim (List (Fin q))) {Meaning : Claim → Prop}
+    (checkerComputable : Computable (fun input : Claim × List (Fin q) =>
+      checker.check input.1 input.2)) (authority : checker.Authority Meaning) :
+    ComputablePred Meaning ↔
+      ∃ bound : Claim → Nat, Computable bound ∧
+        ∀ claim, Meaning claim →
+          ∃ certificate, certificate.length ≤ bound claim ∧ checker.check claim certificate = true := by
+  constructor
+  · intro decidableMeaning
+    obtain ⟨answers, computable, rfl⟩ := ComputablePred.computable_iff.mp decidableMeaning
+    let stop (claim : Claim) (n : Nat) :=
+      !answers claim || (boundedSearch checker claim n).isSome
+    have test : Computable (fun p : Claim × Nat => stop p.1 p.2) :=
+      Primrec.or.to_comp.comp (Primrec.not.to_comp.comp (computable.comp Computable.fst))
+        (Primrec.option_isSome.to_comp.comp (boundedSearch_computable checker checkerComputable))
+    have total (claim : Claim) : ∃ n, stop claim n = true := by
+      cases h : answers claim with
+      | false => exact ⟨0, by simp [stop,h]⟩
+      | true =>
+        obtain ⟨w,ok⟩ := authority.complete claim h
+        have hit := (boundedSearch_isSome_iff checker claim w.length).mpr ⟨w,le_rfl,ok⟩
+        exact ⟨w.length, by simp [stop,hit]⟩
+    refine ⟨fun claim => Nat.find (total claim), Computable.find
+      (P := fun c n => stop c n = true) (Computable.computablePred (by simpa using test)) total, ?_⟩
+    intro claim yes
+    have found := Nat.find_spec (total claim)
+    apply (boundedSearch_isSome_iff checker claim _).mp
+    simpa [stop,yes] using found
+  · rintro ⟨bound,effective,covers⟩
+    exact computableMeaning_of_bound checker checkerComputable authority.sound bound effective covers
+
 /-- Undecidability prohibits every computable positive-certificate length bound. -/
 theorem no_computable_positive_bound [Primcodable Claim]
     (checker : Checker Claim (List (Fin q))) {Meaning : Claim → Prop}

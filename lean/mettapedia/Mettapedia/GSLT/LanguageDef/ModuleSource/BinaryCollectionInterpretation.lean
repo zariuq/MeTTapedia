@@ -101,7 +101,7 @@ mutual
       read? operations assignment new.label kind fold
         (translated target old new kind pattern) = some value := by
     cases typed with
-    | fvar found => simpa only [AlgebraInterpretation.read?, translated, renameConstructor,
+    | fvar found => simpa only [AlgebraInterpretation.read?, translated, packPattern,
         CoreReduction.unwrap, CoreReduction.unwrapList_eq_map, read?] using computed
     | @constructor bound rule arguments member ordinary argumentsTyped =>
       cases values : arguments.mapM (AlgebraInterpretation.read? operations assignment) with
@@ -123,20 +123,20 @@ mutual
           | bare =>
             have lookup : (CoreReduction.bareLabels target).lookup new.label = some kind := by
               simpa [mode] using representation.selected
-            simp only [translated, renameConstructor, ↓reduceIte, packing, List.map_cons,
+            simp only [translated, packPattern, ↓reduceIte, packing, List.map_cons,
               List.map_nil, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map, lookup, List.map_map, Function.comp_def,
               read?, mapped, Option.map_some, folded, ↓reduceIte]
           | wrapped =>
             have lookup : (CoreReduction.bareLabels target).lookup new.label = none := by
               simpa [mode] using representation.selected
-            simp only [translated, renameConstructor, ↓reduceIte, packing, List.map_cons,
+            simp only [translated, packPattern, ↓reduceIte, packing, List.map_cons,
               List.map_nil, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map, lookup, List.map_map, Function.comp_def,
               read?, mapped, Option.map_some, folded, ↓reduceIte, List.mapM_cons, List.mapM_nil, bind, pure,
               Option.bind]
         · have different := freshLabel_of_check fresh member selected
-          simp only [translated, renameConstructor, if_neg selected, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,
+          simp only [translated, packPattern, ite_eq_right selected, CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,
             representation.retained rule member selected ordinary, List.map_map, Function.comp_def,
-            read?, mapped, if_neg different, valueEq, bind, Option.bind]
+            read?, mapped, ite_eq_right different, valueEq, bind, Option.bind]
     | bvar | lambda | multiLambda | subst | collection | collectionConstructor =>
       simp only [AlgebraInterpretation.read?] at computed
       cases computed
@@ -340,9 +340,9 @@ private theorem read_splice (operations : String → List A → A) (assignment :
       · obtain ⟨different, empty⟩ := unitRead head selected
         have same : fold.fold [] = value := by
           simpa only [read?, List.mapM_nil, bind, pure, Option.bind,
-            if_neg different, empty, Option.some.injEq] using computed
-        exact ⟨[], by simp only [splice, selected, if_true, List.mapM_nil]; rfl, same⟩
-      · simpa only [splice, if_neg selected] using singleton computed
+            ite_eq_right different, empty, Option.some.injEq] using computed
+        exact ⟨[], by simp only [splice, selected, ite_true, List.mapM_nil]; rfl, same⟩
+      · simpa only [splice, ite_eq_right selected] using singleton computed
     | cons first rest => simpa only [splice] using singleton computed
   | collection actual elements rest =>
     cases rest with
@@ -355,7 +355,7 @@ private theorem read_splice (operations : String → List A → A) (assignment :
           refine ⟨values', ?_, ?_⟩
           · simpa only [splice, sameKind, ↓reduceIte] using values
           · simpa only [read?, ↓reduceIte, values, Option.map_some, Option.some.injEq] using computed
-      · simpa only [splice, sameKind, if_neg selected] using singleton computed
+      · simpa only [splice, sameKind, ite_eq_right selected] using singleton computed
     | some rest => simpa only [splice] using singleton computed
   | _ => simpa only [splice] using singleton computed
 
@@ -424,7 +424,7 @@ mutual
                 law (lawFor_kind chosen) (units law chosen) normalized
               simpa only [CollectionLaws.normalize, chosen, read?, ↓reduceIte, splicedReads, Option.map_some,
                 values, splicedFold] using computed
-        · simp only [read?, if_neg selected] at computed; cases computed
+        · simp only [read?, ite_eq_right selected] at computed; cases computed
     | bvar | lambda | multiLambda | subst => simp only [read?] at computed; cases computed
   termination_by sizeOf pattern
   decreasing_by all_goals sizeOf_pattern_dec
@@ -491,7 +491,7 @@ for packing and canonical arrangement. Only declaration-level table and
 fresh-label checks are requested; no preservation conclusion is assumed. -/
 theorem replacement_model {value result : Value} {row : Replacement} {item : Item}
     {old : GrammarRule} {name sort : String} {kind : CollType}
-    (accepted : replaceRow value row = .ok result)
+    (accepted : elaborateReplacement value row = .ok result)
     (selected : value.entries.find? (·.label == (.term, row.old)) = some item)
     (body : item.body = .term old)
     (coherent : TermLabelsCoherent value) (valid : ModuleAlgebra.Valid value.entries.toFinset)
@@ -518,8 +518,10 @@ theorem replacement_model {value result : Value} {row : Replacement} {item : Ite
           (translated (flattenRaw targetName result) old row.rule kind pattern) = some answer ∧
         read? operations assignment row.rule.label kind fold
           (canon (translated (flattenRaw targetName result) old row.rule kind pattern)) = some answer := by
-  obtain ⟨actual, _, actualLabel, _, checked, signature⟩ :=
-    signature_of_replaceRow value row accepted coherent valid sourceName targetName
+  obtain ⟨actual, plan, actualLabel, signature⟩ :=
+    signature_of_elaborateReplacement value row accepted coherent valid sourceName targetName
+  have checked : checkReplacementTyping actual row.rule = true := by
+    simp [checkReplacementTyping, SignatureInterpretation.buildReplacementPlan_complete plan]
   have member := List.mem_of_find?_eq_some selected
   have key : item.label = (.term, row.old) := by simpa using List.find?_some selected
   have oldLabel : old.label = row.old :=
@@ -622,7 +624,7 @@ private theorem read_filtered_units (operations : String → List A → A) (assi
           · subst pattern
             have unitValue : value = fold.fold [] := by
               simpa only [read?, List.mapM_nil, bind, pure, Option.bind,
-                if_neg different, empty, Option.some.injEq] using first.symm
+                ite_eq_right different, empty, Option.some.injEq] using first.symm
             refine ⟨kept, ?_, ?_⟩
             · simpa only [List.filter_cons, ne_eq, not_true_eq_false, decide_false, Bool.false_eq_true,
                 ↓reduceIte] using reads
@@ -687,7 +689,7 @@ private theorem read_collapse (operations : String → List A → A) (assignment
       have same : values = [] := (Option.some.inj computed).symm
       subst values
       simp only [BagNormalForm.collapse, read?, List.mapM_nil, bind, pure, Option.bind,
-        if_neg different, empty]
+        ite_eq_right different, empty]
   | cons pattern patterns =>
       cases patterns with
       | nil =>
@@ -744,7 +746,7 @@ mutual
                     simpa only [read?, ↓reduceIte, values, Option.map_some, Option.some.injEq] using computed
                   simpa only [BagNormalForm.normalForm_bag, folded] using
                     read_normalizeBag operations assignment label unit fold different empty permutation normalized
-            · simp only [read?, if_neg selected] at computed; cases computed
+            · simp only [read?, ite_eq_right selected] at computed; cases computed
     | bvar | lambda | multiLambda | subst => simp only [read?] at computed; cases computed
   termination_by sizeOf pattern
   decreasing_by all_goals sizeOf_pattern_dec
@@ -779,7 +781,7 @@ constructed from that theory's actual quotient, rather than supplied as a
 separation or preservation assumption. -/
 theorem replacement_reflects_bagNormalForm {value result : Value} {row : Replacement} {item : Item}
     {old : GrammarRule} {parameter sort : String}
-    (accepted : replaceRow value row = .ok result)
+    (accepted : elaborateReplacement value row = .ok result)
     (selected : value.entries.find? (·.label == (.term, row.old)) = some item)
     (body : item.body = .term old)
     (coherent : TermLabelsCoherent value) (valid : ModuleAlgebra.Valid value.entries.toFinset)
@@ -793,7 +795,7 @@ theorem replacement_reflects_bagNormalForm {value result : Value} {row : Replace
     (base : ContextualStep.BasePremiseEvaluator)
     (sourceRows : ∀ equation ∈ (flattenRaw sourceName value).equations, equation.premises = [] →
       GeneralFirstOrderProjection.FirstOrder equation.left ∧
-      GeneralFirstOrderProjection.FirstOrder equation.right ∧
+      GeneralFirstOrderProjection.FirstOrder equation.right ∧ EquationSemantics.nullary equation = true ∧
         ∀ identifier ∈ equation.right.freeFvarNames, identifier ∈ equation.left.freeFvarNames)
     (unit : String) (onLeft : Bool) (unitMember : (unit,onLeft) ∈ binaryUnits value old.label)
     (unitDifferent : unit ≠ row.rule.label)
@@ -815,8 +817,8 @@ theorem replacement_reflects_bagNormalForm {value result : Value} {row : Replace
   obtain ⟨_, fold, _, binary, _, interpreted⟩ := replacement_model accepted selected body coherent valid
     sourceName targetName notCollection named shape representation fresh operations holds
   have faithful : checkFaithful value old row.rule = .ok () := by
-    obtain ⟨actualItem, actualRule, _, found, actualBody, _, _, admitted⟩ :=
-      replaceRow_typing_readout value row accepted
+    obtain ⟨actualItem, actualRule, _, _, found, actualBody, _, admitted, _, _, _, _, _⟩ :=
+      InterpretationAgreement.elaborateReplacement_meets_spec value row accepted
     have sameItem : actualItem = item := Option.some.inj (found.symm.trans selected)
     subst actualItem
     have sameRule : actualRule = old := Decl.term.inj (actualBody.symm.trans body)
@@ -856,11 +858,11 @@ operations. Every selected source constructor is packed before unwrapping;
 no target constructor label is recognized in unrelated raw source syntax. -/
 def projectBinary (label : String) (pattern : Pattern) : Pattern :=
   CoreReduction.unwrap [(label,.hashBag)]
-    (renameConstructor label label (packing .hashBag) pattern)
+    (packPattern label label .hashBag pattern)
 
 @[simp] theorem projectBinary_fvar (label identifier : String) :
     projectBinary label (.fvar identifier) = .fvar identifier := by
-  simp only [projectBinary,renameConstructor,CoreReduction.unwrap]
+  simp only [projectBinary,packPattern,CoreReduction.unwrap]
 
 @[simp] theorem projectBinary_apply (label head : String) (arguments : List Pattern) :
     projectBinary label (.apply head arguments) =
@@ -868,25 +870,25 @@ def projectBinary (label : String) (pattern : Pattern) : Pattern :=
       else .apply head (arguments.map (projectBinary label)) := by
   by_cases selected : head = label
   · subst head
-    simp [projectBinary,renameConstructor,packing,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,List.lookup]
+    simp [projectBinary,packPattern,packing,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,List.lookup]
   · have test : (head == label) = false := by simp [selected]
-    simp [projectBinary,renameConstructor,selected,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,List.lookup,test,Function.comp_def]
+    simp [projectBinary,packPattern,selected,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,List.lookup,test,Function.comp_def]
 
 @[simp] theorem projectBinary_lambda (label : String) (binder : Option String) (body : Pattern) :
     projectBinary label (.lambda binder body) = .lambda binder (projectBinary label body) := by
-  simp only [projectBinary,renameConstructor,CoreReduction.unwrap]
+  simp only [projectBinary,packPattern,CoreReduction.unwrap]
 @[simp] theorem projectBinary_multiLambda (label : String) (arity : Nat) (binders : List String) (body : Pattern) :
     projectBinary label (.multiLambda arity binders body) = .multiLambda arity binders (projectBinary label body) := by
-  simp only [projectBinary,renameConstructor,CoreReduction.unwrap]
+  simp only [projectBinary,packPattern,CoreReduction.unwrap]
 @[simp] theorem projectBinary_subst (label : String) (body replacement : Pattern) :
     projectBinary label (.subst body replacement) =
       .subst (projectBinary label body) (projectBinary label replacement) := by
-  simp only [projectBinary,renameConstructor,CoreReduction.unwrap]
+  simp only [projectBinary,packPattern,CoreReduction.unwrap]
 @[simp] theorem projectBinary_collection (label : String) (kind : CollType)
     (elements : List Pattern) (rest : Option String) :
     projectBinary label (.collection kind elements rest) =
       .collection kind (elements.map (projectBinary label)) rest := by
-  simp only [projectBinary,renameConstructor,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,List.map_map,Function.comp_def]
+  simp only [projectBinary,packPattern,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,List.map_map,Function.comp_def]
   rfl
 
 open DerivedContexts in
@@ -942,7 +944,7 @@ mutual
       (shape : GeneralFirstOrderProjection.FirstOrder pattern) :
       translated target old new .hashBag pattern = projectBinary old.label pattern := by
     cases typed with
-    | fvar lookup => simp only [translated,renameConstructor,CoreReduction.unwrap,projectBinary_fvar]
+    | fvar lookup => simp only [translated,packPattern,CoreReduction.unwrap,projectBinary_fvar]
     | @constructor bound rule arguments member ordinary argumentsTyped =>
         cases shape with
         | constructor _ _ children =>
@@ -950,12 +952,12 @@ mutual
             by_cases selected : rule.label = old.label
             · have lookup : (CoreReduction.bareLabels target).lookup new.label = some .hashBag := by
                 simpa only [bare,↓reduceIte] using representation.selected
-              simpa only [translated,renameConstructor,selected,↓reduceIte,packing,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,
+              simpa only [translated,packPattern,selected,↓reduceIte,packing,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,
                 lookup,List.map_cons,List.map_nil,List.map_map,Function.comp_def,projectBinary_apply,↓reduceIte] using
                 congrArg (fun elements => Pattern.collection .hashBag elements none) mapped
             · have lookup := representation.retained rule member selected ordinary
-              simpa only [translated,renameConstructor,if_neg selected,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,lookup,
-                List.map_map,Function.comp_def,projectBinary_apply,if_neg selected] using
+              simpa only [translated,packPattern,ite_eq_right selected,CoreReduction.unwrap, CoreReduction.unwrapList_eq_map,lookup,
+                List.map_map,Function.comp_def,projectBinary_apply,ite_eq_right selected] using
                 congrArg (Pattern.apply rule.label) mapped
     | bvar | lambda | multiLambda | subst | collection | collectionConstructor => cases shape
   termination_by sizeOf pattern
@@ -1057,12 +1059,12 @@ theorem projectBinary_unit (label unit : String) (different : unit ≠ label)
       BagNormalForm.normalForm (some unit) (projectBinary label pattern) := by
   cases onLeft with
   | false =>
-      simpa only [projectBinary_apply,Bool.false_eq_true,↓reduceIte,List.map_cons,List.map_nil,if_neg different,
+      simpa only [projectBinary_apply,Bool.false_eq_true,↓reduceIte,List.map_cons,List.map_nil,ite_eq_right different,
         List.cons_append,List.nil_append] using
         (BagNormalForm.WithAuthoredEquations.normalForm_insert_unit unit [projectBinary label pattern] []).trans
           (BagNormalForm.WithAuthoredEquations.normalForm_singleton unit (projectBinary label pattern))
   | true =>
-      simpa only [projectBinary_apply,Bool.false_eq_true,↓reduceIte,List.map_cons,List.map_nil,if_neg different,
+      simpa only [projectBinary_apply,Bool.false_eq_true,↓reduceIte,List.map_cons,List.map_nil,ite_eq_right different,
         List.cons_append,List.nil_append] using
         (BagNormalForm.WithAuthoredEquations.normalForm_insert_unit unit [] [projectBinary label pattern]).trans
           (BagNormalForm.WithAuthoredEquations.normalForm_singleton unit (projectBinary label pattern))

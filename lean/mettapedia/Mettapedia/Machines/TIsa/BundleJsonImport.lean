@@ -39,6 +39,7 @@ deriving instance ToExpr for ExitStatus
 deriving instance ToExpr for TypeTag
 deriving instance ToExpr for Width
 deriving instance ToExpr for Operand
+deriving instance ToExpr for Checked
 deriving instance ToExpr for SourceSyntax.Instruction
 deriving instance ToExpr for SourceSyntax.Statement
 deriving instance ToExpr for Mode

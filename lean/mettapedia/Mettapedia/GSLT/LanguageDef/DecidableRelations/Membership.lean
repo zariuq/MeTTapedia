@@ -209,7 +209,7 @@ theorem eq_nonMemberRule {rule : RewriteRule} (privacy : MembershipPrivate langu
 theorem derives_member_iff (rules : ∀ rule ∈ membershipRules signature kind, rule ∈ language.rewrites)
     (privacy : MembershipPrivate language signature kind) (notVector : kind ≠ .vec) {element : Pattern}
     {elements : List Pattern} :
-    Derives relEnv language memberJudgment [element, .collection kind elements none] ↔ element ∈ elements := by
+    DerivesFixed relEnv language memberJudgment [element, .collection kind elements none] ↔ element ∈ elements := by
   constructor
   · rintro ⟨witness, step⟩
     obtain ⟨rule, member, initial, _, _, matched, _⟩ := stepValid_yes_cases step
@@ -245,8 +245,8 @@ theorem nonMemberBody_source {sites : Pattern} {depth : Nat} {element value : Pa
 /-- Disequality at every element gives the quantified premise of non-membership. -/
 theorem forAllValid_of_unequal {sites element collection : Pattern} (elementFirst : FirstOrder element) :
     ∀ elements : List Pattern, (∀ value ∈ elements, FirstOrder value) →
-      (∀ value ∈ elements, Derives relEnv language unequalJudgment [value, element]) →
-      ∃ witnesses, ForAllValid relEnv language sites (nonMemberBindings element collection) "x"
+      (∀ value ∈ elements, DerivesFixed relEnv language unequalJudgment [value, element]) →
+      ∃ witnesses, Fixed.ForAllValid relEnv language sites (nonMemberBindings element collection) "x"
         (.congruence (.apply unequalJudgment [.fvar "x", .fvar "p"]) yes) elements witnesses
   | [], _, _ => ⟨[], .nil⟩
   | value :: values, firstOrder, unequal => by
@@ -264,10 +264,10 @@ theorem forAllValid_of_unequal {sites element collection : Pattern} (elementFirs
 /-- The quantified premise of non-membership gives disequality at every element. -/
 theorem unequal_of_forAllValid {sites element collection : Pattern} {witnesses : List Witness}
     (elementFirst : FirstOrder element) {elements : List Pattern}
-    (valid : ForAllValid relEnv language sites (nonMemberBindings element collection) "x"
+    (valid : Fixed.ForAllValid relEnv language sites (nonMemberBindings element collection) "x"
       (.congruence (.apply unequalJudgment [.fvar "x", .fvar "p"]) yes) elements witnesses)
     (firstOrder : ∀ value ∈ elements, FirstOrder value) :
-    ∀ value ∈ elements, Derives relEnv language unequalJudgment [value, element] := by
+    ∀ value ∈ elements, DerivesFixed relEnv language unequalJudgment [value, element] := by
   induction elements generalizing witnesses with
   | nil => simp
   | cons value values inner =>
@@ -282,6 +282,8 @@ theorem unequal_of_forAllValid {sites element collection : Pattern} {witnesses :
                 obtain ⟨rfl, rfl⟩ := endpoints
                 have candidateYes := eq_yes_of_mem_matchPattern matchedYes
                 subst candidateYes
+                simp only [Inputs.request?, Inputs.send, Inputs.enter?, Inputs.level, Option.bind_eq_bind,
+                  Option.bind_some] at moved
                 rw [nonMemberBody_source collection elementFirst (firstOrder other (List.mem_cons_self ..)),
                   Option.some.injEq] at moved
                 subst moved
@@ -294,7 +296,7 @@ theorem derives_nonMember_iff (rules : ∀ rule ∈ membershipRules signature ki
     (privacy : MembershipPrivate language signature kind) (names : (signature.map Prod.fst).Nodup)
     (notVector : kind ≠ .vec) {element : Pattern} {elements : List Pattern}
     (elementOver : TermOf signature element) (elementsOver : ∀ value ∈ elements, TermOf signature value) :
-    Derives relEnv language nonMemberJudgment [element, .collection kind elements none] ↔ element ∉ elements := by
+    DerivesFixed relEnv language nonMemberJudgment [element, .collection kind elements none] ↔ element ∉ elements := by
   have firstOrder : ∀ value ∈ elements, FirstOrder value := fun value member => (elementsOver value member).firstOrder
   constructor
   · rintro ⟨witness, step⟩ elementMember
@@ -316,13 +318,13 @@ theorem derives_nonMember_iff (rules : ∀ rule ∈ membershipRules signature ki
             have unequal := unequal_of_forAllValid elementOver.firstOrder valid firstOrder element elementMember
             exact ne_of_derives_unequal privacy.toPrivate elementOver.firstOrder elementOver.firstOrder unequal rfl
   · intro missing
-    have unequal : ∀ value ∈ elements, Derives relEnv language unequalJudgment [value, element] := by
+    have unequal : ∀ value ∈ elements, DerivesFixed relEnv language unequalJudgment [value, element] := by
       intro value member
       exact derives_unequal_of_ne (fun rule generated => rules rule (List.mem_append_left _ generated)) names
         (elementsOver value member) elementOver (fun same => missing (same ▸ member))
     obtain ⟨witnesses, valid⟩ := forAllValid_of_unequal (collection := .collection kind elements none)
       elementOver.firstOrder elements firstOrder unequal
-    have premises : PremisesValid relEnv language (captureSites (nonMemberRule kind))
+    have premises : Fixed.PremisesValid relEnv language (captureSites (nonMemberRule kind))
         (nonMemberBindings element (.collection kind elements none)) (nonMemberRule kind).premises
         [.forAll witnesses] (nonMemberBindings element (.collection kind elements none)) :=
       .cons (.forAll (kind := kind) (elements := elements) (by simp [Bindings.lookup, List.find?]) valid) (.nil _)
@@ -337,8 +339,8 @@ theorem membership_complemented (rules : ∀ rule ∈ membershipRules signature 
     (notVector : kind ≠ .vec) :
     Complemented
       (fun asked : Pattern × List Pattern =>
-        Derives relEnv language memberJudgment [asked.1, .collection kind asked.2 none])
-      (fun asked => Derives relEnv language nonMemberJudgment [asked.1, .collection kind asked.2 none])
+        DerivesFixed relEnv language memberJudgment [asked.1, .collection kind asked.2 none])
+      (fun asked => DerivesFixed relEnv language nonMemberJudgment [asked.1, .collection kind asked.2 none])
       (fun asked => TermOf signature asked.1 ∧ ∀ value ∈ asked.2, TermOf signature value) where
   disjoint asked inside member nonMember :=
     (derives_nonMember_iff rules privacy names notVector inside.1 inside.2).mp nonMember

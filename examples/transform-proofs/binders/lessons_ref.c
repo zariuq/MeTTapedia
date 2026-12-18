@@ -1,12 +1,14 @@
 /* Runs a program of the lesson language (the .tcalc files of lessons/ and ../curriculum/) on the reference
  * engine (tcalc/reference/tcalc_ref.c and tcalc_engine.c), where binding is part of the step.
  *
- *   lessons_ref [--trace] [--backend c|x86|checked|vericore] [--check] [--until RULE] [--by-rule] [--only HEAD]
+ *   lessons_ref [--trace] [--backend c|x86|checked|vericore] [--check|--emit-lesson] [--until RULE] [--by-rule] [--only HEAD]
  *               THEORY... [--lesson LESSON...]
  *
  * The files are read as one program. --backend names what decides a firing: the C routines (the default), the
  * x86-64 images, both compared, or the images alone (vericore), which give no verdict on a firing they do not
- * cover. --check reads and checks the files and runs nothing. --until RULE stops after the first firing of that
+ * cover. --check reads and checks the files and runs nothing. --emit-lesson does the same and prints each
+ * accepted lesson atom inside (put ...) so CeTTa reads even a (prove ...) atom as data.
+ * --until RULE stops after the first firing of that
  * rule. --by-rule prints how often each rule fired. --only HEAD prints only the rows (HEAD ...).
  *
  * The language is the one CeTTa reads under --lang tcalc, as far as the lessons use it: rows, and rules with
@@ -642,13 +644,14 @@ static void drop(tr_state *s, tr_occ id, tr_term label) {
 }
 
 int main(int argc, char **argv) {
-  bool trace = false, check_only = false, by_rule = false;
+  bool trace = false, check_only = false, emit_lesson = false, by_rule = false;
   const char *until = NULL, *only = NULL;
   int first = 1;
   tr_backend backend = TR_BACKEND_C;
   for (; first < argc && argv[first][0] == '-' && strcmp(argv[first], "--lesson") != 0; first++) {
     if (strcmp(argv[first], "--trace") == 0) trace = true;
     else if (strcmp(argv[first], "--check") == 0) check_only = true;
+    else if (strcmp(argv[first], "--emit-lesson") == 0) emit_lesson = true;
     else if (strcmp(argv[first], "--by-rule") == 0) by_rule = true;
     else if (strcmp(argv[first], "--until") == 0 && first + 1 < argc) until = argv[++first];
     else if (strcmp(argv[first], "--only") == 0 && first + 1 < argc) only = argv[++first];
@@ -661,7 +664,7 @@ int main(int argc, char **argv) {
     } else { fprintf(stderr, "no option %s\n", argv[first]); return 2; }
   }
   if (first >= argc) {
-    fprintf(stderr, "usage: lessons_ref [--trace] [--backend c|x86|checked|vericore] [--check] [--until RULE] "
+    fprintf(stderr, "usage: lessons_ref [--trace] [--backend c|x86|checked|vericore] [--check|--emit-lesson] [--until RULE] "
                     "[--by-rule] [--only HEAD] THEORY... [--lesson LESSON...]\n");
     return 2;
   }
@@ -682,6 +685,14 @@ int main(int argc, char **argv) {
     add_row(lesson_files[i], lesson_nodes[i]);
   }
   check_judgments();
+  if (emit_lesson) {
+    for (size_t i = 0; i < nlesson_nodes; i++) {
+      char *text = node_text(lesson_nodes[i]);
+      printf("(put %s)\n", text);
+      free(text);
+    }
+    return fflush(stdout) == 0 && !ferror(stdout) ? 0 : 2;
+  }
   if (check_only) { printf("(lesson accepted)\n"); return 0; }
   if (!store_set) { fprintf(stderr, "no file declares (store set), the one store this runner has\n"); return 2; }
   publish_reserved();

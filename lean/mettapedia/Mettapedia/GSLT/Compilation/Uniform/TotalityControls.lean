@@ -66,7 +66,8 @@ namespace Mettapedia.GSLT.Compilation.Uniform.TotalityControls
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step checkStep_eq_some_iff ruleReduct? captureSites premiseStepDepth?)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step checkStep_eq_some_iff)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ruleReduct? captureSites premiseStepDepth?)
 open Mettapedia.GSLT.LanguageDef.WellSorted (FreeTypeContext)
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep (Expr)

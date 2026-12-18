@@ -52,7 +52,7 @@ theorem publish_existing (store outputs : List α) (present : ∀ value ∈ outp
   induction outputs with
   | nil => rfl
   | cons head tail ih =>
-    simp only [publish, insertFresh, if_pos (present head List.mem_cons_self)]
+    simp only [publish, insertFresh, ite_eq_left (present head List.mem_cons_self)]
     exact ih (fun value member => present value (List.mem_cons_of_mem _ member))
 
 theorem publish_idempotent (store outputs : List α) :

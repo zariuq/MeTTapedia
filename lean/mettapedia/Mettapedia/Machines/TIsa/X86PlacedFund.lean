@@ -171,8 +171,7 @@ theorem refines (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
   let : VectorOpcodeHandlers := vector
   obtain ⟨after, ran, frame, available, next⟩ := executes other extra vector point checked _ known
   refine ⟨after, frame, ?_⟩
-  unfold WordExecution.fund
-  rw [source_units]
+  rw [WordExecution.fund, source_units]
   by_cases short : model.budget - model.spent < word layout.units
   · simp only [ite_eq_left short] at ran available next ⊢
     exact ⟨rfl, rfl, rfl, ran, available, next⟩

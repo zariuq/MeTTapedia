@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.GSLT.Compilation.EvaluationControlSelection
+public import Mettapedia.GSLT.Compilation.EvaluationSelectedReading
 
 /-! # Checking a frame transfer with the register names written by its producer
 
@@ -97,9 +97,57 @@ def readsTransfer {n : Nat} {avoid : List String} (s t : OperandView n avoid) (r
 def transfer {n : Nat} {avoid : List String} (l : LanguageDef) (s t : OperandView n avoid) : Bool :=
   (s.shape.select? l).any (readsTransfer s t)
 
-theorem transfer_step_iff {n : Nat} {avoid : List String} {l : LanguageDef} {s t : OperandView n avoid}
-    (checked : transfer l s t = true) (env : Engine.RelationEnv) (args : Fin n → Pattern) (k out : Pattern) :
-    Step env l (s.render args k) out ↔ out = t.render args k := by
+/-- A change of focus permutes the same distinct variables. This is
+why the selected rule can be used on terms with any display names. -/
+theorem Registers.linear {n : Nat} {r : Registers n} (sep : r.separate)
+    {avoid : List String} (v : OperandView n avoid) : (r.pattern v).freeFvarNames.Nodup := by
+  have written := List.ofFn_comp' r.args Pattern.fvar
+  have append (xs : List String) : Pattern.freeFvarNamesList (xs.map Pattern.fvar ++ [.fvar r.outer]) =
+      xs ++ [r.outer] := by
+    simpa [List.map_append] using RootQueries.free_fields (xs ++ [r.outer])
+  have end_ := (List.perm_append_singleton r.outer (List.ofFn r.args)).symm.nodup sep
+  cases v with
+  | whole =>
+    simpa only [pattern,OperandView.render,Pattern.freeFvarNames,Pattern.freeFvarNamesList,written,
+      RootQueries.free_fields,List.append_nil] using end_
+  | focused c f i =>
+    have inside : i.val < (List.ofFn r.args).length := by simp
+    have order : (r.args i :: (List.ofFn r.args).eraseIdx i.val).Perm (List.ofFn r.args) := by
+      simpa using List.getElem_cons_eraseIdx_perm inside
+    have ok := (order.append_right [r.outer]).symm.nodup end_
+    simpa only [pattern,OperandView.render,Pattern.freeFvarNames,Pattern.freeFvarNamesList,
+      written,List.eraseIdx_map,append,List.append_nil,List.nil_append,List.singleton_append,List.cons_append] using ok
+
+theorem ControlShape.scoped_iff {q : ControlShape} {l : LanguageDef} {r : RewriteRule}
+    (sel : q.select? l = some r) (linear : r.left.freeFvarNames.Nodup)
+    (bare : r.bindings = none) (ordinary : isMatchCorrectAux r.left)
+    (env : Engine.RelationEnv) (xs : List Pattern) (other out : Pattern) :
+    Step env l (q.input xs other) out ↔ Fires r (q.input xs other) out := by
+  obtain ⟨rows,quiet⟩ := q.sole sel
+  have exactAt : LocalReading env l (q.input xs other) := by
+    apply Selected.local_reading (canonical := false) (by simp)
+    intro row present i bs hit
+    have same : row ∈ l.rewrites.filter (fun x => q.admits x.left) :=
+      List.mem_filter.mpr ⟨present,q.admits_of_reading _ _ _ hit⟩
+    rw [rows,List.mem_singleton] at same
+    subst row
+    have direct := leftByCapture_of_binderFree bare (binderFree_of_isMatchCorrectAux _ ordinary)
+    simp [Selected.accepts,Selected.eligible,quiet,Uniform.DirectLeftMatching.admits,bare,direct,linear]
+  exact (exists_congr (fun _ => exactAt.iff)).symm.trans (q.step_iff sel env xs other out)
+
+theorem ControlShape.reading_iff {mode : Inputs} {q : ControlShape} {l : LanguageDef} {r : RewriteRule}
+    (sel : q.select? l = some r) (linear : r.left.freeFvarNames.Nodup)
+    (bare : r.bindings = none) (ordinary : isMatchCorrectAux r.left)
+    (env : Engine.RelationEnv) (xs : List Pattern) (other out : Pattern) :
+    (∃ w, Inputs.StepValid mode env l (q.input xs other) w out) ↔ Fires r (q.input xs other) out := by
+  cases mode with
+  | literal => exact q.step_iff sel env xs other out
+  | schematic => exact q.scoped_iff sel linear bare ordinary env xs other out
+
+theorem transfer_reading_iff {mode : Inputs} {n : Nat} {avoid : List String} {l : LanguageDef}
+    {s t : OperandView n avoid} (checked : transfer l s t = true)
+    (env : Engine.RelationEnv) (args : Fin n → Pattern) (k out : Pattern) :
+    (∃ w, Inputs.StepValid mode env l (s.render args k) w out) ↔ out = t.render args k := by
   cases h : s.shape.select? l with
   | none => simp [transfer,h] at checked
   | some rule =>
@@ -112,13 +160,20 @@ theorem transfer_step_iff {n : Nat} {avoid : List String} {l : LanguageDef} {s t
         {rule with typeContext := []} = controlRule rule.name [] (r.pattern s) (r.pattern t))
       have lft : rule.left = r.pattern s := congrArg RewriteRule.left eq
       have rgt : rule.right = r.pattern t := congrArg RewriteRule.right eq
-      have only : Step env l (s.render args k) out ↔ Fires rule (s.render args k) out := by
+      have linear : rule.left.freeFvarNames.Nodup := lft.symm ▸ Registers.linear sep s
+      have bare : rule.bindings = none := congrArg RewriteRule.bindings eq
+      have only : (∃ w, Inputs.StepValid mode env l (s.render args k) w out) ↔ Fires rule (s.render args k) out := by
         cases s with
-        | whole c h' => exact (ControlShape.first c h').step_iff h env (List.ofFn args) k out
-        | focused c f i => exact (ControlShape.second c f).step_iff h env ((List.ofFn args).eraseIdx i.val ++ [k]) (args i) out
+        | whole c h' => exact (ControlShape.first c h').reading_iff h linear bare left env (List.ofFn args) k out
+        | focused c f i => exact (ControlShape.second c f).reading_iff h linear bare left env ((List.ofFn args).eraseIdx i.val ++ [k]) (args i) out
       rw [only,← fires_ignores_context rule,eq]
       rw [lft] at left
       rw [rgt] at right
       exact layout_instance_iff s t _ _ _ _ args k out left right _ (instantiate r sep s args k)
+
+theorem transfer_step_iff {n : Nat} {avoid : List String} {l : LanguageDef} {s t : OperandView n avoid}
+    (checked : transfer l s t = true) (env : Engine.RelationEnv) (args : Fin n → Pattern) (k out : Pattern) :
+    Step env l (s.render args k) out ↔ out = t.render args k :=
+  transfer_reading_iff (mode := .schematic) checked env args k out
 
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration

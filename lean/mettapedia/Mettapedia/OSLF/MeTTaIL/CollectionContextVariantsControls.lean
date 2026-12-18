@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.OSLF.MeTTaIL.CollectionContextVariants
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepUnconditionalEquations
 public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
 public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 public import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
@@ -126,32 +127,26 @@ theorem core_atom_step :
 private theorem step_source_of_checked_heads {selected : LanguageDef}
     (heads : selected.rewrites.all (fun rule => rule.left == atom "A") = true)
     {first second : Pattern}
-    (stepped : ReferenceStep.Step Engine.RelationEnv.empty selected first second) :
+    (stepped : ReferenceStep.StepWith (ReferenceStep.declaredBoundaryPolicy Engine.RelationEnv.empty selected)
+      Engine.RelationEnv.empty selected first second) :
     first = atom "A" := by
   obtain ⟨witness, valid⟩ := stepped
   cases valid with
-  | @rule _ _ _ rule _ _ _ found matched _ _ =>
+  | @equationalRule _ _ _ _ rule _ _ _ found matched _ _ =>
     have left := List.all_eq_true.mp heads _ (List.mem_of_getElem? found)
     simp only [beq_iff_eq] at left
-    have plain : ReferenceStep.leftByCapture rule = true := by
-      unfold ReferenceStep.leftByCapture
-      rw [left]
-      rfl
-    rw [ReferenceStep.matchRule_eq_matchPattern plain, left] at matched
+    unfold ReferenceStep.Inputs.matchLeft at matched
+    rw [left] at matched
     cases first with
     | apply label arguments =>
-      by_cases named : label = "A"
-      · subst label
-        cases arguments <;> simp_all [atom, Match.matchPattern]
-      · have different : (("A" : String) == label) = false :=
-          beq_eq_false_iff_ne.mpr (Ne.symm named)
-        simp [atom, Match.matchPattern, different] at matched
-    | bvar => simp [atom, Match.matchPattern] at matched
-    | fvar => simp [atom, Match.matchPattern] at matched
-    | lambda => simp [atom, Match.matchPattern] at matched
-    | multiLambda => simp [atom, Match.matchPattern] at matched
-    | «subst» => simp [atom, Match.matchPattern] at matched
-    | collection => simp [atom, Match.matchPattern] at matched
+      simp only [atom,Match.matchPatternReading] at matched
+      split at matched
+      · rename_i same
+        obtain ⟨eq,len⟩ := Bool.and_eq_true_iff.mp same
+        have empty := List.length_eq_zero_iff.mp (beq_iff_eq.mp len).symm
+        rw [← beq_iff_eq.mp eq,empty]; rfl
+      · contradiction
+    | _ => simp [atom,Match.matchPatternReading] at matched
 
 private theorem no_collection_stepModulo_of_checked_heads {selected : LanguageDef}
     (heads : selected.rewrites.all (fun rule => rule.left == atom "A") = true)
@@ -163,7 +158,8 @@ private theorem no_collection_stepModulo_of_checked_heads {selected : LanguageDe
   rintro ⟨redex, contractum, before, fired, _⟩
   have redex_eq := step_source_of_checked_heads heads fired
   rw [redex_eq] at before
-  have same := ReferenceStep.equivalent_same noEquations noAlgebra before
+  have same := ReferenceStep.equivalent_same noEquations noAlgebra
+    ((ReferenceStep.Unconditional.onePass_iff noEquations).mpr before)
   cases kind <;> simp [CanonicalBags.Same, CanonicalBags.canon, atom] at same
 
 /-- This module has a root rule and separately permitted collection contexts.
@@ -191,7 +187,7 @@ theorem requested_raw_set_witnesses_absent :
     authored_collections_have_no_root_stepModulo _ _ _⟩
 
 theorem set_duplicate_equivalent :
-    ReferenceStep.Equivalent Engine.RelationEnv.empty language
+    ReferenceStep.OnePass.Equivalent Engine.RelationEnv.empty language
       (setOf [atom "A"]) (setOf [atom "A", atom "A"]) := by
   have sorted : SortedAt language (setOf [atom "A", atom "A"]) "Proc" :=
     ⟨FreeTypeContext.empty, [], checkHasType_sound (by cbv)⟩
@@ -199,7 +195,7 @@ theorem set_duplicate_equivalent :
     (.inContext .hole (Or.inr (.setDedup_of_sorted sorted))))
 
 theorem set_reorder_equivalent :
-    ReferenceStep.Equivalent Engine.RelationEnv.empty language
+    ReferenceStep.OnePass.Equivalent Engine.RelationEnv.empty language
       (setOf [atom "B", atom "A"]) (setOf [atom "A", atom "B"]) := by
   have sorted : SortedAt language (setOf [atom "B", atom "A"]) "Proc" :=
     ⟨FreeTypeContext.empty, [], checkHasType_sound (by cbv)⟩
@@ -257,14 +253,14 @@ theorem set_consuming_contextual_witness :
   exact .head _
 
 theorem set_retaining_contextual_witness :
-    ReferenceStep.Equivalent Engine.RelationEnv.empty language
+    ReferenceStep.OnePass.Equivalent Engine.RelationEnv.empty language
       (setOf [atom "A"]) (setOf [atom "A", atom "A"]) ∧
     ContextualAuthoredEquationExecution.ContextualInstance Engine.RelationEnv.empty language
       FreeTypeContext.empty [] (.base "Proc")
       (GeneralTypedSites.generatedPermissions language FreeTypeContext.empty permissions []
         (.base "Proc") (setOf [atom "A", atom "A"]))
       (setOf [atom "A", atom "A"]) 0 0 change retainingSite retainingReceipt ∧
-    ReferenceStep.Equivalent Engine.RelationEnv.empty language
+    ReferenceStep.OnePass.Equivalent Engine.RelationEnv.empty language
       retainingReceipt.target (setOf [atom "A", atom "B"]) := by
   refine ⟨set_duplicate_equivalent, ?_, set_reorder_equivalent⟩
   apply ContextualAuthoredEquationExecution.contextual_sound
@@ -298,7 +294,7 @@ theorem actual_contexts_are_permitted :
   cbv
 
 theorem bag_duplicate_not_equivalent :
-    ¬ ReferenceStep.Equivalent Engine.RelationEnv.empty language
+    ¬ ReferenceStep.OnePass.Equivalent Engine.RelationEnv.empty language
       (bagOf [atom "A"]) (bagOf [atom "A", atom "A"]) := by
   intro related
   have same := ReferenceStep.equivalent_same (by cbv) (by cbv) related
@@ -307,14 +303,14 @@ theorem bag_duplicate_not_equivalent :
   exact different same
 
 theorem set_singleton_does_not_collapse :
-    ¬ ReferenceStep.Equivalent Engine.RelationEnv.empty language (setOf [atom "B"]) (atom "B") := by
+    ¬ ReferenceStep.OnePass.Equivalent Engine.RelationEnv.empty language (setOf [atom "B"]) (atom "B") := by
   intro related
   have same := ReferenceStep.equivalent_same (by cbv) (by cbv) related
   have different : ¬ CanonicalBags.Same (setOf [atom "B"]) (atom "B") := by cbv; decide
   exact different same
 
 theorem nested_set_does_not_flatten :
-    ¬ ReferenceStep.Equivalent Engine.RelationEnv.empty language
+    ¬ ReferenceStep.OnePass.Equivalent Engine.RelationEnv.empty language
       (setOf [setOf [atom "A"]]) (setOf [atom "A"]) := by
   intro related
   have same := ReferenceStep.equivalent_same (by cbv) (by cbv) related

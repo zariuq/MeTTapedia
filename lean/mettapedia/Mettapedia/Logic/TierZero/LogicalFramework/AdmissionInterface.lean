@@ -43,7 +43,7 @@ theorem checkClaim_accepts_interface {world : World R} {claim : Claim R}
     (accepted : claim.id ∈ (checkClaim world claim).T) {target : List Tm} :
     world.L.claimOk claim = true ∧
       ∃ hypotheses goal proof root used,
-        claim.cbHyps = some hypotheses ∧ claim.goal = some goal ∧
+        claim.citedHypotheses = some hypotheses ∧ claim.goal = some goal ∧
         claim.translate = some (proof, root) ∧ claim.inferUsed = some used ∧
         claim.inferredInterface = some ⟨used, claim.usedOrigins used⟩ ∧
         Supports (P := presOf world.env claim.frame) hypotheses target used goal := by
@@ -60,7 +60,7 @@ theorem checkClaim_accepts_selected {world : World R} {claim : Claim R}
     (determined : EnvDetermined world.env) (fresh : claim.id ∉ world.T)
     (accepted : claim.id ∈ (checkClaim world claim).T) :
     ∃ hypotheses goal proof root used,
-      claim.cbHyps = some hypotheses ∧ claim.goal = some goal ∧
+      claim.citedHypotheses = some hypotheses ∧ claim.goal = some goal ∧
       claim.translate = some (proof, root) ∧ claim.inferUsed = some used ∧
       Derivable (presOf world.env claim.frame)
         (select (P := presOf world.env claim.frame) used hypotheses) goal := by
@@ -71,7 +71,7 @@ theorem checkClaim_accepts_selected {world : World R} {claim : Claim R}
   unfold Claim.verdict at treeAccepted
   simp only [Bool.and_eq_true] at treeAccepted
   obtain ⟨_, checked⟩ := treeAccepted
-  cases hypothesesRead : claim.cbHyps with
+  cases hypothesesRead : claim.citedHypotheses with
   | none => simp [hypothesesRead] at checked
   | some hypotheses =>
       cases goalRead : claim.goal with
@@ -83,7 +83,7 @@ theorem checkClaim_accepts_selected {world : World R} {claim : Claim R}
               obtain ⟨proof, root⟩ := result
               simp only [hypothesesRead, goalRead, translated] at checked
               obtain ⟨used, inferred, derivation⟩ :=
-                checkCB_selected (matcherOf world.env claim.frame determined) checked
+                checkImplicit_selected (matcherOf world.env claim.frame determined) checked
               have claimInferred : claim.inferUsed = some used := by
                 unfold Claim.inferUsed
                 rw [hypothesesRead, translated]
@@ -100,7 +100,7 @@ theorem kernelStep_accepts_interface {world next : World R}
     (atHead : world.A = [] ∧ world.W.head? = some claim) {target : List Tm} :
     world.L.claimOk claim = true ∧
       ∃ hypotheses goal proof root used,
-        claim.cbHyps = some hypotheses ∧ claim.goal = some goal ∧
+        claim.citedHypotheses = some hypotheses ∧ claim.goal = some goal ∧
         claim.translate = some (proof, root) ∧ claim.inferUsed = some used ∧
         claim.inferredInterface = some ⟨used, claim.usedOrigins used⟩ ∧
         Supports (P := presOf world.env claim.frame) hypotheses target used goal := by

@@ -1125,8 +1125,8 @@ def SourceAlgebras (laws : List Laws) (language : LanguageDef) : Prop :=
 private theorem equivalent_children {relEnv : Engine.RelationEnv} {language : LanguageDef}
     (node : List Pattern → Pattern) (frame : List Pattern → List Pattern → OneHoleContext)
     (fills : ∀ before item after, (frame before after).fill item = node (before ++ item :: after)) :
-    ∀ {first second : List Pattern}, List.Forall₂ (ReferenceStep.Equivalent relEnv language) first second →
-      ∀ before, ReferenceStep.Equivalent relEnv language (node (before ++ first)) (node (before ++ second)) := by
+    ∀ {first second : List Pattern}, List.Forall₂ (ReferenceStep.OnePass.Equivalent relEnv language) first second →
+      ∀ before, ReferenceStep.OnePass.Equivalent relEnv language (node (before ++ first)) (node (before ++ second)) := by
   intro first second compared
   induction compared with
   | nil => intro before; exact .refl _
@@ -1143,14 +1143,14 @@ private theorem reduceArguments_equivalent_of
     {free : FreeTypeContext} {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
     (each : ∀ argument ∈ arguments, ∀ expected, HasType language free bound argument expected →
       ReferenceStep.SourceCollections language argument →
-      ReferenceStep.Equivalent relEnv language argument (reduceAt laws domains language free bound argument expected))
+      ReferenceStep.OnePass.Equivalent relEnv language argument (reduceAt laws domains language free bound argument expected))
     (eligible : ∀ argument ∈ arguments, ReferenceStep.SourceCollections language argument)
     (typed : ArgumentsHaveTypes language free bound arguments parameters) :
-    List.Forall₂ (ReferenceStep.Equivalent relEnv language) arguments
+    List.Forall₂ (ReferenceStep.OnePass.Equivalent relEnv language) arguments
       (reduceArguments laws domains language free bound arguments parameters) := by
   induction arguments generalizing parameters with
   | nil => cases typed; simpa only [reduceArguments] using (List.Forall₂.nil :
-      List.Forall₂ (ReferenceStep.Equivalent relEnv language) [] [])
+      List.Forall₂ (ReferenceStep.OnePass.Equivalent relEnv language) [] [])
   | cons argument arguments recurse =>
       cases typed with
       | cons representation parameterType head tail =>
@@ -1165,14 +1165,14 @@ private theorem reduceElements_equivalent_of
     {free : FreeTypeContext} {bound : List TypeExpr} {elements : List Pattern} {expected : TypeExpr}
     (each : ∀ element ∈ elements, HasType language free bound element expected →
       ReferenceStep.SourceCollections language element →
-      ReferenceStep.Equivalent relEnv language element (reduceAt laws domains language free bound element expected))
+      ReferenceStep.OnePass.Equivalent relEnv language element (reduceAt laws domains language free bound element expected))
     (eligible : ∀ element ∈ elements, ReferenceStep.SourceCollections language element)
     (typed : ElementsHaveType language free bound elements expected) :
-    List.Forall₂ (ReferenceStep.Equivalent relEnv language) elements
+    List.Forall₂ (ReferenceStep.OnePass.Equivalent relEnv language) elements
       (reduceElements laws domains language free bound elements expected) := by
   induction elements with
   | nil => simpa only [reduceElements] using (List.Forall₂.nil :
-      List.Forall₂ (ReferenceStep.Equivalent relEnv language) [] [])
+      List.Forall₂ (ReferenceStep.OnePass.Equivalent relEnv language) [] [])
   | cons element elements recurse =>
       cases typed with
       | cons head tail =>
@@ -1225,7 +1225,7 @@ private theorem splice_source_equivalent
     (declaration : AlgebraRule language rule kind ⟨true, law.unit⟩)
     {bound : List TypeExpr} : ∀ (todo done : List Pattern),
       ElementsHaveType language free bound (done ++ todo) (.base rule.category) →
-      ReferenceStep.Equivalent relEnv language (.collection kind (done ++ todo) none)
+      ReferenceStep.OnePass.Equivalent relEnv language (.collection kind (done ++ todo) none)
         (.collection kind (done ++ todo.flatMap (CollectionLaws.splice law)) none)
   | [], _, _ => by simp only [List.flatMap_nil, List.append_nil]; exact .refl _
   | item :: todo, done, typed => by
@@ -1241,27 +1241,29 @@ private theorem splice_source_equivalent
       have kindEq := lawFor_kind found
       by_cases nested : ∃ items, item = .collection law.kind items none
       · obtain ⟨inner, rfl⟩ := nested
-        have first : ReferenceStep.Equivalent relEnv language
+        have first : ReferenceStep.OnePass.Equivalent relEnv language
             (.collection kind (done ++ .collection law.kind inner none :: todo) none)
             (.collection kind (done ++ inner ++ todo) none) := by
           rw [kindEq] at sorted ⊢
-          exact .rel _ _ (.inContext .hole (.inr (.flatten declaration rfl sorted)))
+          exact .rel _ _ (.inContext .hole (.inr (.flatten_bare declaration
+            ((GrammarRule.bareParams_cons_iff _ _ _).mp shape).1 rfl sorted)))
         have inserted : ElementsHaveType language free bound inner (.base rule.category) := by
           simpa only [CollectionLaws.splice, ↓reduceIte] using splicedTyped
         have next := elements_insert_typed typed inserted
         have later := splice_source_equivalent (relEnv := relEnv) checked shape found declaration todo (done ++ inner) next
-        simpa [ReferenceStep.Equivalent, CollectionLaws.splice, List.append_assoc] using Relation.EqvGen.trans _ _ _ first later
+        simpa [ReferenceStep.OnePass.Equivalent, CollectionLaws.splice, List.append_assoc] using Relation.EqvGen.trans _ _ _ first later
       · by_cases isUnit : ∃ label, item = .apply label [] ∧ law.unit = some label
         · obtain ⟨label, rfl, unit⟩ := isUnit
-          have first : ReferenceStep.Equivalent relEnv language
+          have first : ReferenceStep.OnePass.Equivalent relEnv language
               (.collection kind (done ++ .apply label [] :: todo) none)
               (.collection kind (done ++ todo) none) :=
-            .rel _ _ (.inContext .hole (.inr (.unitElim declaration unit sorted)))
+            .rel _ _ (.inContext .hole (.inr (.unitElim_bare declaration
+            ((GrammarRule.bareParams_cons_iff _ _ _).mp shape).1 unit sorted)))
           have inserted : ElementsHaveType language free bound [] (.base rule.category) := .nil _ _
           have next := elements_insert_typed typed inserted
           simp only [List.append_nil] at next
           have later := splice_source_equivalent (relEnv := relEnv) checked shape found declaration todo done next
-          simpa [ReferenceStep.Equivalent, CollectionLaws.splice, unit] using Relation.EqvGen.trans _ _ _ first later
+          simpa [ReferenceStep.OnePass.Equivalent, CollectionLaws.splice, unit] using Relation.EqvGen.trans _ _ _ first later
         · have regrouped : done ++ item :: todo = (done ++ [item]) ++ todo := by simp
           have later := splice_source_equivalent (relEnv := relEnv) checked shape found declaration todo
             (done ++ [item]) (regrouped ▸ typed)
@@ -1276,7 +1278,7 @@ theorem finishAlgebra_source_equivalent
     (shape : rule.bareParams = [.simple parameter (.collection kind (.base rule.category))])
     {bound : List TypeExpr} {elements : List Pattern}
     (typed : ElementsHaveType language free bound elements (.base rule.category)) :
-    ReferenceStep.Equivalent relEnv language (.collection kind elements none)
+    ReferenceStep.OnePass.Equivalent relEnv language (.collection kind elements none)
       (.collection kind (finishAlgebra laws kind elements) none) := by
   unfold finishAlgebra
   cases found : lawFor laws kind with
@@ -1296,7 +1298,7 @@ theorem reduceAt_source_equivalent
     (domains : List TypeExpr) (pattern : Pattern) :
     ∀ {bound : List TypeExpr} {expected : TypeExpr}, HasType language free bound pattern expected →
       ReferenceStep.SourceCollections language pattern →
-      ReferenceStep.Equivalent relEnv language pattern (reduceAt laws domains language free bound pattern expected) := by
+      ReferenceStep.OnePass.Equivalent relEnv language pattern (reduceAt laws domains language free bound pattern expected) := by
   induction pattern using Pattern.inductionOn with
   | hbvar index => intro bound expected typed source; simp only [reduceAt]; exact .refl _
   | hfvar identifier => intro bound expected typed source; simp only [reduceAt]; exact .refl _
@@ -1366,7 +1368,7 @@ theorem reduceAt_source_equivalent
                 (bareCollectionElementType?_eq_some_iff _ _ _ _).mp shape
               have compared := reduceElements_equivalent_of
                 (fun element member typed source => recurse element member typed source) eligible items
-              have first : ReferenceStep.Equivalent relEnv language (.collection kind elements none)
+              have first : ReferenceStep.OnePass.Equivalent relEnv language (.collection kind elements none)
                   (.collection kind (reduceElements laws domains language free bound elements element) none) := by
                 simpa only [List.nil_append] using equivalent_children
                   (fun items => .collection kind items none)

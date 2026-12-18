@@ -38,7 +38,7 @@ open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (Prenex canonP canonR canonFa
   restrictionsBind_of_typed replicate_not_emptyUnit replicate_ne_restrict flatServers moleculeServers_of_flat
   toPattern_injective mem_unfoldings presentationDepth replicationPresentations)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexForms (reading domain canon presentations typed_of_domain
-  domain_of_typed canonical step_iff_raw names_context domain_iff_of_equivalent objectEquivalent_of_equationEquiv
+  domain_of_typed canonical step_iff_raw of_raw names_context domain_iff_of_equivalent objectEquivalent_of_equationEquiv
   presentation_process)
 
 /-! ## Processes and reductions -/
@@ -114,7 +114,7 @@ theorem reduces_of_store {source next : Pattern} (sourceIn : processes source)
   obtain ⟨shownIn, shownCanon⟩ := presentation_process sourceIn presented
   have contractedIn := process_of_raw shownIn raw
   have nextIn := domain_of_typed nextTyped nextObject
-  obtain ⟨witness, valid⟩ := step_iff_raw.mpr raw
+  obtain ⟨witness, valid⟩ := of_raw raw
   exact ⟨isState_of_process sourceIn, isState_of_process nextIn, _, contracted, witness,
     equivalent_of_canon_eq sourceIn shownIn shownCanon.symm, isState_of_process shownIn, valid,
     isState_of_process contractedIn,
@@ -128,7 +128,7 @@ theorem store_of_reduces {source target : Pattern} (sourceIn : processes source)
     ∃ next ∈ plan.successors (store source), ObjectEquivalent RelationEnv.empty piSumCalc reading next target := by
   obtain ⟨-, -, redex, contractum, witness, before, -, valid, -, after, -⟩ := step
   have redexIn := (domain_iff_of_equivalent before).mp sourceIn
-  have raw := step_iff_raw.mp ⟨witness, valid⟩
+  have raw := (step_iff_raw redexIn).mp ⟨witness, valid⟩
   obtain ⟨typed, object⟩ := typed_of_domain redexIn
   rw [store_eq sourceIn before] at flat ⊢
   obtain ⟨count, rdx, rest, reached⟩ := step_block raw names_context typed object

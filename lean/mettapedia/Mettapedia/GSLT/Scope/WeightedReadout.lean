@@ -93,4 +93,80 @@ theorem future_interference_not_factors_born : ¬ Factors born interferenceAfter
     ⟨1, -1, same_intensity_different_future_interference.1,
       same_intensity_different_future_interference.2⟩
 
+section Coupling
+
+variable {I : Type u} {R : Type v} [Semiring R]
+
+/-- Difference between charging a choice once and drawing independently
+at two uses. Indices name occurrences, not necessarily distinct values.
+The order of multiplication matters; addition is commutative. -/
+theorem reuse_iff (s : Finset I) (w : I → R) :
+    (∀ pay : I → I → R, (∑ i ∈ s, w i * pay i i) =
+      ∑ i ∈ s, ∑ j ∈ s, w i * w j * pay i j) ↔
+      (∀ i ∈ s, w i * w i = w i) ∧
+        ∀ i ∈ s, ∀ j ∈ s, i ≠ j → w i * w j = 0 := by
+  classical
+  constructor
+  · intro same
+    have single (i j : I) (hi : i ∈ s) (hj : j ∈ s) :
+        (if i = j then w i else 0) = w i * w j := by
+      have h := same (fun a b => if i = a then if j = b then 1 else 0 else 0)
+      simpa [mul_ite, hi, hj, Finset.sum_ite_of_true, eq_comm] using h
+    exact ⟨fun i hi => by simpa using (single i i hi hi).symm,
+      fun i hi j hj ne => by simpa [ne] using (single i j hi hj).symm⟩
+  · rintro ⟨diag, cross⟩ pay
+    apply Finset.sum_congr rfl
+    intro i hi
+    rw [Finset.sum_eq_single_of_mem i hi, diag i hi]
+    intro j hj ne
+    rw [cross i hi j hj ne.symm, zero_mul]
+
+/-- At unit mass the mixed entries alone decide the diagonal law. -/
+theorem diagonal_of_no_cross (s : Finset I) (w : I → R)
+    (normalized : ∑ i ∈ s, w i = 1)
+    (cross : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → w i * w j = 0) :
+    ∀ i ∈ s, w i * w i = w i := by
+  intro i hi
+  have eq := congrArg (w i * ·) normalized
+  rw [Finset.mul_sum, Finset.sum_eq_single_of_mem i hi, mul_one] at eq
+  · exact eq
+  · exact fun j hj ne => cross i hi j hj ne.symm
+
+/-- Over a nontrivial semiring without zero divisors, normalized
+independent draws pass every shared-draw test exactly for a point mass. -/
+theorem reuse_iff_point [Nontrivial R] [NoZeroDivisors R] (s : Finset I) (w : I → R)
+    (normalized : ∑ i ∈ s, w i = 1) :
+    (∀ pay : I → I → R, (∑ i ∈ s, w i * pay i i) =
+      ∑ i ∈ s, ∑ j ∈ s, w i * w j * pay i j) ↔
+      ∃ i ∈ s, w i = 1 ∧ ∀ j ∈ s, j ≠ i → w j = 0 := by
+  rw [reuse_iff]
+  constructor
+  · intro test
+    obtain ⟨i, hi, nz⟩ := Finset.exists_ne_zero_of_sum_ne_zero (normalized ▸
+      (one_ne_zero : (1 : R) ≠ 0) : ∑ x ∈ s, w x ≠ 0)
+    have rest (j) (hj : j ∈ s) (ne : j ≠ i) : w j = 0 :=
+      (mul_eq_zero.mp (test.2 i hi j hj ne.symm)).resolve_left nz
+    rw [Finset.sum_eq_single_of_mem i hi rest] at normalized
+    exact ⟨i, hi, normalized, rest⟩
+  · rintro ⟨i, _, _, rest⟩
+    have cross (a) (ha : a ∈ s) (b) (hb : b ∈ s) (ne : a ≠ b) : w a * w b = 0 := by
+      by_cases h : a = i
+      · rw [rest b hb (h ▸ ne.symm), mul_zero]
+      · rw [rest a ha h, zero_mul]
+    exact ⟨diagonal_of_no_cross s w normalized cross, cross⟩
+
+/-- Two bookkeeping coordinates can each see a different deterministic
+answer. Both weights are nonzero and the point-mass conclusion fails. -/
+theorem coordinate_reuse :
+    let w : Bool → ℕ × ℕ := fun b => if b then (1, 0) else (0, 1)
+    let s : Finset Bool := {false, true}
+    (∑ i ∈ s, w i) = 1 ∧ (∀ i, w i ≠ 0) ∧ (∀ i, w i ≠ 1) ∧
+      ∀ pay : Bool → Bool → ℕ × ℕ, (∑ i ∈ s, w i * pay i i) =
+        ∑ i ∈ s, ∑ j ∈ s, w i * w j * pay i j := by
+  intro w s
+  refine ⟨?_, ?_, ?_, (reuse_iff s w).mpr ?_⟩
+  all_goals decide +kernel +revert
+
+end Coupling
+
 end Mettapedia.GSLT.Scope.WeightedReadout

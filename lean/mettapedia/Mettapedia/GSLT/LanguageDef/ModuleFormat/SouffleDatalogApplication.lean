@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogMembership
+public import Mettapedia.OSLF.MeTTaIL.RootCalls
 
 /-! Ground inference uses the authored quantified child-step premise. Its
 premises are kept facts: repeated uses need no duplicate resource occurrence. -/
@@ -59,100 +60,6 @@ theorem application_match (identifier grounding conclusion : Pattern) (premises 
   rw [application_rule_left]
   simp [groundApplication, body, factStore, matchPattern, matchArgs, mergeBindings, applicationBindings]
 
-theorem membership_source_instantiated (sites identifier grounding conclusion : Pattern)
-    (premises known : List Pattern) (element : Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0) :
-    ReferenceStep.applyBindingsMoved? sites
-      (ReferenceStep.bindParameter (applicationBindings identifier grounding conclusion premises known)
-        "element" element) 0 membershipSource =
-      some (.apply "HasFact" [factStore known, element]) := by
-  rw [ReferenceStep.applyBindingsMoved?_of_keepsCaptures (ReferenceStep.keepsCaptures_of_captureDepth_zero rooted _),
-    Option.some.injEq]
-  simp [membershipSource, applyBindingsScoped_apply,
-    applyBindingsScoped_fvar_zero, applyBindings, ReferenceStep.bindParameter, applicationBindings, factStore]
-
-theorem membership_body_of_mem (environment : Engine.RelationEnv)
-    (sites identifier grounding conclusion : Pattern) (premises known : List Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
-    {element : Pattern} (member : element ∈ known) :
-    ∃ witness result, ReferenceStep.PremiseValid environment language sites
-      (ReferenceStep.bindParameter (applicationBindings identifier grounding conclusion premises known)
-        "element" element) membershipPremise witness result := by
-  obtain ⟨step, valid⟩ := membership_step_of_mem environment member
-  refine ⟨.premiseStep step (.apply "FactPresent" []) [] _, _,
-    ReferenceStep.PremiseValid.step (matched := []) rfl
-      (membership_source_instantiated sites identifier grounding conclusion premises known element rooted) valid ?_
-      rfl⟩
-  decide +kernel
-
-theorem all_membership_bodies (environment : Engine.RelationEnv)
-    (sites identifier grounding conclusion : Pattern) (premises known : List Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
-    (elements : List Pattern) (present : ∀ element ∈ elements, element ∈ known) :
-    ∃ witnesses, ReferenceStep.ForAllValid environment language sites
-      (applicationBindings identifier grounding conclusion premises known)
-      "element" membershipPremise elements witnesses := by
-  induction elements with
-  | nil => exact ⟨[], .nil⟩
-  | cons element elements ih =>
-    obtain ⟨first, result, valid⟩ := membership_body_of_mem environment sites identifier grounding conclusion
-      premises known rooted (present element List.mem_cons_self)
-    obtain ⟨rest, validRest⟩ := ih (fun other inside => present other (List.mem_cons_of_mem _ inside))
-    exact ⟨first :: rest, .cons valid validRest⟩
-
-theorem membership_body_only_mem (environment : Engine.RelationEnv)
-    (sites identifier grounding conclusion : Pattern) (premises known : List Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
-    {element : Pattern} {witness : ReferenceStep.Witness} {result : Bindings}
-    (valid : ReferenceStep.PremiseValid environment language sites
-      (ReferenceStep.bindParameter (applicationBindings identifier grounding conclusion premises known)
-        "element" element) membershipPremise witness result) : element ∈ known := by
-  cases valid with
-  | base base _ => cases base
-  | step endpoints moved stepped _ _ =>
-    simp only [membershipPremise, ReferenceStep.stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
-    rcases endpoints with ⟨rfl, rfl⟩
-    change ReferenceStep.applyBindingsMoved? sites _ 0 membershipSource = _ at moved
-    rw [membership_source_instantiated sites identifier grounding conclusion premises known element rooted,
-      Option.some.injEq] at moved
-    subst moved
-    exact membership_step_only_mem environment ⟨_, stepped⟩
-
-theorem all_membership_bodies_only_mem (environment : Engine.RelationEnv)
-    (sites identifier grounding conclusion : Pattern) (premises known : List Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
-    (elements : List Pattern) {witnesses : List ReferenceStep.Witness}
-    (valid : ReferenceStep.ForAllValid environment language sites
-      (applicationBindings identifier grounding conclusion premises known)
-      "element" membershipPremise elements witnesses) :
-    ∀ element ∈ elements, element ∈ known := by
-  induction elements generalizing witnesses with
-  | nil => simp
-  | cons element elements ih =>
-    cases valid with
-    | cons first rest =>
-      intro other inside
-      rcases List.mem_cons.mp inside with rfl | later
-      · exact membership_body_only_mem environment sites identifier grounding conclusion premises known rooted first
-      · exact ih rest other later
-
-theorem quantified_membership_only_mem (environment : Engine.RelationEnv)
-    (sites identifier grounding conclusion : Pattern) (premises known : List Pattern) (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
-    {witness : ReferenceStep.Witness} {result : Bindings}
-    (valid : ReferenceStep.PremiseValid environment language sites
-      (applicationBindings identifier grounding conclusion premises known)
-      (.forAll "B" "element" membershipPremise) witness result) :
-    ∀ premise ∈ premises, premise ∈ known := by
-  cases valid with
-  | base base _ => cases base
-  | step endpoints _ _ _ _ => cases endpoints
-  | forAll found bodies =>
-    simp [Bindings.lookup, applicationBindings] at found
-    rcases found with ⟨rfl, rfl⟩
-    exact all_membership_bodies_only_mem environment (ReferenceStep.bodySites sites "B" "element") identifier
-      grounding conclusion premises known (ReferenceStep.bodySites_root rooted "B" "element") _ bodies
-
-/-- The application rule captures every metavariable at the root. -/
-theorem application_sites_root :
-    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites applicationRule) = some depth → depth = 0 :=
-  ReferenceStep.captureSitesOf_root (by rw [application_rule_left]; decide +kernel)
-    (by rw [application_rule_premises]; decide +kernel)
-
 theorem application_rhs_instantiated (sites identifier grounding conclusion : Pattern)
     (premises known : List Pattern) :
     applyBindingsScoped sites (applicationBindings identifier grounding conclusion premises known)
@@ -161,133 +68,139 @@ theorem application_rhs_instantiated (sites identifier grounding conclusion : Pa
     (by rw [application_rule_right]; decide +kernel), application_rule_right]
   simp [groundResult, applicationBindings, body, factStore, applyBindings]
 
-theorem application_step_of_all (environment : Engine.RelationEnv)
+open ReferenceStep
+
+/-- The selected operation and its result stay unchanged when
+membership is replaced by a query in the local premise. -/
+theorem application_readback (env : Engine.RelationEnv) {l : LanguageDef}
+    {r : RewriteRule} {k : Nat} {guard : Premise}
+    (found : l.rewrites[k]? = some r)
+    (left : r.left = applicationRule.left)
+    (right : r.right = applicationRule.right)
+    (checked : leftByCapture r)
+    (raw : r.bindings = none)
+    (reads : keepsCaptures (Inputs.schematic.sites r) r.right)
+    (requirements : r.premises = [.forAll "B" "element" guard])
     (identifier grounding conclusion : Pattern) (premises known : List Pattern)
-    (present : ∀ premise ∈ premises, premise ∈ known) :
-    ReferenceStep.Step environment language (groundApplication identifier grounding conclusion premises known)
-      (groundResult identifier grounding conclusion premises known) := by
-  obtain ⟨bodies, validBodies⟩ := all_membership_bodies environment
-    (ReferenceStep.bodySites (ReferenceStep.captureSites applicationRule) "B" "element") identifier grounding
-    conclusion premises known (ReferenceStep.bodySites_root application_sites_root "B" "element") premises present
-  have allValid : ReferenceStep.PremiseValid environment language (ReferenceStep.captureSites applicationRule)
-      (applicationBindings identifier grounding conclusion premises known)
-      (.forAll "B" "element" membershipPremise) (.forAll bodies)
-      (applicationBindings identifier grounding conclusion premises known) :=
-    .forAll (by rfl) validBodies
-  have premisesValid : ReferenceStep.PremisesValid environment language (ReferenceStep.captureSites applicationRule)
-      (applicationBindings identifier grounding conclusion premises known) applicationRule.premises
-      [.forAll bodies] (applicationBindings identifier grounding conclusion premises known) := by
-    rw [application_rule_premises]
-    exact .cons allValid (.nil _)
-  have matched : applicationBindings identifier grounding conclusion premises known ∈
-      ReferenceStep.matchRule applicationRule (groundApplication identifier grounding conclusion premises known) := by
-    rw [matchRule_eq application_rule_at, application_match]
-    exact List.mem_singleton_self _
-  have valid := ReferenceStep.StepValid.rule application_rule_at
-    matched premisesValid (ReferenceStep.ruleReduct?_of_readsByCapture application_byCapture _)
-  rw [application_rhs_instantiated] at valid
-  exact ⟨_, valid⟩
+    (only : ∀ (i : Nat) q, l.rewrites[i]? = some q →
+      ∀ b ∈ Inputs.schematic.matchLeft q (groundApplication identifier grounding conclusion premises known), q = r)
+    (target : Pattern) :
+    Step env l (groundApplication identifier grounding conclusion premises known) target ↔
+      target = groundResult identifier grounding conclusion premises known ∧
+        ∀ x ∈ premises, ∃ d result, PremiseValid env l
+          (Inputs.schematic.localSites (Inputs.schematic.start r) "B" "element" guard)
+          (bindParameter (applicationBindings identifier grounding conclusion premises known) "element" x)
+          guard d result := by
+  let bs := applicationBindings identifier grounding conclusion premises known
+  have linear : r.left.freeFvarNames.Nodup := by rw [left];decide +kernel
+  have hit : Inputs.schematic.matchLeft r (groundApplication identifier grounding conclusion premises known) =
+      [bs] := by
+    rw [MatchedOccurrences.identical (.inr checked) (.inr linear),matchRule_eq_matchPattern checked,
+      left,application_match]
+  have result : ruleReduct? r bs .schematic = some (groundResult identifier grounding conclusion premises known) := by
+    rw [ruleReduct?,raw]
+    dsimp only [bs]
+    rw [applyBindingsMoved?_of_keepsCaptures reads,right,application_rhs_instantiated]
+  exact RootCalls.selected env found only hit requirements
+    (show bs.lookup "B" = some (.collection .vec premises none) by rfl) result target
 
-private theorem membership_rule_has_no_application_match
-    (identifier grounding conclusion : Pattern) (premises known : List Pattern) :
-    matchPattern membershipRule.left (groundApplication identifier grounding conclusion premises known) = [] := by
-  rw [membership_rule_left]
-  simp only [groundApplication, matchPattern]
-  rfl
+def memberFrame :=
+  Inputs.schematic.localSites (Inputs.schematic.start applicationRule) "B" "element" membershipPremise
 
-private theorem quantified_result_eq (environment : Engine.RelationEnv)
-    (sites identifier grounding conclusion : Pattern) (premises known : List Pattern)
-    {witness : ReferenceStep.Witness} {result : Bindings}
-    (valid : ReferenceStep.PremiseValid environment language sites
-      (applicationBindings identifier grounding conclusion premises known)
-      (.forAll "B" "element" membershipPremise) witness result) :
-    result = applicationBindings identifier grounding conclusion premises known := by
-  cases valid with
-  | base base _ => cases base
-  | step endpoints _ _ _ _ => cases endpoints
-  | forAll _ _ => rfl
+theorem member_request (identifier grounding conclusion : Pattern) (premises known : List Pattern)
+    (x : Pattern) :
+    applyBindingsMoved? memberFrame.sites
+      (bindParameter (applicationBindings identifier grounding conclusion premises known) "element" x)
+      0 membershipSource = some (.apply "HasFact" [factStore known,x]) := by
+  have seed : captureDepth "known" 0 memberFrame.sites = some 0 := by decide +kernel
+  have element : captureDepth "element" 0 memberFrame.sites = some 0 := by decide +kernel
+  simp [membershipSource,applyBindingsMoved?_apply,applyBindingsMovedList?_cons,
+    applyBindingsMovedList?_nil,applyBindingsMoved?,bindParameter,applicationBindings,
+    moveBVars,Substitution.liftBVars_zero,seed,element,factStore]
 
-theorem application_step_shape (environment : Engine.RelationEnv)
-    (identifier grounding conclusion : Pattern) (premises known : List Pattern) {target : Pattern}
-    (step : ReferenceStep.Step environment language
-      (groundApplication identifier grounding conclusion premises known) target) :
-    target = groundResult identifier grounding conclusion premises known ∧
-      ∀ premise ∈ premises, premise ∈ known := by
-  obtain ⟨witness, valid⟩ := step
-  cases valid with
-  | @rule _ _ index rule initial final witnesses found matched validPremises reduced =>
-    rw [matchRule_eq found] at matched
-    have bound : index < language.rewrites.length := by
-      by_contra outside
-      rw [List.getElem?_eq_none (by omega)] at found
-      cases found
-    have length := authored_kernel_nonempty
-    have possibilities : index = 0 ∨ index = 1 := by omega
-    rcases possibilities with rfl | rfl
-    · rw [membership_rule_at] at found
-      cases Option.some.inj found
-      simp only [membership_rule_has_no_application_match] at matched
-      cases matched
-    · rw [application_rule_at] at found
-      cases Option.some.inj found
-      simp only [application_match, List.mem_singleton] at matched
-      subst initial
-      rw [application_rule_premises] at validPremises
-      cases validPremises with
-      | cons quantified rest =>
-        have present := quantified_membership_only_mem environment (ReferenceStep.captureSites applicationRule)
-          identifier grounding conclusion premises known application_sites_root quantified
-        cases quantified_result_eq environment (ReferenceStep.captureSites applicationRule)
-          identifier grounding conclusion premises known quantified
-        cases rest
-        rw [ReferenceStep.ruleReduct?_of_readsByCapture application_byCapture,
-          application_rhs_instantiated] at reduced
-        exact ⟨(Option.some.inj reduced).symm, present⟩
-
-theorem application_step_only_all (environment : Engine.RelationEnv)
-    (identifier grounding conclusion : Pattern) (premises known : List Pattern) {target : Pattern}
-    (step : ReferenceStep.Step environment language
-      (groundApplication identifier grounding conclusion premises known) target) :
-    ∀ premise ∈ premises, premise ∈ known :=
-  (application_step_shape environment identifier grounding conclusion premises known step).2
+theorem member_call (environment : Engine.RelationEnv)
+    (identifier grounding conclusion : Pattern) (premises known : List Pattern) (x : Pattern) :
+    (∃ d result, PremiseValid environment language memberFrame
+      (bindParameter (applicationBindings identifier grounding conclusion premises known) "element" x)
+      membershipPremise d result) ↔ Member x known := by
+  let bs := bindParameter (applicationBindings identifier grounding conclusion premises known) "element" x
+  let yes := Pattern.apply "FactPresent" []
+  have ready : Inputs.missing bs membershipSource = [] := by rfl
+  have fresh : NewReplies.Unbound bs yes := by simp [NewReplies.Unbound,yes,Pattern.freeFvarNames,
+    Pattern.freeFvarNamesList]
+  have depth : Inputs.schematic.level memberFrame membershipPremise = 0 := by decide +kernel
+  have call := NewReplies.call (d := 0) memberFrame ready (by decide +kernel) (by decide +kernel) fresh
+  constructor
+  · rintro ⟨d,out,valid⟩
+    have question := (congruence_iff environment language memberFrame bs out membershipSource yes).mp
+      ⟨d,valid⟩
+    obtain ⟨u,v,b,ask,child,_⟩ := question
+    rw [show Inputs.schematic.level memberFrame (.congruence membershipSource yes) = 0 from depth] at ask
+    have sent := (call out).1.trans (member_request identifier grounding conclusion premises known x)
+    obtain rfl := Option.some.inj (ask.symm.trans sent)
+    exact (membership_step_shape environment child).1
+  · intro member
+    have selected : [] ∈ matchPattern yes yes := by decide +kernel
+    obtain ⟨send,reply,done⟩ := call bs
+    have used := membership_step_of_member environment member
+    obtain ⟨w,ok⟩ := (congruence_iff environment language memberFrame bs bs membershipSource yes).mpr
+      ⟨_,yes,[],by rw [show Inputs.schematic.level memberFrame (.congruence membershipSource yes) = 0
+         from depth,send];exact member_request _ _ _ _ _ _,used,
+       by rw [show Inputs.schematic.level memberFrame (.congruence membershipSource yes) = 0
+         from depth,reply];exact selected,done _ _ selected⟩
+    exact ⟨w,bs,ok⟩
 
 theorem application_step_exact (environment : Engine.RelationEnv)
     (identifier grounding conclusion : Pattern) (premises known : List Pattern) (target : Pattern) :
-    ReferenceStep.Step environment language (groundApplication identifier grounding conclusion premises known) target ↔
+    Step environment language (groundApplication identifier grounding conclusion premises known) target ↔
       target = groundResult identifier grounding conclusion premises known ∧
-        ∀ premise ∈ premises, premise ∈ known := by
-  constructor
-  · exact application_step_shape environment identifier grounding conclusion premises known
-  · rintro ⟨rfl, present⟩
-    exact application_step_of_all environment identifier grounding conclusion premises known present
+        ∀ premise ∈ premises, Member premise known := by
+  have select : ∀ (i : Nat) r, language.rewrites[i]? = some r →
+      ∀ bs ∈ Inputs.schematic.matchLeft r (groundApplication identifier grounding conclusion premises known),
+        r = applicationRule := by
+    intro i r atRule bs matched
+    have bound := (List.getElem?_eq_some_iff.mp atRule).1
+    rw [authored_kernel_nonempty] at bound
+    have options : i = 0 ∨ i = 1 := by omega
+    rcases options with rfl | rfl
+    · obtain ⟨_,bad⟩ := (matchAt atRule _).mp ⟨bs,matched⟩
+      obtain rfl := Option.some.inj (atRule.symm.trans membership_rule_at)
+      rw [membership_rule_left,groundApplication,Pattern.eraseBinderMetadata,matchPattern] at bad
+      contradiction
+    · exact Option.some.inj (atRule.symm.trans application_rule_at)
+  refine (application_readback environment application_rule_at rfl rfl (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) application_rule_premises identifier grounding conclusion
+    premises known select target).trans ?_
+  exact and_congr_right (fun _ => forall_congr' (fun x => imp_congr_right
+    (fun _ => member_call environment identifier grounding conclusion premises known x)))
 
 theorem application_step_iff (environment : Engine.RelationEnv)
     (identifier grounding conclusion : Pattern) (premises known : List Pattern) :
-    ReferenceStep.Step environment language (groundApplication identifier grounding conclusion premises known)
+    Step environment language (groundApplication identifier grounding conclusion premises known)
       (groundResult identifier grounding conclusion premises known) ↔
-        ∀ premise ∈ premises, premise ∈ known :=
-  ⟨application_step_only_all environment identifier grounding conclusion premises known,
-    application_step_of_all environment identifier grounding conclusion premises known⟩
+      ∀ premise ∈ premises, Member premise known :=
+  (application_step_exact ..).trans (and_iff_right rfl)
+
+theorem application_step_of_all (environment : Engine.RelationEnv)
+    (identifier grounding conclusion : Pattern) (premises known : List Pattern)
+    (present : ∀ premise ∈ premises, premise ∈ known) :
+    Step environment language (groundApplication identifier grounding conclusion premises known)
+      (groundResult identifier grounding conclusion premises known) :=
+  (application_step_iff ..).mpr (fun p h => Member.of_mem (present p h))
 
 theorem application_step_congr_known (environment : Engine.RelationEnv)
     (identifier grounding conclusion : Pattern) (premises first second : List Pattern)
     (sameFacts : ∀ fact, fact ∈ first ↔ fact ∈ second) :
-    ReferenceStep.Step environment language (groundApplication identifier grounding conclusion premises first)
+    Step environment language (groundApplication identifier grounding conclusion premises first)
         (groundResult identifier grounding conclusion premises first) ↔
-      ReferenceStep.Step environment language (groundApplication identifier grounding conclusion premises second)
+      Step environment language (groundApplication identifier grounding conclusion premises second)
         (groundResult identifier grounding conclusion premises second) := by
   rw [application_step_iff, application_step_iff]
-  exact forall_congr' fun premise => imp_congr_right (fun _ => sameFacts premise)
+  exact forall_congr' fun p => imp_congr_right (fun _ => exists_congr fun t =>
+    and_congr (sameFacts t) Iff.rfl)
 
-#print axioms application_match
-#print axioms application_sites_root
-#print axioms membership_source_instantiated
-#print axioms all_membership_bodies
-#print axioms application_rhs_instantiated
-#print axioms application_step_of_all
-#print axioms membership_body_only_mem
-#print axioms all_membership_bodies_only_mem
-#print axioms application_step_only_all
+#print axioms application_readback
+#print axioms member_call
 #print axioms application_step_iff
 #print axioms application_step_exact
 #print axioms application_step_congr_known

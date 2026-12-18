@@ -144,7 +144,11 @@ theorem mixed_entry_valid {m : Machine} (quiet : ∀ r ∈ m.language.rewrites, 
   let sig := rowPresentation l m.spec
   have valid := m.admitted.valid
   have empty := LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree m.admitted.equationFree
-  obtain ⟨c',em',table⟩ := rows_of_source valid empty quiet arity params base located
+  have scopes : SourceInventory.ResolvedSource l := ⟨regular, fun r mem => by
+    rcases (rules r mem).binding with ⟨bare, _, _⟩ | ⟨d, dec, ok, _, _⟩
+    · exact .implicit bare ((rules r mem).left.unapplied regular) ((rules r mem).right.unapplied regular)
+    · exact .declared dec ok⟩
+  obtain ⟨c',em',table⟩ := rows_of_source valid empty quiet arity params base located scopes
   obtain rfl := Except.ok.inj (em'.symm.trans em)
   rw [read] at table
   cases listed : (rows l m.spec false).mapM (readInstruction? l m.spec) with

@@ -5,6 +5,7 @@ public import Mettapedia.OSLF.Framework.ConstructorCategory
 public meta import Mettapedia.OSLF.Framework.ConstructorCategory
 public import Mettapedia.OSLF.Framework.TypeSynthesis
 public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public meta import Mettapedia.OSLF.MeTTaIL.BinderApplications
 
 /-!
 # Derived hosting inputs for LF and HOL

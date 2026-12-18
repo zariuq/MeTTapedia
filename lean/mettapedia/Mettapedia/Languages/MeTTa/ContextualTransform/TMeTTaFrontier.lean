@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaCollection
+public import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaTransitions
 public import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaPublication
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
 import Mathlib.Data.List.Nodup
@@ -163,7 +163,7 @@ theorem Input.models (input : Input) (branch : Work D)
 names in its current declaration family, after the saved assignments. -/
 def Wait.watches (waiting : Wait D) (key : Name keys) : Prop :=
   match waiting with
-  | .input _ name => observe name = observe (generator (fam keys) key)
+  | .input _ text => headVariable text = some key
   | .equations _ (.refuted _) => False
   | .equations _ (.residual saved) =>
     letI := saved.equality
@@ -345,7 +345,7 @@ theorem CallWait.wake_after_refuting (call : CallWait D) (input : Input) (fuel :
     intro job member
     obtain ⟨_, known⟩ := rejects job member
     simp [known, ContextualQueryAnswers.closed]
-  simp only [CallWait.wake, if_pos watched, candidates, hits, still, List.isEmpty_nil, if_true]
+  simp only [CallWait.wake, ite_eq_left watched, candidates, hits, still, List.isEmpty_nil, ite_true]
 
 theorem CallWait.wake_after_admitting (call : CallWait D) (input : Input) (fuel : Nat)
     (watched : call.watches input.name fuel)
@@ -357,7 +357,7 @@ theorem CallWait.wake_after_admitting (call : CallWait D) (input : Input) (fuel 
     obtain ⟨candidate, member, success⟩ := matched
     refine List.isEmpty_eq_false_iff_exists_mem.mpr ⟨offerInput candidate input fuel, ?_⟩
     exact List.mem_filter.mpr ⟨List.mem_map_of_mem member, success⟩
-  simp only [CallWait.wake, if_pos watched, candidates, gotOne, Bool.false_eq_true, if_false]
+  simp only [CallWait.wake, ite_eq_left watched, candidates, gotOne, Bool.false_eq_true, ite_false]
 
 noncomputable def wakeOwner (owner : Owner D) (input : Input) (fuel : Nat) : Owner D :=
   let candidates := owner.waiting.map (wakeOne input fuel)
@@ -448,7 +448,7 @@ theorem accepted_exact (next : Configuration T O) :
     have installed : ∃ result, edit.publish? = some result := by
       have verified := gate.mpr ready
       unfold reads writes at verified
-      simp only [publish?, Publication.publish?, if_pos verified]
+      simp only [publish?, Publication.publish?, ite_eq_left verified]
       exact ⟨_, rfl⟩
     obtain ⟨result, success⟩ := installed
     exact success.trans (congrArg some (commits success).2)
@@ -624,8 +624,24 @@ structure CanDeliver (mode : Mode) (s : State D) (id parent : Nat) (caller : Job
   current : (s.owner id).reads.ValidAt s.revisions
   frozen : closeResult mode s id ((s.owner id).valid s.world) = some bag
 
-/-- The owner table schedules the common evaluator. Scoped read and close
-admission can be derived from the source store or from the transform rules. -/
+/-- Local offers are interpreted independently of the source move relation.
+The owner table supplies the scheduler and the scope of each effect. -/
+def ordinaryMove (D : Discipline RuntimeSig [] ()) (mode : Mode)
+    (p : Program keys [] () D.Ty) (supply : Nat → Region)
+    (w : World keys [] ()) (b : Work D) (after : World keys [] ()) (out : Multiset (Work D)) : Prop :=
+  match mode with
+  | .source => Move D p supply w b after out
+  | .transform => Transitions.offers w D p supply b after out
+
+theorem ordinary_iff (mode : Mode) {p : Program keys [] () D.Ty} {supply : Nat → Region}
+    {w after : World keys [] ()} {b : Work D} {out : Multiset (Work D)} {root : Prop}
+    (allowed : permitsMove (D := D) root b.focus) :
+    ordinaryMove D mode p supply w b after out ↔ Move D p supply w b after out := by
+  cases mode with
+  | source => exact Iff.rfl
+  | transform => exact ⟨Transitions.to_move, Transitions.of_move allowed⟩
+
+/-- One step chooses a job or delivers an external event. -/
 inductive Step (D : Discipline RuntimeSig [] ()) (mode : Mode)
     (p : Program keys [] () D.Ty) (supply : Nat → Region) (fuel : Nat) : State D → State D → Prop where
   | ordinary (s : State D) (id : Nat) (b : Job D) (rest : Multiset (Job D))
@@ -633,7 +649,7 @@ inductive Step (D : Discipline RuntimeSig [] ()) (mode : Mode)
       (enabled : permitsMove (id = 0) b.branch.focus)
       (ordinary : ∀ value, ¬ countRequest (D := D) b.branch.focus value)
       (dispatch : callReady p s.world b fuel) (solved : settled fuel b)
-      {after out} (step : Move D p supply s.world b.branch after out) :
+      {after out} (step : ordinaryMove D mode p supply s.world b.branch after out) :
       Step D mode p supply fuel s (afterMove s id after (out.map (b.follow fuel) + rest))
   | run (s : State D) (id : Nat) (b : Job D) (rest : Multiset (Job D)) (text : Datum)
       (live : id ∈ s.live) (ready : (s.owner id).ready = b ::ₘ rest)
@@ -648,7 +664,7 @@ inductive Step (D : Discipline RuntimeSig [] ()) (mode : Mode)
       Step D mode p supply fuel s (enter s id b (p.reflect arg) rest)
   | parked (s : State D) (id : Nat) (b : Job D) (rest : Multiset (Job D)) (key : Datum)
       (live : id ∈ s.live) (ready : (s.owner id).ready = b ::ₘ rest)
-      (bareName : bare key = true) (waiting : Awaits b.branch key) (solved : settled fuel b) :
+      (unknown : (headVariable key).isSome = true) (waiting : Awaits b.branch key) (solved : settled fuel b) :
       Step D mode p supply fuel s (park s id (.input ⟨b.branch, some (b.attempt fuel)⟩ key) rest)
   | residual (s : State D) (id : Nat) (b : Job D) (rest : Multiset (Job D))
       (live : id ∈ s.live) (ready : (s.owner id).ready = b ::ₘ rest)
@@ -726,13 +742,14 @@ theorem Step.transfer {mode : Mode} (replacement : Mode) {s after : State D}
     (step : Step D mode p supply fuel s after) : Step D replacement p supply fuel s after := by
   cases step with
   | ordinary id b rest live ready enabled ordinary dispatch solved moved =>
-    exact .ordinary s id b rest live ready enabled ordinary dispatch solved moved
+    exact .ordinary s id b rest live ready enabled ordinary dispatch solved
+      ((ordinary_iff replacement enabled).mpr ((ordinary_iff mode enabled).mp moved))
   | run id b rest text live ready request solved active =>
     exact .run s id b rest text live ready request solved active
   | collect id b rest head arg live ready fresh collector request solved =>
     exact .collect s id b rest head arg live ready fresh collector request solved
-  | parked id b rest key live ready bareName waiting solved =>
-    exact .parked s id b rest key live ready bareName waiting solved
+  | parked id b rest key live ready unknown waiting solved =>
+    exact .parked s id b rest key live ready unknown waiting solved
   | residual id b rest live ready openStore =>
     exact .residual s id b rest live ready openStore
   | callPending id b rest text live ready request enabled ordinary pending solved =>

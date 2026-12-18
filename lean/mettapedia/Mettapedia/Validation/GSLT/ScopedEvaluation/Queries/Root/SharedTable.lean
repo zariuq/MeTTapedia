@@ -29,7 +29,7 @@ open Control.AuthoredEvaluation (AnswerDemand)
 open Hosting.Premises CallTableReplay
 open EvaluationLocalWords (Program root_occurrences)
 open EvaluationLocalWords.Beta (Names contractum)
-open PrivateCalls.Source.RootCalls (Answer Code RootProgram source_occurrence_iff_walk)
+open PrivateCalls.Source.RootCalls (Answer Code RootProgram scan_iff_walk)
 open PrivateCalls.Queries.Root (WireAnswer)
 open PrivateCalls.Queries.Root.ActivationReadback (Model ScanState Charge)
 open Mettapedia.OSLF.NativeTypes.Generation.Occurrences (subterm_self)
@@ -62,7 +62,7 @@ def meaning (p : Program) : Except String (Meaning p) :=
     return ⟨PrivateCalls.Queries.Root.ActivationReadback.ordinary p.presentation,
       (by funext reply; simp only [PrivateCalls.Queries.Root.ActivationReadback.ordinary,rootReplyKey,admitted]),
       fun subject (proof,value) =>
-        (source_occurrence_iff_walk source subject value proof .empty).trans (root_occurrences p .empty ..).symm,
+        (scan_iff_walk source subject value proof .empty).trans (root_occurrences p .empty ..).symm,
       fun charge => by
         simpa [activationWorkCap,admitted] using
           PrivateCalls.Queries.Root.WorkBound.charge_bounded source (asked := charge.input) charge (subterm_self _)⟩

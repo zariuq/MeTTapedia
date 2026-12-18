@@ -55,6 +55,7 @@ public import Mettapedia.Languages.MeTTa.PeTTa.GroundedOracle
 public import Mettapedia.Languages.MeTTa.PeTTa.PrologBridge
 public import Mettapedia.Languages.MeTTa.PeTTa.TranslateExpr
 public import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
+public import Mettapedia.Languages.MeTTa.PeTTa.CallTimeChoice
 public import Mettapedia.Languages.MeTTa.PeTTa.BindingForms
 public import Mettapedia.Languages.MeTTa.PeTTa.ExplicitEvaluation
 public import Mettapedia.Languages.MeTTa.PeTTa.CallArityDispatch

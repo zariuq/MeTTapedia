@@ -265,7 +265,7 @@ inductive DisciplinedEquation (discipline : EquationDiscipline) : Pattern → Pa
   | forward {equation : Equation} {source : Pattern} {initial final : Bindings} {witnesses : List Witness} :
       equation ∈ language.equations → readsOriented equation .forward = true →
       initial ∈ matchPattern equation.left source →
-      PremisesValid relEnv language (captureSitesOf equation.left equation.premises) initial equation.premises
+      Fixed.PremisesValid relEnv language (captureSitesOf equation.left equation.premises) initial equation.premises
         witnesses final →
       BindingsAdmitted language discipline equation.typeContext final →
       DisciplinedEquation discipline source
@@ -273,7 +273,7 @@ inductive DisciplinedEquation (discipline : EquationDiscipline) : Pattern → Pa
   | reverse {equation : Equation} {source : Pattern} {initial final : Bindings} {witnesses : List Witness} :
       equation ∈ language.equations → readsOriented equation .reverse = true →
       initial ∈ matchPattern equation.right source →
-      PremisesValid relEnv language (captureSitesOf equation.right equation.premises) initial equation.premises
+      Fixed.PremisesValid relEnv language (captureSitesOf equation.right equation.premises) initial equation.premises
         witnesses final →
       BindingsAdmitted language discipline equation.typeContext final →
       DisciplinedEquation discipline source
@@ -310,7 +310,7 @@ def DisciplinedEquivalent (discipline : EquationDiscipline) : Pattern → Patter
 /-- **The reference relation modulo the equations under a discipline.** -/
 def DisciplinedStepModulo (discipline : EquationDiscipline) (source target : Pattern) : Prop :=
   ∃ redex contractum, DisciplinedEquivalent relEnv language discipline source redex ∧
-    Step relEnv language redex contractum ∧ DisciplinedEquivalent relEnv language discipline contractum target
+    Fixed.Step relEnv language redex contractum ∧ DisciplinedEquivalent relEnv language discipline contractum target
 
 variable {relEnv language}
 
@@ -376,14 +376,14 @@ theorem disciplinedStep_raw_iff {source target : Pattern} :
       exact .inContext context (generator.imp disciplinedEquation_raw_iff.mpr id)
 
 theorem disciplinedEquivalent_raw_iff {source target : Pattern} :
-    DisciplinedEquivalent relEnv language .raw source target ↔ Equivalent relEnv language source target :=
+    DisciplinedEquivalent relEnv language .raw source target ↔ OnePass.Equivalent relEnv language source target :=
   ⟨fun equivalent => Relation.EqvGen.mono (fun _ _ step => disciplinedStep_raw_iff.mp step) _ _ equivalent,
     fun equivalent => Relation.EqvGen.mono (fun _ _ step => disciplinedStep_raw_iff.mpr step) _ _ equivalent⟩
 
 /-- **Every disciplined equivalence is contained in the syntax theory.** -/
 theorem DisciplinedEquivalent.toEquivalent {discipline : EquationDiscipline} {source target : Pattern}
     (equivalent : DisciplinedEquivalent relEnv language discipline source target) :
-    Equivalent relEnv language source target :=
+    OnePass.Equivalent relEnv language source target :=
   disciplinedEquivalent_raw_iff.mp (equivalent.mono (by cases discipline <;> decide))
 
 /-- **In an equation-free language every discipline is equality.** -/
@@ -839,7 +839,7 @@ theorem equivalent_of_sortedEquationEquiv (profile : ReferenceProfile language)
     (aligned : OrientationsAligned language) (read : DeclaredEquationsRead language)
     {left right : Pattern}
     (equivalent : SortedEquationEquiv (ContextualStep.engineBasePremises relEnv) language left right) :
-    Equivalent relEnv language left right := by
+    OnePass.Equivalent relEnv language left right := by
   induction equivalent with
   | rel _ _ step =>
       obtain ⟨_, step⟩ := step

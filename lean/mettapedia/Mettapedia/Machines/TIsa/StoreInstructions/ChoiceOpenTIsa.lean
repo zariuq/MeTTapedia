@@ -13,7 +13,7 @@ set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutMemory.TIsa
 
 open SourceSyntax (Stmt Instr Region)
-open WordExecution (QwordAccess)
+open WordExecution (Access)
 open ChoiceSegment (Segment push)
 open WordFrameTransfer (address)
 open PackedOccurrences (Codes)
@@ -36,12 +36,12 @@ structure OpenReady (site : OpenSite layout seg) (code : Word) (before : WordSta
   arenaWritable : (before.regions arenaRegion).mode = .readWrite
   handlesWritable : (before.regions handleRegion).mode = .readWrite
   headerWritable : (before.regions headerRegion).mode = .readWrite
-  arenaAccess : QwordAccess (before.regions arenaRegion) (before.registers 3)
-    (BitVec.ofNat 32 (WordRegion.offset site.payload)) (address layout.arena site.payload)
-  handleAccess : QwordAccess (before.regions handleRegion) (before.registers 2)
-    (BitVec.ofNat 32 (WordRegion.offset site.handle)) (address layout.handles site.handle)
-  endAccess : QwordAccess (before.regions headerRegion) (before.registers 6) 8 (address layout.header 1)
-  depthAccess : QwordAccess (before.regions headerRegion) (before.registers 6) 0 (address layout.header 0)
+  arenaAccess : Access (before.regions arenaRegion) (before.registers 3)
+    (BitVec.ofNat 32 (WordRegion.offset site.payload)) 8 (address layout.arena site.payload)
+  handleAccess : Access (before.regions handleRegion) (before.registers 2)
+    (BitVec.ofNat 32 (WordRegion.offset site.handle)) 8 (address layout.handles site.handle)
+  endAccess : Access (before.regions headerRegion) (before.registers 6) 8 8 (address layout.header 1)
+  depthAccess : Access (before.regions headerRegion) (before.registers 6) 0 8 (address layout.header 0)
   payload : before.registers 10 = code
   handle : before.registers 9 = word seg.records.length
   nextEnd : before.registers 8 = word (seg.records.length + 1)
@@ -56,7 +56,7 @@ def installed (site : OpenSite layout seg) (code : Word) (before : WordState) : 
 private theorem open_store {before : WordState} {region : Region} {base source : SourceSyntax.Reg}
     {disp : BitVec 32} {target : Nat} {value : Word}
     (live : (before.regions region).mode = .readWrite)
-    (access : QwordAccess (before.regions region) (before.registers base) disp target)
+    (access : Access (before.regions region) (before.registers base) disp 8 target)
     (register : before.registers source = value) :
     WordExecution.execute before (.instruction (.store .word64 region base disp source)) =
       .continuing (before.store target value) := by
@@ -66,7 +66,7 @@ private theorem open_store {before : WordState} {region : Region} {base source :
 private theorem then_executes {before after : WordState} {head : Stmt} (tail : Stmt)
     (step : WordExecution.execute before head = .continuing after) :
     WordExecution.execute before (.seq head tail) = WordExecution.execute after tail := by
-  simp only [WordExecution.execute, step, WordExecution.Flow.thenContinue]
+  simp only [WordExecution.execute, step, Structured.Flow.thenContinue]
 
 theorem open_executes {site : OpenSite layout seg} {code : Word} {before : WordState}
     (ready : OpenReady site code before) :
@@ -97,27 +97,33 @@ theorem open_exact {codec : Codes Frame} (site : OpenSite layout seg) (valid : s
       (push seg frame).Valid ∧ ChoiceSegment.view (push seg frame) = frame :: ChoiceSegment.view seg := by
   refine ⟨open_executes ready, memory.after_open site frame code encoded ?_ ?_ ?_ ?_ ?_ ?_,
     ChoiceSegment.push_valid valid frame, ChoiceSegment.push_view valid frame⟩
-  · simp only [read, installed, WordExecution.State.store, Function.update_self]
-  · simp only [read, installed, WordExecution.State.store, Function.update_self,
-      Function.update_of_ne (distinct_words layout.header (by decide : (1 : Fin 2) ≠ 0))]
-  · simp only [read, installed, WordExecution.State.store, Function.update_self,
-      Function.update_of_ne (layout.separateHandles.words 0 _).symm,
-      Function.update_of_ne (layout.separateHandles.words 1 _).symm]
-  · simp only [read, installed, WordExecution.State.store, Function.update_self,
-      Function.update_of_ne (layout.separateArena.words 0 _).symm,
-      Function.update_of_ne (layout.separateArena.words 1 _).symm,
-      Function.update_of_ne (site.separated.words _ _).symm]
+  · simp only [read, installed]
+    exact WordExecution.State.word_store_same _ _ _
+  · simp only [read, installed]
+    rw [WordExecution.State.word_store_apart _ _ _ _
+      (apart_words layout.header (by decide : (1 : Fin 2) ≠ 0)), WordExecution.State.word_store_same]
+  · simp only [read, installed]
+    rw [WordExecution.State.word_store_apart _ _ _ _ (layout.separateHandles.apart 0 _),
+      WordExecution.State.word_store_apart _ _ _ _ (layout.separateHandles.apart 1 _),
+      WordExecution.State.word_store_same]
+  · simp only [read, installed]
+    rw [WordExecution.State.word_store_apart _ _ _ _ (layout.separateArena.apart 0 _),
+      WordExecution.State.word_store_apart _ _ _ _ (layout.separateArena.apart 1 _),
+      WordExecution.State.word_store_apart _ _ _ _ (site.separated.apart _ _),
+      WordExecution.State.word_store_same]
   · intro i value earlier old
-    simpa only [read, installed, WordExecution.State.store,
-      Function.update_of_ne (layout.separateHandles.words 0 i).symm,
-      Function.update_of_ne (layout.separateHandles.words 1 i).symm,
-      Function.update_of_ne (distinct_words layout.handles earlier),
-      Function.update_of_ne (site.separated.words i _)] using old
+    simp only [read, installed]
+    rw [WordExecution.State.word_store_apart _ _ _ _ (layout.separateHandles.apart 0 i),
+      WordExecution.State.word_store_apart _ _ _ _ (layout.separateHandles.apart 1 i),
+      WordExecution.State.word_store_apart _ _ _ _ (apart_words layout.handles earlier),
+      WordExecution.State.word_store_apart _ _ _ _ (site.separated.apart i _).symm]
+    exact old
   · intro i value earlier old
-    simpa only [read, installed, WordExecution.State.store,
-      Function.update_of_ne (layout.separateArena.words 0 i).symm,
-      Function.update_of_ne (layout.separateArena.words 1 i).symm,
-      Function.update_of_ne (distinct_words layout.arena earlier),
-      Function.update_of_ne (site.separated.words _ i).symm] using old
+    simp only [read, installed]
+    rw [WordExecution.State.word_store_apart _ _ _ _ (layout.separateArena.apart 0 i),
+      WordExecution.State.word_store_apart _ _ _ _ (layout.separateArena.apart 1 i),
+      WordExecution.State.word_store_apart _ _ _ _ (site.separated.apart _ i),
+      WordExecution.State.word_store_apart _ _ _ _ (apart_words layout.arena earlier)]
+    exact old
 
 end Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutMemory.TIsa

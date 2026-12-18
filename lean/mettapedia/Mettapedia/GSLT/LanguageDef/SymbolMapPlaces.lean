@@ -50,7 +50,8 @@ end
 theorem readsRaw_mapEquation (symbols : LanguageDefSymbolMap) (equation : Equation) :
     readsRaw (mapEquation symbols equation) = readsRaw equation := by
   cases bindings : equation.bindings <;>
-    simp [readsRaw, mapEquation, bindings, binderFree_mapPattern]
+    simp [readsRaw, EquationSemantics.nullary, mapEquation, bindings, binderFree_mapPattern,
+      mapRuleBindingSpec, mapMetavariableOccurrence, List.all_map, Function.comp_def]
 
 
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (readsOriented keepsCaptures captureSitesOf premiseSites stepDepth

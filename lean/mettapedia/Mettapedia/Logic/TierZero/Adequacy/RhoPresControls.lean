@@ -86,7 +86,7 @@ theorem comm_steps_in_reference :
   obtain ⟨hs, g, hh, hg, d⟩ := verdict_sound acc
   have hs_eq : hs = [givenTm (procT coreComm), givenTm (nameT at0), givenTm nilT,
       givenTm (absT (procT (.drop (.bound 0))))] := by
-    have : (stepClaim "core-comm" coreComm .zero coreCommStep).cbHyps =
+    have : (stepClaim "core-comm" coreComm .zero coreCommStep).citedHypotheses =
         some [givenTm (procT coreComm), givenTm (nameT at0), givenTm nilT,
           givenTm (absT (procT (.drop (.bound 0))))] := by
       decide +kernel

@@ -47,6 +47,17 @@ theorem Layout.distinct (layout : Layout slots) (src dst : Fin slots) :
   · omega
   · omega
 
+/-- A source word and a destination word share no byte. -/
+theorem Layout.wordsApart (layout : Layout slots) (src dst : Fin slots) :
+    address layout.source src + 8 ≤ address layout.target dst ∨
+      address layout.target dst + 8 ≤ address layout.source src := by
+  have left := src.isLt
+  have right := dst.isLt
+  unfold address WordRegion.offset
+  rcases layout.apart with earlier | later
+  · omega
+  · omega
+
 theorem Layout.separated (layout : Layout slots) (src dst : Fin slots) :
     Disjoint (footprint (layout.source.cell src).address) (footprint (layout.target.cell dst).address) := by
   rcases layout.apart with earlier | later
@@ -169,10 +180,13 @@ open SourceSyntax (Stmt Reg Region)
 open WordExecution (Usable instruction)
 abbrev WordState := WordExecution.State
 
+/-! The source pointer is in `v9`, the destination pointer in `v11` and the copied word in
+`v10`. `v0` is the frame and holds no pointer. -/
+
 def sourceRegion : Region := 2
 def targetRegion : Region := 0
 def sourceReg : Reg := 9
-def targetReg : Reg := 0
+def targetReg : Reg := 11
 def scratch : Reg := 10
 
 def slotCode (slot : Fin slots) : Stmt :=
@@ -193,7 +207,7 @@ structure Ready (layout : Layout slots) (words : Words slots) (s : WordState) : 
   targetBase : (s.regions targetRegion).base = layout.target.pointer
   source : s.registers sourceReg = layout.source.pointer
   target : s.registers targetReg = layout.target.pointer
-  resident : ∀ slot, s.memory (address layout.source slot) = some (words slot)
+  resident : ∀ slot, s.word (address layout.source slot) = some (words slot)
 
 structure Reached (layout : Layout slots) (words : Words slots) (written : List (Fin slots))
     (before after : WordState) : Prop where
@@ -202,18 +216,17 @@ structure Reached (layout : Layout slots) (words : Words slots) (written : List 
   frame : after.frame = before.frame
   budget : after.budget = before.budget
   spent : after.spent = before.spent
-  outside : ∀ a, (∀ i ∈ written, a ≠ address layout.target i) → after.memory a = before.memory a
-  outputs : ∀ i ∈ written, after.memory (address layout.target i) = some (words i)
+  outside : ∀ a, (∀ i ∈ written, a + 8 ≤ address layout.target i ∨ address layout.target i + 8 ≤ a) →
+    after.word a = before.word a
+  outputs : ∀ i ∈ written, after.word (address layout.target i) = some (words i)
 
 def copied (layout : Layout slots) (words : Words slots) (s : WordState) (i : Fin slots) : WordState :=
   (s.write scratch (words i)).store (address layout.target i) (words i)
 
-private theorem not_at_other_slot (bank : WordRegion.Region slots) (i j : Fin slots) (neq : i ≠ j) :
-    address bank i ≠ address bank j := by
-  intro equal
-  apply neq
-  apply Fin.ext
-  unfold address WordRegion.offset at equal
+private theorem apart_at_other_slot (bank : WordRegion.Region slots) (i j : Fin slots) (neq : i ≠ j) :
+    address bank i + 8 ≤ address bank j ∨ address bank j + 8 ≤ address bank i := by
+  have different : i.val ≠ j.val := fun same => neq (Fin.ext same)
+  unfold address WordRegion.offset
   omega
 
 theorem slot_run {layout : Layout slots} {words : Words slots} {state : WordState}
@@ -225,9 +238,8 @@ theorem slot_run {layout : Layout slots} {words : Words slots} {state : WordStat
     have inFrame := i.isLt
     unfold WordRegion.offset
     omega
-  have aligned : WordRegion.offset i % 8 = 0 := by simp [WordRegion.offset]
   have loadedOk : instruction state (.load .u64 .word64 sourceRegion scratch sourceReg disp) = .ok loaded := by
-    apply WordExecution.load_base state sourceRegion (8 * slots) _ ready.sourceRoom span aligned
+    apply WordExecution.load_base state sourceRegion (8 * slots) _ ready.sourceRoom span
       scratch sourceReg disp (offset_fits layout.source i) (ready.source.trans ready.sourceBase.symm)
     rw [ready.sourceBase]
     exact ready.resident i
@@ -236,24 +248,25 @@ theorem slot_run {layout : Layout slots} {words : Words slots} {state : WordStat
   have wrote : instruction loaded (.store .word64 targetRegion targetReg disp scratch) =
       .ok (copied layout words state i) := by
     have ran := WordExecution.store_base loaded targetRegion (8 * slots) _ ready.targetRoom
-      span aligned targetReg scratch disp (offset_fits layout.target i) targetRead
+      span targetReg scratch disp (offset_fits layout.target i) targetRead
     have baseRead : (loaded.regions targetRegion).base = layout.target.pointer := ready.targetBase
     have word : loaded.registers scratch = words i := by simp [loaded, WordExecution.State.write]
     simpa only [baseRead, word, copied, address] using ran
   change WordExecution.execute state
     (.seq (.instruction (.load .u64 .word64 sourceRegion scratch sourceReg disp))
       (.instruction (.store .word64 targetRegion targetReg disp scratch))) = _
-  simp only [WordExecution.execute, loadedOk, WordExecution.Flow.thenContinue, wrote]
+  simp only [WordExecution.execute, loadedOk, Structured.Flow.thenContinue, wrote]
 
 theorem after_slot {layout : Layout slots} {words : Words slots} {state : WordState}
     (ready : Ready layout words state) (i : Fin slots) :
     Ready layout words (copied layout words state i) := by
   refine ⟨ready.sourceRoom, ready.targetRoom, ready.sourceBase, ready.targetBase, ?_, ?_, ?_⟩
-  · simpa [copied, WordExecution.State.store, WordExecution.State.write, sourceReg, scratch] using ready.source
-  · simpa [copied, WordExecution.State.store, WordExecution.State.write, targetReg, scratch] using ready.target
+  · simpa [copied, WordExecution.State.store, WordExecution.State.storeBytes, WordExecution.State.write,
+      sourceReg, scratch] using ready.source
+  · simpa [copied, WordExecution.State.store, WordExecution.State.storeBytes, WordExecution.State.write,
+      targetReg, scratch] using ready.target
   · intro j
-    simp only [copied, WordExecution.State.store, WordExecution.State.write,
-      Function.update_of_ne (layout.distinct j i)]
+    rw [copied, WordExecution.State.word_store_apart _ _ _ _ (layout.wordsApart j i)]
     exact ready.resident j
 
 theorem run_fields {layout : Layout slots} {words : Words slots} {before : WordState}
@@ -268,23 +281,24 @@ theorem run_fields {layout : Layout slots} {words : Words slots} {before : WordS
     obtain ⟨after, ran, reusable, writes⟩ := ih (after_slot ready first)
     have firstRan : WordExecution.execute before (slotCode first) = .continuing middle := slot_run ready first
     refine ⟨after, ?_, reusable, ?_⟩
-    · simp only [code, WordExecution.execute, firstRan, WordExecution.Flow.thenContinue]
+    · simp only [code, WordExecution.execute, firstRan, Structured.Flow.thenContinue]
       exact ran
     refine ⟨?_, writes.regions, writes.frame, writes.budget, writes.spent, ?_, ?_⟩
     · intro r independent
       exact (writes.registers r independent).trans
-        (by simp [copied, WordExecution.State.store, WordExecution.State.write, independent])
+        (by simp [copied, WordExecution.State.store, WordExecution.State.storeBytes, WordExecution.State.write,
+          independent])
     · intro a outside
-      rw [writes.outside a (fun i member => outside i (List.mem_cons_of_mem _ member))]
-      simp only [copied, WordExecution.State.store, WordExecution.State.write,
-        Function.update_of_ne (outside first List.mem_cons_self)]
+      rw [writes.outside a (fun i member => outside i (List.mem_cons_of_mem _ member)), copied,
+        WordExecution.State.word_store_apart _ _ _ _ (outside first List.mem_cons_self)]
+      rfl
     · intro i wrote
       rcases List.mem_cons.mp wrote with rfl | later
       · by_cases again : i ∈ rest
         · exact writes.outputs i again
         · rw [writes.outside (address layout.target i) (fun j used =>
-            not_at_other_slot _ _ _ (fun eq => again (eq.symm ▸ used)))]
-          simp [copied, WordExecution.State.store]
+            apart_at_other_slot _ _ _ (fun eq => again (eq.symm ▸ used))), copied,
+            WordExecution.State.word_store_same]
       · exact writes.outputs i later
 
 theorem executes {layout : Layout slots} {words : Words slots} {before : WordState}

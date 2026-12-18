@@ -156,13 +156,13 @@ theorem drop_core :
       .ok ([("z", nameSort)], some [("z", [nameSort])]) := by
   decide_cbv
 
-/-- **Instance: the core reads the elaborated `Drop` as it stands**, at the grammar it reads, its binder names erased
+/-- **Instance: the core reads the elaborated `Drop` as it stands**, with its binder display names
 (`ElaboratedRows.coreRow_elaborate`). -/
 theorem drop_core_reading :
     (Mettapedia.OSLF.MeTTaIL.CoreReduction.coreRow (canonicalGrammar boundNames)
-        ⟨drop.name, drop.typeContext, drop.premises, drop.left, drop.right⟩).left = drop.left.eraseBinderMetadata ∧
+        ⟨drop.name, drop.typeContext, drop.premises, drop.left, drop.right, .rewrite⟩).left = drop.left ∧
       (Mettapedia.OSLF.MeTTaIL.CoreReduction.coreRow (canonicalGrammar boundNames)
-        ⟨drop.name, drop.typeContext, drop.premises, drop.left, drop.right⟩).right = drop.right.eraseBinderMetadata :=
+        ⟨drop.name, drop.typeContext, drop.premises, drop.left, drop.right, .rewrite⟩).right = drop.right :=
   ElaboratedRows.coreRow_elaborate boundNames_elaborated (List.getElem_mem _)
 
 /-- A restriction outputting on its own name. -/
@@ -265,13 +265,13 @@ theorem beta_core :
       .ok ([("fn", termSort), ("arg", termSort)], some [("fn", [termSort]), ("arg", [])]) := by
   decide_cbv
 
-/-- **Instance: the core reads the elaborated `Beta` as it stands**, at the grammar it reads, its binder names erased
+/-- **Instance: the core reads the elaborated `Beta` as it stands**, with its binder display names
 (`ElaboratedRows.coreRow_elaborate`): no application of an abstraction is left for it to normalize. -/
 theorem beta_core_reading :
     (Mettapedia.OSLF.MeTTaIL.CoreReduction.coreRow (canonicalGrammar etaSlots)
-        ⟨beta.name, beta.typeContext, beta.premises, beta.left, beta.right⟩).left = beta.left.eraseBinderMetadata ∧
+        ⟨beta.name, beta.typeContext, beta.premises, beta.left, beta.right, .rewrite⟩).left = beta.left ∧
       (Mettapedia.OSLF.MeTTaIL.CoreReduction.coreRow (canonicalGrammar etaSlots)
-        ⟨beta.name, beta.typeContext, beta.premises, beta.left, beta.right⟩).right = beta.right.eraseBinderMetadata :=
+        ⟨beta.name, beta.typeContext, beta.premises, beta.left, beta.right, .rewrite⟩).right = beta.right :=
   ElaboratedRows.coreRow_elaborate etaSlots_elaborated (List.getElem_mem _)
 
 /-- `(App (Lam ^.(App #0 #0)) Unit)`. -/

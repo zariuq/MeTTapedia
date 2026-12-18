@@ -126,7 +126,7 @@ private theorem trivial_order {V : TermView} [DecidableEq V.Con] {d : Declaratio
 /-- The existing authored strategy congruence specializes to root firing
 when the complete order declaration has no strict positions. -/
 theorem source_step_iff {m : Machine} (rootOnly : onlyRoots m.spec = true) (env : RelationEnv) {s t : Pattern} :
-    SourceStep env m.language m.spec s t ↔ m.spec.declaration.isValue s = false ∧ Step env m.language s t := by
+    SourceStep env m.language m.spec s t ↔ m.spec.declaration.isValue s = false ∧ Fixed.Step env m.language s t := by
   unfold SourceStep
   rw [trivial_order (d := m.spec.declaration) (empty := order_nil rootOnly)]
   exact and_congr_right' (Mettapedia.GSLT.LanguageClasses.stepModulo_iff_step m.admitted.equationFree)

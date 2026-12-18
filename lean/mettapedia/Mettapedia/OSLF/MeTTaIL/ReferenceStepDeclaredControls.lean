@@ -10,9 +10,10 @@ public meta import Mettapedia.OSLF.MeTTaIL.Upstream.Ambient
 
 An equation with binders that declares the bound names its metavariables may use is read through that declaration.
 
-- **Exchanging restrictions swaps**: upstream's ambient `NewComm` has the same pattern on both sides, so the ordinary
-  matcher reads it as `P = P` (`newComm_raw_is_identity`). Read through its declaration, stated as upstream's
-  declaration reduces, it relates `(νx)(νy) x[y[0]]` to `(νx)(νy) y[x[0]]` (`newComm_swaps`).
+- **Exchanging restrictions** keeps the displayed names on both sides.
+  Their comparison has the same bare pattern on both sides.
+  Reading the declared arguments exchanges the two indices, both on
+  the written equation and on its comparison.
 - **Scope extrusion** is an equation step under a binder, in both directions (`extrusion_step`,
   `extrusion_step_back`).
 - **Negative**: a component that uses the restricted name is not moved out of its scope (`dependent_not_extruded`), and
@@ -38,7 +39,7 @@ def zero : Pattern := .apply "PZero" []
 def new (body : Pattern) : Pattern := .apply "PNew" [.lambda none body]
 def amb (name body : Pattern) : Pattern := .apply "PAmb" [name, body]
 
-/-- Upstream's ambient `NewComm`, as its declaration reduces: the body's arguments follow the binder names. -/
+/-- The comparison view has two occurrences of the same body with different argument lists. -/
 def newComm : Equation where
   name := "NewComm"
   typeContext := [("P", .base "Proc")]
@@ -51,9 +52,19 @@ def newComm : Equation where
         [{ name := "P", site := .left, path := [0, 0, 0, 0], arguments := [.bvar 0, .bvar 1] },
          { name := "P", site := .right, path := [0, 0, 0, 0], arguments := [.bvar 1, .bvar 0] }] }
 
--- The literal is upstream's reduced declaration.
-#guard (Upstream.Ambient.reduced.equations[0]?).map (fun row => (row.left, row.right, row.bindings)) ==
-  some (newComm.left, newComm.right, newComm.bindings)
+def restriction (label : String) (body : Pattern) : Pattern :=
+  .apply "PNew" [.lambda (some label) body]
+
+def displayed : Equation :=
+  {newComm with
+    left := restriction "x" (restriction "y" (.fvar "P"))
+    right := restriction "y" (restriction "x" (.fvar "P"))}
+
+theorem authored : Upstream.Ambient.reduced.equations[0]? = some displayed := by decide +kernel
+
+theorem compared : CoreReduction.compareEquation displayed = newComm := by rfl
+
+theorem displays_differ : displayed.left ≠ displayed.right := by decide +kernel
 
 def exchange : LanguageDef := { LanguageDef.empty "Exchange" with equations := [newComm] }
 
@@ -73,6 +84,27 @@ theorem newComm_swaps : AuthoredEquation RelationEnv.empty exchange nested swapp
   .declared (orientation := .forward) (ambient := 0) (List.mem_singleton_self _) newComm_not_raw (by decide +kernel)
 
 theorem nested_ne_swapped : nested ≠ swapped := by decide
+
+/-- On the authored equation itself the output has the written order
+of names and the two different argument indices. -/
+def before := restriction "x" (restriction "y" (amb (.bvar 1) (amb (.bvar 0) zero)))
+
+def after := restriction "y" (restriction "x" (amb (.bvar 0) (amb (.bvar 1) zero)))
+
+theorem displayed_swaps :
+    AuthoredEquation RelationEnv.empty Upstream.Ambient.reduced before after :=
+  .declared (orientation := .forward) (ambient := 0) (List.mem_of_getElem? authored)
+    (by decide +kernel) (by decide +kernel)
+
+theorem displayed_equivalent :
+    Equivalent RelationEnv.empty Upstream.Ambient.reduced before after := by
+  have empty : Upstream.Ambient.reduced.equations.all (·.premises.isEmpty) := by decide +kernel
+  exact literal_inclusion _ _ (fun e mem => List.isEmpty_iff.mp (List.all_eq_true.mp empty e mem))
+    (.rel _ _ (.inContext .hole (.inl displayed_swaps)))
+
+#print axioms authored
+#print axioms displayed_swaps
+#print axioms displayed_equivalent
 
 /-! ## Scope extrusion -/
 

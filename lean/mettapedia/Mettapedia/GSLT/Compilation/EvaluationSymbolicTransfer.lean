@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.EvaluationRootFallbackExecution
+public import Mettapedia.GSLT.Compilation.EvaluationSelectedReading
 public import Mettapedia.OSLF.Framework.PredFiniteSufficient
 
 /-! # Checking a forced transfer on a whole family of configurations
@@ -35,10 +36,19 @@ private theorem fits_of_match {r : RewriteRule} {s : Mask} {t b}
   generalize matchPattern r.left t = rows at result hit
   cases result <;> simp_all
 
-theorem possible_of_match {r : RewriteRule} {c : String} {xs b} {mask : Mask}
-    (inside : fits mask (.apply c xs) = true) (matched : b ∈ matchRule r (.apply c xs)) :
+private theorem matched_candidate_reading {mode : Inputs} {r : RewriteRule} {h : String} {args initial}
+    (used : initial ∈ mode.matchLeft r (.apply h args)) : Control.LocalStrategy.candidateAt h r = true := by
+  change initial ∈ matchPatternReading _ _ [] 0 r.left (.apply h args) at used
+  cases form : r.left <;> simp only [Control.LocalStrategy.candidateAt,form]
+  rename_i c xs
+  by_contra neq
+  have different : (c == h) = false := Bool.eq_false_iff.mpr neq
+  simp [form,matchPatternReading,different] at used
+
+theorem possible_of_reading {mode : Inputs} {r : RewriteRule} {c : String} {xs b} {mask : Mask}
+    (inside : fits mask (.apply c xs) = true) (matched : b ∈ mode.matchLeft r (.apply c xs)) :
     possible c mask r = true := by
-  have candidate := EvaluationLocalWords.ValueRoots.matched_candidate matched
+  have candidate := matched_candidate_reading matched
   simp only [possible,candidate,Bool.true_and]
   cases h : shape r.left with
   | none => rfl
@@ -47,10 +57,24 @@ theorem possible_of_match {r : RewriteRule} {c : String} {xs b} {mask : Mask}
     split <;> try rfl
     rename_i ok
     obtain ⟨reading,unique⟩ := Bool.and_eq_true_iff.mp ok
-    have right := fits_of_match h (of_decide_eq_true unique) reading matched
+    have literalMatched : b ∈ matchRule r (.apply c xs) := by
+      rw [← Inputs.left_literal, Fixed.at_capture reading _ .literal]
+      rw [Fixed.at_capture reading _ mode] at matched
+      cases mode with
+      | literal => exact matched
+      | schematic =>
+        have same := (LinearReading.term Frame.agrees (· == ·) identityReading [] 0 r.left (.apply c xs)
+          (of_decide_eq_true unique)).agree
+        exact same ▸ matched
+    have right := fits_of_match h (of_decide_eq_true unique) reading literalMatched
     cases meet : Shape.meet (V := TermView.ofPattern) mask other with
     | some m => rfl
     | none => exact (Shape.apart_of_meet (V := TermView.ofPattern) mask other meet _ ⟨inside,right⟩).elim
+
+theorem possible_of_match {r : RewriteRule} {c : String} {xs b} {mask : Mask}
+    (inside : fits mask (.apply c xs) = true) (matched : b ∈ matchRule r (.apply c xs)) :
+    possible c mask r = true :=
+  possible_of_reading (mode := .literal) inside matched
 
 structure Certified (l : LanguageDef) (head : String) (args : List Pattern) (rhs : Pattern) where
   row : RewriteRule
@@ -120,6 +144,18 @@ theorem Certified.step_iff {l h xs out} (cert : Certified l h xs out) (env : Bin
   obtain ⟨b,hit⟩ := read
   have inside := fits_of_match cert.inputShape cert.linear cert.capture hit
   have current : applyBindings env (.apply h xs) = .apply h (xs.map (applyBindings env)) := by rw [applyBindings.eq_def]
+  have exactAt : LocalReading rel l (applyBindings env (.apply h xs)) := by
+    apply EvaluationMachineLowering.Administration.Selected.local_reading (canonical := false) (by simp)
+    intro r present mode bs matched
+    have permitted := possible_of_reading (mode := mode) (current ▸ inside) (current ▸ matched)
+    have selected := List.mem_filter.mpr ⟨present,permitted⟩
+    rw [cert.inventory,List.mem_singleton] at selected
+    subst r
+    simp [EvaluationMachineLowering.Administration.Selected.accepts,
+      EvaluationMachineLowering.Administration.Selected.eligible,cert.unconditional,
+      Uniform.DirectLeftMatching.admits,cert.ordinary,cert.capture,cert.linear]
+  rw [show Step rel l (applyBindings env (.apply h xs)) t ↔ Fixed.Step rel l (applyBindings env (.apply h xs)) t from
+    (exists_congr fun _ => exactAt.iff).symm]
   constructor
   · rintro ⟨w,step_⟩
     cases step_ with
@@ -130,8 +166,9 @@ theorem Certified.step_iff {l h xs out} (cert : Certified l h xs out) (env : Bin
       subst r
       rw [cert.unconditional] at prems
       cases prems
-      have atRow := List.mem_filterMap.mpr ⟨_,matched,reduct⟩
-      rw [show (matchRule cert.row _).filterMap _ = _ from fires,List.mem_singleton] at atRow
+      have atRow : t ∈ outcomes cert.row (applyBindings env (.apply h xs)) :=
+        List.mem_filterMap.mpr ⟨_,matched,reduct⟩
+      rw [fires,List.mem_singleton] at atRow
       simpa [cert.result] using atRow
   · rintro rfl
     have listed : cert.row ∈ l.rewrites := (List.mem_filter.mp (cert.inventory ▸ List.mem_cons_self)).1

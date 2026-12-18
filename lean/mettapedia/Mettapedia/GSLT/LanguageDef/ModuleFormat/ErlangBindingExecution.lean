@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
-public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+public import Mettapedia.OSLF.MeTTaIL.RigidColumns
 
 /-! General argument binding and lexical lookup paths through the actual
 authored Erlang structural rules. These laws do not execute a reference
@@ -311,13 +311,19 @@ theorem aligned : ReferenceStep.ReferenceProfile baseLanguage := by
   have checked : baseLanguage.rewrites.all ReferenceStep.ruleAligned = true := by decide_cbv
   exact List.all_eq_true.mp checked rule member
 
+/-- Guard tests include both variable columns and the rigid verdicts ErYes and ErNo. -/
+theorem columns : baseLanguage.rewrites.all ReferenceStep.RigidColumns.accepts := by decide_cbv
+
 theorem reference_path (relEnv : Engine.RelationEnv) {source target : Pattern}
     (path : Path (engineBasePremises relEnv) source target) :
     Relation.ReflTransGen (ReferenceStep.Step relEnv baseLanguage) source target := by
   induction path with
   | refl => exact .refl
   | tail _ step ih =>
-      exact ih.tail ((ReferenceStep.contextualStep_iff_step relEnv baseLanguage aligned).mp step)
+      obtain ⟨w,ok⟩ := (ReferenceStep.contextualStep_iff_step relEnv baseLanguage aligned).mp step
+      exact ih.tail ⟨w,ReferenceStep.RigidColumns.transfer columns ok⟩
+
+#print axioms reference_path
 
 theorem source_let_path (base : BasePremiseEvaluator) (captured arguments : List Erlang.Value)
     (body expected original rest : Pattern) :

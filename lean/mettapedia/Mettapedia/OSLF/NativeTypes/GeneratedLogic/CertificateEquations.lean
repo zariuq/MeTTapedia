@@ -42,7 +42,7 @@ open Mettapedia.OSLF.MeTTaIL.MatchSpec (matchPattern_sound BindingsExtends merge
 open Mettapedia.OSLF.MeTTaIL.Engine (premiseStepWithEnv premiseStepWithEnv_freshness_mem
   premiseStepWithEnv_relationQuery_mem)
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern isObjectPatternList)
-open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance)
+open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance collectionValue)
 
 variable {A : Type}
 
@@ -121,9 +121,26 @@ theorem foldr_perm {join : A → A → A} (commutes : ∀ first second rest, joi
   | swap first second rest => simp only [List.foldr_cons, commutes]
   | trans _ _ first second => exact first.trans second
 
-theorem join_foldr {join : A → A → A} {unit : A} (associative : ∀ first second rest,
-    join (join first second) rest = join first (join second rest)) (identity : ∀ rest, join unit rest = rest) :
-    ∀ (values : List A) (rest : A), join (values.foldr join unit) rest = values.foldr join rest
+/-- A carrier can interpret its payload after the structural fold. -/
+def interpretCarrier (model : FiniteModel A) (rule : GrammarRule) (payload : A) : A :=
+  match rule.collectionRepresentation with
+  | .bare => payload
+  | .wrapped => model.operation rule.label [payload]
+
+theorem eval_carrier (model : FiniteModel A) (valuation : Valuation A) (env : List A)
+    (rule : GrammarRule) (kind : CollType) (elements : List Pattern) :
+    eval model valuation env (collectionValue rule kind elements) =
+      interpretCarrier model rule ((elements.map (eval model valuation env)).foldr
+        (model.collectionJoin kind) (model.collectionUnit kind)) := by
+  cases h : rule.collectionRepresentation <;>
+    simp [collectionValue, interpretCarrier, h, eval, evalList_eq_map, restValue]
+
+/-- Splicing a nested application of the same operation through a prefix.
+The operation only has to act as a fold on its own elements. -/
+theorem join_foldr {join : A → A → A} {unit : A} {op : A → A}
+    (associative : ∀ x y z, join (op (join x y)) z = join x (join (op y) z))
+    (identity : ∀ z, join (op unit) z = z) :
+    ∀ (values : List A) (rest : A), join (op (values.foldr join unit)) rest = values.foldr join rest
   | [], rest => identity rest
   | value :: values, rest => by
     simp only [List.foldr_cons, associative, join_foldr associative identity values rest]
@@ -174,14 +191,15 @@ theorem occurrencesList_binderFree : ∀ (patterns : List Pattern) (depth : ℕ)
     · exact occurrencesList_binderFree patterns depth free.2 entry later
 end
 
-/-! ## Premises only add bindings -/
+/-! ## Fixed-input equation premises only add bindings -/
 
 /-- **A premise only adds bindings.** -/
 theorem premiseValid_extends {relEnv : RelationEnv} {language : LanguageDef} {sites : Pattern} {initial : Bindings}
     {premise : Premise} {witness : Witness} {result : Bindings}
-    (valid : PremiseValid relEnv language sites initial premise witness result) : BindingsExtends initial result := by
+    (valid : Fixed.PremiseValid relEnv language sites initial premise witness result) : BindingsExtends initial result := by
   cases valid with
-  | base _ member =>
+  | base simple member =>
+    change result ∈ premiseStepWithEnv relEnv language initial premise at member
     cases premise with
     | freshness condition =>
       rw [premiseStepWithEnv_freshness_mem member]
@@ -189,18 +207,14 @@ theorem premiseValid_extends {relEnv : RelationEnv} {language : LanguageDef} {si
     | relationQuery name arguments =>
       obtain ⟨extra, merged⟩ := premiseStepWithEnv_relationQuery_mem member
       exact fun _ _ found => mergeBindings_subsumed_left merged found
-    | congruence _ _ => simp [premiseStepWithEnv] at member
-    | scopedStep _ => simp [premiseStepWithEnv] at member
-    | forAll _ _ _ =>
-      rw [(Mettapedia.OSLF.MeTTaIL.Engine.mem_forAllStep_iff.mp member).1]
-      exact fun _ _ found => found
+    | congruence _ _ | scopedStep _ | forAll _ _ _ => simp [isBase] at simple
   | step _ _ _ _ merged => exact fun _ _ found => mergeBindings_subsumed_left merged found
   | forAll _ _ => exact fun _ _ found => found
 
 /-- **Premises only add bindings.** -/
 theorem premisesValid_extends {relEnv : RelationEnv} {language : LanguageDef} {sites : Pattern} :
     ∀ {initial : Bindings} {premises : List Premise} {witnesses : List Witness} {final : Bindings},
-      PremisesValid relEnv language sites initial premises witnesses final → BindingsExtends initial final
+      Fixed.PremisesValid relEnv language sites initial premises witnesses final → BindingsExtends initial final
   | _, [], _, _, valid => by
     cases valid
     exact fun _ _ found => found
@@ -231,20 +245,21 @@ def setIdempotent : Bool :=
     certificate.model.collectionJoin .hashSet first (certificate.model.collectionJoin .hashSet first rest) ==
       certificate.model.collectionJoin .hashSet first rest
 
-/-- The laws a declared collection algebra imposes on the model, for its kind. -/
-def algebraLaws (kind : CollType) (algebra : CollectionAlgebra) : Bool :=
+/-- The laws a declared collection algebra imposes on the operation applied to the model's collection fold. -/
+def algebraLaws (rule : GrammarRule) (kind : CollType) (algebra : CollectionAlgebra) : Bool :=
+  let op := interpretCarrier certificate.model rule
   (!algebra.flatten ||
     (certificate.elements.all fun element =>
-      certificate.model.collectionJoin kind element (certificate.model.collectionUnit kind) == element) &&
+      op (certificate.model.collectionJoin kind element (certificate.model.collectionUnit kind)) == element) &&
     (certificate.elements.all fun rest =>
-      certificate.model.collectionJoin kind (certificate.model.collectionUnit kind) rest == rest) &&
+      certificate.model.collectionJoin kind (op (certificate.model.collectionUnit kind)) rest == rest) &&
     (certificate.elements.all fun first => certificate.elements.all fun second => certificate.elements.all fun rest =>
-      certificate.model.collectionJoin kind (certificate.model.collectionJoin kind first second) rest ==
-        certificate.model.collectionJoin kind first (certificate.model.collectionJoin kind second rest))) &&
+      certificate.model.collectionJoin kind (op (certificate.model.collectionJoin kind first second)) rest ==
+        certificate.model.collectionJoin kind first (certificate.model.collectionJoin kind (op second) rest))) &&
   match algebra.unit with
   | none => true
   | some unit =>
-    certificate.model.collectionUnit kind == certificate.model.operation unit [] &&
+    op (certificate.model.collectionUnit kind) == certificate.model.operation unit [] &&
       certificate.elements.all fun rest =>
         certificate.model.collectionJoin kind (certificate.model.operation unit []) rest == rest
 
@@ -262,7 +277,7 @@ def collectionLawsValid (language : LanguageDef) : Bool :=
   (!language.usesCollection .hashSet || setIdempotent certificate) &&
   (language.terms.all fun rule =>
     match rule.algebra?, rule.params with
-    | some algebra, [.simple _ (.collection kind _)] => algebraLaws certificate kind algebra
+    | some algebra, [.simple _ (.collection kind _)] => algebraLaws certificate rule kind algebra
     | _, _ => true)
 
 /-- **The model respects the language's equations**: its collection laws, and every authored equation holds. -/
@@ -292,7 +307,7 @@ variable [DecidableEq A] {certificate : Certificate A} {language : LanguageDef}
 theorem collectionLawsValid_parts (checked : collectionLawsValid certificate language = true) :
     (language.usesCollection .hashSet = true → setIdempotent certificate = true) ∧
     (∀ rule ∈ language.terms, ∀ algebra kind name element, rule.algebra? = some algebra →
-      rule.params = [.simple name (.collection kind element)] → algebraLaws certificate kind algebra = true) := by
+      rule.params = [.simple name (.collection kind element)] → algebraLaws certificate rule kind algebra = true) := by
   simp only [collectionLawsValid, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', List.all_eq_true] at checked
   obtain ⟨sets, algebras⟩ := checked
   refine ⟨fun uses => sets.resolve_left (by rw [uses]; decide), fun rule member algebra kind name element declared
@@ -309,7 +324,7 @@ theorem equationsValid_collectionLaws (checked : equationsValid certificate lang
 theorem equationsValid_parts (checked : equationsValid certificate language = true) :
     (language.usesCollection .hashSet = true → setIdempotent certificate = true) ∧
     (∀ rule ∈ language.terms, ∀ algebra kind name element, rule.algebra? = some algebra →
-      rule.params = [.simple name (.collection kind element)] → algebraLaws certificate kind algebra = true) ∧
+      rule.params = [.simple name (.collection kind element)] → algebraLaws certificate rule kind algebra = true) ∧
     (∀ equation ∈ language.equations, equationCheck certificate equation = true) := by
   obtain ⟨sets, algebras⟩ := collectionLawsValid_parts (equationsValid_collectionLaws checked)
   simp only [equationsValid, Bool.and_eq_true, List.all_eq_true] at checked
@@ -321,12 +336,15 @@ theorem setIdempotent_spec (checked : setIdempotent certificate = true) (first r
   simp only [setIdempotent, List.all_eq_true, beq_iff_eq] at checked
   exact checked first (certificate.complete first) rest (certificate.complete rest)
 
-theorem algebraLaws_flatten {kind : CollType} {algebra : CollectionAlgebra}
-    (checked : algebraLaws certificate kind algebra = true) (flattens : algebra.flatten = true) :
-    (∀ element, certificate.model.collectionJoin kind element (certificate.model.collectionUnit kind) = element) ∧
-    (∀ rest, certificate.model.collectionJoin kind (certificate.model.collectionUnit kind) rest = rest) ∧
-    (∀ first second rest, certificate.model.collectionJoin kind (certificate.model.collectionJoin kind first second) rest =
-      certificate.model.collectionJoin kind first (certificate.model.collectionJoin kind second rest)) := by
+theorem algebraLaws_flatten {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
+    (checked : algebraLaws certificate rule kind algebra = true) (flattens : algebra.flatten = true) :
+    (∀ element, interpretCarrier certificate.model rule
+      (certificate.model.collectionJoin kind element (certificate.model.collectionUnit kind)) = element) ∧
+    (∀ rest, certificate.model.collectionJoin kind
+      (interpretCarrier certificate.model rule (certificate.model.collectionUnit kind)) rest = rest) ∧
+    (∀ first second rest, certificate.model.collectionJoin kind
+      (interpretCarrier certificate.model rule (certificate.model.collectionJoin kind first second)) rest =
+      certificate.model.collectionJoin kind first (certificate.model.collectionJoin kind (interpretCarrier certificate.model rule second) rest)) := by
   simp only [algebraLaws, flattens, Bool.not_true, Bool.false_or, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at checked
   obtain ⟨⟨⟨single, identity⟩, associative⟩, -⟩ := checked
   exact ⟨fun element => single element (certificate.complete element),
@@ -334,9 +352,10 @@ theorem algebraLaws_flatten {kind : CollType} {algebra : CollectionAlgebra}
     fun first second rest => associative first (certificate.complete first) second (certificate.complete second) rest
       (certificate.complete rest)⟩
 
-theorem algebraLaws_unit {kind : CollType} {algebra : CollectionAlgebra} {unit : String}
-    (checked : algebraLaws certificate kind algebra = true) (declared : algebra.unit = some unit) :
-    certificate.model.collectionUnit kind = certificate.model.operation unit [] ∧
+theorem algebraLaws_unit {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra} {unit : String}
+    (checked : algebraLaws certificate rule kind algebra = true) (declared : algebra.unit = some unit) :
+    interpretCarrier certificate.model rule (certificate.model.collectionUnit kind) =
+        certificate.model.operation unit [] ∧
       ∀ rest, certificate.model.collectionJoin kind (certificate.model.operation unit []) rest = rest := by
   simp only [algebraLaws, declared, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at checked
   obtain ⟨-, empty, identity⟩ := checked
@@ -367,24 +386,24 @@ theorem derived_eval_eq (contextual : certificate.contextualValid language = tru
     obtain ⟨name, params⟩ := algebraRule.selfSorted
     obtain ⟨-, identity, associative⟩ :=
       algebraLaws_flatten (algebras _ algebraRule.authored _ _ _ _ algebraRule.declared params) flattens
-    rw [eval_collection, eval_collection]
-    simp only [List.map_append, List.map_cons, List.foldr_append, List.foldr_cons, eval_collection,
+    rw [eval_carrier, eval_carrier]
+    simp only [List.map_append, List.map_cons, List.foldr_append, List.foldr_cons, eval_carrier,
       join_foldr associative identity]
   | singleton algebraRule flattens _ =>
     obtain ⟨name, params⟩ := algebraRule.selfSorted
     obtain ⟨single, -, -⟩ :=
       algebraLaws_flatten (algebras _ algebraRule.authored _ _ _ _ algebraRule.declared params) flattens
-    rw [eval_collection]
+    rw [eval_carrier]
     simp only [List.map_cons, List.map_nil, List.foldr_cons, List.foldr_nil, single]
   | unitElim algebraRule declared _ =>
     obtain ⟨name, params⟩ := algebraRule.selfSorted
     obtain ⟨-, identity⟩ := algebraLaws_unit (algebras _ algebraRule.authored _ _ _ _ algebraRule.declared params) declared
-    rw [eval_collection, eval_collection]
+    rw [eval_carrier, eval_carrier]
     simp only [List.map_append, List.map_cons, List.foldr_append, List.foldr_cons, eval, evalList, identity]
   | emptyUnit algebraRule declared _ =>
     obtain ⟨name, params⟩ := algebraRule.selfSorted
     obtain ⟨empty, -⟩ := algebraLaws_unit (algebras _ algebraRule.authored _ _ _ _ algebraRule.declared params) declared
-    rw [eval_collection]
+    rw [eval_carrier]
     simp only [List.map_nil, List.foldr_nil, eval, evalList, empty]
 
 /-- One side of a first-order equation matched at a term evaluates as the other side instantiated by

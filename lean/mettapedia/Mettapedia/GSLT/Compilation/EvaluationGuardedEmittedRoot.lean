@@ -1,7 +1,8 @@
 module
 
-public import Mettapedia.GSLT.Compilation.EvaluationGuardedRootMenu
+public import Mettapedia.GSLT.Compilation.EvaluationGuardedOrderedGuard
 public import Mettapedia.GSLT.Compilation.EvaluationGuardedRootEmission
+import all Mettapedia.GSLT.Compilation.EvaluationClosedPremiseInstallation
 import all Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
 
 /-! # The whole ordered menu of an installed guarded root
@@ -26,6 +27,7 @@ open ConstructorEquality.Wire (signature)
 open LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration (sourceHeight sourceListHeight)
 open Installation (combined rootRows guardRow childReceipt)
 open EvaluationPremiseMachine (table run_word)
+open private canonical from Mettapedia.GSLT.Compilation.EvaluationClosedPremiseInstallation
 open private child_height positive from Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
 
 private def indexed (l : LanguageDef) (test : RewriteRule → Bool) :=
@@ -137,7 +139,7 @@ private theorem childResult (e : Witness × Pattern) : (childReceipt e).2 = e.2 
 
 private def observedRow (env : Engine.RelationEnv) (lang : LanguageDef) (at_ : Pattern) (fuel : Nat)
     (visible : String → Option String) (e : RewriteRule × Nat) :=
-  (rowAnswers env lang (stepsAt env lang fuel) at_ e.2 e.1).map (namedReceipt lang visible)
+  (scopedRow (readAt env lang fuel) at_ e.2 e.1).map (namedReceipt lang visible)
 
 /-- Root attempts with and without a guarded return share the same ordered
 prefix of guest occurrences. Only the suffix is administrative. -/
@@ -154,32 +156,36 @@ private theorem emitted_prefix {p mode packet} (installed : Installation.Install
     let before := Pattern.apply stage [t,k]
     (menu env code before).map (namedReceipt code visible) =
       rootOccurrences p h.sort t k ++ ((stageRows p packet stage h).drop (guestRows p h).length).flatMap
-        (observedRow env code before (sourceHeight before - 1) visible) := by
+        (observedRow env code before (height before - 1) visible) := by
   intro env code t
   let before := Pattern.apply stage [t,k]
-  let fuel := sourceHeight before - 1
+  let fuel := height before - 1
   let src := guestRows p h
   let dst := stageRows p packet stage h
   let f := fun (e : RewriteRule × Nat) =>
-    (observedRow .empty p.presentation t fuel some e).map (placeRoot h.sort k)
+    ((rowAnswers .empty p.presentation (stepsAt .empty p.presentation fuel) t e.2 e.1).map
+      (namedReceipt p.presentation some)).map (placeRoot h.sort k)
   let g := observedRow env code before fuel visible
-  have depth : fuel + 1 = sourceHeight before := by
-    have pos := positive before
-    dsimp [fuel]
+  have depth : fuel + 1 = height before := by
+    have pos := positive before.eraseBinderMetadata
+    dsimp [fuel,height]
     omega
   have room : sourceHeight t ≤ fuel + 1 := by
     rw [depth]
-    change sourceHeight t ≤ sourceListHeight [t,k] + 1
-    exact (child_height (List.mem_cons_self : t ∈ [t,k])).trans (Nat.le_succ _)
+    change sourceHeight t ≤ sourceListHeight [t.eraseBinderMetadata,k.eraseBinderMetadata] + 1
+    have clean : t.eraseBinderMetadata = t :=
+      Pattern.eraseBinderMetadata_eq_self_of_canonical (canonical (Installation.typed_ground typed))
+    rw [clean]
+    exact (child_height (List.mem_cons_self : t ∈ [t,k.eraseBinderMetadata])).trans (Nat.le_succ _)
   have sourceMenu : EvaluationPremiseMachine.run (table p.presentation) t = src.flatMap (fun e => rowAnswers .empty p.presentation
       (stepsAt .empty p.presentation fuel) t e.2 e.1) := by
     exact (run_word p.presentation .empty installed.service.program.admitted t _ room).trans
       (stepsAt_select .empty p.presentation fuel t _ (guest_candidate h.label xs))
-  have nativeMenu : menu env code before = dst.flatMap (fun e => rowAnswers env code (stepsAt env code fuel) before e.2 e.1) := by
+  have nativeMenu : menu env code before = dst.flatMap (fun e => scopedRow (readAt env code fuel) before e.2 e.1) := by
     unfold menu
     rw [←depth]
-    exact stepsAt_select env code fuel before _ (fun r b matched =>
-      (ControlShape.first stage h.label).admits_of_match r xs k matched)
+    exact explore_select env code fuel before _ (fun r b matched =>
+      (ControlShape.first stage h.label).admits_of_reading r xs k (i := .schematic) matched)
   have hits : (dst.take src.length).flatMap g = src.flatMap f := by
     apply compare_prefix src dst count
     rintro ⟨r,i⟩ ⟨w,j⟩ seen
@@ -193,12 +199,12 @@ private theorem emitted_prefix {p mode packet} (installed : Installation.Install
       change w.name = r.name at names
       exact names ▸ retained r (List.mem_of_getElem? srcFound)
     dsimp only [f,g,observedRow]
-    rw [named_row _ _ _ _ _ dstFound,named_row _ _ _ _ _ srcFound,name_eq]
+    rw [ordered_hit installed hit t k typed env fuel j,
+      named_row _ _ _ _ _ dstFound,named_row _ _ _ _ _ srcFound,name_eq]
     have named := congrArg (List.map (fun e => (some r.name,e))) (paired_answers installed hit t k typed fuel i j)
     simpa only [List.map_map,Function.comp_def,placeRoot,childResult] using named
   have sources : src.flatMap f = rootOccurrences p h.sort t k := by
     rw [rootOccurrences,sourceMenu,List.map_flatMap,List.map_flatMap]
-    rfl
   change (menu env code before).map (namedReceipt code visible) = rootOccurrences p h.sort t k ++
     (dst.drop src.length).flatMap g
   rw [nativeMenu,List.map_flatMap]
@@ -216,7 +222,7 @@ private theorem RootBlock.exact {p mode packet h} (block : RootBlock p mode pack
       rootResults p h t k := by
   intro env code t
   let before := Pattern.apply block.site.stage [t,k]
-  let fuel := sourceHeight before - 1
+  let fuel := height before - 1
   let src := guestRows p h
   let dst := stageRows p packet block.site.stage h
   let rawAnswers := EvaluationPremiseMachine.run (table p.presentation) t
@@ -245,7 +251,8 @@ private theorem RootBlock.exact {p mode packet h} (block : RootBlock p mode pack
         if rawAnswers.isEmpty then [[t]] else [] := by simp [env,provider,servesGuard,rawAnswers]
     rw [sole,List.flatMap_singleton]
     dsimp only [g,observedRow]
-    rw [named_row _ _ _ _ _ found]
+    rw [ordered_guard env code block.site.stage h.sort h.label block.fields xs k fuel j _ reply,
+      named_row _ _ _ _ _ found]
     have hidden : publicRootName h (guardRow block.site.stage h.sort h.label block.fields).name = none := by
       simp [publicRootName,guardRow]
     rw [hidden]

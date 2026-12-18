@@ -1,5 +1,7 @@
 module
 
+public import Mettapedia.OSLF.MeTTaIL.ArgumentSpines
+
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSetRules
 public import Mettapedia.OSLF.MeTTaIL.BindingAgreement
 
@@ -23,7 +25,7 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
-open Mettapedia.OSLF.MeTTaIL.Substitution (freeVars isFresh checkFreshness)
+open Mettapedia.OSLF.MeTTaIL.Substitution (freeVars isFresh checkFreshness liftBVars liftBVars_zero)
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon arrange arrange_mem to_canon BagStep canon_apply canon_collection)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
@@ -209,15 +211,107 @@ theorem freshness_canon {relEnv : RelationEnv} {language : LanguageDef} {conditi
       absent ((freeVars_applyBindings_canon bindings name condition.term free).mp inside)
     simpa [isFresh] using kept
 
-/-- **A freshness premise holds at canonical captures**, for a subject without explicit substitutions. -/
+/-- Test the assumption at its actual use, including a possible
+quantified parameter. No subject is moved past the binder it uses. -/
+def captureSpines (f : Frame) (d : Nat) (p : Pattern) : Bool :=
+  (Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences (fun _ => 0) .left
+    [] d p).all fun o =>
+      ArgumentSpines.active f f.sites o.occurrence.name o.occurrence.path o.depth
+
+def freshnessSpines (f : Frame) (condition : FreshnessCondition) : Bool :=
+  let (n,g) := Guard.Support.prepare f condition.term
+  captureSpines g (g.depth + n) (liftBVars 0 n condition.term)
+
+open Mettapedia.OSLF.MeTTaIL.CanonicalBags (Same canon_idempotent)
+
+theorem independent_same {a b x y : Pattern} (values : Same a b) (names : Same x y)
+    (fresh : Guard.independent a x) : Guard.independent b y := by
+  cases x with
+  | fvar n =>
+    have eq : y = .fvar n := by
+      cases y <;> simp [Same,canon_apply,canon_collection,canon] at names ⊢
+      exact names.symm
+    subst y
+    have unchanged : n ∈ freeVars a ↔ n ∈ freeVars b := by
+      rw [← canon_freeVars a,← canon_freeVars b,show canon a = canon b from values]
+    simpa [Guard.independent,checkFreshness,isFresh,unchanged] using fresh
+  | bvar i =>
+    have eq : y = .bvar i := by
+      cases y <;> simp [Same,canon_apply,canon_collection,canon] at names ⊢
+      exact names.symm
+    subst y
+    obtain ⟨_,lowered⟩ := Option.isSome_iff_exists.mp fresh
+    obtain ⟨_,other,_⟩ := BagForms.lowerBVars?_same values i 1 lowered
+    exact Option.isSome_iff_exists.mpr ⟨_,other⟩
+  | _ => cases fresh
+
+theorem same_name {f : Frame} {bs : Bindings} {n : String} {x : Pattern}
+    (found : Guard.nameAt (some f) bs n = some x) :
+    ∃ y, Guard.nameAt (some f) (BagForms.canonBindings bs) n = some y ∧ Same x y := by
+  rw [Guard.nameAt] at found ⊢
+  rw [BagForms.lookup_canonBindings]
+  cases h : bs.lookup n with
+  | none => rw [h] at found; cases found; exact ⟨_,rfl,rfl⟩
+  | some v =>
+    rw [h] at found
+    exact BagForms.moveBVars_same ((canon_idempotent v).symm : Same v (canon v)) _ _ found
+
+private theorem same_capture {f : Frame} {d : Nat} {bs : Bindings} {p a : Pattern}
+    (checked : captureSpines f d p) (h : f.instantiate 0 bs [] d p = some a) :
+    ∃ b, f.instantiate 0 (BagForms.canonBindings bs) [] d p = some b ∧ Same a b := by
+  have observed (args : Bindings) : f.instantiate 0 args [] d p = applyBindingsMoved? f.sites args d p :=
+    ArgumentSpines.instantiate args [] _ _ (List.all_eq_true.mp checked)
+  simp only [observed] at h ⊢
+  exact BagForms.applyBindingsMoved?_same f.sites (BagForms.bindingsSame_canon bs).symm _ _ h
+
+/-- Open the support of the subject before comparing its captures.
+Closing both results with the same telescope preserves the comparison. -/
+theorem same_subject {f : Frame} {bs : Bindings} {condition : FreshnessCondition} {a : Pattern}
+    (checked : freshnessSpines f condition) (h : Guard.subject (some f) bs condition.term = some a) :
+    ∃ b, Guard.subject (some f) (BagForms.canonBindings bs) condition.term = some b ∧ Same a b := by
+  unfold freshnessSpines at checked
+  simp only [Guard.subject] at h ⊢
+  generalize Guard.Support.prepare f condition.term = setup at checked h ⊢
+  obtain ⟨n,g⟩ := setup
+  cases n with
+  | zero =>
+    simp only [Nat.add_zero, liftBVars_zero] at checked
+    exact same_capture checked h
+  | succ n =>
+    simp only [Guard.Support.read, Option.map_eq_some_iff] at h
+    obtain ⟨v,read,rfl⟩ := h
+    obtain ⟨b,ok,e⟩ := same_capture checked read
+    exact ⟨_, by rw [Guard.Support.read,ok]; rfl,
+      Mettapedia.OSLF.MeTTaIL.CanonicalBags.same_multiLambda_congr _ _ e⟩
+
+/-- Freshness is stable under the presentation change. Both a free
+name and a negative occurrence test on a local binder are covered. -/
+theorem fresh_at_canon {f : Frame} {condition : FreshnessCondition} {bs result : Bindings}
+    (checked : freshnessSpines f condition)
+    (member : result ∈ Guard.fresh (some f) bs condition) :
+    result = bs ∧ BagForms.canonBindings bs ∈ Guard.fresh (some f) (BagForms.canonBindings bs) condition := by
+  rw [Guard.fresh] at member ⊢
+  split at member <;> try contradiction
+  rename_i a x atSubject atName
+  split at member <;> try contradiction
+  rename_i fresh
+  obtain ⟨b,changed,values⟩ := same_subject checked atSubject
+  obtain ⟨y,there,names⟩ := same_name atName
+  rw [changed,there]
+  exact ⟨List.mem_singleton.mp member,by simp [independent_same values names fresh]⟩
+
 theorem premiseCanon_freshness {relEnv : RelationEnv} {language : LanguageDef} {condition : FreshnessCondition}
-    (free : substFree condition.term = true) : PremiseCanon relEnv language (.freshness condition) := by
-  intro sites initial result witness valid
+    {f : Frame} (checked : freshnessSpines f condition) :
+    PremiseCanon relEnv language f (.freshness condition) := by
+  intro initial result witness valid
   cases valid with
   | base _ member =>
-    obtain ⟨same, canonical⟩ := freshness_canon free member
+    rw [Inputs.scope,Guard.read_fresh] at member
+    obtain ⟨same,canonical⟩ := fresh_at_canon checked member
     subst same
-    exact ⟨rfl, .base _, .base rfl canonical, rfl⟩
-  | step endpoints => simp [stepEndpoints] at endpoints
+    exact ⟨rfl,.base _,.base rfl (by rw [Inputs.scope,Guard.read_fresh]; exact canonical),rfl⟩
+  | step endpoints => cases endpoints
+
+#print axioms premiseCanon_freshness
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings

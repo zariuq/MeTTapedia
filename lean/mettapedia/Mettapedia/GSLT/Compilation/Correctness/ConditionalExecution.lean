@@ -21,13 +21,13 @@ namespace Mettapedia.GSLT.Compilation.Correctness.ConditionalExecution
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
 open DerivedContexts (OneHoleContext)
 open ScopedEquationExecution (Orientation orientedRule)
-open Mettapedia.GSLT.LanguageDef.EquationSemantics (closedRoot extendClosed)
+open Mettapedia.GSLT.LanguageDef.EquationSemantics (closedRoot)
 open Hosting.Premises.CallReturn
-open ScopedPremiseCorrespondence (readPremises answer)
+open ScopedPremiseCorrespondence
 open ScopedPremiseCorrespondence.ToTransform
 open ScopedPatterns (build useBindings)
 open EquationFirings (Reading testsAt orient)
-open ConditionalClosure (Theory Instance)
+open EquationClosure (Theory Instance)
 open PathsModulo (Library)
 
 variable {size : Nat}
@@ -37,70 +37,102 @@ def finish (tests : List Test) (initial final : Bindings) : Prop :=
   CallConversion.Executes (CallFirings.Returns (CallConversion.compile T image))
     (CallFirings.visit perform tests initial fun _ result => .yield (.inr result)) (.inr final)
 
-theorem finish_iff (sites : Pattern) (ps : List Premise) (initial final : Bindings) :
-    finish T (translate env lang) (testsAt sites ps) initial final ↔
-      ∃ ws, PremisesValid env lang sites initial ps ws final (.equational T) := by
-  have semantics : CallFirings.Returns (CallConversion.compile T (translate env lang)) =
-      CallConversion.Model T env lang := by
+theorem finish_iff_at (mode : Inputs) (sites : Frame) (ps : List Premise) (initial final : Bindings) :
+    finish T (RequestInputs.translate mode env lang) (RequestInputs.tests mode sites ps) initial final ↔
+      ∃ ws, Inputs.PremisesValid mode env lang sites initial ps ws final (.equational T) := by
+  have semantics : CallFirings.Returns (CallConversion.compile T (RequestInputs.translate mode env lang)) =
+      CallConversion.Model T env lang mode := by
     funext q v
     exact propext (by
       rw [CallConversion.compile, CallFirings.Entry.returns_iff, ← Program.leastModel_iff_derivable]
       rfl)
-  rw [finish, semantics, testsAt, visit_tests]
+  rw [finish, semantics, RequestInputs.perform_ports]
   constructor
   · intro h
     obtain ⟨ws, result, valid, done⟩ := CallConversion.premises_sound sites initial ps
       (fun _ bs => .yield (.inr bs)) (v := .inr final) (T := T) (env := env) (lang := lang)
-      (Body.holdsIn_mono (CallConversion.sound T env lang) _ _ h)
+      (Body.holdsIn_mono (CallConversion.sound T env lang mode) _ _ h)
     change Sum.inr result = (Sum.inr final : ScopedPremiseCorrespondence.Response) at done
     cases done
     exact ⟨ws, valid⟩
   · rintro ⟨ws, valid⟩
     exact CallConversion.complete_ports ws valid (fun _ bs => .yield (.inr bs)) rfl
 
+theorem finish_iff (sites : Pattern) (ps : List Premise) (initial final : Bindings) :
+    finish T (translate env lang) (testsAt sites ps) initial final ↔
+      ∃ ws, Fixed.PremisesValid env lang sites initial ps ws final (.equational T) := by
+  simpa only [RequestInputs.fixed, RequestInputs.fixed_tests, testsAt] using
+    finish_iff_at T env lang .literal ⟨sites,none,0⟩ ps initial final
+
 /-- Only the interpreter of the tests has changed. The templates and
 their shared assignments come from the original compiler. -/
 def fires (depth : Nat) (s t : Pattern) : Reading → Prop
   | .disabled => False
-  | .ordinary left tests right =>
-      ∃ initial ∈ ScopedPatterns.run left s, ∃ final,
-        finish T image tests initial final ∧ build (useBindings final) right = some t
-  | .scoped left tests right =>
+  | .rule domain code =>
+      domain.accepts depth s = true ∧ domain.accepts depth t = true ∧
+        ∃ initial ∈ ScopedPatterns.run code.left s, ∃ final,
+          finish T image code.tests initial final ∧ ScopedPatterns.emit code.right final = some t
+  | .scoped mode spec left tests right =>
       s.isWellScopedAt depth = true ∧ t.isWellScopedAt depth = true ∧
-      ∃ captured ∈ EquationPatterns.collect depth [] left s, ∃ actual,
+      ∃ captured ∈ EquationPatterns.collect mode depth [] left s, ∃ actual,
         (if tests.isEmpty then actual = captured else
-          ∃ final, finish T image tests (closedRoot captured) final ∧
-            actual = extendClosed depth captured final) ∧
+          ∃ final, finish T image tests (EquationClosure.arguments mode captured) final ∧
+            EquationClosure.reconcile mode spec depth captured final = some actual) ∧
         EquationPatterns.instantiate right depth actual = some t
 
+variable (input : Inputs)
+
+theorem build_result (sites : Pattern) (bs : Bindings) (p : Pattern) :
+    build (useBindings bs) (ScopedPatterns.lowerAt (match input with
+      | .literal => EquationPatterns.shift sites
+      | .schematic => ScopedPatterns.moved sites) [] 0 p) =
+      EquationClosure.instantiate input sites bs p := by
+  cases input with
+  | literal => exact EquationPatterns.build_shift _ _ _ _ _
+  | schematic => exact ScopedPatterns.build_moved _ _ _ _ _
+
 theorem fires_iff (e : Equation) (dir : Orientation) (depth : Nat) (s t : Pattern) :
-    fires T (translate env lang) depth s t (orient e dir) ↔
-      Instance env lang T e dir depth s t := by
+    fires T (ScopedPremiseCorrespondence.RequestInputs.translate input env lang) depth s t (orient e dir input) ↔
+      Instance input env lang T e dir depth s t := by
   unfold orient Instance
   dsimp only
   split
   next raw =>
     split
     next readable =>
-      simp only [EquationFirings.ordinary, fires, ScopedPatterns.output_exact,
-        EquationPatterns.build_shift, Option.some.injEq, finish_iff]
+      simp only [EquationFirings.ordinary, fires, EquationFirings.Domain.accepts, true_and,
+        ScopedPatterns.emit, EquationFirings.ordinary_match, finish_iff_at]
       constructor
       · rintro ⟨ini,m,f,⟨ws,v⟩,eq⟩
-        exact ⟨readable, ini,m,ws,f,v,eq⟩
+        refine ⟨readable, ini,m,ws,f,v,?_⟩
+        rw [← build_result]
+        cases input <;> exact eq
       · rintro ⟨_,ini,m,ws,f,v,eq⟩
-        exact ⟨ini,m,f,⟨ws,v⟩,eq⟩
+        rw [← build_result] at eq
+        refine ⟨ini,m,f,⟨ws,v⟩,?_⟩
+        cases input <;> exact eq
     next bad => simp [bad,fires]
   next nonraw =>
+    split
+    · simp only [RequestInputs.encode, fires, EquationFirings.Domain.accepts,
+        ScopedPatterns.entry_exact, finish_iff_at, RequestInputs.emit_result]
+      refine and_congr_right fun _ => and_congr_right fun _ =>
+        exists_congr fun _ => and_congr_right fun _ => ?_
+      constructor
+      · rintro ⟨f,⟨ws,h⟩,out⟩
+        exact ⟨ws,f,h,out⟩
+      · rintro ⟨ws,f,h,out⟩
+        exact ⟨f,⟨ws,h⟩,out⟩
     cases spec : (orientedRule e dir).bindings with
     | none => simp [fires]
     | some decl =>
       by_cases admitted : RuleBinding.admittedFor (orientedRule e dir) decl = true
       · have member (p : RuleBindingSpec → Prop) : (∃ x, decl = x ∧ p x) ↔ p decl := by simp
         simp only [admitted, ite_true, EquationFirings.declared, fires,
-          EquationPatterns.captures_exact, EquationPatterns.instantiate_exact, finish_iff,
+          EquationPatterns.captures_exact, EquationPatterns.instantiate_exact, finish_iff_at,
           Option.some.injEq, member, true_and]
-        have empty (xs : List Premise) :
-            (testsAt (closedSites xs) xs).isEmpty = xs.isEmpty := by cases xs <;> rfl
+        have empty (f : Frame) (xs : List Premise) :
+            (RequestInputs.tests input f xs).isEmpty = xs.isEmpty := by cases xs <;> rfl
         rw [empty]
         apply and_congr_right
         intro _
@@ -126,7 +158,7 @@ theorem fires_iff (e : Equation) (dir : Orientation) (depth : Nat) (s t : Patter
 #print axioms finish_iff
 #print axioms fires_iff
 
-open ConditionalClosure (Below close)
+open EquationClosure (Below close)
 open ScopedContexts (Focused converted modulo)
 
 /-- Select one of the emitted law occurrences and a side, or a structural
@@ -139,13 +171,13 @@ def edge (lib : Library size) (s t : Pattern) : Prop :=
   ∃ c : OneHoleContext, ∃ a b, c.fill a = s ∧ c.fill b = t ∧ root T lib a b
 
 theorem edge_iff (s t : Pattern) :
-    edge T (PathsModulo.compile env lang) s t ↔ ConditionalClosure.Edge env lang T s t := by
+    edge T (ConditionalClosure.compile input env lang) s t ↔ EquationClosure.Edge input env lang T s t := by
   constructor
   · rintro ⟨c,a,b,rfl,rfl,declared | ⟨law,found,dir,d,applied⟩⟩
     · exact .apply c (.inl declared)
     · obtain ⟨e,inside,rfl⟩ := List.mem_map.mp found
-      rw [EquationFirings.atSide_declare] at applied
-      exact .apply c (.inr ⟨e,inside,dir,d,(fires_iff T env lang e dir d a b).mp applied⟩)
+      rw [EquationFirings.atSide_declareWith] at applied
+      exact .apply c (.inr ⟨e,inside,dir,d,(fires_iff T env lang input e dir d a b).mp applied⟩)
   · intro step
     cases step with
     | apply c arg =>
@@ -153,8 +185,8 @@ theorem edge_iff (s t : Pattern) :
       rcases arg with h | ⟨e,m,dir,d,proof⟩
       · exact .inl h
       · refine .inr ⟨_,List.mem_map.mpr ⟨e,m,rfl⟩,dir,d,?_⟩
-        rw [EquationFirings.atSide_declare]
-        exact (fires_iff T env lang e dir d _ _).mpr proof
+        rw [EquationFirings.atSide_declareWith]
+        exact (fires_iff T env lang input e dir d _ _).mpr proof
 
 /-- Iterate just the compiled instructions. Every use of conversion in
 a guard can refer to an earlier level. -/
@@ -163,19 +195,19 @@ a guard can refer to an earlier level. -/
   | n+1 => close (edge (layer lib n) lib)
 
 theorem layer_eq (n : Nat) :
-    layer (PathsModulo.compile env lang) n = ConditionalClosure.level env lang n := by
+    layer (ConditionalClosure.compile input env lang) n = EquationClosure.level input env lang n := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [layer, ih, ConditionalClosure.level]
-    exact congrArg close (funext fun a => funext fun b => propext (edge_iff _ env lang a b))
+    rw [layer, ih, EquationClosure.level]
+    exact congrArg close (funext fun a => funext fun b => propext (edge_iff _ env lang input a b))
 
 /-- The target can choose the number of levels separately at every use. -/
 def conversion (lib : Library size) (a b : Pattern) : Prop :=
   ∃ n, (layer lib n).r a b
 
 theorem conversion_iff (a b : Pattern) :
-    conversion (PathsModulo.compile env lang) a b ↔ (ConditionalClosure.equality env lang).r a b :=
+    conversion (ConditionalClosure.compile input env lang) a b ↔ (EquationClosure.equality input env lang).r a b :=
   exists_congr fun n => by rw [layer_eq]
 
 /-- At one finite depth one can perform the entire selected rewrite.
@@ -184,29 +216,29 @@ def contraction (lib : Library size) (select : Nat → Bool) (x : Pattern) (w : 
   ∃ n, Focused select (converted (layer lib n) lib.image) (modulo (layer lib n) lib.image) x w y
 
 theorem contraction_iff (select : Nat → Bool) (x : Pattern) (w : Witness) (y : Pattern) :
-    contraction (PathsModulo.compile env lang) select x w y ↔
-      StepValid env lang x w y (.equational (ConditionalClosure.equality env lang)) := by
+    contraction (ConditionalClosure.compile input env lang) select x w y ↔
+      Inputs.StepValid input env lang x w y (.equational (EquationClosure.equality input env lang)) := by
   unfold contraction
-  change (∃ n, Focused select (converted _ (translate env lang)) (modulo _ (translate env lang)) x w y) ↔ _
-  simp only [layer_eq, ScopedContexts.modulo_iff]
+  change (∃ n, Focused select (converted _ (ScopedPremiseCorrespondence.RequestInputs.translate input env lang)) (modulo _ (ScopedPremiseCorrespondence.RequestInputs.translate input env lang)) x w y) ↔ _
+  simp only [layer_eq, ScopedContexts.modulo_iff_at]
   constructor
   · rintro ⟨n,h⟩
-    exact (ConditionalClosure.step_reads w h).weaken
-      (U := ConditionalClosure.equality env lang) fun _ _ g => ⟨n,g⟩
+    exact (EquationClosure.step_reads w h).weaken
+      (U := EquationClosure.equality input env lang) fun _ _ g => ⟨n,g⟩
   · intro h
-    obtain ⟨pairs,seen,use⟩ := ConditionalClosure.step_reads w h
-    obtain ⟨n,here⟩ := ConditionalClosure.bounded env lang pairs seen
+    obtain ⟨pairs,seen,use⟩ := EquationClosure.step_reads w h
+    obtain ⟨n,here⟩ := EquationClosure.bounded input env lang pairs seen
     exact ⟨n,use _ here⟩
 
 def step (lib : Library size) (select : Nat → Bool) (s t : Pattern) :=
   ∃ a b w, conversion lib s a ∧ contraction lib select a w b ∧ conversion lib b t
 
 theorem step_iff (select : Nat → Bool) (s t : Pattern) :
-    step (PathsModulo.compile env lang) select s t ↔
-      ∃ a b, (ConditionalClosure.equality env lang).r s a ∧
-        StepWith (.equational (ConditionalClosure.equality env lang)) env lang a b ∧
-          (ConditionalClosure.equality env lang).r b t := by
-  simp only [step,conversion_iff,contraction_iff,StepWith]
+    step (ConditionalClosure.compile input env lang) select s t ↔
+      ∃ a b, (EquationClosure.equality input env lang).r s a ∧
+        Inputs.StepWith input (.equational (EquationClosure.equality input env lang)) env lang a b ∧
+          (EquationClosure.equality input env lang).r b t := by
+  simp only [step,conversion_iff,contraction_iff,Inputs.StepWith]
   constructor
   · rintro ⟨a,b,w,pre,r,post⟩
     exact ⟨a,b,pre,⟨w,r⟩,post⟩
@@ -219,25 +251,34 @@ theorem step_iff (select : Nat → Bool) (s t : Pattern) :
 
 /-! ## When one round of generating equations is exact -/
 
-open ConditionalClosure (generate equality level fixed least)
+/-- The selected contexts only change the focus of computation. All
+rewrites, including their premises, see the declared equality. -/
+theorem declared_step (select : Nat → Bool) (s t : Pattern) :
+    step (ConditionalClosure.compile .schematic env lang) select s t ↔ StepModulo env lang s t :=
+  step_iff env lang .schematic select s t
+
+#print axioms declared_step
+
+open EquationClosure (level)
 
 theorem at_zero (sites : Pattern) (ps : List Premise) (a b : Bindings) :
-    finish (level env lang 0) (translate env lang) (testsAt sites ps) a b ↔
+    finish (level .literal env lang 0) (translate env lang) (testsAt sites ps) a b ↔
       ∃ depth, b ∈ EquationFirings.finish (translate env lang) depth (testsAt sites ps) a := by
   rw [finish_iff, EquationFirings.finish_iff]
   exact exists_congr fun w => ⟨premisesValid_presentation_of_equational
-    (theory := level env lang 0) (fun _ _ => Iff.rfl) w,
+    (theory := level .literal env lang 0) (fun _ _ => Iff.rfl) w,
     premisesValid_equational_of_presentation _ w⟩
 
 theorem zero_fires (e : Equation) (dir : Orientation) (depth : Nat) (s t : Pattern) :
-    fires (level env lang 0) (translate env lang) depth s t (orient e dir) ↔
+    fires (level .literal env lang 0) (translate env lang) depth s t (orient e dir) ↔
       EquationFirings.Fires (translate env lang) (orient e dir) depth s t := by
   unfold orient
-  dsimp only
+  simp only [EquationClosure.needsAssignment_literal, Bool.false_eq_true, ite_false]
   split
   · split
-    · simp only [fires, EquationFirings.ordinary, at_zero, EquationFirings.Fires,
-        EquationFirings.fire, List.mem_flatMap, List.mem_filterMap]
+    · simp only [fires, EquationFirings.ordinary, Inputs.start, EquationFirings.fixed_tests, at_zero, EquationFirings.Fires,
+        EquationFirings.fire, EquationFirings.Domain.accepts, true_and, ite_true, List.mem_filter, and_true,
+        List.mem_flatMap, List.mem_filterMap]
       exact ⟨fun ⟨bs,m,g,⟨d,h⟩,r⟩ => ⟨d,bs,m,g,h,r⟩,
         fun ⟨d,bs,m,g,h,r⟩ => ⟨bs,m,g,⟨d,h⟩,r⟩⟩
     · simp [fires,EquationFirings.Fires,EquationFirings.fire]
@@ -245,7 +286,8 @@ theorem zero_fires (e : Equation) (dir : Orientation) (depth : Nat) (s t : Patte
     | none => simp [fires,EquationFirings.Fires,EquationFirings.fire]
     | some decl =>
       by_cases admitted : RuleBinding.admittedFor (orientedRule e dir) decl = true
-      · simp only [admitted, ite_true, fires, EquationFirings.declared, at_zero,
+      · simp only [admitted, ite_true, fires, EquationFirings.declared, EquationClosure.guardFrame,
+          EquationFirings.fixed_tests, at_zero,
           EquationFirings.Fires, EquationFirings.fire]
         by_cases ok : s.isWellScopedAt depth = true
         · simp only [ok,true_and,ite_true,List.mem_filter,List.mem_filterMap,List.mem_flatMap]
@@ -256,91 +298,23 @@ theorem zero_fires (e : Equation) (dir : Orientation) (depth : Nat) (s t : Patte
               exact ⟨0,c,m,⟨v,eq,r⟩,well⟩
             · rintro ⟨_,c,m,⟨v,eq,r⟩,well⟩
               exact ⟨well,c,m,v,eq,r⟩
-          · simp only [List.mem_map]
+          · simp only [List.mem_filterMap]
             constructor
             · rintro ⟨well,c,m,v,⟨g,⟨d,h⟩,eq⟩,r⟩
-              exact ⟨d,c,m,⟨v,⟨g,h,eq.symm⟩,r⟩,well⟩
+              exact ⟨d,c,m,⟨v,⟨g,h,eq⟩,r⟩,well⟩
             · rintro ⟨d,c,m,⟨v,⟨g,h,eq⟩,r⟩,well⟩
-              exact ⟨well,c,m,v,⟨g,⟨d,h⟩,eq.symm⟩,r⟩
+              exact ⟨well,c,m,v,⟨g,⟨d,h⟩,eq⟩,r⟩
         · simp [ok]
       · simp [admitted,fires,EquationFirings.Fires,EquationFirings.fire]
 
-theorem first_layer :
-    level env lang 1 = equivalentSetoid env lang := by
-  have eq : ConditionalClosure.Edge env lang (level env lang 0) = EquationStep env lang := by
-    funext a b
-    apply propext
-    rw [← edge_iff, ← PathsModulo.equation_iff, PathsModulo.Library.contextual]
-    simp only [edge,root,PathsModulo.compile,List.mem_map, EquationFirings.Instance]
-    constructor
-    · rintro ⟨c,x,y,l,r,structural | ⟨law,⟨e,m,rfl⟩,dir,d,found⟩⟩
-      · exact ⟨c,x,y,l,r,.inr structural⟩
-      · refine ⟨c,x,y,l,r,.inl ⟨_,⟨e,m,rfl⟩,dir,d,?_⟩⟩
-        rw [EquationFirings.atSide_declare] at found ⊢
-        exact (zero_fires env lang e dir d x y).mp found
-    · rintro ⟨c,x,y,l,r,⟨law,⟨e,m,rfl⟩,dir,d,found⟩ | structural⟩
-      · refine ⟨c,x,y,l,r,.inr ⟨_,⟨e,m,rfl⟩,dir,d,?_⟩⟩
-        rw [EquationFirings.atSide_declare] at found ⊢
-        exact (zero_fires env lang e dir d x y).mpr found
-      · exact ⟨c,x,y,l,r,.inl structural⟩
-  rw [level,generate,eq]
-  rfl
-
-theorem one_pass_iff : equality env lang = equivalentSetoid env lang ↔
-    ConditionalClosure.Below (generate env lang (equivalentSetoid env lang)) (equivalentSetoid env lang) := by
-  constructor
-  · intro eq
-    rw [← eq, fixed]
-    exact fun _ _ h => h
-  · intro stable
-    apply Setoid.ext
-    intro x y
-    exact ⟨least env lang stable x y, fun h => ⟨1,by rwa [first_layer]⟩⟩
-
-#print axioms first_layer
-#print axioms one_pass_iff
-
-theorem unconditional_law {e : Equation} (empty : e.premises = []) (dir : Orientation)
-    (depth : Nat) (s t : Pattern) :
-    Instance env lang T e dir depth s t ↔ Instance env lang (level env lang 0) e dir depth s t := by
-  have none (U : Theory) (sites : Pattern) (bs out : Bindings) :
-      (∃ ws, PremisesValid env lang sites bs [] ws out (.equational U)) ↔ bs = out := by
-    constructor
-    · rintro ⟨_,v⟩
-      cases v
-      rfl
-    · rintro rfl
-      exact ⟨[],.equationalNil _⟩
-  unfold Instance
-  simp only [EquationFirings.same_premises, empty, List.isEmpty_nil, ite_true]
-  split
-  · apply and_congr_right
-    intro _
-    apply exists_congr
-    intro bs
-    apply and_congr_right
-    intro _
-    constructor
-    · rintro ⟨ws,out,ok,r⟩
-      obtain rfl := (none _ _ _ _).mp ⟨ws,ok⟩
-      exact ⟨[],_,.equationalNil _,r⟩
-    · rintro ⟨ws,out,ok,r⟩
-      obtain rfl := (none _ _ _ _).mp ⟨ws,ok⟩
-      exact ⟨[],_,.equationalNil _,r⟩
-  · rfl
-
 theorem unconditional (h : UnconditionalEquations lang) :
-    equality env lang = equivalentSetoid env lang := by
-  apply (one_pass_iff env lang).mpr
-  intro x y g
-  rw [← first_layer]
-  apply Relation.EqvGen.mono (r := ConditionalClosure.Edge env lang (equivalentSetoid env lang)) _ x y g
-  intro a b e
-  cases e with
-  | apply c arg =>
-    rcases arg with h' | ⟨law,m,dir,d,instanceOf⟩
-    · exact .apply c (.inl h')
-    · exact .apply c (.inr ⟨law,m,dir,d,(unconditional_law _ env lang (h law m) dir d _ _).mp instanceOf⟩)
+    conversion (ConditionalClosure.compile .schematic env lang) =
+      (level .schematic env lang 1).r := by
+  funext a b
+  apply propext
+  rw [conversion_iff]
+  change (equivalentSetoid env lang).r a b ↔ _
+  rw [equivalentSetoid_unconditional env lang h]
 
 namespace Examples
 
@@ -360,12 +334,17 @@ theorem later_answer :
   · intro h
     obtain ⟨d,seen⟩ := (zero_fires emptyEnv language denied .forward 0 _ _).mp h
     exact denied_forward 0 _ ⟨d,seen⟩
-  · rw [show layer lib 1 = equivalentSetoid emptyEnv language from
-        (layer_eq emptyEnv language 1).trans (first_layer emptyEnv language)]
-    apply (fires_iff _ emptyEnv language denied .forward 0 _ _).mpr
+  · have eq : layer lib 1 = OnePass.equivalentSetoid emptyEnv language := by
+      unfold lib
+      rw [← ConditionalClosure.fixed_inputs, layer_eq, ReferenceStep.first_layer]
+    rw [eq]
+    have atSite := fires_iff (OnePass.equivalentSetoid emptyEnv language) emptyEnv language
+      .literal denied .forward 0 (atom "Bad") (atom "B")
+    rw [ScopedPremiseCorrespondence.RequestInputs.fixed] at atSite
+    apply atSite.mpr
     obtain ⟨w,ok⟩ := (CallConversion.application_iff emptyEnv language _ _).mp converted_child
     rw [Instance]
-    simp only [show readsRaw denied = true by decide +kernel, ite_true]
+    simp only [show Mettapedia.GSLT.LanguageDef.EquationSemantics.readsRaw denied = true by decide +kernel, ite_true]
     refine ⟨by decide +kernel,[],by decide +kernel,
       [.premiseStep w (atom "Done") [] []],[],.equationalCons ?_ (.equationalNil _),by decide +kernel⟩
     exact .equationalStep (source := atom "Ask") (target := atom "Done")

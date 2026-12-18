@@ -206,7 +206,7 @@ def conditionalEvidence : ContextualEvidence TypedContextualEquationExecution.Re
 
 /-- The original rule witness is independent of the retained execution receipt.
 Its actual indexed source declaration and typed local endpoint are required. -/
-def referenceEvidence : ContextualEvidence (Nat × GeneralRuleJobs.Receipt × ReferenceStep.Witness) where
+def referenceEvidence (mode : ReferenceStep.Inputs) : ContextualEvidence (Nat × GeneralRuleJobs.Receipt × ReferenceStep.Witness) where
   contextIndex := Prod.fst
   context := fun framed => framed.2.1.job.site.context
   focusBound := fun framed => framed.2.1.job.site.focusBound
@@ -218,7 +218,7 @@ def referenceEvidence : ContextualEvidence (Nat × GeneralRuleJobs.Receipt × Re
     language.rewrites[index]? = some rule ∧
       OpenPatternWellSorted language free bound expected framed.2.1.localTarget ∧
       (∃ bindings witnesses, framed.2.2 = .rule index bindings witnesses) ∧
-      ReferenceStep.StepValid relEnv language source framed.2.2 framed.2.1.localTarget
+      ReferenceStep.Inputs.StepValid mode relEnv language source framed.2.2 framed.2.1.localTarget
 
 /-- A filled atomic instance is judged independently of contextual execution.
 The actual indexed root derivation and exact zipper fill are both retained. -/
@@ -592,91 +592,92 @@ end
 
 mutual
 /-- A real indexed embedding of rules, with the same matched side read the same way, premises and reduct,
-transports the full literal reference derivation. -/
-theorem stepValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
+transports the full derivation with its chosen request discipline. -/
+theorem stepValid_reindex {first second : LanguageDef} {mode : Inputs} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
-        rule.left = other.left ∧ matchRule rule = matchRule other ∧ ruleReduct? rule = ruleReduct? other ∧
+        mode.start rule = mode.start other ∧ mode.matchLeft rule = mode.matchLeft other ∧
+          (fun b => ruleReduct? rule b mode) = (fun b => ruleReduct? other b mode) ∧
           rule.premises = other.premises)
     (relEnv : Engine.RelationEnv) {source target : Pattern} {witness : Witness}
-    (valid : StepValid relEnv first source witness target) :
-    StepValid relEnv second source (witness.reindexRules rename) target :=
+    (valid : Inputs.StepValid mode relEnv first source witness target) :
+    Inputs.StepValid mode relEnv second source (witness.reindexRules rename) target :=
   match valid with
   | .rule (index := index) (rule := rule) (initial := initial) (final := final) (witnesses := witnesses)
       declared matched premises reduced => by
-      obtain ⟨other, selected, left, reading, reduct, samePremises⟩ := rows index rule declared
-      have sites : captureSites rule = captureSites other := by
-        simp only [captureSites, left, samePremises]
-      have matched' : initial ∈ matchRule other source := reading ▸ matched
+      obtain ⟨other, selected, sites, reading, reduct, samePremises⟩ := rows index rule declared
+      have matched' : initial ∈ mode.matchLeft other source := reading ▸ matched
       have transported := premisesValid_reindex rename rows relEnv premises
-      have premises' : PremisesValid relEnv second (captureSites other) initial other.premises
+      have premises' : Inputs.PremisesValid mode relEnv second (mode.start other) initial other.premises
           (reindexWitnesses rename witnesses) final := by
         simpa only [← sites, ← samePremises] using transported
-      have stepped := StepValid.rule selected matched' premises' (reduct ▸ reduced)
+      have stepped := Inputs.StepValid.rule (input := mode) selected matched' premises' ((congrFun reduct final).symm.trans reduced)
       simpa only [Witness.reindexRules] using stepped
 termination_by sizeOf witness
 decreasing_by simp_wf
 
-theorem premisesValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
+theorem premisesValid_reindex {first second : LanguageDef} {mode : Inputs} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
-        rule.left = other.left ∧ matchRule rule = matchRule other ∧ ruleReduct? rule = ruleReduct? other ∧
+        mode.start rule = mode.start other ∧ mode.matchLeft rule = mode.matchLeft other ∧
+          (fun b => ruleReduct? rule b mode) = (fun b => ruleReduct? other b mode) ∧
           rule.premises = other.premises)
-    (relEnv : Engine.RelationEnv) {sites : Pattern} {initial final : Match.Bindings}
+    (relEnv : Engine.RelationEnv) {sites : Frame} {initial final : Match.Bindings}
     {premises : List Premise} {witnesses : List Witness}
-    (valid : PremisesValid relEnv first sites initial premises witnesses final) :
-    PremisesValid relEnv second sites initial premises (reindexWitnesses rename witnesses) final :=
+    (valid : Inputs.PremisesValid mode relEnv first sites initial premises witnesses final) :
+    Inputs.PremisesValid mode relEnv second sites initial premises (reindexWitnesses rename witnesses) final :=
   match valid with
   | .nil bindings => by
-      simpa only [reindexWitnesses] using (PremisesValid.nil (relEnv := relEnv)
+      simpa only [reindexWitnesses] using (Inputs.PremisesValid.nil (input := mode) (relEnv := relEnv)
         (language := second) (sites := sites) bindings)
   | .cons head tail => by
-      simpa only [reindexWitnesses] using PremisesValid.cons
+      simpa only [reindexWitnesses] using Inputs.PremisesValid.cons (input := mode)
         (premiseValid_reindex rename rows relEnv head) (premisesValid_reindex rename rows relEnv tail)
 termination_by sizeOf witnesses
 
-theorem premiseValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
+theorem premiseValid_reindex {first second : LanguageDef} {mode : Inputs} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
-        rule.left = other.left ∧ matchRule rule = matchRule other ∧ ruleReduct? rule = ruleReduct? other ∧
+        mode.start rule = mode.start other ∧ mode.matchLeft rule = mode.matchLeft other ∧
+          (fun b => ruleReduct? rule b mode) = (fun b => ruleReduct? other b mode) ∧
           rule.premises = other.premises)
-    (relEnv : Engine.RelationEnv) {sites : Pattern} {initial final : Match.Bindings}
+    (relEnv : Engine.RelationEnv) {sites : Frame} {initial final : Match.Bindings}
     {premise : Premise} {witness : Witness}
-    (valid : PremiseValid relEnv first sites initial premise witness final) :
-    PremiseValid relEnv second sites initial premise (witness.reindexRules rename) final :=
+    (valid : Inputs.PremiseValid mode relEnv first sites initial premise witness final) :
+    Inputs.PremiseValid mode relEnv second sites initial premise (witness.reindexRules rename) final :=
   match valid with
   | .base shape member => by
-      have languageUnused : Engine.premiseStepWithEnv relEnv first initial premise =
-          Engine.premiseStepWithEnv relEnv second initial premise := by
-        cases premise with
-        | forAll _ _ _ => cases shape
-        | _ => rfl
-      simpa only [Witness.reindexRules] using (PremiseValid.base (sites := sites)
+      have languageUnused : Guard.observe (mode.scope sites) relEnv first initial premise =
+          Guard.observe (mode.scope sites) relEnv second initial premise := by
+        cases premise <;> cases shape
+        all_goals cases mode <;> rfl
+      simpa only [Witness.reindexRules] using (Inputs.PremiseValid.base (input := mode) (sites := sites)
         shape (languageUnused ▸ member))
   | .step endpoints moved child matched merged => by
-      simpa only [Witness.reindexRules] using PremiseValid.step endpoints moved
+      simpa only [Witness.reindexRules] using Inputs.PremiseValid.step (input := mode) endpoints moved
         (stepValid_reindex rename rows relEnv child) matched merged
   | .forAll selected bodies => by
-      simpa only [Witness.reindexRules] using PremiseValid.forAll selected
+      simpa only [Witness.reindexRules] using Inputs.PremiseValid.forAll (input := mode) selected
         (forAllValid_reindex rename rows relEnv bodies)
 termination_by sizeOf witness
 
-theorem forAllValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
+theorem forAllValid_reindex {first second : LanguageDef} {mode : Inputs} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
-        rule.left = other.left ∧ matchRule rule = matchRule other ∧ ruleReduct? rule = ruleReduct? other ∧
+        mode.start rule = mode.start other ∧ mode.matchLeft rule = mode.matchLeft other ∧
+          (fun b => ruleReduct? rule b mode) = (fun b => ruleReduct? other b mode) ∧
           rule.premises = other.premises)
-    (relEnv : Engine.RelationEnv) {sites : Pattern} {bindings : Match.Bindings}
+    (relEnv : Engine.RelationEnv) {sites : Frame} {bindings : Match.Bindings}
     {parameter : String} {body : Premise} {items : List Pattern} {witnesses : List Witness}
-    (valid : ForAllValid relEnv first sites bindings parameter body items witnesses) :
-    ForAllValid relEnv second sites bindings parameter body items
+    (valid : Inputs.ForAllValid mode relEnv first sites bindings parameter body items witnesses) :
+    Inputs.ForAllValid mode relEnv second sites bindings parameter body items
       (reindexWitnesses rename witnesses) :=
   match valid with
   | .nil => by
-      simpa only [reindexWitnesses] using (ForAllValid.nil (relEnv := relEnv)
+      simpa only [reindexWitnesses] using (Inputs.ForAllValid.nil (input := mode) (relEnv := relEnv)
         (language := second) (sites := sites) (bindings := bindings) (parameter := parameter) (body := body))
   | .cons head tail => by
-      simpa only [reindexWitnesses] using ForAllValid.cons
+      simpa only [reindexWitnesses] using Inputs.ForAllValid.cons (input := mode)
         (premiseValid_reindex rename rows relEnv head) (forAllValid_reindex rename rows relEnv tail)
 termination_by sizeOf witnesses
 end
@@ -858,7 +859,7 @@ theorem Receipt.selected_reference_focus {Schema : Pattern → Prop} [BinderFree
       receipt.job.site.focusBound receipt.job.site.focusType ∧
     receipt.job.site.context.fill receipt.job.site.focus = source ∧
     receipt.target = receipt.job.site.context.fill receipt.localTarget ∧
-    ∃ bindings witnesses, ReferenceStep.StepValid relEnv (GeneralPlanEnvironment.environment plan).language
+    ∃ bindings witnesses, ReferenceStep.Fixed.StepValid relEnv (GeneralPlanEnvironment.environment plan).language
       receipt.job.site.focus (.rule receipt.job.ordinal bindings witnesses) receipt.localTarget := by
   obtain ⟨bindings, witnesses, reference⟩ :=
     directed_root_toReference_of_forward profile relEnv reads valid.2.1
@@ -887,16 +888,19 @@ theorem Receipt.original_reference_focus {Schema : Pattern → Prop} [BinderFree
       receipt.job.site.focusBound receipt.job.site.focusType ∧
     receipt.job.site.context.fill receipt.job.site.focus = source ∧
     receipt.target = receipt.job.site.context.fill receipt.localTarget ∧
-    ∃ bindings witnesses, ReferenceStep.StepValid relEnv snapshot.language receipt.job.site.focus
+    ∃ bindings witnesses, ReferenceStep.Fixed.StepValid relEnv snapshot.language receipt.job.site.focus
       (.rule receipt.job.declaration.declarationIndex bindings witnesses) receipt.localTarget := by
   obtain ⟨selected, permitted, typed, filled, target, bindings, witnesses, focused⟩ :=
     receipt.selected_reference_focus profile relEnv reads valid
   have position := List.mk_mem_zipIdx_iff_getElem?.mp valid.1.1
   obtain ⟨authored, originalPermitted, sourceIndex⟩ :=
     GeneralPlanEnvironment.compiled_rule_readout snapshot permissions position
-  have original := ReferenceStep.stepValid_reindex
+  have original := ReferenceStep.stepValid_reindex (mode := .literal)
     (GeneralPlanEnvironment.sourceRuleIndex (GeneralExecutionAdmission.compile snapshot permissions))
-    (GeneralPlanEnvironment.compiled_rule_embedding snapshot permissions profile.byCapture profile.leftByCapture)
+    (fun i r found => by
+      obtain ⟨s,h,lh,matchEq,rh,ps⟩ := GeneralPlanEnvironment.compiled_rule_embedding snapshot permissions
+        profile.byCapture profile.leftByCapture i r found
+      exact ⟨s,h,by simp [ReferenceStep.Inputs.start,ReferenceStep.captureSites,lh,ps],matchEq,rh,ps⟩)
     relEnv focused
   refine ⟨selected, authored, originalPermitted, permitted, typed, filled, target,
     bindings, ReferenceStep.reindexWitnesses
@@ -913,12 +917,34 @@ theorem Receipt.original_root_reference_step {Schema : Pattern → Prop} [Binder
     (relEnv : Engine.RelationEnv) (reads : ReadsProvider relEnv snapshot.provider)
     (valid : receipt.Valid (GeneralExecutionAdmission.compile snapshot permissions) bound type source)
     (root : receipt.job.site.context = .hole) :
-    ReferenceStep.Step relEnv snapshot.language source receipt.target := by
+    ReferenceStep.Fixed.Step relEnv snapshot.language source receipt.target := by
   obtain ⟨_, _, _, _, _, filled, target, bindings, witnesses, original⟩ :=
     receipt.original_reference_focus snapshot permissions profile relEnv reads valid
   simp only [root, OneHoleContext.fill] at filled target
   rw [← filled, target]
   exact ⟨.rule receipt.job.declaration.declarationIndex bindings witnesses, original⟩
+
+/-- When all declarations meet the match coverage check, the
+receipt therefore witnesses a step in the scoped reference. -/
+theorem Receipt.scoped_root_step {Schema : Pattern → Prop} [BinderFreeSyntax Schema]
+    (snapshot : GeneralExecutionAdmission.Snapshot) (permissions : GeneralExecutionAdmission.Permissions)
+    {bound : List TypeExpr} {type : TypeExpr} {source : Pattern} {receipt : Receipt}
+    (profile : DirectedForwardProfile Schema
+      (GeneralPlanEnvironment.environment (GeneralExecutionAdmission.compile snapshot permissions)))
+    (relEnv : Engine.RelationEnv) (reads : ReadsProvider relEnv snapshot.provider)
+    (valid : receipt.Valid (GeneralExecutionAdmission.compile snapshot permissions) bound type source)
+    (root : receipt.job.site.context = .hole)
+    (direct : ReferenceStep.MatchedOccurrences.Direct snapshot.language) :
+    ReferenceStep.Step relEnv snapshot.language source receipt.target := by
+  have filled := valid.1.2.source_eq
+  simp only [root,OneHoleContext.fill] at filled
+  have clean : source.hasCanonicalBinderMetadata = true := by
+    rw [← filled]
+    exact (receipt_root_readout valid).2.1.2.1
+  exact (ReferenceStep.MatchedOccurrences.direct_iff relEnv direct clean).mp
+    (receipt.original_root_reference_step snapshot permissions profile relEnv reads valid root)
+
+#print axioms Receipt.scoped_root_step
 
 /-- The full original reference witness lifts only through the explicit
 source-context policy. The compiler's operational permission is retained as
@@ -937,7 +963,7 @@ theorem Receipt.original_contextual_instance {Schema : Pattern → Prop} [Binder
       ContextualAuthoredEquationExecution.ContextualInstance relEnv snapshot.language snapshot.free
         bound type contexts source contextIndex receipt.job.declaration.declarationIndex
         receipt.job.declaration.authored (receipt.job.sourceSite valid.1 permitted)
-        (evidence := ContextualAuthoredEquationExecution.referenceEvidence)
+        (evidence := ContextualAuthoredEquationExecution.referenceEvidence .literal)
         (contextIndex, receipt, .rule receipt.job.declaration.declarationIndex bindings witnesses) := by
   obtain ⟨_, authored, _, operational, _, _, target, bindings, witnesses, original⟩ :=
     receipt.original_reference_focus snapshot permissions profile relEnv reads valid
@@ -969,7 +995,7 @@ theorem Receipt.original_generated_contextual_instance {Schema : Pattern → Pro
         bound type (GeneralTypedSites.generatedPermissions snapshot.language snapshot.free permissions.sites
           bound type source) source contextIndex receipt.job.declaration.declarationIndex
         receipt.job.declaration.authored (receipt.job.sourceSite valid.1 (Job.sourcePolicy_member valid.1))
-        (evidence := ContextualAuthoredEquationExecution.referenceEvidence)
+        (evidence := ContextualAuthoredEquationExecution.referenceEvidence .literal)
         (contextIndex, receipt, .rule receipt.job.declaration.declarationIndex bindings witnesses) := by
   obtain ⟨contextIndex, selected⟩ := List.mem_iff_getElem?.mp (Job.source_site_member valid.1)
   refine ⟨contextIndex, List.mk_mem_zipIdx_iff_getElem?.mpr selected, ?_⟩

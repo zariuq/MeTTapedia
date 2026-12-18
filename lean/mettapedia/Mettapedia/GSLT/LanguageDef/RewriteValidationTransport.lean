@@ -44,8 +44,9 @@ theorem certificate_of_validate {language : LanguageDef} {rewrite : RewriteRule}
   simp only [LanguageDef.validateRewrite, List.append_eq_nil_iff] at clean
   obtain ⟨⟨⟨⟨⟨contextTypes, premiseTypes⟩, leftConstructors⟩, rightConstructors⟩,
     premiseConstructors⟩, patterns⟩ := clean
-  simp only [LanguageDef.validateRulePatterns, List.append_eq_nil_iff] at patterns
-  obtain ⟨⟨⟨⟨scoping, freeNames⟩, binderNames⟩, contextNames⟩, rhs⟩ := patterns
+  have checkedNames := patterns
+  simp only [LanguageDef.validateRulePatterns, List.append_eq_nil_iff] at checkedNames
+  obtain ⟨⟨⟨⟨scoping, _⟩, binderNames⟩, _⟩, _⟩ := checkedNames
   refine {
     contextTypes := fun entry member => (LanguageDef.validateTypeExpr_eq_nil_iff _ _ _).mp
       (List.flatMap_eq_nil_iff.mp contextTypes entry member)
@@ -56,43 +57,31 @@ theorem certificate_of_validate {language : LanguageDef} {rewrite : RewriteRule}
     premisesDeclared := fun pattern member => references_declared_of_validate _ _ _
       (List.flatMap_eq_nil_iff.mp premiseConstructors pattern member)
     allPatternsScoped := ?_
-    fvarsAvoidConstructors := ?_
+    unboundAvoidConstructors := ?_
     bindersAvoidConstructors := ?_
-    contextAvoidsConstructors := ?_
+    unusedAvoidConstructors := ?_
     rightBound := ?_
   }
   · split at scoping
     · assumption
     · contradiction
-  · intro name member collision
-    have issue := List.flatMap_eq_nil_iff.mp freeNames name member
-    change name ∈ language.terms.map (·.label) at collision
-    simp only [List.contains_iff_mem, collision, ite_true, List.cons_ne_nil] at issue
+  · intro name member unbound collision
+    exact unbound ((LanguageDef.variable_iff_declared patterns collision).mp member)
   · intro name member collision
     have issue := List.flatMap_eq_nil_iff.mp binderNames name member
     change name ∈ language.terms.map (·.label) at collision
     simp only [List.contains_iff_mem, collision, ite_true, List.cons_ne_nil] at issue
-  · intro entry member collision
-    have issue := List.filterMap_eq_nil_iff.mp contextNames entry member
-    change entry.1 ∈ language.terms.map (·.label) at collision
-    simp only [List.contains_iff_mem, collision, ite_true, Option.some_ne_none] at issue
+  · intro entry member unused collision
+    exact unused ((LanguageDef.variable_iff_declared patterns collision).mpr
+      (List.mem_map_of_mem (f := Prod.fst) member))
   · intro name member
-    have fresh : name ∉ constructorLabels language := by
-      intro collision
-      have memberOfFree : name ∈
-          ((LanguageDef.patternFvarNames [] rewrite.left ++
-            LanguageDef.patternFvarNames [] rewrite.right ++
-            rewrite.premises.flatMap (LanguageDef.premiseFvarNames [])).eraseDups) :=
-        List.mem_eraseDups.mpr (List.mem_append_left _
-          (List.mem_append_right _ (List.mem_eraseDups.mp member)))
-      have issue := List.flatMap_eq_nil_iff.mp freeNames name memberOfFree
-      change name ∈ language.terms.map (·.label) at collision
-      simp only [List.contains_iff_mem, collision, ite_true, List.cons_ne_nil] at issue
-    change name ∉ language.terms.map (·.label) at fresh
-    by_contra absent
-    have noDangling := List.flatMap_eq_nil_iff.mp rhs name member
-    simp only [Bool.or_eq_true, List.contains_iff_mem, fresh, absent, or_self, ite_false,
-      List.cons_ne_nil] at noDangling
+    exact LanguageDef.right_supplied patterns (List.mem_eraseDups.mp member)
+
+/-- The structural certificate is exact on signatures with distinct labels. -/
+theorem certificate_iff {language : LanguageDef} {rewrite : RewriteRule}
+    (unique : (language.terms.map GrammarRule.label).Nodup) :
+    Certificate language rewrite ↔ language.validateRewrite rewrite = [] :=
+  ⟨validateRewrite_eq_nil unique,certificate_of_validate⟩
 
 /-- Inherited rules retain their validation when the appended constructor
 declarations are fresh for the rule. -/
@@ -146,7 +135,7 @@ example : (extended "fresh").validateRewrite identity = [] := by
 example : (extended "x").validateRewrite identity ≠ [] := by
   intro clean
   have certificate := certificate_of_validate clean
-  exact certificate.fvarsAvoidConstructors "x" (by cbv; exact List.Mem.head _)
-    (by exact List.Mem.head _)
+  exact certificate.unboundAvoidConstructors "x" (by cbv; exact List.Mem.head _)
+    (by simp [identity]) (by exact List.Mem.head _)
 
 end Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate

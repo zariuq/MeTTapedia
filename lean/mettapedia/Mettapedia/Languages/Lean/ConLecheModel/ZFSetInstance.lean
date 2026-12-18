@@ -2,7 +2,7 @@ module
 
 public import Mathlib.SetTheory.ZFC.VonNeumann
 public import Mathlib.SetTheory.Cardinal.Regular
-public import Mettapedia.Languages.Lean.ConLecheModel.CoreSoundness
+public import ConLeche.SetTheory.Core
 
 /-!
 # Instantiating `ConLeche.SetTheory` on Mathlib's `ZFSet` from `ω` Inaccessible Cardinals
@@ -12,9 +12,9 @@ inaccessible cardinals `κ : ℕ → Cardinal.{u}` — the von Neumann stages `V
 Mathlib's `ZFSet.{u}` form an `ω`-chain of Grothendieck universes, giving a full
 `ConLeche.SetTheory ZFSet.{u}` instance with zero `sorry`s and standard Lean axioms only.
 
-Combined with `CoreSoundness`, this discharges `SafeVEnv.consistent` directly from
-`OmegaInaccessibles.{u}` — matching the exact consistency-strength hypothesis of
-*The Type Theory of Lean* (`lean4lean-model`).
+With it, `SafeVEnv.consistent` is discharged directly from `OmegaInaccessibles.{u}`
+(`consistency_of_omegaInaccessibles`, in `TypedSpecSoundness`) — matching the exact
+consistency-strength hypothesis of *The Type Theory of Lean* (`lean4lean-model`).
 -/
 
 @[expose] public section
@@ -140,19 +140,5 @@ noncomputable def zfSetTheoryOfInaccessibles
   univChain n := V_ (κ n).ord
   univChain_mem n := ZFSet.vonNeumann_mem_of_lt (Cardinal.ord_strictMono (hmono (Nat.lt_succ_self n)))
   univChain_tg n := isTGUniverse_vonNeumann (hinacc n)
-
-/-- **Consistency of safe `Lean4Lean` environments relative to `OmegaInaccessibles.{u}`.**
-Matches the exact hypothesis of `lean4lean-model`, restricting `env` to `SafeVEnv`
-(since `raw_VEnv_WF_inconsistent_via_axiom` and `raw_VEnv_WF_inconsistent_via_mutualDef`
-show unrestricted `VEnv.WF` admits inconsistent axioms and cyclic mutual definitions). -/
-theorem consistency_of_omegaInaccessibles
-    (hω : OmegaInaccessibles.{u})
-    {env : Lean4Lean.VEnv}
-    (hsafe : ∀ [SetTheory ZFSet.{u}], VModel.SafeVEnv ZFSet.{u} env)
-    (U : Nat) :
-    ¬ ∃ e, env.HasType U [] e vFalse := by
-  obtain ⟨κ, hmono, hinacc⟩ := hω
-  let _inst : SetTheory ZFSet.{u} := zfSetTheoryOfInaccessibles κ hmono hinacc
-  exact VModel.SafeVEnv.consistent (V := ZFSet.{u}) hsafe U
 
 end Mettapedia.Languages.Lean.ConLecheModel

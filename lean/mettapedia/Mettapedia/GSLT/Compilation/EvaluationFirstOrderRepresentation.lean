@@ -168,7 +168,7 @@ theorem represented_eq_flatten (name : String) (v : Value) (base : BaseGrammar (
   have n := List.map_eq_self_iff.mpr (fun r mem => (stable r mem).2.1)
   have a := List.map_eq_self_iff.mpr (fun r mem => (stable r mem).2.2.1)
   have kinds (k : LanguageDef) := List.map_eq_self_iff.mpr (fun r mem => (stable r mem).2.2.2 k)
-  unfold represent
+  unfold represent normalizeSyntax
   rw [canonical base]
   change (((l.rewrites.map (etaLongRule l)).map bindNamesRule).map explicitSubstRule).map _ = _
   rw [e,n,a,kinds]

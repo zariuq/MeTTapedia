@@ -114,7 +114,7 @@ theorem contextual (s t : Pattern) :
 
 end Library
 
-theorem rewrite_iff (s t : Pattern) : (compile env lang).rewrite s t ↔ Step env lang s t :=
+theorem rewrite_iff (s t : Pattern) : (compile env lang).rewrite s t ↔ Fixed.Step env lang s t :=
   SyntacticCalls.returns_iff_step env lang s t
 
 theorem equation_iff (s t : Pattern) :
@@ -136,7 +136,7 @@ theorem reverse_conversion {lib : Library size} {s t : Pattern}
   | tail _ edge ih => exact .head (Or.symm edge) ih
 
 theorem conversion_iff (s t : Pattern) :
-    (compile env lang).converted s t ↔ Equivalent env lang s t := by
+    (compile env lang).converted s t ↔ OnePass.Equivalent env lang s t := by
   constructor
   · intro path
     induction path with
@@ -154,14 +154,14 @@ theorem conversion_iff (s t : Pattern) :
     | trans _ _ _ _ _ first second => exact first.trans second
 
 theorem step_iff (s t : Pattern) :
-    (compile env lang).step s t ↔ StepModulo env lang s t := by
-  simp only [Library.step, Library.stepWith, StepModulo, conversion_iff, rewrite_iff]
+    (compile env lang).step s t ↔ OnePass.StepModulo env lang s t := by
+  simp only [Library.step, Library.stepWith, OnePass.StepModulo, conversion_iff, rewrite_iff]
 
 /-- The GSLT with the specified source equation and root rewrite relations. -/
 abbrev sourceWith (policy : InternalBoundaryPolicy) : GSLT where
   Term := Pattern
-  equations := equivalentSetoid env lang
-  rewrites := StepModuloWith env lang policy
+  equations := OnePass.equivalentSetoid env lang
+  rewrites := OnePass.StepModuloWith env lang policy
   rewrites_resp_left := by
     rintro a b t same ⟨redex, target, first, step, last⟩
     exact ⟨t, ⟨redex, target, .trans _ _ _ (.symm _ _ same) first, step, last⟩, .refl _⟩
@@ -185,12 +185,12 @@ theorem step_run {lib : Library size} {s t : Pattern} (step : lib.stepWith root 
   obtain ⟨a,b,first,fire,last⟩ := step
   exact ((conversion_run first).tail (.inl fire)).trans (conversion_run last)
 
-variable (exactRoot : ∀ s t, root s t ↔ StepWith policy env lang s t)
+variable (exactRoot : ∀ s t, root s t ↔ Fixed.StepWith policy env lang s t)
 
 include exactRoot in
 theorem relative_step (s t : Pattern) :
-    (compile env lang).stepWith root s t ↔ StepModuloWith env lang policy s t := by
-  simp only [Library.stepWith, StepModuloWith, conversion_iff, exactRoot]
+    (compile env lang).stepWith root s t ↔ OnePass.StepModuloWith env lang policy s t := by
+  simp only [Library.stepWith, OnePass.StepModuloWith, conversion_iff, exactRoot]
 
 include exactRoot in
 theorem multi_run {s t : (sourceWith env lang policy).Term} (steps : (sourceWith env lang policy).MultiStep s t) :

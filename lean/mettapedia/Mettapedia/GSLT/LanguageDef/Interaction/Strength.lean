@@ -201,12 +201,12 @@ theorem equationEquiv_cut_with_unit {base : BasePremiseEvaluator} {language : La
       (.cons typed (.cons unitTyped (.nil _ _)))⟩
   have toSingleton : EquationEquiv base language (.collection kind [pattern] none) pattern :=
     derivedInstance_equivalent
-      (DerivedInstance.singleton algebraRule flatten singletonSorted)
+      (DerivedInstance.singleton_bare algebraRule representation flatten singletonSorted)
   have dropUnit : EquationEquiv base language
       (.collection kind ([pattern] ++ (.apply unit []) :: []) none)
       (.collection kind ([pattern] ++ []) none) :=
     derivedInstance_equivalent
-      (DerivedInstance.unitElim algebraRule declaredUnit pairSorted)
+      (DerivedInstance.unitElim_bare algebraRule representation declaredUnit pairSorted)
   have dropUnit' : EquationEquiv base language
       (.collection kind [pattern, .apply unit []] none) (.collection kind [pattern] none) := by
     simpa using dropUnit

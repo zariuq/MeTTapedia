@@ -57,7 +57,7 @@ theorem install_for (exit : ValueSorts.Exit) {l target : LanguageDef} (s : Spec)
   have domainDeclared (v : String) (hv : v ∈ dom.baseNames) : v ∈ grammar.typeNames := by
     change v ∈ target.types.map TypeDecl.name
     rw [types]
-    exact parameter_declared (s := s) (original_member original) here (domain_names (params _ original _ here) arrow hv)
+    exact parameter_declared (s := s) valid (original_member original) here (domain_names (params _ original _ here) arrow hv)
   have readL := ValueSorts.control_lookup_for exit s valid ts decl (h := n.eval g.category) List.mem_cons_self
   have readR := ValueSorts.control_lookup_for exit s valid ts decl (h := exit.target n g.category) (List.mem_cons_of_mem _ List.mem_cons_self)
   have readG := guest_lookup s valid ts original

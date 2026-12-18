@@ -41,7 +41,10 @@ def dataLanguage : LanguageDef :=
 
 set_option maxRecDepth 4096 in
 theorem data_elaborates : elaborateTheory Tcalc.library Tcalc.module ["Syntax"] =
-    .ok dataLanguage := rfl
+    .ok dataLanguage := by
+  have reading : (elaborateTheory Tcalc.library Tcalc.module ["Syntax"]).toOption =
+      some dataLanguage := by decide +kernel
+  cases h : elaborateTheory Tcalc.library Tcalc.module ["Syntax"] <;> simp_all [Except.toOption]
 
 def binding : LanguageDefSyntaxCompiler.Binding where
   literalRef token := some token

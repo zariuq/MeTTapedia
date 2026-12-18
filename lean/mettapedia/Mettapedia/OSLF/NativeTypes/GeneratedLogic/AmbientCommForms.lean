@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.OSLF.MeTTaIL.RigidSorts
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
 public import Mettapedia.Languages.ProcessCalculi.Ambient.ReadComm
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
@@ -203,11 +204,22 @@ def presentations (state : Pattern) : List Pattern :=
 
 theorem profile : ReferenceProfile ambientCommCalc := profile_of_aligned (by decide)
 
-/-- The reference steps of `ambientCommCalc` are the steps of its specification. -/
-theorem step_iff_raw {source target : Pattern} :
-    (∃ witness, StepValid RelationEnv.empty ambientCommCalc source witness target) ↔ AmbCommRawStep source target :=
+private theorem rigidChannels : RigidArguments.supported ambientCommCalc ["Name"] := by decide
+
+private theorem fixed_iff_raw {source target : Pattern} :
+    Fixed.Step RelationEnv.empty ambientCommCalc source target ↔ AmbCommRawStep source target :=
   (contextualStep_iff_step RelationEnv.empty ambientCommCalc profile).symm.trans
     (Mettapedia.Languages.ProcessCalculi.Ambient.Comm.step_iff_raw source target)
+
+theorem of_raw {source target : Pattern} (step : AmbCommRawStep source target) :
+    (∃ witness, StepValid RelationEnv.empty ambientCommCalc source witness target) :=
+  RigidArguments.includedStep profile rigidChannels (fixed_iff_raw.mpr step)
+
+/-- On object processes, the reference steps of `ambientCommCalc` are the steps of its specification. -/
+theorem step_iff_raw {source target : Pattern} (admitted : domain source = true) :
+    (∃ witness, StepValid RelationEnv.empty ambientCommCalc source witness target) ↔ AmbCommRawStep source target :=
+  (RigidArguments.step_iff RelationEnv.empty profile rigidChannels
+    (typed_of_domain admitted).1 (typed_of_domain admitted).2).symm.trans fixed_iff_raw
 
 /-- **A process and its canonical form have one list of presentations**: both are read off the root canonical block
 of a path normal form, which equivalent processes share. -/
@@ -261,8 +273,8 @@ theorem coherentPlain (fuel : ℕ) :
     CoherentPlain RelationEnv.empty ambientCommCalc fuel canon domain presentations reading :=
   coherentPlain_of_presented_simulation (canonical RelationEnv.empty)
     fun {redex witness contractum} _ admitted valid => by
-      obtain ⟨shown, shownIn, contractum', raw', same⟩ := presented_simulation admitted (step_iff_raw.mp ⟨witness, valid⟩)
-      obtain ⟨witness', valid'⟩ := step_iff_raw.mpr raw'
+      obtain ⟨shown, shownIn, contractum', raw', same⟩ := presented_simulation admitted ((step_iff_raw admitted).mp ⟨witness, valid⟩)
+      obtain ⟨witness', valid'⟩ := of_raw raw'
       exact ⟨shown, shownIn, witness', contractum', valid', same⟩
 
 /-- **The canonical forms of ambients with communication and paths, as the front door takes them**: in the typed

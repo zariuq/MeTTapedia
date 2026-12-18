@@ -165,8 +165,7 @@ theorem validateRulePatterns_mapTypeContext (symbols : LanguageDefSymbolMap)
         premises left right =
       LanguageDef.validateRulePatterns context labels typeContext premises left right := by
   unfold LanguageDef.validateRulePatterns mapTypeContext
-  simp only [List.filterMap_map]
-  rfl
+  simp only [List.filterMap_map,List.map_map,Function.comp_def]
 
 /-- **A premise-free rule that validates against a signature validates, with
 its sorts merged, against the signature with its sorts merged.** -/

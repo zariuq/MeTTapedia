@@ -27,7 +27,7 @@ open CaptureBindingSpec (canonicalDeclaration)
 open ScopedEquationExecution (orientedRule)
 open SchemaSortInference (inferRuleTypeContext inferEquationTypeContext)
 
-inductive Kind where | rewrite | equation
+abbrev Kind := CoreReduction.Direction
 
 /-- Infer the sorts of the core reading against the selected relation signatures. -/
 def namedRow (kind : Kind) (signatures : List LogicRelationDecl) (grammar : LanguageDef)
@@ -36,7 +36,7 @@ def namedRow (kind : Kind) (signatures : List LogicRelationDecl) (grammar : Lang
     | .rewrite => inferRuleTypeContext grammar signatures
     | .equation => fun r => inferEquationTypeContext grammar signatures
         ⟨r.name, r.typeContext, r.premises, r.left, r.right, r.bindings⟩
-  let core ← reduceRule grammar sorts ⟨row.name, row.typeContext, row.premises, row.left, row.right⟩
+  let core ← reduceRule grammar sorts ⟨row.name, row.typeContext, row.premises, row.left, row.right, kind⟩
   return ⟨row.name, core.typeContext, core.premises, core.left, core.right, some core.bindings⟩
 
 theorem named_rewrite_empty (grammar : LanguageDef) (row : RewriteRule) :
@@ -54,6 +54,17 @@ arguments and declared dependency sorts. -/
 def valid (grammar : LanguageDef) (row : RewriteRule) (d : Option RuleBindingSpec) : Bool :=
   d.all fun spec => admittedFor row spec && dependencySortsDeclared grammar spec
 
+open CoreReduction (outer fromCore written_arguments)
+
+theorem outer_admitted {g : LanguageDef} {r : RewriteRule} {d : Option RuleBindingSpec}
+    (ok : valid g r d = true) : d.map (outer r) = d := by
+  cases d with
+  | none => rfl
+  | some spec =>
+    change (admittedFor r spec && dependencySortsDeclared g spec) = true at ok
+    simp only [admittedFor,Bool.and_eq_true] at ok
+    simp [outer,ok.1.1.1.2]
+
 /-- A binder-free row cannot depend on an object binder. A row expressed
 in de Bruijn syntax with a supplied specification already states how its
 occurrences depend on binders. An anonymous binder without a specification
@@ -63,6 +74,22 @@ def alreadySpecified (row : RewriteRule) : Bool :=
     (row.bindings.isSome ||
       (Match.binderFree row.left && Match.binderFree row.right &&
         row.premises.all (fun premise => (LanguageDef.premisePatterns premise).all Match.binderFree)))
+
+theorem fromCore_admitted {g : LanguageDef} {r : RewriteRule} {d : Option RuleBindingSpec}
+    (ok : valid g r d = true) (named : alreadySpecified r ≠ true) : fromCore r d = d := by
+  have openScope : CoreReduction.closedClause r = false := by
+    apply Bool.eq_false_iff.mpr
+    intro closed
+    apply named
+    simp only [CoreReduction.closedClause,Bool.and_eq_true] at closed
+    exact Bool.and_eq_true_iff.mpr ⟨closed.1.1.1,Bool.or_eq_true_iff.mpr
+      (.inr (Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨closed.1.1.2,closed.1.2⟩,closed.2⟩))⟩
+  simp only [fromCore,outer_admitted ok,openScope]
+  cases d with
+  | none => simp
+  | some spec =>
+    change (admittedFor r spec && dependencySortsDeclared g spec) = true at ok
+    simp [written_arguments (Bool.and_eq_true_iff.mp ok).1]
 
 theorem erase_eq_of_specified {row : RewriteRule} (h : alreadySpecified row = true) :
     row.eraseBinderMetadata = row :=
@@ -77,7 +104,7 @@ def declaration (kind : Kind) (signatures : List LogicRelationDecl) (grammar : L
     let read ← namedRow kind signatures grammar row
     if !valid grammar read read.bindings then throw (.notAdmitted row.name)
     if !row.bindings.all (fun spec => read.bindings == some spec) then throw (.misdeclared row.name)
-    let d := canonicalDeclaration read
+    let d := fromCore row (canonicalDeclaration read)
     if valid grammar row d then return d else throw (.notAdmitted row.name)
 
 /-- Every failure to read a name-sensitive row reaches the caller unchanged. -/
@@ -97,8 +124,8 @@ inductive Reads (kind : Kind) (signatures : List LogicRelationDecl) (grammar : L
       (computed : namedRow kind signatures grammar row = .ok read)
       (coreAccepted : valid grammar read read.bindings = true)
       (agrees : row.bindings.all (fun spec => read.bindings == some spec) = true)
-      (accepted : valid grammar row (canonicalDeclaration read) = true) :
-      Reads kind signatures grammar row (canonicalDeclaration read)
+      (accepted : valid grammar row (fromCore row (canonicalDeclaration read)) = true) :
+      Reads kind signatures grammar row (fromCore row (canonicalDeclaration read))
 
 theorem declaration_iff {kind : Kind} {signatures : List LogicRelationDecl} {grammar : LanguageDef}
     {row : RewriteRule} {d : Option RuleBindingSpec} :

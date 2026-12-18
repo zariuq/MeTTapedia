@@ -45,8 +45,8 @@ judgments, with no hypothesis of determinism:
   sides have the same call traces, node by node (`derivation_trace_iff`).
 
 **Non-determinism.** Nothing selects among rules, instances or citations: overlapping rules, several
-instances of one rule and several proofs of one judgment all remain, each with its own trace. A strategy
-that decides these choices is a sub-relation of this one (`Extensions.StrategySection.kept_le`).
+instances of one rule and several proofs of one judgment all remain, each with its own trace. Pruning
+calls preserves soundness of individual answers (`Extensions.CallPruning.kept_le`).
 -/
 
 @[expose] public section

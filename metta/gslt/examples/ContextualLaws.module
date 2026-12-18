@@ -1,0 +1,32 @@
+Module ContextualLaws {
+  Theory Laws() {
+    Types { T; }
+    Terms {
+      A . |- "a" : T;
+      B . |- "b" : T;
+      Echo . x:T |- "echo" x : T;
+      Run . ^x.p:[T -> T], a:T |- "run" p a : T;
+      Guard . ^x.p:[T -> T], a:T |- "guard" p a : T;
+      Gather . ^x.p:[T -> T], a:T |- "gather" p a : T;
+      Fetch . a:T |- "fetch" a : T;
+      Pair . a:T, b:T |- "pair" a b : T;
+      Under . ^x.p:[T -> T] |- "under" p : T;
+      Result . a:T |- "result" a : T;
+      Accepted . a:T |- "accepted" a : T;
+    }
+    Equations {
+      Apply . f:T -> T, a:T |- (Run ^x.?f[x] a) = (Result ?f[a]);
+      Check . f:T -> T, a:T | (Echo a) ~> ?f[a] |- (Guard ^x.?f[x] a) = (Accepted a);
+      Capture . f:T -> T, a:T |
+        (Echo (Run ^x.(Pair x a) a)) ~> (Run ^y.?f[y] a)
+        |- (Fetch a) = (Result ?f[a]);
+      Together . f:T -> T, m:T, a:T |
+        (Echo a) ~> a
+        |- (Under ^u.(Gather ^v.(Pair ?f[v] m) a)) = (Under ^z.(Result (Pair ?f[a] m)));
+    }
+    Rewrites {
+      Return . t:T |- (Echo t) ~> t;
+    }
+  }
+  theory Laws()
+}

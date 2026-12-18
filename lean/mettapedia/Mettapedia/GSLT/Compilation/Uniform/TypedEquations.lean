@@ -76,7 +76,8 @@ open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel MatchArgsRel MatchBagRel matchP
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.Substitution (noExplicitSubst allNoExplicitSubst)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (PremisesAt engineBasePremises)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (PremisesValid StepValid Witness ReferenceProfile premiseAligned
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (PremisesValid StepValid)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Witness ReferenceProfile premiseAligned
   captureSitesOf captureSites ruleAligned ruleAligned_parts instantiate_right ruleReduct? readsByCapture
   ruleReduct?_of_readsByCapture ruleReduct?_of_declared declaredReduct?_of_readsByCapture CoverRight
   premisesAt_of_premisesValid premisesValid_of_premisesAt)
@@ -112,7 +113,8 @@ open MatchesAndInstances (vectorRests bagRests)
 open Mettapedia.GSLT.Compilation.RootRewritesOnTheStep (encode appTerm symTerm)
 open TypedCorrespondence (FromObject witness_sorted derives_of_fromObject step_preserves openRows_of_typed
   isData_of_wellSorted stepValid_target_eq derives_step_iff_typed)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step contextualStep_iff_step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (contextualStep_iff_step)
 open Mettapedia.GSLT.IndexedOperational
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (equalityGSLT)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions (relationGraph
@@ -621,24 +623,24 @@ theorem sortedDerivedInstance_source_typed {language : LanguageDef} {bound : Lis
       · exact .inl rfl
       · exact .inl rfl
       · exact .inr inTail
-  | flatten algebraRule _ bare elementsTyped =>
-      refine algebraRule.collection_hasType bare (elementsHaveType_iff.mpr fun element member => ?_)
+  | flatten algebraRule _ elementsTyped =>
+      refine algebraRule.value_hasType (elementsHaveType_iff.mpr fun element member => ?_)
       simp only [List.mem_append, List.mem_cons] at member
       rcases member with inPre | rfl | inPost
       · exact elementsHaveType_iff.mp elementsTyped element (by simp [inPre])
-      · exact algebraRule.collection_hasType bare (elementsHaveType_iff.mpr fun inner member =>
+      · exact algebraRule.value_hasType (elementsHaveType_iff.mpr fun inner member =>
           elementsHaveType_iff.mp elementsTyped inner (by simp [member]))
       · exact elementsHaveType_iff.mp elementsTyped element (by simp [inPost])
-  | singleton algebraRule _ bare elementTyped =>
-      exact algebraRule.collection_hasType bare (.cons elementTyped (.nil _ _))
-  | unitElim algebraRule declared bare elementsTyped =>
-      refine algebraRule.collection_hasType bare (elementsHaveType_iff.mpr fun element member => ?_)
+  | singleton algebraRule _ elementTyped =>
+      exact algebraRule.value_hasType (.cons elementTyped (.nil _ _))
+  | unitElim algebraRule declared elementsTyped =>
+      refine algebraRule.value_hasType (elementsHaveType_iff.mpr fun element member => ?_)
       simp only [List.mem_append, List.mem_cons] at member
       rcases member with inPre | rfl | inPost
       · exact elementsHaveType_iff.mp elementsTyped element (by simp [inPre])
       · exact algebraRule.unit_hasType declared bound
       · exact elementsHaveType_iff.mp elementsTyped element (by simp [inPost])
-  | emptyUnit algebraRule _ bare => exact algebraRule.collection_hasType bare (.nil _ _)
+  | emptyUnit algebraRule _ => exact algebraRule.value_hasType (.nil _ _)
 
 /-- **A law at a place relates object terms of the place.** -/
 theorem sortedDerivedInstance_object_iff {language : LanguageDef} {bound : List TypeExpr} {type : TypeExpr}
@@ -1354,7 +1356,7 @@ theorem generator_typed (valid : language.validate = []) (choice : CollectionCho
     simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm,
       DemandTransformation.inst_unknown, typeIs, termIs] at asked
     obtain ⟨contractum, contractumIs, related⟩ := CollectionLaws.law_sound
-      (equations.laws notFree _ (EquationRules.premiseRelations_names relEnv language)) choice redexObject.1
+      (equations.laws notFree _ (EquationRules.premiseRelations_names relEnv language)) choice valid redexObject.1
       ⟨depth, asked⟩
     refine ⟨contractum, contractumIs, ?_, ?_⟩
     · rcases related with forward | backward

@@ -133,14 +133,13 @@ theorem setFree_of_firstOrder {term : Pattern} (first : FirstOrder term) : setFr
     simp only [setFree, setFreeList_iff]
     exact inner
 
-/-- **A table of first-order rows offers tuples with no set.** -/
-theorem tuplesSetFree_table {table : Table} (first : ∀ row ∈ table.rows, ∀ x ∈ row, FirstOrder x) :
-    TuplesSetFree table.store := by
+theorem firstOrder_table {table : Table} (first : ∀ row ∈ table.rows, ∀ x ∈ row, FirstOrder x) :
+    ∀ name arguments tuple, tuple ∈ table.store.tuples name arguments → ∀ x ∈ tuple, FirstOrder x := by
   intro name arguments tuple offered
   simp only [Table.store, Table.tuples] at offered
   by_cases isRelation : name = table.relation
   · simp only [isRelation, ↓reduceIte] at offered
-    exact fun x member => setFree_of_firstOrder (first tuple offered x member)
+    exact first tuple offered
   · by_cases isComplement : table.complement = some name
     · simp only [isRelation, isComplement, ↓reduceIte] at offered
       split at offered
@@ -150,9 +149,50 @@ theorem tuplesSetFree_table {table : Table} (first : ∀ row ∈ table.rows, ∀
         have checked : isFirstOrderList tuple = true := by
           simp only [Bool.and_eq_true] at condition
           exact condition.1
-        exact fun x member => setFree_of_firstOrder (isFirstOrderList_iff_firstOrder.mp checked x member)
+        exact isFirstOrderList_iff_firstOrder.mp checked
       · simp at offered
     · simp [isRelation, isComplement] at offered
+
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep
+
+theorem determined {p v : Pattern} (first : FirstOrder p) (h : p.AlphaEquiv v) :
+    p = v := by
+  induction first generalizing v with
+  | @apply name args _ children =>
+    cases v <;> simp only [Pattern.AlphaEquiv,Pattern.eraseBinderMetadata,
+      Pattern.eraseBinderMetadataList_eq_map,Pattern.apply.injEq,reduceCtorEq] at h
+    obtain ⟨rfl,same⟩ := h
+    congr 1
+    exact List.ext_getElem (by simpa using congrArg List.length same) fun i hi hj =>
+      children _ (List.getElem_mem hi) (by
+        simpa [Pattern.AlphaEquiv,List.getElem?_eq_getElem hi,List.getElem?_eq_getElem hj] using
+          congrArg (fun xs => xs[i]?) same)
+
+theorem table_reads {tables : List Table}
+    (first : ∀ table ∈ tables, ∀ items ∈ table.rows, ∀ x ∈ items, FirstOrder x) :
+    RespectsQueries (tablesEnv tables) := by
+  refine ⟨respectsCanon_tablesEnv first,?_⟩
+  intro name arguments tuple offered x y m eq
+  obtain ⟨table,inTables,hit⟩ := List.mem_flatMap.mp offered
+  have item := firstOrder_table (first table inTables) name arguments tuple hit y (List.of_mem_zip m).2
+  exact beq_iff_eq.mpr (determined item (Frame.agrees_iff.mp eq))
+
+theorem decision_reads {decide : List Pattern → Bool} :
+    RootQueries.Echoes (ofDecision relation complement decide) := by
+  intro name args tuple hit
+  have same : tuple = args := by
+    simp only [ofDecision] at hit
+    split_ifs at hit <;> simp at hit <;> exact hit
+  subst tuple
+  clear hit
+  induction args with
+  | nil => simp [RootQueries.Preserves]
+  | cons _ _ ih => exact RootQueries.Preserves.copy ih
+
+/-- **A table of first-order rows offers tuples with no set.** -/
+theorem tuplesSetFree_table {table : Table} (first : ∀ row ∈ table.rows, ∀ x ∈ row, FirstOrder x) :
+    TuplesSetFree table.store := fun name args tuple hit x m =>
+  setFree_of_firstOrder (firstOrder_table first name args tuple hit x m)
 
 /-- **Tables of first-order rows plugged in together offer tuples with no set.** -/
 theorem tuplesSetFree_tablesEnv {tables : List Table}
@@ -167,9 +207,9 @@ collection algebra, and rules whose premises are queries over metavariables. -/
 def factStoreForms {language : LanguageDef} {stored : List (List Pattern)}
     (first : ∀ tuple ∈ stored, ∀ x ∈ tuple, FirstOrder x) (noEquations : language.equations = [])
     (noAlgebra : language.hasAlgebraDeclarations = false)
-    (queried : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all query) = true) (fuel : ℕ) :
+    (queried : language.rewrites.all queriedRule = true) (fuel : ℕ) :
     CanonicalForms (factStore relation complement stored) language fuel :=
-  formsQueries noEquations noAlgebra queried (respectsCanon_factStore first) fuel
+  formsQueries noEquations noAlgebra queried ⟨respectsCanon_factStore first,decision_reads⟩ fuel
 
 /-! ## A store that does not plug in -/
 

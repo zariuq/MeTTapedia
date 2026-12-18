@@ -87,7 +87,7 @@ theorem valid_row_of_typing {l : LanguageDef} (base : BaseGrammar l)
     (unique : (l.terms.map GrammarRule.label).Nodup) {r : RewriteRule} {ty : TypeExpr}
     (tyOk : ty.baseNames ⊆ l.typeNames) (w : RowWitness l ty r) (quiet : r.premises = [])
     (left : FirstOrder r.left) (right : FirstOrder r.right)
-    (hygiene : ∀ x ∈ r.left.freeFvarNames, x ∉ constructorLabels l) : LanguageDef.validateRewrite l r = [] := by
+    (hygiene : ∀ x ∈ r.left.freeFvarNames, x ∉ r.typeContext.map Prod.fst → x ∉ constructorLabels l) : LanguageDef.validateRewrite l r = [] := by
   obtain ⟨ctx,keeps,typed⟩ := w.typable
   have context : instanceContext {r with typeContext := ctx} = ctx := by simp [instanceContext,premiseContext,bodyLocalNames,quiet]
   have a := (typed.left.forget captureContext_sound).forget
@@ -112,7 +112,11 @@ theorem valid_row_of_typing {l : LanguageDef} (base : BaseGrammar l)
     simp [LanguageDef.patternFvarNames,quiet] at mem
     exact hygiene x (mem.elim id (fun hit => w.uses hit))
   · simp [quiet,no_binders left,no_binders right]
-  · intro e mem; exact hygiene _ (w.declared (List.mem_map_of_mem (f := Prod.fst) mem))
+  · intro e mem unused
+    apply False.elim
+    apply unused
+    have occurs := w.declared (List.mem_map_of_mem (f := Prod.fst) mem)
+    simp [LanguageDef.patternFvarNames,occurs]
   · intro x mem
     simp [LanguageDef.patternFvarNames,quiet] at mem ⊢
     exact w.uses mem

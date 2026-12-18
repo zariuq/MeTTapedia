@@ -38,7 +38,7 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (SortedEquationInstanceAt SortedEquationGenerator
-  SortedEquationContextStep SortedDerivedInstance readsRaw)
+  SortedEquationContextStep SortedDerivedInstance readsRaw collectionValue_bare algebra_bare_of_check)
 open DemandTransformation (Moves)
 open DemandRules (premiseRelations)
 open EquationRules (clausesOf moves placeRow)
@@ -234,17 +234,22 @@ theorem generator_invariant {bound : List TypeExpr} {type : TypeExpr} {redex con
         obtain ⟨parameter, inside, mentions⟩ := collectionTyped.mentions
         rw [noSets _ member parameter inside] at mentions
         cases mentions
-    | flatten _ _ _ _ =>
+    | flatten algebraRule _ _ =>
+        simp only [collectionValue_bare (algebra_bare_of_check (by decide +kernel) algebraRule)]
         refine ⟨?_, ?_⟩ <;> simp only [receives, apart, receivesList_append, apartList_append, receivesList,
           apartList, List.append_assoc]
-    | singleton _ _ _ _ => simp [receives, apart, receivesList, apartList]
-    | unitElim algebraRule declared _ _ =>
+    | singleton algebraRule _ _ =>
+        simp only [collectionValue_bare (algebra_bare_of_check (by decide +kernel) algebraRule)]
+        simp [receives, apart, receivesList, apartList]
+    | unitElim algebraRule declared _ =>
+        simp only [collectionValue_bare (algebra_bare_of_check (by decide +kernel) algebraRule)]
         obtain ⟨unitRule, unitMember, unitLabel, -, unitParams⟩ := algebraRule.unitAuthored _ declared
         have notReceive := (constants unitRule unitMember unitParams).1
         rw [unitLabel] at notReceive
         simp [receives, apart, receivesList_append, apartList_append, receivesList, apartList, channelApart,
           notReceive]
-    | emptyUnit algebraRule declared _ =>
+    | emptyUnit algebraRule declared =>
+        simp only [collectionValue_bare (algebra_bare_of_check (by decide +kernel) algebraRule)]
         obtain ⟨unitRule, unitMember, unitLabel, -, unitParams⟩ := algebraRule.unitAuthored _ declared
         have notReceive := (constants unitRule unitMember unitParams).1
         rw [unitLabel] at notReceive

@@ -493,7 +493,7 @@ theorem fill_inv : ∀ (context : OneHoleContext) (kind : Kind) (x : Pattern), I
 /-- **Each law of the bag relates processes to processes**, in both directions, and neither side is a name. -/
 theorem derived_kinds {source target : Pattern} (derived : DerivedInstance ccsPrefix source target) :
     (IsProc source ↔ IsProc target) ∧ ¬ IsName source ∧ ¬ IsName target := by
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare laws.toBareBagPresentation.algebra_bare with
   | bagPerm _ _ permutation =>
       refine ⟨⟨fun holds => ?_, fun holds => ?_⟩, not_isName_collection, not_isName_collection⟩
       · exact IsProc.par fun element inside =>
@@ -605,7 +605,7 @@ theorem equiv_of_components (base : BasePremiseEvaluator) {s t : Pattern} (procS
 /-- Equivalent patterns have the same normal components. -/
 theorem components_of_equiv {base : BasePremiseEvaluator} {s t : Pattern}
     (equivalent : EquationEquiv base ccsPrefix s t) : components s = components t :=
-  components_congr "CNil" (normalForm_eq_of_equationEquiv laws.toBagTheory equivalent)
+  components_congr "CNil" (normalForm_eq_of_equationEquiv laws equivalent)
 
 /-- **The components of the pattern of a term** are the normal forms of the patterns of its members. -/
 theorem heats_components {u : ClosedTerm sig former.proc} {m : Multiset (ClosedTerm sig former.proc)} {n : ℕ}

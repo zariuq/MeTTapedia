@@ -42,7 +42,7 @@ def ofClosure (S : GSLT.{u}) (ends : Nat → S.Term → List S.Term)
     fun y h => (correct x).complete y ((closure_path_iff S).mp h)⟩
 
 def listed (env : Engine.RelationEnv) (lang : LanguageDef)
-    (showing : ListedCalls.Listing) (hints : List Pattern) :
+    (showing : PresentedCalls.Present) (hints : List Pattern) :
     Search (ListedExecution.source showing env lang).closure :=
   ofClosure _ (ListedExecution.paths showing env lang hints)
     (ListedExecution.paths_exact showing env lang hints)

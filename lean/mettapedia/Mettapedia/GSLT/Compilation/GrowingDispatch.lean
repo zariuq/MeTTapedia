@@ -35,6 +35,7 @@ namespace Mettapedia.GSLT.Compilation.GrowingDispatch
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern RewriteRule)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.LinearCongruence (enabled steps_eq)
 open Mettapedia.OSLF.MeTTaIL.Match (applyBindings)
 open DispatchSourceResolution (Result Source Resolves MustResolve)
 open DeterministicSegments (firstReply)
@@ -81,6 +82,8 @@ private def publishRule := controlRule "PublishHere" [] (active (.fvar "w")) (hi
 private theorem actual {r : RewriteRule} {s t : Pattern} (present : operationalRow r ∈ language.rewrites.map operationalRow)
     (fired : Fires r s t) : Step source.env source.language s t := by
   obtain ⟨entry,member,equal⟩ := List.mem_map.mp present
+  have linear : enabled source.language := by decide +kernel
+  rw [← steps_eq source.env linear]
   exact ((same_firing equal _ _).mpr fired).step _ member
 
 theorem advances (w : Pattern) : Step source.env source.language (active w) (active (next w)) := by

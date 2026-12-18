@@ -39,6 +39,14 @@ theorem Aside.words {a : WordRegion.Region n} {b : WordRegion.Region m} (disjoin
   unfold address WordRegion.offset
   rcases disjoint with first | second <;> omega
 
+/-- A word of the second bank shares no byte with a word of the first. -/
+theorem Aside.apart {a : WordRegion.Region n} {b : WordRegion.Region m} (disjoint : Aside a b)
+    (i : Fin n) (j : Fin m) : address b j + 8 ≤ address a i ∨ address a i + 8 ≤ address b j := by
+  have iLt := i.isLt
+  have jLt := j.isLt
+  unfold address WordRegion.offset
+  rcases disjoint with first | second <;> omega
+
 theorem Aside.bytes {a : WordRegion.Region n} {b : WordRegion.Region m} (disjoint : Aside a b)
     (i : Fin n) (j : Fin m) :
     Disjoint (footprint (a.cell i).address) (footprint (b.cell j).address) := by

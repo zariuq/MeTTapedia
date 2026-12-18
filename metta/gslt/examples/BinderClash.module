@@ -1,0 +1,12 @@
+Module BinderClash {
+  Theory Test() {
+    Types { Term; }
+    Terms {
+      A . |- "a" : Term;
+      Abs . ^n.p:[Term -> Term] |- "abs" p : Term;
+    }
+    Equations { One . |- "Abs"(^A.A) = A; }
+    Rewrites { Step . |- "Abs"(^A.A) ~> A; }
+  }
+  theory Test()
+}

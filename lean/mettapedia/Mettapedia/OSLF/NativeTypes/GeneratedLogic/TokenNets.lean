@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
+public import Mettapedia.OSLF.MeTTaIL.CapturedResult
 public import Mettapedia.GSLT.Logic.BagSaturated
 
 /-!
@@ -347,11 +348,13 @@ theorem step_iff {names : List String} (region : Region net names) {target : Pat
     | rule found matched premises reduced =>
       have member := List.mem_of_getElem? found
       obtain ⟨netRule, presents, -, -⟩ := net.rules _ member
-      rw [ruleReduct?_of_readsByCapture (net.byCapture _ member), Option.some.injEq] at reduced
-      subst reduced
+      have value := CapturedResult.result (net.byCapture _ member) (CapturedResult.empty presents.1) reduced
+      subst contractum
       rw [presents.1] at premises
       cases premises
-      rw [matchRule_eq_matchPattern (net.leftByCapture _ member), matchPattern_iff_matchRel, presents.2.1, marking]
+      rw [MatchedOccurrences.identical (.inr (net.leftByCapture _ member))
+        (.inr (CapturedResult.collection_linear presents.2.1)),matchRule_eq_matchPattern (net.leftByCapture _ member),
+        matchPattern_iff_matchRel, presents.2.1, marking]
         at matched
       cases matched with
       | collection _ bagMatch =>
@@ -394,13 +397,13 @@ theorem step_iff {names : List String} (region : Region net names) {target : Pat
       rw [matchRule_eq_matchPattern (net.leftByCapture _ member), matchPattern_iff_matchRel, presents.2.1, marking,
         List.map_append]
       exact .collection (by decide) (matchBag_prefix _ _ _)
-    have premises : PremisesValid relEnv language (captureSites rule)
+    have premises : PremisesValid relEnv language (Inputs.schematic.start rule)
         [(netRule.rest, .collection .hashBag (rest.map token) none)] rule.premises []
         [(netRule.rest, .collection .hashBag (rest.map token) none)] := by
       rw [presents.1]
       exact .nil _
-    have valid := StepValid.rule found matched premises
-      (ruleReduct?_of_readsByCapture (net.byCapture _ member) _)
+    have valid := StepValid.rule found ((Fixed.included (net.leftByCapture _ member) _).subset matched) premises
+      (CapturedResult.collection_emit presents.2.2 presents.1 (net.byCapture _ member) (rest.map token))
     rw [contractum_eq presents] at valid
     exact ⟨state_marking names, targetState, _, _, _, toRedex, state_marking _, valid, state_marking _,
       Relation.EqvGen.trans _ _ _ toOthers toTarget, rfl⟩

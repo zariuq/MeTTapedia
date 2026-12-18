@@ -1,0 +1,340 @@
+import "proj.mm0";
+
+-- Hand-written MM0 extension for compact binary natural-number literals
+-- (`Expr.lit (.natVal n)`) and self-certifying literal arithmetic over the
+-- structurally recursive Prelude `Nat` operations (`add`, `pred`, `sub`,
+-- `mul`, `pow`, `shiftLeft`, `beq`, `ble`).
+-- Leaves `core.mm0`, `alpha.mm0`, and `proj.mm0` untouched.
+
+-- Canonical binary numerals (`pos` >= 1 with no leading zeros; `bnum` >= 0).
+strict sort pos;
+strict sort bnum;
+
+term p1 : pos;
+term pO : pos > pos;
+term pI : pos > pos;
+term b0 : bnum;
+term bpos : pos > bnum;
+
+-- Compact natural-number literal expression: `(natLit k)` represents `Expr.lit (.natVal (val k))`.
+term natLit : bnum > expr;
+
+axiom instNatLit (ls: levels) (k: bnum): $ instExpr ls (natLit k) (natLit k) $;
+axiom substNatLit {x: expr} (a: expr) (k: bnum): $ subst x a (natLit k) (natLit k) $;
+axiom alphaNatLit (k: bnum): $ alpha (natLit k) (natLit k) $;
+
+-- Pure binary arithmetic (36 axioms, independent of worlds and expressions).
+-- Successor (5 axioms).
+term pSucc : pos > pos > claim;
+term bSucc : bnum > bnum > claim;
+
+axiom pSucc1 : $ pSucc p1 (pO p1) $;
+axiom pSuccO (p: pos): $ pSucc (pO p) (pI p) $;
+axiom pSuccI (p q: pos): $ pSucc p q $ > $ pSucc (pI p) (pO q) $;
+axiom bSucc0 : $ bSucc b0 (bpos p1) $;
+axiom bSuccPos (p q: pos): $ pSucc p q $ > $ bSucc (bpos p) (bpos q) $;
+
+-- Addition and addition-with-carry (15 axioms).
+term pAdd : pos > pos > pos > claim;
+term pAddC : pos > pos > pos > claim;
+term bAdd : bnum > bnum > bnum > claim;
+
+axiom pAdd1L (q r: pos): $ pSucc q r $ > $ pAdd p1 q r $;
+axiom pAdd1R (p r: pos): $ pSucc p r $ > $ pAdd p p1 r $;
+axiom pAddOO (p q r: pos): $ pAdd p q r $ > $ pAdd (pO p) (pO q) (pO r) $;
+axiom pAddOI (p q r: pos): $ pAdd p q r $ > $ pAdd (pO p) (pI q) (pI r) $;
+axiom pAddIO (p q r: pos): $ pAdd p q r $ > $ pAdd (pI p) (pO q) (pI r) $;
+axiom pAddII (p q r: pos): $ pAddC p q r $ > $ pAdd (pI p) (pI q) (pO r) $;
+
+axiom pAddC1L (q s r: pos): $ pSucc q s $ > $ pSucc s r $ > $ pAddC p1 q r $;
+axiom pAddC1R (p s r: pos): $ pSucc p s $ > $ pSucc s r $ > $ pAddC p p1 r $;
+axiom pAddCOO (p q r: pos): $ pAdd p q r $ > $ pAddC (pO p) (pO q) (pI r) $;
+axiom pAddCOI (p q r: pos): $ pAddC p q r $ > $ pAddC (pO p) (pI q) (pO r) $;
+axiom pAddCIO (p q r: pos): $ pAddC p q r $ > $ pAddC (pI p) (pO q) (pO r) $;
+axiom pAddCII (p q r: pos): $ pAddC p q r $ > $ pAddC (pI p) (pI q) (pI r) $;
+
+axiom bAdd0L (b: bnum): $ bAdd b0 b b $;
+axiom bAdd0R (a: bnum): $ bAdd a b0 a $;
+axiom bAddPos (p q r: pos): $ pAdd p q r $ > $ bAdd (bpos p) (bpos q) (bpos r) $;
+
+-- Multiplication (6 axioms).
+term pMul : pos > pos > pos > claim;
+term bMul : bnum > bnum > bnum > claim;
+
+axiom pMul1 (q: pos): $ pMul p1 q q $;
+axiom pMulO (p q r: pos): $ pMul p q r $ > $ pMul (pO p) q (pO r) $;
+axiom pMulI (p q r s: pos): $ pMul p q r $ > $ pAdd (pO r) q s $ > $ pMul (pI p) q s $;
+axiom bMul0L (b: bnum): $ bMul b0 b b0 $;
+axiom bMul0R (a: bnum): $ bMul a b0 b0 $;
+axiom bMulPos (p q r: pos): $ pMul p q r $ > $ bMul (bpos p) (bpos q) (bpos r) $;
+
+-- Exponentiation by repeated squaring (7 axioms).
+term pPow : pos > pos > pos > claim;
+term bPow : bnum > bnum > bnum > claim;
+
+axiom pPow1 (a: pos): $ pPow a p1 a $;
+axiom pPowO (a e r s: pos): $ pPow a e r $ > $ pMul r r s $ > $ pPow a (pO e) s $;
+axiom pPowI (a e r s t: pos):
+  $ pPow a e r $ > $ pMul r r s $ > $ pMul s a t $ > $ pPow a (pI e) t $;
+axiom bPow0R (a: bnum): $ bPow a b0 (bpos p1) $;
+axiom bPow0L (e: pos): $ bPow b0 (bpos e) b0 $;
+axiom bPow1L (e: bnum): $ bPow (bpos p1) e (bpos p1) $;
+axiom bPowPos (a e r: pos): $ pPow a e r $ > $ bPow (bpos a) (bpos e) (bpos r) $;
+
+-- Left shift (3 axioms).
+term bShl : bnum > bnum > bnum > claim;
+
+axiom bShl0L (e: bnum): $ bShl b0 e b0 $;
+axiom bShl0R (a: bnum): $ bShl a b0 a $;
+axiom bShlStep (p: pos) (e e1: bnum) (r: pos):
+  $ bSucc e1 e $ > $ bShl (bpos (pO p)) e1 (bpos r) $ > $ bShl (bpos p) e (bpos r) $;
+
+-- World fact licensed exclusively by an admitted Prelude `Nat` inductive block
+-- (`Nat`, `Nat.zero`, `Nat.succ` matching the exact Prelude specification records).
+term natInduct : world > name > name > name > claim;
+
+-- Literal typing and single-step constructor conversion (`TypedDefEq.natLitDF` / `lit_refl`).
+axiom natLitRefl {x: expr} (E: world) (n: num) (G: scope) (natN zeroN succN: name) (k: bnum):
+  $ natInduct E natN zeroN succN $ >
+  $ eq E n G (constant zeroN nil) (constant zeroN nil) (constant natN nil) $ >
+  $ eq E n G (constant succN nil) (constant succN nil)
+      (pi x (constant natN nil) (constant natN nil)) $ >
+  $ eq E n G (natLit k) (natLit k) (constant natN nil) $;
+
+axiom natLitZero (E: world) (n: num) (G: scope) (natN zeroN succN: name):
+  $ natInduct E natN zeroN succN $ >
+  $ eq E n G (constant zeroN nil) (constant zeroN nil) (constant natN nil) $ >
+  $ eq E n G (natLit b0) (constant zeroN nil) (constant natN nil) $;
+
+axiom natLitSucc (E: world) (n: num) (G: scope) (natN zeroN succN: name) (k k1: bnum):
+  $ natInduct E natN zeroN succN $ >
+  $ bSucc k k1 $ >
+  $ eq E n G (app (constant succN nil) (natLit k))
+      (app (constant succN nil) (natLit k)) (constant natN nil) $ >
+  $ eq E n G (natLit k1) (app (constant succN nil) (natLit k)) (constant natN nil) $;
+
+-- Self-certifying operation certificates (derived from open defining equations at
+-- `U = zero`, `G = empty`; never licensed by name).
+term isNatAdd : world > name > name > claim;
+term isNatPred : world > name > name > claim;
+term isNatSub : world > name > name > claim;
+term isNatMul : world > name > name > claim;
+term isNatPow : world > name > name > claim;
+term isNatShl : world > name > name > claim;
+term isNatBeq : world > name > name > name > name > name > claim;
+term isNatBle : world > name > name > name > name > name > claim;
+
+axiom mkNatAdd {x y: expr} (E: world) (natN zeroN succN addN: name):
+  $ natInduct E natN zeroN succN $ >
+  $ eq E zero empty (constant zeroN nil) (constant zeroN nil) (constant natN nil) $ >
+  $ eq E zero empty (constant succN nil) (constant succN nil)
+      (pi x (constant natN nil) (constant natN nil)) $ >
+  $ eq E zero empty (constant addN nil) (constant addN nil)
+      (pi x (constant natN nil) (pi y (constant natN nil) (constant natN nil))) $ >
+  $ eq E zero (push empty x (constant natN nil))
+      (app (app (constant addN nil) x) (constant zeroN nil)) x (constant natN nil) $ >
+  $ eq E zero (push (push empty x (constant natN nil)) y (constant natN nil))
+      (app (app (constant addN nil) x) (app (constant succN nil) y))
+      (app (constant succN nil) (app (app (constant addN nil) x) y))
+      (constant natN nil) $ >
+  $ isNatAdd E natN addN $;
+
+axiom natAddEq (E: world) (n: num) (G: scope) (natN addN: name) (a b c: bnum):
+  $ isNatAdd E natN addN $ >
+  $ bAdd a b c $ >
+  $ eq E n G (app (app (constant addN nil) (natLit a)) (natLit b))
+      (natLit c) (constant natN nil) $;
+
+axiom mkNatPred {x: expr} (E: world) (natN zeroN succN predN: name):
+  $ natInduct E natN zeroN succN $ >
+  $ eq E zero empty (constant zeroN nil) (constant zeroN nil) (constant natN nil) $ >
+  $ eq E zero empty (constant succN nil) (constant succN nil)
+      (pi x (constant natN nil) (constant natN nil)) $ >
+  $ eq E zero empty (constant predN nil) (constant predN nil)
+      (pi x (constant natN nil) (constant natN nil)) $ >
+  $ eq E zero empty (app (constant predN nil) (constant zeroN nil))
+      (natLit b0) (constant natN nil) $ >
+  $ eq E zero (push empty x (constant natN nil))
+      (app (constant predN nil) (app (constant succN nil) x)) x (constant natN nil) $ >
+  $ isNatPred E natN predN $;
+
+axiom natPred0 (E: world) (n: num) (G: scope) (natN predN: name):
+  $ isNatPred E natN predN $ >
+  $ eq E n G (app (constant predN nil) (natLit b0)) (natLit b0) (constant natN nil) $;
+
+axiom natPredSucc (E: world) (n: num) (G: scope) (natN predN: name) (k k1: bnum):
+  $ isNatPred E natN predN $ >
+  $ bSucc k k1 $ >
+  $ eq E n G (app (constant predN nil) (natLit k1)) (natLit k) (constant natN nil) $;
+
+axiom mkNatSub {x y: expr} (E: world) (natN zeroN succN predN subN: name):
+  $ natInduct E natN zeroN succN $ >
+  $ eq E zero empty (constant zeroN nil) (constant zeroN nil) (constant natN nil) $ >
+  $ eq E zero empty (constant succN nil) (constant succN nil)
+      (pi x (constant natN nil) (constant natN nil)) $ >
+  $ isNatPred E natN predN $ >
+  $ eq E zero empty (constant subN nil) (constant subN nil)
+      (pi x (constant natN nil) (pi y (constant natN nil) (constant natN nil))) $ >
+  $ eq E zero (push empty x (constant natN nil))
+      (app (app (constant subN nil) x) (constant zeroN nil)) x (constant natN nil) $ >
+  $ eq E zero (push (push empty x (constant natN nil)) y (constant natN nil))
+      (app (app (constant subN nil) x) (app (constant succN nil) y))
+      (app (constant predN nil) (app (app (constant subN nil) x) y))
+      (constant natN nil) $ >
+  $ isNatSub E natN subN $;
+
+axiom natSubGeEq (E: world) (n: num) (G: scope) (natN subN: name) (a b c: bnum):
+  $ isNatSub E natN subN $ >
+  $ bAdd b c a $ >
+  $ eq E n G (app (app (constant subN nil) (natLit a)) (natLit b))
+      (natLit c) (constant natN nil) $;
+
+axiom natSubLtEq (E: world) (n: num) (G: scope) (natN subN: name) (a b d: bnum):
+  $ isNatSub E natN subN $ >
+  $ bAdd a d b $ >
+  $ eq E n G (app (app (constant subN nil) (natLit a)) (natLit b))
+      (natLit b0) (constant natN nil) $;
+
+axiom mkNatMul {x y: expr} (E: world) (natN zeroN succN addN mulN: name):
+  $ natInduct E natN zeroN succN $ >
+  $ eq E zero empty (constant zeroN nil) (constant zeroN nil) (constant natN nil) $ >
+  $ eq E zero empty (constant succN nil) (constant succN nil)
+      (pi x (constant natN nil) (constant natN nil)) $ >
+  $ isNatAdd E natN addN $ >
+  $ eq E zero empty (constant mulN nil) (constant mulN nil)
+      (pi x (constant natN nil) (pi y (constant natN nil) (constant natN nil))) $ >
+  $ eq E zero (push empty x (constant natN nil))
+      (app (app (constant mulN nil) x) (constant zeroN nil))
+      (natLit b0) (constant natN nil) $ >
+  $ eq E zero (push (push empty x (constant natN nil)) y (constant natN nil))
+      (app (app (constant mulN nil) x) (app (constant succN nil) y))
+      (app (app (constant addN nil) (app (app (constant mulN nil) x) y)) x)
+      (constant natN nil) $ >
+  $ isNatMul E natN mulN $;
+
+axiom natMulEq (E: world) (n: num) (G: scope) (natN mulN: name) (a b c: bnum):
+  $ isNatMul E natN mulN $ >
+  $ bMul a b c $ >
+  $ eq E n G (app (app (constant mulN nil) (natLit a)) (natLit b))
+      (natLit c) (constant natN nil) $;
+
+axiom mkNatPow {x y: expr} (E: world) (natN zeroN succN mulN powN: name):
+  $ natInduct E natN zeroN succN $ >
+  $ eq E zero empty (constant zeroN nil) (constant zeroN nil) (constant natN nil) $ >
+  $ eq E zero empty (constant succN nil) (constant succN nil)
+      (pi x (constant natN nil) (constant natN nil)) $ >
+  $ isNatMul E natN mulN $ >
+  $ eq E zero empty (constant powN nil) (constant powN nil)
+      (pi x (constant natN nil) (pi y (constant natN nil) (constant natN nil))) $ >
+  $ eq E zero (push empty x (constant natN nil))
+      (app (app (constant powN nil) x) (constant zeroN nil))
+      (natLit (bpos p1)) (constant natN nil) $ >
+  $ eq E zero (push (push empty x (constant natN nil)) y (constant natN nil))
+      (app (app (constant powN nil) x) (app (constant succN nil) y))
+      (app (app (constant mulN nil) (app (app (constant powN nil) x) y)) x)
+      (constant natN nil) $ >
+  $ isNatPow E natN powN $;
+
+axiom natPowEq (E: world) (n: num) (G: scope) (natN powN: name) (a b c: bnum):
+  $ isNatPow E natN powN $ >
+  $ bPow a b c $ >
+  $ eq E n G (app (app (constant powN nil) (natLit a)) (natLit b))
+      (natLit c) (constant natN nil) $;
+
+axiom mkNatShl {x y: expr} (E: world) (natN zeroN succN mulN shlN: name):
+  $ natInduct E natN zeroN succN $ >
+  $ eq E zero empty (constant zeroN nil) (constant zeroN nil) (constant natN nil) $ >
+  $ eq E zero empty (constant succN nil) (constant succN nil)
+      (pi x (constant natN nil) (constant natN nil)) $ >
+  $ isNatMul E natN mulN $ >
+  $ eq E zero empty (constant shlN nil) (constant shlN nil)
+      (pi x (constant natN nil) (pi y (constant natN nil) (constant natN nil))) $ >
+  $ eq E zero (push empty x (constant natN nil))
+      (app (app (constant shlN nil) x) (constant zeroN nil)) x (constant natN nil) $ >
+  $ eq E zero (push (push empty x (constant natN nil)) y (constant natN nil))
+      (app (app (constant shlN nil) x) (app (constant succN nil) y))
+      (app (app (constant shlN nil)
+        (app (app (constant mulN nil) (natLit (bpos (pO p1)))) x)) y)
+      (constant natN nil) $ >
+  $ isNatShl E natN shlN $;
+
+axiom natShlEq (E: world) (n: num) (G: scope) (natN shlN: name) (a b c: bnum):
+  $ isNatShl E natN shlN $ >
+  $ bShl a b c $ >
+  $ eq E n G (app (app (constant shlN nil) (natLit a)) (natLit b))
+      (natLit c) (constant natN nil) $;
+
+axiom mkNatBeq {x y: expr} (E: world) (natN zeroN succN beqN boolN trueN falseN: name):
+  $ natInduct E natN zeroN succN $ >
+  $ eq E zero empty (constant zeroN nil) (constant zeroN nil) (constant natN nil) $ >
+  $ eq E zero empty (constant succN nil) (constant succN nil)
+      (pi x (constant natN nil) (constant natN nil)) $ >
+  $ eq E zero empty (constant beqN nil) (constant beqN nil)
+      (pi x (constant natN nil) (pi y (constant natN nil) (constant boolN nil))) $ >
+  $ eq E zero empty
+      (app (app (constant beqN nil) (constant zeroN nil)) (constant zeroN nil))
+      (constant trueN nil) (constant boolN nil) $ >
+  $ eq E zero (push empty y (constant natN nil))
+      (app (app (constant beqN nil) (constant zeroN nil)) (app (constant succN nil) y))
+      (constant falseN nil) (constant boolN nil) $ >
+  $ eq E zero (push empty x (constant natN nil))
+      (app (app (constant beqN nil) (app (constant succN nil) x)) (constant zeroN nil))
+      (constant falseN nil) (constant boolN nil) $ >
+  $ eq E zero (push (push empty x (constant natN nil)) y (constant natN nil))
+      (app (app (constant beqN nil) (app (constant succN nil) x)) (app (constant succN nil) y))
+      (app (app (constant beqN nil) x) y) (constant boolN nil) $ >
+  $ isNatBeq E natN beqN boolN trueN falseN $;
+
+axiom natBeqEq (E: world) (n: num) (G: scope) (natN beqN boolN trueN falseN: name) (a: bnum):
+  $ isNatBeq E natN beqN boolN trueN falseN $ >
+  $ eq E n G (app (app (constant beqN nil) (natLit a)) (natLit a))
+      (constant trueN nil) (constant boolN nil) $;
+
+axiom natBeqLt (E: world) (n: num) (G: scope) (natN beqN boolN trueN falseN: name)
+    (a b: bnum) (d: pos):
+  $ isNatBeq E natN beqN boolN trueN falseN $ >
+  $ bAdd a (bpos d) b $ >
+  $ eq E n G (app (app (constant beqN nil) (natLit a)) (natLit b))
+      (constant falseN nil) (constant boolN nil) $;
+
+axiom natBeqGt (E: world) (n: num) (G: scope) (natN beqN boolN trueN falseN: name)
+    (a b: bnum) (d: pos):
+  $ isNatBeq E natN beqN boolN trueN falseN $ >
+  $ bAdd b (bpos d) a $ >
+  $ eq E n G (app (app (constant beqN nil) (natLit a)) (natLit b))
+      (constant falseN nil) (constant boolN nil) $;
+
+axiom mkNatBle {x y: expr} (E: world) (natN zeroN succN bleN boolN trueN falseN: name):
+  $ natInduct E natN zeroN succN $ >
+  $ eq E zero empty (constant zeroN nil) (constant zeroN nil) (constant natN nil) $ >
+  $ eq E zero empty (constant succN nil) (constant succN nil)
+      (pi x (constant natN nil) (constant natN nil)) $ >
+  $ eq E zero empty (constant bleN nil) (constant bleN nil)
+      (pi x (constant natN nil) (pi y (constant natN nil) (constant boolN nil))) $ >
+  $ eq E zero empty
+      (app (app (constant bleN nil) (constant zeroN nil)) (constant zeroN nil))
+      (constant trueN nil) (constant boolN nil) $ >
+  $ eq E zero (push empty y (constant natN nil))
+      (app (app (constant bleN nil) (constant zeroN nil)) (app (constant succN nil) y))
+      (constant trueN nil) (constant boolN nil) $ >
+  $ eq E zero (push empty x (constant natN nil))
+      (app (app (constant bleN nil) (app (constant succN nil) x)) (constant zeroN nil))
+      (constant falseN nil) (constant boolN nil) $ >
+  $ eq E zero (push (push empty x (constant natN nil)) y (constant natN nil))
+      (app (app (constant bleN nil) (app (constant succN nil) x)) (app (constant succN nil) y))
+      (app (app (constant bleN nil) x) y) (constant boolN nil) $ >
+  $ isNatBle E natN bleN boolN trueN falseN $;
+
+axiom natBleLe (E: world) (n: num) (G: scope) (natN bleN boolN trueN falseN: name)
+    (a b d: bnum):
+  $ isNatBle E natN bleN boolN trueN falseN $ >
+  $ bAdd a d b $ >
+  $ eq E n G (app (app (constant bleN nil) (natLit a)) (natLit b))
+      (constant trueN nil) (constant boolN nil) $;
+
+axiom natBleGt (E: world) (n: num) (G: scope) (natN bleN boolN trueN falseN: name)
+    (a b: bnum) (d: pos):
+  $ isNatBle E natN bleN boolN trueN falseN $ >
+  $ bAdd b (bpos d) a $ >
+  $ eq E n G (app (app (constant bleN nil) (natLit a)) (natLit b))
+      (constant falseN nil) (constant boolN nil) $;

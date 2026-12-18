@@ -1025,7 +1025,7 @@ category, by deterministic collection choice. -/
 theorem unit_law_under_binder : SortedDerivedInstance bodyLanguage [elementSort] elementSort
     unitBagRedex (.collection .hashBag [.bvar 0] none) :=
   SortedDerivedInstance.unitElim_of_hasType (rule := unitBagRule) (kind := .hashBag)
-    bodyLanguage_deterministic unitBagRule_isAlgebra rfl rfl (pre := [.bvar 0]) (post := [])
+    bodyLanguage_valid bodyLanguage_deterministic unitBagRule_isAlgebra rfl (pre := [.bvar 0]) (post := [])
     (body_typed (bound := [elementSort]) (type := elementSort) unitBagRedex (by decide +kernel))
 
 theorem unit_body_equivalent : SortedEquationEquiv base bodyLanguage
@@ -1040,7 +1040,7 @@ singleton. -/
 theorem singleton_at_category : SortedDerivedInstance bodyLanguage [] elementSort
     (.collection .hashBag [emptyBag] none) emptyBag :=
   SortedDerivedInstance.singleton_of_hasType (rule := unitBagRule) (kind := .hashBag)
-    bodyLanguage_deterministic unitBagRule_isAlgebra rfl rfl
+    bodyLanguage_valid bodyLanguage_deterministic unitBagRule_isAlgebra rfl
     (body_typed (bound := []) (type := elementSort) (.collection .hashBag [emptyBag] none)
       (by decide +kernel))
 

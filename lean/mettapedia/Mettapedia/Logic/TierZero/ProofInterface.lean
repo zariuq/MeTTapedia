@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.Logic.TierZero.ChildBound
+public import Mettapedia.Logic.TierZero.ProofReconstruction
 public import Mettapedia.Logic.TierZero.Extension
 
 /-!
@@ -11,7 +11,7 @@ selected root. A hypothesis child contributes its index; a node child
 contributes the interface already computed for that earlier node. Thus unused
 hypotheses and valid but root-unreachable proof nodes contribute nothing.
 
-`checkCB_interface` proves sufficiency: any target context that derives every
+`checkImplicit_interface` proves sufficiency: any target context that derives every
 selected hypothesis also derives the checked goal. The analysis retains
 hypothesis occurrences by index, including equal judgments at different
 positions. It does not infer the free variables of judgments or discharge a
@@ -25,7 +25,7 @@ set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.ProofInterface
 
 open Mettapedia.Logic.TierZero
-open Mettapedia.Logic.TierZero.ChildBound
+open Mettapedia.Logic.TierZero.ProofReconstruction
 
 universe u v
 
@@ -266,7 +266,7 @@ theorem useOfKid_support {hyps target done : List P.J} {uses : List Used}
   | hyp index =>
       have within := (List.getElem?_eq_some_iff.mp judgmentFound).1
       have judgmentEq := (List.getElem?_eq_some_iff.mp judgmentFound).2
-      simp only [useOfKid, if_pos within, Option.some.injEq] at useFound
+      simp only [useOfKid, ite_eq_left within, Option.some.injEq] at useFound
       subst used
       intro supplied
       obtain ⟨_, derivation⟩ := supplied index (by simp)
@@ -330,18 +330,18 @@ theorem discharge_supported [DecidableEq P.J]
                         (fun index selected => supplied index (by simp [joinUses, selected]))
                         requested rest requestedOrdinary
 
-theorem runCB_interface [DecidableEq P.J] (matcher : Matcher P) (hyps target : List P.J) :
-    ∀ {done : List P.J} {proof : List (CNode P)} {out : List P.J} {uses : List Used},
+theorem replayImplicit_interface [DecidableEq P.J] (matcher : Matcher P) (hyps target : List P.J) :
+    ∀ {done : List P.J} {proof : List (ImplicitNode P)} {out : List P.J} {uses : List Used},
       Aligned (P := P) hyps target done uses →
-      runCB matcher hyps done proof = some out →
+      replayImplicit matcher hyps done proof = some out →
       ∃ outUses, runUses hyps.length uses proof = some outUses ∧
         Aligned (P := P) hyps target out outUses
   | done, [], out, uses, aligned, ran => by
-      simp only [runCB, Option.some.injEq] at ran
+      simp only [replayImplicit, Option.some.injEq] at ran
       subst out
       exact ⟨uses, rfl, aligned⟩
   | done, (rule, kids) :: proof, out, uses, aligned, ran => by
-      simp only [runCB] at ran
+      simp only [replayImplicit] at ran
       cases kidsFound : kids.mapM (lookup hyps done) with
       | none => simp [kidsFound] at ran
       | some judgments =>
@@ -369,7 +369,7 @@ theorem runCB_interface [DecidableEq P.J] (matcher : Matcher P) (hyps target : L
                         (done ++ [conclusion]) (uses ++ [used]) :=
                       aligned_snoc aligned supported
                     obtain ⟨outUses, restUses, outAligned⟩ :=
-                      runCB_interface matcher hyps target nextAligned ran
+                      replayImplicit_interface matcher hyps target nextAligned ran
                     refine ⟨outUses, ?_, outAligned⟩
                     simp only [runUses, useOfKids, childUsesFound, Option.map_some,
                       Option.bind_eq_bind, Option.bind_some]
@@ -377,33 +377,33 @@ theorem runCB_interface [DecidableEq P.J] (matcher : Matcher P) (hyps target : L
                   · simp [discharged] at ran
 
 /-- The inferred root interface is sufficient in every target context. -/
-theorem checkCB_interface [DecidableEq P.J] (matcher : Matcher P)
-    {hyps target : List P.J} {proof : List (CNode P)} {root : Kid} {goal : P.J}
-    (accepted : checkCB matcher hyps proof root goal = true) :
+theorem checkImplicit_interface [DecidableEq P.J] (matcher : Matcher P)
+    {hyps target : List P.J} {proof : List (ImplicitNode P)} {root : Kid} {goal : P.J}
+    (accepted : checkImplicit matcher hyps proof root goal = true) :
     ∃ used, infer hyps.length proof root = some used ∧
       Supports (P := P) hyps target used goal := by
-  unfold checkCB at accepted
-  cases ran : runCB matcher hyps [] proof with
+  unfold checkImplicit at accepted
+  cases ran : replayImplicit matcher hyps [] proof with
   | none => simp [ran] at accepted
   | some out =>
       simp only [ran, decide_eq_true_eq] at accepted
       have initial : Aligned (P := P) hyps target [] [] := .nil
       obtain ⟨uses, usesRan, aligned⟩ :=
-        runCB_interface matcher hyps target initial ran
+        replayImplicit_interface matcher hyps target initial ran
       obtain ⟨used, rootUse⟩ := useOfKid_exists aligned accepted
       exact ⟨used, by simp [infer, usesRan, rootUse],
         useOfKid_support aligned accepted rootUse⟩
 
 /-- The selected source occurrences themselves form a sufficient context. -/
-theorem checkCB_selected [DecidableEq P.J] (matcher : Matcher P)
-    {hyps : List P.J} {proof : List (CNode P)} {root : Kid} {goal : P.J}
-    (accepted : checkCB matcher hyps proof root goal = true) :
+theorem checkImplicit_selected [DecidableEq P.J] (matcher : Matcher P)
+    {hyps : List P.J} {proof : List (ImplicitNode P)} {root : Kid} {goal : P.J}
+    (accepted : checkImplicit matcher hyps proof root goal = true) :
     ∃ used, infer hyps.length proof root = some used ∧
       Derivable P (select (P := P) used hyps) goal := by
   obtain ⟨used, inferred, _⟩ :=
-    checkCB_interface matcher (target := hyps) accepted
+    checkImplicit_interface matcher (target := hyps) accepted
   obtain ⟨used', inferred', supported⟩ :=
-    checkCB_interface matcher (target := select (P := P) used hyps) accepted
+    checkImplicit_interface matcher (target := select (P := P) used hyps) accepted
   have same : used' = used := Option.some.inj (inferred'.symm.trans inferred)
   subst used'
   refine ⟨used, inferred, supported ?_⟩
@@ -414,22 +414,22 @@ theorem checkCB_selected [DecidableEq P.J] (matcher : Matcher P)
 /-- Every permitted presentation renaming transports the selected proof
 interface. The interface indices are unchanged because they describe the
 proof graph, while its selected judgments are renamed pointwise. -/
-theorem checkCB_selected_rename [DecidableEq P.J] (matcher : Matcher P)
-    (change : Renaming P) {hyps : List P.J} {proof : List (CNode P)}
+theorem checkImplicit_selected_rename [DecidableEq P.J] (matcher : Matcher P)
+    (change : Renaming P) {hyps : List P.J} {proof : List (ImplicitNode P)}
     {root : Kid} {goal : P.J}
-    (accepted : checkCB matcher hyps proof root goal = true) :
+    (accepted : checkImplicit matcher hyps proof root goal = true) :
     ∃ used, infer hyps.length proof root = some used ∧
       Derivable P (select (P := P) used (hyps.map change.onJ)) (change.onJ goal) := by
-  obtain ⟨used, inferred, derivation⟩ := checkCB_selected matcher accepted
+  obtain ⟨used, inferred, derivation⟩ := checkImplicit_selected matcher accepted
   refine ⟨used, inferred, ?_⟩
   rw [select_map]
   exact derivation.rename change
 
 namespace Controls
 
-open Mettapedia.Logic.TierZero.ChildBound.Controls
+open Mettapedia.Logic.TierZero.ProofReconstruction.Controls
 
-def proof : List (CNode pres) :=
+def proof : List (ImplicitNode pres) :=
   [(.w0, []), (.wsucc, [.node 0]), (.t0, [.node 1]), (.t0, [.hyp 0])]
 
 /-- The selected root uses only hypothesis 0. The valid three-node derivation
@@ -438,21 +438,21 @@ theorem unreachable_nodes_do_not_contribute :
     infer 2 proof (.node 3) = some {0} := by decide
 
 theorem changing_the_selected_hypothesis_can_change_the_goal :
-    checkCB matcher [J.w 7, J.w 9] proof (.node 3) (J.t 7) = true ∧
-      checkCB matcher [J.w 8, J.w 9] proof (.node 3) (J.t 7) = false := by decide
+    checkImplicit matcher [J.w 7, J.w 9] proof (.node 3) (J.t 7) = true ∧
+      checkImplicit matcher [J.w 8, J.w 9] proof (.node 3) (J.t 7) = false := by decide
 
 theorem an_unselected_hypothesis_does_not_change_the_goal :
-    checkCB matcher [J.w 7, J.w 9] proof (.node 3) (J.t 7) = true ∧
-      checkCB matcher [J.w 7, J.t 4] proof (.node 3) (J.t 7) = true := by decide
+    checkImplicit matcher [J.w 7, J.w 9] proof (.node 3) (J.t 7) = true ∧
+      checkImplicit matcher [J.w 7, J.t 4] proof (.node 3) (J.t 7) = true := by decide
 
-def shared : List (CNode pres) :=
+def shared : List (ImplicitNode pres) :=
   [(.t0, [.hyp 0]), (.t0, [.hyp 0]), (.t0, [.hyp 0])]
 
 theorem repeated_reachability_retains_one_occurrence :
     infer 1 shared (.node 2) = some {0} := by decide
 
 theorem equal_hypothesis_occurrences_keep_their_positions :
-    infer 2 ([ (.t0, [.hyp 1]) ] : List (CNode pres)) (.node 0) = some {1} := by decide
+    infer 2 ([ (.t0, [.hyp 1]) ] : List (ImplicitNode pres)) (.node 0) = some {1} := by decide
 
 end Controls
 

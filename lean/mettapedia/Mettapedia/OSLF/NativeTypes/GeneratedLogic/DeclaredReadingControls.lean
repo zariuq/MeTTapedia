@@ -135,6 +135,8 @@ theorem memberSteps_modulo : ModuloSetLanguage RelationEnv.empty memberSteps hfR
         subst inside
         exact ⟨by decide, .var _ _, by decide⟩
   answers := answersAlike_empty
+  service := .empty
+  sites := by decide +kernel
   byCapture := SetReadings.memberSteps_language.byCapture
   leftByCapture := SetReadings.memberSteps_language.leftByCapture
 

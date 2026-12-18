@@ -25,7 +25,7 @@ open LanguageDef.SortedRewriting
 open LanguageDef.EquationSemantics
 open Mettapedia.GSLT.Compilation.Uniform
 
-abbrev RefStep := Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step
+abbrev RefStep := Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step
 
 theorem no_equation_at {env : RelationEnv} {l : LanguageDef} {bound : List TypeExpr} {ty : TypeExpr}
     (free : l.isEquationFree = true) {x y : Pattern} :
@@ -144,7 +144,7 @@ end Mettapedia.GSLT.Compilation.ModuleProgram
 namespace Mettapedia.GSLT.Compilation.DerivedEvaluator
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open LanguageDef.SortedRewriting (ObjectTerm collectionFreeContexts)
 open LanguageDef.WellSorted (FreeTypeContext)
 

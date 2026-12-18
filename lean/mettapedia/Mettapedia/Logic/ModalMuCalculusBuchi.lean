@@ -2,7 +2,6 @@ module
 
 public import Mettapedia.Logic.ModalQuantaleSemantics
 public import Mettapedia.Logic.Arithmetic.BuchiAutomaton
-public import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
 public import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
 
 /-!
@@ -14,10 +13,11 @@ both bound variables occur positively.  All modalities here follow outgoing
 transitions.  In particular this is neither the OSLF incoming right adjoint
 nor an assertion about every nondeterministic path.
 
-On finite state carriers, the existing least-fixed-point entry ranks select a
-legal recurrent path.  Its recurrence follows from the existing controller
-progress theorem.  Conversely, each accepting path gives a postfixed set by
-backwards induction from its next accepting visit.
+The least fixed point supplies a finite route to the next accepting
+visit with a winning successor. Following one such route at a time
+constructs an infinite path even when there is no uniform length bound.
+Conversely, an accepting path gives a postfixed set by backwards
+induction from its next accepting visit.
 -/
 
 
@@ -28,7 +28,6 @@ set_option autoImplicit false
 namespace Mettapedia.Logic.ModalMuCalculus
 
 open Mettapedia.Logic.ModalQuantaleSemantics.Boolean
-open Mettapedia.Order.FiniteSetFixedPoints
 open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
 universe u v
@@ -80,115 +79,51 @@ private theorem path_satisfies_buchi {S : Type u} {Act : Type v}
     left
     refine ⟨accepted, path (visit + 1), edges visit, ?_⟩
     exact ⟨visit + 1, rfl⟩
-  have backwards : ∀ distance, ∀ start, visit = start + distance →
-      path start ∈ candidate := by
-    intro distance
-    induction distance with
-    | zero =>
-        intro start equal
-        have equal' : visit = start := by omega
-        simpa only [equal'] using atVisit
-    | succ distance ih =>
-        intro start equal
-        apply preFixed (path start)
-        right
-        refine ⟨path (start + 1), edges start, ?_⟩
-        apply ih (start + 1)
-        omega
-  exact backwards (visit - index) index (by omega)
+  exact Nat.decreasingInduction (motive := fun i _ => path i ∈ candidate)
+    (fun i _ rest => preFixed _ (Or.inr ⟨path (i + 1), edges i, rest⟩))
+    atVisit after
 
-private theorem buchi_has_path {S : Type u} [Finite S] {Act : Type v}
+private theorem buchi_has_path {S : Type u} {Act : Type v}
     (lts : LTS S Act) (action : Act) (accepting : Set S) (root : S)
     (satisfied : satisfies lts (fun _ => accepting) (Formula.buchi action) root) :
     BuchiPath lts action accepting root := by
   classical
   let winning := sat lts (fun _ => accepting) (Formula.buchi action)
-  let environment : Env S 2 := Env.extend ((fun _ => accepting) : Env S 1) winning
-  have unfoldWinning (state : S) : state ∈ winning ↔
-      satisfies lts environment (.mu (returnBody action)) state :=
-    buchi_unfold lts action accepting state
-  let rank : S → Nat := fun state =>
-    if member : state ∈ winning then
-      muSemanticRank lts environment (returnBody action) rfl state
-        ((unfoldWinning state).mp member)
-    else 0
-  have nextExists (state : S) (member : state ∈ winning) :
-      ∃ target, lts.trans state action target ∧ target ∈ winning ∧
-        (state ∉ accepting → rank target < rank state) := by
-    let inner := (unfoldWinning state).mp member
-    obtain ⟨previous, rankEq, body⟩ :=
-      muSemanticRank_unfold lts environment (returnBody action) rfl state inner
-    change (state ∈ accepting ∧ ∃ target, lts.trans state action target ∧
-      target ∈ winning) ∨
-      (∃ target, lts.trans state action target ∧ target ∈
-        lowerApproximation (bodyOrderHom lts environment (returnBody action) rfl)
-          previous) at body
-    rcases body with ⟨accepted, target, edge, targetMember⟩ |
-        ⟨target, edge, atPrevious⟩
-    · exact ⟨target, edge, targetMember, fun absent => False.elim (absent accepted)⟩
-    · obtain ⟨targetInner, targetRank⟩ :=
-        exists_muSemanticRank_le_of_mem_lowerApproximation
-          lts environment (returnBody action) rfl target previous atPrevious
-      have targetMember := (unfoldWinning target).mpr targetInner
-      refine ⟨target, edge, targetMember, fun _ => ?_⟩
-      simp only [rank, dite_eq_left member, dite_eq_left targetMember]
-      omega
-  let next : S → S := fun state =>
-    if member : state ∈ winning then (nextExists state member).choose else state
-  have nextSpec (state : S) (member : state ∈ winning) :
-      lts.trans state action (next state) ∧ next state ∈ winning ∧
-        (state ∉ accepting → rank (next state) < rank state) := by
-    simpa only [next, dite_eq_left member] using (nextExists state member).choose_spec
-  let system : LabeledSystem S Unit :=
-    ⟨fun source _ target => decide (lts.trans source action target),
-      fun state => decide (state ∈ accepting)⟩
-  let controller : MemorylessController S Unit :=
-    ⟨fun state => decide (state ∈ winning), fun _ => (), next⟩
-  let measure : ProgressMeasure S :=
-    ⟨fun state => if state ∈ accepting then 0 else rank state⟩
-  have valid : measure.Valid system controller root := by
-    constructor
-    · constructor
-      · exact decide_eq_true satisfied
-      · intro state active
-        have member : state ∈ winning := of_decide_eq_true active
-        exact ⟨decide_eq_true (nextSpec state member).1,
-          decide_eq_true (nextSpec state member).2.1⟩
-    · intro state active
-      have member : state ∈ winning := of_decide_eq_true active
-      change if decide (state ∈ accepting) then
-        (if state ∈ accepting then 0 else rank state) = 0 else
-        decide (next state ∈ accepting) = true ∨
-          (if next state ∈ accepting then 0 else rank (next state)) <
-            (if state ∈ accepting then 0 else rank state)
-      by_cases accepted : state ∈ accepting
-      · simp [accepted]
-      · by_cases targetAccepted : next state ∈ accepting
-        · simp [accepted, targetAccepted]
-        · simp only [accepted, targetAccepted, decide_false, Bool.false_eq_true,
-            ↓reduceIte, false_or]
-          exact (nextSpec state member).2.2 accepted
-  let execution := controller.canonicalExecution root
-  have recurring := ProgressMeasure.buchi_sound valid execution
-  have active : ∀ index, execution.state index ∈ winning := by
-    intro index
-    induction index with
-    | zero =>
-        change root ∈ winning
-        exact satisfied
-    | succ index ih =>
-        rw [execution.follows]
-        exact (nextSpec _ ih).2.1
-  refine ⟨execution.state, execution.starts, ?_, ?_⟩
-  · intro index
-    rw [execution.follows]
-    exact (nextSpec _ (active index)).1
-  · intro lower
-    obtain ⟨visit, after, accepted⟩ := recurring lower
-    exact ⟨visit, after, of_decide_eq_true accepted⟩
+  -- A visit counts only if it has a successor in the greatest fixed point.
+  let visit := fun s => s ∈ accepting ∧ ∃ t, lts.trans s action t ∧ t ∈ winning
+  let reaches : ℕ → S → Prop := Nat.rec visit
+    (fun _ prior s => ∃ t, lts.trans s action t ∧ prior t)
+  have finite : ∀ s ∈ winning, ∃ d, reaches d s := by
+    intro s win
+    apply (buchi_unfold lts action accepting s).mp win {x | ∃ d, reaches d x}
+    intro x h
+    rcases h with hit | ⟨y, step, d, rest⟩
+    · exact ⟨0, hit⟩
+    · exact ⟨d + 1, y, step, rest⟩
+  -- Follow one finite witness to its end before choosing the next one.
+  let State := {p : S × ℕ // reaches p.2 p.1}
+  have advance (p : State) : ∃ q : State, lts.trans p.val.1 action q.val.1 ∧
+      (p.val.1 ∈ accepting ∨ q.val.2 < p.val.2) := by
+    rcases p with ⟨⟨s, _ | d⟩, h⟩
+    · obtain ⟨accepted, t, step, win⟩ := show visit s from h
+      obtain ⟨n, reach⟩ := finite t win
+      exact ⟨⟨(t, n), reach⟩, step, .inl accepted⟩
+    · obtain ⟨t, step, rest⟩ := show ∃ t, lts.trans s action t ∧ reaches d t from h
+      exact ⟨⟨(t, d), rest⟩, step, .inr (Nat.lt_succ_self d)⟩
+  obtain ⟨d, first⟩ := finite root satisfied
+  let path : ℕ → State := Nat.rec ⟨(root, d), first⟩ (fun _ p => (advance p).choose)
+  refine ⟨fun i => (path i).val.1, rfl, fun i => (advance (path i)).choose_spec.1, ?_⟩
+  intro lower
+  -- Every suffix attains a least remaining distance. It cannot decrease there.
+  have nonempty : ∃ n, ∃ i ≥ lower, (path i).val.2 = n := ⟨_, lower, le_rfl, rfl⟩
+  obtain ⟨i, after, minimal⟩ := Nat.find_spec nonempty
+  refine ⟨i, after, ?_⟩
+  rcases (advance (path i)).choose_spec.2 with hit | smaller
+  · exact hit
+  · exact False.elim (Nat.find_min nonempty (minimal ▸ smaller) ⟨i + 1, by omega, rfl⟩)
 
-/-- Exact existential Büchi semantics on a finite transition system. -/
-theorem satisfies_buchi_iff_path {S : Type u} [Finite S] {Act : Type v}
+/-- Exact existential Büchi semantics, including infinitely branching systems. -/
+theorem satisfies_buchi_iff_path {S : Type u} {Act : Type v}
     (lts : LTS S Act) (action : Act) (accepting : Set S) (root : S) :
     satisfies lts (fun _ => accepting) (Formula.buchi action) root ↔
       BuchiPath lts action accepting root :=
@@ -212,7 +147,7 @@ def atRoot {S Act : Type} [DecidableEq S] (automaton : NBA Act S)
 /-- A native Büchi query at one root is acceptance by the automaton with that
 root selected.  A unit alphabet quantifies over outgoing graph paths without
 imposing an external word schedule. -/
-theorem satisfies_buchi_iff_accepts {S : Type} [Finite S] [DecidableEq S]
+theorem satisfies_buchi_iff_accepts {S : Type} [DecidableEq S]
     (automaton : NBA Unit S) (root : S) :
     satisfies (nbaLTS automaton)
         (fun _ => {state | automaton.accept state = true})
@@ -227,7 +162,7 @@ theorem satisfies_buchi_iff_accepts {S : Type} [Finite S] [DecidableEq S]
 
 /-- The original initial-state predicate is retained when asking whether any
 admitted root has an accepting infinite path. -/
-theorem accepts_iff_exists_satisfies_buchi {S : Type} [Finite S]
+theorem accepts_iff_exists_satisfies_buchi {S : Type}
     (automaton : NBA Unit S) :
     Accepts automaton (fun _ => ()) ↔
       ∃ root, automaton.start root = true ∧
@@ -312,6 +247,42 @@ theorem accepting_loop_buchi :
       (fun _ => Set.univ) (Formula.buchi ()) () := by
   apply (satisfies_buchi_iff_path _ _ _ _).mpr
   exact ⟨fun _ => (), rfl, fun _ => rfl, fun lower => ⟨lower, le_rfl, trivial⟩⟩
+
+/-- A strictly increasing run can revisit a predicate without repeating a state. -/
+theorem every_other :
+    satisfies (⟨fun (n : ℕ) (_ : Unit) m => m = n + 1, Set.univ⟩ : LTS ℕ Unit)
+      (fun _ => {n | n % 2 = 0}) (Formula.buchi ()) 0 := by
+  apply (satisfies_buchi_iff_path _ _ _ _).mpr
+  exact ⟨id, rfl, fun _ => rfl, fun n => ⟨2 * n, by omega, by change 2 * n % 2 = 0; omega⟩⟩
+
+/-- At the root choose an arbitrary positive number. Count down to one,
+which has no successor. Every state accepts. -/
+def countdown : LTS ℕ Unit where
+  trans n _ m := 0 < m ∧ (n = 0 ∨ m + 1 = n)
+
+theorem all_finite_lengths (n : ℕ) :
+    ∃ run : ℕ → ℕ, run 0 = 0 ∧ ∀ i < n, countdown.trans (run i) () (run (i + 1)) := by
+  refine ⟨fun i => if i = 0 then 0 else n + 2 - i, rfl, ?_⟩
+  intro i hi
+  cases i with
+  | zero => exact ⟨by change 0 < n + 2 - 1; omega, .inl rfl⟩
+  | succ i =>
+    change 0 < n + 2 - (i + 1 + 1) ∧ (n + 2 - (i + 1) = 0 ∨ n + 2 - (i + 1 + 1) + 1 = n + 2 - (i + 1))
+    omega
+
+theorem no_recurrent_countdown :
+    ¬ satisfies countdown (fun _ => Set.univ) (Formula.buchi ()) 0 := by
+  rw [satisfies_buchi_iff_path]
+  rintro ⟨run, _, edges, _⟩
+  have bound (i : ℕ) : run (i + 1) + i = run 1 := by
+    induction i with
+    | zero => rfl
+    | succ i ih =>
+      have pos := (edges i).1
+      have step := (edges (i + 1)).2
+      omega
+  have := bound (run 1 + 1)
+  omega
 
 end Controls
 

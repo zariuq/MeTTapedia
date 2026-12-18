@@ -90,7 +90,8 @@ open RuleSyntax.Presentation.Schematic
 open RuleSyntax.Machines (unknowns)
 open RuleSyntax.ComputedConditions (Relations RuleWithCondition Condition relationGraph programSystem specialized
   rows relationCorrespondence)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step StepValid PremisesValid PremiseValid Witness EquationStep
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step StepValid PremisesValid PremiseValid)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Witness EquationStep
   AuthoredEquation Generator captureSitesOf stepDepth stepEndpoints applyBindingsMoved? bodySites)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.OSLF.MeTTaIL.PatternCode (collectionCode)
@@ -2896,7 +2897,7 @@ theorem unboundFresh_steps : ∃ program, clausesOf unboundFresh [] = .ok progra
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, .rule 0 [("p", .fvar "q"), ("x", .apply "a" [])]
       [.base [("p", .fvar "q"), ("x", .apply "a" [])]], ?_⟩⟩
-  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty unboundFresh _).mp
+  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty unboundFresh _).mp
     (by decide +kernel)
 
 /-- **Negative**: it does not drop a restriction whose body mentions the name `y` itself. -/
@@ -3006,7 +3007,7 @@ theorem beta_steps : ∃ program, clausesOf lambdaCalculus [] = .ok program ∧
   refine ⟨program, computed, (derives_step_iff (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, .rule 0 [("A", .apply "c" []), ("B", .apply "f" [.bvar 0])] [], ?_⟩⟩
-  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty lambdaCalculus _).mp
+  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty lambdaCalculus _).mp
     (by decide +kernel)
 
 /-- **Negative**: the compiled program does not step an application whose function is not an abstraction. -/
@@ -3173,7 +3174,7 @@ theorem everyPart_steps : ∃ program, clausesOf quantifiers [] = .ok program �
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, .rule 1 [("xs", partsOf 2)]
       [.forAll [partWitness [("xs", partsOf 2)], partWitness [("xs", partsOf 2)]]], ?_⟩⟩
-  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty quantifiers _).mp
+  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty quantifiers _).mp
     (by decide +kernel)
 
 /-- The bindings of a grid's rows. -/
@@ -3191,7 +3192,7 @@ theorem everyCell_steps : ∃ program, clausesOf quantifiers [] = .ok program �
           (partsOf 1))],
         .forAll [partWitness (Mettapedia.OSLF.MeTTaIL.ReferenceStep.bindParameter gridBindings "row" (partsOf 2)),
           partWitness (Mettapedia.OSLF.MeTTaIL.ReferenceStep.bindParameter gridBindings "row" (partsOf 2))]]], ?_⟩⟩
-  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty quantifiers _).mp
+  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty quantifiers _).mp
     (by decide +kernel)
 
 /-- **Positive**: the compiled program steps a spread whose elements after its head step; its head need not. -/
@@ -3205,7 +3206,7 @@ theorem everyRest_steps : ∃ program, clausesOf quantifiers [] = .ok program �
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, .rule 3 [("t", partsOf 2), ("h", .apply "c" [])]
       [.forAll [partWitness [("t", partsOf 2), ("h", .apply "c" [])],
         partWitness [("t", partsOf 2), ("h", .apply "c" [])]]], ?_⟩⟩
-  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty quantifiers _).mp
+  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty quantifiers _).mp
     (by decide +kernel)
 
 /-- **Negative**: the compiled program does not step a whole with a part that does not step. -/
@@ -3292,7 +3293,7 @@ theorem shadowRest_steps : ∃ program, clausesOf shadowing [] = .ok program ∧
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, .rule 1 [("t", partsOf 2), ("h", .apply "c" [])]
       [.forAll [shadowWitness [("t", partsOf 2), ("h", .apply "c" [])],
         shadowWitness [("t", partsOf 2), ("h", .apply "c" [])]]], ?_⟩⟩
-  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty shadowing _).mp
+  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty shadowing _).mp
     (by decide +kernel)
 
 /-- **Negative**: the compiled program does not step `spread([c, a, c])`: the element `c` does not step. -/
@@ -3478,7 +3479,7 @@ theorem parallel_absorbs (relEnv : RelationEnv) : ∃ program, clausesOf paralle
       ⟨constant "zero" "Proc", by simp [parallel], Option.some.inj unitIs, rfl, rfl⟩⟩
   exact ⟨program, computed, lawStep_complete equations notFree (CollectionLaws.law_complete (bound := [])
     (equations.laws notFree _ (premiseRelations_names relEnv parallel)) (by decide)
-    (.inl (.unitElim (pre := []) (post := [.apply "out" []]) algebraRule rfl rfl
+    (.inl (.unitElim (pre := []) (post := [.apply "out" []]) algebraRule rfl
       (.cons (constant_typed (by simp [parallel, parRule])) (.nil _ _)))))⟩
 
 /-- An algebra declared on a collection of another category. -/
@@ -3566,7 +3567,7 @@ theorem calling_steps : ∃ program, clausesOf calling [] = .ok program ∧
     ⟨.rule 0 [("A", .apply "CArgNil" []), ("K", .apply "CZ" [])]
       [.base [("p", .apply "done" []), ("m", .collection .hashBag actionGuard none), ("A", .apply "CArgNil" []),
         ("K", .apply "CZ" [])]],
-      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff (bodies bothGuards) calling _).mp
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff (bodies bothGuards) calling _).mp
         (by decide +kernel)⟩
   exact ⟨program, computed, stepped, (derives_step_iff (bodies_dataRows (by decide) _)
     (bodies_openRows (by decide)).rules (clausesOf_spec computed).1 (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr
@@ -3638,7 +3639,7 @@ theorem taking_steps : ∃ program, clausesOf taking [] = .ok program ∧
     ⟨.rule 2 [("S", .apply "Go" [])] [.premiseStep (.rule 0 [] [])
         (.collection .hashBag [.apply "b" [], .apply "a" []] none) [("r", .collection .hashBag [.apply "b" []] none)]
         [("r", .collection .hashBag [.apply "b" []] none), ("S", .apply "Go" [])]],
-      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty taking _).mp
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty taking _).mp
         (by decide +kernel)⟩
   exact ⟨program, computed, stepped, (derives_step_iff (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1 (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr
@@ -3749,7 +3750,7 @@ theorem bounding_steps : ∃ program, clausesOf bounding [] = .ok program ∧
       (.apply "Ask" [.collection .hashBag [.apply "a" [], .apply "b" []] none]) (.apply "c" []) :=
     ⟨.rule 0 [("m", .collection .hashBag [.apply "a" [], .apply "b" []] none)]
       [.base [("p", .apply "c" []), ("m", .collection .hashBag [.apply "a" [], .apply "b" []] none)]],
-      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ bounding _).mp (by decide +kernel)⟩
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ bounding _).mp (by decide +kernel)⟩
   exact ⟨program, computed, stepped, (derives_step_iff (holding_dataRows (by decide) _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, stepped⟩⟩
@@ -3789,7 +3790,7 @@ theorem stripping_steps : ∃ program, clausesOf stripping [] = .ok program ∧
     ⟨.rule 0 [("x", .collection .hashBag [.apply "b" [], .apply "a" []] none)]
       [.base [("m", .collection .hashBag [.apply "b" []] none),
         ("x", .collection .hashBag [.apply "b" [], .apply "a" []] none)]],
-      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ stripping _).mp (by decide +kernel)⟩
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ stripping _).mp (by decide +kernel)⟩
   exact ⟨program, computed, stepped, (derives_step_iff (empty_dataRows _)
     (stripping_openRows _ fun _ _ inside => absurd inside List.not_mem_nil).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, stepped⟩⟩
@@ -3879,7 +3880,8 @@ theorem putBag_closes : SplicesClose RelationEnv.empty splicing putBag := by
           subst found
           have one : matchPattern spliceWhole.left putBag =
               [[("r", .collection .hashBag [.apply "b" []] none), ("x", .apply "a" [])]] := by decide +kernel
-          rw [StepPremises.captureCompatible_match (rule := spliceWhole) (by decide +kernel), one, List.mem_singleton] at matched
+          rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal,
+            StepPremises.captureCompatible_match (rule := spliceWhole) (by decide +kernel), one, List.mem_singleton] at matched
           subst matched
           cases passed
           decide +kernel
@@ -3894,7 +3896,7 @@ theorem splicing_steps : ∃ program, clausesOf splicing [] = .ok program ∧
   have stepped : Step RelationEnv.empty splicing putBag
       (.apply "Got" [.collection .hashBag [.apply "a" [], .apply "b" []] none]) :=
     ⟨.rule 0 [("r", .collection .hashBag [.apply "b" []] none), ("x", .apply "a" [])] [],
-      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ splicing _).mp (by decide +kernel)⟩
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ splicing _).mp (by decide +kernel)⟩
   exact ⟨program, computed, stepped, (derives_step_iff (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     putBag_closes (by decide)).mpr ⟨_, rfl, stepped⟩⟩
@@ -3909,7 +3911,7 @@ theorem splicing_needs_a_collection {program : List Clause} (computed : clausesO
   have valid : StepValid RelationEnv.empty splicing putName
       (.rule 0 [("r", .apply "b" []), ("x", .apply "a" [])] [])
       (.apply "Got" [.collection .hashBag [.apply "a" []] (some "r")]) :=
-    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ splicing _).mp (by decide +kernel)
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ splicing _).mp (by decide +kernel)
   refine ⟨⟨_, valid⟩, by decide, fun closing => absurd (closing _ _ valid) (by decide +kernel), ?_⟩
   rintro w ⟨depth, derived⟩
   obtain ⟨t, -, rule, member, initial, final, witnesses, matched, passed, -, closesHere⟩ :=
@@ -3976,7 +3978,7 @@ theorem restoring_steps : ∃ program, clausesOf restoring [] = .ok program ∧
   obtain ⟨program, computed⟩ : ∃ program, clausesOf restoring [] = .ok program := ⟨_, rfl⟩
   have valid : StepValid RelationEnv.empty restoring restoreSource restoreWitness
       (.apply "Restored" [.apply "Store" [.collection .hashBag [.apply "a" [], .apply "b" []] none]]) :=
-    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ restoring _).mp (by decide +kernel)
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ restoring _).mp (by decide +kernel)
   have closed : StepPremises.closes restoring restoreWitness = true := by decide +kernel
   exact ⟨program, computed, valid, closed, DemandRules.derives_of_stepValid (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1 _
@@ -4030,7 +4032,7 @@ theorem inferring_steps : ∃ program, clausesOf inferring [] = .ok program ∧
   obtain ⟨program, computed⟩ : ∃ program, clausesOf inferring [] = .ok program := ⟨_, rfl⟩
   have valid : StepValid RelationEnv.empty inferring inferSource inferWitness
       (.apply "Applied" [.apply "Store" [.collection .hashSet [.apply "g" [], .apply "f" []] none]]) :=
-    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ inferring _).mp (by decide +kernel)
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ inferring _).mp (by decide +kernel)
   have closed : StepPremises.closes inferring inferWitness = true := by decide +kernel
   exact ⟨program, computed, valid, closed, DemandRules.derives_of_stepValid (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1 _
@@ -4071,7 +4073,7 @@ theorem reading_steps : ∃ program, clausesOf reading [] = .ok program ∧
   obtain ⟨program, computed⟩ : ∃ program, clausesOf reading [] = .ok program := ⟨_, rfl⟩
   have valid : StepValid RelationEnv.empty reading readSource readWitness
       (.apply "Value" [.apply "c" [], .apply "Foot" [.collection .hashSet [.apply "u" [], .apply "w" []] none]]) :=
-    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ reading _).mp (by decide +kernel)
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ reading _).mp (by decide +kernel)
   have closed : StepPremises.closes reading readWitness = true := by decide +kernel
   exact ⟨program, computed, valid, closed, DemandRules.derives_of_stepValid (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1 _
@@ -4131,7 +4133,7 @@ theorem lowering_steps : ∃ program, clausesOf lowering [] = .ok program ∧
   obtain ⟨program, computed⟩ : ∃ program, clausesOf lowering [] = .ok program := ⟨_, rfl⟩
   have valid : StepValid RelationEnv.empty lowering lowerSource lowerWitness
       (.apply "Program" [.collection .vec [.apply "Declaration" [.apply "a" []]] none]) :=
-    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ lowering _).mp (by decide +kernel)
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ lowering _).mp (by decide +kernel)
   have closed : StepPremises.closes lowering lowerWitness = true := by decide +kernel
   exact ⟨program, computed, valid, closed, DemandRules.derives_of_stepValid (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1 _
@@ -4174,7 +4176,7 @@ theorem lowering_needs_a_vector {program : List Clause} (computed : clausesOf lo
         [.premiseStep (.rule 1 [] []) (.apply "Program" [.apply "b" []]) [("rest", .apply "b" [])]
           [("rest", .apply "b" []), ("relations", .apply "Odd" []), ("identifier", .apply "a" [])]])
       (.apply "Program" [.collection .vec [.apply "Declaration" [.apply "a" []]] (some "rest")]) :=
-    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ lowering _).mp (by decide +kernel)
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ lowering _).mp (by decide +kernel)
   refine ⟨⟨_, valid⟩, by decide, fun closing => absurd (closing _ _ valid) (by decide +kernel), ?_⟩
   rintro w ⟨depth, derived⟩
   obtain ⟨t, -, rule, member, initial, final, witnesses, matched, passed, -, closesHere⟩ :=

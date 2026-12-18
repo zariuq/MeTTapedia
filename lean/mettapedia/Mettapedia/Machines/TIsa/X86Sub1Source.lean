@@ -64,7 +64,7 @@ theorem exported_source_refines_native (other : OtherOpcodeHandlers) (extra : Ot
           X86MemoryView.wordAt? (X86MemoryView.memory state) (address field)) ∧
       ∀ published, result.2 = some published →
         (∀ field, X86MemoryView.wordAt? (X86MemoryView.memory after) (address field) =
-          srcAfter.memory ((source.regions 4).base.toNat + 8 * field.val)) ∧
+          srcAfter.word ((source.regions 4).base.toNat + 8 * field.val)) ∧
         ∀ axioms, (∀ row, Mettapedia.Languages.Micromath.Derives axioms (rows.claim row)) →
           Mettapedia.Languages.Micromath.Derives axioms published := by
   intro result address
@@ -96,11 +96,13 @@ theorem exported_source_refines_native (other : OtherOpcodeHandlers) (extra : Ot
     obtain ⟨targetWords, derivable⟩ := publishes published yes
     refine ⟨?_, derivable⟩
     intro field
-    rw [targetWords field, srcMemory, Sub1Source.outputMemory_at,
+    rw [targetWords field]
+    change _ = WordExecution.readNumber srcAfter.memory _ 8
+    rw [srcMemory, Sub1Source.outputMemory_at,
       Sub1Source.conclusionWords_readback rows.words published checked field]
     rfl
 
-/-- Project the five qword capabilities and the initial word memory from the admitted call. -/
+/-- Project the five qword capabilities and the initial bytes from the admitted call. -/
 def sourceAtCall {state : State} (caller : CallerInputs state) {rows : InputRows state}
     (input : InputFrame rows) (output : OutputRow state) (out : OutputFrame input output) :
     WordExecution.State where
@@ -114,10 +116,42 @@ def sourceAtCall {state : State} (caller : CallerInputs state) {rows : InputRows
     (input.frame + BitVec.ofNat 64 (8 * slot.val))).getD 0
   memory address :=
     if address < 2 ^ 64 then
-      X86MemoryView.wordAt? (X86MemoryView.memory state) (BitVec.ofNat 64 address)
+      X86MemoryView.memory state (X86CanonicalSpan.physicalKey (BitVec.ofNat 64 address))
     else none
   budget := caller.fuel.budget
   spent := caller.fuel.receipt
+
+/-- The projected bytes read the x86 words of a canonical span, eight at a time. -/
+private theorem sourceAtCall_word {state : State} (caller : CallerInputs state) {rows : InputRows state}
+    (input : InputFrame rows) (output : OutputRow state) (out : OutputFrame input output)
+    (address : Nat) (span : X86MemoryView.span (BitVec.ofNat 64 address)) (bounded : address + 8 ≤ 2 ^ 64) :
+    (sourceAtCall caller input output out).word address =
+      X86MemoryView.wordAt? (X86MemoryView.memory state) (BitVec.ofNat 64 address) := by
+  rw [X86MemoryView.wordAt?, ite_eq_left span]
+  change WordExecution.readNumber _ address 8 = _
+  rw [WordExecution.readNumber, WordExecution.readBytes_eq_mapM]
+  congr 1
+  apply X86MemoryView.sequence_congr
+  intro index member
+  have within := List.mem_range.mp member
+  change (if address + index < 2 ^ 64 then _ else none) = _
+  rw [ite_eq_left (by omega), BitVec.ofNat_add]
+
+/-- Eight bytes at a word offset of a canonical area of four words are a canonical span. -/
+private theorem field_span (base : Word) (area : X86CanonicalSpan.Area base 32) (field : Fin 4) :
+    X86MemoryView.span (base + BitVec.ofNat 64 (8 * field.val)) := by
+  apply (X86MemoryView.span_iff_area _).mpr
+  have bound := area.1
+  have within := field.isLt
+  refine ⟨?_, fun offset small => ?_⟩
+  · rw [X86CanonicalSpan.add_toNat _ _ (by omega)]
+    omega
+  · rw [BitVec.add_assoc, ← BitVec.ofNat_add]
+    exact area.2 _ (by omega)
+
+private theorem field_address (base : Word) (field : Fin 4) :
+    BitVec.ofNat 64 (base.toNat + 8 * field.val) = base + BitVec.ofNat 64 (8 * field.val) := by
+  rw [BitVec.ofNat_add, BitVec.ofNat_toNat, BitVec.setWidth_eq]
 
 private theorem sourceAtCall_premises {state : State} (caller : CallerInputs state) {rows : InputRows state}
     (input : InputFrame rows) (output : OutputRow state) (out : OutputFrame input output)
@@ -149,12 +183,13 @@ private theorem sourceAtCall_premises {state : State} (caller : CallerInputs sta
     exact fits row
   · intro row field
     rw [region row]
-    have within : (rows.base row).toNat + 8 * field.val < 2 ^ 64 := by
+    have within : (rows.base row).toNat + 8 * field.val + 8 ≤ 2 ^ 64 := by
       have := (input.rowArea row).1
       have := field.isLt
       omega
-    change (if (rows.base row).toNat + 8 * field.val < 2 ^ 64 then _ else none) = _
-    rw [ite_eq_left within, BitVec.ofNat_add, BitVec.ofNat_toNat, BitVec.setWidth_eq]
+    change source.word ((rows.base row).toNat + 8 * field.val) = _
+    rw [sourceAtCall_word caller input output out _
+      (by rw [field_address]; exact field_span _ (input.rowArea row) field) within, field_address]
     exact rows.bytes row field
 
 private theorem sourceAtCall_output {state : State} (caller : CallerInputs state) {rows : InputRows state}
@@ -302,7 +337,7 @@ theorem call_refines_exported_source (other : OtherOpcodeHandlers) (extra : Othe
       srcAfter.frame = source.frame ∧ srcAfter.regions = source.regions ∧
       srcAfter.budget = caller.fuel.budget ∧ srcAfter.spent = caller.fuel.receipt ∧
       (∀ field, X86MemoryView.wordAt? (X86MemoryView.memory after) (address field) =
-        srcAfter.memory (output.base.toNat + 8 * field.val)) ∧
+        srcAfter.word (output.base.toNat + 8 * field.val)) ∧
       (result.2 = none → srcAfter.memory = source.memory) ∧
       (∀ candidate, result.2.map Sub1Source.claimTuple = some candidate ↔
         (capacity false).toNat < (capacity true).toNat ∧
@@ -327,13 +362,13 @@ theorem call_refines_exported_source (other : OtherOpcodeHandlers) (extra : Othe
   · intro field
     cases value : result.2 with
     | none =>
-      have within : output.base.toNat + 8 * field.val < 2 ^ 64 := by
+      have within : output.base.toNat + 8 * field.val + 8 ≤ 2 ^ 64 := by
         have := output.extent.1
         have := field.isLt
         omega
-      rw [(stopped value).2 field, (stopped value).1]
-      change _ = (if output.base.toNat + 8 * field.val < 2 ^ 64 then _ else none)
-      rw [ite_eq_left within, BitVec.ofNat_add, BitVec.ofNat_toNat, BitVec.setWidth_eq]
+      rw [(stopped value).2 field, WordExecution.State.word_of_memory (stopped value).1,
+        sourceAtCall_word caller input output out _
+          (by rw [field_address]; exact field_span _ output.extent field) within, field_address]
     | some published => exact (publishes published value).1 field
   · intro candidate
     have derives := Sub1Source.result_theory_output source rows.words candidate

@@ -42,7 +42,7 @@ theorem local_message_is_accepted :
 
 theorem accepted_message_exposes_interface :
     ∃ hypotheses goal proof root used,
-      localClaim.cbHyps = some hypotheses ∧ localClaim.goal = some goal ∧
+      localClaim.citedHypotheses = some hypotheses ∧ localClaim.goal = some goal ∧
       localClaim.translate = some (proof, root) ∧ localClaim.inferUsed = some used ∧
       localClaim.inferredInterface = some ⟨used, localClaim.usedOrigins used⟩ ∧
       Mettapedia.Logic.TierZero.ProofInterface.Supports

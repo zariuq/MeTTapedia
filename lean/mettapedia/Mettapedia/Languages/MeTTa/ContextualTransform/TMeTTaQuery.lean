@@ -394,7 +394,7 @@ def countStores (fuel : Nat) : List (List (Constraint mkeys [] ())) → Option N
     return if ContextualQueryAnswers.successful result then n + 1 else n
 
 open Classical in
-private theorem countStores_exact (fuel : Nat) (stores : List (List (Constraint mkeys [] ()))) (n : Nat)
+theorem countStores_exact (fuel : Nat) (stores : List (List (Constraint mkeys [] ()))) (n : Nat)
     (counted : countStores fuel stores = some n) : n = (stores.filter (fun k => decide (Solvable k))).length := by
   induction stores generalizing n with
   | nil => simpa [countStores] using counted.symm
@@ -523,7 +523,7 @@ theorem storedOpening_captured (scope : Nat) (name : Name mkeys) (activated : na
       change scopes ≠ [] at activated
       change generator (fam mkeys) ⟨(if scopes = [] then [scope] else scopes), key⟩ =
         generator (fam mkeys) ⟨scopes, key⟩
-      rw [if_neg activated]
+      rw [ite_eq_right activated]
 
 theorem storedOpening_authored (scope : Nat) (key : mkeys.Key) :
     storedOpening scope ⟨[], key⟩ = generator (fam mkeys) ⟨[scope], key⟩ := rfl

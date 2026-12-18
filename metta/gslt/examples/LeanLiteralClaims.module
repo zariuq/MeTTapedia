@@ -1,0 +1,152 @@
+-- Generated from NatOp.claims by ExportLeanLiteralClaims.lean.
+import "CheckedCalls.module" as calls
+
+Module LeanLiteralClaims {
+  Theory Operations() {
+    calls.Comparisons()
+    Terms {
+      "kn.natPred". |- "kn.natPred" : LeanKey;
+      "op.claims". op:NatOp |- "op.claims" op : Claims;
+      "op.admit". e:Env, ds:Eqns, f:Num, op:NatOp |- "op.admit" e ds f op : Bool;
+    }
+    Rewrites {
+      AdmitOperation. e:Env, ds:Eqns, f:Num, op:NatOp, n:Name, z:Name, s:Name,
+        c:ConstInfo, valid:Bool, cs:Claims, ok:Bool |
+        "lean-name"("kn.nat"(), "opt.some"(n)),
+        "lean-name"("kn.natZero"(), "opt.some"(z)),
+        "lean-name"("kn.natSucc"(), "opt.some"(s)),
+        "env.lookup"(e, n) ~> "opt.some"(c),
+        "ci.isNat"(c, "names.cons"(n, "names.cons"(z, "names.cons"(s, "names.nil"())))) ~> valid,
+        "op.claims"(op) ~> cs,
+        "bool.andThen"(valid, "bt.claims"("bool.t"(), "pg.strictNeverZero"(), e, ds,
+          "safety.safe"(), f, cs)) ~> ok
+        |- "op.admit"(e, ds, f, op) ~> ok;
+
+      "Claims.add". cNatZero:Name, cNat:Name, cNatSucc:Name, cNatAdd:Name |
+        "lean-name"("kn.natZero"(), "opt.some"(cNatZero)),
+        "lean-name"("kn.nat"(), "opt.some"(cNat)),
+        "lean-name"("kn.natSucc"(), "opt.some"(cNatSucc)),
+        "lean-name"("kn.natAdd"(), "opt.some"(cNatAdd))
+        |- "op.claims"("op.add"()) ~>
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatSucc, "lvs.nil"()), "e.const"(cNatSucc, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"()))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatAdd, "lvs.nil"()), "e.const"(cNatAdd, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.bvar"("nat.z"())), "e.const"(cNatZero, "lvs.nil"())), "e.bvar"("nat.z"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"())), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.bvar"("nat.z"()))), "e.const"(cNat, "lvs.nil"())), 
+        "cls.nil"())))));
+
+      "Claims.sub". cNatZero:Name, cNat:Name, cNatSucc:Name, cNatPred:Name, cNatSub:Name |
+        "lean-name"("kn.natZero"(), "opt.some"(cNatZero)),
+        "lean-name"("kn.nat"(), "opt.some"(cNat)),
+        "lean-name"("kn.natSucc"(), "opt.some"(cNatSucc)),
+        "lean-name"("kn.natPred"(), "opt.some"(cNatPred)),
+        "lean-name"("kn.natSub"(), "opt.some"(cNatSub))
+        |- "op.claims"("op.sub"()) ~>
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatSucc, "lvs.nil"()), "e.const"(cNatSucc, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"()))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatPred, "lvs.nil"()), "e.const"(cNatPred, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"()))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.app"("e.const"(cNatPred, "lvs.nil"()), "e.const"(cNatZero, "lvs.nil"())), "e.nat"("num.zero"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.const"(cNatPred, "lvs.nil"()), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.bvar"("nat.z"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatSub, "lvs.nil"()), "e.const"(cNatSub, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatSub, "lvs.nil"()), "e.bvar"("nat.z"())), "e.const"(cNatZero, "lvs.nil"())), "e.bvar"("nat.z"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"())), "e.app"("e.app"("e.const"(cNatSub, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.app"("e.const"(cNatPred, "lvs.nil"()), "e.app"("e.app"("e.const"(cNatSub, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.bvar"("nat.z"()))), "e.const"(cNat, "lvs.nil"())), 
+        "cls.nil"()))))))));
+
+      "Claims.mul". cNatZero:Name, cNat:Name, cNatSucc:Name, cNatAdd:Name, cNatMul:Name |
+        "lean-name"("kn.natZero"(), "opt.some"(cNatZero)),
+        "lean-name"("kn.nat"(), "opt.some"(cNat)),
+        "lean-name"("kn.natSucc"(), "opt.some"(cNatSucc)),
+        "lean-name"("kn.natAdd"(), "opt.some"(cNatAdd)),
+        "lean-name"("kn.natMul"(), "opt.some"(cNatMul))
+        |- "op.claims"("op.mul"()) ~>
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatSucc, "lvs.nil"()), "e.const"(cNatSucc, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"()))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatAdd, "lvs.nil"()), "e.const"(cNatAdd, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.bvar"("nat.z"())), "e.const"(cNatZero, "lvs.nil"())), "e.bvar"("nat.z"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"())), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.bvar"("nat.z"()))), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatMul, "lvs.nil"()), "e.const"(cNatMul, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatMul, "lvs.nil"()), "e.bvar"("nat.z"())), "e.const"(cNatZero, "lvs.nil"())), "e.nat"("num.zero"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"())), "e.app"("e.app"("e.const"(cNatMul, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.app"("e.app"("e.const"(cNatMul, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.bvar"("nat.z"()))), "e.bvar"("nat.s"("nat.z"()))), "e.const"(cNat, "lvs.nil"())), 
+        "cls.nil"()))))))));
+
+      "Claims.pow". cNatZero:Name, cNat:Name, cNatSucc:Name, cNatAdd:Name, cNatMul:Name, cNatPow:Name |
+        "lean-name"("kn.natZero"(), "opt.some"(cNatZero)),
+        "lean-name"("kn.nat"(), "opt.some"(cNat)),
+        "lean-name"("kn.natSucc"(), "opt.some"(cNatSucc)),
+        "lean-name"("kn.natAdd"(), "opt.some"(cNatAdd)),
+        "lean-name"("kn.natMul"(), "opt.some"(cNatMul)),
+        "lean-name"("kn.natPow"(), "opt.some"(cNatPow))
+        |- "op.claims"("op.pow"()) ~>
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatSucc, "lvs.nil"()), "e.const"(cNatSucc, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"()))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatAdd, "lvs.nil"()), "e.const"(cNatAdd, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.bvar"("nat.z"())), "e.const"(cNatZero, "lvs.nil"())), "e.bvar"("nat.z"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"())), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.bvar"("nat.z"()))), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatMul, "lvs.nil"()), "e.const"(cNatMul, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatMul, "lvs.nil"()), "e.bvar"("nat.z"())), "e.const"(cNatZero, "lvs.nil"())), "e.nat"("num.zero"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"())), "e.app"("e.app"("e.const"(cNatMul, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.app"("e.app"("e.const"(cNatMul, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.bvar"("nat.z"()))), "e.bvar"("nat.s"("nat.z"()))), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatPow, "lvs.nil"()), "e.const"(cNatPow, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatPow, "lvs.nil"()), "e.bvar"("nat.z"())), "e.const"(cNatZero, "lvs.nil"())), "e.nat"("num.pos"("pos.one"())), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"())), "e.app"("e.app"("e.const"(cNatPow, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.app"("e.app"("e.const"(cNatMul, "lvs.nil"()), "e.app"("e.app"("e.const"(cNatPow, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.bvar"("nat.z"()))), "e.bvar"("nat.s"("nat.z"()))), "e.const"(cNat, "lvs.nil"())), 
+        "cls.nil"())))))))))));
+
+      "Claims.shiftLeft". cNatZero:Name, cNat:Name, cNatSucc:Name, cNatAdd:Name, cNatMul:Name, cNatShiftLeft:Name |
+        "lean-name"("kn.natZero"(), "opt.some"(cNatZero)),
+        "lean-name"("kn.nat"(), "opt.some"(cNat)),
+        "lean-name"("kn.natSucc"(), "opt.some"(cNatSucc)),
+        "lean-name"("kn.natAdd"(), "opt.some"(cNatAdd)),
+        "lean-name"("kn.natMul"(), "opt.some"(cNatMul)),
+        "lean-name"("kn.natShiftLeft"(), "opt.some"(cNatShiftLeft))
+        |- "op.claims"("op.shiftLeft"()) ~>
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatSucc, "lvs.nil"()), "e.const"(cNatSucc, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"()))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatAdd, "lvs.nil"()), "e.const"(cNatAdd, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.bvar"("nat.z"())), "e.const"(cNatZero, "lvs.nil"())), "e.bvar"("nat.z"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"())), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.bvar"("nat.z"()))), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatMul, "lvs.nil"()), "e.const"(cNatMul, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatMul, "lvs.nil"()), "e.bvar"("nat.z"())), "e.const"(cNatZero, "lvs.nil"())), "e.nat"("num.zero"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"())), "e.app"("e.app"("e.const"(cNatMul, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.app"("e.app"("e.const"(cNatAdd, "lvs.nil"()), "e.app"("e.app"("e.const"(cNatMul, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.bvar"("nat.z"()))), "e.bvar"("nat.s"("nat.z"()))), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatShiftLeft, "lvs.nil"()), "e.const"(cNatShiftLeft, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatShiftLeft, "lvs.nil"()), "e.bvar"("nat.z"())), "e.const"(cNatZero, "lvs.nil"())), "e.bvar"("nat.z"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"())), "e.app"("e.app"("e.const"(cNatShiftLeft, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.app"("e.app"("e.const"(cNatShiftLeft, "lvs.nil"()), "e.app"("e.app"("e.const"(cNatMul, "lvs.nil"()), "e.nat"("num.pos"("pos.bit0"("pos.one"())))), "e.bvar"("nat.s"("nat.z"())))), "e.bvar"("nat.z"())), "e.const"(cNat, "lvs.nil"())), 
+        "cls.nil"())))))))))));
+
+      "Claims.beq". cNatZero:Name, cNat:Name, cNatSucc:Name, cNatBeq:Name, cBool:Name, cBoolTrue:Name, cBoolFalse:Name |
+        "lean-name"("kn.natZero"(), "opt.some"(cNatZero)),
+        "lean-name"("kn.nat"(), "opt.some"(cNat)),
+        "lean-name"("kn.natSucc"(), "opt.some"(cNatSucc)),
+        "lean-name"("kn.natBeq"(), "opt.some"(cNatBeq)),
+        "lean-name"("kn.bool"(), "opt.some"(cBool)),
+        "lean-name"("kn.boolTrue"(), "opt.some"(cBoolTrue)),
+        "lean-name"("kn.boolFalse"(), "opt.some"(cBoolFalse))
+        |- "op.claims"("op.beq"()) ~>
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatSucc, "lvs.nil"()), "e.const"(cNatSucc, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"()))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatBeq, "lvs.nil"()), "e.const"(cNatBeq, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cBool, "lvs.nil"())))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.app"("e.app"("e.const"(cNatBeq, "lvs.nil"()), "e.const"(cNatZero, "lvs.nil"())), "e.const"(cNatZero, "lvs.nil"())), "e.const"(cBoolTrue, "lvs.nil"()), "e.const"(cBool, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatBeq, "lvs.nil"()), "e.const"(cNatZero, "lvs.nil"())), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.const"(cBoolFalse, "lvs.nil"()), "e.const"(cBool, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatBeq, "lvs.nil"()), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.const"(cNatZero, "lvs.nil"())), "e.const"(cBoolFalse, "lvs.nil"()), "e.const"(cBool, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"())), "e.app"("e.app"("e.const"(cNatBeq, "lvs.nil"()), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"())))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.app"("e.app"("e.const"(cNatBeq, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.bvar"("nat.z"())), "e.const"(cBool, "lvs.nil"())), 
+        "cls.nil"())))))));
+
+      "Claims.ble". cNatZero:Name, cNat:Name, cNatSucc:Name, cNatBle:Name, cBool:Name, cBoolTrue:Name, cBoolFalse:Name |
+        "lean-name"("kn.natZero"(), "opt.some"(cNatZero)),
+        "lean-name"("kn.nat"(), "opt.some"(cNat)),
+        "lean-name"("kn.natSucc"(), "opt.some"(cNatSucc)),
+        "lean-name"("kn.natBle"(), "opt.some"(cNatBle)),
+        "lean-name"("kn.bool"(), "opt.some"(cBool)),
+        "lean-name"("kn.boolTrue"(), "opt.some"(cBoolTrue)),
+        "lean-name"("kn.boolFalse"(), "opt.some"(cBoolFalse))
+        |- "op.claims"("op.ble"()) ~>
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNatZero, "lvs.nil"()), "e.const"(cNat, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatSucc, "lvs.nil"()), "e.const"(cNatSucc, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cNat, "lvs.nil"()))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.const"(cNatBle, "lvs.nil"()), "e.const"(cNatBle, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.pi"("e.const"(cNat, "lvs.nil"()), "e.const"(cBool, "lvs.nil"())))), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.nil"(), "e.app"("e.app"("e.const"(cNatBle, "lvs.nil"()), "e.const"(cNatZero, "lvs.nil"())), "e.const"(cNatZero, "lvs.nil"())), "e.const"(cBoolTrue, "lvs.nil"()), "e.const"(cBool, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatBle, "lvs.nil"()), "e.const"(cNatZero, "lvs.nil"())), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.const"(cBoolTrue, "lvs.nil"()), "e.const"(cBool, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"()), "e.app"("e.app"("e.const"(cNatBle, "lvs.nil"()), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.const"(cNatZero, "lvs.nil"())), "e.const"(cBoolFalse, "lvs.nil"()), "e.const"(cBool, "lvs.nil"())), 
+        "cls.cons"("cl.mk"("nat.z"(), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.cons"("e.const"(cNat, "lvs.nil"()), "es.nil"())), "e.app"("e.app"("e.const"(cNatBle, "lvs.nil"()), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"())))), "e.app"("e.const"(cNatSucc, "lvs.nil"()), "e.bvar"("nat.z"()))), "e.app"("e.app"("e.const"(cNatBle, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.bvar"("nat.z"())), "e.const"(cBool, "lvs.nil"())), 
+        "cls.nil"())))))));
+    }
+  }
+  theory Operations()
+}

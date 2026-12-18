@@ -24,7 +24,7 @@ set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.LogicalFramework.ClaimInterfaceSubstitution
 
 open Mettapedia.Logic.TierZero
-open Mettapedia.Logic.TierZero.ChildBound
+open Mettapedia.Logic.TierZero.ProofReconstruction
 open Mettapedia.Logic.TierZero.ProofInterface
 open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources
@@ -39,7 +39,7 @@ theorem infer_map_invariant {Rule : Type} (operation : Tm → Tm)
 
 /-- A successful source run becomes a successful target-frame check under the
 existing declared substitution conditions. -/
-theorem checkCB_subst (env : Env R) (determined : EnvDetermined env)
+theorem checkImplicit_subst (env : Env R) (determined : EnvDetermined env)
     (noNames : EnvNoFv env) {sourceFrame targetFrame : Frame}
     {arguments : List Tm} {rename : Nat → Nat} {freshening : Subst Nat Tm}
     {claimHyps : List Premise} {variableCount : Nat}
@@ -49,12 +49,12 @@ theorem checkCB_subst (env : Env R) (determined : EnvDetermined env)
     (discipline : runDisc env sourceFrame arguments.length variableCount freshening
       claimHyps hypotheses [] proof = true)
     (rootFound : lookupT hypotheses done root = some goal) :
-    checkCB (matcherOf env targetFrame determined)
+    checkImplicit (matcherOf env targetFrame determined)
       (hypotheses.map (substN arguments rename)) proof root
       (substN arguments rename goal) = true := by
   have carried := runT_subst env noNames facts hypotheses [] proof done ran discipline
   simp only [List.map_nil] at carried
-  rw [Claim.checkCB_eq_runT, carried]
+  rw [Claim.checkImplicit_eq_runT, carried]
   have rootCarried := lookupT_substN arguments rename hypotheses done root
   rw [rootFound] at rootCarried
   simpa only [Option.map_some, decide_eq_true_eq] using rootCarried
@@ -77,9 +77,9 @@ theorem interface_subst_cut (env : Env R) (determined : EnvDetermined env)
       Supports (P := presOf env targetFrame)
         (hypotheses.map (substN arguments rename)) target used
         (substN arguments rename goal) := by
-  have accepted := checkCB_subst env determined noNames facts ran discipline rootFound
+  have accepted := checkImplicit_subst env determined noNames facts ran discipline rootFound
   obtain ⟨used, inferred, supported⟩ :=
-    checkCB_interface (matcherOf env targetFrame determined) (target := target) accepted
+    checkImplicit_interface (matcherOf env targetFrame determined) (target := target) accepted
   rw [List.length_map] at inferred
   exact ⟨used, inferred, supported⟩
 
@@ -101,9 +101,9 @@ theorem selected_subst (env : Env R) (determined : EnvDetermined env)
         (select (P := presOf env targetFrame) used
           (hypotheses.map (substN arguments rename)))
         (substN arguments rename goal) := by
-  have accepted := checkCB_subst env determined noNames facts ran discipline rootFound
+  have accepted := checkImplicit_subst env determined noNames facts ran discipline rootFound
   obtain ⟨used, inferred, derivation⟩ :=
-    checkCB_selected (matcherOf env targetFrame determined) accepted
+    checkImplicit_selected (matcherOf env targetFrame determined) accepted
   rw [List.length_map] at inferred
   exact ⟨used, inferred, derivation⟩
 

@@ -179,8 +179,8 @@ def table (n : Layout) (guest target : LanguageDef) (sort head : String) :=
 theorem step_iff {n : Layout} {guest target : LanguageDef} {sort head : String}
     (checked : table n guest target sort head = true) (targetEnv guestEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (fields : List Pattern) (k out : Pattern) :
-    Step targetEnv target (.apply (n.reduce sort) [.apply head fields,k]) out ↔
-      ∃ t, Step guestEnv guest (.apply head fields) t ∧ out = .apply (n.eval sort) [t,k] :=
+    Fixed.Step targetEnv target (.apply (n.reduce sort) [.apply head fields,k]) out ↔
+      ∃ t, Fixed.Step guestEnv guest (.apply head fields) t ∧ out = .apply (n.eval sort) [t,k] :=
   Administration.checkedTable_step_iff checked (fun r i ok => ⟨List.isEmpty_iff.mp
     (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp ok).1).1,fires_iff n r i sort ok⟩)
     targetEnv guestEnv fields k out

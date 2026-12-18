@@ -1,5 +1,6 @@
 module
 
+public import Std.Data.String.ToNat
 public import Mettapedia.GSLT.Compilation.Correctness.FilteredJudgments
 public import Mettapedia.Logic.TierZero.Adequacy.LeanHypothetical
 meta import Mettapedia.Logic.TierZero.Adequacy.LeanHypothetical
@@ -154,7 +155,7 @@ theorem roundtrip (v : LVal) : value (code v) = v := by
 
 end Candidates
 
-open scoped EquationSearch
+open scoped Mettapedia.OSLF.MeTTaIL.PatternEnumeration
 
 local instance : Encodable model.Val :=
   Encodable.ofLeftInverse Candidates.code Candidates.value Candidates.roundtrip

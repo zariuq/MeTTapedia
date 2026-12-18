@@ -1,0 +1,32 @@
+(step one)
+(store multiset)
+(native-binder lam)
+
+(Reading West w1 blue)
+(Reading East e0 red)
+(Link m1 East West)
+(Withdraw m1)
+(Link m2 East West)
+(Review m1)
+(Grant m1)
+(Request m1 (x. (y. (Compared x y))))
+(Request m2 (x. (y. (Compared x y))))
+
+(rule publish
+  (take (Request $r (a. (b. (@apply $body a b)))))
+  (read (Link $r $site $other))
+  (read (Review $r))
+  (read (Grant $r))
+  (read (Reading $site $p $x))
+  (read (Reading $other $q $y))
+  (check (/= $site $other))
+  (make (Receipt $r $p $q (@apply $body $x $y))))
+
+(rule retire
+  (take (Withdraw $r))
+  (take (Review $r))
+  (make (Retired $r)))
+
+(rule attempted-escape
+  (take (Request $r (a. (b. $body))))
+  (make (Escaped $r $body)))

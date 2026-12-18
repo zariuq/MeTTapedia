@@ -639,7 +639,7 @@ theorem flatten_equiv (former : AssociativeFormer language rule kind algebra)
     EquationEquiv base language
       (.collection kind (pre ++ (.collection kind inner none) :: post) none)
       (.collection kind (pre ++ inner ++ post) none) :=
-  derivedInstance_equivalent (DerivedInstance.flatten former.declared former.flattens
+  derivedInstance_equivalent (DerivedInstance.flatten_bare former.declared former.bare former.flattens
     (former.sortedAt_of_typed (elementsHaveType_append preTyped
       (.cons (former.collection_sorted innerTyped) postTyped))))
 
@@ -648,7 +648,7 @@ theorem singleton_equiv (former : AssociativeFormer language rule kind algebra)
     {element : Pattern}
     (typed : HasSort language free bound element rule.category) :
     EquationEquiv base language (.collection kind [element] none) element :=
-  derivedInstance_equivalent (DerivedInstance.singleton former.declared former.flattens
+  derivedInstance_equivalent (DerivedInstance.singleton_bare former.declared former.bare former.flattens
     (former.sortedAt_of_typed (.cons typed (.nil _ _))))
 
 /-- The empty configuration. -/
@@ -971,7 +971,8 @@ theorem generator_leaves {base : BasePremiseEvaluator} {source target : Pattern}
     leaves source = leaves target := by
   rcases generator with authored | derived
   · exact absurd authored (no_equationInstance_of_equations_eq_nil rfl _ _)
-  · cases derived with
+  · cases source, target, derived using DerivedInstance.casesBare
+      (algebra_bare_of_check (language := language) (by decide +kernel)) with
     | bagPerm declaration typed _ => cases collection_kind_is_vec declaration typed
     | setPerm declaration typed _ => cases collection_kind_is_vec declaration typed
     | setDedup declaration typed => cases collection_kind_is_vec declaration typed

@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangChannel
-public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+public import Mettapedia.OSLF.MeTTaIL.LinearCongruence
 public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-! Arbitrary queue enqueue and head-delivery paths through the actual
@@ -162,6 +162,10 @@ theorem aligned : ReferenceStep.ReferenceProfile language := by
   have checked : language.rewrites.all ReferenceStep.ruleAligned = true := by decide_cbv
   exact List.all_eq_true.mp checked rule member
 
+/-- All mailbox and channel rules are linear at the input.
+Messages need no restriction on the spelling of bound names. -/
+theorem linear : ReferenceStep.LinearCongruence.checked language := by decide_cbv
+
 private def deliveryRule : RewriteRule := language.rewrites[19]'(by decide_cbv)
 
 private def deliveryCandidate (rule : RewriteRule) : Bool := match rule.left with
@@ -257,14 +261,14 @@ theorem reference_delivery_iff (relEnv : Engine.RelationEnv) (sender receiver qu
         queue = node "ErValuesCons" [head, tail] ∧ box = node "ErMailbox" [saved, front, rear] ∧
         target = node "ErChannelArrived" [sender, receiver, head, tail,
           node "ErMailbox" [saved, front, node "ErValuesCons" [head, rear]]] := by
-  rw [← ReferenceStep.contextualStep_iff_step relEnv language aligned]
+  rw [← ReferenceStep.LinearCongruence.contextual_iff relEnv aligned linear]
   exact delivery_iff (engineBasePremises relEnv) sender receiver queue box target
 
 theorem reference_path (relEnv : Engine.RelationEnv) {source target : Pattern} (path : Path (engineBasePremises relEnv) source target) :
     Relation.ReflTransGen (ReferenceStep.Step relEnv language) source target := by
   induction path with
   | refl => exact .refl
-  | tail _ step ih => exact ih.tail ((ReferenceStep.contextualStep_iff_step relEnv language aligned).mp step)
+  | tail _ step ih => exact ih.tail ((ReferenceStep.LinearCongruence.contextual_iff relEnv aligned linear).mp step)
 
 /-- Every admitted source channel transfer has the corresponding authored
 head-delivery step, including the exact residual channel and mailbox. -/
@@ -277,7 +281,7 @@ theorem network_delivery {α : Type*} (encode : α → Pattern) (relEnv : Engine
       (node "ErChannelArrived" [pid message.key.sender, pid message.key.receiver, encode message.payload,
         values ((Network.channel message.key rest).map encode), mailbox encode (box.deliver message.payload)]) := by
   rw [Network.delivered_channel_head delivered]
-  apply (ReferenceStep.contextualStep_iff_step relEnv language aligned).mp
+  apply (ReferenceStep.LinearCongruence.contextual_iff relEnv aligned linear).mp
   simpa only [List.map_cons, values, mailbox, Mailbox.deliver] using
     deliver_step (engineBasePremises relEnv) (pid message.key.sender) (pid message.key.receiver)
       (encode message.payload) (values ((Network.channel message.key rest).map encode))
@@ -293,5 +297,8 @@ theorem network_send {α : Type*} (encode : α → Pattern) (relEnv : Engine.Rel
   rw [Network.channel_send]
   simp only [ite_true, List.map_append, List.map_cons, List.map_nil]
   exact reference_path relEnv (send_path (engineBasePremises relEnv) _ _ _ _)
+
+#print axioms network_delivery
+#print axioms network_send
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangChannel.Execution

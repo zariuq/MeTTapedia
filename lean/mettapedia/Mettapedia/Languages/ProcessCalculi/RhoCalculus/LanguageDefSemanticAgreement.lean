@@ -201,7 +201,8 @@ private theorem rhoDerivedInstance_canonicalize_eq
     {source target : Pattern}
     (derived : DerivedInstance rhoCalc source target) :
     Canonical.canonicalize source = Canonical.canonicalize target := by
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare
+      (algebra_bare_of_check (language := rhoCalc) (by decide +kernel)) with
   | bagPerm _ _ permutation =>
       exact canonicalize_bag_perm permutation
   | setPerm declaration typed _ =>

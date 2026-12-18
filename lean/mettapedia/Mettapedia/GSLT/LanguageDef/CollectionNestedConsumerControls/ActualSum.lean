@@ -140,8 +140,9 @@ local cbv_simproc cbv_eval sumSourceStringDecidable (String.decEq _ _) := fun e 
 
 
 private theorem source_constructor_refs_regular (label : String) (arguments : List Pattern)
-    (notZip : label ≠ "$zip") (notMap : label ≠ "$map") (notEval : label ≠ "$eval") :
+    (notZip : label ≠ Pattern.zipHead) (notMap : label ≠ Pattern.mapHead) (notEval : label ≠ Pattern.evalHead) :
     Pattern.constructorRefs (.apply label arguments) = (label,arguments.length) :: Pattern.constructorRefsList arguments := by
+  simp only [Pattern.zipHead,Pattern.mapHead,Pattern.evalHead] at notZip notMap notEval
   simp only [Pattern.constructorRefs]
   split <;> simp_all
 
@@ -150,10 +151,10 @@ local cbv_simproc cbv_eval sourceRegularConstructorRefs (Pattern.constructorRefs
   let_expr Pattern.constructorRefs pattern := e | return .rfl
   let_expr Pattern.apply label arguments := pattern | return .rfl
   let some constructorName := Sym.getStringValue? label | return .rfl
-  if constructorName == "$zip" || constructorName == "$map" || constructorName == "$eval" then return .rfl
-  let notZip ← mkStringLitNeProof constructorName "$zip"
-  let notMap ← mkStringLitNeProof constructorName "$map"
-  let notEval ← mkStringLitNeProof constructorName "$eval"
+  if constructorName == Pattern.zipHead || constructorName == Pattern.mapHead || constructorName == Pattern.evalHead then return .rfl
+  let notZip ← mkStringLitNeProof constructorName Pattern.zipHead
+  let notMap ← mkStringLitNeProof constructorName Pattern.mapHead
+  let notEval ← mkStringLitNeProof constructorName Pattern.evalHead
   let proof ← mkAppM ``source_constructor_refs_regular #[label,arguments,notZip,notMap,notEval]
   let proofType ← inferType proof
   let_expr Eq _ _ result := proofType | return .rfl
@@ -274,7 +275,7 @@ theorem actual_singleton_instance (value : Pattern) :
     rw [leftShape]
     cbv
     exact List.mem_singleton_self _
-  have premises : ReferenceStep.PremisesValid Engine.RelationEnv.empty language
+  have premises : ReferenceStep.Fixed.PremisesValid Engine.RelationEnv.empty language
       (ReferenceStep.captureSitesOf row.left row.premises) bindings row.premises [] bindings := by
     rw [premisesShape]
     exact .nil bindings
@@ -290,7 +291,7 @@ theorem actual_singleton_instance (value : Pattern) :
 /-- This is the original full-syntax source equivalence, not a new quotient
 or a raw equality between the wrapped and unwrapped presentations. -/
 theorem actual_singleton_equivalent (value : Pattern) :
-    ReferenceStep.Equivalent Engine.RelationEnv.empty language (sum [value]) value :=
+    ReferenceStep.OnePass.Equivalent Engine.RelationEnv.empty language (sum [value]) value :=
   .rel _ _ (.inContext .hole (.inl (actual_singleton_instance value)))
 
 /-- Both sides of the separator inhabit the actual closed process fibre,
@@ -304,7 +305,7 @@ theorem actual_singleton_well_sorted :
 The ordinary subsource certificate therefore cannot simply be transported
 along declared equations to an arbitrary normalized representative. -/
 theorem actual_singleton_measure_separator :
-    ReferenceStep.Equivalent Engine.RelationEnv.empty language (sum [chaos]) chaos ∧
+    ReferenceStep.OnePass.Equivalent Engine.RelationEnv.empty language (sum [chaos]) chaos ∧
       PatternTreeSize.nodes (sum [chaos]) = 2 ∧ PatternTreeSize.nodes chaos = 1 ∧
       ¬ CanonicalBags.Same (sum [chaos]) chaos := by
   refine ⟨actual_singleton_equivalent chaos,rfl,rfl,?_⟩
@@ -352,86 +353,32 @@ protected def expandedSumWitness : ReferenceStep.Witness :=
       [("T",chaos),("rest",sum []),("S",chaos)]]
 open Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls.ActualSum (expandedSumWitness)
 
-/-- An exact original reference witness uses the actual RSum row and its
-later RDiv child on the singleton-expanded representative. -/
+/-- The selected collection and its remainder survive replay.
+The second rule fires on the singleton representative's element. -/
 theorem actual_expanded_sum_reference :
     ReferenceStep.StepValid Engine.RelationEnv.empty language (sum [chaos])
       expandedSumWitness (sum [chaos]) := by
-  obtain ⟨sumRule,sumDeclared,sumShape⟩ := Option.map_eq_some_iff.mp actual_sum_core
-  obtain ⟨divRule,divDeclared,divShape⟩ := Option.map_eq_some_iff.mp actual_div_core
-  simp only [Prod.mk.injEq] at sumShape divShape
-  obtain ⟨sumLeft,sumRight,sumPremises⟩ := sumShape
-  obtain ⟨divLeft,divRight,divPremises⟩ := divShape
-  let initial : Match.Bindings := [("rest",sum []),("S",chaos)]
-  let final : Match.Bindings := [("T",chaos),("rest",sum []),("S",chaos)]
-  have sumSites : ReferenceStep.captureSites sumRule =
-      ReferenceStep.captureSitesOf (.collection .hashSet [.fvar "S"] (some "rest"))
-        [.congruence (.fvar "S") (.fvar "T")] := by
-    simp only [ReferenceStep.captureSites,sumLeft,sumPremises]
-  have divLeftReads : ReferenceStep.leftByCapture divRule = true := by
-    have read := actual_div_leftByCapture
-    rw [divDeclared] at read
-    exact Option.some.inj read
-  have sumLeftReads : ReferenceStep.leftByCapture sumRule = true := by
-    have read := actual_sum_leftByCapture
-    rw [sumDeclared] at read
-    exact Option.some.inj read
-  have divMatched : ([] : Match.Bindings) ∈ ReferenceStep.matchRule divRule chaos := by
-    rw [ReferenceStep.matchRule_eq_matchPattern divLeftReads,divLeft]
-    decide +kernel
-  have divBodies : ReferenceStep.PremisesValid Engine.RelationEnv.empty language
-      (ReferenceStep.captureSites divRule) [] divRule.premises [] [] := by
-    rw [divPremises]
-    exact .nil []
-  have divTarget : Match.applyBindingsScoped (ReferenceStep.captureSites divRule) [] 0 divRule.right = chaos := by
-    rw [divRight]
-    rfl
-  have divReads : ReferenceStep.readsByCapture divRule = true := by
-    have read := actual_div_byCapture
-    rw [divDeclared] at read
-    exact Option.some.inj read
-  have sumReads : ReferenceStep.readsByCapture sumRule = true := by
-    have read := actual_sum_byCapture
-    rw [sumDeclared] at read
-    exact Option.some.inj read
-  have child : ReferenceStep.StepValid Engine.RelationEnv.empty language chaos (.rule 2 [] []) chaos :=
-    ReferenceStep.StepValid.rule divDeclared divMatched divBodies
-      (by rw [ReferenceStep.ruleReduct?_of_readsByCapture divReads, divTarget])
-  have sourceRead : ReferenceStep.applyBindingsMoved? (ReferenceStep.captureSites sumRule) initial
-      (ReferenceStep.stepDepth (ReferenceStep.captureSites sumRule) (.congruence (.fvar "S") (.fvar "T")))
-      (.fvar "S") = some chaos := by
-    rw [sumSites]
-    decide +kernel
-  have targetMatched : [("T",chaos)] ∈ Match.matchPattern (.fvar "T") chaos := by decide +kernel
-  have merged : Match.mergeBindings initial [("T",chaos)] = some final := by decide +kernel
-  have premise : ReferenceStep.PremiseValid Engine.RelationEnv.empty language (ReferenceStep.captureSites sumRule)
-      initial (.congruence (.fvar "S") (.fvar "T"))
-      (.premiseStep (.rule 2 [] []) chaos [("T",chaos)] final) final :=
-    .step rfl sourceRead child targetMatched merged
-  have premises : ReferenceStep.PremisesValid Engine.RelationEnv.empty language
-      (ReferenceStep.captureSites sumRule) initial sumRule.premises
-      [.premiseStep (.rule 2 [] []) chaos [("T",chaos)] final] final := by
-    rw [sumPremises]
-    exact .cons premise (.nil final)
-  have matched : initial ∈ ReferenceStep.matchRule sumRule (sum [chaos]) := by
-    rw [ReferenceStep.matchRule_eq_matchPattern sumLeftReads,sumLeft]
-    decide +kernel
-  have targetRead : Match.applyBindingsScoped (ReferenceStep.captureSites sumRule) final 0 sumRule.right =
-      sum [chaos] := by
-    rw [sumSites,sumRight]
-    decide +kernel
-  have root : ReferenceStep.StepValid Engine.RelationEnv.empty language (sum [chaos])
-      (.rule 1 initial [.premiseStep (.rule 2 [] []) chaos [("T",chaos)] final]) (sum [chaos]) :=
-    ReferenceStep.StepValid.rule sumDeclared matched premises
-      (by rw [ReferenceStep.ruleReduct?_of_readsByCapture sumReads, targetRead])
-  simpa only [expandedSumWitness,initial,final] using root
+  apply (ReferenceStep.checkStep_eq_some_iff _ _ _).mp
+  decide +kernel
 
-/-- The actual authored singleton equation licenses this original source
-step modulo equations at the unwrapped process representative. -/
+/-- This particular closed proof also replays in the bounded matcher. -/
+private theorem actual_expanded_fixed :
+    ReferenceStep.Fixed.StepValid Engine.RelationEnv.empty language (sum [chaos])
+      expandedSumWitness (sum [chaos]) := by
+  apply (ReferenceStep.Fixed.checkStep_eq_some_iff _ _ _).mp
+  decide +kernel
+
+/-- The authored singleton equation transports the step to the
+unwrapped process. Internal premises use the generated equality. -/
 theorem actual_quotient_sum_step :
-    ReferenceStep.StepModulo Engine.RelationEnv.empty language chaos chaos :=
-  ⟨sum [chaos],sum [chaos],(actual_singleton_equivalent chaos).symm,
-    ⟨expandedSumWitness,actual_expanded_sum_reference⟩,actual_singleton_equivalent chaos⟩
+    ReferenceStep.StepModulo Engine.RelationEnv.empty language chaos chaos := by
+  have empty : ReferenceStep.UnconditionalEquations language := by
+    intro eq member
+    have ok : language.equations.all (fun e => e.premises.isEmpty) = true := by decide +kernel
+    exact List.isEmpty_iff.mp (List.all_eq_true.mp ok eq member)
+  have conv := ReferenceStep.literal_inclusion _ _ empty (actual_singleton_equivalent chaos)
+  exact ⟨sum [chaos],sum [chaos],(ReferenceStep.equivalentSetoid _ _).iseqv.symm conv,
+    ReferenceStep.stepWith_equational_of_presentation _ ⟨expandedSumWitness,actual_expanded_sum_reference⟩,conv⟩
 
 /-- The installed canonical matcher does not recover that RSum origin at
 bare chaos: intrinsic collection normalization preserves its constructor
@@ -730,7 +677,7 @@ theorem actual_expanded_sum_reconstructed : ∃ trace captured completed history
   obtain ⟨index,initial,children,trace,captured,completed,history,same,fired⟩ :=
     directed_root_fromReference_recursive Engine.RelationEnv.empty (ReadsProvider.empty _)
       language_valid actual_collection_choices actual_provider_closed actual_expanded_sum_eligible
-      actual_expanded_source_open actual_expanded_sum_reference
+      actual_expanded_source_open actual_expanded_fixed
   have ordinal := congrArg (fun witness : ReferenceStep.Witness =>
     match witness with | .rule actual _ _ => actual | _ => 0) same
   change 1 = index at ordinal

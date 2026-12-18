@@ -1,0 +1,25 @@
+Module ExplicitSortArguments {
+  Theory Results() {
+    Types { Bool; Res(A); }
+    Terms {
+      "false". |- "false" : Bool;
+      "and". p:Bool, q:Bool |- "and" p q : Bool;
+      "res.no"[A]. |- "no" : Res(A);
+      "res.ok"[A]. a:A |- "ok" a : Res(A);
+      "res.isOk"[A]. x:Res(A) |- "isOk" x : Bool;
+      "res.outOrNo"[A,B]. x:Res(A) |- "outOrNo" x : Res(B);
+      "hold"[A]. ^x.body:[A -> Res(A)] |- "hold" body : Res(A);
+    }
+    Rewrites {
+      Failed[A]. |- "res.isOk"[A]("res.no"()) ~> "false"();
+      Change[A,B]. |- "res.outOrNo"[A,B]("res.no"()) ~> "res.no"();
+      Both[A,B]. |- "and"("res.isOk"("res.no"[A]()),"res.isOk"[B]("res.no"())) ~> "false"();
+      Under[A]. |- "hold"(^x."res.no"[A]()) ~> "res.no"();
+    }
+    Judgments { Seen[A](A); }
+    Inferences {
+      Again[A,B]. | Seen("res.no"[A]()) |- Seen("res.no"[B]());
+    }
+  }
+  theory Results()
+}

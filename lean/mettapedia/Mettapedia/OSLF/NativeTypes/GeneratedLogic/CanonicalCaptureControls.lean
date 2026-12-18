@@ -83,6 +83,23 @@ theorem smallEnv_respects : BagForms.RespectsCanon smallEnv := by
       · exact absurd member List.not_mem_nil
   · exact absurd member List.not_mem_nil
 
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep
+
+theorem smallEnv_reads : BagForms.RespectsQueries smallEnv := by
+  refine ⟨smallEnv_respects,?_⟩
+  intro rel args tuple served
+  simp only [smallEnv] at served
+  split at served <;> try contradiction
+  split at served <;> try contradiction
+  split at served <;> try contradiction
+  cases List.mem_singleton.mp served
+  exact RootQueries.Preserves.copy (by simp [RootQueries.Preserves])
+
+private theorem depthsOf {l : LanguageDef} (verified : l.rewrites.all fun rule =>
+    coincidentDepths (captureSites rule) (Inputs.schematic.sites rule)) :
+    ∀ r ∈ l.rewrites, Fixed.SameDepths (captureSites r) (Inputs.schematic.sites r) :=
+  fun _ m => sameDepths (List.all_eq_true.mp verified _ m)
+
 /-! ## A query two sets down -/
 
 /-- `{ {x, y, ...inner} } ⇒ x if small(x)`. -/
@@ -103,7 +120,7 @@ theorem smallPicking_captures : CaptureSetLanguage smallEnv smallPicking hfRule 
     rw [show smallPicking.rewrites = [smallPickRule] from rfl, List.mem_singleton] at member
     subst member
     refine ⟨.set (by decide) fun outer outerMember => ?_, by decide,
-      premisesCanon_queries smallEnv_respects (by decide)⟩
+      PremisesCanon.single (premiseCanon_query smallEnv_reads (by decide +kernel))⟩
     rw [List.mem_singleton] at outerMember
     subst outerMember
     refine .set (by decide) fun element elementMember => ?_
@@ -112,6 +129,7 @@ theorem smallPicking_captures : CaptureSetLanguage smallEnv smallPicking hfRule 
     · rw [List.mem_singleton] at elementMember
       subst elementMember
       exact .var _ _
+  depths := depthsOf (by decide +kernel)
   byCapture := List.all_eq_true.mp (by decide +kernel)
   leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
@@ -154,14 +172,11 @@ theorem smallRest_captures : CaptureSetLanguage smallEnv smallRest hfRule [2] wh
     rw [show smallRest.rewrites = [smallRestRule] from rfl, List.mem_singleton] at member
     subst member
     refine ⟨.set (by decide) fun element elementMember => ?_, by decide,
-      premisesCanon_of_each fun premise premiseMember => ?_⟩
-    · rw [List.mem_singleton] at elementMember
-      subst elementMember
-      exact .var _ _
-    · rw [show smallRestRule.premises = [.forAll "rest" "y" (.relationQuery "small" [.fvar "y"])] from rfl,
-        List.mem_singleton] at premiseMember
-      subst premiseMember
-      exact premiseCanon_forAll (premiseCanon_query smallEnv_respects (by decide))
+      PremisesCanon.single (premiseCanon_forAll (premiseCanon_query smallEnv_reads (by decide +kernel)))⟩
+    rw [List.mem_singleton] at elementMember
+    subst elementMember
+    exact .var _ _
+  depths := depthsOf (by decide +kernel)
   byCapture := List.all_eq_true.mp (by decide +kernel)
   leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
@@ -227,10 +242,8 @@ theorem freshPicking_captures : CaptureSetLanguage RelationEnv.empty freshPickin
     intro rule member
     rw [show freshPicking.rewrites = [freshPickRule] from rfl, List.mem_singleton] at member
     subst member
-    refine ⟨innerPairLeft_nested, by decide, premisesCanon_of_each fun premise premiseMember => ?_⟩
-    rw [show freshPickRule.premises = [.freshness ⟨"a", .fvar "inner"⟩] from rfl, List.mem_singleton] at premiseMember
-    subst premiseMember
-    exact premiseCanon_freshness (by decide)
+    exact ⟨innerPairLeft_nested, by decide, PremisesCanon.single (premiseCanon_freshness (by decide +kernel))⟩
+  depths := depthsOf (by decide +kernel)
   byCapture := List.all_eq_true.mp (by decide +kernel)
   leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
@@ -240,11 +253,8 @@ theorem stalePicking_captures : CaptureSetLanguage RelationEnv.empty stalePickin
     intro rule member
     rw [show stalePicking.rewrites = [stalePickRule] from rfl, List.mem_singleton] at member
     subst member
-    refine ⟨innerPairLeft_nested, by decide, premisesCanon_of_each fun premise premiseMember => ?_⟩
-    rw [show stalePickRule.premises = [.freshness ⟨"a", .apply "Pair" [.fvar "inner", .fvar "a"]⟩] from rfl,
-      List.mem_singleton] at premiseMember
-    subst premiseMember
-    exact premiseCanon_freshness (by decide)
+    exact ⟨innerPairLeft_nested, by decide, PremisesCanon.single (premiseCanon_freshness (by decide +kernel))⟩
+  depths := depthsOf (by decide +kernel)
   byCapture := List.all_eq_true.mp (by decide +kernel)
   leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
@@ -300,16 +310,17 @@ theorem memberSteps_language : StepSetLanguage RelationEnv.empty memberSteps hfR
       or_false] at member
     rcases member with rfl | rfl
     · refine ⟨.set (by decide) fun element elementMember => ?_, by decide,
-        Or.inl (premisesCanon_queries BagForms.respectsCanon_empty (by decide))⟩
+        Or.inl PremisesCanon.nil⟩
       simp only [List.mem_cons, List.mem_nil_iff, or_false] at elementMember
       rcases elementMember with rfl | rfl
       · exact .closed _ (.atom ⟨setAtom "A", by simp [memberSteps], rfl, rfl, rfl⟩) rfl
       · exact .var _ _
     · refine ⟨.set (by decide) fun element elementMember => ?_, by decide,
-        Or.inr ⟨_, "x", "y", ⟨rfl, rfl, by decide, by decide, by decide⟩⟩⟩
+        Or.inr ⟨_, "x", "y", ⟨rfl, rfl, by decide, by decide, by decide, by decide +kernel⟩⟩⟩
       rw [List.mem_singleton] at elementMember
       subst elementMember
       exact .var _ _
+  depths := depthsOf (by decide +kernel)
   byCapture := List.all_eq_true.mp (by decide +kernel)
   leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
@@ -354,16 +365,17 @@ theorem scopedMemberSteps_language : StepSetLanguage RelationEnv.empty scopedMem
       List.mem_nil_iff, or_false] at member
     rcases member with rfl | rfl
     · refine ⟨.set (by decide) fun element elementMember => ?_, by decide,
-        Or.inl (premisesCanon_queries BagForms.respectsCanon_empty (by decide))⟩
+        Or.inl PremisesCanon.nil⟩
       simp only [List.mem_cons, List.mem_nil_iff, or_false] at elementMember
       rcases elementMember with rfl | rfl
       · exact .closed _ (.atom ⟨setAtom "A", by simp [scopedMemberSteps, memberSteps], rfl, rfl, rfl⟩) rfl
       · exact .var _ _
     · refine ⟨.set (by decide) fun element elementMember => ?_, by decide,
-        Or.inr ⟨_, "x", "y", ⟨rfl, rfl, by decide, by decide, by decide⟩⟩⟩
+        Or.inr ⟨_, "x", "y", ⟨rfl, rfl, by decide, by decide, by decide, by decide +kernel⟩⟩⟩
       rw [List.mem_singleton] at elementMember
       subst elementMember
       exact .var _ _
+  depths := depthsOf (by decide +kernel)
   byCapture := List.all_eq_true.mp (by decide +kernel)
   leftByCapture := List.all_eq_true.mp (by decide +kernel)
 

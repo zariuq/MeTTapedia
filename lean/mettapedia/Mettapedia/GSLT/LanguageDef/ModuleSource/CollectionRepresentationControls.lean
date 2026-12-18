@@ -207,10 +207,20 @@ local cbv_simproc cbv_eval sourceStringDecidable (String.decEq _ _) := fun e => 
   let proof ← mkAppM ``Subsingleton.elim #[e,result]
   return .step result proof
 
-@[local cbv_eval] private theorem constructor_refs_nullary (label : String) :
-    Pattern.constructorRefs (.apply label []) = [(label,0)] := by
-  simp only [Pattern.constructorRefs,Pattern.constructorRefsList]
-  rfl
+/-- Expose the reserved-head tests as decidable equalities so that the
+literal string procedure also applies inside nested constructor spines. -/
+private def structuralHead (label : String) (ps : List Pattern) : Bool :=
+  match ps with
+  | [_, .multiLambda ..] => decide (label = Pattern.zipHead ∨ label = Pattern.evalHead ∨ label = Pattern.mapHead)
+  | [_,_] => decide (label = Pattern.zipHead ∨ label = Pattern.evalHead)
+  | _ => false
+
+@[local cbv_eval] private theorem constructor_refs_apply (label : String) (ps : List Pattern) :
+    Pattern.constructorRefs (.apply label ps) =
+      if structuralHead label ps then Pattern.constructorRefsList ps
+      else (label,ps.length) :: Pattern.constructorRefsList ps := by
+  unfold Pattern.constructorRefs structuralHead Pattern.zipHead Pattern.mapHead Pattern.evalHead
+  split <;> split <;> simp_all <;> grind
 
 attribute [local cbv_opaque] String.decEq
 
@@ -242,8 +252,10 @@ theorem actual_equation_shapes : core.equations.map (fun row => (row.left,row.ri
 theorem actual_bare_theory : BareBagTheory comparison carrier (some "PZero") :=
   (bagTheory_of_check (by cbv)).asBare (by cbv)
 
+theorem core_nullary : core.equations.all nullary = true := by cbv
+
 theorem actual_rows : ∀ row ∈ core.equations,
-    row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
+    row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧ nullary row = true ∧
       ∀ bindings, normalForm (some "PZero") (applyBindings bindings row.left) =
         normalForm (some "PZero") (applyBindings bindings row.right) := by
   intro row member
@@ -256,7 +268,7 @@ theorem actual_rows : ∀ row ∈ core.equations,
   rcases shape with first | second
   · obtain ⟨left,rest⟩ := Prod.mk.inj first
     obtain ⟨right,empty⟩ := Prod.mk.inj rest
-    refine ⟨empty,?_,?_,?_⟩
+    refine ⟨empty,?_,?_,List.all_eq_true.mp core_nullary row member,?_⟩
     · rw [left]
       exact .inr ⟨[.fvar "x",zero],rfl,by
         intro element member
@@ -270,7 +282,7 @@ theorem actual_rows : ∀ row ∈ core.equations,
           (normalForm_singleton "PZero" _)
   · obtain ⟨left,rest⟩ := Prod.mk.inj second
     obtain ⟨right,empty⟩ := Prod.mk.inj rest
-    refine ⟨empty,?_,?_,?_⟩
+    refine ⟨empty,?_,?_,List.all_eq_true.mp core_nullary row member,?_⟩
     · rw [left]
       exact .inr ⟨[zero,.fvar "x"],rfl,by
         intro element member
@@ -359,7 +371,7 @@ theorem raw_tail_unit_instance (base : BasePremiseEvaluator) :
   have rows := actual_rows rightUnit right_unit_member
   refine ⟨0,EquationInstanceAt.forward (equation := rightUnit)
     (initialBindings := [("x",.fvar "a")]) (finalBindings := [("x",.fvar "a")])
-    (plain := keepsPlace_of_binderFree rows.2.1.binderFree rows.2.2.1.binderFree)
+    (plain := keepsPlace_of_binderFree rows.2.1.binderFree rows.2.2.1.binderFree rows.2.2.2.1)
     right_unit_member (by cbv) ?_ ?_ ?_⟩
   · cbv
     exact .head []
@@ -401,8 +413,8 @@ def replacement : Replacement :=
 def before : Value :=
   ((imported.bind fun pair => do
     let exported ← applyBlock 3 pair.2 (blocks[0]?.getD (.types []))
-    replaceRow exported unitReplacement).toOption).getD {entries := []}
-def after : Value := (replaceRow before replacement).toOption.getD {entries := []}
+    elaborateReplacement exported unitReplacement).toOption).getD {entries := []}
+def after : Value := (elaborateReplacement before replacement).toOption.getD {entries := []}
 def source : LanguageDef := flattenRaw "OrientedRho.ParMonoid" before
 def target : LanguageDef := flattenRaw "OrientedRho.ParMonoid" after
 def sourceItem : Item :=
@@ -414,7 +426,7 @@ def sourceRule : GrammarRule :=
   | _ => {label := "missing",category := "Proc",params := [],syntaxPattern := []}
 
 theorem imported_accepted : imported.isOk = true := by cbv
-theorem replacement_accepted : replaceRow before replacement = .ok after := by cbv
+theorem replacement_accepted : elaborateReplacement before replacement = .ok after := by cbv
 theorem selected_item : before.entries.find? (·.label == (.term,replacement.old)) = some sourceItem := by cbv
 theorem selected_rule : sourceItem.body = .term sourceRule := by cbv
 theorem actual_replacement : replacement.old = "Plus" ∧ replacement.rule.label = "PPar" ∧
@@ -426,15 +438,18 @@ theorem final_raw_agreement : target =
 theorem origins_retained : after.entries.map (·.origin) = before.entries.map (·.origin) := by cbv
 theorem binary_origin : after.binaryCollections = [⟨1,.term,"Mult"⟩] := by cbv
 
+theorem source_nullary : source.equations.all nullary = true := by cbv
+
 theorem source_rows_eligible : ∀ row ∈ source.equations, row.premises = [] →
-    FirstOrder row.left ∧ FirstOrder row.right ∧
+    FirstOrder row.left ∧ FirstOrder row.right ∧ nullary row = true ∧
       ∀ identifier ∈ row.right.freeFvarNames, identifier ∈ row.left.freeFvarNames := by
   have finite : source.equations.all (fun row => checkFirstOrder row.left && checkFirstOrder row.right &&
       row.right.freeFvarNames.all (fun identifier => decide (identifier ∈ row.left.freeFvarNames))) = true := by cbv
   intro row member _
   have checked := List.all_eq_true.mp finite row member
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at checked
-  exact ⟨checkFirstOrder_sound checked.1.1,checkFirstOrder_sound checked.1.2,checked.2⟩
+  exact ⟨checkFirstOrder_sound checked.1.1,checkFirstOrder_sound checked.1.2,
+    List.all_eq_true.mp source_nullary row member,checked.2⟩
 
 theorem source_coherent : TermLabelsCoherent before :=
   (checkTermLabelsCoherent_iff before).mp (by cbv)
@@ -511,7 +526,7 @@ theorem source_plain : PlainEquations source := by
   have unconditional := List.isEmpty_iff.mp (List.all_eq_true.mp finite row member)
   have eligible := source_rows_eligible row member unconditional
   have free := Bool.and_eq_true_iff.mp (List.all_eq_true.mp sides row member)
-  exact ⟨unconditional,eligible.1.isMatchCorrect,eligible.2.1.isMatchCorrect,keepsPlace_of_binderFree free.1 free.2⟩
+  exact ⟨unconditional,eligible.1.isMatchCorrect,eligible.2.1.isMatchCorrect,keepsPlace_of_binderFree free.1 free.2 eligible.2.2.1⟩
 
 theorem source_rows_projected : ∀ row ∈ source.equations, ∀ bindings : Match.Bindings,
     normalForm (some "PZero") (projectBinary sourceRule.label (applyBindings bindings row.left)) =
@@ -733,7 +748,7 @@ end BinarySource
 
 #print axioms origin_eq_fields
 #print axioms label_eq_fields
-#print axioms constructor_refs_nullary
+#print axioms constructor_refs_apply
 #print axioms selected_accepted
 #print axioms core_accepted
 #print axioms binary_origin_retained
@@ -906,7 +921,7 @@ theorem actual_reference_rows_aligned : ReferenceStep.EquationsAligned core := b
     obtain ⟨leftEq,tailEq⟩ := Prod.mk.inj shape
     obtain ⟨rightEq,premiseEq⟩ := Prod.mk.inj tailEq
     have read := fun orientation => ReferenceStep.readsOriented_of_binderFree (equation := row) (by rw [leftEq]; rfl)
-      (by rw [rightEq]; rfl) orientation
+      (by rw [rightEq]; rfl) (List.all_eq_true.mp core_nullary row member) orientation
     simp only [ReferenceStep.equationAligned,read,leftEq,rightEq,premiseEq,List.all_nil]
     simp [ReferenceStep.notDeeper,ReferenceStep.notDeeperList,ReferenceStep.captureSitesOf,
       captureDepth,captureDepthList,zero]
@@ -927,14 +942,14 @@ theorem actual_reference_normalizer (relEnv : Engine.RelationEnv) (freeTypes : F
 
 theorem actual_reference_equivalence (relEnv : Engine.RelationEnv) (freeTypes : FreeTypeContext)
     (boundTypes : List TypeExpr) (left right : {pattern // Admissible core freeTypes boundTypes proc pattern}) :
-    ReferenceStep.Equivalent relEnv core left.1 right.1 ↔
+    ReferenceStep.OnePass.Equivalent relEnv core left.1 right.1 ↔
       normalForm (some "PZero") left.1 = normalForm (some "PZero") right.1 :=
   reference_equivalent_iff_normalForm_eq (language := core) (bag := carrier) (unit := some "PZero")
     (free := freeTypes) (bound := boundTypes) (type := proc)
     actual_bare_theory actual_rows actual_reference_rows_aligned relEnv left.2 right.2 rfl
 
 theorem nested_unit_permutation_reference_equivalence (relEnv : Engine.RelationEnv) :
-    ReferenceStep.Equivalent relEnv core first second :=
+    ReferenceStep.OnePass.Equivalent relEnv core first second :=
   (actual_reference_equivalence relEnv free [] ⟨first,first_admissible⟩ ⟨second,second_admissible⟩).mpr (by cbv)
 
 namespace BinarySource
@@ -957,7 +972,7 @@ theorem source_reference_rows_aligned : ReferenceStep.EquationsAligned source :=
     obtain ⟨leftEq,tailEq⟩ := Prod.mk.inj shape
     obtain ⟨rightEq,premiseEq⟩ := Prod.mk.inj tailEq
     have read := fun orientation => ReferenceStep.readsOriented_of_binderFree (equation := row) (by rw [leftEq]; rfl)
-      (by rw [rightEq]; rfl) orientation
+      (by rw [rightEq]; rfl) (List.all_eq_true.mp source_nullary row member) orientation
     simp only [ReferenceStep.equationAligned,read,leftEq,rightEq,premiseEq,List.all_nil]
     simp [ReferenceStep.notDeeper,ReferenceStep.notDeeperList,ReferenceStep.captureSitesOf,
       captureDepth,captureDepthList,zero]
@@ -975,8 +990,8 @@ theorem original_reference_equivalence_iff_actual_core
     (leftTyped : HasType source freeTypes boundTypes left proc)
     (rightTyped : HasType source freeTypes boundTypes right proc)
     (leftShape : FirstOrder left) (rightShape : FirstOrder right) :
-    ReferenceStep.Equivalent relEnv source left right ↔
-      ReferenceStep.Equivalent relEnv core (translated core sourceRule replacement.rule .hashBag left)
+    ReferenceStep.OnePass.Equivalent relEnv source left right ↔
+      ReferenceStep.OnePass.Equivalent relEnv core (translated core sourceRule replacement.rule .hashBag left)
         (translated core sourceRule replacement.rule .hashBag right) :=
   (ReferenceStep.equivalent_iff_unconditional (relEnv := relEnv) (language := source)
     source_reference_rows_unconditional source_reference_rows_aligned).symm.trans
@@ -1009,11 +1024,11 @@ def selectedBindings : Bindings :=
 presentation and the physical source occurrence which supplies its component.
 The rest stays collection data. -/
 theorem selected_reference_source_match (relEnv : Engine.RelationEnv) :
-    ReferenceStep.PresentedMatch (ReferenceStep.equivalentSetoid relEnv core)
+    ReferenceStep.PresentedMatch (ReferenceStep.OnePass.equivalentSetoid relEnv core)
         (.collection .hashBag [.fvar "selected"] (some "rest")) first selectedBindings ∧
       Admissible core free [] proc selectedAOccurrence.original ∧
       selectedAOccurrence.context.fill selectedAOccurrence.original = first ∧
-      ReferenceStep.Equivalent relEnv core selectedAOccurrence.original selectedAOccurrence.value ∧
+      ReferenceStep.OnePass.Equivalent relEnv core selectedAOccurrence.original selectedAOccurrence.value ∧
       contextAddress selectedAOccurrence.context = selectedAOccurrence.address := by
   have result := tagged_reference_presentation (language := core) (bag := carrier) (unitLabel := "PZero")
     (free := free) (bound := []) (source := first)
@@ -1040,7 +1055,7 @@ theorem duplicate_tagged_source_account :
 redexes. The reference-hub bridge retains this negative instead of licensing
 completeness or manufacturing a physical occurrence for the virtual unit. -/
 theorem unit_reference_view_incomplete :
-    ReferenceStep.Equivalent Engine.RelationEnv.empty core zero (.collection .hashBag [zero] none) ∧
+    ReferenceStep.OnePass.Equivalent Engine.RelationEnv.empty core zero (.collection .hashBag [zero] none) ∧
       ¬ ∃ bindings,MatchSpec.MatchRel (.collection .hashBag [.fvar "selected"] (some "rest"))
         (view "PZero" zero) bindings := by
   have separator := FocusView.unit_redex_not_covered_by_empty_view
@@ -1074,7 +1089,7 @@ def emptyBindings : Bindings := [("rest",emptySource),("selected",zero)]
 /-- The previously missing unit-sensitive match now has a genuine reference
 presentation, while its source occurrence account remains empty. -/
 theorem virtual_unit_from_empty_source (relEnv : Engine.RelationEnv) :
-    ReferenceStep.PresentedMatch (ReferenceStep.equivalentSetoid relEnv core) schema emptySource emptyBindings ∧
+    ReferenceStep.PresentedMatch (ReferenceStep.OnePass.equivalentSetoid relEnv core) schema emptySource emptyBindings ∧
       Admissible core free [] (.collection .hashBag proc) emptySource ∧
       sourceOccurrences "PZero" emptySource = [] ∧ normalizedOccurrences "PZero" emptySource = [] := by
   have recovered := zero_component_reference_presentation
@@ -1092,7 +1107,7 @@ def duplicateBindings : Bindings :=
 /-- A virtual unit consumes zero physical components: both equal live
 occurrences and the original source-unit administration keep their addresses. -/
 theorem virtual_unit_keeps_duplicate_account (relEnv : Engine.RelationEnv) :
-    ReferenceStep.PresentedMatch (ReferenceStep.equivalentSetoid relEnv core)
+    ReferenceStep.PresentedMatch (ReferenceStep.OnePass.equivalentSetoid relEnv core)
         schema duplicateTaggedSource duplicateBindings ∧
       (normalizedOccurrences "PZero" duplicateTaggedSource).map SourceOccurrence.address = [[1,0],[1,1]] ∧
       (unitOccurrences "PZero" duplicateTaggedSource).map SourceOccurrence.address = [[0]] := by
@@ -1119,12 +1134,12 @@ theorem grouped_source_admissible : Admissible core free [] proc groupedSource :
   ⟨checkHasType_sound (by cbv),rfl,rfl⟩
 
 theorem grouped_reference_equivalence (relEnv : Engine.RelationEnv) :
-    ReferenceStep.Equivalent relEnv core second groupedSource :=
+    ReferenceStep.OnePass.Equivalent relEnv core second groupedSource :=
   (actual_reference_equivalence relEnv free [] ⟨second,second_admissible⟩
     ⟨groupedSource,grouped_source_admissible⟩).mpr (by cbv)
 
 theorem grouped_source_match (relEnv : Engine.RelationEnv) :
-    ReferenceStep.PresentedMatch (ReferenceStep.equivalentSetoid relEnv core) schema second groupedBindings :=
+    ReferenceStep.PresentedMatch (ReferenceStep.OnePass.equivalentSetoid relEnv core) schema second groupedBindings :=
   ⟨groupedSource,grouped_reference_equivalence relEnv,by decide +kernel⟩
 
 theorem grouped_capture_not_in_component_view :
@@ -1184,7 +1199,7 @@ theorem whole_group_has_actual_origins :
 /-- Whole-group selection, missing from the individual-component view, is
 an actual ordinary match at a finite source-equivalent presentation. -/
 theorem whole_group_reference_match (relEnv : Engine.RelationEnv) :
-    ReferenceStep.PresentedMatch (ReferenceStep.equivalentSetoid relEnv core)
+    ReferenceStep.PresentedMatch (ReferenceStep.OnePass.equivalentSetoid relEnv core)
       UnitSelection.schema first UnitSelection.groupedBindings := by
   have result := grouped_reference_presentation actual_bare_theory
     actual_reference_rows_unconditional actual_reference_rows_aligned relEnv
@@ -1204,7 +1219,7 @@ theorem two_empty_groups_allocation : ([[],[]],tags) ∈ groupedOccurrences 2 ta
   exact ⟨rfl,by simp⟩
 
 theorem two_virtual_units_reference_match (relEnv : Engine.RelationEnv) :
-    ReferenceStep.PresentedMatch (ReferenceStep.equivalentSetoid relEnv core)
+    ReferenceStep.PresentedMatch (ReferenceStep.OnePass.equivalentSetoid relEnv core)
       (.collection .hashBag [zero,zero] (some "rest")) first [("rest",second)] := by
   apply grouped_reference_presentation actual_bare_theory actual_reference_rows_unconditional
     actual_reference_rows_aligned relEnv
@@ -1222,7 +1237,7 @@ theorem virtual_units_leave_physical_account :
 /-- An empty group and a whole nested group can be matched together; this
 uses literal unit and nested-collection schemas in the ordinary matcher. -/
 theorem unit_and_group_reference_match (relEnv : Engine.RelationEnv) :
-    ReferenceStep.PresentedMatch (ReferenceStep.equivalentSetoid relEnv core)
+    ReferenceStep.PresentedMatch (ReferenceStep.OnePass.equivalentSetoid relEnv core)
       (.collection .hashBag [zero,.collection .hashBag [.fvar "left",.fvar "right"] none] (some "rest"))
       first [("left",.fvar "a"),("right",.fvar "b"),("rest",.collection .hashBag [] none)] := by
   have allocation : ([[],tags],[]) ∈ groupedOccurrences 2 tags :=
@@ -1264,10 +1279,10 @@ theorem actual_grouped_source_covered (relEnv : Engine.RelationEnv) :
       (selected,residual) ∈ occurrenceSplits (normalizedOccurrences "PZero" second) ∧
       UnitSelection.groupedBindings.lookup "selected" = some originalSelected ∧
       UnitSelection.groupedBindings.lookup "rest" = some originalResidual ∧
-      ReferenceStep.Equivalent relEnv core originalSelected (collapse "PZero" (selected.map SourceOccurrence.value)) ∧
-      ReferenceStep.Equivalent relEnv core originalResidual
+      ReferenceStep.OnePass.Equivalent relEnv core originalSelected (collapse "PZero" (selected.map SourceOccurrence.value)) ∧
+      ReferenceStep.OnePass.Equivalent relEnv core originalResidual
         (.collection .hashBag (residual.map SourceOccurrence.value) none) ∧
-      ReferenceStep.PresentedMatch (ReferenceStep.equivalentSetoid relEnv core)
+      ReferenceStep.PresentedMatch (ReferenceStep.OnePass.equivalentSetoid relEnv core)
         UnitSelection.schema second
         [("rest",.collection .hashBag (residual.map SourceOccurrence.value) none),
          ("selected",collapse "PZero" (selected.map SourceOccurrence.value))] ∧
@@ -1354,7 +1369,7 @@ def rawCaptureBindings : Bindings :=
 canonical scalar. Raw typing alone therefore does not imply the finite
 admissible grouping theorem's normal-form bound. -/
 theorem raw_presented_capture_breaks_normal_bound (relEnv : Engine.RelationEnv) :
-    ReferenceStep.PresentedMatch (ReferenceStep.equivalentSetoid relEnv core)
+    ReferenceStep.PresentedMatch (ReferenceStep.OnePass.equivalentSetoid relEnv core)
       UnitSelection.schema (.fvar "a") rawCaptureBindings ∧
       HasType core free [] (.collection .hashBag [openTail] none) proc ∧
       isObjectPattern (.collection .hashBag [openTail] none) = false ∧
@@ -1376,7 +1391,8 @@ theorem raw_presented_capture_breaks_normal_bound (relEnv : Engine.RelationEnv) 
     ⟨comparedAlgebra.authored,comparedAlgebra.declared,comparedAlgebra.selfSorted,comparedAlgebra.unitAuthored⟩
   have singletonEquivalent : EquationEquiv (engineBasePremises relEnv) core
       (.collection .hashBag [openTail] none) openTail :=
-    .rel _ _ (.inContext .hole (.inr (.singleton actualAlgebra rfl ⟨free,[],outerTyped⟩)))
+    .rel _ _ (.inContext .hole (.inr (.singleton_bare actualAlgebra
+      actual_bare_theory.representedBare rfl ⟨free,[],outerTyped⟩)))
   have rawEquivalent : EquationEquiv (engineBasePremises relEnv) core openTail (.fvar "a") :=
     .rel _ _ (.inContext .hole (.inl (raw_tail_unit_instance (engineBasePremises relEnv))))
   have equivalent := (ReferenceStep.equivalent_iff_unconditional actual_reference_rows_unconditional

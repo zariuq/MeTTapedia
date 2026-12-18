@@ -3,11 +3,17 @@ module
 public import Mettapedia.Machines.TIsa.CellEffects
 
 /-!
-# Retained p0 instruction fuel as ordinary resource accounting
+# p0 per-step fuel
 
-The p0 native interface uses zero for an unlimited allowance and a 64-bit used
-counter. A positive allowance prevents counter wraparound. Exhaustion leaves
-the completed prefix available and does not authorize another instruction.
+The per-step fuel of p0: before each step a gate reads the allowance, where
+zero means unlimited, and increments a 64-bit used counter. A positive
+allowance prevents counter wraparound. Exhaustion leaves the completed prefix
+available and does not authorize another step. The fuel cell of the hosted
+kernel and the native fuel prefix of the p0 emitter are this gate.
+
+This is not t-ISA's cost. t-ISA pays only at FUND points, reads every
+allowance as a number, zero being no allowance, and keeps the caller's
+receipt (`Structured.fund`).
 -/
 
 @[expose] public section

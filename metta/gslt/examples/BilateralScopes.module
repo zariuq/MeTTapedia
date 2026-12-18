@@ -1,0 +1,37 @@
+Module BilateralScopes {
+  Theory Laws() {
+    Types { T; Items; }
+    Terms {
+      A . |- "a" : T;
+      B . |- "b" : T;
+      Echo . t:T |- "echo" t : T;
+      Wrap . t:T |- "wrap" t : T;
+      Pair . a:T, b:T |- "pair" a b : T;
+      Under . ^x.p:[T -> T] |- "under" p : T;
+      Before . ^x.p:[T -> T] |- "before" p : T;
+      After . ^x.p:[T -> T] |- "after" p : T;
+      Gather . ^x.p:[T -> T], arg:T |- "gather" p arg : T;
+      Take . ^x.p:[T -> T], arg:T |- "take" p arg : T;
+      Compare . ^x.p:[T -> T], arg:T |- "compare" p arg : T;
+      Result . a:T |- "result" a : T;
+      Send . a:T |- "send" a : T;
+      Bag . xs:HashBag(T) |- "bag" xs : Items;
+      Hold . b:Items, m:T |- "hold" b m : T;
+      Safe . ^x.p:[T -> T] |- "safe" p : T;
+      Read . ^x.p:[T -> T] |- "read" p : T;
+    }
+    Equations {
+      Chain . m:T, p:T, n:T | m ~> p, p ~> n |- (After ^y.n) = (Before ^x.m);
+      Supply . f:T -> T, m:T | m ~> ?f[m] |- (Under ^u.(Gather ^v.?f[v] m)) = (Under ^z.(Result m));
+      Across . f:T -> T, p:T |- (Pair (Under ^w.p) (Take ^x.?f[x] p)) = (Send ?f[p]);
+      Local . f:T -> T -> T, a:T |- (Under ^u.(Compare ^x.?f[u,x] a)) = (Under ^z.(Send ?f[z,a]));
+      Every . xs:HashBag(T), m:T | forAll(xs,e,(Echo (Pair e m)) ~> (Pair e m)) |- (Hold (Bag {...xs}) (Under ^u.m)) = (Read ^z.m);
+      Fresh . n:T, q:T | n # q |- (Safe ^x.(Pair n q)) = (Safe ^z.(Pair q n));
+    }
+    Rewrites {
+      Return . t:T |- (Echo t) ~> t;
+      Duplicate . t:T |- (Wrap t) ~> (Result (Wrap t));
+    }
+  }
+  theory Laws()
+}

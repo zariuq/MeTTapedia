@@ -20,7 +20,7 @@ Where a literal sits decides what the core check (the extensions off) says.
 * **In an installed part, a literal is refused by the core check.** `litTypeDecl`, a declared
   type former of type `litType`, is refused by the core check in every environment that has an
   erasure (`litTypeDecl_core_refused`): the check over the core judgment holds only of blocks whose
-  stripped form is lean4lean's (`blockWF_core_iff`), and `litTypeDecl` is its own stripped form
+  stripped form lies in the image of `ofV` (`blockWF_core_iff`), and `litTypeDecl` is its own stripped form
   and has no erasure (`litTypeDecl_toV`).
 * Lean's kernel checks a block's types as terms of its own expressions, literals included: the
   constructor of an indexed family whose result index is `n + 1`, as elaborated, contains the raw

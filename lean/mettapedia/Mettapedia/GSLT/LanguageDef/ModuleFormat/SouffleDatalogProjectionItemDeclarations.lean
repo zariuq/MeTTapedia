@@ -38,8 +38,8 @@ theorem rule_at : language.rewrites[5]? = some rule := by simp [rule]
 
 /-- The rule captures every metavariable at the root. -/
 theorem rule_sites_root :
-    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites rule) = some depth → depth = 0 :=
-  sites_root (List.mem_of_getElem? rule_at)
+    ∀ name depth, captureDepth name 0 (ReferenceStep.Inputs.schematic.sites rule) = some depth → depth = 0 :=
+  captures (List.mem_of_getElem? rule_at)
 theorem rule_left : rule.left = .apply "ProjectItemInto"
     [source (.fvar "space") (.fvar "relations") (.fvar "before") (.fvar "start") (.fvar "attributes"),
       .fvar "tail"] := by decide +kernel
@@ -78,21 +78,25 @@ theorem step (environment : Engine.RelationEnv) (space relations before start at
     (relationsProjected : Reference.relationsInto? relations fields tail = some result) :
     ReferenceStep.Step environment language (call (source space relations before start attributes) tail)
       (program result) := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨5,rule,rule_at,initial space relations before start attributes tail,?_,
     extended (initial space relations before start attributes tail) fields result,?_,result_instantiated _ _ _ _⟩
   · rw [match_source]
     exact List.mem_singleton_self _
-  · rw [rule_premises,ReferenceStep.premises_cons_iff]
+  · rw [rule_premises,ReferenceStep.RootCalls.cons]
     refine ⟨withAttributes (initial space relations before start attributes tail) fields,?_,?_⟩
-    · rw [attributesPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
+    · rw [attributesPremise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root]
+      rotate_left
+      · rfl
       refine ⟨projectedAttributes fields,[("attrs",projectedAttributes fields)],?_,by simp [matchPattern],?_⟩
       · rw [attributes_instantiated,AttributeLists.reference_exact,fieldsProjected]
         rfl
       · simp [initial,withAttributes,mergeBindings]
-    · rw [ReferenceStep.premises_cons_iff]
+    · rw [ReferenceStep.RootCalls.cons]
       refine ⟨extended (initial space relations before start attributes tail) fields result,?_,⟨[],.nil _⟩⟩
-      rw [relationsPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
+      rw [relationsPremise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root]
+      rotate_left
+      · rfl
       refine ⟨program result,[("out",program result)],?_,by simp [matchPattern],?_⟩
       · rw [relations_instantiated,Relations.reference_exact,relationsProjected]
         rfl
@@ -101,8 +105,8 @@ theorem step (environment : Engine.RelationEnv) (space relations before start at
 theorem readback (environment : Engine.RelationEnv) (input target : Pattern) (tail : List Pattern)
     (bindings final : Bindings) (matched : bindings ∈ matchPattern rule.left (call input tail))
     (holds : ∃ witnesses, ReferenceStep.PremisesValid environment language
-      (ReferenceStep.captureSites rule) bindings rule.premises witnesses final)
-    (output : applyBindingsScoped (ReferenceStep.captureSites rule) final 0 rule.right = target) :
+      (ReferenceStep.RootQueries.frame (ReferenceStep.Inputs.schematic.sites rule)) bindings rule.premises witnesses final)
+    (output : applyBindingsScoped (ReferenceStep.Inputs.schematic.sites rule) final 0 rule.right = target) :
     (Reference.itemInto? input tail).map program = some target := by
   obtain ⟨arguments,inputEqual,length⟩ := nested_first_argument_constructor_of_match
     "ProjectItemInto" "dl-src:item-declaration" "dl-src:declaration"
@@ -115,9 +119,11 @@ theorem readback (environment : Engine.RelationEnv) (input target : Pattern) (ta
   have initialEqual : bindings = initial space relations before start attributes tail := by
     simpa only [match_source,List.mem_singleton] using matched
   subst bindings
-  rw [rule_premises,ReferenceStep.premises_cons_iff] at holds
+  rw [rule_premises,ReferenceStep.RootCalls.cons] at holds
   obtain ⟨middle,child,later⟩ := holds
-  rw [attributesPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
+  rw [attributesPremise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root] at child
+  rotate_left
+  · rfl
   obtain ⟨fieldsResult,extension,fieldsStep,fieldsMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (initial space relations before start attributes tail) 0 attributesSource) fieldsResult at fieldsStep
@@ -127,11 +133,13 @@ theorem readback (environment : Engine.RelationEnv) (input target : Pattern) (ta
   subst extension
   simp [initial,mergeBindings] at merged
   cases merged
-  rw [ReferenceStep.premises_cons_iff] at later
+  rw [ReferenceStep.RootCalls.cons] at later
   obtain ⟨last,child,remaining⟩ := later
   have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
   subst final
-  rw [relationsPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
+  rw [relationsPremise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root] at child
+  rotate_left
+  · rfl
   obtain ⟨result,extension,relationsStep,resultMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (withAttributes (initial space relations before start attributes tail) fields) 0 relationsSource)

@@ -6,7 +6,7 @@ public import Mettapedia.OSLF.MeTTaIL.EngineCoded.ReferenceMatching
 public import Mettapedia.Computability.CodedRelations
 
 /-!
-# The reference relation computed on codes
+# The fixed-input reference relation computed on codes
 
 `stepsAt fuel source` lists the reference steps of a term with their witnesses, every derivation at
 most `fuel` rule layers deep. One more layer is a dialogue with the layer below (`instancesAfter`): in
@@ -16,9 +16,9 @@ premise reading its answers from the round's table (`passItem`). An instance dep
 only through its questions (`passItem_congr`), so after as many rounds as the longest premise list,
 the instances are the complete premise derivations (`proceedFor_passItem`, `stepsAt_succ_eq`).
 
-So the reference executor is computable on codes when the relation environment is
-(`stepsAt_computable`), and **the reference relation of every language is recursively enumerable on
-codes** when its relation environment is computable on codes (`referenceStep_enumerable`).
+The fixed-input executor is computable on codes for a computable relation
+environment (`stepsAt_computable`). This yields recursive enumerability
+of `Fixed.Step` (`fixedStep_enumerable`).
 -/
 
 
@@ -285,10 +285,10 @@ theorem stepsAt_computable (relations : CodeComputable₂ relEnv.tuples) :
       (passItem_computable relEnv language relations) (startOf_computable language)).comp snd)
       (finishImage_computable language)).of_eq fun _ => rfl)
 
-/-- **The reference relation is recursively enumerable on codes** when its relation environment is
+/-- **The fixed-input relation is recursively enumerable on codes** when its relation environment is
 computable on codes. -/
-theorem referenceStep_enumerable (relations : CodeComputable₂ relEnv.tuples) :
-    EnumerableOnCodes (ReferenceStep.Step relEnv language) :=
+theorem fixedStep_enumerable (relations : CodeComputable₂ relEnv.tuples) :
+    EnumerableOnCodes (ReferenceStep.Fixed.Step relEnv language) :=
   enumerableOnCodes_of_bounded patternCode_injective'
     (listing := fun fuel source => (stepsAt relEnv language fuel source).map Prod.snd)
     (list_map (stepsAt_computable relEnv language relations) (snd.comp snd)) fun source target => by
@@ -297,4 +297,4 @@ theorem referenceStep_enumerable (relations : CodeComputable₂ relEnv.tuples) :
 
 end Mettapedia.OSLF.MeTTaIL.EngineCoded
 
-#print axioms Mettapedia.OSLF.MeTTaIL.EngineCoded.referenceStep_enumerable
+#print axioms Mettapedia.OSLF.MeTTaIL.EngineCoded.fixedStep_enumerable

@@ -189,6 +189,63 @@ theorem retry (o : Origin) (owner : Nat) (reason : RetryReason Unit)
         some ⟨o, .suspended⟩ :=
   ⟨⟨(owner_exact ..).mpr rfl, solved⟩, rfl⟩
 
+/-- Publishing at one address, with the other cells as a frame.
+This describes current contents, not the administrative update log. -/
+def Publishes (before after : CellId → Slot Origin Value Fault) : Prop :=
+  ∃ (i : CellId) (a : Action (before i)) (ok : (rules X K).Admits a),
+    after = Function.update before i ((rules X K).result a ok)
+
+/-- Joint criterion. For the zero-write case an idle firing can be
+placed at any address, even one that has not been allocated. -/
+theorem publishes_iff {before after : CellId → Slot Origin Value Fault} :
+    Publishes X K before after ↔ X.Solvable K ∧
+      (∀ i, HeapCellStep (before i) (after i)) ∧
+      (∀ i j, after i ≠ before i → after j ≠ before j → i = j) := by
+  constructor
+  · rintro ⟨i, a, ok, rfl⟩
+    refine ⟨ok.2, ?_, ?_⟩
+    · intro j
+      by_cases eq : j = i
+      · subst j
+        rw [Function.update_self]
+        exact ((firing_iff X K).mp ⟨a, ok, rfl⟩).1
+      · rw [Function.update_of_ne eq]
+        exact .untouched _
+    · intro j k left right
+      have l : j = i := Decidable.byContradiction fun ne => left (Function.update_of_ne ne ..)
+      have r : k = i := Decidable.byContradiction fun ne => right (Function.update_of_ne ne ..)
+      exact l.trans r.symm
+  · rintro ⟨solved, moves, one⟩
+    have place (i : CellId) (other : ∀ j, j ≠ i → after j = before j) :
+        Publishes X K before after := by
+      obtain ⟨a, ok, eq⟩ := (firing_iff X K).mpr ⟨moves i, solved⟩
+      refine ⟨i, a, ok, ?_⟩
+      rw [eq]
+      funext j
+      by_cases same : j = i
+      · subst j; rw [Function.update_self]
+      · rw [Function.update_of_ne same, other j same]
+    classical
+    by_cases changed : ∃ i, after i ≠ before i
+    · obtain ⟨i, diff⟩ := changed
+      exact place i fun j ne => Classical.byContradiction fun h => ne (one j i h diff)
+    · exact place ⟨0, [], 0, 0⟩ fun j _ => Classical.byContradiction fun h => changed ⟨j, h⟩
+
+theorem two_allocations_are_not_one (o : Origin) (i j : CellId) (diff : i ≠ j) :
+    let before : CellId → Slot Origin Value Fault := fun _ => none
+    let after := fun k => if k = i ∨ k = j then some ⟨o, Cache.suspended⟩ else before k
+    (∀ k, HeapCellStep (before k) (after k)) ∧ ¬ Publishes X K before after := by
+  intro before after
+  constructor
+  · intro k
+    unfold after
+    split
+    · exact .allocate o
+    · exact .untouched _
+  · intro published
+    exact diff ((publishes_iff X K).mp published |>.2.2 i j
+      (by simp [after, before]) (by simp [after, before]))
+
 section Paths
 
 variable {Local Resume Rule Retry Effect : Type}
@@ -230,16 +287,30 @@ theorem tracked_cons {start middle final : Config} (cell : CellId) (solved : X.S
         exact ⟨[], by rw [List.append_nil, step_new_cell_birth ext.reference _ _ step absent
           (by simp [h])]⟩
 
-theorem frontier_tracks (solved : X.Solvable K) (cell : CellId)
+theorem one_publication (solved : X.Solvable K) {m n : Config}
+    (next : n ∈ NeedLocalSteps.step ext m) :
+    Publishes X K m.world.heap.lookup n.world.heap.lookup := by
+  apply (publishes_iff X K).mpr
+  rcases NeedLocalSteps.successor_world_eq_or_reference ext m next with same | edge
+  · rw [same]
+    exact ⟨solved, fun _ => .untouched _, fun _ _ h => (h rfl).elim⟩
+  · exact ⟨solved, step_cellMove ext.reference _ _ edge,
+      fun _ _ => step_write_unique ext.reference edge⟩
+
+/-- One source branch and one ordered chain of heap updates for all
+addresses simultaneously. The same source witnesses the birth and
+lineage conditions at every slot. -/
+theorem frontier_joint (solved : X.Solvable K)
     (fuel : Nat) (starts : List Config) (final : Config)
     (reached : final ∈ NeedLocalSteps.runFrontier ext fuel starts) :
-    ∃ start ∈ starts, Tracked X K start final cell := by
+    ∃ start ∈ starts, Relation.ReflTransGen (Publishes X K)
+      start.world.heap.lookup final.world.heap.lookup ∧ ∀ cell, Tracked X K start final cell := by
   induction fuel generalizing starts with
-  | zero => exact ⟨final, reached, tracked_self X K _ _⟩
+  | zero => exact ⟨final, reached, .refl, tracked_self X K _⟩
   | succ fuel ih =>
     rw [NeedLocalSteps.runFrontier] at reached
     split at reached
-    · exact ⟨final, reached, tracked_self X K _ _⟩
+    · exact ⟨final, reached, .refl, tracked_self X K _⟩
     · obtain ⟨middle, mem, rest⟩ := ih _ reached
       obtain ⟨start, inside, next⟩ := List.mem_flatMap.mp mem
       refine ⟨start, inside, ?_⟩
@@ -249,7 +320,16 @@ theorem frontier_tracks (solved : X.Solvable K) (cell : CellId)
         simp [edge] at next
         exact next ▸ rest
       | cons a as =>
-        exact tracked_cons X K ext cell solved (by simpa only [edge] using next) rest
+        have one : middle ∈ NeedLocalSteps.step ext start := by simpa only [edge] using next
+        exact ⟨rest.1.head (one_publication X K ext solved one),
+          fun cell => tracked_cons X K ext cell solved one (rest.2 cell)⟩
+
+theorem frontier_tracks (solved : X.Solvable K) (cell : CellId)
+    (fuel : Nat) (starts : List Config) (final : Config)
+    (reached : final ∈ NeedLocalSteps.runFrontier ext fuel starts) :
+    ∃ start ∈ starts, Tracked X K start final cell := by
+  obtain ⟨start, mem, _, all⟩ := frontier_joint X K ext solved fuel starts final reached
+  exact ⟨start, mem, all cell⟩
 
 theorem no_sibling_leak (solved : X.Solvable K) {cell : CellId} {start final : Config}
     {p : WorldPath} {left right : Nat} (apart : left ≠ right)
@@ -267,6 +347,58 @@ theorem no_sibling_leak (solved : X.Solvable K) {cell : CellId} {start final : C
     rw [here] at hv
     have equal : p ++ [left] ++ u = p ++ [right] ++ v := hu.symm.trans hv
     simp [List.append_assoc, apart] at equal
+
+/-- Claim the suspended cell at a consistent frame. This fires the
+ordinary take and make independently of the provider's branch count. -/
+def claimed (o : Origin) (owner : EvaluatorId) (solved : X.Solvable K) :
+    Slot Origin Value Fault :=
+  (rules X K).result (.claim o owner)
+    ⟨by constructor <;> simp [Action.select, Selection.commit, present, phase], solved⟩
+
+/-- An observation which can see work, sibling order, the selected
+control, and the complete dependency history as well as the focal slot. -/
+def branchView (cell : CellId) (m : Config) :=
+  (m.world.path, m.control, m.world.heap.lookup cell, m.work, m.world.receipts)
+
+/-- Select once per occurrence of a rule, retaining the zero-based
+choice position even when two alternatives are identical. -/
+def choice (solved : X.Solvable K) (m : Config) (cell : CellId)
+    (stack : List (Frame Resume)) (o : Origin) (entry : (Rule × Local) × Nat) :=
+  let owner := m.world.nextEvaluator
+  let path := m.world.path ++ [entry.2]
+  let log := (m.world.receipts.append path (.evaluate cell owner)).1
+  (path, Control.run (Value := Value) (StableFault := Fault) (RetryableFault := Retry)
+    entry.1.2 (.commit cell owner :: stack),
+    claimed (Value := Value) (Fault := Fault) X K o owner solved, m.work.bump 1 1 2 0,
+    (log.append path (.chooseRule cell entry.1.1)).1)
+
+theorem force_word (solved : X.Solvable K) (m : Config) (cell : CellId)
+    (stack : List (Frame Resume)) (o : Origin)
+    (control : m.control = .force cell stack)
+    (found : m.world.heap.lookup cell = some ⟨o, .suspended⟩)
+    (hasRule : ext.reference.alternatives o ≠ []) :
+    (NeedLocalSteps.step ext m).map (branchView cell) =
+      (ext.reference.alternatives o).zipIdx.map (choice X K solved m cell stack o) := by
+  let owner := m.world.nextEvaluator
+  let base := {m.world with nextEvaluator := owner + 1}
+  have word (choices : List (Rule × Local)) (start : Nat) :
+      (branchAlternatives m base cell ⟨o, .suspended⟩ owner stack start choices).map
+        (branchView cell) =
+      (choices.zipIdx start).map (choice X K solved m cell stack o) := by
+    induction choices generalizing start with
+    | nil => rfl
+    | cons hd tl ih =>
+      rcases hd with ⟨rule, state⟩
+      rw [branchAlternatives, List.map_cons, List.zipIdx_cons, List.map_cons, ih]
+      congr 1
+      simp only [branchView, finished, recorded, World.record, World.setKnownCache,
+        World.fork, Heap.setKnownCache_lookup_same]
+      rfl
+  rw [NeedLocalSteps.step_force ext m control]
+  simp only [NeedReference.step, control, found]
+  cases h : ext.reference.alternatives o with
+  | nil => exact (hasRule h).elim
+  | cons a rest => exact word (a :: rest) 0
 
 end Paths
 

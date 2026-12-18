@@ -1,6 +1,8 @@
 module
 
 public import Mettapedia.GSLT.Compilation.EvaluationCaptureTransport
+public import Mettapedia.OSLF.MeTTaIL.AlgebraicRoots
+public import Mettapedia.GSLT.Compilation.Correctness.ScopedBinderSteps
 public import Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 public import Mettapedia.GSLT.Compilation.EvaluationRelayoutGroundRules
 
@@ -41,6 +43,22 @@ private theorem reduct {r : RewriteRule} (ok : ordinary r = true) (b : Bindings)
     ruleReduct? r b = some (applyBindings b r.right) := by
   obtain ⟨_,rhs,_,cap,_⟩ := ordinary_spec ok
   rw [ruleReduct?_of_readsByCapture cap,applyBindingsScoped_zero_of_binderFree _ _ _ rhs.binderFree]
+
+/-- A fixed match can be reused by the scoped reading, including
+the supplied occurrences of any explicit capture declaration. -/
+private theorem output {r : RewriteRule} {s : Pattern} {b : Bindings}
+    (ok : ordinary r = true) (quiet : r.premises = []) (hit : b ∈ matchRule r s) :
+    ruleReduct? r b .schematic = some (applyBindings b r.right) := by
+  obtain ⟨left,right,cap,reads,vars⟩ := ordinary_spec ok
+  rw [matchRule_eq_matchPattern cap] at hit
+  rw [left.free_names,right.free_names] at vars
+  rw [MatchedOccurrences.schematic_reduct quiet hit (left.supports right vars) reads,
+    applyBindingsScoped_zero_of_binderFree _ _ _ right.binderFree]
+
+private theorem agreement {r : RewriteRule} {t : Pattern} (ok : ordinary r = true)
+    (test : t.hasCanonicalBinderMetadata ∨ r.left.freeFvarNames.Nodup) :
+    Inputs.schematic.matchLeft r t = matchRule r t :=
+  MatchedOccurrences.identical (.inr (ordinary_spec ok).2.2.1) test .schematic
 
 theorem compatible_inverse {p : Slots} {r s} (ok : compatible p r s = true) :
     compatible (fun c => (p c).symm) s r = true := by
@@ -119,10 +137,13 @@ theorem replay_match {p : Slots} {a b : LanguageDef} {r s : RewriteRule} {i t u 
   obtain ⟨ds,found,bindings,pair⟩ := move_match ok input matched
   simp only [compatible,Bool.and_eq_true,List.isEmpty_iff] at ok
   obtain ⟨⟨⟨⟨⟨quiet,quiet'⟩,one⟩,two⟩,_⟩,_⟩ := ok
+  have hit : ds ∈ matchRule s u := by simp [found]
   have dest : StepValid env b u (.rule i ds []) (applyBindings ds s.right) :=
-    .rule dst (found ▸ List.mem_cons_self) (quiet' ▸ PremisesValid.nil ds) (reduct two ds)
+    .rule dst ((Fixed.included (ordinary_spec two).2.2.1 u).subset hit)
+      (quiet' ▸ PremisesValid.nil ds) (output two quiet' hit)
   have old : StepValid env a t (.rule i bs []) (applyBindings bs r.right) :=
-    .rule src matched (quiet ▸ PremisesValid.nil bs) (reduct one bs)
+    .rule src ((Fixed.included (ordinary_spec one).2.2.1 t).subset matched)
+      (quiet ▸ PremisesValid.nil bs) (output one quiet matched)
   have result : replayAt p a b env t u (.rule i bs []) = some (.rule i ds [],applyBindings ds s.right) := by
     simp only [replayAt,guard,(Layout.aligned_iff (V := Control.TermView.ofPattern) ..).mpr input,
       (Layout.aligned_iff (V := Control.TermView.ofPattern) ..).mpr pair,(checkStep_eq_some_iff ..).mpr old,
@@ -132,7 +153,10 @@ theorem replay_match {p : Slots} {a b : LanguageDef} {r s : RewriteRule} {i t u 
   refine ⟨ds,found,bindings,pair,?_,result⟩
   simp [replay,src,was,(Layout.image_iff (V := Control.TermView.ofPattern) ..).mpr input,result]
 
-theorem move_step {p : Slots} {a b env t u w v} (rows : tables p a b = true) (input : Rel p t u)
+/-- Exact replay suffices when comparing repeated captures literally
+cannot distinguish two spellings of a bound variable. -/
+theorem move_step_exact {p : Slots} {a b env t u w v} (rows : tables p a b = true) (input : Rel p t u)
+    (exactInputs : t.hasCanonicalBinderMetadata ∨ ∀ r ∈ a.rewrites, r.left.freeFvarNames.Nodup)
     (edge : StepValid env a t w v) : ∃ w' z, replay p a b env w = some w' ∧
       replayAt p a b env t u w = some (w',z) ∧ StepValid env b u w' z ∧ Rel p v z := by
   rw [tables,decide_eq_true_eq,List.forall₂_iff_get] at rows
@@ -143,13 +167,78 @@ theorem move_step {p : Slots} {a b env t u w v} (rows : tables p a b = true) (in
     let s := b.rewrites.get j
     have read : b.rewrites[i]? = some s := List.getElem?_eq_getElem j.isLt
     have ok : compatible p r s = true := by simpa [List.get_eq_getElem,same,s,j] using rows.2 i inside j.isLt
+    have valid := ok
+    simp only [compatible,Bool.and_eq_true,List.isEmpty_iff] at valid
+    rw [agreement valid.1.1.1.2 (exactInputs.imp_right fun h => h r (List.mem_of_getElem? src))] at matched
     obtain ⟨ds,_,_,rel,rebuilt,checked⟩ := replay_match env src read ok input matched
     simp only [compatible,Bool.and_eq_true,List.isEmpty_iff] at ok
     rw [ok.1.1.1.1.1] at premises
     cases premises
-    rw [reduct ok.1.1.1.2] at out
+    rw [output ok.1.1.1.2 ok.1.1.1.1.1 matched] at out
     obtain rfl := Option.some.inj out
     exact ⟨_,_,rebuilt,checked,(replayAt_sound checked).2.1,rel⟩
+
+open Correctness.BinderProjection (witness)
+
+private theorem erased {p : Slots} {t u} (rel : Rel p t u) :
+    Rel p (Pattern.eraseBinderMetadata t) (Pattern.eraseBinderMetadata u) := by
+  cases rel with
+  | @leaf t opaqueTerm =>
+    apply Layout.Related.leaf
+    change Pattern at t
+    cases t <;> first | rfl | cases opaqueTerm
+  | @node c xs ys children =>
+    change Rel p (Pattern.apply c xs).eraseBinderMetadata (Pattern.apply c ys).eraseBinderMetadata
+    simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map]
+    apply Layout.Related.node
+    intro i
+    have pair := children i
+    cases a : xs[i]? <;> cases b : ys[p c i]? <;> simp [a,b] at pair ⊢
+    exact erased pair
+termination_by Control.TermView.ofPattern.size t
+decreasing_by
+  exact Control.TermView.ofPattern.size_arg (Control.TermView.ofPattern.view_build c xs) (List.mem_of_getElem? a)
+
+private theorem respell {p : Slots} {a b env} {t u : Pattern} {w v}
+    (rows : tables p a b = true) (eq : t.eraseBinderMetadata = u.eraseBinderMetadata)
+    (edge : StepValid env a t w v) :
+    ∃ w' z, StepValid env a u w' z ∧ witness w = witness w' ∧
+      v.eraseBinderMetadata = z.eraseBinderMetadata := by
+  rw [tables,decide_eq_true_eq,List.forall₂_iff_get] at rows
+  cases edge with
+  | @rule _ _ i r bs _ _ src hit prem out =>
+    obtain ⟨inside,same⟩ := List.getElem?_eq_some_iff.mp src
+    have row := rows.2 i inside (rows.1 ▸ inside)
+    simp only [List.get_eq_getElem,same,compatible,Bool.and_eq_true,List.isEmpty_iff] at row
+    have quiet : r.premises = [] := row.1.1.1.1.1
+    rw [quiet] at prem
+    cases prem
+    obtain ⟨ds,read,values⟩ := Correctness.BinderProjection.matchAt (r' := r) rfl eq hit
+    obtain ⟨z,made,result⟩ := Correctness.BinderProjection.produceAt (r' := r) rfl values out
+    exact ⟨_,_,.rule src read (quiet ▸ PremisesValid.nil ds) made,
+      by rw [witness,witness,values], result⟩
+
+/-- Move a scoped contraction on a named input. The history replays
+on canonical spellings. Both ends are lifted to the actual input terms,
+preserving the chosen rules and captured terms up to binder spelling.
+The values can differ literally when a permutation changes which of
+two equal captures is seen first. -/
+theorem move_step {p : Slots} {a b env t u w v} (rows : tables p a b = true)
+    (input : Rel p t u) (edge : StepValid env a t w v) :
+    ∃ w' z, StepValid env b u w' z ∧ Rel p v.eraseBinderMetadata z.eraseBinderMetadata ∧
+      ∃ before after result, witness w = witness before ∧ witness after = witness w' ∧
+        replay p a b env before = some after ∧
+        replayAt p a b env t.eraseBinderMetadata u.eraseBinderMetadata before = some (after,result) ∧
+        result.eraseBinderMetadata = z.eraseBinderMetadata := by
+  obtain ⟨before,v₀,old,src,val⟩ := respell rows t.eraseBinderMetadata_idempotent.symm edge
+  obtain ⟨after,z₀,done,read,target,rel⟩ := move_step_exact rows (erased input)
+    (.inl t.eraseBinderMetadata_hasCanonicalBinderMetadata) old
+  obtain ⟨w',z,new,dst,val'⟩ := respell (tables_inverse rows) u.eraseBinderMetadata_idempotent target
+  exact ⟨w',z,new,by rw [val,← val']; exact erased rel,
+    before,after,z₀,src,dst,done,read,val'⟩
+
+#print axioms move_step_exact
+#print axioms move_step
 
 /-- Legal occurrences retain both directions of replay. -/
 def Event (p : Slots) (a b : LanguageDef) (env : Engine.RelationEnv) (w w' : Witness) :=

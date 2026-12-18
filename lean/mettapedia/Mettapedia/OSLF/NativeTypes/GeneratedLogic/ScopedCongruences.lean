@@ -6,7 +6,7 @@ public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
 /-!
 # Scoped steps within their source's scope are congruences
 
-The core form of an authored congruence under a binder, `if x ~> y then (Lam ^z.x) ~> (Lam ^z.y)`, is a scoped step
+For rules with implicit capture, the core form of an authored congruence under a binder, `if x ~> y then (Lam ^z.x) ~> (Lam ^z.y)`, is a scoped step
 premise with one local binder, whose source `x` the left side captures under one binder. The reference relation reads
 a step premise through its endpoints and its step depth only (`stepEndpoints`, `stepDepth`), and the step depth is the
 larger of the number of local binders and the source's capture depth. When the local binders fit within the capture
@@ -60,9 +60,12 @@ def flattenPremise (left : Pattern) : Premise → Premise
   | .scopedStep premise => if fitsScope left premise then .congruence premise.source premise.target else .scopedStep premise
   | premise => premise
 
-/-- A rule with its fitting scoped steps as congruences. -/
+/-- A rule with its fitting scoped steps as congruences. An explicit
+application can select the stated depth of the premise even when the
+source is captured more deeply. Such a rule keeps its declared frame. -/
 def flattenRule (rule : RewriteRule) : RewriteRule :=
-  { rule with premises := rule.premises.map (flattenPremise rule.left) }
+  if rule.bindings.isSome then rule
+  else { rule with premises := rule.premises.map (flattenPremise rule.left) }
 
 /-- **A language with its fitting scoped steps as congruences.** -/
 def flattenScoped (language : LanguageDef) : LanguageDef :=
@@ -124,43 +127,107 @@ theorem foldl_flattenPremise (left : Pattern) :
     simp only [List.map_cons, List.foldl_cons, premiseSites_flattenPremise left extra premise, List.cons_append]
     exact foldl_flattenPremise left premises (extra ++ premiseSites (left :: extra) premise)
 
-/-- **Flattening keeps a rule's binding sites.** -/
+private theorem same_inputs (left : Pattern) (p : Premise) :
+    Inputs.inputSites (flattenPremise left p) = Inputs.inputSites p := by
+  rcases flattenPremise_cases left p with same | ⟨step,rfl,_,flat⟩
+  · rw [same]
+  rw [flat]
+  rfl
+
+theorem fold_requests (left : Pattern) :
+    ∀ (ps : List Premise) (extra : List Pattern),
+    (ps.map (flattenPremise left)).foldl
+      (fun xs p => xs ++ Inputs.inputSites p ++ premiseSites xs p) (left :: extra) =
+    ps.foldl (fun xs p => xs ++ Inputs.inputSites p ++ premiseSites xs p) (left :: extra)
+  | [],_ => rfl
+  | p :: ps,extra => by
+    rw [List.map_cons, List.foldl_cons, List.foldl_cons, same_inputs,
+      premiseSites_flattenPremise left extra p]
+    exact fold_requests left ps (extra ++ Inputs.inputSites p ++ premiseSites (left :: extra) p)
+
+private theorem plain_rule {r : RewriteRule} (raw : r.bindings = none) :
+    flattenRule r = {r with premises := r.premises.map (flattenPremise r.left)} := by
+  simp [flattenRule,raw]
+
+private theorem declared_rule {r : RewriteRule} {decl} (has : r.bindings = some decl) :
+    flattenRule r = r := by simp [flattenRule,has]
+
 theorem captureSites_flattenRule (rule : RewriteRule) : captureSites (flattenRule rule) = captureSites rule := by
-  simp only [captureSites, captureSitesOf, flattenRule]
-  rw [foldl_flattenPremise rule.left rule.premises []]
+  cases h : rule.bindings with
+  | some _ => rw [declared_rule h]
+  | none =>
+    rw [plain_rule h]
+    exact congrArg (Pattern.apply "") (foldl_flattenPremise rule.left rule.premises [])
 
-/-- Flattening keeps a rule's reduct: it keeps its sides, binding sites and declaration. -/
-theorem ruleReduct?_flattenRule (rule : RewriteRule) : ruleReduct? (flattenRule rule) = ruleReduct? rule :=
-  ruleReduct?_congr rfl rfl (captureSites_flattenRule rule) rfl
+theorem same_sites (mode : Inputs) (left : Pattern) (ps : List Premise) :
+    mode.sitesOf left (ps.map (flattenPremise left)) = mode.sitesOf left ps := by
+  cases mode
+  · exact congrArg (Pattern.apply "") (foldl_flattenPremise left ps [])
+  · exact congrArg (Pattern.apply "") (fold_requests left ps [])
 
-/-- Flattening keeps a rule's reference match: the match reads the left side and the declaration, which flattening
-keeps. -/
-theorem matchRule_flattenRule (rule : RewriteRule) : matchRule (flattenRule rule) = matchRule rule := by
-  cases bound : rule.bindings with
-  | none => exact matchRule_congr_of_undeclared rfl bound bound
-  | some spec =>
-      funext source
-      have sameArguments := Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.arguments?_congr
-        (first := flattenRule rule) (second := rule) (site := .left) rfl spec
-      have sameBinding := Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.bindingArguments?_congr
-        (rule := flattenRule rule) (other := rule) rfl spec
-      simp only [matchRule, ruleReading_of_declared (rule := flattenRule rule) bound, ruleReading_of_declared bound]
-      congr 1
-      funext name path depth value
-      simp only [declaredReading, sameArguments, sameBinding]
-      rfl
+theorem sites_head (mode : Inputs) (left : Pattern) (ps : List Premise) :
+    ∃ extra, mode.sitesOf left ps = .apply "" (left :: extra) := by
+  cases mode with
+  | literal => exact captureSitesOf_head _ _
+  | schematic =>
+    suffices ∀ (ps : List Premise) (prev : List Pattern), ∃ rest,
+        ps.foldl (fun xs p => xs ++ Inputs.inputSites p ++ premiseSites xs p)
+          (left :: prev) = left :: rest by
+      obtain ⟨rest,eq⟩ := this ps []
+      exact ⟨rest,congrArg (Pattern.apply "") eq⟩
+    intro ps
+    induction ps with
+    | nil => exact fun prev => ⟨prev,rfl⟩
+    | cons p _ ih =>
+      exact fun prev => ih (prev ++ Inputs.inputSites p ++ premiseSites (left :: prev) p)
+
+private theorem plain_start (mode : Inputs) {r : RewriteRule} (raw : r.bindings = none) :
+    mode.start r = ⟨mode.sitesOf r.left r.premises,none,0⟩ := by
+  cases mode
+  · rfl
+  simp [Inputs.start,Inputs.sites, Address.start,dependencySites,raw]
+
+theorem ruleReduct?_flattenRule (mode : Inputs) (r : RewriteRule) (bs : Bindings) :
+    ruleReduct? (flattenRule r) bs mode = ruleReduct? r bs mode := by
+  cases h : r.bindings with
+  | some _ => rw [declared_rule h]
+  | none =>
+    have h' : (flattenRule r).bindings = none := by rw [plain_rule h]; exact h
+    cases mode
+    · simp [ruleReduct?, h', h,captureSites_flattenRule, show (flattenRule r).right = r.right by rw [plain_rule h]]
+    · have eq := congrArg Frame.sites ((plain_start .schematic h').trans
+        (show _ = (Inputs.schematic.start r) by
+          rw [plain_start .schematic h,plain_rule h]
+          exact congrArg (fun sites => (⟨sites,none,0⟩ : Frame)) (same_sites .schematic _ _)))
+      have eq' : Inputs.schematic.sites (flattenRule r) = Inputs.schematic.sites r := eq
+      simp only [ruleReduct?, h', h,eq',show (flattenRule r).right = r.right by rw [plain_rule h]]
+
+theorem matchLeft_flattenRule (mode : Inputs) (r : RewriteRule) (s : Pattern) :
+    mode.matchLeft (flattenRule r) s = mode.matchLeft r s := by
+  cases h : r.bindings with
+  | some _ => rw [declared_rule h]
+  | none =>
+    cases mode with
+    | literal =>
+      rw [Inputs.left_literal,Inputs.left_literal,plain_rule h]
+      exact congrFun (matchRule_congr_of_undeclared (first := {r with premises := r.premises.map (flattenPremise r.left)}) (second := r) rfl h h) s
+    | schematic =>
+      rw [plain_rule h]
+      simp only [Inputs.matchLeft,Inputs.leftValue,h]
 
 /-! ## Premises hold alike -/
 
 variable (relEnv : RelationEnv)
 
 /-- A fitting scoped step holds exactly where its congruence holds. -/
-theorem premiseValid_fits_iff {language : LanguageDef} {left : Pattern} {extra : List Pattern}
+theorem premiseValid_fits_iff {mode : Inputs} {language : LanguageDef} {left : Pattern} {extra : List Pattern}
     {inner : ScopedStepPremise} (fits : fitsScope left inner = true) {initial final : Bindings} {witness : Witness} :
-    PremiseValid relEnv language (.apply "" (left :: extra)) initial (.congruence inner.source inner.target) witness
+    mode.PremiseValid relEnv language ⟨.apply "" (left :: extra),none,0⟩ initial (.congruence inner.source inner.target) witness
         final ↔
-      PremiseValid relEnv language (.apply "" (left :: extra)) initial (.scopedStep inner) witness final := by
-  have depth := stepDepth_fits fits extra
+      mode.PremiseValid relEnv language ⟨.apply "" (left :: extra),none,0⟩ initial (.scopedStep inner) witness final := by
+  let f : Frame := ⟨.apply "" (left :: extra),none,0⟩
+  have depth : mode.level f (.congruence inner.source inner.target) = mode.level f (.scopedStep inner) := by
+    cases mode <;> exact stepDepth_fits fits extra
   constructor
   · intro valid
     cases valid with
@@ -168,7 +235,7 @@ theorem premiseValid_fits_iff {language : LanguageDef} {left : Pattern} {extra :
     | step endpoints moved stepped matched merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      rw [depth] at moved
+      rw [depth] at moved matched
       exact .step rfl moved stepped matched merged
   · intro valid
     cases valid with
@@ -176,43 +243,58 @@ theorem premiseValid_fits_iff {language : LanguageDef} {left : Pattern} {extra :
     | step endpoints moved stepped matched merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      rw [← depth] at moved
+      rw [← depth] at moved matched
       exact .step rfl moved stepped matched merged
 
 /-- **A premise holds alike flattened**, wherever the left side comes first among the binding sites. -/
-theorem premiseValid_flattenPremise_iff {language : LanguageDef} {left : Pattern} {extra : List Pattern}
+theorem premiseValid_flattenPremise_iff {mode : Inputs} {language : LanguageDef} {left : Pattern} {extra : List Pattern}
     {premise : Premise} {initial final : Bindings} {witness : Witness} :
-    PremiseValid relEnv language (.apply "" (left :: extra)) initial (flattenPremise left premise) witness final ↔
-      PremiseValid relEnv language (.apply "" (left :: extra)) initial premise witness final := by
+    mode.PremiseValid relEnv language ⟨.apply "" (left :: extra),none,0⟩ initial (flattenPremise left premise) witness final ↔
+      mode.PremiseValid relEnv language ⟨.apply "" (left :: extra),none,0⟩ initial premise witness final := by
   rcases flattenPremise_cases left premise with same | ⟨inner, rfl, fits, flat⟩
   · rw [same]
   · rw [flat]
     exact premiseValid_fits_iff relEnv fits
 
-theorem premisesValid_flattenPremise_iff {language : LanguageDef} {left : Pattern} {extra : List Pattern} :
+theorem premisesValid_flattenPremise_iff {mode : Inputs} {language : LanguageDef} {left : Pattern} {extra : List Pattern} :
     ∀ {premises : List Premise} {witnesses : List Witness} {initial final : Bindings},
-      PremisesValid relEnv language (.apply "" (left :: extra)) initial (premises.map (flattenPremise left)) witnesses
+      mode.PremisesValid relEnv language ⟨.apply "" (left :: extra),none,0⟩ initial (premises.map (flattenPremise left)) witnesses
           final ↔
-        PremisesValid relEnv language (.apply "" (left :: extra)) initial premises witnesses final
+        mode.PremisesValid relEnv language ⟨.apply "" (left :: extra),none,0⟩ initial premises witnesses final
   | [], witnesses, initial, final => Iff.rfl
   | premise :: premises, witnesses, initial, final => by
+    have advance : mode.next ⟨.apply "" (left :: extra),none,0⟩ = ⟨.apply "" (left :: extra),none,0⟩ := by cases mode <;> rfl
     constructor
     · intro valid
       cases valid with
       | cons first rest =>
-        exact .cons ((premiseValid_flattenPremise_iff relEnv).mp first) (premisesValid_flattenPremise_iff.mp rest)
+        rw [advance] at rest
+        refine .cons ((premiseValid_flattenPremise_iff relEnv).mp first) ?_
+        rw [advance]
+        exact premisesValid_flattenPremise_iff.mp rest
     · intro valid
       cases valid with
       | cons first rest =>
-        exact .cons ((premiseValid_flattenPremise_iff relEnv).mpr first) (premisesValid_flattenPremise_iff.mpr rest)
+        rw [advance] at rest
+        refine .cons ((premiseValid_flattenPremise_iff relEnv).mpr first) ?_
+        rw [advance]
+        exact premisesValid_flattenPremise_iff.mpr rest
 
-/-- Premises hold alike flattened, at a rule's binding sites. -/
-theorem premisesValid_flattenRule_iff {language : LanguageDef} {rule : RewriteRule} {witnesses : List Witness}
-    {initial final : Bindings} :
-    PremisesValid relEnv language (captureSites (flattenRule rule)) initial (flattenRule rule).premises witnesses final ↔
-      PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final := by
-  rw [captureSites_flattenRule, captureSites_eq]
-  exact premisesValid_flattenPremise_iff relEnv
+/-- Each mode reads the same binding sites for the corresponding
+premise, including sites first mentioned in a request. -/
+theorem premisesValid_flattenRule_iff {mode : Inputs} {language : LanguageDef} {rule : RewriteRule}
+    {witnesses : List Witness} {initial final : Bindings} :
+    mode.PremisesValid relEnv language (mode.start (flattenRule rule)) initial
+      (flattenRule rule).premises witnesses final ↔
+    mode.PremisesValid relEnv language (mode.start rule) initial rule.premises witnesses final := by
+  cases h : rule.bindings with
+  | some _ => rw [declared_rule h]
+  | none =>
+    have h' : (flattenRule rule).bindings = none := by rw [plain_rule h]; exact h
+    obtain ⟨extra, eq⟩ := sites_head mode rule.left rule.premises
+    rw [plain_start mode h', plain_start mode h, plain_rule h]
+    simp only [same_sites,eq]
+    exact premisesValid_flattenPremise_iff relEnv
 
 theorem getElem?_flattenScoped (language : LanguageDef) (index : ℕ) :
     (flattenScoped language).rewrites[index]? = language.rewrites[index]?.map flattenRule := by
@@ -224,8 +306,8 @@ variable (language : LanguageDef)
 
 mutual
 /-- **A step of the language is a step of the flattened language**, with the same witness. -/
-theorem stepValid_flatten : ∀ (witness : Witness) {source target : Pattern},
-    StepValid relEnv language source witness target → StepValid relEnv (flattenScoped language) source witness target
+theorem stepValid_flatten {mode : Inputs} : ∀ (witness : Witness) {source target : Pattern},
+    mode.StepValid relEnv language source witness target → mode.StepValid relEnv (flattenScoped language) source witness target
   | .rule index _ witnesses, _, _, valid => by
     cases valid with
     | @rule _ _ _ rule _ _ _ found matched premises reduced =>
@@ -233,16 +315,16 @@ theorem stepValid_flatten : ∀ (witness : Witness) {source target : Pattern},
         rw [getElem?_flattenScoped, found, Option.map_some]
       have flat := (premisesValid_flattenRule_iff relEnv (rule := rule)).mpr
         (premisesValid_flatten witnesses premises)
-      exact StepValid.rule found' (by rw [matchRule_flattenRule]; exact matched) flat
+      exact Inputs.StepValid.rule found' (by rw [matchLeft_flattenRule]; exact matched) flat
         (by rw [ruleReduct?_flattenRule]; exact reduced)
   | .base _, _, _, valid => by cases valid
   | .premiseStep _ _ _ _, _, _, valid => by cases valid
   | .forAll _, _, _, valid => by cases valid
 
-theorem premisesValid_flatten : ∀ (witnesses : List Witness) {sites : Pattern} {initial final : Bindings}
+theorem premisesValid_flatten {mode : Inputs} : ∀ (witnesses : List Witness) {sites : Frame} {initial final : Bindings}
     {premises : List Premise},
-    PremisesValid relEnv language sites initial premises witnesses final →
-      PremisesValid relEnv (flattenScoped language) sites initial premises witnesses final
+    mode.PremisesValid relEnv language sites initial premises witnesses final →
+      mode.PremisesValid relEnv (flattenScoped language) sites initial premises witnesses final
   | [], _, _, _, _, valid => by
     cases valid
     exact .nil _
@@ -250,16 +332,13 @@ theorem premisesValid_flatten : ∀ (witnesses : List Witness) {sites : Pattern}
     cases valid with
     | cons first rest => exact .cons (premiseValid_flatten witness first) (premisesValid_flatten witnesses rest)
 
-theorem premiseValid_flatten : ∀ (witness : Witness) {sites : Pattern} {initial final : Bindings} {premise : Premise},
-    PremiseValid relEnv language sites initial premise witness final →
-      PremiseValid relEnv (flattenScoped language) sites initial premise witness final
+theorem premiseValid_flatten {mode : Inputs} : ∀ (witness : Witness) {sites : Frame} {initial final : Bindings} {premise : Premise},
+    mode.PremiseValid relEnv language sites initial premise witness final →
+      mode.PremiseValid relEnv (flattenScoped language) sites initial premise witness final
   | .base _, _, _, _, _, valid => by
     cases valid with
     | base base member =>
-        refine .base base ?_
-        rwa [← Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_eq_premiseStepWithEnv,
-          Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_language_independent relEnv language (flattenScoped language),
-          Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_eq_premiseStepWithEnv] at member
+        exact .base base (Guard.observe_mono (fun _ _ => List.Subset.refl _) base member)
   | .premiseStep step _ _ _, _, _, _, _, valid => by
     cases valid with
     | step endpoints moved stepped matched merged =>
@@ -269,10 +348,10 @@ theorem premiseValid_flatten : ∀ (witness : Witness) {sites : Pattern} {initia
     | forAll lookup each => exact .forAll lookup (forAllValid_flatten bodies each)
   | .rule _ _ _, _, _, _, _, valid => by cases valid
 
-theorem forAllValid_flatten : ∀ (witnesses : List Witness) {sites : Pattern} {bindings : Bindings} {parameter : String}
+theorem forAllValid_flatten {mode : Inputs} : ∀ (witnesses : List Witness) {sites : Frame} {bindings : Bindings} {parameter : String}
     {body : Premise} {elements : List Pattern},
-    ForAllValid relEnv language sites bindings parameter body elements witnesses →
-      ForAllValid relEnv (flattenScoped language) sites bindings parameter body elements witnesses
+    mode.ForAllValid relEnv language sites bindings parameter body elements witnesses →
+      mode.ForAllValid relEnv (flattenScoped language) sites bindings parameter body elements witnesses
   | [], _, _, _, _, _, valid => by
     cases valid
     exact .nil
@@ -283,24 +362,24 @@ end
 
 mutual
 /-- **A step of the flattened language is a step of the language**, with the same witness. -/
-theorem stepValid_unflatten : ∀ (witness : Witness) {source target : Pattern},
-    StepValid relEnv (flattenScoped language) source witness target → StepValid relEnv language source witness target
+theorem stepValid_unflatten {mode : Inputs} : ∀ (witness : Witness) {source target : Pattern},
+    mode.StepValid relEnv (flattenScoped language) source witness target → mode.StepValid relEnv language source witness target
   | .rule index _ witnesses, _, _, valid => by
     cases valid with
     | @rule _ _ _ flat _ _ _ found matched premises reduced =>
       rw [getElem?_flattenScoped] at found
       obtain ⟨rule, original, rfl⟩ := Option.map_eq_some_iff.mp found
       have unflat := premisesValid_unflatten witnesses ((premisesValid_flattenRule_iff relEnv).mp premises)
-      exact StepValid.rule original (by rw [← matchRule_flattenRule]; exact matched) unflat
+      exact Inputs.StepValid.rule original (by rw [← matchLeft_flattenRule]; exact matched) unflat
         (by rw [← ruleReduct?_flattenRule]; exact reduced)
   | .base _, _, _, valid => by cases valid
   | .premiseStep _ _ _ _, _, _, valid => by cases valid
   | .forAll _, _, _, valid => by cases valid
 
-theorem premisesValid_unflatten : ∀ (witnesses : List Witness) {sites : Pattern} {initial final : Bindings}
+theorem premisesValid_unflatten {mode : Inputs} : ∀ (witnesses : List Witness) {sites : Frame} {initial final : Bindings}
     {premises : List Premise},
-    PremisesValid relEnv (flattenScoped language) sites initial premises witnesses final →
-      PremisesValid relEnv language sites initial premises witnesses final
+    mode.PremisesValid relEnv (flattenScoped language) sites initial premises witnesses final →
+      mode.PremisesValid relEnv language sites initial premises witnesses final
   | [], _, _, _, _, valid => by
     cases valid
     exact .nil _
@@ -308,16 +387,13 @@ theorem premisesValid_unflatten : ∀ (witnesses : List Witness) {sites : Patter
     cases valid with
     | cons first rest => exact .cons (premiseValid_unflatten witness first) (premisesValid_unflatten witnesses rest)
 
-theorem premiseValid_unflatten : ∀ (witness : Witness) {sites : Pattern} {initial final : Bindings} {premise : Premise},
-    PremiseValid relEnv (flattenScoped language) sites initial premise witness final →
-      PremiseValid relEnv language sites initial premise witness final
+theorem premiseValid_unflatten {mode : Inputs} : ∀ (witness : Witness) {sites : Frame} {initial final : Bindings} {premise : Premise},
+    mode.PremiseValid relEnv (flattenScoped language) sites initial premise witness final →
+      mode.PremiseValid relEnv language sites initial premise witness final
   | .base _, _, _, _, _, valid => by
     cases valid with
     | base base member =>
-        refine .base base ?_
-        rwa [← Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_eq_premiseStepWithEnv,
-          Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_language_independent relEnv (flattenScoped language) language,
-          Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises_eq_premiseStepWithEnv] at member
+        exact .base base (Guard.observe_mono (fun _ _ => List.Subset.refl _) base member)
   | .premiseStep step _ _ _, _, _, _, _, valid => by
     cases valid with
     | step endpoints moved stepped matched merged =>
@@ -327,10 +403,10 @@ theorem premiseValid_unflatten : ∀ (witness : Witness) {sites : Pattern} {init
     | forAll lookup each => exact .forAll lookup (forAllValid_unflatten bodies each)
   | .rule _ _ _, _, _, _, _, valid => by cases valid
 
-theorem forAllValid_unflatten : ∀ (witnesses : List Witness) {sites : Pattern} {bindings : Bindings}
+theorem forAllValid_unflatten {mode : Inputs} : ∀ (witnesses : List Witness) {sites : Frame} {bindings : Bindings}
     {parameter : String} {body : Premise} {elements : List Pattern},
-    ForAllValid relEnv (flattenScoped language) sites bindings parameter body elements witnesses →
-      ForAllValid relEnv language sites bindings parameter body elements witnesses
+    mode.ForAllValid relEnv (flattenScoped language) sites bindings parameter body elements witnesses →
+      mode.ForAllValid relEnv language sites bindings parameter body elements witnesses
   | [], _, _, _, _, _, valid => by
     cases valid
     exact .nil
@@ -428,10 +504,10 @@ theorem formed_flattenScoped_iff {free : FreeTypeContext} {bound : List TypeExpr
 /-! ## Equations hold alike -/
 
 /-- Premises hold alike in the flattened language. -/
-theorem premisesValid_flattenScoped_iff {sites : Pattern} {initial final : Bindings} {premises : List Premise}
+theorem premisesValid_flattenScoped_iff {mode : Inputs} {sites : Frame} {initial final : Bindings} {premises : List Premise}
     {witnesses : List Witness} :
-    PremisesValid relEnv (flattenScoped language) sites initial premises witnesses final ↔
-      PremisesValid relEnv language sites initial premises witnesses final :=
+    mode.PremisesValid relEnv (flattenScoped language) sites initial premises witnesses final ↔
+      mode.PremisesValid relEnv language sites initial premises witnesses final :=
   ⟨premisesValid_unflatten relEnv language witnesses, premisesValid_flatten relEnv language witnesses⟩
 
 theorem declaredPremised_flattenScoped_iff {equation : Equation}

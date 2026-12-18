@@ -24,16 +24,39 @@ namespace Mettapedia.OSLF.NativeTypes.Instances.MeTTaZero
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.RootQueries (Echoes Preserves checked reading)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic
 open Mettapedia.Languages.MeTTa.MeTTaZero
 open Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy (totalTheory_query_step_iff totalTheory_evaluation_step_iff)
 
-/-- **The language is aligned**: its reference steps are its engine steps. -/
+/-- Rule alignment for the fixed-input calculation. -/
 theorem profile : ReferenceProfile language := by
   have checked : language.rewrites.all Mettapedia.OSLF.MeTTaIL.ReferenceStep.ruleAligned = true := by decide +kernel
   exact fun rule member => List.all_eq_true.mp checked rule member
 
 theorem equationFree : language.isEquationFree = true := by decide +kernel
+
+theorem variableQueries : checked language := by decide +kernel
+
+/-- Each primitive copies the supplied operands and writes a single result. -/
+theorem echoes (model : Model) (space : model.Space) (spaceTerm : Pattern) :
+    Echoes (semanticRelationEnv model space spaceTerm) := by
+  intro rel asked tuple hit
+  simp only [semanticRelationEnv] at hit
+  split at hit
+  · split at hit
+    next same =>
+      cases same
+      obtain ⟨_,_,rfl⟩ := List.mem_map.mp hit
+      exact Preserves.copy (Preserves.copy (Preserves.copy Preserves.output))
+    next => cases hit
+  · split at hit
+    next same =>
+      cases same
+      obtain ⟨_,_,rfl⟩ := List.mem_map.mp hit
+      exact Preserves.copy (Preserves.copy Preserves.output)
+    next => cases hit
+  · cases hit
 
 /-- The front door's reading of MeTTa Zero over a space. -/
 noncomputable abbrev Zero (model : Model) (space : model.Space) (spaceTerm : Pattern) : NativeStructure Pattern :=
@@ -52,7 +75,8 @@ theorem sat_query_iff (model : Model) (space : model.Space) {spaceTerm pattern t
     (Zero model space spaceTerm).sat Env.closed (.possibly .any (.is (queryAnswerPattern answer)))
         (queryRequestPattern spaceTerm pattern template) ↔
       answer ∈ query model space pattern template := by
-  rw [sat_possibly_is_iff profile equationFree requestState answerState, langReduces_iff_totalTheory,
+  rw [sat_possibly_is_iff profile equationFree
+    (reading variableQueries (echoes model space spaceTerm) _) requestState answerState, langReduces_iff_totalTheory,
     totalTheory_query_step_iff]
 
 /-- **An evaluation's results are its native type.** -/
@@ -62,7 +86,8 @@ theorem sat_evaluation_iff (model : Model) (space : model.Space) {spaceTerm subj
     (Zero model space spaceTerm).sat Env.closed (.possibly .any (.is (evaluationAnswerPattern answer)))
         (evaluationRequestPattern spaceTerm subject) ↔
       answer ∈ evaluateOne model space subject := by
-  rw [sat_possibly_is_iff profile equationFree requestState answerState, langReduces_iff_totalTheory,
+  rw [sat_possibly_is_iff profile equationFree
+    (reading variableQueries (echoes model space spaceTerm) _) requestState answerState, langReduces_iff_totalTheory,
     totalTheory_evaluation_step_iff]
 
 end Mettapedia.OSLF.NativeTypes.Instances.MeTTaZero

@@ -30,7 +30,7 @@ namespace Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (StepModulo contextualStep_iff_step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (contextualStep_iff_step)
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (equalityGSLT)
 open Mettapedia.GSLT.LanguageClasses (stepModulo_iff_step)
 open Mettapedia.GSLT.Control (Declaration TermView)
@@ -73,7 +73,7 @@ theorem sourceStep_lazy (env : RelationEnv) (lang : LanguageDef) (spec : Spec)
 /-- Without value constructors the root contraction is the language's reduction. -/
 theorem root_noValues (env : RelationEnv) (lang : LanguageDef) (spec : Spec)
     (noValues : spec.declaration.values = []) (a b : Pattern) :
-    Root env lang spec a b ↔ StepModulo env lang a b := by
+    Root env lang spec a b ↔ Mettapedia.OSLF.MeTTaIL.ReferenceStep.OnePass.StepModulo env lang a b := by
   have never : spec.declaration.isValue a = false := by
     unfold Declaration.isValue
     rw [noValues]

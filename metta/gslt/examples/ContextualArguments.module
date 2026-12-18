@@ -1,0 +1,33 @@
+Module ContextualArguments {
+  Theory Calls() {
+    Types { T; }
+    Terms {
+      A . |- "a" : T;
+      B . |- "b" : T;
+      Same . x:T, y:T |- "same" x y : T;
+      Send . ^x.body:[T -> T -> T] |- "send" body : T;
+      Run . ^x.body:[T -> T -> T], a:T, b:T |- "run" body a b : T;
+      Mix . ^x.p:[T -> T], ^u.q:[T -> T -> T], a:T, b:T |- "mix" p q a b : T;
+      Call . ^x.p:[T -> T], a:T |- "call" p a : T;
+      Bind . ^x.p:[T -> T] |- "bind" p : T;
+      Pair . a:T, b:T |- "pair" a b : T;
+    }
+    Rewrites {
+      Agree . t:T |- (Same t t) ~> t;
+      Exchange . f:T -> T -> T | scopedStep([T,T],T,(Same ?f[#1,#0] #1),#1)
+        |- (Send ^x.^y.?f[y,x]) ~> A;
+      Choose . f:T -> T -> T, m:T, n:T | (Same ?f[n,m] n) ~> n
+        |- (Run ^x.^y.?f[y,x] m n) ~> A;
+      Compose . f:T -> T, g:T -> T -> T, m:T, n:T | (Same ?f[?g[n,m]] n) ~> n
+        |- (Mix ^x.?f[x] ^u.^v.?g[v,u] m n) ~> A;
+      Apply . f:T -> T, a:T |- (Call ^x.?f[x] a) ~> ?f[a];
+    }
+  }
+  Theory Full() {
+    Calls()
+    Rewrites {
+      Inside : if x ~> y then (Bind ^u.x) ~> (Bind ^u.y);
+    }
+  }
+  theory Calls()
+}

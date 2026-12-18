@@ -57,10 +57,15 @@ their families (`NatOp.family`) in an environment whose stored terms are closed.
 from `Nat.zero : Nat` and `Nat.succ : Nat → Nat`, at a cost independent of its value (`natLitOK`).
 
 A projection `s.i` is typed (`projJ`) by bringing the type of `s` to an inductive type with one
-constructor applied to its parameters and indices, and walking the constructor's type over the
-parameters and the earlier projections. Unless the checker's projection policy rules the
-structure out of `Prop` (`neverPropB`), the earlier fields the rest depends on and the projected
-field must be propositions.
+constructor applied to its parameters and indices, typing it at the type former's declared sort,
+and walking the constructor's declared type literally over the parameters and the earlier
+projections. Unless the checker's projection policy rules the structure out of `Prop`
+(`neverPropB`), the earlier fields the rest depends on and the projected field must be
+propositions. One reader (`structRec?`) gives the records of a structure to projections, to the
+projection of a constructor application (`projBetaJ`, which also types the constructor's
+arguments along its declared type) and to structure eta (`etaStructL`): the type former's and the
+constructor's declared types as literal telescopes, as the kernel's reader declares them. A
+record whose declared type only unfolds to a telescope gives none, and all three decline alike.
 -/
 
 open Lean (DefinitionSafety)
@@ -153,7 +158,9 @@ theorem spine_eq {e h : Expr} {args : List Expr} (hs : spine e [] = (h, args)) :
   rw [hs] at this
   exact this
 
-/-- The records of an inductive type with one constructor and of that constructor. -/
+/-- The records of an inductive type with one constructor and of that constructor, with their
+declared types read as literal telescopes: the type former's `∀ ΓT, Sort lT` over its `nP + nI`
+binders and the constructor's `∀ ΔC, BC` over its `nP + nF` binders. -/
 structure StructRec where
   indU : Nat
   nP : Nat
@@ -161,26 +168,55 @@ structure StructRec where
   isRec : Bool
   ctorNm : Name
   ctorU : Nat
-  ctorTy : Expr
   nF : Nat
+  ΓT : List Expr
+  lT : VLevel
+  ΔC : List Expr
+  BC : Expr
 
-/-- The records of `tn`, an inductive type with one constructor, and of its constructor. -/
+/-- The constructor's declared type. -/
+abbrev StructRec.ctorTy (r : StructRec) : Expr := Expr.forallTel r.ΔC r.BC
+
+/-- A telescope peeled off a type is the type's telescope, of the length asked for. -/
+theorem peelForall_eq_forallTel : ∀ {n : Nat} {e b : Expr} {Δ : List Expr},
+    Expr.peelForall n e = some (Δ, b) → Δ.length = n ∧ e = Expr.forallTel Δ b
+  | 0, _, _, _, h => by
+    simp only [Expr.peelForall, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact ⟨rfl, rfl⟩
+  | n + 1, e, b, Δ, h => by
+    cases e <;> simp only [Expr.peelForall, Option.map_eq_some_iff, reduceCtorEq] at h
+    obtain ⟨⟨Δ', b'⟩, h', he⟩ := h
+    simp only [Prod.mk.injEq] at he
+    obtain ⟨rfl, rfl⟩ := he
+    obtain ⟨hl, rfl⟩ := peelForall_eq_forallTel h'
+    exact ⟨congrArg Nat.succ hl, rfl⟩
+
+/-- The records of `tn`, an inductive type with one constructor, and of its constructor, when
+both declared types are literal telescopes of the records' lengths, the former's ending in a
+sort. The kernel's reader declares no other; a record that only unfolds to a telescope gives
+none, a known decline. -/
 def structRec? (E : Env) (tn : Name) : Option StructRec :=
   match E.lookup tn with
-  | some (.inductInfo tn' indU _ nP nI _ _ [ctorNm] isRec _ _) =>
+  | some (.inductInfo tn' indU indTy nP nI _ _ [ctorNm] isRec _ _) =>
     match E.lookup ctorNm with
     | some (.ctorInfo ctorNm' ctorU ctorTy tn'' cidx nP' nF _) =>
       if nameEqB tn' tn ∧ nameEqB ctorNm' ctorNm ∧ nameEqB tn'' tn ∧ cidx = 0 ∧ nP' = nP then
-        some ⟨indU, nP, nI, isRec, ctorNm, ctorU, ctorTy, nF⟩
+        match Expr.peelForall (nP + nI) indTy, Expr.peelForall (nP + nF) ctorTy with
+        | some (ΓT, .sort lT), some (ΔC, BC) =>
+          some ⟨indU, nP, nI, isRec, ctorNm, ctorU, nF, ΓT, lT, ΔC, BC⟩
+        | _, _ => none
       else none
     | _ => none
   | _ => none
 
 theorem structRec?_sound {E : Env} {tn : Name} {r : StructRec} (h : structRec? E tn = some r) :
-    ∃ indTy nN allNms isRefl uInd uCtor,
-      E.lookup tn = some (.inductInfo tn r.indU indTy r.nP r.nI nN allNms [r.ctorNm] r.isRec
-        isRefl uInd) ∧
-      E.lookup r.ctorNm = some (.ctorInfo r.ctorNm r.ctorU r.ctorTy tn 0 r.nP r.nF uCtor) := by
+    ∃ nN allNms isRefl uInd uCtor,
+      E.lookup tn = some (.inductInfo tn r.indU (Expr.forallTel r.ΓT (.sort r.lT)) r.nP r.nI nN
+        allNms [r.ctorNm] r.isRec isRefl uInd) ∧
+      E.lookup r.ctorNm =
+        some (.ctorInfo r.ctorNm r.ctorU (Expr.forallTel r.ΔC r.BC) tn 0 r.nP r.nF uCtor) ∧
+      r.ΓT.length = r.nP + r.nI ∧ r.ΔC.length = r.nP + r.nF := by
   unfold structRec? at h
   split at h
   · next tn' indU indTy nP nI nN allNms ctorNm isRec isRefl uInd hl =>
@@ -188,12 +224,17 @@ theorem structRec?_sound {E : Env} {tn : Name} {r : StructRec} (h : structRec? E
     · next ctorNm' ctorU ctorTy tn'' cidx nP' nF uCtor hc =>
       split at h
       · next hcond =>
-        cases h
-        obtain ⟨h1, h2, h3, rfl, rfl⟩ := hcond
-        obtain rfl := nameEqB_iff.mp h1
-        obtain rfl := nameEqB_iff.mp h2
-        obtain rfl := nameEqB_iff.mp h3
-        exact ⟨indTy, nN, allNms, isRefl, uInd, uCtor, hl, hc⟩
+        split at h
+        · next ΓT lT ΔC BC hT hC =>
+          cases h
+          obtain ⟨h1, h2, h3, rfl, rfl⟩ := hcond
+          obtain rfl := nameEqB_iff.mp h1
+          obtain rfl := nameEqB_iff.mp h2
+          obtain rfl := nameEqB_iff.mp h3
+          obtain ⟨hΓ, rfl⟩ := peelForall_eq_forallTel hT
+          obtain ⟨hΔ, rfl⟩ := peelForall_eq_forallTel hC
+          exact ⟨nN, allNms, isRefl, uInd, uCtor, hl, hc, hΓ, hΔ⟩
+        · cases h
       · cases h
     · cases h
   · cases h
@@ -331,26 +372,18 @@ def isProp (U : Nat) (rec : Task → Res Expr) (Γ : List LocalDecl) (p : Expr) 
   (rec (.synth Γ p p)).bind fun S =>
   (toSort rec Γ S).bind fun u => .guard (decide (u.WF U ∧ u ≈ .zero))
 
-/-- A type equal, at a sort, to a product: `r ≡ (x : A) → B : Sort l`. The product is proposed
-by reducing `r`, and the equality is a comparison. -/
-def piJ (rec : Task → Res Expr) (Γ : List LocalDecl) (r : Expr) :
-    Res (Expr × Expr × VLevel) :=
-  (toPi rec Γ r).bind fun AB =>
-  (rec (.synth Γ r (.forallE AB.1 AB.2))).bind fun S =>
-  (toSort rec Γ S).map fun l => (AB.1, AB.2, l)
-
-/-- Walk a product type over values: at each value the type is a product at a sort, the guard
-holds of the position, the domain and the body, and the body is instantiated by the value. The
-answer lists the types met (the start and the result included), the domains, the bodies and the
-sorts. -/
-def walk (rec : Task → Res Expr) (Γ : List LocalDecl) (guard : Nat → Expr → Expr → Res Unit) :
-    Nat → Expr → List Expr → Res (List Expr × List Expr × List Expr × List VLevel)
-  | _, r, [] => .ok ([r], [], [], [])
-  | k, r, v :: vs =>
-    (piJ rec Γ r).bind fun p =>
-    (guard k p.1 p.2.1).bind fun _ =>
-    (walk rec Γ guard (k + 1) (p.2.1.inst v) vs).map fun w =>
-      (r :: w.1, p.1 :: w.2.1, p.2.1 :: w.2.2.1, p.2.2 :: w.2.2.2)
+/-- Walk a declared telescope over values, literally: at each value the type is syntactically a
+product, the guard holds of the position, the value, the domain and the body, and the body is
+instantiated by the value. The answer lists the types met (the start and the result included),
+the domains and the bodies. -/
+def walk (guard : Nat → Expr → Expr → Expr → Res Unit) :
+    Nat → Expr → List Expr → Res (List Expr × List Expr × List Expr)
+  | _, r, [] => .ok ([r], [], [])
+  | k, .forallE A B, v :: vs =>
+    (guard k v A B).bind fun _ =>
+    (walk guard (k + 1) (B.inst v) vs).map fun w =>
+      (.forallE A B :: w.1, A :: w.2.1, B :: w.2.2)
+  | _, _, _ :: _ => .no
 
 /-- The guard of a projection's walk at position `k`: past the parameters, unless the policy
 rules the structure out of `Prop`, a domain on which the rest depends is a proposition. -/
@@ -360,10 +393,11 @@ def projGuard (pg : ProjGuardPolicy) (U : Nat) (rec : Task → Res Expr) (Γ : L
   else .ok ()
 
 /-- **A projection** `s₁.i ≡ s₂.i`, given `s₁ ≡ s₂ : T`: `T` reduces to an inductive type with
-one constructor applied to its parameters and indices; the constructor's type, at the parameters
-and the earlier projections, is a product whose domain is the field's type. Unless the policy
-rules the structure out of `Prop`, the earlier fields the rest depends on and the field itself
-are propositions. -/
+one constructor applied to its parameters and indices, typed at the type former's declared sort
+at the use's levels; the constructor's declared type, walked literally over the parameters and
+the earlier projections, is a product whose domain is the field's type. Unless the policy rules
+the structure out of `Prop`, the earlier fields the rest depends on and the field itself are
+propositions. -/
 def projAt (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : Nat) (rec : Task → Res Expr)
     (Γ : List LocalDecl) (tn : Name) (i : Nat) (s₁ T : Expr) : Res Expr :=
   if ext = true then
@@ -374,14 +408,17 @@ def projAt (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : Nat) (rec : Task �
       | (.const tn' ls, args) =>
         if nameEqB tn' tn ∧ i < r.nF ∧ args.length = r.nP + r.nI ∧ ls.length = r.indU ∧
             ls.length = r.ctorU ∧ (∀ l ∈ ls, l.WF U) ∧ r.ctorTy.LevelWF r.ctorU then
-          (rec (.synth Γ T' T')).bind fun S =>
-          (toSort rec Γ S).bind fun sl =>
-          (walk rec Γ (projGuard pg U rec Γ r.nP sl) 0 (r.ctorTy.instL ls)
+          (typedAt rec Γ T' (.sort (r.lT.inst ls))).bind fun _ =>
+          (walk (fun k _ d b => projGuard pg U rec Γ r.nP (r.lT.inst ls) k d b) 0
+              (r.ctorTy.instL ls)
               (args.take r.nP ++ (List.range i).map fun j => .proj tn j s₁)).bind fun w =>
-          (piJ rec Γ (w.1.getD (r.nP + i) (.sort .zero))).bind fun p =>
-          (rec (.synth Γ p.1 p.1)).bind fun S' =>
-          (toSort rec Γ S').bind fun fl =>
-          (Res.guard (neverPropB pg sl || decide (fl ≈ .zero))).map fun _ => p.1
+          match w.1.getD (r.nP + i) (.sort .zero) with
+          | .forallE fieldTy _ =>
+            (rec (.synth Γ fieldTy fieldTy)).bind fun S' =>
+            (toSort rec Γ S').bind fun fl =>
+            (Res.guard (neverPropB pg (r.lT.inst ls) || decide (fl ≈ .zero))).map fun _ =>
+              fieldTy
+          | _ => .no
         else .no
       | _ => .no
     | none => .no
@@ -393,17 +430,22 @@ def projJ (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : Nat) (rec : Task �
     (Γ : List LocalDecl) (tn : Name) (i : Nat) (s₁ s₂ : Expr) : Res Expr :=
   (rec (.synth Γ s₁ s₂)).bind fun T => projAt ext pg E U rec Γ tn i s₁ T
 
-/-- **A projection of a constructor application**: `(C.{ls} args).i ≡ args[nP + i]`. -/
+/-- **A projection of a constructor application**: `(C.{ls} args).i ≡ args[nP + i]`, where the
+projection and the field are typed at one type and the arguments are typed along the
+constructor's declared type, walked literally. -/
 def projBetaJ (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : Nat) (rec : Task → Res Expr)
     (Γ : List LocalDecl) (tn : Name) (i : Nat) (s : Expr) : Res (Expr × Expr) :=
   match structRec? E tn, spine s [] with
-  | some r, (.const c _, args) =>
-    if ext = true ∧ nameEqB c r.ctorNm ∧ i < r.nF ∧ args.length = r.nP + r.nF then
+  | some r, (.const c ls, args) =>
+    if ext = true ∧ nameEqB c r.ctorNm ∧ i < r.nF ∧ args.length = r.nP + r.nF ∧
+        ls.length = r.ctorU then
       match args[r.nP + i]? with
       | some val =>
         (projJ ext pg E U rec Γ tn i s s).bind fun T =>
         (rec (.synth Γ val val)).bind fun T' =>
-        (conv rec Γ T' T).map fun _ => (val, T)
+        (conv rec Γ T' T).bind fun _ =>
+        (walk (fun _ v d _ => typedAt rec Γ v d) 0 (r.ctorTy.instL ls) args).map fun _ =>
+          (val, T)
       | none => .no
     else .no
   | _, _ => .no
@@ -412,37 +454,6 @@ def projBetaJ (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : Nat) (rec : Tas
 def etaExpand (tn ctorNm : Name) (ls : List VLevel) (params : List Expr) (nF : Nat) (e : Expr) :
     Expr :=
   (Expr.const ctorNm ls).appN (params ++ (List.range nF).map fun j => .proj tn j e)
-
-/-- **Structure eta** for `e` against a constructor application `c` of a structure with no
-indices and no recursive field: `e` compares with its expansion at the parameters of `c`, and the
-expansion with `c`. -/
-def etaStructL (ext : Bool) (E : Env) (rec : Task → Res Expr) (Γ : List LocalDecl)
-    (e c : Expr) : Res Expr :=
-  match spine c [] with
-  | (.const cn ls, args) =>
-    match E.lookup cn with
-    | some (.ctorInfo _ _ _ tn _ _ _ _) =>
-      match structRec? E tn with
-      | some r =>
-        if ext = true ∧ nameEqB cn r.ctorNm ∧ r.nI = 0 ∧ r.isRec = false ∧
-            r.nP ≤ args.length then
-          (rec (.synth Γ e e)).bind fun T₁ =>
-          (rec (.synth Γ (etaExpand tn r.ctorNm ls (args.take r.nP) r.nF e)
-            (etaExpand tn r.ctorNm ls (args.take r.nP) r.nF e))).bind fun T₂ =>
-          (rec (.synth Γ (etaExpand tn r.ctorNm ls (args.take r.nP) r.nF e) c)).bind fun T₃ =>
-          (conv rec Γ T₁ ((Expr.const tn ls).appN (args.take r.nP))).bind fun _ =>
-          (conv rec Γ T₂ ((Expr.const tn ls).appN (args.take r.nP))).bind fun _ =>
-          (conv rec Γ T₃ ((Expr.const tn ls).appN (args.take r.nP))).map fun _ =>
-            (Expr.const tn ls).appN (args.take r.nP)
-        else .no
-      | none => .no
-    | _ => .no
-  | _ => .no
-
-/-- Structure eta, when either side is a constructor application. -/
-def etaStructJ (ext : Bool) (E : Env) (rec : Task → Res Expr) (Γ : List LocalDecl)
-    (e₁ e₂ : Expr) : Res Expr :=
-  (etaStructL ext E rec Γ e₁ e₂).orElse fun _ => etaStructL ext E rec Γ e₂ e₁
 
 /-- **Congruence**: two terms of the same former, compared part by part. -/
 def cong (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : Nat) (safety : DefinitionSafety)
@@ -476,6 +487,84 @@ def cong (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : Nat) (safety : Defin
   | .proj tn i s, .proj tn' i' s' =>
     if nameEqB tn tn' ∧ i = i' then projJ ext pg E U rec Γ tn i s s' else .no
   | _, _ => .no
+
+/-- Whether an expression is the constant `c` at any universe levels. -/
+def headIsConstNamed (c : Name) : Expr → Bool
+  | .const c' _ => nameEqB c' c
+  | _ => false
+
+/-- **Structure eta** for `e` against a constructor application `c` of a structure with no
+indices and no recursive field, when `e` is not already headed by that constructor: `e` compares
+with its expansion at the parameters of `c`, and the expansion compares with `c` structurally. -/
+def etaStructL (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : Nat) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (Γ : List LocalDecl) (e c : Expr) : Res Expr :=
+  match spine c [] with
+  | (.const cn ls, args) =>
+    match E.lookup cn with
+    | some (.ctorInfo _ _ _ tn _ _ _ _) =>
+      match structRec? E tn with
+      | some r =>
+        if ext = true ∧ nameEqB cn r.ctorNm ∧ r.nI = 0 ∧ r.isRec = false ∧
+            r.nP ≤ args.length ∧ ls.length = r.indU ∧
+            headIsConstNamed cn (spine e []).1 = false then
+          (rec (.synth Γ e e)).bind fun T₁ =>
+          (rec (.synth Γ (etaExpand tn r.ctorNm ls (args.take r.nP) r.nF e)
+            (etaExpand tn r.ctorNm ls (args.take r.nP) r.nF e))).bind fun T₂ =>
+          (cong ext pg E U safety rec Γ
+            (etaExpand tn r.ctorNm ls (args.take r.nP) r.nF e) c).bind fun T₃ =>
+          (conv rec Γ T₁ ((Expr.const tn ls).appN (args.take r.nP))).bind fun _ =>
+          (conv rec Γ T₂ ((Expr.const tn ls).appN (args.take r.nP))).bind fun _ =>
+          (conv rec Γ T₃ ((Expr.const tn ls).appN (args.take r.nP))).map fun _ =>
+            (Expr.const tn ls).appN (args.take r.nP)
+        else .no
+      | none => .no
+    | _ => .no
+  | _ => .no
+
+/-- Structure eta, when either side is a constructor application. -/
+def etaStructJ (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : Nat) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (Γ : List LocalDecl) (e₁ e₂ : Expr) : Res Expr :=
+  (etaStructL ext pg E U safety rec Γ e₁ e₂).orElse fun _ =>
+    etaStructL ext pg E U safety rec Γ e₂ e₁
+
+/-- Structure eta declines immediately when `e` is already headed by the constructor `cn` of `c`,
+without calling `rec`. -/
+theorem etaStructL_same_head (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : Nat)
+    (safety : DefinitionSafety) (rec : Task → Res Expr) (Γ : List LocalDecl)
+    {e c : Expr} {cn cn' : Name} {ls ls' : List VLevel} {args args' : List Expr}
+    (hc : spine c [] = (.const cn ls, args))
+    (he : spine e [] = (.const cn' ls', args')) (hnm : cn' = cn) :
+    etaStructL ext pg E U safety rec Γ e c = .no := by
+  unfold etaStructL
+  rw [hc]
+  dsimp only
+  cases E.lookup cn with
+  | none => rfl
+  | some ci =>
+    cases ci with
+    | ctorInfo _ _ _ tn _ _ _ _ =>
+      dsimp only
+      cases structRec? E tn with
+      | none => rfl
+      | some r =>
+        dsimp only
+        have hself : headIsConstNamed cn (spine e []).1 = true := by
+          rw [he, hnm]; exact nameEqB_iff.mpr rfl
+        simp [hself]
+    | _ => rfl
+
+/-- When both sides share the same head constant, structure eta declines immediately in both
+directions without calling `rec`. -/
+theorem etaStructJ_same_head (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : Nat)
+    (safety : DefinitionSafety) (rec : Task → Res Expr) (Γ : List LocalDecl)
+    {e₁ e₂ : Expr} {cn : Name} {ls₁ ls₂ : List VLevel} {args₁ args₂ : List Expr}
+    (h₁ : spine e₁ [] = (.const cn ls₁, args₁))
+    (h₂ : spine e₂ [] = (.const cn ls₂, args₂)) :
+    etaStructJ ext pg E U safety rec Γ e₁ e₂ = .no := by
+  unfold etaStructJ
+  rw [etaStructL_same_head _ _ _ _ _ _ _ h₂ h₁ rfl,
+      etaStructL_same_head _ _ _ _ _ _ _ h₁ h₂ rfl]
+  rfl
 
 /-! ### Rewriting by equations
 
@@ -822,12 +911,31 @@ def etaJ (rec : Task → Res Expr) (Γ : List LocalDecl) : Expr → Expr → Res
   | e, .lam A b => etaL rec Γ A b e
   | _, _ => .no
 
-/-- Proof irrelevance: both sides have a type whose type converts to `Sort 0`. -/
-def irrelJ (U : Nat) (rec : Task → Res Expr) (Γ : List LocalDecl) (h h' : Expr) : Res Expr :=
-  (rec (.synth Γ h h)).bind fun p =>
-  (isProp U rec Γ p).bind fun _ =>
-  (rec (.synth Γ h' h')).bind fun p' =>
-  (conv rec Γ p' p).map fun _ => p
+/-- Whether an expression can possibly have a type in `Prop`: `Sort`, `Pi`, and natural literals
+always synthesize a type whose own type is at a successor sort, never `Sort 0`. Abstractions
+(which may inhabit a dependent proposition) and string literals (whose type `String` is not fixed
+to `Sort 1` by `strLitOK` in arbitrary environments) return `true`. -/
+def mayBeProof : Expr → Bool
+  | .sort _ | .forallE _ _ | .lit (.natVal _) => false
+  | _ => true
+
+/-- Early proof irrelevance: skip syntactic non-proofs via `mayBeProof`; otherwise synthesize
+`h : p` and check `isProp p`, falling back to `fallback ()` without touching `h'` if either
+returns `.no`. Once `h` is established to be a proof of a `Prop`, synthesize `h' : p'` and check
+`conv p' p` with no fallback (returning `.no` immediately on ill-typed `h'` or non-convertible
+`Prop` types). Exhaustion (`.out`) propagates at every premise. -/
+def irrelOrElse (U : Nat) (rec : Task → Res Expr) (Γ : List LocalDecl) (h h' : Expr)
+    (fallback : Unit → Res Expr) : Res Expr :=
+  if mayBeProof h then
+    (rec (.synth Γ h h)).bindElse
+      (fun p =>
+        (isProp U rec Γ p).bindElse
+          (fun _ =>
+            (rec (.synth Γ h' h')).bind fun p' =>
+            (conv rec Γ p' p).map fun _ => p)
+          fallback)
+      fallback
+  else fallback ()
 
 /-! ### The step and its iteration -/
 
@@ -849,27 +957,78 @@ def unfoldJ (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
   (stepJ ext pg E eqL arithL U safety rec Γ true false e₂).bindElse
     (fun p => transR rec tail Γ e₁ p.1 p.2) fun _ => .no
 
-/-- **A comparison**: the fast path; a core step on either side; congruence and a delta or literal
-step on either side, congruence first when the head constants agree and unfolding first when they
-differ; function eta; structure eta; proof irrelevance. -/
-def synthStep (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
-    (arithL : List NatOp) (U : Nat) (safety : DefinitionSafety) (rec tail : Task → Res Expr)
-    (Γ : List LocalDecl) (e₁ e₂ : Expr) :
-    Res Expr :=
+/-- Literals of either kind have a direct comparison. Expansion to a
+constructor remains available when only one side is a literal. -/
+def literal : Expr → Bool
+  | .lit _ => true
+  | _ => false
+
+/-- Try structural equality and compare literal values first. Otherwise try a core step on either
+side (preserving `ir`), then when `ir` is `true` try early proof irrelevance (`irrelOrElse`) once
+before congruence and unfolding (whose delta continuations run with `ir = false`), function eta,
+and structure eta. -/
+def synthStepAt (ir : Bool) (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+    (arithL : List NatOp) (U : Nat) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr)
+    (Γ : List LocalDecl) (e₁ e₂ : Expr) : Res Expr :=
   if e₁.eqB e₂ then cong ext pg E U safety rec Γ e₁ e₁
+  else if literal e₁ && literal e₂ then .no
   else
     (stepJ ext pg E eqL arithL U safety rec Γ false false e₁).bindElse
-      (fun p => transL rec tail Γ p.1 p.2 e₂) fun _ =>
+      (fun p => transL rec (tail ir) Γ p.1 p.2 e₂) fun _ =>
     (stepJ ext pg E eqL arithL U safety rec Γ false false e₂).bindElse
-      (fun p => transR rec tail Γ e₁ p.1 p.2) fun _ =>
-    (if headsDiffer e₁ e₂ then
-        (unfoldJ ext pg E eqL arithL U safety rec tail Γ e₁ e₂).orElse fun _ =>
-          cong ext pg E U safety rec Γ e₁ e₂
-      else
-        (cong ext pg E U safety rec Γ e₁ e₂).orElse fun _ =>
-          unfoldJ ext pg E eqL arithL U safety rec tail Γ e₁ e₂).orElse fun _ =>
-    (etaJ rec Γ e₁ e₂).orElse fun _ => (etaStructJ ext E rec Γ e₁ e₂).orElse fun _ =>
-      irrelJ U rec Γ e₁ e₂
+      (fun p => transR rec (tail ir) Γ e₁ p.1 p.2) fun _ =>
+    let body : Unit → Res Expr := fun _ =>
+      (if headsDiffer e₁ e₂ then
+          (unfoldJ ext pg E eqL arithL U safety rec (tail false) Γ e₁ e₂).orElse fun _ =>
+            cong ext pg E U safety rec Γ e₁ e₂
+        else
+          (cong ext pg E U safety rec Γ e₁ e₂).orElse fun _ =>
+            unfoldJ ext pg E eqL arithL U safety rec (tail false) Γ e₁ e₂).orElse fun _ =>
+      (etaJ rec Γ e₁ e₂).orElse fun _ => etaStructJ ext pg E U safety rec Γ e₁ e₂
+    if ir then irrelOrElse U rec Γ e₁ e₂ body else body ()
+
+/-- Initial comparison step with early proof irrelevance enabled (`ir = true`). -/
+abbrev synthStep (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+    (arithL : List NatOp) (U : Nat) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr)
+    (Γ : List LocalDecl) (e₁ e₂ : Expr) : Res Expr :=
+  synthStepAt true ext pg E eqL arithL U safety rec tail Γ e₁ e₂
+
+/-- A comparison of two literals commits only to the equality of their
+values. A matching value still needs a typing derivation. -/
+theorem synthStepAt_literals (ir : Bool) (ext : Bool) (pg : ProjGuardPolicy) (E : Env)
+    (eqL : List Equation) (arithL : List NatOp) (U : Nat) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr) (Γ : List LocalDecl)
+    (l r : _root_.Lean.Literal) :
+    synthStepAt ir ext pg E eqL arithL U safety rec tail Γ (.lit l) (.lit r) =
+      if Expr.lit l = Expr.lit r then cong ext pg E U safety rec Γ (.lit l) (.lit l) else .no := by
+  simp only [synthStepAt, literal, Bool.and_self, ↓reduceIte]
+  split <;> rename_i h
+  · rw [ite_eq_left (Expr.eqB_iff.mp h)]
+  · rw [ite_eq_right (mt Expr.eqB_iff.mpr h)]
+
+theorem synthStep_literals (ext : Bool) (pg : ProjGuardPolicy) (E : Env)
+    (eqL : List Equation) (arithL : List NatOp) (U : Nat) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr) (Γ : List LocalDecl)
+    (l r : _root_.Lean.Literal) :
+    synthStep ext pg E eqL arithL U safety rec tail Γ (.lit l) (.lit r) =
+      if Expr.lit l = Expr.lit r then cong ext pg E U safety rec Γ (.lit l) (.lit l) else .no :=
+  synthStepAt_literals true ext pg E eqL arithL U safety rec tail Γ l r
+
+theorem synthStepAt_literal_clash (ir : Bool) (ext : Bool) (pg : ProjGuardPolicy) (E : Env)
+    (eqL : List Equation) (arithL : List NatOp) (U : Nat) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr) (Γ : List LocalDecl)
+    {l r : _root_.Lean.Literal} (ne : l ≠ r) :
+    synthStepAt ir ext pg E eqL arithL U safety rec tail Γ (.lit l) (.lit r) = .no := by
+  rw [synthStepAt_literals, ite_eq_right (mt Expr.lit.inj ne)]
+
+theorem synthStep_literal_clash (ext : Bool) (pg : ProjGuardPolicy) (E : Env)
+    (eqL : List Equation) (arithL : List NatOp) (U : Nat) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr) (Γ : List LocalDecl)
+    {l r : _root_.Lean.Literal} (ne : l ≠ r) :
+    synthStep ext pg E eqL arithL U safety rec tail Γ (.lit l) (.lit r) = .no :=
+  synthStepAt_literal_clash true ext pg E eqL arithL U safety rec tail Γ ne
 
 /-- **Reducing a type**: a sort or a product is reduced; otherwise a head step at a sort, and the
 rest of the reduction. -/
@@ -882,23 +1041,38 @@ def whnfStep (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
     (stepJ ext pg E eqL arithL U safety rec Γ true false T).bindElse
       (fun p => (toSort rec Γ p.2).bind fun _ => tail (.whnfTy Γ p.1)) fun _ => .ok T
 
-/-- **The step**, over the answers `rec` to the premises of a rule and `tail` to the rest of a
-chain of steps. -/
-def step (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
-    (arithL : List NatOp) (U : Nat) (safety : DefinitionSafety) (rec tail : Task → Res Expr) :
+/-- **The step**, parameterized by whether early proof irrelevance (`ir`) is active, over the
+answers `rec` to the premises of a rule and `tail` to the rest of a chain of steps. -/
+def stepAt (ir : Bool) (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+    (arithL : List NatOp) (U : Nat) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr) :
     Task → Res Expr
-  | .synth Γ e₁ e₂ => synthStep ext pg E eqL arithL U safety rec tail Γ e₁ e₂
-  | .whnfTy Γ T => whnfStep ext pg E eqL arithL U safety rec tail Γ T
+  | .synth Γ e₁ e₂ => synthStepAt ir ext pg E eqL arithL U safety rec tail Γ e₁ e₂
+  | .whnfTy Γ T => whnfStep ext pg E eqL arithL U safety rec (tail true) Γ T
+
+/-- Initial step (`ir = true`). -/
+abbrev step (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+    (arithL : List NatOp) (U : Nat) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr) :
+    Task → Res Expr :=
+  stepAt true ext pg E eqL arithL U safety rec tail
 
 /-- **A chain of steps at one level of the search**: the premises of a rule are answered by `rec`,
 one level down, and after a step on one side the chain continues at this level, for at most
-`chain` more steps. -/
-def runChain (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+`chain` more steps, carrying the one-shot early proof-irrelevance flag `ir`. -/
+def runChainAt (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
     (arithL : List NatOp) (U : Nat) (safety : DefinitionSafety) (rec : Task → Res Expr) :
-    Nat → Task → Res Expr
-  | 0 => step ext pg E eqL arithL U safety rec fun _ => .out
-  | chain + 1 =>
-    step ext pg E eqL arithL U safety rec (runChain ext pg E eqL arithL U safety rec chain)
+    Nat → Bool → Task → Res Expr
+  | 0, ir => stepAt ir ext pg E eqL arithL U safety rec fun _ _ => .out
+  | chain + 1, ir =>
+    stepAt ir ext pg E eqL arithL U safety rec
+      (runChainAt ext pg E eqL arithL U safety rec chain)
+
+/-- A chain starting with early proof irrelevance enabled (`ir = true`). -/
+abbrev runChain (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+    (arithL : List NatOp) (U : Nat) (safety : DefinitionSafety) (rec : Task → Res Expr)
+    (chain : Nat) : Task → Res Expr :=
+  runChainAt ext pg E eqL arithL U safety rec chain true
 
 /-- The steps a chain may take at a level of the search with `fuel` levels below it, besides
 the first two. -/
@@ -1066,56 +1240,57 @@ theorem isProp_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List Loca
   have hz := of_decide_eq_true (Res.guard_eq_ok h)
   exact .defeqDF (.sortDF hz.1 trivial hz.2) (toSort_sound hrec hv _ _ (hrec _ _ hS))
 
-theorem piJ_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List LocalDecl} {r A B : Expr}
-    {l : VLevel} (h : piJ rec Γ r = .ok (A, B, l)) :
-    TypedDefEq ext pg E eqs U safety Γ r (.forallE A B) (.sort l) := by
-  unfold piJ at h
-  obtain ⟨⟨A', B'⟩, -, h⟩ := Res.bind_eq_ok h
-  obtain ⟨S, hS, h⟩ := Res.bind_eq_ok h
-  obtain ⟨l', hl, he⟩ := Res.map_eq_ok h
-  cases he
-  exact toSort_sound hrec hl _ _ (hrec _ _ hS)
-
-theorem walk_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List LocalDecl}
-    {guard : Nat → Expr → Expr → Res Unit} {G : Nat → Expr → Expr → Prop}
-    (hG : ∀ k d b u, guard k d b = .ok u → G k d b) :
-    ∀ {k : Nat} {r : Expr} {vs rs ds bs : List Expr} {ls : List VLevel},
-      walk rec Γ guard k r vs = .ok (rs, ds, bs, ls) →
-      rs.length = vs.length + 1 ∧ ls.length = vs.length ∧ ds.length = vs.length ∧
-      bs.length = vs.length ∧ rs[0]? = some r ∧
-      (∀ j < vs.length, TypedDefEq ext pg E eqs U safety Γ (rs.getD j (.sort .zero))
-        (.forallE (ds.getD j (.sort .zero)) (bs.getD j (.sort .zero)))
-        (.sort (ls.getD j .zero))) ∧
+/-- The literal walk: the types met are products at each value, each next type is the body
+instantiated by the value, and the guard holds at each step. -/
+theorem walk_sound {guard : Nat → Expr → Expr → Expr → Res Unit}
+    {G : Nat → Expr → Expr → Expr → Prop}
+    (hG : ∀ k v d b u, guard k v d b = .ok u → G k v d b) :
+    ∀ {k : Nat} {r : Expr} {vs rs ds bs : List Expr},
+      walk guard k r vs = .ok (rs, ds, bs) →
+      rs.length = vs.length + 1 ∧ ds.length = vs.length ∧ bs.length = vs.length ∧
+      rs[0]? = some r ∧
+      (∀ j < vs.length,
+        rs[j]? = some (.forallE (ds.getD j (.sort .zero)) (bs.getD j (.sort .zero)))) ∧
       (∀ j < vs.length,
         rs[j + 1]? = some ((bs.getD j (.sort .zero)).inst (vs.getD j (.sort .zero)))) ∧
-      (∀ j < vs.length, G (k + j) (ds.getD j (.sort .zero)) (bs.getD j (.sort .zero)))
-  | _, _, [], _, _, _, _, h => by
+      (∀ j < vs.length,
+        G (k + j) (vs.getD j (.sort .zero)) (ds.getD j (.sort .zero)) (bs.getD j (.sort .zero)))
+  | _, _, [], _, _, _, h => by
     simp only [walk, Res.ok.injEq, Prod.mk.injEq] at h
-    obtain ⟨rfl, rfl, rfl, rfl⟩ := h
-    refine ⟨rfl, rfl, rfl, rfl, rfl, ?_, ?_, ?_⟩ <;> intro j hj <;> simp at hj
-  | k, r, v :: vs, rs, ds, bs, ls, h => by
-    unfold walk at h
-    obtain ⟨⟨dom, body, lvl⟩, hpi, h⟩ := Res.bind_eq_ok h
-    obtain ⟨_, hg, h⟩ := Res.bind_eq_ok h
-    obtain ⟨⟨rs', ds', bs', ls'⟩, hw, h⟩ := Res.map_eq_ok h
-    simp only [Prod.mk.injEq] at h
-    obtain ⟨rfl, rfl, rfl, rfl⟩ := h
-    obtain ⟨h1, h2, h3, h4, h0, hs, hi, hgd⟩ := walk_sound hrec hG hw
-    refine ⟨by simp [h1], by simp [h2], by simp [h3], by simp [h4], rfl, ?_, ?_, ?_⟩
-    · intro j hj
-      cases j with
-      | zero => exact piJ_sound hrec hpi
-      | succ j => exact hs j (by simp at hj; omega)
-    · intro j hj
-      cases j with
-      | zero => exact h0
-      | succ j => exact hi j (by simp at hj; omega)
-    · intro j hj
-      cases j with
-      | zero => exact hG _ _ _ _ hg
-      | succ j =>
-        have := hgd j (by simp at hj; omega)
-        rwa [show k + 1 + j = k + (j + 1) by omega] at this
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    refine ⟨rfl, rfl, rfl, rfl, ?_, ?_, ?_⟩ <;> intro j hj <;> simp at hj
+  | k, r, v :: vs, rs, ds, bs, h => by
+    cases r with
+    | forallE dom body =>
+      unfold walk at h
+      obtain ⟨_, hg, h⟩ := Res.bind_eq_ok h
+      obtain ⟨⟨rs', ds', bs'⟩, hw, h⟩ := Res.map_eq_ok h
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl, rfl⟩ := h
+      obtain ⟨h1, h3, h4, h0, hs, hi, hgd⟩ := walk_sound hG hw
+      refine ⟨by simp [h1], by simp [h3], by simp [h4], rfl, ?_, ?_, ?_⟩
+      · intro j hj
+        cases j with
+        | zero => rfl
+        | succ j => exact hs j (by simp at hj; omega)
+      · intro j hj
+        cases j with
+        | zero => exact h0
+        | succ j => exact hi j (by simp at hj; omega)
+      · intro j hj
+        cases j with
+        | zero => exact hG _ _ _ _ _ hg
+        | succ j =>
+          have := hgd j (by simp at hj; omega)
+          rwa [show k + 1 + j = k + (j + 1) by omega] at this
+    | _ => simp [walk] at h
+
+/-- An entry read with a default inside the list is the entry. -/
+theorem getElem?_of_getD {α : Type} {l : List α} {k : Nat} {d x : α} (hk : k < l.length)
+    (h : l.getD k d = x) : l[k]? = some x := by
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk] at h
+  rw [List.getElem?_eq_getElem hk, ← h]
+  rfl
 
 theorem projGuard_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List LocalDecl}
     {nP : Nat} {sl : VLevel} : ∀ k d b u, projGuard pg U rec Γ nP sl k d b = .ok u →
@@ -1145,55 +1320,60 @@ theorem projAt_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List Loca
       · next tn' ls args hsp =>
         split at h
         · next hc =>
-          obtain ⟨S, hS, h⟩ := Res.bind_eq_ok h
-          obtain ⟨sl, hsl, h⟩ := Res.bind_eq_ok h
-          obtain ⟨⟨rs, ds, bs, lv⟩, hw, h⟩ := Res.bind_eq_ok h
-          obtain ⟨⟨fieldTy, fb, flv⟩, hpi, h⟩ := Res.bind_eq_ok h
-          obtain ⟨S', hS', h⟩ := Res.bind_eq_ok h
-          obtain ⟨fl, hfl, h⟩ := Res.bind_eq_ok h
-          obtain ⟨_, hallow, rfl⟩ := Res.map_eq_ok h
-          have hallow := Res.guard_eq_ok hallow
-          obtain ⟨htn, hi, hlen, hu1, hu2, hwf, hlwf⟩ := hc
-          obtain rfl := nameEqB_iff.mp htn
-          obtain ⟨indTy, nN, allNms, isRefl, uInd, uCtor, hl1, hl2⟩ := structRec?_sound hr
-          have hT'e : (Expr.const tn' ls).appN
-              (args.take r.nP ++ args.drop r.nP) = T' := by
-            rw [List.take_append_drop]; exact spine_eq hsp
-          have hsT : TypedDefEq ext pg E eqs U safety Γ
-              ((Expr.const tn' ls).appN (args.take r.nP ++ args.drop r.nP))
-              ((Expr.const tn' ls).appN (args.take r.nP ++ args.drop r.nP))
-              (.sort sl) := by
-            rw [hT'e]; exact toSort_sound hrec hsl _ _ (hrec _ _ hS)
-          have hs : TypedDefEq ext pg E eqs U safety Γ s₁ s₂
-              ((Expr.const tn' ls).appN (args.take r.nP ++ args.drop r.nP)) := by
-            rw [hT'e]; exact (hrec _ _ hT') _ _ hs₀
-          have hP : (args.take r.nP).length = r.nP := by
-            rw [List.length_take]; omega
-          have hI : (args.drop r.nP).length = r.nI := by
-            rw [List.length_drop]; omega
-          have hv : (args.take r.nP ++
-              (List.range i).map fun j => Expr.proj tn' j s₁).length =
-              r.nP + i := by
-            rw [List.length_append, List.length_map, List.length_range, hP]
-          obtain ⟨h1, h2, h3, h4, h0, hst, hin, hgd⟩ :=
-            walk_sound hrec (projGuard_sound hrec) hw
-          rw [hv] at h1 h2 h3 h4
-          have hk : ∀ k : Fin (r.nP + i), k.val <
-              (args.take r.nP ++
-                (List.range i).map fun j => Expr.proj tn' j s₁).length :=
-            fun k => by rw [hv]; exact k.isLt
-          exact .projDF (params := args.take r.nP) (indices := args.drop r.nP)
-            hext hl1 hl2 hi hP hI hu1 hu2 hwf hlwf hsT hs h1 h2 h3 h4 h0
-            (fun k => hst k.val (hk k)) (fun k => hin k.val (hk k))
-            (fun k hk' hnp hb => by
-              have := hgd k.val (hk k)
-              rw [Nat.zero_add] at this
-              exact this hk' hnp hb)
-            (piJ_sound hrec hpi) (toSort_sound hrec hfl _ _ (hrec _ _ hS'))
-            (by
-              rcases Bool.or_eq_true_iff.mp hallow with h | h
-              · exact .inl (neverPropB_sound h)
-              · exact .inr (of_decide_eq_true h))
+          obtain ⟨_, hty, h⟩ := Res.bind_eq_ok h
+          obtain ⟨⟨rs, ds, bs⟩, hw, h⟩ := Res.bind_eq_ok h
+          split at h
+          · next fieldTy fb hlast =>
+            obtain ⟨S', hS', h⟩ := Res.bind_eq_ok h
+            obtain ⟨fl, hfl, h⟩ := Res.bind_eq_ok h
+            obtain ⟨_, hallow, rfl⟩ := Res.map_eq_ok h
+            have hallow := Res.guard_eq_ok hallow
+            obtain ⟨htn, hi, hlen, hu1, hu2, hwf, hlwf⟩ := hc
+            obtain rfl := nameEqB_iff.mp htn
+            obtain ⟨nN, allNms, isRefl, uInd, uCtor, hl1, hl2, hΓT, hΔC⟩ := structRec?_sound hr
+            have hT'e : (Expr.const tn' ls).appN
+                (args.take r.nP ++ args.drop r.nP) = T' := by
+              rw [List.take_append_drop]; exact spine_eq hsp
+            have hsT : TypedDefEq ext pg E eqs U safety Γ
+                ((Expr.const tn' ls).appN (args.take r.nP ++ args.drop r.nP))
+                ((Expr.const tn' ls).appN (args.take r.nP ++ args.drop r.nP))
+                (.sort (r.lT.inst ls)) := by
+              rw [hT'e]; exact typedAt_sound hrec hty
+            have hs : TypedDefEq ext pg E eqs U safety Γ s₁ s₂
+                ((Expr.const tn' ls).appN (args.take r.nP ++ args.drop r.nP)) := by
+              rw [hT'e]; exact (hrec _ _ hT') _ _ hs₀
+            have hP : (args.take r.nP).length = r.nP := by
+              rw [List.length_take]; omega
+            have hI : (args.drop r.nP).length = r.nI := by
+              rw [List.length_drop]; omega
+            have hv : (args.take r.nP ++
+                (List.range i).map fun j => Expr.proj tn' j s₁).length =
+                r.nP + i := by
+              rw [List.length_append, List.length_map, List.length_range, hP]
+            obtain ⟨h1, h3, h4, h0, hst, hin, hgd⟩ :=
+              walk_sound (G := fun k _ d b => r.nP ≤ k →
+                  ¬ projStructNeverProp pg (r.lT.inst ls) → b.hasLooseBVar 0 = true →
+                  TypedDefEq ext pg E eqs U safety Γ d d (.sort .zero))
+                (fun k _ d b u hg => projGuard_sound hrec k d b u hg) hw
+            rw [hv] at h1 h3 h4
+            have hk : ∀ k : Fin (r.nP + i), k.val <
+                (args.take r.nP ++
+                  (List.range i).map fun j => Expr.proj tn' j s₁).length :=
+              fun k => by rw [hv]; exact k.isLt
+            exact .projDF (params := args.take r.nP) (indices := args.drop r.nP)
+              hext hl1 hl2 hΓT hΔC hi hP hI hu1 hu2 hwf hlwf hsT hs h1 h3 h4 h0
+              (fun k => hst k.val (hk k)) (fun k => hin k.val (hk k))
+              (fun k hk' hnp hb => by
+                have := hgd k.val (hk k)
+                rw [Nat.zero_add] at this
+                exact this hk' hnp hb)
+              (getElem?_of_getD (by rw [h1]; omega) hlast)
+              (toSort_sound hrec hfl _ _ (hrec _ _ hS'))
+              (by
+                rcases Bool.or_eq_true_iff.mp hallow with h | h
+                · exact .inl (neverPropB_sound h)
+                · exact .inr (of_decide_eq_true h))
+          · cases h
         · cases h
       · cases h
     · cases h
@@ -1214,60 +1394,30 @@ theorem projBetaJ_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List L
   · next r c ls args hr hsp =>
     split at h
     · next hc =>
-      obtain ⟨hext, hcn, hi, hlen⟩ := hc
+      obtain ⟨hext, hcn, hi, hlen, hls⟩ := hc
       split at h
       · next val hval =>
         obtain ⟨T₀, hT₀, h⟩ := Res.bind_eq_ok h
         obtain ⟨T', hT', h⟩ := Res.bind_eq_ok h
-        obtain ⟨_, hconv, he⟩ := Res.map_eq_ok h
+        obtain ⟨_, hconv, h⟩ := Res.bind_eq_ok h
+        obtain ⟨⟨aTys, aDoms, aBodies⟩, hw, he⟩ := Res.map_eq_ok h
         cases he
         obtain rfl := nameEqB_iff.mp hcn
-        obtain ⟨indTy, nN, allNms, isRefl, uInd, uCtor, hl1, hl2⟩ := structRec?_sound hr
+        obtain ⟨nN, allNms, isRefl, uInd, uCtor, hl1, hl2, hΓT, hΔC⟩ := structRec?_sound hr
         have hs := spine_eq hsp
         subst hs
-        exact .projBeta hext hl1 hl2 hi hlen hval (projJ_sound hrec hT₀)
-          (conv_sound hrec hconv _ _ (hrec _ _ hT'))
+        obtain ⟨h1, h3, h4, h0, hst, hin, hty⟩ :=
+          walk_sound (G := fun _ v d _ => TypedDefEq ext pg E eqs U safety Γ v v d)
+            (fun _ _ _ _ _ hg => typedAt_sound hrec hg) hw
+        rw [hlen] at h1 h3 h4
+        have hk : ∀ k : Fin (r.nP + r.nF), k.val < args.length :=
+          fun k => by rw [hlen]; exact k.isLt
+        exact .projBeta hext hl1 hl2 hΓT hΔC hls hi hlen hval h1 h3 h4 h0
+          (fun k => hst k.val (hk k)) (fun k => hin k.val (hk k)) (fun k => hty k.val (hk k))
+          (projJ_sound hrec hT₀) (conv_sound hrec hconv _ _ (hrec _ _ hT'))
       · cases h
     · cases h
   · cases h
-
-theorem etaStructL_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List LocalDecl}
-    {e c T : Expr} (h : etaStructL ext E rec Γ e c = .ok T) :
-    TypedDefEq ext pg E eqs U safety Γ e c T := by
-  unfold etaStructL at h
-  split at h
-  · next cn ls args hsp =>
-    split at h
-    · next _ _ _ tn _ _ _ _ hcl =>
-      split at h
-      · next r hr =>
-        split at h
-        · next hc =>
-          obtain ⟨hext, hcn, hnI, hrc, hle⟩ := hc
-          obtain ⟨T₁, h₁, h⟩ := Res.bind_eq_ok h
-          obtain ⟨T₂, h₂, h⟩ := Res.bind_eq_ok h
-          obtain ⟨T₃, h₃, h⟩ := Res.bind_eq_ok h
-          obtain ⟨_, c₁, h⟩ := Res.bind_eq_ok h
-          obtain ⟨_, c₂, h⟩ := Res.bind_eq_ok h
-          obtain ⟨_, c₃, rfl⟩ := Res.map_eq_ok h
-          obtain ⟨indTy, nN, allNms, isRefl, uInd, uCtor, hl1, hl2⟩ := structRec?_sound hr
-          rw [hnI, hrc] at hl1
-          have hP : (args.take r.nP).length = r.nP := by rw [List.length_take]; omega
-          have he := TypedDefEq.structEta (params := args.take r.nP) hext hl1 hl2 hP
-            (conv_sound hrec c₁ _ _ (hrec _ _ h₁)) (conv_sound hrec c₂ _ _ (hrec _ _ h₂))
-          exact .trans he (conv_sound hrec c₃ _ _ (hrec _ _ h₃))
-        · cases h
-      · cases h
-    · cases h
-  · cases h
-
-theorem etaStructJ_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List LocalDecl}
-    {e₁ e₂ T : Expr} (h : etaStructJ ext E rec Γ e₁ e₂ = .ok T) :
-    TypedDefEq ext pg E eqs U safety Γ e₁ e₂ T := by
-  unfold etaStructJ at h
-  rcases Res.orElse_eq_ok h with h | h
-  · exact etaStructL_sound hrec h
-  · exact .symm (etaStructL_sound hrec h)
 
 theorem cong_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List LocalDecl}
     {e₁ e₂ A : Expr} (h : cong ext pg E U safety rec Γ e₁ e₂ = .ok A) :
@@ -1336,6 +1486,45 @@ theorem cong_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List LocalD
       exact projJ_sound hrec h
     · cases h
   · cases h
+
+theorem etaStructL_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List LocalDecl}
+    {e c T : Expr} (h : etaStructL ext pg E U safety rec Γ e c = .ok T) :
+    TypedDefEq ext pg E eqs U safety Γ e c T := by
+  unfold etaStructL at h
+  split at h
+  · next cn ls args hsp =>
+    split at h
+    · next _ _ _ tn _ _ _ _ hcl =>
+      split at h
+      · next r hr =>
+        split at h
+        · next hc =>
+          obtain ⟨hext, hcn, hnI, hrc, hle, hls, _⟩ := hc
+          obtain ⟨T₁, h₁, h⟩ := Res.bind_eq_ok h
+          obtain ⟨T₂, h₂, h⟩ := Res.bind_eq_ok h
+          obtain ⟨T₃, h₃, h⟩ := Res.bind_eq_ok h
+          obtain ⟨_, c₁, h⟩ := Res.bind_eq_ok h
+          obtain ⟨_, c₂, h⟩ := Res.bind_eq_ok h
+          obtain ⟨_, c₃, rfl⟩ := Res.map_eq_ok h
+          obtain ⟨nN, allNms, isRefl, uInd, uCtor, hl1, hl2, hΓT, hΔC⟩ := structRec?_sound hr
+          rw [hnI, hrc] at hl1
+          rw [hnI, Nat.add_zero] at hΓT
+          have hP : (args.take r.nP).length = r.nP := by rw [List.length_take]; omega
+          have he := TypedDefEq.structEta (params := args.take r.nP) hext hl1 hl2 hΓT hΔC hls hP
+            (conv_sound hrec c₁ _ _ (hrec _ _ h₁)) (conv_sound hrec c₂ _ _ (hrec _ _ h₂))
+          exact .trans he (conv_sound hrec c₃ _ _ (cong_sound hrec h₃))
+        · cases h
+      · cases h
+    · cases h
+  · cases h
+
+theorem etaStructJ_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List LocalDecl}
+    {e₁ e₂ T : Expr} (h : etaStructJ ext pg E U safety rec Γ e₁ e₂ = .ok T) :
+    TypedDefEq ext pg E eqs U safety Γ e₁ e₂ T := by
+  unfold etaStructJ at h
+  rcases Res.orElse_eq_ok h with h | h
+  · exact etaStructL_sound hrec h
+  · exact .symm (etaStructL_sound hrec h)
 
 theorem spineCong_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List LocalDecl} :
     ∀ {f f' T : Expr} {args : List Expr} {R : Expr},
@@ -1619,15 +1808,22 @@ theorem etaJ_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List LocalD
   · exact .symm (etaL_sound hrec h)
   · cases h
 
-theorem irrelJ_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List LocalDecl}
-    {h₁ h₂ T : Expr} (h : irrelJ U rec Γ h₁ h₂ = .ok T) :
+theorem irrelOrElse_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List LocalDecl}
+    {h₁ h₂ T : Expr} {fallback : Unit → Res Expr}
+    (hfb : ∀ {A : Expr}, fallback () = .ok A → TypedDefEq ext pg E eqs U safety Γ h₁ h₂ A)
+    (h : irrelOrElse U rec Γ h₁ h₂ fallback = .ok T) :
     TypedDefEq ext pg E eqs U safety Γ h₁ h₂ T := by
-  unfold irrelJ at h
-  obtain ⟨p, hp, h⟩ := Res.bind_eq_ok h
-  obtain ⟨_, hprop, h⟩ := Res.bind_eq_ok h
-  obtain ⟨p', hp', h⟩ := Res.bind_eq_ok h
-  obtain ⟨_, hc, rfl⟩ := Res.map_eq_ok h
-  exact .proofIrrel (isProp_sound hrec hprop) (hrec _ _ hp) (conv_sound hrec hc _ _ (hrec _ _ hp'))
+  unfold irrelOrElse at h
+  split at h
+  · rcases Res.bindElse_eq_ok h with ⟨p, hp, h⟩ | ⟨-, h⟩
+    · rcases Res.bindElse_eq_ok h with ⟨_, hprop, h⟩ | ⟨-, h⟩
+      · obtain ⟨p', hp', h⟩ := Res.bind_eq_ok h
+        obtain ⟨_, hc, rfl⟩ := Res.map_eq_ok h
+        exact .proofIrrel (isProp_sound hrec hprop) (hrec _ _ hp)
+          (conv_sound hrec hc _ _ (hrec _ _ hp'))
+      · exact hfb h
+    · exact hfb h
+  · exact hfb h
 
 theorem unfoldJ_sound (hrec : ResSound ext pg E eqs U safety rec)
     (htail : ResSound ext pg E eqs U safety tail) (hL : ∀ df ∈ eqL, eqs df)
@@ -1641,31 +1837,54 @@ theorem unfoldJ_sound (hrec : ResSound ext pg E eqs U safety rec)
   · exact transR_sound hrec htail (stepJ_sound hrec hL hA hs) h
   · cases h
 
-theorem synthStep_sound (hrec : ResSound ext pg E eqs U safety rec)
-    (htail : ResSound ext pg E eqs U safety tail) (hL : ∀ df ∈ eqL, eqs df)
+theorem synthStepAt_sound {ir : Bool} {tail : Bool → Task → Res Expr}
+    (hrec : ResSound ext pg E eqs U safety rec)
+    (htail : ∀ b, ResSound ext pg E eqs U safety (tail b)) (hL : ∀ df ∈ eqL, eqs df)
     (hA : ∀ op ∈ arithL, op.Family ext pg E eqs U safety) {Γ : List LocalDecl} {e₁ e₂ A : Expr}
-    (h : synthStep ext pg E eqL arithL U safety rec tail Γ e₁ e₂ = .ok A) :
+    (h : synthStepAt ir ext pg E eqL arithL U safety rec tail Γ e₁ e₂ = .ok A) :
     TypedDefEq ext pg E eqs U safety Γ e₁ e₂ A := by
-  unfold synthStep at h
+  unfold synthStepAt at h
   split at h
   · next heq => obtain rfl := Expr.eqB_iff.mp heq; exact cong_sound hrec h
+  split at h
+  · cases h
   rcases Res.bindElse_eq_ok h with ⟨⟨w, T⟩, hs, h⟩ | ⟨-, h⟩
-  · exact transL_sound hrec htail (stepJ_sound hrec hL hA hs) h
+  · exact transL_sound hrec (htail ir) (stepJ_sound hrec hL hA hs) h
   rcases Res.bindElse_eq_ok h with ⟨⟨w, T⟩, hs, h⟩ | ⟨-, h⟩
-  · exact transR_sound hrec htail (stepJ_sound hrec hL hA hs) h
-  rcases Res.orElse_eq_ok h with h | h
-  · split at h
-    · rcases Res.orElse_eq_ok h with h | h
-      · exact unfoldJ_sound hrec htail hL hA h
-      · exact cong_sound hrec h
-    · rcases Res.orElse_eq_ok h with h | h
-      · exact cong_sound hrec h
-      · exact unfoldJ_sound hrec htail hL hA h
-  rcases Res.orElse_eq_ok h with h | h
-  · exact etaJ_sound hrec h
-  rcases Res.orElse_eq_ok h with h | h
-  · exact etaStructJ_sound hrec h
-  · exact irrelJ_sound hrec h
+  · exact transR_sound hrec (htail ir) (stepJ_sound hrec hL hA hs) h
+  have hbody : ∀ {B : Expr},
+      ((if headsDiffer e₁ e₂ then
+          (unfoldJ ext pg E eqL arithL U safety rec (tail false) Γ e₁ e₂).orElse fun _ =>
+            cong ext pg E U safety rec Γ e₁ e₂
+        else
+          (cong ext pg E U safety rec Γ e₁ e₂).orElse fun _ =>
+            unfoldJ ext pg E eqL arithL U safety rec (tail false) Γ e₁ e₂).orElse fun _ =>
+      (etaJ rec Γ e₁ e₂).orElse fun _ => etaStructJ ext pg E U safety rec Γ e₁ e₂) = .ok B →
+      TypedDefEq ext pg E eqs U safety Γ e₁ e₂ B := by
+    intro B hb
+    rcases Res.orElse_eq_ok hb with hb | hb
+    · split at hb
+      · rcases Res.orElse_eq_ok hb with hb | hb
+        · exact unfoldJ_sound hrec (htail false) hL hA hb
+        · exact cong_sound hrec hb
+      · rcases Res.orElse_eq_ok hb with hb | hb
+        · exact cong_sound hrec hb
+        · exact unfoldJ_sound hrec (htail false) hL hA hb
+    rcases Res.orElse_eq_ok hb with hb | hb
+    · exact etaJ_sound hrec hb
+    · exact etaStructJ_sound hrec hb
+  cases ir
+  · exact hbody h
+  · simp only [↓reduceIte] at h
+    exact irrelOrElse_sound hrec hbody h
+
+theorem synthStep_sound {tail : Bool → Task → Res Expr}
+    (hrec : ResSound ext pg E eqs U safety rec)
+    (htail : ∀ b, ResSound ext pg E eqs U safety (tail b)) (hL : ∀ df ∈ eqL, eqs df)
+    (hA : ∀ op ∈ arithL, op.Family ext pg E eqs U safety) {Γ : List LocalDecl} {e₁ e₂ A : Expr}
+    (h : synthStep ext pg E eqL arithL U safety rec tail Γ e₁ e₂ = .ok A) :
+    TypedDefEq ext pg E eqs U safety Γ e₁ e₂ A :=
+  synthStepAt_sound hrec htail hL hA h
 
 theorem whnfStep_sound (hrec : ResSound ext pg E eqs U safety rec)
     (htail : ResSound ext pg E eqs U safety tail) (hL : ∀ df ∈ eqL, eqs df)
@@ -1683,21 +1902,36 @@ theorem whnfStep_sound (hrec : ResSound ext pg E eqs U safety rec)
     · cases h; exact Lift.refl _
 
 /-- **The step is sound** whenever the results it reads are. -/
-theorem step_sound (hL : ∀ df ∈ eqL, eqs df) (hA : ∀ op ∈ arithL, op.Family ext pg E eqs U safety)
-    (hrec : ResSound ext pg E eqs U safety rec) (htail : ResSound ext pg E eqs U safety tail) :
-    ResSound ext pg E eqs U safety (step ext pg E eqL arithL U safety rec tail) := by
+theorem stepAt_sound {ir : Bool} {tail : Bool → Task → Res Expr}
+    (hL : ∀ df ∈ eqL, eqs df) (hA : ∀ op ∈ arithL, op.Family ext pg E eqs U safety)
+    (hrec : ResSound ext pg E eqs U safety rec)
+    (htail : ∀ b, ResSound ext pg E eqs U safety (tail b)) :
+    ResSound ext pg E eqs U safety (stepAt ir ext pg E eqL arithL U safety rec tail) := by
   intro t r h
   cases t with
-  | synth Γ e₁ e₂ => exact synthStep_sound hrec htail hL hA h
-  | whnfTy Γ T => exact whnfStep_sound hrec htail hL hA h
+  | synth Γ e₁ e₂ => exact synthStepAt_sound hrec htail hL hA h
+  | whnfTy Γ T => exact whnfStep_sound hrec (htail true) hL hA h
+
+theorem step_sound {tail : Bool → Task → Res Expr}
+    (hL : ∀ df ∈ eqL, eqs df) (hA : ∀ op ∈ arithL, op.Family ext pg E eqs U safety)
+    (hrec : ResSound ext pg E eqs U safety rec)
+    (htail : ∀ b, ResSound ext pg E eqs U safety (tail b)) :
+    ResSound ext pg E eqs U safety (step ext pg E eqL arithL U safety rec tail) :=
+  stepAt_sound hL hA hrec htail
 
 /-- A chain of steps is sound whenever the answers to the premises are. -/
+theorem runChainAt_sound (hL : ∀ df ∈ eqL, eqs df)
+    (hA : ∀ op ∈ arithL, op.Family ext pg E eqs U safety)
+    (hrec : ResSound ext pg E eqs U safety rec) :
+    ∀ chain ir, ResSound ext pg E eqs U safety (runChainAt ext pg E eqL arithL U safety rec chain ir)
+  | 0, _ => stepAt_sound hL hA hrec fun _ _ _ h => by cases h
+  | chain + 1, _ => stepAt_sound hL hA hrec (runChainAt_sound hL hA hrec chain)
+
 theorem runChain_sound (hL : ∀ df ∈ eqL, eqs df)
     (hA : ∀ op ∈ arithL, op.Family ext pg E eqs U safety)
     (hrec : ResSound ext pg E eqs U safety rec) :
-    ∀ chain, ResSound ext pg E eqs U safety (runChain ext pg E eqL arithL U safety rec chain)
-  | 0 => step_sound hL hA hrec fun _ _ h => by cases h
-  | chain + 1 => step_sound hL hA hrec (runChain_sound hL hA hrec chain)
+    ∀ chain, ResSound ext pg E eqs U safety (runChain ext pg E eqL arithL U safety rec chain) :=
+  fun chain => runChainAt_sound hL hA hrec chain true
 
 /-- **The search is sound**: every result holds, at every fuel. -/
 theorem run_sound (hL : ∀ df ∈ eqL, eqs df) (hA : ∀ op ∈ arithL, op.Family ext pg E eqs U safety) :
@@ -1773,7 +2007,7 @@ local macro "res_mono" : tactic => `(tactic| repeat' first
   | with_reducible apply conv_le h | with_reducible apply argJ_le h
   | with_reducible apply typedAt_le h | with_reducible apply natLitOK_le h
   | with_reducible apply strLitOK_le h | with_reducible apply isProp_le h
-  | with_reducible apply piJ_le h | with_reducible apply projGuard_le h
+  | with_reducible apply projGuard_le h
   | with_reducible apply projAt_le h | with_reducible apply projJ_le h
   | with_reducible apply projBetaJ_le h | with_reducible apply etaStructL_le h
   | with_reducible apply cong_le h | with_reducible apply closeJ_le h
@@ -1830,20 +2064,17 @@ theorem isProp_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {p
     (isProp U rec₁ Γ p).Le (isProp U rec₂ Γ p) := by
   unfold isProp; res_mono
 
-theorem piJ_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {r : Expr} :
-    (piJ rec₁ Γ r).Le (piJ rec₂ Γ r) := by
-  unfold piJ; res_mono
-
-theorem walk_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl}
-    {guard₁ guard₂ : Nat → Expr → Expr → Res Unit}
-    (hg : ∀ k d b, (guard₁ k d b).Le (guard₂ k d b)) :
+theorem walk_le {guard₁ guard₂ : Nat → Expr → Expr → Expr → Res Unit}
+    (hg : ∀ k v d b, (guard₁ k v d b).Le (guard₂ k v d b)) :
     ∀ {k : Nat} {r : Expr} {vs : List Expr},
-      (walk rec₁ Γ guard₁ k r vs).Le (walk rec₂ Γ guard₂ k r vs)
+      (walk guard₁ k r vs).Le (walk guard₂ k r vs)
   | _, _, [] => .refl _
   | k, r, v :: vs => by
-    unfold walk
-    exact Res.bind_le (piJ_le h) fun p => Res.bind_le (hg _ _ _) fun _ =>
-      Res.map_le (walk_le h hg)
+    cases r with
+    | forallE A B =>
+      unfold walk
+      exact Res.bind_le (hg _ _ _ _) fun _ => Res.map_le (walk_le hg)
+    | _ => exact .refl _
 
 theorem projGuard_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {nP : Nat}
     {sl : VLevel} {k : Nat} {d b : Expr} :
@@ -1858,10 +2089,12 @@ theorem projAt_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {t
     · refine Res.bind_le (h _) fun T' => ?_
       split
       · split
-        · refine Res.bind_le (h _) fun S => Res.bind_le (toSort_le h) fun sl => ?_
-          refine Res.bind_le (walk_le h fun _ _ _ => projGuard_le h) fun w => ?_
-          refine Res.bind_le (piJ_le h) fun p => Res.bind_le (h _) fun S' => ?_
-          exact Res.bind_le (toSort_le h) fun _ => .refl _
+        · refine Res.bind_le (typedAt_le h) fun _ => ?_
+          refine Res.bind_le (walk_le fun _ _ _ _ => projGuard_le h) fun w => ?_
+          split
+          · refine Res.bind_le (h _) fun S' => ?_
+            exact Res.bind_le (toSort_le h) fun _ => .refl _
+          · exact .refl _
         · exact .refl _
       · exact .refl _
     · exact .refl _
@@ -1874,19 +2107,27 @@ theorem projJ_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {tn
 
 theorem projBetaJ_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {tn : Name} {i : Nat}
     {s : Expr} : (projBetaJ ext pg E U rec₁ Γ tn i s).Le (projBetaJ ext pg E U rec₂ Γ tn i s) := by
-  unfold projBetaJ; res_mono
-
-theorem etaStructL_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {e c : Expr} :
-    (etaStructL ext E rec₁ Γ e c).Le (etaStructL ext E rec₂ Γ e c) := by
-  unfold etaStructL; res_mono
-
-theorem etaStructJ_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {e₁ e₂ : Expr} :
-    (etaStructJ ext E rec₁ Γ e₁ e₂).Le (etaStructJ ext E rec₂ Γ e₁ e₂) := by
-  unfold etaStructJ; res_mono
+  unfold projBetaJ
+  split
+  · split
+    · split
+      · refine Res.bind_le (projJ_le h) fun _ => Res.bind_le (h _) fun _ => ?_
+        exact Res.bind_le (conv_le h) fun _ => Res.map_le (walk_le fun _ _ _ _ => typedAt_le h)
+      · exact .refl _
+    · exact .refl _
+  · exact .refl _
 
 theorem cong_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {e₁ e₂ : Expr} :
     (cong ext pg E U safety rec₁ Γ e₁ e₂).Le (cong ext pg E U safety rec₂ Γ e₁ e₂) := by
   unfold cong; res_mono
+
+theorem etaStructL_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {e c : Expr} :
+    (etaStructL ext pg E U safety rec₁ Γ e c).Le (etaStructL ext pg E U safety rec₂ Γ e c) := by
+  unfold etaStructL; res_mono
+
+theorem etaStructJ_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {e₁ e₂ : Expr} :
+    (etaStructJ ext pg E U safety rec₁ Γ e₁ e₂).Le (etaStructJ ext pg E U safety rec₂ Γ e₁ e₂) := by
+  unfold etaStructJ; res_mono
 
 theorem closeJ_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {x e T : Expr} :
     (closeJ ext pg E U safety rec₁ Γ x e T).Le (closeJ ext pg E U safety rec₂ Γ x e T) := by
@@ -1997,9 +2238,15 @@ theorem etaJ_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {e�
     (etaJ rec₁ Γ e₁ e₂).Le (etaJ rec₂ Γ e₁ e₂) := by
   unfold etaJ; res_mono
 
-theorem irrelJ_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {e₁ e₂ : Expr} :
-    (irrelJ U rec₁ Γ e₁ e₂).Le (irrelJ U rec₂ Γ e₁ e₂) := by
-  unfold irrelJ; res_mono
+theorem irrelOrElse_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) {Γ : List LocalDecl} {e₁ e₂ : Expr}
+    {fb₁ fb₂ : Unit → Res Expr} (hfb : (fb₁ ()).Le (fb₂ ())) :
+    (irrelOrElse U rec₁ Γ e₁ e₂ fb₁).Le (irrelOrElse U rec₂ Γ e₁ e₂ fb₂) := by
+  unfold irrelOrElse
+  split
+  · refine Res.bindElse_le (h _) (fun _ => ?_) hfb
+    refine Res.bindElse_le (isProp_le h) (fun _ => ?_) hfb
+    exact Res.bind_le (h _) fun _ => Res.map_le (conv_le h)
+  · exact hfb
 
 theorem unfoldJ_le (h : ∀ t, (rec₁ t).Le (rec₂ t))
     (ht : ∀ t, (tail₁ t).Le (tail₂ t)) {Γ : List LocalDecl}
@@ -2010,21 +2257,50 @@ theorem unfoldJ_le (h : ∀ t, (rec₁ t).Le (rec₂ t))
   exact Res.bindElse_le (stepJ_le h) (fun _ => transL_le h ht)
     (Res.bindElse_le (stepJ_le h) (fun _ => transR_le h ht) (.refl _))
 
-theorem synthStep_le (h : ∀ t, (rec₁ t).Le (rec₂ t))
-    (ht : ∀ t, (tail₁ t).Le (tail₂ t)) {Γ : List LocalDecl}
+theorem synthStepAt_le {ir : Bool} {tail₁ tail₂ : Bool → Task → Res Expr}
+    (h : ∀ t, (rec₁ t).Le (rec₂ t))
+    (ht : ∀ b t, (tail₁ b t).Le (tail₂ b t)) {Γ : List LocalDecl}
     {e₁ e₂ : Expr} :
-    (synthStep ext pg E eqL arithL U safety rec₁ tail₁ Γ e₁ e₂).Le
-      (synthStep ext pg E eqL arithL U safety rec₂ tail₂ Γ e₁ e₂) := by
-  unfold synthStep
+    (synthStepAt ir ext pg E eqL arithL U safety rec₁ tail₁ Γ e₁ e₂).Le
+      (synthStepAt ir ext pg E eqL arithL U safety rec₂ tail₂ Γ e₁ e₂) := by
+  unfold synthStepAt
   split
   · exact cong_le h
-  refine Res.bindElse_le (stepJ_le h) (fun _ => transL_le h ht) ?_
-  refine Res.bindElse_le (stepJ_le h) (fun _ => transR_le h ht) ?_
-  refine Res.orElse_le ?_ ?_
-  · split
-    · exact Res.orElse_le (unfoldJ_le h ht) (cong_le h)
-    · exact Res.orElse_le (cong_le h) (unfoldJ_le h ht)
-  exact Res.orElse_le (etaJ_le h) (Res.orElse_le (etaStructJ_le h) (irrelJ_le h))
+  split
+  · exact .refl _
+  refine Res.bindElse_le (stepJ_le h) (fun _ => transL_le h (ht ir)) ?_
+  refine Res.bindElse_le (stepJ_le h) (fun _ => transR_le h (ht ir)) ?_
+  have hbody :
+      ((if headsDiffer e₁ e₂ then
+          (unfoldJ ext pg E eqL arithL U safety rec₁ (tail₁ false) Γ e₁ e₂).orElse fun _ =>
+            cong ext pg E U safety rec₁ Γ e₁ e₂
+        else
+          (cong ext pg E U safety rec₁ Γ e₁ e₂).orElse fun _ =>
+            unfoldJ ext pg E eqL arithL U safety rec₁ (tail₁ false) Γ e₁ e₂).orElse fun _ =>
+      (etaJ rec₁ Γ e₁ e₂).orElse fun _ => etaStructJ ext pg E U safety rec₁ Γ e₁ e₂).Le
+      ((if headsDiffer e₁ e₂ then
+          (unfoldJ ext pg E eqL arithL U safety rec₂ (tail₂ false) Γ e₁ e₂).orElse fun _ =>
+            cong ext pg E U safety rec₂ Γ e₁ e₂
+        else
+          (cong ext pg E U safety rec₂ Γ e₁ e₂).orElse fun _ =>
+            unfoldJ ext pg E eqL arithL U safety rec₂ (tail₂ false) Γ e₁ e₂).orElse fun _ =>
+      (etaJ rec₂ Γ e₁ e₂).orElse fun _ => etaStructJ ext pg E U safety rec₂ Γ e₁ e₂) := by
+    refine Res.orElse_le ?_ (Res.orElse_le (etaJ_le h) (etaStructJ_le h))
+    split
+    · exact Res.orElse_le (unfoldJ_le h (ht false)) (cong_le h)
+    · exact Res.orElse_le (cong_le h) (unfoldJ_le h (ht false))
+  cases ir
+  · exact hbody
+  · simp only [↓reduceIte]
+    exact irrelOrElse_le h hbody
+
+theorem synthStep_le {tail₁ tail₂ : Bool → Task → Res Expr}
+    (h : ∀ t, (rec₁ t).Le (rec₂ t))
+    (ht : ∀ b t, (tail₁ b t).Le (tail₂ b t)) {Γ : List LocalDecl}
+    {e₁ e₂ : Expr} :
+    (synthStep ext pg E eqL arithL U safety rec₁ tail₁ Γ e₁ e₂).Le
+      (synthStep ext pg E eqL arithL U safety rec₂ tail₂ Γ e₁ e₂) :=
+  synthStepAt_le h ht
 
 theorem whnfStep_le (h : ∀ t, (rec₁ t).Le (rec₂ t))
     (ht : ∀ t, (tail₁ t).Le (tail₂ t)) {Γ : List LocalDecl}
@@ -2037,21 +2313,33 @@ theorem whnfStep_le (h : ∀ t, (rec₁ t).Le (rec₂ t))
   · exact .refl _
   · exact Res.bindElse_le (stepJ_le h) (fun _ => Res.bind_le (toSort_le h) fun _ => ht _) (.refl _)
 
-theorem step_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) (ht : ∀ t, (tail₁ t).Le (tail₂ t)) (t : Task) :
-    (step ext pg E eqL arithL U safety rec₁ tail₁ t).Le
-      (step ext pg E eqL arithL U safety rec₂ tail₂ t) := by
+theorem stepAt_le {ir : Bool} {tail₁ tail₂ : Bool → Task → Res Expr}
+    (h : ∀ t, (rec₁ t).Le (rec₂ t)) (ht : ∀ b t, (tail₁ b t).Le (tail₂ b t)) (t : Task) :
+    (stepAt ir ext pg E eqL arithL U safety rec₁ tail₁ t).Le
+      (stepAt ir ext pg E eqL arithL U safety rec₂ tail₂ t) := by
   cases t with
-  | synth Γ e₁ e₂ => exact synthStep_le h ht
-  | whnfTy Γ T => exact whnfStep_le h ht
+  | synth Γ e₁ e₂ => exact synthStepAt_le h ht
+  | whnfTy Γ T => exact whnfStep_le h (ht true)
+
+theorem step_le {tail₁ tail₂ : Bool → Task → Res Expr}
+    (h : ∀ t, (rec₁ t).Le (rec₂ t)) (ht : ∀ b t, (tail₁ b t).Le (tail₂ b t)) (t : Task) :
+    (step ext pg E eqL arithL U safety rec₁ tail₁ t).Le
+      (step ext pg E eqL arithL U safety rec₂ tail₂ t) :=
+  stepAt_le h ht t
 
 /-- A longer chain over answers that agree answers alike, unless the shorter one ends. -/
+theorem runChainAt_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) :
+    ∀ {c₁ c₂ : Nat}, c₁ ≤ c₂ → ∀ ir t, (runChainAt ext pg E eqL arithL U safety rec₁ c₁ ir t).Le
+      (runChainAt ext pg E eqL arithL U safety rec₂ c₂ ir t)
+  | 0, 0, _, _, t => stepAt_le h (fun _ _ => .refl _) t
+  | 0, _ + 1, _, _, t => stepAt_le h (fun _ _ => Res.out_le _) t
+  | _ + 1, _ + 1, hc, _, t => stepAt_le h (runChainAt_le h (Nat.le_of_succ_le_succ hc)) t
+  | _ + 1, 0, hc, _, _ => absurd hc (Nat.not_succ_le_zero _)
+
 theorem runChain_le (h : ∀ t, (rec₁ t).Le (rec₂ t)) :
     ∀ {c₁ c₂ : Nat}, c₁ ≤ c₂ → ∀ t, (runChain ext pg E eqL arithL U safety rec₁ c₁ t).Le
-      (runChain ext pg E eqL arithL U safety rec₂ c₂ t)
-  | 0, 0, _, t => step_le h (fun _ => .refl _) t
-  | 0, _ + 1, _, t => step_le h (fun _ => Res.out_le _) t
-  | _ + 1, _ + 1, hc, t => step_le h (runChain_le h (Nat.le_of_succ_le_succ hc)) t
-  | _ + 1, 0, hc, _ => absurd hc (Nat.not_succ_le_zero _)
+      (runChain ext pg E eqL arithL U safety rec₂ c₂ t) :=
+  fun hc t => runChainAt_le h hc true t
 
 theorem chainBudget_le_succ (fuel : Nat) : chainBudget fuel ≤ chainBudget (fuel + 1) :=
   Nat.mul_le_mul (Nat.le_succ fuel) (Nat.le_succ fuel)
@@ -2103,6 +2391,93 @@ theorem synth_eq_none_of_no {fuel fuel' : Nat} {Γ : List LocalDecl} {e₁ e₂ 
     synth ext pg E eqL arithL U safety fuel' Γ e₁ e₂ = none := by
   show (run ext pg E eqL arithL U safety fuel' (.synth Γ e₁ e₂)).toOption = none
   rw [run_no_mono hle h]; rfl
+
+/-- A diagonal comparison at positive fuel goes directly to congruence. -/
+theorem run_diag_eq {fuel : Nat} {Γ : List LocalDecl} {e : Expr} :
+    run ext pg E eqL arithL U safety (fuel + 1) (.synth Γ e e) =
+      cong ext pg E U safety (run ext pg E eqL arithL U safety fuel) Γ e e := by
+  show synthStepAt true ext pg E eqL arithL U safety _ _ Γ e e = _
+  rw [synthStepAt, ite_eq_left (Expr.eqB_iff.mpr rfl)]
+
+/-- Any expression excluded by `mayBeProof` never synthesizes a type in `Prop`, unconditionally
+for every environment, context, and pair of fuels. -/
+theorem mayBeProof_false_isProp_ne_ok {Γ : List LocalDecl} {e p : Expr} {f₁ f₂ : Nat}
+    (hm : mayBeProof e = false)
+    (hs : run ext pg E eqL arithL U safety f₁ (.synth Γ e e) = .ok p) :
+    isProp U (run ext pg E eqL arithL U safety f₂) Γ p ≠ .ok () := by
+  intro hp
+  have hsort : ∀ {l : VLevel},
+      isProp U (run ext pg E eqL arithL U safety f₂) Γ (.sort l) ≠ .ok () := by
+    intro l h
+    unfold isProp at h
+    obtain ⟨S, hS, h⟩ := Res.bind_eq_ok h
+    obtain ⟨v, hv, h⟩ := Res.bind_eq_ok h
+    have hz := of_decide_eq_true (Res.guard_eq_ok h)
+    cases f₂ with
+    | zero => simp [run] at hS
+    | succ m =>
+      rw [run_diag_eq] at hS
+      simp only [cong] at hS
+      split at hS
+      · cases hS
+        simp only [toSort, Res.ok.injEq] at hv
+        subst hv
+        have hev := VLevel.equiv_def.mp hz.2 []
+        simp [VLevel.eval] at hev
+      · cases hS
+  cases f₁ with
+  | zero => simp [run] at hs
+  | succ n =>
+    rw [run_diag_eq] at hs
+    cases e with
+    | sort l =>
+      simp only [cong] at hs
+      split at hs
+      · cases hs; exact hsort hp
+      · cases hs
+    | forallE A B =>
+      simp only [cong] at hs
+      obtain ⟨_, _, hs⟩ := Res.bind_eq_ok hs
+      obtain ⟨u, _, hs⟩ := Res.bind_eq_ok hs
+      obtain ⟨_, _, hs⟩ := Res.bind_eq_ok hs
+      obtain ⟨v, _, rfl⟩ := Res.map_eq_ok hs
+      exact hsort hp
+    | lit l =>
+      cases l with
+      | natVal k =>
+        simp only [cong, ↓reduceIte] at hs
+        obtain ⟨_, hnat, rfl⟩ := Res.map_eq_ok hs
+        unfold natLitOK at hnat
+        split at hnat
+        · next ci hci =>
+          split at hnat
+          · next hc =>
+            have hciEq := ConstInfo.isNatInductB_iff.mp ((Bool.and_eq_true _ _).mp hc).2
+            unfold isProp at hp
+            obtain ⟨S, hS, hp⟩ := Res.bind_eq_ok hp
+            obtain ⟨v, hv, hp⟩ := Res.bind_eq_ok hp
+            have hz := of_decide_eq_true (Res.guard_eq_ok hp)
+            cases f₂ with
+            | zero => simp [run] at hS
+            | succ m =>
+              rw [run_diag_eq] at hS
+              simp only [cong, nameEqB_iff.mpr rfl, ↓reduceIte] at hS
+              have hcj := Res.ofOption_eq_ok hS
+              simp only [constJ, hci] at hcj
+              split at hcj
+              · cases hcj
+                rw [hciEq] at hv
+                simp only [natInductInfo, ConstInfo.type, Expr.instL, VLevel.inst, toSort,
+                  Res.ok.injEq] at hv
+                subst hv
+                have hev := VLevel.equiv_def.mp hz.2 []
+                simp [VLevel.eval] at hev
+              · cases hcj
+          · cases hnat
+        · cases hnat
+      | strVal _ => simp [mayBeProof] at hm
+    | bvar _ | const _ _ | app _ _ | lam _ _ | letE _ _ _ | proj _ _ _ =>
+      simp [mayBeProof] at hm
 
 end Fuel
 

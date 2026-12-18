@@ -5,9 +5,10 @@ public import Mettapedia.Machines.TIsa.WordExecution
 /-!
 # Framing t-ISA execution by its writes
 
-A policy bounds register writes and stores through capabilities. The
-invariant only needs to be closed under those writes and fuel accounting.
-The same rule applies to branches, bounded loops and early returns.
+A policy bounds register writes and stores through capabilities, stores of
+every width. The invariant only needs to be closed under those writes and
+fuel accounting. The same rule applies to branches, bounded loops and early
+returns.
 -/
 
 
@@ -25,7 +26,7 @@ structure Policy where
 
 def Policy.instruction (policy : Policy) (code : Instr) : Bool :=
   match code with
-  | .store .word64 region pointer displacement _ => policy.store region pointer displacement
+  | .store _ region pointer displacement _ => policy.store region pointer displacement
   | other => other.destination?.all policy.register
 
 def Policy.accepts (policy : Policy) : Stmt → Bool
@@ -37,11 +38,10 @@ def Policy.accepts (policy : Policy) : Stmt → Bool
 structure Closed (policy : Policy) (holds : State → Prop) : Prop where
   write : ∀ state register value, holds state → policy.register register = true →
     holds (state.write register value)
-  store : ∀ state region pointer displacement location value, holds state →
+  store : ∀ state region pointer displacement location (bytes : List (BitVec 8)), holds state →
     policy.store region pointer displacement = true →
-    Memory.access? (state.regions region).base (state.regions region).length
-      (state.registers pointer) displacement.toInt 8 = some location →
-    holds (state.store location value)
+    (state.regions region).access? (state.registers pointer) displacement bytes.length = some location →
+    holds (state.storeBytes location bytes)
   charge : ∀ state spent, holds state → holds {state with spent}
 
 variable {policy : Policy} {holds : State → Prop}
@@ -78,17 +78,21 @@ private theorem Closed.step (closed : Closed policy holds) {state after : State}
         exact closed.write _ _ _ ready allowed
       · cases ran
   case load ty width region dst base displacement =>
-    cases width <;> simp only [instruction] at ran
-    · cases ran
+    simp only [instruction] at ran
+    split at ran
     · cases ran
     · split at ran
-      · cases ran
       · split at ran
-        · split at ran
-          · cases ran
-            exact closed.write _ _ _ ready allowed
-          · cases ran
         · cases ran
+          exact closed.write _ _ _ ready allowed
+        · cases ran
+      · cases ran
+  case checked operation dst left right =>
+    simp only [instruction] at ran
+    split at ran
+    · cases ran
+    · cases ran
+      exact closed.write _ _ _ ready allowed
   case loadFrame ty dst slot =>
     simp only [instruction] at ran
     split at ran
@@ -96,20 +100,14 @@ private theorem Closed.step (closed : Closed policy holds) {state after : State}
       exact closed.write _ _ _ ready allowed
     · cases ran
   case store width region base displacement source =>
-    cases width <;> simp only [instruction] at ran
-    · cases ran
+    simp only [instruction] at ran
+    split at ran
     · cases ran
     · split at ran
+      · rename_i location located
+        cases ran
+        exact closed.store _ _ _ _ _ _ ready allowed (by rwa [unpackBytes_length])
       · cases ran
-      · split at ran
-        · rename_i location located
-          cases ran
-          obtain ⟨target, bounded, found⟩ := Option.bind_eq_some_iff.mp located
-          split at found
-          · cases found
-            exact closed.store _ _ _ _ _ _ ready allowed bounded
-          · cases found
-        · cases ran
 
 private theorem continue_preserves {guard : Option Reg} {state : State} {next : State → Flow}
     (ready : holds state) (continues : holds (next state).after) :

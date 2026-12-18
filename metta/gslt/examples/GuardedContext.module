@@ -1,0 +1,30 @@
+Module GuardedContext {
+  Theory Scope() {
+    Types { Truth; }
+    Terms {
+      Yes . |- "yes" : Truth;
+      Filter[A]. x:A, xs:HashBag(A) |- "filter" x xs : Truth;
+      Batch[A]. xs:HashBag(HashBag(A)) |- "batch" xs : Truth;
+      Test[A]. xs:HashBag(A) |- "test" xs : Truth;
+      Hold[A,B]. f:A -> B |- "hold" f : Truth;
+      Under[A]. ^x.body:[A -> Truth] |- "under" body : Truth;
+      Fence . ^x.p:[Truth -> Truth] |- "fence" p : Truth;
+    }
+    Equations {
+      Inward . m:Truth |- (Fence ^z.m) = (Fence ^u.(Fence ^v.m));
+      Outward . m:Truth |- (Fence ^u.(Fence ^v.m)) = (Fence ^z.m);
+    }
+    Rewrites {
+      Apart[A]. x:A, xs:HashBag(A) | forAll(xs,y,x # y) |- (Filter x {...xs}) ~> Yes;
+      Single[A]. xs:HashBag(A) |- (Test {...xs}) ~> Yes;
+      Bundle[A]. xss:HashBag(HashBag(A)) |
+        forAll(xss,xs,(Test {...xs}) ~> Yes) |- (Batch {...xss}) ~> Yes;
+      Whole[A,B]. f:A -> B |- (Hold f) ~> Yes;
+      Partial[A,B]. g:A -> A -> B |- (Under ^x.(Hold ?g[x])) ~> Yes;
+      Both[A,B]. f:A -> B, g:A -> A -> B | (Hold f) ~> Yes
+        |- (Under ^x.(Hold ?g[x])) ~> Yes;
+      Shift . m:Truth |- (Fence ^u.(Fence ^v.m)) ~> (Fence ^z.m);
+    }
+  }
+  theory Scope()
+}

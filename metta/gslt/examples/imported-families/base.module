@@ -1,0 +1,14 @@
+Module ProofLibrary {
+  Theory Base() {
+    Types { T; }
+    Terms { Seed . |- "seed" : T; }
+    Judgments { can(T); }
+    Inferences { Start . |- can("Seed"); }
+  }
+  Theory Unused() {
+    Types { U; }
+    Judgments { never(); }
+    Inferences { Escape . |- never(); }
+  }
+  theory Base()
+}

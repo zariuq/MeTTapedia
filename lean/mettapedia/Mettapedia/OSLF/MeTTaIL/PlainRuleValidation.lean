@@ -103,11 +103,11 @@ theorem validateRulePatterns_eq_nil_of_plainRulePatternsOk
     simp at membership
   · rintro ⟨name, type⟩ membership
     have clean := contextClean (name, type) membership
-    simp only [clean, Bool.false_eq_true, ite_false]
+    simp only [clean, Bool.false_and, Bool.false_eq_true, ite_false]
   · intro name membership
     have listed := List.mem_eraseDups.mp membership
     have inLeft := bound name listed
-    simp only [inLeft, Bool.true_or, ite_true]
+    simp only [inLeft, ite_true]
 
 /-- The declaration-gate row of a premise-free equation between binder-free
 sides, as a test the kernel evaluates. -/

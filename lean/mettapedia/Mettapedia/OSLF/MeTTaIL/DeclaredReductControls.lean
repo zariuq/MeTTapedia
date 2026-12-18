@@ -55,26 +55,43 @@ theorem declared_reduct_exchanges :
     ReferenceStep.ruleReduct? forward [("P", outValue)] = some exchangedSource := by
   decide +kernel
 
+/-- A premise-free singleton presentation with a unique schematic
+match computes exactly the reduct of that match. -/
+theorem unique_step {l : LanguageDef} {r : RewriteRule} {s t : Pattern}
+    {bs : Match.Bindings} (only : l.rewrites = [r]) (empty : r.premises = [])
+    (one : ReferenceStep.Inputs.schematic.matchLeft r s = [bs])
+    (result : ReferenceStep.ruleReduct? r bs .schematic = some t) (u : Pattern) :
+    ReferenceStep.Step Engine.RelationEnv.empty l s u ↔ u = t := by
+  constructor
+  · rintro ⟨w,ok⟩
+    cases ok with
+    | @rule _ _ i applied initial final witnesses found matched ps out =>
+      have mem : applied ∈ l.rewrites := List.mem_of_getElem? found
+      rw [only,List.mem_singleton] at mem
+      subst applied
+      rw [one,List.mem_singleton] at matched
+      subst initial
+      rw [empty] at ps
+      cases ps
+      exact Option.some.inj (out.symm.trans result)
+  · rintro rfl
+    refine ⟨.rule 0 bs [], .rule (rule := r) ?_ ?_ ?_ result⟩
+    · rw [only]; rfl
+    · rw [one]; exact List.mem_singleton_self _
+    · rw [empty]; exact .nil bs
+
 /-- **Positive control: the reference step exchanges the binders**, and has no other result. -/
 theorem reference_step_exchanges (target : Pattern) :
     ReferenceStep.Step Engine.RelationEnv.empty exchangeLanguage exchangeSource target ↔
       target = exchangedSource := by
-  rw [ReferenceStep.step_iff_mem_of_enough (fuel := 1) (by decide +kernel)]
-  have listed : (ReferenceStep.stepsAt Engine.RelationEnv.empty exchangeLanguage 1 exchangeSource).map (·.2) =
-      [exchangedSource] := by
-    decide +kernel
-  rw [listed, List.mem_singleton]
+  apply unique_step (r := forward) (bs := [("P",outValue)]) rfl rfl _ _ target <;> decide +kernel
 
 /-! ## Under the capture convention -/
 
 /-- **Negative control: without its declaration the rewrite is the identity**, its step returning the matched term. -/
 theorem capture_step_identity (target : Pattern) :
     ReferenceStep.Step Engine.RelationEnv.empty captureLanguage exchangeSource target ↔ target = exchangeSource := by
-  rw [ReferenceStep.step_iff_mem_of_enough (fuel := 1) (by decide +kernel)]
-  have listed : (ReferenceStep.stepsAt Engine.RelationEnv.empty captureLanguage 1 exchangeSource).map (·.2) =
-      [exchangeSource] := by
-    decide +kernel
-  rw [listed, List.mem_singleton]
+  apply unique_step (r := captureRule) (bs := [("P",outValue)]) rfl rfl _ _ target <;> decide +kernel
 
 theorem exchanged_ne_source : exchangedSource ≠ exchangeSource := by decide
 

@@ -6,9 +6,10 @@ public import Mettapedia.Machines.TIsa.CellEffects
 # Distinct exit outcomes at the resource boundary
 
 These are status words written into ordinary result cells. Compilation
-declines, semantic refusals, invalid inputs and exhausted runs retain their
-different codes. Returning only prepares a result; external publication uses
-the existing admission and commit protocol.
+declines, semantic refusals, invalid inputs, exhausted runs and signed
+overflow of a checked operation retain their different codes. Returning only
+prepares a result; external publication uses the existing admission and
+commit protocol.
 -/
 
 
@@ -19,7 +20,7 @@ set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa
 
 inductive ExitStatus where
-  | completed | refused | unsupported | invalidInput | exhausted
+  | completed | refused | unsupported | invalidInput | exhausted | overflow
   deriving DecidableEq, Repr
 
 def ExitStatus.word : ExitStatus → Word
@@ -28,14 +29,15 @@ def ExitStatus.word : ExitStatus → Word
   | .unsupported => 2
   | .invalidInput => 3
   | .exhausted => 4
+  | .overflow => 5
 
 theorem ExitStatus.word_injective : Function.Injective ExitStatus.word := by
   intro left right same
   cases left <;> cases right <;> simp_all [word]
 
 theorem ExitStatus.encoding :
-    ([.refused, .completed, .unsupported, .invalidInput, .exhausted] : List ExitStatus).map word =
-      [0, 1, 2, 3, 4] := by decide
+    ([.refused, .completed, .unsupported, .invalidInput, .exhausted, .overflow] :
+      List ExitStatus).map word = [0, 1, 2, 3, 4, 5] := by decide
 
 namespace Control
 
@@ -97,6 +99,7 @@ example : ret.recipe.guard [10, 7] [11, 0, 7] = false := by decide
 example : ret.recipe.guard [10, 7] [11, 1, 8] = false := by decide
 example : ({ ret with status := 0 }).check = false := by decide
 example : ExitStatus.unsupported.word ≠ ExitStatus.exhausted.word := by decide
+example : ExitStatus.overflow.word ≠ ExitStatus.exhausted.word := by decide
 
 end OutcomeControls
 

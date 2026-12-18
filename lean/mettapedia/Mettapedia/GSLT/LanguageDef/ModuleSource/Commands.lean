@@ -289,10 +289,10 @@ private def strategyTerm : TSyntax `moduleStrategy → MacroM Term
 private def declaredBareLabel : TSyntax `langDefTermDecl → Option String
   | `(langDefTermDecl| $label:str . $_:langDefTermParam,* |- $_:langDefSyntaxAtom* : $_:ident
       ![ $words:ident,* $[$_:str]? ] ;) =>
-      if words.getElems.any (·.getId.toString == "bare") then some label.getString else none
+      if words.getElems.any (·.getId.toString == "bare") then some (Pattern.literalHead label.getString) else none
   | `(langDefTermDecl| $label:ident . $_:langDefTermParam,* |- $_:langDefSyntaxAtom* : $_:ident
       ![ $words:ident,* $[$_:str]? ] ;) =>
-      if words.getElems.any (·.getId.toString == "bare") then some (label.getId.toString (escape := false)) else none
+      if words.getElems.any (·.getId.toString == "bare") then some (Pattern.literalHead (label.getId.toString (escape := false))) else none
   | _ => none
 
 /-- The rows of one fragment, through `languageDef!`. -/
@@ -352,7 +352,7 @@ private def sortRow : TSyntax `moduleSortRow → MacroM Term
       `(TypeDecl.mk $(str sort.getId.toString) $kind)
   | other => Macro.throwErrorAt other "unsupported type row"
 
-private def exportRow : TSyntax `moduleExport → MacroM Term
+def exportSyntax : TSyntax `moduleExport → MacroM Term
   | `(moduleExport| $sort:ident ;) => `(ModuleSource.mkExport $(str sort.getId.toString) none)
   | `(moduleExport| $sort:ident => $target:ident ;) =>
       `(ModuleSource.mkExport $(str sort.getId.toString) (some $(str target.getId.toString)))
@@ -456,7 +456,7 @@ private def presentationRow : TSyntax `moduleTermRow → MacroM Term
   | `(moduleTermRow| $r:langDefTermDecl) => do
     match r with
     | `(langDefTermDecl| $l:ident . $c:ident ::= $items:langDefRuleItem* ;) =>
-      `(PresentationRows.Row.production $(str (l.getId.toString (escape := false))) $(str (c.getId.toString (escape := false)))
+      `(PresentationRows.Row.production $(str (Pattern.literalHead (l.getId.toString (escape := false)))) $(str (c.getId.toString (escape := false)))
         $(← listTerm (← items.mapM partTerm)))
     | _ =>
       let built ← fragment #[r] #[] #[]
@@ -481,12 +481,12 @@ private def replacementRow : TSyntax `moduleReplacement → MacroM Term
   | `(moduleReplacement| $old:ident => $declaration:langDefTermDecl) => do
     let rule ← match declaration with
       | `(langDefTermDecl| $l:ident . $c:ident ::= $items:langDefRuleItem* ;) =>
-        `(PresentationRows.production $(str (l.getId.toString (escape := false))) $(str (c.getId.toString (escape := false)))
+        `(PresentationRows.production $(str (Pattern.literalHead (l.getId.toString (escape := false)))) $(str (c.getId.toString (escape := false)))
           $(← listTerm (← items.mapM partTerm)))
       | _ => do
         let built ← fragment #[declaration] #[] #[]
         `(ModuleSource.singleRule (LanguageDef.terms $built))
-    `(ModuleSource.mkReplacement $(str old.getId.toString) $rule)
+    `(ModuleSource.mkReplacement $(str (Pattern.literalHead old.getId.toString)) $rule)
   | other => Macro.throwErrorAt other "unsupported replacement"
 
 private def blockTerm : TSyntax `moduleBlock → Expand Term
@@ -498,7 +498,7 @@ private def blockTerm : TSyntax `moduleBlock → Expand Term
       let declarations ← listTerm (← rows.mapM fun row => (sortRow row : MacroM _))
       `(Block.types $declarations)
   | `(moduleBlock| Exports { $rows:moduleExport* }) => do
-      let rows ← listTerm (← rows.mapM fun row => (exportRow row : MacroM _))
+      let rows ← listTerm (← rows.mapM fun row => (exportSyntax row : MacroM _))
       `(Block.exports $rows)
   | `(moduleBlock| Terms { $entries:moduleTermRow* }) => do
       let some rows := entries.mapM ordinaryTerm? | do
@@ -723,16 +723,20 @@ scoped syntax (name := moduleRoundtripCommand) "#module_roundtrip " ident : comm
 
 public meta section
 
-/-- **The module a `.module` text reads as**, with the format's syntax, without its imports' modules. -/
-unsafe def readModuleText (text : String) (source : String := "<text>") : CommandElabM ModuleSource.ModuleData := do
-  let parsed ← try readModuleSyntax text source
-    catch failure => throwError m!"{failure.toMessageData}\n{text}"
+/-- Evaluate a parsed language after any extension-specific blocks have been separated. -/
+unsafe def readModuleData (parsed : TSyntax `moduleFile) : CommandElabM ModuleSource.ModuleData := do
   let (_, data, _, _, _) ← liftMacroM (moduleTerm false parsed)
   withNestingOf parsed <| liftTermElabM do
     let term ← elabTermEnsuringType data (some (Lean.mkConst ``ModuleSource.ModuleData))
     synthesizeSyntheticMVarsNoPostponing
     let term ← instantiateMVars term
     Lean.Meta.evalExpr ModuleSource.ModuleData (Lean.mkConst ``ModuleSource.ModuleData) term
+
+/-- **The module a `.module` text reads as**, with the format's syntax, without its imports' modules. -/
+unsafe def readModuleText (text : String) (source : String := "<text>") : CommandElabM ModuleSource.ModuleData := do
+  let parsed ← try readModuleSyntax text source
+    catch failure => throwError m!"{failure.toMessageData}\n{text}"
+  readModuleData parsed
 
 unsafe def readDocumentText (text : String) (source : String := "<text>") : CommandElabM ModuleSource.Document := do
   let parsed ← readModuleSyntax text source

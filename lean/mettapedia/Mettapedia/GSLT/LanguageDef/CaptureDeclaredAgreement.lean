@@ -1081,10 +1081,8 @@ theorem sortedEquationInstanceAt_captureDeclared {base : BasePremiseEvaluator} {
   cases premises
   rw [applyBindingsForRule_eq_syntactic] at applied
   have occurs := mem_freeFvarNames_of_sorted matched sorted
-  by_cases sidesBinderFree : (binderFree equation.left && binderFree equation.right) = true
-  · have raw : readsRaw (captureDeclared equation sorts) = true := by
-      simp [readsRaw, captureDeclared, sidesBinderFree]
-    have nilPremises : PremisesAt base language fuel initialBindings (captureDeclared equation sorts).premises
+  by_cases raw : readsRaw (captureDeclared equation sorts) = true
+  · have nilPremises : PremisesAt base language fuel initialBindings (captureDeclared equation sorts).premises
         initialBindings := by
       rw [show (captureDeclared equation sorts).premises = [] from premiseFree]
       exact .nil _
@@ -1097,8 +1095,7 @@ theorem sortedEquationInstanceAt_captureDeclared {base : BasePremiseEvaluator} {
         exact .oriented (orientation := .reverse) member raw object matched nilPremises
           ⟨typed.left, typed.right, typed.canonical⟩ sorted spliced
           (by rw [applyBindingsForRule_eq_syntactic]; exact applied)
-  · have notRaw : readsRaw (captureDeclared equation sorts) = false := by
-      simpa [readsRaw, captureDeclared] using sidesBinderFree
+  · have notRaw : readsRaw (captureDeclared equation sorts) = false := Bool.eq_false_iff.mpr raw
     cases orientation with
     | forward =>
         obtain ⟨declaredTyped, reduct⟩ := declared_of_oriented

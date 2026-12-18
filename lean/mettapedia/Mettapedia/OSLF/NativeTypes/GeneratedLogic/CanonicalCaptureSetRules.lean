@@ -290,53 +290,74 @@ theorem capture_transfer {bounds : List ℕ} {pattern : Pattern} (element : Nest
 
 /-- **Premises that hold at canonical captures**: whenever they hold from some captures, they hold from their canonical
 forms, to the canonical forms of the results, and neither derivation takes a premise step. -/
-def PremisesCanon (relEnv : RelationEnv) (language : LanguageDef) (premises : List Premise) : Prop :=
-  ∀ {sites : Pattern} {initial final : Bindings} {witnesses : List Witness},
-    PremisesValid relEnv language sites initial premises witnesses final →
+def PremisesCanon (relEnv : RelationEnv) (language : LanguageDef) (f : Frame)
+    (premises : List Premise) : Prop :=
+  ∀ {initial final : Bindings} {witnesses : List Witness},
+    PremisesValid relEnv language f initial premises witnesses final →
       premiseStepsList witnesses = [] ∧ ∃ witnesses',
-        PremisesValid relEnv language sites (BagForms.canonBindings initial) premises witnesses'
+        PremisesValid relEnv language f (BagForms.canonBindings initial) premises witnesses'
           (BagForms.canonBindings final) ∧ premiseStepsList witnesses' = []
 
-/-- **Relation queries over metavariables hold at canonical captures**, in a relation environment that respects
-canonical forms; guards are such queries. -/
-theorem premisesCanon_queries {relEnv : RelationEnv} (respects : BagForms.RespectsCanon relEnv) {premises : List Premise}
-    (queried : premises.all BagForms.query = true) : PremisesCanon relEnv language premises :=
-  fun valid => BagForms.queries_canon respects premises queried valid
-
-/-- **A premise that holds at canonical captures**: whenever it holds from some captures, it holds from their
-canonical forms, to the canonical form of the result, and neither derivation takes a premise step. -/
-def PremiseCanon (relEnv : RelationEnv) (language : LanguageDef) (premise : Premise) : Prop :=
-  ∀ {sites : Pattern} {initial result : Bindings} {witness : Witness},
-    PremiseValid relEnv language sites initial premise witness result →
+/-- A single premise uses the frame at its position in the rule. -/
+def PremiseCanon (relEnv : RelationEnv) (language : LanguageDef) (f : Frame) (premise : Premise) : Prop :=
+  ∀ {initial result : Bindings} {witness : Witness},
+    PremiseValid relEnv language f initial premise witness result →
       premiseSteps witness = [] ∧ ∃ witness',
-        PremiseValid relEnv language sites (BagForms.canonBindings initial) premise witness'
+        PremiseValid relEnv language f (BagForms.canonBindings initial) premise witness'
           (BagForms.canonBindings result) ∧ premiseSteps witness' = []
 
-/-- **Premises each of which holds at canonical captures hold there together.** -/
-theorem premisesCanon_of_each {relEnv : RelationEnv} : ∀ {premises : List Premise},
-    (∀ premise ∈ premises, PremiseCanon relEnv language premise) → PremisesCanon relEnv language premises
-  | [], _ => fun valid => by
-    cases valid
-    exact ⟨rfl, [], .nil _, rfl⟩
-  | premise :: premises, each => fun valid => by
-    cases valid with
-    | cons head tail =>
-      obtain ⟨headSteps, witness', head', headSteps'⟩ := each premise List.mem_cons_self head
-      obtain ⟨tailSteps, witnesses', tail', tailSteps'⟩ :=
-        premisesCanon_of_each (fun other member => each other (List.mem_cons_of_mem _ member)) tail
-      exact ⟨by simp [premiseStepsList, headSteps, tailSteps], witness' :: witnesses', .cons head' tail',
-        by simp [premiseStepsList, headSteps', tailSteps']⟩
+section Sequence
 
-/-- **A relation query over metavariables holds at canonical captures**, in a relation environment that respects
-canonical forms. -/
-theorem premiseCanon_query {relEnv : RelationEnv} (respects : BagForms.RespectsCanon relEnv) {relation : String}
-    {arguments : List Pattern} (metavariables : arguments.all BagForms.isMetavariable = true) :
-    PremiseCanon relEnv language (.relationQuery relation arguments) := by
-  intro sites initial result witness valid
+variable {relEnv : RelationEnv} {f : Frame} {p : Premise} {ps : List Premise}
+
+theorem PremisesCanon.nil : PremisesCanon relEnv language f [] := by
+  intro _ _ _ valid
+  cases valid
+  exact ⟨rfl,[],.nil _,rfl⟩
+
+theorem PremisesCanon.cons (here : PremiseCanon relEnv language f p)
+    (later : PremisesCanon relEnv language (Inputs.schematic.next f) ps) :
+    PremisesCanon relEnv language f (p :: ps) := by
+  intro _ _ _ valid
+  cases valid with
+  | cons head tail =>
+    obtain ⟨headSteps,witness',head',headSteps'⟩ := here head
+    obtain ⟨tailSteps,witnesses',tail',tailSteps'⟩ := later tail
+    exact ⟨by simp [premiseStepsList,headSteps,tailSteps],witness' :: witnesses',.cons head' tail',
+      by simp [premiseStepsList,headSteps',tailSteps']⟩
+
+theorem PremisesCanon.single (here : PremiseCanon relEnv language f p) :
+    PremisesCanon relEnv language f [p] := PremisesCanon.cons here PremisesCanon.nil
+
+theorem premiseCanon_query (respects : BagForms.RespectsQueries relEnv) {relation : String}
+    {arguments : List Pattern} (ok : QueryColumns.check f relation arguments) :
+    PremiseCanon relEnv language f (.relationQuery relation arguments) := by
+  have columns := (Bool.and_eq_true_iff.mp
+    (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp ok).1).1).2
+  obtain ⟨xs,rfl,_⟩ := RootQueries.columns columns
+  have vars : (xs.map Pattern.fvar).all BagForms.isMetavariable := by
+    simp [List.all_map,BagForms.isMetavariable,Function.comp_def]
+  intro initial result witness valid
   cases valid with
   | base _ member =>
-    exact ⟨rfl, .base _, .base rfl (BagForms.query_canon respects metavariables member), rfl⟩
-  | step endpoints _ _ _ => simp [stepEndpoints] at endpoints
+    have old := (QueryColumns.compare ok (.inr respects.inputs)).mp member
+    have answer := BagForms.query_canon respects.sorted vars old
+    refine ⟨rfl,.base _,.base rfl ?_,rfl⟩
+    exact (QueryColumns.compare ok (.inr respects.inputs)).mpr answer
+  | step ends => cases ends
+
+/-- All the calls in the list are checked at their own declared ports. -/
+theorem premisesCanon_queries (respects : BagForms.RespectsQueries relEnv)
+    {keys : List BindingSupply.Slot} (checked : RuleComparison.check RuleComparison.query f keys ps) :
+    PremisesCanon relEnv language f ps := by
+  induction ps generalizing f keys with
+  | nil => exact PremisesCanon.nil
+  | cons p ps ih =>
+    obtain ⟨first,more⟩ := Bool.and_eq_true_iff.mp checked
+    cases p <;> try cases first
+    exact PremisesCanon.cons (premiseCanon_query respects first) (ih more)
+
+end Sequence
 
 theorem canonBindings_bindParameter (bindings : Bindings) (parameter : String) (element : Pattern) :
     BagForms.canonBindings (bindParameter bindings parameter element) =
@@ -347,8 +368,8 @@ theorem canonBindings_bindParameter (bindings : Bindings) (parameter : String) (
   rfl
 
 /-- The bodies of a quantified premise hold at each element, without premise steps. -/
-theorem forAll_each {relEnv : RelationEnv} {sites : Pattern} {bindings : Bindings} {parameter : String}
-    {body : Premise} (bodyCanon : PremiseCanon relEnv language body) : ∀ {elements : List Pattern}
+theorem forAll_each {relEnv : RelationEnv} {sites : Frame} {bindings : Bindings} {parameter : String}
+    {body : Premise} (bodyCanon : PremiseCanon relEnv language sites body) : ∀ {elements : List Pattern}
     {bodies : List Witness}, ForAllValid relEnv language sites bindings parameter body elements bodies →
       premiseStepsList bodies = [] ∧ ∀ element ∈ elements, ∃ witness result,
         PremiseValid relEnv language sites (BagForms.canonBindings (bindParameter bindings parameter element)) body
@@ -363,7 +384,7 @@ theorem forAll_each {relEnv : RelationEnv} {sites : Pattern} {bindings : Binding
     · exact tailEach element inTail
 
 /-- Quantified bodies built at the elements of a list. -/
-theorem forAllValid_of_each {relEnv : RelationEnv} {sites : Pattern} {bindings : Bindings} {parameter : String}
+theorem forAllValid_of_each {relEnv : RelationEnv} {sites : Frame} {bindings : Bindings} {parameter : String}
     {body : Premise} : ∀ {elements : List Pattern}, (∀ element ∈ elements, ∃ witness result,
       PremiseValid relEnv language sites (bindParameter bindings parameter element) body witness result ∧
         premiseSteps witness = []) →
@@ -377,9 +398,10 @@ theorem forAllValid_of_each {relEnv : RelationEnv} {sites : Pattern} {bindings :
 /-- **A universally quantified premise holds at canonical captures** when its body does: the canonical form of the
 quantified collection holds the canonical forms of its elements. -/
 theorem premiseCanon_forAll {relEnv : RelationEnv} {collection parameter : String} {body : Premise}
-    (bodyCanon : PremiseCanon relEnv language body) :
-    PremiseCanon relEnv language (.forAll collection parameter body) := by
-  intro sites initial result witness valid
+    {sites : Frame}
+    (bodyCanon : PremiseCanon relEnv language (Inputs.schematic.localSites sites collection parameter body) body) :
+    PremiseCanon relEnv language sites (.forAll collection parameter body) := by
+  intro initial result witness valid
   cases valid with
   | base base _ => simp [isBase] at base
   | step endpoints _ _ _ => simp [stepEndpoints] at endpoints
@@ -391,7 +413,7 @@ theorem premiseCanon_forAll {relEnv : RelationEnv} {collection parameter : Strin
       simp only [Option.map_some]
       rw [canon_collection]
     obtain ⟨bodies', valid', steps'⟩ := forAllValid_of_each (relEnv := relEnv)
-      (sites := bodySites sites collection parameter)
+      (sites := Inputs.schematic.localSites sites collection parameter body)
       (bindings := BagForms.canonBindings initial) (parameter := parameter) (body := body)
       (elements := arrange kind (elements.map canon)) fun element' member => by
         obtain ⟨element, elementMember, rfl⟩ := List.mem_map.mp ((arrange_mem element').mp member)
@@ -410,7 +432,8 @@ structure CaptureSetLanguage (relEnv : RelationEnv) (language : LanguageDef) (ca
     (bounds : List ℕ) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, NestedElement language carrier.category bounds rule.left ∧
-    (patternNames rule.left).Nodup ∧ PremisesCanon relEnv language rule.premises
+    (patternNames rule.left).Nodup ∧ PremisesCanon relEnv language (Inputs.schematic.start rule) rule.premises
+  depths : ∀ rule ∈ language.rewrites, Fixed.SameDepths (captureSites rule) (Inputs.schematic.sites rule)
   byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
   leftByCapture : ∀ rule ∈ language.rewrites, leftByCapture rule = true
 
@@ -431,10 +454,12 @@ theorem capture_coherent (lang : CaptureSetLanguage relEnv language carrier boun
   | @rule _ _ index rule initial final witnesses found matched premises reduced =>
     have reads := lang.byCapture rule (List.mem_of_getElem? found)
     have plain := lang.leftByCapture rule (List.mem_of_getElem? found)
-    rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
-    subst reduced
+    have sites := lang.depths rule (List.mem_of_getElem? found)
+    have coverage := CapturedResult.complete reads sites reduced
+    have result := CapturedResult.result reads sites reduced
+    subst contractum
     obtain ⟨element, distinct, holdsCanon⟩ := lang.rules rule (List.mem_of_getElem? found)
-    rw [matchRule_eq_matchPattern plain] at matched
+    rw [Fixed.left (.inr plain) redexHolds.canonical,matchRule_eq_matchPattern plain] at matched
     obtain ⟨partner, listed, bindings', matched', same, canonicalValues⟩ :=
       capture_transfer element redexHolds (matchPattern_iff_matchRel.mp matched) distinct
     have bindingsIs := eq_canonBindings_of_same same canonicalValues
@@ -444,11 +469,11 @@ theorem capture_coherent (lang : CaptureSetLanguage relEnv language carrier boun
     have matchedFinal : bindings' ∈ matchRule rule partner := by
       rw [matchRule_eq_matchPattern plain]
       exact matchPattern_iff_matchRel.mpr matched'
-    have fired := StepValid.rule (relEnv := relEnv) found matchedFinal premises'
-      (ruleReduct?_of_readsByCapture reads _)
+    have fired := StepValid.rule (relEnv := relEnv) found ((Fixed.included plain _).subset matchedFinal) premises'
+      (CapturedResult.emit reads sites ((BagForms.bindingsSame_canon final).symm.complete coverage))
     refine ⟨(.rule index bindings' witnesses',
       applyBindingsScoped (captureSites rule) (BagForms.canonBindings final) 0 rule.right),
-      mem_listedAt.mpr ⟨_, listed, mem_stepsAt_of_enough (enoughAt_iff.mp complete _ listed) fired⟩,
+      mem_listedAt.mpr ⟨_, listed, BagForms.listed (enoughAt_iff.mp complete _ listed) fired⟩,
       fun label => BagForms.admits_rule label index _ _ (noSteps.trans noSteps'.symm), ?_⟩
     rw [BagForms.sortBags_eq_canon]
     exact BagForms.applyBindingsScoped_same (captureSites rule) (BagForms.bindingsSame_canon final) 0 rule.right

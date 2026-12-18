@@ -120,7 +120,7 @@ theorem derived_typed_forward {free : FreeTypeContext} {bound : List TypeExpr} {
 theorem derived_typed_reverse {free : FreeTypeContext} {bound : List TypeExpr} {source target : Pattern}
     (derived : DerivedInstance language source target) (typed : HasType language free bound target (.base block.proc)) :
     HasType language free bound source (.base block.proc) := by
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare laws.algebra_bare with
   | bagPerm _ _ permutation =>
       have members := members_of_bag typed
       exact bag_typed fun element member => members element (permutation.mem_iff.mp member)

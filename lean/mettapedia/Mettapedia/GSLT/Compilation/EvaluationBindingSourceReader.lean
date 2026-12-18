@@ -125,7 +125,8 @@ private theorem flattened {key : String} {v : Value} (lex : v.lexical = []) (bin
     have es : l.equations.map (unwrapEquation []) = l.equations := by rw [empty]; rfl
     simp [unwrapLanguage,noLabels,rs,es]
   have binaries : binaryCollectionLabels v = [] := by simp [binaryCollectionLabels,bin]
-  simp [flatten,binaries,presentationGrammar,lex,raw,kept,bare,noBare,declareAlgebras_nil,unwrapL]
+  simp [flatten,presented,binaries,presentationGrammar,lex,raw,kept,bare,noBare,declareAlgebras_nil]
+  exact congrArg (fun q => {q with «types» := l.types ++ implicitSorts l}) unwrapL
 
 private theorem source_groups {l : LanguageDef} (s : Spec)
     (guest : BinderArity.first? l = none) (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
@@ -199,7 +200,7 @@ theorem binding_representation {l : LanguageDef} {s : Spec} (valid : l.validate 
     rw [app]
     change CheckedViews.rows key v = _
     simp [CheckedViews.rows,written,source_groups s arity quiet]
-  · unfold represent
+  · unfold represent normalizeSyntax
     rw [flat,grammar,emitted_rows em]
     refine ⟨rfl,rfl,?_⟩
     change ((((rows l s false).map _).map _).map _).map _ = _

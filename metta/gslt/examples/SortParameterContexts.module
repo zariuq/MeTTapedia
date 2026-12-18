@@ -1,0 +1,47 @@
+Module SortParameterContexts {
+  Theory Operations() {
+    Types {
+      Expr; Exprs; Level; Pair(A,B); Opt(A); Res(A); Task(A);
+      Fn(A,B); Kont(A,B); Thunk(A);
+    }
+    Terms {
+      Atom. |- "atom" : Expr;
+      Other. |- "other" : Expr;
+      Nil. |- "nil" : Exprs;
+      "pr.mk"[A,B]. a:A, b:B |- "pair" a b : Pair(A,B);
+      "res.ok"[A]. x:A |- "ok" x : Res(A);
+      "res.no"[A]. |- "no" : Res(A);
+      "res.bind"[A,B]. r:Res(A), k:Kont(A,B) |- "bind" r k : Res(B);
+      "kont.ap"[A,B]. k:Kont(A,B), x:A |- "continue" k x : Res(B);
+      "fn.ap"[A,B]. f:Fn(A,B), x:A |- "apply" f x : B;
+      "fn.lam"[A,B]. ^x.body:[A -> B] |- "abstract" body : Fn(A,B);
+      "task.sort". e:Expr |- "sort" e : Task(Level);
+      "task.run"[A]. t:Task(A) |- "run" t : Res(A);
+      "delay"[A]. x:A |- "delay" x : Thunk(A);
+      "force"[A]. x:Thunk(A) |- "force" x : A;
+      "packed"[A,B]. ^p.f:[Pair(A,B) -> Vec(Opt(A))] |- "packed" f : Fn(Pair(A,B),Vec(Opt(A)));
+      "entries". |- "entries" : Vec(Pair(Expr,Exprs));
+    }
+    Equations {
+      Force[A]. x:A |- "force"("delay"(x)) = x;
+    }
+    Rewrites {
+      Bind[A,B]. x:A, k:Kont(A,B), r:Res(B) | "kont.ap"(k,x) ~> r
+        |- "res.bind"("res.ok"(x),k) ~> r;
+      No[A,B]. k:Kont(A,B) |- "res.bind"("res.no"(),k) ~> "res.no"();
+      Apply[A,B]. x:A, f:A -> B |- "fn.ap"("fn.lam"(^x.?f[x]),x) ~> ?f[x];
+      Entries. |- "entries"() ~> ["pr.mk"("Atom"(),"Nil"())];
+    }
+    Judgments {
+      Seen[A](A);
+      Copy[A](A) -> (A);
+    }
+    Inferences {
+      Abstract[A,B]. f:A -> B | fresh x:A with Seen(x) in { Seen(?f[x]) }
+        |- Seen("fn.lam"(^x.?f[x]));
+      CopySeen[A]. a:A | Seen(a), Seen(a) |- Copy(a,a);
+      Distinct. | [Expr] "Atom"() /= "Other"() |- Seen("Atom"());
+    }
+  }
+  theory Operations()
+}

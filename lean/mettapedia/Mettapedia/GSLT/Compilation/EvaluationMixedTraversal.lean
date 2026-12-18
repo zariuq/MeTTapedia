@@ -49,7 +49,8 @@ open Control.AuthoredEvaluation (Machine)
 open SourceInventory
 open Administration (operationalRow rawRows ControlShape possibleHead OperandView whole atSlot selectsLayout)
 open LanguageDef.WellSorted
-open ReferenceStep (Step ruleReduct? ruleReduct?_of_undeclared captureSites captureSitesOf)
+open ReferenceStep.Fixed (Step)
+open ReferenceStep (ruleReduct? ruleReduct?_of_undeclared captureSites captureSitesOf)
 open Administration (operand continuation filled)
 open ValueSorts (rawInputFor)
 open private apart from Mettapedia.GSLT.Compilation.EvaluationArrowValue

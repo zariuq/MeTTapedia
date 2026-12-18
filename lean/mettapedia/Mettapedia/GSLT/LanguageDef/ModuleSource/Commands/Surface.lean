@@ -1,6 +1,7 @@
 module
 
 public import Lean.Parser
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Identifier
 
 /-! # Ordinary syntax data and parsing for authored modules -/
 
@@ -29,7 +30,10 @@ structure Expansion where
 
 abbrev Expand := StateT Expansion MacroM
 
-/-- Drop `{- … -}` comments, which the format uses and Lean does not. Nested comments nest. -/
+/-- Drop nested module comments and give Lean each bare identifier as one
+token. Quote a name containing a mathematical prime, preserving its actual
+spelling. Separate a following operator that Lean could read as a suffix.
+Literals, comments and quoted labels are outside this tokenization step. -/
 partial def stripBlockComments (text : String) : String :=
   let rec go (chars : List Char) (depth : Nat) (delimiter : Option Char) (out : List Char) : List Char :=
     match chars, delimiter with
@@ -51,12 +55,19 @@ partial def stripBlockComments (text : String) : String :=
         if depth == 0 then go rest 0 (some '\n') ('-' :: '-' :: out) else go ('-' :: rest) depth none out
     | c :: rest, none =>
         if depth > 0 then go rest depth none (if c == '\n' then c :: out else out)
+        else if Identifier.initial c then
+          let (name, tail) := Identifier.read c rest
+          let token := if name.contains '′' then '«' :: name ++ ['»'] else name
+          let emitted := token.reverseAux out
+          let boundary := tail.head? == some '!' || tail.head? == some '?'
+          go tail 0 none (if boundary then ' ' :: emitted else emitted)
         else go rest 0 (if c == '«' then some '»' else if c == '"' then some '"' else none) (c :: out)
   String.ofList (go text.toList 0 none [])
 
 /-- The syntax categories of the format: its own, and those of the rows of `languageDef!` it uses. -/
 def formatCategories : List Name :=
   [`moduleFile, `moduleStrategy, `localWordRow, `localWordItem, `localFieldVisit, `strategyHead, `strategySeq, `strategyContext, `strategyMark, `strategyWild, `moduleImport, `moduleEntry, `moduleTheory, `moduleParam, `moduleExpr, `moduleBlock,
+    `judgmentDecl, `judgmentFormation, `judgmentSign, `judgmentCall, `judgmentPremise, `judgmentInference,
     `moduleSortRow, `moduleExport, `moduleReplacement, `moduleEquation, `moduleRewrite,
     `moduleRegexItem, `moduleTermRow, `moduleOperationRow, `moduleOperationParam, `moduleInductiveFamily, `moduleInductiveConstructor, `moduleInductiveBinder, `moduleInductiveTerm,
     `langDefTermDecl, `langDefTermParam, `langDefTypeExpr, `langDefTypeAtom, `langDefSyntaxAtom,

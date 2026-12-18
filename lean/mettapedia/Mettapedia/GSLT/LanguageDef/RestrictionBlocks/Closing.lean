@@ -246,8 +246,9 @@ theorem close_source_sort (name : String) (level : Nat) {source target : Pattern
   | emptyUnitReverse label listed binder =>
       rw [close_restriction] at typed
       simpa using (laws.restriction_typed typed).2
-  | derived derivedInstance =>
-      cases derivedInstance <;> rw [close_bag] at typed <;> exact (laws.bag_members typed).2.1
+  | @derived source target derivedInstance =>
+      cases source, target, derivedInstance using EquationSemantics.DerivedInstance.casesBare laws.algebra_bare <;>
+        rw [close_bag] at typed <;> exact (laws.bag_members typed).2.1
 
 omit laws in
 theorem close_source_notLambda (name : String) (level : Nat) {source target : Pattern}

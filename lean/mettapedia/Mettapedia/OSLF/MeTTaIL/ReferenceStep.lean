@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
-public import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+public import Mettapedia.OSLF.MeTTaIL.PremiseQueries
 
 /-!
 # The reference step relation
@@ -15,7 +15,7 @@ A witness records:
 - for a rule step: the position of the rule in the language, the bindings from matching its left
   side by the rule's reading (`matchRule`), and the evidence for its premises, in order;
 - for a freshness or relation premise: the bindings it produces, which the language's evaluator
-  (`premiseStepWithEnv`) must offer;
+  (`Guard.observe`) reads at the indicated argument positions;
 - for a step premise (a congruence, or a step under premise-local binders): the witness of the step
   of the instantiated source, its target, the bindings from matching the premise target against it,
   and the merged bindings;
@@ -72,11 +72,6 @@ inductive Witness where
   /-- A quantified premise: evidence for its body at each element of the collection, in order. -/
   | forAll (bodies : List Witness)
   deriving Repr
-
-/-- The premises the language's evaluator decides. -/
-def isBase : Premise → Bool
-  | .freshness _ | .relationQuery _ _ => true
-  | _ => false
 
 /-! ## Scopes -/
 
@@ -143,59 +138,6 @@ captures is used under as many binders as it was captured under, or more. -/
 def keepsCaptures (matched produced : Pattern) : Bool :=
   (CaptureBindingSpec.spineOccurrences (fun _ => 0) .right [] 0 produced).all fun entry =>
     (captureDepth entry.occurrence.name 0 matched).all fun captured => decide (captured ≤ entry.depth)
-
-/-- A value captured under `capture` binders, moved to a use under `use` binders: lifted past the binders it is moved
-under, or lowered past those it leaves; none when it uses one of the binders it leaves. -/
-def moveBVars (capture use : ℕ) (value : Pattern) : Option Pattern :=
-  if capture ≤ use then some (Substitution.liftBVars 0 (use - capture) value)
-  else Substitution.lowerBVars? 0 (capture - use) value
-
-/-- The elements a collection rest splices in, each moved from the capture of its metavariable to the depth of the
-use (`moveBVars`). -/
-def restSpliceMoved? (lhs : Pattern) (bindings : Bindings) (d : ℕ) (ct : CollType) :
-    Option String → Option (List Pattern × Option String)
-  | none => some ([], none)
-  | some rv =>
-      match bindings.find? (·.1 == rv) with
-      | some (_, .collection boundCt relems none) =>
-          if boundCt == ct then
-            match captureDepth rv 0 lhs with
-            | some dc => (relems.mapM (moveBVars dc d)).map fun moved => (moved, none)
-            | none => some (relems, none)
-          else some ([], some rv)
-      | _ => some ([], some rv)
-
-mutual
-/-- **Instantiation by the capture convention**: each value is moved from the depth where the matched side captured
-it to the depth where the produced side uses it (`moveBVars`), and there is none when a value would leave a binder it
-uses. When every use is at least as deep as its capture, this is the scope-correct applier
-(`applyBindingsMoved?_of_keeps`). -/
-def applyBindingsMoved? (lhs : Pattern) (bindings : Bindings) : ℕ → Pattern → Option Pattern
-  | d, .fvar x =>
-    match bindings.find? (·.1 == x) with
-    | some (_, val) =>
-        match captureDepth x 0 lhs with
-        | some dc => moveBVars dc d val
-        | none => some val
-    | none => some (.fvar x)
-  | _, .bvar n => some (.bvar n)
-  | d, .apply c args => (applyBindingsMovedList? lhs bindings d args).map (.apply c)
-  | d, .lambda nm body => (applyBindingsMoved? lhs bindings (d + 1) body).map (.lambda nm)
-  | d, .multiLambda n nms body => (applyBindingsMoved? lhs bindings (d + n) body).map (.multiLambda n nms)
-  | d, .subst body repl =>
-      (applyBindingsMoved? lhs bindings d repl).bind fun r =>
-        (applyBindingsMoved? lhs bindings (d + 1) body).map fun b => Substitution.instantiateBVar r b
-  | d, .collection ct elems rest =>
-      (applyBindingsMovedList? lhs bindings d elems).bind fun es =>
-        (restSpliceMoved? lhs bindings d ct rest).map fun spliced => .collection ct (es ++ spliced.1) spliced.2
-
-/-- Instantiation by the capture convention, along a list. -/
-def applyBindingsMovedList? (lhs : Pattern) (bindings : Bindings) : ℕ → List Pattern → Option (List Pattern)
-  | _, [] => some []
-  | d, p :: ps =>
-      (applyBindingsMoved? lhs bindings d p).bind fun q =>
-        (applyBindingsMovedList? lhs bindings d ps).map fun qs => q :: qs
-end
 
 theorem applyBindingsMoved?_apply (lhs : Pattern) (bindings : Bindings) (d : ℕ) (label : String)
     (arguments : List Pattern) :
@@ -454,6 +396,200 @@ def readsByCapture (rule : RewriteRule) : Bool :=
           (captureDepth entry.occurrence.name 0 (captureSites rule)).isSome &&
           decide (captureOf rule entry.occurrence.name ≤ entry.depth)
 
+/-- **The binding sites of a quantified body**: those of the premise, with the parameter captured where
+its collection is, ahead of every other site, so it shadows an earlier binding site of its name as
+`bindParameter` shadows its value. A collection with no binding site is read at the root, as
+`inPlaceDepth` reads a source. -/
+def bodySites (sites : Pattern) (collection parameter : String) : Pattern :=
+  .apply "" [.multiLambda ((captureDepth collection 0 sites).getD 0) [] (.fvar parameter), sites]
+
+/-- The source and target of a step premise. -/
+def stepEndpoints : Premise → Option (Pattern × Pattern)
+  | .congruence source target => some (source, target)
+  | .scopedStep premise => some (premise.source, premise.target)
+  | _ => none
+
+/-! ## Inputs of calls
+
+A rule parameter may occur for the first time in a step request. The
+child then determines a value in the caller's frame. All later premises
+must use that value. A witness already records the bindings returned
+by the premise, so replay can read the solution there and check it
+against both endpoints. No name search is required during replay.
+
+The literal reading is useful for closed requests and as the semantics
+of presentations in which an unassigned name denotes itself. Choosing
+representatives at an internal boundary is independent of this choice.
+-/
+
+inductive Inputs where
+  | literal
+  | schematic
+  deriving DecidableEq
+
+namespace Inputs
+
+/-- Repeated captures hold one open term. The presentation can attach
+different display names to separate occurrences. Keep the concrete
+value of the first occurrence when comparing the later ones. -/
+def equality : Inputs → Pattern → Pattern → Bool
+  | .literal => (· == ·)
+  | .schematic => Frame.agrees
+
+/-- Read an occurrence at its binding site. The same movement applies
+to a later match and a returned value. At a shallower occurrence the
+term is lifted back, including any references to the ambient context. -/
+def atBinding (sites : Pattern) : OccurrenceReading :=
+  fun name _ depth => moveBVars depth ((captureDepth name 0 sites).getD 0)
+
+def leftValue (input : Inputs) (r : RewriteRule) : OccurrenceReading :=
+  match input, r.bindings with
+  | .schematic, none => atBinding r.left
+  | .schematic, some b => fun x =>
+    if RuleBinding.implicitCapture r b x then atBinding r.left x else ruleReading r x
+  | .literal,_ => ruleReading r
+
+abbrev matchLeft (input : Inputs) (r : RewriteRule) (s : Pattern) : List Bindings :=
+  matchPatternReading input.equality (input.leftValue r) [] 0 r.left s
+
+abbrev combine (input : Inputs) := mergeBindingsWith input.equality
+
+@[simp] theorem combine_literal (bs xs : Bindings) :
+    Inputs.literal.combine bs xs = mergeBindings bs xs := rfl
+
+@[simp] theorem left_literal (r : RewriteRule) (s : Pattern) :
+    Inputs.literal.matchLeft r s = matchRule r s := rfl
+
+/-- Fixed calculations read unscoped values. The public reading gives
+each guard the same frame as a recursive call at this position. -/
+def scope : Inputs → Frame → Option Frame
+  | .literal, _ => none
+  | .schematic, f => some f
+
+/-- The order comes from occurrences in the requested term. Only new
+names can be supplied. A repeated occurrence shares its first value. -/
+def missing (bs : Bindings) (source : Pattern) : List String :=
+  (source.freeFvarNames.filter fun x => (bs.lookup x).isNone).eraseDups
+
+def additions (names : List String) (result : Bindings) : Option Bindings :=
+  names.mapM fun x => (result.lookup x).map (fun p => (x,p))
+
+def enter? (input : Inputs) (bs : Bindings) (source : Pattern) (result : Bindings) : Option Bindings :=
+  match input with
+  | .literal => some bs
+  | .schematic => do
+    let extra ← additions (missing bs source) result
+    mergeBindings bs extra
+
+def next (input : Inputs) : Frame → Frame :=
+  match input with
+  | .literal => id
+  | .schematic => fun f => {f with address := f.address.map Address.next}
+
+def level (input : Inputs) : Frame → Premise → Nat :=
+  match input with
+  | .literal => fun f => stepDepth f.sites
+  | .schematic => fun f p =>
+    let stated := match p with
+      | .scopedStep premise => f.depth + premise.binders.length
+      | _ => f.depth
+    if f.address.any Address.appliedSource then stated
+    else if f.depth = 0 then stepDepth f.sites p
+    else max stated (stepDepth f.sites p)
+
+def send (input : Inputs) : Frame → Bindings → Nat → Pattern → Option Pattern :=
+  match input with
+  | .literal => fun f => applyBindingsMoved? f.sites
+  | .schematic => fun f bs d s =>
+    match f.address with
+    | none => applyBindingsMoved? f.sites bs d s
+    | some _ => f.instantiate 0 bs [] d s
+
+abbrev request? (input : Inputs) (sites : Frame) (bs : Bindings) (d : Nat)
+    (source : Pattern) (result : Bindings) : Option Pattern := do
+  let known ← input.enter? bs source result
+  input.send sites known d source
+
+abbrev resolve? (input : Inputs) (bs : Bindings) (source : Pattern) (matched result : Bindings) :
+    Option Bindings :=
+  match input with
+  | .literal => mergeBindings bs matched
+  | .schematic => do
+    let known ← input.enter? bs source result
+    input.combine known matched
+
+/-- Earlier binding sites have priority. A parameter first used inside a
+request is at depth zero in the caller, even under a local abstraction.
+The ordinary binder movement then keeps that abstraction private. -/
+def inputSites (p : Premise) : List Pattern :=
+  match stepEndpoints p with
+  | none => []
+  | some (s,_) => s.freeFvarNames.map Pattern.fvar
+
+def sitesOf (input : Inputs) (lhs : Pattern) (ps : List Premise) : Pattern :=
+  match input with
+  | .literal => captureSitesOf lhs ps
+  | .schematic => .apply "" (ps.foldl
+      (fun seen p => seen ++ inputSites p ++ premiseSites seen p) [lhs])
+
+def sites (input : Inputs) (r : RewriteRule) : Pattern :=
+  match input with
+  | .literal => captureSites r
+  | .schematic =>
+    let observed := input.sitesOf r.left r.premises
+    match dependencySites r with
+    | [] => observed
+    | roots => .apply "" (roots ++ [observed])
+
+def start (input : Inputs) (r : RewriteRule) : Frame :=
+  match input with
+  | .literal => ⟨captureSites r,none,0⟩
+  | .schematic => ⟨input.sites r, Address.start r, 0⟩
+
+def localSites (input : Inputs) : Frame → String → String → Premise → Frame :=
+  match input with
+  | .literal => fun outer collection parameter _ => ⟨bodySites outer.sites collection parameter,none,0⟩
+  | .schematic => fun outer collection parameter p =>
+    let here := bodySites outer.sites collection parameter
+    let d := max outer.depth ((captureDepth collection 0 outer.sites).getD 0)
+    let localInput := if d = 0 then inputSites p else
+      (inputSites p).map (Pattern.multiLambda d [])
+    let localAnswers := if d = 0 then premiseSites [here] p else
+      match p with
+      | .congruence s t => [.multiLambda (max d (inPlaceDepth here s)) [] t]
+      | .scopedStep step => [.multiLambda (max (d + step.binders.length) (inPlaceDepth here step.source)) [] step.target]
+      | .relationQuery _ args => args.map (Pattern.multiLambda d [])
+      | _ => []
+    ⟨.apply "" (here :: (localInput ++ localAnswers)), outer.address.map (Address.under parameter), d⟩
+
+/-- An assigned head is applied to the arguments written at this occurrence.
+Only a new binding has to be recovered by inverting the argument list. -/
+abbrev outputs (input : Inputs) (sites : Frame) (depth : Nat) (target value : Pattern)
+    (entered : Option Bindings) : List Bindings :=
+  match input with
+  | .literal => matchPattern target value
+  | .schematic =>
+    match sites.address with
+    | none => matchPatternReading Frame.agrees (atBinding sites.sites) [] depth target value
+    | some _ =>
+      match entered with
+      | none => []
+      | some bs => matchPatternReading Frame.agrees (sites.compareAt bs 1) [] depth target value
+
+end Inputs
+
+/-- The order on conditions is the order in which their bindings
+become available. A closed pattern spine can be installed once. A
+result using other actual arguments needs the final assignment. -/
+def computedResult (r : RewriteRule) (spec : RuleBindingSpec) : Bool :=
+  !readsByCapture r && (
+    r.right.freeFvarNames.any (RuleBinding.implicitCapture r spec) ||
+    spec.occurrences.any fun u =>
+      u.site == .right && u.arguments.any fun p => !p.freeFvarNames.isEmpty)
+
+def outputFrame (r : RewriteRule) (spec : RuleBindingSpec) : Frame :=
+  ⟨Inputs.schematic.sites r, some {rule := r, spec}, 0⟩
+
 /-- **The reduct of a rule** at its final bindings: its right side instantiated under its binding declaration, at
 its binding sites. A rule without a declaration is read by the capture convention: each value is moved from its
 capture depth to the depth of its use, and there is no reduct when a value would leave a binder it uses
@@ -463,14 +599,25 @@ scope-correct applier. A rule with any other declaration has its declared reduct
 (`DeclaredInstantiation.declaredReduct?`): the scoped instantiation at their contextual values, which gives no reduct
 when a bound value is no instance of its binding occurrence. Both are the second-order instantiation of the right
 side at the declaration, so on bindings that cover the right side the declared reduct of a declaration that reads by
-capture is the applier's (`declaredReduct?_of_readsByCapture`), and which of the two is read there is not visible. -/
-def ruleReduct? (rule : RewriteRule) (bindings : Bindings) : Option Pattern :=
-  match rule.bindings with
-  | some spec =>
-      if readsByCapture rule then some (applyBindingsScoped (captureSites rule) bindings 0 rule.right)
-      else DeclaredInstantiation.declaredReduct? rule spec (captureSites rule)
-        (DeclaredInstantiation.support (captureSites rule) bindings) bindings
-  | none => applyBindingsMoved? (captureSites rule) bindings 0 rule.right
+capture is the applier's (`declaredReduct?_of_readsByCapture`), and which of the two is read there is not visible. For a schematic request the
+binding declaration is interpreted at all the sites of the rule, including the first uses of inputs. -/
+def ruleReduct? (rule : RewriteRule) (bindings : Bindings) (input : Inputs := .literal) : Option Pattern :=
+  match input with
+  | .literal =>
+    match rule.bindings with
+    | some spec =>
+        if readsByCapture rule then some (applyBindingsScoped (captureSites rule) bindings 0 rule.right)
+        else DeclaredInstantiation.declaredReduct? rule spec (captureSites rule)
+          (DeclaredInstantiation.support (captureSites rule) bindings) bindings
+    | none => applyBindingsMoved? (captureSites rule) bindings 0 rule.right
+  | .schematic =>
+    let here := Inputs.schematic.sites rule
+    match rule.bindings with
+    | none => applyBindingsMoved? here bindings 0 rule.right
+    | some spec =>
+      if computedResult rule spec then (outputFrame rule spec).finish bindings [] 0 rule.right
+      else DeclaredInstantiation.declaredReduct? rule spec here
+        (DeclaredInstantiation.support here bindings) bindings
 
 /-- **A rule without a declaration whose binding sites have no binder reads by the capture convention.** -/
 theorem readsByCapture_of_binderFree {rule : RewriteRule} (undeclared : rule.bindings = none)
@@ -494,12 +641,11 @@ theorem ruleReduct?_of_undeclared {rule : RewriteRule} (undeclared : rule.bindin
 theorem ruleReduct?_of_readsByCapture {rule : RewriteRule} (reads : readsByCapture rule = true)
     (bindings : Bindings) :
     ruleReduct? rule bindings = some (applyBindingsScoped (captureSites rule) bindings 0 rule.right) := by
-  unfold ruleReduct?
-  split
-  · rw [ite_eq_left reads]
-  · rename_i undeclared
-    simp only [readsByCapture, undeclared] at reads
-    exact applyBindingsMoved?_of_keepsCaptures reads bindings
+  cases decl : rule.bindings with
+  | some spec => simp only [ruleReduct?, decl, reads, ite_true]
+  | none =>
+    simp only [readsByCapture, decl] at reads
+    exact ruleReduct?_of_undeclared decl reads bindings
 
 /-- **A rule whose declaration does not read by capture has its declared reduct.** -/
 theorem ruleReduct?_of_declared {rule : RewriteRule} {spec : RuleBindingSpec} (declared : rule.bindings = some spec)
@@ -736,19 +882,6 @@ theorem declaredReduct?_of_readsByCapture {rule : RewriteRule} {spec : RuleBindi
   exact CaptureBindingSpec.applyBindingsScoped_congr (captureOf rule) .right [] 0 rule.right
     fun entry inside => (perEntry entry inside).elim fun _ held => held.2
 
-/-- **The binding sites of a quantified body**: those of the premise, with the parameter captured where
-its collection is, ahead of every other site, so it shadows an earlier binding site of its name as
-`bindParameter` shadows its value. A collection with no binding site is read at the root, as
-`inPlaceDepth` reads a source. -/
-def bodySites (sites : Pattern) (collection parameter : String) : Pattern :=
-  .apply "" [.multiLambda ((captureDepth collection 0 sites).getD 0) [] (.fvar parameter), sites]
-
-/-- The source and target of a step premise. -/
-def stepEndpoints : Premise → Option (Pattern × Pattern)
-  | .congruence source target => some (source, target)
-  | .scopedStep premise => some (premise.source, premise.target)
-  | _ => none
-
 /-- **The depth at which a premise steps**: a step premise's step depth (`stepDepth`), and a quantified premise's
 that of its body at the body's binding sites (`bodySites`); a relation query and a freshness test step nothing. -/
 def premiseStepDepth? (sites : Pattern) : Premise → Option ℕ
@@ -895,195 +1028,246 @@ def PresentedMatch (theory : Setoid Pattern) (schema value : Pattern) (bindings 
 presentation, and uses the ordinary argument matcher and binding merge. Provider dispatch still
 receives the original instantiated request. -/
 def PresentedQuery (theory : Setoid Pattern) (relEnv : RelationEnv) (language : LanguageDef)
-    (bindings : Bindings) (relation : String) (arguments : List Pattern) (result : Bindings) : Prop :=
-  ∃ tuple ∈ builtinRelationTuples language relation (arguments.map (applyBindings bindings)) ++
-      relEnv.tuples relation (arguments.map (applyBindings bindings)),
+    (bindings : Bindings) (relation : String) (arguments : List Pattern) (result : Bindings)
+    (scope : Option Frame := none) : Prop :=
+  ∃ tuple ∈ Guard.provided scope relEnv language bindings relation arguments,
     ∃ presented, List.Forall₂ theory.r tuple presented ∧
-      ∃ extension ∈ matchRelationArgs bindings arguments presented,
+      ∃ extension ∈ Guard.accept scope bindings arguments presented,
         mergeBindings bindings extension = some result
 
 /-- A relation query through listed presentations: the relation is asked about the instantiated
 arguments, and each answer is matched, at listed presentations of its values, by the ordinary argument
 matcher and merged. -/
 def presentedQueryStep (present : Pattern → List Pattern) (relEnv : RelationEnv) (language : LanguageDef)
-    (bindings : Bindings) (relation : String) (arguments : List Pattern) : List Bindings :=
-  let request := arguments.map (applyBindings bindings)
-  (builtinRelationTuples language relation request ++ relEnv.tuples relation request).flatMap fun tuple =>
+    (bindings : Bindings) (relation : String) (arguments : List Pattern)
+    (scope : Option Frame := none) : List Bindings :=
+  (Guard.provided scope relEnv language bindings relation arguments).flatMap fun tuple =>
     (List.sections (tuple.map present)).flatMap fun presented =>
-      (matchRelationArgs bindings arguments presented).filterMap fun extension =>
+      (Guard.accept scope bindings arguments presented).filterMap fun extension =>
         mergeBindings bindings extension
+
+namespace Inputs
 
 /-! ## Validity -/
 
 mutual
 /-- **A valid premise witness**: in a rule with binding sites `sites`, the premise holds from
 `bindings`, producing `result`. -/
-inductive PremiseValid (relEnv : RelationEnv) (language : LanguageDef) :
-    Pattern → Bindings → Premise → Witness → Bindings →
+inductive PremiseValid (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef) :
+    Frame → Bindings → Premise → Witness → Bindings →
       optParam InternalBoundaryPolicy .presentation → Prop
-  | base {sites : Pattern} {bindings result : Bindings} {premise : Premise} :
-      isBase premise = true → result ∈ premiseStepWithEnv relEnv language bindings premise →
-      PremiseValid relEnv language sites bindings premise (.base result) result
-  | step {sites : Pattern} {bindings matched result : Bindings} {premise : Premise}
+  | base {sites : Frame} {bindings result : Bindings} {premise : Premise} :
+      isBase premise = true → result ∈ Guard.observe (input.scope sites) relEnv language bindings premise →
+      PremiseValid input relEnv language sites bindings premise (.base result) result
+  | step {sites : Frame} {bindings matched result : Bindings} {premise : Premise}
       {source target instantiated candidate : Pattern} {step : Witness} :
       stepEndpoints premise = some (source, target) →
-      applyBindingsMoved? sites bindings (stepDepth sites premise) source = some instantiated →
-      StepValid relEnv language instantiated step candidate →
-      matched ∈ matchPattern target candidate → mergeBindings bindings matched = some result →
-      PremiseValid relEnv language sites bindings premise (.premiseStep step candidate matched result) result
-  | forAll {sites : Pattern} {bindings : Bindings} {collection parameter : String} {body : Premise}
+      input.request? sites bindings (input.level sites premise) source result = some instantiated →
+      StepValid input relEnv language instantiated step candidate →
+      matched ∈ input.outputs sites (input.level sites premise) target candidate (input.enter? bindings source result) →
+      input.resolve? bindings source matched result = some result →
+      PremiseValid input relEnv language sites bindings premise (.premiseStep step candidate matched result) result
+  | forAll {sites : Frame} {bindings : Bindings} {collection parameter : String} {body : Premise}
       {kind : CollType} {elements : List Pattern} {bodies : List Witness} :
       bindings.lookup collection = some (.collection kind elements none) →
-      ForAllValid relEnv language (bodySites sites collection parameter) bindings parameter body elements bodies →
-      PremiseValid relEnv language sites bindings (.forAll collection parameter body) (.forAll bodies) bindings
-  | equationalFreshness {theory : Setoid Pattern} {sites : Pattern} {bindings result : Bindings}
+      ForAllValid input relEnv language (input.localSites sites collection parameter body) bindings parameter body elements bodies →
+      PremiseValid input relEnv language sites bindings (.forAll collection parameter body) (.forAll bodies) bindings
+  | equationalFreshness {theory : Setoid Pattern} {sites : Frame} {bindings result : Bindings}
       {condition : FreshnessCondition} :
-      result ∈ premiseStepWithEnv relEnv language bindings (.freshness condition) →
-      PremiseValid relEnv language sites bindings (.freshness condition) (.base result) result
+      result ∈ Guard.observe (input.scope sites) relEnv language bindings (.freshness condition) →
+      PremiseValid input relEnv language sites bindings (.freshness condition) (.base result) result
         (.equational theory)
-  | equationalQuery {theory : Setoid Pattern} {sites : Pattern} {bindings result : Bindings}
+  | equationalQuery {theory : Setoid Pattern} {sites : Frame} {bindings result : Bindings}
       {relation : String} {arguments : List Pattern} :
-      PresentedQuery theory relEnv language bindings relation arguments result →
-      PremiseValid relEnv language sites bindings (.relationQuery relation arguments) (.base result) result
+      PresentedQuery theory relEnv language bindings relation arguments result (input.scope sites) →
+      PremiseValid input relEnv language sites bindings (.relationQuery relation arguments) (.base result) result
         (.equational theory)
-  | equationalStep {theory : Setoid Pattern} {sites : Pattern} {bindings matched result : Bindings}
+  | equationalStep {theory : Setoid Pattern} {sites : Frame} {bindings matched result : Bindings}
       {premise : Premise} {source target instantiated redex contractum candidate : Pattern} {step : Witness} :
       stepEndpoints premise = some (source, target) →
-      applyBindingsMoved? sites bindings (stepDepth sites premise) source = some instantiated →
+      input.request? sites bindings (input.level sites premise) source result = some instantiated →
       theory.r instantiated redex →
-      StepValid relEnv language redex step contractum (.equational theory) →
+      StepValid input relEnv language redex step contractum (.equational theory) →
       theory.r contractum candidate →
-      PresentedMatch theory target candidate matched →
-      mergeBindings bindings matched = some result →
-      PremiseValid relEnv language sites bindings premise (.premiseStep step candidate matched result) result
+      (∃ shown, theory.r candidate shown ∧ matched ∈ input.outputs sites (input.level sites premise) target shown
+        (input.enter? bindings source result)) →
+      input.resolve? bindings source matched result = some result →
+      PremiseValid input relEnv language sites bindings premise (.premiseStep step candidate matched result) result
         (.equational theory)
-  | equationalForAll {theory : Setoid Pattern} {sites : Pattern} {bindings : Bindings}
+  | equationalForAll {theory : Setoid Pattern} {sites : Frame} {bindings : Bindings}
       {collection parameter : String} {body : Premise} {kind : CollType} {elements : List Pattern}
       {bodies : List Witness} :
       bindings.lookup collection = some (.collection kind elements none) →
-      ForAllValid relEnv language (bodySites sites collection parameter) bindings parameter body elements bodies
+      ForAllValid input relEnv language (input.localSites sites collection parameter body) bindings parameter body elements bodies
         (.equational theory) →
-      PremiseValid relEnv language sites bindings (.forAll collection parameter body) (.forAll bodies) bindings
+      PremiseValid input relEnv language sites bindings (.forAll collection parameter body) (.forAll bodies) bindings
         (.equational theory)
-  | presentedFreshness {present : Pattern → List Pattern} {sites : Pattern} {bindings result : Bindings}
+  | presentedFreshness {present : Pattern → List Pattern} {sites : Frame} {bindings result : Bindings}
       {condition : FreshnessCondition} :
-      result ∈ premiseStepWithEnv relEnv language bindings (.freshness condition) →
-      PremiseValid relEnv language sites bindings (.freshness condition) (.base result) result
+      result ∈ Guard.observe (input.scope sites) relEnv language bindings (.freshness condition) →
+      PremiseValid input relEnv language sites bindings (.freshness condition) (.base result) result
         (.presented present)
-  | presentedQuery {present : Pattern → List Pattern} {sites : Pattern} {bindings result : Bindings}
+  | presentedQuery {present : Pattern → List Pattern} {sites : Frame} {bindings result : Bindings}
       {relation : String} {arguments : List Pattern} :
-      result ∈ presentedQueryStep present relEnv language bindings relation arguments →
-      PremiseValid relEnv language sites bindings (.relationQuery relation arguments) (.base result) result
+      result ∈ presentedQueryStep present relEnv language bindings relation arguments (input.scope sites) →
+      PremiseValid input relEnv language sites bindings (.relationQuery relation arguments) (.base result) result
         (.presented present)
-  | presentedStep {present : Pattern → List Pattern} {sites : Pattern} {bindings matched result : Bindings}
+  | presentedStep {present : Pattern → List Pattern} {sites : Frame} {bindings matched result : Bindings}
       {premise : Premise} {source target instantiated redex contractum candidate : Pattern} {step : Witness} :
       stepEndpoints premise = some (source, target) →
-      applyBindingsMoved? sites bindings (stepDepth sites premise) source = some instantiated →
+      input.request? sites bindings (input.level sites premise) source result = some instantiated →
       redex ∈ present instantiated →
-      StepValid relEnv language redex step contractum (.presented present) →
-      candidate ∈ present contractum → matched ∈ matchPattern target candidate →
-      mergeBindings bindings matched = some result →
-      PremiseValid relEnv language sites bindings premise (.premiseStep step candidate matched result) result
+      StepValid input relEnv language redex step contractum (.presented present) →
+      candidate ∈ present contractum →
+      matched ∈ input.outputs sites (input.level sites premise) target candidate (input.enter? bindings source result) →
+      input.resolve? bindings source matched result = some result →
+      PremiseValid input relEnv language sites bindings premise (.premiseStep step candidate matched result) result
         (.presented present)
-  | presentedForAll {present : Pattern → List Pattern} {sites : Pattern} {bindings : Bindings}
+  | presentedForAll {present : Pattern → List Pattern} {sites : Frame} {bindings : Bindings}
       {collection parameter : String} {body : Premise} {kind : CollType} {elements : List Pattern}
       {bodies : List Witness} :
       bindings.lookup collection = some (.collection kind elements none) →
-      ForAllValid relEnv language (bodySites sites collection parameter) bindings parameter body elements bodies
+      ForAllValid input relEnv language (input.localSites sites collection parameter body) bindings parameter body elements bodies
         (.presented present) →
-      PremiseValid relEnv language sites bindings (.forAll collection parameter body) (.forAll bodies) bindings
+      PremiseValid input relEnv language sites bindings (.forAll collection parameter body) (.forAll bodies) bindings
         (.presented present)
 
 /-- **Valid evidence for a quantified body at each element**, read at the body's binding sites: the body
 holds once the parameter is bound to the element. What the body binds stays inside it. -/
-inductive ForAllValid (relEnv : RelationEnv) (language : LanguageDef) :
-    Pattern → Bindings → String → Premise → List Pattern → List Witness →
+inductive ForAllValid (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef) :
+    Frame → Bindings → String → Premise → List Pattern → List Witness →
       optParam InternalBoundaryPolicy .presentation → Prop
-  | nil {sites : Pattern} {bindings : Bindings} {parameter : String} {body : Premise} :
-      ForAllValid relEnv language sites bindings parameter body [] []
-  | cons {sites : Pattern} {bindings result : Bindings} {parameter : String} {body : Premise}
+  | nil {sites : Frame} {bindings : Bindings} {parameter : String} {body : Premise} :
+      ForAllValid input relEnv language sites bindings parameter body [] []
+  | cons {sites : Frame} {bindings result : Bindings} {parameter : String} {body : Premise}
       {element : Pattern} {elements : List Pattern} {witness : Witness} {witnesses : List Witness} :
-      PremiseValid relEnv language sites (bindParameter bindings parameter element) body witness result →
-      ForAllValid relEnv language sites bindings parameter body elements witnesses →
-      ForAllValid relEnv language sites bindings parameter body (element :: elements) (witness :: witnesses)
-  | equationalNil {theory : Setoid Pattern} {sites : Pattern} {bindings : Bindings} {parameter : String}
+      PremiseValid input relEnv language sites (bindParameter bindings parameter element) body witness result →
+      ForAllValid input relEnv language sites bindings parameter body elements witnesses →
+      ForAllValid input relEnv language sites bindings parameter body (element :: elements) (witness :: witnesses)
+  | equationalNil {theory : Setoid Pattern} {sites : Frame} {bindings : Bindings} {parameter : String}
       {body : Premise} :
-      ForAllValid relEnv language sites bindings parameter body [] [] (.equational theory)
-  | equationalCons {theory : Setoid Pattern} {sites : Pattern} {bindings result : Bindings}
+      ForAllValid input relEnv language sites bindings parameter body [] [] (.equational theory)
+  | equationalCons {theory : Setoid Pattern} {sites : Frame} {bindings result : Bindings}
       {parameter : String} {body : Premise} {element : Pattern} {elements : List Pattern}
       {witness : Witness} {witnesses : List Witness} :
-      PremiseValid relEnv language sites (bindParameter bindings parameter element) body witness result
+      PremiseValid input relEnv language sites (bindParameter bindings parameter element) body witness result
         (.equational theory) →
-      ForAllValid relEnv language sites bindings parameter body elements witnesses (.equational theory) →
-      ForAllValid relEnv language sites bindings parameter body (element :: elements) (witness :: witnesses)
+      ForAllValid input relEnv language sites bindings parameter body elements witnesses (.equational theory) →
+      ForAllValid input relEnv language sites bindings parameter body (element :: elements) (witness :: witnesses)
         (.equational theory)
-  | presentedNil {present : Pattern → List Pattern} {sites : Pattern} {bindings : Bindings} {parameter : String}
+  | presentedNil {present : Pattern → List Pattern} {sites : Frame} {bindings : Bindings} {parameter : String}
       {body : Premise} :
-      ForAllValid relEnv language sites bindings parameter body [] [] (.presented present)
-  | presentedCons {present : Pattern → List Pattern} {sites : Pattern} {bindings result : Bindings}
+      ForAllValid input relEnv language sites bindings parameter body [] [] (.presented present)
+  | presentedCons {present : Pattern → List Pattern} {sites : Frame} {bindings result : Bindings}
       {parameter : String} {body : Premise} {element : Pattern} {elements : List Pattern}
       {witness : Witness} {witnesses : List Witness} :
-      PremiseValid relEnv language sites (bindParameter bindings parameter element) body witness result
+      PremiseValid input relEnv language sites (bindParameter bindings parameter element) body witness result
         (.presented present) →
-      ForAllValid relEnv language sites bindings parameter body elements witnesses (.presented present) →
-      ForAllValid relEnv language sites bindings parameter body (element :: elements) (witness :: witnesses)
+      ForAllValid input relEnv language sites bindings parameter body elements witnesses (.presented present) →
+      ForAllValid input relEnv language sites bindings parameter body (element :: elements) (witness :: witnesses)
         (.presented present)
 
 /-- **Valid witnesses for a list of premises**, threading the bindings. -/
-inductive PremisesValid (relEnv : RelationEnv) (language : LanguageDef) :
-    Pattern → Bindings → List Premise → List Witness → Bindings →
+inductive PremisesValid (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef) :
+    Frame → Bindings → List Premise → List Witness → Bindings →
       optParam InternalBoundaryPolicy .presentation → Prop
-  | nil {sites : Pattern} (bindings : Bindings) : PremisesValid relEnv language sites bindings [] [] bindings
-  | cons {sites : Pattern} {initial middle final : Bindings} {premise : Premise} {premises : List Premise}
+  | nil {sites : Frame} (bindings : Bindings) : PremisesValid input relEnv language sites bindings [] [] bindings
+  | cons {sites : Frame} {initial middle final : Bindings} {premise : Premise} {premises : List Premise}
       {witness : Witness} {witnesses : List Witness} :
-      PremiseValid relEnv language sites initial premise witness middle →
-      PremisesValid relEnv language sites middle premises witnesses final →
-      PremisesValid relEnv language sites initial (premise :: premises) (witness :: witnesses) final
-  | equationalNil {theory : Setoid Pattern} {sites : Pattern} (bindings : Bindings) :
-      PremisesValid relEnv language sites bindings [] [] bindings (.equational theory)
-  | equationalCons {theory : Setoid Pattern} {sites : Pattern} {initial middle final : Bindings}
+      PremiseValid input relEnv language sites initial premise witness middle →
+      PremisesValid input relEnv language (input.next sites) middle premises witnesses final →
+      PremisesValid input relEnv language sites initial (premise :: premises) (witness :: witnesses) final
+  | equationalNil {theory : Setoid Pattern} {sites : Frame} (bindings : Bindings) :
+      PremisesValid input relEnv language sites bindings [] [] bindings (.equational theory)
+  | equationalCons {theory : Setoid Pattern} {sites : Frame} {initial middle final : Bindings}
       {premise : Premise} {premises : List Premise} {witness : Witness} {witnesses : List Witness} :
-      PremiseValid relEnv language sites initial premise witness middle (.equational theory) →
-      PremisesValid relEnv language sites middle premises witnesses final (.equational theory) →
-      PremisesValid relEnv language sites initial (premise :: premises) (witness :: witnesses) final
+      PremiseValid input relEnv language sites initial premise witness middle (.equational theory) →
+      PremisesValid input relEnv language (input.next sites) middle premises witnesses final (.equational theory) →
+      PremisesValid input relEnv language sites initial (premise :: premises) (witness :: witnesses) final
         (.equational theory)
-  | presentedNil {present : Pattern → List Pattern} {sites : Pattern} (bindings : Bindings) :
-      PremisesValid relEnv language sites bindings [] [] bindings (.presented present)
-  | presentedCons {present : Pattern → List Pattern} {sites : Pattern} {initial middle final : Bindings}
+  | presentedNil {present : Pattern → List Pattern} {sites : Frame} (bindings : Bindings) :
+      PremisesValid input relEnv language sites bindings [] [] bindings (.presented present)
+  | presentedCons {present : Pattern → List Pattern} {sites : Frame} {initial middle final : Bindings}
       {premise : Premise} {premises : List Premise} {witness : Witness} {witnesses : List Witness} :
-      PremiseValid relEnv language sites initial premise witness middle (.presented present) →
-      PremisesValid relEnv language sites middle premises witnesses final (.presented present) →
-      PremisesValid relEnv language sites initial (premise :: premises) (witness :: witnesses) final
+      PremiseValid input relEnv language sites initial premise witness middle (.presented present) →
+      PremisesValid input relEnv language (input.next sites) middle premises witnesses final (.presented present) →
+      PremisesValid input relEnv language sites initial (premise :: premises) (witness :: witnesses) final
         (.presented present)
 
 /-- **A valid step witness**: the rule at `index` matches the source (`matchRule`), its premises hold, and the
 target is its reduct at the final bindings (`ruleReduct?`). -/
-inductive StepValid (relEnv : RelationEnv) (language : LanguageDef) :
+inductive StepValid (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef) :
     Pattern → Witness → Pattern → optParam InternalBoundaryPolicy .presentation → Prop
   | rule {source target : Pattern} {index : ℕ} {rule : RewriteRule} {initial final : Bindings}
       {witnesses : List Witness} :
       language.rewrites[index]? = some rule →
-      initial ∈ matchRule rule source →
-      PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final →
-      ruleReduct? rule final = some target →
-      StepValid relEnv language source (.rule index initial witnesses) target
+      initial ∈ input.matchLeft rule source →
+      PremisesValid input relEnv language (input.start rule) initial rule.premises witnesses final →
+      ruleReduct? rule final input = some target →
+      StepValid input relEnv language source (.rule index initial witnesses) target
   | equationalRule {theory : Setoid Pattern} {source target : Pattern} {index : ℕ} {rule : RewriteRule}
       {initial final : Bindings} {witnesses : List Witness} :
       language.rewrites[index]? = some rule →
-      initial ∈ matchRule rule source →
-      PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final
+      initial ∈ input.matchLeft rule source →
+      PremisesValid input relEnv language (input.start rule) initial rule.premises witnesses final
         (.equational theory) →
-      ruleReduct? rule final = some target →
-      StepValid relEnv language source (.rule index initial witnesses) target (.equational theory)
+      ruleReduct? rule final input = some target →
+      StepValid input relEnv language source (.rule index initial witnesses) target (.equational theory)
   | presentedRule {present : Pattern → List Pattern} {source target : Pattern} {index : ℕ} {rule : RewriteRule}
       {initial final : Bindings} {witnesses : List Witness} :
       language.rewrites[index]? = some rule →
-      initial ∈ matchRule rule source →
-      PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final
+      initial ∈ input.matchLeft rule source →
+      PremisesValid input relEnv language (input.start rule) initial rule.premises witnesses final
         (.presented present) →
-      ruleReduct? rule final = some target →
-      StepValid relEnv language source (.rule index initial witnesses) target (.presented present)
+      ruleReduct? rule final input = some target →
+      StepValid input relEnv language source (.rule index initial witnesses) target (.presented present)
 end
+
+end Inputs
+
+def Inputs.StepWith (input : Inputs) (policy : InternalBoundaryPolicy)
+    (relEnv : RelationEnv) (language : LanguageDef) (source target : Pattern) : Prop :=
+  ∃ witness, input.StepValid relEnv language source witness target policy
+
+/-! The specialization with fixed inputs is used to study the bounded
+list algorithm. Its replies require a separate scope check before
+they can serve as evidence for the reference step. -/
+namespace Fixed
+
+abbrev StepValid := @Inputs.StepValid .literal
+abbrev PremiseValid (relEnv : RelationEnv) (language : LanguageDef) (sites : Pattern)
+    (bs : Bindings) (p : Premise) (w : Witness) (final : Bindings)
+    (policy : InternalBoundaryPolicy := .presentation) : Prop :=
+  Inputs.PremiseValid .literal relEnv language ⟨sites,none,0⟩ bs p w final policy
+abbrev PremisesValid (relEnv : RelationEnv) (language : LanguageDef) (sites : Pattern)
+    (bs : Bindings) (ps : List Premise) (ws : List Witness) (final : Bindings)
+    (policy : InternalBoundaryPolicy := .presentation) : Prop :=
+  Inputs.PremisesValid .literal relEnv language ⟨sites,none,0⟩ bs ps ws final policy
+abbrev ForAllValid (relEnv : RelationEnv) (language : LanguageDef) (sites : Pattern)
+    (bs : Bindings) (x : String) (p : Premise) (xs : List Pattern) (ws : List Witness)
+    (policy : InternalBoundaryPolicy := .presentation) : Prop :=
+  Inputs.ForAllValid .literal relEnv language ⟨sites,none,0⟩ bs x p xs ws policy
+
+abbrev StepWith := Inputs.StepWith .literal
+abbrev Step := StepWith .presentation
+
+end Fixed
+
+/-- The reference judgments share the contextual witness of each
+parameter introduced at a request across the whole derivation. -/
+abbrev StepValid := @Inputs.StepValid .schematic
+abbrev PremiseValid := @Inputs.PremiseValid .schematic
+abbrev PremisesValid := @Inputs.PremisesValid .schematic
+abbrev ForAllValid := @Inputs.ForAllValid .schematic
+
+abbrev StepValid.rule := @Inputs.StepValid.rule .schematic
+abbrev PremiseValid.base := @Inputs.PremiseValid.base .schematic
+abbrev PremiseValid.step := @Inputs.PremiseValid.step .schematic
+abbrev PremiseValid.forAll := @Inputs.PremiseValid.forAll .schematic
+abbrev PremisesValid.nil := @Inputs.PremisesValid.nil .schematic
+abbrev PremisesValid.cons := @Inputs.PremisesValid.cons .schematic
+abbrev ForAllValid.nil := @Inputs.ForAllValid.nil .schematic
+abbrev ForAllValid.cons := @Inputs.ForAllValid.cons .schematic
 
 /-- The same reference source family with an explicitly selected internal boundary policy. -/
 def StepWith (policy : InternalBoundaryPolicy) (relEnv : RelationEnv) (language : LanguageDef)
@@ -1099,7 +1283,9 @@ theorem stepWith_presentation (relEnv : RelationEnv) (language : LanguageDef) (s
 
 /-! ## Checking a witness -/
 
-variable (relEnv : RelationEnv) (language : LanguageDef)
+namespace Inputs
+
+variable (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef)
 
 mutual
 /-- Check a step witness at a source, computing its target. -/
@@ -1108,47 +1294,50 @@ def checkStep (source : Pattern) : Witness → Option Pattern
       match language.rewrites[index]? with
       | none => none
       | some rule =>
-          if initial ∈ matchRule rule source then
-            (checkPremises (captureSites rule) initial rule.premises witnesses).bind (ruleReduct? rule)
+          if initial ∈ input.matchLeft rule source then
+            (checkPremises (input.start rule) initial rule.premises witnesses).bind fun final =>
+              ruleReduct? rule final input
           else none
   | _ => none
 
 /-- Check the witnesses of a list of premises, computing the final bindings. -/
-def checkPremises (sites : Pattern) (bindings : Bindings) : List Premise → List Witness → Option Bindings
+def checkPremises (sites : Frame) (bindings : Bindings) : List Premise → List Witness → Option Bindings
   | [], [] => some bindings
   | premise :: premises, witness :: witnesses =>
       match checkPremise sites bindings premise witness with
       | none => none
-      | some middle => checkPremises sites middle premises witnesses
+      | some middle => checkPremises (input.next sites) middle premises witnesses
   | _, _ => none
 
 /-- Check a premise witness, computing the bindings it produces. -/
-def checkPremise (sites : Pattern) (bindings : Bindings) : Premise → Witness → Option Bindings
+def checkPremise (sites : Frame) (bindings : Bindings) : Premise → Witness → Option Bindings
   | premise, .base result =>
-      if isBase premise = true ∧ result ∈ premiseStepWithEnv relEnv language bindings premise then some result
+      if isBase premise = true ∧ result ∈ Guard.observe (input.scope sites) relEnv language bindings premise then some result
       else none
   | premise, .premiseStep step candidate matched result =>
       match stepEndpoints premise with
       | none => none
       | some (source, target) =>
-          match applyBindingsMoved? sites bindings (stepDepth sites premise) source with
+          match input.request? sites bindings (input.level sites premise) source result with
           | none => none
           | some instantiated =>
               if checkStep instantiated step = some candidate ∧
-                  matched ∈ matchPattern target candidate ∧ mergeBindings bindings matched = some result then
+                  matched ∈ input.outputs sites (input.level sites premise) target candidate (input.enter? bindings source result) ∧
+                  input.resolve? bindings source matched result = some result then
                 some result
               else none
   | .forAll collection parameter body, .forAll bodies =>
       match bindings.lookup collection with
       | some (.collection _ elements none) =>
-          if checkForAll (bodySites sites collection parameter) bindings parameter body elements bodies = true then
+          if checkForAll (input.localSites sites collection parameter body) bindings parameter body
+              elements bodies = true then
             some bindings
           else none
       | _ => none
   | _, _ => none
 
 /-- Check the evidence for a quantified body at each element. -/
-def checkForAll (sites : Pattern) (bindings : Bindings) (parameter : String) (body : Premise) :
+def checkForAll (sites : Frame) (bindings : Bindings) (parameter : String) (body : Premise) :
     List Pattern → List Witness → Bool
   | [], [] => true
   | element :: elements, witness :: witnesses =>
@@ -1161,7 +1350,7 @@ end
 
 mutual
 theorem checkStep_eq_some_iff : ∀ (witness : Witness) {source target : Pattern},
-    checkStep relEnv language source witness = some target ↔ StepValid relEnv language source witness target
+    checkStep input relEnv language source witness = some target ↔ StepValid input relEnv language source witness target
   | .rule index initial witnesses, source, target => by
     constructor
     · intro checked
@@ -1192,10 +1381,10 @@ theorem checkStep_eq_some_iff : ∀ (witness : Witness) {source target : Pattern
     intro valid
     cases valid
 
-theorem checkPremises_eq_some_iff : ∀ (witnesses : List Witness) {sites : Pattern} {bindings final : Bindings}
+theorem checkPremises_eq_some_iff : ∀ (witnesses : List Witness) {sites : Frame} {bindings final : Bindings}
     {premises : List Premise},
-    checkPremises relEnv language sites bindings premises witnesses = some final ↔
-      PremisesValid relEnv language sites bindings premises witnesses final
+    checkPremises input relEnv language sites bindings premises witnesses = some final ↔
+      PremisesValid input relEnv language sites bindings premises witnesses final
   | [], sites, bindings, final, premises => by
     cases premises with
     | nil =>
@@ -1231,10 +1420,10 @@ theorem checkPremises_eq_some_iff : ∀ (witnesses : List Witness) {sites : Patt
           rw [(checkPremise_eq_some_iff witness).mpr first]
           exact (checkPremises_eq_some_iff witnesses).mpr rest
 
-theorem checkPremise_eq_some_iff : ∀ (witness : Witness) {sites : Pattern} {bindings result : Bindings}
+theorem checkPremise_eq_some_iff : ∀ (witness : Witness) {sites : Frame} {bindings result : Bindings}
     {premise : Premise},
-    checkPremise relEnv language sites bindings premise witness = some result ↔
-      PremiseValid relEnv language sites bindings premise witness result
+    checkPremise input relEnv language sites bindings premise witness = some result ↔
+      PremiseValid input relEnv language sites bindings premise witness result
   | .base produced, sites, bindings, result, premise => by
     simp only [checkPremise]
     constructor
@@ -1306,10 +1495,10 @@ theorem checkPremise_eq_some_iff : ∀ (witness : Witness) {sites : Pattern} {bi
       intro valid
       cases valid
 
-theorem checkForAll_eq_true_iff : ∀ (bodies : List Witness) {sites : Pattern} {bindings : Bindings}
+theorem checkForAll_eq_true_iff : ∀ (bodies : List Witness) {sites : Frame} {bindings : Bindings}
     {parameter : String} {body : Premise} {elements : List Pattern},
-    checkForAll relEnv language sites bindings parameter body elements bodies = true ↔
-      ForAllValid relEnv language sites bindings parameter body elements bodies
+    checkForAll input relEnv language sites bindings parameter body elements bodies = true ↔
+      ForAllValid input relEnv language sites bindings parameter body elements bodies
   | [], sites, bindings, parameter, body, elements => by
     cases elements with
     | nil =>
@@ -1335,6 +1524,78 @@ theorem checkForAll_eq_true_iff : ∀ (bodies : List Witness) {sites : Pattern} 
         | cons head tail =>
           exact ⟨⟨_, (checkPremise_eq_some_iff witness).mpr head⟩, (checkForAll_eq_true_iff witnesses).mpr tail⟩
 end
+
+/-- Checking records the same derivation for both ways of interpreting inputs. -/
+theorem step_iff_exists_check {source target : Pattern} :
+    input.StepWith .presentation relEnv language source target ↔
+      ∃ witness, input.checkStep relEnv language source witness = some target :=
+  exists_congr fun w => (checkStep_eq_some_iff input relEnv language w).symm
+
+end Inputs
+
+#print axioms Inputs.step_iff_exists_check
+
+namespace Fixed
+
+abbrev checkStep := Inputs.checkStep .literal
+abbrev checkPremise (relEnv : RelationEnv) (language : LanguageDef) (sites : Pattern) :=
+  Inputs.checkPremise .literal relEnv language ⟨sites,none,0⟩
+abbrev checkPremises (relEnv : RelationEnv) (language : LanguageDef) (sites : Pattern) :=
+  Inputs.checkPremises .literal relEnv language ⟨sites,none,0⟩
+abbrev checkForAll (relEnv : RelationEnv) (language : LanguageDef) (sites : Pattern) :=
+  Inputs.checkForAll .literal relEnv language ⟨sites,none,0⟩
+
+abbrev checkStep_eq_some_iff := @Inputs.checkStep_eq_some_iff .literal
+theorem checkPremise_eq_some_iff (relEnv : RelationEnv) (language : LanguageDef) : ∀ (witness : Witness) {sites : Pattern} {bindings result : Bindings}
+    {premise : Premise},
+    checkPremise relEnv language sites bindings premise witness = some result ↔
+      PremiseValid relEnv language sites bindings premise witness result :=
+  fun witness {sites} => Inputs.checkPremise_eq_some_iff .literal relEnv language witness (sites := ⟨sites,none,0⟩)
+theorem checkPremises_eq_some_iff (relEnv : RelationEnv) (language : LanguageDef) : ∀ (witnesses : List Witness) {sites : Pattern} {bindings final : Bindings}
+    {premises : List Premise},
+    checkPremises relEnv language sites bindings premises witnesses = some final ↔
+      PremisesValid relEnv language sites bindings premises witnesses final :=
+  fun witnesses {sites} => Inputs.checkPremises_eq_some_iff .literal relEnv language witnesses (sites := ⟨sites,none,0⟩)
+theorem checkForAll_eq_true_iff (relEnv : RelationEnv) (language : LanguageDef) : ∀ (bodies : List Witness) {sites : Pattern} {bindings : Bindings}
+    {parameter : String} {body : Premise} {elements : List Pattern},
+    checkForAll relEnv language sites bindings parameter body elements bodies = true ↔
+      ForAllValid relEnv language sites bindings parameter body elements bodies :=
+  fun bodies {sites} => Inputs.checkForAll_eq_true_iff .literal relEnv language bodies (sites := ⟨sites,none,0⟩)
+theorem step_iff_exists_check (relEnv : RelationEnv) (language : LanguageDef)
+    {source target : Pattern} :
+    Step relEnv language source target ↔ ∃ w, checkStep relEnv language source w = some target :=
+  Inputs.step_iff_exists_check .literal relEnv language
+
+end Fixed
+
+abbrev checkStep := Inputs.checkStep .schematic
+abbrev checkPremise := Inputs.checkPremise .schematic
+abbrev checkPremises := Inputs.checkPremises .schematic
+abbrev checkForAll := Inputs.checkForAll .schematic
+
+variable (relEnv : RelationEnv) (language : LanguageDef)
+
+theorem checkStep_eq_some_iff : ∀ (witness : Witness) {source target : Pattern},
+    checkStep relEnv language source witness = some target ↔ StepValid relEnv language source witness target :=
+  @Inputs.checkStep_eq_some_iff .schematic relEnv language
+
+theorem checkPremises_eq_some_iff : ∀ (witnesses : List Witness) {sites : Frame} {bindings final : Bindings}
+    {premises : List Premise},
+    checkPremises relEnv language sites bindings premises witnesses = some final ↔
+      PremisesValid relEnv language sites bindings premises witnesses final :=
+  @Inputs.checkPremises_eq_some_iff .schematic relEnv language
+
+theorem checkPremise_eq_some_iff : ∀ (witness : Witness) {sites : Frame} {bindings result : Bindings}
+    {premise : Premise},
+    checkPremise relEnv language sites bindings premise witness = some result ↔
+      PremiseValid relEnv language sites bindings premise witness result :=
+  @Inputs.checkPremise_eq_some_iff .schematic relEnv language
+
+theorem checkForAll_eq_true_iff : ∀ (bodies : List Witness) {sites : Frame} {bindings : Bindings}
+    {parameter : String} {body : Premise} {elements : List Pattern},
+    checkForAll relEnv language sites bindings parameter body elements bodies = true ↔
+      ForAllValid relEnv language sites bindings parameter body elements bodies :=
+  @Inputs.checkForAll_eq_true_iff .schematic relEnv language
 
 /-- **A step is decided by checking its witness.** -/
 theorem step_iff_exists_check {source target : Pattern} :
@@ -1373,33 +1634,35 @@ theorem PresentedMatch.iff_literal {theory : Setoid Pattern}
     exact matched
   · exact PresentedMatch.of_literal theory
 
-theorem PresentedQuery.of_literal (theory : Setoid Pattern) {bindings result : Bindings}
+theorem PresentedQuery.of_literal {scope : Option Frame} (theory : Setoid Pattern) {bindings result : Bindings}
     {relation : String} {arguments : List Pattern}
-    (member : result ∈ relationQueryStep relEnv language bindings relation arguments) :
-    PresentedQuery theory relEnv language bindings relation arguments result := by
-  simp only [relationQueryStep,List.mem_flatMap,List.mem_filterMap] at member
+    (member : result ∈ Guard.observe scope relEnv language bindings (.relationQuery relation arguments)) :
+    PresentedQuery theory relEnv language bindings relation arguments result scope := by
+  simp only [Guard.read_query,Guard.query,List.mem_flatMap,List.mem_filterMap] at member
   obtain ⟨tuple,provided,extension,matched,merged⟩ := member
   exact ⟨tuple,provided,tuple,tuple_presented_refl theory tuple,extension,matched,merged⟩
 
-theorem PresentedQuery.iff_literal {theory : Setoid Pattern}
+theorem PresentedQuery.iff_literal {scope : Option Frame} {theory : Setoid Pattern}
     (literal : ∀ first second, theory.r first second ↔ first = second)
     {bindings result : Bindings} {relation : String} {arguments : List Pattern} :
-    PresentedQuery theory relEnv language bindings relation arguments result ↔
-      result ∈ relationQueryStep relEnv language bindings relation arguments := by
+    PresentedQuery theory relEnv language bindings relation arguments result scope ↔
+      result ∈ Guard.observe scope relEnv language bindings (.relationQuery relation arguments) := by
   constructor
   · rintro ⟨tuple,provided,presented,same,extension,matched,merged⟩
     cases tuple_eq_of_presented literal same
-    simp only [relationQueryStep,List.mem_flatMap,List.mem_filterMap]
+    simp only [Guard.read_query,Guard.query,List.mem_flatMap,List.mem_filterMap]
     exact ⟨tuple,provided,extension,matched,merged⟩
   · exact PresentedQuery.of_literal theory
+
+variable {input : Inputs}
 
 mutual
 /-- A literal witness remains valid for an explicit equational internal policy. The original
 provider dispatch, witnesses, final bindings and outer rule match are retained. -/
 theorem stepValid_equational_of_presentation (theory : Setoid Pattern) :
     ∀ (witness : Witness) {source target : Pattern},
-    StepValid relEnv language source witness target →
-      StepValid relEnv language source witness target (.equational theory)
+    Inputs.StepValid input relEnv language source witness target →
+      Inputs.StepValid input relEnv language source witness target (.equational theory)
   | .rule _ _ witnesses, _, _, valid => by
       cases valid with
       | rule found matched premises reduced =>
@@ -1410,9 +1673,9 @@ theorem stepValid_equational_of_presentation (theory : Setoid Pattern) :
   | .forAll _, _, _, valid => by cases valid
 
 theorem premiseValid_equational_of_presentation (theory : Setoid Pattern) :
-    ∀ (witness : Witness) {sites : Pattern} {initial final : Bindings} {premise : Premise},
-    PremiseValid relEnv language sites initial premise witness final →
-      PremiseValid relEnv language sites initial premise witness final (.equational theory)
+    ∀ (witness : Witness) {sites : Frame} {initial final : Bindings} {premise : Premise},
+    Inputs.PremiseValid input relEnv language sites initial premise witness final →
+      Inputs.PremiseValid input relEnv language sites initial premise witness final (.equational theory)
   | .base _, _, _, _, premise, valid => by
       cases valid with
       | base baseCase member =>
@@ -1426,7 +1689,7 @@ theorem premiseValid_equational_of_presentation (theory : Setoid Pattern) :
       | step endpoints moved stepped matched merged =>
           exact .equationalStep endpoints moved (theory.iseqv.refl _)
             (stepValid_equational_of_presentation theory step stepped) (theory.iseqv.refl _)
-            (PresentedMatch.of_literal theory matched) merged
+            ⟨_, theory.iseqv.refl _, matched⟩ merged
   | .forAll bodies, _, _, _, _, valid => by
       cases valid with
       | forAll selected body =>
@@ -1434,9 +1697,9 @@ theorem premiseValid_equational_of_presentation (theory : Setoid Pattern) :
   | .rule _ _ _, _, _, _, _, valid => by cases valid
 
 theorem premisesValid_equational_of_presentation (theory : Setoid Pattern) :
-    ∀ (witnesses : List Witness) {sites : Pattern} {initial final : Bindings} {premises : List Premise},
-    PremisesValid relEnv language sites initial premises witnesses final →
-      PremisesValid relEnv language sites initial premises witnesses final (.equational theory)
+    ∀ (witnesses : List Witness) {sites : Frame} {initial final : Bindings} {premises : List Premise},
+    Inputs.PremisesValid input relEnv language sites initial premises witnesses final →
+      Inputs.PremisesValid input relEnv language sites initial premises witnesses final (.equational theory)
   | [], _, _, _, _, valid => by
       cases valid
       exact .equationalNil _
@@ -1447,10 +1710,10 @@ theorem premisesValid_equational_of_presentation (theory : Setoid Pattern) :
             (premisesValid_equational_of_presentation theory witnesses rest)
 
 theorem forAllValid_equational_of_presentation (theory : Setoid Pattern) :
-    ∀ (witnesses : List Witness) {sites : Pattern} {bindings : Bindings} {parameter : String}
+    ∀ (witnesses : List Witness) {sites : Frame} {bindings : Bindings} {parameter : String}
       {body : Premise} {elements : List Pattern},
-    ForAllValid relEnv language sites bindings parameter body elements witnesses →
-      ForAllValid relEnv language sites bindings parameter body elements witnesses (.equational theory)
+    Inputs.ForAllValid input relEnv language sites bindings parameter body elements witnesses →
+      Inputs.ForAllValid input relEnv language sites bindings parameter body elements witnesses (.equational theory)
   | [], _, _, _, _, _, valid => by
       cases valid
       exact .equationalNil
@@ -1467,8 +1730,8 @@ witnesses. This includes recursive child steps and local quantifier rebinding. -
 theorem stepValid_presentation_of_equational {theory : Setoid Pattern}
     (literal : ∀ first second, theory.r first second ↔ first = second) :
     ∀ (witness : Witness) {source target : Pattern},
-    StepValid relEnv language source witness target (.equational theory) →
-      StepValid relEnv language source witness target
+    Inputs.StepValid input relEnv language source witness target (.equational theory) →
+      Inputs.StepValid input relEnv language source witness target
   | .rule _ _ witnesses, _, _, valid => by
       cases valid with
       | equationalRule found matched premises reduced =>
@@ -1479,9 +1742,9 @@ theorem stepValid_presentation_of_equational {theory : Setoid Pattern}
 
 theorem premiseValid_presentation_of_equational {theory : Setoid Pattern}
     (literal : ∀ first second, theory.r first second ↔ first = second) :
-    ∀ (witness : Witness) {sites : Pattern} {initial final : Bindings} {premise : Premise},
-    PremiseValid relEnv language sites initial premise witness final (.equational theory) →
-      PremiseValid relEnv language sites initial premise witness final
+    ∀ (witness : Witness) {sites : Frame} {initial final : Bindings} {premise : Premise},
+    Inputs.PremiseValid input relEnv language sites initial premise witness final (.equational theory) →
+      Inputs.PremiseValid input relEnv language sites initial premise witness final
   | .base _, _, _, _, _, valid => by
       cases valid with
       | equationalFreshness member => exact .base rfl member
@@ -1491,7 +1754,9 @@ theorem premiseValid_presentation_of_equational {theory : Setoid Pattern}
       | equationalStep endpoints moved before stepped after matched merged =>
           have ordinaryStep := stepValid_presentation_of_equational literal step stepped
           rw [← (literal _ _).mp before,(literal _ _).mp after] at ordinaryStep
-          exact .step endpoints moved ordinaryStep ((PresentedMatch.iff_literal literal).mp matched) merged
+          obtain ⟨shown, same, found⟩ := matched
+          cases (literal _ _).mp same
+          exact .step endpoints moved ordinaryStep found merged
   | .forAll bodies, _, _, _, _, valid => by
       cases valid with
       | equationalForAll selected body =>
@@ -1500,9 +1765,9 @@ theorem premiseValid_presentation_of_equational {theory : Setoid Pattern}
 
 theorem premisesValid_presentation_of_equational {theory : Setoid Pattern}
     (literal : ∀ first second, theory.r first second ↔ first = second) :
-    ∀ (witnesses : List Witness) {sites : Pattern} {initial final : Bindings} {premises : List Premise},
-    PremisesValid relEnv language sites initial premises witnesses final (.equational theory) →
-      PremisesValid relEnv language sites initial premises witnesses final
+    ∀ (witnesses : List Witness) {sites : Frame} {initial final : Bindings} {premises : List Premise},
+    Inputs.PremisesValid input relEnv language sites initial premises witnesses final (.equational theory) →
+      Inputs.PremisesValid input relEnv language sites initial premises witnesses final
   | [], _, _, _, _, valid => by
       cases valid
       exact .nil _
@@ -1514,10 +1779,10 @@ theorem premisesValid_presentation_of_equational {theory : Setoid Pattern}
 
 theorem forAllValid_presentation_of_equational {theory : Setoid Pattern}
     (literal : ∀ first second, theory.r first second ↔ first = second) :
-    ∀ (witnesses : List Witness) {sites : Pattern} {bindings : Bindings} {parameter : String}
+    ∀ (witnesses : List Witness) {sites : Frame} {bindings : Bindings} {parameter : String}
       {body : Premise} {elements : List Pattern},
-    ForAllValid relEnv language sites bindings parameter body elements witnesses (.equational theory) →
-      ForAllValid relEnv language sites bindings parameter body elements witnesses
+    Inputs.ForAllValid input relEnv language sites bindings parameter body elements witnesses (.equational theory) →
+      Inputs.ForAllValid input relEnv language sites bindings parameter body elements witnesses
   | [], _, _, _, _, _, valid => by
       cases valid
       exact .nil

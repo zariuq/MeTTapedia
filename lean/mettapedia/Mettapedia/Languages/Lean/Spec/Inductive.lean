@@ -6,30 +6,30 @@ public import Mettapedia.Languages.Lean.Spec.InductDecl
 # Inductive blocks: the records and equations a block generates, and its check
 
 A block of mutual inductive types is given as the specification's `InductDecl`, over the
-specification's terms; lean4lean's blocks are its image (`InductDecl.ofV`).
+specification's terms. The MeTTapedia extension of lean4lean supplies the block structure
+`VInductDecl`, its predicate `WF` and the installation operation `VEnv.addInduct`.
+Upstream at `23fd034` leaves the predicate and operation unspecified.
 
 * **What a block installs** (`Block.blockInfos`, `Block.blockEqns`): the records of its declared
   type formers, of their constructors and of its recursors (with their computation rules), and
   its equations (the computation rules, then the η rules of its structure-like type formers,
-  marked `unsafe` with an `unsafe` block), in the order lean4lean declares them. The records of
+  marked `unsafe` with an `unsafe` block), in the order of `VEnv.addInduct`. The records of
   the type formers alone are `Block.typeInfos`.
-* **The block check over a judgment** (`Block.WF J inEnv JT decl`): lean4lean's well-formedness
-  of a block (`VInductDecl.WF`), with lean4lean's typing replaced by an arbitrary judgment
-  `Γ ⊢ e ≡ e' : A` on the specification's terms: `J` in the environment, `JT` in the environment
-  extended by the block's type formers, and `inEnv` the reading of the blocks present in the
-  environment that a nested block's auxiliary type formers stand for (`Block.ContainerIn`). At
-  lean4lean's own judgment, on lean4lean's blocks, it is lean4lean's check
-  (`Block.wf_iff_lean4lean`). The check is monotone in its three arguments (`Block.WF.mono`).
+* **The block check over a judgment** (`Block.WF J inEnv JT decl`) uses `J` in the base
+  environment, `JT` after adding the type formers and `inEnv` to identify containers
+  for nested occurrences. The check is monotone in all three arguments (`Block.WF.mono`).
+  At lean4lean's typing judgment the embedding `InductDecl.ofV` preserves and reflects
+  the extension's block check (`Block.wf_ofV_iff`).
 * **The check never reads the parts `strip` erases** (`Block.WF.strip_iff`), and neither do the
   records and equations a block installs (`Block.blockInfos_strip`, `Block.blockEqns_strip`).
 * **Over judgments that agree with lean4lean's on lean4lean's terms** (`Block.WF.iff_image`): a
-  block passes the check exactly when its stripped form is a lean4lean block that passes the check
+  block passes the check exactly when its stripped form is a block over `VExpr` that passes the check
   at lean4lean's judgments.
 * **The block check makes what the block generates closed** (`Block.WF.scoped`,
   `InductDecl.Scoped.blockInfos_closed`, `InductDecl.Scoped.blockEqns_closed`), for judgments
   whose judged terms are closed over closed contexts.
 * **A block present in an environment** (`Block.InEnvOf`): the specification's reading of
-  lean4lean's `VInductDecl.InEnv`.
+  the extension's `VInductDecl.InEnv`.
 * **The check rests on finitely many judgments** (`Block.WF.finite`): a block that passes the
   check over a judgment passes it over a finite list of that judgment's instances, so the
   judgments can be sent as claims.
@@ -105,7 +105,7 @@ def recInfo (d : Nat) : ConstInfo :=
 /-- The records of the declared type formers. -/
 def typeInfos : List ConstInfo := (decl.types.take decl.norig).map (typeInfo decl isUnsafe)
 
-/-- **The records of a block**, in the order lean4lean declares them: the declared type formers,
+/-- **The records of a block**, in the order of `VEnv.addInduct`: the declared type formers,
 their constructors, and the recursors of all type formers. -/
 def blockInfos : List ConstInfo :=
   (decl.types.take decl.norig).map (typeInfo decl isUnsafe) ++
@@ -505,9 +505,9 @@ theorem WF.congr {J J' JT JT' : Judgment} {inEnv inEnv' : InductDecl → Prop}
     WF.mono (fun _ _ _ _ _ => (hJ _ _ _ _ _).mpr) (fun _ => (hI _).mpr)
       (fun _ _ _ _ _ => (hT _ _ _ _ _).mpr)⟩
 
-/-! ## 4. At lean4lean's judgment, on lean4lean's blocks, the check is lean4lean's -/
+/-! ## 4. Well-formedness under the block embedding -/
 
-section Lean4Lean
+section BlockEmbedding
 
 /-- A judgment of lean4lean's, on the specification's terms: it relates the images of the terms
 it relates, in the image of its context. -/
@@ -515,7 +515,7 @@ def Judgment.image (J₀ : Nat → List VExpr → VExpr → VExpr → VExpr → 
   fun U Γ e e' A => ∃ vΓ ve ve' vA, Γ = vΓ.map ofV ∧ e = ofV ve ∧ e' = ofV ve' ∧ A = ofV vA ∧
     J₀ U vΓ ve ve' vA
 
-/-- lean4lean's reading of the blocks present in an environment, on the specification's blocks:
+/-- The extension's reading of the blocks present in an environment, on the specification's blocks:
 the images of the blocks present. -/
 def InEnvImage (env : VEnv) (cdecl : InductDecl) : Prop :=
   ∃ vc, cdecl = InductDecl.ofV vc ∧ vc.InEnv env
@@ -548,30 +548,30 @@ theorem Judgment.image_ofV {U : Nat} {vΓ : List VExpr} {e e' A : VExpr} :
 
 variable (env : VEnv)
 
-theorem telWF_lean4lean {U : Nat} : ∀ {vΓ vΔ : List VExpr},
+theorem telWF_ofV {U : Nat} : ∀ {vΓ vΔ : List VExpr},
     Judgment.TelWF (Judgment.image env.IsDefEq) U (vΓ.map ofV) (vΔ.map ofV) ↔ env.TelWF U vΓ vΔ
   | _, [] => Iff.rfl
   | vΓ, A :: _ => and_congr (exists_congr fun u => Judgment.image_ofV (A := .sort u))
-      (telWF_lean4lean (vΓ := A :: vΓ))
+      (telWF_ofV (vΓ := A :: vΓ))
 
-theorem telDefEq_lean4lean {U : Nat} : ∀ {vΓ vΔ vΔ' : List VExpr},
+theorem telDefEq_ofV {U : Nat} : ∀ {vΓ vΔ vΔ' : List VExpr},
     Judgment.TelDefEq (Judgment.image env.IsDefEq) U (vΓ.map ofV) (vΔ.map ofV) (vΔ'.map ofV) ↔
       env.TelDefEq U vΓ vΔ vΔ'
   | _, [], [] => Iff.rfl
   | vΓ, _ :: _, A' :: _ => and_congr (exists_congr fun u => Judgment.image_ofV (A := .sort u))
-      (telDefEq_lean4lean (vΓ := A' :: vΓ))
+      (telDefEq_ofV (vΓ := A' :: vΓ))
   | _, [], _ :: _ | _, _ :: _, [] => Iff.rfl
 
-theorem argsWF_lean4lean {U : Nat} {vΓ : List VExpr} : ∀ {vas vΔ : List VExpr},
+theorem argsWF_ofV {U : Nat} {vΓ : List VExpr} : ∀ {vas vΔ : List VExpr},
     Judgment.ArgsWF (Judgment.image env.IsDefEq) U (vΓ.map ofV) (vas.map ofV) (vΔ.map ofV) ↔
       env.ArgsWF U vΓ vas vΔ
   | [], [] => Iff.rfl
   | _ :: _, _ :: _ => and_congr Judgment.image_ofV (by
       rw [← map_ofV_instTel]
-      exact argsWF_lean4lean)
+      exact argsWF_ofV)
   | [], _ :: _ | _ :: _, [] => Iff.rfl
 
-theorem fieldWF_lean4lean {decl : VInductDecl} {vΓ : List VExpr} {f : VField} :
+theorem fieldWF_ofV {decl : VInductDecl} {vΓ : List VExpr} {f : VField} :
     FieldWF (Judgment.image env.IsDefEq) (InductDecl.ofV decl) (vΓ.map ofV) (Field.ofV f) ↔
       f.WF env decl vΓ := by
   obtain ⟨dom, type, level, kind⟩ := f
@@ -594,16 +594,16 @@ theorem fieldWF_lean4lean {decl : VInductDecl} {vΓ : List VExpr} {f : VField} :
       InductDecl.typeNames_ofV, InductDecl.indicesOf_ofV, List.length_map, ← List.map_reverse,
       ← List.map_append, ← map_ofV_liftTel, List.forall_mem_map, mentions_ofV,
       InductDecl.typeApp_ofV, ← ofV_forallTel]
-    exact and_congr Iff.rfl (and_congr (telWF_lean4lean env) (and_congr (argsWF_lean4lean env)
+    exact and_congr Iff.rfl (and_congr (telWF_ofV env) (and_congr (argsWF_ofV env)
       (and_congr Iff.rfl (and_congr Iff.rfl (Judgment.image_ofV (A := .sort level))))))
 
-theorem fieldsWF_lean4lean {decl : VInductDecl} : ∀ {vΓ : List VExpr} {fs : List VField},
+theorem fieldsWF_ofV {decl : VInductDecl} : ∀ {vΓ : List VExpr} {fs : List VField},
     FieldsWF (Judgment.image env.IsDefEq) (InductDecl.ofV decl) (vΓ.map ofV) (fs.map Field.ofV) ↔
       env.FieldsWF decl vΓ fs
   | _, [] => Iff.rfl
-  | vΓ, f :: _ => and_congr (fieldWF_lean4lean env) (fieldsWF_lean4lean (vΓ := f.type :: vΓ))
+  | vΓ, f :: _ => and_congr (fieldWF_ofV env) (fieldsWF_ofV (vΓ := f.type :: vΓ))
 
-theorem containerIn_lean4lean {C : VContainer} {ns : List Name} :
+theorem containerIn_ofV {C : VContainer} {ns : List Name} :
     ContainerIn (InEnvImage env) (Container.ofV C) ns ↔
       ∃ (cdecl : VInductDecl) (k : Nat) (tk : VInductiveType), cdecl.InEnv env ∧
         k < cdecl.norig ∧ cdecl.types[k]? = some tk ∧ tk.name = C.name ∧
@@ -626,7 +626,7 @@ theorem containerIn_lean4lean {C : VContainer} {ns : List Name} :
     · simpa [Container.ofV, InductDecl.nparams_ofV] using ha
     · rw [h, hns]
 
-theorem typeWF_lean4lean {decl : VInductDecl} {t : VInductiveType} :
+theorem typeWF_ofV {decl : VInductDecl} {t : VInductiveType} :
     TypeWF (Judgment.image env.IsDefEq) (InEnvImage env) (InductDecl.ofV decl)
       (InductiveType.ofV t) ↔ t.WF env decl := by
   obtain ⟨name, type, indices, level, ctors, container⟩ := t
@@ -634,21 +634,21 @@ theorem typeWF_lean4lean {decl : VInductDecl} {t : VInductiveType} :
   refine and_congr Iff.rfl (and_congr (by rw [InductDecl.resultLevel_ofV]; exact Iff.rfl)
     (and_congr ?_ ?_))
   · simp only [InductiveType.ofV, InductDecl.params_ofV, ← List.map_reverse]
-    exact telWF_lean4lean env
+    exact telWF_ofV env
   · cases container with
     | none =>
       simp only [InductiveType.ofV, Option.map_none, InductDecl.params_ofV, ← List.map_append,
         ← ofV_sort, ← ofV_forallTel]
       exact exists_congr fun _ => Judgment.image_ofV (vΓ := [])
     | some C =>
-      have hC := containerIn_lean4lean env (C := C)
+      have hC := containerIn_ofV env (C := C)
         (ns := (ctors.map Constructor.ofV).map (·.name))
       simp only [InductiveType.ofV, Option.map_some, InductDecl.params_ofV, ← List.map_reverse,
         Container.ofV, ← ofV_sort, ← ofV_const, ← ofV_appN, ← ofV_forallTel, List.map_map,
         Function.comp_def, Constructor.name_ofV] at hC ⊢
       exact and_congr Iff.rfl (and_congr Judgment.image_ofV hC)
 
-theorem ctorWF_lean4lean {decl : VInductDecl} {d : Nat} {c : VConstructor} :
+theorem ctorWF_ofV {decl : VInductDecl} {d : Nat} {c : VConstructor} :
     CtorWF (Judgment.image env.IsDefEq) (InductDecl.ofV decl) d (Constructor.ofV c) ↔
       c.WF env decl d := by
   have hft : (Constructor.ofV c).fields.map (·.type) = (c.fields.map (·.type)).map ofV := by
@@ -659,18 +659,18 @@ theorem ctorWF_lean4lean {decl : VInductDecl} {d : Nat} {c : VConstructor} :
   rw [hft]
   refine and_congr ?_ (and_congr ?_ (and_congr ?_ ?_))
   · simp only [InductDecl.params_ofV, ← List.map_reverse]
-    exact fieldsWF_lean4lean env
+    exact fieldsWF_ofV env
   · simp only [InductDecl.params_ofV, InductDecl.indicesOf_ofV, Constructor.fields_ofV,
       Constructor.ret_ofV, List.length_map, ← List.map_reverse, ← List.map_append,
       ← map_ofV_liftTel]
-    exact argsWF_lean4lean env
+    exact argsWF_ofV env
   · simp only [Constructor.ret_ofV, List.forall_mem_map, mentions_ofV, InductDecl.typeNames_ofV]
   · rw [InductDecl.containerOf_ofV]
     cases decl.containerOf d with
     | none =>
       simp only [Option.map_none]
       rw [InductDecl.ctorType_ofV]
-      exact and_congr (telDefEq_lean4lean env (vΓ := []))
+      exact and_congr (telDefEq_ofV env (vΓ := []))
         (exists_congr fun u => Judgment.image_ofV (vΓ := []) (A := .sort u))
     | some _ =>
       simp only [Option.map_some]
@@ -679,11 +679,9 @@ theorem ctorWF_lean4lean {decl : VInductDecl} {d : Nat} {c : VConstructor} :
         Constructor.ret_ofV, List.length_map, InductDecl.typeApp_ofV, ← ofV_forallTel]
       exact Judgment.image_ofV
 
-/-- **At lean4lean's judgment, on lean4lean's blocks, the check is lean4lean's**: with lean4lean's
-typing in an environment, its reading of the blocks present there, and lean4lean's typing in the
-environment extended by the type formers, the block check of the image of a lean4lean block is
-`VInductDecl.WF`. -/
-theorem wf_iff_lean4lean {envT : VEnv} {decl : VInductDecl}
+/-- The embedding preserves and reflects well-formedness of a block over `VExpr` when
+the type formers extend `env` to `envT`. Both predicates belong to MeTTapedia. -/
+theorem wf_ofV_iff {envT : VEnv} {decl : VInductDecl}
     (hT : env.addConstList decl.typeConstants = some envT) :
     WF (Judgment.image env.IsDefEq) (InEnvImage env) (Judgment.image envT.IsDefEq)
       (InductDecl.ofV decl) ↔ decl.WF env := by
@@ -692,17 +690,17 @@ theorem wf_iff_lean4lean {envT : VEnv} {decl : VInductDecl}
   unfold WF VInductDecl.WF
   simp only [InductDecl.norig_ofV, InductDecl.types_ofV, InductDecl.ctors_ofV, ← List.map_drop,
     List.forall_mem_map, hcs]
-  refine and_congr Iff.rfl (and_congr Iff.rfl (and_congr (telWF_lean4lean env (vΓ := []))
-    (and_congr (forall₂_congr fun _ _ => typeWF_lean4lean env) ?_)))
+  refine and_congr Iff.rfl (and_congr Iff.rfl (and_congr (telWF_ofV env (vΓ := []))
+    (and_congr (forall₂_congr fun _ _ => typeWF_ofV env) ?_)))
   constructor
   · intro h envT' hT' dc hdc
     rw [hT] at hT'
     cases hT'
-    exact (ctorWF_lean4lean envT).mp (h dc hdc)
+    exact (ctorWF_ofV envT).mp (h dc hdc)
   · intro h dc hdc
-    exact (ctorWF_lean4lean envT).mpr (h envT hT dc hdc)
+    exact (ctorWF_ofV envT).mpr (h envT hT dc hdc)
 
-end Lean4Lean
+end BlockEmbedding
 
 /-! ## 5. The check never reads the parts `strip` erases -/
 
@@ -820,7 +818,7 @@ theorem FieldsWF.images {decl : InductDecl} : ∀ {vΓ : List VExpr} {fs : List 
     · rw [hvty] at hs
       exact FieldsWF.images (vΓ := vty :: vΓ) hs g hg
 
-/-- **A block checked over judgments of lean4lean's terms is lean4lean's, once stripped.** -/
+/-- **A block checked over judgments of lean4lean's terms lies in the image of `ofV` once stripped.** -/
 theorem WF.ofV_eraseV_strip {JT : Judgment}
     (hT : ∀ U (vΓ : List VExpr) e e' A, JT U (vΓ.map ofV) e e' A →
       (∃ v, e = ofV v) ∧ (∃ v, e' = ofV v) ∧ ∃ v, A = ofV v)
@@ -942,7 +940,7 @@ theorem CtorWF.congr_ofV {decl : VInductDecl} {d : Nat} {c : VConstructor} :
       (exists_congr fun _ => hJ _ [] _ _ _)
   | some _ => exact hJ _ _ _ _ _
 
-/-- **Judgments that agree on lean4lean's contexts check lean4lean's blocks alike.** -/
+/-- **Judgments that agree on lean4lean's contexts check blocks over `VExpr` alike.** -/
 theorem WF.congr_ofV {JT JT' : Judgment} {inEnv inEnv' : InductDecl → Prop}
     (hI : ∀ C ns, ContainerIn inEnv C ns ↔ ContainerIn inEnv' C ns)
     (hT : ∀ U (vΓ : List VExpr) e e' A, JT U (vΓ.map ofV) e e' A ↔ JT' U (vΓ.map ofV) e e' A)
@@ -957,7 +955,7 @@ theorem WF.congr_ofV {JT JT' : Judgment} {inEnv inEnv' : InductDecl → Prop}
 end Congr
 
 /-- **Over judgments that agree with lean4lean's on lean4lean's terms, a block passes the check
-exactly when its stripped form is a lean4lean block that passes the check at lean4lean's
+exactly when its stripped form is a block over `VExpr` that passes the check at lean4lean's
 judgments.** -/
 theorem WF.iff_image {J₀ JT₀ : Nat → List VExpr → VExpr → VExpr → VExpr → Prop} {JT : Judgment}
     {inEnv inEnv' : InductDecl → Prop}
@@ -1109,7 +1107,7 @@ namespace Block
 /-- **The block `cdecl` is present in `E`**, as a declaration at safety `s` reads it: each of its
 constants is an allowed record of `E` with its number of universe parameters and its type, and
 each of its computation rules is an allowed equation, under the mark of the block that registered
-it. The specification's reading of lean4lean's
+it. This specializes the extension's
 `VInductDecl.InEnv`; the block check consults it only for the containers of nested blocks. -/
 def InEnvOf (E : Env) (eqs : Equation → Prop) (s : DefinitionSafety) (cdecl : InductDecl) :
     Prop :=

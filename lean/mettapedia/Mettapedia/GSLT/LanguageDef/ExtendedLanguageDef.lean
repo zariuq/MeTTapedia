@@ -168,8 +168,8 @@ payloads as a single `ExtendedLanguageDef`.  The resulting layer index is the
 left-associated product in written order. -/
 syntax (name := extendedLanguageDefTerm)
   "extendedLanguageDef!" term:arg
-    "with" "layer" "(" term ")" "{" term "}"
-    ("and" "layer" "(" term ")" "{" term "}")* : term
+    "with" &"layer" "(" term ")" "{" term "}"
+    (&"and" &"layer" "(" term ")" "{" term "}")* : term
 
 macro_rules
   | `(extendedLanguageDef! $base

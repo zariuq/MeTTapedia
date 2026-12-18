@@ -1,0 +1,25 @@
+import "../module/KernelPrim.module" as prim
+import "SortParameters.module" as data
+
+Module ImportedSortParameters {
+  Theory Extend(base:prim.Prim, pairs:data.Families) {
+    (base \/ pairs)
+    Types { Box(A); }
+    Terms {
+      Pack[A]. x:A |- "pack" x : Box(A);
+      Unpack[A]. b:Box(A) |- "unpack" b : A;
+      Initial. |- "initial" : Box(Pair(Nat,Expr));
+      Read. p:Pair(Nat,Expr) |- "read" p : Nat;
+    }
+    Rewrites {
+      Unbox[A]. x:A |- (Unpack (Pack x)) ~> x;
+      Start. |- (Initial) ~> (Pack "pr.mk"("nat.z"(),"Atom"()));
+      ReadFirst. p:Pair(Nat,Expr) |- (Read p) ~> (Fst p);
+    }
+    Inferences {
+      PackSeen[A]. x:A | Seen(x) |- Seen((Pack x));
+    }
+  }
+  Theory Client() { Extend(prim.Prim(), data.Families()) }
+  theory Client()
+}

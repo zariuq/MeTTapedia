@@ -323,8 +323,8 @@ theorem derives_of_judgmentPremise {sites source : Pattern} {bindings result : B
     {judgment : String} {arguments : List Pattern}
     (instantiated : applyBindingsMoved? sites bindings (stepDepth sites (.congruence source yes)) source =
       some (.apply judgment arguments))
-    (valid : PremiseValid relEnv language sites bindings (.congruence source yes) witness result) :
-    result = bindings ∧ Derives relEnv language judgment arguments := by
+    (valid : Fixed.PremiseValid relEnv language sites bindings (.congruence source yes) witness result) :
+    result = bindings ∧ DerivesFixed relEnv language judgment arguments := by
   cases valid with
   | base isBaseTrue _ => simp [isBase] at isBaseTrue
   | step endpoints moved stepped matchedYes merged =>
@@ -332,10 +332,12 @@ theorem derives_of_judgmentPremise {sites source : Pattern} {bindings result : B
     obtain ⟨rfl, rfl⟩ := endpoints
     have isYes := eq_yes_of_mem_matchPattern matchedYes
     subst isYes
-    rw [matchPattern_firstOrder yes_firstOrder] at matchedYes
+    simp only [Inputs.request?, Inputs.send, Inputs.enter?, Inputs.level, Option.bind_eq_bind,
+      Option.bind_some] at moved
+    rw [Inputs.outputs, matchPattern_firstOrder yes_firstOrder] at matchedYes
     simp only [↓reduceIte, List.mem_singleton] at matchedYes
     subst matchedYes
-    rw [mergeBindings_nil_right, Option.some.injEq] at merged
+    rw [Inputs.resolve?,mergeBindings_nil_right, Option.some.injEq] at merged
     rw [instantiated, Option.some.injEq] at moved
     subst moved
     exact ⟨merged.symm, _, stepped⟩
@@ -344,11 +346,11 @@ theorem judgmentPremise_of_derives {sites source : Pattern} {bindings : Bindings
     {arguments : List Pattern}
     (instantiated : applyBindingsMoved? sites bindings (stepDepth sites (.congruence source yes)) source =
       some (.apply judgment arguments))
-    (derived : Derives relEnv language judgment arguments) :
-    ∃ witness, PremiseValid relEnv language sites bindings (.congruence source yes) witness bindings := by
+    (derived : DerivesFixed relEnv language judgment arguments) :
+    ∃ witness, Fixed.PremiseValid relEnv language sites bindings (.congruence source yes) witness bindings := by
   obtain ⟨step, stepped⟩ := derived
   refine ⟨_, .step rfl instantiated stepped ?_ (mergeBindings_nil_right _)⟩
-  rw [matchPattern_firstOrder yes_firstOrder]
+  rw [Inputs.outputs, matchPattern_firstOrder yes_firstOrder]
   simp
 
 end Premises
@@ -425,7 +427,7 @@ theorem eq_countRule {rule : RewriteRule} (privacy : CountingPrivate language si
 theorem count_eq_of_derives (privacy : CountingPrivate language signature kind) (notVector : kind ≠ .vec)
     {element : Pattern} (elementOver : TermOf signature element) (size : ℕ) :
     ∀ elements : List Pattern, elements.length = size → (∀ value ∈ elements, TermOf signature value) →
-      ∀ count : ℕ, Derives relEnv language countJudgment [element, .collection kind elements none, numeral count] →
+      ∀ count : ℕ, DerivesFixed relEnv language countJudgment [element, .collection kind elements none, numeral count] →
         elements.count element = count := by
   induction size using Nat.strong_induction_on with
   | _ size inner =>
@@ -479,7 +481,7 @@ theorem derives_count (rules : ∀ rule ∈ countingRules signature kind, rule �
     (names : (signature.map Prod.fst).Nodup) (notVector : kind ≠ .vec) {element : Pattern}
     (elementOver : TermOf signature element) :
     ∀ elements : List Pattern, (∀ value ∈ elements, TermOf signature value) →
-      Derives relEnv language countJudgment [element, .collection kind elements none, numeral (elements.count element)]
+      DerivesFixed relEnv language countJudgment [element, .collection kind elements none, numeral (elements.count element)]
   | [], _ => stepValid_of_rule (rules _ (by simp [countingRules])) (countEmptyRule_leftByCapture kind)
       (countEmpty_matches notVector element) (.nil _) rfl
   | value :: values, valuesOver => by
@@ -525,7 +527,7 @@ theorem derives_count_iff (rules : ∀ rule ∈ countingRules signature kind, ru
     (privacy : CountingPrivate language signature kind) (names : (signature.map Prod.fst).Nodup)
     (notVector : kind ≠ .vec) {element : Pattern} {elements : List Pattern} (elementOver : TermOf signature element)
     (elementsOver : ∀ value ∈ elements, TermOf signature value) (count : ℕ) :
-    Derives relEnv language countJudgment [element, .collection kind elements none, numeral count] ↔
+    DerivesFixed relEnv language countJudgment [element, .collection kind elements none, numeral count] ↔
       elements.count element = count := by
   constructor
   · exact count_eq_of_derives privacy notVector elementOver _ elements rfl elementsOver count
@@ -537,7 +539,7 @@ theorem derives_count_zero_iff (rules : ∀ rule ∈ countingRules signature kin
     (privacy : CountingPrivate language signature kind) (names : (signature.map Prod.fst).Nodup)
     (notVector : kind ≠ .vec) {element : Pattern} {elements : List Pattern} (elementOver : TermOf signature element)
     (elementsOver : ∀ value ∈ elements, TermOf signature value) :
-    Derives relEnv language countJudgment [element, .collection kind elements none, numeral 0] ↔ element ∉ elements := by
+    DerivesFixed relEnv language countJudgment [element, .collection kind elements none, numeral 0] ↔ element ∉ elements := by
   rw [derives_count_iff rules privacy names notVector elementOver elementsOver, List.count_eq_zero]
 
 /-- **A count is complemented by the other counts** on a term of the signature and a closed bag or set of such terms:
@@ -547,9 +549,9 @@ theorem count_complemented (rules : ∀ rule ∈ countingRules signature kind, r
     (notVector : kind ≠ .vec) :
     Complemented
       (fun asked : Pattern × List Pattern × ℕ =>
-        Derives relEnv language countJudgment [asked.1, .collection kind asked.2.1 none, numeral asked.2.2])
+        DerivesFixed relEnv language countJudgment [asked.1, .collection kind asked.2.1 none, numeral asked.2.2])
       (fun asked => ∃ other ≠ asked.2.2,
-        Derives relEnv language countJudgment [asked.1, .collection kind asked.2.1 none, numeral other])
+        DerivesFixed relEnv language countJudgment [asked.1, .collection kind asked.2.1 none, numeral other])
       (fun asked => TermOf signature asked.1 ∧ ∀ value ∈ asked.2.1, TermOf signature value) where
   disjoint asked inside held failed := by
     obtain ⟨other, different, derivedOther⟩ := failed
@@ -590,21 +592,21 @@ theorem bag_over : ∀ value ∈ [a, b, a], TermOf signature value := by
   simp [a_over, b_over]
 
 /-- Positive: `A` occurs twice in `{A, B, A}`. -/
-theorem a_twice : Derives RelationEnv.empty language countJudgment [a, .collection .hashBag [a, b, a] none, numeral 2] :=
+theorem a_twice : DerivesFixed RelationEnv.empty language countJudgment [a, .collection .hashBag [a, b, a] none, numeral 2] :=
   (derives_count_iff rules private_ names (by decide) a_over bag_over 2).mpr (by simp [a, b])
 
 /-- Negative: `A` does not occur once in `{A, B, A}`. -/
 theorem not_a_once :
-    ¬ Derives RelationEnv.empty language countJudgment [a, .collection .hashBag [a, b, a] none, numeral 1] := by
+    ¬ DerivesFixed RelationEnv.empty language countJudgment [a, .collection .hashBag [a, b, a] none, numeral 1] := by
   rw [derives_count_iff rules private_ names (by decide) a_over bag_over 1]
   simp [a, b]
 
 /-- Positive: `B` occurs once. -/
-theorem b_once : Derives RelationEnv.empty language countJudgment [b, .collection .hashBag [a, b, a] none, numeral 1] :=
+theorem b_once : DerivesFixed RelationEnv.empty language countJudgment [b, .collection .hashBag [a, b, a] none, numeral 1] :=
   (derives_count_iff rules private_ names (by decide) b_over bag_over 1).mpr (by simp [a, b])
 
 /-- The count zero is non-membership: `B` is not in `{A, A}`. -/
-theorem b_absent : Derives RelationEnv.empty language countJudgment [b, .collection .hashBag [a, a] none, numeral 0] :=
+theorem b_absent : DerivesFixed RelationEnv.empty language countJudgment [b, .collection .hashBag [a, a] none, numeral 0] :=
   (derives_count_zero_iff rules private_ names (by decide) b_over (by simp [a_over])).mpr (by simp [a, b])
 
 end CountingControls

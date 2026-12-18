@@ -13,8 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WORKSPACE = HERE.parents[3]
-LEAN = WORKSPACE / "Mettapedia/lean/mettapedia"
-GUARD = WORKSPACE / "tools/lean_within_memory.sh"
+LEAN = HERE.parents[2] / "lean/mettapedia"
 TCALC = WORKSPACE / "tcalc"
 MEGALODON = WORKSPACE / "repos/megalodon-1.13/bin/megalodon"
 HOLDIR = Path(os.environ.get("HOLDIR", WORKSPACE / "CakeML/HOL4")).resolve()
@@ -186,9 +185,9 @@ val _ = if aconv (concl result) expected andalso null(hyp result)
 def verify_receipt(receipt, view, exponent, negatives=()):
     print(
         run(
-            [GUARD, "file", "-DwarningAsError=true", "--run", HERE / "Replay.lean",
+            ["lake", "env", "lean", "-DwarningAsError=true", "--run", HERE / "Replay.lean",
              view, receipt, 18, 51, 1, exponent, *negatives],
-            WORKSPACE,
+            LEAN,
         ),
         end="",
     )
@@ -232,7 +231,7 @@ def verify(receipt, view, out, exponent):
 
     lean = out / "Returned.lean"
     lean.write_text(lean_source(original))
-    result = run([GUARD, "file", lean], WORKSPACE)
+    result = run(["lake", "env", "lean", lean], LEAN)
     if "does not depend on any axioms" not in result:
         raise ValueError("the Lean proof introduced assumptions")
     mega = out / "returned.mg"
@@ -270,7 +269,7 @@ def main():
         parser.error("--repeats must be positive")
     directory = args.out.resolve()
     directory.mkdir(exist_ok=True, parents=True)
-    run([GUARD, "build", "Mettapedia.Logic.TierZero.EvidenceCalls"], WORKSPACE)
+    run(["lake", "build", "Mettapedia.Logic.TierZero.EvidenceCalls"], LEAN)
     exe = directory / "checked_call"
     run(
         [

@@ -3,6 +3,7 @@ module
 public import Mettapedia.GSLT.Compilation.EvaluationClosedPremiseWire
 public import Mettapedia.GSLT.Compilation.RecursiveGuestIsolation
 public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
+import all Mettapedia.GSLT.Compilation.EvaluationControlSelection
 import all Mettapedia.GSLT.Compilation.EvaluationClosedPremiseRounds
 import all Mettapedia.GSLT.Compilation.EvaluationConstructorEqualityWire
 import all Mettapedia.GSLT.Compilation.EvaluationRootProfile
@@ -21,7 +22,6 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ClosedPremises.Installation
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep Match
 open Mettapedia.OSLF.Framework.GeneralCanonicalAgreement (ruleCore)
-open Mettapedia.OSLF.Framework.GeneralCanonicalAgreement.QuantifiedReference (reference_step_same_core)
 open EvaluationMachineLowering
 open EvaluationStructuralValues (NativeTable.layout)
 
@@ -71,15 +71,81 @@ def prefix? (l : LanguageDef) (packet : Wire.Packet) : Except String (Prefix l p
     .ok ⟨ok.1,ok.2.1,ok.2.2.1,ok.2.2.2.1,ok.2.2.2.2⟩
   else .error "native raw prefix changes a guest occurrence or permits interference on its constructor alphabet"
 
-theorem Prefix.witnesses {l packet} (s : Prefix l packet) (env : Engine.RelationEnv) {t v w}
-    (ground : RootExecution.Ground (alphabet l) t) :
+open private possible_of_match from Mettapedia.GSLT.Compilation.EvaluationControlSelection
+open RootExecution (Ground Alphabet ranked ground_root)
+open LanguageDef.BagNormalForm (hasCanonicalBinderMetadataList_iff)
+
+private theorem canonical {a : Alphabet} {t} (g : Ground a t) : t.hasCanonicalBinderMetadata := by
+  induction t using Pattern.inductionOn with
+  | happly _ xs children =>
+    exact hasCanonicalBinderMetadataList_iff.mpr fun x h =>
+      children x h ((rankedList_iff xs).mp (Bool.and_eq_true_iff.mp g).2 x h)
+  | _ => simp [Ground,ranked] at g
+
+private theorem subterm {a : Alphabet} {t x} (path : Relation.ReflTransGen Child x t)
+    (g : Ground a t) : Ground a x := by
+  induction path with
+  | refl => exact g
+  | tail _ one ih =>
+    obtain ⟨_,xs,rfl,mem⟩ := one
+    exact ih ((rankedList_iff xs).mp (Bool.and_eq_true_iff.mp g).2 _ mem)
+
+/-- A successful selection on a guest subterm cannot use an added control row. -/
+private theorem Prefix.inside {l packet} (s : Prefix l packet) {t} {k : Nat} {r b}
+    (ground : Ground (alphabet l) t) (atRow : (combined l packet).rewrites[k]? = some r)
+    (hit : b ∈ Inputs.schematic.matchLeft r t) : k < l.rewrites.length := by
+  by_contra! h
+  have rest := (Bool.and_eq_true_iff.mp s.isolated).2
+  have bound : (raw l packet).rewrites.length ≤ k :=
+    by rw [raw]; simp only [List.length_take]; exact le_trans (Nat.min_le_left _ _) h
+  have past : ((combined l packet).rewrites.drop (raw l packet).rewrites.length)[k - (raw l packet).rewrites.length]? = some r := by
+    rwa [List.getElem?_drop,Nat.add_sub_of_le bound]
+  obtain ⟨head,xs,rfl,decl⟩ := ground_root ground
+  have disjoint := List.all_eq_true.mp rest r (List.mem_of_getElem? past)
+  have no := List.all_eq_true.mp disjoint (head,xs.length) decl
+  simp [possible_of_match hit] at no
+
+private theorem Prefix.rows {l packet} (s : Prefix l packet) (p : Program l) {k : Nat}
+    (h : k < l.rewrites.length) :
+    ∃ a : Arm, ∃ r, l.rewrites[k]? = some a.rule ∧ (combined l packet).rewrites[k]? = some r ∧
+      a.presents r := by
+  have nt := congrArg List.length s.cores
+  simp only [List.length_map] at nt
+  have k' : k < (raw l packet).rewrites.length := nt.symm ▸ h
+  have rawAt := List.getElem?_eq_getElem k'
+  have existsArm : ∃ a : Arm, l.rewrites[k]? = some a.rule := by
+    rw [←p.inventory] at h ⊢
+    rw [List.length_map] at h
+    exact ⟨p.arms[k],by rw [List.getElem?_map,List.getElem?_eq_getElem h]; rfl⟩
+  obtain ⟨a,atRow⟩ := existsArm
+  have law := congrArg (fun rows => rows[k]?) s.cores
+  simp only [List.getElem?_map,rawAt,atRow,Option.map_some,Option.some.injEq,ruleCore,
+    Prod.mk.injEq] at law
+  have closed := List.all_eq_true.mp (Bool.and_eq_true_iff.mp
+    (Bool.and_eq_true_iff.mp s.isolated).1).2 _ (List.mem_of_getElem? rawAt)
+  have plain := Option.isNone_iff_eq_none.mp
+    (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp closed).1).1
+  refine ⟨a,_,atRow,?_,plain,law.1,law.2.1,law.2.2⟩
+  simpa only [raw,combined,List.getElem?_take_of_lt h] using rawAt
+
+theorem Prefix.witnesses {l packet} (s : Prefix l packet) (p : Program l)
+    (env : Engine.RelationEnv) {t v w} (ground : Ground (alphabet l) t) :
     StepValid env (combined l packet) t w v ↔ StepValid env l t w v := by
-  rw [RecursiveGuestLowering.Isolation.witnesses s.isolated env ground]
   constructor
-  · exact reference_step_same_core s.cores (fun r h => (s.rawReads r h).1)
-      (fun r h => (s.sourceReads r h).1) (fun r h => (s.rawReads r h).2) (fun r h => (s.sourceReads r h).2) env
-  · exact reference_step_same_core s.cores.symm (fun r h => (s.sourceReads r h).1)
-      (fun r h => (s.rawReads r h).1) (fun r h => (s.sourceReads r h).2) (fun r h => (s.rawReads r h).2) env
+  · intro step
+    refine (transfer (m := l) .schematic (canonical ground) ?_ step).2
+    intro x path k r chosen b hit
+    obtain ⟨a,q,row,found,same⟩ := s.rows p (s.inside (subterm path ground) chosen hit)
+    obtain rfl := Option.some.inj (found.symm.trans chosen)
+    exact ⟨a,_,same,row,a.self⟩
+  · intro step
+    refine (transfer (m := combined l packet) .schematic (canonical ground) ?_ step).2
+    intro _ _ k r chosen _ _
+    obtain ⟨a,q,row,found,same⟩ := s.rows p (List.getElem?_eq_some_iff.mp chosen).choose
+    obtain rfl := Option.some.inj (row.symm.trans chosen)
+    exact ⟨a,q,a.self,found,same⟩
+
+#print axioms Prefix.witnesses
 
 def wrap (c : String) (t : Pattern) (k : String) := Pattern.apply c [t,.fvar k]
 
@@ -195,6 +261,6 @@ theorem Installed.miss_exact {p mode packet} (s : Installed p mode packet) (a : 
       ¬∃ v, Step env (combined p.presentation packet) t v := by
   rw [s.service.miss_exact a allowed n env t typed asked]
   apply not_congr; apply exists_congr; intro v
-  exact exists_congr (fun w => (s.prefix_.witnesses env (v := v) (w := w) (typed_ground typed)).symm)
+  exact exists_congr (fun w => (s.prefix_.witnesses s.service.program env (v := v) (w := w) (typed_ground typed)).symm)
 
 end Mettapedia.GSLT.Compilation.ClosedPremises.Installation

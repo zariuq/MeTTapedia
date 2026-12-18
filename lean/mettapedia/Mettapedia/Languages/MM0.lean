@@ -8,6 +8,10 @@ public import Mettapedia.Languages.MM0.MeTTa
 public import Mettapedia.Languages.MM0.Kernel.DefinitionFreeConversion
 public import Mettapedia.Languages.MM0.Kernel.VacuousDummies
 public import Mettapedia.Languages.MM0.Kernel.SubstitutionStability
+public import Mettapedia.Languages.MM0.RelationalControls
+public import Mettapedia.Languages.MM0.BindingExchange
+public import Mettapedia.Languages.MM0.RelationalModels
+public import Mettapedia.Languages.MM0.MicromathInterpretationControls
 public import Mettapedia.Languages.MM0.Translation.FirstOrderTyping
 public import Mettapedia.Languages.MM0.Translation.FirstOrderConversion
 public import Mettapedia.Languages.MM0.Translation.FirstOrderRules
@@ -20,6 +24,8 @@ public import Mettapedia.Languages.MM0.Translation.FirstOrderPropositionalMeanin
 public import Mettapedia.Languages.MM0.Translation.FirstOrderHOLMeaning
 public import Mettapedia.Languages.MM0.Translation.FirstOrderModalMeaning
 public import Mettapedia.Languages.MM0.Translation.FirstOrderUniversality
+public import Mettapedia.Languages.MM0.Translation.PublicQuestions
+public import Mettapedia.Languages.MM0.Translation.PublicBounds
 public import Mettapedia.Languages.MM0.Kernel.ProofComplexity
 public import Mettapedia.Languages.MM0.Formats.MMB.MachineCost
 public import Mettapedia.Languages.MM0.Translation.CertificateSimulation
@@ -38,6 +44,35 @@ public import Mettapedia.Languages.MM0.PeanoRewriteRung
 The kernel and retained MeTTa service are connected to MM0's specified
 judgments by the imported session results. The syntax and artifact modules
 retain the authored MM0 grammar and its boundary evidence.
+
+`GSLTCompilation` generates MM0 declarations for finite binding signatures
+and reads open terms and metavariable schemata back through `mm0Sig`.
+`GSLTPresentability` relates open consequence to literal MM0 proof checking.
+`RelationalPresentation` implements this translation for positive relational
+rules over whole scoped terms. It generates one axiom per rule, keeps the
+public parameters in order of first use and transports derivations directly.
+`ScopedParameters` puts the actual scoped terms into the MM0 statements.
+The ordinary reader recovers their free contexts and local bindings.
+Using one representative per public object gives the same open
+consequences in literal MM0 and the native presentation. The theorem
+`Vocabulary.normalized_check` also covers a change of representatives
+that preserves the public readings. In `RelationalControls`, spelling the
+shared identity twice with different bound names prevents a literal path
+proof even though the path exists after taking the alpha quotient.
+Literal proofs can reuse the objects in the public question. Even
+when it has no arguments, one legal temporary of the object sort
+suffices. The witness example shows this bound is sharp.
+Rules inspecting the internal structure of a term require separate evidence.
+`BindingExchange` handles a permutation under two binders directly. It
+compares the compiled `PermutingRule.module` with literal MM0 derivability
+on every two-name output in the example.
+
+`MicromathInterpretation` turns MM0 witnesses and proof-relevant
+alpha derivations into checked Micromath proofs given a proved library,
+its instantiation equations and the relevant conversion or scope laws.
+`RelationalModels` shows why a sound set interpretation of the path
+example can have extra consequences. Adding incoming and predecessor
+sets recovers exact validity across all assignments.
 
 `Translation.FirstOrderTyping` compiles ordinary, many-sorted constructor
 declarations from a `LanguageDef`. Named patterns and MM0 application spines
@@ -109,6 +144,15 @@ validity on the neighborhood frames of the logic
 states are multisets of pointed neighborhood models, an implication is
 accepted exactly when it orders the evidence strengths on every single point
 of the class (`accepted_imp_iff_evidence`).
+
+`Translation.PublicQuestions` asks when one fixed theory suffices to
+certify a family of public claims after a computable change of view.
+It applies the criterion to higher-order reference steps, selected
+derivations and finite paths, and relates these to compiled queries.
+`Translation.PublicBounds` shows how losing a search budget from a
+public view can remove every computable bound on proof lengths even
+when both positive and negative answers have proofs. The specific cost
+of the computational encoding is separate.
 
 `Translation.FirstOrderUniversality` locates first-order MM0 among the
 decision problems. One fixed theory, compiled from a presentation of the

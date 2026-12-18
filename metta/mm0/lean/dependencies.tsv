@@ -1,0 +1,26 @@
+theorem	hypotheses	primitive rules
+leftTyping	h0=eq	symm,trans
+rightTyping	h0=eq	symm,trans
+convertRight	h0=eq,h1=eq	conv,symm,trans
+positiveImax	-	bitOff,bitOn,branchImpPos,branchJoin,branchParam,branchSucc,byCases,fork,leBase,leJoin,leLeft,leParam,leRight,leSucc,leaf,offSucc,offZero,onSucc,onZero,posSucc,sortEq,succDirect
+nestedSuccessor	-	bitOff,bitOn,branchJoin,branchParam,branchSucc,byCases,fork,leBase,leJoin,leLeft,leParam,leRight,leSucc,leaf,offSucc,offZero,onSucc,onZero,sortEq,succDirect,succJoin
+sourceId	-	here,lamEq,levelZero,sortEq,var
+implicitId	-	belowZero,here,lamEq,levelParam,sortEq,var
+polyId	-	belowZero,here,lamEq,levelParam,sortEq,var
+applyId	-	appEq,here,lamEq,levelSucc,levelZero,sortEq,substFresh,var
+betaId	-	beta,here,levelZero,sortEq,substFresh,substVar,var
+byTrans	-	beta,here,levelZero,sortEq,substFresh,substVar,symm,trans,var
+byConv	-	conv,levelSucc,levelZero,sortEq
+depPi	-	here,levelZero,piEq,sortEq,var
+byEta	-	eta,here,var
+irrelevance	-	here,proofIrrel,there,var
+levelMask	-	bitOff,bitOn,branchImpZero,branchParam,branchSucc,branchZero,byCases,fork,leBase,leaf,sortEq,succDirect,vanBase
+byConst	h0=has	constEq,instParam,instSort,instSucc,levelZero,levelsCons,levelsNil,selHere
+byEquation	h0=equation	extra,instCons,instConst,instNil,instParam,instSort,instSucc,levelZero,levelsCons,levelsNil,selHere
+levelScope	-	belowNext,belowZero,levelImp,levelJoin,levelParam,levelZero
+caseOnJoin	-	bitOff,bitOn,branchImpPos,branchImpZero,branchJoin,branchParam,branchZero,byCases,fork,leBase,leJoin,leParam,leRight,leSucc,leaf,posRight,posSucc,vanBase,vanJoin
+caseOnRaisedJoin	-	bitOff,bitOn,branchImpPos,branchJoin,branchParam,branchSucc,branchZero,byCases,fork,leBase,leJoin,leLeft,leParam,leRight,leSucc,leaf,posLeft,posSucc,succDirect,succJoin
+dominated	-	bitOff,bitOn,branchJoin,branchParam,branchSucc,byCases,fork,leBase,leJoin,leParam,leRaise,leRight,leSucc,leaf,succDirect
+defaultLevel	-	selNil
+instantiateUnderBinders	-	instApp,instBase,instImp,instJoin,instLam,instParam,instPi,instSort,instVar,selHere,selNext
+openUnderBinders	-	substApp,substFresh,substLam,substPi,substVar

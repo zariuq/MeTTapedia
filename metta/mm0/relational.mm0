@@ -1,0 +1,7 @@
+sort obj;
+provable sort claim;
+term edge : obj > obj > claim;
+term path : obj > obj > claim;
+axiom one (x y: obj): $ edge x y $ > $ path x y $;
+axiom extend (x y z: obj): $ path x y $ > $ edge y z $ > $ path x z $;
+theorem two (a b c: obj): $ edge a b $ > $ edge b c $ > $ path a c $;

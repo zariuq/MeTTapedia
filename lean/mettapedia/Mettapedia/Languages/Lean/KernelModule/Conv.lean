@@ -8,9 +8,8 @@ public import Mettapedia.Languages.Lean.KernelModule.Answers
 The checker's search at a setting `K`, with premises nested `Fu` deep, is the specification's
 (`runK`, `run`). The heads here are the judgments the rules of the search share: the sort and the
 product a type converts to (`toSort`, `toPi`), conversion (`conv`), an argument against a product
-(`argJ`, `argStepJ`), `e : T` (`typedAt`), a proposition (`isProp`), a type equal to a product
-(`piJ`), the walk along a product type over values (`walk`) with a projection's guard
-(`projGuard`), a constant at levels (`constJ`), and congruence along arguments (`spineCong`).
+(`argJ`, `argStepJ`), `e : T` (`typedAt`), a proposition (`isProp`), the remaining type after a telescope walk,
+a constant at levels (`constJ`), and congruence along arguments (`spineCong`).
 Each computes the specification's function of the same name, with `runK` answering its premises;
 each continuation the module builds for them computes what the specification's function does
 from that point on.
@@ -19,8 +18,9 @@ Where the module splits a match of the specification into a continuation on an a
 continuation's specification names that match (`toSortK`, `toPiK`, `constJ1`, ...), and a lemma
 relates it to the specification's function (`toSort_of_tag`, `constJ_eq`, ...).
 
-A projection's guard is a value the module builds (`gd.proj`) and applies (`guard.ap`); it is read
-as the function it stands for (`Read.guard`, `projGuardOf`).
+A single walk handles both projections and constructor arguments. The consumer needs
+the remaining type. The specification also records every intermediate type. The theorem
+`remaining_cons` justifies computing only the last entry.
 -/
 
 @[expose] public section
@@ -53,11 +53,30 @@ def toPiK : Res Expr → Res (Expr × Expr)
   | .out => .out
   | _ => .no
 
-/-- The guard of a projection's walk, from what the module builds it with: the setting, the fuel,
-the context, the number of parameters and the structure's sort (`projGuard`). -/
-def projGuardOf (gd : Setting × ℕ × List LocalDecl × ℕ × VLevel) :
-    ℕ → Expr → Expr → Res Unit :=
-  projGuard gd.1.pg gd.1.U (runK gd.1 gd.2.1) gd.2.2.1 gd.2.2.2.1 gd.2.2.2.2
+/-- The two uses of a telescope differ only in the judgment at each binder. -/
+def checkStep (K : Setting) (fuel : ℕ) (Γ : List LocalDecl) :
+    Option (ℕ × VLevel) → ℕ → Expr → Expr → Expr → Res Unit
+  | none => fun _ v d _ => typedAt (runK K fuel) Γ v d
+  | some (np, l) => fun j _ d b => projGuard K.pg K.U (runK K fuel) Γ np l j d b
+
+/-- Select the residual type from the trace, preserving failure and exhaustion. -/
+def remaining (test : ℕ → Expr → Expr → Expr → Res Unit) (j : ℕ) (t : Expr) (vs : List Expr) :
+    Res Expr :=
+  (walk test j t vs).map fun w => w.1.getD vs.length (.sort .zero)
+
+theorem remaining_nil (test : ℕ → Expr → Expr → Expr → Res Unit) (j : ℕ) (t : Expr) :
+    remaining test j t [] = .ok t := rfl
+
+theorem remaining_cons (test : ℕ → Expr → Expr → Expr → Res Unit) (j : ℕ) (t v : Expr)
+    (vs : List Expr) :
+    remaining test j t (v :: vs) =
+      (toPiK (.ok t)).bind fun p =>
+        (test j v p.1 p.2).bind fun _ => remaining test (j + 1) (p.2.inst v) vs := by
+  cases t <;> try rfl
+  case forallE a b =>
+    simp only [remaining, Check.walk, toPiK, Res.bind, List.length_cons]
+    cases test j v a b <;> simp only [Res.bind, Res.map]
+    cases walk test (j + 1) (b.inst v) vs <;> rfl
 
 /-- A constant's type at levels pointwise equivalent to the second list, once its record allows
 it at them. -/
@@ -169,20 +188,20 @@ def chkIsProp (h : Host) : HeadSpec
       Read.expr h p = some P → Read.res Read.unit w = some (isProp K.U (runK K Fu) Γ P)
   | _, _ => False
 
-def chkPiJ (h : Host) : HeadSpec
-  | [k, f, g, t], w =>
-    ∀ K Fu Γ T, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
-      Read.expr h t = some T →
-      Read.res (Read.triple (Read.expr h) (Read.expr h) Read.level) w = some (piJ (runK K Fu) Γ T)
-  | _, _ => False
-
 def chkWalk (h : Host) : HeadSpec
   | [k, f, g, gd, j, t, vs], w =>
     ∀ K Fu Γ Gd J T Vs, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
-      Read.guard h gd = some Gd → Read.nat j = some J → Read.expr h t = some T →
+      Read.guard gd = some Gd → Read.nat j = some J → Read.expr h t = some T →
       Read.exprs h vs = some Vs →
-      Read.res (Read.quad (Read.exprs h) (Read.exprs h) (Read.exprs h) Read.levels) w =
-        some (walk (runK K Fu) Γ (projGuardOf Gd) J T Vs)
+      Read.res (Read.expr h) w = some (remaining (checkStep K Fu Γ Gd) J T Vs)
+  | _, _ => False
+
+def guardAp (h : Host) : HeadSpec
+  | [k, f, g, gd, j, v, a, b], w =>
+    ∀ K Fu Γ Gd J V A B, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
+      Read.guard gd = some Gd → Read.nat j = some J → Read.expr h v = some V →
+      Read.expr h a = some A → Read.expr h b = some B →
+      Read.res Read.unit w = some (checkStep K Fu Γ Gd J V A B)
   | _, _ => False
 
 def chkProjGuard (h : Host) : HeadSpec
@@ -312,58 +331,24 @@ def kIsProp2 (h : Host) : HeadSpec
       Read.res Read.unit w = some (.guard (decide (L.WF K.U ∧ L ≈ .zero)))
   | _, _ => False
 
-/-- After the product in `piJ`. -/
-def kPiJ1 (h : Host) : HeadSpec
-  | [k, f, g, t, ab], w =>
-    ∀ K Fu Γ T AB, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
-      Read.expr h t = some T → Read.pair (Read.expr h) (Read.expr h) ab = some AB →
-      Read.res (Read.triple (Read.expr h) (Read.expr h) Read.level) w =
-        some ((runK K Fu (.synth Γ T (.forallE AB.1 AB.2))).bind fun S =>
-          (toSort (runK K Fu) Γ S).map fun l => (AB.1, AB.2, l))
-  | _, _ => False
-
-/-- After the comparison in `piJ`. -/
-def kPiJ2 (h : Host) : HeadSpec
-  | [k, f, g, a, b, s], w =>
-    ∀ K Fu Γ A B S, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
-      Read.expr h a = some A → Read.expr h b = some B → Read.expr h s = some S →
-      Read.res (Read.triple (Read.expr h) (Read.expr h) Read.level) w =
-        some ((toSort (runK K Fu) Γ S).map fun l => (A, B, l))
-  | _, _ => False
-
-/-- After the product at a value in `walk`. -/
+/-- The product is visible before a guard is checked. -/
 def kWalk1 (h : Host) : HeadSpec
-  | [k, f, g, gd, j, t, v, vs, p], w =>
-    ∀ K Fu Γ Gd J T V Vs P, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
-      Read.guard h gd = some Gd → Read.nat j = some J → Read.expr h t = some T →
-      Read.expr h v = some V → Read.exprs h vs = some Vs →
-      Read.triple (Read.expr h) (Read.expr h) Read.level p = some P →
-      Read.res (Read.quad (Read.exprs h) (Read.exprs h) (Read.exprs h) Read.levels) w =
-        some ((projGuardOf Gd J P.1 P.2.1).bind fun _ =>
-          (walk (runK K Fu) Γ (projGuardOf Gd) (J + 1) (P.2.1.inst V) Vs).map fun w =>
-          (T :: w.1, P.1 :: w.2.1, P.2.1 :: w.2.2.1, P.2.2 :: w.2.2.2))
+  | [k, f, g, gd, j, v, vs, p], w =>
+    ∀ K Fu Γ Gd J V Vs P, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
+      Read.guard gd = some Gd → Read.nat j = some J → Read.expr h v = some V →
+      Read.exprs h vs = some Vs → Read.pair (Read.expr h) (Read.expr h) p = some P →
+      Read.res (Read.expr h) w = some ((checkStep K Fu Γ Gd J V P.1 P.2).bind fun _ =>
+        remaining (checkStep K Fu Γ Gd) (J + 1) (P.2.inst V) Vs)
   | _, _ => False
 
-/-- After the guard in `walk`. -/
+/-- The remaining call needs just the instantiated body. -/
 def kWalk2 (h : Host) : HeadSpec
-  | [k, f, g, gd, j, t, v, vs, a, b, l, x], w =>
-    ∀ K Fu Γ Gd J T V Vs A B L _X, Read.kx h k = some K → Read.num f = some Fu →
-      Read.ctx h g = some Γ → Read.guard h gd = some Gd → Read.nat j = some J →
-      Read.expr h t = some T → Read.expr h v = some V → Read.exprs h vs = some Vs →
-      Read.expr h a = some A → Read.expr h b = some B → Read.level l = some L →
-      Read.unit x = some _X →
-      Read.res (Read.quad (Read.exprs h) (Read.exprs h) (Read.exprs h) Read.levels) w =
-        some ((walk (runK K Fu) Γ (projGuardOf Gd) (J + 1) (B.inst V) Vs).map fun w =>
-          (T :: w.1, A :: w.2.1, B :: w.2.2.1, L :: w.2.2.2))
-  | _, _ => False
-
-/-- A projection's guard. -/
-def gdProj (h : Host) : HeadSpec
-  | [k, f, g, np, sl, j, dom, body], w =>
-    ∀ K Fu Γ NP SL J D Bd, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
-      Read.nat np = some NP → Read.level sl = some SL → Read.nat j = some J →
-      Read.expr h dom = some D → Read.expr h body = some Bd →
-      Read.res Read.unit w = some (projGuard K.pg K.U (runK K Fu) Γ NP SL J D Bd)
+  | [k, f, g, gd, j, v, vs, b, x], w =>
+    ∀ K Fu Γ Gd J V Vs B X, Read.kx h k = some K → Read.num f = some Fu →
+      Read.ctx h g = some Γ → Read.guard gd = some Gd → Read.nat j = some J →
+      Read.expr h v = some V → Read.exprs h vs = some Vs → Read.expr h b = some B →
+      Read.unit x = some X → Read.res (Read.expr h) w =
+        some (remaining (checkStep K Fu Γ Gd) (J + 1) (B.inst V) Vs)
   | _, _ => False
 
 /-- After an argument in `spineCong`. -/
@@ -429,7 +414,7 @@ class Heads (S : KernelModule.Heads) (h : Host) (F : KernelModule.Heads) : Prop 
   chkArgJ : S "chk.argJ" = Conv.chkArgJ h
   chkTypedAt : S "chk.typedAt" = Conv.chkTypedAt h
   chkIsProp : S "chk.isProp" = Conv.chkIsProp h
-  chkPiJ : S "chk.piJ" = Conv.chkPiJ h
+  guardAp : S "guard.ap" = Conv.guardAp h
   chkWalk : S "chk.walk" = Conv.chkWalk h
   chkProjGuard : S "chk.projGuard" = Conv.chkProjGuard h
   chkProjGuard1 : S "chk.projGuard.1" = Conv.chkProjGuard1 h
@@ -447,11 +432,8 @@ class Heads (S : KernelModule.Heads) (h : Host) (F : KernelModule.Heads) : Prop 
   kTypedAt : F "k.typedAt" = Conv.kTypedAt h
   kIsProp1 : F "k.isProp.1" = Conv.kIsProp1 h
   kIsProp2 : F "k.isProp.2" = Conv.kIsProp2 h
-  kPiJ1 : F "k.piJ.1" = Conv.kPiJ1 h
-  kPiJ2 : F "k.piJ.2" = Conv.kPiJ2 h
   kWalk1 : F "k.walk.1" = Conv.kWalk1 h
   kWalk2 : F "k.walk.2" = Conv.kWalk2 h
-  gdProj : F "gd.proj" = Conv.gdProj h
   kSpineCong : F "k.spineCong" = Conv.kSpineCong h
   kArgStep : F "k.argStep" = Conv.kArgStep h
 
@@ -469,7 +451,7 @@ macro "conv_heads" : tactic => `(tactic| try simp only [
   Conv.Heads.chkToPiKK (S := S) (h := h) (F := F), Conv.Heads.chkConv (S := S) (h := h) (F := F),
   Conv.Heads.chkConv1 (S := S) (h := h) (F := F), Conv.Heads.chkArgJ (S := S) (h := h) (F := F),
   Conv.Heads.chkTypedAt (S := S) (h := h) (F := F),
-  Conv.Heads.chkIsProp (S := S) (h := h) (F := F), Conv.Heads.chkPiJ (S := S) (h := h) (F := F),
+  Conv.Heads.chkIsProp (S := S) (h := h) (F := F), Conv.Heads.guardAp (S := S) (h := h) (F := F),
   Conv.Heads.chkWalk (S := S) (h := h) (F := F),
   Conv.Heads.chkProjGuard (S := S) (h := h) (F := F),
   Conv.Heads.chkProjGuard1 (S := S) (h := h) (F := F),
@@ -483,17 +465,17 @@ macro "conv_heads" : tactic => `(tactic| try simp only [
   Conv.Heads.chkArgStepJ (S := S) (h := h) (F := F), Conv.Heads.kConv (S := S) (h := h) (F := F),
   Conv.Heads.kArgJ1 (S := S) (h := h) (F := F), Conv.Heads.kArgJ2 (S := S) (h := h) (F := F),
   Conv.Heads.kTypedAt (S := S) (h := h) (F := F), Conv.Heads.kIsProp1 (S := S) (h := h) (F := F),
-  Conv.Heads.kIsProp2 (S := S) (h := h) (F := F), Conv.Heads.kPiJ1 (S := S) (h := h) (F := F),
-  Conv.Heads.kPiJ2 (S := S) (h := h) (F := F), Conv.Heads.kWalk1 (S := S) (h := h) (F := F),
-  Conv.Heads.kWalk2 (S := S) (h := h) (F := F), Conv.Heads.gdProj (S := S) (h := h) (F := F),
+  Conv.Heads.kIsProp2 (S := S) (h := h) (F := F),
+  Conv.Heads.kWalk1 (S := S) (h := h) (F := F),
+  Conv.Heads.kWalk2 (S := S) (h := h) (F := F),
   Conv.Heads.kSpineCong (S := S) (h := h) (F := F),
   Conv.Heads.kArgStep (S := S) (h := h) (F := F), Conv.chkRun, Conv.chkToSort, Conv.chkToSort1,
   Conv.chkToSortK, Conv.chkToSortKK, Conv.chkToPi, Conv.chkToPi1, Conv.chkToPiK, Conv.chkToPiKK,
-  Conv.chkConv, Conv.chkConv1, Conv.chkArgJ, Conv.chkTypedAt, Conv.chkIsProp, Conv.chkPiJ,
+  Conv.chkConv, Conv.chkConv1, Conv.chkArgJ, Conv.chkTypedAt, Conv.chkIsProp, Conv.guardAp,
   Conv.chkWalk, Conv.chkProjGuard, Conv.chkProjGuard1, Conv.chkProjGuard2, Conv.chkProjGuard3,
   Conv.chkConstJ, Conv.chkConstJ1, Conv.chkConstJ2, Conv.chkConstJ3, Conv.chkSpineCong,
   Conv.chkArgStepJ, Conv.kConv, Conv.kArgJ1, Conv.kArgJ2, Conv.kTypedAt, Conv.kIsProp1,
-  Conv.kIsProp2, Conv.kPiJ1, Conv.kPiJ2, Conv.kWalk1, Conv.kWalk2, Conv.gdProj, Conv.kSpineCong,
+  Conv.kIsProp2, Conv.kWalk1, Conv.kWalk2, Conv.kSpineCong,
   Conv.kArgStep, Answers.apF] at hp ⊢)
 
 namespace Rows
@@ -729,58 +711,35 @@ theorem «K-ARGSTEP» [Answers.Heads S h F] [Conv.Heads S h F] :
   kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
     Res.orElse, Res.bindElse, Res.ofOption, Res.guard]
 
-theorem «PIJ» [Answers.Heads S h F] [Conv.Heads S h F] :
-    ValSoundW S H (kernel_row% "PIJ") := by
-  row_intro; answers_heads; conv_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Check.piJ]
-
-theorem «K-PIJ-1» [Answers.Heads S h F] [Conv.Heads S h F] :
-    ValSoundW S H (kernel_row% "K-PIJ-1") := by
-  row_intro; answers_heads; conv_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard]
-
-theorem «K-PIJ-2» [Answers.Heads S h F] [Conv.Heads S h F] :
-    ValSoundW S H (kernel_row% "K-PIJ-2") := by
-  row_intro; answers_heads; conv_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard]
-
 theorem «WALK-NIL» [Conv.Heads S h F] :
     ValSoundW S H (kernel_row% "WALK-NIL") := by
   row_intro; conv_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Check.walk]
+  kclose [Conv.remaining_nil]
 
 theorem «WALK-CONS» [Answers.Heads S h F] [Conv.Heads S h F] :
     ValSoundW S H (kernel_row% "WALK-CONS") := by
   row_intro; answers_heads; conv_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Check.walk]
+  kclose [Conv.remaining_cons, Res.bind]
 
 theorem «K-WALK-1» [Answers.Heads S h F] [Conv.Heads S h F] :
     ValSoundW S H (kernel_row% "K-WALK-1") := by
   row_intro; answers_heads; conv_heads
-  rintro K Fu Γ ⟨K0, F0, G0, N0, L0⟩ J T V Vs P hK hFu hΓ hGd
-  obtain ⟨k0, f0, g0, n0, l0, hgd, hk0, hf0, hg0, hn0, hl0⟩ := (Read.guard_eq_some h).mp hGd
-  clear hGd
-  rw [hgd] at hp
-  simp only [Answers.apF, Conv.Heads.gdProj (S := S) (h := h) (F := F), Conv.gdProj] at hp
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Conv.projGuardOf]
+  kclose [Res.bind]
 
 theorem «K-WALK-2» [Term.Heads S h] [Answers.Heads S h F] [Conv.Heads S h F] :
     ValSoundW S H (kernel_row% "K-WALK-2") := by
   row_intro; term_heads; answers_heads; conv_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard]
+  kclose [Res.bind]
 
-theorem «GUARD-PROJ» [Answers.Heads S h F] [Conv.Heads S h F] :
+theorem «GUARD-ARG» [Conv.Heads S h F] :
+    ValSoundW S H (kernel_row% "GUARD-ARG") := by
+  row_intro; conv_heads
+  kclose [Conv.checkStep]
+
+theorem «GUARD-PROJ» [Conv.Heads S h F] :
     ValSoundW S H (kernel_row% "GUARD-PROJ") := by
-  row_intro; answers_heads; conv_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard]
+  row_intro; conv_heads
+  kclose [Conv.checkStep]
 
 theorem «PROJGUARD» [Data.Heads S] [Conv.Heads S h F] :
     ValSoundW S H (kernel_row% "PROJGUARD") := by

@@ -42,7 +42,7 @@ theorem compactSignature_correct (n : String) (v : Value) (basic : v.binaryColle
     ({ LanguageDef.empty "signature" with «types» := (represent n v).types, terms := (represent n v).terms } : LanguageDef) =
       compactSignature v := by
   have noBinary : binaryCollectionLabels v = [] := by simp [binaryCollectionLabels,basic]
-  simp only [represent,flatten,noBinary,presentationGrammar,plain,List.isEmpty_nil,ite_true,declareAlgebras_nil]
+  simp only [represent,normalizeSyntax,flatten,presented,noBinary,presentationGrammar,plain,List.isEmpty_nil,ite_true,declareAlgebras_nil]
   rfl
 
 /-- All other signatures retain the complete original representation pass. -/

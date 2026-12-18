@@ -262,7 +262,8 @@ private theorem ReadableRule.settled {l : LanguageDef} {r : RewriteRule} (ready 
 def rootHead : Pattern → Bool | .apply .. => true | _ => false
 
 def mixedContractionCheck (l : LanguageDef) (s : Spec) :=
-  mixedSourceCheck l s && l.rewrites.all (fun r => rootHead r.left && contractionClass r)
+  mixedSourceCheck l s && (l.rewrites.all (fun r => rootHead r.left && contractionClass r) &&
+    l.terms.all (fun g => Administration.Selected.check (layout l) l g.category g.label))
 
 /-- For every source admitted by this check the ordinary public reader
 succeeds. The entire read contraction table realizes and reflects the
@@ -272,9 +273,12 @@ theorem installed_contractions {m : Machine} (check : mixedContractionCheck m.la
     let n := layout m.language
     ∃ c e, emit m = .ok c ∧ ModuleProgram.read [] c.module_ = .ok e ∧
       ∀ g ∈ m.language.terms, ∀ (src dst : Engine.RelationEnv) (xs : List Pattern) (k out : Pattern),
-        ReferenceStep.Step dst e.language.eraseBinderMetadata (.apply (n.reduce g.category) [.apply g.label xs,k]) out ↔
-          ∃ t, ReferenceStep.Step src m.language (.apply g.label xs) t ∧ out = .apply (n.eval g.category) [t,k] := by
-  obtain ⟨read,rows⟩ := Bool.and_eq_true_iff.mp check
+        (ReferenceStep.Step dst e.language.eraseBinderMetadata (.apply (n.reduce g.category) [.apply g.label xs,k]) out ↔
+          ∃ t, ReferenceStep.Step src m.language (.apply g.label xs) t ∧ out = .apply (n.eval g.category) [t,k]) ∧
+        (ReferenceStep.Fixed.Step dst e.language.eraseBinderMetadata (.apply (n.reduce g.category) [.apply g.label xs,k]) out ↔
+          ∃ t, ReferenceStep.Fixed.Step src m.language (.apply g.label xs) t ∧ out = .apply (n.eval g.category) [t,k]) := by
+  obtain ⟨read,tests⟩ := Bool.and_eq_true_iff.mp check
+  obtain ⟨rows,aligned⟩ := Bool.and_eq_true_iff.mp tests
   have source := (mixedSourceCheck_iff ..).mp read
   obtain ⟨c,e,em,accepted⟩ := always_reads_checked read
   have heads (r : RewriteRule) (mem : r ∈ m.language.rewrites) : ∃ h xs, r.left = .apply h xs := by
@@ -287,8 +291,10 @@ theorem installed_contractions {m : Machine} (check : mixedContractionCheck m.la
   obtain ⟨c',_,em',_,agrees⟩ := public_contractions_iff m.admitted.valid
     (LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree m.admitted.equationFree)
     source.quiet source.arity (fun h hh => parameter_of_constructor (source.constructors h hh)) source.regular
-    (fun r mem => (source.rules r mem).settled (source.quiet r mem)) scope source.base source.located heads member
+    (fun r mem => (source.rules r mem).settled (source.quiet r mem)) scope source.base source.located heads
+    (readable_scopes source.regular source.rules) member
     (fun r mem _ => (Bool.and_eq_true_iff.mp ((List.all_eq_true.mp rows) r mem)).2)
+    (List.all_eq_true.mp aligned g member)
   have same := Except.ok.inj (em'.symm.trans em)
   subst c'
   exact agrees e accepted

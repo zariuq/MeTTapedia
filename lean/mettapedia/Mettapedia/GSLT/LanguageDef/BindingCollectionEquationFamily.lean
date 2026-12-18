@@ -201,6 +201,11 @@ def setDeduplication {language : LanguageDef} (rule : GrammarRule)
       collection_receipt_node rule parameter .hashSet shape (value :: value :: rest))
   sameCategory := rfl
 
+private theorem bare_value {rule : GrammarRule} {kind : CollType} {param : String}
+    (shape : rule.bareParams = [.simple param (.collection kind (.base rule.category))])
+    (xs : List Pattern) : collectionValue rule kind xs = .collection kind xs none :=
+  collectionValue_bare ((GrammarRule.bareParams_cons_iff _ _ _).mp shape).1 _ _
+
 def flattening {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (declaration : AlgebraRule language rule kind algebra)
     (parameter : String)
@@ -213,13 +218,13 @@ def flattening {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
   left := node rule declaration.authored parameter kind shape
     (pre ++ node rule declaration.authored parameter kind shape inner :: post)
   right := node rule declaration.authored parameter kind shape (pre ++ inner ++ post)
-  source := .collection kind
-    (pre.map erase ++ .collection kind (inner.map erase) none :: post.map erase) none
-  target := .collection kind (pre.map erase ++ inner.map erase ++ post.map erase) none
-  leftErases := by simp only [erase_node, List.map_append, List.map_cons]
-  rightErases := by simp only [erase_node, List.map_append]
+  source := collectionValue rule kind
+    (pre.map erase ++ collectionValue rule kind (inner.map erase) :: post.map erase)
+  target := collectionValue rule kind (pre.map erase ++ inner.map erase ++ post.map erase)
+  leftErases := by simp only [erase_node, bare_value shape, List.map_append, List.map_cons]
+  rightErases := by simp only [erase_node, bare_value shape, List.map_append]
   witness := .flatten rule kind algebra _ _ _ declaration enabled
-    (by simpa only [List.map_append, List.map_cons, erase_node] using
+    (by simpa only [bare_value shape, List.map_append, List.map_cons, erase_node] using
       (sorted_node rule declaration.authored parameter kind shape
         (pre ++ node rule declaration.authored parameter kind shape inner :: post)))
   sameCategory := rfl
@@ -234,12 +239,12 @@ def singletonCollapse {language : LanguageDef} (rule : GrammarRule) (kind : Coll
   category := rule.category
   left := node rule declaration.authored parameter kind shape [value]
   right := value
-  source := .collection kind [erase value] none
+  source := collectionValue rule kind [erase value]
   target := erase value
-  leftErases := by rw [erase_node]; rfl
+  leftErases := by rw [erase_node, bare_value shape]; rfl
   rightErases := rfl
   witness := .singleton rule kind algebra _ declaration enabled
-    (by simpa only [List.map_cons, List.map_nil] using
+    (by simpa only [bare_value shape, List.map_cons, List.map_nil] using
       sorted_node rule declaration.authored parameter kind shape [value])
   sameCategory := rfl
 
@@ -581,12 +586,12 @@ def unitEliminationWith {language : LanguageDef} (rule : GrammarRule) (kind : Co
   left := node rule declaration.authored parameter kind shape
     (pre ++ selected.term :: post)
   right := node rule declaration.authored parameter kind shape (pre ++ post)
-  source := .collection kind (pre.map erase ++ .apply unit [] :: post.map erase) none
-  target := .collection kind (pre.map erase ++ post.map erase) none
-  leftErases := by simp only [erase_node, List.map_append, List.map_cons, SelectedUnit.erase_term]
-  rightErases := by simp only [erase_node, List.map_append]
+  source := collectionValue rule kind (pre.map erase ++ .apply unit [] :: post.map erase)
+  target := collectionValue rule kind (pre.map erase ++ post.map erase)
+  leftErases := by simp only [erase_node, bare_value shape, List.map_append, List.map_cons, SelectedUnit.erase_term]
+  rightErases := by simp only [erase_node, bare_value shape, List.map_append]
   witness := .unitElim rule kind algebra unit _ _ declaration isUnit
-    (by simpa only [List.map_append, List.map_cons, SelectedUnit.erase_term] using
+    (by simpa only [bare_value shape, List.map_append, List.map_cons, SelectedUnit.erase_term] using
       (sorted_node rule declaration.authored parameter kind shape
         (pre ++ selected.term :: post)))
   sameCategory := rfl
@@ -602,12 +607,13 @@ def emptyUnitWith {language : LanguageDef} (rule : GrammarRule) (kind : CollType
   category := rule.category
   left := node rule declaration.authored parameter kind shape []
   right := selected.term
-  source := .collection kind [] none
+  source := collectionValue rule kind []
   target := .apply unit []
-  leftErases := by rw [erase_node]; rfl
+  leftErases := by rw [erase_node, bare_value shape]; rfl
   rightErases := SelectedUnit.erase_term selected
   witness := .emptyUnit rule kind algebra unit declaration isUnit
-    (sorted_node (Γ := Γ) rule declaration.authored parameter kind shape [])
+    (by rw [bare_value shape]
+        exact sorted_node (Γ := Γ) rule declaration.authored parameter kind shape [])
   sameCategory := rfl
 
 noncomputable def unitElimination {language : LanguageDef} (rule : GrammarRule) (kind : CollType)

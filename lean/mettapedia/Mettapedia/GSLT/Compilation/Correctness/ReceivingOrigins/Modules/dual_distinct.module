@@ -1,0 +1,42 @@
+Module DualDistinctUnit {
+  Theory Ordered() {
+    Types { T; }
+    Terms {
+      A . |- "a" : T;
+      B . |- "b" : T;
+      C . |- "c" : T;
+      Z . |- "z" : T;
+      Z2 . |- "z2" : T;
+      P . a:T, b:T |- "pair" a b : T;
+      Q . a:T, b:T |- "join" a b : T;
+      Use . x:T |- "use" x : T;
+      Done . |- "done" : T;
+      Out . x:T, y:T |- "out" x y : T;
+      Out3 . x:T, y:T, z:T |- "out3" x y z : T;
+    }
+    Equations {
+      PAssoc . x:T, y:T, z:T |- "P"("P"(x, y), z) = "P"(x, "P"(y, z));
+      PUnit . x:T |- "P"(x, "Z"()) = x;
+      PComm . x:T, y:T |- "P"(x, y) = "P"(y, x);
+      QAssoc . x:T, y:T, z:T |- "Q"("Q"(x, y), z) = "Q"(x, "Q"(y, z));
+      QUnit . x:T |- "Q"(x, "Z2"()) = x;
+      QComm . x:T, y:T |- "Q"(x, y) = "Q"(y, x);
+      QIdem . x:T |- "Q"(x, x) = x;
+    }
+    Rewrites {
+      FlipP . x:T, y:T |- "Use"("P"(x, y)) ~> "Done"();
+      SeeP . x:T, y:T |- "Use"("P"(x, y)) ~> "Out"(x, y);
+      NestedDiff . x:T, y:T, z:T |- "Use"("P"("Q"(x, y), z)) ~> "Done"();
+      NestedDiffSee . x:T, y:T, z:T |- "Use"("P"("Q"(x, y), z)) ~> "Out3"(x, y, z);
+    }
+  }
+  Theory Pack(src:Ordered) {
+    src
+    Replacements {
+      P => Bag . xs:HashBag(T) |- "items" xs : T;
+      Q => Set . xs:HashSet(T) |- "set" xs : T;
+    }
+  }
+  Theory After() { Pack(Ordered()) }
+  theory Ordered()
+}

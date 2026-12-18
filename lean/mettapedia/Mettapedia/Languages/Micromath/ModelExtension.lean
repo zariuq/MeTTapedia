@@ -45,11 +45,11 @@ def update (frontier : Nat) (base : Assignment D) (operation : BinaryOperation D
   fun symbol => if symbol = frontier + 1 then operation else base symbol
 
 theorem update_fresh (frontier : Nat) (base : Assignment D) (operation : BinaryOperation D) :
-    update frontier base operation (frontier + 1) = operation := if_pos rfl
+    update frontier base operation (frontier + 1) = operation := ite_eq_left rfl
 
 theorem update_old (frontier : Nat) (base : Assignment D) (operation : BinaryOperation D)
     (symbol : Symbol) (old : symbol ≤ frontier) : update frontier base operation symbol = base symbol := by
-  exact if_neg (Nat.ne_of_lt (Nat.lt_succ_of_le old))
+  exact ite_eq_right (Nat.ne_of_lt (Nat.lt_succ_of_le old))
 
 theorem agrees_old (frontier : Nat) (base candidate : Assignment D) (operation : BinaryOperation D)
     (agrees : AgreesThrough (frontier + 1) (update frontier base operation) candidate) :

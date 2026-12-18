@@ -29,7 +29,8 @@ variable {J : Type} [SmallCategory J] (D : FilteredExecution.Diagram J) (P : J �
 
 structure Coherent : Prop where
   arrow : ∀ {i j : J} (f : i ⟶ j) (x : Pattern), P i x ↔ P j ((D.arrow f).mapTerm x)
-  law : ∀ i x y, (D.stage i).compile.equation x y → (P i x ↔ P i y)
+  law : ∀ i n x y, ConditionalExecution.edge (ConditionalExecution.layer (D.stage i).compile n)
+    (D.stage i).compile x y → (P i x ↔ P i y)
 
 def descend (h : Coherent D P) : D.Object → Prop :=
   Quot.lift (fun t : StageTerm D.system => P t.1 t.2) (by
@@ -39,12 +40,19 @@ def descend (h : Coherent D P) : D.Object → Prop :=
 theorem local_invariant (h : Coherent D P) (i : J) :
     EquationInvariant (D.stage i).source (P i) := by
   intro x y eq
-  have path := (PathsModulo.conversion_iff (D.stage i).provider (D.stage i).language x y).mpr eq
-  clear eq
-  induction path with
-  | refl => exact Iff.rfl
-  | tail _ step ih =>
-    exact ih.trans (step.elim (h.law i _ _) (fun r => (h.law i _ _ r).symm))
+  obtain ⟨n, hit⟩ := (ConditionalExecution.conversion_iff (D.stage i).provider (D.stage i).language
+    .schematic x y).mpr eq
+  cases n with
+  | zero => change x = y at hit; rw [hit]
+  | succ n =>
+    change Relation.EqvGen (ConditionalExecution.edge
+      (ConditionalExecution.layer (D.stage i).compile n) (D.stage i).compile) x y at hit
+    clear eq
+    induction hit with
+    | rel _ _ g => exact h.law i n _ _ g
+    | refl => exact Iff.rfl
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ ih ij => exact ih.trans ij
 
 def predicate (h : Coherent D P) : EquationPredicate (theory D.system) where
   val := descend D P h
@@ -68,9 +76,9 @@ theorem descends_iff :
     · intro i j f x
       have eq : D.atStage i x = D.atStage j ((D.arrow f).mapTerm x) := inject_along D.system f x
       rw [← atStage,← atStage,eq]
-    · intro i x y step
-      have eq := (PathsModulo.conversion_iff (D.stage i).provider (D.stage i).language x y).mp
-        (.single (.inl step))
+    · intro i n x y step
+      have eq := (ConditionalExecution.conversion_iff (D.stage i).provider (D.stage i).language
+        .schematic x y).mp ⟨n + 1, Relation.EqvGen.rel _ _ step⟩
       exact (atStage i x).symm.trans ((φ.property ((inclusion D.system i).mapEquiv eq)).trans (atStage i y))
   · intro h
     refine ⟨predicate D P h,fun _ _ => Iff.rfl,?_⟩
@@ -101,10 +109,7 @@ open FilteredExecution.Examples (growing)
 theorem spelling_fails : ¬ Coherent growing (fun _ x => x = atom "A") := by
   intro h
   have stable := local_invariant _ _ h 1
-  have same : (growing.stage 1).source.Equiv (atom "A") (atom "B") := by
-    refine .rel _ _ (.inContext .hole (redex := atom "A") (contractum := atom "B") (.inl ?_))
-    exact .forward (equation := CallConversion.Examples.aliasLaw) (initial := []) (final := [])
-      (List.mem_singleton_self _) (by decide +kernel) (by decide +kernel) (.nil _)
+  have same := FilteredExecution.Examples.alias_equivalent
   have impossible : atom "B" = atom "A" := (stable same).mp rfl
   exact (by decide +kernel : atom "B" ≠ atom "A") impossible
 
@@ -125,8 +130,11 @@ def copies : FilteredExecution.Diagram ℕ where
 
 theorem atTerm (target : Pattern) : Coherent copies (fun _ x => x = target) where
   arrow _ _ := Iff.rfl
-  law i x y h := by
-    have same := (PathsModulo.conversion_iff stepOnly.provider stepOnly.language x y).mp (.single (.inl h))
+  law i n x y h := by
+    have same := (ConditionalExecution.conversion_iff stepOnly.provider stepOnly.language .schematic x y).mp
+      ⟨n + 1, Relation.EqvGen.rel _ _ h⟩
+    change (ReferenceStep.equivalentSetoid stepOnly.provider stepOnly.language).r x y at same
+    rw [ReferenceStep.equivalentSetoid_structural stepOnly.provider stepOnly.language rfl] at same
     have equal : x = y := (ReferenceStep.equivalent_iff_eq_of_isEquationFree
       (relEnv := stepOnly.provider) (language := stepOnly.language) rfl).mp same
     rw [equal]

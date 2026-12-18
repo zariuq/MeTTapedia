@@ -33,10 +33,11 @@ Inferences {
   sort `A`; `with j(…) in {…}`, premises under the hypothesis `j(…)`; or the claim that one term
   reaches another by the theory's equations, one of its steps, or zero or more of its steps
   (`Claim`: `[A] l == r`, `[A] l ~> r`, `[A, B] l ~> r`, `[A] l ~>* r`, `[A, B] l ~>* r`).
+  The premise `[A] l /= r` asks for structural apartness of two values at one sort.
 
 The grammar productions are those of the `.module` grammar's `Judgments` and `Inferences` blocks:
 `BJudgments`, `BInferences`, `JInputs`, `JOutputs`, `JStep`, `JEquation`, `IConclusion`,
-`IConditional`, `JApply`, `JPCall`, `JPFresh`, `JPWith`, `JPEquation`, `JPStep`, `JPStepBetween`,
+`IConditional`, `JApply`, `JPCall`, `JPFresh`, `JPWith`, `JPEquation`, `JPApart`, `JPStep`, `JPStepBetween`,
 `JPPath`, `JPPathBetween`, and the pattern `PApplyFormal` (`?b[x]`). The application `?b[x]` is the existing application of an
 authored abstraction, `(subst b x)`.
 
@@ -82,11 +83,12 @@ inductive Relation where
   | step
   deriving DecidableEq, Repr
 
-/-- The claim of a `proving` premise: one of the theory's relations holds between the two terms
-(`==`, `~>`), or the first reaches the second by zero or more steps (`~>*`). -/
+/-- A premise can cite a relation (`==`, `~>`), a path (`~>*`), or structural apartness (`/=`). -/
 inductive Claim where
   | holds (relation : Relation)
   | path
+  /-- Two values of one sort stay structurally distinct under ambient renaming. -/
+  | apart
   deriving DecidableEq, Repr
 
 /-- **A premise of an inference.** -/
@@ -97,8 +99,7 @@ inductive Premise where
   | fresh (name : String) (sort : TypeExpr) (body : List Premise)
   /-- `with j(p, …) in {…}`: the premises hold under the hypothesis `j(p, …)`. -/
   | assuming (fact : Call) (body : List Premise)
-  /-- `[A] l == r`, `[A] l ~> r`, `[A, B] l ~> r`, `[A] l ~>* r`, `[A, B] l ~>* r`: `l` (of sort
-  `A`) reaches `r` (of sort `B`). -/
+  /-- A claim between `l` (of sort `A`) and `r` (of sort `B`). Equations and apartness use one sort. -/
   | proving (claim : Claim) (input output : TypeExpr) (left right : Pattern)
   deriving Repr
 
@@ -153,6 +154,13 @@ structure Inference where
   premises : List Premise
   conclusion : Call
   deriving DecidableEq, Repr
+
+/-- Ordered declarations, formation annotations and inference rules owned by one theory. -/
+structure Blocks where
+  declarations : List Declaration := []
+  formation : List (String × String) := []
+  inferences : List Inference := []
+  deriving DecidableEq
 
 /-! ## Sorts -/
 

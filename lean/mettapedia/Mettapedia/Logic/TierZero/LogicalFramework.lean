@@ -23,7 +23,7 @@ public import Mettapedia.Logic.TierZero.LogicalFramework.Examples
 * `LogicalFramework.Claims`: claims (formals freshened by kind: names, scope variables, names over
   scope variables), their reading and admission checks (F4), `verdict_sound`, `verdict_complete`.
 * `LogicalFramework.Walk`: the kernel's step at a node, and the walk in order equal to
-  `ChildBound.runCB`.
+  `ProofReconstruction.replayImplicit`.
 * `LogicalFramework.StoreOps`, `LogicalFramework.Shared`: the kernel on a canonical thinned store,
   refined to the tree kernel (`Claim.verdictR_eq_verdict`, `verdictR_sound`, `verdictR_complete`).
 * `LogicalFramework.Declared`: when an accepted claim may become a rule (finding F5): the declared

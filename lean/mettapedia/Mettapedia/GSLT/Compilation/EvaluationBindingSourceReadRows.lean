@@ -1,6 +1,8 @@
 module
 
 public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadRepresentation
+public import Mettapedia.GSLT.Compilation.EvaluationApplications
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
 import all Mettapedia.GSLT.Compilation.EvaluationReaderInventory
 
 /-! # Individual operational rows across sort and binding installation
@@ -19,6 +21,39 @@ open Syntax
 open LanguageDef.ModuleSource
 open Administration (operationalRow)
 open private canonical_context from Mettapedia.GSLT.Compilation.EvaluationReaderInventory
+
+open SourceInventory
+open Control.AuthoredEvaluation (Spec)
+open CoreReduction
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
+
+theorem quiet_rows {l : LanguageDef} {s : Spec} (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
+    ∀ q ∈ rows l s false, q.premises = [] := by
+  intro q mem
+  simp only [rows,Bool.false_eq_true,↓reduceIte,List.nil_append,List.mem_append] at mem
+  rcases mem with (control | halt) | wrap
+  · obtain ⟨g,_,ins⟩ := List.mem_flatMap.mp control
+    exact (ordinary_controls _ _ _ _ ins).2.1
+  · obtain ⟨ty,_,rfl⟩ := List.mem_map.mp halt; rfl
+  · obtain ⟨⟨r,i⟩,at_,ins⟩ := List.mem_flatMap.mp wrap
+    obtain ⟨ty,_,rfl⟩ := List.mem_map.mp ins
+    exact quiet r (List.fst_mem_of_mem_zipIdx at_)
+
+theorem resolved_rows {l repr sig : LanguageDef} {s : Spec}
+    (scopes : ResolvedSource l) (quiet : ∀ r ∈ l.rewrites, r.premises = [])
+    (empty : repr.equations = [])
+    (rowsAt : repr.rewrites = (rows l s false).map (representRow sig)) :
+    ContextualApplications.language repr = .ok repr := by
+  apply ContextualApplications.quiet empty
+  · intro r mem
+    rw [rowsAt] at mem
+    obtain ⟨q,ins,rfl⟩ := List.mem_map.mp mem
+    simp [representRow,CollectionLiteralKinds.rekindRule,explicitSubstRule,bindNamesRule,
+      etaLongRule,quiet_rows quiet q ins]
+  · intro r mem
+    rw [rowsAt] at mem
+    obtain ⟨q,ins,rfl⟩ := List.mem_map.mp mem
+    exact (scopes.instructions s q ins).represented (quiet_rows quiet q ins) sig
 
 structure ReadRow (before after_ : RewriteRule) : Prop where
   left : after_.left = before.left.eraseBinderMetadata
@@ -71,13 +106,14 @@ private theorem after_rows {language out : LanguageDef} {sigs : List LogicRelati
 the same binding reader. It keeps their list positions and multiplicity. -/
 theorem reader_rows {lib : ModuleProgram.Library} {src : Module} {policy : ApplicationPolicy}
     {l : LanguageDef} {e : ModuleProgram.Entry}
-    (stage : withEntry lib src CheckedViews.rows policy = .ok l) (read : ModuleProgram.read lib src policy = .ok e) :
+    (stage : withEntry lib src CheckedViews.rows policy = .ok l)
+    (resolved : ContextualApplications.language l = .ok l) (read : ModuleProgram.read lib src policy = .ok e) :
     List.Forall₂ ReadRow l.rewrites e.language.eraseBinderMetadata.rewrites := by
   have views : CheckedViews.views lib src policy = some (e.language,e.signatures) := by
     unfold CheckedViews.views
     rw [←ModuleProgram.read_total lib src policy,read]
     rfl
-  rw [CheckedViews.stages lib src policy,stage] at views
+  rw [CheckedViews.stages lib src policy,stage,Except.toOption,Option.bind_some,CheckedViews.ordinary resolved] at views
   exact after_rows views
 
 theorem specified_contraction (n : Layout) (r : RewriteRule) (idx : Nat) (sort : String)

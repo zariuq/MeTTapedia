@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls
+public import Mettapedia.OSLF.MeTTaIL.LinearCongruence
 
 /-!
 # Controls: canonical forms for an equation with a metavariable
@@ -8,7 +9,7 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls
 The equation `Wrap x = x` and the rule `Pair x y ⇒ x` (`wrapped`). The equation holds in both directions
 in every context, so a term is equivalent to itself with `Wrap` added or removed anywhere inside.
 
-- **Canonical forms remove every `Wrap`** (`unwrapCanon`). They meet the contract (`unwrap_canonical`).
+- **Canonical forms remove every `Wrap`** (`unwrapCanon`). Equivalent object terms give the same result (`unwrap_canonical`).
 - **The rule fires on terms that are not canonical**, such as `Pair (Wrap Ok) Err`, so coherence does not
   come for free. It holds because the canonical forms simulate steps (`unwrap_simulates`): the rule fires
   at the canonical form too, at the canonical forms of the same parts (`unwrap_coherent`).
@@ -67,6 +68,10 @@ theorem firstRule_leftByCapture : leftByCapture firstRule = true := leftByCaptur
 def wrapped : LanguageDef :=
   { name := "Wrapped", types := ["Term"], terms := [wrapRule, pairRule, constantRule "Ok", constantRule "Err"],
     equations := [unwrapEquation], rewrites := [firstRule] }
+
+theorem first_iff {s t : Pattern} {w : Witness} {env : RelationEnv} :
+    StepValid env wrapped s w t ↔ Fixed.StepValid env wrapped s w t :=
+  (LinearCongruence.witness_iff env (profile_of_aligned (by decide)) (by decide)).symm
 
 /-! ## Canonical forms -/
 
@@ -341,7 +346,7 @@ theorem unwrap_step {inner : Pattern} (object : IsObject inner) : ObjectStep rel
   have instance_ : AuthoredEquation relEnv wrapped (wrap inner)
       (applyBindingsScoped (captureSitesOf (wrap (.fvar "x")) []) [("x", inner)] 0 (.fvar "x")) :=
     AuthoredEquation.forward (equation := unwrapEquation) (initial := [("x", inner)]) (List.mem_singleton_self _) rfl
-      (matchRel_complete (.apply (.cons .fvar .nil rfl) rfl)) (PremisesValid.nil _)
+      (matchRel_complete (.apply (.cons .fvar .nil rfl) rfl)) (.nil _)
   rw [scoped_x (sites := captureSitesOf (wrap (.fvar "x")) []) (value := inner) (by simp) (by decide)] at instance_
   have objectWrap : IsObject (wrap inner) := by
     show isObjectPatternList [inner] = true
@@ -449,6 +454,7 @@ theorem unwrap_simulates {redex : Pattern} {witness : Witness} {contractum : Pat
     (_ : unwrapDomain redex = true) (valid : StepValid relEnv wrapped redex witness contractum) :
     ∃ witness' contractum', StepValid relEnv wrapped (unwrapCanon redex) witness' contractum' ∧
       (∀ label : StepLabel, label.admits witness = label.admits witness') ∧ unwrapCanon contractum' = unwrapCanon contractum := by
+  rw [first_iff] at valid
   cases valid with
   | @rule _ _ index rule initial final witnesses found matched premises reduced =>
     obtain ⟨rfl, rfl⟩ : index = 0 ∧ rule = firstRule := by
@@ -461,7 +467,7 @@ theorem unwrap_simulates {redex : Pattern} {witness : Witness} {contractum : Pat
     rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.ruleReduct?_of_undeclared rfl
       (Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures_of_binderFree (by decide) _), Option.some.injEq] at reduced
     cases reduced
-    rw [matchRule_eq_matchPattern firstRule_leftByCapture] at matched
+    rw [Inputs.left_literal, matchRule_eq_matchPattern firstRule_leftByCapture] at matched
     obtain ⟨first, second, rfl, foundFirst⟩ := matchRel_pair (matchPattern_sound matched)
     have pairObject : IsObject (pair first second) := state.2
     have firstObject : IsObject first := by
@@ -469,13 +475,14 @@ theorem unwrap_simulates {redex : Pattern} {witness : Witness} {contractum : Pat
       exact this first List.mem_cons_self
     rw [canon_of_object pairObject, unwrap_pair]
     refine ⟨.rule 0 [("y", unwrap second), ("x", unwrap first)] [], unwrap first, ?_, fun label => ?_, ?_⟩
-    · have valid' := StepValid.rule (relEnv := relEnv) (language := wrapped) (index := 0) (rule := firstRule)
+    · rw [first_iff]
+      have valid' := Inputs.StepValid.rule (input := .literal) (relEnv := relEnv) (language := wrapped) (index := 0) (rule := firstRule)
         (source := pair (unwrap first) (unwrap second)) (initial := [("y", unwrap second), ("x", unwrap first)])
         (witnesses := []) rfl
         (by
-          rw [matchRule_eq_matchPattern firstRule_leftByCapture]
+          rw [Inputs.left_literal, matchRule_eq_matchPattern firstRule_leftByCapture]
           exact matchRel_complete (.apply (.cons .fvar (.cons .fvar .nil rfl) (by simp [mergeBindings])) rfl))
-        (PremisesValid.nil _) rfl
+        (.nil _) rfl
       rwa [Nat.sub_self, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_zero] at valid'
     · cases label <;> rfl
     · rw [show firstRule.right = .fvar "x" from rfl,
@@ -498,6 +505,7 @@ def start : Pattern := wrap (pair (wrap ok) err)
 /-- **Read as written it has no step**: the rule needs `Pair` at the root. -/
 theorem stuck_as_written {witness : Witness} {target : Pattern} : ¬ StepValid relEnv wrapped start witness target := by
   intro valid
+  rw [first_iff] at valid
   cases valid with
   | @rule _ _ index rule _ _ _ found matched _ _ =>
     have isFirst : rule = firstRule := by
@@ -507,7 +515,7 @@ theorem stuck_as_written {witness : Witness} {target : Pattern} : ¬ StepValid r
         exact found.symm
       | succ _ => simp [wrapped] at found
     subst isFirst
-    rw [matchRule_eq_matchPattern firstRule_leftByCapture] at matched
+    rw [Inputs.left_literal, matchRule_eq_matchPattern firstRule_leftByCapture] at matched
     obtain ⟨_, _, same, -⟩ := matchRel_pair (matchPattern_sound matched)
     simp [start, wrap, pair] at same
 

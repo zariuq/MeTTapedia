@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.GSLT.LanguageDef.SymbolMapSimulation
-public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.SchematicSignatureTransport
 public import Mettapedia.GSLT.LanguageDef.CollectionAlgebraTransport
 public import Mettapedia.GSLT.LanguageDef.ScopedMatchingMaps
 public import Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
@@ -26,8 +26,8 @@ There are two kinds of generator.
   laws therefore transport without a fixed-unit or injectivity assumption.
 
 The evaluator with no external relation still requires preservation of its
-built-in `"eq"` relation.  Fixed-unit specializations remain available for
-consumers that compare an algebra before and after transport literally.
+built-in `"eq"` relation. The spelling of a unit can change along with its
+declaration. `unit_transport` identifies the actual receiving declaration.
 -/
 
 
@@ -237,17 +237,6 @@ theorem collectionCarrierRule_map_of_structuralMorphism
     exact ⟨parameterName, mapTypeExpr morphism.symbols elementType, by
       simp [mapGrammarRule, parameters, mapTermParam, mapTypeExpr]⟩
 
-private theorem collectionTypeOccurs_map (symbols : LanguageDefSymbolMap)
-    {kind : CollType} {elementType type : TypeExpr}
-    (occurs : CollectionTypeOccurs kind elementType type) :
-    CollectionTypeOccurs kind (mapTypeExpr symbols elementType) (mapTypeExpr symbols type) := by
-  induction occurs with
-  | here => exact .here
-  | domain _ ih => exact .domain ih
-  | codomain _ ih => exact .codomain ih
-  | binder _ ih => exact .binder ih
-  | element _ ih => exact .element ih
-
 /-- A structural morphism preserves the selected parameter/type position and
 its actual typed collection data, independently of bare representation. -/
 theorem collectionTypedAt_map_of_structuralMorphism
@@ -255,14 +244,8 @@ theorem collectionTypedAt_map_of_structuralMorphism
     {rule : GrammarRule} {kind : CollType} {elements : List Pattern}
     (typed : CollectionTypedAt source.language rule kind elements) :
     CollectionTypedAt target.language (mapGrammarRule morphism.symbols rule) kind
-      (elements.map (mapPattern morphism.symbols)) := by
-  obtain ⟨parameter,member,elementType,occurs,free,bound,body⟩ := typed
-  refine ⟨mapTermParam morphism.symbols parameter,List.mem_map.mpr ⟨parameter,member,rfl⟩,
-    mapTypeExpr morphism.symbols elementType,?_,free.map morphism.symbols,
-    bound.map (mapTypeExpr morphism.symbols),?_⟩
-  · have mapped := collectionTypeOccurs_map morphism.symbols occurs
-    cases parameter <;> simpa only [mapTermParam,TermParam.typeExpr] using mapped
-  · simpa only [mapPattern,mapPatternList_eq_map,mapTypeExpr] using body.map morphism
+      (elements.map (mapPattern morphism.symbols)) :=
+  SchematicTransport.Terms.carrier (s := morphism.symbols) morphism.mapsTerms typed
 
 /-- The constructor map fixes every unit that a collection algebra of the
 language declares. -/
@@ -293,62 +276,25 @@ theorem algebraRule_transport_of_structuralMorphism
     {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
     (declaration : AlgebraRule source.language rule kind algebra) :
     AlgebraRule target.language (mapGrammarRule morphism.symbols rule) kind
-      (mapCollectionAlgebra morphism.symbols.constructor algebra) where
-  authored := morphism.mapsTerms rule declaration.authored
-  declared := by simp only [mapGrammarRule, declaration.declared, Option.map_some]
-  selfSorted := by
-    obtain ⟨parameterName, parameters⟩ := declaration.selfSorted
-    exact ⟨parameterName, by simp [mapGrammarRule, parameters, mapTermParam, mapTypeExpr]⟩
-  unitAuthored := by
-    intro targetUnit mapped
-    cases original : algebra.unit with
-    | none => simp [mapCollectionAlgebra, original] at mapped
-    | some unit =>
-        have equal : morphism.symbols.constructor unit = targetUnit := by
-          simpa only [mapCollectionAlgebra, original, Option.map_some, Option.some.injEq]
-            using mapped
-        obtain ⟨unitRule, unitMember, unitLabel, unitCategory, unitParameters⟩ :=
-          declaration.unitAuthored unit original
-        refine ⟨mapGrammarRule morphism.symbols unitRule,
-          morphism.mapsTerms unitRule unitMember, ?_, ?_, ?_⟩
-        · show morphism.symbols.constructor unitRule.label = targetUnit
-          exact (congrArg morphism.symbols.constructor unitLabel).trans equal
-        · show morphism.symbols.sort unitRule.category = morphism.symbols.sort rule.category
-          exact congrArg morphism.symbols.sort unitCategory
-        · show unitRule.params.map (mapTermParam morphism.symbols) = []
-          simp only [unitParameters, List.map_nil]
+      (mapCollectionAlgebra morphism.symbols.constructor algebra) :=
+  SchematicTransport.Terms.algebra (s := morphism.symbols) morphism.mapsTerms declaration
 
-/-- A declared collection algebra maps to a declared collection algebra with
-the same laws, when the declared units are fixed. -/
-theorem algebraRule_map_of_structuralMorphism
+/-- A declared unit maps to the unit of the transported operation.
+The receiver contains a nullary declaration of that very sort and name. -/
+theorem unit_transport
     {source target : ValidatedLanguageDef} (morphism : StructuralMorphism source target)
-    (units : FixesDeclaredUnits morphism.symbols source.language)
-    {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
-    (declaration : AlgebraRule source.language rule kind algebra) :
-    AlgebraRule target.language (mapGrammarRule morphism.symbols rule) kind algebra where
-  authored := morphism.mapsTerms rule declaration.authored
-  declared := by
-    have fixed : mapCollectionAlgebra morphism.symbols.constructor algebra = algebra :=
-      mapCollectionAlgebra_eq_self _ _
-        (units rule declaration.authored algebra declaration.declared)
-    simp only [mapGrammarRule, declaration.declared, Option.map_some, fixed]
-  selfSorted := by
-    obtain ⟨parameterName, parameters⟩ := declaration.selfSorted
-    exact ⟨parameterName, by simp [mapGrammarRule, parameters, mapTermParam, mapTypeExpr]⟩
-  unitAuthored := by
-    intro unit declared
-    obtain ⟨unitRule, unitMember, unitLabel, unitCategory, unitParameters⟩ :=
-      declaration.unitAuthored unit declared
-    refine ⟨mapGrammarRule morphism.symbols unitRule,
-      morphism.mapsTerms unitRule unitMember, ?_, ?_, ?_⟩
-    · show morphism.symbols.constructor unitRule.label = unit
-      rw [unitLabel]
-      exact units rule declaration.authored algebra declaration.declared unit declared
-    · show morphism.symbols.sort unitRule.category = morphism.symbols.sort rule.category
-      rw [unitCategory]
-    · show unitRule.params.map (mapTermParam morphism.symbols) = []
-      rw [unitParameters]
-      rfl
+    {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra} {u : String}
+    (declaration : AlgebraRule source.language rule kind algebra) (unit : algebra.unit = some u) :
+    (mapGrammarRule morphism.symbols rule).algebra?.bind CollectionAlgebra.unit =
+      some (morphism.symbols.constructor u) ∧
+    ∃ r ∈ target.language.terms, r.label = morphism.symbols.constructor u ∧
+      r.category = morphism.symbols.sort rule.category ∧ r.params = [] := by
+  have mapped := algebraRule_transport_of_structuralMorphism morphism declaration
+  have image : (mapCollectionAlgebra morphism.symbols.constructor algebra).unit =
+      some (morphism.symbols.constructor u) := congrArg (Option.map morphism.symbols.constructor) unit
+  exact ⟨by rw [mapped.declared,Option.bind_some]; exact image, mapped.unitAuthored _ image⟩
+
+#print axioms unit_transport
 
 /-- All declaration-derived laws survive complete signature transport,
 including a renamed unit. Constructor injectivity is unnecessary. -/
@@ -356,128 +302,10 @@ theorem derivedInstance_transport_of_structuralMorphism
     {source target : ValidatedLanguageDef} (morphism : StructuralMorphism source target)
     {left right : Pattern} (derived : DerivedInstance source.language left right) :
     DerivedInstance target.language (mapPattern morphism.symbols left)
-      (mapPattern morphism.symbols right) := by
-  cases derived with
-  | bagPerm carrier sorted permuted =>
-      simp only [mapPattern, mapPatternList_eq_map]
-      exact .bagPerm (morphism.mapsTerms _ carrier)
-        (by simpa [mapPattern, mapGrammarRule] using
-          collectionTypedAt_map_of_structuralMorphism morphism sorted) (permuted.map _)
-  | setPerm carrier sorted permuted =>
-      simp only [mapPattern, mapPatternList_eq_map]
-      exact .setPerm (morphism.mapsTerms _ carrier)
-        (by simpa [mapPattern, mapGrammarRule] using
-          collectionTypedAt_map_of_structuralMorphism morphism sorted) (permuted.map _)
-  | setDedup carrier sorted =>
-      simp only [mapPattern, mapPatternList_eq_map, List.map_cons]
-      exact .setDedup (morphism.mapsTerms _ carrier)
-        (by simpa [mapPattern, mapGrammarRule] using
-          collectionTypedAt_map_of_structuralMorphism morphism sorted)
-  | flatten declaration flattens sorted =>
-      simp only [mapPattern, mapPatternList_eq_map, List.map_append, List.map_cons]
-      exact .flatten (algebraRule_transport_of_structuralMorphism morphism declaration)
-        flattens (by simpa [mapPattern, mapGrammarRule] using
-          sortedAt_map_of_structuralMorphism morphism sorted)
-  | singleton declaration flattens sorted =>
-      simp only [mapPattern, mapPatternList_eq_map, List.map_cons, List.map_nil]
-      exact .singleton (algebraRule_transport_of_structuralMorphism morphism declaration)
-        flattens (by simpa [mapPattern, mapGrammarRule] using
-          sortedAt_map_of_structuralMorphism morphism sorted)
-  | unitElim declaration declared sorted =>
-      simp only [mapPattern, mapPatternList_eq_map, List.map_append, List.map_cons, List.map_nil]
-      exact .unitElim (algebraRule_transport_of_structuralMorphism morphism declaration)
-        (by simp only [mapCollectionAlgebra_unit, declared, Option.map_some])
-        (by simpa [mapPattern, mapGrammarRule] using
-          sortedAt_map_of_structuralMorphism morphism sorted)
-  | emptyUnit declaration declared sorted =>
-      simp only [mapPattern, mapPatternList_eq_map, List.map_nil]
-      exact .emptyUnit (algebraRule_transport_of_structuralMorphism morphism declaration)
-        (by simp only [mapCollectionAlgebra_unit, declared, Option.map_some])
-        (by simpa [mapPattern, mapGrammarRule] using
-          sortedAt_map_of_structuralMorphism morphism sorted)
-
-/-- **Every law derived from a collection declaration maps to the same law of
-the image declaration**, when the declared units are fixed. -/
-theorem derivedInstance_map_of_structuralMorphism
-    {source target : ValidatedLanguageDef} (morphism : StructuralMorphism source target)
-    (units : FixesDeclaredUnits morphism.symbols source.language)
-    {left right : Pattern} (derived : DerivedInstance source.language left right) :
-    DerivedInstance target.language (mapPattern morphism.symbols left)
-      (mapPattern morphism.symbols right) := by
-  cases derived with
-  | bagPerm carrier sorted permuted =>
-      simp only [mapPattern, mapPatternList_eq_map]
-      exact .bagPerm (morphism.mapsTerms _ carrier)
-        (by simpa [mapPattern, mapGrammarRule] using
-          collectionTypedAt_map_of_structuralMorphism morphism sorted)
-        (permuted.map _)
-  | setPerm carrier sorted permuted =>
-      simp only [mapPattern, mapPatternList_eq_map]
-      exact .setPerm (morphism.mapsTerms _ carrier)
-        (by simpa [mapPattern, mapGrammarRule] using
-          collectionTypedAt_map_of_structuralMorphism morphism sorted)
-        (permuted.map _)
-  | setDedup carrier sorted =>
-      simp only [mapPattern, mapPatternList_eq_map, List.map_cons]
-      exact .setDedup (morphism.mapsTerms _ carrier)
-        (by simpa [mapPattern, mapGrammarRule] using
-          collectionTypedAt_map_of_structuralMorphism morphism sorted)
-  | flatten declaration flattens sorted =>
-      simp only [mapPattern, mapPatternList_eq_map, List.map_append, List.map_cons]
-      exact .flatten (algebraRule_map_of_structuralMorphism morphism units declaration)
-        flattens
-        (by simpa [mapPattern, mapGrammarRule] using
-          sortedAt_map_of_structuralMorphism morphism sorted)
-  | singleton declaration flattens sorted =>
-      simp only [mapPattern, mapPatternList_eq_map, List.map_cons, List.map_nil]
-      exact .singleton (algebraRule_map_of_structuralMorphism morphism units declaration)
-        flattens
-        (by simpa [mapPattern, mapGrammarRule] using
-          sortedAt_map_of_structuralMorphism morphism sorted)
-  | unitElim declaration declared sorted =>
-      rename_i rule kind algebra unit pre post
-      have fixed : morphism.symbols.constructor unit = unit :=
-        units rule declaration.authored algebra declaration.declared unit declared
-      simp only [mapPattern, mapPatternList_eq_map, List.map_append, List.map_cons,
-        List.map_nil, fixed]
-      exact .unitElim (algebraRule_map_of_structuralMorphism morphism units declaration)
-        declared
-        (by simpa [mapPattern, mapGrammarRule, fixed] using
-          sortedAt_map_of_structuralMorphism morphism sorted)
-  | emptyUnit declaration declared sorted =>
-      rename_i rule kind algebra unit
-      have fixed : morphism.symbols.constructor unit = unit :=
-        units rule declaration.authored algebra declaration.declared unit declared
-      simp only [mapPattern, mapPatternList_eq_map, List.map_nil, fixed]
-      exact .emptyUnit (algebraRule_map_of_structuralMorphism morphism units declaration)
-        declared
-        (by simpa [mapPattern, mapGrammarRule] using
-          sortedAt_map_of_structuralMorphism morphism sorted)
+      (mapPattern morphism.symbols right) :=
+  SchematicTransport.Terms.structural (s := morphism.symbols) morphism.mapsTerms derived
 
 /-! ## The static equivalence -/
-
-/-- **One equation step maps to one equation step.** -/
-theorem equationContextStep_map_of_structuralMorphism
-    {base base' : BasePremiseEvaluator} {source target : ValidatedLanguageDef}
-    (morphism : StructuralMorphism source target)
-    (units : FixesDeclaredUnits morphism.symbols source.language)
-    (mapsBaseResults : MapsBasePremiseResults morphism.symbols base base')
-    (baseMono : ∀ bindings premise result,
-      result ∈ base' (mapLanguageDef morphism.symbols source.language)
-          bindings premise →
-        result ∈ base' target.language bindings premise)
-    {left right : Pattern}
-    (step : EquationContextStep base source.language left right) :
-    EquationContextStep base' target.language (mapPattern morphism.symbols left)
-      (mapPattern morphism.symbols right) := by
-  cases step with
-  | inContext context generator =>
-      rw [← CIGSLT.mapOneHoleContext_fill, ← CIGSLT.mapOneHoleContext_fill]
-      refine EquationContextStep.inContext _ ?_
-      rcases generator with authored | derived
-      · exact Or.inl (equationInstance_map_of_structuralMorphism morphism mapsBaseResults
-          baseMono authored)
-      · exact Or.inr (derivedInstance_map_of_structuralMorphism morphism units derived)
 
 /-- A map preserving contextual equation generators preserves their least
 equivalence closure.  The target equivalence pulls back to an equivalence on
@@ -507,95 +335,6 @@ theorem stepModuloEquations_map_of_contextSteps {base base' : BasePremiseEvaluat
   exact ⟨mapping redex, mapping contractum,
     equationEquiv_map_of_contextSteps mapping mapsEquations before,
     mapsSteps primitive, equationEquiv_map_of_contextSteps mapping mapsEquations after⟩
-
-/-- **The static equivalence maps along a structural presentation morphism**
-that fixes the declared units. -/
-theorem equationEquiv_map_of_structuralMorphism
-    {base base' : BasePremiseEvaluator} {source target : ValidatedLanguageDef}
-    (morphism : StructuralMorphism source target)
-    (units : FixesDeclaredUnits morphism.symbols source.language)
-    (mapsBaseResults : MapsBasePremiseResults morphism.symbols base base')
-    (baseMono : ∀ bindings premise result,
-      result ∈ base' (mapLanguageDef morphism.symbols source.language)
-          bindings premise →
-        result ∈ base' target.language bindings premise)
-    {left right : Pattern}
-    (equivalent : EquationEquiv base source.language left right) :
-    EquationEquiv base' target.language (mapPattern morphism.symbols left)
-      (mapPattern morphism.symbols right) :=
-  equationEquiv_map_of_contextSteps (mapPattern morphism.symbols)
-    (equationContextStep_map_of_structuralMorphism morphism units mapsBaseResults baseMono)
-    equivalent
-
-/-- **Reduction modulo the equations maps along a structural presentation
-morphism.** -/
-theorem stepModuloEquations_map_of_structuralMorphism
-    {base base' : BasePremiseEvaluator} {source target : ValidatedLanguageDef}
-    (morphism : StructuralMorphism source target)
-    (units : FixesDeclaredUnits morphism.symbols source.language)
-    (mapsBaseResults : MapsBasePremiseResults morphism.symbols base base')
-    (baseMono : ∀ bindings premise result,
-      result ∈ base' (mapLanguageDef morphism.symbols source.language)
-          bindings premise →
-        result ∈ base' target.language bindings premise)
-    {left right : Pattern}
-    (step : StepModuloEquations base source.language left right) :
-    StepModuloEquations base' target.language (mapPattern morphism.symbols left)
-      (mapPattern morphism.symbols right) :=
-  stepModuloEquations_map_of_contextSteps (mapPattern morphism.symbols)
-    (equationContextStep_map_of_structuralMorphism morphism units mapsBaseResults baseMono)
-    (SymbolMapSimulation.step_map_of_structuralMorphism morphism mapsBaseResults baseMono) step
-
-/-! ## The evaluator with no external relation -/
-
-/-- **One equation step maps to one equation step, for the evaluator with no
-external relation.**  The evaluator hypotheses reduce to one condition on
-names: the relation map fixes the built-in relation `"eq"`. -/
-theorem equationContextStep_map_default {source target : ValidatedLanguageDef}
-    (morphism : StructuralMorphism source target)
-    (relationFixesEq : morphism.symbols.relation "eq" = "eq")
-    (units : FixesDeclaredUnits morphism.symbols source.language)
-    {left right : Pattern}
-    (step : EquationContextStep (engineBasePremises RelationEnv.empty) source.language
-      left right) :
-    EquationContextStep (engineBasePremises RelationEnv.empty) target.language
-      (mapPattern morphism.symbols left) (mapPattern morphism.symbols right) :=
-  equationContextStep_map_of_structuralMorphism morphism units
-    (SymbolMapSimulation.engineBasePremises_empty_maps_results morphism.symbols
-      relationFixesEq)
-    (engineBasePremises_empty_mono _ _) step
-
-/-- The static equivalence maps, for the evaluator with no external
-relation. -/
-theorem equationEquiv_map_default {source target : ValidatedLanguageDef}
-    (morphism : StructuralMorphism source target)
-    (relationFixesEq : morphism.symbols.relation "eq" = "eq")
-    (units : FixesDeclaredUnits morphism.symbols source.language)
-    {left right : Pattern}
-    (equivalent : EquationEquiv (engineBasePremises RelationEnv.empty) source.language
-      left right) :
-    EquationEquiv (engineBasePremises RelationEnv.empty) target.language
-      (mapPattern morphism.symbols left) (mapPattern morphism.symbols right) :=
-  equationEquiv_map_of_structuralMorphism morphism units
-    (SymbolMapSimulation.engineBasePremises_empty_maps_results morphism.symbols
-      relationFixesEq)
-    (engineBasePremises_empty_mono _ _) equivalent
-
-/-- Reduction modulo the equations maps, for the evaluator with no external
-relation. -/
-theorem stepModuloEquations_map_default {source target : ValidatedLanguageDef}
-    (morphism : StructuralMorphism source target)
-    (relationFixesEq : morphism.symbols.relation "eq" = "eq")
-    (units : FixesDeclaredUnits morphism.symbols source.language)
-    {left right : Pattern}
-    (step : StepModuloEquations (engineBasePremises RelationEnv.empty) source.language
-      left right) :
-    StepModuloEquations (engineBasePremises RelationEnv.empty) target.language
-      (mapPattern morphism.symbols left) (mapPattern morphism.symbols right) :=
-  stepModuloEquations_map_of_structuralMorphism morphism units
-    (SymbolMapSimulation.engineBasePremises_empty_maps_results morphism.symbols
-      relationFixesEq)
-    (engineBasePremises_empty_mono _ _) step
 
 /-! ## Complete algebra transport -/
 

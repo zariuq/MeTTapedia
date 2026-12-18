@@ -18,7 +18,8 @@ namespace Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 
 open Syntax RuleBinding Substitution
 
-private theorem erase_instantiateBVar (replacement body : Pattern) :
+/-- Removing display labels commutes with opening the body at a replacement. -/
+theorem erase_instantiateBVar (replacement body : Pattern) :
     (instantiateBVar replacement body).eraseBinderMetadata =
       instantiateBVar replacement.eraseBinderMetadata body.eraseBinderMetadata := by
   rw [← ContextSubstitution.substitute_single_eq_instantiateBVar,

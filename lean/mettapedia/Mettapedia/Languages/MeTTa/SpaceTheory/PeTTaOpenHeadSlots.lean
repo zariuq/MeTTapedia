@@ -161,6 +161,32 @@ theorem entered_application_exact (registry : SpaceSemantics.Program)
   rw [selections_exact bindings values valid, application, ite_eq_left entered]
 
 open PeTTaRigidHead in
+/-- Inspect the saved syntax in its caller's frame. Only a surviving
+equation needs the opened argument vector for slot reads or unification. -/
+def inFrame (bindings : Subst) (owner : Nat) (arguments : List Atom) :
+    HeadPlan bindings (arguments.map (rename owner)) :=
+  fun use equation =>
+    if miss : Open.probeInFrame.fields bindings owner
+        (compile.compileFields equation.arguments) arguments = false then
+      .rigidMiss (by rwa [← Open.probeArguments_exact])
+    else
+      readReadyHead bindings (equation.arguments.map (rename use)) (arguments.map (rename owner))
+
+/-- A forwarded call preserves ordered alternatives, their fresh captures,
+and the charge for every candidate, including rejected occurrences. -/
+theorem entered_in_frame_exact (registry : SpaceSemantics.Program)
+    (live : List SpaceSemantics.Equation) (head : String) (arguments : List Atom)
+    (bindings : Subst) (valid : Idempotent bindings) (owner use : Nat)
+    (entered : arguments.length ∈ Eval.arities registry head) :
+    let rows := candidates live head arguments.length
+    (selections bindings (arguments.map (rename owner)) (inFrame bindings owner arguments) use rows).map
+        (fun controls => (.sequence controls [], rows.length)) =
+      application registry live head (arguments.map (rename owner)) bindings use := by
+  simpa only [List.length_map] using
+    entered_application_exact registry live head (arguments.map (rename owner)) bindings valid
+      (inFrame bindings owner arguments) use (by rwa [List.length_map])
+
+open PeTTaRigidHead in
 /-- Use the existing compiled rigid tests, then read the surviving head
 into private slots or enter the ordinary unifier. -/
 def selectCompiled (bindings : Subst) (values : List Atom) : Nat → List Clause → Option (List Control)

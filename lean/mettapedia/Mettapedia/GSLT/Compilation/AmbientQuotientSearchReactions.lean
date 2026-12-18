@@ -102,17 +102,18 @@ def search (budget : Nat) (word : List Kind) (s : Pattern) : List Pattern :=
   ((expand ordinal congruences budget word).flatMap (fun witnessLabels => Labels.runAt F budget witnessLabels s)).eraseDups
 
 theorem search_exact (states : ∀ {x}, F.domain x = true → IsState x) (reference : reading.rules = .reference)
+    (agreement : Labels.Agrees F)
     (plain : Label) (plain_is : F.label plain = .any) (word : List Kind) {s z : Pattern} (good : F.domain s = true) :
     (∃ k, z ∈ search F ordinal congruences k word s) ↔
       ∃ t, Profile.Path (Step (L := L) (reading := reading) ordinal congruences) word s t ∧ F.canon t = z := by
   constructor
   · rintro ⟨k,member⟩
     obtain ⟨labels,offered,found⟩ := List.mem_flatMap.mp (List.mem_eraseDups.mp member)
-    obtain ⟨t,p,eq⟩ := Labels.run_sound F states reference good k labels found
+    obtain ⟨t,p,eq⟩ := Labels.run_sound F states reference agreement good k labels found
     exact ⟨t,refine_of_mem offered p,eq⟩
   · rintro ⟨t,path,rfl⟩
     obtain ⟨labels,sited,b,offered⟩ := path_refines path
-    obtain ⟨c,checked⟩ := Labels.run_eventually F reference plain plain_is good sited
+    obtain ⟨c,checked⟩ := Labels.run_eventually F reference agreement plain plain_is good sited
     exact ⟨max b c,List.mem_eraseDups.mpr (List.mem_flatMap.mpr ⟨labels,offered _ (le_max_left ..),
       checked _ (le_max_right ..)⟩)⟩
 
@@ -213,13 +214,15 @@ theorem fair_run_iff (k : Nat) (word : List Kind) (s t : Pattern) :
 def fair (k : Nat) := runWith F ordinal congruences (fun _ => Labels.pool k) k k
 
 theorem fair_exact (states : ∀ {x}, F.domain x = true → IsState x) (reference : reading.rules = .reference)
+    (agreement : Labels.Agrees F)
     (plain : Label) (plain_is : F.label plain = .any) (word : List Kind) {s z : Pattern} (good : F.domain s = true) :
     (∃ k, z ∈ fair F ordinal congruences k word s) ↔
       ∃ t, Profile.Path (Step (L := L) (reading := reading) ordinal congruences) word s t ∧ F.canon t = z := by
   refine (exists_congr fun k => fair_run_iff F ordinal congruences k word s z).trans ?_
-  exact search_exact F ordinal congruences states reference plain plain_is word good
+  exact search_exact F ordinal congruences states reference agreement plain plain_is word good
 
 theorem provided_sound (states : ∀ {x}, F.domain x = true → IsState x) (reference : reading.rules = .reference)
+    (agreement : Labels.Agrees F)
     (supply : Pattern → List Pattern) (fuel sites : Nat) (word : List Kind) {s z : Pattern} (good : F.domain s = true)
     (found : z ∈ runWith F ordinal congruences supply fuel sites word s) :
     ∃ t, Profile.Path (Step (L := L) (reading := reading) ordinal congruences) word s t ∧ F.canon t = z := by
@@ -228,7 +231,7 @@ theorem provided_sound (states : ∀ {x}, F.domain x = true → IsState x) (refe
   | cons kind word ih =>
     obtain ⟨u,hit,tail⟩ := List.mem_flatMap.mp (List.mem_eraseDups.mp found)
     obtain ⟨site,offered,hit⟩ := (fromPool_iff ..).mp hit
-    obtain ⟨ok,edge⟩ := Labels.sound F states reference good hit
+    obtain ⟨ok,edge⟩ := Labels.sound F states reference agreement good hit
     obtain ⟨t,path,last⟩ := ih ok tail
     exact ⟨t,.cons ⟨_,⟨site,((mem_placements ..).mp offered).1,rfl⟩,edge⟩ path,last⟩
 
@@ -255,7 +258,8 @@ def query (plain : Label) (supply : Pattern → List Pattern) (fuel sites : Nat)
   else if F.canon target ∈ F.run (List.replicate word.length plain) s then none else some false
 
 theorem query_exact_when_answered (states : ∀ {x}, F.domain x = true → IsState x)
-    (reference : reading.rules = .reference) (plain : Label) (plain_is : F.label plain = .any)
+    (reference : reading.rules = .reference)
+    (agreement : Labels.Agrees F) (plain : Label) (plain_is : F.label plain = .any)
     (supply : Pattern → List Pattern) (fuel sites : Nat) (word : List Kind)
     {s target : Pattern} (good : F.domain s = true) {answer : Bool}
     (answered : query F ordinal congruences plain supply fuel sites word s target = some answer) :
@@ -265,7 +269,7 @@ theorem query_exact_when_answered (states : ∀ {x}, F.domain x = true → IsSta
   split at answered
   · rename_i checked
     obtain rfl := Option.some.inj answered
-    exact ⟨fun _ => provided_sound F ordinal congruences states reference supply fuel sites word good checked,
+    exact ⟨fun _ => provided_sound F ordinal congruences states reference agreement supply fuel sites word good checked,
       fun _ => rfl⟩
   · split at answered
     · contradiction
@@ -293,15 +297,16 @@ def seeded (seeds : Pattern → List Pattern) (k : Nat) :=
   runWith F ordinal congruences (fun s => seeds s ++ Labels.pool k) k k
 
 theorem seeded_exact (states : ∀ {x}, F.domain x = true → IsState x) (reference : reading.rules = .reference)
+    (agreement : Labels.Agrees F)
     (plain : Label) (plain_is : F.label plain = .any) (seeds : Pattern → List Pattern) (word : List Kind)
     {s z : Pattern} (good : F.domain s = true) :
     (∃ k, z ∈ seeded F ordinal congruences seeds k word s) ↔
       ∃ t, Profile.Path (Step (L := L) (reading := reading) ordinal congruences) word s t ∧ F.canon t = z := by
   constructor
   · rintro ⟨k,hit⟩
-    exact provided_sound F ordinal congruences states reference _ k k word good hit
+    exact provided_sound F ordinal congruences states reference agreement _ k k word good hit
   · intro path
-    obtain ⟨k,hit⟩ := (fair_exact F ordinal congruences states reference plain plain_is word good).mpr path
+    obtain ⟨k,hit⟩ := (fair_exact F ordinal congruences states reference agreement plain plain_is word good).mpr path
     exact ⟨k,runWith_mono F ordinal congruences (small := fun _ => Labels.pool k)
       (large := fun x => seeds x ++ Labels.pool k) (fun x => List.subset_append_right _ _) k k word s hit⟩
 
@@ -317,7 +322,7 @@ theorem nu_exact (word : List Mobility) {s z : Pattern} (good : Nu.profile.domai
     (∃ k, z ∈ searchNu k word s) ↔
       ∃ t, Profile.Path (Step (L := Mettapedia.Languages.ProcessCalculi.Ambient.Full.ambientNuCalc)
         (reading := AmbientNuForms.reading) Mobility.ordinal nuCongruences) word s t ∧ Nu.profile.canon t = z := by
-  apply seeded_exact Nu.profile Mobility.ordinal nuCongruences _ rfl () rfl _ word good
+  apply seeded_exact Nu.profile Mobility.ordinal nuCongruences _ rfl Labels.nu_agrees () rfl _ word good
   intro x gx
   exact ⟨by simpa using (AmbientNuForms.typed_of_domain gx).1.isWellScopedAt,
     (AmbientNuForms.typed_of_domain gx).2⟩
@@ -328,6 +333,6 @@ theorem comm_exact (word : List MobileComm) {s z : Pattern} (good : Communicatin
         (reading := AmbientCommForms.reading) MobileComm.ordinal commCongruences) word s t ∧
         Communicating.profile.canon t = z :=
   seeded_exact Communicating.profile MobileComm.ordinal commCongruences AmbientContextLabels.isState_of_process
-    rfl .react rfl _ word good
+    rfl Labels.comm_agrees .react rfl _ word good
 
 end Mettapedia.GSLT.Compilation.AmbientQuotientSearch.Reactions

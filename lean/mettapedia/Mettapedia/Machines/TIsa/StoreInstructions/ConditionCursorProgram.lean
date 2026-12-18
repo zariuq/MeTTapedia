@@ -1,13 +1,15 @@
 module
 
-public import Mettapedia.Machines.TIsa.WordExecution
+public import Mettapedia.Machines.TIsa.FrameWords
 public import Mettapedia.Machines.TIsa.StoreInstructions.ConditionAnswerTape
 
 /-!
 # t-ISA word program for the condition cursor
 
-The header is three words: position, length, and the base of the
-immutable reply tape. A live candidate writes back just the incremented
+The header holds the position and the length of the immutable reply tape.
+The header pointer is in `v11`; the tape pointer is the tape region's
+descriptor word, read by a frame load, so every pointer the program uses
+comes from a capability. A live candidate writes back just the incremented
 position. Exit codes distinguish exhaustion, rejection, and success.
 -/
 
@@ -19,25 +21,27 @@ set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.StoreInstructions.ConditionCursorProgram
 
 open SourceSyntax
-open WordExecution (Usable QwordAccess)
+open WordExecution (Usable Access)
 abbrev WordState := WordExecution.State
 
 def headerRegion : Region := 0
 def tapeRegion : Region := 1
+/-- The register holding the header pointer. -/
+def headerReg : Reg := 11
 
 def writeTag (value : Word) : Stmt := .instruction (.immediate .u64 8 value)
 
 def loads : Stmt :=
-  .seq (.instruction (.load .u64 .word64 headerRegion 1 0 0))
-    (.seq (.instruction (.load .u64 .word64 headerRegion 2 0 8))
-      (.instruction (.load .u64 .word64 headerRegion 3 0 16)))
+  .seq (.instruction (.load .u64 .word64 headerRegion 1 headerReg 0))
+    (.seq (.instruction (.load .u64 .word64 headerRegion 2 headerReg 8))
+      (.instruction (.loadFrame .pointer 3 (FrameWords.pointerSlot tapeRegion))))
 
 def available : Instr := .compare .lessUnsigned .u64 5 1 (.register 2)
 def addressReply : Instr := .address tapeRegion 4 3 (some 1) 3 0
 def readReply : Instr := .load .u64 .word64 tapeRegion 7 4 0
 def increment : Stmt :=
   .seq (.instruction (.immediate .u64 6 1)) (.instruction (.binary .add .u64 1 1 6))
-def save : Instr := .store .word64 headerRegion 0 0 1
+def save : Instr := .store .word64 headerRegion headerReg 0 1
 def discriminate : Instr := .compare .notEqual .u64 5 7 (.immediate 0)
 
 def availableProgram : Stmt :=
@@ -56,11 +60,11 @@ def atPosition (state : WordState) : Nat := (state.regions headerRegion).base.to
 structure Ready (words : List Word) (pos : Nat) (state : WordState) : Prop where
   header : Usable (state.regions headerRegion) 24
   tape : Usable (state.regions tapeRegion) (8 * words.length)
-  pointer : state.registers 0 = (state.regions headerRegion).base
-  position : state.memory (atPosition state) = some (BitVec.ofNat 64 pos)
-  length : state.memory (atPosition state + 8) = some (BitVec.ofNat 64 words.length)
-  base : state.memory (atPosition state + 16) = some (state.regions tapeRegion).base
-  replies : ∀ i, ∀ inside : i < words.length, state.memory (atReply state i) = some words[i]
+  pointer : state.registers headerReg = (state.regions headerRegion).base
+  position : state.word (atPosition state) = some (BitVec.ofNat 64 pos)
+  length : state.word (atPosition state + 8) = some (BitVec.ofNat 64 words.length)
+  descriptor : state.frame (FrameWords.pointerSlot tapeRegion) = (state.regions tapeRegion).base
+  replies : ∀ i, ∀ inside : i < words.length, state.word (atReply state i) = some words[i]
   bounded : pos ≤ words.length
   apart : atPosition state + 24 ≤ (state.regions tapeRegion).base.toNat ∨
     (state.regions tapeRegion).base.toNat + 8 * words.length ≤ atPosition state
@@ -73,13 +77,20 @@ private theorem load_header {words : List Word} {pos : Nat} {state : WordState}
     (ready : Ready words pos state) : WordExecution.execute state loads = .continuing (loaded state words pos) := by
   let a := state.write 1 (BitVec.ofNat 64 pos)
   let b := a.write 2 (BitVec.ofNat 64 words.length)
-  have first := WordExecution.load_base state headerRegion 24 0 ready.header (by decide) (by decide)
-    1 0 0 (by decide) ready.pointer _ ready.position
-  have second := WordExecution.load_base a headerRegion 24 8 ready.header (by decide) (by decide)
-    2 0 8 (by decide) (by simpa [a, WordExecution.State.write] using ready.pointer) _ ready.length
-  have third := WordExecution.load_base b headerRegion 24 16 ready.header (by decide) (by decide)
-    3 0 16 (by decide) (by simpa [a, b, WordExecution.State.write] using ready.pointer) _ ready.base
-  simp only [loads, WordExecution.execute, first, WordExecution.Flow.thenContinue,
+  have first := WordExecution.load_base state headerRegion 24 0 ready.header (by decide)
+    1 headerReg 0 (by decide) ready.pointer _ ready.position
+  have second := WordExecution.load_base a headerRegion 24 8 ready.header (by decide)
+    2 headerReg 8 (by decide) (by simpa [a, WordExecution.State.write, headerReg] using ready.pointer) _ ready.length
+  have described : b.frameWord (FrameWords.pointerSlot tapeRegion) = (state.regions tapeRegion).base := by
+    have notAllowance : FrameWords.pointerSlot tapeRegion ≠ 20 := by decide
+    have notReceipt : FrameWords.pointerSlot tapeRegion ≠ 21 := by decide
+    simp only [WordExecution.State.frameWord, notAllowance, notReceipt, ↓reduceIte]
+    exact ready.descriptor
+  have third : WordExecution.instruction b (.loadFrame .pointer 3 (FrameWords.pointerSlot tapeRegion)) =
+      .ok (b.write 3 (state.regions tapeRegion).base) := by
+    rw [← described]
+    rfl
+  simp only [loads, WordExecution.execute, first, Structured.Flow.thenContinue,
     ← show a = state.write 1 (BitVec.ofNat 64 pos) from rfl, second, third, loaded, a, b]
 
 private theorem address_index (cap : WordExecution.Capability) (len pos : Nat)
@@ -103,21 +114,19 @@ private theorem address_index (cap : WordExecution.Capability) (len pos : Nat)
 
 private theorem access_reply {words : List Word} {pos : Nat} {state : WordState}
     (ready : Ready words pos state) (inside : pos < words.length) :
-    QwordAccess (state.regions tapeRegion) (BitVec.ofNat 64 (atReply state pos)) 0 (atReply state pos) := by
+    Access (state.regions tapeRegion) (BitVec.ofNat 64 (atReply state pos)) 0 8 (atReply state pos) := by
   have enough := ready.tape.enough
   have fits := ready.tape.fits
-  have aligned := ready.tape.aligned
   have noWrap : (BitVec.ofNat 64 (atReply state pos)).toNat = atReply state pos := by
     rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt]
     unfold atReply
     omega
-  refine ⟨fits, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨fits, ?_, ?_, ?_, ?_, ?_⟩
   · rw [noWrap]; unfold atReply; omega
   · rw [noWrap]; unfold atReply; omega
   · unfold atReply; omega
   · unfold atReply; omega
   · rw [noWrap]; rfl
-  · unfold atReply; omega
 
 open WordExecution (instruction scalarInstruction)
 open WordExecution.State (write store)
@@ -131,7 +140,7 @@ private theorem inst_ok {s next : WordState} {i : Instr} (ran : instruction s i 
 private theorem seq_ok {s next : WordState} {first : Stmt} (rest : Stmt)
     (ran : run s first = .continuing next) :
     run s (.seq first rest) = run next rest := by
-  simp only [run, WordExecution.execute, ran, WordExecution.Flow.thenContinue]
+  simp only [run, WordExecution.execute, ran, Structured.Flow.thenContinue]
 
 private theorem branch_ok (s : WordState) (reg : Reg) (flag : Bool) (yes no : Stmt)
     (found : s.registers reg = booleanWord flag) :
@@ -141,7 +150,7 @@ private theorem branch_ok (s : WordState) (reg : Reg) (flag : Bool) (yes no : St
 def Reached (words : List Word) (pos : Nat) (before after : WordState) : Prop :=
   after.budget = before.budget ∧ after.spent = before.spent ∧
   after.regions = before.regions ∧ after.frame = before.frame ∧
-  after.registers 0 = before.registers 0 ∧
+  after.registers headerReg = before.registers headerReg ∧
   if inside : pos < words.length then
     after.registers 7 = words[pos] ∧
     after.registers 8 = (if words[pos] ≠ 0 then 2 else 1) ∧
@@ -186,7 +195,7 @@ theorem executes {words : List Word} {pos : Nat} {state : WordState} (ready : Re
     have posNat : (BitVec.ofNat 64 pos).toNat = pos := by
       rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt posBound]
     have form : instruction checked addressReply = .ok addr := by
-      simp only [addressReply, instruction, show checked.regions = state.regions from rfl, if_neg mode,
+      simp only [addressReply, instruction, show checked.regions = state.regions from rfl, ite_eq_right mode,
         show checked.registers 3 = (state.regions tapeRegion).base from rfl,
         show checked.registers 1 = BitVec.ofNat 64 pos from rfl, Option.map_some, Option.getD_some,
         show (3 : Fin 4).val = 3 from rfl, show (0 : BitVec 32).toInt = 0 from rfl, posNat, addrCall]
@@ -200,11 +209,11 @@ theorem executes {words : List Word} {pos : Nat} {state : WordState} (ready : Re
       simp [one, read, addr, checked, head, loaded, bumped, instruction, scalarInstruction, Instr.destination?,
         Instr.reads, ScalarInstructions.evaluate, ScalarInstructions.boolInputs, ScalarInstructions.normalize, Binary.evaluate,
         write, Function.update, ← BitVec.ofNat_add_ofNat]
-    have keep : bumped.registers 0 = (bumped.regions headerRegion).base := by
-      simpa [bumped, one, read, addr, checked, head, loaded, write, Function.update] using ready.pointer
+    have keep : bumped.registers headerReg = (bumped.regions headerRegion).base := by
+      simpa [bumped, one, read, addr, checked, head, loaded, write, Function.update, headerReg] using ready.pointer
     have savePosition : instruction bumped save = .ok saved := by
       exact WordExecution.store_base bumped headerRegion 24 0 ready.header
-        (by decide) (by decide) 0 1 0 (by decide) keep
+        (by decide) headerReg 1 0 (by decide) keep
     have compare : Comparison.evaluate .notEqual word 0 = decide (word ≠ 0) := by
       apply Bool.eq_iff_iff.mpr
       simp only [Comparison.evaluate, bne_iff_ne, decide_eq_true_eq]
@@ -214,7 +223,7 @@ theorem executes {words : List Word} {pos : Nat} {state : WordState} (ready : Re
       rw [show saved.registers 7 = word from rfl, compare]
     let tag : Word := if word ≠ 0 then 2 else 1
     refine ⟨tagged.write 8 tag, ?_, rfl, rfl, rfl, rfl, rfl, ?_⟩
-    · rw [branch, if_pos inside]
+    · rw [branch, ite_eq_left inside]
       have inc : run read increment = .continuing bumped :=
         (seq_ok _ (inst_ok addOne)).trans (inst_ok bump)
       rw [availableProgram, seq_ok _ (inst_ok form), seq_ok _ (inst_ok load),
@@ -223,13 +232,13 @@ theorem executes {words : List Word} {pos : Nat} {state : WordState} (ready : Re
       rw [branch_ok tagged 5 _ _ _ flag]
       simp only [decide_eq_true_eq]
       by_cases success : word ≠ 0
-      · simp only [tag, if_pos success, set_tag]
-      · simp only [tag, if_neg success, set_tag]
-    · rw [dif_pos inside]
+      · simp only [tag, ite_eq_left success, set_tag]
+      · simp only [tag, ite_eq_right success, set_tag]
+    · rw [dite_eq_left inside]
       exact ⟨rfl, rfl, rfl⟩
   · refine ⟨checked.write 8 0, ?_, rfl, rfl, rfl, rfl, rfl, ?_⟩
-    · rw [branch, if_neg inside, set_tag]
-    · rw [dif_neg inside]
+    · rw [branch, ite_eq_right inside, set_tag]
+    · rw [dite_eq_right inside]
       exact ⟨rfl, rfl⟩
 
 /-- The exact write footprint permits another candidate or a retry on
@@ -237,43 +246,45 @@ the same tape. The header and tape cannot be overlaid. -/
 theorem Reached.ready {words : List Word} {pos : Nat} {before after : WordState}
     (ready : Ready words pos before) (ran : Reached words pos before after) :
     Ready words (if pos < words.length then pos + 1 else pos) after := by
-  obtain ⟨_, _, regions, _, pointer, out⟩ := ran
+  obtain ⟨_, _, regions, frame, pointer, out⟩ := ran
   have sameHeader : atPosition after = atPosition before := by simp only [atPosition, regions]
   have sameReply (i : Nat) : atReply after i = atReply before i := by simp only [atReply, regions]
-  have samePointer : after.registers 0 = (after.regions headerRegion).base :=
+  have samePointer : after.registers headerReg = (after.regions headerRegion).base :=
     pointer.trans (ready.pointer.trans (congrArg (fun r => (r headerRegion).base) regions).symm)
+  have sameDescriptor : after.frame (FrameWords.pointerSlot tapeRegion) = (after.regions tapeRegion).base := by
+    rw [frame, regions]
+    exact ready.descriptor
   by_cases inside : pos < words.length
-  · rw [dif_pos inside] at out
+  · rw [dite_eq_left inside] at out
     obtain ⟨_, _, memory⟩ := out
-    rw [if_pos inside]
-    have notAt (i : Nat) (existsAt : i < words.length) : atReply before i ≠ atPosition before := by
+    rw [ite_eq_left inside]
+    have notAt (i : Nat) (existsAt : i < words.length) :
+        atReply before i + 8 ≤ atPosition before ∨ atPosition before + 8 ≤ atReply before i := by
       unfold atReply
       rcases ready.apart with left | right <;> omega
-    have sameCell (address : Nat) (distinct : address ≠ atPosition before) :
-        after.memory address = before.memory address := by
-      rw [memory]
-      simp only [store, Function.update_of_ne distinct]
+    have sameWord (address : Nat) (apart : address + 8 ≤ atPosition before ∨ atPosition before + 8 ≤ address) :
+        after.word address = before.word address := by
+      rw [WordExecution.State.word_of_memory memory, WordExecution.State.word_store_apart _ _ _ _ apart]
     refine ⟨regions.symm ▸ ready.header, regions.symm ▸ ready.tape, samePointer, ?_, ?_, ?_, ?_, inside, ?_⟩
-    · rw [sameHeader, memory]
-      simp [store]
-    · rw [sameHeader, sameCell _ (by omega)]
+    · rw [sameHeader, WordExecution.State.word_of_memory memory]
+      exact WordExecution.State.word_store_same _ _ _
+    · rw [sameHeader, sameWord _ (by omega)]
       exact ready.length
-    · rw [sameHeader, sameCell _ (by omega), regions]
-      exact ready.base
+    · exact sameDescriptor
     · intro i existsAt
-      rw [sameReply, sameCell _ (notAt i existsAt)]
+      rw [sameReply, sameWord _ (notAt i existsAt)]
       exact ready.replies i existsAt
     · rw [sameHeader, regions]
       exact ready.apart
-  · rw [dif_neg inside] at out
+  · rw [dite_eq_right inside] at out
     have memory := out.2
-    rw [if_neg inside]
+    rw [ite_eq_right inside]
     refine ⟨regions.symm ▸ ready.header, regions.symm ▸ ready.tape, samePointer, ?_, ?_, ?_, ?_, ready.bounded, ?_⟩
-    · rw [sameHeader, memory]; exact ready.position
-    · rw [sameHeader, memory]; exact ready.length
-    · rw [sameHeader, memory, regions]; exact ready.base
+    · rw [sameHeader, WordExecution.State.word_of_memory memory]; exact ready.position
+    · rw [sameHeader, WordExecution.State.word_of_memory memory]; exact ready.length
+    · exact sameDescriptor
     · intro i existsAt
-      rw [sameReply, memory]
+      rw [sameReply, WordExecution.State.word_of_memory memory]
       exact ready.replies i existsAt
     · rw [sameHeader, regions]; exact ready.apart
 
@@ -307,23 +318,23 @@ theorem exact_step (tape : Tape codes M A c m points) {pos : Nat} {before after 
   have length : (window tape wordFits).count = tape.words.length := by rw [ConditionAnswerTape.window_count, tape.length]
   obtain ⟨_, _, _, _, _, outcome⟩ := ran
   by_cases inside : pos < tape.words.length
-  · rw [dif_pos inside] at outcome
+  · rw [dite_eq_left inside] at outcome
     obtain ⟨value, tag, _⟩ := outcome
     have readWord : offered after = some tape.words[pos] := by
       unfold offered
       rw [tag, value]
       by_cases accept : tape.words[pos] ≠ 0
-      · rw [if_pos accept]
+      · rw [ite_eq_left accept]
         rfl
-      · rw [if_neg accept]
+      · rw [ite_eq_right accept]
         rfl
-    rw [readWord, if_pos inside]
+    rw [readWord, ite_eq_left inside]
     have nativeInside : pos < (window tape wordFits).count := length.symm ▸ inside
     simpa only [ConditionAnswerTape.window_entries, List.getElem_toArray] using
       ConditionAnswerTape.candidate_exact P tape wordFits a s sk fk pos nativeInside
-  · rw [dif_neg inside] at outcome
+  · rw [dite_eq_right inside] at outcome
     have gone : pos = (window tape wordFits).count := by rw [length]; have bound := ready.bounded; omega
-    rw [offered, outcome.1, if_pos rfl, if_neg inside]
+    rw [offered, outcome.1, ite_eq_left rfl, ite_eq_right inside]
     exact ConditionAnswerTape.exhausted_exact P tape wordFits a s sk fk pos gone
 
 end Conditions

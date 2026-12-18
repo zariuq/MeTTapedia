@@ -19,7 +19,7 @@ the MeTTa logical framework works through a program line by line.
   (`ClientAct.render`) followed by a run, as `runProgram` runs the model after each message, and
   then the boards read back.
 * `runProgram_sound`: every name the model accepts is a claim the program sent, and when it was
-  accepted its conclusion was derivable from the claim's hypotheses (`cbHyps`: judgment hypotheses,
+  accepted its conclusion was derivable from the claim's hypotheses (`citedHypotheses`: judgment hypotheses,
   locals, stored terms) in the presentation of the rules then on the board; those rules are a prefix
   of the final board's rules
   (`LogicalFramework.kernelStep_accepts_sound`, applied at the step that accepted it).
@@ -247,7 +247,7 @@ some reachable world, whose rules are a prefix of `w`'s, the claim's conclusion 
 its hypotheses, locals and stored terms in the presentation of those rules. -/
 def AcceptedSound (sent : List (Claim String)) (w : World String) : Prop :=
   ∀ id ∈ w.T, ∃ c ∈ sent, c.id = id ∧ ∃ w₀ : World String, Reachable w₀ ∧ w₀.L.rules <+: w.L.rules ∧
-    ∃ hs g, c.cbHyps = some hs ∧ c.goal = some g ∧ Derivable (presOf w₀.env c.frame) hs g
+    ∃ hs g, c.citedHypotheses = some hs ∧ c.goal = some g ∧ Derivable (presOf w₀.env c.frame) hs g
 
 /-- The invariant: reachable, every pending claim sent, every accepted name accepted soundly. -/
 structure RunInv (sent : List (Claim String)) (w : World String) : Prop where
@@ -352,9 +352,9 @@ theorem claimOf_frame (co : ClaimOut) : (claimOf co).frame = ⟨0, []⟩ := rfl
 
 /-- **An emitted claim's hypotheses are its stored terms as `(given T)`**: it has no judgment
 hypotheses and no locals. -/
-theorem claimOf_givens {co : ClaimOut} {gs : List Tm} (h : (claimOf co).cbHyps = some gs) :
+theorem claimOf_givens {co : ClaimOut} {gs : List Tm} (h : (claimOf co).citedHypotheses = some gs) :
     ∀ g ∈ gs, IsGiven g := by
-  rw [Claim.cbHyps_eq] at h
+  rw [Claim.citedHypotheses_eq] at h
   intro g m
   obtain ⟨p, mp, ip⟩ := instAll_mem _ h g m
   simp only [Claim.hypPats, claimOf, judgPats, List.map_nil, List.nil_append, List.mem_map] at mp

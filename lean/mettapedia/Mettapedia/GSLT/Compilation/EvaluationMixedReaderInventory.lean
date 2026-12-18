@@ -90,8 +90,12 @@ theorem public_inventory {m : Machine} (covered : MixedSource m.language m.spec)
     let s := m.spec
     e.language.rewrites.map operationalRow = (rawRows c).map (fun r => operationalRow (representRow (rowPresentation l s) r)) := by
   have empty := LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree m.admitted.equationFree
+  have scopes : SourceInventory.ResolvedSource m.language := ⟨covered.regular, fun r mem => by
+    rcases (covered.rules r mem).binding with ⟨bare, _, _⟩ | ⟨d, dec, okd, _, _⟩
+    · exact .implicit bare ((covered.rules r mem).left.unapplied covered.regular) ((covered.rules r mem).right.unapplied covered.regular)
+    · exact .declared dec okd⟩
   obtain ⟨code,em',out⟩ := rows_of_source m.admitted.valid empty covered.quiet covered.arity
-    (fun g mem => parameter_of_constructor (covered.constructors g mem)) covered.base covered.located
+    (fun g mem => parameter_of_constructor (covered.constructors g mem)) covered.base covered.located scopes
   have same := Except.ok.inj (em'.symm.trans em)
   subst code
   rw [read] at out

@@ -1,0 +1,70 @@
+; Slot numbers distinguish two equal roles; following the third
+; slot returns to the first node. The annotations stand for observations,
+; not automatically for proofs of their contents.
+(Slot 0 0 input 1)
+(Slot 0 1 input 1)
+(Slot 1 0 return 0)
+(Reading r00 0 0)
+(Reading r01 0 1)
+(Reading r10 1 0)
+(Reading r11 1 1)
+(Reader West first-channel)
+(Reader East second-channel)
+
+(= (first-channel $x $y) $x)
+(= (second-channel $x $y) $y)
+(= (view $f (Node $b)) $b)
+(= (view $f (Sample $id))
+   (let ($x $y) (match &self (Reading $id $x $y) ($x $y))
+     (run ($f $x $y))))
+(= (reader) (match &self (Reader $who $f) (Lens $who $f)))
+(= (ask-one $who $f $a $b)
+   (let* (($ls (reify (view $f $a))) ($rs (reify (view $f $b)))
+          ($n (count $ls)) ($m (count $rs)))
+     (if (== $n 1)
+       (if (== $m 1)
+         (let* (($x (reflect $ls)) ($y (reflect $rs)))
+           (if (== $x $y) (EqualAt $who $x) (DifferentAt $who $x $y)))
+         (Indeterminate $who $n $m))
+       (Indeterminate $who $n $m))))
+(= (compare-at $a $b)
+   (let (Lens $who $f) (reader) (ask-one $who $f $a $b)))
+(= (judgment $a $b)
+   (let* (($reports (reify (compare-at $a $b)))
+          ($n (count $reports))
+          ($no (count (reify (let (DifferentAt $w $x $y) (reflect $reports) $w))))
+          ($yes (count (reify (let (EqualAt $w $x) (reflect $reports) $w)))))
+     (if (> $no 0) Distinct
+        (if (== $n 0) Unknown (if (== $yes $n) Shared Unknown)))))
+
+!(match &self (, (Slot 0 $i input $n) (Slot $n $j return 0)) (Circuit $i $j))
+!(compare-at (Sample r01) (Node 0))
+!(judgment (Sample r01) (Node 0))
+!(judgment (Sample r01) (Node 1))
+!(judgment (Sample r00) (Node 0))
+!(judgment (Sample rx) (Node 1))
+
+; The input record persists throughout. It need not survive as its
+; own address in a view that keeps only the West projection.
+!(remove-atom &self (Reader East second-channel))
+!(judgment (Sample r01) (Node 0))
+!(judgment (Sample r01) (Sample r00))
+!(match &self (Reading r01 $x $y) (Original $x $y))
+!(add-atom &self (Reader East second-channel))
+!(judgment (Sample r01) (Sample r00))
+; Two equal outputs do not establish that one definite invocation replied.
+!(add-atom &self (Reading r00 0 0))
+!(compare-at (Sample r00) (Node 0))
+!(judgment (Sample r00) (Node 0))
+
+; Two answers from one observer and none from another look like two
+; answers in total. Neither supplies the required single value.
+(= (echo $x $y) (amb $x $x))
+(= (silent $x $y) (empty))
+!(remove-atom &self (Reader East second-channel))
+!(remove-atom &self (Reader West first-channel))
+!(judgment (Sample r01) (Node 0))
+!(add-atom &self (Reader Echo echo))
+!(add-atom &self (Reader Silent silent))
+!(compare-at (Sample r01) (Node 0))
+!(judgment (Sample r01) (Node 0))

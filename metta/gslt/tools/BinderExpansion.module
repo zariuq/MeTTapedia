@@ -1,0 +1,24 @@
+-- Reference expansion for the two independent readers of BinderNotation.module.
+Module BinderExpansion {
+  Theory Typed() {
+    Types { Expr; }
+    Terms {
+      Lam . A:Expr, ^x.b:[Expr -> Expr] |- "lam" A b : Expr;
+      App . f:Expr, a:Expr |- "app" f a : Expr;
+      Pi . A:Expr, ^x.B:[Expr -> Expr] |- "pi" A B : Expr;
+    }
+    Judgments {
+      eq(Expr, Expr, Expr);
+      lookup(Expr, Expr);
+    }
+    Inferences {
+      Var . x:Expr, A:Expr | lookup(x, A) |- eq(x, x, A);
+      Symm . x:Expr, y:Expr, A:Expr | eq(x, y, A) |- eq(y, x, A);
+      Beta . A:Expr, e:Expr -> Expr, B:Expr -> Expr, a:Expr |
+        fresh x:Expr in {with lookup(x, A) in {eq(?e[x], ?e[x], ?B[x])}},
+        eq(a, a, A)
+        |- eq((App (Lam A ^x.?e[x]) a), ?e[a], ?B[a]);
+    }
+  }
+  theory Typed()
+}

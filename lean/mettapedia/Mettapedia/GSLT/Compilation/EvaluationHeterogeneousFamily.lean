@@ -89,7 +89,7 @@ def guest : Fields → LanguageDef
 
 theorem readings_staged (src : Module) :
     readings src = ((withEntry [] src LanguageDef.ModuleSource.CheckedViews.rows).toOption.bind
-      LanguageDef.ModuleSource.CheckedViews.inferOutput) := by
+      LanguageDef.ModuleSource.CheckedViews.readOutput) := by
   rw [← LanguageDef.ModuleSource.CheckedViews.stages [] src .nominal]
   unfold readings LanguageDef.ModuleSource.CheckedViews.views
   rw [← ModuleProgram.read_total]
@@ -106,7 +106,7 @@ private theorem guest_represented (o : Fields) :
 
 set_option maxHeartbeats 400000 in
 private theorem guest_inferred (o : Fields) :
-    LanguageDef.ModuleSource.CheckedViews.inferOutput (guestRows o) = some (guest o,[]) := by
+    LanguageDef.ModuleSource.CheckedViews.readOutput (guestRows o) = some (guest o,[]) := by
   cases o <;> decide_cbv
 
 theorem guest_read (o : Fields) : readings (source o) = some (guest o,[]) := by

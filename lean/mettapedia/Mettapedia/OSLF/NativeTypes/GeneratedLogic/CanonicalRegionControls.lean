@@ -304,7 +304,7 @@ theorem alias_step (laws : AliasLaws language) : ObjectStep relEnv language .syn
   refine ⟨rfl, rfl, ?_⟩
   exact EquationStep.inContext .hole (Or.inl (AuthoredEquation.forward (equation := aliasEquation) (initial := [])
     (by rw [laws.equations]; exact List.mem_singleton_self _) rfl (matchRel_complete (.apply .nil rfl))
-    (PremisesValid.nil _)))
+    (.nil _)))
 
 mutual
 /-- **Every object term is equivalent to its renaming.** -/
@@ -408,7 +408,9 @@ theorem fires_only_at_b {redex : Pattern} {witness : Witness} {contractum : Patt
         exact found.symm
       | succ _ => simp [aliased] at found
     subst isFire
-    rw [matchRule_eq_matchPattern fire_leftByCapture] at matched
+    rw [MatchedOccurrences.identical (r := fire) (s := redex)
+      (.inr fire_leftByCapture) (.inr (by decide)) .schematic,
+      matchRule_eq_matchPattern fire_leftByCapture] at matched
     exact matchRel_constant (matchPattern_sound matched)
 
 theorem alias_coherent (fuel : ℕ) : Coherent relEnv aliased fuel aliasCanon aliasDomain List.singleton :=
@@ -560,9 +562,7 @@ theorem aliasedWrong_laws : AliasLaws aliasedWrong := ⟨rfl, rfl⟩
 /-- `A` steps to `C` as written. -/
 theorem a_fires : StepValid RelationEnv.empty aliasedWrong (constant "A") (.rule 0 [] []) (constant "C") :=
   .rule (rule := fireA) rfl
-    (by
-      rw [matchRule_eq_matchPattern fireA_leftByCapture]
-      exact matchRel_complete (.apply .nil rfl))
+    (by decide +kernel)
     (PremisesValid.nil _) (by decide +kernel)
 
 /-- **The canonical forms are not coherent for this rule**: `B` stands for `A`, and no step is listed at `B`. -/
@@ -571,7 +571,7 @@ theorem wrong_not_coherent : ¬ Coherent RelationEnv.empty aliasedWrong 2 aliasC
   obtain ⟨entry, member, -⟩ := @coherent (constant "B") (constant "A") (.rule 0 [] []) (constant "C") ⟨rfl, rfl⟩
     rfl (by decide +kernel) (by decide +kernel)
     (Relation.EqvGen.symm _ _ (Relation.EqvGen.rel _ _ (alias_step aliasedWrong_laws))) ⟨rfl, rfl⟩ a_fires
-  have empty : stepsAt RelationEnv.empty aliasedWrong 2 (constant "B") = [] := by decide +kernel
+  have empty : Mettapedia.GSLT.Compilation.Correctness.ScopedSearch.steps RelationEnv.empty aliasedWrong 2 (constant "B") = [] := by decide +kernel
   rw [listedAt_singleton, empty] at member
   cases member
 

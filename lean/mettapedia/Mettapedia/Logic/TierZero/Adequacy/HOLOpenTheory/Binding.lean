@@ -227,14 +227,14 @@ theorem general_beta_source : PrimitiveStep (.binding (.betaConv compoundRedex))
 
 /-- LogicalFramework constructs an identity at bool, contracts it at a fresh variable,
 then instantiates that variable with the compound operand. -/
-def steps : List (ChildBound.CNode (presOf (articleEnv 4) frame)) :=
+def steps : List (ProofReconstruction.ImplicitNode (presOf (articleEnv 4) frame)) :=
   [("hol:ty.bool",[]), ("hol:tm.var",[.hyp 0,.node 0]), ("hol:tm.var",[.hyp 1,.node 0]),
    ("hol:tm.abs",[.node 1,.node 1]), ("hol:tm.comb",[.node 3,.node 1]),
    ("hol:BETA",[.node 4]), ("hol:tm.comb",[.node 3,.node 2]),
    ("hol:inst-pair",[.node 1,.node 6]), ("hol:INST",[.node 5,.hyp 2,.node 7,.hyp 3])]
 
 theorem nonvariable_via_beta_inst :
-    ChildBound.checkCB M hyps steps (.node 8)
+    ProofReconstruction.checkImplicit M hyps steps (.node 8)
       (jd "hol.thm" [setT [], encCT compoundResult.sequent.concl]) = true := by decide +kernel
 
 theorem nonvariable_direct_refused :
@@ -242,7 +242,7 @@ theorem nonvariable_direct_refused :
 
 /-- An unrelated root cannot be reported after the successful nine-step program. -/
 theorem wrong_reduct_refused :
-    ChildBound.checkCB M hyps steps (.node 8)
+    ProofReconstruction.checkImplicit M hyps steps (.node 8)
       (jd "hol.thm" [setT [],eqT boolT (encCT compoundRedex) z]) = false := by decide +kernel
 
 /-- Reusing the variable being abstracted in an assumption blocks the actual ABS matcher. -/

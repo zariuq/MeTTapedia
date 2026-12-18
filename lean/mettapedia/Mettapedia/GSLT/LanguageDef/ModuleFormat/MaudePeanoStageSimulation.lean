@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeNormalizationFiring
 public import Mettapedia.GSLT.LanguageDef.ReactiveContexts
+public import Mettapedia.OSLF.MeTTaIL.LinearCongruence
 import all Init.Data.Repr
 
 /-! Source Peano equation steps are steps of the actual emitted-stage input.
@@ -237,10 +238,12 @@ theorem aligned : ReferenceStep.ReferenceProfile (language peano) := by
   have checked : (language peano).rewrites.all ReferenceStep.ruleAligned = true := by decide_cbv
   exact List.all_eq_true.mp checked rule member
 
+theorem linear : ReferenceStep.LinearCongruence.checked (language peano) := by decide_cbv
+
 theorem reference_step (relEnv : Engine.RelationEnv) {context : Maude.VariableContext} {sort : String}
     {source target : Maude.Term} (step : Maude.EquationReduction Maude.Examples.peano context sort source target) :
     ReferenceStep.Step relEnv (language peano) (encode source) (encode target) :=
-  (ReferenceStep.contextualStep_iff_step relEnv (language peano) aligned).mp (source_step relEnv step)
+  (ReferenceStep.LinearCongruence.contextual_iff relEnv aligned linear).mp (source_step relEnv step)
 
 theorem reference_path (relEnv : Engine.RelationEnv) {context : Maude.VariableContext} {sort : String}
     {source target : Maude.Term} (path : Maude.EquationPath Maude.Examples.peano context sort source target) :

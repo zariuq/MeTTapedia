@@ -3,6 +3,9 @@ module
 public import Mettapedia.GSLT.Compilation.Correctness.BehavioralSearch
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.SourceBisimulation
 public import Mettapedia.OSLF.MeTTaIL.LinearMatch
+public import Mettapedia.OSLF.MeTTaIL.FixedInputAgreement
+public import Mettapedia.OSLF.MeTTaIL.Complete.Inversion
+public import Mettapedia.GSLT.Compilation.Correctness.ConditionalInputAgreement
 
 /-!
 # Exact behavior on a family of constructors
@@ -97,7 +100,8 @@ theorem no_binders (ns : List String) : binderFreeList (ns.map Pattern.fvar) = t
 
 theorem uniform_match {r : RewriteRule} {s : Pattern} {a : Key}
     (ok : uniform r = true) (lh : head r.left = some a) (input : head s = some a) :
-    r.premises = [] ∧ ∃ bs, bs ∈ matchRule r s := by
+    r.premises = [] ∧ r.bindings = none ∧ readsByCapture r = true ∧
+      ∃ bs, bs ∈ Inputs.schematic.matchLeft r s := by
   obtain ⟨h,args,shape,rfl⟩ := head_eq lh
   obtain ⟨k,values,rfl,same⟩ := head_eq input
   obtain ⟨rfl,lengths⟩ := Prod.mk.inj same.symm
@@ -111,14 +115,16 @@ theorem uniform_match {r : RewriteRule} {s : Pattern} {a : Key}
     exact (List.length_map (f := Pattern.fvar) (as := formals args)).symm.trans (congrArg List.length eq)
   obtain ⟨bs,found,_⟩ := LinearMatch.matchArgs_fvars _ _ nodup count
   rw [eq] at found
-  refine ⟨empty,bs,?_⟩
+  have read := readsByCapture_of_binderFree decl (by
+    simp [captureSites,captureSitesOf,empty,binderFree,binderFreeList,free])
+  refine ⟨empty,decl,read,bs,(Fixed.included (leftByCapture_of_binderFree decl free) _).subset ?_⟩
   rw [matchRule_eq_matchPattern (leftByCapture_of_binderFree decl free), shape,matchPattern]
   simpa [lengths] using found
 
-theorem match_head {r : RewriteRule} {s : Pattern} {a : Key} {bs : Bindings}
-    (lh : head r.left = some a) (hit : bs ∈ matchRule r s) : head s = some a := by
+theorem match_head_at (mode : Inputs) {r : RewriteRule} {s : Pattern} {a : Key} {bs : Bindings}
+    (lh : head r.left = some a) (hit : bs ∈ mode.matchLeft r s) : head s = some a := by
   obtain ⟨f,xs,shape,rfl⟩ := head_eq lh
-  unfold matchRule at hit
+  unfold Inputs.matchLeft at hit
   rw [shape] at hit
   cases s <;> simp only [matchPatternReading,List.not_mem_nil] at hit
   split at hit
@@ -127,13 +133,220 @@ theorem match_head {r : RewriteRule} {s : Pattern} {a : Key} {bs : Bindings}
     rw [head, beq_iff_eq.mp fEq, beq_iff_eq.mp same]
   · contradiction
 
-theorem reduct_head {r : RewriteRule} {bs : Bindings} {t : Pattern}
-    (read : readsByCapture r = true) (built : ruleReduct? r bs = some t)
-    {b : Key} (rh : head r.right = some b) : head t = some b := by
-  obtain ⟨f,ys,shape,rfl⟩ := head_eq rh
-  rw [ruleReduct?_of_readsByCapture read,shape] at built
-  cases built
+theorem match_head {r : RewriteRule} {s : Pattern} {a : Key} {bs : Bindings}
+    (lh : head r.left = some a) (hit : bs ∈ matchRule r s) : head s = some a :=
+  match_head_at .literal lh hit
+
+section Equations
+
+variable (lang : LanguageDef) (env : Engine.RelationEnv) {keys : List Key}
+
+open Mettapedia.GSLT.LanguageDef.EquationSemantics (AlgebraRule DerivedInstance)
+open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
+
+def observe (region : List Key) (x : Pattern) := (head x).filter (· ∈ region)
+
+/-- A declaration can equate two unrelated heads outside the selected
+region. Within the region it must leave the observable key fixed. -/
+def compatible (region : List Key) (e : Equation) :=
+  readsRaw e && (head e.left).isSome && (head e.right).isSome &&
+    observe region e.left == observe region e.right
+
+def respects (region : List Key) :=
+  !lang.hasAlgebraDeclarations && lang.equations.all (compatible region)
+
+theorem matched_key_with {x y : Pattern} {bs : Bindings} {compare : Pattern → Pattern → Bool}
+    {read : OccurrenceReading}
+    (known : (head x).isSome = true) (h : bs ∈ matchPatternReading compare read [] 0 x y) : head x = head y := by
+  obtain ⟨_,lhs⟩ := Option.isSome_iff_exists.mp known
+  obtain ⟨f,xs,rfl,rfl⟩ := head_eq lhs
+  cases y <;> simp only [matchPatternReading,List.not_mem_nil] at h
+  split at h
+  · rename_i cond
+    obtain ⟨fEq,same⟩ := Bool.and_eq_true_iff.mp cond
+    rw [head,head,beq_iff_eq.mp fEq,beq_iff_eq.mp same]
+  · contradiction
+
+theorem matched_key {x y : Pattern} {bs : Bindings}
+    (known : (head x).isSome = true) (h : bs ∈ matchPattern x y) : head x = head y := by
+  rw [← matchPatternReading_identity [] 0] at h
+  exact matched_key_with known h
+
+theorem built_key {x : Pattern} (known : (head x).isSome = true) (sites : Pattern) (bs : Bindings) :
+    head (applyBindingsScoped sites bs 0 x) = head x := by
+  obtain ⟨_,lhs⟩ := Option.isSome_iff_exists.mp known
+  obtain ⟨f,xs,rfl,rfl⟩ := head_eq lhs
   simp [head,applyBindingsScoped]
+
+theorem equation_key (ok : respects lang keys = true) {x y : Pattern}
+    (eq : AuthoredEquation env lang x y) : observe keys x = observe keys y := by
+  have good (e : Equation) (mem : e ∈ lang.equations) :
+      readsRaw e = true ∧ (head e.left).isSome = true ∧ (head e.right).isSome = true ∧
+        observe keys e.left = observe keys e.right := by
+    have test := List.all_eq_true.mp (Bool.and_eq_true_iff.mp ok).2 e mem
+    simpa only [compatible,Bool.and_eq_true,beq_iff_eq,and_assoc] using test
+  cases eq with
+  | forward mem _ hit _ =>
+    obtain ⟨_,left,right,same⟩ := good _ mem
+    unfold observe at same ⊢
+    rw [← matched_key left hit,built_key right,same]
+  | reverse mem _ hit _ =>
+    obtain ⟨_,left,right,same⟩ := good _ mem
+    unfold observe at same ⊢
+    rw [← matched_key right hit,built_key left,same]
+  | declared mem dep _ | premised mem dep _ _ =>
+    have raw := (good _ mem).1
+    rw [dep] at raw
+    contradiction
+
+theorem structural_key (ok : respects lang keys = true) {x y : Pattern}
+    (eq : DerivedInstance lang x y) : head x = head y := by
+  have impossible {r k a} (algebra : AlgebraRule lang r k a) : False := by
+    have none := (Bool.and_eq_true_iff.mp ok).1
+    have someLaw : lang.hasAlgebraDeclarations = true :=
+      List.any_eq_true.mpr ⟨r,algebra.authored,by simp [algebra.declared]⟩
+    simp [someLaw] at none
+  cases eq with
+  | flatten algebra _ _ | unitElim algebra _ _
+  | singleton algebra _ _ | emptyUnit algebra _ _ => exact (impossible algebra).elim
+  | _ => rfl
+
+end Equations
+
+end Mettapedia.GSLT.Compilation.Correctness.ConstructorBehavior
+
+namespace Mettapedia.GSLT.Compilation.Correctness.ConstructorInvariants
+
+open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
+open ConstructorBehavior
+
+theorem arity (sites : Pattern) (bs : Bindings) (d : Nat)
+    {xs ys : List Pattern} (built : applyBindingsMovedList? sites bs d xs = some ys) :
+    ys.length = xs.length := by
+  induction xs generalizing ys with
+  | nil =>
+    simp [applyBindingsMovedList?_nil] at built
+    simp [← built]
+  | cons x xs ih =>
+    rw [applyBindingsMovedList?_cons] at built
+    obtain ⟨z,_,rest⟩ := Option.bind_eq_some_iff.mp built
+    obtain ⟨zs,ok,rfl⟩ := Option.map_eq_some_iff.mp rest
+    exact congrArg Nat.succ (ih ok)
+
+theorem moved_head {s v sites bs d} (known : (head s).isSome = true)
+    (built : applyBindingsMoved? sites bs d s = some v) : head v = head s := by
+  obtain ⟨k,h⟩ := Option.isSome_iff_exists.mp known
+  obtain ⟨f,xs,rfl,rfl⟩ := head_eq h
+  rw [applyBindingsMoved?_apply] at built
+  obtain ⟨ys,ok,rfl⟩ := Option.map_eq_some_iff.mp built
+  rw [head,head,arity _ _ _ ok]
+
+theorem output {r : RewriteRule} {bs : Bindings} {t : Pattern}
+    (raw : r.bindings = none) (built : ruleReduct? r bs .schematic = some t)
+    {b : Key} (rh : head r.right = some b) : head t = some b := by
+  simp only [ruleReduct?,raw] at built
+  exact (moved_head (by simp [rh]) built).trans rh
+
+open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
+
+/-- A guard can enable a declaration only at the two heads that
+declaration names. The conclusion is uniform in the approximation
+of recursive conversion used while proving the guard. -/
+theorem law_heads {l : LanguageDef} {env : Engine.RelationEnv} {keys : List Key}
+    {s t : Pattern} {T : Setoid Pattern} (ok : respects l keys = true)
+    (h : EquationClosure.Edge .schematic env l T s t) :
+    head s = head t ∨ ∃ e ∈ l.equations,
+      (head s = head e.left ∧ head t = head e.right) ∨
+      (head s = head e.right ∧ head t = head e.left) := by
+  cases h with
+  | apply ctx gen =>
+    cases ctx with
+    | hole =>
+      simp only [OneHoleContext.fill]
+      rcases gen with structural | ⟨e,mem,dir,d,instanceAt⟩
+      · exact .inl (structural_key l ok structural)
+      have test := List.all_eq_true.mp (Bool.and_eq_true_iff.mp ok).2 e mem
+      simp only [compatible,Bool.and_eq_true] at test
+      have raw := test.1.1.1
+      unfold EquationClosure.Instance at instanceAt
+      dsimp only at instanceAt
+      rw [ite_eq_left raw] at instanceAt
+      obtain ⟨_,_,hit,_,_,_,built⟩ := instanceAt
+      right
+      refine ⟨e,mem,?_⟩
+      cases dir with
+      | forward => exact .inl ⟨(ConstructorBehavior.matched_key_with test.1.1.2 hit).symm,moved_head test.1.2 built⟩
+      | reverse => exact .inr ⟨(ConstructorBehavior.matched_key_with test.1.2 hit).symm,moved_head test.1.1.2 built⟩
+    | _ => left; simp [OneHoleContext.fill,head]
+
+theorem law_transfer {l : LanguageDef} {env : Engine.RelationEnv} {keys : List Key}
+    {s t : Pattern} (ok : respects l keys = true) (h : Equivalent env l s t) :
+    observe keys s = observe keys t := by
+  obtain ⟨n,path⟩ := h
+  cases n with
+  | zero => change s = t at path; rw [path]
+  | succ n =>
+    change Relation.EqvGen (EquationClosure.Edge .schematic env l
+      (EquationClosure.level .schematic env l n)) s t at path
+    induction path with
+    | refl => rfl
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ first second => exact first.trans second
+    | rel _ _ gen =>
+      rcases law_heads ok gen with same | ⟨e,mem,pair⟩
+      · simp only [observe,same]
+      have test := List.all_eq_true.mp (Bool.and_eq_true_iff.mp ok).2 e mem
+      simp only [compatible,Bool.and_eq_true,beq_iff_eq] at test
+      rcases pair with ⟨a,b⟩|⟨a,b⟩
+      · simpa only [observe,a,b] using test.2
+      · simpa only [observe,a,b] using test.2.symm
+
+end Mettapedia.GSLT.Compilation.Correctness.ConstructorInvariants
+
+namespace Mettapedia.GSLT.Compilation.Correctness.ConstructorBehavior
+
+open Hosting.Soup (SourceBisimulation)
+open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
+open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (equalityGSLT)
+open BehavioralSearch.Compiled
+
+theorem arity_finished (frame : Frame) (bs : Bindings) (path : List Nat) (d i : Nat)
+    {xs ys : List Pattern} (built : frame.finished bs path d i xs = some ys) :
+    ys.length = xs.length := by
+  induction xs generalizing i ys with
+  | nil => simp [Frame.finished] at built; rw [← built]
+  | cons x xs ih =>
+    rw [Frame.finished] at built
+    obtain ⟨_,_,later⟩ := Option.bind_eq_some_iff.mp built
+    obtain ⟨_,done,eq⟩ := Option.bind_eq_some_iff.mp later
+    cases Option.some.inj eq
+    exact congrArg Nat.succ (ih _ done)
+
+/-- All three result builders preserve a declared constructor and
+its arity. The arguments may use computed higher-order instances. -/
+theorem reduct_head {r : RewriteRule} {bs : Bindings} {t : Pattern}
+    (built : ruleReduct? r bs .schematic = some t)
+    {b : Key} (rh : head r.right = some b) : head t = some b := by
+  cases spec : r.bindings with
+  | none => exact ConstructorInvariants.output spec built rh
+  | some decl =>
+    obtain ⟨op,xs,shape,rfl⟩ := head_eq rh
+    simp only [ruleReduct?,spec] at built
+    split at built
+    · rw [shape, Frame.finish] at built
+      obtain ⟨ys,ok,rfl⟩ := Option.map_eq_some_iff.mp built
+      rw [head,arity_finished _ _ _ _ _ ok]
+    · rw [DeclaredInstantiation.declaredReduct?, ScopedRuleMatching.reduct?,
+        ScopedRuleMatching.instantiateAt?,shape,ScopedRuleMatching.instantiateWith?] at built
+      obtain ⟨ys,ok,eq⟩ := Option.bind_eq_some_iff.mp built
+      cases Option.some.inj eq
+      rw [head,Complete.Inversion.instantiateArgs_length ok]
+
+theorem plain_result {r : RewriteRule} (raw : r.bindings = none)
+    (noneNeeded : r.premises = []) (keeps : readsByCapture r) (bs : Bindings) :
+    ruleReduct? r bs .schematic = some (applyBindingsScoped (captureSites r) bs 0 r.right) := by
+  rw [← ruleReduct?_of_readsByCapture keeps]
+  simp [ruleReduct?,raw,noneNeeded,Inputs.sites,Inputs.sitesOf,captureSites,captureSitesOf,dependencySites]
 
 variable (lang : LanguageDef)
 
@@ -146,7 +359,7 @@ def graph := equalityGSLT Key fun a b => b ∈ successors lang a
 
 def covers (a b : Key) : Bool :=
   lang.rewrites.any fun r => head r.left == some a && head r.right == some b &&
-    readsByCapture r && uniform r
+    uniform r
 
 /-- Check only the part seen from the specified family. If the head
 cannot be determined, another interpretation will be needed. -/
@@ -157,7 +370,7 @@ def certified (keys : List Key) : Bool :=
     | some a =>
       if a ∈ keys then
         match head r.right with
-        | some b => readsByCapture r && decide (b ∈ keys) && covers lang a b
+        | some b => decide (b ∈ keys) && covers lang a b
         | none => false
       else true
 
@@ -172,13 +385,13 @@ theorem sourceHead (ok : certified lang keys = true) {r : RewriteRule} (mem : r 
 
 theorem targetHead (ok : certified lang keys = true) {r : RewriteRule} (mem : r ∈ lang.rewrites)
     {a : Key} (lh : head r.left = some a) (active : a ∈ keys) :
-    ∃ b, head r.right = some b ∧ readsByCapture r = true ∧ b ∈ keys ∧ covers lang a b = true := by
+    ∃ b, head r.right = some b ∧ b ∈ keys ∧ covers lang a b = true := by
   have check := List.all_eq_true.mp ok r mem
   cases key : head r.right with
   | none => simp [lh,active,key] at check
   | some b =>
     simp [lh,active,key] at check
-    exact ⟨b,rfl,check.1.1,check.1.2,check.2⟩
+    exact ⟨b,rfl,check.1,check.2⟩
 
 theorem successor {a b : Key} :
     (graph lang).Step a b ↔
@@ -192,11 +405,11 @@ theorem realize {a b : Key} (possible : covers lang a b = true)
     {s : Pattern} (input : head s = some a) :
     ∃ t, StepWith policy env lang s t ∧ head t = some b := by
   simp only [covers,List.any_eq_true,Bool.and_eq_true,beq_iff_eq] at possible
-  obtain ⟨r,mem,⟨⟨lhs,rhs⟩,read⟩,yes⟩ := possible
-  obtain ⟨empty,bs,matched⟩ := uniform_match yes lhs input
+  obtain ⟨r,mem,⟨lhs,rhs⟩,yes⟩ := possible
+  obtain ⟨empty,raw,read,bs,matched⟩ := uniform_match yes lhs input
   obtain ⟨i,found⟩ := List.getElem?_of_mem mem
-  have result := ruleReduct?_of_readsByCapture read bs
-  refine ⟨_,⟨.rule i bs [],?_⟩,reduct_head read result rhs⟩
+  have result := plain_result raw empty read bs
+  refine ⟨_,⟨.rule i bs [],?_⟩,reduct_head result rhs⟩
   cases policy with
   | presentation => exact .rule found matched (by rw [empty]; exact .nil _) result
   | equational eq => exact .equationalRule found matched (by rw [empty]; exact .equationalNil _) result
@@ -208,14 +421,14 @@ theorem project (ok : certified lang keys = true) {s t : Pattern} {a : Key}
   obtain ⟨w,valid⟩ := step
   have form {r : RewriteRule} {initial final : Bindings} {i : Nat}
       (found : lang.rewrites[i]? = some r)
-      (hit : initial ∈ matchRule r s) (built : ruleReduct? r final = some t) :
+      (hit : initial ∈ Inputs.schematic.matchLeft r s) (built : ruleReduct? r final .schematic = some t) :
       ∃ b, (graph lang).Step a b ∧ b ∈ keys ∧ head t = some b := by
     have mem := List.mem_of_getElem? found
     obtain ⟨k,lh⟩ := sourceHead lang ok mem
-    have eq := Option.some.inj ((match_head lh hit).symm.trans input)
+    have eq := Option.some.inj ((match_head_at .schematic lh hit).symm.trans input)
     subst k
-    obtain ⟨b,rh,read,inside,_⟩ := targetHead lang ok mem lh active
-    exact ⟨b,(successor lang).mpr ⟨r,mem,lh,rh⟩,inside,reduct_head read built rh⟩
+    obtain ⟨b,rh,inside,_⟩ := targetHead lang ok mem lh active
+    exact ⟨b,(successor lang).mpr ⟨r,mem,lh,rh⟩,inside,reduct_head built rh⟩
   cases valid with
   | rule found hit _ built => exact form found hit built
   | equationalRule found hit _ built => exact form found hit built
@@ -231,19 +444,19 @@ def Stable (region : List Key) : Prop :=
 
 theorem stable_of_free (free : lang.isEquationFree = true) : Stable lang env keys := by
   intro s t same
-  obtain rfl := (equivalent_iff_eq_of_isEquationFree free).mp same
+  obtain rfl := (ConditionalExecution.Agreement.equality_of_free (i := .schematic) (E := env) free).mp same
   exact fun _ _ h => h
 
 theorem closed (ok : certified lang keys = true) {a b : Key}
     (inside : a ∈ keys) (move : (graph lang).Step a b) : b ∈ keys ∧ covers lang a b = true := by
   obtain ⟨r,mem,lh,rh⟩ := (successor lang).mp move
-  obtain ⟨k,atK,_,active,total⟩ := targetHead lang ok mem lh inside
+  obtain ⟨k,atK,active,total⟩ := targetHead lang ok mem lh inside
   obtain rfl := Option.some.inj (atK.symm.trans rh)
   exact ⟨active,total⟩
 
 variable (select : Nat → Bool)
 
-abbrev executed := BehavioralSearch.Compiled.graph select policy (PathsModulo.compile env lang)
+abbrev executed := BehavioralSearch.Compiled.graph select policy (ScopedContexts.compile env lang)
 
 /-- The finite observation is a functional bisimulation of the actual
 compiled system on the whole indicated region. -/
@@ -261,7 +474,7 @@ def projection (ok : certified lang keys = true) (stable : Stable lang env keys)
     rintro a b s ⟨inside,input⟩ move
     obtain ⟨active,total⟩ := closed lang ok inside move
     obtain ⟨t,fire,output⟩ := realize lang env policy total input
-    exact ⟨t,(outgoing_iff select policy env lang _ _).mpr ⟨s,t,.refl _,fire,.refl _⟩,active,output⟩
+    exact ⟨t,(outgoing_iff select policy env lang _ _).mpr ⟨s,t,(equivalentSetoid env lang).iseqv.refl _,fire,(equivalentSetoid env lang).iseqv.refl _⟩,active,output⟩
 
 theorem exact_classes (ok : certified lang keys = true) (stable : Stable lang env keys)
     {s t : Pattern} {a b : Key} (i : a ∈ keys) (j : b ∈ keys)
@@ -387,6 +600,40 @@ def additional (rhs : Pattern) : LanguageDef :=
 theorem inspect : certified (additional seed) nodes = false := by decide +kernel
 theorem duplicate : certified (additional (unary "Start" seed)) nodes = true := by decide +kernel
 
+/-- This extra rule moves a body out from under a binder. It can
+fire on a closed body but must reject a private variable. In either
+case it adds no new edge to the head graph. -/
+def extract : RewriteRule :=
+  { first with
+    name := "Extract"
+    left := unary "Start" (box (.fvar "x"))
+    right := unary "Start" (.fvar "x") }
+
+def extracting := { growing with rewrites := extract :: growing.rewrites }
+
+theorem selective :
+    readsByCapture extract = false ∧ certified extracting nodes = true := by
+  decide +kernel
+
+theorem closed_body :
+    checkStep .empty extracting (unary "Start" (box seed)) (.rule 0 [("x",seed)] []) =
+      some (unary "Start" seed) := by decide +kernel
+
+theorem escaping_body :
+    checkStep .empty extracting (unary "Start" (box (.bvar 0))) (.rule 0 [("x",.bvar 0)] []) =
+      none := by decide +kernel
+
+theorem selective_family (env : Engine.RelationEnv) (policy : InternalBoundaryPolicy)
+    (x y : Pattern) :
+    (written policy env extracting).Bisimilar (unary "Start" x) (unary "Begin" y) := by
+  apply (compare_iff extracting env policy selective.2 (stable_of_free _ _ (by decide +kernel))
+    (a := ("Start",1)) (b := ("Begin",1)) (by decide +kernel) (by decide +kernel) rfl rfl).mp
+  decide +kernel
+
+#print axioms closed_body
+#print axioms escaping_body
+#print axioms selective_family
+
 def payload : Nat → Pattern
   | 0 => seed
   | n+1 => box (payload n)
@@ -417,16 +664,18 @@ def state (i : Nat) := unary "Start" (payload i)
 theorem grows (env : Engine.RelationEnv) (policy : InternalBoundaryPolicy)
     (select : Nat → Bool) (n : Nat) :
     (executed growing env policy select).Step (state n) (state (n+1)) := by
-  have hit : [("x",payload n)] ∈ matchRule first (state n) := by
+  have hit : [("x",payload n)] ∈ Inputs.schematic.matchLeft first (state n) := by
+    apply (Fixed.included (r := first) (by decide +kernel) _).subset
     rw [matchRule_eq_matchPattern (by decide +kernel)]
     simp [first,clause,unary,state,matchPattern,matchArgs,mergeBindings]
-  have built : ruleReduct? first [("x",payload n)] = some (state (n+1)) := by
-    rw [ruleReduct?_of_readsByCapture (by decide +kernel)]
+  have built : ruleReduct? first [("x",payload n)] .schematic = some (state (n+1)) := by
+    rw [plain_result (r := first) rfl rfl (by decide +kernel)]
     change some (unary "Start" (box (liftBVars 0 1 (payload n)))) = _
     rw [payload_closed]
     rfl
   apply (outgoing_iff select policy env growing _ _).mpr
-  refine ⟨_,_,.refl _,⟨.rule 0 [("x",payload n)] [],?_⟩,.refl _⟩
+  have same := (equivalentSetoid env growing).iseqv.refl
+  refine ⟨_,_,same _,⟨.rule 0 [("x",payload n)] [],?_⟩,same _⟩
   have atZero : growing.rewrites[0]? = some first := rfl
   cases policy with
   | presentation => exact .rule atZero hit (.nil _) built
@@ -453,93 +702,12 @@ theorem unbounded (env : Engine.RelationEnv) (policy : InternalBoundaryPolicy)
 
 end Examples
 
-section Equations
-
-open Mettapedia.GSLT.LanguageDef.EquationSemantics (AlgebraRule DerivedInstance)
-open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
-
-def observe (region : List Key) (x : Pattern) := (head x).filter (· ∈ region)
-
-/-- A declaration can equate two unrelated heads outside the selected
-region. Within the region it must leave the observable key fixed. -/
-def compatible (region : List Key) (e : Equation) :=
-  readsRaw e && (head e.left).isSome && (head e.right).isSome &&
-    observe region e.left == observe region e.right
-
-def respects (region : List Key) :=
-  !lang.hasAlgebraDeclarations && lang.equations.all (compatible region)
-
-theorem matched_key {x y : Pattern} {bs : Bindings}
-    (known : (head x).isSome = true) (h : bs ∈ matchPattern x y) : head x = head y := by
-  obtain ⟨_,lhs⟩ := Option.isSome_iff_exists.mp known
-  obtain ⟨f,xs,rfl,rfl⟩ := head_eq lhs
-  cases y <;> simp only [matchPattern,List.not_mem_nil] at h
-  split at h
-  · rename_i cond
-    obtain ⟨fEq,same⟩ := Bool.and_eq_true_iff.mp cond
-    rw [head,head,beq_iff_eq.mp fEq,beq_iff_eq.mp same]
-  · contradiction
-
-theorem built_key {x : Pattern} (known : (head x).isSome = true) (sites : Pattern) (bs : Bindings) :
-    head (applyBindingsScoped sites bs 0 x) = head x := by
-  obtain ⟨_,lhs⟩ := Option.isSome_iff_exists.mp known
-  obtain ⟨f,xs,rfl,rfl⟩ := head_eq lhs
-  simp [head,applyBindingsScoped]
-
-theorem equation_key (ok : respects lang keys = true) {x y : Pattern}
-    (eq : AuthoredEquation env lang x y) : observe keys x = observe keys y := by
-  have good (e : Equation) (mem : e ∈ lang.equations) :
-      readsRaw e = true ∧ (head e.left).isSome = true ∧ (head e.right).isSome = true ∧
-        observe keys e.left = observe keys e.right := by
-    have test := List.all_eq_true.mp (Bool.and_eq_true_iff.mp ok).2 e mem
-    simpa only [compatible,Bool.and_eq_true,beq_iff_eq,and_assoc] using test
-  cases eq with
-  | forward mem _ hit _ =>
-    obtain ⟨_,left,right,same⟩ := good _ mem
-    unfold observe at same ⊢
-    rw [← matched_key left hit,built_key right,same]
-  | reverse mem _ hit _ =>
-    obtain ⟨_,left,right,same⟩ := good _ mem
-    unfold observe at same ⊢
-    rw [← matched_key right hit,built_key left,same]
-  | declared mem dep _ | premised mem dep _ _ =>
-    have raw := (good _ mem).1
-    rw [dep] at raw
-    contradiction
-
-theorem structural_key (ok : respects lang keys = true) {x y : Pattern}
-    (eq : DerivedInstance lang x y) : head x = head y := by
-  have impossible {r k a} (algebra : AlgebraRule lang r k a) : False := by
-    have none := (Bool.and_eq_true_iff.mp ok).1
-    have someLaw : lang.hasAlgebraDeclarations = true :=
-      List.any_eq_true.mpr ⟨r,algebra.authored,by simp [algebra.declared]⟩
-    simp [someLaw] at none
-  cases eq with
-  | singleton algebra _ _ | emptyUnit algebra _ _ => exact (impossible algebra).elim
-  | _ => rfl
-
 theorem respects_stable (ok : respects lang keys = true) : Stable lang env keys := by
-  have unchanged {s t : Pattern} (eq : Equivalent env lang s t) : observe keys s = observe keys t := by
-    induction eq with
-    | refl => rfl
-    | symm _ _ _ ih => exact ih.symm
-    | trans _ _ _ _ _ first second => exact first.trans second
-    | rel _ _ move =>
-      cases move with
-      | inContext ctx gen =>
-        cases ctx with
-        | hole =>
-          rcases gen with declared|structural
-          · exact equation_key lang env ok declared
-          · simp only [OneHoleContext.fill,observe,structural_key lang ok structural]
-        | _ => simp [OneHoleContext.fill,observe,head]
   intro s t same a inside key
-  have eq := unchanged same
+  have eq := ConstructorInvariants.law_transfer ok same
   have hit : observe keys t = some a := by rw [← eq]; simp [observe,key,inside]
   exact (Option.filter_eq_some_iff.mp hit).1
 
 #print axioms respects_stable
-
-end Equations
 
 end Mettapedia.GSLT.Compilation.Correctness.ConstructorBehavior

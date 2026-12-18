@@ -2,11 +2,13 @@ module
 
 public import Mettapedia.Machines.TIsa.WordExecution
 public import Mettapedia.Machines.TIsa.Derivation.Solutions
+public import Mathlib.Tactic.Eqns
+public meta import Lean.Meta.RecExt
 
 /-!
 # t-ISA with store instructions
 
-t-ISA t-ISA has scalar words, control, loops and memory; the rule engine's operations are not among
+t-ISA has scalar words, control, loops and memory; the rule engine's operations are not among
 its instructions. This module extends t-ISA's semantics (`WordExecution`) with the instructions the
 derived abstract machine of the transform calculus needs and t-ISA lacks (`Derivation.Instructions`):
 
@@ -18,14 +20,18 @@ derived abstract machine of the transform calculus needs and t-ISA lacks (`Deriv
 * `test goal level d`: a determinate goal (tell, check, collect, produce) on the match at `level`,
   updating it in place; `d` is `1` when it is solved, otherwise `0`;
 * `take level slot`, `make level slot`: publish the `slot`-th taken occurrence or made value of the
-  match at `level`.
+  match at `level`;
+* `read level slot d`: the identity of the `slot`-th occurrence the match at `level` reads, into a
+  word register. It changes neither the store nor the matches.
 
 The store is the derived machine's store and matches are the derived machine's matches: the
 extension is semantic, over the term syntax of a `Matcher`, and fixes no memory layout. Control,
-loops, FUND and RETURN are t-ISA's own, unchanged: the t-ISA source admits a store-effect profile, and executing a
-promoted word program is executing it in the word profile (`execute_ofTIsa`), with the store and the matches untouched. Choice points are t-ISA loops: the
-derived machine's backtracking over the occurrences of a premise is an `EARLY_EXIT_LOOP` over store
-indices (`StoreInstructions.FiringLoop`).
+loops, FUND and RETURN are t-ISA's one structured control (`Structured.execute`) over this machine's
+words (`machineView`): the t-ISA source admits a store-effect profile, and placing a word state into a
+store state is a map of machines, so executing a promoted word program is executing it in the word
+profile (`execute_ofTIsa`), with the store and the matches untouched. Choice points are t-ISA loops:
+the derived machine's backtracking over the occurrences of a premise is an `EARLY_EXIT_LOOP` over
+store indices (`StoreInstructions.FiringLoop`).
 -/
 
 
@@ -74,25 +80,35 @@ theorem SameFuel.trans {first middle last : State V B} (one : SameFuel first mid
     SameFuel first last :=
   ⟨two.budget.trans one.budget, two.spent.trans one.spent⟩
 
+/-- The registers, allowance and receipt of the word part, as structured control reads and
+writes them. -/
+def machineView : Structured.Machine (State V B) :=
+  ⟨fun st => st.machine.registers, State.write, fun st => st.machine.budget, fun st => st.machine.spent,
+    fun st spent => {st with machine := {st.machine with spent}}⟩
+
+/-- Placing a word state into a state with a store and matches is a map of machines. -/
+theorem placed_morphism (st : State V B) :
+    Structured.Morphism WordExecution.machineView (machineView (V := V) (B := B))
+      (fun machine => {st with machine}) :=
+  ⟨fun _ _ => rfl, fun _ _ _ => rfl, fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
+
 /-- How a statement ends: it continues, or the program returns. -/
-inductive Flow (V : Type v) (B : Type w) where
-  | continuing (state : State V B)
-  | returned (status : ExitStatus) (payload : Word) (state : State V B)
+abbrev Flow (V : Type v) (B : Type w) := Structured.Flow (State V B)
 
 namespace Flow
 
-def after : Flow V B → State V B
-  | .continuing st | .returned _ _ st => st
-
-def thenContinue (first : Flow V B) (next : State V B → Flow V B) : Flow V B :=
-  match first with
-  | .continuing st => next st
-  | .returned status payload st => .returned status payload st
-
 /-- A t-ISA flow, with the store and the matches of a state. -/
-def lift (st : State V B) : WordExecution.Flow → Flow V B
-  | .continuing machine => .continuing {st with machine}
-  | .returned status payload machine => .returned status payload {st with machine}
+def lift (st : State V B) : WordExecution.Flow → Flow V B :=
+  Structured.Flow.map fun machine => {st with machine}
+
+theorem lift_continuing (st : State V B) (machine : WordExecution.State) :
+    lift st (.continuing machine) = .continuing {st with machine} := rfl
+
+theorem lift_returned (st : State V B) (status : ExitStatus) (payload : Word) (machine : WordExecution.State) :
+    lift st (.returned status payload machine) = .returned status payload {st with machine} := rfl
+
+attribute [eqns lift_continuing lift_returned] lift
+run_meta Lean.Meta.markAsRecursive ``lift
 
 end Flow
 
@@ -126,6 +142,10 @@ def StoreProfile.step {G : Type u} (profile : StoreProfile T G V B) (st : State 
       match (st.levels level).made[slot]? with
       | some w => .ok {st with store := st.store.add w}
       | none => .error .invalidInput
+  | .read level slot dst =>
+      match (st.levels level).read[slot]? with
+      | some o => .ok (st.write dst (BitVec.ofNat 64 o))
+      | none => .error .invalidInput
 
 def StoreProfile.ground [DecidableEq V] (M : Matcher T V B) : StoreProfile T (Determinate T) V B :=
   ⟨Match.start M, Derivation.attempt M, fun store goal entry => goal.apply M store entry⟩
@@ -150,144 +170,131 @@ def executeInstructionWith {E : Type e} (step : EffectStep E V B)
 abbrev executeInstruction [DecidableEq V] (M : Matcher T V B) :=
   executeInstructionWith (TransformOp.execute M)
 
-def fail (status : ExitStatus) (st : State V B) : Flow V B := .returned status status.word st
+export Structured (fail)
+
+-- Each control function is `Structured`'s at this machine, with its equations registered by
+-- `eqns`. Tagging it as recursive makes `simp` rewrite with those equations instead of
+-- unfolding it into the general definition; `unfold` and `delta` still reach that definition.
 
 /-- t-ISA's FUND. -/
-def fund (st : State V B) (units : BitVec 32) : Flow V B :=
-  let debit := units.zeroExtend 64
-  if st.machine.budget - st.machine.spent < debit then fail .exhausted st
-  else .continuing {st with machine := {st.machine with spent := st.machine.spent + debit}}
+def fund (st : State V B) (units : BitVec 32) : Flow V B := Structured.fund machineView st units
+
+theorem fund_eq (st : State V B) (units : BitVec 32) :
+    fund st units =
+      if st.machine.budget - st.machine.spent < units.zeroExtend 64 then fail .exhausted st
+      else .continuing {st with machine := {st.machine with spent := st.machine.spent + units.zeroExtend 64}} :=
+  rfl
+
+attribute [eqns fund_eq] fund
+run_meta Lean.Meta.markAsRecursive ``fund
 
 /-- t-ISA's loop guard. -/
 def continueLoop (st : State V B) (guard : Option Reg) (next : State V B → Flow V B) : Flow V B :=
-  match guard with
-  | none => next st
-  | some condition =>
-    if st.machine.registers condition = 1 then next st
-    else if st.machine.registers condition = 0 then .continuing st
-    else fail .invalidInput st
+  Structured.continueLoop machineView st guard next
+
+theorem continueLoop_none (st : State V B) (next : State V B → Flow V B) :
+    continueLoop st none next = next st := rfl
+
+theorem continueLoop_some (st : State V B) (next : State V B → Flow V B) (condition : Reg) :
+    continueLoop st (some condition) next =
+      if st.machine.registers condition = 1 then next st
+      else if st.machine.registers condition = 0 then .continuing st
+      else fail .invalidInput st := rfl
+
+attribute [eqns continueLoop_none continueLoop_some] continueLoop
+run_meta Lean.Meta.markAsRecursive ``continueLoop
 
 /-- t-ISA's loops. -/
-def loop (body : State V B → Flow V B) (index : Reg) (guard : Option Reg) :
-    ℕ → State V B → Flow V B
-  | 0, st => .continuing st
-  | remaining + 1, st =>
-    continueLoop st guard fun start =>
-      (body start).thenContinue fun following =>
-        continueLoop following guard fun next =>
-          loop body index guard remaining (next.write index (next.machine.registers index + 1))
+def loop (body : State V B → Flow V B) (index : Reg) (guard : Option Reg) : ℕ → State V B → Flow V B :=
+  Structured.loop machineView body index guard
+
+theorem loop_zero (body : State V B → Flow V B) (index : Reg) (guard : Option Reg) (st : State V B) :
+    loop body index guard 0 st = .continuing st := rfl
+
+theorem loop_succ (body : State V B → Flow V B) (index : Reg) (guard : Option Reg) (st : State V B)
+    (remaining : ℕ) :
+    loop body index guard remaining.succ st =
+      continueLoop st guard fun start =>
+        (body start).thenContinue fun following =>
+          continueLoop following guard fun next =>
+            loop body index guard remaining (next.write index (next.machine.registers index + 1)) := rfl
+
+attribute [eqns loop_zero loop_succ] loop
+run_meta Lean.Meta.markAsRecursive ``loop
 
 /-- t-ISA's control is independent of how a store instruction interprets
 its operands. In particular, branching, fuel, and failures are the same
 throughout the ground and symbolic profiles. -/
-def executeWith {E : Type e} (step : EffectStep E V B)
-    (st : State V B) : SourceSyntax.Statement E true → Flow V B
-  | .skip => .continuing st
-  | .instruction code =>
-    match executeInstructionWith step st code with
-    | .ok following => .continuing following
-    | .error status => fail status st
-  | .seq first second => (executeWith step st first).thenContinue fun next => executeWith step next second
-  | .branch condition yes no =>
-    if st.machine.registers condition = 1 then executeWith step st yes
-    else if st.machine.registers condition = 0 then executeWith step st no
-    else fail .invalidInput st
-  | .counted index bound cap body =>
-    if cap.toNat < (st.machine.registers bound).toNat then fail .unsupported st
-    else loop (fun next => executeWith step next body) index none
-      (st.machine.registers bound).toNat (st.write index 0)
-  | .early index bound continuation cap body =>
-    if cap.toNat < (st.machine.registers bound).toNat then fail .unsupported st
-    else loop (fun next => executeWith step next body) index (some continuation)
-      (st.machine.registers bound).toNat (st.write index 0)
-  | .fund units => fund st units
-  | .ret outcome result => .returned outcome (st.machine.registers result) st
+def executeWith {E : Type e} (step : EffectStep E V B) (st : State V B)
+    (statement : SourceSyntax.Statement E true) : Flow V B :=
+  Structured.execute machineView (executeInstructionWith step) st statement
 
-abbrev execute [DecidableEq V] (M : Matcher T V B) := executeWith (TransformOp.execute M)
+section Equations
 
-theorem executeWith_seq {E : Type e} (step : EffectStep E V B) (st : State V B)
-    (first rest : SourceSyntax.Statement E true) :
+variable {E : Type e} (step : EffectStep E V B) (st : State V B)
+
+theorem executeWith_skip : executeWith step st .skip = .continuing st := rfl
+
+theorem executeWith_instruction (code : SourceSyntax.Instruction E true) :
+    executeWith step st (.instruction code) =
+      match executeInstructionWith step st code with
+      | .ok following => .continuing following
+      | .error status => fail status st := by
+  change Structured.execute machineView (executeInstructionWith step) st (.instruction code) = _
+  simp only [Structured.execute]
+  cases executeInstructionWith step st code <;> rfl
+
+theorem executeWith_seq (first rest : SourceSyntax.Statement E true) :
     executeWith step st (.seq first rest) =
       (executeWith step st first).thenContinue (fun next => executeWith step next rest) :=
   rfl
 
+theorem executeWith_branch (condition : Reg) (yes no : SourceSyntax.Statement E true) :
+    executeWith step st (.branch condition yes no) =
+      if st.machine.registers condition = 1 then executeWith step st yes
+      else if st.machine.registers condition = 0 then executeWith step st no
+      else fail .invalidInput st := rfl
+
+theorem executeWith_counted (index bound : Reg) (cap : BitVec 32) (body : SourceSyntax.Statement E true) :
+    executeWith step st (.counted index bound cap body) =
+      if cap.toNat < (st.machine.registers bound).toNat then fail .unsupported st
+      else loop (fun next => executeWith step next body) index none
+        (st.machine.registers bound).toNat (st.write index 0) := rfl
+
+theorem executeWith_early (index bound continuation : Reg) (cap : BitVec 32)
+    (body : SourceSyntax.Statement E true) :
+    executeWith step st (.early index bound continuation cap body) =
+      if cap.toNat < (st.machine.registers bound).toNat then fail .unsupported st
+      else loop (fun next => executeWith step next body) index (some continuation)
+        (st.machine.registers bound).toNat (st.write index 0) := rfl
+
+theorem executeWith_fund (units : BitVec 32) : executeWith step st (.fund units) = fund st units := rfl
+
+theorem executeWith_ret (outcome : ExitStatus) (result : Reg) :
+    executeWith step st (.ret outcome result) = .returned outcome (st.machine.registers result) st := rfl
+
+end Equations
+
+attribute [eqns executeWith_skip executeWith_instruction executeWith_seq executeWith_branch executeWith_counted
+  executeWith_early executeWith_fund executeWith_ret] executeWith
+run_meta Lean.Meta.markAsRecursive ``executeWith
+
+abbrev execute [DecidableEq V] (M : Matcher T V B) := executeWith (TransformOp.execute M)
+
 /-! ## t-ISA is a sub-language with the same semantics -/
-
-theorem lift_thenContinue (st : State V B) (first : WordExecution.Flow)
-    (next : WordExecution.State → WordExecution.Flow) (next' : State V B → Flow V B)
-    (agree : ∀ machine, next' {st with machine} = Flow.lift st (next machine)) :
-    (Flow.lift st first).thenContinue next' = Flow.lift st (first.thenContinue next) := by
-  cases first with
-  | continuing machine => exact agree machine
-  | returned status payload machine => rfl
-
-theorem lift_continueLoop (st : State V B) (machine : WordExecution.State) (guard : Option Reg)
-    (next : WordExecution.State → WordExecution.Flow) (next' : State V B → Flow V B)
-    (agree : ∀ machine, next' {st with machine} = Flow.lift st (next machine)) :
-    continueLoop {st with machine} guard next' =
-      Flow.lift st (WordExecution.continueLoop machine guard next) := by
-  cases guard with
-  | none => exact agree machine
-  | some condition =>
-      simp only [continueLoop, WordExecution.continueLoop]
-      split_ifs <;> first | exact agree machine | rfl
-
-theorem lift_loop (st : State V B) (body : WordExecution.State → WordExecution.Flow)
-    (body' : State V B → Flow V B)
-    (agree : ∀ machine, body' {st with machine} = Flow.lift st (body machine))
-    (index : Reg) (guard : Option Reg) :
-    ∀ (remaining : ℕ) (machine : WordExecution.State),
-      loop body' index guard remaining {st with machine} =
-        Flow.lift st (WordExecution.loop body index guard remaining machine)
-  | 0, machine => rfl
-  | remaining + 1, machine => by
-      simp only [loop, WordExecution.loop]
-      apply lift_continueLoop
-      intro started
-      rw [agree]
-      apply lift_thenContinue
-      intro following
-      apply lift_continueLoop
-      intro latched
-      exact lift_loop st body body' agree index guard remaining _
 
 /-- A word program has identical behavior in every store-effect
 profile and never calls the store effect. -/
 theorem executeWith_ofTIsa {E : Type e} (step : EffectStep E V B) (st : State V B) :
     ∀ (s : SourceSyntax.Stmt) (machine : WordExecution.State),
       executeWith step {st with machine} (s.toStore) =
-        Flow.lift st (WordExecution.execute machine s)
-  | .skip, _ => rfl
-  | .instruction i, machine => by
-      simp only [SourceSyntax.Statement.toStore, executeWith, executeInstructionWith, SourceSyntax.Instruction.view_toStore,
-        WordExecution.execute]
-      cases WordExecution.instruction machine i <;> rfl
-  | .seq first second, machine => by
-      simp only [SourceSyntax.Statement.toStore, executeWith, WordExecution.execute]
-      rw [executeWith_ofTIsa step st first machine]
-      apply lift_thenContinue
-      intro following
-      exact executeWith_ofTIsa step st second following
-  | .branch c yes no, machine => by
-      simp only [SourceSyntax.Statement.toStore, executeWith, WordExecution.execute]
-      split_ifs
-      · exact executeWith_ofTIsa step st yes machine
-      · exact executeWith_ofTIsa step st no machine
-      · rfl
-  | .counted index bound cap body, machine => by
-      simp only [SourceSyntax.Statement.toStore, executeWith, WordExecution.execute]
-      split_ifs
-      · rfl
-      · exact lift_loop st _ _ (fun m => executeWith_ofTIsa step st body m) index none _ _
-  | .early index bound k cap body, machine => by
-      simp only [SourceSyntax.Statement.toStore, executeWith, WordExecution.execute]
-      split_ifs
-      · rfl
-      · exact lift_loop st _ _ (fun m => executeWith_ofTIsa step st body m) index (some k) _ _
-  | .ret outcome source, _ => rfl
-  | .fund units, machine => by
-      simp only [SourceSyntax.Statement.toStore, executeWith, WordExecution.execute, fund, WordExecution.fund]
-      split_ifs <;> rfl
+        Flow.lift st (WordExecution.execute machine s) :=
+  Structured.execute_map (placed_morphism st) WordExecution.instruction (executeInstructionWith step)
+    SourceSyntax.Statement.toStore rfl
+    (fun code => ⟨code.toStore, rfl, fun machine => by
+      simp only [executeInstructionWith, SourceSyntax.Instruction.view_toStore]
+      cases WordExecution.instruction machine code <;> rfl⟩)
+    (fun _ _ => rfl) (fun _ _ _ => rfl) (fun _ _ _ _ => rfl) (fun _ _ _ _ _ => rfl) (fun _ => rfl) (fun _ _ => rfl)
 
 theorem execute_ofTIsa [DecidableEq V] (M : Matcher T V B) (st : State V B) :
     ∀ (s : SourceSyntax.Stmt) (machine : WordExecution.State),
@@ -332,7 +339,7 @@ theorem takesFrom_execute (profile : StoreProfile T G V B) (level : ℕ) (m : Ma
               .continuing {st with store := st.store.remove o} := by
             simp [executeWith, executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, current, slot]
           rw [first]
-          simp only [Flow.thenContinue]
+          simp only [Structured.Flow.thenContinue]
           rw [takesFrom_execute profile level m n (i + 1) {st with store := st.store.remove o} current
             (by rw [rest]; simpa using lengths), rest]
           rfl
@@ -360,10 +367,18 @@ theorem makesFrom_execute (profile : StoreProfile T G V B) (level : ℕ) (m : Ma
               .continuing {st with store := st.store.add w} := by
             simp [executeWith, executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, current, slot]
           rw [first]
-          simp only [Flow.thenContinue]
+          simp only [Structured.Flow.thenContinue]
           rw [makesFrom_execute profile level m n (i + 1) {st with store := st.store.add w} current
             (by rw [rest]; simpa using lengths), rest]
           rfl
+
+/-- `read` writes the identity of an occurrence the match at the level reads, and changes nothing
+else. -/
+theorem read_execute (profile : StoreProfile T G V B) (st : State V B) (level slot : ℕ) (dst : Reg)
+    {o : ℕ} (found : (st.levels level).read[slot]? = some o) :
+    executeWith profile.step st (.instruction (.transform (.read level slot dst))) =
+      .continuing (st.write dst (BitVec.ofNat 64 o)) := by
+  simp [executeWith, executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, found]
 
 end StoreUpdates
 

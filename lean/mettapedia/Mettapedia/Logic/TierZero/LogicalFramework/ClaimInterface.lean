@@ -37,7 +37,7 @@ inductive HypothesisOrigin where
 
 namespace Claim
 
-/-- Classify one position in `cbHyps` back into the authored claim. Judgment
+/-- Classify one position in `citedHypotheses` back into the authored claim. Judgment
 hypotheses retain their positions in the complete premise list, including side
 conditions between them. -/
 def originAt (claim : Claim R) (position : Nat) : Option HypothesisOrigin :=
@@ -65,7 +65,7 @@ structure InferredInterface where
 /-- Run the proof-use analysis on the exact proof and root read by the claim
 checker. -/
 def inferUsed (claim : Claim R) : Option Used := do
-  let hypotheses ← claim.cbHyps
+  let hypotheses ← claim.citedHypotheses
   let translated ← claim.translate
   ProofInterface.infer hypotheses.length translated.1 translated.2
 
@@ -89,7 +89,7 @@ theorem originAt_exists (claim : Claim R) {position : Nat}
         simp [originAt, judgment, localSlot, within]⟩
 
 theorem inferUsed_bounded {claim : Claim R} {hypotheses : List Tm} {used : Used}
-    (hypothesesRead : claim.cbHyps = some hypotheses)
+    (hypothesesRead : claim.citedHypotheses = some hypotheses)
     (inferred : claim.inferUsed = some used) :
     Bounded hypotheses.length used := by
   unfold inferUsed at inferred
@@ -102,13 +102,13 @@ theorem inferUsed_bounded {claim : Claim R} {hypotheses : List Tm} {used : Used}
       exact ProofInterface.infer_bounded inferred
 
 theorem inferUsed_origin {claim : Claim R} {hypotheses : List Tm} {used : Used}
-    (hypothesesRead : claim.cbHyps = some hypotheses)
+    (hypothesesRead : claim.citedHypotheses = some hypotheses)
     (inferred : claim.inferUsed = some used) {position : Nat}
     (selected : position ∈ used) :
     ∃ origin, claim.originAt position = some origin ∧ origin ∈ claim.usedOrigins used := by
   have bounded := inferUsed_bounded hypothesesRead inferred position selected
   have total : hypotheses.length = claim.nJ + claim.nL + claim.terms.length :=
-    Claim.length_cbHyps hypothesesRead
+    Claim.length_citedHypotheses hypothesesRead
   have positionWithin : position < claim.nJ + claim.nL + claim.terms.length := by
     rw [← total]
     exact bounded
@@ -123,14 +123,14 @@ derived there, after which the checked goal follows by cut. -/
 theorem verdict_interface {env : Env R} {determined : EnvDetermined env}
     {claim : Claim R} {target : List Tm} (accepted : claim.verdict env determined = true) :
     ∃ hypotheses goal proof root used,
-      claim.cbHyps = some hypotheses ∧ claim.goal = some goal ∧
+      claim.citedHypotheses = some hypotheses ∧ claim.goal = some goal ∧
       claim.translate = some (proof, root) ∧ claim.inferUsed = some used ∧
       claim.inferredInterface = some ⟨used, claim.usedOrigins used⟩ ∧
       Supports (P := presOf env claim.frame) hypotheses target used goal := by
   unfold Claim.verdict at accepted
   simp only [Bool.and_eq_true] at accepted
   obtain ⟨_, checked⟩ := accepted
-  cases hypothesesRead : claim.cbHyps with
+  cases hypothesesRead : claim.citedHypotheses with
   | none => simp [hypothesesRead] at checked
   | some hypotheses =>
       cases goalRead : claim.goal with
@@ -142,7 +142,7 @@ theorem verdict_interface {env : Env R} {determined : EnvDetermined env}
               obtain ⟨proof, root⟩ := result
               simp only [hypothesesRead, goalRead, translated] at checked
               obtain ⟨used, inferred, sufficient⟩ :=
-                ProofInterface.checkCB_interface (matcherOf env claim.frame determined)
+                ProofInterface.checkImplicit_interface (matcherOf env claim.frame determined)
                   (target := target) checked
               have inferredClaim : claim.inferUsed = some used := by
                 unfold Claim.inferUsed

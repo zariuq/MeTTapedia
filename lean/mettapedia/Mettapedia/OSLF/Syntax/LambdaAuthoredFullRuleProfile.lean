@@ -111,31 +111,6 @@ theorem appCongR_binding_admitted :
 /-- The complete four-rule declaration passes the same authored-language
 validator as the two-rule prefix. -/
 theorem authored_language_valid : language.validate = [] := by
-  simp [LanguageDef.validate, language,
-    Mettapedia.GSLT.Examples.ScopedLamCongExecution.language,
-    Mettapedia.GSLT.Examples.ScopedPremiseAuthoring.lambdaScoped,
-    LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith,
-    LanguageDef.nullaryLabels, LanguageDef.ofCore,
-    RewriteRule.resolveNullary, Premise.resolveNullary,
-    Pattern.resolveNullary, Pattern.resolveNullaryList,
-    Pattern.eraseBinderMetadata,
-    LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors, LanguageDef.premisePatterns,
-    LanguageDef.premiseLocallyScoped, LanguageDef.premiseStepTypeExprs,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseProducedFvarNames,
-    LanguageDef.premiseForAllParams, LanguageDef.patternFvarNames,
-    LanguageDef.patternBinderNames, Pattern.constructorRefs,
-    Pattern.constructorRefsList, Pattern.freeFvarNames,
-    Pattern.isWellScoped, Pattern.isWellScopedAt,
-    Pattern.isWellScopedListAt, LanguageDef.typeNames,
-    TypeExpr.baseNames, TermParam.bodyName, TermParam.binderNames,
-    TermParam.typeExpr,
-    Mettapedia.GSLT.Examples.ScopedLamCongExecution.betaRule,
-    Mettapedia.GSLT.Examples.ScopedLamCongExecution.lamCongRule,
-    appCongLRule, appCongRRule,
-    appCongLStep, appCongRStep, termType]
   decide +kernel
 
 theorem authored_binding_declarations_valid :

@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InterpretationAgreement
 public import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarations
 
 /-! # Provenance of operations in an elaborated module
@@ -65,27 +65,23 @@ private theorem foldE {step : β → α → Except Error β} (p : β → Prop) (
     exact bindE (pres a (by simp) _ init) (fun b hb => ih b hb (fun z hz => pres z (by simp [hz])))
 
 private theorem export_preserves (inst : Nat) (v : Value) (x : Export) :
-    Returns (exportRow inst v x) (fun y => y.operations = v.operations) := by
-  unfold exportRow
+    Returns (elaborateExport inst v x) (fun y => y.operations = v.operations) := by
+  unfold elaborateExport
   split
   · split
     · exact ret rfl
     · exact after fun _ => ret rfl
   · dsimp only
     split
-    · exact after fun _ => ret rfl
+    · exact after fun _ => after fun _ => ret rfl
     · exact abort _
 
 private theorem replace_preserves (v : Value) (x : Replacement) :
-    Returns (replaceRow v x) (fun y => y.operations = v.operations) := by
-  unfold replaceRow
-  split <;> try exact abort _
-  split <;> try exact abort _
-  split <;> try exact abort _
-  dsimp only
-  split
-  · exact after fun _ => after fun _ => ret rfl
-  · exact abort _
+    Returns (elaborateReplacement v x) (fun y => y.operations = v.operations) := by
+  intro y h
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hVal⟩ :=
+    InterpretationAgreement.elaborateReplacement_meets_spec v x h
+  rw [hVal]
 
 private theorem block_preserves (p : Operation → Prop) (inst : Nat) (v : Value) (b : Block)
     (valid : Respects p v.operations) (allowed : Respects p b.operationRows) :

@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.GSLT.Compilation.DispatchStageProtocol
 public import Mettapedia.GSLT.Compilation.DispatchStrategyContexts
-public import Mettapedia.GSLT.Compilation.RecursiveGuestIsolation
+public import Mettapedia.GSLT.Compilation.DispatchReading
 
 /-! # Static separation of guest and dispatch instructions
 
@@ -19,7 +19,7 @@ namespace Mettapedia.GSLT.Compilation.DispatchStageMachine
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern RewriteRule)
 open Mettapedia.OSLF.MeTTaIL.Match (Bindings)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step matchRule)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Control.AuthoredEvaluation (Machine Spec Root SourceStep)
 open DispatchSourceResolution (Source)
 open AuthoredDispatchMachine (Declaration controlInventory)
@@ -86,7 +86,7 @@ theorem check_iff (p : String) (s : Source) (arms : List String) (m : Machine) :
       h.calls.1,h.calls.2.1⟩,h.calls.2.2⟩
 
 private theorem no_guest_step {l : LanguageDef} {head : String} (safe : passive l head = true) (env : RelationEnv)
-    (xs : List Pattern) (y : Pattern) : ¬ Step env l (.apply head xs) y := by
+    (xs : List Pattern) (y : Pattern) : ¬ Fixed.Step env l (.apply head xs) y := by
   rintro ⟨_,valid⟩
   cases valid with
   | rule found matched _ _ =>
@@ -103,7 +103,7 @@ private theorem empty_premises {p : String} {s : Source} {arms : List String} {r
 
 theorem qualified_control {p s arms m} (q : Qualified p s arms m)
     (head : Head) (active : head ∈ directory arms.length) (fields : List Pattern) (t : Pattern) :
-    Step s.env m.language (.apply (head.name p) fields) t ↔
+    Fixed.Step s.env m.language (.apply (head.name p) fields) t ↔
       ∃ r ∈ controlInventory (AuthoredDispatchMachine.RegisterNames.forLanguage s.language) p s.interface ⟨s.mode,arms⟩, Fires r (.apply (head.name p) fields) t := by
   have pre : s.language.rewrites <+: m.language.rewrites :=
     of_decide_eq_true (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp q.guest).1).1
@@ -137,13 +137,21 @@ theorem qualified_control {p s arms m} (q : Qualified p s arms m)
     rw [← hpre]
     exact List.mem_append_right _ atR
 
+/-- The guest check supplies the entire data-flow argument. In particular,
+recursive calls may depend on values returned by earlier premises. -/
+theorem guest_step {p s arms m} (q : Qualified p s arms m) {t u : Pattern}
+    (inGuest : Ground (alphabet s.language) t) :
+    Fixed.Step s.env s.language t u ↔ Step s.env s.language t u :=
+  RecursiveGuestLowering.Isolation.step_iff
+    (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp q.guest).1).2 s.env inGuest
+
 theorem guest_context {p s arms m} (q : Qualified p s arms m) {t : Pattern} (inGuest : Ground (alphabet s.language) t) (u : Pattern) :
     SourceStep s.env m.language m.spec t u ↔ Step s.env s.language t u := by
   obtain ⟨head,xs,rfl,decl⟩ := ground_root inGuest
   obtain ⟨lazy_,quiet⟩ := q.opaqueGuest _ decl
   change m.spec.declaration.Lowered _ _ _ ↔ _
   rw [DispatchStrategyContexts.root_iff _ _ _ _ lazy_,Root, stepModulo_iff_step m.admitted.equationFree,
-    RecursiveGuestLowering.Isolation.move q.guest s.env inGuest]
+    RecursiveGuestLowering.Isolation.move q.guest s.env inGuest, ← guest_step q inGuest]
   constructor
   · exact And.right
   · intro step

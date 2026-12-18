@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.Languages.Lean.Spec.Expr
 public import Mettapedia.Languages.Lean.Spec.LevelControls
+public import Mettapedia.Languages.Lean.Spec.KernelLevelControls
 public import Mettapedia.Languages.Lean.Spec.Telescope
 public import Mettapedia.Languages.Lean.Spec.Env
 public import Mettapedia.Languages.Lean.Spec.InductDecl
@@ -32,6 +33,16 @@ public import Mettapedia.Languages.Lean.Spec.CheckDecl
 public import Mettapedia.Languages.Lean.Spec.CheckDeclControls
 public import Mettapedia.Languages.Lean.Spec.SafeFragment
 public import Mettapedia.Languages.Lean.Spec.SafetyControls
+public import Mettapedia.Languages.Lean.Spec.AdmissionTransport
+public import Mettapedia.Languages.Lean.Spec.ContainersControls
+public import Mettapedia.Languages.Lean.Spec.LiteralAdmission
+public import Mettapedia.Languages.Lean.Spec.LiteralAdmissionControls
+public import Mettapedia.Languages.Lean.Spec.LiteralIterationControls
+public import Mettapedia.Languages.Lean.Spec.NestedKeys
+public import Mettapedia.Languages.Lean.Spec.NestedRefusals
+public import Mettapedia.Languages.Lean.Spec.NestedSeparation
+public import Mettapedia.Languages.Lean.Spec.NestedRealizationControls
+public import Mettapedia.Languages.Lean.Spec.NestedListPolynomial
 
 /-!
 # Lean's typed specification
@@ -39,21 +50,30 @@ public import Mettapedia.Languages.Lean.Spec.SafetyControls
 Lean's logic, as one typed definitional-equality judgment over the kernel's expressions, with its
 metatheory and its correspondence to lean4lean's type theory.
 
+The inductive extension is maintained by MeTTapedia. It supplies the block data over
+`VExpr`, `VInductDecl.WF`, `VEnv.addInduct` and their proofs. Upstream lean4lean at
+`23fd034` leaves those two operations unspecified. The results about blocks below compare
+two representations of the extension.
+
 * `Spec.Expr`: the kernel's expressions as its logic reads them (de Bruijn indices, lean4lean's
   `VLevel`, Lean's `Name` and `Literal`; `let`, literals and projections beside lean4lean's core
   `VExpr`, which embeds as `ofV`), their operations and the laws of those operations.
 * `Spec.LevelControls`: universe-level order and equivalence, decided (the `imax` cases).
+* `Spec.KernelLevel`: universe instantiation as Lean's kernel performs it (`mk_max`/`mk_imax` on
+  changed nodes, unchanged sub-levels kept), level-equivalent to the structural one; used where
+  generated declarations are compared exactly with the kernel's. `Spec.KernelLevelControls`: its
+  cases, decided.
 * `Spec.Telescope`: telescopes and application spines over `Spec.Expr` (iterated binders, the
   variables they bind, lifting, instantiation and substitution along them, the constants a term
   mentions), their readers, closedness, and their commutation with `ofV`.
 * `Spec.Env`: constants, environments, local contexts, the safety, axiom and projection
   policies, `Eq` as the kernel checks it, the quotient's declaration and computation rule, the
   canonical types of the standard axioms, and the reading of environments in lean4lean.
-* `Spec.InductDecl`: inductive blocks over `Spec.Expr` (`InductDecl`), lean4lean's constructions
-  over them (constants, computation and η rules), lean4lean's blocks inside (`InductDecl.ofV`,
+* `Spec.InductDecl`: inductive blocks over `Spec.Expr` (`InductDecl`), the extension's constructions
+  over them (constants, computation and η rules), blocks over `VExpr` inside (`InductDecl.ofV`,
   erased back by `InductDecl.toV`), and the parts no construction reads (`InductDecl.strip`).
 * `Spec.Inductive`: the block check over a judgment (`Block.WF`), on the specification's blocks,
-  its agreement with lean4lean's `VInductDecl.WF` on lean4lean's blocks, and the records and
+  its behavior under the embedding (`Block.wf_ofV_iff`), and the records and
   equations a block generates (`Block.blockInfos`, `Block.blockEqns`).
 * `Spec.TypedDefEq`: the judgment `TypedDefEq` (lean4lean's thirteen rules, unfoldings,
   equations, among them the quotient's computation rule once declared, and Lean's `let`,
@@ -75,7 +95,7 @@ metatheory and its correspondence to lean4lean's type theory.
 * `Spec.Admission`, `Spec.AdmissionBlocks`, `Spec.AdmissionIota`, `Spec.AdmissionErasure`: how
   declarations grow an environment: closedness, monotonicity and listed constructors, the exact
   installation of blocks and the refusal of forged records, iota equations read off recursor
-  rules, the agreement of the block check with lean4lean's, the lean4lean erasure kept by
+  rules, the block check under erasure, the lean4lean erasure kept by
   admission, the quotient's declaration included, and the quotient's computation in every admitted
   environment that declares it; `Spec.AdmissionControls`: admitted declarations, among them the
   quotient after `Eq`, `propext` under the whitelist of the standard axioms, and blocks after
@@ -107,6 +127,24 @@ metatheory and its correspondence to lean4lean's type theory.
   declarations change no safe derivation; a derivation at `safe` is one at every safety, also
   once a block is declared; `Spec.SafetyControls`: the recursive core of a definition, `partial`,
   admitted as a block of one, refused received alone, and refused in a safe declaration.
+* `Spec.AdmissionTransport` carries a theorem or safe definition to a new environment
+  that preserves its dependencies and has a fresh destination name.
+* `Spec.LiteralAdmission` checks the defining equations of a natural number operation
+  with arithmetic disabled. Its family then applies under extension, weakening and
+  level substitution. `Spec.LiteralAdmissionControls` includes a definition with
+  the correct name and type but a different result.
+* `Spec.LiteralIteration` checks a recursive equation, a finite sequence of
+  values and a final fixed point. They give a conversion at every iteration
+  count for the specified input. `Spec.LiteralIterationControls` distinguishes
+  an omitted value, a missing fixed point and exhausted search.
+* `Spec.NestedAdmission` computes a nested declaration's ordinary mutual block from the
+  source and the previously checked containers. It checks the public applications,
+  restores the names and recursors and determines the ordered computation equations.
+  `Spec.ContainersControls`, `Spec.NestedKeys`, `Spec.NestedRefusals` and
+  `Spec.NestedSeparation` address container identity, scope and nonuniform parameters.
+* `Spec.NestedPolynomial` tracks recursive positions through restoration.
+  `Spec.NestedListPolynomial` relates the list-valued fragment to the polynomial
+  expansion and its fold.
 -/
 
 @[expose] public section

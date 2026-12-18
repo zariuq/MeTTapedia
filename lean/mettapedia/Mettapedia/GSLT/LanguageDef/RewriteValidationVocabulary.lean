@@ -95,11 +95,11 @@ theorem certificate_of_check (v : Vocabulary) {language : LanguageDef} {rewrite 
   · intro pattern patternMember signature signatureMember
     exact signaturesDeclared signature (decide_eq_true_eq.mp
       (List.all_eq_true.mp (List.all_eq_true.mp premises pattern patternMember) signature signatureMember))
-  · intro name member
+  · intro name member _
     exact allowedFresh name (List.all_eq_true.mp fvars name member)
   · intro name member
     exact allowedFresh name (List.all_eq_true.mp binders name member)
-  · intro entry member
+  · intro entry member _
     exact allowedFresh entry.1 (List.all_eq_true.mp names entry member)
   · intro name member
     exact decide_eq_true_eq.mp (List.all_eq_true.mp rightBounded name member)

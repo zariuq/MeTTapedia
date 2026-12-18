@@ -105,7 +105,14 @@ theorem public_read_of_contexts {m : Machine} (ordinary : OrdinarySource m.langu
     ∃ entry, ModuleProgram.read [] c.module_ = .ok entry ∧ entry.language = typeRows (rowPresentation m.language m.spec) context ∧
       entry.signatures = [] := by
   apply reads_of_views
-  rw [CheckedViews.stages,symbolic_rows ordinary fo em]
+  have direct : ContextualApplications.language (rowPresentation m.language m.spec) =
+      .ok (rowPresentation m.language m.spec) := by
+    have quiet : ∀ r ∈ rows m.language m.spec false, r.premises = [] := by
+      rw [← emitted_rows em]
+      exact fun r mem => (rows_first_order em fo r mem).1
+    exact ContextualApplications.quiet rfl quiet (fun r mem =>
+      (ordinary.scopes.instructions m.spec r mem).fixed (quiet r mem))
+  rw [CheckedViews.stages,symbolic_rows ordinary fo em,Except.toOption,Option.bind_some,CheckedViews.ordinary direct]
   apply infer_row_program (rowPresentation m.language m.spec) (emitted_base_params _ _ ordinary) rfl
   · intro r mem; exact rows_first_order em fo r ((emitted_rows em).symm ▸ mem)
   · intro r mem; exact rows_undeclared em ordinary r ((emitted_rows em).symm ▸ mem)

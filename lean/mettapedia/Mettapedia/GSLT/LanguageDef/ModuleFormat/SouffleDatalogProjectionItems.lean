@@ -25,7 +25,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
     (stepped : ReferenceStep.Step environment language (call input tail) target) :
     (Reference.itemInto? input tail).map program = some target := by
   obtain ⟨index,candidate,selected,found,bindings,matched,final,holds,output⟩ :=
-    (step_candidates_iff environment "ProjectItemInto" [input,program tail] target).mp stepped
+    (step_candidates_iff environment "ProjectItemInto" [input,program tail] target (by decide +kernel)).mp stepped
   rw [item_candidates] at candidate
   simp only [List.mem_cons,List.not_mem_nil,or_false] at candidate
   rcases candidate with rfl | rfl | rfl | rfl | rfl

@@ -93,16 +93,9 @@ theorem target_lifts (first : A → A) (second : B → B) (encode : A ≃ B)
 theorem covers_formula (first : A → A) (second : B → B) (encode : A ≃ B)
     (commutes : ∀ value, encode (first value) = second (encode value))
     {n : Nat} (formula : Formula Traversal n) :
-    CoversFormula (observation first second encode commutes) formula := by
-  induction formula with
-  | tt | ff | var _ => trivial
-  | neg _ ih | mu _ ih | nu _ ih => exact ih
-  | conj _ _ ih₁ ih₂ | disj _ _ ih₁ ih₂ => exact ⟨ih₁, ih₂⟩
-  | diamond direction _ ih | box direction _ ih =>
-    refine ⟨?_, ih⟩
-    cases direction
-    · exact source_lifts first second encode commutes
-    · exact target_lifts first second encode commutes
+    CoversFormula (observation first second encode commutes) formula :=
+  CoversFormula.of_lifts (source_lifts first second encode commutes)
+    (target_lifts first second encode commutes) formula
 
 /-- Both temporal directions and nested fixed points survive a successor
 representation equivalence, with the observation predicates translated. -/

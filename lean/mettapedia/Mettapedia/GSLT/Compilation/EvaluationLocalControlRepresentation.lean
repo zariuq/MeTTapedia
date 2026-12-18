@@ -65,12 +65,11 @@ private theorem typed_form {sig : LanguageDef} (unique : (sig.terms.map GrammarR
     | constructor mem _ args =>
       have lookup := params_found unique mem
       obtain ⟨all,sl,eta⟩ := argument_forms args children ih
-      have ls := (slots_children xs fun x m => (Unchanged.slots (all x m))).1
       have scope := scope_children xs fun x m => (Unchanged.eta (all x m))
       have names : xs.map (bindNames []) = xs := List.map_eq_self_iff.mpr (fun x mem => (Unchanged.names (all x mem)))
       have exp : xs.map explicitSubst = xs := List.map_eq_self_iff.mpr (fun x mem => (Unchanged.explicit (all x mem)))
       refine Unchanged.mk (FirstOrder.constructor _ xs children).binderFree ?_ ?_ ?_ ?_ ?_
-      · simp [slotDepths,lookup,ls,sl]
+      · simp [slotDepths,lookup,sl]; intro _ x m; exact Unchanged.slots (all x m)
       · simp [etaLong,lookup,scope,eta]
       · simp [bindNames,names]
       · simp [explicitSubst,exp,node_unchanged _ xs children]

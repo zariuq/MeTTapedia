@@ -10,7 +10,8 @@ public import Mettapedia.Machines.TIsa.Continuation
 Instruction data comes from the actual t-ISA source vocabulary. This module
 supplies only its pure word algebra and register recipes. BOOL operands are
 checked; narrow shifts and comparisons operate at 32 bits before extension.
-Memory operations need their byte/capability recipes and are not scalar calls.
+Memory operations need their byte/capability recipes and are not scalar calls;
+neither are checked signed operations, which end the run on overflow.
 
 Successful recipes take/replace the destination and share repeated reads.
 Invalid-input recipes preserve every data cell and transfer the existing
@@ -65,7 +66,7 @@ def evaluate : Instr → List Word → Option Word
   | _, _ => none
 
 def supported : Instr → Bool
-  | .address .. | .load .. | .loadFrame .. | .store .. => false
+  | .address .. | .load .. | .loadFrame .. | .store .. | .checked .. => false
   | _ => true
 
 def recipe (instruction : Instr) (destination : Reg) : Recipe Reg where

@@ -30,6 +30,14 @@ PROFILES = {
         "cantor-finitary",
         "c0e30034fb6035301bbefc5af7aebc63120b5d4e1dead4d7f8652a674d545532",
     ),
+    # Upstream main d871177 (2026-12-03): the stock challenge and its declaration
+    # history, captured by capture_micromath_decl_provenance.py from a clean
+    # `git archive d871177` built with upstream's Makefile, and reproduced from a
+    # second checkout of the same commit.
+    "521f842dcba74ba258ff3a649daf83245c5dfc2e90158ed63e6796a2ca9e8107": (
+        "cantor-default",
+        "4943a3ef8f0f65ff67dd5e26ac642c39f9b97f49b5cda5ef283ed430591c464c",
+    ),
 }
 
 

@@ -384,10 +384,10 @@ example := @Mettapedia.Documentation.SourceLedgers.FindingMind.numbered_entered
 example := @Mettapedia.Documentation.SourceLedgers.FindingMind.standing_tally
 example := @Mettapedia.Documentation.SourceLedgers.FindingMind.audit_coverage
 example := @Mettapedia.Documentation.SourceLedgers.FindingMind.tally_is_total
-example := @Mettapedia.Documentation.SourceLedgers.FindingMind.chapter19_recorded_resolved
-example := @Mettapedia.Documentation.SourceLedgers.FindingMind.chapter19_refuted_claims
-example := @Mettapedia.Documentation.SourceLedgers.FindingMind.proposition_19_1_source_proof_not_cited
-example := @Mettapedia.Documentation.SourceLedgers.FindingMind.proposition_19_1_recorded_proved
+example := @Mettapedia.Documentation.SourceLedgers.FindingMind.chapter21_recorded_resolved
+example := @Mettapedia.Documentation.SourceLedgers.FindingMind.chapter21_refuted_claims
+example := @Mettapedia.Documentation.SourceLedgers.FindingMind.proposition_21_1_source_proof_not_cited
+example := @Mettapedia.Documentation.SourceLedgers.FindingMind.proposition_21_1_recorded_proved
 
 example := @Framework.GeneratedLayerAdjunction.forget_generated
 example := @Framework.GeneratedLayerAdjunction.composite_is_identity

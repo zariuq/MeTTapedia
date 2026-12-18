@@ -76,16 +76,18 @@ theorem TypedDefEq.envMono {ext : Bool} {pg : ProjGuardPolicy} {E E' : Env}
   | strLitDF h hs _ ih =>
       obtain ⟨ci, h1, h2⟩ := hs
       exact .strLitDF h ⟨ci, hlk h1, h2⟩ ih
-  | projDF hext hl hlc hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
-      hrTys hstepLvls hstepDoms hstepBodies hr0 _ hrnext _ _ _ hallowed
-      ihsort ihs ihsteps ihdep ihfinal ihfield =>
-      exact .projDF hext (hlk hl) (hlk hlc) hi hparams hindices hls1 hls2 hlsScope
-        hctorScope ihsort ihs hrTys hstepLvls hstepDoms hstepBodies hr0 ihsteps
-        hrnext ihdep ihfinal ihfield hallowed
-  | projBeta hext hl hlc hi hargs hval _ _ ih1 ih2 =>
-      exact .projBeta hext (hlk hl) (hlk hlc) hi hargs hval ih1 ih2
-  | structEta hext hl hlc hparams _ _ ihe ihs =>
-      exact .structEta hext (hlk hl) (hlk hlc) hparams ihe ihs
+  | projDF hext hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
+      hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
+      ihsort ihs ihdep ihfield =>
+      exact .projDF hext (hlk hl) (hlk hlc) hΓT hΔC hi hparams hindices hls1 hls2 hlsScope
+        hctorScope ihsort ihs hrTys hstepDoms hstepBodies hr0 hsteps
+        hrnext ihdep hfinal ihfield hallowed
+  | projBeta hext hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+      _ _ _ ihargs ih1 ih2 =>
+      exact .projBeta hext (hlk hl) (hlk hlc) hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0
+        hasteps hanext ihargs ih1 ih2
+  | structEta hext hl hlc hΓT hΔC hls hparams _ _ ihe ihs =>
+      exact .structEta hext (hlk hl) (hlk hlc) hΓT hΔC hls hparams ihe ihs
 
 /-- Monotonicity along `Env.LE`. -/
 theorem TypedDefEq.mono {ext : Bool} {pg : ProjGuardPolicy} {E E' : Env}
@@ -189,14 +191,18 @@ theorem lookupVal_noProj {Γ : List LocalDecl} {i : Nat} {v A : Expr}
       rw [Expr.noProj_liftN, Expr.noProj_liftN]; exact ih hΓ.2
 
 /-- No signature or unfolding of the environment mentions a projection, and no
-single-constructor inductive type of it can be projected from: its constructor has a different
-number of universe parameters. -/
+single-constructor inductive type of it can be projected from: where the declared types of the
+type former and of its constructor are literal telescopes of the records' lengths, the
+constructor has a different number of universe parameters. -/
 structure NoProjEnv (E : Env) : Prop where
   type : ∀ {c ci}, E.lookup c = some ci → ci.type.noProj = true
   value : ∀ {c ci v}, E.lookup c = some ci → ci.deltaValue? = some v → v.noProj = true
-  noStruct : ∀ {tn indU indTy nP nI nN allNms ctorNm isRec isRefl uInd ctorU ctorTy nF uCtor},
-    E.lookup tn = some (.inductInfo tn indU indTy nP nI nN allNms [ctorNm] isRec isRefl uInd) →
-    E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor) →
+  noStruct : ∀ {tn indU nP nI nN allNms ctorNm isRec isRefl uInd ctorU nF uCtor}
+      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr},
+    E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
+      [ctorNm] isRec isRefl uInd) →
+    E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
+    ΓT.length = nP + nI → ΔC.length = nP + nF →
     indU ≠ ctorU
 
 /-- **The projection invariant.** Without equations, if no single-constructor inductive type can
@@ -267,13 +273,13 @@ theorem noProj_of_typedDefEq {E : Env} {safety : DefinitionSafety} (hE : NoProjE
         Expr.noProj_inst hv _ 0 hB⟩
   | @natLitDF _ n _ _ _ _ => intro _; exact ⟨rfl, noProj_natLitToConstructor n, rfl⟩
   | @strLitDF _ s _ _ _ _ => intro _; exact ⟨rfl, noProj_strLitToConstructor s, rfl⟩
-  | projDF _ hl hlc _ _ _ hls1 hls2 =>
-      exact (hE.noStruct hl hlc (hls1.symm.trans hls2)).elim
-  | projBeta _ _ _ _ _ _ _ _ ih1 _ =>
+  | projDF _ hl hlc hΓT hΔC _ _ _ hls1 hls2 =>
+      exact (hE.noStruct hl hlc hΓT hΔC (hls1.symm.trans hls2)).elim
+  | projBeta _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ih1 _ =>
       intro hΓ
       have := (ih1 hΓ).1
       simp [Expr.noProj] at this
-  | structEta _ _ _ _ _ _ ihe ihs =>
+  | structEta _ _ _ _ _ _ _ _ _ ihe ihs =>
       intro hΓ
       exact ⟨(ihe hΓ).1, (ihs hΓ).1, (ihe hΓ).2.2⟩
 
@@ -456,12 +462,13 @@ theorem termConsts_of_typedDefEq {P : Name → Prop} {E : Env} {eqs : Equation �
       exact ⟨⟨hv, hb⟩, Expr.TermConsts.inst hv _ 0 hb⟩
   | natLitDF _ _ _ ih => intro hΓ; exact ⟨trivial, (ih hΓ).1⟩
   | strLitDF _ _ _ ih => intro hΓ; exact ⟨trivial, (ih hΓ).1⟩
-  | projDF _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ihsort ihs _ _ _ _ =>
+  | projDF _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ihsort ihs _ _ =>
       intro hΓ
       have hn := (Expr.termConsts_appN.1 (ihsort hΓ).1).1
       exact ⟨⟨hn, (ihs hΓ).1⟩, ⟨hn, (ihs hΓ).2⟩⟩
-  | projBeta _ _ _ _ _ _ _ _ ih1 ih2 => intro hΓ; exact ⟨(ih1 hΓ).1, (ih2 hΓ).1⟩
-  | structEta _ _ _ _ _ _ ihe ihs => intro hΓ; exact ⟨(ihe hΓ).1, (ihs hΓ).1⟩
+  | projBeta _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ih1 ih2 =>
+      intro hΓ; exact ⟨(ih1 hΓ).1, (ih2 hΓ).1⟩
+  | structEta _ _ _ _ _ _ _ _ _ ihe ihs => intro hΓ; exact ⟨(ihe hΓ).1, (ihs hΓ).1⟩
 
 /-- `bad` occurs at no term position of the term, decided. -/
 def Expr.typePosOnly (bad : Name) : Expr → Bool
@@ -581,48 +588,46 @@ of the constant `U`, and nothing else. -/
 theorem typed_unsafe (pg : ProjGuardPolicy) :
     TypedHasType true pg env (fun _ => False) 0 .unsafe [.cdecl (.const kU [])]
       (.proj kU 0 (.bvar 0)) (.sort .zero) :=
-  TypedDefEq.projDF (ls := []) (params := []) (indices := []) (structLvl := .succ .zero)
+  TypedDefEq.projDF (ls := []) (params := []) (indices := [])
+    (ΓT := []) (lT := .succ .zero) (ΔC := [.sort .zero]) (BC := .const kU [])
     (fieldLvl := .succ .zero) (rTys := [mkTy]) (stepDoms := []) (stepBodies := [])
-    (stepLvls := []) (finalLvl := .imax (.succ .zero) (.succ .zero)) (finalBody := .const kU [])
-    rfl env_U env_Umk (by decide) rfl rfl rfl rfl (fun _ h => by cases h) (by decide)
-    (typeU_unsafe pg _) (.bvar .zeroC) rfl rfl rfl rfl rfl (fun k => k.elim0) (fun k => k.elim0)
-    (fun k => k.elim0) (.forallEDF (.sortDF trivial trivial rfl) (typeU_unsafe pg _))
-    (.sortDF trivial trivial rfl) (Or.inl (succ_zero_allowed pg))
+    (finalBody := .const kU [])
+    rfl env_U env_Umk rfl rfl (by decide) rfl rfl rfl rfl (fun _ h => by cases h) (by decide)
+    (typeU_unsafe pg _) (.bvar .zeroC) rfl rfl rfl rfl (fun k => k.elim0) (fun k => k.elim0)
+    (fun k => k.elim0) rfl (.sortDF trivial trivial rfl) (Or.inl (succ_zero_allowed pg))
 
 end SafetyControl
 
 /-! ### Control: safety is not re-checked at projections nor in unfoldings
 
-`U : Type` is an unsafe structure whose unsafe constructor has the type `D2 := Prop → U`, and
-`D1 := U` is a safe definition. In a safe declaration with `s : D1`, `U : Type` is derived by
-unfolding `D1`, and `projDF` types `s.1 : Prop` without re-checking the safety of `U`, as Lean's
-kernel does (its projection inference reads the structure without a safety check). Such an
-environment is not well formed: the safe definition `D1 := U` is refused at admission, since its
-value is typed only by `constDF`, which asks `U` to be allowed (`SafetyControl`). -/
+`U : Type` is an unsafe structure with the unsafe constructor `U.mk : Prop → U`, and `D1 := U`
+is a safe definition. In a safe declaration with `s : D1`, `U : Type` is derived by unfolding
+`D1`, and `projDF` types `s.1 : Prop` without re-checking the safety of `U`, as Lean's kernel does
+(its projection inference reads the structure without a safety check). Such an environment is not
+well formed: the safe definition `D1 := U` is refused at admission, since its value is typed only
+by `constDF`, which asks `U` to be allowed (`SafetyControl`). The structure's records are literal
+telescopes, as `projDF` asks: a constructor whose declared type only unfolds to one has no
+projection (`ProjectionControls`). -/
 
 namespace UnsafeViaDef
 
 def kU : Name := `U
 def kUmk : Name := `U.mk
 def kD1 : Name := `D1
-def kD2 : Name := `D2
 
 def uInfo : ConstInfo := .inductInfo kU 0 (.sort (.succ .zero)) 0 0 0 [kU] [kUmk] false false true
-def umkInfo : ConstInfo := .ctorInfo kUmk 0 (.const kD2 []) kU 0 0 1 true
+def mkTy : Expr := .forallE (.sort .zero) (.const kU [])
+def umkInfo : ConstInfo := .ctorInfo kUmk 0 mkTy kU 0 0 1 true
 def d1Info : ConstInfo := .defnInfo kD1 0 (.sort (.succ .zero)) (.const kU []) .safe
-def d2Val : Expr := .forallE (.sort .zero) (.const kU [])
-def d2Info : ConstInfo := .defnInfo kD2 0 (.sort (.succ .zero)) d2Val .safe
 
-def env : Env := (((Env.empty.extend uInfo).extend umkInfo).extend d1Info).extend d2Info
+def env : Env := ((Env.empty.extend uInfo).extend umkInfo).extend d1Info
 
 theorem env_U : env.lookup kU = some uInfo := by
-  simp [env, Env.extend, uInfo, umkInfo, d1Info, d2Info, ConstInfo.name, kU, kUmk, kD1, kD2]
+  simp [env, Env.extend, uInfo, umkInfo, d1Info, ConstInfo.name, kU, kUmk, kD1]
 theorem env_Umk : env.lookup kUmk = some umkInfo := by
-  simp [env, Env.extend, uInfo, umkInfo, d1Info, d2Info, ConstInfo.name, kU, kUmk, kD1, kD2]
+  simp [env, Env.extend, uInfo, umkInfo, d1Info, ConstInfo.name, kU, kUmk, kD1]
 theorem env_D1 : env.lookup kD1 = some d1Info := by
-  simp [env, Env.extend, uInfo, umkInfo, d1Info, d2Info, ConstInfo.name, kU, kUmk, kD1, kD2]
-theorem env_D2 : env.lookup kD2 = some d2Info := by
-  simp [env, Env.extend, uInfo, umkInfo, d1Info, d2Info, ConstInfo.name, kU, kUmk, kD1, kD2]
+  simp [env, Env.extend, uInfo, umkInfo, d1Info, ConstInfo.name, kU, kUmk, kD1]
 
 /-- The context `s : D1`. -/
 def Γs : List LocalDecl := [.cdecl (.const kD1 [])]
@@ -637,21 +642,18 @@ theorem projected (pg : ProjGuardPolicy) :
       (.sort (.succ .zero)) :=
     TypedDefEq.delta (ls := []) env_D1 ⟨fun h => (by cases h), fun h => (by cases h)⟩ rfl
       (by decide) (by decide) (fun _ h => by cases h) rfl
-  have hD2 : TypedDefEq true pg env (fun _ => False) 0 .safe Γs (.const kD2 []) d2Val
-      (.sort (.succ .zero)) :=
-    TypedDefEq.delta (ls := []) env_D2 ⟨fun h => (by cases h), fun h => (by cases h)⟩ rfl
-      (by decide) (by decide) (fun _ h => by cases h) rfl
   have hs : TypedHasType true pg env (fun _ => False) 0 .safe Γs (.bvar 0) (.const kD1 []) :=
     .bvar .zeroC
   have hU : TypedHasType true pg env (fun _ => False) 0 .safe Γs (.const kU [])
       (.sort (.succ .zero)) := .trans (.symm hD1) hD1
   refine ⟨fun h => absurd (h.1 rfl) nofun, fun h => absurd (h.1 rfl) nofun, hU, ?_⟩
-  exact TypedDefEq.projDF (ls := []) (params := []) (indices := []) (structLvl := .succ .zero)
-    (fieldLvl := .succ .zero) (rTys := [.const kD2 []]) (stepDoms := []) (stepBodies := [])
-    (stepLvls := []) (finalLvl := .succ .zero) (finalBody := .const kU [])
-    rfl env_U env_Umk (by decide) rfl rfl rfl rfl (fun _ h => by cases h) (by decide) hU
-    (.defeqDF hD1 hs) rfl rfl rfl rfl rfl (fun k => k.elim0) (fun k => k.elim0)
-    (fun k => k.elim0) hD2 (.sortDF trivial trivial rfl)
+  exact TypedDefEq.projDF (ls := []) (params := []) (indices := [])
+    (ΓT := []) (lT := .succ .zero) (ΔC := [.sort .zero]) (BC := .const kU [])
+    (fieldLvl := .succ .zero) (rTys := [mkTy]) (stepDoms := []) (stepBodies := [])
+    (finalBody := .const kU [])
+    rfl env_U env_Umk rfl rfl (by decide) rfl rfl rfl rfl (fun _ h => by cases h) (by decide) hU
+    (.defeqDF hD1 hs) rfl rfl rfl rfl (fun k => k.elim0) (fun k => k.elim0)
+    (fun k => k.elim0) rfl (.sortDF trivial trivial rfl)
     (Or.inl (SafetyControl.succ_zero_allowed pg))
 
 end UnsafeViaDef
@@ -857,14 +859,14 @@ theorem zOk_of_typedDefEq {z : Name} {E : Env} (hE : ZOkEnv z E) {eqs : Equation
       exact ⟨by simp [Expr.zOk, hA, hv, hb], Expr.zOk_inst hv _ 0 hb, Expr.zOk_inst hv _ 0 hB⟩
   | @natLitDF _ n _ _ _ _ => intro _; exact ⟨rfl, (hE.natLit n).1, (hE.natLit n).2⟩
   | @strLitDF _ s _ _ _ _ => intro _; exact ⟨rfl, (hE.strLit s).1, (hE.strLit s).2⟩
-  | projDF _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ihs _ _ _ ihfield =>
+  | projDF _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ihs _ ihfield =>
       intro hΓ
       exact ⟨by simpa [Expr.zOk] using (ihs hΓ).1, by simpa [Expr.zOk] using (ihs hΓ).2.1,
         (ihfield hΓ).1⟩
-  | projBeta _ _ _ _ _ _ _ _ ih1 ih2 =>
+  | projBeta _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ih1 ih2 =>
       intro hΓ
       exact ⟨(ih1 hΓ).1, (ih2 hΓ).1, (ih2 hΓ).2.2⟩
-  | structEta _ _ _ _ _ _ ihe ihs =>
+  | structEta _ _ _ _ _ _ _ _ _ ihe ihs =>
       intro hΓ
       exact ⟨(ihe hΓ).1, (ihs hΓ).1, (ihe hΓ).2.2⟩
 
@@ -975,18 +977,21 @@ theorem env_R : env.lookup kR = some rInfo := by
       kR]
 
 /-- **The record premise of `structEta`**: an inductive record with one constructor, no index
-and the recursive flag off. It holds for `P2` and fails for `B` (two constructors), `Ix` (an
-index) and `R` (recursive). -/
+and the recursive flag off, whose type former and constructor have literal telescopes as their
+declared types. It holds for `P2` (`∀ [], Sort 1` and `∀ [Prop, Prop], P2`) and fails for `B`
+(two constructors), `Ix` (an index) and `R` (recursive). -/
 theorem structEta_records :
-    env.lookup kP = some (.inductInfo kP 0 (.sort (.succ .zero)) 0 0 0 [kP] [kPmk] false false
-      false) ∧
+    (env.lookup kP = some (.inductInfo kP 0 (Expr.forallTel [] (.sort (.succ .zero))) 0 0 0 [kP]
+      [kPmk] false false false) ∧
+      env.lookup kPmk = some (.ctorInfo kPmk 0 (Expr.forallTel [.sort .zero, .sort .zero]
+        (.const kP [])) kP 0 0 2 false)) ∧
     (∀ U ty nP nN alls c isRefl u,
       env.lookup kB ≠ some (.inductInfo kB U ty nP 0 nN alls [c] false isRefl u)) ∧
     (∀ U ty nP nN alls c isRefl u,
       env.lookup kIx ≠ some (.inductInfo kIx U ty nP 0 nN alls [c] false isRefl u)) ∧
     (∀ U ty nP nN alls c isRefl u,
       env.lookup kR ≠ some (.inductInfo kR U ty nP 0 nN alls [c] false isRefl u)) := by
-  refine ⟨env_P, ?_, ?_, ?_⟩ <;> intro U ty nP nN alls c isRefl u h
+  refine ⟨⟨env_P, env_Pmk⟩, ?_, ?_, ?_⟩ <;> intro U ty nP nN alls c isRefl u h
   · rw [env_B] at h; simp [bInfo] at h
   · rw [env_Ix] at h; simp [ixInfo] at h
   · rw [env_R] at h; simp [rInfo] at h
@@ -1015,41 +1020,42 @@ theorem prop_allowed (pg : ProjGuardPolicy) : projStructNeverProp pg (.succ .zer
 /-- `x.1 : Prop`. -/
 theorem proj0 (pg : ProjGuardPolicy) :
     TypedHasType true pg env (fun _ => False) 0 .safe Γx (.proj kP 0 (.bvar 0)) (.sort .zero) :=
-  TypedDefEq.projDF (ls := []) (params := []) (indices := []) (structLvl := .succ .zero)
+  TypedDefEq.projDF (ls := []) (params := []) (indices := [])
+    (ΓT := []) (lT := .succ .zero) (ΔC := [.sort .zero, .sort .zero]) (BC := .const kP [])
     (fieldLvl := .succ .zero) (rTys := [pmkTy]) (stepDoms := []) (stepBodies := [])
-    (stepLvls := []) (finalLvl := .imax (.succ .zero) (.imax (.succ .zero) (.succ .zero)))
     (finalBody := .forallE (.sort .zero) (.const kP []))
-    rfl env_P env_Pmk (by decide) rfl rfl rfl rfl (fun _ h => by cases h) (by decide)
-    (typeP pg _) (.bvar .zeroC) rfl rfl rfl rfl rfl (fun k => k.elim0) (fun k => k.elim0)
-    (fun k => k.elim0) (typePmkTy pg) (.sortDF trivial trivial rfl) (Or.inl (prop_allowed pg))
+    rfl env_P env_Pmk rfl rfl (by decide) rfl rfl rfl rfl (fun _ h => by cases h) (by decide)
+    (typeP pg _) (.bvar .zeroC) rfl rfl rfl rfl (fun k => k.elim0) (fun k => k.elim0)
+    (fun k => k.elim0) rfl (.sortDF trivial trivial rfl) (Or.inl (prop_allowed pg))
 
 /-- `x.2 : Prop`, past the first field. -/
 theorem proj1 (pg : ProjGuardPolicy) :
     TypedHasType true pg env (fun _ => False) 0 .safe Γx (.proj kP 1 (.bvar 0)) (.sort .zero) := by
-  refine TypedDefEq.projDF (ls := []) (params := []) (indices := []) (structLvl := .succ .zero)
+  refine TypedDefEq.projDF (ls := []) (params := []) (indices := [])
+    (ΓT := []) (lT := .succ .zero) (ΔC := [.sort .zero, .sort .zero]) (BC := .const kP [])
     (fieldLvl := .succ .zero) (rTys := [pmkTy, .forallE (.sort .zero) (.const kP [])])
     (stepDoms := [.sort .zero]) (stepBodies := [.forallE (.sort .zero) (.const kP [])])
-    (stepLvls := [.imax (.succ .zero) (.imax (.succ .zero) (.succ .zero))])
-    (finalLvl := .imax (.succ .zero) (.succ .zero)) (finalBody := .const kP [])
-    rfl env_P env_Pmk (by decide) rfl rfl rfl rfl (fun _ h => by cases h) (by decide)
-    (typeP pg _) (.bvar .zeroC) rfl rfl rfl rfl rfl ?_ ?_ ?_ ?_ (.sortDF trivial trivial rfl)
+    (finalBody := .const kP [])
+    rfl env_P env_Pmk rfl rfl (by decide) rfl rfl rfl rfl (fun _ h => by cases h) (by decide)
+    (typeP pg _) (.bvar .zeroC) rfl rfl rfl rfl ?_ ?_ ?_ rfl (.sortDF trivial trivial rfl)
     (Or.inl (prop_allowed pg))
   · intro ⟨k, hk⟩
     match k, hk with
-    | 0, _ => exact typePmkTy pg
+    | 0, _ => rfl
   · intro ⟨k, hk⟩
     match k, hk with
     | 0, _ => rfl
   · intro _ _ hnp _
     exact absurd (prop_allowed pg) hnp
-  · exact .forallEDF (.sortDF trivial trivial rfl) (typeP pg _)
 
 /-- **Positive control: a pair is its constructor applied to its projections**,
 `x ≡ P2.mk x.1 x.2 : P2` in the context `x : P2`, by `structEta`. -/
 theorem eta_pair (pg : ProjGuardPolicy) :
     TypedDefEq true pg env (fun _ => False) 0 .safe Γx (.bvar 0)
       (.app (.app (.const kPmk []) (.proj kP 0 (.bvar 0))) (.proj kP 1 (.bvar 0))) (.const kP []) :=
-  TypedDefEq.structEta (params := []) (nF := 2) (ls := []) rfl env_P env_Pmk rfl (.bvar .zeroC)
+  TypedDefEq.structEta (params := []) (nF := 2) (ls := []) (ΓT := []) (lT := .succ .zero)
+    (ΔC := [.sort .zero, .sort .zero]) (BC := .const kP []) rfl env_P env_Pmk rfl rfl rfl rfl
+    (.bvar .zeroC)
     (.appDF (A := .sort .zero) (B := .const kP [])
       (.appDF (A := .sort .zero) (B := .forallE (.sort .zero) (.const kP [])) (typePmk pg _)
         (proj0 pg))
@@ -1071,14 +1077,31 @@ theorem pair_typed (pg : ProjGuardPolicy) :
 theorem projBeta_pair (pg : ProjGuardPolicy) :
     TypedDefEq true pg env (fun _ => False) 0 .safe Γpq
       (.proj kP 0 (.app (.app (.const kPmk []) (.bvar 1)) (.bvar 0))) (.bvar 1) (.sort .zero) :=
-  TypedDefEq.projBeta (args := [.bvar 1, .bvar 0]) (ls := []) rfl env_P env_Pmk (by decide) rfl rfl
-    (TypedDefEq.projDF (ls := []) (params := []) (indices := []) (structLvl := .succ .zero)
+  TypedDefEq.projBeta (args := [.bvar 1, .bvar 0]) (ls := []) (ΓT := []) (lT := .succ .zero)
+    (ΔC := [.sort .zero, .sort .zero]) (BC := .const kP [])
+    (aTys := [pmkTy, .forallE (.sort .zero) (.const kP []), .const kP []])
+    (aDoms := [.sort .zero, .sort .zero])
+    (aBodies := [.forallE (.sort .zero) (.const kP []), .const kP []])
+    rfl env_P env_Pmk rfl rfl rfl (by decide) rfl rfl rfl rfl rfl rfl
+    (fun ⟨k, hk⟩ => match k, hk with
+      | 0, _ => rfl
+      | 1, _ => rfl
+      | k + 2, hk => absurd hk (by omega))
+    (fun ⟨k, hk⟩ => match k, hk with
+      | 0, _ => rfl
+      | 1, _ => rfl
+      | k + 2, hk => absurd hk (by omega))
+    (fun ⟨k, hk⟩ => match k, hk with
+      | 0, _ => .bvar (.succ .zeroC)
+      | 1, _ => .bvar .zeroC
+      | k + 2, hk => absurd hk (by omega))
+    (TypedDefEq.projDF (ls := []) (params := []) (indices := [])
+      (ΓT := []) (lT := .succ .zero) (ΔC := [.sort .zero, .sort .zero]) (BC := .const kP [])
       (fieldLvl := .succ .zero) (rTys := [pmkTy]) (stepDoms := []) (stepBodies := [])
-      (stepLvls := []) (finalLvl := .imax (.succ .zero) (.imax (.succ .zero) (.succ .zero)))
       (finalBody := .forallE (.sort .zero) (.const kP []))
-      rfl env_P env_Pmk (by decide) rfl rfl rfl rfl (fun _ h => by cases h) (by decide)
-      (typeP pg _) (pair_typed pg) rfl rfl rfl rfl rfl (fun k => k.elim0) (fun k => k.elim0)
-      (fun k => k.elim0) (typePmkTy pg) (.sortDF trivial trivial rfl) (Or.inl (prop_allowed pg)))
+      rfl env_P env_Pmk rfl rfl (by decide) rfl rfl rfl rfl (fun _ h => by cases h) (by decide)
+      (typeP pg _) (pair_typed pg) rfl rfl rfl rfl (fun k => k.elim0) (fun k => k.elim0)
+      (fun k => k.elim0) rfl (.sortDF trivial trivial rfl) (Or.inl (prop_allowed pg)))
     (.bvar (.succ .zeroC))
 
 end EtaControl

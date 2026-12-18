@@ -60,7 +60,7 @@ theorem preserves {p s arms m} (q : Qualified p s arms m) {x y : State}
     cases h : s.guardReply t with
     | none =>
       obtain ⟨u,move,rfl⟩ := (by simpa [h] using go : ∃ u, Step s.env s.language t u ∧ y = .guard_ i w u)
-      exact ⟨lt,ground,RecursiveGuestLowering.Isolation.preserves q.guest _ operand move⟩
+      exact ⟨lt,ground,RecursiveGuestLowering.Isolation.preserves q.guest _ operand ((guest_step q operand).mpr move)⟩
     | some verdict =>
       obtain rfl : y = guardReturn s i arm w verdict := by simpa [h] using go
       cases verdict with
@@ -76,7 +76,7 @@ theorem preserves {p s arms m} (q : Qualified p s arms m) {x y : State}
     cases h : s.trialReply t with
     | none =>
       obtain ⟨u,move,rfl⟩ := (by simpa [h] using go : ∃ u, Step s.env s.language t u ∧ y = .trial i w u)
-      exact ⟨lt,ground,RecursiveGuestLowering.Isolation.preserves q.guest _ operand move⟩
+      exact ⟨lt,ground,RecursiveGuestLowering.Isolation.preserves q.guest _ operand ((guest_step q operand).mpr move)⟩
     | some outcome =>
       obtain rfl := (read_trial s t outcome).mp h
       obtain rfl : y = trialReturn s i arm w outcome := by simpa [h] using go

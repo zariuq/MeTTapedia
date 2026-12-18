@@ -35,7 +35,7 @@ theorem liftStepWitness (includeRows : small.rewrites ⊆ large.rewrites) :
   | .forAll _, _, _, valid => by cases valid
 
 theorem liftPremiseWitness (includeRows : small.rewrites ⊆ large.rewrites) :
-    ∀ (witness : Witness) {sites : Pattern} {initial final : Bindings} {premise : Premise},
+    ∀ (witness : Witness) {sites : Frame} {initial final : Bindings} {premise : Premise},
       PremiseValid env small sites initial premise witness final →
         ∃ w, PremiseValid env large sites initial premise w final
   | .base _, _, _, _, premise, valid => by
@@ -57,7 +57,7 @@ theorem liftPremiseWitness (includeRows : small.rewrites ⊆ large.rewrites) :
   | .rule .., _, _, _, _, valid => by cases valid
 
 theorem liftPremiseList (includeRows : small.rewrites ⊆ large.rewrites) :
-    ∀ (witnesses : List Witness) {sites : Pattern} {initial final : Bindings} {premises : List Premise},
+    ∀ (witnesses : List Witness) {sites : Frame} {initial final : Bindings} {premises : List Premise},
       PremisesValid env small sites initial premises witnesses final →
         ∃ ws, PremisesValid env large sites initial premises ws final
   | [], _, _, _, _, valid => by cases valid; exact ⟨[], .nil _⟩
@@ -69,7 +69,7 @@ theorem liftPremiseList (includeRows : small.rewrites ⊆ large.rewrites) :
       exact ⟨_, .cons h t⟩
 
 theorem liftQuantifiedList (includeRows : small.rewrites ⊆ large.rewrites) :
-    ∀ (witnesses : List Witness) {sites : Pattern} {bindings : Bindings} {param : String}
+    ∀ (witnesses : List Witness) {sites : Frame} {bindings : Bindings} {param : String}
       {body : Premise} {elements : List Pattern},
       ForAllValid env small sites bindings param body elements witnesses →
         ∃ ws, ForAllValid env large sites bindings param body elements ws

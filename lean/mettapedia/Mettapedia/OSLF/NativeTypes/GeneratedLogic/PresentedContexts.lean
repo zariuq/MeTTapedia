@@ -15,7 +15,7 @@ that the term placed in it steps. The front door's context labels place a term i
 - **In an equation-free language a presented step is a step of the least contextual relation**
   (`Contexts.termStep_iff_step`).
 - **Placing a closed term at a fresh metavariable is filling the hole** (`plug_fill`, in `ContextLabels`).
-- **So, in an equation-free language whose rules are aligned with the reference relation, a presented transition
+- **So, in an equation-free language whose rules and calls agree with the reference judgments, a presented transition
   between states is the front door's context step** (`transition_iff`): the label's one-hole shape, with its hole
   written as a metavariable, is the context label. Between closed interfaces every term is a state
   (`isState_of_closed`), so there the two are the same transitions (`transition_iff_closed`).
@@ -38,7 +38,7 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile contextualStep_iff_step)
 open Mettapedia.GSLT.LanguageDef (ValidatedLanguageDef)
 open Mettapedia.GSLT.LanguageDef.Contexts (contextTheory TermStep Interface Term termStep_iff_step)
-open Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalReading (reference_step_any_iff)
+open Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalReading (reference_step_any_iff AlignedCalls)
 
 variable {relEnv : RelationEnv} {presentation : ValidatedLanguageDef}
 
@@ -52,10 +52,11 @@ theorem isState_of_closed {interface : Interface} (closed : interface.stage = []
   rwa [length] at this
 
 /-- **A presented transition between states is the front door's context step**, in an equation-free language whose
-rules are aligned with the reference relation: the label's one-hole shape, with its hole written as a fresh
+rules and requests agree with the reference judgments, so the label's one-hole shape, with its hole written as a fresh
 metavariable, is the context label. -/
 theorem transition_iff (free : presentation.language.isEquationFree = true)
-    (profile : ReferenceProfile presentation.language) {source target : Interface}
+    (profile : ReferenceProfile presentation.language) (calls : AlignedCalls relEnv presentation.language)
+    {source target : Interface}
     (label : (contextTheory (engineBasePremises relEnv) presentation).Label source target)
     {hole : String} {context : OneHoleContext} (avoids : contextAvoidsHole hole context = true)
     (shape : ∀ term, ((contextTheory (engineBasePremises relEnv) presentation).apply label term).1 =
@@ -72,12 +73,18 @@ theorem transition_iff (free : presentation.language.isEquationFree = true)
     ((contextTheory (engineBasePremises relEnv) presentation).apply label term) next).trans ?_
   have filled : ((contextTheory (engineBasePremises relEnv) presentation).apply label term).1 = context.fill term.1 :=
     shape term
-  rw [filled, contextualStep_iff_step relEnv presentation.language profile]
+  have natural := calls _ (((contextTheory (engineBasePremises relEnv) presentation).apply label term).2.2.1)
+  rw [filled] at natural
+  have same : MeTTaIL.ReferenceStep.Fixed.Step relEnv presentation.language (context.fill term.1) next.1 ↔
+      MeTTaIL.ReferenceStep.Step relEnv presentation.language (context.fill term.1) next.1 :=
+    exists_congr fun _ => natural.iff
+  rw [filled, contextualStep_iff_step relEnv presentation.language profile,same]
   exact ⟨fun step => ⟨placedState, nextState, step⟩, fun ⟨_, _, step⟩ => step⟩
 
 /-- **Between closed interfaces a presented transition is the front door's context step.** -/
 theorem transition_iff_closed (free : presentation.language.isEquationFree = true)
-    (profile : ReferenceProfile presentation.language) {source target : Interface} (sourceClosed : source.stage = [])
+    (profile : ReferenceProfile presentation.language) (calls : AlignedCalls relEnv presentation.language)
+    {source target : Interface} (sourceClosed : source.stage = [])
     (targetClosed : target.stage = [])
     (label : (contextTheory (engineBasePremises relEnv) presentation).Label source target)
     {hole : String} {context : OneHoleContext} (avoids : contextAvoidsHole hole context = true)
@@ -87,7 +94,7 @@ theorem transition_iff_closed (free : presentation.language.isEquationFree = tru
     (contextTheory (engineBasePremises relEnv) presentation).Transition term label next ↔
       (referenceStructure relEnv presentation.language).step term.1
         (.context hole (context.fill (.fvar hole)) .any) next.1 :=
-  transition_iff free profile label avoids shape (isState_of_closed sourceClosed term)
+  transition_iff free profile calls label avoids shape (isState_of_closed sourceClosed term)
     (shape term ▸ isState_of_closed targetClosed ((contextTheory (engineBasePremises relEnv) presentation).apply label term))
     (isState_of_closed targetClosed next)
 

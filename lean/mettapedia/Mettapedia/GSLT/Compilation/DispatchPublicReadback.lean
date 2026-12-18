@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchPublicStages.Prepared
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open LanguageDef.ModuleSource (ApplicationPolicy Module)
 open LanguageDef.WellSorted (checkOpenPatternWellSorted_sound)
 open EvaluationMachineLowering (load)

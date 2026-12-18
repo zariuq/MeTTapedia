@@ -1,0 +1,29 @@
+-- Local notation for typed equality. The fresh variable is in scope
+-- both in the assumption and in the judgment proved under it.
+-- Signs abbreviate the declared calls in this block only. A quoted
+-- operator, as in eq ::= _ "agrees with" _ : _; works the same way.
+Module BinderNotation {
+  Theory Typed() {
+    Types { Expr; }
+    Terms {
+      Lam . A:Expr, ^x.b:[Expr -> Expr] |- "lam" A b : Expr;
+      App . f:Expr, a:Expr |- "app" f a : Expr;
+      Pi . A:Expr, ^x.B:[Expr -> Expr] |- "pi" A B : Expr;
+    }
+    Judgments {
+      eq(Expr, Expr, Expr);
+      lookup(Expr, Expr);
+    }
+    Inferences {
+      eq ::= _ ≡ _ : _;
+      lookup ::= _ ∈ _;
+      Var . x:Expr, A:Expr | x ∈ A |- x ≡ x : A;
+      Symm . x:Expr, y:Expr, A:Expr | x ≡ y : A |- y ≡ x : A;
+      Beta . A:Expr, e:Expr -> Expr, B:Expr -> Expr, a:Expr |
+        fresh x:Expr with x ∈ A in { ?e[x] ≡ ?e[x] : ?B[x] },
+        a ≡ a : A
+        |- (App (Lam A ^x.?e[x]) a) ≡ ?e[a] : ?B[a];
+    }
+  }
+  theory Typed()
+}

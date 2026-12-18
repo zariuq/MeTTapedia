@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.OSLF.MeTTaIL.RigidSorts
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
 public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousSteps
 public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
@@ -135,10 +136,21 @@ theorem equationEquiv_of_objectEquivalent {relEnv : RelationEnv} {anyReading : L
 
 theorem profile : ReferenceProfile piSyncCalc := profile_of_aligned (by decide)
 
-/-- The reference steps of `piSyncCalc` are the steps of its occurrence specification. -/
-theorem step_iff_raw {source target : Pattern} :
-    (∃ witness, StepValid RelationEnv.empty piSyncCalc source witness target) ↔ PiSyncRawStep source target :=
+private theorem rigidChannels : RigidArguments.supported piSyncCalc ["Name"] := by decide
+
+private theorem fixed_iff_raw {source target : Pattern} :
+    Fixed.Step RelationEnv.empty piSyncCalc source target ↔ PiSyncRawStep source target :=
   (contextualStep_iff_step RelationEnv.empty piSyncCalc profile).symm.trans (piSync_step_iff_raw source target)
+
+theorem of_raw {source target : Pattern} (step : PiSyncRawStep source target) :
+    (∃ witness, StepValid RelationEnv.empty piSyncCalc source witness target) :=
+  RigidArguments.includedStep profile rigidChannels (fixed_iff_raw.mpr step)
+
+/-- On object processes, the reference steps of `piSyncCalc` are the steps of its occurrence specification. -/
+theorem step_iff_raw {source target : Pattern} (admitted : domain source = true) :
+    (∃ witness, StepValid RelationEnv.empty piSyncCalc source witness target) ↔ PiSyncRawStep source target :=
+  (RigidArguments.step_iff RelationEnv.empty profile rigidChannels
+    (typed_of_domain admitted).1 (typed_of_domain admitted).2).symm.trans fixed_iff_raw
 
 theorem admissible_of_typed {term : Pattern} (typed : HasType piSyncCalc names [] term (.base "Proc"))
     (canonical : term.hasCanonicalBinderMetadata = true) (object : isObjectPattern term = true) :
@@ -158,7 +170,7 @@ theorem canonical : Canonical RelationEnv.empty piSyncCalc canon domain reading 
   invariant admitted equivalent := (domain_iff_of_equivalent equivalent).mp admitted
   stepsAdmitted {redex witness contractum} admitted _ valid _ := by
     obtain ⟨typed, object⟩ := typed_of_domain admitted
-    have raw := (step_iff_raw (source := redex) (target := contractum)).mp ⟨witness, valid⟩
+    have raw := (step_iff_raw (target := contractum) admitted).mp ⟨witness, valid⟩
     obtain ⟨steppedTyped, steppedObject⟩ := typed_of_raw raw typed object
     exact domain_of_typed steppedTyped steppedObject
   equivalent {term} admitted := by
@@ -208,10 +220,10 @@ theorem coherentPlain (fuel : ℕ) :
     CoherentPlain RelationEnv.empty piSyncCalc fuel canon domain presentations reading :=
   coherentPlain_of_presented_simulation canonical fun {redex witness contractum} _ admitted valid => by
     obtain ⟨typed, object⟩ := typed_of_domain admitted
-    have raw := step_iff_raw.mp ⟨witness, valid⟩
+    have raw := (step_iff_raw admitted).mp ⟨witness, valid⟩
     obtain ⟨shown, presented, contractum', raw', equivalent⟩ :=
       Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousSteps.presented names_context raw typed object
-    obtain ⟨witness', valid'⟩ := step_iff_raw.mpr raw'
+    obtain ⟨witness', valid'⟩ := of_raw raw'
     obtain ⟨shownTyped, shownObject, -⟩ :=
       replicationPresentations_admitted (block := piRepBlock) names_context
         (canonR_sound (block := piRepBlock) names_context typed).1 (isObject_canonR (block := piRepBlock) object) 2 shown

@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Control.PairedComparison
 public import Mettapedia.GSLT.Compilation.EvaluationLocalWords
+public import Mettapedia.OSLF.MeTTaIL.FixedInputAgreement
 
 /-!
 # The comparison an authored theory derives
@@ -18,7 +19,7 @@ from them a language to compare two terms in (`Control.Comparison.Language`):
 Fields of a sort that no rewrite or equation reaches cannot compute. They belong to their constructor and are compared as
 they stand.
 
-**What the comparison accepts is a conversion of the authored theory** (`Theory.accepted`), for every theory, strategy
+**What the fixed-input comparison accepts is a conversion in that reading** (`Theory.accepted`), for every theory, strategy
 and table. `Theory.Within n` is the congruence of the reference steps of the rewrites, the instances of the equations and
 the rewrites by their tables, with at most `n` of them used. A comparison that answers yes after `n` questions is such a
 derivation, with at most `2 * n` of them.
@@ -239,7 +240,8 @@ namespace Theory
 variable (S : Theory)
 
 /-- **Convertible in an authored theory, with at most `n` rule instances**: the congruence of the reference steps of the
-theory that computes, the instances of the equations, and the rewrites by their tables. -/
+theory that computes at supplied inputs, the instances of the equations, and the rewrites by their tables.
+`roots_scoped_iff` gives the domain where the root scanner implements schematic calls. -/
 inductive Within : ℕ → Pattern → Pattern → Prop
   /-- A term and itself. -/
   | refl (t : Pattern) : Within 0 t t
@@ -250,7 +252,7 @@ inductive Within : ℕ → Pattern → Pattern → Prop
   /-- More may be allowed. -/
   | more {m n : ℕ} {t u : Pattern} : m ≤ n → Within m t u → Within n t u
   /-- A rewrite fires. -/
-  | rewrite {t u : Pattern} {w : Witness} : StepValid Engine.RelationEnv.empty S.program.presentation t w u →
+  | rewrite {t u : Pattern} {w : Witness} : Fixed.StepValid Engine.RelationEnv.empty S.program.presentation t w u →
       Within 1 t u
   /-- An equation. -/
   | equation {e : Equation} (b : Bindings) : e ∈ S.extension.equations → independent e = true →
@@ -438,6 +440,14 @@ theorem fill_focus {t u : Pattern} {f : String} {rest : Word} {frame : Frame Pat
       obtain ⟨inside, rfl⟩ := List.getElem?_eq_some_iff.mp at_
       simp only [fill, Key.form, List.insertIdx_eraseIdx_getElem, join_split]
   | _ => cases found
+
+/-- A root observation in the comparison scanner agrees with the public
+judgment when requests are supplied and all returned occurrences can stay
+at their sites. The conditions concern this witness, including nested calls. -/
+theorem roots_scoped_iff (t u : Pattern) (w : Witness)
+    (aligned : Fixed.Aligned S.program.presentation w) (clean : t.hasCanonicalBinderMetadata) :
+    (w, u) ∈ S.program.interface.roots t ↔ StepValid Engine.RelationEnv.empty S.program.presentation t w u :=
+  (EvaluationLocalWords.root_occurrences S.program .empty t u w).trans (Fixed.valid_iff .empty aligned clean)
 
 theorem roots_sound {t : Pattern} {found : Witness × Pattern} (fires : found ∈ S.program.interface.roots t) :
     S.Within 1 t found.2 :=
@@ -633,7 +643,7 @@ theorem accepted_within {n : ℕ} {a b : Pattern} (yes : S.language.comparison.G
     S.Within (2 * n) a b :=
   respected.accepts (q := .terms a b) ⟨trivial, trivial⟩ yes
 
-/-- **What the derived comparison accepts is a conversion of the authored theory.** -/
+/-- **Every acceptance yields a conversion in the supplied-input reading.** -/
 theorem accepted {a b : Pattern} (yes : S.language.Decides a b true) : S.Conv a b := by
   obtain ⟨_, gives⟩ := yes
   exact ⟨_, accepted_within gives⟩

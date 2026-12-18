@@ -53,20 +53,6 @@ open Mettapedia.Languages.Lean.Spec.Block
 
 variable {ext : Bool} {pg : ProjGuardPolicy} {fr : Frame}
 
-/-- The owner admits a declaration at a state: its checks hold and its claims are accepted. -/
-def Admits (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) (fr : Frame) (d : LeanDecl)
-    (st : Spec.Env × (Equation → Prop)) : Prop :=
-  d.Checks policy st.1 st.2 ∧ (∀ c ∈ d.claims, Accepted ext pg st.1 st.2 fr c) ∧
-    ∀ c ∈ d.typeClaims, Accepted ext pg (d.typesEnv st.1) st.2 fr c
-
-theorem ownerStep_iff_admits {policy : AxiomPolicy} {st st' : Spec.Env × (Equation → Prop)} :
-    OwnerStep ext pg policy fr st st' ↔ ∃ d, Admits ext pg policy fr d st ∧ st' = d.install st.1 st.2 := by
-  constructor
-  · rintro ⟨d, checks, acc, accT⟩; exact ⟨d, ⟨checks, acc, accT⟩, rfl⟩
-  · rintro ⟨d, ⟨checks, acc, accT⟩, rfl⟩
-    obtain ⟨E, eqs⟩ := st
-    exact .admit d checks acc accT
-
 /-- A constant at no universe arguments, typed by its declared type. -/
 theorem constTyped {E : Spec.Env} {eqs : Equation → Prop} {c : Name} {ci : ConstInfo}
     (hl : E.lookup c = some ci) (hu : ci.uvars = 0) (hs : ci.isUnsafe = false)
@@ -268,14 +254,18 @@ open Classical in
 projection of its field, the projection's reduction and structure eta, read from its records. -/
 theorem pt_rules_in_table {U : ℕ} {s : DefinitionSafety} (g : Bool) :
     extTable true pg Spec.ptEnv Spec.ptEqs U s (.proj `Pt 0 g) =
-        some (projRule `Pt 0 0 0 (.forallE (.const `Bool []) (.const `Pt [])) 0 g) ∧
+        some (projRule `Pt 0 0 0 (.succ .zero) [.const `Bool []] (.const `Pt []) 0 g) ∧
       extTable true pg Spec.ptEnv Spec.ptEqs U s (.projBeta `Pt 0) =
-        some (projBetaRule `Pt `Pt.mk 0 1 0) ∧
+        some (projBetaRule `Pt `Pt.mk 0 0 1 [.const `Bool []] (.const `Pt []) 0) ∧
       extTable true pg Spec.ptEnv Spec.ptEqs U s (.structEta `Pt) =
-        some (structEtaRule `Pt `Pt.mk 0 1) := by
+        some (structEtaRule `Pt `Pt.mk 0 0 1) := by
+  have hr : Check.structRec? Spec.ptEnv `Pt =
+      some ⟨0, 0, 0, false, `Pt.mk, 0, 1, [], .succ .zero, [.const `Bool []], .const `Pt []⟩ :=
+    structRec?_eq (ΓT := []) (ΔC := [.const `Bool []]) Spec.ptEnv_lookup_Pt Spec.ptEnv_lookup_mk
+      rfl rfl
   refine ⟨?_, ?_, ?_⟩ <;>
-    simp [extTable, projRuleOf, projBetaRuleOf, structEtaRuleOf, Spec.ptEnv_lookup_Pt,
-      Spec.ptEnv_lookup_mk, Expr.LevelWF]
+    simp [extTable, projRuleOf, projBetaRuleOf, structEtaRuleOf, hr, Check.StructRec.ctorTy,
+      Expr.LevelWF, Expr.forallTel]
 
 open Classical in
 /-- **`Bool` has neither projections nor structure eta**: its record has two constructors. -/
@@ -284,7 +274,8 @@ theorem bool_no_struct_rules {U : ℕ} {s : DefinitionSafety} :
       (∀ i g, extTable true pg Spec.boolEnv Spec.boolEqs U s (.proj `Bool i g) = none) ∧
       ∀ i, extTable true pg Spec.boolEnv Spec.boolEqs U s (.projBeta `Bool i) = none := by
   refine ⟨?_, fun i g => ?_, fun i => ?_⟩ <;>
-    simp [extTable, projRuleOf, projBetaRuleOf, structEtaRuleOf, Spec.boolEnv_lookup_Bool]
+    simp [extTable, projRuleOf, projBetaRuleOf, structEtaRuleOf, Check.structRec?,
+      Spec.boolEnv_lookup_Bool]
 
 open Classical in
 /-- **The quotient's declaration, through the owner**: from the empty environment the owner admits

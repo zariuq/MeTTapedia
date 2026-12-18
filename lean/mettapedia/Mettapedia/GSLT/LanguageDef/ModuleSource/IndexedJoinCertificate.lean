@@ -28,10 +28,18 @@ def kindCode : Kind → Nat
   | .rewrite => 3
 
 def originKey (e : Item) := (e.origin.inst, kindCode e.origin.kind, e.origin.name)
-def labelKey (e : Item) := (kindCode e.label.1,e.label.2)
+/-- The secondary index for equations and rewrites includes their
+declaring instance. A sort or constructor has one global key. -/
+def labelIndex : Label → (Nat × String) × Nat
+  | (.sort, n) => ((kindCode .sort, n), 0)
+  | (.term, n) => ((kindCode .term, n), 0)
+  | (.equation i, n) => ((kindCode .equation, n), i)
+  | (.rewrite i, n) => ((kindCode .rewrite, n), i)
+
+def labelKey (e : Item) := labelIndex e.label
 
 abbrev Origins := TreeMap (Nat × Nat × String) Item
-abbrev Labels := TreeMap (Nat × String) Item
+abbrev Labels := TreeMap ((Nat × String) × Nat) Item
 
 private def Index {K : Type} [Ord K] (key : Item → K) (m : TreeMap K Item) (rows : List Item) : Prop :=
   ∀ k row, m[k]? = some row ↔ row ∈ rows ∧ key row = k

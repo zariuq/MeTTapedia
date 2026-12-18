@@ -1,5 +1,7 @@
 module
 
+public import Mettapedia.OSLF.MeTTaIL.LinearCongruence
+
 public import Mettapedia.GSLT.Compilation.EvaluationMetagraphScheduling
 
 /-! # Public evaluator queries against a root in a live metagraph
@@ -16,7 +18,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph (World)
 open LanguageDef.ModuleSource (Module ApplicationPolicy)
 open Control.AuthoredEvaluation (Machine SourceStep)
@@ -59,21 +61,44 @@ theorem BindingExecution.Prepared.metagraph_value (p : BindingExecution.Prepared
     (ok : p.accepts s v = true) : PublicValue p.machine p.out sort w o s v := by
   simpa only [PublicValue,published_iff p.machine RelationEnv.empty w o s v viewAt] using p.closed_value_iff s v ok
 
-theorem SortedExecution.Prepared.metagraph_must (p : SortedExecution.Prepared lib src text sort supply pol)
+/-- The generated query uses the fixed-input matcher. -/
+theorem SortedExecution.Prepared.metagraph_must_fixed (p : SortedExecution.Prepared lib src text sort supply pol)
     (env targetEnv : RelationEnv) (rows : p.guest.SortedRows env) (P : Pattern → Prop)
     (well : BindingExecution.Object p.machine.language sort s) :
     Inevitable (rootStep p.machine env o) (atRoot o (fun v => p.machine.spec.declaration.isValue v = true ∧ P v)) w ↔
-      Inevitable (Step targetEnv p.out.entry.language.eraseBinderMetadata) (fun u => ∃ v, u = value p.out.code.layout sort v ∧ P v)
+      Inevitable (Fixed.Step targetEnv p.out.entry.language.eraseBinderMetadata) (fun u => ∃ v, u = value p.out.code.layout sort v ∧ P v)
         (load p.out.code.layout sort s) :=
   (root_must p.machine env viewAt _).trans (p.must_value env targetEnv rows P s well)
 
-theorem BindingExecution.Prepared.metagraph_must (p : BindingExecution.Prepared lib src text sort supply pol)
+theorem BindingExecution.Prepared.metagraph_must_fixed (p : BindingExecution.Prepared lib src text sort supply pol)
     (env targetEnv : RelationEnv) (rows : p.guest.entry.SortedRows env) (P : Pattern → Prop)
     (well : BindingExecution.Object p.machine.language sort s) :
     Inevitable (rootStep p.machine env o) (atRoot o (fun v => p.machine.spec.declaration.isValue v = true ∧ P v)) w ↔
-      Inevitable (Step targetEnv p.out.entry.language.eraseBinderMetadata) (fun u => ∃ v, u = value p.out.code.layout sort v ∧ P v)
+      Inevitable (Fixed.Step targetEnv p.out.entry.language.eraseBinderMetadata) (fun u => ∃ v, u = value p.out.code.layout sort v ∧ P v)
         (load p.out.code.layout sort s) :=
   (root_must p.machine env viewAt _).trans (p.must_value env targetEnv rows P s well)
+
+/-- A declaration check transports the universal observation over
+the entire successor relation, including arbitrary named inputs. -/
+theorem SortedExecution.Prepared.metagraph_must (p : SortedExecution.Prepared lib src text sort supply pol)
+    (env targetEnv : RelationEnv) (rows : p.guest.SortedRows env) (P : Pattern → Prop)
+    (reading : LinearCongruence.enabled p.out.entry.language.eraseBinderMetadata)
+    (well : BindingExecution.Object p.machine.language sort s) :
+    Inevitable (rootStep p.machine env o) (atRoot o (fun v => p.machine.spec.declaration.isValue v = true ∧ P v)) w ↔
+      Inevitable (Step targetEnv p.out.entry.language.eraseBinderMetadata) (fun u => ∃ v, u = value p.out.code.layout sort v ∧ P v)
+        (load p.out.code.layout sort s) := by
+  rw [← LinearCongruence.steps_eq targetEnv reading]
+  exact p.metagraph_must_fixed w o s viewAt env targetEnv rows P well
+
+theorem BindingExecution.Prepared.metagraph_must (p : BindingExecution.Prepared lib src text sort supply pol)
+    (env targetEnv : RelationEnv) (rows : p.guest.entry.SortedRows env) (P : Pattern → Prop)
+    (reading : LinearCongruence.enabled p.out.entry.language.eraseBinderMetadata)
+    (well : BindingExecution.Object p.machine.language sort s) :
+    Inevitable (rootStep p.machine env o) (atRoot o (fun v => p.machine.spec.declaration.isValue v = true ∧ P v)) w ↔
+      Inevitable (Step targetEnv p.out.entry.language.eraseBinderMetadata) (fun u => ∃ v, u = value p.out.code.layout sort v ∧ P v)
+        (load p.out.code.layout sort s) := by
+  rw [← LinearCongruence.steps_eq targetEnv reading]
+  exact p.metagraph_must_fixed w o s viewAt env targetEnv rows P well
 
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open RuleSyntax.Presentation.Schematic (SState)

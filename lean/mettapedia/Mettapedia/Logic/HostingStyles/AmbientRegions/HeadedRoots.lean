@@ -176,33 +176,7 @@ gate. -/
 theorem headedContained_rewrites_checked :
     ∀ rewrite ∈ headedContained.rewrites,
       RewriteValidationCertificate.check headedContained rewrite = true := by
-  intro rewrite member
-  rw [headedContained_rewrites] at member
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp [RewriteValidationCertificate.check,
-      RewriteValidationCertificate.contextTypesCheck,
-      RewriteValidationCertificate.premiseTypesCheck,
-      RewriteValidationCertificate.patternDeclaredCheck,
-      RewriteValidationCertificate.premisesDeclaredCheck,
-      RewriteValidationCertificate.allPatternsScopedCheck,
-      RewriteValidationCertificate.fvarsAvoidConstructorsCheck,
-      RewriteValidationCertificate.bindersAvoidConstructorsCheck,
-      RewriteValidationCertificate.contextAvoidsConstructorsCheck,
-      RewriteValidationCertificate.rightBoundCheck,
-      headedContained_typeNames, headedContained_signatures, headedContained_labels,
-      betaRule, betaLeft, appFunctionRule, appArgumentRule, piDomainRule, piBodyRule,
-      lamDomainRule, lamBodyRule, appLeft, piLeft, lamLeft, releaseRule, headedRootRule,
-      runRewrite, runAppFunctionRule, runAppArgumentRule, runPiDomainRule, runPiBodyRule,
-      runLamDomainRule, runLamBodyRule, runBetaRule, runReleaseRule, runRunRule, runPattern,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
-      Pattern.constructorRefs, Pattern.constructorRefsList,
-      Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt]
+  decide +kernel
 
 /-- **The presentation passes the declaration gate.** -/
 theorem headedContained_validate : headedContained.validate = [] := by

@@ -429,7 +429,7 @@ mutual
 /-- **On an aligned language, a derivation of bounded depth has a witness.** -/
 theorem stepValid_of_stepAt (profile : ReferenceProfile language) : ∀ {fuel : ℕ} {source target : Pattern},
     StepAt (engineBasePremises relEnv) language fuel source target →
-      ∃ witness, StepValid relEnv language source witness target
+      ∃ witness, Fixed.StepValid relEnv language source witness target
   | 0, _, _, step => by cases step
   | fuel + 1, _, _, step => by
     cases step with
@@ -441,7 +441,7 @@ theorem stepValid_of_stepAt (profile : ReferenceProfile language) : ∀ {fuel : 
       subst targetEq
       rw [← instantiate_right language _ ruleOk]
       rw [← matchRule_eq_matchPatternForRule language ruleOk] at matched
-      exact ⟨.rule index _ witnesses, StepValid.rule found matched valid (ruleReduct?_of_readsByCapture byCapture _)⟩
+      exact ⟨.rule index _ witnesses, Inputs.StepValid.rule (input := .literal) found matched valid (ruleReduct?_of_readsByCapture byCapture _)⟩
 termination_by fuel => (fuel, 0)
 
 /-- **On an aligned language, premise derivations of bounded depth have witnesses**, at any binding
@@ -450,7 +450,7 @@ theorem premisesValid_of_premisesAt (profile : ReferenceProfile language) {fuel 
     ∀ {premises : List Premise} {initial final : Bindings},
       (∀ premise ∈ premises, premiseAligned sites premise = true) →
       PremisesAt (engineBasePremises relEnv) language fuel initial premises final →
-        ∃ witnesses, PremisesValid relEnv language sites initial premises witnesses final
+        ∃ witnesses, Fixed.PremisesValid relEnv language sites initial premises witnesses final
   | [], _, _, _, evidence => by
     cases evidence
     exact ⟨[], .nil _⟩
@@ -467,7 +467,7 @@ termination_by premises => (fuel, sizeOf premises + 1)
 theorem premiseValid_of_premiseAt (profile : ReferenceProfile language) {fuel : ℕ} {sites : Pattern}
     {initial final : Bindings} {premise : Premise} (aligned : premiseAligned sites premise = true)
     (evidence : PremiseAt (engineBasePremises relEnv) language fuel initial premise final) :
-    ∃ witness, PremiseValid relEnv language sites initial premise witness final := by
+    ∃ witness, Fixed.PremiseValid relEnv language sites initial premise witness final := by
   cases evidence with
   | freshness member => exact ⟨.base _, .base rfl member⟩
   | relationQuery member => exact ⟨.base _, .base rfl member⟩
@@ -475,7 +475,7 @@ theorem premiseValid_of_premiseAt (profile : ReferenceProfile language) {fuel : 
     have bodyAligned : premiseAligned (bodySites sites collection parameter) body = true := aligned
     have valid : ∀ {elements : List Pattern},
         ForAllAt (engineBasePremises relEnv) language fuel initial parameter body elements →
-          ∃ witnesses, ForAllValid relEnv language (bodySites sites collection parameter) initial parameter body
+          ∃ witnesses, Fixed.ForAllValid relEnv language (bodySites sites collection parameter) initial parameter body
             elements witnesses := by
       intro elements
       induction elements with
@@ -503,7 +503,7 @@ end
 mutual
 /-- **On an aligned language, a witness is a derivation of bounded depth.** -/
 theorem stepAt_of_stepValid (profile : ReferenceProfile language) : ∀ (witness : Witness) {source target : Pattern},
-    StepValid relEnv language source witness target →
+    Fixed.StepValid relEnv language source witness target →
       ∃ fuel, StepAt (engineBasePremises relEnv) language fuel source target
   | .rule _ _ witnesses, _, _, valid => by
     cases valid with
@@ -515,7 +515,7 @@ theorem stepAt_of_stepValid (profile : ReferenceProfile language) : ∀ (witness
       rw [ruleReduct?_of_readsByCapture byCapture] at reduced
       cases reduced
       rw [instantiate_right language _ ruleOk]
-      rw [matchRule_eq_matchPatternForRule language ruleOk] at matched
+      rw [Inputs.left_literal, matchRule_eq_matchPatternForRule language ruleOk] at matched
       exact ⟨fuel + 1, .rule member matched evidence rfl⟩
   | .base _, _, _, valid => by cases valid
   | .premiseStep _ _ _ _, _, _, valid => by cases valid
@@ -524,7 +524,7 @@ theorem stepAt_of_stepValid (profile : ReferenceProfile language) : ∀ (witness
 theorem premisesAt_of_premisesValid (profile : ReferenceProfile language) : ∀ (witnesses : List Witness)
     {sites : Pattern} {initial final : Bindings} {premises : List Premise},
     (∀ premise ∈ premises, premiseAligned sites premise = true) →
-    PremisesValid relEnv language sites initial premises witnesses final →
+    Fixed.PremisesValid relEnv language sites initial premises witnesses final →
       ∃ fuel, PremisesAt (engineBasePremises relEnv) language fuel initial premises final
   | [], _, _, _, _, _, valid => by
     cases valid
@@ -539,7 +539,7 @@ theorem premisesAt_of_premisesValid (profile : ReferenceProfile language) : ∀ 
 
 theorem premiseAt_of_premiseValid (profile : ReferenceProfile language) : ∀ (witness : Witness)
     {sites : Pattern} {initial final : Bindings} {premise : Premise},
-    premiseAligned sites premise = true → PremiseValid relEnv language sites initial premise witness final →
+    premiseAligned sites premise = true → Fixed.PremiseValid relEnv language sites initial premise witness final →
       ∃ fuel, PremiseAt (engineBasePremises relEnv) language fuel initial premise final
   | .base _, _, _, _, premise, _, valid => by
     cases valid with
@@ -553,7 +553,8 @@ theorem premiseAt_of_premiseValid (profile : ReferenceProfile language) : ∀ (w
   | .premiseStep step _ _ _, sites, initial, _, premise, aligned, valid => by
     cases valid with
     | step endpoints moved stepped matchedMember merged =>
-      rw [instantiate_source sites initial aligned endpoints, Option.some.injEq] at moved
+      simp only [Inputs.request?, Inputs.send, Inputs.enter?, Inputs.level, Option.bind_eq_bind, Option.bind_some,
+        instantiate_source sites initial aligned endpoints, Option.some.injEq] at moved
       subst moved
       obtain ⟨fuel, evidence⟩ := stepAt_of_stepValid profile step stepped
       cases premise with
@@ -581,7 +582,7 @@ theorem forAllAt_of_forAllValid (profile : ReferenceProfile language) : ∀ (wit
     {sites : Pattern} {bindings : Bindings} {parameter : String} {body : Premise}
     {elements : List Pattern},
     premiseAligned sites body = true →
-    ForAllValid relEnv language sites bindings parameter body elements witnesses →
+    Fixed.ForAllValid relEnv language sites bindings parameter body elements witnesses →
       ∃ fuel, ForAllAt (engineBasePremises relEnv) language fuel bindings parameter body elements
   | [], _, _, _, _, _, _, valid => by
     cases valid
@@ -599,7 +600,7 @@ end
 
 /-- **On an aligned language the least contextual relation is the reference relation.** -/
 theorem contextualStep_iff_step (profile : ReferenceProfile language) {source target : Pattern} :
-    ContextualStep.Step (engineBasePremises relEnv) language source target ↔ Step relEnv language source target := by
+    ContextualStep.Step (engineBasePremises relEnv) language source target ↔ Fixed.Step relEnv language source target := by
   constructor
   · rintro ⟨_, evidence⟩
     exact stepValid_of_stepAt relEnv language profile evidence

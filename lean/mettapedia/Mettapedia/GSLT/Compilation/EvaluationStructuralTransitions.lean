@@ -19,7 +19,8 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open EvaluationMachineLowering
-open Administration (OperandView whole transfer transfer_step_iff binderMoves binder_step_iff publishes)
+open Administration (OperandView whole transfer transfer_reading_iff transfer_step_iff
+  binderMoves binder_reading_iff binder_step_iff publishes)
 open LanguageDef.WellSorted
 open Control.StructuralValues (Value)
 
@@ -112,30 +113,37 @@ def checkRow (n : Layout) (l : LanguageDef) (code : EvaluationStructuralValues.C
 def check (p : Program) (n : Layout) (l : LanguageDef) (root : String) :=
   p.language.terms.all (checkRow n l p.code) && publishes n l root && RootExecution.finishedChecked n l root
 
-private theorem rendered {n : Layout} {g : GrammarRule} {s t : View n g} {l : LanguageDef}
+private theorem rendered_reading {mode : Inputs} {n : Layout} {g : GrammarRule} {s t : View n g} {l : LanguageDef}
     (h : transfer l s t = true) (env : Engine.RelationEnv) (as : Fin g.params.length → Pattern) (k : Pattern) :
-    Forced (Step env l) (s.render as k) 1 (t.render as k) :=
-  Forced.one (transfer_step_iff h env as k)
+    Forced (fun a b => ∃ w, Inputs.StepValid mode env l a w b) (s.render as k) 1 (t.render as k) :=
+  Forced.one (transfer_reading_iff (mode := mode) h env as k)
 
 /-- All alternatives in the read target, including overlaps from differently
 named rules, are considered at the completed data configuration. -/
+theorem exit_only_reading {mode : Inputs} {n : Layout} {l : LanguageDef} {g : GrammarRule} (ok : exitRow n l g = true)
+    (env : Engine.RelationEnv) (as : Fin g.params.length → Pattern) (k : Pattern) :
+    Forced (fun a b => ∃ w, Inputs.StepValid mode env l a w b)
+      (.apply (n.reduce g.category) [.apply g.label (List.ofFn as),k]) 1
+      (.apply (n.ret g.category) [.apply g.label (List.ofFn as),k]) :=
+  rendered_reading ok env as k
+
 theorem exit_only {n : Layout} {l : LanguageDef} {g : GrammarRule} (ok : exitRow n l g = true)
     (env : Engine.RelationEnv) (as : Fin g.params.length → Pattern) (k : Pattern) :
     Forced (Step env l) (.apply (n.reduce g.category) [.apply g.label (List.ofFn as),k]) 1
       (.apply (n.ret g.category) [.apply g.label (List.ofFn as),k]) :=
-  rendered ok env as k
+  exit_only_reading (mode := .schematic) ok env as k
 
-theorem whole_only {n : Layout} {l : LanguageDef} {g : GrammarRule} {src dst : String} (ok : wholeMove n l g src dst = true)
-    (env : Engine.RelationEnv) {guest : LanguageDef} {free : FreeTypeContext} {bound args}
-    (typed : ArgumentsHaveTypes guest free bound args g.params)
+theorem whole_only_reading {mode : Inputs} {n : Layout} {l : LanguageDef} {g : GrammarRule} {src dst : String}
+    (ok : wholeMove n l g src dst = true) (env : Engine.RelationEnv) {guest : LanguageDef} {free : FreeTypeContext}
+    {bound args} (typed : ArgumentsHaveTypes guest free bound args g.params)
     (canonical : Pattern.hasCanonicalBinderMetadataList args = true) (k : Pattern) :
-    Forced (Step env l) (.apply src [.apply g.label args,k]) 1
+    Forced (fun a b => ∃ w, Inputs.StepValid mode env l a w b) (.apply src [.apply g.label args,k]) 1
       (.apply dst [.apply g.label args,k]) := by
   rcases Bool.or_eq_true_iff.mp ok with generic | arrow
   · have arity := typed.length_eq
     let vals (i : Fin g.params.length) := args[i.val]'(arity.symm ▸ i.isLt)
     have original : List.ofFn vals = args := List.ext_getElem (by simp [arity]) (fun i a b => by simp [vals])
-    simpa only [whole,OperandView.render,original] using rendered (g := g) generic env vals k
+    simpa only [whole,OperandView.render,original] using rendered_reading (mode := mode) (g := g) generic env vals k
   · obtain ⟨unary,reads⟩ := Bool.and_eq_true_iff.mp arrow
     obtain ⟨binder,x,ty,params⟩ := BindingExecution.unary_spec unary
     rw [params] at typed
@@ -145,7 +153,23 @@ theorem whole_only {n : Layout} {l : LanguageDef} {g : GrammarRule} {src dst : S
       obtain ⟨display, body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff ..).mp represented
       simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_true] at canonical
       obtain rfl := (lambda_canonical_iff.mp canonical).1
-      exact Forced.one (binder_step_iff reads env body k)
+      exact Forced.one (binder_reading_iff (mode := mode) reads env body k)
+
+theorem whole_only {n : Layout} {l : LanguageDef} {g : GrammarRule} {src dst : String} (ok : wholeMove n l g src dst = true)
+    (env : Engine.RelationEnv) {guest : LanguageDef} {free : FreeTypeContext} {bound args}
+    (typed : ArgumentsHaveTypes guest free bound args g.params)
+    (canonical : Pattern.hasCanonicalBinderMetadataList args = true) (k : Pattern) :
+    Forced (Step env l) (.apply src [.apply g.label args,k]) 1
+      (.apply dst [.apply g.label args,k]) :=
+  whole_only_reading (mode := .schematic) ok env typed canonical k
+
+theorem shallow_only_reading {mode : Inputs} {n : Layout} {l : LanguageDef} {g : GrammarRule}
+    (ok : shallow n l g = true) (env : Engine.RelationEnv) {guest : LanguageDef} {free : FreeTypeContext} {bound args}
+    (typed : ArgumentsHaveTypes guest free bound args g.params)
+    (canonical : Pattern.hasCanonicalBinderMetadataList args = true) (k : Pattern) :
+    Forced (fun a b => ∃ w, Inputs.StepValid mode env l a w b) (.apply (n.eval g.category) [.apply g.label args,k]) 1
+      (.apply (n.ret g.category) [.apply g.label args,k]) :=
+  whole_only_reading (mode := mode) ok env typed canonical k
 
 theorem shallow_only {n : Layout} {l : LanguageDef} {g : GrammarRule} (ok : shallow n l g = true)
     (env : Engine.RelationEnv) {guest : LanguageDef} {free : FreeTypeContext} {bound args}
@@ -153,6 +177,6 @@ theorem shallow_only {n : Layout} {l : LanguageDef} {g : GrammarRule} (ok : shal
     (canonical : Pattern.hasCanonicalBinderMetadataList args = true) (k : Pattern) :
     Forced (Step env l) (.apply (n.eval g.category) [.apply g.label args,k]) 1
       (.apply (n.ret g.category) [.apply g.label args,k]) :=
-  whole_only ok env typed canonical k
+  shallow_only_reading (mode := .schematic) ok env typed canonical k
 
 end Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical

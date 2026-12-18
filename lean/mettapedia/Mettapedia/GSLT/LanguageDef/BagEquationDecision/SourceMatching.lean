@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationFamily
 public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
 public import Mathlib.Data.List.Forall2
 public import Mettapedia.OSLF.MeTTaIL.CanonicalRenaming
-public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepUnconditionalEquations
 public import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
 public import Mettapedia.GSLT.LanguageDef.TypedPartialSpineRecovery
 public import Mathlib.Logic.Relation
@@ -203,7 +203,7 @@ theorem match_normalForm {unit : Option String} {pattern subject : Pattern} {bin
 preserves the normal form under every binding. -/
 abbrev NormalizingEquationRows (language : LanguageDef) (unit : Option String) : Prop :=
   ∀ row ∈ language.equations,
-    row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧
+    row.premises = [] ∧ RowPattern row.left ∧ RowPattern row.right ∧ nullary row = true ∧
       ∀ bindings, normalForm unit (applyBindings bindings row.left) =
         normalForm unit (applyBindings bindings row.right)
 
@@ -217,23 +217,23 @@ theorem equationInstance_normalForm {language : LanguageDef} {unit : Option Stri
   obtain ⟨fuel,step⟩ := step
   cases step with
   | forward member _ matched premises applied =>
-    obtain ⟨empty,leftRow,_,invariant⟩ := rows _ member
+    obtain ⟨empty,leftRow,_,-,invariant⟩ := rows _ member
     rw [empty] at premises
     cases premises
     rw [← applied]
     exact (match_normalForm leftRow matched object).trans (invariant _)
   | reverse member _ matched premises applied =>
-    obtain ⟨empty,_,rightRow,invariant⟩ := rows _ member
+    obtain ⟨empty,_,rightRow,-,invariant⟩ := rows _ member
     rw [empty] at premises
     cases premises
     rw [← applied]
     exact (match_normalForm rightRow matched object).trans (invariant _).symm
   | declared member notRaw _ =>
-    obtain ⟨-,leftRow,rightRow,-⟩ := rows _ member
-    simp [readsRaw, leftRow.binderFree, rightRow.binderFree] at notRaw
+    obtain ⟨-,leftRow,rightRow,arity,-⟩ := rows _ member
+    simp [readsRaw, leftRow.binderFree, rightRow.binderFree, arity] at notRaw
   | moving member notPlain _ _ _ _ =>
-    obtain ⟨-,leftRow,rightRow,-⟩ := rows _ member
-    rw [keepsPlace_of_binderFree leftRow.binderFree rightRow.binderFree] at notPlain
+    obtain ⟨-,leftRow,rightRow,arity,-⟩ := rows _ member
+    rw [keepsPlace_of_binderFree leftRow.binderFree rightRow.binderFree arity] at notPlain
     cases notPlain
 
 
@@ -273,7 +273,7 @@ theorem source_step_normalForm {language : LanguageDef} {bag : GrammarRule} {uni
     apply normalForm_fill_congr unit context
     rcases generator with authoredInstance | derived
     · exact equationInstance_normalForm rows (object_of_fill context _ object) authoredInstance
-    · exact normalForm_derived laws.toBagTheory
+    · exact normalForm_derived laws
         (grammar_derived (source := language) (target := {language with equations := []}) rfl derived)
 
 /-- The existing normalization path transports the complete typing derivation
@@ -488,36 +488,9 @@ private theorem collectionTyped_eraseTails {language : LanguageDef} {rule : Gram
 
 private theorem derived_eraseTails {language : LanguageDef} {source target : Pattern}
     (step : DerivedInstance language source target) :
-    DerivedInstance language (eraseTails source) (eraseTails target) := by
-  cases step with
-  | bagPerm declaration sorted permutation =>
-      have mapped := collectionTyped_eraseTails sorted
-      simp only [eraseTails,eraseTailsList_map] at mapped ⊢
-      exact .bagPerm declaration mapped (permutation.map eraseTails)
-  | setPerm declaration sorted permutation =>
-      have mapped := collectionTyped_eraseTails sorted
-      simp only [eraseTails,eraseTailsList_map] at mapped ⊢
-      exact .setPerm declaration mapped (permutation.map eraseTails)
-  | setDedup declaration sorted =>
-      have mapped := collectionTyped_eraseTails sorted
-      simp only [eraseTails,eraseTailsList_map,List.map_cons] at mapped ⊢
-      exact .setDedup declaration mapped
-  | flatten declaration flat sorted =>
-      have mapped := sorted_eraseTails sorted
-      simp only [eraseTails,eraseTailsList_map,List.map_append,List.map_cons] at mapped ⊢
-      exact .flatten declaration flat mapped
-  | singleton declaration flat sorted =>
-      have mapped := sorted_eraseTails sorted
-      simp only [eraseTails,eraseTailsList_map,List.map_cons,List.map_nil] at mapped ⊢
-      exact .singleton declaration flat mapped
-  | unitElim declaration unit sorted =>
-      have mapped := sorted_eraseTails sorted
-      simp only [eraseTails,eraseTailsList_map,List.map_append,List.map_cons,List.map_nil] at mapped ⊢
-      exact .unitElim declaration unit mapped
-  | emptyUnit declaration unit sorted =>
-      have mapped := sorted_eraseTails sorted
-      simp only [eraseTails,eraseTailsList_map,List.map_nil] at mapped ⊢
-      exact .emptyUnit declaration unit mapped
+    DerivedInstance language (eraseTails source) (eraseTails target) :=
+  step.map_terms eraseTails (by intros; simp only [eraseTails,eraseTailsList_map])
+    (by intros; simp only [eraseTails,eraseTailsList_map]) collectionTyped_eraseTails sorted_eraseTails
 
 private def eraseTailsContext : OneHoleContext → OneHoleContext
   | .hole => .hole
@@ -622,7 +595,7 @@ private theorem equationInstance_tailInvariant {language : LanguageDef} {unit : 
   obtain ⟨fuel,step⟩ := step
   cases step with
   | forward member _ matched premises applied =>
-      obtain ⟨empty,leftRow,rightRow,invariant⟩ := rows _ member
+      obtain ⟨empty,leftRow,rightRow,-,invariant⟩ := rows _ member
       rw [empty] at premises
       cases premises
       rw [← applied]
@@ -630,7 +603,7 @@ private theorem equationInstance_tailInvariant {language : LanguageDef} {unit : 
       rw [erase_applyBindings_row _ leftRow,erase_applyBindings_row _ rightRow]
       exact invariant _
   | reverse member _ matched premises applied =>
-      obtain ⟨empty,leftRow,rightRow,invariant⟩ := rows _ member
+      obtain ⟨empty,leftRow,rightRow,-,invariant⟩ := rows _ member
       rw [empty] at premises
       cases premises
       rw [← applied]
@@ -638,18 +611,18 @@ private theorem equationInstance_tailInvariant {language : LanguageDef} {unit : 
       rw [erase_applyBindings_row _ rightRow,erase_applyBindings_row _ leftRow]
       exact (invariant _).symm
   | declared member notRaw _ =>
-      obtain ⟨-,leftRow,rightRow,-⟩ := rows _ member
-      simp [readsRaw, leftRow.binderFree, rightRow.binderFree] at notRaw
+      obtain ⟨-,leftRow,rightRow,arity,-⟩ := rows _ member
+      simp [readsRaw, leftRow.binderFree, rightRow.binderFree, arity] at notRaw
   | moving member notPlain _ _ _ _ =>
-      obtain ⟨-,leftRow,rightRow,-⟩ := rows _ member
-      rw [keepsPlace_of_binderFree leftRow.binderFree rightRow.binderFree] at notPlain
+      obtain ⟨-,leftRow,rightRow,arity,-⟩ := rows _ member
+      rw [keepsPlace_of_binderFree leftRow.binderFree rightRow.binderFree arity] at notPlain
       cases notPlain
 
 /-- Actual raw equation equivalence preserves the existing normal form at
 object endpoints. The proof uses an internal invariant on all intermediates;
 it does not alter the matcher or install tail erasure operationally. -/
 theorem source_normalForm_eq_of_equationEquiv {language : LanguageDef} {bag : GrammarRule}
-    {unit : Option String} (laws : BagTheory {language with equations := []} bag unit)
+    {unit : Option String} (laws : BareBagTheory {language with equations := []} bag unit)
     (rows : NormalizingEquationRows language unit)
     {base : BasePremiseEvaluator} {left right : Pattern}
     (leftObject : isObjectPattern left = true) (rightObject : isObjectPattern right = true)
@@ -679,7 +652,7 @@ theorem source_equationEquiv_iff_normalForm_eq {language : LanguageDef} {bag : G
     (collectionless : collectionFree type = true) :
     EquationEquiv base language left right ↔ normalForm unit left = normalForm unit right := by
   constructor
-  · exact source_normalForm_eq_of_equationEquiv laws.toBagTheory rows leftGood.object rightGood.object
+  · exact source_normalForm_eq_of_equationEquiv laws rows leftGood.object rightGood.object
   · intro same
     exact .trans _ _ _ (source_equiv_normalForm laws base leftGood collectionless)
       (same ▸ (source_equiv_normalForm laws base rightGood collectionless).symm)
@@ -1434,7 +1407,7 @@ theorem reference_equivalent_iff_normalForm_eq {language : LanguageDef} {bag : G
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr} {left right : Pattern}
     (leftGood : Admissible language free bound type left) (rightGood : Admissible language free bound type right)
     (collectionless : collectionFree type = true) :
-    ReferenceStep.Equivalent relEnv language left right ↔ normalForm unit left = normalForm unit right :=
+    ReferenceStep.OnePass.Equivalent relEnv language left right ↔ normalForm unit left = normalForm unit right :=
   (ReferenceStep.equivalent_iff_unconditional (fun row member => (rows row member).1) aligned).symm.trans
     (source_equationEquiv_iff_normalForm_eq laws rows (engineBasePremises relEnv)
       leftGood rightGood collectionless)
@@ -1459,7 +1432,7 @@ theorem recover_reference_presentation {language : LanguageDef} {bag : GrammarRu
     {schemas : List Pattern} {rest : Option String} {bindings : Bindings}
     (matched : MatchSpec.MatchBagRel schemas rest .hashBag
       (bagContents unitLabel [normalForm (some unitLabel) source]) bindings) :
-    ∃ representative,ReferenceStep.Equivalent relEnv language source representative ∧
+    ∃ representative,ReferenceStep.OnePass.Equivalent relEnv language source representative ∧
       Admissible language free bound (.base bag.category) representative ∧
       bindings ∈ matchPattern (.collection .hashBag schemas rest) representative := by
   obtain ⟨representative,converted,typed,ordinary⟩ :=
@@ -1480,7 +1453,7 @@ theorem normalizedOccurrence_reference_source {language : LanguageDef} {bag : Gr
     Admissible language free bound (.base bag.category) occurrence.original ∧
       Admissible language free bound (.base bag.category) occurrence.value ∧
       occurrence.context.fill occurrence.original = source ∧
-      ReferenceStep.Equivalent relEnv language occurrence.original occurrence.value ∧
+      ReferenceStep.OnePass.Equivalent relEnv language occurrence.original occurrence.value ∧
       contextAddress occurrence.context = occurrence.address ∧
       ∀ replacement,HasType language free bound replacement (.base bag.category) →
         HasType language free bound (occurrence.context.fill replacement) (.base bag.category) := by
@@ -1504,11 +1477,11 @@ theorem tagged_reference_presentation {language : LanguageDef} {bag : GrammarRul
     (head : MatchSpec.MatchRel schema occurrence.value headBindings)
     (merged : mergeBindings headBindings [(restName,.collection .hashBag
       ((bagContents unitLabel [normalForm (some unitLabel) source]).eraseIdx index) none)] = some bindings) :
-    ReferenceStep.PresentedMatch (ReferenceStep.equivalentSetoid relEnv language)
+    ReferenceStep.PresentedMatch (ReferenceStep.OnePass.equivalentSetoid relEnv language)
         (.collection .hashBag [schema] (some restName)) source bindings ∧
       Admissible language free bound (.base bag.category) occurrence.original ∧
       occurrence.context.fill occurrence.original = source ∧
-      ReferenceStep.Equivalent relEnv language occurrence.original occurrence.value ∧
+      ReferenceStep.OnePass.Equivalent relEnv language occurrence.original occurrence.value ∧
       contextAddress occurrence.context = occurrence.address := by
   have selectedValue : (bagContents unitLabel [normalForm (some unitLabel) source])[index]? =
       some occurrence.value := by
@@ -1539,11 +1512,12 @@ theorem stepModulo_of_reference_view_rule {language : LanguageDef} {bag : Gramma
     (fired : ReferenceStep.StepValid relEnv language (view unitLabel (normalForm (some unitLabel) source))
       (.rule index initial witnesses) target) :
     ReferenceStep.StepModulo relEnv language source target ∧
-      ∃ representative,ReferenceStep.Equivalent relEnv language source representative ∧
+      ∃ representative,ReferenceStep.OnePass.Equivalent relEnv language source representative ∧
         ReferenceStep.StepValid relEnv language representative (.rule index initial witnesses) target := by
   have converted := (ReferenceStep.equivalent_iff_unconditional unconditional aligned).mp
     (normalized_view_equivalent laws (engineBasePremises relEnv) good)
-  exact ⟨⟨_,target,converted,⟨.rule index initial witnesses,fired⟩,.refl _⟩,
+  exact ⟨ReferenceStep.Unconditional.step_of_representative unconditional converted
+    ⟨.rule index initial witnesses, fired⟩,
     _,converted,fired⟩
 
 
@@ -1620,7 +1594,7 @@ theorem unitExpansion_equivalent {language : LanguageDef} {bag : GrammarRule} {u
     change DerivedInstance {language with equations := []}
       (.collection .hashBag ([] ++ .apply unitLabel [] :: bagContents unitLabel [normalForm (some unitLabel) source]) none)
       (.collection .hashBag ([] ++ bagContents unitLabel [normalForm (some unitLabel) source]) none)
-    exact .unitElim laws.bagAlgebraRule rfl (sortedAt_of_admissible laws expandedGood rfl)
+    exact .unitElim_bare laws.bagAlgebraRule laws.representedBare rfl (sortedAt_of_admissible laws expandedGood rfl)
   have comparisonPath := path_of_derived (base := base) removed
   have sourcePath := comparison_path (language := language) comparisonPath
   exact .trans _ _ _ (normalized_view_equivalent laws base good)
@@ -1639,7 +1613,7 @@ theorem zero_component_reference_presentation {language : LanguageDef} {bag : Gr
     (head : MatchRel schema (.apply unitLabel []) headBindings)
     (merged : mergeBindings headBindings [(restName,view unitLabel (normalForm (some unitLabel) source))] =
       some bindings) :
-    ReferenceStep.PresentedMatch (ReferenceStep.equivalentSetoid relEnv language)
+    ReferenceStep.PresentedMatch (ReferenceStep.OnePass.equivalentSetoid relEnv language)
         (.collection .hashBag [schema] (some restName)) source bindings ∧
       Admissible language free bound (.collection .hashBag (.base bag.category))
         (view unitLabel (normalForm (some unitLabel) source)) ∧
@@ -1843,7 +1817,7 @@ private theorem bagContents_plain {unitLabel : String} {components : List Patter
     have first := plain head (by simp)
     rw [bagContents_cons,bagContents, List.flatMap_cons,List.flatMap_nil,List.append_nil,
       splice_of_not_bag first.2]
-    simp only [List.filter_cons,decide_eq_true first.1,if_true,List.filter_nil]
+    simp only [List.filter_cons,decide_eq_true first.1,ite_true,List.filter_nil]
     change head :: bagContents unitLabel tail = head :: tail
     rw [recurse (fun component member => plain component (by simp [member]))]
 
@@ -1971,7 +1945,7 @@ theorem grouped_reference_presentation {language : LanguageDef} {bag : GrammarRu
     (allocation : (groups,residual) ∈ groupedOccurrences count (normalizedOccurrences unitLabel source))
     {bindings : Bindings}
     (matched : MatchRel schema (groupedView unitLabel groups residual) bindings) :
-    ReferenceStep.PresentedMatch (ReferenceStep.equivalentSetoid relEnv language) schema source bindings := by
+    ReferenceStep.PresentedMatch (ReferenceStep.OnePass.equivalentSetoid relEnv language) schema source bindings := by
   exact ⟨_,(ReferenceStep.equivalent_iff_unconditional unconditional aligned).mp
     (groupedView_equivalent laws (engineBasePremises relEnv) good allocation),matchRel_complete matched⟩
 
@@ -2103,7 +2077,7 @@ theorem source_selection_covered {language : LanguageDef} {bag : GrammarRule} {u
     (sourceGood : Admissible language free bound (.base bag.category) source)
     (representativeGood : Admissible language free bound (.base bag.category)
       (.collection .hashBag elements none))
-    (equivalent : ReferenceStep.Equivalent relEnv language source (.collection .hashBag elements none))
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language source (.collection .hashBag elements none))
     (index : Nat) (within : index < elements.length) :
     ∃ selected residual,
       (selected,residual) ∈ occurrenceSplits (normalizedOccurrences unitLabel source) ∧
@@ -2182,18 +2156,18 @@ theorem source_capture_covered {language : LanguageDef} {bag : GrammarRule} {uni
     (sourceGood : Admissible language free bound (.base bag.category) source)
     (representativeGood : Admissible language free bound (.base bag.category)
       (.collection .hashBag elements none))
-    (equivalent : ReferenceStep.Equivalent relEnv language source (.collection .hashBag elements none))
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language source (.collection .hashBag elements none))
     {selectedName restName : String} (different : selectedName ≠ restName) {bindings : Bindings}
     (matched : MatchBagRel [.fvar selectedName] (some restName) .hashBag elements bindings) :
     ∃ selected residual originalSelected originalResidual,
       (selected,residual) ∈ occurrenceSplits (normalizedOccurrences unitLabel source) ∧
       bindings.lookup selectedName = some originalSelected ∧
       bindings.lookup restName = some originalResidual ∧
-      ReferenceStep.Equivalent relEnv language originalSelected
+      ReferenceStep.OnePass.Equivalent relEnv language originalSelected
         (collapse unitLabel (selected.map SourceOccurrence.value)) ∧
-      ReferenceStep.Equivalent relEnv language originalResidual
+      ReferenceStep.OnePass.Equivalent relEnv language originalResidual
         (.collection .hashBag (residual.map SourceOccurrence.value) none) ∧
-      ReferenceStep.PresentedMatch (ReferenceStep.equivalentSetoid relEnv language)
+      ReferenceStep.PresentedMatch (ReferenceStep.OnePass.equivalentSetoid relEnv language)
         (.collection .hashBag [.fvar selectedName] (some restName)) source
         [(restName,.collection .hashBag (residual.map SourceOccurrence.value) none),
          (selectedName,collapse unitLabel (selected.map SourceOccurrence.value))] ∧
@@ -2219,12 +2193,12 @@ theorem source_capture_covered {language : LanguageDef} {bag : GrammarRule} {uni
       (.collection .hashBag (elements.eraseIdx index) none) :=
     (component_row_admissible laws (fun component member =>
       source_bag_element laws representativeGood (List.mem_of_mem_eraseIdx member))).1
-  have selectedEquivalent : ReferenceStep.Equivalent relEnv language elements[index]
+  have selectedEquivalent : ReferenceStep.OnePass.Equivalent relEnv language elements[index]
       (collapse unitLabel (selected.map SourceOccurrence.value)) := by
     rw [selectedValue]
     exact (ReferenceStep.equivalent_iff_unconditional (fun row member => (rows row member).1) aligned).mp
       (source_equiv_normalForm laws (engineBasePremises relEnv) selectedGood rfl)
-  have residualEquivalent : ReferenceStep.Equivalent relEnv language
+  have residualEquivalent : ReferenceStep.OnePass.Equivalent relEnv language
       (.collection .hashBag (elements.eraseIdx index) none)
       (.collection .hashBag (residual.map SourceOccurrence.value) none) := by
     rw [last]
@@ -2258,14 +2232,15 @@ theorem stepModulo_of_grouped_rule {language : LanguageDef} {bag : GrammarRule} 
       (.rule index initial witnesses) target) :
     ReferenceStep.StepModulo relEnv language source target ∧
       Admissible language free bound (.base bag.category) (groupedView unitLabel groups residual) ∧
-      ReferenceStep.Equivalent relEnv language source (groupedView unitLabel groups residual) ∧
+      ReferenceStep.OnePass.Equivalent relEnv language source (groupedView unitLabel groups residual) ∧
       ReferenceStep.StepValid relEnv language (groupedView unitLabel groups residual)
         (.rule index initial witnesses) target ∧
       ((groups.flatten ++ residual) ++ unitOccurrences unitLabel source).Perm
         (sourceOccurrences unitLabel source) := by
   have converted := (ReferenceStep.equivalent_iff_unconditional unconditional aligned).mp
     (groupedView_equivalent laws (engineBasePremises relEnv) good allocation)
-  exact ⟨⟨_,target,converted,⟨.rule index initial witnesses,fired⟩,.refl _⟩,
+  exact ⟨ReferenceStep.Unconditional.step_of_representative unconditional converted
+    ⟨.rule index initial witnesses, fired⟩,
     (groupedView_admissible laws (engineBasePremises relEnv) good allocation).1,
     converted,fired,grouped_occurrence_account allocation⟩
 
@@ -2697,7 +2672,7 @@ theorem source_groups_covered {language : LanguageDef} {bag : GrammarRule} {unit
     (sourceGood : Admissible language free bound (.base bag.category) source)
     (representativeGood : Admissible language free bound (.base bag.category)
       (.collection .hashBag elements none))
-    (equivalent : ReferenceStep.Equivalent relEnv language source (.collection .hashBag elements none))
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language source (.collection .hashBag elements none))
     {rest : Option String} {bindings : Bindings}
     (matched : MatchBagRel schemas rest .hashBag elements bindings) :
     ∃ groups residual selected originalResidual,
@@ -2880,7 +2855,6 @@ private theorem explicit_normal_forms :
   all_goals
     simp only [source, shallow, deep, bag, normalForm, normalFormList, true_and, ite_true]
     simp [normalizeBag, bagContents, splice, collapse, PatternCode.sortPatterns,
-      List.mergeSort, List.MergeSort.Internal.splitInTwo,
       PatternCode.patternCode, PatternCode.stringCode, PatternCode.charListCode, Nat.pair]
 
 /-- Both original targets recover one identical contextual value. Numeric
@@ -2937,7 +2911,7 @@ theorem normalBodyComparison_iff_source {language : LanguageDef} {bag : GrammarR
     (firstGood : Admissible language free bound expected first)
     (secondGood : Admissible language free bound expected second)
     (collectionless : collectionFree expected = true) (identifier : String) :
-    normalBodyComparison unitLabel identifier first second = true ↔ ReferenceStep.Equivalent relEnv language first second := by
+    normalBodyComparison unitLabel identifier first second = true ↔ ReferenceStep.OnePass.Equivalent relEnv language first second := by
   exact (beq_iff_eq : (normalForm (some unitLabel) first == normalForm (some unitLabel) second) = true ↔ _).trans
     (reference_equivalent_iff_normalForm_eq laws rows aligned relEnv firstGood secondGood collectionless).symm
 
@@ -2959,7 +2933,7 @@ theorem assignWith_normal_repeat_iff_source
     (collectionless : collectionFree expected = true) :
     assignWith (normalBodyComparison unitLabel) initial identifier recovered = some initial ↔
       prior.dependencies = recovered.dependencies ∧ prior.ambient = recovered.ambient ∧
-        ReferenceStep.Equivalent relEnv language prior.body recovered.body := by
+        ReferenceStep.OnePass.Equivalent relEnv language prior.body recovered.body := by
   have bodyAuthority := normalBodyComparison_iff_source laws rows aligned relEnv
     priorGood recoveredGood collectionless identifier
   simp only [assignWith, stored]
@@ -2997,7 +2971,7 @@ theorem captureWith_normal_repeat_iff_source
     captureWith? (normalBodyComparison unitLabel) rule spec ambient.length locals.length site path
         initial identifier target = some initial ↔
       prior.dependencies = recovered.dependencies ∧ prior.ambient = recovered.ambient ∧
-        ReferenceStep.Equivalent relEnv language prior.body recovered.body := by
+        ReferenceStep.OnePass.Equivalent relEnv language prior.body recovered.body := by
   simp only [captureWith?, declared, atSite, Option.bind_eq_bind, Option.bind_some, recovery]
   exact assignWith_normal_repeat_iff_source laws rows aligned relEnv stored
     priorGood recoveredGood collectionless
@@ -3074,7 +3048,7 @@ theorem captureWith_normal_typed_repeat_iff_source
     captureWith? (normalBodyComparison unitLabel) rule spec ambient.length locals.length site path
         initial identifier target = some initial ↔
       prior.dependencies = dependencies ∧ prior.ambient = ambient.length ∧
-        ReferenceStep.Equivalent relEnv language prior.body recovered.body := by
+        ReferenceStep.OnePass.Equivalent relEnv language prior.body recovered.body := by
   have good := recoverValue?_admissible_from_success spineCheck spine targetGood recovery
   simpa only [good.1, good.2.1] using
     captureWith_normal_repeat_iff_source laws rows aligned relEnv declared atSite recovery stored
@@ -3293,7 +3267,7 @@ theorem normalForm_substitute_normalForm (unit : String) (assignment : Mettapedi
           normalForm_bag, List.map_map, Function.comp_def]
         congr 1
         exact List.map_congr_left (fun element member => recurse element member assignment)
-      · simp only [normalForm, closedBag, if_false, Mettapedia.OSLF.MeTTaIL.ContextSubstitution.substitute,
+      · simp only [normalForm, closedBag, ite_false, Mettapedia.OSLF.MeTTaIL.ContextSubstitution.substitute,
           Mettapedia.OSLF.MeTTaIL.ContextSubstitution.substituteList_eq_map, normalFormList_eq_map, List.map_map, Function.comp_def]
         apply congrArg (fun values => Pattern.collection kind values rest)
         exact List.map_congr_left (fun element member => recurse element member assignment)
@@ -3397,13 +3371,13 @@ theorem source_equivalent_instantiated_values
       (fun argument dependency => Admissible language free (locals ++ ambient) dependency argument)
       arguments dependencies)
     (collectionless : collectionFree expected = true)
-    (equivalent : ReferenceStep.Equivalent relEnv language first.body second.body) :
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language first.body second.body) :
     ∃ firstTarget secondTarget,
       RuleBinding.instantiateValue? first ambient.length locals.length arguments = some firstTarget ∧
       RuleBinding.instantiateValue? second ambient.length locals.length arguments = some secondTarget ∧
       Admissible language free (locals ++ ambient) expected firstTarget ∧
       Admissible language free (locals ++ ambient) expected secondTarget ∧
-      ReferenceStep.Equivalent relEnv language firstTarget secondTarget := by
+      ReferenceStep.OnePass.Equivalent relEnv language firstTarget secondTarget := by
   have argumentsTyped := List.Forall₂.imp (fun _ _ good => good.typed) argumentsGood
   let assignment := RuleBinding.occurrenceAssignment dependencies.length locals.length arguments
   let firstTarget := Mettapedia.OSLF.MeTTaIL.ContextSubstitution.substitute assignment first.body
@@ -3481,7 +3455,7 @@ theorem typed_rebased_unit_results (relEnv : Engine.RelationEnv) :
       instantiateValue? secondValue 1 3 arguments = some secondResult ∧
       Admissible language FreeTypeContext.empty [proc, proc, proc, proc] (.arrow proc proc) firstResult ∧
       Admissible language FreeTypeContext.empty [proc, proc, proc, proc] (.arrow proc proc) secondResult ∧
-      ReferenceStep.Equivalent relEnv language firstResult secondResult := by
+      ReferenceStep.OnePass.Equivalent relEnv language firstResult secondResult := by
   have laws : BareBagTheory {language with equations := []} carrier (some "Z") :=
     (bagTheory_of_check (by decide +kernel)).asBare rfl
   have firstGood : Admissible language FreeTypeContext.empty ([proc, proc] ++ [proc])
@@ -3592,10 +3566,10 @@ theorem reference_equivalent_iff_normalForm_eq_data
     {free : FreeTypeContext} {bound : List TypeExpr} {first second : Pattern}
     (firstGood : Admissible language free bound (.collection .hashBag (.base bag.category)) first)
     (secondGood : Admissible language free bound (.collection .hashBag (.base bag.category)) second) :
-    ReferenceStep.Equivalent relEnv language first second ↔ normalForm unit first = normalForm unit second := by
+    ReferenceStep.OnePass.Equivalent relEnv language first second ↔ normalForm unit first = normalForm unit second := by
   constructor
   · intro related
-    exact source_normalForm_eq_of_equationEquiv laws.toBagTheory rows firstGood.object secondGood.object
+    exact source_normalForm_eq_of_equationEquiv laws rows firstGood.object secondGood.object
       ((ReferenceStep.equivalent_iff_unconditional (fun row member => (rows row member).1) aligned).mpr related)
   · intro same
     rcases homogeneous_data_root laws firstGood with firstVariable | firstCarrier
@@ -3624,7 +3598,7 @@ theorem normalBodyComparison_iff_source_data
     (secondGood : Admissible language free bound (.collection .hashBag (.base bag.category)) second)
     (identifier : String) :
     AlgebraFocus.RecursiveView.normalBodyComparison unit identifier first second = true ↔
-      ReferenceStep.Equivalent relEnv language first second := by
+      ReferenceStep.OnePass.Equivalent relEnv language first second := by
   exact (beq_iff_eq : (normalForm (some unit) first == normalForm (some unit) second) = true ↔ _).trans
     (reference_equivalent_iff_normalForm_eq_data laws rows aligned relEnv firstGood secondGood).symm
 
@@ -3642,7 +3616,7 @@ theorem assignWith_normal_data_repeat_iff_source
     (recoveredGood : Admissible language free bound (.collection .hashBag (.base bag.category)) recovered.body) :
     assignWith (AlgebraFocus.RecursiveView.normalBodyComparison unit) initial identifier recovered = some initial ↔
       prior.dependencies = recovered.dependencies ∧ prior.ambient = recovered.ambient ∧
-        ReferenceStep.Equivalent relEnv language prior.body recovered.body := by
+        ReferenceStep.OnePass.Equivalent relEnv language prior.body recovered.body := by
   have authority := normalBodyComparison_iff_source_data laws rows aligned relEnv
     priorGood recoveredGood identifier
   simp only [assignWith, stored]
@@ -3680,7 +3654,7 @@ theorem captureWith_normal_typed_data_repeat_iff_source
     captureWith? (AlgebraFocus.RecursiveView.normalBodyComparison unit) rule spec ambient.length locals.length
         site path initial identifier target = some initial ↔
       prior.dependencies = dependencies ∧ prior.ambient = ambient.length ∧
-        ReferenceStep.Equivalent relEnv language prior.body recovered.body := by
+        ReferenceStep.OnePass.Equivalent relEnv language prior.body recovered.body := by
   have good := AlgebraFocus.RecursiveView.recoverValue?_admissible_from_success spineCheck spine targetGood recovery
   simp only [captureWith?, declared, atSite, Option.bind_eq_bind, Option.bind_some, recovery]
   simpa only [good.1, good.2.1] using
@@ -3780,7 +3754,7 @@ theorem repeated_rest_source_control (relEnv : Engine.RelationEnv) :
     matchAtWith compare rule specification 0 .left [] 0 [] schema subject = [captured] ∧
       matchAt rule specification 0 .left [] 0 [] schema subject = [] ∧
       GeneralScopedMatch.Matches rule specification 0 .left [] 0 [] schema presentation captured ∧
-      ReferenceStep.Equivalent relEnv language subject presentation ∧
+      ReferenceStep.OnePass.Equivalent relEnv language subject presentation ∧
       Admissible language FreeTypeContext.empty [] dataType emptyValue.body := by
   have comparatorMatch : matchAtWith compare rule specification 0 .left [] 0 [] schema subject = [captured] := by
     simp [schema, subject, bag, matchAtWith, matchArgsAtWith, matchBagAtWith, firstCapture, secondCapture relEnv]
@@ -3850,13 +3824,13 @@ theorem source_equivalent_instantiated_data_values
     (argumentsGood : List.Forall₂
       (fun argument dependency => Admissible language free (locals ++ ambient) dependency argument)
       arguments dependencies)
-    (equivalent : ReferenceStep.Equivalent relEnv language first.body second.body) :
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language first.body second.body) :
     ∃ firstTarget secondTarget,
       instantiateValue? first ambient.length locals.length arguments = some firstTarget ∧
       instantiateValue? second ambient.length locals.length arguments = some secondTarget ∧
       Admissible language free (locals ++ ambient) (.collection .hashBag (.base bag.category)) firstTarget ∧
       Admissible language free (locals ++ ambient) (.collection .hashBag (.base bag.category)) secondTarget ∧
-      ReferenceStep.Equivalent relEnv language firstTarget secondTarget := by
+      ReferenceStep.OnePass.Equivalent relEnv language firstTarget secondTarget := by
   have argumentsTyped := List.Forall₂.imp (fun _ _ good => good.typed) argumentsGood
   let assignment := occurrenceAssignment dependencies.length locals.length arguments
   let firstTarget := Mettapedia.OSLF.MeTTaIL.ContextSubstitution.substitute assignment first.body
@@ -3910,7 +3884,7 @@ theorem captureWith_normal_repeat_source_presentation
       site path initial identifier target = some initial) :
     ∃ presentation,
       Admissible language free (locals ++ ambient) expected presentation ∧
-      ReferenceStep.Equivalent relEnv language target presentation ∧
+      ReferenceStep.OnePass.Equivalent relEnv language target presentation ∧
       recoverValue? dependencies ambient.length locals.length arguments presentation = some prior ∧
       capture? rule spec ambient.length locals.length site path initial identifier presentation = some initial ∧
       GeneralScopedMatch.Matches rule spec ambient.length site path locals.length initial
@@ -3920,7 +3894,7 @@ theorem captureWith_normal_repeat_source_presentation
   obtain ⟨recovered, recoveredAtTarget, assigned⟩ := accepted
   have recoveredGood := recoverValue?_admissible_from_success spineCheck spine targetGood recoveredAtTarget
   have compared : prior.dependencies = recovered.dependencies ∧ prior.ambient = recovered.ambient ∧
-      ReferenceStep.Equivalent relEnv language prior.body recovered.body := by
+      ReferenceStep.OnePass.Equivalent relEnv language prior.body recovered.body := by
     rcases role with collectionless | rfl
     · exact (assignWith_normal_repeat_iff_source laws rows aligned relEnv stored
         priorGood recoveredGood.2.2 collectionless).mp assigned
@@ -3933,7 +3907,7 @@ theorem captureWith_normal_repeat_source_presentation
       instantiateValue? recovered ambient.length locals.length arguments = some secondTarget ∧
       Admissible language free (locals ++ ambient) expected firstTarget ∧
       Admissible language free (locals ++ ambient) expected secondTarget ∧
-      ReferenceStep.Equivalent relEnv language firstTarget secondTarget := by
+      ReferenceStep.OnePass.Equivalent relEnv language firstTarget secondTarget := by
     rcases role with collectionless | rfl
     · exact source_equivalent_instantiated_values laws rows aligned relEnv priorHeaders
         ⟨recoveredGood.1, recoveredGood.2.1⟩ priorGood recoveredGood.2.2 argumentsGood
@@ -4054,7 +4028,7 @@ theorem different_sorting_context :
   cases checked
 
 private theorem source_equivalent_redex (relEnv : Engine.RelationEnv) :
-    ReferenceStep.Equivalent relEnv language source redex := by
+    ReferenceStep.OnePass.Equivalent relEnv language source redex := by
   have step : ReferenceStep.EquationStep relEnv language redex source :=
     .inContext (.apply "F" [] .hole []) (.inr generator)
   exact .symm _ _ (.rel _ _ step)
@@ -4062,7 +4036,7 @@ private theorem source_equivalent_redex (relEnv : Engine.RelationEnv) :
 private theorem reference_redex (relEnv : Engine.RelationEnv) :
     ReferenceStep.Step relEnv language redex result := by
   have matched : [("R", bag [.bvar 0])] ∈ ReferenceStep.matchRule rule redex := by decide +kernel
-  have reduced : ReferenceStep.ruleReduct? rule [("R", bag [.bvar 0])] = some result := by decide +kernel
+  have reduced : ReferenceStep.ruleReduct? rule [("R", bag [.bvar 0])] .schematic = some result := by decide +kernel
   exact ⟨_, ReferenceStep.StepValid.rule (index := 0) (rule := rule) rfl matched (.nil _) reduced⟩
 
 /-- Actual raw StepModulo fires through an ill-typed representative even
@@ -4072,7 +4046,8 @@ theorem opaque_data_step_modulo (relEnv : Engine.RelationEnv) :
     ReferenceStep.StepModulo relEnv language source result ∧
       matchAt rule specification 1 .left [] 0 [] rule.left source = [] ∧
       ¬ HasType language FreeTypeContext.empty [dataType] redex proc := by
-  exact ⟨⟨redex, result, source_equivalent_redex relEnv, reference_redex relEnv, .refl _⟩,
+  exact ⟨ReferenceStep.Unconditional.step_of_representative (by intro eq h; cases h)
+      (source_equivalent_redex relEnv) (reference_redex relEnv),
     by decide +kernel, different_sorting_context.2.2⟩
 
 /-- A concrete collection at the same data port remains directly matchable
@@ -4104,7 +4079,7 @@ theorem normalized_capture_recovers_source_presentation (relEnv : Engine.Relatio
         [("F", value)] "F" (normalForm (some "PZero") deep) = some [("F", value)] ∧
       ∃ presentation,
         Admissible sourceLanguage free [proc, proc, proc] proc presentation ∧
-        ReferenceStep.Equivalent relEnv sourceLanguage (normalForm (some "PZero") deep) presentation ∧
+        ReferenceStep.OnePass.Equivalent relEnv sourceLanguage (normalForm (some "PZero") deep) presentation ∧
         recoverValue? [proc] 0 3 [.bvar 2] presentation = some value ∧
         GeneralScopedMatch.Matches rule specification 0 .left [1, 0, 0, 0] 3 [("F", value)]
           (.fvar "F") presentation [("F", value)] := by
@@ -4208,7 +4183,7 @@ theorem reference_equivalent_data_bag_shape
     (firstGood : Admissible language free bound (.collection .hashBag (.base bag.category)) first)
     (bagGood : Admissible language free bound (.collection .hashBag (.base bag.category))
       (.collection .hashBag elements none))
-    (equivalent : ReferenceStep.Equivalent relEnv language first (.collection .hashBag elements none)) :
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language first (.collection .hashBag elements none)) :
     ∃ firstElements, first = .collection .hashBag firstElements none := by
   have carrierGood : Admissible language free bound (.base bag.category)
       (.collection .hashBag elements none) := by
@@ -4269,7 +4244,7 @@ theorem captureRestWith_normal_repeat_source_presentation
     ∃ presentedElements,
       Admissible language free (locals ++ ambient) (.collection .hashBag (.base bag.category))
         (.collection .hashBag presentedElements none) ∧
-      ReferenceStep.Equivalent relEnv language (.collection .hashBag elements none)
+      ReferenceStep.OnePass.Equivalent relEnv language (.collection .hashBag elements none)
         (.collection .hashBag presentedElements none) ∧
       recoverValue? dependencies ambient.length locals.length arguments
         (.collection .hashBag presentedElements none) = some prior ∧
@@ -4300,7 +4275,7 @@ collection and an independent ordinary residual judgment at its real path. -/
 theorem typed_rest_source_readback (relEnv : Engine.RelationEnv) :
     ∃ elements,
       Admissible language FreeTypeContext.empty [] dataType (bag elements) ∧
-      ReferenceStep.Equivalent relEnv language (bag [.apply "Z" []]) (bag elements) ∧
+      ReferenceStep.OnePass.Equivalent relEnv language (bag [.apply "Z" []]) (bag elements) ∧
       recoverValue? [] 0 0 [] (bag elements) = some emptyValue ∧
       captureRest? rule specification 0 0 .left [1, 0] captured "R" .hashBag elements = some captured ∧
       GeneralScopedMatch.Bag rule specification 0 .left [1] 0 captured 0 [] (some "R")
@@ -4418,7 +4393,7 @@ theorem normalForm_isWellScopedAt (unit : Option String) (depth : Nat) (pattern 
         rw [normalForm_bag, scoped_normalizeBag, ← scoped_list_all,
           ← normalFormList_eq_map]
         exact scoped_normalized_list unit depth elements (fun child member => recurse child member depth)
-      · simp only [normalForm, closedBag, if_false, Pattern.isWellScopedAt]
+      · simp only [normalForm, closedBag, ite_false, Pattern.isWellScopedAt]
         exact scoped_normalized_list unit depth elements (fun child member => recurse child member depth)
 
 
@@ -4446,13 +4421,13 @@ theorem recoverValue?_source_transport
     (firstGood : Admissible language free (locals ++ ambient) expected first)
     (secondGood : Admissible language free (locals ++ ambient) expected second)
     (role : collectionFree expected = true ∨ expected = .collection .hashBag (.base bag.category))
-    (equivalent : ReferenceStep.Equivalent relEnv language first second)
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language first second)
     (firstFound : recoverValue? dependencies ambient.length locals.length arguments first = some firstValue) :
     ∃ secondValue,
       recoverValue? dependencies ambient.length locals.length arguments second = some secondValue ∧
       firstValue.dependencies = secondValue.dependencies ∧ firstValue.ambient = secondValue.ambient ∧
       Admissible language free (dependencies ++ ambient) expected secondValue.body ∧
-      ReferenceStep.Equivalent relEnv language firstValue.body secondValue.body ∧
+      ReferenceStep.OnePass.Equivalent relEnv language firstValue.body secondValue.body ∧
       ∀ identifier, normalBodyComparison unit identifier firstValue.body secondValue.body = true := by
   have firstRecovered := recoverValue?_admissible_from_success spineCheck spine firstGood firstFound
   have sourceNormal : normalForm (some unit) first = normalForm (some unit) second := by
@@ -4486,7 +4461,7 @@ theorem recoverValue?_source_transport
   have bodiesNormal : normalForm (some unit) firstValue.body = normalForm (some unit) secondValue.body := by
     rw [bodyRead]
     exact bodyNormal
-  have bodiesEquivalent : ReferenceStep.Equivalent relEnv language firstValue.body secondValue.body := by
+  have bodiesEquivalent : ReferenceStep.OnePass.Equivalent relEnv language firstValue.body secondValue.body := by
     rcases role with collectionless | rfl
     · exact (reference_equivalent_iff_normalForm_eq laws rows aligned relEnv
         firstRecovered.2.2 secondRecovered.2.2 collectionless).mpr bodiesNormal
@@ -4504,7 +4479,7 @@ abbrev AssignmentSourceRel (relEnv : Engine.RelationEnv) (language : LanguageDef
   List.Forall₂ (fun (old current : String × ContextualValue) =>
     old.1 = current.1 ∧ old.2.dependencies = current.2.dependencies ∧
       old.2.ambient = current.2.ambient ∧
-      ReferenceStep.Equivalent relEnv language old.2.body current.2.body) first second
+      ReferenceStep.OnePass.Equivalent relEnv language old.2.body current.2.body) first second
 
 example (relEnv : Engine.RelationEnv) (language : LanguageDef) (value : ContextualValue) :
     AssignmentSourceRel relEnv language [("F", value), ("F", value)] [("F", value), ("F", value)] :=
@@ -4536,7 +4511,7 @@ theorem capture?_source_transport
     (firstGood : Admissible language free (locals ++ ambient) expected first)
     (secondGood : Admissible language free (locals ++ ambient) expected second)
     (role : collectionFree expected = true ∨ expected = .collection .hashBag (.base bag.category))
-    (equivalent : ReferenceStep.Equivalent relEnv language first second)
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language first second)
     (captured : capture? rule spec ambient.length locals.length site path initial identifier first = some firstFinal) :
     ∃ secondFinal,
       captureWith? (normalBodyComparison unit) rule spec ambient.length locals.length site path
@@ -4565,12 +4540,12 @@ theorem capture?_source_transport
   | some prior =>
       by_cases same : prior = firstValue
       · subst prior
-        simp only [assign, stored, beq_self_eq_true, if_true, Option.some.injEq] at firstAssigned
+        simp only [assign, stored, beq_self_eq_true, ite_true, Option.some.injEq] at firstAssigned
         subst firstFinal
         refine ⟨initial, ?_, diagonal initial⟩
         simp only [captureWith?, declared, atSite, Option.bind_eq_bind, Option.bind_some,
           secondFound, assignWith, stored, ← dependenciesSame, ← ambientSame,
-          beq_self_eq_true, Bool.true_and, compared identifier, if_true]
+          beq_self_eq_true, Bool.true_and, compared identifier, ite_true]
       · simp [assign, stored, same] at firstAssigned
 
 
@@ -4605,7 +4580,7 @@ theorem fresh_normal_view_capture_covered (relEnv : Engine.RelationEnv) :
       intro index member
       obtain rfl := List.mem_singleton.mp member
       decide +kernel
-  have equivalent : ReferenceStep.Equivalent relEnv sourceLanguage deep
+  have equivalent : ReferenceStep.OnePass.Equivalent relEnv sourceLanguage deep
       (normalForm (some "PZero") deep) := by
     rw [explicit_normal_forms.2.1]
     exact .rel _ _ (.inContext .hole (.inr
@@ -4966,7 +4941,7 @@ theorem expand_decreases {work branch : Work} (member : branch ∈ expand work) 
       simp only [expand,found,List.mem_cons,List.not_mem_nil,or_false] at member
       rcases member with rfl | rfl
       · apply Prod.Lex.left
-        simp only [List.length_eraseIdx,if_pos within]
+        simp only [List.length_eraseIdx,ite_eq_left within]
         omega
       · apply Prod.Lex.right
         apply Prod.Lex.right
@@ -4987,7 +4962,7 @@ theorem expand_decreases {work branch : Work} (member : branch ∈ expand work) 
       simp only [expand,found,List.mem_cons,List.not_mem_nil,or_false] at member
       rcases member with rfl | rfl
       · apply Prod.Lex.left
-        simp only [List.length_eraseIdx,if_pos within]
+        simp only [List.length_eraseIdx,ite_eq_left within]
         omega
       · apply Prod.Lex.right
         apply Prod.Lex.right
@@ -5170,7 +5145,7 @@ theorem expand_covers {work : Work} {groups : List (List SourceOccurrence)}
           | nil => simp at lengths; omega
           | cons next rest =>
             refine ⟨.groups slots (closed ++ [selected.reverse]) [] remaining,?_,next,rest,?_,?_,?_⟩
-            · simp only [expand,last,if_false,List.mem_cons_self]
+            · simp only [expand,last,ite_false,List.mem_cons_self]
             · simpa only [List.append_nil,List.reverse_nil,List.nil_append,List.append_assoc,List.singleton_append] using shape
             · simp only [List.length_cons] at lengths
               omega
@@ -5468,7 +5443,7 @@ theorem assignWith_normal_source_transport
     (valueHeaders : firstValue.dependencies = secondValue.dependencies ∧
       firstValue.ambient = secondValue.ambient)
     (valueNormal : normalForm (some unit) firstValue.body = normalForm (some unit) secondValue.body)
-    (valueSource : ReferenceStep.Equivalent relEnv language firstValue.body secondValue.body)
+    (valueSource : ReferenceStep.OnePass.Equivalent relEnv language firstValue.body secondValue.body)
     (assigned : assign firstInitial identifier firstValue = some firstFinal) :
     ∃ secondFinal,
       assignWith (normalBodyComparison unit) secondInitial identifier secondValue = some secondFinal ∧
@@ -5510,7 +5485,7 @@ theorem assignWith_normal_source_transport
   | some prior =>
     by_cases priorIsValue : prior = firstValue
     · subst prior
-      simp only [assign, firstStored, beq_self_eq_true, if_true, Option.some.injEq] at assigned
+      simp only [assign, firstStored, beq_self_eq_true, ite_true, Option.some.injEq] at assigned
       subst firstFinal
       cases secondStored : lookup secondInitial identifier with
       | none =>
@@ -5528,7 +5503,7 @@ theorem assignWith_normal_source_transport
         change normalForm (some unit) secondPrior.body = normalForm (some unit) secondValue.body at bodiesSame
         refine ⟨secondInitial, ?_, initialNormal, initialSource⟩
         simp only [assignWith, secondStored, normalBodyComparison, dependenciesSame,
-          ambientSame, bodiesSame, beq_self_eq_true, Bool.true_and, if_true]
+          ambientSame, bodiesSame, beq_self_eq_true, Bool.true_and, ite_true]
     · simp [assign, firstStored, priorIsValue] at assigned
 
 
@@ -5551,7 +5526,7 @@ theorem capture?_source_transport_assignments
     (firstGood : Admissible language free (locals ++ ambient) expected first)
     (secondGood : Admissible language free (locals ++ ambient) expected second)
     (role : collectionFree expected = true ∨ expected = .collection .hashBag (.base bag.category))
-    (equivalent : ReferenceStep.Equivalent relEnv language first second)
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language first second)
     (initialNormal : mapAssignment (normalForm (some unit)) firstInitial =
       mapAssignment (normalForm (some unit)) secondInitial)
     (initialSource : AssignmentSourceRel relEnv language
@@ -5634,7 +5609,7 @@ theorem scoped_source_groups_covered
     (sourceGood : Admissible language free bound (.base bag.category) source)
     (representativeGood : Admissible language free bound (.base bag.category)
       (.collection .hashBag elements none))
-    (equivalent : ReferenceStep.Equivalent relEnv language source (.collection .hashBag elements none))
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language source (.collection .hashBag elements none))
     {rule : RewriteRule} {spec : RuleBindingSpec} {ambient depth index : Nat}
     {site : RulePatternSite} {path : List Nat} {initial final : ScopedRuleMatching.Assignment}
     {rest : Option String}
@@ -5653,7 +5628,7 @@ theorem scoped_source_groups_covered
         Admissible language free bound (.base bag.category) original ∧
         Admissible language free bound (.base bag.category)
           (collapse unitLabel (group.map SourceOccurrence.value)) ∧
-        ReferenceStep.Equivalent relEnv language original
+        ReferenceStep.OnePass.Equivalent relEnv language original
           (collapse unitLabel (group.map SourceOccurrence.value))) selected groups ∧
       Admissible language free bound (.collection .hashBag (.base bag.category))
         (.collection .hashBag originalResidual none) ∧
@@ -5716,7 +5691,7 @@ theorem scoped_source_groups_covered
       Admissible language free bound (.base bag.category) original ∧
       Admissible language free bound (.base bag.category)
         (collapse unitLabel (group.map SourceOccurrence.value)) ∧
-      ReferenceStep.Equivalent relEnv language original
+      ReferenceStep.OnePass.Equivalent relEnv language original
         (collapse unitLabel (group.map SourceOccurrence.value))) selected groups :=
     List.Forall₂.imp (fun original group ⟨good, image⟩ => by
     refine ⟨good, ?_, ?_⟩
@@ -5776,7 +5751,7 @@ theorem different_raw_assignments_thread (relEnv : Engine.RelationEnv) :
     have headers : reversedValue.dependencies = value.dependencies ∧
         reversedValue.ambient = value.ambient := ⟨rfl, rfl⟩
     simp only [assignWith, lookup, List.find?_cons, Option.map_some,
-      headers.1, headers.2, beq_self_eq_true, compared, Bool.true_and, if_true]
+      headers.1, headers.2, beq_self_eq_true, compared, Bool.true_and, ite_true]
   have spineCheck : variableSpine? ([proc] : List TypeExpr).length [.bvar 0] = some [0] := by
     decide +kernel
   have spine : Mettapedia.GSLT.LanguageDef.RestAwareTyping.PartialSortedSpine [proc] [proc] [0] := by
@@ -6033,11 +6008,11 @@ theorem matching_normal_on_source
       capture_normal_on_source relEnv unit initialNormal initialSource captured
     exact ⟨secondFinal, by simpa only [matchAtWith, Option.mem_toList] using secondCaptured, normal, source⟩
   | .bound => by
-    exact ⟨secondInitial, by simp only [matchAtWith, beq_self_eq_true, if_true, List.mem_singleton], initialNormal, initialSource⟩
+    exact ⟨secondInitial, by simp only [matchAtWith, beq_self_eq_true, ite_true, List.mem_singleton], initialNormal, initialSource⟩
   | .constructor arguments => by
     obtain ⟨secondFinal, member, normal, source⟩ :=
       matchingArguments_normal_on_source relEnv unit initialNormal initialSource arguments
-    exact ⟨secondFinal, by simpa only [matchAtWith, beq_self_eq_true, if_true] using member, normal, source⟩
+    exact ⟨secondFinal, by simpa only [matchAtWith, beq_self_eq_true, ite_true] using member, normal, source⟩
   | .binder body => by
     obtain ⟨secondFinal, member, normal, source⟩ :=
       matching_normal_on_source relEnv unit initialNormal initialSource body
@@ -6045,7 +6020,7 @@ theorem matching_normal_on_source
   | .binders body => by
     obtain ⟨secondFinal, member, normal, source⟩ :=
       matching_normal_on_source relEnv unit initialNormal initialSource body
-    exact ⟨secondFinal, by simpa only [matchAtWith, beq_self_eq_true, if_true] using member, normal, source⟩
+    exact ⟨secondFinal, by simpa only [matchAtWith, beq_self_eq_true, ite_true] using member, normal, source⟩
   | .substitution body replacement => by
     obtain ⟨secondMiddle, bodyMember, middleNormal, middleSource⟩ :=
       matching_normal_on_source relEnv unit initialNormal initialSource body
@@ -6060,13 +6035,13 @@ theorem matching_normal_on_source
     exact ⟨secondFinal, by
       unfold matchAtWith
       simpa only [beq_self_eq_true, Option.isNone_none, Bool.and_self,
-        beq_iff_eq, notVector, if_false, if_true] using member, normal, source⟩
+        beq_iff_eq, notVector, ite_false, ite_true] using member, normal, source⟩
   | .vector arguments => by
     obtain ⟨secondFinal, member, normal, source⟩ :=
       matchingArguments_normal_on_source relEnv unit initialNormal initialSource arguments
     exact ⟨secondFinal, by
       simpa only [matchAtWith, beq_self_eq_true, Option.isNone_none, Bool.and_self,
-        if_true] using member, normal, source⟩
+        ite_true] using member, normal, source⟩
   | .vectorRest arguments captured => by
     obtain ⟨secondMiddle, member, middleNormal, middleSource⟩ :=
       matchingArguments_normal_on_source relEnv unit initialNormal initialSource arguments
@@ -6074,7 +6049,7 @@ theorem matching_normal_on_source
       capture_normal_on_source relEnv unit middleNormal middleSource captured
     exact ⟨secondFinal, by
       simp only [matchAtWith, beq_self_eq_true, Option.isNone_none, Bool.and_self,
-        if_true, List.mem_filterMap]
+        ite_true, List.mem_filterMap]
       exact ⟨secondMiddle, member, secondCaptured⟩, finalNormal, finalSource⟩
 termination_by structural matched
 
@@ -6128,7 +6103,7 @@ theorem matchingBag_normal_on_source
       AssignmentSourceRel relEnv language
         firstFinal secondFinal :=
   match matched with
-  | .nil => by exact ⟨secondInitial, by simp only [matchBagAtWith, List.isEmpty_nil, if_true, List.mem_singleton], initialNormal, initialSource⟩
+  | .nil => by exact ⟨secondInitial, by simp only [matchBagAtWith, List.isEmpty_nil, ite_true, List.mem_singleton], initialNormal, initialSource⟩
   | .rest captured => by
     obtain ⟨secondFinal, secondCaptured, normal, source⟩ :=
       capture_normal_on_source relEnv unit initialNormal initialSource captured
@@ -6191,7 +6166,7 @@ theorem whole_normal_view_matching (relEnv : Engine.RelationEnv) :
       matchAt rule specification 0 .left [] 0 [] schema (normalForm (some "PZero") source) = [] ∧
       matchAtWith (normalBodyComparison "PZero") rule specification 0 .left [] 0 []
         schema (normalForm (some "PZero") source) = [[("F", value)]] ∧
-      ReferenceStep.Equivalent relEnv sourceLanguage source (normalForm (some "PZero") source) := by
+      ReferenceStep.OnePass.Equivalent relEnv sourceLanguage source (normalForm (some "PZero") source) := by
   have firstCapture : captureWith? (normalBodyComparison "PZero") rule specification 0 1 .left [0, 0]
       [] "F" shallow = some [("F", value)] := by decide +kernel
   have secondCapture := (normalized_capture_recovers_source_presentation relEnv).2.2.1
@@ -6199,10 +6174,10 @@ theorem whole_normal_view_matching (relEnv : Engine.RelationEnv) :
   have whole : matchAtWith (normalBodyComparison "PZero") rule specification 0 .left [] 0 []
       schema (normalForm (some "PZero") source) = [[("F", value)]] := by
     rw [explicit_normal_forms.2.2]
-    simp only [schema, matchAtWith, matchArgsAtWith, beq_self_eq_true, if_true,
+    simp only [schema, matchAtWith, matchArgsAtWith, beq_self_eq_true, ite_true,
       Nat.reduceAdd, List.cons_append, List.nil_append, firstCapture, secondCapture,
       Option.toList_some, List.flatMap_cons, List.flatMap_nil, List.append_nil]
-  have sourceEquivalent : ReferenceStep.Equivalent relEnv sourceLanguage source
+  have sourceEquivalent : ReferenceStep.OnePass.Equivalent relEnv sourceLanguage source
       (normalForm (some "PZero") source) :=
     (ReferenceStep.equivalent_iff_unconditional (by intro row member; cases member)
       (by intro row member; cases member)).mp
@@ -6458,7 +6433,7 @@ theorem normalForm_stable {language : LanguageDef} {bag : GrammarRule} {unitLabe
     normalForm (some unitLabel) (normalForm (some unitLabel) source) = normalForm (some unitLabel) source := by
   have comparisonGood := grammar_admissible (source := language)
     (target := {language with equations := []}) rfl good
-  exact (normalForm_eq_of_equationEquiv laws.toBagTheory
+  exact (normalForm_eq_of_equationEquiv laws
     (equationEquiv_normalForm laws base comparisonGood collectionless)).symm
 
 /-- The focused value is typed independently of the presentation producer. -/
@@ -6643,7 +6618,7 @@ theorem Focus.components_image {language : LanguageDef} {bag : GrammarRule} {uni
     rw [normalizedOccurrences_values]
     have comparisonGood := grammar_admissible (source := language)
       (target := {language with equations := []}) rfl good.1
-    exact (normalForm_eq_of_equationEquiv laws.toBagTheory
+    exact (normalForm_eq_of_equationEquiv laws
       (normalized_view_equivalent (language := {language with equations := []}) laws base comparisonGood)).symm
   | grouped bound components =>
     have each : ∀ value ∈ components.map SourceOccurrence.value,
@@ -6656,7 +6631,7 @@ theorem Focus.components_image {language : LanguageDef} {bag : GrammarRule} {uni
     have rowGood := (component_row_admissible laws each).1
     have comparisonGood := grammar_admissible (source := language)
       (target := {language with equations := []}) rfl rowGood
-    exact normalForm_eq_of_equationEquiv laws.toBagTheory
+    exact normalForm_eq_of_equationEquiv laws
       (Relation.EqvGen.reflTransGen_le_eqvGen _ _ _ (path_collapse (base := base) laws rfl comparisonGood))
 
 /-- A group receives the same component evidence as its original focus;
@@ -6746,7 +6721,7 @@ theorem Focus.grouping_readback {language : LanguageDef} {bag : GrammarRule} {un
     change Path base {language with equations := []} (.collection .hashBag terms none)
       (.collection .hashBag (bagContents unitLabel terms) none) at combined
     simpa only [terms,groupedView,contents] using combined
-  have image := normalForm_eq_of_equationEquiv laws.toBagTheory
+  have image := normalForm_eq_of_equationEquiv laws
     (Relation.EqvGen.reflTransGen_le_eqvGen _ _ _ flattened)
   have permuted : normalForm (some unitLabel)
       (.collection .hashBag ((groups.flatten ++ residual).map SourceOccurrence.value) none) =
@@ -7108,7 +7083,7 @@ theorem presentAt_source_equivalent
     (member : spelling ∈ presentAt language free schemaFree bag.category unitLabel
       schemaBound path schema focus) :
     Admissible language free focus.bound (focus.expected bag.category) spelling.target ∧
-      ReferenceStep.Equivalent relEnv language (focus.value unitLabel) spelling.target := by
+      ReferenceStep.OnePass.Equivalent relEnv language (focus.value unitLabel) spelling.target := by
   have readback := presentAt_readback laws (engineBasePremises relEnv) schemaBound path schema good member
   have sourceGood := Focus.valid_value laws (engineBasePremises relEnv) good
   exact ⟨readback.1, (reference_equivalent_iff_normalForm_eq laws rows aligned relEnv
@@ -7174,7 +7149,7 @@ theorem produced_view_has_source_and_match (relEnv : Engine.RelationEnv) :
         spelling ∈ presentAt sourceLanguage free schemaFree "Proc" "PZero" [] [] schema
           (.original [] proc source .hole) ∧
         Admissible sourceLanguage free [] proc spelling.target ∧
-        ReferenceStep.Equivalent relEnv sourceLanguage source spelling.target ∧
+        ReferenceStep.OnePass.Equivalent relEnv sourceLanguage source spelling.target ∧
         matchAtWith (normalBodyComparison "PZero") rule specification 0 .left [] 0 []
           schema spelling.target = [[("F", value)]] := by
   have targetMember : normalForm (some "PZero") source ∈
@@ -7275,7 +7250,7 @@ theorem Focus.scoped_source_groups
     (role : focus.expected bag.category = .base bag.category)
     (representativeGood : Admissible language free focus.bound (.base bag.category)
       (.collection .hashBag elements none))
-    (equivalent : ReferenceStep.Equivalent relEnv language (focus.value unitLabel)
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language (focus.value unitLabel)
       (.collection .hashBag elements none))
     {rule : RewriteRule} {spec : RuleBindingSpec} {ambient depth index : Nat}
     {site : RulePatternSite} {path : List Nat} {initial final : ScopedRuleMatching.Assignment}
@@ -7294,7 +7269,7 @@ theorem Focus.scoped_source_groups
       List.Forall₂ (fun original group =>
         Admissible language free focus.bound (.base bag.category) original ∧
         (Focus.grouped focus.bound group).Valid language free bag.category unitLabel ∧
-        ReferenceStep.Equivalent relEnv language original
+        ReferenceStep.OnePass.Equivalent relEnv language original
           (Focus.value unitLabel (Focus.grouped focus.bound group))) selected groups ∧
       Admissible language free focus.bound (.collection .hashBag (.base bag.category))
         (.collection .hashBag originalResidual none) := by
@@ -7375,7 +7350,7 @@ theorem Focus.scoped_source_groups
   have sourcePairs : List.Forall₂ (fun original group =>
       Admissible language free focus.bound (.base bag.category) original ∧
       (Focus.grouped focus.bound group).Valid language free bag.category unitLabel ∧
-      ReferenceStep.Equivalent relEnv language original
+      ReferenceStep.OnePass.Equivalent relEnv language original
         (Focus.value unitLabel (Focus.grouped focus.bound group))) selected groups := by
     have withValid := (List.forall₂_and_left groups selected).mpr
       ⟨(fun group member => Focus.group_valid laws good role allocation member), typedPairs.flip⟩
@@ -7383,7 +7358,7 @@ theorem Focus.scoped_source_groups
     apply List.Forall₂.imp (h := withValid)
     intro group original pair
     refine ⟨pair.2.1, pair.1, ?_⟩
-    change ReferenceStep.Equivalent relEnv language original
+    change ReferenceStep.OnePass.Equivalent relEnv language original
       (collapse unitLabel (group.map SourceOccurrence.value))
     rw [pair.2.2]
     exact (ReferenceStep.equivalent_iff_unconditional
@@ -7571,14 +7546,14 @@ theorem Focus.scalar_source_readback
     {free : FreeTypeContext} {focus : Focus} {representative : Pattern}
     (good : focus.Valid language free bag.category unitLabel) (physical : focus.Physical)
     (representativeGood : Admissible language free focus.bound (focus.expected bag.category) representative)
-    (equivalent : ReferenceStep.Equivalent relEnv language (focus.value unitLabel) representative)
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language (focus.value unitLabel) representative)
     (scalar : ¬ IsBagNode (normalForm (some unitLabel) representative)) :
     ∃ head,
       focus.scalar? unitLabel bag.category = some head ∧
       Admissible language free focus.bound (focus.expected bag.category) (head.original unitLabel) ∧
       ¬ IsBagNode (head.original unitLabel) ∧
       normalForm (some unitLabel) (head.original unitLabel) = normalForm (some unitLabel) representative ∧
-      ReferenceStep.Equivalent relEnv language representative (head.original unitLabel) := by
+      ReferenceStep.OnePass.Equivalent relEnv language representative (head.original unitLabel) := by
   let base := ContextualStep.engineBasePremises relEnv
   have sourceGood := Focus.valid_value laws base good
   have same := (reference_equivalent_iff_normalForm_eq laws rows aligned relEnv
@@ -7609,7 +7584,7 @@ private theorem presentGroups_source_arguments_of
       Admissible language free (locals ++ ambient) (.base category) source ∧
       (Focus.grouped (locals ++ ambient) group).Valid language free category unitLabel ∧
       (Focus.grouped (locals ++ ambient) group).Physical ∧
-      ReferenceStep.Equivalent relEnv language source
+      ReferenceStep.OnePass.Equivalent relEnv language source
         (Focus.value unitLabel (Focus.grouped (locals ++ ambient) group))) sources groups)
     (elementComplete : ∀ schema ∈ schemas, ∀ (source : Pattern) (group : List SourceOccurrence)
       (localPath : List Nat) (old current completed : ScopedRuleMatching.Assignment),
@@ -7618,7 +7593,7 @@ private theorem presentGroups_source_arguments_of
       Admissible language free (locals ++ ambient) (.base category) source →
       (Focus.grouped (locals ++ ambient) group).Valid language free category unitLabel →
       (Focus.grouped (locals ++ ambient) group).Physical →
-      ReferenceStep.Equivalent relEnv language source
+      ReferenceStep.OnePass.Equivalent relEnv language source
         (Focus.value unitLabel (Focus.grouped (locals ++ ambient) group)) →
       GeneralScopedMatch.Matches rule spec ambient.length site localPath locals.length old schema source completed →
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) old =
@@ -7696,7 +7671,7 @@ theorem presentAt_capture_covered
     (good : focus.Valid language free bag.category unitLabel)
     (context : focus.bound = locals ++ ambient)
     (representativeGood : Admissible language free (locals ++ ambient) (focus.expected bag.category) representative)
-    (equivalent : ReferenceStep.Equivalent relEnv language (focus.value unitLabel) representative)
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language (focus.value unitLabel) representative)
     (declared : dependencies? spec identifier = some dependencies)
     (atSite : arguments? rule spec identifier site path = some arguments)
     (spineChecked : variableSpine? locals.length arguments = some indices)
@@ -7718,12 +7693,12 @@ theorem presentAt_capture_covered
   have sourceGood := Focus.valid_value laws base good
   have collectionless := Focus.valid_collectionFree good
   have normalGood := normalized_admissible laws base sourceGood collectionless
-  have normalization : ReferenceStep.Equivalent relEnv language (focus.value unitLabel)
+  have normalization : ReferenceStep.OnePass.Equivalent relEnv language (focus.value unitLabel)
       (normalForm (some unitLabel) (focus.value unitLabel)) :=
     (ReferenceStep.equivalent_iff_unconditional (fun row member => (rows row member).1) aligned).mp
       (source_equiv_normalForm laws base sourceGood collectionless)
   rw [context] at normalGood
-  have equivalentNormal : ReferenceStep.Equivalent relEnv language representative
+  have equivalentNormal : ReferenceStep.OnePass.Equivalent relEnv language representative
       (normalForm (some unitLabel) (focus.value unitLabel)) :=
     .trans _ _ _ (.symm _ _ equivalent) normalization
   cases matched with
@@ -7758,7 +7733,7 @@ theorem presentAt_bound_covered
     (locals : List TypeExpr) (path : List Nat)
     (good : focus.Valid language free bag.category unitLabel) (physical : focus.Physical)
     (representativeGood : Admissible language free focus.bound (focus.expected bag.category) (.bvar index))
-    (equivalent : ReferenceStep.Equivalent relEnv language (focus.value unitLabel) (.bvar index)) :
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language (focus.value unitLabel) (.bvar index)) :
     ∃ spelling,
       spelling ∈ presentAt language free schemaFree bag.category unitLabel locals path (.bvar index) focus ∧
       spelling.target = .bvar index := by
@@ -7772,7 +7747,7 @@ theorem presentAt_bound_covered
   rw [found]
   dsimp only
   rw [shape]
-  simp only [beq_self_eq_true, if_true, List.mem_singleton]
+  simp only [beq_self_eq_true, ite_true, List.mem_singleton]
 
 
 /-- The sorted physical residual preserves the outer collection-data
@@ -7793,7 +7768,7 @@ theorem Focus.residual_source_readback
     (values : residual.map SourceOccurrence.value = bagContents unitLabel (originals.map (normalForm (some unitLabel)))) :
     Admissible language free focus.bound (.collection .hashBag (.base bag.category))
         (.collection .hashBag ((sortOccurrences residual).map SourceOccurrence.value) none) ∧
-      ReferenceStep.Equivalent relEnv language (.collection .hashBag originals none)
+      ReferenceStep.OnePass.Equivalent relEnv language (.collection .hashBag originals none)
         (.collection .hashBag ((sortOccurrences residual).map SourceOccurrence.value) none) := by
   let base := ContextualStep.engineBasePremises relEnv
   have all : ∀ occurrence ∈ sortOccurrences residual,
@@ -7894,7 +7869,7 @@ private theorem presentAt_bag_covered_of
     (role : focus.expected bag.category = .base bag.category)
     (representativeGood : Admissible language free (locals ++ ambient) (.base bag.category)
       (.collection .hashBag elements none))
-    (equivalent : ReferenceStep.Equivalent relEnv language (focus.value unitLabel)
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language (focus.value unitLabel)
       (.collection .hashBag elements none))
     (schemaTyped : RestAwareTyping.ElementsHaveType language schemaFree locals schemas (.base bag.category))
     (restSpines : ∀ identifier, rest = some identifier → ∃ dependencies arguments indices,
@@ -7909,7 +7884,7 @@ private theorem presentAt_bag_covered_of
       Admissible language free (locals ++ ambient) (.base bag.category) source →
       (Focus.grouped (locals ++ ambient) group).Valid language free bag.category unitLabel →
       (Focus.grouped (locals ++ ambient) group).Physical →
-      ReferenceStep.Equivalent relEnv language source
+      ReferenceStep.OnePass.Equivalent relEnv language source
         (Focus.value unitLabel (Focus.grouped (locals ++ ambient) group)) →
       GeneralScopedMatch.Matches rule spec ambient.length site localPath locals.length old schema source completed →
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) old =
@@ -7945,7 +7920,7 @@ private theorem presentAt_bag_covered_of
       Admissible language free (locals ++ ambient) (.base bag.category) source ∧
       (Focus.grouped (locals ++ ambient) group).Valid language free bag.category unitLabel ∧
       (Focus.grouped (locals ++ ambient) group).Physical ∧
-      ReferenceStep.Equivalent relEnv language source
+      ReferenceStep.OnePass.Equivalent relEnv language source
         (Focus.value unitLabel (Focus.grouped (locals ++ ambient) group))) selected groups := by
     have withPhysical := (List.forall₂_and_left groups selected).mpr
       ⟨(fun group inside => Focus.group_physical physical allocation inside), sourcePairs.flip⟩
@@ -7955,7 +7930,7 @@ private theorem presentAt_bag_covered_of
     change Admissible language free (locals ++ ambient) (.base bag.category) source ∧
       (Focus.grouped (locals ++ ambient) group).Valid language free bag.category unitLabel ∧
       (Focus.grouped (locals ++ ambient) group).Physical ∧
-      ReferenceStep.Equivalent relEnv language source (Focus.value unitLabel (Focus.grouped (locals ++ ambient) group))
+      ReferenceStep.OnePass.Equivalent relEnv language source (Focus.value unitLabel (Focus.grouped (locals ++ ambient) group))
     simpa only [context] using And.intro pair.2.1
       (And.intro pair.2.2.1 (And.intro pair.1 pair.2.2.2))
   obtain ⟨children, secondMiddle, childrenPresent, childrenMatched, middleNormal, middleSource⟩ :=
@@ -8032,14 +8007,14 @@ private theorem presentAt_binder_covered_of
     (role : focus.expected bag.category = .arrow domain codomain)
     (representativeGood : Admissible language free (locals ++ ambient) (.arrow domain codomain)
       (.lambda actualBinder representativeBody))
-    (equivalent : ReferenceStep.Equivalent relEnv language (focus.value unitLabel)
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language (focus.value unitLabel)
       (.lambda actualBinder representativeBody))
     (schemaTyped : RestAwareTyping.HasType language schemaFree (domain :: locals) schemaBody codomain)
     (bodyComplete : ∀ (child : Focus),
       child.Valid language free bag.category unitLabel → child.Physical →
       child.bound = (domain :: locals) ++ ambient → child.expected bag.category = codomain →
       Admissible language free ((domain :: locals) ++ ambient) codomain representativeBody →
-      ReferenceStep.Equivalent relEnv language (child.value unitLabel) representativeBody →
+      ReferenceStep.OnePass.Equivalent relEnv language (child.value unitLabel) representativeBody →
       GeneralScopedMatch.Matches rule spec ambient.length site (path ++ [0])
         (domain :: locals).length firstInitial schemaBody representativeBody firstFinal →
       RestAwareTyping.HasType language schemaFree (domain :: locals) schemaBody codomain →
@@ -8096,7 +8071,7 @@ private theorem presentAt_binder_covered_of
   have freeRole := Focus.valid_collectionFree good
   rw [role] at freeRole
   have codomainFree : collectionFree codomain = true := (Bool.and_eq_true_iff.mp freeRole).2
-  have bodyEquivalent : ReferenceStep.Equivalent relEnv language sourceBody representativeBody := by
+  have bodyEquivalent : ReferenceStep.OnePass.Equivalent relEnv language sourceBody representativeBody := by
     have sourceGoodAtBody : Admissible language free ((domain :: locals) ++ ambient) codomain sourceBody := by
       simpa only [context, List.cons_append] using sourceBodyGood
     exact (reference_equivalent_iff_normalForm_eq laws rows aligned relEnv sourceGoodAtBody
@@ -8141,14 +8116,14 @@ private theorem presentAt_binders_covered_of
     (role : focus.expected bag.category = .arrow (.multiBinder domain) codomain)
     (representativeGood : Admissible language free (locals ++ ambient) (.arrow (.multiBinder domain) codomain)
       (.multiLambda arity actualBinders representativeBody))
-    (equivalent : ReferenceStep.Equivalent relEnv language (focus.value unitLabel)
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language (focus.value unitLabel)
       (.multiLambda arity actualBinders representativeBody))
     (schemaTyped : RestAwareTyping.HasType language schemaFree (List.replicate arity domain ++ locals) schemaBody codomain)
     (bodyComplete : ∀ (child : Focus),
       child.Valid language free bag.category unitLabel → child.Physical →
       child.bound = (List.replicate arity domain ++ locals) ++ ambient → child.expected bag.category = codomain →
       Admissible language free ((List.replicate arity domain ++ locals) ++ ambient) codomain representativeBody →
-      ReferenceStep.Equivalent relEnv language (child.value unitLabel) representativeBody →
+      ReferenceStep.OnePass.Equivalent relEnv language (child.value unitLabel) representativeBody →
       GeneralScopedMatch.Matches rule spec ambient.length site (path ++ [0])
         (List.replicate arity domain ++ locals).length firstInitial schemaBody representativeBody firstFinal →
       RestAwareTyping.HasType language schemaFree (List.replicate arity domain ++ locals) schemaBody codomain →
@@ -8205,7 +8180,7 @@ private theorem presentAt_binders_covered_of
   have freeRole := Focus.valid_collectionFree good
   rw [role] at freeRole
   have codomainFree : collectionFree codomain = true := (Bool.and_eq_true_iff.mp freeRole).2
-  have bodyEquivalent : ReferenceStep.Equivalent relEnv language sourceBody representativeBody := by
+  have bodyEquivalent : ReferenceStep.OnePass.Equivalent relEnv language sourceBody representativeBody := by
     have sourceGoodAtBody : Admissible language free ((List.replicate arity domain ++ locals) ++ ambient) codomain sourceBody := by
       simpa only [context, List.append_assoc] using sourceBodyGood
     exact (reference_equivalent_iff_normalForm_eq laws rows aligned relEnv sourceGoodAtBody
@@ -8228,9 +8203,9 @@ private theorem presentAt_binders_covered_of
       rw [found, role]
       dsimp only
       rw [shape, outerRead]
-      simp only [beq_self_eq_true, if_true]
+      simp only [beq_self_eq_true, ite_true]
       exact List.mem_map.mpr ⟨body, bodyPresent, rfl⟩
-    · simpa only [matchAtWith, beq_self_eq_true, if_true, List.length_append, List.length_replicate, Nat.add_comm] using bodyChecked
+    · simpa only [matchAtWith, beq_self_eq_true, ite_true, List.length_append, List.length_replicate, Nat.add_comm] using bodyChecked
 
 
 /-- Ordered constructor spines transport independent ordinary source
@@ -8264,7 +8239,7 @@ private theorem presentArguments_source_arguments_of
       Admissible language free (locals ++ ambient) expected source →
       Admissible language free (locals ++ ambient) expected representative →
       collectionFree expected = true →
-      ReferenceStep.Equivalent relEnv language source representative →
+      ReferenceStep.OnePass.Equivalent relEnv language source representative →
       GeneralScopedMatch.Matches rule spec ambient.length site localPath locals.length old schema representative completed →
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) old =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) current →
@@ -8394,7 +8369,7 @@ private theorem presentAt_constructor_covered_of
     (context : focus.bound = locals ++ ambient)
     (representativeGood : Admissible language free (locals ++ ambient) (focus.expected bag.category)
       (.apply label representatives))
-    (equivalent : ReferenceStep.Equivalent relEnv language (focus.value unitLabel) (.apply label representatives))
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language (focus.value unitLabel) (.apply label representatives))
     (schemaTyped : RestAwareTyping.HasType language schemaFree locals (.apply label schemas) (focus.expected bag.category))
     (elementComplete : ∀ schema ∈ schemas, ∀ (source representative : Pattern) (expected : TypeExpr)
       (sourceContext : DerivedContexts.OneHoleContext) (localPath : List Nat)
@@ -8408,7 +8383,7 @@ private theorem presentAt_constructor_covered_of
       Admissible language free (locals ++ ambient) expected source →
       Admissible language free (locals ++ ambient) expected representative →
       collectionFree expected = true →
-      ReferenceStep.Equivalent relEnv language source representative →
+      ReferenceStep.OnePass.Equivalent relEnv language source representative →
       GeneralScopedMatch.Matches rule spec ambient.length site localPath locals.length old schema representative completed →
       CanonicalBags.mapAssignment (normalForm (some unitLabel)) old =
         CanonicalBags.mapAssignment (normalForm (some unitLabel)) current →
@@ -8510,7 +8485,7 @@ private theorem presentAt_constructor_covered_of
       dsimp only
       rw [context]
       exact List.mem_map.mpr ⟨children, childrenPresent, rfl⟩
-    · simpa only [matchAtWith, beq_self_eq_true, if_true] using childrenMatched
+    · simpa only [matchAtWith, beq_self_eq_true, ite_true] using childrenMatched
 
 
 end Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RecursiveView
@@ -8827,14 +8802,10 @@ theorem children_account (parameters : Parameters) (query : Query .children)
     Task.meaning parameters (.request query next) wanted ↔
       wanted ∈ (expand parameters (.request query next)).2 ∨
         ∃ child ∈ (expand parameters (.request query next)).1, child.meaning parameters wanted := by
-  have empty := emptyReadout wanted (readContinuation parameters next)
-    (fun child : Task => child.meaning parameters wanted)
   cases query with
   | arguments schemaBound path bound label outer originals index schemas sources arguments =>
       cases schemas <;> cases sources <;> cases arguments
-      all_goals try (first
-        | exact empty
-        | (solve | simp [Task.meaning,results,presentArguments,expand]))
+      all_goals try (solve | simp [Task.meaning,results,presentArguments,expand])
       rename_i schema laterSchemas source laterSources parameter laterParameters
       cases outer with
       | none => simp [Task.meaning,results,presentArguments,expand]
@@ -8849,9 +8820,7 @@ theorem children_account (parameters : Parameters) (query : Query .children)
               · exact found
   | groups schemaBound path bound index schemas groups =>
       cases schemas <;> cases groups
-      all_goals try (first
-        | exact empty
-        | (solve | simp [Task.meaning,results,presentGroups,expand]))
+      all_goals try (solve | simp [Task.meaning,results,presentGroups,expand])
       simp only [Task.meaning,results,presentGroups,expand,readContinuation,
         List.not_mem_nil,false_or,List.mem_singleton,exists_eq_left]
       exact pairedChildRead _ _ _ _ _
@@ -8903,10 +8872,8 @@ theorem at_account (parameters : Parameters) (schemaBound : List TypeExpr) (path
       simp only [Task.meaning,results,presentAt,expand,List.not_mem_nil,false_and,exists_false,
         Prod.exists,or_self]
   | collection kind schemas rest =>
-      cases kind <;> try (first
-        | exact empty
-        | (solve | simp only [Task.meaning,results,presentAt,expand,List.not_mem_nil,false_and,
-            exists_false,Prod.exists,or_self]))
+      cases kind <;> try (solve | simp only [Task.meaning,results,presentAt,expand,List.not_mem_nil,false_and,
+            exists_false,Prod.exists,or_self])
       by_cases role : focus.expected parameters.category == .base parameters.category
       · simp only [Task.meaning,results,presentAt,expand,role,↓reduceIte,Bool.and_eq_true,
           Option.isNone_iff_eq_none,Bool.not_eq_eq_eq_not,Bool.not_true,List.isEmpty_eq_false_iff,
@@ -8918,7 +8885,7 @@ theorem at_account (parameters : Parameters) (schemaBound : List TypeExpr) (path
           exact ⟨groups, residual, chosen, accepted, children, frames, read, observed⟩
         · rintro ⟨groups, residual, chosen, accepted, children, frames, read, observed⟩
           exact ⟨groups, residual, children, frames, ⟨chosen, accepted, read⟩, observed⟩
-      · simp only [Task.meaning,results,presentAt,expand,if_neg role,List.not_mem_nil,false_and,
+      · simp only [Task.meaning,results,presentAt,expand,ite_eq_right role,List.not_mem_nil,false_and,
           exists_false,Prod.exists,or_self]
   | bvar expected =>
       simp only [Task.meaning,results,presentAt,expand]
@@ -8926,22 +8893,22 @@ theorem at_account (parameters : Parameters) (schemaBound : List TypeExpr) (path
       | none => exact empty
       | some head =>
           cases shape : head.original parameters.unitLabel <;>
-            try (first | exact empty | (solve | simp only [shape,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]))
+            try (solve | simp only [shape,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self])
           rename_i actual
           by_cases equal : expected == actual
-          · simp only [shape,if_pos equal,frame,List.mem_cons,List.not_mem_nil,or_false,
+          · simp only [shape,ite_eq_left equal,frame,List.mem_cons,List.not_mem_nil,or_false,
               exists_eq_left,Prod.exists,false_or]
-          · simp only [shape,if_neg equal,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]
+          · simp only [shape,ite_eq_right equal,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]
   | apply label schemas =>
       simp only [Task.meaning,results,presentAt,expand]
       cases picked : focus.scalar? parameters.unitLabel parameters.category with
       | none => exact empty
       | some head =>
           cases shape : head.original parameters.unitLabel <;>
-            try (first | exact empty | (solve | simp only [shape,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]))
+            try (solve | simp only [shape,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self])
           rename_i actual sources
           by_cases equal : label == actual
-          · simp only [shape,equal,if_pos,
+          · simp only [shape,equal,ite_eq_left,
               List.not_mem_nil,false_or,List.mem_singleton,exists_eq_left,constructorChoices,
               constructorReady,List.mem_flatMap,List.mem_map,List.mem_filter,Prod.exists]
             constructor
@@ -8950,7 +8917,7 @@ theorem at_account (parameters : Parameters) (schemaBound : List TypeExpr) (path
               exact ⟨row,index,declared,ready,children,frames,member,accepted⟩
             · rintro ⟨row,index,declared,ready,children,frames,member,accepted⟩
               exact ⟨_,⟨row,index,⟨declared,ready⟩,children,frames,member,rfl⟩,accepted⟩
-          · simp only [shape,if_neg equal,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]
+          · simp only [shape,ite_eq_right equal,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]
   | lambda binder body =>
       simp only [Task.meaning,results,presentAt,expand]
       cases picked : focus.scalar? parameters.unitLabel parameters.category with
@@ -8959,9 +8926,9 @@ theorem at_account (parameters : Parameters) (schemaBound : List TypeExpr) (path
           cases role : focus.expected parameters.category <;>
             try (first | exact empty | (solve | simp only [Prod.exists]))
           cases shape : head.original parameters.unitLabel <;>
-            try (first | exact empty | (solve | simp only [shape,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]))
+            try (solve | simp only [shape,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self])
           cases context : headContext? head <;>
-            try (first | exact empty | (solve | simp only [shape,context,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]))
+            try (solve | simp only [shape,context,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self])
           simp only [shape,context,readContinuation,frame,List.mem_map,exists_exists_and_eq_and,
             List.not_mem_nil,List.mem_cons,or_false,Prod.exists,exists_eq_left,false_or]
   | multiLambda arity binders body =>
@@ -8974,15 +8941,15 @@ theorem at_account (parameters : Parameters) (schemaBound : List TypeExpr) (path
           rename_i domain codomain
           cases domain <;> try (first | exact empty | (solve | simp only [Prod.exists]))
           cases shape : head.original parameters.unitLabel <;>
-            try (first | exact empty | (solve | simp only [shape,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]))
+            try (solve | simp only [shape,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self])
           rename_i actual sourceBinders sourceBody
           cases context : headContext? head <;>
-            try (first | exact empty | (solve | simp only [shape,context,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]))
+            try (solve | simp only [shape,context,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self])
           by_cases equal : arity == actual
-          · simp only [shape,context,if_pos equal,readContinuation,frame,List.mem_map,
+          · simp only [shape,context,ite_eq_left equal,readContinuation,frame,List.mem_map,
               exists_exists_and_eq_and,List.not_mem_nil,List.mem_cons,or_false,Prod.exists,
               exists_eq_left,false_or]
-          · simp only [shape,context,if_neg equal,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]
+          · simp only [shape,context,ite_eq_right equal,List.not_mem_nil,false_and,exists_false,Prod.exists,or_self]
 
 private theorem group_pending_before_selection {slots index : Nat}
     {closed : List (List SourceOccurrence)} {selected remaining : List SourceOccurrence}
@@ -9065,7 +9032,7 @@ theorem cursor_expand_pending {work branch : GroupedCursor.Work}
               refine ⟨[],[],?_,rfl,?_⟩
               · simpa using groupsEq
               · simpa using account
-            · simp only [if_neg last,GroupedCursor.Work.pending] at pending
+            · simp only [ite_eq_right last,GroupedCursor.Work.pending] at pending
               obtain ⟨suffix,later,shape,lengths,account⟩ := pending
               refine ⟨[],suffix :: later,?_,?_,?_⟩
               · simpa only [List.reverse_nil,List.nil_append,List.append_nil,List.append_assoc,List.singleton_append] using shape
@@ -9343,7 +9310,7 @@ theorem request_decreases (parameters : Parameters) {kind : Kind}
               split at member <;> simp_all only [List.mem_singleton,List.not_mem_nil] ; retained_weight
   | arguments schemaBound path bound label outer originals index schemas sources arguments =>
       cases schemas <;> cases sources <;> cases arguments
-      all_goals try (solve | simp [expand] at member <;> retained_weight)
+      all_goals try (solve | simp [expand] at member | simp [expand] at member; retained_weight)
       rename_i schema laterSchemas source laterSources parameter laterParameters
       cases outer with
       | none => simp [expand] at member
@@ -9398,8 +9365,8 @@ theorem allocations_decreases (parameters : Parameters) (schemaBound : List Type
       dsimp only [Task.rank,Query.weight,Continuation.weight]
       omega
   · by_cases finished : GroupedCursor.complete (GroupedCursor.tick cursor)
-    · simp only [if_pos finished,List.not_mem_nil] at pending
-    · simp only [if_neg finished,List.mem_singleton] at pending
+    · simp only [ite_eq_left finished,List.not_mem_nil] at pending
+    · simp only [ite_eq_right finished,List.mem_singleton] at pending
       subst child
       have incomplete : cursor.agenda ≠ [] := by
         intro empty
@@ -9578,7 +9545,7 @@ private theorem term_occurrence_at_context (context : OneHoleContext) (identifie
     dsimp only [OneHoleContext.fill, contextAddress]
     rw [termZipperAt?.eq_def]
     dsimp only
-    rw [if_pos within, context_row_get]
+    rw [ite_eq_left within, context_row_get]
     simp only [Option.bind_eq_bind, Option.bind_some, Option.pure_def, recurse, context_row_take, context_row_drop]
 
 /-- The real rest reader retains the enclosing collection zipper and exact
@@ -9619,7 +9586,7 @@ private theorem rest_occurrence_at_context (context : OneHoleContext) (identifie
     dsimp only [OneHoleContext.fill, contextAddress, List.cons_append]
     rw [restSiteAt?.eq_def]
     dsimp only
-    rw [if_pos within, context_row_get]
+    rw [ite_eq_left within, context_row_get]
     simp only [Option.bind_eq_bind, Option.bind_some, Option.pure_def, recurse, context_row_take, context_row_drop, RestSite.push, OneHoleContext.comp]
 
 
@@ -9916,7 +9883,7 @@ theorem presentAt_source_match_covered
     (good : focus.Valid language free bag.category unitLabel) (physical : focus.Physical)
     (context : focus.bound = locals ++ ambient) (role : focus.expected bag.category = expected)
     (representativeGood : Admissible language free (locals ++ ambient) expected representative)
-    (equivalent : ReferenceStep.Equivalent relEnv language (focus.value unitLabel) representative)
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language (focus.value unitLabel) representative)
     (matched : GeneralScopedMatch.Matches rule spec ambient.length site path locals.length
       firstInitial schema representative firstFinal)
     (initialNormal : CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstInitial =
@@ -9953,7 +9920,7 @@ theorem presentAt_source_match_covered
         good physical (by simpa only [context, role] using representativeGood) equivalent
       refine ⟨spelling, secondInitial, produced, ?_, initialNormal, initialSource⟩
       rw [targetEq]
-      simp only [matchAtWith, beq_self_eq_true, if_true, List.mem_singleton]
+      simp only [matchAtWith, beq_self_eq_true, ite_true, List.mem_singleton]
   | happly label schemas childrenCovered =>
     cases matched with
     | constructor childrenMatched =>
@@ -10108,7 +10075,7 @@ theorem presentAt_rule_left_source_match_covered
     (sourceGood : Admissible language free ambient rootType source)
     (collectionless : collectionFree rootType = true)
     (representativeGood : Admissible language free ambient rootType representative)
-    (equivalent : ReferenceStep.Equivalent relEnv language source representative)
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language source representative)
     (matched : GeneralScopedMatch.Matches rule spec ambient.length .left [] 0
       [] rule.left representative sourceFinal) :
     ∃ spelling final,
@@ -10159,7 +10126,7 @@ theorem retained_completes_with_source_match
     (good : focus.Valid language free bag.category unitLabel) (physical : focus.Physical)
     (context : focus.bound = locals ++ ambient) (role : focus.expected bag.category = expected)
     (representativeGood : Admissible language free (locals ++ ambient) expected representative)
-    (equivalent : ReferenceStep.Equivalent relEnv language (focus.value unitLabel) representative)
+    (equivalent : ReferenceStep.OnePass.Equivalent relEnv language (focus.value unitLabel) representative)
     (matched : GeneralScopedMatch.Matches rule spec ambient.length site path locals.length
       firstInitial schema representative firstFinal)
     (initialNormal : CanonicalBags.mapAssignment (normalForm (some unitLabel)) firstInitial =
@@ -10244,11 +10211,11 @@ theorem collapsed_repeated_rest_retained_coverage (relEnv : Engine.RelationEnv) 
   have presentationGood : Admissible language FreeTypeContext.empty [] proc presentation :=
     ⟨checkHasType_sound (by decide +kernel), by decide +kernel, by decide +kernel⟩
   obtain ⟨_, _, sourceMatched, oldEquivalent, _⟩ := repeated_rest_source_control relEnv
-  have normalizedSound : ReferenceStep.Equivalent relEnv language subject collapsedSubject :=
+  have normalizedSound : ReferenceStep.OnePass.Equivalent relEnv language subject collapsedSubject :=
     (ReferenceStep.equivalent_iff_unconditional
       (by intro row member; cases member) (by intro row member; cases member)).mp
       (source_equiv_normalForm laws base subjectGood rfl)
-  have equivalent : ReferenceStep.Equivalent relEnv language collapsedSubject presentation :=
+  have equivalent : ReferenceStep.OnePass.Equivalent relEnv language collapsedSubject presentation :=
     .trans _ _ _ (.symm _ _ normalizedSound) oldEquivalent
   have rowChecks : ∀ binderPrefix (row : MetavariableOccurrence),
       row ∈ specification.occurrences → row.site = .left →
@@ -10357,7 +10324,7 @@ private theorem splice_path {language : LanguageDef} {bag : GrammarRule} {unitLa
       by_cases nested : IsBagNode item
       · obtain ⟨inner, rfl⟩ := nested
         have first := path_of_derived (base := base)
-          (DerivedInstance.flatten laws.bagAlgebraRule rfl
+          (DerivedInstance.flatten_bare laws.bagAlgebraRule laws.representedBare rfl
             (sortedAt_of_admissible laws good collectionless))
         have next := path_admissible laws first good collectionless
         have later := splice_path (base := base) laws collectionless todo (done ++ inner) next
@@ -10365,7 +10332,7 @@ private theorem splice_path {language : LanguageDef} {bag : GrammarRule} {unitLa
       · by_cases isUnit : item = .apply unitLabel []
         · subst item
           have first := path_of_derived (base := base)
-            (DerivedInstance.unitElim laws.bagAlgebraRule rfl
+            (DerivedInstance.unitElim_bare laws.bagAlgebraRule laws.representedBare rfl
               (sortedAt_of_admissible laws good collectionless))
           have next := path_admissible laws first good collectionless
           have later := splice_path (base := base) laws collectionless todo done next
@@ -10560,22 +10527,22 @@ theorem lawNormal_readout {language : LanguageDef} {bag : GrammarRule} {unitLabe
     (good : Admissible language free bound expected pattern) (collectionless : collectionFree expected = true) :
     Admissible language free bound expected
       (CanonicalBags.lawNormal (CollectionLaws.declared language) pattern) ∧
-      ReferenceStep.Equivalent relEnv language pattern
+      ReferenceStep.OnePass.Equivalent relEnv language pattern
         (CanonicalBags.lawNormal (CollectionLaws.declared language) pattern) ∧
       normalForm (some unitLabel) (CanonicalBags.lawNormal (CollectionLaws.declared language) pattern) =
         normalForm (some unitLabel) pattern := by
   let normalized := CollectionLaws.normalize (CollectionLaws.declared language) pattern
   have path := normalize_path laws (engineBasePremises relEnv) pattern good collectionless
   have normalizedGood : Admissible language free bound expected normalized := path_admissible laws path good collectionless
-  have sourceNormalized : ReferenceStep.Equivalent relEnv language pattern normalized :=
+  have sourceNormalized : ReferenceStep.OnePass.Equivalent relEnv language pattern normalized :=
     (ReferenceStep.equivalent_iff_unconditional
       (by intro row member; rw [laws.equationsEmpty] at member; cases member)
       (by intro row member; rw [laws.equationsEmpty] at member; cases member)).mp
         (Relation.EqvGen.reflTransGen_le_eqvGen _ _ _ path)
-  have sourceCanonical : ReferenceStep.Equivalent relEnv language normalized (CanonicalBags.canon normalized) :=
+  have sourceCanonical : ReferenceStep.OnePass.Equivalent relEnv language normalized (CanonicalBags.canon normalized) :=
     ReferenceStep.equivalent_of_same (source_collections laws normalized normalizedGood collectionless)
       (CanonicalBags.canon_idempotent normalized).symm
-  have equivalent : ReferenceStep.Equivalent relEnv language pattern
+  have equivalent : ReferenceStep.OnePass.Equivalent relEnv language pattern
       (CanonicalBags.lawNormal (CollectionLaws.declared language) pattern) :=
     .trans _ _ _ sourceNormalized sourceCanonical
   refine ⟨canon_admissible normalizedGood, equivalent, ?_⟩
@@ -10604,7 +10571,7 @@ theorem source_readout {language : LanguageDef} {bag : GrammarRule} {unitLabel :
     (good : Admissible language free bound expected pattern) (collectionless : collectionFree expected = true) :
     Admissible language free bound expected
       (CanonicalBags.lawNormal (CollectionLaws.declared language) pattern) ∧
-      ReferenceStep.Equivalent relEnv language pattern
+      ReferenceStep.OnePass.Equivalent relEnv language pattern
         (CanonicalBags.lawNormal (CollectionLaws.declared language) pattern) ∧
       normalForm (some unitLabel) (CanonicalBags.lawNormal (CollectionLaws.declared language) pattern) =
         normalForm (some unitLabel) pattern := by
@@ -10633,7 +10600,7 @@ theorem data_source_readout {language : LanguageDef} {bag : GrammarRule} {unitLa
     (good : Admissible language free bound (.collection .hashBag (.base bag.category)) pattern) :
     Admissible language free bound (.collection .hashBag (.base bag.category))
       (CanonicalBags.lawNormal (CollectionLaws.declared language) pattern) ∧
-      ReferenceStep.Equivalent relEnv language pattern
+      ReferenceStep.OnePass.Equivalent relEnv language pattern
         (CanonicalBags.lawNormal (CollectionLaws.declared language) pattern) ∧
       normalForm (some unitLabel) (CanonicalBags.lawNormal (CollectionLaws.declared language) pattern) =
         normalForm (some unitLabel) pattern := by
@@ -10780,7 +10747,7 @@ theorem occurrences_source_readout {language : LanguageDef} {bag : GrammarRule} 
     {occurrence : SourceOccurrence} (member : occurrence ∈ occurrences language unitLabel source) :
     Admissible language free bound (.base bag.category) occurrence.original ∧
       Admissible language free bound (.base bag.category) occurrence.value ∧
-      ReferenceStep.Equivalent relEnv language occurrence.original occurrence.value ∧
+      ReferenceStep.OnePass.Equivalent relEnv language occurrence.original occurrence.value ∧
       occurrence.context.fill occurrence.original = source ∧
       GeneralTypedSites.contextAddress occurrence.context = occurrence.address ∧
       ∀ replacement, HasType language free bound replacement (.base bag.category) →
@@ -10846,7 +10813,7 @@ theorem different_order_and_declared_unit (relEnv : Engine.RelationEnv) :
       CanonicalBags.lawNormal (CollectionLaws.declared language) source = lexical ∧
       normalForm (some "Z") source = numeric ∧ lexical ≠ numeric ∧
       Admissible language free [proc,proc,proc] proc lexical ∧
-      ReferenceStep.Equivalent relEnv language source lexical ∧
+      ReferenceStep.OnePass.Equivalent relEnv language source lexical ∧
       normalForm (some "Z") lexical = normalForm (some "Z") source := by
   have good : Admissible language free [proc,proc,proc] proc source :=
     ⟨checkHasType_sound (by decide +kernel), by decide +kernel, by decide +kernel⟩
@@ -10861,7 +10828,7 @@ numeric comparison representative is the scalar unit. -/
 theorem unit_data_readback (relEnv : Engine.RelationEnv) :
     CanonicalBags.lawNormal (CollectionLaws.declared language) (bag [.apply "Z" []]) = bag [] ∧
       Admissible language FreeTypeContext.empty [] dataType (bag []) ∧
-      ReferenceStep.Equivalent relEnv language (bag [.apply "Z" []]) (bag []) ∧
+      ReferenceStep.OnePass.Equivalent relEnv language (bag [.apply "Z" []]) (bag []) ∧
       normalForm (some "Z") (bag []) = .apply "Z" [] := by
   have good : Admissible language FreeTypeContext.empty [] dataType (bag [.apply "Z" []]) :=
     ⟨checkHasType_sound (by decide +kernel), by decide +kernel, by decide +kernel⟩
@@ -10875,13 +10842,13 @@ theorem unit_data_readback (relEnv : Engine.RelationEnv) :
 flatten/unit normalizer. Equality of native representatives is not claimed
 to decide the whole authored theory. -/
 theorem singleton_presentation_separator (relEnv : Engine.RelationEnv) :
-    ReferenceStep.Equivalent relEnv language (bag [.fvar ""]) (.fvar "") ∧
+    ReferenceStep.OnePass.Equivalent relEnv language (bag [.fvar ""]) (.fvar "") ∧
       CanonicalBags.lawNormal (CollectionLaws.declared language) (bag [.fvar ""]) ≠
         CanonicalBags.lawNormal (CollectionLaws.declared language) (.fvar "") := by
   have good : Admissible language free [] proc (bag [.fvar ""]) :=
     ⟨checkHasType_sound (by decide +kernel), by decide +kernel, by decide +kernel⟩
   have sourceLaw : DerivedInstance language (bag [.fvar ""]) (.fvar "") :=
-    .singleton laws.bagAlgebraRule rfl (sortedAt_of_admissible laws good rfl)
+    .singleton_bare laws.bagAlgebraRule laws.representedBare rfl (sortedAt_of_admissible laws good rfl)
   exact ⟨.rel _ _ (.inContext .hole (.inr sourceLaw)), by cbv; intro impossible; cases impossible⟩
 
 /-- A different nullary constructor remains a real component; only Z was
@@ -10889,7 +10856,7 @@ selected as the declared unit. -/
 theorem wrong_unit_retained (relEnv : Engine.RelationEnv) :
     CanonicalBags.lawNormal (CollectionLaws.declared language) (bag [.apply "W" [], .fvar ""]) =
         bag [.fvar "", .apply "W" []] ∧
-      ¬ ReferenceStep.Equivalent relEnv language (bag [.apply "W" [], .fvar ""]) (.fvar "") := by
+      ¬ ReferenceStep.OnePass.Equivalent relEnv language (bag [.apply "W" [], .fvar ""]) (.fvar "") := by
   refine ⟨by cbv, ?_⟩
   intro equivalent
   have firstGood : Admissible language free [] proc (bag [.apply "W" [], .fvar ""]) :=
@@ -11048,7 +11015,7 @@ theorem sourceRecord_source {laws : List Laws} {language : LanguageDef} {free : 
     {occurrence : SourceOccurrence}
     (selected : TypedAt language free occurrence.original occurrence.context rootBound rootType bound expected)
     (eligible : ReferenceStep.SourceCollections language occurrence.original) :
-    ReferenceStep.Equivalent relEnv language (occurrence.context.fill occurrence.original)
+    ReferenceStep.OnePass.Equivalent relEnv language (occurrence.context.fill occurrence.original)
       (occurrence.context.fill (sourceRecord laws domains language free bound expected occurrence).value) :=
   ReferenceStep.equivalent_fill occurrence.context
     (reduceAt_source_equivalent checked authorized domains occurrence.original selected.focus_typed eligible)
@@ -12303,7 +12270,7 @@ theorem flatten_step {laws : List Laws} {language : LanguageDef} {relEnv : Engin
   have generator : DerivedInstance language
       (.collection kind (before ++ .collection kind middle none :: after) none)
       (.collection kind (before ++ middle ++ after) none) :=
-    .flatten declaration rfl ⟨free,bound,sourceTyped⟩
+    .flatten_bare declaration ((GrammarRule.bareParams_cons_iff _ _ _).mp shape).1 rfl ⟨free,bound,sourceTyped⟩
   exact ⟨⟨object,sourceTyped,canonical,sourceTyped.isWellScopedAt⟩,
     ⟨derived_isObjectPattern generator object,targetTyped,
       derived_hasCanonicalBinderMetadata generator canonical,targetTyped.isWellScopedAt⟩,
@@ -12334,7 +12301,7 @@ theorem unit_step {language : LanguageDef} {relEnv : Engine.RelationEnv}
     .collectionConstructor declaration.authored shape targetItems
   have generator : DerivedInstance language
       (.collection kind (before ++ .apply unitLabel [] :: after) none) (.collection kind (before ++ after) none) :=
-    .unitElim declaration unit ⟨free,bound,sourceTyped⟩
+    .unitElim_bare declaration ((GrammarRule.bareParams_cons_iff _ _ _).mp shape).1 unit ⟨free,bound,sourceTyped⟩
   exact ⟨⟨object,sourceTyped,canonical,sourceTyped.isWellScopedAt⟩,
     ⟨derived_isObjectPattern generator object,targetTyped,
       derived_hasCanonicalBinderMetadata generator canonical,targetTyped.isWellScopedAt⟩,
@@ -12447,7 +12414,7 @@ private theorem splice_typed_path
                 have combined := Relation.EqvGen.trans _ _ _ (Relation.EqvGen.rel _ _ first) later
                 simpa only [ReferenceStep.TypedEquivalent, List.flatMap_cons, CollectionLaws.splice,
                   sameKind, actualEq, ↓reduceIte,List.append_assoc] using combined
-              · exact keep (by simp only [CollectionLaws.splice,same,if_false])
+              · exact keep (by simp only [CollectionLaws.splice,same,ite_false])
           | some other => exact keep rfl
       | apply label arguments =>
           cases arguments with
@@ -12463,7 +12430,7 @@ private theorem splice_typed_path
                 have combined := Relation.EqvGen.trans _ _ _ (Relation.EqvGen.rel _ _ first) later
                 simpa only [ReferenceStep.TypedEquivalent,List.flatMap_cons,CollectionLaws.splice,
                   unit,↓reduceIte,List.nil_append] using combined
-              · exact keep (by simp only [CollectionLaws.splice,unit,if_false])
+              · exact keep (by simp only [CollectionLaws.splice,unit,ite_false])
           | cons first rest => exact keep rfl
       | bvar index => exact keep rfl
       | fvar identifier => exact keep rfl

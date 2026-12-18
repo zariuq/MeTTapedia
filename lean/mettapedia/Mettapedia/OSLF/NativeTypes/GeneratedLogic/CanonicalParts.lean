@@ -364,7 +364,7 @@ def partsRegionMorphism (canonical : Canonical relEnv language canon domain read
       (canonicalPartsStructure relEnv language canon domain reading) where
   toStepMorphism :=
     let regionSide := regionMorphism canonical coherent (partsRegion_parts closed).1
-    ⟨regionSide.map, regionSide.step, regionSide.stepBack, regionSide.sameIff, regionSide.namedIff⟩
+    StepMorphism.mk regionSide.map regionSide.step regionSide.stepBack regionSide.sameIff regionSide.namedIff
   split := by
     intro element kind first second listed
     change ((listing.splits region[element] kind).any fun pair => pair.1 == region[first] && pair.2 == region[second])

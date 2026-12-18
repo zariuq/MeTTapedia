@@ -18,7 +18,6 @@ open LanguageDef.SortedRewriting
 open LanguageDef.SchemaSortInference
 open LanguageDef.EquationSortInference
 open LanguageDef (validateTypeExpr)
-open private variables_disjoint from Mettapedia.GSLT.Compilation.EvaluationInsertionHygiene
 
 private theorem argument_sorts (l : LanguageDef) (bs : List TypeExpr) (xs : List Pattern)
     (children : ∀ x ∈ xs, ∀ t : TypeExpr, t.baseNames ⊆ l.typeNames →
@@ -76,7 +75,8 @@ private theorem inferred_declared {l : LanguageDef} (valid : l.validate = []) (b
 
 private theorem changed_context {l : LanguageDef} (valid : l.validate = []) {r : RewriteRule}
     (mem : r ∈ l.rewrites) {ctx : List (String × TypeExpr)} (types : ∀ e ∈ ctx, e.2.baseNames ⊆ l.typeNames)
-    (known : ∀ e ∈ ctx, e.1 ∉ l.terms.map GrammarRule.label) :
+    (extendsNames : r.typeContext ⊆ ctx)
+    (used : ∀ e ∈ ctx, e.1 ∈ r.left.freeFvarNames) :
     LanguageDef.validateRewrite l {r with typeContext := ctx} = [] := by
   have original := LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil l valid r mem
   simp only [LanguageDef.validateRewrite,List.append_eq_nil_iff] at original ⊢
@@ -84,9 +84,22 @@ private theorem changed_context {l : LanguageDef} (valid : l.validate = []) {r :
   · exact List.flatMap_eq_nil_iff.mpr (fun e inside => (LanguageDef.validateTypeExpr_eq_nil_iff ..).mpr (types e inside))
   · have wild := original.2
     simp only [LanguageDef.validateRulePatterns,List.append_eq_nil_iff] at wild ⊢
-    refine ⟨⟨wild.1.1,?_⟩,wild.2⟩
-    apply List.filterMap_eq_nil_iff.mpr
-    intro e inside; simp [known e inside]
+    refine ⟨⟨⟨⟨wild.1.1.1.1,?_⟩,wild.1.1.2⟩,?_⟩,wild.2⟩
+    · apply List.flatMap_eq_nil_iff.mpr
+      intro x inside
+      have prior := List.flatMap_eq_nil_iff.mp wild.1.1.1.2 x inside
+      by_cases localName : x ∈ r.typeContext.map Prod.fst
+      · have kept := List.map_subset (f := Prod.fst) extendsNames localName
+        simp [kept]
+      · rw [Bool.eq_false_iff.mpr (mt List.contains_iff_mem.mp localName)] at prior
+        by_cases hit : x ∈ l.terms.map GrammarRule.label
+        · rw [List.contains_iff_mem.mpr hit] at prior
+          contradiction
+        · rw [Bool.eq_false_iff.mpr (mt List.contains_iff_mem.mp hit)]
+          rfl
+    · apply List.filterMap_eq_nil_iff.mpr
+      intro e inside
+      simp [LanguageDef.patternFvarNames,used e inside]
 
 /-- Every variable sort added from the actual typed positions is already a
 declared sort. Completed variable declarations preserve validation. -/
@@ -107,9 +120,8 @@ theorem valid_positions (l : LanguageDef) (valid : l.validate = []) (base : Base
     obtain ⟨distinct,ins,used⟩ := bound r mem
     have checked := position_bound l t d distinct ins used
     apply changed_context valid mem (inferred_declared valid base mem a b t declared)
+    · exact fun _ h => List.mem_append_left _ h
     intro e h
-    apply variables_disjoint valid mem
-    apply Or.inl
     apply checked.supplied e
     simpa [instanceContext,premiseContext,bodyLocalNames,d] using h
 

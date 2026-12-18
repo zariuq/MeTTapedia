@@ -3,6 +3,7 @@ module
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRows
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 public import Mettapedia.GSLT.Compilation.Uniform.EquationRules
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepInputAgreement
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
 public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
 
@@ -182,11 +183,14 @@ theorem rholang_compiled : ∃ program, clausesOf rholangCanonical [] = .ok prog
     DemandRules.derives_step_iff (s := rholangRedex) (w := w) (EquationRules.Controls.empty_dataRows _)
     (EquationRules.LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide +kernel) _) (by decide +kernel)
-  refine ⟨program, computed, correspondence, (correspondence _).mpr ⟨_, rfl,
+  have publicStep := fun w => (correspondence w).trans (exists_congr fun t =>
+    and_congr Iff.rfl (Mettapedia.OSLF.MeTTaIL.ReferenceStep.fixed_iff_step_of_transfers
+      (L := rholangCanonical) (s := rholangRedex) (by decide +kernel) (by decide +kernel) RelationEnv.empty t))
+  refine ⟨program, computed, publicStep, (publicStep _).mpr ⟨_, rfl,
     .rule 3 [("q", zero), ("rest", .collection .hashBag [] none), ("p", .apply "PDrop" [.bvar 0]),
       ("n", .apply "NQuote" [zero])] [], ?_⟩⟩
   exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty rholangCanonical _).mp
-    (by decide_cbv)
+    (by decide +kernel)
 
 /-! ## CollectionNamedSets: a dead rule now fires -/
 
@@ -278,9 +282,12 @@ theorem namedSets_compiled : ∃ program, clausesOf namedSets [] = .ok program �
     DemandRules.derives_step_iff (s := reach) (w := w) (EquationRules.Controls.empty_dataRows _)
     (EquationRules.LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide +kernel) _) (by decide +kernel)
-  refine ⟨program, computed, correspondence, (correspondence _).mpr ⟨_, rfl, .rule 0 [] [], ?_⟩⟩
+  have publicStep := fun w => (correspondence w).trans (exists_congr fun t =>
+    and_congr Iff.rfl (Mettapedia.OSLF.MeTTaIL.ReferenceStep.fixed_iff_step_of_transfers
+      (L := namedSets) (s := reach) (by decide +kernel) (by decide +kernel) RelationEnv.empty t))
+  refine ⟨program, computed, publicStep, (publicStep _).mpr ⟨_, rfl, .rule 0 [] [], ?_⟩⟩
   exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty namedSets _).mp
-    (by decide_cbv)
+    (by decide +kernel)
 
 /-- **Nothing is lost.** The rules as written are kind separated. -/
 theorem namedSetsBefore_separated : KindSeparated namedSetsBefore := kindSeparated_of_check (by decide_cbv)

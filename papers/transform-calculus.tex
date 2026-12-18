@@ -981,6 +981,712 @@ theorem.\footnote{\lean{ProofRelevantRuns.helly}.} Separation of firings does no
 outcomes independent: two operationally separated firings can have correlated
 survival.\footnote{\lean{Interface.KnowledgeTensorCore.SeparatedControls.separated\_yet\_correlated}.}
 
+\paragraph{Every serial order with shared resources.}
+There is a different question from simultaneous firing. Can a community
+reuse one instrument, passing it on between jobs, in \emph{any} order?
+Fix a finite set $B$ of action occurrences, each a deterministic partial
+function of the observed state. For $D\subseteq B$ keep a single row
+$u_D$, with $u_\varnothing=s$. Require, for every $i\notin D$ in $B$,
+that $i$ at $u_D$ succeeds with result $u_{D\cup\{i\}}$. Such a table
+exists exactly when every ordering of every subset succeeds with the
+same result for that subset. Induct on the traversal by its last member;
+conversely use any one order per subset to fill the table. The number
+of edge checks is $n2^{n-1}$ for $n=|B|>0$.\footnote{In
+\lean{RuleSyntax.Metagraph.JointRound}, \lean{Agrees.ordered},
+\lean{admits\_iff}, \lean{edge\_cost}.} This test is intentionally
+stronger than agreement just at the end of full runs.
+
+\begin{proposition}[The stock test]
+For fixed multiset takes $t_i(k)$ and makes $m_i(k)$ and no other
+conditions, this property is equivalent to
+\[
+  \sum_{j\in B}\max(t_j(k)-m_j(k),0)
+       +\min(t_i(k),m_i(k)) \ \leq\ s(k)
+  \qquad(i\in B,\ k\text{ a resource}).
+\]
+\end{proposition}
+\begin{proof}
+Before $i$, the worst stock of $k$ is attained after all \emph{other}
+net consumers of $k$ and none of its producers. Requiring the take to
+fit there gives the displayed inequality. The worst prefix can differ
+between resources. Conversely these inequalities enable every next
+action. Its new stock is the initial stock plus the sum of changes on
+the enlarged subset, independent of order.\footnote{In
+\lean{JointRound.Resources}, \lean{lowest}, \lean{sufficient},
+\lean{necessary}, \lean{packet\_iff}.}
+\end{proof}
+A hundred uses returning the instrument require one copy, not a hundred
+and not zero. The test does not apply to absence guards, variable
+bindings or observers identifying the particular copy borrowed.
+In MeTTa Relay the stock test is restricted to fixed ground transfers.
+The engine still executes one serial witness. A plan for a whole
+snapshot is published only on the matching version with its original
+grants still live and its ticket unused.\footnote{The mathematical
+publication result is \lean{Relay.JointPublication.serializable};
+this is not verification of the C implementation.}
+
+\paragraph{A receipt is not the successor.}
+Consider a bag containing a coin and a private report. A delegate
+authorized only to spend the coin would learn the report if the
+preview showed the resulting bag. Revoking the proposal cannot recall
+that information. In Relay the full successor is retained for commit;
+the public observation of a Transform grant projects by an explicit
+list of top-level fact heads, empty by default. A round intersects the
+allowed lists. This is a view of all matching rows, including those
+unchanged by the firing, not a proof of noninterference: even the
+existence and number of possible firings can be observed.
+
+In the consent example the issuer seals its world after creating
+addressed invitations. The plan, participant and choice are bound to
+each invitation. In a model with a fixed roster and private key
+possession, publication after a trace of such replies implies an
+approval from a holder of each participant's key, with no withdrawal
+on that invitation (\lean{Relay.SealedConsent.committed}).
+Assignment of the addresses remains a premise.
+
+\paragraph{A measured example.}
+Each of $n$ experiments takes its own job and a shared instrument,
+then returns the instrument and its report. We compare the subset
+table with the stock test followed by one serial witness. Both
+check the order property and commit the same successor. The printed
+cost receipts differ. The measurements below precede the change
+from full successors to explicit views. Five interleaved runs of each policy on
+one host gave these medians, including process startup and output
+(\texttt{benchmarks/relay/rounds.py}, CeTTa core, Linux
+\texttt{perf stat} user instructions and peak resident KiB).
+\begin{center}
+\begin{tabular}{r r r r r}
+\toprule
+ & \multicolumn{2}{c}{Subset table} & \multicolumn{2}{c}{Stock test and witness}\\
+$n$ & instructions & KiB & instructions & KiB\\
+\midrule
+4 & 8\,778\,736 & 11\,128 & 3\,933\,241 & 10\,904\\
+8 & 240\,029\,558 & 11\,448 & 6\,068\,155 & 10\,964\\
+12 & 7\,019\,548\,823 & 17\,956 & 8\,608\,401 & 11\,240\\
+15 & 81\,457\,418\,835 & 77\,328 & 10\,878\,575 & 11\,152\\
+\bottomrule
+\end{tabular}
+\end{center}
+The rapidly growing difference is against the general exponential
+procedure on this fragment, not against other specialized algorithms.
+At four events the peak memory costs are nearly equal.
+
+\paragraph{Using the first match as an index key.}
+Consider two reads $f(x,y),g(y,z)$. When the first occurrence
+has a rigid last field $b$, its match equation entails $y=b$.
+For the next read, offer the occurrences whose first two fields
+are $g,b$, keeping their original order. Check the original pattern
+and the premises of the opened row, not just the key. For binary
+symbol facts with contextual premises this gives exactly the ordered
+occurrence pairs and constraint stores obtained by selecting all
+pairs and solving jointly (\nolinkurl{Conjunction.join_exact}).
+Two copies each of $a\to b$ and $b\to c$ give four paths. Reusing
+$a$ instead of $b$ for the second probe loses both continuations
+of each first copy (\nolinkurl{ordered_pairs}, \nolinkurl{stale_column}).
+
+The native experiment admits a narrower case. During the first scan
+of a plain bag it checks that every row is flat, ground and stable
+on opening. Later probes use each branch's own binding. A stored
+contextual application can open as a row with another head; this
+source keeps the full scan. In a two-leg search on 256 keys,
+including duplicate occurrences, the median instruction count fell
+from $1\,240\,642\,607$ to $21\,864\,061$ and peak resident memory
+from $22\,112$ to $10\,924$ KiB. When every reply matched, the count
+instead rose from $21\,129\,367$ to $21\,413\,099$ instructions.
+These are five alternating fresh-process samples of each version,
+including input and the complete page, with dense relations disabled
+(\texttt{benchmarks/relay/ordered\_join.py}, CeTTa core before and
+after the change, reference revision \texttt{2592504d8}). They
+compare two implementations of one observation on one layout,
+not different search policies.
+
+\paragraph{Returning to a path after an append.}
+The next key of a path is learned from the preceding occurrence,
+not from the original question. For an arbitrary finite path of
+symbol edges with contextual premises, first restrict the candidates
+to the relation and the known source. Open each row at its own scope
+and test the original constraints. A viable row entails the next source
+key. Induction on the remaining path gives the same ordered occurrences
+and constraint stores as selecting all tuples and solving jointly
+(\nolinkurl{Conjunction.Path.run_ask}).
+
+The retained state includes every bucket already read, even an empty
+one. After any finite sequence of extensions missing the previously
+read keys and further reads, completing the residual gives the full
+source solutions in the final store (\nolinkurl{Path.resumed}).
+If the first two copies of $a\to b$ have been read but $b$ has not
+yet been queried, adding two copies of $b\to c$ gives four paths.
+Another $a\to b$ instead changes the performed read
+(\nolinkurl{Path.Controls.first_read}, \nolinkurl{pending_paths}).
+
+Relay performs this check on request, without rerunning the path.
+In a native test with two successive matches, adding both second
+edges gave four answers when the pause fell between the reads.
+In 360 generated two-leg counting tests, 238 changes were accepted
+and 122 refused, as predicted by the set of sources visited before
+the edit (\texttt{check\_retained\_reads.py}). The test concerns flat
+keys in native bags. It is not a proof of the engine, nor does the
+path theorem assert that a whole native match can be interrupted at
+each of its internal probes.
+
+For 32 successive two-hop counts as a network grew, restarting the
+explicit search and discarding the already returned pages cost
+$1{,}035$ million user instructions. Continuing the search with
+validation cost $65$ million. Peak resident memory was $12{,}304$
+and $11{,}504$ KiB respectively. When the client knew each future
+origin independently, ordinary separate queries cost only $10$ million
+instructions and $10{,}132$ KiB. They do not retain the investigation
+or check its earlier observations. These are five-run medians including
+startup and input, with 24 destinations per hub, reversing route order
+on alternate trials (\texttt{benchmarks/relay/retained\_readings.py},
+CeTTa core \texttt{b5f33bab3881}).
+
+\paragraph{A stored binder has two readings.}
+Consider two stored occurrences of a rule returning
+$\lambda i.(v,i)$, one written using $i$ and one using $j$,
+and a third returning $\lambda i.(i,v)$. A scoped query for the
+first pattern finds two occurrences, not one or three. In Relay,
+loaded records can still carry named binders while a live edit
+supplies scoped terms. Matching opens the record in the active
+signature. A withdrawal compares variants of private variables,
+not arbitrary unifiers, and retains the identity of explicit
+captures. A take consumes the selected position in the original
+store. This also explains why using the scoped term as the
+occurrence identifier would be wrong.
+
+\paragraph{Changing a rule without changing the answer.}
+Consider a pair of total binary natural-number equations. At zero
+return the second argument. At a successor, use either
+$\mathsf{succ}(f(k,x))$ or $f(k,\mathsf{succ}(x))$. Both rules
+compute $n+x$, but they have different right sides, intermediate
+terms and register plans. If the zero clause returns zero instead,
+the second rule returns zero at $(1,0)$ and the first returns one.
+In Relay's \texttt{revised\_recursion.metta} an independent reviewer
+checks the old register plan and compares the numerical actions of
+the two scoped sources (\lean{Relay.EquationObservation.key\_iff}).
+This licenses numerical reuse for the admitted grammar. It does
+not identify the two rule occurrences, authorize an old proposal
+to fire or preserve a cost observation.
+
+\paragraph{What a checked substitution preserves.}
+A proposed change of representation may replace a sequence of
+definitions by their values. In Relay's restricted comparison of
+definitions a public body is substituted using the environment so
+far. An opaque binding extends the target context and lifts the
+substitution. Its type changes along with earlier definitions; the
+opaque body is not substituted. Both candidates must type-check
+\emph{before} this operation: reducing a function that ignores its
+argument could otherwise discard an ill-typed input.
+Equality of the resulting terms at the interpreted type is preserved
+by further typed substitutions (\lean{Relay.TransparentComparison.Agrees.specialize}).
+The binder under which a substitution is lifted is essential here.
+This is a test of a pure calculation, not a license to discard an
+effect, duplicate an input occurrence, or remove a premise of a
+Transform rule.
+
+\paragraph{When a field changes type, does it become a recursive input?}
+Consider a constructor taking an ordinary payload of type $A$, and
+instantiate $A$ by a tree family. Traversing the instantiated types
+again would report a new child. A different constructor may genuinely
+take a function returning two children, each at a different index.
+One rule for constructing a case hypothesis and the corresponding
+recursive call follows paths fixed at declaration time. At a function
+path it binds a fresh argument; at a pair it instantiates the second
+type with the first projection. Selecting a result at an address
+recovers precisely the application to that indexed child, and
+substitution commutes with the construction in both modes
+(\lean{Paths.extract\_bundle}, \lean{Paths.bundle\_subst}).
+In \texttt{inquiry.metta}, one reply has the requested horizon, the
+other the stored horizon. Exchanging the replies need not change the
+shape of the match but can invalidate the dependent result.
+This check concerns the supplied arguments of a pure rule, not
+whether the strategy will demand all those arguments.
+
+\paragraph{Transport along cumulative inclusions.}
+Let an input supply identity evidence over $A$ and let a rule
+need evidence at a larger carrier $B$. Even if $A\leq B$, silently
+changing the type of the input variable need not be derivable.
+The action of the inclusion, built by based path induction, commutes
+with substitution. At reflexivity it computes to reflexivity, whereas
+on a variable it stays neutral. Two finite routes through intermediate
+carriers in a common universe agree pointwise by a further identity
+proof (\lean{PathAction.lift\_subst}, \lean{at\_variable},
+\lean{coherent}). Literal inspection of a proposed computation may
+still distinguish the routes. The result gives no permission to
+identify independently supplied proofs.
+
+\paragraph{A review can lapse without a change to the input bag.}
+A delegated rule may carry a checked premise about a separate
+interpretation. Its issuer checks the premise; the later publication
+compares the issuing declaration coordinate as well as the store,
+grant and ticket. The proof checker does not run as a delegated
+callback. For a scoped transfer this preserves the approved assignment
+and excludes an objection to the reviewed request at the live
+coordinate. For a round containing both kinds of grants, successful
+publication entails approval for each reviewed member and the
+published result for every duplicate-free ordering of the batch
+(\lean{Relay.LivePolicy.scoped\_publication}, \lean{serial}).
+A preview remains an observation, even if permission later lapses.
+
+\paragraph{A choice before publication.}
+Suppose every successful request returned by a program satisfies
+the issuing policy. A transformation returns each request together
+with its evidence. In the finite-bag handler model each reachable
+request has at least one such occurrence and no new request is
+introduced. At the issuing coordinate a scoped result can therefore
+be published exactly for an originally reachable request, with a
+fresh ticket, active grant and independently approved scoped edit
+for that request (\lean{Relay.LivePolicy.reachable\_publication}).
+This is about possibility, not the order of selection or progress
+of a particular scheduler. In \texttt{agent\_results.metta} selecting
+one draft leaves another draft and a revision in the frontier.
+
+A fixed-policy cost control in \texttt{benchmarks/relay/delegation.py}
+circulates one token. Each turn prepares and publishes a new action.
+For six passing gates and 64 turns, fresh issuance, a cooperative
+caller rechecking the premise with an ordinary grant, and retaining
+one checked grant took respectively 300, 292 and 71 million
+user instructions (whole-process medians of five runs, including
+startup and checking). All three peak resident sizes were about
+12\,MiB. With one gate and one turn, fresh and retained grants both
+cost about 60 million instructions. The comparison fixes the
+declarations and the caller; after a revision these designs need not
+offer the same authority.
+
+\paragraph{Sharing preparatory checking, not outcomes.}
+Each of 81 request programs sent 55 declarations and an individual
+claim to a separate kernel. Starting each branch from the checked
+53-declaration prefix reduced declaration visits from 4,455 to 215
+and the receiver input from 2,371,072 to 139,828 bytes. The entire
+ordered list of outcomes is unchanged by factoring a prefix
+(\lean{KernelReplay.unshare}); questions are never added to it.
+The test retains an individual digest computed over each full article.
+Median time in an already running receiver fell from 5.72\,s to
+0.442\,s, including packet formation and hashing plus the constructor
+equation checks. With startup,
+prepared inputs cost 41.7 versus 10.3 billion user instructions;
+both processes peaked at approximately 3.77\,GiB (three alternating
+runs per mode, \texttt{benchmarks/relay/kernel\_replay.py}).
+There is no saving in transmitted bytes for a single question.
+
+\paragraph{Specializing a table with a default.}
+A pure consumer $h$ may be evaluated on the entries of an ordered
+lookup table before any key arrives. For a first-match lookup with
+default $d$, the transformed table uses the same keys in the same
+order and default $h(d)$. In Relay, \texttt{map-lookup} proves
+pointwise agreement by induction over the rows for every supplied
+match predicate. The proof uses congruence on the recursive result
+and case analysis on one match; it assumes no uniqueness of keys.
+In \texttt{observation\_table.metta}, a recorded empty reading and
+an absent report ask for different actions. Altering the default
+changes no recorded-key test but invalidates the unchanged proof.
+The independent lifted interpretation replays both outcomes and
+the definition of the proof. This law concerns returned values:
+it cannot justify running an effectful consumer early.
+
+\paragraph{A checked method may still have the wrong law.}
+In \texttt{paired\_elimination.metta}, a request returns a horizon
+and two investigations at that horizon. The derived hypotheses
+provide answers to the two investigations, not an induction result
+for the horizon. Interchanging the two equally typed answers is
+type correct but reverses the selected outputs. The independent
+direct and lifted targets each passed 22 positive checks and withheld
+positive receipts on 13 controls, including these reversed claims.
+A separate natural-number control recomputes the predecessor result
+using a different recursor. Its type, twelve closed numeral tests
+and its zero equation pass; the open successor equation does not
+hold by conversion. It would take a further proof to use this
+alternative up to propositional equality.
+
+\paragraph{Three readings of a constructor equation.}
+Given the telescope, indices and a clause for each constructor, the
+Relay library \texttt{relay\_family\_equations} retains the executable
+clauses and constructs a transparent induction program. For each
+constructor it also generates an opaque proof of the open equation
+between that program and the linked source body. These are submitted
+together. Replacing a recursive call by its induction hypothesis
+removes its explicit index arguments. Giving zero instead of the
+actual tail length in vector map can therefore leave a correct
+induction method. The open equation still mentions the wrong index;
+its admission fails.
+
+Conversely, an open equation is not a strategy theorem. In a length
+clause replace the tail index $k$ by
+$(\lambda i:\mathbb N.\,k)\,(\mathit{length}\;v)$, where $v$ is
+the entire successor input. Conversion discards the argument.
+A strict caller must first compute the very call it is evaluating.
+The translator checks structural descent inside the written indices
+before dropping them. In \texttt{branch\_equations.metta} an independent
+receiver accepted the two selectors and the generated laws. Swapping
+the two children in the compiled definition passed the target type
+check in isolation, but earned no positive receipt with the original
+open law. This checks a translation of the declarations, not arbitrary
+executions of the source equations.
+
+These checks can be retained as source, without making a previous
+verdict a premise. For a cyclic permutation on 48 nullary constructors,
+the benchmark \texttt{family\_equations.py} compares the complete scoped
+modules produced by three routes. Deriving the program and laws from
+the clauses took $1{,}055$ million user instructions. Loading a saved
+image took $45$ million, while installing the corresponding independently
+written declarations directly took $21$ million. Peak resident memory
+was $29{,}748$, $12{,}384$ and $10{,}576$ KiB respectively. All three
+runs included admission and a call through each reading. These are
+three-run medians including startup (CeTTa core \texttt{b5f33bab3881});
+the reload excludes prior image construction. No external proof
+service is timed.
+
+\paragraph{What a strict clause asks of its children.}
+The Relay inspection library derives an indexed family from a group
+of constructor equations. A case receives the shared arguments and
+constructor fields, then evidence for each required recursive call.
+A call under a checked eliminator instead names a mathematical
+definition. In \texttt{inspection.metta}, two functions are
+convertible at the entire dependent function type. With an opaque
+right reply, the one that demands both children waits; the one
+with the right call inside an annotation returns a sample and an
+identity witness. Both return the same pair on the exposed input.
+The inspection records distinguish the right projection of a
+particular application, not just its ordinal in the evaluation order.
+
+For repeated, identically scoped requests in a clause, keep a field
+for the first use and an ordered sequence of references to fields.
+For a fixed dependent response function, looking up that sequence
+recovers every response with its index, without comparing proofs
+(\texttt{DependentFold.replay\_dependent}). This is a law of the
+observation, not a proof of the compiler. The alternative translates
+each occurrence into its own field. In both cases the original
+equations remain executable.
+
+In \nolinkurl{benchmarks/relay/inspection.py} a clause requests its
+predecessor twice. The benchmark checks the full ordered trees
+separately, then measures preparation, admission, inspection and counting.
+At depth 12, for 8191 entries, separate fields cost 13.03 billion
+user instructions and 252744 KiB peak resident memory; shared fields
+cost 235 million and 18460 KiB. At one request per step both routes
+cost about 218 million instructions and 18 thousand KiB. These are
+three-run medians including process startup on CeTTa core
+\texttt{976af0bdaae5}. The cheaper task of computing only the final
+number is not the benchmark.
+
+\paragraph{A consultation can pause between selection and publication.}
+The experiment in \nolinkurl{consultation.metta} uses two operations
+that compete for the same open invitation. The participant can
+withdraw, or a delivery can publish one checked reply. Each question
+has a fresh mailbox. The private receiver opens the addressed grant;
+the selection notice contains the question but not the reply.
+In the model, for a selected reply and a later state, release succeeds
+exactly when the policy coordinate and data stamp are unchanged, the
+grant is active and the ticket unspent. The winning delivery advances
+the corresponding continuation, extending its accepted journal by one
+event. A competing publication permanently retires the earlier offer
+(\nolinkurl{Relay.Consultation.Selection.available},
+\nolinkurl{advance}, \nolinkurl{superseded}). A retry needs a new
+invitation. A pause after publication but before the event appears
+on a page must resume the same computation.
+
+The study compiler can prepare the whole typed client or interpret
+successive sample sites as individual checked programs. The latter
+uses a private reference to compare the scoped study rules and
+inspection layout before starting. Keeping the type but replacing
+sequencing by the second program would silently lose a consultation.
+In \nolinkurl{benchmarks/relay/consultation.py}, reaching the first
+question of a 1024-sample study used 59.90 versus 1.71 billion user
+instructions and 286524 versus 49956 KiB peak resident memory.
+For a \emph{complete} study of 128 samples the figures were 25.53
+versus 10.68 billion and 412464 versus 190996 KiB. For two samples
+whole preparation won, 0.80 versus 1.63 billion. These are medians
+of three alternating process pairs on CeTTa core
+\texttt{976af0bdaae5}, including preparation. Complete runs check
+the entire journal against an independently enumerated preorder.
+
+\paragraph{A decision is not a second firing.}
+An adaptive client counts actual choices and accepted observations,
+not visits to the syntax of unused alternatives.  At a choice both
+arms are data.  A selected direction advances the computation, but
+only a separate invitation and a successful publication can supply
+a reading.  A grant withdrawn before commitment leaves the same
+question pending.  Project the successful transcript to the directions
+and typed replies of the program journal.  Every suffix then replays
+as from the current residual.  A new accepted message extends this
+prefix at its next ordinal (\nolinkurl{Relay.Adaptive.suffix},
+\nolinkurl{published}).  Changing an unused alternative can therefore
+preserve the path but invalidate the policy decision that led to it.
+
+For example, consider choosing right only for an immediate return.
+After appending work $f$, it suffices to check $f(x)$ if the right arm
+already returned $x$, and to choose left otherwise.
+In \nolinkurl{benchmarks/relay/readiness.py} a depth-13 binary menu is
+specified by 13 repeated duplications.  For eight follow-up queries
+with that pending computation on the right, directly reducing the
+composed decision used 23.04 billion user instructions and
+128480 KiB peak, versus 0.301 billion and 18500 KiB with the
+prepared observation.  With the immediate return instead, the direct
+and prepared queries used 192 and 193 million instructions respectively.
+These are medians of three executions including declarations and
+preparation; the subject is selecting a direction, not executing
+the winning arm or accelerating arbitrary controllers.
+
+\paragraph{Approval of a finding.}
+Fix an edition with its contributing messages and a separate referee.
+Use one invitation per contributor, even when the contributor supplied
+several of the measurements.  The purpose of each card is the entire
+edition and decision.  Approval of a digest alone is not the rule.
+One firing takes the waiting record together with all approvals, emits
+a reference and the resulting index, and closes the panel.  A withdrawal
+takes the approval a publication would need.  A different declaration
+coordinate stops a pending publication even if a later definition
+restores the original decision.
+
+For an assigned roster and a history of authorized replies, a successful
+commit gives an unwithdrawn approval event for every seat, clearance
+under the live gates, and a unique supporting candidate within the
+budget.  Conversely the checked finding, live clearance, an open panel,
+unanimous approval and fresh authority and ticket suffice at that cut
+(\nolinkurl{Relay.Report.at_release}, \nolinkurl{available}).  This
+presupposes a trusted assignment of addresses and custody of the private
+keys.  The mathematics verifies the path, not who physically made a
+measurement.
+
+The comparison in \nolinkurl{benchmarks/relay/report.py} concerns review
+before balloting. For eight records on a fixed 32-world binary table,
+reconstructing the evidence, resubmitting its term and referring to a
+checked opaque certification used respectively 36.48, 26.66 and 18.86
+billion user instructions, with peak memory 53732, 52760 and 39652 KiB.
+These are medians of three executions per case including preparation.
+For one record, fresh construction used 5.50 versus 6.64 billion for a
+named certification. The common observation is the accepted row. Adding
+a named theorem changes the signature; neither an old vote nor an old
+permission is transported.
+
+\paragraph{When an edit eliminates one of the alternatives.}
+Retain original positions on a pruned tree. At a strategy choice one
+may keep the left, right or both; at a question one must preserve
+the question and provide a continuation for every reply. For a finite
+table of partial worlds with specified targets, a measurement bound
+and finite decidable reply types, there is a constructive greatest
+safe pruning whenever any safe pruning exists. A return must be correct
+for every remaining row. At a choice combine all successful child
+repairs on the \emph{same} table. At a request require budget and a
+prediction on every remaining row, then restrict each continuation's
+table to the rows predicting that response. The two tables after
+a binary observation need not agree. Splitting them before asking the
+question would incorrectly give the strategy information about the
+hidden world (\nolinkurl{Relay.StudyRepair.prune_best},
+\nolinkurl{exact_repair}, \nolinkurl{impossible_iff}).
+
+For any server, including nondeterministic servers, the repaired
+verdict bag is a submultiset of the old one. The deleted choices are
+observable, so the former journal need not replay. Each retained choice
+projects the corresponding components of the old identification proof;
+agreement on the reads of the \emph{retained} program suffices to
+transport that evidence across the edit
+(\nolinkurl{no_invention}, \nolinkurl{project}, \nolinkurl{salvage}).
+An alternative proof of the same judgement need not have the same
+origin. In \nolinkurl{revise_study.metta}, applying the old theorem,
+extracting its surviving projection and synthesizing new evidence are
+separate operations. No such transformation grants a new interaction.
+
+\paragraph{When a revision repays translation.}
+The Relay compiler in \texttt{relay\_family\_rebuild} runs in a fixed
+module. For each changed group it checks the signature, coverage and
+the arities of earlier functions. It stores a constructor method closed
+over the shared arguments, the corresponding executable clause with
+its own slots, and its open law. The method is reopened at new slots
+only after the constructor description and scoped clause both agree,
+in the same translation context. Regardless of reuse, the new module
+must pass declaration checking together with all the laws.
+
+In \texttt{benchmarks/relay/rebuild.py}, each survey version adjusts a
+reading, maps over a length-indexed vector and computes a proof of
+length. Six versions differing in the adjustment declaration took
+$5.65$ billion user instructions with fresh translation and $2.53$
+billion retaining methods. Editing the adjustment equation instead
+took $5.64$ and $3.40$ billion. For six versions changing one row
+in a 48-constructor table, fresh translation won: $4.91$ versus
+$8.10$ billion. Peak resident memory increased in all three retained
+runs (respectively $35{,}068$ to $43{,}640$, $34{,}360$ to $43{,}508$,
+and $30{,}484$ to $40{,}956$ KiB). These are medians of three process
+pairs including first compilation and calls, CeTTa core
+\texttt{803356f692fd}. Complete scoped records were compared outside
+the timed runs. This is a choice for repeated costly elaboration,
+not a rule to retain every translation.
+
+\paragraph{Many methods, one postcondition.}
+For a retained method and a replacement at fixed parameters, the
+receiver compares the first four numerical answers in the two-clause
+natural fragment. It checks the proposed register plan against its
+own source. Separately, it checks the requested family over naturals
+alone and then the replacement definition and opaque theorem. It
+constructs the goal by applying that family to the input and the
+replacement's result. The definition supplied to the kernel must
+coincide with the one regenerated from the replacement clauses.
+If every plan fails the numerical check, no proof need be replayed.
+Otherwise sharing both kernel readings preserves every decision
+in order, including repeated candidates and malformed entries
+(\lean{EquationContract.review\_iff}, \lean{independent}).
+
+In \texttt{contract\_reuse.metta} the candidates yield
+\texttt{(12 Incompatible 12)} after selection of the reviewed calls.
+The method is still required to be current at use. For 81 different
+fixed arguments sharing one replacement, proof and question,
+receiver input fell from 179,314 to 85,809 bytes. With an already
+running receiver the median fell from 240 to 41.4\,ms, including
+encoding and per-request hashes. A single method took 3.39 versus
+3.09\,ms. With startup, receiver costs for 81 prepared requests
+were 10.45 versus 8.66 billion user instructions and about
+3.88\,GiB peak resident memory either way (three alternating trials
+per mode, \texttt{kernel\_replay.py --contracts}).
+
+\paragraph{One analysis, separate calls.}
+The Relay linker installs executable clauses and checked declarations
+in the same immutable module. Ordinary calls outside lambdas use
+live dispatch. Inside a lambda a call to a linked function becomes a
+checked reference, since the contract sees the lambda before any
+application. In the induction method a recursive occurrence instead
+uses the hypothesis. The reader recovers the source, preserving the
+argument slots and checking each helper's calling convention. A changed
+binder or a missing reference is not excused by the type of the declaration.
+
+Sixty generated programs were each tested with direct and curried calls
+and both clause orders. All 1\,920 equation and checked answers agreed
+with structural recursion. The 896 native answers also checked the
+selected execution route, fixing either argument
+(\texttt{check\_lean\_linked.py}). A separate test with two returned
+lambdas swaps arguments at every recursive step; it obtained $2,5,4$
+at depths zero through two on both paths. This last test goes beyond
+the binary arithmetic theorem.
+
+For the direct-only linker, the following measurements include setup.
+
+For three calls at depths $48,47,48$ with second argument three,
+including conversion to unary output, ordinary recursive multiplication
+took $4\,139$ million instructions, the checked definition $361$ million,
+the derived method $298$ million and hand-written multiplication
+$175$ million. At depths $2,1,2$ the derived method took $125$ million
+against $47$ million for ordinary recursion. Preparation is not free.
+
+A different comparison fixes the source and requests 64 distinct
+specializations, alternating addition and multiplication. Each gets
+a fresh method and executes once. Sharing source analysis reduced
+$4\,020$ million instructions to $225$ million and peak resident
+memory from $107\,028$ to $22\,060$ KiB. With one request both paths
+took about $124$ million. These are medians of five fresh processes
+per route, reversing order on alternate runs, including startup, admission,
+preparation and output (\texttt{benchmarks/relay/linked\_equations.py},
+CeTTa core, binary digest prefix \texttt{37977e7c5a75}).
+Neither measurement compares proof checking with an erased proof.
+
+\paragraph{An independent numerical reviewer.}
+The scoped clauses determine a sequence of typed declarations.
+The receiver resolves each earlier name against its preceding
+signature, reconstructs the numerical induction methods and compares them
+with the supplied definitions. For an admitted numerical entry it
+checks a proposed straight-line register program over natural
+literals, addition and multiplication. It need not use the same
+registers or the same expression as the generator. For example,
+the submitted $7n$ and the generated $0+n7$ differ structurally.
+A successful review gives the same answer at every natural depth,
+with an exact retry from the original argument when a word operand
+or operation is outside range
+(\lean{LinkedPlan.accepts\_iff}, \lean{realizes}).
+The expression $n+0(n^2)$ can need such a retry when $n$ itself fits:
+at $4\,000\,000\,000$ the native test observed exactly that decline.
+This is no equality of cost or effects.
+
+In \texttt{check\_lean\_linked\_plan.py}, sharing the identical
+scoped library across 272 proposals reduced the request from
+437\,399 to 124\,668 bytes without changing any individual receipt.
+With 37 additional controls, 81 reviews established agreement,
+202 rejected the proposal, 24 were outside the reader and two had
+no available summary. The mathematical guarantee starts at the decoded
+library and block. Neither the wire implementation nor the emitted
+machine bytes are its conclusion.
+
+\paragraph{When proofs sit between numerical definitions.}
+In \texttt{returned\_evidence.metta}, between addition and multiplication
+sit a recursive copy, a proof by identity elimination, and a dependent
+pair. The numerical reader checks both clause heads, their arities
+and the declaration owner and type even for a group it cannot use.
+A skipped group supplies no numerical operation. Replacing the base
+equation of copy with another base equation of addition leaves the
+checked declarations alone but gives two occurrences of zero for
+$0+0$. Both addition and its caller then lose admission.
+
+With the same core binary and this mixed source, preparing 32 distinct
+requests separately cost $4\,710$ million user instructions and
+$88\,220$ KiB peak resident memory. Sharing the analysis cost
+$480$ million and $21\,168$ KiB. Each request still prepared and used
+its own method. One request cost about $404$ million on either route.
+These are five-run medians including startup, admission and output
+(\texttt{linked\_equations.py --batch --mixed --distinct}).
+The comparison is against separate preparation of the same requests,
+not an improvement over all ways of computing these numbers.
+
+\paragraph{Contracting a pure subcomputation.}
+An ordinary Relay equation can enter the same checked-word lowering
+as an explicitly prepared function. For a unique linear head and
+eligible integer callees the entry takes the live arguments, not a
+previous result. A guard failure returns to the current source
+call. The automatic route excludes budgeted search and pending
+competitors: contracting a chain of local steps may change which
+branch answers first. The call-depth result
+\lean{RegisterCode.Promotion.sandwich} concerns eventual values.
+
+In five fresh-process trials per mode, the median user instruction
+counts for a sum with 20,000 calls to a reading function were
+1,103 million for source Relay, 9.59 million for automatic Relay,
+7.88 million for immediate compilation and 7.89 million for native
+PeTTa. On a 16-term sum automatic Relay remained in source evaluation
+(3.03 million in either mode). Setup is included, route tracing is
+separate (\texttt{benchmarks/relay/methods.py}). The long sum used
+roughly 10\,MiB of peak resident memory in both source and automatic
+Relay; the instruction reduction is not a corresponding storage gain.
+
+\paragraph{Crossing the proof-service boundary.}
+A successful check of a source export and a separate proof against
+a supplied specification do not establish that the proof answers
+the export. Relay's \texttt{lean:check-receipt} instead asks the
+existing checker to reconstruct the claims from the supplied
+export and the embedded base. The profile, assumptions and two base
+digests accompany the judgment. The Relay library keeps the identities
+of both documents and can require a particular root name.
+
+In the two-theorem test, changing a local binder or renaming the
+uncited final theorem preserved the proof bytes. The latter changed
+the answer to a named request. Renaming a cited dependency or inlining
+its proof preserved the final type, but the original receipt was
+refused. These observations were checked with three engine pairings
+(\texttt{tests/relay/check\_lean\_mm0.py}). The distinction is between
+the submitted public judgments and the finer observations available
+to the calling program.
+
+\paragraph{When the state repeats.}
+In Relay's \texttt{reentry.metta} two applications of the same
+take/read rule return the indicator to its starting value. A subsequent
+confirmation replaces it by an equal value. Reading the facts would
+not detect any of these round trips. An optional history records a
+proposal with parents naming its source version and grants, then a
+publication with parents naming the version and proposal. A refusal
+can cite a withdrawal without becoming the next data version.
+The indices are local to the history: a copy of the graph conveys
+no authority to act.
+
+Let $P(i)$ be the set initially containing $i$, extended by scanning
+the recorded rows backwards and adding the parents of any index
+already present. If every parent precedes its child and indices
+are distinct and increasing, then $j\in P(i)$ exactly when $j$ is
+reachable from $i$ by zero or more parent edges. Indeed each
+addition follows a parent edge, and every new parent is met later
+in the scan. Consequently $P(j)\subseteq P(i)$ reflects as well as
+preserves dependency, and the inclusion is strict for a direct
+parent.\footnote{\lean{OccurrencePast.exact\_past},
+\lean{subset\_iff}, \lean{strict}. The converse fails for arbitrary
+row order (\lean{unordered}).}
+This is time measured by retained occurrences, not by a physical clock.
+The recorded version can conservatively include other writes: parent
+reachability is not a minimal semantic dependence test.
+
 %======================================================================
 \section{Relation to other calculi}\label{sec:compare}
 %======================================================================

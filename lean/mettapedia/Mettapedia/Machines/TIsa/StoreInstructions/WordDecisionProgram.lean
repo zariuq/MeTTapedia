@@ -8,7 +8,9 @@ public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
 
 The tree is the one used by the x86 decision emitter. Its t-ISA lowering
 uses ordinary comparisons, branches and an immediate return tag. The
-comparison scratch cannot overlap an input of the tree.
+comparison scratch cannot overlap an input of the tree. Native registers
+name t-ISA registers through `wire`, which exchanges `v0` and `v4`: `v0` is
+the frame and holds no value, so no input of a readable tree is wired to it.
 -/
 
 
@@ -24,7 +26,9 @@ abbrev WordState := WordExecution.State
 
 def scratch : Reg := 5
 def destination : Reg := 11
-def wire (native : Fin 16) : Reg := ⟨native.val % 12, Nat.mod_lt _ (by decide)⟩
+/-- The t-ISA register of a native register: its number modulo 12, with `v0` and `v4`
+exchanged. -/
+def wire (native : Fin 16) : Reg := Equiv.swap (0 : Reg) 4 ⟨native.val % 12, Nat.mod_lt _ (by decide)⟩
 
 def tisa : Tree → Stmt
   | .leaf tag => .instruction (.immediate .u64 destination (tag.zeroExtend 64))
@@ -32,17 +36,18 @@ def tisa : Tree → Stmt
     .seq (.instruction (.compare condition .u64 scratch (wire left) (.register (wire right))))
       (.branch scratch (tisa yes) (tisa no))
 
+/-- A tree whose inputs are registers below 12, none wired to the comparison scratch or to the
+frame `v0`. -/
 def Readable (tree : Tree) : Prop :=
-  ∀ r ∈ tree.reads, r.val < 12 ∧ r.val ≠ scratch.val
+  ∀ r ∈ tree.reads, r.val < 12 ∧ wire r ≠ scratch ∧ wire r ≠ 0
 
 theorem readable_scratch {tree : Tree} (valid : Readable tree) (r : Fin 16) (inside : r ∈ tree.reads) :
-    wire r ≠ scratch := by
-  intro same
-  obtain ⟨readable, different⟩ := valid r inside
-  have values := congrArg Fin.val same
-  change r.val % 12 = scratch.val at values
-  rw [Nat.mod_eq_of_lt readable] at values
-  exact different values
+    wire r ≠ scratch :=
+  (valid r inside).2.1
+
+theorem readable_frame {tree : Tree} (valid : Readable tree) (r : Fin 16) (inside : r ∈ tree.reads) :
+    wire r ≠ 0 :=
+  (valid r inside).2.2
 
 structure Reached (tree : Tree) (regs : Fin 16 → Word) (before after : WordState) : Prop where
   result : after.registers destination = (tree.answer regs).zeroExtend 64
@@ -79,7 +84,7 @@ theorem executes (tree : Tree) (regs : Fin 16 → Word) (before : WordState)
     have flag : middle.registers scratch = booleanWord bit := by simp [middle, WordExecution.State.write]
     have choose : WordExecution.execute before (tisa entered) =
         WordExecution.execute middle (if bit then tisa yes else tisa no) := by
-      simp only [entered, tisa, WordExecution.execute, compare, WordExecution.Flow.thenContinue]
+      simp only [entered, tisa, WordExecution.execute, compare, Structured.Flow.thenContinue]
       exact WordExecution.branch_bool middle scratch bit (tisa yes) (tisa no) flag
     have keep (r : Reg) (apart : r ≠ scratch) : middle.registers r = before.registers r := by
       simp [middle, WordExecution.State.write, apart]
@@ -89,14 +94,14 @@ theorem executes (tree : Tree) (regs : Fin 16 → Word) (before : WordState)
         (fun r h => same r (by simp [entered, Tree.reads, h]))
       refine ⟨after, ?_, ⟨?_, fun r a b => (reaches.registers r a b).trans (keep r a),
         reaches.memory, reaches.regions, reaches.frame, reaches.budget, reaches.spent⟩⟩
-      · simpa only [branch, Bool.false_eq_true, if_false] using choose.trans (by simpa [branch] using ran)
+      · simpa only [branch, Bool.false_eq_true, ite_false] using choose.trans (by simpa [branch] using ran)
       · simpa [Tree.answer, ← show bit = condition.evaluate (regs left) (regs right) from rfl, branch] using reaches.result
     | true =>
       obtain ⟨after, ran, reaches⟩ := iy middle (fun r h => valid r (by simp [Tree.reads, h]))
         (fun r h => same r (by simp [entered, Tree.reads, h]))
       refine ⟨after, ?_, ⟨?_, fun r a b => (reaches.registers r a b).trans (keep r a),
         reaches.memory, reaches.regions, reaches.frame, reaches.budget, reaches.spent⟩⟩
-      · simpa only [branch, if_true] using choose.trans (by simpa [branch] using ran)
+      · simpa only [branch, ite_true] using choose.trans (by simpa [branch] using ran)
       · simpa [Tree.answer, ← show bit = condition.evaluate (regs left) (regs right) from rfl, branch] using reaches.result
 
 end Mettapedia.Machines.TIsa.StoreInstructions.WordDecisionProgram

@@ -42,17 +42,27 @@ private theorem children_checked : ∀ rule ∈ language.rewrites,
 private theorem candidates_from_two : ∀ head ∈ heads, ∀ index ∈ candidates head, 2 ≤ index := by
   decide +kernel
 
+private theorem heads_linear : ∀ head ∈ heads, linearHead head := by decide +kernel
+
+theorem native_match {r : RewriteRule} (present : r ∈ language.rewrites) (term : Pattern) :
+    ReferenceStep.Inputs.schematic.matchLeft r term = matchPattern r.left term := by
+  have plain := List.all_eq_true.mp
+    (show language.rewrites.all ReferenceStep.leftByCapture from by decide +kernel) r present
+  have linear := List.all_eq_true.mp
+    (show language.rewrites.all (fun rule => decide rule.left.freeFvarNames.Nodup) from
+      by decide +kernel) r present
+  rw [ReferenceStep.MatchedOccurrences.identical (.inr plain) (.inr (of_decide_eq_true linear)),
+    ReferenceStep.matchRule_eq_matchPattern plain]
+
 private theorem index_from_two {redex : Pattern} (inside : Calls redex)
     {index : Nat} {rule : RewriteRule} {initial : Bindings}
     (found : sourceLanguage.rewrites[index]? = some rule)
-    (matched : initial ∈ ReferenceStep.matchRule rule redex) : 2 ≤ index := by
-  rw [ReferenceStep.matchRule_eq_matchPattern_of_mem
-    (by decide +kernel : sourceLanguage.rewrites.all ReferenceStep.leftByCapture = true)
-    (List.mem_of_getElem? found)] at matched
+    (matched : initial ∈ ReferenceStep.Inputs.schematic.matchLeft rule redex) : 2 ≤ index := by
   obtain ⟨head,arguments,rfl,member⟩ := inside
+  rw [plain_match (heads_linear head member) (List.mem_of_getElem? found)] at matched
   exact candidates_from_two head member index (candidate_of_match found matched)
 
-private theorem child_closed (sites : Pattern) (premise : Premise) (checked : childChecked premise = true) :
+private theorem child_closed (sites : ReferenceStep.Frame) (premise : Premise) (checked : childChecked premise = true) :
     ReferenceStep.CongruenceClosed Calls sites premise := by
   cases premise with
   | congruence source target =>
@@ -61,15 +71,18 @@ private theorem child_closed (sites : Pattern) (premise : Premise) (checked : ch
       have member : head ∈ heads := of_decide_eq_true checked
       refine ⟨.apply head arguments,target,rfl,?_⟩
       intro bindings instantiated moved
-      rw [ReferenceStep.applyBindingsMoved?_apply, Option.map_eq_some_iff] at moved
-      obtain ⟨_, _, rfl⟩ := moved
-      exact ⟨head,_,rfl,member⟩
+      cases path : sites.address <;>
+        simp only [ReferenceStep.Inputs.send, path, ReferenceStep.applyBindingsMoved?_apply,
+          ReferenceStep.Frame.instantiate, Option.map_eq_some_iff] at moved <;>
+        obtain ⟨_, _, rfl⟩ := moved <;>
+        exact ⟨head,_,rfl,member⟩
     | _ => cases checked
   | _ => cases checked
 
 private theorem row_children {rule : RewriteRule} (member : rule ∈ language.rewrites) :
-    ∀ premise ∈ rule.premises, ReferenceStep.CongruenceClosed Calls (ReferenceStep.captureSites rule) premise := by
-  intro premise present
+    ReferenceStep.ChildrenClosed Calls (ReferenceStep.Inputs.schematic.start rule) rule.premises := by
+  apply ReferenceStep.childrenClosed_of_all
+  intro f premise present
   apply child_closed
   exact List.all_eq_true.mp (children_checked rule member) premise present
 

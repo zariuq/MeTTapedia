@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.Machines.SemiNaiveInsertSaturation
+import Mettapedia.Logic.StableIteration
 
 /-!
 # Positive closure observed at round boundaries
@@ -91,6 +92,71 @@ theorem completion_exact (s : Finset α) (n : Nat) :
       have h : LP.step p facts = facts := by simpa [run] using closed
       simp [h]
 
+/-- Only the distinct conclusions absent from the current store can be
+added in later rounds. The ambient type of facts can be infinite. -/
+def remainingHeads (s : Finset α) : Finset α :=
+  p.image LP.PropRule.head \ s
+
+/-- Each strict round adds a new conclusion. One more inspection can be
+needed to detect completion, even when the last addition closed the set. -/
+theorem completes_within_heads (s : Finset α) :
+    (bounded p s ((remainingHeads p s).card + 1)).2 = true := by
+  rw [completion_exact, LP.iterate_eq_function_iterate]
+  refine StableIteration.finset_fixed_above
+    (StableIteration.ascends_of_inflationary (LP.step_inflationary p) s)
+    s (remainingHeads p s) ?_ ?_
+  · intro k
+    rw [← LP.iterate_eq_function_iterate]
+    exact LP.iterate_mono p s (Nat.zero_le k)
+  · intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [Function.iterate_succ_apply']
+      intro x hx
+      obtain ⟨present, absent⟩ := Finset.mem_sdiff.mp hx
+      rcases Finset.mem_union.mp present with old | new
+      · exact ih (Finset.mem_sdiff.mpr ⟨old, absent⟩)
+      · obtain ⟨rule, member, _, rfl⟩ := (LP.mem_fired_iff _ _ _).mp new
+        exact Finset.mem_sdiff.mpr ⟨Finset.mem_image_of_mem LP.PropRule.head member, absent⟩
+
+open RecursiveInsert.SemiNaive
+
+/-- A resumed machine retains the actual delta as well as the known facts. -/
+theorem resume_rounds (s : Finset α) (used more : Nat) :
+    (round p)^[more] (rounds p s used) = rounds p s (used + more) := by
+  induction more with
+  | zero => rfl
+  | succ k ih => rw [Function.iterate_succ_apply', ih, Nat.add_succ, rounds]
+
+/-- At any boundary a finite amount of further work suffices. The last
+round has empty delta and its inspection does not change the answer. -/
+theorem resumed_delta_bound (s : Finset α) (used : Nat) :
+    let current := rounds p s used
+    let extra := (remainingHeads p current.known).card
+    let later := (round p)^[extra] current
+    (round p later).delta = ∅ ∧ (round p later).known = later.known := by
+  intro current extra later
+  have closed := (completion_exact p current.known extra).mp (completes_within_heads p current.known)
+  have again : later.known = LP.iterate p current.known extra := by
+    unfold later current
+    rw [resume_rounds, rounds_eq_iterate, rounds_eq_iterate, restart]
+  rw [← again] at closed
+  have invariant : Invariant p later := by
+    unfold later current
+    rw [resume_rounds]
+    exact rounds_invariant ..
+  exact ⟨stable_delta_empty _ _ closed, (round_known _ _ invariant).trans closed⟩
+
+/-- Counting only the requested outputs misses intermediate conclusions. -/
+theorem hidden_conclusion :
+    let chain : LP.PropProgram Nat := {⟨{0}, 1⟩, ⟨{1}, 2⟩}
+    (remainingHeads chain {0}).card = 2 ∧
+      2 ∉ (bounded chain {0} 1).1 ∧ 2 ∈ (bounded chain {0} 2).1 ∧
+      (bounded chain {0} 2).2 = false ∧ (bounded chain {0} 3).2 = true := by
+  decide +kernel
+
+
 /-- Ground justifications whose premises were present in a snapshot. -/
 def recorded (known : Finset α) := p.filter (fun r => r.premises ⊆ known)
 
@@ -138,6 +204,10 @@ example : LP.step cycle (bounded cycle {true} 1).1 = (bounded cycle {true} 1).1 
     (bounded cycle {true} 1).2 = false := by decide
 example : LP.saturate (recorded cycle {true,false}) ∅ = ∅ := by decide
 
+#print axioms completes_within_heads
+#print axioms resume_rounds
+#print axioms resumed_delta_bound
+#print axioms hidden_conclusion
 #print axioms delta_agrees
 #print axioms completion_sound
 #print axioms split_budget

@@ -1,23 +1,19 @@
 module
 
 public import Mettapedia.OSLF.MeTTaIL.BinderReading
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalBinding
 
 /-!
-# The core of a row reads the signature only
+# A named declaration reads the signature at its own position
 
-The core reduction of a rule or equation (`CoreReduction.reduceRule`) reads the row and the language's name, sorts and
-constructor declarations. It does not read the language's other rows. So:
-- a language with other rows reduces every row as the language does (`reduceRewrite_withRows`,
-  `reduceEquation_withRows`);
-- the core of a language reduces each row on its own (`reduce_withRows`).
+When the grammar is fixed, each rule or equation is read independently
+(`present_withRows`). Taking its comparison either before or after
+assembling all declarations gives the same result (`reduce_eq`).
+Comparison is idempotent (`reduce_reduce`).
 
-A core's constructor declarations are their own core (`canonicalGrammar_canonicalGrammar`), and its rows are in core
-form (`reduceRewrite_core`), so they are their own cores (`reduceRewrite_of_core`). Hence the core of a core is itself
-(`reduce_reduce`).
-
-A row carrying the declaration its binder names give, in canonical form, carries its core's declaration when the core
-reads its sides as they stand, binder names erased (`reduceRewrite_readDeclaration`); so does every row of a language
-whose rows carry them (`withReadDeclarations_core`), as an elaborated language's do.
+For an already resolved presentation the declaration computed from
+the labels agrees with the checked declaration at that position
+(`presentRewrite_readDeclaration`, `withReadDeclarations_core`).
 -/
 
 
@@ -253,14 +249,14 @@ theorem corePremise_withRows_at (expanded : List (String × Nat)) : ∀ premise 
     coreRow (withRows language equations rewrites) rule = coreRow language rule := by
   simp only [coreRow, bareLabels_withRows, slotDepths_withRows, coreSpelling_withRows, corePremise_withRows]
 
-theorem bindingAtSort_withRows (sorts : List (String × TypeExpr)) (bound : List String)
+theorem bindingAtSort_withRows (sorts : List (String × TypeExpr)) (bound : Anchors)
     (premises : List Premise) (binders : List TypeExpr) (expected : TypeExpr)
     (pattern : Pattern) (site : Site) :
     bindingAtSort (withRows language equations rewrites) sorts bound premises binders expected pattern site =
       bindingAtSort language sorts bound premises binders expected pattern site := by
   simp only [bindingAtSort,occurrenceAt?_withRows]
 
-theorem bindingAt_withRows (sorts : List (String × TypeExpr)) (bound : List String) (premises : List Premise)
+theorem bindingAt_withRows (sorts : List (String × TypeExpr)) (bound : Anchors) (premises : List Premise)
     (pattern : Pattern) (site : Site) :
     bindingAt (withRows language equations rewrites) sorts bound premises pattern site =
       bindingAt language sorts bound premises pattern site := by
@@ -278,7 +274,7 @@ theorem bindingAt_withRows (sorts : List (String × TypeExpr)) (bound : List Str
 /-! ## Rows -/
 
 theorem lowerPremise_withRows (rule : AuthoredRule) (expanded : List (String × Nat)) (authoredPremises : List Premise)
-    (bound : List String) (sorts : List (String × TypeExpr)) (index : Nat) (premise : Premise) :
+    (bound : Anchors) (sorts : List (String × TypeExpr)) (index : Nat) (premise : Premise) :
     ∀ (depth : Nat) (known : List Binding),
       coreAt.lowerPremise (withRows language equations rewrites) rule sorts expanded authoredPremises bound index
           depth known premise =
@@ -287,16 +283,15 @@ theorem lowerPremise_withRows (rule : AuthoredRule) (expanded : List (String × 
   | freshness condition => intro depth known; simp only [coreAt.lowerPremise]
   | congruence source target =>
       intro depth known
-      cases source <;> cases target <;>
-        simp only [coreAt.lowerPremise, coreSpelling_withRows, bindingAt_withRows]
+      simp only [coreAt.lowerPremise, requestBindings, coreSpelling_withRows, bindingAt_withRows]
+      rfl
   | scopedStep step =>
       intro depth known
       have signature :
           ({ withRows language equations rewrites with equations := [], rewrites := [] } : LanguageDef) =
             { language with equations := [], rewrites := [] } := rfl
       obtain ⟨binders,result,source,target⟩ := step
-      cases source <;> cases target <;>
-        simp only [coreAt.lowerPremise,coreSpelling_withRows,bindingAtSort_withRows,signature]
+      simp only [coreAt.lowerPremise,requestBindings,coreSpelling_withRows,bindingAtSort_withRows,signature]
   | relationQuery relation patterns =>
       intro depth known
       simp only [coreAt.lowerPremise, coreSpelling_withRows, bindingAt_withRows]
@@ -305,7 +300,7 @@ theorem lowerPremise_withRows (rule : AuthoredRule) (expanded : List (String × 
       simp only [coreAt.lowerPremise, inner]
 
 theorem lowerPremises_withRows (rule : AuthoredRule) (expanded : List (String × Nat))
-    (authoredPremises : List Premise) (bound : List String) (sorts : List (String × TypeExpr))
+    (authoredPremises : List Premise) (bound : Anchors) (sorts : List (String × TypeExpr))
     (premises : List Premise) : ∀ (index : Nat) (known : List Binding),
       coreAt.lowerPremises (withRows language equations rewrites) rule sorts expanded authoredPremises bound index
           known premises =
@@ -339,22 +334,68 @@ theorem reduceRule_withRows
   funext equation
   simp only [readEquation, inferEquationTypeContext_withRows, reduceRule_withRows]
 
-theorem reduceRewrite_withRows :
-    reduceRewrite (withRows language equations rewrites) = reduceRewrite language := by
+theorem presentRewrite_withRows :
+    presentRewrite (withRows language equations rewrites) = presentRewrite language := by
   funext rule
-  simp only [reduceRewrite, coreRule_withRows, readRewrite_withRows]
+  simp only [presentRewrite, coreRule_withRows, readRewrite_withRows]
   rfl
 
-theorem reduceEquation_withRows :
-    reduceEquation (withRows language equations rewrites) = reduceEquation language := by
+theorem presentEquation_withRows :
+    presentEquation (withRows language equations rewrites) = presentEquation language := by
   funext equation
-  simp only [reduceEquation, coreEquation_withRows, readEquation_withRows]
+  simp only [presentEquation, coreEquation_withRows, readEquation_withRows]
   rfl
 
 /-- The constructor declarations of a language with other rows are its own. -/
 theorem canonicalGrammar_withRows :
     canonicalGrammar (withRows language equations rewrites) = withRows (canonicalGrammar language) equations rewrites :=
   rfl
+
+/-- Named reading uses the grammar of the whole language. Each rule or
+equation keeps its original position. -/
+theorem present_withRows :
+    present (withRows language equations rewrites) =
+      (do
+        let rewritten ← rewrites.mapM (presentRewrite (canonicalGrammar language))
+        let equated ← equations.mapM (presentEquation (canonicalGrammar language))
+        return { language with «rewrites» := rewritten, «equations» := equated }) := by
+  simp only [present, canonicalGrammar_withRows, presentRewrite_withRows, presentEquation_withRows]
+  rfl
+
+private theorem mapM_project {α β γ ε : Type} (f : α → Except ε β) (g : β → γ)
+    (xs : List α) :
+    xs.mapM (fun x => (f x).map g) = (xs.mapM f).map (List.map g) := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    rw [List.mapM_cons,List.mapM_cons,ih]
+    cases f x <;> cases xs.mapM f <;> rfl
+
+/-- Equality observations may project the named result once at the end
+or take the same projection after each successful declaration. -/
+theorem reduce_eq (authored : LanguageDef) :
+    reduce authored =
+      (do
+        let grammar := canonicalGrammar authored
+        let rs ← authored.rewrites.mapM (reduceRewrite grammar)
+        let es ← authored.equations.mapM (reduceEquation grammar)
+        return {grammar with «rewrites» := rs, «equations» := es}) := by
+  dsimp only [reduce,present]
+  unfold reduceRewrite reduceEquation
+  rw [mapM_project (presentRewrite (canonicalGrammar authored)) RewriteRule.eraseBinderMetadata,
+    mapM_project (presentEquation (canonicalGrammar authored)) compareEquation]
+  cases authored.rewrites.mapM (presentRewrite (canonicalGrammar authored)) <;>
+    cases authored.equations.mapM (presentEquation (canonicalGrammar authored)) <;> rfl
+
+theorem reduceRewrite_withRows :
+    reduceRewrite (withRows language equations rewrites) = reduceRewrite language := by
+  funext rule
+  simp only [reduceRewrite, presentRewrite_withRows]
+
+theorem reduceEquation_withRows :
+    reduceEquation (withRows language equations rewrites) = reduceEquation language := by
+  funext equation
+  simp only [reduceEquation, presentEquation_withRows]
 
 /-- **The core of a language reduces each row on its own**: in a language with other rows, every row reduces as it
 does in the language. -/
@@ -364,7 +405,8 @@ theorem reduce_withRows :
         let rewritten ← rewrites.mapM (reduceRewrite (canonicalGrammar language))
         let equated ← equations.mapM (reduceEquation (canonicalGrammar language))
         return { canonicalGrammar language with «rewrites» := rewritten, «equations» := equated }) := by
-  simp only [reduce, canonicalGrammar_withRows, reduceRewrite_withRows, reduceEquation_withRows]
+  rw [reduce_eq]
+  simp only [canonicalGrammar_withRows, reduceRewrite_withRows, reduceEquation_withRows]
   rfl
 
 /-! ## The core of a core -/
@@ -394,25 +436,46 @@ theorem canonicalGrammar_canonicalGrammar (language : LanguageDef) :
   congr 1
   exact List.map_congr_left fun rule _ => canonicalGrammarRule_canonicalGrammarRule rule
 
+theorem projected_rule {rule : RewriteRule} (ready : coreRule language rule = true) :
+    rule.eraseBinderMetadata = rule := by
+  unfold coreRule at ready
+  split at ready
+  · simp only [Bool.and_eq_true,corePattern,decide_eq_true_eq] at ready
+    obtain ⟨⟨⟨⟨⟨left,_⟩,⟨right,_⟩⟩,_⟩,_⟩,ps⟩ := ready
+    simp only [RewriteRule.eraseBinderMetadata,ps,
+      Pattern.eraseBinderMetadata_eq_self_of_canonical left,
+      Pattern.eraseBinderMetadata_eq_self_of_canonical right]
+  · contradiction
+
+theorem projected_equation {e : Equation} (ready : coreEquation language e = true) :
+    compareEquation e = e := by
+  have fixed := projected_rule language ready
+  have ps := congrArg RewriteRule.premises fixed
+  have left := congrArg RewriteRule.left fixed
+  have right := congrArg RewriteRule.right fixed
+  simp only [RewriteRule.eraseBinderMetadata] at ps left right
+  simp only [compareEquation,ps,left,right]
+
 /-- A rewrite in core form is its own core. -/
 theorem reduceRewrite_of_core {rule : RewriteRule} (core : coreRule language rule = true) :
     reduceRewrite language rule = .ok rule := by
-  simp only [reduceRewrite, core, ite_true]
-  rfl
+  simp only [reduceRewrite,presentRewrite,core,ite_true,pure,Except.pure,Except.map]
+  exact congrArg Except.ok (projected_rule _ core)
 
 /-- An equation in core form is its own core. -/
 theorem reduceEquation_of_core {equation : Equation} (core : coreEquation language equation = true) :
     reduceEquation language equation = .ok equation := by
-  simp only [reduceEquation, core, ite_true]
-  rfl
+  simp only [reduceEquation,presentEquation,core,ite_true,pure,Except.pure,Except.map]
+  exact congrArg Except.ok (projected_equation _ core)
 
 /-- **The core of a rewrite is in core form.** -/
 theorem reduceRewrite_core {rule result : RewriteRule} (reduced : reduceRewrite language rule = .ok result) :
     coreRule language result = true := by
-  unfold reduceRewrite at reduced
+  unfold reduceRewrite presentRewrite at reduced
   split at reduced
   · rename_i core
-    cases reduced
+    simp only [pure,Except.pure,Except.map,Except.ok.injEq] at reduced
+    obtain rfl := (projected_rule _ core).symm.trans reduced
     exact core
   · cases read : readRewrite language rule with
     | error problem => simp only [read, bind, Except.bind] at reduced; cases reduced
@@ -429,10 +492,11 @@ theorem reduceRewrite_core {rule result : RewriteRule} (reduced : reduceRewrite 
 /-- **The core of an equation is in core form.** -/
 theorem reduceEquation_core {equation result : Equation}
     (reduced : reduceEquation language equation = .ok result) : coreEquation language result = true := by
-  unfold reduceEquation at reduced
+  unfold reduceEquation presentEquation at reduced
   split at reduced
   · rename_i core
-    cases reduced
+    simp only [pure,Except.pure,Except.map,Except.ok.injEq] at reduced
+    obtain rfl := (projected_equation _ core).symm.trans reduced
     exact core
   · cases read : readEquation language equation with
     | error problem => simp only [read, bind, Except.bind] at reduced; cases reduced
@@ -498,9 +562,9 @@ theorem mapM_forall₂ {α β ε : Type} (step : α → Except ε β) :
               cases mapped
               exact .cons first (mapM_forall₂ step others)
 
-/-- What has a core reduces to it. -/
-theorem reduce_of_toCore {language : LanguageDef} {core : CoreLanguageDef} (cored : language.toCore = .ok core) :
-    reduce language = .ok core.language := by
+/-- A successful read returns the actual reduction. -/
+theorem reduce_of_toCore {language : LanguageDef} {core : CoreLanguageDef}
+    (cored : language.toCore = .ok core) : reduce language = .ok core.language := by
   unfold LanguageDef.toCore at cored
   cases reduced : reduce language with
   | error problem => simp only [reduced, bind, Except.bind] at cored; cases cored
@@ -510,14 +574,73 @@ theorem reduce_of_toCore {language : LanguageDef} {core : CoreLanguageDef} (core
       · cases cored; rfl
       · cases cored
 
+theorem present_of_toCore {language : LanguageDef} {core : CoreLanguageDef}
+    (cored : language.toCore = .ok core) :
+    ∃ named, present language = .ok named ∧ comparison named = core.language := by
+  have reduced := reduce_of_toCore cored
+  unfold reduce at reduced
+  cases h : present language with
+  | error e => rw [h] at reduced; cases reduced
+  | ok named =>
+    rw [h] at reduced
+    exact ⟨named, rfl, Except.ok.inj reduced⟩
+
+section Projection
+
+open CaptureBindingSpec RuleBinding GeneralEquationCanonicalTemplates
+
+mutual
+private theorem spines_erase (capture : String → Nat) (site : RulePatternSite) :
+    ∀ (path : List Nat) (depth : Nat) (p : Pattern),
+      spineOccurrences capture site path depth p.eraseBinderMetadata =
+        spineOccurrences capture site path depth p
+  | _, _, .bvar _ | _, _, .fvar _ => rfl
+  | path, depth, .lambda _ body =>
+      spines_erase capture site (path ++ [0]) (depth+1) body
+  | path, depth, .multiLambda n _ body =>
+      spines_erase capture site (path ++ [0]) (depth+n) body
+  | path, depth, .apply _ xs => list_spines_erase capture site path depth 0 xs
+  | path, depth, .subst a b => by
+      simp only [Pattern.eraseBinderMetadata, spineOccurrences,
+        spines_erase capture site _ _ a, spines_erase capture site _ _ b]
+  | path, depth, .collection k xs rest => by
+      rw [Pattern.eraseBinderMetadata, spineOccurrences, spineOccurrences,
+        list_spines_erase, Pattern.eraseBinderMetadataList_eq_map, List.length_map]
+
+private theorem list_spines_erase (capture : String → Nat) (site : RulePatternSite) :
+    ∀ (path : List Nat) (depth i : Nat) (xs : List Pattern),
+      spineOccurrencesList capture site path depth i (Pattern.eraseBinderMetadataList xs) =
+        spineOccurrencesList capture site path depth i xs
+  | _, _, _, [] => rfl
+  | path, depth, i, x :: xs => by
+      rw [Pattern.eraseBinderMetadataList, spineOccurrencesList, spineOccurrencesList,
+        spines_erase, list_spines_erase]
+end
+
+/-- Display erasure preserves occurrence addresses, capture depths and
+the decision whether the declaration is the implicit capture convention. -/
+theorem declaration_erase (r : RewriteRule) :
+    canonicalDeclaration r.eraseBinderMetadata = canonicalDeclaration r := by
+  have args (d : RuleBindingSpec) (x : String) (site : RulePatternSite) (path : List Nat) :
+      arguments? (normalizeRule r) d x site path = arguments? r d x site path := by
+    simp only [arguments?, occurrenceDeclared_normalizeRule]
+  refine (canonicalDeclaration_congr (first := r.eraseBinderMetadata) (second := normalizeRule r) rfl rfl rfl).trans ?_
+  have hl : (normalizeRule r).left = r.left.eraseBinderMetadata := rfl
+  have hr : (normalizeRule r).right = r.right.eraseBinderMetadata := rfl
+  have hb : (normalizeRule r).bindings = r.bindings := rfl
+  simp only [canonicalDeclaration, hb, isCaptureConvention, hl, hr, spines_erase, args]
+  rfl
+
+end Projection
+
 /-- **The core of a core is itself.** -/
 theorem reduce_reduce {authored core : LanguageDef} (reduced : reduce authored = .ok core) :
     reduce core = .ok core := by
-  unfold reduce at reduced
-  cases rewritten : (canonicalGrammar authored).rewrites.mapM (reduceRewrite (canonicalGrammar authored)) with
+  rw [reduce_eq] at reduced
+  cases rewritten : authored.rewrites.mapM (reduceRewrite (canonicalGrammar authored)) with
   | error problem => simp only [rewritten] at reduced; cases reduced
   | ok rewrites =>
-      cases equated : (canonicalGrammar authored).equations.mapM (reduceEquation (canonicalGrammar authored)) with
+      cases equated : authored.equations.mapM (reduceEquation (canonicalGrammar authored)) with
       | error problem => simp only [rewritten, equated] at reduced; cases reduced
       | ok equations =>
           simp only [rewritten, equated] at reduced
@@ -552,11 +675,11 @@ theorem reduceRule_sides
 
 /-- **The core's reading of a rule has the core's reading of its sides** (`coreRow`). -/
 theorem readRewrite_sides {rule read : RewriteRule} (reduced : readRewrite language rule = .ok read) :
-    read.left = (coreRow language ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right⟩).left ∧
-      read.right = (coreRow language ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right⟩).right := by
+    read.left = (coreRow language ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right, .rewrite⟩).left ∧
+      read.right = (coreRow language ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right, .rewrite⟩).right := by
   unfold readRewrite at reduced
   cases computed : reduceRule language (inferRuleTypeContext language [])
-      ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right⟩ with
+      ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right, .rewrite⟩ with
   | error problem => simp [computed, bind, Except.bind] at reduced
   | ok parts =>
       simp only [computed, bind, Except.bind, pure, Except.pure, Except.ok.injEq] at reduced
@@ -566,114 +689,92 @@ theorem readRewrite_sides {rule read : RewriteRule} (reduced : readRewrite langu
 /-- **The core's reading of an equation has the core's reading of its sides** (`coreRow`). -/
 theorem readEquation_sides {equation read : Equation} (reduced : readEquation language equation = .ok read) :
     read.left = (coreRow language ⟨equation.name, equation.typeContext, equation.premises, equation.left,
-        equation.right⟩).left ∧
+        equation.right, .equation⟩).left ∧
       read.right = (coreRow language ⟨equation.name, equation.typeContext, equation.premises, equation.left,
-        equation.right⟩).right := by
+        equation.right, .equation⟩).right := by
   unfold readEquation at reduced
   cases computed : reduceRule language
       (fun row => inferEquationTypeContext language [] ⟨row.name, row.typeContext, row.premises, row.left, row.right,
         row.bindings⟩)
-      ⟨equation.name, equation.typeContext, equation.premises, equation.left, equation.right⟩ with
+      ⟨equation.name, equation.typeContext, equation.premises, equation.left, equation.right, .equation⟩ with
   | error problem => simp [computed, bind, Except.bind] at reduced
   | ok parts =>
       simp only [computed, bind, Except.bind, pure, Except.pure, Except.ok.injEq] at reduced
       subst reduced
       exact reduceRule_sides language computed
 
-/-- **A rule carrying the declaration its binder names give carries its core's declaration**, in canonical form,
-when the core reads its sides with their binder names erased. A rule in core form is its own core: its sides carry no
-binder names, so they are those read. -/
-theorem reduceRewrite_readDeclaration {rule result : RewriteRule}
-    (erased : ∀ read, readRewrite language rule = .ok read →
-      read.left = rule.left.eraseBinderMetadata ∧ read.right = rule.right.eraseBinderMetadata)
-    (reduced : reduceRewrite language
-      { rule with bindings := (readRewrite language rule).toOption.bind canonicalDeclaration } = .ok result) :
-    (readRewrite language rule).toOption.bind canonicalDeclaration = canonicalDeclaration result := by
-  have same : readRewrite language
-      { rule with bindings := (readRewrite language rule).toOption.bind canonicalDeclaration } =
-        readRewrite language rule := rfl
-  unfold reduceRewrite at reduced
+/-- A declaration already resident in the core is uniquely determined
+by the two endpoint readings and the source declaration. -/
+private theorem existing {rule read : RewriteRule} {spec : RuleBindingSpec}
+    (canonical : rule.bindings = sourceDeclaration rule read)
+    (carried : rule.bindings = some spec)
+    (sides : read.left = rule.left ∧ read.right = rule.right) :
+    rule.bindings = sourceDeclaration rule rule := by
+  have declared : canonicalDeclaration read = some spec := by
+    simpa [sourceDeclaration,fromCore,carried] using canonical.symm
+  have same := canonicalDeclaration_congr (first := read) (second := rule)
+    sides.1 sides.2 ((CaptureBindingSpec.canonicalDeclaration_bindings declared).trans carried.symm)
+  simp [sourceDeclaration,fromCore,carried,← same,declared]
+
+theorem presentRewrite_readDeclaration {rule result : RewriteRule}
+    (fixed : ∀ read, readRewrite language rule = .ok read →
+      read.left = rule.left ∧ read.right = rule.right)
+    (selected : rule.bindings = (readRewrite language rule).toOption.bind (sourceDeclaration rule))
+    (reduced : presentRewrite language rule = .ok result) :
+    rule.bindings = sourceDeclaration rule result := by
+  unfold presentRewrite at reduced
   split at reduced
   · rename_i core
     cases reduced
     simp only [coreRule] at core
     split at core
     · rename_i spec carried
-      simp only [Bool.and_eq_true] at core
-      obtain ⟨⟨⟨leftCore, rightCore⟩, -⟩, -⟩ := core
       cases read : readRewrite language rule with
-      | error problem => simp [read, Except.toOption] at carried
+      | error problem => simp [read,carried, Except.toOption] at selected
       | ok parts =>
-          simp only [read, Except.toOption, Option.bind_some] at carried ⊢
-          obtain ⟨leftErased, rightErased⟩ := erased parts read
-          have leftCanonical := ((Bool.and_eq_true _ _).mp leftCore).1
-          have rightCanonical := ((Bool.and_eq_true _ _).mp rightCore).1
-          refine canonicalDeclaration_congr ?_ ?_ ?_
-          · rw [leftErased, Pattern.eraseBinderMetadata_eq_self_of_canonical leftCanonical]
-          · rw [rightErased, Pattern.eraseBinderMetadata_eq_self_of_canonical rightCanonical]
-          · rw [CaptureBindingSpec.canonicalDeclaration_bindings carried]
-            exact carried.symm
+          simp only [read,Except.toOption,Option.bind_some] at selected
+          exact existing selected carried (fixed _ read)
     · cases core
-  · rw [same] at reduced
-    cases read : readRewrite language rule with
-    | error problem => simp only [read, bind, Except.bind] at reduced; cases reduced
+  · cases read : readRewrite language rule with
+    | error problem => simp only [read,bind,Except.bind] at reduced; cases reduced
     | ok parts =>
-        simp only [read, bind, Except.bind] at reduced
+        simp only [read,bind,Except.bind] at reduced
         split at reduced
         · split at reduced
           · cases reduced
-            rfl
+            simpa only [read,Except.toOption,Option.bind_some] using selected
           · cases reduced
         · cases reduced
 
-/-- **An equation carrying the declaration its binder names give carries its core's declaration**, as a rule does
-(`reduceRewrite_readDeclaration`). -/
-theorem reduceEquation_readDeclaration {equation result : Equation}
-    (erased : ∀ read, readEquation language equation = .ok read →
-      read.left = equation.left.eraseBinderMetadata ∧ read.right = equation.right.eraseBinderMetadata)
-    (reduced : reduceEquation language
-      { equation with
-        bindings := (readEquation language equation).toOption.bind
-          fun read => canonicalDeclaration (orientedRule read .forward) } = .ok result) :
-    (readEquation language equation).toOption.bind (fun read => canonicalDeclaration (orientedRule read .forward)) =
-      canonicalDeclaration (orientedRule result .forward) := by
-  have same : readEquation language
-      { equation with
-        bindings := (readEquation language equation).toOption.bind
-          fun read => canonicalDeclaration (orientedRule read .forward) } =
-        readEquation language equation := rfl
-  unfold reduceEquation at reduced
+theorem presentEquation_readDeclaration {equation result : Equation}
+    (fixed : ∀ read, readEquation language equation = .ok read →
+      read.left = equation.left ∧ read.right = equation.right)
+    (selected : equation.bindings = (readEquation language equation).toOption.bind
+      (fun read => sourceDeclaration (orientedRule equation .forward) (orientedRule read .forward)))
+    (reduced : presentEquation language equation = .ok result) :
+    equation.bindings = sourceDeclaration (orientedRule equation .forward) (orientedRule result .forward) := by
+  unfold presentEquation at reduced
   split at reduced
   · rename_i core
     cases reduced
-    simp only [coreEquation, coreRule] at core
+    simp only [coreEquation,coreRule] at core
     split at core
     · rename_i spec carried
-      simp only [Bool.and_eq_true] at core
-      obtain ⟨⟨⟨leftCore, rightCore⟩, -⟩, -⟩ := core
       cases read : readEquation language equation with
-      | error problem => simp [read, Except.toOption] at carried
+      | error problem => simp [read,carried,Except.toOption] at selected
       | ok parts =>
-          simp only [read, Except.toOption, Option.bind_some] at carried ⊢
-          obtain ⟨leftErased, rightErased⟩ := erased parts read
-          have leftCanonical := ((Bool.and_eq_true _ _).mp leftCore).1
-          have rightCanonical := ((Bool.and_eq_true _ _).mp rightCore).1
-          refine canonicalDeclaration_congr ?_ ?_ ?_
-          · show parts.left = equation.left
-            rw [leftErased, Pattern.eraseBinderMetadata_eq_self_of_canonical leftCanonical]
-          · show parts.right = equation.right
-            rw [rightErased, Pattern.eraseBinderMetadata_eq_self_of_canonical rightCanonical]
-          · exact (CaptureBindingSpec.canonicalDeclaration_bindings carried).trans carried.symm
+          simp only [read,Except.toOption,Option.bind_some] at selected
+          exact existing (rule := orientedRule equation .forward) (read := orientedRule parts .forward)
+            selected carried (fixed _ read)
     · cases core
-  · rw [same] at reduced
-    cases read : readEquation language equation with
-    | error problem => simp only [read, bind, Except.bind] at reduced; cases reduced
+  · cases read : readEquation language equation with
+    | error problem => simp only [read,bind,Except.bind] at reduced; cases reduced
     | ok parts =>
-        simp only [read, bind, Except.bind] at reduced
+        simp only [read,bind,Except.bind] at reduced
         split at reduced
         · split at reduced
           · cases reduced
-            rfl
+            simpa only [read,Except.toOption,Option.bind_some] using selected
           · cases reduced
         · cases reduced
 
@@ -689,40 +790,43 @@ theorem forall₂_imp_of_mem {α β : Type} {related other : α → β → Prop}
         (forall₂_imp_of_mem each (fun other member => held other (List.mem_cons_of_mem item member)) tail)
 
 /-- **A language whose rows carry the declarations their binder names give carries its core's declarations**, when
-the core reads every row's sides with their binder names erased: each rule carries the canonical form of its core
+the core reads every row's sides as they stand: each rule carries the canonical form of its core
 rule's declaration, and each equation that of its core equation's forward rule. -/
 theorem withReadDeclarations_core {core : LanguageDef}
-    (erasedRules : ∀ rule ∈ language.rewrites, ∀ read, readRewrite (canonicalGrammar language) rule = .ok read →
-      read.left = rule.left.eraseBinderMetadata ∧ read.right = rule.right.eraseBinderMetadata)
-    (erasedEquations : ∀ equation ∈ language.equations, ∀ read,
+    (unchangedRules : ∀ rule ∈ language.rewrites, ∀ read, readRewrite (canonicalGrammar language) rule = .ok read →
+      read.left = rule.left ∧ read.right = rule.right)
+    (unchangedEquations : ∀ equation ∈ language.equations, ∀ read,
       readEquation (canonicalGrammar language) equation = .ok read →
-        read.left = equation.left.eraseBinderMetadata ∧ read.right = equation.right.eraseBinderMetadata)
-    (reduced : reduce (withReadDeclarations language) = .ok core) :
-    List.Forall₂ (fun rule reduced => rule.bindings = canonicalDeclaration reduced)
-        (withReadDeclarations language).rewrites core.rewrites ∧
-      List.Forall₂ (fun equation reduced => equation.bindings = canonicalDeclaration (orientedRule reduced .forward))
-        (withReadDeclarations language).equations core.equations := by
-  have shape : withReadDeclarations language = withRows language (withReadDeclarations language).equations
-      (withReadDeclarations language).rewrites := rfl
-  rw [shape, reduce_withRows] at reduced
-  cases rewritten : (withReadDeclarations language).rewrites.mapM (reduceRewrite (canonicalGrammar language)) with
-  | error problem => simp only [rewritten, bind, Except.bind] at reduced; cases reduced
+        read.left = equation.left ∧ read.right = equation.right)
+    (canonical : withReadDeclarations language = language)
+    (reduced : present language = .ok core) :
+    List.Forall₂ (fun rule reduced => rule.bindings = sourceDeclaration rule reduced)
+        language.rewrites core.rewrites ∧
+      List.Forall₂ (fun equation reduced => equation.bindings =
+        sourceDeclaration (orientedRule equation .forward) (orientedRule reduced .forward))
+        language.equations core.equations := by
+  have writes := congrArg LanguageDef.rewrites canonical
+  have laws := congrArg LanguageDef.equations canonical
+  simp only [withReadDeclarations,List.map_eq_self_iff] at writes laws
+  unfold present at reduced
+  cases rewritten : language.rewrites.mapM (presentRewrite (canonicalGrammar language)) with
+  | error problem => simp only [rewritten,bind,Except.bind] at reduced; cases reduced
   | ok rewrites =>
-      cases equated : (withReadDeclarations language).equations.mapM (reduceEquation (canonicalGrammar language)) with
-      | error problem => simp only [rewritten, equated, bind, Except.bind] at reduced; cases reduced
-      | ok equations =>
-          simp only [rewritten, equated, bind, Except.bind, pure, Except.pure, Except.ok.injEq] at reduced
-          subst reduced
-          constructor
-          · have pairs := mapM_forall₂ _ rewritten
-            simp only [withReadDeclarations, List.forall₂_map_left_iff] at pairs ⊢
-            refine forall₂_imp_of_mem ?_ erasedRules pairs
-            intro rule image erased reducedRow
-            exact reduceRewrite_readDeclaration (canonicalGrammar language) erased reducedRow
-          · have pairs := mapM_forall₂ _ equated
-            simp only [withReadDeclarations, List.forall₂_map_left_iff] at pairs ⊢
-            refine forall₂_imp_of_mem ?_ erasedEquations pairs
-            intro equation image erased reducedRow
-            exact reduceEquation_readDeclaration (canonicalGrammar language) erased reducedRow
+    cases equated : language.equations.mapM (presentEquation (canonicalGrammar language)) with
+    | error problem => simp only [rewritten,equated,bind,Except.bind] at reduced; cases reduced
+    | ok equations =>
+      simp only [rewritten,equated,bind,Except.bind,pure,Except.pure,Except.ok.injEq] at reduced
+      subst reduced
+      constructor
+      · refine forall₂_imp_of_mem ?_ (fun r h => And.intro (unchangedRules r h) (writes r h))
+          (mapM_forall₂ _ rewritten)
+        intro rule image both read
+        exact presentRewrite_readDeclaration (canonicalGrammar language) both.1
+          (congrArg RewriteRule.bindings both.2.symm) read
+      · refine forall₂_imp_of_mem ?_ (fun e h => And.intro (unchangedEquations e h) (laws e h))
+          (mapM_forall₂ _ equated)
+        intro equation image both read
+        exact presentEquation_readDeclaration (canonicalGrammar language) both.1
+          (congrArg Equation.bindings both.2.symm) read
 
 end Mettapedia.OSLF.MeTTaIL.CoreReduction

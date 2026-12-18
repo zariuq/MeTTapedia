@@ -1,6 +1,8 @@
 module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
 
 /-! The operational rules below are read from the authored Core.module.
@@ -17,7 +19,14 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.Kernel
 
 open Mettapedia.OSLF.MeTTaIL Syntax
 
-def language : LanguageDef := GroundKernel.language.toOption.get (by decide +kernel)
+open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+
+def language? : Option LanguageDef := GroundKernel.language.toOption
+def language : LanguageDef := module_language_view% language?
+
+theorem language_exact : language? = some language := by decide +kernel
+
+#print axioms language_exact
 
 def factStore (facts : List Pattern) : Pattern :=
   .apply "FactStore" [.collection .hashSet facts none]

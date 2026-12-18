@@ -35,10 +35,10 @@ def assocRight (label : String) : Pattern :=
   .apply label [.apply label [.fvar "P", .fvar "Q"], .fvar "R"]
 
 def commSchema? (label : String) (equation : Equation) : Bool :=
-  equation.left == commLeft label && equation.right == commRight label && equation.premises.isEmpty
+  equation.left == commLeft label && equation.right == commRight label && equation.premises.isEmpty && nullary equation
 
 def assocSchema? (label : String) (equation : Equation) : Bool :=
-  equation.left == assocLeft label && equation.right == assocRight label && equation.premises.isEmpty
+  equation.left == assocLeft label && equation.right == assocRight label && equation.premises.isEmpty && nullary equation
 
 def findCommutativity (language : LanguageDef) (label : String) : Option Equation :=
   language.equations.find? (commSchema? label)
@@ -48,18 +48,18 @@ def findAssociativity (language : LanguageDef) (label : String) : Option Equatio
 
 theorem commSchema?_spec (label : String) (equation : Equation) :
     commSchema? label equation = true ↔
-      equation.left = commLeft label ∧ equation.right = commRight label ∧ equation.premises = [] := by
+      equation.left = commLeft label ∧ equation.right = commRight label ∧ equation.premises = [] ∧ nullary equation = true := by
   simp [commSchema?, and_assoc]
 
 theorem assocSchema?_spec (label : String) (equation : Equation) :
     assocSchema? label equation = true ↔
-      equation.left = assocLeft label ∧ equation.right = assocRight label ∧ equation.premises = [] := by
+      equation.left = assocLeft label ∧ equation.right = assocRight label ∧ equation.premises = [] ∧ nullary equation = true := by
   simp [assocSchema?, and_assoc]
 
 theorem findCommutativity_spec {language : LanguageDef} {label : String} {equation : Equation}
     (found : findCommutativity language label = some equation) :
     equation ∈ language.equations ∧ equation.left = commLeft label ∧
-      equation.right = commRight label ∧ equation.premises = [] := by
+      equation.right = commRight label ∧ equation.premises = [] ∧ nullary equation = true := by
   have found' := List.find?_some found
   exact ⟨List.mem_of_find?_eq_some found,
     (commSchema?_spec label equation).mp found'⟩
@@ -67,7 +67,7 @@ theorem findCommutativity_spec {language : LanguageDef} {label : String} {equati
 theorem findAssociativity_spec {language : LanguageDef} {label : String} {equation : Equation}
     (found : findAssociativity language label = some equation) :
     equation ∈ language.equations ∧ equation.left = assocLeft label ∧
-      equation.right = assocRight label ∧ equation.premises = [] := by
+      equation.right = assocRight label ∧ equation.premises = [] ∧ nullary equation = true := by
   have found' := List.find?_some found
   exact ⟨List.mem_of_find?_eq_some found,
     (assocSchema?_spec label equation).mp found'⟩
@@ -76,7 +76,7 @@ theorem detected_commutative {language : LanguageDef} {label : String} {equation
     (base : BasePremiseEvaluator)
     (found : findCommutativity language label = some equation) (left right : Pattern) :
     EquationEquiv base language (.apply label [left, right]) (.apply label [right, left]) := by
-  obtain ⟨member, leftShape, rightShape, premises⟩ := findCommutativity_spec found
+  obtain ⟨member, leftShape, rightShape, premises, arity⟩ := findCommutativity_spec found
   apply Relation.EqvGen.rel
   apply EquationContextStep.inContext .hole
   apply Or.inl
@@ -84,8 +84,8 @@ theorem detected_commutative {language : LanguageDef} {label : String} {equation
     (initialBindings := [("Q", right), ("P", left)])
     (finalBindings := [("Q", right), ("P", left)]) member ?_ ?_ ?_ ?_
     (keepsPlace_of_binderFree (by simp [leftShape, commLeft, binderFree, binderFreeList])
-      (by simp [rightShape, commRight, binderFree, binderFreeList]))⟩
-  · simp [readsRaw, leftShape, rightShape, commLeft, commRight, binderFree, binderFreeList]
+      (by simp [rightShape, commRight, binderFree, binderFreeList]) arity)⟩
+  · simp [readsRaw, arity, leftShape, rightShape, commLeft, commRight, binderFree, binderFreeList]
   · rw [leftShape]
     simp [commLeft, matchPattern, matchArgs, mergeBindings]
   · rw [premises]
@@ -98,7 +98,7 @@ theorem detected_associative {language : LanguageDef} {label : String} {equation
     (found : findAssociativity language label = some equation) (first second third : Pattern) :
     EquationEquiv base language (.apply label [first, .apply label [second, third]])
       (.apply label [.apply label [first, second], third]) := by
-  obtain ⟨member, leftShape, rightShape, premises⟩ := findAssociativity_spec found
+  obtain ⟨member, leftShape, rightShape, premises, arity⟩ := findAssociativity_spec found
   apply Relation.EqvGen.rel
   apply EquationContextStep.inContext .hole
   apply Or.inl
@@ -106,8 +106,8 @@ theorem detected_associative {language : LanguageDef} {label : String} {equation
     (initialBindings := [("Q", second), ("R", third), ("P", first)])
     (finalBindings := [("Q", second), ("R", third), ("P", first)]) member ?_ ?_ ?_ ?_
     (keepsPlace_of_binderFree (by simp [leftShape, assocLeft, binderFree, binderFreeList])
-      (by simp [rightShape, assocRight, binderFree, binderFreeList]))⟩
-  · simp [readsRaw, leftShape, rightShape, assocLeft, assocRight, binderFree, binderFreeList]
+      (by simp [rightShape, assocRight, binderFree, binderFreeList]) arity)⟩
+  · simp [readsRaw, arity, leftShape, rightShape, assocLeft, assocRight, binderFree, binderFreeList]
   · rw [leftShape]
     simp [assocLeft, matchPattern, matchArgs, mergeBindings]
   · rw [premises]

@@ -37,8 +37,8 @@ theorem rule_at : language.rewrites[21]? = some rule := by simp [rule]
 
 /-- The rule captures every metavariable at the root. -/
 theorem rule_sites_root :
-    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites rule) = some depth → depth = 0 :=
-  sites_root (List.mem_of_getElem? rule_at)
+    ∀ name depth, captureDepth name 0 (ReferenceStep.Inputs.schematic.sites rule) = some depth → depth = 0 :=
+  captures (List.mem_of_getElem? rule_at)
 theorem rule_left : rule.left = .apply "ProjectRule" [.apply "dl-src:rule"
     [.fvar "head",.fvar "before",.fvar "after",.fvar "body"]] := by decide +kernel
 theorem rule_right : rule.right = .apply "PositiveRule" [.apply "Clause"
@@ -69,22 +69,26 @@ theorem step (environment : Engine.RelationEnv) (head before after body relation
     (literals : List Pattern) (headProjected : Reference.atom? head = some (relation,tuple))
     (bodyProjected : Reference.body? body = some literals) :
     ReferenceStep.Step environment language (call (source head before after body)) (result relation tuple literals) := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨21,rule,rule_at,initial head before after body,?_,
     withBody (initial head before after body) relation tuple literals,?_,result_instantiated _ _ _ _ _ _ _ _⟩
   · rw [match_source]
     exact List.mem_singleton_self _
-  · rw [rule_premises,ReferenceStep.premises_cons_iff]
+  · rw [rule_premises,ReferenceStep.RootCalls.cons]
     refine ⟨withHead (initial head before after body) relation tuple,?_,?_⟩
-    · rw [headPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
+    · rw [headPremise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root]
+      rotate_left
+      · rfl
       refine ⟨Atoms.wrap (relation,tuple),[("tuple",tuple),("relation",relation)],?_,?_,?_⟩
       · rw [head_instantiated,Atoms.reference_exact,headProjected]
         rfl
       · simp [Atoms.wrap,matchPattern,matchArgs,mergeBindings]
       · simp [initial,withHead,mergeBindings]
-    · rw [ReferenceStep.premises_cons_iff]
+    · rw [ReferenceStep.RootCalls.cons]
       refine ⟨withBody (initial head before after body) relation tuple literals,?_,⟨[],.nil _⟩⟩
-      rw [bodyPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
+      rw [bodyPremise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root]
+      rotate_left
+      · rfl
       refine ⟨Reference.projectedBody literals,[("literals",Reference.vector literals)],?_,?_,?_⟩
       · rw [body_instantiated,Bodies.reference_exact,bodyProjected]
         rfl
@@ -95,7 +99,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
     (stepped : ReferenceStep.Step environment language (call input) target) :
     Reference.rule? input = some target := by
   obtain ⟨index,candidate,selected,found,bindings,matched,final,holds,output⟩ :=
-    (step_candidates_iff environment "ProjectRule" [input] target).mp stepped
+    (step_candidates_iff environment "ProjectRule" [input] target (by decide +kernel)).mp stepped
   rw [rule_candidates] at candidate
   have same : index = 21 := List.mem_singleton.mp candidate
   subst index
@@ -110,9 +114,11 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   have initialEqual : bindings = initial head before after body := by
     simpa only [match_source,List.mem_singleton] using matched
   subst bindings
-  rw [rule_premises,ReferenceStep.premises_cons_iff] at holds
+  rw [rule_premises,ReferenceStep.RootCalls.cons] at holds
   obtain ⟨middle,child,later⟩ := holds
-  rw [headPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
+  rw [headPremise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root] at child
+  rotate_left
+  · rfl
   obtain ⟨headResult,extension,headStep,headMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (initial head before after body) 0 headSource) headResult at headStep
@@ -122,11 +128,13 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   subst extension
   simp [initial,mergeBindings] at merged
   cases merged
-  rw [ReferenceStep.premises_cons_iff] at later
+  rw [ReferenceStep.RootCalls.cons] at later
   obtain ⟨last,child,remaining⟩ := later
   have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
   subst final
-  rw [bodyPremise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
+  rw [bodyPremise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root] at child
+  rotate_left
+  · rfl
   obtain ⟨bodyResult,extension,bodyStep,bodyMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (withHead (initial head before after body) relation tuple) 0 bodySource) bodyResult at bodyStep

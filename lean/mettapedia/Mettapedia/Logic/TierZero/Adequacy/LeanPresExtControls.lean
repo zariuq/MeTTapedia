@@ -17,7 +17,9 @@ Positive:
 * projections of a local pair: `proj_fst`, `proj_snd`; through the guard, a proof field past a
   field the rest does not depend on: `proj_past_free_field`; of a recursive structure with an
   index: `proj_recursive_indexed`; projection reduction: `projBeta_pair`; structure eta: `eta_pair`
-  (`x ≡ P2.mk x.1 x.2`);
+  (`x ≡ P2.mk x.1 x.2`); a structure declared at literal telescopes, `T : Type` with
+  `T.mk : Prop → T`: its rules are in the table (`literal_rules`) and `s : T ⊢ s.1 : Prop` is
+  derivable (`proj_literal`);
 * the quotient, declared after `Eq`: `quot_lift` (`Quot.lift f h (Quot.mk r a) ≡ f a`, with or
   without the extensions);
 * environment equations: `IotaControl.iota_true`, an iota step of `Bool.rec`;
@@ -29,9 +31,14 @@ Negative:
 * literals: `natLit_refused`, `strLit_refused` (without the Prelude's `Nat`, or without `String`, no
   literal is typed), and `natLit_rejected`, the kernel accepts no proof of it;
 * projections, projection reduction and structure eta of an unsafe structure in a safe
-  declaration: `proj_unsafe_refused`, `projBeta_unsafe_refused`, `eta_unsafe_refused`; the
-  dependence test refuses a rest that mentions the field: `fstep_free_refuses_dependent`; no eta
+  declaration: `proj_unsafe_refused`, `projBeta_unsafe_refused`, `eta_unsafe_refused`; no eta
   rule for a type with two constructors, an index or a recursive occurrence: `eta_records`;
+* the dependence test reads the declared telescope: past a field the rest depends on the guarded
+  rule asks the field's type to be a proposition, past one it does not depend on it asks nothing
+  (`guardSteps_controls`);
+* the same structure with its former or its constructor declared at a definition, every type the
+  literal one's up to unfolding: the table has none of its rules (`defHeaded_no_rules`), and no
+  projection out of it is derivable (`proj_defHeaded_refused`);
 * the quotient: `quot_lift_not_before` (in `Eq`'s environment before the quotient's declaration
   its computation holds at no type), `quot_rule_before` (and the table has no rule of it, while
   after the declaration it has, `quot_rule_after`);
@@ -85,6 +92,16 @@ theorem etaEnv_closed : Spec.EnvClosed EtaControl.env (fun _ => False) :=
 theorem safetyEnv_closed : Spec.EnvClosed SafetyControl.env (fun _ => False) :=
   (envClosed_empty.extend (ci := SafetyControl.uInfo) trivial (fun _ h => by cases h)).extend
     (ci := SafetyControl.umkInfo) ⟨trivial, trivial⟩ (fun _ h => by cases h)
+
+theorem literalEnv_closed (former ctor : Bool) :
+    Spec.EnvClosed (ProjectionControls.Literal.env former ctor) (fun _ => False) :=
+  (((envClosed_empty.extend (ci := ProjectionControls.Literal.dInfo) trivial
+      (fun _ h => by cases h; trivial)).extend (ci := ProjectionControls.Literal.eInfo) trivial
+      (fun _ h => by cases h; exact ⟨trivial, trivial⟩)).extend
+      (ci := ProjectionControls.Literal.tInfo former) (by cases former <;> trivial)
+      (fun _ h => by cases h)).extend (ci := ProjectionControls.Literal.tMkInfo ctor)
+      (by cases ctor <;> simp [ProjectionControls.Literal.tMkInfo, ConstInfo.type, Expr.ClosedN])
+      (fun _ h => by cases h)
 
 theorem projEnv_closed : Spec.EnvClosed ProjControl.projEnv (fun _ => False) :=
   (((envClosed_empty.extend (ci := ProjControl.wInfo) ⟨trivial, trivial⟩
@@ -154,7 +171,7 @@ theorem let_needs_ext {E : Spec.Env} {eqs : Equation → Prop} [DecidablePred eq
 from cited terms. -/
 theorem let_accepted :
     ∃ gs : List Tm, (∀ g ∈ gs, IsGiven g) ∧ ∃ proof root,
-      ChildBound.checkCB (matcherOf (extTable true pg Spec.Env.empty (fun _ => False) 0 .safe) fr
+      ProofReconstruction.checkImplicit (matcherOf (extTable true pg Spec.Env.empty (fun _ => False) 0 .safe) fr
         (extTable_determined true pg Spec.Env.empty (fun _ => False) 0 .safe)) gs proof root
         (encJX [] letProp letProp (.sort (.succ .zero))) = true :=
   (accepts_iff_typedDefEq (Γ := []) envClosed_empty fr (levels_nodup 0) (levels_length 0) _ _ _).mpr
@@ -198,7 +215,7 @@ the tier-0 kernel accepts no proof that a literal is typed. -/
 theorem natLit_rejected {ext : Bool} {U : ℕ}
     {safety : DefinitionSafety} (n : ℕ) (A : Expr) :
     ¬ ∃ gs : List Tm, (∀ g ∈ gs, IsGiven g) ∧ ∃ proof root,
-      ChildBound.checkCB (matcherOf (extTable ext pg natEnv (fun _ => False) U safety) fr
+      ProofReconstruction.checkImplicit (matcherOf (extTable ext pg natEnv (fun _ => False) U safety) fr
         (extTable_determined ext pg natEnv (fun _ => False) U safety)) gs proof root
         (encJX [] (.lit (.natVal n)) (.lit (.natVal n)) A) = true := fun h =>
   natLit_needs_prelude n A
@@ -233,8 +250,9 @@ theorem proj_snd :
 
 /-- **Projections, positive, through the guard**: a proof field past a type field the rest does
 not depend on. With `S.mk : (P : Prop) → Type → P → S P`, where `S P : Prop`,
-`P : Prop, s : S P ⊢ s.2 : P`. The step past the field `x : Type` is `lean:fstep.free`, since the
-rest `P → S P` does not mention `x`, and the projected field is a proof (`lean.level-zero`). -/
+`P : Prop, s : S P ⊢ s.2 : P`. The rest `P → S P` after the field `x : Type` does not mention `x`
+(`stepDepends`), so the guarded rule asks nothing of `x`'s type, and the projected field is a proof
+(`lean.level-zero`). -/
 theorem proj_past_free_field :
     ∃ gs : List Tm, (∀ g ∈ gs, IsGiven g) ∧
       Derivable (extPres true pg ProjControl.projEnv (fun _ => False) 0 .safe fr) gs
@@ -253,12 +271,20 @@ theorem proj_recursive_indexed :
   (derivable_iff_typedDefEq_levels projEnv_closed fr _ _ _ _).mpr
     (ProjControl.proj_recursive_indexed pg)
 
-/-- **Projections, negative: the dependence test.** The side condition `(absent-from (bv 0) B)` of
-`lean:fstep.free` refuses every rest `B` that mentions the field, so a step past a field the rest
-depends on needs the field to be a proof (`lean:fstep.prop`). -/
-theorem fstep_free_refuses_dependent (ns : List ℕ) {b : Expr} (h : b.hasLooseBVar 0 = true) :
-    absentOk (.idx 0) (encX ns 1 b) = false := by
-  simp [absentOk, occursIn_idx, freeAt_encX ns b 1 0 (by omega), h]
+/-- **The dependence test reads the declared telescope**: in `S.mk : (P : Prop) → Type → P → S P`
+the rest after the field `x : Type` does not mention it, so the guarded rule of `s.2` asks
+nothing of `x`'s type; in `W.mk : (p : Prop) → W p → W p` the rest after the field `p` mentions
+it, so the guarded rule of `x.2` asks `p`'s type to be a proposition. -/
+theorem guardSteps_controls :
+    (ProjControl.sMkTy = Expr.forallTel [.sort .zero, .sort (.succ .zero), .bvar 1]
+        (.app (.const ProjControl.kS []) (.bvar 2)) ∧
+      guardSteps 1 1 [.sort .zero, .sort (.succ .zero), .bvar 1]
+        (.app (.const ProjControl.kS []) (.bvar 2)) = []) ∧
+    (ProjControl.wMkTy = Expr.forallTel [.sort .zero, .app (.const ProjControl.kW []) (.bvar 0)]
+        (.app (.const ProjControl.kW []) (.bvar 1)) ∧
+      guardSteps 0 1 [.sort .zero, .app (.const ProjControl.kW []) (.bvar 0)]
+        (.app (.const ProjControl.kW []) (.bvar 1)) = [0]) :=
+  ⟨⟨rfl, rfl⟩, rfl, rfl⟩
 
 /-- **Projections, negative**: a projection out of an unsafe structure is refused in a safe
 declaration; for `s : U`, `s.i` is typed at no type. -/
@@ -308,12 +334,81 @@ theorem eta_records :
     structEtaRuleOf EtaControl.env EtaControl.kB = none ∧
     structEtaRuleOf EtaControl.env EtaControl.kIx = none ∧
     structEtaRuleOf EtaControl.env EtaControl.kR = none := by
-  refine ⟨?_, ?_, ?_⟩
-  · simp [structEtaRuleOf, EtaControl.env_B, EtaControl.bInfo]
-  · simp only [structEtaRuleOf, EtaControl.env_Ix, EtaControl.ixInfo]
-    split <;> rfl
-  · simp only [structEtaRuleOf, EtaControl.env_R, EtaControl.rInfo]
-    split <;> rfl
+  have none_of : ∀ tn, (∀ r, Check.structRec? EtaControl.env tn = some r →
+      ¬ (r.nI = 0 ∧ r.isRec = false)) → structEtaRuleOf EtaControl.env tn = none := by
+    intro tn h
+    unfold structEtaRuleOf
+    split
+    · next r hr => rw [ite_eq_right (h r hr)]
+    · rfl
+  refine ⟨none_of _ fun r hr => ?_, none_of _ fun r hr => ?_, none_of _ fun r hr => ?_⟩ <;>
+    obtain ⟨_, _, _, _, _, htn, -⟩ := Check.structRec?_sound hr
+  · rw [EtaControl.env_B] at htn
+    simp [EtaControl.bInfo] at htn
+  · rw [EtaControl.env_Ix] at htn
+    rintro ⟨h0, -⟩
+    simp [EtaControl.ixInfo, h0] at htn
+  · rw [EtaControl.env_R] at htn
+    rintro ⟨-, h1⟩
+    simp [EtaControl.rInfo, h1] at htn
+
+/-! ### Literal records -/
+
+/-- **Literal records, positive**: with `T : Type` and `T.mk : Prop → T` declared at literal
+telescopes, the table reads the projection of `T`'s field, its reduction and `T`'s eta off the
+records. -/
+theorem literal_rules (g : Bool) :
+    projRuleOf (ProjectionControls.Literal.env true true) ProjectionControls.Literal.kT 0 g =
+        some (projRule ProjectionControls.Literal.kT 0 0 0 (.succ .zero) [.sort .zero]
+          (.const ProjectionControls.Literal.kT []) 0 g) ∧
+      projBetaRuleOf (ProjectionControls.Literal.env true true) ProjectionControls.Literal.kT 0 =
+        some (projBetaRule ProjectionControls.Literal.kT ProjectionControls.Literal.kTmk 0 0 1
+          [.sort .zero] (.const ProjectionControls.Literal.kT []) 0) ∧
+      structEtaRuleOf (ProjectionControls.Literal.env true true) ProjectionControls.Literal.kT =
+        some (structEtaRule ProjectionControls.Literal.kT ProjectionControls.Literal.kTmk 0 0
+          1) := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    simp [projRuleOf, projBetaRuleOf, structEtaRuleOf,
+      ProjectionControls.Literal.structRec_literal, Check.StructRec.ctorTy, Expr.LevelWF,
+      Expr.forallTel, VLevel.WF]
+
+/-- **Literal records, positive, derived**: `s : T ⊢ s.1 : Prop`. -/
+theorem proj_literal :
+    ∃ gs : List Tm, (∀ g ∈ gs, IsGiven g) ∧
+      Derivable (extPres true pg (ProjectionControls.Literal.env true true) (fun _ => False) 0 .safe
+        fr) gs
+        (encJX [.cdecl (.const ProjectionControls.Literal.kT [])]
+          (.proj ProjectionControls.Literal.kT 0 (.bvar 0))
+          (.proj ProjectionControls.Literal.kT 0 (.bvar 0)) (.sort .zero)) :=
+  (derivable_iff_typedDefEq_levels (literalEnv_closed true true) fr _ _ _ _).mpr
+    (ProjectionControls.Literal.proj_typed pg)
+
+/-- **Def-headed records, negative**: with the former declared at `D := Type` or the constructor
+at `E := Prop → T`, every type the literal one's up to unfolding, the table has no projection, no
+reduction and no eta of `T`, at any field and guard: the checker's reader declines the records. -/
+theorem defHeaded_no_rules {former ctor : Bool} (hlit : former = false ∨ ctor = false) :
+    (∀ i g, projRuleOf (ProjectionControls.Literal.env former ctor)
+        ProjectionControls.Literal.kT i g = none) ∧
+      (∀ i, projBetaRuleOf (ProjectionControls.Literal.env former ctor)
+        ProjectionControls.Literal.kT i = none) ∧
+      structEtaRuleOf (ProjectionControls.Literal.env former ctor)
+        ProjectionControls.Literal.kT = none := by
+  refine ⟨fun i g => ?_, fun i => ?_, ?_⟩ <;>
+    simp [projRuleOf, projBetaRuleOf, structEtaRuleOf,
+      ProjectionControls.Literal.structRec_declined hlit]
+
+/-- **Def-headed records, negative, derived**: no projection out of `T` is derivable at any type,
+in any fragment, universe count and safety. -/
+theorem proj_defHeaded_refused {former ctor : Bool} (hlit : former = false ∨ ctor = false)
+    {ext : Bool} {U : ℕ} {safety : DefinitionSafety} (A : Expr) :
+    ¬ ∃ gs : List Tm, (∀ g ∈ gs, IsGiven g) ∧
+      Derivable (extPres ext pg (ProjectionControls.Literal.env former ctor) (fun _ => False) U
+        safety fr) gs
+        (encJX [.cdecl (.const ProjectionControls.Literal.kT [])]
+          (.proj ProjectionControls.Literal.kT 0 (.bvar 0))
+          (.proj ProjectionControls.Literal.kT 0 (.bvar 0)) A) := fun h =>
+  ProjectionControls.Literal.proj_refused hlit ext pg U safety A
+    ((derivable_iff_typedDefEq_levels (literalEnv_closed former ctor) fr _ _ _ _).mp h)
 
 /-- **Structure eta, negative**: eta of an unsafe structure is refused in a safe declaration;
 `s : U ⊢ s ≡ U.mk s.1` is not derivable at any type. -/

@@ -67,22 +67,22 @@ theorem over_a : TermOf signature claimA := over_constant (by simp [signature])
 
 /-- Positive: different placements are derived unequal. -/
 theorem unequal_placements :
-    Derives RelationEnv.empty language unequalJudgment [at_ thm claimA, at_ pub claimA] :=
+    DerivesFixed RelationEnv.empty language unequalJudgment [at_ thm claimA, at_ pub claimA] :=
   (derives_unequal_iff rules private_ names (over_at over_thm over_a) (over_at over_pub over_a)).mpr
     (by simp [at_, thm, pub])
 
 /-- Negative: different placements are not derived equal. -/
 theorem not_equal_placements :
-    ¬ Derives RelationEnv.empty language equalJudgment [at_ thm claimA, at_ pub claimA] := by
+    ¬ DerivesFixed RelationEnv.empty language equalJudgment [at_ thm claimA, at_ pub claimA] := by
   rw [derives_equal_iff rules private_]
   simp [at_, thm, pub]
 
 /-- Positive: a placement is derived equal to itself. -/
-theorem equal_same : Derives RelationEnv.empty language equalJudgment [at_ thm claimA, at_ thm claimA] :=
+theorem equal_same : DerivesFixed RelationEnv.empty language equalJudgment [at_ thm claimA, at_ thm claimA] :=
   (derives_equal_iff rules private_).mpr rfl
 
 /-- Negative: a placement is not derived unequal to itself. -/
-theorem not_unequal_same : ¬ Derives RelationEnv.empty language unequalJudgment [at_ thm claimA, at_ thm claimA] := by
+theorem not_unequal_same : ¬ DerivesFixed RelationEnv.empty language unequalJudgment [at_ thm claimA, at_ thm claimA] := by
   rw [derives_unequal_iff rules private_ names (over_at over_thm over_a) (over_at over_thm over_a)]
   simp
 
@@ -98,8 +98,8 @@ def leaky : LanguageDef := ⟨"Leaky", [], [], [], disequalityRules signature ++
 
 /-- **With the extra rule a claim is both equal and unequal to itself.** -/
 theorem leaky_both :
-    Derives RelationEnv.empty leaky equalJudgment [claimA, claimA] ∧
-      Derives RelationEnv.empty leaky unequalJudgment [claimA, claimA] :=
+    DerivesFixed RelationEnv.empty leaky equalJudgment [claimA, claimA] ∧
+      DerivesFixed RelationEnv.empty leaky unequalJudgment [claimA, claimA] :=
   ⟨stepValid_of_rule (List.mem_append_left _ (List.mem_cons_self ..)) equalRule_leftByCapture
       (matchPattern_equal_self claimA) (.nil _) rfl,
     stepValid_of_rule (List.mem_append_right _ (List.mem_singleton_self _)) leak_leftByCapture
@@ -107,8 +107,8 @@ theorem leaky_both :
 
 /-- So the pair is not complemented there. -/
 theorem leaky_not_complemented :
-    ¬ Complemented (fun pair : Pattern × Pattern => Derives RelationEnv.empty leaky equalJudgment [pair.1, pair.2])
-      (fun pair => Derives RelationEnv.empty leaky unequalJudgment [pair.1, pair.2])
+    ¬ Complemented (fun pair : Pattern × Pattern => DerivesFixed RelationEnv.empty leaky equalJudgment [pair.1, pair.2])
+      (fun pair => DerivesFixed RelationEnv.empty leaky unequalJudgment [pair.1, pair.2])
       (fun pair => TermOf signature pair.1 ∧ TermOf signature pair.2) := by
   intro complemented
   exact complemented.disjoint (claimA, claimA) ⟨over_a, over_a⟩ leaky_both.1 leaky_both.2
@@ -162,24 +162,24 @@ theorem store_over : ∀ value ∈ store, TermOf signature value := by
   · exact over_at over_pub over_b
 
 /-- Positive: `thm:B` is derived a non-member of the bag. -/
-theorem nonMember_thmB : Derives RelationEnv.empty placements nonMemberJudgment
+theorem nonMember_thmB : DerivesFixed RelationEnv.empty placements nonMemberJudgment
     [at_ thm claimB, .collection .hashBag store none] :=
   (derives_nonMember_iff placements_rules placements_private names (by decide) (over_at over_thm over_b) store_over).mpr
     (by simp [store, at_, thm, pub, claimA, claimB])
 
 /-- Negative: `thm:B` is not derived a member. -/
-theorem not_member_thmB : ¬ Derives RelationEnv.empty placements memberJudgment
+theorem not_member_thmB : ¬ DerivesFixed RelationEnv.empty placements memberJudgment
     [at_ thm claimB, .collection .hashBag store none] := by
   rw [derives_member_iff placements_rules placements_private (by decide)]
   simp [store, at_, thm, pub, claimA, claimB]
 
 /-- Positive: `thm:A` is derived a member. -/
-theorem member_thmA : Derives RelationEnv.empty placements memberJudgment
+theorem member_thmA : DerivesFixed RelationEnv.empty placements memberJudgment
     [at_ thm claimA, .collection .hashBag store none] :=
   (derives_member_iff placements_rules placements_private (by decide)).mpr (by simp [store])
 
 /-- Negative: `thm:A` is not derived a non-member. -/
-theorem not_nonMember_thmA : ¬ Derives RelationEnv.empty placements nonMemberJudgment
+theorem not_nonMember_thmA : ¬ DerivesFixed RelationEnv.empty placements nonMemberJudgment
     [at_ thm claimA, .collection .hashBag store none] := by
   rw [derives_nonMember_iff placements_rules placements_private names (by decide) (over_at over_thm over_a) store_over]
   simp [store]

@@ -41,6 +41,13 @@ theorem distinct_words (bank : WordRegion.Region n) {i j : Fin n} (different : i
   unfold address WordRegion.offset at same
   omega
 
+/-- Two different words of a bank share no byte. -/
+theorem apart_words (bank : WordRegion.Region n) {i j : Fin n} (different : i ≠ j) :
+    address bank i + 8 ≤ address bank j ∨ address bank j + 8 ≤ address bank i := by
+  have values : i.val ≠ j.val := fun same => different (Fin.ext same)
+  unfold address WordRegion.offset
+  omega
+
 theorem Represents.after_open {read nextRead : Reader} {codec : Codes Frame}
     (before : Represents read layout codec seg) (site : OpenSite layout seg)
     (frame : Frame) (code : Word) (encoded : codec.encode frame = some code)

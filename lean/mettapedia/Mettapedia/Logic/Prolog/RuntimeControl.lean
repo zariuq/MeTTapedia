@@ -1203,24 +1203,73 @@ structure Session (sigma : LP.LPSignature) where
   transactionSnapshots :
     List (LP.RuntimeDatabase.Database (Clause sigma)) := []
 
+/-- A rollback restores the snapshot's ordered rows and their generation.
+References can also escape in a thrown packet or a persistent global,
+so the allocation counter must retain every identity already issued. -/
+def restoreDatabase {α : Type*} (live saved : LP.RuntimeDatabase.Database α) :
+    LP.RuntimeDatabase.Database α :=
+  { saved with nextRef := max live.nextRef saved.nextRef }
+
+private theorem erase_missing {α : Type*} (d : LP.RuntimeDatabase.Database α)
+    (r : LP.RuntimeDatabase.ClauseRef)
+    (absent : ∀ e ∈ d.entries, e.reference ≠ r) : d.eraseRef r = none := by
+  have aux (xs : List (LP.RuntimeDatabase.Entry α))
+      (h : ∀ e ∈ xs, e.reference ≠ r) :
+      LP.RuntimeDatabase.Database.eraseFirst r d.generation xs = none := by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih =>
+      have ne := h x (by simp)
+      have rest := ih (fun y hy => h y (by simp [hy]))
+      simp [LP.RuntimeDatabase.Database.eraseFirst, ne, rest]
+  simp [LP.RuntimeDatabase.Database.eraseRef, aux d.entries absent]
+
+/-- Every identity allocated since the checkpoint is stale. In particular
+it cannot erase a second copy of its payload inserted at either end. -/
+theorem rollback_reference_fresh {α : Type*}
+    (live saved : LP.RuntimeDatabase.Database α)
+    (r : LP.RuntimeDatabase.ClauseRef) (a : α)
+    (bound : ∀ e ∈ saved.entries, e.reference < saved.nextRef)
+    (issued : saved.nextRef ≤ r ∧ r < live.nextRef) :
+    let d := restoreDatabase live saved
+    d.snapshot = saved.snapshot ∧
+    r < (d.asserta a).1 ∧ r < (d.assertz a).1 ∧
+    (d.asserta a).2.eraseRef r = none ∧ (d.assertz a).2.eraseRef r = none := by
+  let d := restoreDatabase live saved
+  have later : r < d.nextRef := lt_of_lt_of_le issued.2 (le_max_left _ _)
+  have old : ∀ e ∈ d.entries, e.reference ≠ r :=
+    fun e he => ne_of_lt (lt_of_lt_of_le (bound e he) issued.1)
+  have fresh : (d.insertedEntry a).reference ≠ r := ne_of_gt later
+  refine ⟨rfl, later, later, erase_missing _ _ ?_, erase_missing _ _ ?_⟩
+  · change ∀ e ∈ d.insertedEntry a :: d.entries, e.reference ≠ r
+    simp only [List.forall_mem_cons]
+    exact ⟨fresh, old⟩
+  · change ∀ e ∈ d.entries ++ [d.insertedEntry a], e.reference ≠ r
+    simp only [List.forall_mem_append, List.forall_mem_singleton]
+    exact ⟨old, fresh⟩
+
 namespace Session
 
 /-- Source clauses currently visible to a newly opened predicate call. -/
 def program (session : Session sigma) : Program sigma :=
   session.database.visibleClauses.map Prod.snd
 
-/-- Database visible after defensively rolling every still-open transaction
-back.  Nested snapshots are newest first, so the oldest entry is the outermost
-transaction's exact pre-state. -/
+/-- Unwind nested snapshots from the innermost scope outwards. Each
+step restores the rows and keeps the reference supply monotone. -/
 def rollbackAllDatabase (session : Session sigma) :
     LP.RuntimeDatabase.Database (Clause sigma) :=
-  let rec oldest? :
-      List (LP.RuntimeDatabase.Database (Clause sigma)) →
-        Option (LP.RuntimeDatabase.Database (Clause sigma))
-    | [] => none
-    | [snapshot] => some snapshot
-    | _ :: rest => oldest? rest
-  (oldest? session.transactionSnapshots).getD session.database
+  session.transactionSnapshots.foldl restoreDatabase session.database
+
+theorem rollbackAllDatabase_nextRef_mono (session : Session sigma) :
+    session.database.nextRef ≤ session.rollbackAllDatabase.nextRef := by
+  have aux (xs : List (LP.RuntimeDatabase.Database (Clause sigma)))
+      (d : LP.RuntimeDatabase.Database (Clause sigma)) :
+      d.nextRef ≤ (xs.foldl restoreDatabase d).nextRef := by
+    induction xs generalizing d with
+    | nil => exact le_rfl
+    | cons x xs ih =>
+      exact le_trans (le_max_left _ _) (ih (restoreDatabase d x))
+  exact aux _ _
 
 /-- Package the session's persistent resources around an explicitly selected
 memory.  Database transactions roll back defensively; global updates do not. -/
@@ -1379,7 +1428,7 @@ def applyDatabaseRequest [DecidableEq sigma.scoped.vars]
       | database :: snapshots =>
           .next {
             session with
-            database
+            database := restoreDatabase session.database database
             state
             transactionSnapshots := snapshots
           } none
@@ -1560,8 +1609,8 @@ theorem applyDatabaseRequest_transactionCommit
         state .transactionCommit =
       .next { session with state, transactionSnapshots := snapshots } none := rfl
 
-/-- Rollback consumes exactly the newest snapshot and restores it as the live
-database, leaving every enclosing transaction snapshot in place. -/
+/-- Rollback restores the newest snapshot with the live reference supply.
+Every enclosing transaction remains open. -/
 theorem applyDatabaseRequest_transactionRollback
     [DecidableEq sigma.scoped.vars] [DecidableEq sigma.constants]
     [DecidableEq sigma.functionSymbols]
@@ -1572,19 +1621,19 @@ theorem applyDatabaseRequest_transactionRollback
         state .transactionRollback =
       .next {
         session with
-        database := snapshot
+        database := restoreDatabase session.database snapshot
         state
         transactionSnapshots := snapshots
       } none := rfl
 
-/-- Defensive terminal cleanup of two nested transactions selects the outer
-entry snapshot, not the inner one or the current partially updated database. -/
+/-- Terminal cleanup restores the outer rows and retains references spent
+in either nested scope. -/
 theorem Session.rollbackAllDatabase_two
     (session : Session sigma)
     (inner outer : LP.RuntimeDatabase.Database (Clause sigma)) :
     Session.rollbackAllDatabase
         ({ session with transactionSnapshots := [inner, outer] } : Session sigma) =
-      outer := rfl
+      { outer with nextRef := max (max session.database.nextRef inner.nextRef) outer.nextRef } := rfl
 
 /-- A successfully decoded `asserta/1` request performs exactly one front
 insertion and leaves the already-advanced canonical query state untouched. -/

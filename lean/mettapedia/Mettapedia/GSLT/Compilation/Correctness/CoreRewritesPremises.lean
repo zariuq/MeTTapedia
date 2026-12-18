@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.Compilation.Correctness.CoreRewritesAdequacy
 The core compiles each rewrite rule that reads at a result type to one inference over step judgments at every
 ambient object context (`presentation`), with one premise claim per step premise. For rules whose premises step a metavariable to a
 metavariable, the claims derived between closed object terms, premises and all, are through erasure exactly the
-reference steps (`ReferenceStep.Step`), whose witnesses carry the evidence of the premise steps.
+reference steps (`ReferenceStep.Fixed.Step`), whose witnesses carry the evidence of the premise steps.
 
 **The congruence class** (`congruenceRule`, decided per rule). Every premise is a step premise without local
 binders, `M ⟶ M'`, from a metavariable `M` that the left side reads outside every binder to a metavariable `M'`
@@ -829,14 +829,14 @@ theorem premisesValid_congruence {relEnv : Engine.RelationEnv} {language : Langu
       List.Forall₂ (fun premise (step : String × Pattern × String × Pattern) =>
           (∃ ρ, premise = .scopedStep ⟨[], ρ, .fvar step.1, .fvar step.2.2.1⟩) ∧
             captureDepth step.1 0 sites = some 0 ∧
-            ReferenceStep.Step relEnv language step.2.1 step.2.2.2) premises steps →
+            ReferenceStep.Fixed.Step relEnv language step.2.1 step.2.2.2) premises steps →
       (∀ step ∈ steps, bindings.lookup step.1 = some step.2.1) →
       (∀ step ∈ steps, bindings.lookup step.2.2.1 = none) →
       (steps.map fun step => step.2.2.1).Nodup →
       (∀ step ∈ steps, ∀ other ∈ steps, step.1 ≠ other.2.2.1) →
-      ∃ witnesses, ReferenceStep.PremisesValid relEnv language sites bindings premises witnesses
+      ∃ witnesses, ReferenceStep.Fixed.PremisesValid relEnv language sites bindings premises witnesses
         ((steps.map fun step => (step.2.2.1, step.2.2.2)).reverse ++ bindings)
-  | _, _, bindings, .nil, _, _, _, _ => ⟨[], by simpa using ReferenceStep.PremisesValid.nil bindings⟩
+  | _, _, bindings, .nil, _, _, _, _ => ⟨[], by simpa using ReferenceStep.Inputs.PremisesValid.nil (input := .literal) bindings⟩
   | premise :: premises, (x, value, y, candidate) :: steps, bindings, .cons ⟨⟨ρ, shape⟩, captured, ⟨witness, valid⟩⟩
         rest, sources, targets, distinct, apart => by
       subst shape
@@ -853,7 +853,7 @@ theorem premisesValid_congruence {relEnv : Engine.RelationEnv} {language : Langu
       have merged : mergeBindings bindings [(y, candidate)] = some ((y, candidate) :: bindings) := by
         simp [mergeBindings, targetAbsent]
       simp only [List.map_cons, List.nodup_cons] at distinct
-      obtain ⟨⟨witnesses, later⟩⟩ : Nonempty (∃ witnesses, ReferenceStep.PremisesValid relEnv language sites
+      obtain ⟨⟨witnesses, later⟩⟩ : Nonempty (∃ witnesses, ReferenceStep.Fixed.PremisesValid relEnv language sites
           ((y, candidate) :: bindings) premises witnesses
           ((steps.map fun step => (step.2.2.1, step.2.2.2)).reverse ++ (y, candidate) :: bindings)) :=
         ⟨premisesValid_congruence premises steps ((y, candidate) :: bindings) rest
@@ -910,17 +910,17 @@ theorem raw_match_of_instance {source : Authored language n ty} (read : Authored
   have leftInstance := scopedInstantiation_ofClosed_empty (language := language)
     (rule := language.rewrites.get n) (spec := source.left.spec) (locals := []) σ source.left.compiled.term
   have observed := (elaborateAuthoredSchema?_matching (ambient := []) source.left (read_sides read).1).1 [] bodies
-  have src := source.left.source_eq (authored := (language.rewrites.get n).left) rfl
+  have src := source.left.comparison_eq (authored := (language.rewrites.get n).left) rfl
   have hits (a : ScopedRuleMatching.Assignment) :
       a ∈ matchRuleAt (language.rewrites.get n) source.left.spec 0
           (erase (Mettapedia.OSLF.Binding.instantiate σ source.left.compiled.term)) ↔
-        a ∈ matchAt (language.rewrites.get n) source.left.spec 0 .left [] 0 [] source.left.source
+        a ∈ matchAt (language.rewrites.get n) source.left.spec 0 .left [] 0 [] source.left.source.eraseBinderMetadata
           (erase (scopedInstantiation bodies source.left.compiled.term)) := by
     rw [leftInstance]
     let subject := erase (Mettapedia.OSLF.Binding.instantiate σ source.left.compiled.term)
     let readMatches := fun pattern =>
       matchAt (language.rewrites.get n) source.left.spec 0 .left [] 0 [] pattern subject
-    change a ∈ readMatches (language.rewrites.get n).left ↔ a ∈ readMatches source.left.source
+    change a ∈ readMatches (language.rewrites.get n).left ↔ a ∈ readMatches source.left.source.eraseBinderMetadata
     have labels := Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.RawMatching.matchAt_eraseBinderMetadata
       (language.rewrites.get n) source.left.spec 0 .left [] 0 [] (language.rewrites.get n).left subject
     exact (congrArg (fun results => a ∈ results) (labels.symm.trans (congrArg readMatches src.symm))).to_iff
@@ -1294,9 +1294,9 @@ theorem step_of_premises {relEnv : Engine.RelationEnv} {source : Authored langua
     (σ : Bodies (signatureOf language) (metaArities (language := language) (language.rewrites.get n)
       source.left.spec))
     (premises : ∀ k : Fin (language.rewrites.get n).premises.length,
-      ReferenceStep.Step relEnv language (erase (endpointInstance source k σ (by decide) (source.premises k).source))
+      ReferenceStep.Fixed.Step relEnv language (erase (endpointInstance source k σ (by decide) (source.premises k).source))
         (erase (endpointInstance source k σ (by decide) (source.premises k).target))) :
-    ReferenceStep.Step relEnv language (erase (Mettapedia.OSLF.Binding.instantiate σ source.left.compiled.term))
+    ReferenceStep.Fixed.Step relEnv language (erase (Mettapedia.OSLF.Binding.instantiate σ source.left.compiled.term))
       (erase (Mettapedia.OSLF.Binding.instantiate σ (outputTerm source.left source.right))) := by
   have congruent := congruence
   simp only [congruenceRule, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at congruent
@@ -1308,7 +1308,7 @@ theorem step_of_premises {relEnv : Engine.RelationEnv} {source : Authored langua
   obtain ⟨raw, matched, rawCaptures⟩ := raw_match_of_instance read σ
   obtain ⟨initial, initialMatched, agree⟩ := DeclaredInstantiation.matchRule_of_matchRuleAt source.left.attached matched
   -- The premise steps, at the bodies of their endpoints.
-  have premiseSteps : ∀ k, ReferenceStep.Step relEnv language
+  have premiseSteps : ∀ k, ReferenceStep.Fixed.Step relEnv language
       (erase (σ (metaIndex (language.rewrites.get n) source.left.spec (ix k))))
       (erase (σ (metaIndex (language.rewrites.get n) source.left.spec (iy k)))) := by
     intro k
@@ -1364,20 +1364,20 @@ theorem holds_sound_congruence {relEnv : Engine.RelationEnv}
       (read : (Authored.read language n ty).isSome = true),
       congruenceRule ((Authored.read language n ty).get read) = true)
     {s t : Term (signatureOf language) [] ty} (holds : (presentation language).Holds (objectClaim s t)) :
-    ReferenceStep.Step relEnv language (erase s) (erase t) := by
+    ReferenceStep.Fixed.Step relEnv language (erase s) (erase t) := by
   suffices key : ∀ (judgment : Claims (signatureOf language) (objectFrame (signatureOf language))),
       (presentation language).Holds judgment → judgment.context = [] →
         ∀ (Γ : List TypeExpr) (ρ : TypeExpr) (a b : Term (signatureOf language) Γ ρ),
           judgment = claim (F := objectFrame (signatureOf language)) (includeTerm (noMetas (signatureOf language)) a)
             (includeTerm (noMetas (signatureOf language)) b) →
-          Γ = [] → ReferenceStep.Step relEnv language (erase a) (erase b) from
+          Γ = [] → ReferenceStep.Fixed.Step relEnv language (erase a) (erase b) from
     key _ holds rfl [] ty s t rfl rfl
   intro judgment holds closed
   refine holds_closed_induction (motive := fun judgment => ∀ (Γ : List TypeExpr) (ρ : TypeExpr)
       (a b : Term (signatureOf language) Γ ρ),
       judgment = claim (F := objectFrame (signatureOf language)) (includeTerm (noMetas (signatureOf language)) a)
         (includeTerm (noMetas (signatureOf language)) b) →
-      Γ = [] → ReferenceStep.Step relEnv language (erase a) (erase b)) ?_ holds closed
+      Γ = [] → ReferenceStep.Fixed.Step relEnv language (erase a) (erase b)) ?_ holds closed
   intro site assignment ih Γ ρ a b concluded empty
   subst empty
   obtain ⟨⟨k, sort⟩, read⟩ := site
@@ -1546,7 +1546,7 @@ theorem operand_source {source : Authored language n ty} {k : Fin (language.rewr
     {name : String}
     (named : (if endpoint = 0 then (source.premises k).step.source else (source.premises k).step.target) =
       .fvar name) :
-    operand.source = .fvar name := by
+    operand.source.eraseBinderMetadata = .fvar name := by
   have actualSite : RuleBinding.sitePattern? (language.rewrites.get n) (.premise k.val 0 endpoint) =
       some (if endpoint = 0 then (source.premises k).step.source else (source.premises k).step.target) := by
     have found := (source.premises k).found
@@ -1595,7 +1595,7 @@ theorem endpoint_sort {source : Authored language n ty} {k : Fin (language.rewri
     {index : Fin (language.rewrites.get n).typeContext.length}
     (indexed : ((language.rewrites.get n).typeContext.get index).1 = name) :
     ((language.rewrites.get n).typeContext.get index).2 = (source.premises k).step.resultType := by
-  have typed := operand.source_typed
+  have typed := operand.source_typed.eraseBinderMetadata
   rw [operand_source valid operand named] at typed
   cases typed with
   | fvar declared =>
@@ -1672,7 +1672,7 @@ congruence shape, from bindings holding each source and no target, step each sou
 smaller witness, and bind each target to its candidate, in order. -/
 theorem premisesValid_congruence_inv {relEnv : Engine.RelationEnv} {language : LanguageDef} {sites : Pattern} :
     ∀ (premises : List Premise) (witnesses : List ReferenceStep.Witness) (bindings final : Bindings),
-      ReferenceStep.PremisesValid relEnv language sites bindings premises witnesses final →
+      ReferenceStep.Fixed.PremisesValid relEnv language sites bindings premises witnesses final →
       (∀ premise ∈ premises, ∃ x y ρ, premise = .scopedStep ⟨[], ρ, .fvar x, .fvar y⟩ ∧
         captureDepth x 0 sites = some 0 ∧ (bindings.lookup x).isSome = true ∧ bindings.lookup y = none) →
       (premises.filterMap fun premise => (congruenceEndpoints premise).map Prod.snd).Nodup →
@@ -1681,7 +1681,7 @@ theorem premisesValid_congruence_inv {relEnv : Engine.RelationEnv} {language : L
           (∃ ρ, premise = .scopedStep ⟨[], ρ, .fvar step.1, .fvar step.2.2.1⟩) ∧
             bindings.lookup step.1 = some step.2.1 ∧
             ∃ witness, sizeOf witness < sizeOf witnesses ∧
-              ReferenceStep.StepValid relEnv language step.2.1 witness step.2.2.2) premises steps ∧
+              ReferenceStep.Fixed.StepValid relEnv language step.2.1 witness step.2.2.2) premises steps ∧
         final = (steps.map fun step => (step.2.2.1, step.2.2.2)).reverse ++ bindings
   | [], _, bindings, _, valid, _, _ => by
       cases valid
@@ -1793,7 +1793,7 @@ theorem holds_of_stepValid {relEnv : Engine.RelationEnv}
         (Authored.read language n ty).isSome = true) :
     ∀ (size : Nat) (witness : ReferenceStep.Witness), sizeOf witness < size →
       ∀ (Γ : List TypeExpr) (ρ : TypeExpr) (s : Term (signatureOf language) Γ ρ), Γ = [] → CanonicalObject s →
-        ∀ p, ReferenceStep.StepValid relEnv language (erase s) witness p →
+        ∀ p, ReferenceStep.Fixed.StepValid relEnv language (erase s) witness p →
           ∃ t : Term (signatureOf language) Γ ρ,
             (presentation language).Holds (claim (F := objectFrame (signatureOf language))
               (includeTerm (noMetas (signatureOf language)) s) (includeTerm (noMetas (signatureOf language)) t)) ∧
@@ -1898,7 +1898,7 @@ theorem holds_of_stepValid {relEnv : Engine.RelationEnv}
           have stepFacts : ∀ j : Fin (language.rewrites.get k).premises.length,
               (steps.get ⟨j, lengthEq ▸ j.isLt⟩).1 = x j ∧ (steps.get ⟨j, lengthEq ▸ j.isLt⟩).2.2.1 = y j ∧
               initial.lookup (x j) = some (steps.get ⟨j, lengthEq ▸ j.isLt⟩).2.1 ∧
-              ∃ witness, sizeOf witness < sizeOf witnesses ∧ ReferenceStep.StepValid relEnv language
+              ∃ witness, sizeOf witness < sizeOf witnesses ∧ ReferenceStep.Fixed.StepValid relEnv language
                 (steps.get ⟨j, lengthEq ▸ j.isLt⟩).2.1 witness (steps.get ⟨j, lengthEq ▸ j.isLt⟩).2.2.2 := by
             intro j
             obtain ⟨⟨ρ', shape'⟩, found', rest'⟩ := pointwise j.val j.isLt (lengthEq ▸ j.isLt)
@@ -2059,7 +2059,7 @@ theorem holds_complete_congruence {relEnv : Engine.RelationEnv}
       CanonicalObject s → ReferenceStep.matchRule (language.rewrites.get n) (erase s) ≠ [] →
         (Authored.read language n ty).isSome = true)
     {s : Term (signatureOf language) [] ty} (canonical : CanonicalObject s) {p : Pattern}
-    (step : ReferenceStep.Step relEnv language (erase s) p) :
+    (step : ReferenceStep.Fixed.Step relEnv language (erase s) p) :
     ∃ t, (presentation language).Holds (objectClaim s t) ∧ erase t = p := by
   obtain ⟨witness, valid⟩ := step
   exact holds_of_stepValid congruence inhabited reads _ witness (Nat.lt_succ_self _) [] ty s rfl canonical p valid
@@ -2081,7 +2081,7 @@ theorem holds_adequate_congruence {relEnv : Engine.RelationEnv}
         (Authored.read language n ty).isSome = true)
     {s : Term (signatureOf language) [] ty} (canonical : CanonicalObject s) (p : Pattern) :
     (∃ t, (presentation language).Holds (objectClaim s t) ∧ erase t = p) ↔
-      ReferenceStep.Step relEnv language (erase s) p :=
+      ReferenceStep.Fixed.Step relEnv language (erase s) p :=
   ⟨fun ⟨_, holds, erased⟩ => erased ▸ holds_sound_congruence congruence holds,
     holds_complete_congruence congruence inhabited reads canonical⟩
 
@@ -2171,9 +2171,8 @@ theorem cong_categories : ∀ declaration ∈ congLanguage.terms, declaration.ca
 theorem cong_sorts (n : Fin congLanguage.rewrites.length) (ty : TypeExpr)
     (read : (Authored.read congLanguage n ty).isSome = true) : ty = T := by
   obtain ⟨source, -⟩ := Option.isSome_iff_exists.mp read
-  have typed := source.right.source_typed
-  have rightIs : source.right.source = (congLanguage.rewrites.get n).right.eraseBinderMetadata :=
-    (Option.some.inj source.right.atSite).symm
+  have typed := source.right.source_typed.eraseBinderMetadata
+  have rightIs := source.right.comparison_eq (authored := (congLanguage.rewrites.get n).right) rfl
   obtain ⟨label, arguments, isApply⟩ : ∃ label arguments,
       (congLanguage.rewrites.get n).right.eraseBinderMetadata = .apply label arguments := by
     obtain ⟨m, bound⟩ := n
@@ -2282,10 +2281,10 @@ theorem appCA_canonical : CanonicalObject appCA ∧ erase appCA = caPattern :=
 
 /-- **The reference step**, by its witness: the congruence rule matches `M := A`, `N := C`, its premise steps
 `A` to `B` by the base rule, and binds `M' := B`. -/
-theorem ac_reference (relEnv : Engine.RelationEnv) : ReferenceStep.Step relEnv congLanguage acPattern bcPattern := by
-  have base : ReferenceStep.StepValid relEnv congLanguage aPattern (.rule 0 [] []) bPattern :=
+theorem ac_reference (relEnv : Engine.RelationEnv) : ReferenceStep.Fixed.Step relEnv congLanguage acPattern bcPattern := by
+  have base : ReferenceStep.Fixed.StepValid relEnv congLanguage aPattern (.rule 0 [] []) bPattern :=
     .rule (rule := baseRule) (final := []) rfl (by decide +kernel) (.nil _) (by decide +kernel)
-  have premise : ReferenceStep.PremisesValid relEnv congLanguage (ReferenceStep.captureSites congRule)
+  have premise : ReferenceStep.Fixed.PremisesValid relEnv congLanguage (ReferenceStep.captureSites congRule)
       [("N", cPattern), ("M", aPattern)] congRule.premises
       [.premiseStep (.rule 0 [] []) bPattern [("M'", bPattern)] [("M'", bPattern), ("N", cPattern), ("M", aPattern)]]
       [("M'", bPattern), ("N", cPattern), ("M", aPattern)] :=
@@ -2397,7 +2396,7 @@ theorem acbc_holds : (presentation congLanguage).Holds (objectClaim appAC appBC)
 /-- **A step on both sides**, each checked on its own: `App(A, C) ⟶ App(B, C)` is a reference step of the
 language, and the presentation derives the claim that the object term `App(A, C)` steps to `App(B, C)`. -/
 theorem ac_step (relEnv : Engine.RelationEnv) :
-    ReferenceStep.Step relEnv congLanguage (erase appAC) (erase appBC) ∧
+    ReferenceStep.Fixed.Step relEnv congLanguage (erase appAC) (erase appBC) ∧
       (presentation congLanguage).Holds (objectClaim appAC appBC) := by
   rw [appAC_canonical.2, appBC_canonical.2]
   exact ⟨ac_reference relEnv, acbc_holds⟩
@@ -2474,11 +2473,11 @@ theorem ac_complete (relEnv : Engine.RelationEnv) :
 /-- A term no rule matches does not step. -/
 theorem stuck_of_unmatched {relEnv : Engine.RelationEnv} {source : Pattern}
     (unmatched : ∀ rule ∈ congLanguage.rewrites, ReferenceStep.matchRule rule source = []) :
-    ∀ witness p, ¬ ReferenceStep.StepValid relEnv congLanguage source witness p := by
+    ∀ witness p, ¬ ReferenceStep.Fixed.StepValid relEnv congLanguage source witness p := by
   intro witness p valid
   cases valid with
   | @rule _ _ index rule initial final witnesses found matched premises reduced =>
-      rw [unmatched rule (List.mem_of_getElem? found)] at matched
+      rw [ReferenceStep.Inputs.left_literal, unmatched rule (List.mem_of_getElem? found)] at matched
       cases matched
 
 theorem c_unmatched : ∀ rule ∈ congLanguage.rewrites, ReferenceStep.matchRule rule cPattern = [] := by
@@ -2487,15 +2486,16 @@ theorem c_unmatched : ∀ rule ∈ congLanguage.rewrites, ReferenceStep.matchRul
 /-- **A non-step on both sides.** `App(C, A)` has no reference step: the congruence rule steps only the function
 position, and `C` does not step; the presentation derives no claim from the object term `App(C, A)`. -/
 theorem ca_irreducible (relEnv : Engine.RelationEnv) :
-    (∀ p, ¬ ReferenceStep.Step relEnv congLanguage (erase appCA) p) ∧
+    (∀ p, ¬ ReferenceStep.Fixed.Step relEnv congLanguage (erase appCA) p) ∧
       ∀ t, ¬ (presentation congLanguage).Holds (objectClaim appCA t) := by
-  have refused : ∀ p, ¬ ReferenceStep.Step relEnv congLanguage (erase appCA) p := by
+  have refused : ∀ p, ¬ ReferenceStep.Fixed.Step relEnv congLanguage (erase appCA) p := by
     rw [appCA_canonical.2]
     rintro p ⟨witness, valid⟩
     cases valid with
     | @rule _ _ index rule initial final witnesses found matched premises reduced =>
         have member := List.mem_of_getElem? found
         simp only [congLanguage, LanguageDef.ofCore, List.mem_cons, List.not_mem_nil, or_false] at member
+        rw [ReferenceStep.Inputs.left_literal] at matched
         rcases member with rfl | rfl
         · have none : ReferenceStep.matchRule baseRule caPattern = [] := by decide +kernel
           rw [none] at matched

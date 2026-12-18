@@ -1,0 +1,28 @@
+Module ScopedInteractions {
+  Theory Tests() {
+    Types { T; }
+    Terms {
+      A . |- "a" : T;
+      B . |- "b" : T;
+      Done . |- "done" : T;
+      Pair . a:T, b:T |- "pair" a b : T;
+      Bind . ^x.p:[T -> T] |- "bind" p : T;
+      Same . x:T, y:T |- "same" x y : T;
+      Return . x:T |- "return" x : T;
+      Compare . x:T, y:T |- "compare" x y : T;
+      Collect . items:HashBag(T) |- "collect" items : T ![wrapped];
+      Pack . a:T, ^u.p:[T -> T] |- "pack" a p : T;
+      Start . ^x.p:[T -> T] |- "start" p : T;
+      Use . x:T |- "use" x : T;
+    }
+    Rewrites {
+      Again . p:T |- (Bind ^z.(Pair p (Bind ^w.p))) ~> Done;
+      Diagonal . p:T |- (Same p p) ~> p;
+      Echo . p:T |- (Return p) ~> p;
+      Reply . x:T, y:T | (Return y) ~> x |- (Compare x y) ~> x;
+      Duplicate . p:T |- (Collect {p,p}) ~> p;
+      Apply . y:T, f:T -> T |- (Start ^a.(Pack y ^u.?f[u])) ~> (Bind ^a.?f[y]);
+    }
+  }
+  theory Tests()
+}

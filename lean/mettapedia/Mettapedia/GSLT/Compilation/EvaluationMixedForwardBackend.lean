@@ -98,6 +98,7 @@ theorem mixed_forward_table {m : Machine} (covered : MixedSource m.language m.sp
   have empty := LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree m.admitted.equationFree
   have params (g : GrammarRule) (mem : g ∈ l.terms) := parameter_of_constructor (covered.constructors g mem)
   obtain ⟨code,emit',table⟩ := rows_of_source m.admitted.valid empty covered.quiet covered.arity params covered.base covered.located
+    (readable_scopes covered.regular covered.rules)
   obtain rfl := Except.ok.inj (emit'.symm.trans em)
   rw [read] at table
   obtain ⟨rs,mapped⟩ : ∃ rs, (rows l s false).mapM (readInstruction? l s) = some rs := by

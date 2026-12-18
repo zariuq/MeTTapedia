@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.GSLT.Compilation.Correctness.ConditionalSearch
+public import Mettapedia.GSLT.Compilation.Correctness.EffectivePaths
 
 /-!
 # Transporting conditional computations through language extensions
@@ -19,7 +19,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.ConditionalGrowth
 
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
 open Mettapedia.GSLT.LanguageDef WellSorted EquationSemantics
-open ConditionalClosure (Below Theory equality level Instance)
+open EquationClosure (Below Theory equality level Instance)
 open FilteredExecution (Stage)
 open IndexedOperational
 
@@ -74,24 +74,24 @@ end
 variable {T U : Theory} (le : Below T U)
 
 include le in
-theorem query {bs name args out} (seen : PresentedQuery T s.provider s.language bs name args out) :
-    PresentedQuery U t.provider t.language bs name args out := by
+theorem query {bs name args out scope} (seen : PresentedQuery T s.provider s.language bs name args out scope) :
+    PresentedQuery U t.provider t.language bs name args out scope := by
   obtain ⟨xs,given,ys,same,more,found,merged⟩ := seen
-  exact ⟨xs, List.mem_append.mpr ((List.mem_append.mp given).imp id (fun m => f.facts name _ m)),
-    ys, (ConditionalClosure.tuple same).weaken le, more,found,merged⟩
+  exact ⟨xs, Guard.provided_mono f.facts bs name args given,
+    ys, (EquationClosure.tuple same).weaken le, more,found,merged⟩
 
 mutual
 theorem step (more : Below T U) {a b} (w : Witness)
-    (ok : StepValid s.provider s.language a w b (.equational T)) :
-    StepValid t.provider t.language a (f.carry w) b (.equational U) := by
+    (ok : Inputs.StepValid .schematic s.provider s.language a w b (.equational T)) :
+    Inputs.StepValid .schematic t.provider t.language a (f.carry w) b (.equational U) := by
   cases ok with
   | equationalRule present seen check write =>
     exact .equationalRule (f.lookup _ _ present) seen (ports more _ check) write
 termination_by sizeOf w
 
 theorem port (more : Below T U) {sites initial final p} (w : Witness)
-    (ok : PremiseValid s.provider s.language sites initial p w final (.equational T)) :
-    PremiseValid t.provider t.language sites initial p (f.carry w) final (.equational U) := by
+    (ok : Inputs.PremiseValid .schematic s.provider s.language sites initial p w final (.equational T)) :
+    Inputs.PremiseValid .schematic t.provider t.language sites initial p (f.carry w) final (.equational U) := by
   cases ok with
   | equationalFreshness fresh => exact .equationalFreshness fresh
   | equationalQuery q => exact .equationalQuery (f.query more q)
@@ -103,16 +103,16 @@ theorem port (more : Below T U) {sites initial final p} (w : Witness)
 termination_by sizeOf w
 
 theorem ports (more : Below T U) {sites initial final ps} (ws : List Witness)
-    (ok : PremisesValid s.provider s.language sites initial ps ws final (.equational T)) :
-    PremisesValid t.provider t.language sites initial ps (f.carryList ws) final (.equational U) := by
+    (ok : Inputs.PremisesValid .schematic s.provider s.language sites initial ps ws final (.equational T)) :
+    Inputs.PremisesValid .schematic t.provider t.language sites initial ps (f.carryList ws) final (.equational U) := by
   cases ok with
   | equationalNil => exact .equationalNil _
   | equationalCons head tail => exact .equationalCons (port more _ head) (ports more _ tail)
 termination_by sizeOf ws
 
 theorem members (more : Below T U) {sites bs x p xs} (ws : List Witness)
-    (ok : ForAllValid s.provider s.language sites bs x p xs ws (.equational T)) :
-    ForAllValid t.provider t.language sites bs x p xs (f.carryList ws) (.equational U) := by
+    (ok : Inputs.ForAllValid .schematic s.provider s.language sites bs x p xs ws (.equational T)) :
+    Inputs.ForAllValid .schematic t.provider t.language sites bs x p xs (f.carryList ws) (.equational U) := by
   cases ok with
   | equationalNil => exact .equationalNil
   | equationalCons head tail => exact .equationalCons (port more _ head) (members more _ tail)
@@ -126,8 +126,8 @@ namespace Extension
 include f
 
 theorem law {T U : Theory} (le : Below T U) {e dir depth a b}
-    (ok : Instance s.provider s.language T e dir depth a b) :
-    Instance t.provider t.language U e dir depth a b := by
+    (ok : Instance .schematic s.provider s.language T e dir depth a b) :
+    Instance .schematic t.provider t.language U e dir depth a b := by
   unfold Instance at ok ⊢
   dsimp only at ok ⊢
   split at ok
@@ -137,6 +137,13 @@ theorem law {T U : Theory} (le : Below T U) {e dir depth a b}
     exact ⟨read,initial,hit,_,final,f.ports le ws valid,out⟩
   next nonraw =>
     rw [ite_eq_right nonraw]
+    split at ok
+    next computed =>
+      rw [ite_eq_left computed]
+      obtain ⟨src,dst,initial,hit,ws,final,valid,out⟩ := ok
+      exact ⟨src,dst,initial,hit,_,final,f.ports le ws valid,out⟩
+    rename_i independent
+    rw [ite_eq_right independent]
     obtain ⟨spec,decl,allowed,src,dst,captured,hit,actual,guard,out⟩ := ok
     refine ⟨spec,decl,allowed,src,dst,captured,hit,actual,?_,out⟩
     split at guard
@@ -147,7 +154,7 @@ theorem law {T U : Theory} (le : Below T U) {e dir depth a b}
       exact ⟨_,final,f.ports le ws valid,write⟩
 
 theorem preserved (n : Nat) :
-    Below (level s.provider s.language n) (level t.provider t.language n) := by
+    Below (level .schematic s.provider s.language n) (level .schematic t.provider t.language n) := by
   induction n with
   | zero => exact fun _ _ h => h
   | succ n ih =>
@@ -161,21 +168,21 @@ theorem preserved (n : Nat) :
       · exact .apply c (.inr ⟨e,f.laws m,dir,d,f.law ih p⟩)
 
 theorem conversion :
-    Below (equality s.provider s.language) (equality t.provider t.language) := by
+    Below (equality .schematic s.provider s.language) (equality .schematic t.provider t.language) := by
   rintro a b ⟨n,h⟩
   exact ⟨n,f.preserved n a b h⟩
 
 theorem rewrite {x y w}
-    (ok : StepValid s.provider s.language x w y
-      (ConditionalSearch.policy s.provider s.language s.reading)) :
-    StepValid t.provider t.language x (f.carry w) y
-      (ConditionalSearch.policy t.provider t.language t.reading) := by
+    (ok : Inputs.StepValid .schematic s.provider s.language x w y
+      (ScopedContexts.policy s.provider s.language s.reading)) :
+    Inputs.StepValid .schematic t.provider t.language x (f.carry w) y
+      (ScopedContexts.policy t.provider t.language t.reading) := by
   cases mode : t.reading with
   | presentation =>
     rw [f.policy mode] at ok
-    have old := stepValid_equational_of_presentation (level s.provider s.language 0) w ok
+    have old := stepValid_equational_of_presentation (level .schematic s.provider s.language 0) w ok
     exact stepValid_presentation_of_equational
-      (theory := level t.provider t.language 0) (fun _ _ => Iff.rfl) _ (f.step (f.preserved 0) w old)
+      (theory := level .schematic t.provider t.language 0) (fun _ _ => Iff.rfl) _ (f.step (f.preserved 0) w old)
   | equational =>
     apply f.step f.conversion
     cases sourceMode : s.reading
@@ -186,7 +193,7 @@ theorem rewrite {x y w}
 
 end Extension
 
-abbrev theoryAt (s : Stage) := ConditionalSearch.source s.provider s.language s.reading
+abbrev theoryAt (s : Stage) := s.source
 
 theorem Extension.proper (f : Extension s t) {x y : Pattern} (step : (theoryAt s).Step x y) :
     (theoryAt t).Step x y := by
@@ -226,7 +233,7 @@ def findPath {i j : J} {probes : Nat → List (Probe i j)} (cover : EffectivePat
   letI : ∀ k, DecidableEq ((system stages extendsAt).obj k).theory.Term :=
     fun _ => inferInstanceAs (DecidableEq Pattern)
   exact EffectivePaths.between (system stages extendsAt)
-    (fun k => ConditionalSearch.search (hints k) _ _ _) cover x y
+    (fun k => EffectivePaths.ordinary (stages k) (hints k)) cover x y
 
 def observe {i : J} {visits : Nat → List (EffectivePaths.Visit i)} (cover : EffectivePaths.Covers visits)
     (p : EquationPredicate (theory (system stages extendsAt)))
@@ -235,7 +242,7 @@ def observe {i : J} {visits : Nat → List (EffectivePaths.Visit i)} (cover : Ef
     OpenTypingSearch.Test ((semanticReach (theory (system stages extendsAt)) p).val
       (inject (system stages extendsAt) i x)) :=
   EffectivePaths.observe (system stages extendsAt)
-    (fun k => ConditionalSearch.search (hints k) _ _ _) cover p test x
+    (fun k => EffectivePaths.ordinary (stages k) (hints k)) cover p test x
 
 #print axioms Extension.preserved
 #print axioms Extension.proper
@@ -271,17 +278,20 @@ def insertFirst : Extension before after where
   policy h := nomatch h
 
 theorem stuck {p : Pattern} (which : p = atom "P" ∨ p = atom "Q") (t : Pattern) :
-    ¬ Step emptyEnv initial p t := by
-  have bound : enough emptyEnv initial 1 p = true := by
-    rcases which with rfl | rfl <;> decide +kernel
-  rw [step_iff_mem_of_enough bound]
-  have no : stepsAt emptyEnv initial 1 p = [] := by
-    rcases which with rfl | rfl <;> decide +kernel
-  simp [no]
+    ¬ StepWith .presentation emptyEnv initial p t := by
+  rintro ⟨w, h⟩
+  cases h with
+  | @rule _ _ _ r _ _ _ found matched _ _ =>
+    have inside : r = finish ∨ r = use := by
+      simpa [initial, LanguageDef.ofCore] using List.mem_of_getElem? found
+    have none : Inputs.schematic.matchLeft r p = [] := by
+      rcases inside with rfl | rfl <;> rcases which with rfl | rfl <;> decide +kernel
+    rw [none] at matched
+    cases matched
 
 theorem no_guard {p : Pattern} (which : p = atom "P" ∨ p = atom "Q")
     {sites initialBindings ws final} :
-    ¬ PremisesValid emptyEnv initial sites initialBindings [.congruence p (atom "End")] ws final := by
+    ¬ Inputs.PremisesValid .schematic emptyEnv initial sites initialBindings [.congruence p (atom "End")] ws final := by
   intro h
   cases h with
   | cons first _ =>
@@ -289,20 +299,20 @@ theorem no_guard {p : Pattern} (which : p = atom "P" ∨ p = atom "Q")
     | base bad _ => contradiction
     | step ends read step _ _ =>
       cases Option.some.inj ends
-      have unchanged : ∀ bs d, applyBindingsMoved? sites bs d p = some p := by
-        intro bs d
-        rcases which with rfl | rfl <;> rfl
-      have same := Option.some.inj ((unchanged initialBindings _).symm.trans read)
+      have unchanged : ∀ bs d result, Inputs.schematic.request? sites bs d p result = some p := by
+        intro bs d result
+        rcases sites with ⟨_,_ | _⟩ <;> rcases which with rfl | rfl <;> rfl
+      have same := Option.some.inj ((unchanged initialBindings _ _).symm.trans read)
       cases same
       exact stuck which _ ⟨_,step⟩
 
 theorem no_instance {T : Theory} (identical : ∀ x y, T.r x y ↔ x = y)
     {e dir depth a b} (given : e ∈ initial.equations) :
-    ¬ Instance emptyEnv initial T e dir depth a b := by
+    ¬ Instance .schematic emptyEnv initial T e dir depth a b := by
   have possible : e = toP ∨ e = toQ := by
     simpa [initial,LanguageDef.ofCore] using given
   intro r
-  have raw : ReferenceStep.readsRaw e = true := by
+  have raw : Mettapedia.GSLT.LanguageDef.EquationSemantics.readsRaw e = true := by
     rcases possible with rfl | rfl <;> decide +kernel
   rw [Instance] at r
   rw [ite_eq_left raw] at r
@@ -315,8 +325,8 @@ theorem no_instance {T : Theory} (identical : ∀ x y, T.r x y ↔ x = y)
 
 /-- A mutually self-justifying cycle supplies neither equation.
 The proof rules out every finite depth. -/
-theorem no_seed (x y : Pattern) : (equality emptyEnv initial).r x y → x = y := by
-  apply ConditionalClosure.least (T := level emptyEnv initial 0)
+theorem no_seed (x y : Pattern) : (equality .schematic emptyEnv initial).r x y → x = y := by
+  apply EquationClosure.least .schematic emptyEnv initial (T := level .schematic emptyEnv initial 0)
   intro a b eq
   change Relation.EqvGen _ a b at eq
   change a = b
@@ -331,13 +341,13 @@ theorem no_seed (x y : Pattern) : (equality emptyEnv initial).r x y → x = y :=
       · cases h with
         | bagPerm m _ _ | setPerm m _ _ | setDedup m _ => cases m
         | flatten r _ _ | singleton r _ _ | unitElim r _ _ | emptyUnit r _ _ => cases r.authored
-      · exact False.elim (no_instance (T := level emptyEnv initial 0) (fun _ _ => Iff.rfl) inside proof)
+      · exact False.elim (no_instance (T := level .schematic emptyEnv initial 0) (fun _ _ => Iff.rfl) inside proof)
 
-theorem q_first : (level emptyEnv extended 1).r (atom "Q") (atom "Base") := by
+theorem q_first : (level .schematic emptyEnv extended 1).r (atom "Q") (atom "Base") := by
   refine .rel _ _ (.apply .hole (s := atom "Q") (t := atom "Base")
     (.inr ⟨toQ,by decide +kernel,.forward,0,?_⟩))
   rw [Instance]
-  simp only [show ReferenceStep.readsRaw toQ = true by decide +kernel, ite_true]
+  simp only [show Mettapedia.GSLT.LanguageDef.EquationSemantics.readsRaw toQ = true by decide +kernel, ite_true]
   refine ⟨by decide +kernel,[],by decide +kernel,
     [.premiseStep (.rule 0 [] []) (atom "End") [] []],[],
     .equationalCons ?_ (.equationalNil _),by decide +kernel⟩
@@ -346,11 +356,11 @@ theorem q_first : (level emptyEnv extended 1).r (atom "Q") (atom "Base") := by
     (.equationalRule (rule := seed) (final := []) (by decide +kernel) (by decide +kernel)
       (.equationalNil _) (by decide +kernel)) rfl ⟨_,rfl,by decide +kernel⟩ (by decide +kernel)
 
-theorem p_second : (level emptyEnv extended 2).r (atom "P") (atom "Base") := by
+theorem p_second : (level .schematic emptyEnv extended 2).r (atom "P") (atom "Base") := by
   refine .rel _ _ (.apply .hole (s := atom "P") (t := atom "Base")
     (.inr ⟨toP,by decide +kernel,.forward,0,?_⟩))
   rw [Instance]
-  simp only [show ReferenceStep.readsRaw toP = true by decide +kernel, ite_true]
+  simp only [show Mettapedia.GSLT.LanguageDef.EquationSemantics.readsRaw toP = true by decide +kernel, ite_true]
   refine ⟨by decide +kernel,[],by decide +kernel,
     [.premiseStep (.rule 1 [] []) (atom "End") [] []],[],
     .equationalCons ?_ (.equationalNil _),by decide +kernel⟩
@@ -369,10 +379,10 @@ theorem discovery :
   · exact (ConditionalSearch.representatives_exact [] emptyEnv extended _).complete _ ⟨2,p_second⟩
 
 theorem moved :
-    StepValid emptyEnv extended (atom "Base") (.rule 1 [] []) (atom "End")
-      (.equational (equality emptyEnv extended)) ∧
-    ¬ StepValid emptyEnv extended (atom "Base") (.rule 0 [] []) (atom "End")
-      (.equational (equality emptyEnv extended)) := by
+    Inputs.StepValid .schematic emptyEnv extended (atom "Base") (.rule 1 [] []) (atom "End")
+      (.equational (equality .schematic emptyEnv extended)) ∧
+    ¬ Inputs.StepValid .schematic emptyEnv extended (atom "Base") (.rule 0 [] []) (atom "End")
+      (.equational (equality .schematic emptyEnv extended)) := by
   constructor
   · exact insertFirst.rewrite (x := atom "Base") (y := atom "End") (w := .rule 0 [] [])
       (.equationalRule (rule := finish) (final := []) (by decide +kernel) (by decide +kernel)
@@ -382,7 +392,7 @@ theorem moved :
     | equationalRule present seen _ _ =>
       have h := Option.some.inj ((show extended.rewrites[0]? = some seed by decide +kernel).symm.trans present)
       subst_vars
-      exact (by decide +kernel : [] ∉ matchRule seed (atom "Base")) seen
+      exact (by decide +kernel : [] ∉ Inputs.schematic.matchLeft seed (atom "Base")) seen
 
 #print axioms no_seed
 #print axioms discovery

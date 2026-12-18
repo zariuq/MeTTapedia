@@ -25,3 +25,46 @@ separate qualifications.
 
 A signature update requires reviewing its changed declarations and updating
 the pin deliberately before requalifying the targets.
+
+Proof dependencies and restricted replay
+----------------------------------------
+
+Run python3 audit.py in this directory for the general construction or
+python3 audit.py --full for the assembled library used by check.sh.
+MEGALODON and MG_CHECK select the two executables. The audit compares
+the resulting ledgers with Assumptions.tsv and generated/Assumptions.tsv,
+respectively. An explicit --output writes a fresh ledger after both
+checks succeed.
+
+The audit reads KNOWN references in checked Megalodon proof terms,
+expanding references to earlier proofs by their normalized proposition
+hash. Equal hashes may have several names, listed together with an
+equals sign. If a proposition is both imported and derived locally, the
+ledger charges the imported assumption. It records reachable proof
+dependencies under this convention. It makes no claim of minimality.
+
+The base column comprises the thirteen foundational declarations at the
+start of the pinned signature, including choice, extensionality, set
+operations and UnivOf. The remaining imported assumptions are charged
+as library results even if they can be proved from the base. This split
+describes the preamble. It does not derive any library result.
+
+                 checked proofs    hashes    base names    library names
+General                     112        81             5               78
+Full library              3,031       152             6              154
+
+The audit removes unused Axiom declarations in a temporary copy, retaining
+notation, parameters and definitions. Megalodon and mg-check verify both
+the full and restricted signatures against the same document. The
+proposition and dependency hashes of every proof must agree across the
+two Megalodon runs. An imported lemma remains an assumption even if
+its dependencies are absent from this smaller preamble.
+
+The general audit also withholds UnivOf_In. Both checkers must refuse
+LeanUniv_In_S when it tries to use this assumption.
+
+LeanUniv_In_S uses UnivOf_In and nat_primrec_S. Replaying the
+latter and the other natural-number recursion facts from a smaller basis
+would further reduce trust. LeanUniv iterates UnivOf starting at omega.
+This supplies an increasing chain in the Egal development. Establishing
+a correspondence with a particular ZFSet hierarchy is a separate task.

@@ -1512,7 +1512,7 @@ theorem decomposeList_perm_similar (fuel : Nat) {first second : List Pattern} (p
 /-- **The bag laws on blocks**: a permutation gives similar blocks, the other laws equal ones. -/
 theorem derived_similar (fuel : Nat) {source target : Pattern} (derived : DerivedInstance language source target) :
     Similar block fuel (decompose block source) (decompose block target) := by
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare laws.algebra_bare with
   | bagPerm _ _ permutation =>
       rw [decompose_bag, decompose_bag]
       exact decomposeList_perm_similar fuel permutation
@@ -2619,7 +2619,7 @@ theorem generator_notLambda {base : BasePremiseEvaluator} {source target : Patte
         · cases orientation
           · exact ⟨matched_notLambda matched (.inl ⟨_, _, rfl⟩), reduct_notLambda applied (.inl ⟨_, _, rfl⟩)⟩
           · exact ⟨matched_notLambda matched (.inl ⟨_, _, rfl⟩), reduct_notLambda applied (.inl ⟨_, _, rfl⟩)⟩
-  · cases derived with
+  · cases source, target, derived using DerivedInstance.casesBare laws.algebra_bare with
     | bagPerm => exact ⟨fun _ _ equal => (by cases equal), fun _ _ equal => (by cases equal)⟩
     | setPerm member typed => exact absurd typed (laws.no_set_rule member)
     | setDedup member typed => exact absurd typed (laws.no_set_rule member)

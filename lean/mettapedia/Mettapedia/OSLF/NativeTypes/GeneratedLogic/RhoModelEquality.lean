@@ -575,7 +575,7 @@ theorem authored_same {equation : Equation} (member : equation ∈ language.equa
     (targetObject : isObjectPattern target = true) (matched : MatchRel equation.left source initial)
     (instantiated : applyBindingsScoped (captureSitesOf equation.left equation.premises) initial 0 equation.right = target) :
     Same relEnv source target := by
-  have valid : PremisesValid relEnv language (captureSitesOf equation.left equation.premises) initial equation.premises []
+  have valid : Fixed.PremisesValid relEnv language (captureSitesOf equation.left equation.premises) initial equation.premises []
       initial := by rw [noPremises]; exact .nil _
   have authored := AuthoredEquation.forward member (readBothWays equation member _)
     (matchPattern_iff_matchRel.mpr matched) valid
@@ -588,7 +588,7 @@ theorem authored_same_reverse {equation : Equation} (member : equation ∈ langu
     (matched : MatchRel equation.right source initial)
     (instantiated : applyBindingsScoped (captureSitesOf equation.right equation.premises) initial 0 equation.left = target) :
     Same relEnv source target := by
-  have valid : PremisesValid relEnv language (captureSitesOf equation.right equation.premises) initial equation.premises []
+  have valid : Fixed.PremisesValid relEnv language (captureSitesOf equation.right equation.premises) initial equation.premises []
       initial := by rw [noPremises]; exact .nil _
   have authored := AuthoredEquation.reverse member (readBothWays equation member _)
     (matchPattern_iff_matchRel.mpr matched) valid

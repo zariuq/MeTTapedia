@@ -18,7 +18,7 @@ namespace Mettapedia.GSLT.Compilation
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
 open Mettapedia.GSLT.InevitableObservation (Inevitable)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine)

@@ -35,6 +35,16 @@ theorem contact_profile : ReferenceProfile bareValidated.language := by
   unfold ReferenceProfile
   decide
 
+theorem contact_calls : LocalReading.AlignedCalls RelationEnv.empty bareValidated.language := by
+  apply MeTTaIL.ReferenceStep.LocalReading.direct contact_profile
+  have ok : bareValidated.language.rewrites.all (fun r =>
+      r.premises.isEmpty && r.bindings.isNone && MeTTaIL.ReferenceStep.keepsCaptures r.left r.left) := by
+    decide +kernel
+  intro r m
+  have good := List.all_eq_true.mp ok r m
+  simp only [Bool.and_eq_true,List.isEmpty_iff,Option.isNone_iff_eq_none] at good
+  exact ⟨good.1.1,.inl ⟨good.1.2,good.2⟩⟩
+
 /-- The modal decider of the contact theory. -/
 def decider : Decider RelationEnv.empty bareValidated.language :=
   modalDecider (equationFreeSuccessors 3 bare_equationFree) (staticDecider bare_equationFree)
@@ -45,7 +55,7 @@ def joined : Term bareValidated.language proc :=
 
 /-- **Placed in `Join(In([-]), Out(Nil))`, `A` moves to `Join(A, Nil)`.** -/
 theorem a_moves_in_prefix : (contextTheory base bareValidated).Transition constantA prefixLabel joined := by
-  refine (PresentedContexts.transition_iff_closed bare_equationFree contact_profile rfl rfl prefixLabel
+  refine (PresentedContexts.transition_iff_closed bare_equationFree contact_profile contact_calls rfl rfl prefixLabel
     (hole := "x") (by decide) (fun term => apply_labelOfOccurrence base _ _ _ _ term) constantA joined).mpr ?_
   have holds := (decider.exact (formula := .possibly (.context "x" (prefixContext.fill (.fvar "x")) .any)
     (.is (join termA termNil))) (term := termA) (by decide +kernel)).mpr rfl
@@ -56,7 +66,7 @@ theorem a_moves_in_prefix : (contextTheory base bareValidated).Transition consta
 
 /-- **Placed in `Join([-], Nil)`, `A` does not move to `Join(A, Nil)`.** -/
 theorem a_stays_in_contact : ¬ (contextTheory base bareValidated).Transition constantA contactLabel joined := by
-  rw [PresentedContexts.transition_iff_closed bare_equationFree contact_profile rfl rfl contactLabel (hole := "x")
+  rw [PresentedContexts.transition_iff_closed bare_equationFree contact_profile contact_calls rfl rfl contactLabel (hole := "x")
     (by decide) (fun term => apply_labelOfOccurrence base _ _ _ _ term) constantA joined]
   intro step
   have refuted := (decider.exact (formula := .possibly (.context "x" (contactContext.fill (.fvar "x")) .any) .top)

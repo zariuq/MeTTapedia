@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProgramProjection
 public import Mettapedia.OSLF.MeTTaIL.MatchSpec
-public import Mettapedia.OSLF.MeTTaIL.ReferenceStepRuleViews
+public import Mettapedia.OSLF.MeTTaIL.RootCalls
 
 /-! Rule selection for the actual authored program projector. Constructor-head
 certificates narrow the original rule indices; they do not replace matching,
@@ -123,42 +123,79 @@ theorem language_byCapture : ∀ rule ∈ language.rewrites, ReferenceStep.reads
 theorem language_leftByCapture : language.rewrites.all ReferenceStep.leftByCapture = true := by
   decide +kernel
 
-/-- **A step of the projection, its target the scope-correct applier's instance of the rule's right side**: every rule
-of the projection reads by the capture convention (`language_byCapture`). -/
-theorem step_applier_iff (environment : Engine.RelationEnv) (source target : Pattern) :
-    ReferenceStep.Step environment language source target ↔
-      ∃ (index : Nat) (rule : RewriteRule), language.rewrites[index]? = some rule ∧
-        ∃ initial, initial ∈ matchPattern rule.left source ∧
-          ∃ final, (∃ witnesses, ReferenceStep.PremisesValid environment language
-            (ReferenceStep.captureSites rule) initial rule.premises witnesses final) ∧
-            applyBindingsScoped (ReferenceStep.captureSites rule) final 0 rule.right = target := by
-  rw [ReferenceStep.step_rule_iff]
-  constructor
-  · rintro ⟨index, rule, found, initial, matched, final, premises, reduced⟩
-    rw [ReferenceStep.ruleReduct?_of_readsByCapture (language_byCapture rule (List.mem_of_getElem? found)),
-      Option.some.injEq] at reduced
-    rw [ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? found)] at matched
-    exact ⟨index, rule, found, initial, matched, final, premises, reduced⟩
-  · rintro ⟨index, rule, found, initial, matched, final, premises, reduced⟩
-    rw [← ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? found)]
-      at matched
-    refine ⟨index, rule, found, initial, matched, final, premises, ?_⟩
-    rw [ReferenceStep.ruleReduct?_of_readsByCapture (language_byCapture rule (List.mem_of_getElem? found)), reduced]
+open ReferenceStep
+
+/-- Only the projector's own heads are required to be linear.
+The inherited membership judgment deliberately repeats a fact. -/
+def linearHead (head : String) : Bool :=
+  language.rewrites.all fun rule =>
+    applicationHead? rule.left != some head || decide rule.left.freeFvarNames.Nodup
+
+theorem plain_match {r : RewriteRule} {head : String} (ok : linearHead head)
+    (member : r ∈ language.rewrites) (arguments : List Pattern) :
+    Inputs.schematic.matchLeft r (.apply head arguments) = matchPattern r.left (.apply head arguments) := by
+  have plain := List.all_eq_true.mp language_leftByCapture r member
+  rcases Bool.or_eq_true_iff.mp (List.all_eq_true.mp ok r member) with different | linear
+  · have app := List.all_eq_true.mp all_rule_heads r member
+    rw [Fixed.at_capture plain]
+    cases shape : r.left <;> simp only [applicationHead?,shape] at app different <;> try contradiction
+    rename_i c ps
+    have ne : c ≠ head := fun e => (bne_iff_ne.mp different) (congrArg some e)
+    simp [matchPatternReading,matchPattern,ne]
+  · exact (MatchedOccurrences.identical (.inr plain) (.inr (of_decide_eq_true linear)) _).trans
+      (matchRule_eq_matchPattern plain _)
+
+theorem plain {r : RewriteRule} (member : r ∈ language.rewrites) :
+    r.bindings = none := by
+  have all : language.rewrites.all (fun r => r.bindings.isNone) := by decide +kernel
+  exact Option.isNone_iff_eq_none.mp (List.all_eq_true.mp all r member)
+
+theorem captures {r : RewriteRule} (member : r ∈ language.rewrites) :
+    RootCalls.Rooted (Inputs.schematic.sites r) := by
+  have here := Bool.and_eq_true_iff.mp (List.all_eq_true.mp rules_rootSites _ member)
+  exact RootCalls.schematic (plain member) here.1 here.2
+
+theorem startFrame {r : RewriteRule} (member : r ∈ language.rewrites) :
+    Inputs.schematic.start r = RootQueries.frame (Inputs.schematic.sites r) := by
+  simp [Inputs.start,Address.start,plain member,RootQueries.frame]
+
+theorem translatedReduct {r : RewriteRule} (member : r ∈ language.rewrites) (bs : Bindings) :
+    ruleReduct? r bs .schematic = some (applyBindingsScoped (Inputs.schematic.sites r) bs 0 r.right) := by
+  rw [ruleReduct?,plain member]
+  exact applyBindingsMoved?_of_keepsCaptures (keepsCaptures_of_captureDepth_zero (captures member) _) _
+
+def instanceAt (environment : Engine.RelationEnv) (source target : Pattern) (rule : RewriteRule) :=
+  ∃ initial, initial ∈ matchPattern rule.left source ∧
+    ∃ final, (∃ witnesses, PremisesValid environment language
+      (RootQueries.frame (Inputs.schematic.sites rule)) initial rule.premises witnesses final) ∧
+      applyBindingsScoped (Inputs.schematic.sites rule) final 0 rule.right = target
+
+theorem step_of_applier (environment : Engine.RelationEnv) (source target : Pattern)
+    (applied : ∃ (index : Nat) (r : RewriteRule),
+      language.rewrites[index]? = some r ∧ instanceAt environment source target r) :
+    Step environment language source target := by
+  obtain ⟨index,r,found,bs,matched,out,children,done⟩ := applied
+  have mem := List.mem_of_getElem? found
+  have plain := List.all_eq_true.mp language_leftByCapture _ mem
+  rw [← matchRule_eq_matchPattern plain] at matched
+  exact (step_rule_iff ..).mpr ⟨index,r,found,bs,(Fixed.included plain source).subset matched,
+    out,by rwa [startFrame mem],by rw [translatedReduct mem,done]⟩
 
 theorem step_candidates_iff (environment : Engine.RelationEnv) (head : String)
-    (arguments : List Pattern) (target : Pattern) :
-    ReferenceStep.Step environment language (.apply head arguments) target ↔
-      ∃ index ∈ candidates head, ∃ rule, language.rewrites[index]? = some rule ∧
-        ∃ initial, initial ∈ matchPattern rule.left (.apply head arguments) ∧
-          ∃ final, (∃ witnesses, ReferenceStep.PremisesValid environment language
-            (ReferenceStep.captureSites rule) initial rule.premises witnesses final) ∧
-            applyBindingsScoped (ReferenceStep.captureSites rule) final 0 rule.right = target := by
-  rw [step_applier_iff]
+    (arguments : List Pattern) (target : Pattern) (ok : linearHead head) :
+    Step environment language (.apply head arguments) target ↔
+      ∃ index ∈ candidates head, ∃ r, language.rewrites[index]? = some r ∧
+        instanceAt environment (.apply head arguments) target r := by
   constructor
-  · rintro ⟨index, rule, found, initial, matched, rest⟩
-    exact ⟨index, candidate_of_match found matched, rule, found, initial, matched, rest⟩
-  · rintro ⟨index, _, rule, found, initial, matched, rest⟩
-    exact ⟨index, rule, found, initial, matched, rest⟩
+  · intro step
+    obtain ⟨index,r,found,bs,matched,out,children,done⟩ := (step_rule_iff ..).mp step
+    have mem := List.mem_of_getElem? found
+    rw [plain_match ok mem] at matched
+    rw [startFrame mem] at children
+    rw [translatedReduct mem,Option.some.injEq] at done
+    exact ⟨index,candidate_of_match found matched,r,found,bs,matched,out,children,done⟩
+  · rintro ⟨index,_,r,found,witness⟩
+    exact step_of_applier environment _ _ ⟨index,r,found,witness⟩
 
 /-- A matched unary request retains the inner constructor and exact arity. -/
 theorem source_constructor_of_match (operation tag : String) (schemaArguments : List Pattern)
@@ -218,7 +255,8 @@ theorem nested_first_argument_constructor_of_match (operation outer inner : Stri
 #print axioms comparison_operator_candidates
 #print axioms term_candidates
 #print axioms language_byCapture
-#print axioms step_applier_iff
+#print axioms plain_match
+#print axioms step_of_applier
 #print axioms step_candidates_iff
 #print axioms source_constructor_of_match
 

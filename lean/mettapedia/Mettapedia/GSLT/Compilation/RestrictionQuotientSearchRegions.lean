@@ -85,16 +85,18 @@ theorem coversOf (forms : Canonical RelationEnv.empty L nf domain reading) (targ
 /-- The equations are the specified static reading; the middle step is a
 literal reaction of the authored module. -/
 theorem module_step_iff (moduleL : LanguageDef)
-    (agrees : ∀ r c, (∃ w, RuleValid RelationEnv.empty L reading.rules r w c) ↔ Step base moduleL r c)
+    (forms : Canonical RelationEnv.empty L nf domain reading)
+    (agrees : ∀ r c, domain r = true →
+      ((∃ w, RuleValid RelationEnv.empty L reading.rules r w c) ↔ Step base moduleL r c))
     (s t : Terms domain) :
     (region L reading domain states .any).Step s t ↔
       ∃ r c, ObjectEquivalent RelationEnv.empty L reading s.1 r ∧ IsState r ∧
         Step base moduleL r c ∧ IsState c ∧ ObjectEquivalent RelationEnv.empty L reading c t.1 := by
   constructor
   · rintro ⟨_, _, r, c, w, placed, hr, ok, hc, after, _⟩
-    exact ⟨r, c, placed, hr, (agrees r c).mp ⟨w,ok⟩, hc, after⟩
+    exact ⟨r, c, placed, hr, (agrees r c (forms.invariant s.2 placed)).mp ⟨w,ok⟩, hc, after⟩
   · rintro ⟨r, c, placed, hr, step, hc, after⟩
-    obtain ⟨w, ok⟩ := (agrees r c).mpr step
+    obtain ⟨w, ok⟩ := (agrees r c (forms.invariant s.2 placed)).mpr step
     exact ⟨states s.2, states t.2, r, c, w, placed, hr, ok, hc, after, rfl⟩
 
 namespace CCS
@@ -122,7 +124,7 @@ theorem authored (s t : system.Term) :
     system.Step s t ↔ ∃ r c, ObjectEquivalent RelationEnv.empty ccsCalc CCSForms.reading s.1 r ∧ IsState r ∧
       Step base Corpus.ccs r c ∧ IsState c ∧ ObjectEquivalent RelationEnv.empty ccsCalc CCSForms.reading c t.1 :=
   module_step_iff (L := ccsCalc) (reading := CCSForms.reading) (states := CCSPartners.isState_of_process)
-    Corpus.ccs (fun r c => CCSForms.reference_iff_raw.trans (FiniteCCS.authored_reaction r c).symm) s t
+    Corpus.ccs CCSForms.canonical (fun r c good => (CCSForms.reference_iff_raw good).trans (FiniteCCS.authored_reaction r c).symm) s t
 
 end CCS
 
@@ -150,7 +152,7 @@ theorem authored (s t : system.Term) :
     system.Step s t ↔ ∃ r c, ObjectEquivalent RelationEnv.empty piCalc PiPrenexForms.reading s.1 r ∧ IsState r ∧
       Step base Corpus.pi r c ∧ IsState c ∧ ObjectEquivalent RelationEnv.empty piCalc PiPrenexForms.reading c t.1 :=
   module_step_iff (L := piCalc) (reading := PiPrenexForms.reading) (states := PiPartners.isState_of_process)
-    Corpus.pi (fun r c => PiPrenexForms.step_iff_raw.trans
+    Corpus.pi PiPrenexForms.canonical (fun r c good => (PiPrenexForms.step_iff_raw good).trans
     (RestrictionQuotientSearch.Pi.authored_reaction r c).symm) s t
 
 end Pi

@@ -299,11 +299,21 @@ theorem applyLanguage_aligned : ReferenceProfile applyLanguage := by
   unfold ReferenceProfile
   decide +kernel
 
-/-- **The reference step agrees.** -/
+/-- A proof of the instance with its actual captured store and the
+membership witness used under the quantified premise. -/
+def knownInstance : Mettapedia.OSLF.MeTTaIL.ReferenceStep.Witness :=
+  let v := Pattern.fvar "f"
+  let initial : Bindings := [("known",.collection .hashSet [v] none),
+    ("grounding",.fvar "g"),("B",.collection .vec [v] none),
+    ("conclusion",.fvar "c"),("identifier",.fvar "id")]
+  let child : Bindings := [("rest",.collection .hashSet [] none),("fact",v)]
+  .rule 1 initial [.forAll [.premiseStep (.rule 0 child []) (.apply "FactPresent" []) []
+    (bindParameter initial "element" v)]]
+
 theorem apply_reference_step :
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step RelationEnv.empty applyLanguage applySource applyTarget :=
-  (contextualStep_iff_step RelationEnv.empty applyLanguage applyLanguage_aligned).mp
-    apply_raw_step
+  ⟨knownInstance, (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ _ _).mp
+    (by decide +kernel)⟩
 
 /-- An instance with premise facts `f` and `c`, of which only `f` is known. -/
 def unknownSource : Pattern := instanceSource [.fvar "f", .fvar "c"] [.fvar "f"]
@@ -343,11 +353,51 @@ theorem unknown_premise_no_step (target : Pattern) : ¬ Step base applyLanguage 
                   rw [instantiated] at inner
                   exact unknown_fact_no_step _ ⟨_, inner⟩
 
-/-- **The reference step agrees on the negative.** -/
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Inputs stepEndpoints) in
+/-- The second member requires a child at the very same store. No
+choice of input bindings can change its already supplied argument. -/
 theorem unknown_premise_no_reference_step (target : Pattern) :
-    ¬ Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step RelationEnv.empty applyLanguage unknownSource target := fun stepped =>
-  unknown_premise_no_step target
-    ((contextualStep_iff_step RelationEnv.empty applyLanguage
-      applyLanguage_aligned).mpr stepped)
+    ¬ Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step RelationEnv.empty applyLanguage unknownSource target := by
+  let src := Pattern.apply "HasFact" [.apply "FactStore" [.fvar "known"], .fvar "element"]
+  let body := Premise.congruence src (.apply "FactPresent" [])
+  let mode := Inputs.schematic
+  have read : ∀ r ∈ applyLanguage.rewrites, ∀ bs ∈ mode.matchLeft r unknownSource,
+      r.premises = [.forAll "B" "element" body] ∧
+      bs.lookup "B" = some (.collection .vec [.fvar "f", .fvar "c"] none) ∧
+      let localFrame := mode.localSites (mode.start r) "B" "element" body
+      let inputs := bindParameter bs "element" (.fvar "c")
+      Inputs.missing inputs src = [] ∧ mode.send localFrame inputs
+        (mode.level localFrame body) src = some unknownFact := by decide +kernel
+  have absent : ∀ r ∈ applyLanguage.rewrites, mode.matchLeft r unknownFact = [] := by decide +kernel
+  rintro ⟨_,root⟩
+  cases root with
+  | rule found matched premises _ =>
+    obtain ⟨shape,members,complete,issued⟩ := read _ (List.mem_of_getElem? found) _ matched
+    rw [shape] at premises
+    cases premises with
+    | cons every _ =>
+      cases every with
+      | base check => cases check
+      | step ends => cases ends
+      | forAll collection bodies =>
+        rw [members,Option.some.injEq,Pattern.collection.injEq] at collection
+        obtain ⟨_,rfl,_⟩ := collection
+        cases bodies with
+        | cons _ rest =>
+          cases rest with
+          | cons missing _ =>
+            unfold body at missing
+            cases missing with
+            | base check => cases check
+            | step ends built child _ _ =>
+              cases Option.some.inj ends
+              rw [Inputs.request?, Inputs.enter?,complete] at built
+              dsimp only [Inputs.additions,List.mapM_nil,Option.bind_eq_bind,Option.bind_some,mergeBindings,List.foldlM_nil,Option.pure_def] at built
+              have same := Option.some.inj (issued.symm.trans built)
+              subst_vars
+              cases child with
+              | rule chosen hit _ _ =>
+                rw [absent _ (List.mem_of_getElem? chosen)] at hit
+                cases hit
 
 end Mettapedia.GSLT.LanguageDef.SortedRewritingModuleControls

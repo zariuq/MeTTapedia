@@ -23,10 +23,11 @@ that the kernel decides, read through the signature of the presentation with hyp
   firing, naming the rule, its instance and the children it cites (hypotheses or earlier nodes),
   and a root. The tier-0 walk (`TierZero.check`) has exact authority for the provability of the
   presentation's signature (`presentationChecker`, `presentationChecker_authority`). Over rules
-  given as data, the logical framework's walk (`ChildBound.checkCB`) has exact authority for
+  given as data, the logical framework's walk (`ProofReconstruction.checkImplicit`) has exact authority for
   every rule table whose rules are determined (`table_accepts_iff_provable`,
   `TransformKernel.tableChecker_authority`).
-* **Both styles accept the same judgments** (`store_iff_check`).
+* **Both styles accept the same judgments** (`store_iff_check`, `store_iff_checkImplicit`).
+  `compact_to_store` replays even the unused nodes and preserves the root in the original order.
 * **The Poincaré axis.** The kernel is tier 0 for its rules: each node is one firing, and the
   only computation is the decision of side conditions, which the presentation fixes as part of
   the logic (`Presentation.side`).
@@ -160,6 +161,73 @@ theorem store_iff_check [DecidableEq P.J] (j : P.J) :
 
 end Store
 
+/-! ## Replaying a particular certificate in the sealed store
+
+The initial facts are precisely the fixed hypotheses. The client never
+writes to the theorem store during replay. The list walk appends results,
+whereas the store puts the latest theorem first. -/
+
+variable {P : Presentation.{u}}
+
+def storeOf (hyps : List P.J) (s : TierZero.State P) : KStore P :=
+  ⟨s.ob.toList.map (fun o => (o.1, o.2.1)), s.done.reverse ++ hyps⟩
+
+private theorem cited {hyps done : List P.J} {k : Kid} {p : P.J}
+    (found : lookup hyps done k = some p) : p ∈ done.reverse ++ hyps := by
+  cases k with
+  | hyp i => exact List.mem_append_right _ (List.mem_of_getElem? found)
+  | node n => exact List.mem_append_left _ (List.mem_reverse.mpr (List.mem_of_getElem? found))
+
+/-- Each step of the explicit certificate is one kernel operation. -/
+theorem step_store {hyps : List P.J} {s t : TierZero.State P} (step : Step hyps s t) :
+    KStep (storeOf hyps s) (storeOf hyps t) := by
+  cases step with
+  | «open» hi => exact KStep.open hi
+  | dischargeChild _ h => exact KStep.dischargeTheorem rfl (cited h)
+  | dischargeSide sp => exact KStep.dischargeSide rfl sp
+  | @close done c walk =>
+    simp only [storeOf, List.reverse_append, List.reverse_singleton, List.cons_append]
+    exact KStep.close rfl
+
+theorem steps_store {hyps : List P.J} {s t : TierZero.State P}
+    (run : ReflTransGen (Step hyps) s t) :
+    ReflTransGen KStep (storeOf hyps s) (storeOf hyps t) := by
+  induction run with
+  | refl => exact .refl
+  | tail _ step ih => exact ih.tail (step_store step)
+
+variable [DecidableEq P.J]
+
+/-- The sealed run produces the actual sequence of node conclusions, including
+unused nodes. The same root names the original goal. -/
+theorem compact_to_store (M : ProofReconstruction.Matcher P) {hyps : List P.J}
+    {proof : List (ProofReconstruction.ImplicitNode P)} {root : Kid} {goal : P.J}
+    (ok : ProofReconstruction.checkImplicit M hyps proof root goal = true) :
+    ∃ out, ProofReconstruction.replayImplicit M hyps [] proof = some out ∧ lookup hyps out root = some goal ∧
+      ReflTransGen KStep (⟨[],hyps⟩ : KStore P) ⟨[],out.reverse ++ hyps⟩ := by
+  unfold ProofReconstruction.checkImplicit at ok
+  cases run : ProofReconstruction.replayImplicit M hyps [] proof with
+  | none => simp [run] at ok
+  | some out =>
+    obtain ⟨full,_,walk⟩ := ProofReconstruction.replayImplicit_sound M hyps [] proof out run
+    exact ⟨out,rfl,by simpa [run] using ok,steps_store (run_steps [] full out walk)⟩
+
+/-- Clients may replace compact replay by sealed construction with exactly
+the same initial assumptions. The two sides quantify over different artifacts. -/
+theorem store_iff_checkImplicit (M : ProofReconstruction.Matcher P) (hyps : List P.J) (goal : P.J) :
+    (∃ t, ReflTransGen KStep (⟨[],hyps⟩ : KStore P) t ∧ goal ∈ t.thms) ↔
+      ∃ proof root, ProofReconstruction.checkImplicit M hyps proof root goal = true := by
+  constructor
+  · rintro ⟨t,run,mem⟩
+    exact (ProofReconstruction.checkImplicit_iff_derivable M hyps goal).mpr
+      (reachable_derivable_from run goal mem)
+  · rintro ⟨_,_,ok⟩
+    obtain ⟨out,_,found,run⟩ := compact_to_store M ok
+    exact ⟨_,run,cited found⟩
+
+#print axioms compact_to_store
+#print axioms store_iff_checkImplicit
+
 /-! ## Rule tables of the logical framework -/
 
 section Tables
@@ -170,7 +238,7 @@ open Mettapedia.Logic.TierZero.LogicalFramework
 signature.** -/
 theorem table_accepts_iff_provable {R : Type} (env : Env R) (fr : Frame) (wf : EnvDetermined env)
     (hyps : List Tm) (goal : Tm) :
-    (∃ proof root, ChildBound.checkCB (matcherOf env fr wf) hyps proof root goal = true) ↔
+    (∃ proof root, ProofReconstruction.checkImplicit (matcherOf env fr wf) hyps proof root goal = true) ↔
       (ofPresentation (presOf env fr) hyps).signature.Provable goal :=
   (accepts_iff_derivable env fr wf hyps goal).trans
     (derivable_iff_provable (presOf env fr) hyps goal)
@@ -188,9 +256,9 @@ open Mettapedia.GSLT.LanguageDef.KernelAuthority (Checker)
 /-- The logical framework's walk over a rule table, as a checker of goals: a certificate is a
 proof list and a root. -/
 def tableChecker {R : Type} (env : Env R) (fr : Frame) (wf : EnvDetermined env)
-    (hyps : List Tm) : Checker Tm (List (ChildBound.CNode (presOf env fr)) × Kid) where
+    (hyps : List Tm) : Checker Tm (List (ProofReconstruction.ImplicitNode (presOf env fr)) × Kid) where
   check goal certificate :=
-    ChildBound.checkCB (matcherOf env fr wf) hyps certificate.1 certificate.2 goal
+    ProofReconstruction.checkImplicit (matcherOf env fr wf) hyps certificate.1 certificate.2 goal
 
 /-- **The transform kernel meets the de Bruijn criterion over rule tables**: its walk has exact
 authority for the provability of every determined rule table's signature. -/

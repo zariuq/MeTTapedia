@@ -1,7 +1,7 @@
 module
 
-public import Mettapedia.GSLT.Compilation.Hosting.Premises.CallEnumeration
-public import Mettapedia.GSLT.Compilation.Hosting.Premises.LeastModel
+public import Mettapedia.GSLT.Compilation.Correctness.ScopedReplyMatching
+public import Mettapedia.GSLT.Compilation.Correctness.ImplicitBindings
 public import Mettapedia.GSLT.Compilation.PrivateCalls.Source.ScopedPremises
 public import Mettapedia.GSLT.Compilation.EvaluationImplicitCapture
 public import Mettapedia.GSLT.Compilation.EvaluationLocalWords
@@ -37,36 +37,8 @@ open PrivateCalls.Source
 open EvaluationScopedPremiseDescent (tree tree_match_single)
 open ScopedPremises (stepTree)
 
-abbrev Answer := Witness × Pattern
-
-inductive Request where
-  | step (subject : Pattern)
-  | relation (name : String) (known : Bindings) (arguments : List Pattern)
-
-inductive Reply where
-  | reduced (answer : Answer)
-  | related (tuple : List Pattern) (bindings : Bindings)
-
+abbrev Request := RequestFor (List Pattern)
 abbrev Code := Body Request Reply Empty
-
-inductive RuleId where
-  | rewrite (rule matchOrdinal : Nat)
-  | relation (name : String) (tupleOrdinal matchOrdinal : Nat)
-
-def relationTuples (environment : Engine.RelationEnv) (language : LanguageDef)
-    (name : String) (known : Bindings) (arguments : List Pattern) : List (List Pattern) :=
-  let input := arguments.map (applyBindings known)
-  Engine.builtinRelationTuples language name input ++ environment.tuples name input
-
-def relationReplies (environment : Engine.RelationEnv) (language : LanguageDef)
-    (name : String) (known : Bindings) (arguments : List Pattern) : List (RuleId × Reply) :=
-  (relationTuples environment language name known arguments).zipIdx.flatMap fun (tuple, ordinal) =>
-    (Engine.matchRelationArgs known arguments tuple).zipIdx.filterMap fun (extra, matched) =>
-      (mergeBindings known extra).map fun final => (.relation name ordinal matched, .related tuple final)
-
-def relationMenu (environment : Engine.RelationEnv) (language : LanguageDef)
-    (name : String) (known : Bindings) (arguments : List Pattern) : List Reply :=
-  (relationReplies environment language name known arguments).map Prod.snd
 
 def initial (environment : Engine.RelationEnv) (language : LanguageDef) : Request → List Reply
   | .step _ => []
@@ -391,7 +363,7 @@ theorem compile_correct (environment : Engine.RelationEnv) (language : LanguageD
     (subject target : Pattern) (proof : Witness) :
     (∃ trace, Walk (compile environment language) ⟨.call (.step subject), []⟩ trace
       ⟨.returned (.reduced (proof, target)), []⟩) ↔
-      StepValid environment language subject proof target := by
+      Fixed.StepValid environment language subject proof target := by
   rw [compile, Enumeration.walk_iff_finite_answers_from _ _ (initial_admitted environment language)]
   simp only [answersAt_eq_stepsAt environment language supported, List.mem_map, Reply.reduced.injEq,
     exists_eq_right]
@@ -404,7 +376,7 @@ theorem compile_correct_of_plans (environment : Engine.RelationEnv) (language : 
     (subject target : Pattern) (proof : Witness) :
     (∃ trace, Walk (compile environment language) ⟨.call (.step subject), []⟩ trace
       ⟨.returned (.reduced (proof, target)), []⟩) ↔
-      StepValid environment language subject proof target := by
+      Fixed.StepValid environment language subject proof target := by
   apply compile_correct
   intro rule seen
   obtain ⟨i, rfl⟩ := List.mem_iff_get.mp seen
@@ -417,7 +389,7 @@ theorem returns_iff_step (environment : Engine.RelationEnv) (language : Language
     (plans : (i : Fin language.rewrites.length) → ScopedPremises.Plan language (language.rewrites.get i) relations)
     (subject : Pattern) (answer : Answer) :
     (compile environment language).derivable (.step subject) (.reduced answer) ↔
-      StepValid environment language subject answer.1 answer.2 :=
+      Fixed.StepValid environment language subject answer.1 answer.2 :=
   (exists_congr (fun _ => (walk_iff _).symm)).trans
     (compile_correct_of_plans environment language plans subject answer.2 answer.1)
 
@@ -432,7 +404,7 @@ theorem returns_iff_authored (environment : Engine.RelationEnv) (language : Lang
     (subject : Pattern) (answer : Answer) :
     (compile environment (EvaluationImplicitCapture.language language)).derivable
       (.step subject) (.reduced answer) ↔
-      StepValid environment language subject answer.1 answer.2 :=
+      Fixed.StepValid environment language subject answer.1 answer.2 :=
   (returns_iff_step environment (EvaluationImplicitCapture.language language) plans subject answer).trans
     (EvaluationImplicitCapture.witness_exact language environment subject answer.2 answer.1)
 
@@ -449,7 +421,7 @@ theorem strategy_correct (p : EvaluationLocalWords.Strategies) (environment : En
       (compile environment p.presentation).derivable (.step t) (.reduced answer))
     (finished : ∀ t, roots t = [] → closed t = true)
     (source : Pattern → List Answer)
-    (exactSource : ∀ t answer, answer ∈ source t ↔ StepValid environment p.presentation t answer.1 answer.2)
+    (exactSource : ∀ t answer, answer ∈ source t ↔ Fixed.StepValid environment p.presentation t answer.1 answer.2)
     (mode : String) (term value : Pattern) (history : List Witness) :
     (let observed := p.interface roots closed
      ∃ log, Control.LocalStrategy.Cursor.Walk observed (.eval term (.nil : Control.LocalStrategy.Cursor.Saved observed mode mode))
@@ -464,5 +436,48 @@ theorem strategy_correct (p : EvaluationLocalWords.Strategies) (environment : En
 #print axioms compile_correct_of_plans
 #print axioms returns_iff_authored
 #print axioms strategy_correct
+
+section Comparison
+
+variable (env : Engine.RelationEnv) (lang : LanguageDef)
+
+/-- On the fragment with single-valued reply matching, preserving the
+ordered answer list also preserves repeated proofs. -/
+theorem conservative (supported : ∀ rule ∈ lang.rewrites, rule.premises.all supportedPremise = true)
+    (depth : Nat) (subject : Pattern) :
+    replies env lang depth (.inl (.step subject)) =
+      (answersFrom (entries env lang) (initial env lang) depth (.step subject)).map Sum.inl := by
+  rw [replies_eq_stepsAt, answersAt_eq_stepsAt env lang supported, List.map_map]
+  rfl
+
+section Typed
+open Correctness.CoreRewrites
+open Mettapedia.OSLF.Binding
+open Mettapedia.GSLT.LanguageDef.BindingSyntax
+open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.TargetReification (CanonicalObject)
+open Mettapedia.OSLF.Binding.ContextualFamily.Rigid (includeTerm)
+open ScopedStepInference (claim)
+
+/-- At the types of an accepted presentation, reading the answers of the
+sequential machine gives the same relation as actual contextual firings
+on the one-rule-per-site compilation. -/
+theorem returned_iff_transform (ok : acceptsBindings lang = true)
+    {Γ : List TypeExpr} {ty : TypeExpr} {s : Term (signatureOf (withBindings lang)) Γ ty}
+    (canonical : CanonicalObject s) (p : Pattern) :
+    (∃ proof, (scopedCalls env lang).derivable (.inl (.step (erase s))) (answer (proof, p))) ↔
+    (∃ t : Term (signatureOf (withBindings lang)) Γ ty,
+      ((presentation (withBindings lang)).firings (label (withBindings lang))).calls.leastModel
+        (claim (F := objectFrame (signatureOf (withBindings lang)))
+          (includeTerm (noMetas (signatureOf (withBindings lang))) s)
+          (includeTerm (noMetas (signatureOf (withBindings lang))) t)) () ∧ erase t = p) :=
+  (returns_iff_source env lang (erase s) p).trans
+    (transform_adequate_of_inferred_bindings env ok canonical p).symm
+
+end Typed
+
+#print axioms conservative
+#print axioms returned_iff_transform
+
+end Comparison
 
 end Mettapedia.GSLT.Compilation.ScopedPremiseCorrespondence

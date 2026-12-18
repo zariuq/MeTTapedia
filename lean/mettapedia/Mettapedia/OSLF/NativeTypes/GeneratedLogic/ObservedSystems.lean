@@ -104,10 +104,28 @@ namespace ObservedSystem
 
 variable (system : ObservedSystem)
 
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep in
+theorem localReading (s : Pattern) : LocalReading system.env systemLanguage s := by
+  intro r m i j
+  obtain rfl : r = nextRule := List.mem_singleton.mp m
+  apply RootQueries.single (n := "next") (xs := ["x","y"]) (by decide) rfl
+  intro bs hit t answer
+  rw [matchRule_eq_matchPattern (by decide : leftByCapture nextRule)] at hit
+  have known : bs = [("x",s)] := by
+    simpa [nextRule, Mettapedia.OSLF.MeTTaIL.Match.matchPattern] using hit
+  subst bs
+  have sent : RootQueries.ask [("x",s)] ["x","y"] = [s,.fvar "y"] := by
+    simp [RootQueries.ask, Mettapedia.OSLF.MeTTaIL.Match.applyBindings]
+  rw [sent] at answer ⊢
+  simp only [env] at answer
+  obtain ⟨b,_,rfl⟩ := List.mem_map.mp answer
+  exact RootQueries.Preserves.copy (RootQueries.Preserves.output (name := "y") (value := b))
+
 /-- **The steps are the system's**, between states. -/
 theorem step_iff {source target : Pattern} :
     system.reading.step source .any target ↔ IsState source ∧ IsState target ∧ target ∈ system.next source := by
-  rw [step_any_iff_langReduces systemLanguage_profile systemLanguage_equationFree, langReduces_system_iff]
+  rw [step_any_iff_langReduces systemLanguage_profile systemLanguage_equationFree (system.localReading source),
+    langReduces_system_iff]
 
 /-- **The observations are the declared ones.** -/
 theorem sat_observe_iff (name : String) {term : Pattern} (state : IsState term) :

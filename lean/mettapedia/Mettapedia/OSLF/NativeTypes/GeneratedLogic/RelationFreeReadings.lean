@@ -239,10 +239,10 @@ section Environments
 
 variable {relEnv relEnv' : RelationEnv} {language : LanguageDef}
 
-theorem premisesValid_transfer {sites : Pattern} {initial final : Bindings} {premises : List Premise}
+theorem premisesValid_transfer {mode : Inputs} {sites : Frame} {initial final : Bindings} {premises : List Premise}
     {witnesses : List Witness} {policy : InternalBoundaryPolicy} (none : premises = [])
-    (valid : PremisesValid relEnv language sites initial premises witnesses final policy) :
-    PremisesValid relEnv' language sites initial premises witnesses final policy := by
+    (valid : mode.PremisesValid relEnv language sites initial premises witnesses final policy) :
+    mode.PremisesValid relEnv' language sites initial premises witnesses final policy := by
   subst none
   cases valid with
   | nil => exact .nil _

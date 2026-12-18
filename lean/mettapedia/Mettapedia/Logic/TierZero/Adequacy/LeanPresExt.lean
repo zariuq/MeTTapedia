@@ -27,8 +27,6 @@ As in `LeanPres`, with:
 
 Besides `(lean.eq G E E' T)`, `(lean.lookup G x T)` and `(lean.level L L')`:
 * `(lean.vlookup G x V T)`: `G` declares the `let` variable `x : T := V`;
-* `(lean.fstep G R (lean:pi (bind D B)) L)`: a step of a projection's telescope past a field:
-  `G ⊢ R ≡ (x : D) → B : Sort L`, where the rest `B` does not mention `x` or `D` is a proposition;
 * `(lean.level-zero L)`: the level `L` is equivalent to `0`;
 * `(lean.never-prop L)`: the projection policy rules the sort `Sort L` out of `Prop`.
 
@@ -43,20 +41,29 @@ Besides `(lean.eq G E E' T)`, `(lean.lookup G x T)` and `(lean.level L L')`:
   literal is its constructor form, when that form is typed. The table admits them under the
   Prelude's trust: `Nat` is the Prelude's inductive type (`natInductInfo`), and `String` is declared
   and allowed at the declaration's safety.
-* Projections (`projDF`): one rule per structure, field and guard, `projRule`: the structure's type
-  `T.{l} params indices` is typed at `Sort s`, the constructor's type at `l` is walked over the
-  parameters and the earlier fields, each step a typed equality with a product (`is … (open …)`
-  computes the next type at the parameter or at the projection of the earlier field), and the
-  last product's domain is the field's type. The guard is the projection policy's: the structure's
-  sort is ruled out of `Prop` (`lean.never-prop`), or the projected field is a proof (its sort is
-  `0`, `lean.level-zero`) and every earlier field the rest of the telescope depends on is a proof
-  (`lean.fstep`). The dependence test is the framework's own `(absent-from (bv 0) B)`: the body `B`
-  of the step does not mention the field (`lean:fstep.free`); otherwise the field's type is a
-  proposition (`lean:fstep.prop`).
+* Projections (`projDF`): one rule per structure, field and guard, `projRule`, read off the
+  structure's records as literal telescopes, as the checker's reader reads them
+  (`Check.structRec?`): the type former's type `∀ ΓT, Sort lT` and the constructor's type
+  `∀ ΔC, BC`. The structure's type `T.{l} params indices` is typed at `Sort lT`, the former's
+  declared sort at the levels `l`. The constructor's type at `l` is walked literally over the
+  parameters and the earlier fields: the type before each step is a product, the constructor's
+  own at the first step; the step opens its body at the parameter or at the projection of the
+  earlier field (`is … (open …)`) and matches the result against the next product. The last
+  product's domain is the field's type, typed at its sort. The guard is the projection policy's:
+  the structure's sort is ruled out of `Prop` (`lean.never-prop`), or the projected field is a
+  proof (its sort is `0`, `lean.level-zero`) and so is every earlier field the rest of the
+  telescope depends on. The dependence is read off the declared telescope (`stepDepends`), since
+  instantiating the earlier binders does not change it, so the rule lists one premise for each
+  such field (`guardSteps`).
 * Projection reduction (`projBeta`): `projBetaRule`, the projection of a constructor application
-  is its argument. Structure eta (`structEta`): `structEtaRule`, a value of a structure with one
-  constructor, no indices and no recursive occurrence is the constructor applied to its
-  parameters and its projections. Both read the level list as one value.
+  is its argument, when the projection and the argument are typed at one type and every argument
+  is typed at its domain along the constructor's telescope, walked literally. Structure eta
+  (`structEta`): `structEtaRule`, a value of a structure with one constructor, no indices and no
+  recursive occurrence is the constructor applied to its parameters and its projections. Every
+  projection rule has one formal for each universe parameter of the records, so a use has the
+  declared number of levels.
+* A structure whose type former or constructor is declared at a type that only unfolds to a
+  telescope has none of these rules, as the checker's reader declines its records.
 * Constants (`constDF`), unfoldings (`delta`) and equations (`extra`): `constRuleX`, `eqnRule`.
 
 ## Side conditions
@@ -71,9 +78,10 @@ these families, and the literal rules, are infinite; there they are candidate si
 the framework.
 
 Examples (`LeanPresExtControls`): `let x := Prop; x` has the type `Type`, a pair's projection
-reduces, a pair is the constructor of its projections. Negative example
-(`Controls.letRule_early_absent`): a `let` rule that asks its name fresh before the premise binding
-the name is not determined.
+reduces, a pair is the constructor of its projections. Negative examples: a `let` rule that asks
+its name fresh before the premise binding the name is not determined
+(`Controls.letRule_early_absent`), and neither is a walk whose step opens a body before the step
+that binds it (`Controls.walk_order`).
 
 ## Modules
 
@@ -114,8 +122,6 @@ def appsT (h : Tm) : List Tm → Tm
 
 /-- `(lean.vlookup G x V T)`. -/
 def vlookupT (g x v t : Tm) : Tm := jd "lean.vlookup" [g, x, v, t]
-/-- `(lean.fstep G R P L)`. -/
-def fstepT (g r p l : Tm) : Tm := jd "lean.fstep" [g, r, p, l]
 /-- `(lean.level-zero L)`. -/
 def levelZeroT (l : Tm) : Tm := jd "lean.level-zero" [l]
 /-- `(lean.never-prop L)`. -/
@@ -165,9 +171,6 @@ def letP (v a b : Pat) : Pat := pex [psym "lean:let", v, pbnd a b]
 def projP (c : Pat) (i : ℕ) (s : Pat) : Pat := pex [psym "lean:proj", c, pnum i, s]
 /-- `(lean:snoc-let G x A V)`. -/
 def snocLetP (g x a v : Pat) : Pat := pex [psym "lean:snoc-let", g, x, a, v]
-/-- `(lean:const C L)`, the level list `L` one value. -/
-def constLP (c l : Pat) : Pat := pex [psym "lean:const", c, l]
-
 /-- The application spine of a pattern. -/
 def appsP (h : Pat) : List Pat → Pat
   | [] => h
@@ -175,8 +178,6 @@ def appsP (h : Pat) : List Pat → Pat
 
 /-- `(lean.vlookup G x V T)`. -/
 def vlookupJ (g x v t : Pat) : Pat := pjd "lean.vlookup" [g, x, v, t]
-/-- `(lean.fstep G R P L)`. -/
-def fstepJ (g r p l : Pat) : Pat := pjd "lean.fstep" [g, r, p, l]
 /-- `(lean.level-zero L)`. -/
 def levelZeroJ (l : Pat) : Pat := pjd "lean.level-zero" [l]
 /-- `(lean.never-prop L)`. -/
@@ -270,32 +271,14 @@ def zetaRule : Rule :=
       .isOpen (pv 8) (pv 6) (pv 1), .isOpen (pv 9) (pv 7) (pv 1)],
     eqJ (pv 0) (letP (pv 1) (pv 2) (pv 6)) (pv 8) (pv 9)⟩
 
-/-! ## Steps past a field -/
-
-/-- `lean:fstep.free` (g r d b l): `(lean.eq g r (lean:pi (bind d b)) (lean:sort l))
-(absent-from (bv 0) b) ⊢ (lean.fstep g r (lean:pi (bind d b)) l)`: the rest does not mention the
-field. -/
-def fstepFreeRule : Rule :=
-  ⟨5, [.judg (eqJ (pv 0) (pv 1) (piP (pv 2) (pv 3)) (sortP (pv 4))), .absent (.idx 0) (pv 3)],
-    fstepJ (pv 0) (pv 1) (piP (pv 2) (pv 3)) (pv 4)⟩
-
-/-- `lean:fstep.prop` (g r d b l): `(lean.eq g r (lean:pi (bind d b)) (lean:sort l))
-(lean.eq g d d (lean:sort (lean:zero))) ⊢ (lean.fstep g r (lean:pi (bind d b)) l)`: the field is a
-proof. -/
-def fstepPropRule : Rule :=
-  ⟨5, [.judg (eqJ (pv 0) (pv 1) (piP (pv 2) (pv 3)) (sortP (pv 4))),
-      .judg (eqJ (pv 0) (pv 2) (pv 2) (sortP zeroP))],
-    fstepJ (pv 0) (pv 1) (piP (pv 2) (pv 3)) (pv 4)⟩
-
-/-- The rules of `let` and of the steps past a field, which only the extended fragment has. -/
+/-- The rules of `let`, which only the extended fragment has. -/
 def extRulesX : List (String × Rule) :=
   [("lean:vlookup.here", vlookupHereRule), ("lean:vlookup.there", vlookupThereRule),
    ("lean:vlookup.there-let", vlookupThereLetRule), ("lean:var-zeta", varZetaRule),
-   ("lean:let", letRule), ("lean:zeta", zetaRule),
-   ("lean:fstep.free", fstepFreeRule), ("lean:fstep.prop", fstepPropRule)]
+   ("lean:let", letRule), ("lean:zeta", zetaRule)]
 
 /-- **The fixed rules of a fragment**: lean4lean's core rules (`leanRules`), the context rules, and
-with the extensions the rules of `let` and of the steps past a field. -/
+with the extensions the rules of `let`. -/
 def coreRulesX (ext : Bool) : List (String × Rule) :=
   leanRules ++ ctxRulesX ++ (if ext then extRulesX else [])
 
@@ -318,119 +301,168 @@ def strLitRule (s : String) : Rule :=
 
 /-! ## Projections
 
-The formals of `projRule tn nL nP nI ctorTy i guarded`, with `b = projBase nL nP nI` and
+The projection rules read a structure's records as literal telescopes, as the checker's reader
+does (`Check.structRec?`): the type former's type `∀ ΓT, Sort lT` and the constructor's type
+`∀ ΔC, BC`, with one formal for each universe parameter of the records. -/
+
+/-- The formals `off, …, off + n - 1`. -/
+def formalsP (off n : ℕ) : List Pat := (List.range n).map (fun j => pv (off + j))
+
+/-! ### Walking the constructor's telescope
+
+The constructor's type at the level formals `1 … nL` is walked over its binders literally. The
+type before step `t` is the product of `walkDomP t` and `walkBodyP t`: at step `0` the
+constructor's first binder and the rest of its telescope at the levels, after it the formals
+`w + 2 (t - 1)` and `w + 2 (t - 1) + 1` that the step before bound. Step `t` (`walkPrem`) opens
+the body at the step's argument and matches the result against the next product, binding its
+domain and body. -/
+
+/-- The domain of the type before step `t` of a walk whose formals start at `w`. -/
+def walkDomP (nL : ℕ) (ΔC : List Expr) (w : ℕ) : ℕ → Pat
+  | 0 => patX 1 nL (ΔC.getD 0 (.sort .zero))
+  | t + 1 => pv (w + 2 * t)
+
+/-- The body of the type before step `t` of a walk whose formals start at `w`. -/
+def walkBodyP (nL : ℕ) (ΔC : List Expr) (BC : Expr) (w : ℕ) : ℕ → Pat
+  | 0 => patX 1 nL (Expr.forallTel (ΔC.drop 1) BC)
+  | t + 1 => pv (w + 2 * t + 1)
+
+/-- Step `t` of a walk with the arguments `arg`: `(is (lean:pi (bind D B)) (open R A))`, the body
+`R` of the type before the step opened at the argument `A` is the next product. -/
+def walkPrem (nL : ℕ) (ΔC : List Expr) (BC : Expr) (w : ℕ) (arg : ℕ → Pat) (t : ℕ) :
+    Premise :=
+  .isOpen (piP (walkDomP nL ΔC w (t + 1)) (walkBodyP nL ΔC BC w (t + 1)))
+    (walkBodyP nL ΔC BC w t) (arg t)
+
+/-! ### Projection typing
+
+The formals of `projRule tn nL nP nI lT ΔC BC i guarded`, with `b = projBase nL nP nI` and
 `N = nP + i` steps: the context `0`; the levels `1 … nL`; the parameters and the indices from
-`1 + nL`; the structure's sort `b`; the two structures `b + 1`, `b + 2`; for each step `t < N`, its
-domain, body and level and the type after it (`stepD`, `stepB`, `stepL`, `stepR`); the field's
-type, the last body, the last level and the field's sort from `projFin b N`. -/
+`1 + nL`; the two structures `b`, `b + 1`; the walk's formals from `b + 2`, two for each step;
+the field's sort `projFieldLvl b N`. -/
 
-/-- The formal of the structure's sort. -/
+/-- The formal of the first structure. -/
 def projBase (nL nP nI : ℕ) : ℕ := 1 + nL + nP + nI
-/-- The formal of step `t`'s domain. -/
-def stepD (b t : ℕ) : ℕ := b + 3 + 4 * t
-/-- The formal of step `t`'s body. -/
-def stepB (b t : ℕ) : ℕ := b + 4 + 4 * t
-/-- The formal of step `t`'s level. -/
-def stepL (b t : ℕ) : ℕ := b + 5 + 4 * t
-/-- The formal of the type after step `t`. -/
-def stepR (b t : ℕ) : ℕ := b + 6 + 4 * t
-/-- The first formal past the steps. -/
-def projFin (b N : ℕ) : ℕ := b + 3 + 4 * N
 
-/-- The structure's levels `l₀ … l_{nL-1}`. -/
-def projLevelsP (nL : ℕ) : List Pat := (List.range nL).map (fun j => pv (1 + j))
-
-/-- The structure's parameters and indices. -/
-def projArgsP (nL n : ℕ) : List Pat := (List.range n).map (fun j => pv (1 + nL + j))
+/-- The formal of the field's sort, past the walk's formals. -/
+def projFieldLvl (b N : ℕ) : ℕ := b + 2 + 2 * N
 
 /-- The structure's type `T.{l} params indices`. -/
 def projTyP (tn : Name) (nL nP nI : ℕ) : Pat :=
-  appsP (constP (nameP tn) (projLevelsP nL)) (projArgsP nL (nP + nI))
+  appsP (constP (nameP tn) (formalsP 1 nL)) (formalsP (1 + nL) (nP + nI))
 
-/-- The type before step `t`: the constructor's type at the levels, then the type the step before
-computed. -/
-def stepRP (nL b : ℕ) (ctorTy : Expr) : ℕ → Pat
-  | 0 => patX 1 nL ctorTy
-  | t + 1 => pv (stepR b t)
-
-/-- The argument of step `t`: a parameter, then the projection of an earlier field. -/
+/-- The argument of step `t`: a parameter, then the projection of an earlier field of the first
+structure. -/
 def stepArgP (tn : Name) (nL nP b t : ℕ) : Pat :=
-  if t < nP then pv (1 + nL + t) else projP (nameP tn) (t - nP) (pv (b + 1))
+  if t < nP then pv (1 + nL + t) else projP (nameP tn) (t - nP) (pv b)
 
-/-- The judgment of step `t`: a typed equality with a product, a guarded one past a field. -/
-def stepJ (nL nP b : ℕ) (ctorTy : Expr) (guarded : Bool) (t : ℕ) : Pat :=
-  if guarded && decide (nP ≤ t) then
-    fstepJ (pv 0) (stepRP nL b ctorTy t) (piP (pv (stepD b t)) (pv (stepB b t))) (pv (stepL b t))
-  else
-    eqJ (pv 0) (stepRP nL b ctorTy t) (piP (pv (stepD b t)) (pv (stepB b t))) (sortP (pv (stepL b t)))
+/-- Whether the rest of the telescope `ΔC`, `BC` after its binder `t` mentions that binder. -/
+def stepDepends (ΔC : List Expr) (BC : Expr) (t : ℕ) : Bool :=
+  (Expr.forallTel (ΔC.drop (t + 1)) BC).hasLooseBVar 0
 
-/-- The premises of step `t`: its judgment, and the type after it, the body opened at the
-argument. -/
-def stepPrems (tn : Name) (nL nP b : ℕ) (ctorTy : Expr) (guarded : Bool) (t : ℕ) : List Premise :=
-  [.judg (stepJ nL nP b ctorTy guarded t), .isOpen (pv (stepR b t)) (pv (stepB b t)) (stepArgP tn nL nP b t)]
+/-- The steps past the fields before field `i` on which the rest of the telescope depends. -/
+def guardSteps (nP i : ℕ) (ΔC : List Expr) (BC : Expr) : List ℕ :=
+  (List.range (nP + i)).filter fun t => decide (nP ≤ t) && stepDepends ΔC BC t
 
-/-- The premises typing the structure: its type at its sort, the two structures at the type, its
-levels. -/
-def projHeadPrems (tn : Name) (nL nP nI : ℕ) : List Premise :=
-  [.judg (eqJ (pv 0) (projTyP tn nL nP nI) (projTyP tn nL nP nI) (sortP (pv (projBase nL nP nI)))),
-   .judg (eqJ (pv 0) (pv (projBase nL nP nI + 1)) (pv (projBase nL nP nI + 2)) (projTyP tn nL nP nI))] ++
+/-- The premises typing the structure: its type at the former's declared sort at the levels, the
+two structures at the type, the levels. -/
+def projHeadPrems (tn : Name) (nL nP nI : ℕ) (lT : VLevel) : List Premise :=
+  [.judg (eqJ (pv 0) (projTyP tn nL nP nI) (projTyP tn nL nP nI) (sortP (patL 1 nL lT))),
+   .judg (eqJ (pv 0) (pv (projBase nL nP nI)) (pv (projBase nL nP nI + 1))
+     (projTyP tn nL nP nI))] ++
   (List.range nL).map (fun j => .judg (levelJ (pv (1 + j)) (pv (1 + j))))
 
-/-- The last premises: the last product, the field's type at its sort, and the guard. -/
-def projFinalPrems (nL nP nI : ℕ) (ctorTy : Expr) (i : ℕ) (guarded : Bool) : List Premise :=
-  [.judg (eqJ (pv 0) (stepRP nL (projBase nL nP nI) ctorTy (nP + i))
-      (piP (pv (projFin (projBase nL nP nI) (nP + i))) (pv (projFin (projBase nL nP nI) (nP + i) + 1)))
-      (sortP (pv (projFin (projBase nL nP nI) (nP + i) + 2)))),
-   .judg (eqJ (pv 0) (pv (projFin (projBase nL nP nI) (nP + i))) (pv (projFin (projBase nL nP nI) (nP + i)))
-      (sortP (pv (projFin (projBase nL nP nI) (nP + i) + 3)))),
-   if guarded then .judg (levelZeroJ (pv (projFin (projBase nL nP nI) (nP + i) + 3)))
-   else .judg (neverPropJ (pv (projBase nL nP nI)))]
+/-- The walk over the parameters and the fields before field `i`. -/
+def projWalkPrems (tn : Name) (nL nP nI : ℕ) (ΔC : List Expr) (BC : Expr) (i : ℕ) :
+    List Premise :=
+  (List.range (nP + i)).map
+    (walkPrem nL ΔC BC (projBase nL nP nI + 2) (stepArgP tn nL nP (projBase nL nP nI)))
+
+/-- The guard's premises on the earlier fields: with `guarded`, the type of every earlier field the
+rest of the telescope depends on is a proposition. -/
+def projGuardPrems (nL nP nI : ℕ) (ΔC : List Expr) (BC : Expr) (i : ℕ) (guarded : Bool) :
+    List Premise :=
+  (if guarded then guardSteps nP i ΔC BC else []).map fun t =>
+    .judg (eqJ (pv 0) (walkDomP nL ΔC (projBase nL nP nI + 2) t)
+      (walkDomP nL ΔC (projBase nL nP nI + 2) t) (sortP zeroP))
+
+/-- The last premises: the field's type at its sort, and the guard: the field is a proof, or the
+structure's sort is ruled out of `Prop`. -/
+def projFinalPrems (nL nP nI : ℕ) (lT : VLevel) (ΔC : List Expr) (i : ℕ) (guarded : Bool) :
+    List Premise :=
+  [.judg (eqJ (pv 0) (walkDomP nL ΔC (projBase nL nP nI + 2) (nP + i))
+      (walkDomP nL ΔC (projBase nL nP nI + 2) (nP + i))
+      (sortP (pv (projFieldLvl (projBase nL nP nI) (nP + i))))),
+   if guarded then .judg (levelZeroJ (pv (projFieldLvl (projBase nL nP nI) (nP + i))))
+   else .judg (neverPropJ (patL 1 nL lT))]
 
 /-- **The projection of field `i`** (`projDF`) of the structure `tn` with `nL` universe
-parameters, `nP` parameters, `nI` indices and the constructor's type `ctorTy`; `guarded` selects
-the guard (`projHeadPrems`, `stepPrems`, `projFinalPrems`): the conclusion is
-`(lean.eq g (lean:proj tn i s) (lean:proj tn i s') F)`. -/
-def projRule (tn : Name) (nL nP nI : ℕ) (ctorTy : Expr) (i : ℕ) (guarded : Bool) : Rule :=
-  ⟨projFin (projBase nL nP nI) (nP + i) + 4,
-    projHeadPrems tn nL nP nI ++
-      (List.range (nP + i)).flatMap (stepPrems tn nL nP (projBase nL nP nI) ctorTy guarded) ++
-      projFinalPrems nL nP nI ctorTy i guarded,
-    eqJ (pv 0) (projP (nameP tn) i (pv (projBase nL nP nI + 1)))
-      (projP (nameP tn) i (pv (projBase nL nP nI + 2))) (pv (projFin (projBase nL nP nI) (nP + i)))⟩
+parameters, `nP` parameters, `nI` indices, the former's declared sort `lT` and the constructor's
+declared telescope `ΔC`, `BC`; `guarded` selects the guard (`projHeadPrems`, `projWalkPrems`,
+`projGuardPrems`, `projFinalPrems`): the conclusion is
+`(lean.eq g (lean:proj tn i s) (lean:proj tn i s') F)`, where `F` is the last product's domain. -/
+def projRule (tn : Name) (nL nP nI : ℕ) (lT : VLevel) (ΔC : List Expr) (BC : Expr) (i : ℕ)
+    (guarded : Bool) : Rule :=
+  ⟨projFieldLvl (projBase nL nP nI) (nP + i) + 1,
+    projHeadPrems tn nL nP nI lT ++ projWalkPrems tn nL nP nI ΔC BC i ++
+      projGuardPrems nL nP nI ΔC BC i guarded ++ projFinalPrems nL nP nI lT ΔC i guarded,
+    eqJ (pv 0) (projP (nameP tn) i (pv (projBase nL nP nI)))
+      (projP (nameP tn) i (pv (projBase nL nP nI + 1)))
+      (walkDomP nL ΔC (projBase nL nP nI + 2) (nP + i))⟩
 
-/-- The constructor application `C.{L} a₀ … a_{n-1}` of the formals `L` (`1`) and `2 …`. -/
-def ctorAppP (ctorNm : Name) (n : ℕ) : Pat :=
-  appsP (constLP (nameP ctorNm) (pv 1)) ((List.range n).map (fun j => pv (2 + j)))
+/-! ### Projection reduction and structure eta -/
+
+/-- The constructor application `C.{l} a₀ … a_{n-1}` of the levels `1 … nL` and the arguments
+from `1 + nL`. -/
+def ctorAppP (ctorNm : Name) (nL n : ℕ) : Pat :=
+  appsP (constP (nameP ctorNm) (formalsP 1 nL)) (formalsP (1 + nL) n)
+
+/-- The projection `(lean:proj tn i (C.{l} a₀ … a_{n-1}))`. -/
+def projAppP (tn ctorNm : Name) (nL n i : ℕ) : Pat :=
+  projP (nameP tn) i (ctorAppP ctorNm nL n)
 
 /-- **Projection reduction** (`projBeta`) of field `i` of the structure `tn` with the constructor
-`ctorNm` of `nP` parameters and `nF` fields: `(lean.eq g P P F) (lean.eq g a a F)
-⊢ (lean.eq g P a F)`, where `P` is `(lean:proj tn i (C.{L} a₀ … a_{nP+nF-1}))` and `a` is
-`a_{nP+i}`. -/
-def projBetaRule (tn ctorNm : Name) (nP nF i : ℕ) : Rule :=
-  ⟨nP + nF + 3,
-    [.judg (eqJ (pv 0) (projP (nameP tn) i (ctorAppP ctorNm (nP + nF)))
-        (projP (nameP tn) i (ctorAppP ctorNm (nP + nF))) (pv (2 + (nP + nF)))),
-     .judg (eqJ (pv 0) (pv (2 + (nP + i))) (pv (2 + (nP + i))) (pv (2 + (nP + nF))))],
-    eqJ (pv 0) (projP (nameP tn) i (ctorAppP ctorNm (nP + nF))) (pv (2 + (nP + i)))
-      (pv (2 + (nP + nF)))⟩
+`ctorNm` of `nL` universe parameters, `nP` parameters, `nF` fields and the declared telescope
+`ΔC`, `BC`. With `n = nP + nF`, the formals are the context `0`, the levels `1 … nL`, the
+arguments `a₀ … a_{n-1}` from `1 + nL`, the field's type `F = 1 + nL + n` and the walk's from
+`2 + nL + n`. The projection `P` of the constructor application, typed at `F`, binds the levels
+and the arguments the walk reads; the walk over the first `n - 1` arguments makes the type before
+each argument a product; each argument is typed at its domain; the field `a_{nP+i}` is typed at
+`F`. The conclusion is `(lean.eq g P a_{nP+i} F)`. -/
+def projBetaRule (tn ctorNm : Name) (nL nP nF : ℕ) (ΔC : List Expr) (BC : Expr) (i : ℕ) :
+    Rule :=
+  ⟨2 + nL + (nP + nF) + 2 * (nP + nF - 1),
+    [.judg (eqJ (pv 0) (projAppP tn ctorNm nL (nP + nF) i) (projAppP tn ctorNm nL (nP + nF) i)
+        (pv (1 + nL + (nP + nF))))] ++
+      (List.range (nP + nF - 1)).map
+        (walkPrem nL ΔC BC (2 + nL + (nP + nF)) (fun t => pv (1 + nL + t))) ++
+      (List.range (nP + nF)).map (fun t => .judg (eqJ (pv 0) (pv (1 + nL + t))
+        (pv (1 + nL + t)) (walkDomP nL ΔC (2 + nL + (nP + nF)) t))) ++
+      [.judg (eqJ (pv 0) (pv (1 + nL + (nP + i))) (pv (1 + nL + (nP + i)))
+        (pv (1 + nL + (nP + nF))))],
+    eqJ (pv 0) (projAppP tn ctorNm nL (nP + nF) i) (pv (1 + nL + (nP + i)))
+      (pv (1 + nL + (nP + nF)))⟩
 
-/-- The structure's type `T.{L} p₀ … p_{nP-1}` of the formals `L` (`2`) and `3 …`. -/
-def etaTyP (tn : Name) (nP : ℕ) : Pat :=
-  appsP (constLP (nameP tn) (pv 2)) ((List.range nP).map (fun j => pv (3 + j)))
+/-- The structure's type `T.{l} p₀ … p_{nP-1}` of the levels from `2` and the parameters from
+`2 + nL`. -/
+def etaTyP (tn : Name) (nL nP : ℕ) : Pat :=
+  appsP (constP (nameP tn) (formalsP 2 nL)) (formalsP (2 + nL) nP)
 
 /-- The constructor applied to the parameters and to the projections of `e` (`1`). -/
-def etaCtorP (tn ctorNm : Name) (nP nF : ℕ) : Pat :=
-  appsP (constLP (nameP ctorNm) (pv 2))
-    ((List.range nP).map (fun j => pv (3 + j)) ++ (List.range nF).map (fun j => projP (nameP tn) j (pv 1)))
+def etaCtorP (tn ctorNm : Name) (nL nP nF : ℕ) : Pat :=
+  appsP (constP (nameP ctorNm) (formalsP 2 nL))
+    (formalsP (2 + nL) nP ++ (List.range nF).map (fun j => projP (nameP tn) j (pv 1)))
 
-/-- **Structure eta** (`structEta`) of the structure `tn` with the constructor `ctorNm` of `nP`
-parameters and `nF` fields: `(lean.eq g e e T) (lean.eq g K K T) ⊢ (lean.eq g e K T)`, where `T` is
-`T.{L} params` and `K` is `C.{L} params (lean:proj tn 0 e) … (lean:proj tn (nF-1) e)`. -/
-def structEtaRule (tn ctorNm : Name) (nP nF : ℕ) : Rule :=
-  ⟨nP + 3,
-    [.judg (eqJ (pv 0) (pv 1) (pv 1) (etaTyP tn nP)),
-     .judg (eqJ (pv 0) (etaCtorP tn ctorNm nP nF) (etaCtorP tn ctorNm nP nF) (etaTyP tn nP))],
-    eqJ (pv 0) (pv 1) (etaCtorP tn ctorNm nP nF) (etaTyP tn nP)⟩
+/-- **Structure eta** (`structEta`) of the structure `tn` with `nL` universe parameters and the
+constructor `ctorNm` of `nP` parameters and `nF` fields: `(lean.eq g e e T) (lean.eq g K K T)
+⊢ (lean.eq g e K T)`, where `T` is `T.{l} params` and `K` is
+`C.{l} params (lean:proj tn 0 e) … (lean:proj tn (nF-1) e)`. -/
+def structEtaRule (tn ctorNm : Name) (nL nP nF : ℕ) : Rule :=
+  ⟨2 + nL + nP,
+    [.judg (eqJ (pv 0) (pv 1) (pv 1) (etaTyP tn nL nP)),
+     .judg (eqJ (pv 0) (etaCtorP tn ctorNm nL nP nF) (etaCtorP tn ctorNm nL nP nF)
+       (etaTyP tn nL nP))],
+    eqJ (pv 0) (pv 1) (etaCtorP tn ctorNm nL nP nF) (etaTyP tn nL nP)⟩
 
 /-! ## The environment's rules -/
 
@@ -545,45 +577,34 @@ def deltaRuleOf (safety : DefinitionSafety) (E : Spec.Env) (c : Name) : Option R
       | none => none
   | none => none
 
-/-- The projection rule of field `i` of `tn`, when `E` declares `tn` an inductive type with one
-constructor, of `tn`'s parameters, more than `i` fields and as many universe parameters, its type's
-levels in scope. -/
+/-- The projection rule of field `i` of `tn`, when the checker's reader gives `tn`'s records as
+literal telescopes (`Check.structRec?`: one constructor, the former's type `∀ ΓT, Sort lT` over
+its parameters and indices, the constructor's `∀ ΔC, BC` over its parameters and fields), the
+constructor has more than `i` fields and as many universe parameters as the type, and its type's
+levels are in scope. -/
 def projRuleOf (E : Spec.Env) (tn : Name) (i : ℕ) (guarded : Bool) : Option Rule :=
-  match E.lookup tn with
-  | some (.inductInfo tn' indU _ nP nI _ _ [ctorNm] _ _ _) =>
-      match E.lookup ctorNm with
-      | some (.ctorInfo ctorNm' ctorU ctorTy tn'' cidx nP' nF _) =>
-          if tn' = tn ∧ ctorNm' = ctorNm ∧ tn'' = tn ∧ cidx = 0 ∧ nP' = nP ∧ i < nF ∧ indU = ctorU ∧
-              ctorTy.LevelWF ctorU then
-            some (projRule tn indU nP nI ctorTy i guarded)
-          else none
-      | _ => none
-  | _ => none
+  match Check.structRec? E tn with
+  | some r =>
+      if i < r.nF ∧ r.indU = r.ctorU ∧ r.ctorTy.LevelWF r.ctorU then
+        some (projRule tn r.indU r.nP r.nI r.lT r.ΔC r.BC i guarded)
+      else none
+  | none => none
 
-/-- The projection reduction of field `i` of `tn`, for an inductive type with one constructor. -/
+/-- The projection reduction of field `i` of `tn`, read off the same literal records. -/
 def projBetaRuleOf (E : Spec.Env) (tn : Name) (i : ℕ) : Option Rule :=
-  match E.lookup tn with
-  | some (.inductInfo tn' _ _ nP _ _ _ [ctorNm] _ _ _) =>
-      match E.lookup ctorNm with
-      | some (.ctorInfo ctorNm' _ _ tn'' cidx nP' nF _) =>
-          if tn' = tn ∧ ctorNm' = ctorNm ∧ tn'' = tn ∧ cidx = 0 ∧ nP' = nP ∧ i < nF then
-            some (projBetaRule tn ctorNm nP nF i)
-          else none
-      | _ => none
-  | _ => none
+  match Check.structRec? E tn with
+  | some r =>
+      if i < r.nF then some (projBetaRule tn r.ctorNm r.ctorU r.nP r.nF r.ΔC r.BC i) else none
+  | none => none
 
-/-- Structure eta of `tn`, for an inductive type with one constructor, no indices and no
+/-- Structure eta of `tn`, read off the same literal records, for a type with no indices and no
 recursive occurrence. -/
 def structEtaRuleOf (E : Spec.Env) (tn : Name) : Option Rule :=
-  match E.lookup tn with
-  | some (.inductInfo tn' _ _ nP nI _ _ [ctorNm] isRec _ _) =>
-      match E.lookup ctorNm with
-      | some (.ctorInfo ctorNm' _ _ tn'' cidx nP' nF _) =>
-          if tn' = tn ∧ nI = 0 ∧ isRec = false ∧ ctorNm' = ctorNm ∧ tn'' = tn ∧ cidx = 0 ∧ nP' = nP then
-            some (structEtaRule tn ctorNm nP nF)
-          else none
-      | _ => none
-  | _ => none
+  match Check.structRec? E tn with
+  | some r =>
+      if r.nI = 0 ∧ r.isRec = false then some (structEtaRule tn r.ctorNm r.indU r.nP r.nF)
+      else none
+  | none => none
 
 /-! ## The rule table -/
 
@@ -664,11 +685,18 @@ theorem letRule_early_absent :
       false := by
   decide
 
-/-- A step past a field whose dependence test reads the body before the premise binding it is not
-determined. -/
-theorem fstep_early_absent :
-    (⟨5, [.absent (.idx 0) (pv 3), .judg (eqJ (pv 0) (pv 1) (piP (pv 2) (pv 3)) (sortP (pv 4)))],
-      fstepJ (pv 0) (pv 1) (piP (pv 2) (pv 3)) (pv 4)⟩ : Rule).determinedB = false := by
+/-- **A walk binds its formals in order**: with two steps over `Prop → Prop → Prop → Prop`, the
+rule that takes the steps in order is determined; the rule that takes the second step first, which
+opens a body before the first step binds it, is not. -/
+theorem walk_order :
+    (⟨7, [.judg (eqJ (pv 0) (pv 1) (pv 2) (sortP zeroP)),
+        walkPrem 0 [.sort .zero, .sort .zero, .sort .zero] (.sort .zero) 3 (fun _ => pv 1) 0,
+        walkPrem 0 [.sort .zero, .sort .zero, .sort .zero] (.sort .zero) 3 (fun _ => pv 1) 1],
+      eqJ (pv 0) (pv 1) (pv 2) (pv 5)⟩ : Rule).determinedB = true ∧
+    (⟨7, [.judg (eqJ (pv 0) (pv 1) (pv 2) (sortP zeroP)),
+        walkPrem 0 [.sort .zero, .sort .zero, .sort .zero] (.sort .zero) 3 (fun _ => pv 1) 1,
+        walkPrem 0 [.sort .zero, .sort .zero, .sort .zero] (.sort .zero) 3 (fun _ => pv 1) 0],
+      eqJ (pv 0) (pv 1) (pv 2) (pv 5)⟩ : Rule).determinedB = false := by
   decide
 
 /-- **The projection guard's policies differ on a universe parameter**: `Sort u` may be `Prop`, so

@@ -73,6 +73,7 @@ private theorem readFrom_replays {language : LanguageDef} {before after : Table}
 /-- Read a journal against the independent authored root clauses. A budget
 cut still requires every published reply to have a checked producer. -/
 def verify (language : LanguageDef) (asked : Pattern) (journal : Journal) : Except String Table := do
+  unless asked.hasCanonicalBinderMetadata do throw "the constructor menu compares canonical inputs"
   unless asked = journal.subject do throw "journal answers a different subject"
   let (_,table) ← readFrom language .empty journal.entries
   unless (table.read asked).mapM observeAnswer = some journal.replies do
@@ -83,31 +84,37 @@ def verify (language : LanguageDef) (asked : Pattern) (journal : Journal) : Exce
       throw "closed journal omits a reachable request or reply"
   return table
 
+private theorem canonical {language : LanguageDef} {asked : Pattern} {journal : Journal} {table : Table}
+    (checked : verify language asked journal = .ok table) : asked.hasCanonicalBinderMetadata := by
+  by_contra absent
+  simp [verify,absent,bind,Except.bind] at checked
+
 private theorem verified {language : LanguageDef} {asked : Pattern} {journal : Journal} {table : Table}
     (checked : verify language asked journal = .ok table) :
     ∃ steps, CallTableReplay.replay (plan language) steps = some table ∧
       (table.read asked).mapM observeAnswer = some journal.replies ∧
       (journal.closed = true → asked ∈ table.requests ∧ CallTableReplay.checkClosed (plan language) table = true) := by
+  have clean := canonical checked
   by_cases subject : asked = journal.subject
   · subst asked
     cases replayed : readFrom language .empty journal.entries with
-    | error reason => simp [verify, replayed, bind, Except.bind] at checked
+    | error reason => simp [verify, clean, replayed, bind, Except.bind] at checked
     | ok run =>
       obtain ⟨steps, snapshot⟩ := run
       by_cases replies : (snapshot.read journal.subject).mapM observeAnswer = some journal.replies
       · cases completion : journal.closed with
         | false =>
-          simp [verify, replayed, replies, completion, bind, Except.bind, pure, Except.pure] at checked
+          simp [verify, clean, replayed, replies, completion, bind, Except.bind, pure, Except.pure] at checked
           subst table
           exact ⟨steps, readFrom_replays replayed, replies, by simp⟩
         | true =>
           by_cases root : journal.subject ∈ snapshot.requests <;>
             by_cases complete : CallTableReplay.checkClosed (plan language) snapshot = true <;>
-            simp [verify, replayed, replies, completion, root, complete, bind, Except.bind, pure, Except.pure] at checked
+            simp [verify, clean, replayed, replies, completion, root, complete, bind, Except.bind, pure, Except.pure] at checked
           subst table
           exact ⟨steps, readFrom_replays replayed, replies, fun _ => ⟨root, complete⟩⟩
-      · simp [verify, replayed, replies, bind, Except.bind] at checked
-  · simp [verify, subject, bind, Except.bind] at checked
+      · simp [verify, clean, replayed, replies, bind, Except.bind] at checked
+  · simp [verify, clean, subject, bind, Except.bind] at checked
 
 theorem replies_readback {language : LanguageDef} {asked : Pattern} {journal : Journal} {table : Table}
     (checked : verify language asked journal = .ok table) :
@@ -121,7 +128,7 @@ theorem publish_sound {language : LanguageDef} (source : ClosedPremises.Program 
     StepValid env language asked proof value := by
   obtain ⟨steps,replayed,_,_⟩ := verified checked
   obtain ⟨trace,ran⟩ := CallTableReplay.replay_supported (plan language) replayed asked (proof,value) published
-  exact (PrivateCalls.Source.RootCalls.source_occurrence_iff_walk source asked value proof env).mp
+  exact (PrivateCalls.Source.RootCalls.source_occurrence_iff_walk source asked value proof env (canonical checked)).mp
     ⟨trace, (Hosting.Premises.CallReturn.walk_iff _).mpr ran⟩
 
 theorem closed_exact {language : LanguageDef} (source : ClosedPremises.Program language)
@@ -131,7 +138,7 @@ theorem closed_exact {language : LanguageDef} (source : ClosedPremises.Program l
   obtain ⟨steps, replayed, _, closure⟩ := verified checked
   obtain ⟨root, ready⟩ := closure complete
   exact (CallTableReplay.exact_at (plan language) replayed ready root (proof,value)).trans
-    (PrivateCalls.Source.RootCalls.source_occurrence_iff_walk source asked value proof env)
+    (PrivateCalls.Source.RootCalls.source_occurrence_iff_walk source asked value proof env (canonical checked))
 
 /-- A replayed publication at a work cut has the same source authority as
 a publication in a completed query. -/
@@ -182,7 +189,7 @@ constructor-local strategy's root instruction. -/
 theorem root_miss_exact (p : EvaluationLocalWords.Program) (source : ClosedPremises.Program p.presentation)
     {asked : Pattern} {journal : Journal} {table : Table} (checked : verify p.presentation asked journal = .ok table)
     (complete : journal.closed = true) : journal.replies = [] ↔ p.interface.roots asked = [] :=
-  (closed_empty_iff source checked complete Engine.RelationEnv.empty).trans (root_empty_iff p asked)
+  (closed_empty_iff source checked complete Engine.RelationEnv.empty).trans (root_empty_iff p asked source (canonical checked))
 
 open Lean (Json)
 

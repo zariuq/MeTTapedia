@@ -7,7 +7,7 @@ spec of the reference engine (tcalc/reference/lean, TCalcSpec.HigherOrder).
 Until 2026-12-05 the spec gave the engine's verdicts, the false ones included: of the seven citations it
 admitted the fourth with another atom than the instance asked for, refused the fifth (true), and admitted the
 seventh (false). So the engine agreeing with its spec was no defence. After the repair all seven are as
-required; `run.sh` prints them. Check it in tcalc/reference/lean with `lake env lean -M 8192`, never build there. -/
+required. Checking this file with `lake env lean` in the reference project exercises each verdict. -/
 def k (s : String) : Term := .app s []
 def ap (f x : Term) : Term := .app "app" [f, x]
 def eqn (a b : Term) : Term := .app "eq" [a, b]
@@ -27,24 +27,27 @@ def store (label : Term) : Option (HOState × Nat) :=
   | .admitted r => some (r.nextState, r.madeIds.headD 0)
   | _ => none
 
-def cite (what : String) (label instanceTerm : Term) : String :=
+def cite (valid : Bool) (what : String) (label instanceTerm : Term) : IO Unit := do
   match store label with
-  | none => what ++ ": lemma not stored"
+  | none => throw (IO.userError (what ++ ": lemma not stored"))
   | some (st, occ) =>
       match m2Run st { base := { locals := 1, reads := [(.loc 0, occ)], tells := [(.loc 0, instanceTerm)],
                                  makes := [{ label := .loc 0 }] } } with
       | .admitted r =>
           let made := r.nextState.base.occs.filter (fun e => r.madeIds.contains e.id)
-          what ++ ": admitted, made " ++ toString (repr (made.map (·.label)))
-            ++ (if made.map (·.label) == [instanceTerm] then "   (the instance asked for)" else "   <-- NOT the instance asked for")
-      | .refused r => what ++ ": refused " ++ toString (repr r)
-      | .noVerdict => what ++ ": no verdict"
-      | .budgetExhausted => what ++ ": budget"
+          unless valid && made.map (·.label) == [instanceTerm] do
+            throw (IO.userError (what ++ ": unexpected publication " ++ reprStr (made.map (·.label))))
+          IO.println (what ++ ": admitted (the instance asked for)")
+      | .refused r =>
+          if valid then throw (IO.userError (what ++ ": unexpected refusal " ++ reprStr r))
+          IO.println (what ++ ": refused")
+      | .noVerdict => throw (IO.userError (what ++ ": no verdict"))
+      | .budgetExhausted => throw (IO.userError (what ++ ": exhausted budget"))
 
-#eval cite "(\\x. a) c = a        closed, true " lemmaK (thm (eqn (ap (.lam a) c) a))
-#eval cite "a = (\\x. a) c        closed, true " turnedK (thm (eqn a (ap (.lam a) c)))
-#eval cite "(\\x. g x) c = g c    closed, false" lemmaK (thm (eqn (ap (.lam (ap g (.bvar 0))) c) (ap g c)))
-#eval cite "(\\x. g v) c = g v    open, true   " lemmaK (thm (eqn (ap (.lam (ap g (.bvar 1))) c) (ap g (.bvar 0))))
-#eval cite "g v = (\\x. g v) c    open, true   " turnedK (thm (eqn (ap g (.bvar 0)) (ap (.lam (ap g (.bvar 1))) c)))
-#eval cite "(\\x. g x) c = g v    open, false  " lemmaK (thm (eqn (ap (.lam (ap g (.bvar 0))) c) (ap g (.bvar 0))))
-#eval cite "g v = (\\x. g x) c    open, false  " turnedK (thm (eqn (ap g (.bvar 0)) (ap (.lam (ap g (.bvar 0))) c)))
+#eval cite true  "(\\x. a) c = a        closed" lemmaK (thm (eqn (ap (.lam a) c) a))
+#eval cite true  "a = (\\x. a) c        closed" turnedK (thm (eqn a (ap (.lam a) c)))
+#eval cite false "(\\x. g x) c = g c    closed" lemmaK (thm (eqn (ap (.lam (ap g (.bvar 0))) c) (ap g c)))
+#eval cite true  "(\\x. g v) c = g v    open  " lemmaK (thm (eqn (ap (.lam (ap g (.bvar 1))) c) (ap g (.bvar 0))))
+#eval cite true  "g v = (\\x. g v) c    open  " turnedK (thm (eqn (ap g (.bvar 0)) (ap (.lam (ap g (.bvar 1))) c)))
+#eval cite false "(\\x. g x) c = g v    open  " lemmaK (thm (eqn (ap (.lam (ap g (.bvar 0))) c) (ap g (.bvar 0))))
+#eval cite false "g v = (\\x. g x) c    open  " turnedK (thm (eqn (ap g (.bvar 0)) (ap (.lam (ap g (.bvar 0))) c)))

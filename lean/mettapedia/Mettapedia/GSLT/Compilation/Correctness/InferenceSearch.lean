@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentSearch
+public import Mettapedia.GSLT.Compilation.Correctness.DirectedEventually
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentsMeaningControls
 meta import Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentsMeaningControls
 meta import Mettapedia.GSLT.Compilation.Correctness.JudgmentSearch
@@ -27,6 +28,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax (TypeExpr)
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments.Meaning
 open OpenTypingSearch (Test)
+open DirectedEventually (Eventually)
 
 variable {α : Type}
 
@@ -52,20 +54,20 @@ def every {P : α → Prop} (test : ∀ a, Test (P a)) :
   | x :: rest => ((test x).both (every test rest)).via List.forall_mem_cons.symm
 
 abbrev Tests (M : Model) :=
-  ∀ c A B x y, Test (M.claim c A B x y)
+  ∀ c A B x y depth, Test (M.claim c A B x y depth)
 
 variable {M : Model} (test : Tests M)
 
 def condition (a : Assign M.Val) (c : Condition) : Test (∃ x y,
     M.read c.input (names c.scope) a c.left = some x ∧
     M.read c.output (names c.scope) a c.right = some y ∧
-    M.claim c.claim c.input c.output x y) := by
+    M.claim c.claim c.input c.output x y (names c.scope).length) := by
   cases M.read c.input (names c.scope) a c.left with
   | none => exact Test.impossible (by simp)
   | some x =>
     cases M.read c.output (names c.scope) a c.right with
     | none => exact Test.impossible (by simp)
-    | some y => exact (test c.claim c.input c.output x y).via (by simp)
+    | some y => exact (test c.claim c.input c.output x y (names c.scope).length).via (by simp)
 
 variable (ds : List Declaration) [DecidableEq M.Val]
 
@@ -84,11 +86,9 @@ def check (r : Inference) (j : Judgment M ds) (a : Assign M.Val) (n : Nat) :
   else none
 
 theorem eventually_checked {r : Inference} {j : Judgment M ds} (i : Instance M ds r j) :
-    ∃ n, ∀ b ≥ n, check test ds r j i.assign b = some i := by
-  obtain ⟨n,h⟩ := (admissible test ds r j i.assign).complete
-    ⟨i.concl,i.premises,i.facts,i.conditions⟩
-  refine ⟨n,fun b le => ?_⟩
-  simp only [check,h b le,↓reduceDIte]
+    ∃ n, ∀ b ≥ n, check test ds r j i.assign b = some i :=
+  Eventually.dite_some (fun _ _ => rfl)
+    ((admissible test ds r j i.assign).complete ⟨i.concl, i.premises, i.facts, i.conditions⟩)
 
 variable (rules : List Inference)
 
@@ -136,23 +136,39 @@ theorem covers (enough : Supplies ds rules propose) :
       (choose test ds rules propose) := by
   intro p r
   rcases r with pos | ⟨i,u⟩
-  · refine ⟨.inl pos,⟨0,fun b _ => ?_⟩,rfl⟩
-    exact List.mem_append.mpr (.inl (List.mem_map.mpr
-      ⟨pos,position_mem (α := Judgment M ds) pos,rfl⟩))
-  · obtain ⟨v,⟨n,seen⟩,same⟩ := enough p i u
-    obtain ⟨m,hit⟩ := eventually_checked test ds v
-    refine ⟨.inr ⟨i,v⟩,⟨max n m,fun b le => ?_⟩,same⟩
-    refine List.mem_append.mpr (.inr (List.mem_flatMap.mpr ⟨i,List.mem_finRange i,?_⟩))
-    exact List.mem_filterMap.mpr ⟨_,seen b (by omega),Option.map_eq_some_iff.mpr ⟨_,hit b (by omega),rfl⟩⟩
+  · exact ⟨.inl pos, (Eventually.of_const (position_mem (α := Judgment M ds) pos)).mono fun _ h =>
+      List.mem_append.mpr (.inl (List.mem_map.mpr ⟨pos, h, rfl⟩)), rfl⟩
+  · obtain ⟨v, seen, same⟩ := enough p i u
+    refine ⟨.inr ⟨i,v⟩, (Eventually.and seen (eventually_checked test ds v)).mono fun _ ⟨hs, hh⟩ => ?_, same⟩
+    refine List.mem_append.mpr (.inr (List.mem_flatMap.mpr ⟨i, List.mem_finRange i, ?_⟩))
+    exact List.mem_filterMap.mpr ⟨_, hs, Option.map_eq_some_iff.mpr ⟨_, hh, rfl⟩⟩
 
 def derive (enough : Supplies ds rules propose) (p : Goal M ds) :=
   JudgmentSearch.provable _ _ (covers test ds rules propose enough) p
 
 #print axioms derive
 
+omit [DecidableEq M.Val] in
+/-- It suffices to test structural apartness after identifying all ambient
+variables. An equality at any other renaming would survive postcomposition
+with this one. The lifted map fixes the locally bound variables. -/
+theorem apart_iff (A B : TypeExpr) (x y : M.Val) (depth : ℕ) :
+    M.claim .apart A B x y depth ↔
+      A = B ∧ M.ren (liftK depth (fun _ => 0)) x ≠ M.ren (liftK depth (fun _ => 0)) y := by
+  constructor
+  · exact fun h => ⟨h.1, h.2 _⟩
+  · rintro ⟨eq, ne⟩
+    refine ⟨eq, fun f h => ne ?_⟩
+    have e := congrArg (M.ren (liftK depth (fun _ => 0))) h
+    rw [← M.ren_comp, ← M.ren_comp, ← liftK_comp] at e
+    exact e
+
 def discrete (empty : ∀ r A B x y, ¬ M.holds r A B x y) : Tests M := by
-  intro c A B x y
+  intro c A B x y depth
   cases c with
+  | apart =>
+    rw [apart_iff]
+    exact Test.exactTest _
   | holds r => exact Test.impossible (empty r A B x y)
   | path =>
     refine (Test.exactTest (A = B ∧ x = y)).via ?_
@@ -168,6 +184,9 @@ namespace Examples
 open FreshnessControls
 
 def testLocal : Tests model := discrete (M := model) (fun _ _ _ _ _ => id)
+
+#guard (testLocal .apart (.base "E") (.base "E") (.var 0) (.var 1) 2).run 0
+#guard !(testLocal .apart (.base "E") (.base "E") (.var 0) (.var 1) 0).run 0
 
 /-- The proposals contain no hypothesis positions or proof trees. -/
 def assignments : Propose model decls :=

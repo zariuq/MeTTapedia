@@ -227,13 +227,13 @@ def compile := program (translate env lang)
 
 theorem returns_iff_valid (subject target : Pattern) (proof : Witness) :
     Returns (compile env lang) (.inl (.step subject)) (answer (proof, target)) ↔
-      StepValid env lang subject proof target := by
+      Fixed.StepValid env lang subject proof target := by
   rw [compile, returns_iff]
   exact ToTransform.returns_iff_valid env lang subject target proof
 
 theorem returns_iff_step (subject target : Pattern) :
     (∃ proof, Returns (compile env lang) (.inl (.step subject)) (answer (proof, target))) ↔
-      ReferenceStep.Step env lang subject target :=
+      ReferenceStep.Fixed.Step env lang subject target :=
   exists_congr fun proof => returns_iff_valid env lang subject target proof
 
 #print axioms at_iff
@@ -251,31 +251,8 @@ theorem returns_iff_enumerated (s t : Pattern) (w : Witness) :
 
 theorem returns_iff_checked (s t : Pattern) (w : Witness) :
     Returns (compile env lang) (.inl (.step s)) (answer (w,t)) ↔
-      checkStep env lang s w = some t :=
-  (returns_iff_valid env lang s t w).trans (checkStep_eq_some_iff env lang w).symm
-
-section Typed
-open CoreRewrites
-open Mettapedia.OSLF.Binding
-open Mettapedia.GSLT.LanguageDef.BindingSyntax
-open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.TargetReification (CanonicalObject)
-open Mettapedia.OSLF.Binding.ContextualFamily.Rigid (includeTerm)
-open ScopedStepInference (claim)
-
-theorem returns_iff_typed (ok : acceptsBindings lang = true)
-    {Γ : List TypeExpr} {ty : TypeExpr}
-    {s : Mettapedia.OSLF.Binding.Term (signatureOf (withBindings lang)) Γ ty}
-    (canonical : CanonicalObject s) (p : Pattern) :
-    (∃ proof, Returns (compile env lang) (.inl (.step (erase s))) (answer (proof, p))) ↔
-    (∃ t : Mettapedia.OSLF.Binding.Term (signatureOf (withBindings lang)) Γ ty,
-      ((presentation (withBindings lang)).firings (CoreRewrites.label (withBindings lang))).calls.leastModel
-        (claim (F := objectFrame (signatureOf (withBindings lang)))
-          (includeTerm (noMetas (signatureOf (withBindings lang))) s)
-          (includeTerm (noMetas (signatureOf (withBindings lang))) t)) () ∧ erase t = p) :=
-  (returns_iff_step env lang (erase s) p).trans
-    (transform_adequate_of_inferred_bindings env ok canonical p).symm
-
-end Typed
+      Fixed.checkStep env lang s w = some t :=
+  (returns_iff_valid env lang s t w).trans (Fixed.checkStep_eq_some_iff env lang w).symm
 
 open Mettapedia.OSLF.Framework.DerivedModalities
 
@@ -294,7 +271,7 @@ def span (P : Program.{1,0,0} Term) : ReductionSpan Pattern where
 
 theorem diamond (s : Pattern) (φ : Pattern → Prop) :
     derivedDiamond (span (compile env lang)) φ s ↔
-      ∃ t, Step env lang s t ∧ φ t := by
+      ∃ t, Fixed.Step env lang s t ∧ φ t := by
   constructor
   · rintro ⟨e, rfl, holds⟩
     exact ⟨e.target, (returns_iff_step env lang _ _).mp ⟨e.proof,e.returned⟩, holds⟩
@@ -304,7 +281,7 @@ theorem diamond (s : Pattern) (φ : Pattern → Prop) :
 
 theorem forward_box (s : Pattern) (φ : Pattern → Prop) :
     derivedForwardBox (span (compile env lang)) φ s ↔
-      ∀ t, Step env lang s t → φ t := by
+      ∀ t, Fixed.Step env lang s t → φ t := by
   constructor
   · intro all t valid
     obtain ⟨w, returned⟩ := (returns_iff_step env lang s t).mpr valid
@@ -315,7 +292,6 @@ theorem forward_box (s : Pattern) (φ : Pattern → Prop) :
 
 #print axioms returns_iff_enumerated
 #print axioms returns_iff_checked
-#print axioms returns_iff_typed
 #print axioms diamond
 #print axioms forward_box
 

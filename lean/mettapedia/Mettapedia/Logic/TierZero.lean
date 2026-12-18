@@ -6,7 +6,7 @@ public import Mettapedia.Logic.TierZero.Rights
 public import Mettapedia.Logic.TierZero.Extension
 public import Mettapedia.Logic.TierZero.Hilbert
 public import Mettapedia.Logic.TierZero.Criteria
-public import Mettapedia.Logic.TierZero.ChildBound
+public import Mettapedia.Logic.TierZero.ProofReconstruction
 public import Mettapedia.Logic.TierZero.ComputedConversion
 public import Mettapedia.Logic.TierZero.ContextualInstantiation
 public import Mettapedia.Logic.TierZero.ComputedConversionControls

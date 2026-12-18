@@ -189,7 +189,7 @@ theorem aliasEquations_connect (base : BasePremiseEvaluator) (language : Languag
         (finalBindings := []) (authored (List.mem_map.mpr ⟨t, member, rfl⟩))
         (readsRaw_of_none rfl) ?_ (.nil []) ?_
         (keepsPlace_of_binderFree (binderFree_of_firstOrder groundAnchor)
-          (binderFree_of_firstOrder (groundMembers t member)))⟩
+          (binderFree_of_firstOrder (groundMembers t member)) rfl)⟩
       · change [] ∈ Mettapedia.OSLF.MeTTaIL.Match.matchPattern anchor anchor
         simp [(ground_match groundAnchor).2.2]
       · exact (ground_match (groundMembers t member)).2.1 []

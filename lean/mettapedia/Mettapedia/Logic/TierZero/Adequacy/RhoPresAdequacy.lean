@@ -312,7 +312,7 @@ theorem rhoTable_determined : EnvDetermined rhoTable := envOf_determined Control
 /-- **The tier-0 kernel accepts exactly the derivable judgments**, from cited terms. -/
 theorem accepts_iff_derivG (fr : Frame) (j : Tm) :
     (∃ gs, (∀ g ∈ gs, IsGiven g) ∧ ∃ proof root,
-      ChildBound.checkCB (matcherOf rhoTable fr rhoTable_determined) gs proof root j = true) ↔
+      ProofReconstruction.checkImplicit (matcherOf rhoTable fr rhoTable_determined) gs proof root j = true) ↔
       DerivG fr j := by
   constructor
   · rintro ⟨gs, given, acc⟩
@@ -323,7 +323,7 @@ theorem accepts_iff_derivG (fr : Frame) (j : Tm) :
 /-- **The tier-0 kernel accepts a step exactly when the reference steps.** -/
 theorem accepts_step_iff (fr : Frame) {p q : Process} (sp : sealedP 0 p = true) (sq : sealedP 0 q = true) :
     (∃ gs, (∀ g ∈ gs, IsGiven g) ∧ ∃ proof root,
-      ChildBound.checkCB (matcherOf rhoTable fr rhoTable_determined) gs proof root
+      ProofReconstruction.checkImplicit (matcherOf rhoTable fr rhoTable_determined) gs proof root
         (stepT (procT p) (procT q)) = true) ↔
       rhoLanguageDefGSLT.Step (closedProc p sp) (closedProc q sq) :=
   (accepts_iff_derivG fr _).trans (step_iff sp sq)

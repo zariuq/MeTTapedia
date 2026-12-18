@@ -267,7 +267,7 @@ theorem no_equations : (answers numerals).equations = [] := rfl
 theorem no_algebra : (answers numerals).hasAlgebraDeclarations = false := answers_algebra payload
 
 theorem guarded :
-    (answers numerals).rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true :=
+    (answers numerals).rewrites.all BagForms.guardedRule = true :=
   rfl
 
 /-- The canonical forms of the bags of names. -/

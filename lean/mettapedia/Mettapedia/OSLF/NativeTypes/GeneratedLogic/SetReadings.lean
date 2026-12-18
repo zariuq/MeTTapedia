@@ -1,6 +1,8 @@
 module
 
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Readings
+public import Mettapedia.OSLF.MeTTaIL.CaptureSize
+public import Mettapedia.OSLF.MeTTaIL.CapturedResult
 import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Readings
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
 import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
@@ -380,7 +382,9 @@ theorem fires_of_listed {source target : Pattern}
     ∃ witness, StepValid RelationEnv.empty pool source witness target := by
   obtain ⟨⟨witness, contractum⟩, member, same⟩ := List.any_eq_true.mp listed
   obtain rfl : contractum = target := by simpa using same
-  exact ⟨witness, stepValid_of_mem_stepsAt RelationEnv.empty pool member⟩
+  have compatible := BagForms.guarded_reading (language := pool) (relEnv := RelationEnv.empty)
+    (by decide +kernel) source
+  exact ⟨witness,compatible.iff.mp (stepValid_of_mem_stepsAt RelationEnv.empty pool member)⟩
 
 theorem fires_onlyA_twice :
     ∃ witness, StepValid RelationEnv.empty pool (set [token "A", token "A"]) witness (set [token "B", token "A"]) :=
@@ -569,6 +573,45 @@ theorem restSplice_keeps {lhs : Pattern} {bindings : Bindings} {rest : String} {
 
 variable {relEnv : RelationEnv} {language : LanguageDef}
 
+/-- If every value occurs more times than there are requested members,
+a copy of each selected element survives in the remainder. No variable
+captured inside a selection can also bind that larger remainder, even
+if the two are compared up to names. Thus the remainder is the actual
+unconsumed list, including its original binder displays. -/
+theorem kept_remainder {patterns : List Pattern} {rest : String} {kind : CollType}
+    {values : List Pattern} {bindings : Bindings} {i : Nat}
+    (wide : ∀ t ∈ values, patterns.length < values.count t)
+    (matched : bindings ∈ matchBagReading Frame.agrees identityReading [] 0 i patterns (some rest) kind values) :
+    ∃ residual, bindings.lookup rest = some (.collection kind residual none) ∧ values ⊆ residual := by
+  induction patterns generalizing i bindings values with
+  | nil =>
+    simp only [matchBagReading,readBinding_identity,List.mem_singleton] at matched
+    subst bindings
+    exact ⟨values,by simp [Bindings.lookup],List.Subset.refl _⟩
+  | cons p ps ih =>
+    rw [matchBagReading,List.mem_flatMap] at matched
+    obtain ⟨⟨t,j⟩,atIndex,m⟩ := matched
+    obtain ⟨a,head,tail⟩ := List.mem_flatMap.mp m
+    obtain ⟨b,restHit,merged⟩ := List.mem_filterMap.mp tail
+    have includes (v) (mem : v ∈ values) : ps.length < (values.eraseIdx j).count v := by
+      have many := wide v mem
+      have enough := count_le_eraseIdx values j v
+      rw [List.length_cons] at many
+      omega
+    obtain ⟨xs,held,keep⟩ := ih (fun v mem => includes v (List.mem_of_mem_eraseIdx mem)) restHit
+    have all : values ⊆ xs :=
+      fun v mem => keep (List.count_pos_iff.mp (Nat.lt_of_le_of_lt (Nat.zero_le _) (includes v mem)))
+    refine ⟨xs,?_,all⟩
+    rw [Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.lookup_of_mergeBindingsWith_eq_some merged]
+    cases h : a.lookup rest with
+    | none => exact held
+    | some v =>
+      have equal := Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.agree_of_mergeBindingsWith_eq_some
+        merged h held
+      exact False.elim (CaptureSize.excludes head h (all (List.fst_mem_of_mem_zipIdx atIndex)) kind equal)
+
+#print axioms kept_remainder
+
 /-- **Keep only adds members**: in a language whose rules rewrite a set at the root and put its rest back, a
 step of the keep reading from a set leads to a set with every member of the source, in canonical form. -/
 theorem keep_keeps_members (rules : language.rewrites.all keepsRest = true) {elements : List Pattern}
@@ -582,32 +625,36 @@ theorem keep_keeps_members (rules : language.rewrites.all keepsRest = true) {ele
   | @presentedRule _ _ _ index rule initial final witnesses found matched premises reduced =>
     obtain ⟨reads, plain, patterns, results, rest, leftIs, rightIs, noPremises⟩ :=
       keepsRest_shape (List.all_eq_true.mp rules rule (List.mem_of_getElem? found))
-    rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
-    subst reduced
+    have contract := CapturedResult.result reads (CapturedResult.empty noPremises) reduced
+    subst contractum
     rw [noPremises] at premises
     cases premises
-    rw [matchRule_eq_matchPattern plain, leftIs] at matched
-    have related := matchPattern_iff_matchRel.mp matched
-    simp only [saturate, ite_true, saturateList_eq_map] at related
-    cases related with
-    | collection _ bag =>
-      obtain ⟨residual, bound, counted⟩ := matchBag_rest bag
-      have wide : patterns.length < setWidth language + 1 := by
-        have := width_le (List.mem_of_getElem? found)
-        rw [leftIs] at this
-        simp only [setPatternWidth, ite_true] at this
-        omega
-      rw [rightIs]
-      simp only [applyBindingsScoped, restSplice_keeps bound, BagForms.sortBags]
-      refine ⟨⟨_, rfl⟩, fun element member => ?_⟩
-      have many := count_flatMap_replicate (setWidth language + 1)
-        (List.mem_map_of_mem (f := saturate (setWidth language + 1)) member)
-      have kept : saturate (setWidth language + 1) element ∈ residual := by
-        have := counted (saturate (setWidth language + 1) element)
-        exact List.count_pos_iff.mp (by omega)
-      show BagForms.sortBags element ∈ arrange .hashSet (BagForms.sortBagsList _)
-      rw [arrange_mem, BagForms.sortBagsList_eq_map, ← sortBags_saturate (Nat.succ_pos _) element]
-      exact List.mem_map_of_mem (List.mem_append_right _ kept)
+    rw [Fixed.at_capture plain,leftIs] at matched
+    simp only [saturate,ite_true,saturateList_eq_map,Inputs.equality,matchPatternReading,
+      beq_self_eq_true,show (CollType.hashSet == CollType.vec) = false from rfl,
+      Bool.false_eq_true,ite_false] at matched
+    have wide : patterns.length < setWidth language + 1 := by
+      have := width_le (List.mem_of_getElem? found)
+      rw [leftIs] at this
+      simp only [setPatternWidth,ite_true] at this
+      omega
+    obtain ⟨residual,held,kept⟩ := kept_remainder (patterns := patterns) (fun v mem => by
+      obtain ⟨u,inside,m⟩ := List.mem_flatMap.mp mem
+      obtain ⟨_,rfl⟩ := List.mem_replicate.mp m
+      exact Nat.lt_of_lt_of_le wide (count_flatMap_replicate _ inside)) matched
+    obtain ⟨⟨name,value⟩,bound,eq⟩ := Option.map_eq_some_iff.mp held
+    have same : name = rest := by simpa using List.find?_some bound
+    subst name
+    change value = _ at eq
+    subst value
+    rw [rightIs]
+    simp only [applyBindingsScoped,restSplice_keeps bound,BagForms.sortBags]
+    refine ⟨⟨_,rfl⟩,fun element member => ?_⟩
+    have here : saturate (setWidth language + 1) element ∈ residual := kept
+      (List.mem_flatMap.mpr ⟨_,List.mem_map_of_mem member,List.mem_replicate.mpr ⟨by omega,rfl⟩⟩)
+    show BagForms.sortBags element ∈ arrange .hashSet (BagForms.sortBagsList _)
+    rw [arrange_mem,BagForms.sortBagsList_eq_map,← sortBags_saturate (Nat.succ_pos _) element]
+    exact List.mem_map_of_mem (List.mem_append_right _ here)
 
 /-- **Along every run of the keep reading, a canonical set keeps its members.** -/
 theorem keep_runs_keep_members (rules : language.rewrites.all keepsRest = true) {start target : Pattern}

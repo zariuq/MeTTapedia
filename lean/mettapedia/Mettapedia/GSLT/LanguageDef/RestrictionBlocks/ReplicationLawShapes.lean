@@ -417,7 +417,7 @@ include laws in
 /-- **Every law of the bag has a shape.** -/
 theorem derived_lawShape {source target : Pattern} (derived : DerivedInstance language source target) :
     LawShape block source target := by
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare laws.algebra_bare with
   | bagPerm _ _ permutation => exact .bagPerm permutation
   | setPerm member typed => exact absurd typed (laws.no_set_rule member)
   | setDedup member typed => exact absurd typed (laws.no_set_rule member)

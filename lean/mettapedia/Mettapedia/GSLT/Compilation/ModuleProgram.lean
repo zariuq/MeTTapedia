@@ -86,11 +86,15 @@ theorem read_total (library : Library) (m : Module) (policy : ApplicationPolicy 
 This witnesses the read before compilation erases binder display names. -/
 theorem binding_evidence {policy : ApplicationPolicy} {library : Library} {m : Module} {entry : Entry}
     (readOk : read library m policy = .ok entry) :
-    ∃ path args name value, ∃ input : LanguageDef.LogicExtension.layer.Total,
+    ∃ path args name value addressed, ∃ input : LanguageDef.LogicExtension.layer.Total,
       m.entry = some (path,args) ∧ LanguageDef.ModuleSource.applyTheory library m path args policy = .ok (name,value) ∧
       LanguageDef.ModuleSource.BinderArity.first? (LanguageDef.ModuleSource.flattenRaw name value) = none ∧
-      LanguageDef.ModuleSource.inferSorts (LanguageDef.ModuleSource.represent name value) = .ok input ∧
-      LanguageDef.ModuleSource.CheckedBindingRead.Installed input.2.1.relationDeclarations input.1 entry.language ∧
+      LanguageDef.ModuleSource.ContextualApplications.language (LanguageDef.ModuleSource.represent name value)
+        = .ok addressed ∧
+      LanguageDef.ModuleSource.inferSorts
+        (LanguageDef.ModuleSource.interpreted (LanguageDef.ModuleSource.represent name value) addressed) = .ok input ∧
+      LanguageDef.ModuleSource.AppliedDeclarations.Installed input.2.1.relationDeclarations
+        (LanguageDef.ModuleSource.represent name value) input.1 entry.language ∧
       entry.total.2.1 = input.2.1 := by
   have total := ((read_iff (policy := policy) ..).mp readOk).1
   unfold LanguageDef.ModuleSource.elaborateWithLogic LanguageDef.ModuleSource.withEntry at total
@@ -103,8 +107,9 @@ theorem binding_evidence {policy : ApplicationPolicy} {library : Library} {m : M
     | ok result =>
       obtain ⟨name,value⟩ := result
       simp only [e,applied,bind,Except.bind] at total
-      obtain ⟨input,sorted,bindings,logic⟩ := LanguageDef.ModuleSource.elaborateValue_ok total
-      exact ⟨path,args,name,value,input,rfl,applied,LanguageDef.ModuleSource.elaborateValue_arity total,sorted,bindings,logic⟩
+      obtain ⟨addressed,input,read,sorted,bindings,logic⟩ := LanguageDef.ModuleSource.elaborateValue_ok total
+      exact ⟨path,args,name,value,addressed,input,rfl,applied,LanguageDef.ModuleSource.elaborateValue_arity total,
+        read,sorted,bindings,logic⟩
 
 inductive Error where
   | source (failure : LanguageDef.ModuleSource.Error)

@@ -80,16 +80,35 @@ theorem mem_checkedTargets (presentations : List Pattern) (fuel : Nat) (accepts 
 abbrev fromPool (presentations : List Pattern) (fuel : Nat) (l : ReactionLabel) (s : Pattern) : List Pattern :=
   checkedTargets F presentations fuel l.toLabel.admits s
 
-variable (states : ∀ {x}, F.domain x = true → IsState x) (reference : reading.rules = .reference)
+/-- The enumerator uses literal inputs. Its witness can be used in the
+schematic semantics in either direction on admitted redexes. -/
+def Agrees : Prop :=
+  ∀ {s w t}, F.domain s = true →
+    (Fixed.StepValid RelationEnv.empty L s w t ↔ StepValid RelationEnv.empty L s w t)
 
-include states reference in
+theorem nu_agrees : Agrees Nu.profile := by
+  intro s w t h
+  obtain ⟨typed,obj⟩ := AmbientNuForms.typed_of_domain h
+  exact RigidArguments.witness_iff (sorts := ["Name"]) RelationEnv.empty
+    AmbientNuForms.profile (by decide) typed obj
+
+theorem comm_agrees : Agrees Communicating.profile := by
+  intro s w t h
+  obtain ⟨typed,obj⟩ := AmbientCommForms.typed_of_domain h
+  exact RigidArguments.witness_iff (sorts := ["Name"]) RelationEnv.empty
+    AmbientCommForms.profile (by decide) typed obj
+
+variable (states : ∀ {x}, F.domain x = true → IsState x) (reference : reading.rules = .reference)
+  (agreement : Agrees F)
+
+include states reference agreement in
 theorem sound {s t : Pattern} (good : F.domain s = true) {presentations fuel l}
     (found : t ∈ fromPool F presentations fuel l s) :
     F.domain t = true ∧ (referenceStructure RelationEnv.empty L reading).step s l.toLabel t := by
   obtain ⟨r,_,admitted,same,⟨w,u⟩,member,labelled,result,rfl⟩ := (mem_checkedTargets ..).mp found
   have valid : RuleValid RelationEnv.empty L reading.rules r w u := by
     rw [reference]
-    exact stepValid_of_mem_stepsAt RelationEnv.empty L member
+    exact (agreement admitted).mp (stepValid_of_mem_stepsAt RelationEnv.empty L member)
   have before : ObjectEquivalent RelationEnv.empty L reading s r :=
     .trans _ _ _ (F.canonical.equivalent good) (same ▸ .symm _ _ (F.canonical.equivalent admitted))
   exact ⟨F.canonical.admitted_canon result, states good,
@@ -98,7 +117,7 @@ theorem sound {s t : Pattern} (good : F.domain s = true) {presentations fuel l}
 
 variable (plain : Label) (plain_is : F.label plain = .any)
 
-include reference plain_is in
+include reference agreement plain_is in
 theorem eventually {s t : Pattern} (good : F.domain s = true) {l : ReactionLabel}
     (step : (referenceStructure RelationEnv.empty L reading).step s l.toLabel t) :
     ∃ leastBudget, ∀ k ≥ leastBudget, F.canon t ∈ fromPool F (pool k) k l s := by
@@ -111,7 +130,7 @@ theorem eventually {s t : Pattern} (good : F.domain s = true) {l : ReactionLabel
   have valid' : StepValid RelationEnv.empty L r w u := by simpa only [reference,RuleValid] using valid
   refine ⟨max (code r) w.depth,fun k hk => (mem_checkedTargets ..).mpr ?_⟩
   exact ⟨r,mem_pool ((le_max_left ..).trans hk),rg,(F.canonical.same good before).symm,
-    (w,u),mem_stepsAt_of_stepValid _ _ valid' ((le_max_right ..).trans hk),
+    (w,u),mem_stepsAt_of_stepValid _ _ ((agreement rg).mpr valid') ((le_max_right ..).trans hk),
     by simpa only [base_self] using accept,ug,F.canonical.same ug after⟩
 
 /-- Reaction count is the length of the word. Search budget independently
@@ -123,7 +142,7 @@ def runAt (k : Nat) : List ReactionLabel → Pattern → List Pattern
 private theorem run_canon {s : Pattern} (good : F.domain s = true) (k : Nat) (word : List ReactionLabel) :
     runAt F k word (F.canon s) = runAt F k word s := by cases word <;> simp [runAt,fromPool,checkedTargets,F.canonical.idempotent good]
 
-include states reference in
+include states reference agreement in
 theorem run_sound {s : Pattern} (good : F.domain s = true) {z : Pattern} (k : Nat) (word : List ReactionLabel)
     (found : z ∈ runAt F k word s) :
     ∃ t, Profile.Path (fun x (l : ReactionLabel) y =>
@@ -132,11 +151,11 @@ theorem run_sound {s : Pattern} (good : F.domain s = true) {z : Pattern} (k : Na
   | nil => exact ⟨s,.nil _,(List.mem_singleton.mp found).symm⟩
   | cons l rest ih =>
     obtain ⟨v,hit,remaining⟩ := List.mem_flatMap.mp (List.mem_eraseDups.mp found)
-    obtain ⟨vg,edge⟩ := sound F states reference good hit
+    obtain ⟨vg,edge⟩ := sound F states reference agreement good hit
     obtain ⟨t,path,eq⟩ := ih vg remaining
     exact ⟨t,.cons edge path,eq⟩
 
-include reference plain_is in
+include reference agreement plain_is in
 theorem run_eventually {s t : Pattern} (good : F.domain s = true) {word : List ReactionLabel}
     (path : Profile.Path (fun x (l : ReactionLabel) y =>
       (referenceStructure RelationEnv.empty L reading).step x l.toLabel y) word s t) :
@@ -150,7 +169,7 @@ theorem run_eventually {s t : Pattern} (good : F.domain s = true) {word : List R
       refine ⟨?_,?_,r,v,w,(plainPlacement _ _ _).mp before,rs,valid,vs,after,rfl⟩
       all_goals assumption
     have gu := F.keeps good step
-    obtain ⟨b₁,first⟩ := eventually F reference plain plain_is good
+    obtain ⟨b₁,first⟩ := eventually F reference agreement plain plain_is good
       (show (referenceStructure RelationEnv.empty L reading).step s l.toLabel u by
         exact ⟨by assumption,by assumption,r,v,w,before,rs,valid,vs,after,by assumption⟩)
     obtain ⟨b₂,rest⟩ := ih gu

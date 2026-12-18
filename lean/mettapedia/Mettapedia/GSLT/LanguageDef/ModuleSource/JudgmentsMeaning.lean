@@ -142,16 +142,31 @@ theorem Model.Path.ren {M : Model} {A B : TypeExpr} {v w : M.Val} (f : ℕ → �
   | refl v => exact .refl _
   | tail _ hs ih => exact .tail ih (M.holds_ren _ _ _ _ _ f hs)
 
-/-- **The meaning of a claim**: the model's equations or steps, or a path of its steps. -/
-def Model.claim (M : Model) : Claim → TypeExpr → TypeExpr → M.Val → M.Val → Prop
-  | .holds r => M.holds r
-  | .path => M.Path
+/-- **The meaning of a claim**. Structural apartness compares two values of
+one sort. It must survive every renaming of ambient variables, which may
+identify them. The `depth` variables introduced by this premise stay fixed.
+Two structurally distinct values may still be equated by the theory. -/
+def Model.claim (M : Model) (c : Claim) (A B : TypeExpr) (v w : M.Val)
+    (depth : ℕ := 0) : Prop :=
+  match c with
+  | .holds r => M.holds r A B v w
+  | .path => M.Path A B v w
+  | .apart => A = B ∧ ∀ f, M.ren (liftK depth f) v ≠ M.ren (liftK depth f) w
 
 theorem Model.claim_ren {M : Model} (c : Claim) {A B : TypeExpr} {v w : M.Val} (f : ℕ → ℕ)
-    (h : M.claim c A B v w) : M.claim c A B (M.ren f v) (M.ren f w) := by
+    {depth : ℕ} (h : M.claim c A B v w depth) :
+    M.claim c A B (M.ren (liftK depth f) v) (M.ren (liftK depth f) w) depth := by
   cases c with
-  | holds r => exact M.holds_ren r A B v w f h
-  | path => exact Model.Path.ren f h
+  | holds r => exact M.holds_ren r A B v w _ h
+  | path => exact Model.Path.ren _ h
+  | apart =>
+      refine ⟨h.1, fun g => ?_⟩
+      rw [← M.ren_comp, ← M.ren_comp, ← liftK_comp]
+      exact h.2 _
+
+theorem Model.apart_ne {M : Model} {A B : TypeExpr} {v w : M.Val} {depth : ℕ}
+    (h : M.claim .apart A B v w depth) : v ≠ w := by
+  simpa only [liftK_id, M.ren_id] using h.2 (fun i => i)
 
 variable (M : Model)
 
@@ -400,7 +415,7 @@ structure Instance (r : Inference) (j : Judgment M decls) where
   conditions : ∀ c ∈ conditionsList [] r.premises, ∃ v w,
     M.read c.input (names c.scope) assign c.left = some v ∧
     M.read c.output (names c.scope) assign c.right = some w ∧
-    M.claim c.claim c.input c.output v w
+    M.claim c.claim c.input c.output v w (names c.scope).length
 
 variable {M decls}
 
@@ -623,6 +638,14 @@ example : ¬ model.claim .path E E 2 0 := fun h => absurd (path_mono h).1 (by de
 /-- Negative: the equations relate `2` and `0`, but a path uses steps only. -/
 example : model.claim (.holds .equation) E E 2 0 ∧ ¬ model.claim .path E E 2 0 :=
   And.intro (show (2 : ℕ) % 2 = 0 % 2 from rfl) (fun h => absurd (path_mono h).1 (by decide))
+
+/-- The two numerals are distinct, even though parity equates them. -/
+example : model.claim .apart E E 2 0 ∧ model.claim (.holds .equation) E E 2 0 :=
+  ⟨⟨rfl, fun _ => (show (2 : ℕ) ≠ 0 by decide)⟩, rfl⟩
+
+example : ¬ model.claim .apart E E 2 2 := fun h => Model.apart_ne h rfl
+
+example : ¬ model.claim .apart E L 2 0 := fun h => (by decide : E ≠ L) h.1
 
 /-- Negative: between two sorts there is no path without a step. -/
 example : ¬ model.claim .path E L 0 0 := fun h => absurd ((path_mono h).2 rfl) (by decide)

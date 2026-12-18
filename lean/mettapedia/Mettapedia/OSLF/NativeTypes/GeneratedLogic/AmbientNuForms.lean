@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.OSLF.MeTTaIL.RigidSorts
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
 public import Mettapedia.Languages.ProcessCalculi.Ambient.ReadCanon
 public import Mettapedia.Languages.ProcessCalculi.Ambient.Pure
@@ -223,11 +224,22 @@ def presentations (state : Pattern) : List Pattern :=
 
 theorem profile : ReferenceProfile ambientNuCalc := profile_of_aligned (by decide)
 
-/-- The reference steps of `ambientNuCalc` are the steps of its specification. -/
-theorem step_iff_raw {source target : Pattern} :
-    (∃ witness, StepValid RelationEnv.empty ambientNuCalc source witness target) ↔ AmbNuRawStep source target :=
+private theorem rigidChannels : RigidArguments.supported ambientNuCalc ["Name"] := by decide
+
+private theorem fixed_iff_raw {source target : Pattern} :
+    Fixed.Step RelationEnv.empty ambientNuCalc source target ↔ AmbNuRawStep source target :=
   (contextualStep_iff_step RelationEnv.empty ambientNuCalc profile).symm.trans
     (Mettapedia.Languages.ProcessCalculi.Ambient.Full.step_iff_raw source target)
+
+theorem of_raw {source target : Pattern} (step : AmbNuRawStep source target) :
+    (∃ witness, StepValid RelationEnv.empty ambientNuCalc source witness target) :=
+  RigidArguments.includedStep profile rigidChannels (fixed_iff_raw.mpr step)
+
+/-- On object processes, the reference steps of `ambientNuCalc` are the steps of its specification. -/
+theorem step_iff_raw {source target : Pattern} (admitted : domain source = true) :
+    (∃ witness, StepValid RelationEnv.empty ambientNuCalc source witness target) ↔ AmbNuRawStep source target :=
+  (RigidArguments.step_iff RelationEnv.empty profile rigidChannels
+    (typed_of_domain admitted).1 (typed_of_domain admitted).2).symm.trans fixed_iff_raw
 
 /-- **A process and its canonical form have one list of presentations**: both are read off the root canonical block,
 which equivalent processes share. -/
@@ -248,9 +260,9 @@ theorem coherentPlain (fuel : ℕ) :
     fun {redex witness contractum} _ admitted valid => by
       obtain ⟨typed, object⟩ := typed_of_domain admitted
       have avoiding := coreExtension.avoids_of_typed typed
-      have raw := step_iff_raw.mp ⟨witness, valid⟩
+      have raw := (step_iff_raw admitted).mp ⟨witness, valid⟩
       obtain ⟨shown, shownIn, contractum', raw', equivalent⟩ := presented_pruned names_names raw (core_typed typed) object
-      obtain ⟨witness', valid'⟩ := step_iff_raw.mpr raw'
+      obtain ⟨witness', valid'⟩ := of_raw raw'
       obtain ⟨unpruned, unprunedIn, rfl⟩ := List.mem_map.mp shownIn
       obtain ⟨unprunedTyped, unprunedObject, unprunedEquivalent⟩ :=
         presentation_facts names_names (core_typed typed) object _ unpruned unprunedIn

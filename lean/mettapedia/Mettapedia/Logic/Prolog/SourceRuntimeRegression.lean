@@ -1821,6 +1821,32 @@ def assertedReferenceRoundTrip : SourceSignature.Goal :=
     (.conj (assertzGoal (compound "saved" [referenceVar]))
       (SourceSignature.call "saved" [otherReferenceVar]))
 
+/-- An exception can carry a clause reference past rollback. A later
+assertion of the same clause must allocate a different identity. -/
+def escapedReferenceAfterRollback : SourceSignature.Goal :=
+  .conj
+    (.catch
+      (.transaction
+        (.conj (assertzWithReferenceGoal (assertedP "a") referenceVar)
+          (.throw referenceVar)))
+      x .succeed)
+    (.conj (assertaWithReferenceGoal (assertedP "a") otherReferenceVar)
+      (.ifThenElse (.unify x otherReferenceVar) .fail .succeed))
+
+/-- The non-backtrackable store can retain an identity from an inner
+commit even when a later failure cancels the enclosing transaction. -/
+def escapedReferenceAfterOuterFailure : SourceSignature.Goal :=
+  .conj
+    (.disj
+      (.transaction
+        (.conj (.transaction
+          (.conj (assertaWithReferenceGoal (assertedP "a") referenceVar)
+            (SourceSignature.call "nb_setval" [atom "saved", referenceVar]))) .fail))
+      .succeed)
+    (.conj (SourceSignature.call "nb_getval" [atom "saved", x])
+      (.conj (assertzWithReferenceGoal (assertedP "a") otherReferenceVar)
+        (.ifThenElse (.unify x otherReferenceVar) .fail .succeed)))
+
 /-- The second argument is output-only.  A bound value is rejected by the
 shared engine before the session can advance the persistent database. -/
 def preboundAssertReferenceRejectedBeforeInsert : Bool :=
@@ -2587,6 +2613,8 @@ def runQueryErrorWithServices? (services : RuntimeControl.Services Sigma)
 #guard runCount [] assertaReferenceIsBound == some (1, 0, 0)
 #guard runCount [] assertedReferencesAreDistinct == some (1, 0, 0)
 #guard runCount [] assertedReferenceRoundTrip == some (1, 0, 0)
+#guard (runCount [] escapedReferenceAfterRollback).map Prod.fst == some 1
+#guard (runCount [] escapedReferenceAfterOuterFailure).map Prod.fst == some 1
 #guard preboundAssertReferenceRejectedBeforeInsert
 #guard runAtoms [] retractFactsInOrder == some (["a", "b"], 0, 0)
 #guard runAtoms [] retractCutPrunesLater == some (["a"], 0, 0)

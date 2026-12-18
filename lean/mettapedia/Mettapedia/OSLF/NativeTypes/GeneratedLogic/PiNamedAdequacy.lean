@@ -213,7 +213,7 @@ theorem result_reads {avoid : Finset Name} {names : List Name} (nodup : names.No
 
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (decompose decompose_sound restricts_typed body_perm_equivalent
   bag_typed decompose_canonical restricts_canonical body_canonical)
-open Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms (step_iff_raw)
+open Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms (of_raw)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartners (isState_of_process)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (hasCanonicalBinderMetadataList_iff)
 open Mettapedia.OSLF.MeTTaIL.GeneralPremise (instantiateBVarAt_canonical)
@@ -412,7 +412,7 @@ theorem named_reduces {source reduct : Process} (step : Nonempty (source ⇝ red
           .apply "PiOut" [channel', datum] :: rest) (tail := none) 0 (by simp) 0 (by simp) channel' binder body datum
           rfl rfl)
     have targetIn := process_of_raw blockIn raw
-    obtain ⟨witness, valid⟩ := step_iff_raw.mpr raw
+    obtain ⟨witness, valid⟩ := of_raw raw
     have bodyScoped := scoped_lambda (scoped_binary firstReadable.inScope).2
     have bodyAvoided := avoided_lambda (avoided_binary firstReadable.avoided).2
     have datumScoped := (scoped_binary secondReadable.inScope).2
@@ -530,7 +530,7 @@ theorem named_reduces {source reduct : Process} (step : Nonempty (source ⇝ red
         simpa using PiRawStep.comm (elements := input :: output :: server :: rest) (tail := none) 0 (by simp) 0
           (by simp) channel' binder body datum rfl rfl)
     have targetIn := process_of_raw unfoldedIn raw
-    obtain ⟨witness, valid⟩ := step_iff_raw.mpr raw
+    obtain ⟨witness, valid⟩ := of_raw raw
     have bodyScoped := scoped_lambda (scoped_binary inputScoped).2
     have bodyAvoided := avoided_lambda (avoided_binary inputAvoided).2
     have datumScoped := (scoped_binary secondReadable.inScope).2

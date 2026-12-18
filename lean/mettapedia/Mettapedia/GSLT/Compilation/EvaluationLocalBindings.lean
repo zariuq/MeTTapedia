@@ -130,6 +130,7 @@ theorem all_read {α β : Type} (f : α → Option β) (xs : List α) :
 /-- At each input position both stages read their own rule. An accepted
 module has the checked row at that same position in its final program. -/
 theorem public_table {src : Module} {l : LanguageDef} (stage : withEntry [] src CheckedViews.rows = .ok l)
+    (resolved : ContextualApplications.language l = .ok l)
     (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
     ((ModuleProgram.read [] src).toOption.map (fun entry => (entry.language,entry.signatures))) =
       (l.rewrites.mapM (readRule? l)).map (fun rs => ({l with «rewrites» := rs},[])) := by
@@ -137,13 +138,14 @@ theorem public_table {src : Module} {l : LanguageDef} (stage : withEntry [] src 
     unfold CheckedViews.views
     rw [←ModuleProgram.read_total [] src]
     cases ModuleProgram.read [] src <;> rfl
-  rw [views,CheckedViews.stages,stage]
+  rw [views,CheckedViews.stages,stage,Except.toOption,Option.bind_some,CheckedViews.ordinary resolved]
   exact table_exact l empty quiet
 
 theorem public_admits {src : Module} {l : LanguageDef} (stage : withEntry [] src CheckedViews.rows = .ok l)
+    (resolved : ContextualApplications.language l = .ok l)
     (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
     (ModuleProgram.read [] src).toOption.isSome ↔ ∀ r ∈ l.rewrites, (readRule? l r).isSome := by
-  have agree := congrArg Option.isSome (public_table stage empty quiet)
+  have agree := congrArg Option.isSome (public_table stage resolved empty quiet)
   simp only [Option.isSome_map] at agree
   exact agree ▸ all_read ..
 

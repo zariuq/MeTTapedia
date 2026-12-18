@@ -7,6 +7,10 @@ does not certify completeness of a packed parse forest.
 -/
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
+import Mettapedia.GSLT.LanguageDef.ModuleSource.ParametricDecode
+import Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentCommands
+import Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentsDecode
+import Mettapedia.GSLT.Compilation.Correctness.ModuleGrammarSource
 import Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../../../lean/mettapedia/artifacts/upstream-authoring-20261008/UnivAlg.module"
@@ -43,12 +47,51 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../module/controls/QuotedVariables.module"
 #module_file "../module/controls/DelimitedLabels.module"
 #module_file "../module/controls/ScopedPremises.module"
+#module_file "IdentifierSpellings.module"
 #module_file "../module/KernelPrim.module"
 #module_file "../module/LeanModuleScope.module"
 #module_file "../module/LeanModulePhase.module"
 #module_file "../module/LeanImportPath.module"
+
+open Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments
+#judgment_module_file "../examples/BinderNotation.module"
+#judgment_module_file "BinderExpansion.module"
+
+-- Distinct files go through independent syntax expansions and retain
+-- every binder name, occurrence argument, premise and conclusion.
+theorem binder_notation_expansion : BinderNotation.judgments = BinderExpansion.judgments := by
+  decide +kernel
+
+#guard Mettapedia.GSLT.Compilation.Correctness.ModuleGrammar.Notation.source ==
+  include_str "../module/module_v1.cf"
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
+
+namespace JudgmentScope
+open Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments.Decode.Controls
+open Mettapedia.OSLF.MeTTaIL.CoreReduction (Applications)
+
+-- A fresh variable shadows an outer body name in both parts of the premise.
+def fact : Atom := judgment "lookup" [applyFormal "x" [var "a"], var "A"]
+def body : Atom := listOf [nodeOf "JPCall" [judgment "eq" [applyFormal "x" [var "a"], var "a", var "A"]]]
+def short : Atom := nodeOf "JPFreshWith" [ident "fresh",ident "x",base "Expr",ident "with",fact,body]
+def long : Atom := nodeOf "JPFresh" [ident "fresh",ident "x",base "Expr",
+    listOf [nodeOf "JPWith" [ident "with", fact,body]]]
+def outer : Applications := {bodies := ["x"]}
+def read (t : Atom) := ParametricDecode.hypothesis [] outer t
+#guard (ParametricDecode.callAt outer fact).toOption.isNone
+#guard (read long).toOption.isSome
+#guard (Judgments.Notation.lower [] short >>= read).toOption.isSome
+
+def binder (kw use : String) : Atom :=
+  nodeOf "JPFreshWith" [ident kw, ident "x", base "Expr", ident use,
+    judgment "lookup" [var "x", var "A"],
+    listOf [nodeOf "JPCall" [judgment "eq" [var "x", var "x", var "A"]]]]
+def decode (kw use : String) := Judgments.Notation.lower [] (binder kw use) >>= Judgments.Decode.premise
+#guard decodes (decode "fresh" "with") Judgments.Controls.binderPremise
+#guard refuses (decode "frsh" "with") "a binder premise begins with fresh, found frsh"
+#guard refuses (decode "fresh" "wth") "an assumption premise begins with with, found wth"
+end JudgmentScope
 
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.Engine in
 #guard (DelimitedLabels.language.toOption.map fun language =>
@@ -59,6 +102,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.Engine in
 #guard stripBlockComments "left{- outer {- inner -} -}right" == "left right"
 #guard stripBlockComments "«a{-b»" == "«a{-b»"
 #guard stripBlockComments "--{-line\nnext" == "--{-line\nnext"
+#guard stripBlockComments "x′ ? {- y′ -} \"y′\" «z′» '′'" == "«x′» ?   \"y′\" «z′» '′'"
+#guard stripBlockComments "a?[B]\nTerm![bare]" == "a ?[B]\nTerm ![bare]"
 
 open Mettapedia.OSLF.MeTTaIL.Syntax in
 #guard (ScopedPremiseReader.language.toOption.bind fun language =>
@@ -96,10 +141,21 @@ def readings : List (String × ModuleData) := [("UnivAlg", UnivAlg.module), ("Rh
     ("QuotedVariables", QuotedVariables.module),
     ("DelimitedLabels", DelimitedLabels.module),
     ("ScopedPremises", ScopedPremiseReader.module),
+    ("IdentifierSpellings", IdentifierSpellings.module),
     ("KernelPrim", KernelPrim.module),
     ("LeanModuleScope", LeanModuleScope.module),
     ("LeanModulePhase", LeanModulePhase.module),
-    ("LeanImportPath", LeanImportPath.module)]
+    ("LeanImportPath", LeanImportPath.module),
+    ("BinderNotation", BinderNotation.module),
+    ("BinderExpansion", BinderExpansion.module)]
+
+def decodeReading (label : String) (tree : Atom) : Except String ModuleData := do
+  if label == "BinderNotation" || label == "BinderExpansion" then
+    let (data, blocks) ← Judgments.Decode.document tree
+    unless blocks = BinderExpansion.judgments do
+      throw "judgment notation changed the decoded declarations or rules"
+    return data
+  LbnfDecode.decode tree
 
 def check (input : System.FilePath) : IO Unit := do
   let source ← IO.FS.readFile input
@@ -111,7 +167,7 @@ def check (input : System.FilePath) : IO Unit := do
         throw (IO.userError s!"expected {readings.length} parses, got {parses.length}")
       for ((label, lean), parsed) in readings.zip parses do
         match LbnfDecode.acceptedTrees parsed >>= fun trees => match trees with
-            | [tree] => LbnfDecode.decode tree
+            | [tree] => decodeReading label tree
             | _ => .error "expected one tree" with
         | .error e => throw (IO.userError s!"(ModuleReaderControl {label} false) decode error {e}")
         | .ok decoded =>

@@ -1,15 +1,18 @@
 import Mettapedia.GSLT.Compilation.Correctness.ScopedReplyMatching
+import Mettapedia.GSLT.Compilation.Correctness.TypedOccurrenceReader
 import Mettapedia.GSLT.Compilation.ModuleAdmission
 import Mettapedia.GSLT.Compilation.ComposedTranslationReplay
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+import Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentCommands
 import Lean
 
 /-!
 Run from the Lean package root. The optional BINDER_ONLY substring selects
 files by relative name. Each selected file is read by the module elaborator.
 The nominal reading is preserved. Indexed admission, static or positive
-interface checks and an origin-qualified application of ComposeOver have
-their own entries. A language with no rewrites is reported separately.
+interface checks and an application of ComposeOver have their own entries.
+Judgment declarations are read alongside the syntax. This inventory inspects
+the language projection, while CheckModuleSources compares both components. A language with no rewrites is reported separately.
 A loader diagnostic cannot mask a failed proof replay.
 -/
 
@@ -39,7 +42,7 @@ unsafe def load (roots : List System.FilePath) (cache : IO.Ref Library)
   let key := path.toString
   if let some previous := (← cache.get).lookup key then return previous
   if active.contains key then throwError "cyclic module import"
-  let src ← Commands.readModuleText (← IO.FS.readFile path) key
+  let (src,_) ← Judgments.Commands.readJudgmentText (← IO.FS.readFile path)
   let mut edges := #[]
   for edge in src.imports do
     let child ← Loader.Resolution.importPath (path.parent.getD ".") edge.file roots
@@ -127,11 +130,12 @@ def inspectCalls (file entry : String) (l : LanguageDef) : IO Unit := do
     n := n + 1
     for p in ps do
       let kind := match p with
-        | .step none .. => "ordinary"
-        | .step (some _) .. => "scoped"
+        | .step _ none .. => "ordinary"
+        | .step _ (some _) .. => "scoped"
         | .fresh .. => "freshness"
         | .relation .. => "relation"
         | .each .. => "forall"
+        | .solve .. => "implicit"
       forms := forms.insert kind (forms.getD kind 0 + 1)
     if probe.isNone && ps.isEmpty && (restNames r.left).isEmpty &&
         !(Mettapedia.GSLT.Compilation.Correctness.ScopedPatterns.run code.left r.left).isEmpty then
@@ -172,7 +176,7 @@ def inspectApplication (file : String) (library : Library)
     | .ok (.indexed selection) =>
       IO.println s!"indexed\t{file}\t{reprStr selection.origin}\toperations\t{selection.operations.length}\t{reprStr selection.backend}"
     | .ok (.indexedData program) =>
-      IO.println s!"indexed\t{file}\tdeclared\tformation\t{program.schemas.length}\t"
+      IO.println s!"indexed\t{file}\tdeclared\tformation\t{program.entry.registration.profiles.length}\t"
     | _ => IO.println s!"indexed\t{file}\t\trefused\t0\t"
   | .error (.notInstance ..) =>
     let checked := elaborate library src .staticInclusion
@@ -181,49 +185,35 @@ def inspectApplication (file : String) (library : Library)
       inspectEntry file "positive" (elaborate library src .positiveInclusion)
   | _ => pure ()
 
-namespace Qualified
-
-open Mettapedia.GSLT.LanguageDef.ModuleSource
-
-/-- Distinguish imported rule labels without touching constructors,
-binding occurrences or any part of the proof obligations. This separate
-reading is tried only after the literal join has reported a collision. -/
-def mapBlock (label : String → String) : Block → Block
-  | .rewrites rs => .rewrites (rs.map fun r => {r with name := label r.name})
-  | block => block
-
-partial def mapExpr (label : String → String) :
-    Mettapedia.GSLT.LanguageDef.ModuleSource.Expr → Mettapedia.GSLT.LanguageDef.ModuleSource.Expr
-  | .ref x => .ref x
-  | .apply f args => .apply f (args.map (mapExpr label))
-  | .join p q => .join (mapExpr label p) (mapExpr label q)
-  | .extend base blocks => .extend (base.map (mapExpr label)) (blocks.map (mapBlock label))
-  | .letIn x v body => .letIn x (mapExpr label v) (mapExpr label body)
-
-partial def rules : Mettapedia.GSLT.LanguageDef.ModuleSource.Expr → List RewriteRule
-  | .ref _ => []
-  | .apply _ args => args.flatMap rules
-  | .join p q => rules p ++ rules q
-  | .extend base blocks => base.toList.flatMap rules ++ blocks.flatMap fun
-    | .rewrites rs => rs
-    | _ => []
-  | .letIn _ value body => rules value ++ rules body
-
-def qualify (lib : Library) : Library := Id.run do
-  let mut first : Std.HashMap String RewriteRule := {}
-  let mut shared : Std.HashSet String := {}
-  for (_,m) in lib do
-    for r in m.theories.flatMap (fun t => rules t.body) do
-      -- Literal copies of an interface declaration must keep their name.
-      if let some earlier := first[r.name]? then
-        if earlier != r then shared := shared.insert r.name
-      first := first.insert r.name r
-  let names := shared
-  return lib.map fun (file,m) =>
-    let qualify := fun name => if names.contains name then s!"{m.name}:{name}" else name
-    (file,{m with theories := m.theories.map fun t => {t with body := mapExpr qualify t.body}})
-
-end Qualified
+/-- Reconstruct every occurrence using intrinsic binding terms. The older
+classification describes the source shapes even when no longer needed
+for admission. -/
+def inspectTypedOccurrences (l : LanguageDef) : IO Unit := do
+  let .ok external := Mettapedia.GSLT.LanguageDef.LanguageSortInference.inferLanguageSignatures l []
+    | throw (IO.userError "the language has an unresolved relation signature")
+  let reading ← IO.ofExcept (Mettapedia.GSLT.Compilation.Correctness.TypedOccurrenceReader.read l external)
+  let withScopes := withBindings l
+  let mut classes : Std.HashMap String Nat := {}
+  let mut count := 0
+  let mut ports := 0
+  let mut failed := 0
+  for i in List.finRange l.rewrites.length do
+    let r := l.rewrites.get i
+    match reading.atRule i with
+    | .error msg =>
+      if failed < 8 then IO.println s!"typed-site-refused\t{r.name}\t{msg}"
+      failed := failed+1
+    | .ok code =>
+      unless r.name == code.schema.label && r.premises.length == code.formation.premises.length &&
+          code.intrinsic.1.length == r.premises.length do
+        throw (IO.userError s!"the premise list changed at {r.name}")
+      let cls := reason withScopes (inferBinding l r)
+      classes := classes.insert cls (classes.getD cls 0 + 1)
+      count := count + 1
+      ports := ports + code.intrinsic.1.length
+  let counts := String.intercalate "," (classes.toList.map fun (k,n) => s!"{k}={n}").mergeSort
+  IO.println s!"typed-sites\t{count}\t{ports}\t{counts}"
+  unless failed == 0 do throw (IO.userError s!"{failed} typed occurrences were refused")
 
 /-- Use the same input and constants as the earlier composition example,
 and execute the scoped instruction vector directly. -/
@@ -277,13 +267,12 @@ unsafe def check : CommandElabM Unit := do
         let dependencies ← IO.mkRef ([] : Library)
         let application ← load roots dependencies (root / "../examples/MeTTaMegalodonComposition.module")
         let linked ← dependencies.get
-        let composed := elaborate linked application .positiveInclusion
+        let composed := elaborateAuthored linked application .positiveInclusion
         inspectEntry file "ComposeOver@Translation" composed
-        if let .error (.collision _) := composed then
-          let withLabels := elaborate (Qualified.qualify linked) application .positiveInclusion
-          inspectEntry file "ComposeOver@qualified" withLabels
-          if let .ok l := withLabels then inspectComposition l
-        if let .ok l := composed then inspectComposition l
+        if let .ok l := composed then
+          unless (l.rewrites.map (·.name)).Nodup do throwError "ambiguous rewrite labels"
+          inspectTypedOccurrences l
+          inspectComposition l
 
 #eval check
 

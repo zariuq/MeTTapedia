@@ -1,0 +1,4965 @@
+diff --git a/OAI/Analysis/AffineBernstein/SphereIsometry.lean b/OAI/Analysis/AffineBernstein/SphereIsometry.lean
+index 98c05594d44f59be5188fbccc6c514c78e4a0035..451d977e1ad3d86d1f688e095c21a926d9753b1f 100644
+--- a/OAI/Analysis/AffineBernstein/SphereIsometry.lean
++++ b/OAI/Analysis/AffineBernstein/SphereIsometry.lean
+@@ -1,3 +1,8 @@
+-import Mathlib
++module
++
++public import Mathlib
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Geometry/HyperbolicGroups/Basic.lean b/OAI/Geometry/HyperbolicGroups/Basic.lean
+index 1b924cd1d595f168053751f0fc765257cb67827c..e6f3533b27e41db4d9c71516c5b5f6ef8f7c287b 100644
+--- a/OAI/Geometry/HyperbolicGroups/Basic.lean
++++ b/OAI/Geometry/HyperbolicGroups/Basic.lean
+@@ -1,3 +1,8 @@
+-import Mathlib
++module
++
++public import Mathlib
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Geometry/HyperbolicGroups/CATZero.lean b/OAI/Geometry/HyperbolicGroups/CATZero.lean
+index f295b9b5ae6f6b3e71d0fe4b7a9af4d2be878f39..905b56511976c0e19fb3b15c0b47718441aec235 100644
+--- a/OAI/Geometry/HyperbolicGroups/CATZero.lean
++++ b/OAI/Geometry/HyperbolicGroups/CATZero.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Geometry.HyperbolicGroups.Basic
++module
++
++public import Mathlib
++public import OAI.Geometry.HyperbolicGroups.Basic
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/Complexity.lean b/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/Complexity.lean
+index 3c615a48bd5b7848564db0c5934f9e598998f310..c27483094d54bef0da5a463d7feba9da488fbe01 100644
+--- a/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/Complexity.lean
++++ b/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/Complexity.lean
+@@ -1,5 +1,10 @@
+-import OAI.LinearAlgebra.MatrixMultiplication.Model
+-import OAI.LinearAlgebra.MatrixMultiplication.ComplexArithmetic.Complexity
+-import Mathlib.Algebra.Order.Floor.Semiring
++module
++
++public import OAI.LinearAlgebra.MatrixMultiplication.Model
++public import OAI.LinearAlgebra.MatrixMultiplication.ComplexArithmetic.Complexity
++public import Mathlib.Algebra.Order.Floor.Semiring
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/NaiveAlgorithm.lean b/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/NaiveAlgorithm.lean
+index 56165bb6931fe60b200778d7fafea7dfe9e28336..fb62b1d8e11c41f11528daadac08c4c4de0db90d 100644
+--- a/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/NaiveAlgorithm.lean
++++ b/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/NaiveAlgorithm.lean
+@@ -1,4 +1,9 @@
+-import OAI.LinearAlgebra.MatrixMultiplication.Polynomial.ExpressionFamily
+-import Mathlib.Tactic.NormNum
++module
++
++public import OAI.LinearAlgebra.MatrixMultiplication.Polynomial.ExpressionFamily
++public import Mathlib.Tactic.NormNum
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/Programs.lean b/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/Programs.lean
+index 6dc4389207479215e5a4ef5ad113eba2612104c0..2bd3e1568717337a0502f8470c778b9c97afbfee 100644
+--- a/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/Programs.lean
++++ b/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/Programs.lean
+@@ -1,4 +1,9 @@
+-import OAI.LinearAlgebra.MatrixMultiplication.Arithmetic.Complexity
+-import Lean.Elab.Tactic.Omega
++module
++
++public import OAI.LinearAlgebra.MatrixMultiplication.Arithmetic.Complexity
++public import Lean.Elab.Tactic.Omega
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/LinearAlgebra/MatrixMultiplication/ComplexArithmetic/Complexity.lean b/OAI/LinearAlgebra/MatrixMultiplication/ComplexArithmetic/Complexity.lean
+index 37c2e0a2c9d693bc8c2e65770db871b352b66a54..005097e7045406568c9183929d105e3f09dcc710 100644
+--- a/OAI/LinearAlgebra/MatrixMultiplication/ComplexArithmetic/Complexity.lean
++++ b/OAI/LinearAlgebra/MatrixMultiplication/ComplexArithmetic/Complexity.lean
+@@ -1,5 +1,10 @@
+-import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensor
+-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+-import Mathlib.Data.Matrix.Mul
++module
++
++public import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensor
++public import Mathlib.Analysis.SpecialFunctions.Pow.Real
++public import Mathlib.Data.Matrix.Mul
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/LinearAlgebra/MatrixMultiplication/Model.lean b/OAI/LinearAlgebra/MatrixMultiplication/Model.lean
+index 83cfee2a25dbc9bbe931239e964be997c9aae0ee..bc4925035c56254c5b8fc507342f0b20e81a9b7e 100644
+--- a/OAI/LinearAlgebra/MatrixMultiplication/Model.lean
++++ b/OAI/LinearAlgebra/MatrixMultiplication/Model.lean
+@@ -1,3 +1,8 @@
+-import Mathlib
++module
++
++public import Mathlib
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/LinearAlgebra/MatrixMultiplication/Polynomial/ExpressionFamily.lean b/OAI/LinearAlgebra/MatrixMultiplication/Polynomial/ExpressionFamily.lean
+index 9544ddd9a5e51c81ee9c9864fbc1e6b55137541d..7df91e05b5209ec18a61a7c09b836e5f7bd1ffef 100644
+--- a/OAI/LinearAlgebra/MatrixMultiplication/Polynomial/ExpressionFamily.lean
++++ b/OAI/LinearAlgebra/MatrixMultiplication/Polynomial/ExpressionFamily.lean
+@@ -1,5 +1,10 @@
+-import OAI.LinearAlgebra.MatrixMultiplication.Arithmetic.Programs
+-import Mathlib.Algebra.BigOperators.Fin
+-import Mathlib.Data.Fintype.EquivFin
++module
++
++public import OAI.LinearAlgebra.MatrixMultiplication.Arithmetic.Programs
++public import Mathlib.Algebra.BigOperators.Fin
++public import Mathlib.Data.Fintype.EquivFin
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexMatrixTensor.lean b/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexMatrixTensor.lean
+index bcf7172031f8568bfb3990ce1ff368ca0d135565..16f4b626c6b0c2b50ad337b9073fc24c7b6effcb 100644
+--- a/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexMatrixTensor.lean
++++ b/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexMatrixTensor.lean
+@@ -1,6 +1,11 @@
+-import OAI.LinearAlgebra.MatrixMultiplication.ComplexArithmetic.Complexity
+-import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensorBatching
+-import Mathlib.Tactic.SplitIfs
+-import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
++module
++
++public import OAI.LinearAlgebra.MatrixMultiplication.ComplexArithmetic.Complexity
++public import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensorBatching
++public import Mathlib.Tactic.SplitIfs
++public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexTensor.lean b/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexTensor.lean
+index b9b034b62da1db6beacf7eeeaa9aa0d86d09fded..d8f0cf1308423025791d19b58147e1aeebb13617 100644
+--- a/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexTensor.lean
++++ b/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexTensor.lean
+@@ -1,8 +1,13 @@
+-import Mathlib.Algebra.BigOperators.Fin
+-import Mathlib.Data.Fintype.EquivFin
+-import Mathlib.Analysis.Complex.Basic
+-import Mathlib.Topology.Basic
+-import Mathlib.Tactic.Ring
+-import Mathlib.Tactic.FunProp
++module
++
++public import Mathlib.Algebra.BigOperators.Fin
++public import Mathlib.Data.Fintype.EquivFin
++public import Mathlib.Analysis.Complex.Basic
++public import Mathlib.Topology.Basic
++public import Mathlib.Tactic.Ring
++public import Mathlib.Tactic.FunProp
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexTensorBatching.lean b/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexTensorBatching.lean
+index e0f627537abb6b88cb4f09c1b45d045a80fb257a..ac855678c5ee3740b7a82de9bed884578c631c8a 100644
+--- a/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexTensorBatching.lean
++++ b/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexTensorBatching.lean
+@@ -1,3 +1,8 @@
+-import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensor
++module
++
++public import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensor
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexTensorFlattening.lean b/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexTensorFlattening.lean
+index 5d464a947a2d03ebc77f825493cc5e9f3d75ca86..6fac72b5021554f1727df844b6cb56e46d3c5c95 100644
+--- a/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexTensorFlattening.lean
++++ b/OAI/LinearAlgebra/MatrixMultiplication/Tensor/ComplexTensorFlattening.lean
+@@ -1,4 +1,9 @@
+-import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexMatrixTensor
+-import Mathlib.LinearAlgebra.Matrix.Rank
++module
++
++public import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexMatrixTensor
++public import Mathlib.LinearAlgebra.Matrix.Rank
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/LinearAlgebra/SpectralBooks/AffinePatch.lean b/OAI/LinearAlgebra/SpectralBooks/AffinePatch.lean
+index 94ac1c6633391b5f19d12f577218c9958fd58dc8..296b07407096e56cb59e3450c388b02c28e004da 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/AffinePatch.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/AffinePatch.lean
+@@ -1,6 +1,11 @@
+-import Mathlib.Analysis.Convex.Intrinsic
++module
++
++public import Mathlib.Analysis.Convex.Intrinsic
+
+ /-! # Centering a Euclidean patch in its affine span -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/AngularWidth.lean b/OAI/LinearAlgebra/SpectralBooks/AngularWidth.lean
+index bb03f5ec88311e37b73874f06c88e2d1f2787f4d..ec53cd5d2b82ed4da357843c1c352fdc3c0f070b 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/AngularWidth.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/AngularWidth.lean
+@@ -1,8 +1,13 @@
+-import OAI.LinearAlgebra.SpectralBooks.TriangleWidth
+-import OAI.LinearAlgebra.SpectralBooks.WidthSphere
+-import OAI.Probability.Perceptron.Sphere.GaussianPolar
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TriangleWidth
++public import OAI.LinearAlgebra.SpectralBooks.WidthSphere
++public import OAI.Probability.Perceptron.Sphere.GaussianPolar
+
+ /-! # Gaussian and spherical forms of mean width -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/ArithmeticExponent.lean b/OAI/LinearAlgebra/SpectralBooks/ArithmeticExponent.lean
+index 26654b95dd543d632bb0e4eb0f912ee5c0d588a9..ea8faf6dba7c9735400b21b396990d7c988518cd 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/ArithmeticExponent.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/ArithmeticExponent.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.Asymptotic
+-import OAI.LinearAlgebra.SpectralBooks.Circuit
+-import OAI.LinearAlgebra.SpectralBooks.Flattening
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Asymptotic
++public import OAI.LinearAlgebra.SpectralBooks.Circuit
++public import OAI.LinearAlgebra.SpectralBooks.Flattening
+
+ /-! # Rectangular arithmetic exponents over a field
+@@ -10,4 +12,7 @@ the ground field, including when that field is finite.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Asymptotic.lean b/OAI/LinearAlgebra/SpectralBooks/Asymptotic.lean
+index 8076c0f5706ef32b4063fd8ad462988bdcc01371..74e8895caf654f9e2ce33183f5c703179a32034e 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Asymptotic.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Asymptotic.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.Rank
+-import OAI.LinearAlgebra.SpectralBooks.Scaling
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Rank
++public import OAI.LinearAlgebra.SpectralBooks.Scaling
+
+ /-! # From finite height bounds to arithmetic exponents
+@@ -10,4 +12,7 @@ when the inequality holds at every dyadic scale.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/BinaryJointConvexity.lean b/OAI/LinearAlgebra/SpectralBooks/BinaryJointConvexity.lean
+index 67ac6a420c7a12978fc5c7c8cb8257e0d64e3341..aca237057a81ca1fa077269f074475701f7622bc 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/BinaryJointConvexity.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/BinaryJointConvexity.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Joint
+-import OAI.LinearAlgebra.SpectralBooks.PlacedDiagonal
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Joint
++public import OAI.LinearAlgebra.SpectralBooks.PlacedDiagonal
+
+ /-! # Joint convexity of placed binary diagonals
+@@ -8,4 +10,7 @@ binary label. Its synchronized coupling gives the geodesic price inequality.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/BinaryWirePlacement.lean b/OAI/LinearAlgebra/SpectralBooks/BinaryWirePlacement.lean
+index b74ceeaf36c8a64b140f284cf2f4d0791063edd6..2101e00b0242c682e5e4b10b79ae5b493b0cb7b0 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/BinaryWirePlacement.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/BinaryWirePlacement.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.BookRank
+-import OAI.LinearAlgebra.SpectralBooks.WireEvaluation
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.BookRank
++public import OAI.LinearAlgebra.SpectralBooks.WireEvaluation
+
+ /-! # Recovering placed wires from binary distances
+@@ -8,4 +10,7 @@ extends each of these identities to all positive wire dimensions.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Book.lean b/OAI/LinearAlgebra/SpectralBooks/Book.lean
+index aa0f3886182ade0e72bc36d76f762c60bb9211e6..3771df9714bdebe3a375c6fa3081e140d4a0d0eb 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Book.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Book.lean
+@@ -1,7 +1,9 @@
+-import Mathlib.Analysis.Normed.Lp.PiLp
+-import Mathlib.Analysis.Convex.Segment
+-import Mathlib.Analysis.Normed.Affine.AddTorsor
+-import Mathlib.Tactic
+-import OAI.LinearAlgebra.SpectralBooks.SpineConditioning
++module
++
++public import Mathlib.Analysis.Normed.Lp.PiLp
++public import Mathlib.Analysis.Convex.Segment
++public import Mathlib.Analysis.Normed.Affine.AddTorsor
++public import Mathlib.Tactic
++public import OAI.LinearAlgebra.SpectralBooks.SpineConditioning
+
+ /-!
+@@ -14,4 +16,7 @@ and the two base points in the finite-rank argument.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/BookDiagonalRaw.lean b/OAI/LinearAlgebra/SpectralBooks/BookDiagonalRaw.lean
+index df192a1fbf09c71bd8145bbf028a08978daf9b0e..1738e67579f5c2d4b21297b292875217485fad5d 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/BookDiagonalRaw.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/BookDiagonalRaw.lean
+@@ -1,9 +1,14 @@
+-import OAI.LinearAlgebra.SpectralBooks.BookRaw
+-import OAI.LinearAlgebra.SpectralBooks.StretchProducts
+-import OAI.LinearAlgebra.SpectralBooks.DiagonalProduct
+-import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.BookRaw
++public import OAI.LinearAlgebra.SpectralBooks.StretchProducts
++public import OAI.LinearAlgebra.SpectralBooks.DiagonalProduct
++public import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
+
+ /-! # Identifying the common book diagonal with the full diagonal on its sites -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/BookRank.lean b/OAI/LinearAlgebra/SpectralBooks/BookRank.lean
+index 315e75ac0d8ea516d457bd7dfb72425913dabcb1..a1fe826840c17154fe082548da6e9316568785ae 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/BookRank.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/BookRank.lean
+@@ -1,7 +1,9 @@
+-import OAI.LinearAlgebra.SpectralBooks.ArithmeticExponent
+-import OAI.LinearAlgebra.SpectralBooks.Book
+-import OAI.LinearAlgebra.SpectralBooks.BorderComparison
+-import OAI.LinearAlgebra.SpectralBooks.SpectralPoint
+-import OAI.LinearAlgebra.SpectralBooks.WireProduct
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.ArithmeticExponent
++public import OAI.LinearAlgebra.SpectralBooks.Book
++public import OAI.LinearAlgebra.SpectralBooks.BorderComparison
++public import OAI.LinearAlgebra.SpectralBooks.SpectralPoint
++public import OAI.LinearAlgebra.SpectralBooks.WireProduct
+
+ /-! # The finite rank theorem from a spectral book
+@@ -13,4 +15,7 @@ data over a field is the geometric part of the manuscript.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/BookRaw.lean b/OAI/LinearAlgebra/SpectralBooks/BookRaw.lean
+index d03f98632218d8f3994db8926e5e6a2f3a6bc64b..3243c8d1b81729385416d58c3822d215292510f0 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/BookRaw.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/BookRaw.lean
+@@ -1,7 +1,12 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteRestrictionBridge
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteRestrictionBridge
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
+
+ /-! # Book-site coordinates as a finite tensor format -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/BorderComparison.lean b/OAI/LinearAlgebra/SpectralBooks/BorderComparison.lean
+index 0649975a83469a11d35dac2afeff0e07fdea0087..a59996b53fe704d42deb54c7c393e5998ae75c56 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/BorderComparison.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/BorderComparison.lean
+@@ -1,7 +1,9 @@
+-import OAI.LinearAlgebra.SpectralBooks.PowerClosure
+-import OAI.LinearAlgebra.SpectralBooks.RankGrowth
+-import OAI.LinearAlgebra.SpectralBooks.RankProfiles
+-import OAI.LinearAlgebra.SpectralBooks.RankSpan
+-import OAI.LinearAlgebra.SpectralBooks.SpanDescent
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PowerClosure
++public import OAI.LinearAlgebra.SpectralBooks.RankGrowth
++public import OAI.LinearAlgebra.SpectralBooks.RankProfiles
++public import OAI.LinearAlgebra.SpectralBooks.RankSpan
++public import OAI.LinearAlgebra.SpectralBooks.SpanDescent
+
+ /-! # Asymptotic rank is bounded by geometric border rank over every field
+@@ -14,4 +16,7 @@ the ground field. The polynomial factor disappears when taking power roots.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/BorderRank.lean b/OAI/LinearAlgebra/SpectralBooks/BorderRank.lean
+index b42b351750f29c8986efa82b270da9346e206f0d..b46f9dff44d6ce8d049721ecf9ca9263b308467d 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/BorderRank.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/BorderRank.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.Tensor
+-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Tensor
++public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
++public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+ /-! # Geometric border rank
+@@ -10,4 +12,7 @@ taken over the algebraic closure of the ground field.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+@@ -53,5 +58,5 @@ private theorem eval_minor {K I : Type*} [Field K] [Fintype I] [DecidableEq I]
+ variable [Fintype X] [Fintype Y]
+
+-private theorem exists_geometricBorderRankAtMost (T : Tensor F X Y Z) :
++theorem exists_geometricBorderRankAtMost (T : Tensor F X Y Z) :
+     ∃ r, GeometricBorderRankAtMost T r :=
+   ⟨_, geometricBorderRankAtMost_of_rankAtMost (rankAtMost_tensorRank T)⟩
+diff --git a/OAI/LinearAlgebra/SpectralBooks/CenteredFlatLaw.lean b/OAI/LinearAlgebra/SpectralBooks/CenteredFlatLaw.lean
+index b9784d70df606b6dd7069ae90129fa0d496d3725..56d7a1c564d8d00fbfd20b3fe288c2cd87d47b8c 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/CenteredFlatLaw.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/CenteredFlatLaw.lean
+@@ -1,8 +1,10 @@
+-import OAI.LinearAlgebra.SpectralBooks.EuclideanPrice
+-import OAI.LinearAlgebra.SpectralBooks.FlatPatch
+-import OAI.LinearAlgebra.SpectralBooks.MinkowskiDensity
+-import OAI.LinearAlgebra.SpectralBooks.PatchContinuity
+-import OAI.LinearAlgebra.SpectralBooks.PatchHull
+-import OAI.LinearAlgebra.SpectralBooks.TangentProperties
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.EuclideanPrice
++public import OAI.LinearAlgebra.SpectralBooks.FlatPatch
++public import OAI.LinearAlgebra.SpectralBooks.MinkowskiDensity
++public import OAI.LinearAlgebra.SpectralBooks.PatchContinuity
++public import OAI.LinearAlgebra.SpectralBooks.PatchHull
++public import OAI.LinearAlgebra.SpectralBooks.TangentProperties
+
+ /-! # Diagonal prices in a convex Euclidean patch
+@@ -13,4 +15,7 @@ these local price identities along dilations of the configuration.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Circuit.lean b/OAI/LinearAlgebra/SpectralBooks/Circuit.lean
+index 7c2d5584ffa61dd484935be5d83e9751c1479b70..516ffa77b3648ee934e834d86d535a21da548e60 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Circuit.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Circuit.lean
+@@ -1,5 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.FormalCircuit
+-import OAI.LinearAlgebra.SpectralBooks.Tensor
+-import Mathlib.Algebra.MvPolynomial.PDeriv
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.FormalCircuit
++public import OAI.LinearAlgebra.SpectralBooks.Tensor
++public import Mathlib.Algebra.MvPolynomial.PDeriv
++import Mathlib.Algebra.BigOperators.Ring.Finset
+
+ /-! # From formal scalar circuits to tensor rank
+@@ -10,4 +13,7 @@ registers, so fan-out and multiple matrix entries incur no additional cost.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+@@ -36,5 +42,5 @@ theorem multiplicationCount_le_cost {r : ℕ} (p : Program F I r) :
+   | step p g ih => cases g <;> simp [multiplicationCount, Gate.cost] <;> omega
+
+-private abbrev InputPoly (F A B : Type*) [Field F] := MvPolynomial (A ⊕ B) F
++abbrev InputPoly (F A B : Type*) [Field F] := MvPolynomial (A ⊕ B) F
+
+ /-- The coefficient of the squarefree monomial indexed by a left and a right input. -/
+@@ -55,5 +61,5 @@ private theorem mixedPart_mul (p q : InputPoly F A B) (x : A) (y : B) :
+   ring
+
+-private theorem mixedPart_X (s : A ⊕ B) (x : A) (y : B) :
++theorem mixedPart_X (s : A ⊕ B) (x : A) (y : B) :
+     mixedPart (X s : InputPoly F A B) x y = 0 := by
+   classical
+diff --git a/OAI/LinearAlgebra/SpectralBooks/ClassComparison.lean b/OAI/LinearAlgebra/SpectralBooks/ClassComparison.lean
+index eb1c5816b3e2937e13b347ca3e751ff3aa2ee793..a444320760700189def04463c1cccfb63871d198 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/ClassComparison.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/ClassComparison.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero
+-import OAI.LinearAlgebra.SpectralBooks.PriceSelection
+-import OAI.LinearAlgebra.SpectralBooks.ComparisonExpansion
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero
++public import OAI.LinearAlgebra.SpectralBooks.PriceSelection
++public import OAI.LinearAlgebra.SpectralBooks.ComparisonExpansion
+
+ /-!
+@@ -12,4 +14,7 @@ images gives the expanded comparison used by the doubling argument.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/ComparisonExpansion.lean b/OAI/LinearAlgebra/SpectralBooks/ComparisonExpansion.lean
+index 52b88d945a258f01090ff481ebce2266d0f679be..70a2cd6b432b2b4473f08b92992abdd78792dcc8 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/ComparisonExpansion.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/ComparisonExpansion.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.Crossing
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Crossing
+
+ /-!
+@@ -11,4 +13,7 @@ nonzero images gives the ordinary sum needed by the doubling argument.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+@@ -25,5 +30,5 @@ variable {F I : Type*} [CommSemiring F] [Fintype I]
+
+ /-- The coefficient function obtained by summing weighted coordinate basis tensors. -/
+-private def basisSum {A : I → Type*} {S : Type*} [Fintype S]
++def basisSum {A : I → Type*} {S : Type*} [Fintype S]
+     (coord : S → ∀ i, A i) (weight : S → F) (x : ∀ i, A i) : F :=
+   ∑ s, if x = coord s then weight s else 0
+diff --git a/OAI/LinearAlgebra/SpectralBooks/ConcreteSpectrum.lean b/OAI/LinearAlgebra/SpectralBooks/ConcreteSpectrum.lean
+index c816ef5d156fd9a314ac1625a6fc7792ac2af5de..bd01a3867c7db8d508313cbddbd13c31dda93fd7 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/ConcreteSpectrum.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/ConcreteSpectrum.lean
+@@ -1,8 +1,13 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteSpectrum
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Diagonal
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteSpectrum
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Diagonal
+
+ /-! # The compact spectrum of actual finite-party tensors -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/ConvexPatch.lean b/OAI/LinearAlgebra/SpectralBooks/ConvexPatch.lean
+index 1e4d3edc069cc1a5cde4855aac45151a1a97d5c9..fc9147095ee8d39bb4a03a0b783462c897f55b8b 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/ConvexPatch.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/ConvexPatch.lean
+@@ -1,7 +1,12 @@
+-import Mathlib.Analysis.Convex.Deriv
+-import Mathlib.Topology.Order.LiminfLimsup
++module
++
++public import Mathlib.Analysis.Convex.Deriv
++public import Mathlib.Topology.Order.LiminfLimsup
+
+ /-! # Recovering a convex dilation profile from its one-sided slopes -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Crossing.lean b/OAI/LinearAlgebra/SpectralBooks/Crossing.lean
+index 5f27061b1fd1e82fd6405d290f164a5a3a189335..e6827ae7244b6148681d0d32047fa23e25d6e80c 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Crossing.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Crossing.lean
+@@ -1,7 +1,9 @@
+-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+-import Mathlib.Algebra.BigOperators.Ring.Finset
+-import Mathlib.Data.Fintype.BigOperators
+-import Mathlib.Basic.Real.Basic
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
++public import Mathlib.Algebra.BigOperators.Ring.Finset
++public import Mathlib.Data.Fintype.BigOperators
++public import Mathlib.Basic.Real.Basic
++public import Mathlib.Tactic
+
+ /-!
+@@ -14,4 +16,7 @@ images of these tensors into an ordinary sum of networks with the same output le
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Cube.lean b/OAI/LinearAlgebra/SpectralBooks/Cube.lean
+index 9a90bc92a2deb4730f62790b6799f71460a9993b..66bed64477cf2c76d086ad5a4eb73e09ccbdb0f9 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Cube.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Cube.lean
+@@ -1,5 +1,7 @@
+-import Mathlib.Data.Finset.Lattice.Fold
+-import Mathlib.Data.Fintype.Pi
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Data.Finset.Lattice.Fold
++public import Mathlib.Data.Fintype.Pi
++public import Mathlib.Tactic
+
+ /-! # Exterior splitting of a many-index endpoint price table
+@@ -11,4 +13,7 @@ bounds on all other gaps.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/CubeTable/CubeCost.lean b/OAI/LinearAlgebra/SpectralBooks/CubeTable/CubeCost.lean
+index 1a38a411fc6c1d0e336a0fb1aaab5b8e667c37bd..98d72f05fb96c360120616c0a04d2e95b017356a 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/CubeTable/CubeCost.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/CubeTable/CubeCost.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.Cube
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Cube
+
+ /-! # Endpoint coupling costs after reducing all coordinate gap widths
+@@ -9,4 +11,7 @@ one-coordinate marginals.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/CubeTable/ManyRelocationPricing.lean b/OAI/LinearAlgebra/SpectralBooks/CubeTable/ManyRelocationPricing.lean
+index 7c246fa42cebaaf13d93d6dfedf314d50af036e4..7dccee8fedb9a3f4e22026e270a272403a0b5d45 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/CubeTable/ManyRelocationPricing.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/CubeTable/ManyRelocationPricing.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.ManyRelocationDepth
+-import OAI.LinearAlgebra.SpectralBooks.CubeTable.CubeCost
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.ManyRelocationDepth
++public import OAI.LinearAlgebra.SpectralBooks.CubeTable.CubeCost
+
+ /-! # From finite exterior splits to a coupled relocation inequality
+@@ -10,4 +12,7 @@ for the interior and endpoint estimates.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/DepthLimit.lean b/OAI/LinearAlgebra/SpectralBooks/DepthLimit.lean
+index 225831d8d41360344e20418b6bd2d64b498f4a92..c3d0e3673609c7cda59926692babfb04198ce210 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/DepthLimit.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/DepthLimit.lean
+@@ -1,4 +1,6 @@
+-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+-import Mathlib.Tactic.Linarith
++module
++
++public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
++public import Mathlib.Tactic.Linarith
+
+ /-! # The two limits in the exterior split tree
+@@ -9,4 +11,7 @@ At depth `a`, the tree has `2 ^ a` leaves. The resulting factor costs
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/DiagonalMonotonicity.lean b/OAI/LinearAlgebra/SpectralBooks/DiagonalMonotonicity.lean
+index 1fb021181cb9fc7ead43248f2176a6bf6e9394b2..4a8dc5f8190ef943ce2081838945c21ac2a713ba 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/DiagonalMonotonicity.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/DiagonalMonotonicity.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.PlacementDiagonal
+-import OAI.LinearAlgebra.SpectralBooks.MaskDiagonalPrice
+-import OAI.LinearAlgebra.SpectralBooks.RawLogPrice
+-import OAI.LinearAlgebra.SpectralBooks.SpectralDiagonal
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PlacementDiagonal
++public import OAI.LinearAlgebra.SpectralBooks.MaskDiagonalPrice
++public import OAI.LinearAlgebra.SpectralBooks.RawLogPrice
++public import OAI.LinearAlgebra.SpectralBooks.SpectralDiagonal
+
+ /-! # Monotonicity under adjoining sites
+@@ -11,4 +13,7 @@ compares the two diagonal prices.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/DiagonalProduct.lean b/OAI/LinearAlgebra/SpectralBooks/DiagonalProduct.lean
+index 7953c46f257737b58d4b20a10bfc7dd894cbf305..68df9f75108d57f84694784490a371502a73ee6c 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/DiagonalProduct.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/DiagonalProduct.lean
+@@ -1,6 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
+
+ /-! # Restriction and multiplication of common-label diagonals -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/DiagonalRestriction.lean b/OAI/LinearAlgebra/SpectralBooks/DiagonalRestriction.lean
+index dfebaf694e6399c29677a1f5dbf56f8258ebd8f6..0e360f7a4f78eb3fb28146c487ae49c3e884bd40 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/DiagonalRestriction.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/DiagonalRestriction.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.IncrementDegeneration
+-import OAI.LinearAlgebra.SpectralBooks.SourceRestrictions
+-import OAI.LinearAlgebra.SpectralBooks.ZariskiCurve
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.IncrementDegeneration
++public import OAI.LinearAlgebra.SpectralBooks.SourceRestrictions
++public import OAI.LinearAlgebra.SpectralBooks.ZariskiCurve
+
+ /-! # Degenerating to the product of independent diagonals
+@@ -10,4 +12,7 @@ intersection sites. The construction works over every infinite field.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/DimensionLaw.lean b/OAI/LinearAlgebra/SpectralBooks/DimensionLaw.lean
+index fac2d52a99a5062c321e2b9fb2a6fdb058863519..22f36b46b8c02422aeb3198b8608534355dc6a54 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/DimensionLaw.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/DimensionLaw.lean
+@@ -1,7 +1,9 @@
+-import OAI.LinearAlgebra.SpectralBooks.PolynomialOverhead
+-import Mathlib.Analysis.SpecialFunctions.Log.Base
+-import Mathlib.Data.Nat.Log
+-import Mathlib.Tactic.Linarith
+-import Mathlib.Tactic.NormNum
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PolynomialOverhead
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
++public import Mathlib.Data.Nat.Log
++public import Mathlib.Tactic.Linarith
++public import Mathlib.Tactic.NormNum
+
+ /-! # Logarithmic dependence on wire dimension
+@@ -12,4 +14,7 @@ determines every positive-dimensional value from the binary wire.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Doubling.lean b/OAI/LinearAlgebra/SpectralBooks/Doubling.lean
+index 0a9ff7fd1d4c1dd68577c0d50f04b5572c39a482..87bb0a864c485426f718e754fdb6a6a1b00e639e 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Doubling.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Doubling.lean
+@@ -1,6 +1,8 @@
+-import Mathlib.Algebra.Order.Archimedean.Basic
+-import Mathlib.Topology.Instances.Real.Lemmas
+-import Mathlib.Topology.Compactness.Compact
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Algebra.Order.Archimedean.Basic
++public import Mathlib.Topology.Instances.Real.Lemmas
++public import Mathlib.Topology.Compactness.Compact
++public import Mathlib.Tactic
+
+ /-!
+@@ -18,4 +20,7 @@ positive power of the diagonal in every target.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/EuclideanPrice.lean b/OAI/LinearAlgebra/SpectralBooks/EuclideanPrice.lean
+index 5037ae6513de88097b9dc7f094e9f4266fc461d5..d3378674346f8ce0399f53b40e6b895dcc8e58a9 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/EuclideanPrice.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/EuclideanPrice.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.PatchPrice
+-import OAI.LinearAlgebra.SpectralBooks.Increment
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PatchPrice
++public import OAI.LinearAlgebra.SpectralBooks.Increment
+
+ /-! # Diagonal price inequalities on an embedded Euclidean patch
+@@ -10,4 +12,7 @@ of the price on finite collections of sites.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Exterior/Exterior.lean b/OAI/LinearAlgebra/SpectralBooks/Exterior/Exterior.lean
+index b21d8f10fe16de363a483ee6881bd3b3a19bb0f0..b639e3ba92880147ae40a871bd0970ed3d06cc30 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Exterior/Exterior.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Exterior/Exterior.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.Exterior.Signs
+-import Mathlib.Data.Matrix.Basic
+-import Mathlib.Data.Fintype.Powerset
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Exterior.Signs
++public import Mathlib.Data.Matrix.Basic
++public import Mathlib.Data.Fintype.Powerset
+
+ /-!
+@@ -10,4 +12,7 @@ wire-transport appendix, over any commutative ring.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Exterior/Signs.lean b/OAI/LinearAlgebra/SpectralBooks/Exterior/Signs.lean
+index 8eada71bbfc812e57089c26fbc669aee88e7a37b..e441432ebcf809b388fbbf4a4b2d0a7507cbbff4 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Exterior/Signs.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Exterior/Signs.lean
+@@ -1,9 +1,15 @@
+-import Mathlib.Algebra.Ring.Basic
+-import Mathlib.Order.Fin.Basic
+-import Mathlib.Data.Finset.Card
+-import Mathlib.Tactic.Ring
++module
++
++public import Mathlib.Algebra.Ring.Basic
++public import Mathlib.Order.Fin.Basic
++public import Mathlib.Data.Finset.Card
++public import Mathlib.Tactic.Ring
++import Mathlib.Data.Finset.Basic
+
+ /-! # Signs of exterior creation and contraction on subset coordinates -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/FlatLaw.lean b/OAI/LinearAlgebra/SpectralBooks/FlatLaw.lean
+index 21ef0406c801164e1b81b3d3117045661af07f7f..6835991a56f856c9602c20015f8d4637d1f2e276 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/FlatLaw.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/FlatLaw.lean
+@@ -1,10 +1,15 @@
+-import OAI.LinearAlgebra.SpectralBooks.AffinePatch
+-import OAI.LinearAlgebra.SpectralBooks.AngularWidth
+-import OAI.LinearAlgebra.SpectralBooks.PatchPullback
+-import OAI.LinearAlgebra.SpectralBooks.CenteredFlatLaw
+-import Mathlib.Data.Finset.Preimage
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.AffinePatch
++public import OAI.LinearAlgebra.SpectralBooks.AngularWidth
++public import OAI.LinearAlgebra.SpectralBooks.PatchPullback
++public import OAI.LinearAlgebra.SpectralBooks.CenteredFlatLaw
++public import Mathlib.Data.Finset.Preimage
+
+ /-! # The flat diagonal law on an arbitrary convex Euclidean patch -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/FlatPatch.lean b/OAI/LinearAlgebra/SpectralBooks/FlatPatch.lean
+index c18b44d42108185cbd67dd505432fa375b71d75a..dbe22324d1e965ff917acee984163a99426f25b4 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/FlatPatch.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/FlatPatch.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.ConvexPatch
+-import OAI.LinearAlgebra.SpectralBooks.LocalPatch
+-import OAI.LinearAlgebra.SpectralBooks.SpineConditioning
+-import Mathlib.Analysis.Convex.Hull
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.ConvexPatch
++public import OAI.LinearAlgebra.SpectralBooks.LocalPatch
++public import OAI.LinearAlgebra.SpectralBooks.SpineConditioning
++public import Mathlib.Analysis.Convex.Hull
+
+ /-! # Passing from interior tangent prices to the price of a Euclidean patch
+@@ -10,4 +12,7 @@ normal cone. These cones partition the Gaussian directions up to null sets.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Flattening.lean b/OAI/LinearAlgebra/SpectralBooks/Flattening.lean
+index 2ddb3cf9ad4e3aac7fe89afa9b06b063e607897f..03201ebb4a4044d3cac21c2879bdc18148e304f0 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Flattening.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Flattening.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.Tensor
+-import OAI.LinearAlgebra.SpectralBooks.MatrixMinors
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Tensor
++public import OAI.LinearAlgebra.SpectralBooks.MatrixMinors
+
+ /-! # Flattening lower bounds in finite rectangular formats
+@@ -8,4 +10,7 @@ whose wire indices are tuples, preserves the lower bound on taking roots.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/FormalCircuit.lean b/OAI/LinearAlgebra/SpectralBooks/FormalCircuit.lean
+index 2c1cbb1d5aa19d6929a523381b4191671dec12a9..f1246e2d89d816a6dd68d7432cf866eb20849f2e 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/FormalCircuit.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/FormalCircuit.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.MatrixMultiplication.Arithmetic.NaiveAlgorithm
++module
++
++public import OAI.LinearAlgebra.MatrixMultiplication.Arithmetic.NaiveAlgorithm
+
+ /-! # Formal polynomial semantics for division-free arithmetic circuits
+@@ -8,4 +10,7 @@ field from equality of polynomial functions on its rational points.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/GaussianAbsolute.lean b/OAI/LinearAlgebra/SpectralBooks/GaussianAbsolute.lean
+index b94669b7ded1d3e194f51cc03a1c7f491a76c337..921a6e8dd49b5681ac8b3579a886e6ff1b74f6aa 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/GaussianAbsolute.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/GaussianAbsolute.lean
+@@ -1,7 +1,12 @@
+-import Mathlib.MeasureTheory.Integral.Gamma
+-import Mathlib.Probability.Distributions.Gaussian.Real
++module
++
++public import Mathlib.MeasureTheory.Integral.Gamma
++public import Mathlib.Probability.Distributions.Gaussian.Real
+
+ /-! # Absolute first moment of the standard Gaussian -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/GaussianTies.lean b/OAI/LinearAlgebra/SpectralBooks/GaussianTies.lean
+index 123b892cb67980bff7268322b38ae185e1fc191e..1b7a6189f7a82e934e6013a1546b02c09fb7d2f3 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/GaussianTies.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/GaussianTies.lean
+@@ -1,6 +1,11 @@
+-import Mathlib.Probability.Distributions.Gaussian.Multivariate
++module
++
++public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+
+ /-! # Uniqueness of projections of a finite set in a Gaussian direction -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/GeometricRestriction.lean b/OAI/LinearAlgebra/SpectralBooks/GeometricRestriction.lean
+index 0424aa70bd20b47efeef94c64da919b33a0e1ab3..7f86618c56d19fdadf4ddf2b43e39c5e063c0598 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/GeometricRestriction.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/GeometricRestriction.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.PolynomialOverhead
+-import OAI.LinearAlgebra.SpectralBooks.RestrictionProfiles
+-import OAI.LinearAlgebra.SpectralBooks.ScalarSpanDescent
+-import OAI.LinearAlgebra.SpectralBooks.SpanValue
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PolynomialOverhead
++public import OAI.LinearAlgebra.SpectralBooks.RestrictionProfiles
++public import OAI.LinearAlgebra.SpectralBooks.ScalarSpanDescent
++public import OAI.LinearAlgebra.SpectralBooks.SpanValue
+
+ /-! # Ground-field spectral values respect geometric border restriction
+@@ -13,4 +15,7 @@ bounds the value at each individual spectral point of the ground field.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/GroupedPower.lean b/OAI/LinearAlgebra/SpectralBooks/GroupedPower.lean
+index 557e8fe70f657b3f74d5cbeb351a560c7f65c99c..ee0aa2c683a57db93ebb356457198257604c818e 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/GroupedPower.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/GroupedPower.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.PowerSpan
+-import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PowerSpan
++public import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
+
+ /-! # Tensor powers in a fixed coordinate representation
+@@ -8,4 +10,7 @@ power with the `n`th power in the tensor semiring of finite-site tensors.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/HemisphereMoments.lean b/OAI/LinearAlgebra/SpectralBooks/HemisphereMoments.lean
+index ecc70a1d51213d6f3bda5889f8ec0fafc81b62fa..e56cd35fb1689a746db7ab9167758d3ac2ec1ca6 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/HemisphereMoments.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/HemisphereMoments.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.IntervalMoments
+-import OAI.LinearAlgebra.SpectralBooks.SphereProjections
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.IntervalMoments
++public import OAI.LinearAlgebra.SpectralBooks.SphereProjections
+
+ /-! # Recovery of a sphere measure from even moments on hemispheres
+@@ -9,4 +11,7 @@ its moments determine its law. The scalar projections then determine the measure
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Increment.lean b/OAI/LinearAlgebra/SpectralBooks/Increment.lean
+index 3c017bd43539acb21488ebf12bd1ab4832386864..4cc8a0939c78e2b8eb3178ea3a6953fffc4981fe 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Increment.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Increment.lean
+@@ -1,7 +1,9 @@
+-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+-import Mathlib.Data.Finset.Lattice.Lemmas
+-import Mathlib.Basic.Real.Basic
+-import Mathlib.Tactic.Linarith
+-import Mathlib.Tactic.Ring
++module
++
++public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
++public import Mathlib.Data.Finset.Lattice.Lemmas
++public import Mathlib.Basic.Real.Basic
++public import Mathlib.Tactic.Linarith
++public import Mathlib.Tactic.Ring
+
+ /-!
+@@ -13,4 +15,7 @@ their specified supports and the telescoping argument for finite sets.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/IncrementDegeneration.lean b/OAI/LinearAlgebra/SpectralBooks/IncrementDegeneration.lean
+index 18bb4073ac39bb20e1e2eb06ce3a2267f08f06e0..0fd91e8d5f29f0ae1349b365a89e6ec340c0a6eb 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/IncrementDegeneration.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/IncrementDegeneration.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.Increment
+-import Mathlib.Algebra.Polynomial.Eval.Defs
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Increment
++public import Mathlib.Algebra.Polynomial.Eval.Defs
+
+ /-!
+@@ -11,4 +13,7 @@ value at zero is the coefficient of the product of two independent diagonals.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/IncrementEmbedding.lean b/OAI/LinearAlgebra/SpectralBooks/IncrementEmbedding.lean
+index 5ce88460ba7df8210d7bba260bb126494c8233b1..1e91c43fc7c341a69d4d6c74890a08623eefb22a 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/IncrementEmbedding.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/IncrementEmbedding.lean
+@@ -1,6 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.IncrementMasks
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.IncrementMasks
+
+ /-! # Enumerating the sites in a one-site increment -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/IncrementFieldTransfer.lean b/OAI/LinearAlgebra/SpectralBooks/IncrementFieldTransfer.lean
+index 08f9ad64f88023d119384b3b7efbbac48043a0bc..c0b08e98e86a99f1331df96a8916adb5232cb70e 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/IncrementFieldTransfer.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/IncrementFieldTransfer.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.GeometricRestriction
+-import OAI.LinearAlgebra.SpectralBooks.IncrementRestriction
+-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.GeometricRestriction
++public import OAI.LinearAlgebra.SpectralBooks.IncrementRestriction
++public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+
+ /-! # The common-label comparison over arbitrary ground fields
+@@ -10,4 +12,7 @@ algebraic closure concerns the scalar extensions of the original two tensors.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/IncrementFormat.lean b/OAI/LinearAlgebra/SpectralBooks/IncrementFormat.lean
+index 8951d62bf913daeddfb55d35068109c36d785b40..1935363c1874576609cf4bc83e4495846d62c271 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/IncrementFormat.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/IncrementFormat.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.Crossing
+-import OAI.LinearAlgebra.SpectralBooks.SourceRestrictions
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Crossing
++public import OAI.LinearAlgebra.SpectralBooks.SourceRestrictions
+
+ /-! # Site coordinates for the one-site increment
+@@ -8,4 +10,7 @@ indexes the added site (`none`) and the sites of `A ∖ I` (`some j`).
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/IncrementLimit.lean b/OAI/LinearAlgebra/SpectralBooks/IncrementLimit.lean
+index 10d478e831607692f4fe31b646d440b92b4ab759..03e53f14eeefd536bc9d50807739d97948d3943c 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/IncrementLimit.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/IncrementLimit.lean
+@@ -1,8 +1,13 @@
+-import OAI.LinearAlgebra.SpectralBooks.Increment
+-import Mathlib.Analysis.SpecialFunctions.Log.Base
+-import Mathlib.Tactic
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Increment
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
++public import Mathlib.Tactic
+
+ /-! # Passing from finite diagonal labels to the one-site increment inequality -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/IncrementMasks.lean b/OAI/LinearAlgebra/SpectralBooks/IncrementMasks.lean
+index 2765c8a243f57faa2fcb577dde6a3ed4ebe8f629..135aff2e9ce20c68ebf63b7934c5f51c892921c2 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/IncrementMasks.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/IncrementMasks.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.IncrementRestriction
+-import OAI.LinearAlgebra.SpectralBooks.MaskDiagonal
+-import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.IncrementRestriction
++public import OAI.LinearAlgebra.SpectralBooks.MaskDiagonal
++public import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
+
+ /-! # Factoring the source and target of the common-label degeneration
+@@ -11,4 +13,7 @@ the corresponding partially supported diagonal classes.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/IncrementRestriction.lean b/OAI/LinearAlgebra/SpectralBooks/IncrementRestriction.lean
+index 8ba8892ad1492d7688974bc9653e4243dcc273f7..3ea8b1f34886d09390c57a11c409adc6b7b7551b 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/IncrementRestriction.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/IncrementRestriction.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.DiagonalRestriction
+-import OAI.LinearAlgebra.SpectralBooks.IncrementFormat
+-import OAI.LinearAlgebra.SpectralBooks.ZariskiCurve
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.DiagonalRestriction
++public import OAI.LinearAlgebra.SpectralBooks.IncrementFormat
++public import OAI.LinearAlgebra.SpectralBooks.ZariskiCurve
+
+ /-! # Restriction of the product of common-label diagonals
+@@ -11,4 +13,7 @@ increment proof into a many-site tensor restriction.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/IndependentRelocation.lean b/OAI/LinearAlgebra/SpectralBooks/IndependentRelocation.lean
+index e3d1746e8059ea68d29d9dd32406e7936de86aad..b95d25d5fee06d4803c9b2256c9d34191ffe95d2 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/IndependentRelocation.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/IndependentRelocation.lean
+@@ -1,5 +1,7 @@
+-import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+-import Mathlib.Data.Finset.Piecewise
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
++public import Mathlib.Data.Finset.Piecewise
++public import Mathlib.Tactic
+
+ /-! # Independent endpoint choices in placement interpolation
+@@ -9,4 +11,7 @@ set of marked indices. The other indices retain their original placements.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Interpolation.lean b/OAI/LinearAlgebra/SpectralBooks/Interpolation.lean
+index 81be2a425ff2b8d508f3475f68b3943153eb4a9c..d2c149e101a6189528e5824e1385159b3935a5de 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Interpolation.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Interpolation.lean
+@@ -1,4 +1,6 @@
+-import Mathlib.LinearAlgebra.Lagrange
+-import OAI.LinearAlgebra.SpectralBooks.InterpolationSupport
++module
++
++public import Mathlib.LinearAlgebra.Lagrange
++public import OAI.LinearAlgebra.SpectralBooks.InterpolationSupport
+
+ /-!
+@@ -11,4 +13,7 @@ restriction from a diagonal of dimension `2r(q-1)+1`.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/InterpolationSupport.lean b/OAI/LinearAlgebra/SpectralBooks/InterpolationSupport.lean
+index 6101ffaadbc95c08d2101545f97451ef8b9bd3b8..886b1548027453d7e688c612002554006fa4e856 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/InterpolationSupport.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/InterpolationSupport.lean
+@@ -1,4 +1,6 @@
+-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+-import Mathlib.Algebra.BigOperators.Fin
++module
++
++public import Mathlib.Algebra.Order.BigOperators.Group.Finset
++public import Mathlib.Algebra.BigOperators.Fin
+
+ /-!
+@@ -10,4 +12,7 @@ and `a`, the other labels are `v`, and the newly adjoined site has label `g`.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/IntersectingSubmodularity.lean b/OAI/LinearAlgebra/SpectralBooks/IntersectingSubmodularity.lean
+index fbcd5a9c49b1caf163b203f4875fdcf1377efea0..747d20d421e1d9004c8b9e248c164080b90b5cef 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/IntersectingSubmodularity.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/IntersectingSubmodularity.lean
+@@ -1,9 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.IncrementEmbedding
+-import OAI.LinearAlgebra.SpectralBooks.IncrementFieldTransfer
+-import OAI.LinearAlgebra.SpectralBooks.IncrementLimit
+-import OAI.LinearAlgebra.SpectralBooks.IncrementRestriction
+-import OAI.LinearAlgebra.SpectralBooks.MaskDiagonalPrice
+-import OAI.LinearAlgebra.SpectralBooks.PlacementDiagonal
+-import OAI.LinearAlgebra.SpectralBooks.SpectralSublevels
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.IncrementEmbedding
++public import OAI.LinearAlgebra.SpectralBooks.IncrementFieldTransfer
++public import OAI.LinearAlgebra.SpectralBooks.IncrementLimit
++public import OAI.LinearAlgebra.SpectralBooks.IncrementRestriction
++public import OAI.LinearAlgebra.SpectralBooks.MaskDiagonalPrice
++public import OAI.LinearAlgebra.SpectralBooks.PlacementDiagonal
++public import OAI.LinearAlgebra.SpectralBooks.SpectralSublevels
+
+ /-! # Intersecting submodularity at a spectral placement
+@@ -14,4 +16,7 @@ at that point, eliminate its linear label overhead and telescope.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/IntervalMoments.lean b/OAI/LinearAlgebra/SpectralBooks/IntervalMoments.lean
+index 4ca75b39641658ddba981a99e8ab03e39d602a2d..793177ef357936b17ce00b849b853a9957832238 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/IntervalMoments.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/IntervalMoments.lean
+@@ -1,6 +1,12 @@
+-import Mathlib.Probability.Moments.ComplexMGF
++module
++
++public import Mathlib.Probability.Moments.ComplexMGF
++import Mathlib.Analysis.Analytic.IsolatedZeros
+
+ /-! # Moment determinacy for measures concentrated on a bounded interval -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Levels.lean b/OAI/LinearAlgebra/SpectralBooks/Levels.lean
+index 75cd47b9ac0577744d3e6e9dc8d26d1c357c2987..d7e0fb49e5d8ec4c29ef0ec3875c80355a6cd6ba 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Levels.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Levels.lean
+@@ -1,6 +1,8 @@
+-import Mathlib.Analysis.SpecialFunctions.Log.Base
+-import Mathlib.Analysis.SpecificLimits.Basic
+-import Mathlib.Data.Nat.Choose.Basic
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
++public import Mathlib.Analysis.SpecificLimits.Basic
++public import Mathlib.Data.Nat.Choose.Basic
++public import Mathlib.Tactic
+
+ /-! # Adjacent exterior dimensions
+@@ -11,4 +13,7 @@ The resulting bounds are uniform in the prescribed exponent `s ∈ [-1,1]`.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Limit.lean b/OAI/LinearAlgebra/SpectralBooks/Limit.lean
+index 5aea6cc1539b281b74555f3646ce78403a74ee01..c457948d24f01138ff449ee6e779d501ba7d26e2 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Limit.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Limit.lean
+@@ -1,5 +1,7 @@
+-import Mathlib.Analysis.SpecificLimits.Basic
+-import Mathlib.Analysis.SpecialFunctions.Log.Base
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Analysis.SpecificLimits.Basic
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
++public import Mathlib.Tactic
+
+ /-! # Limiting the two exterior relocation bounds
+@@ -10,4 +12,7 @@ slope chosen from the endpoint prices, the two limits agree.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/LocalPatch.lean b/OAI/LinearAlgebra/SpectralBooks/LocalPatch.lean
+index d7e79ad0b300131c4ce50f6467e75b565b72c0e4..b0233cf282787c8c6c4df1708e2048f3e006b46c 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/LocalPatch.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/LocalPatch.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.PatchIncrement
+-import OAI.LinearAlgebra.SpectralBooks.WidthPartition
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PatchIncrement
++public import OAI.LinearAlgebra.SpectralBooks.WidthPartition
+
+ /-!
+@@ -12,4 +14,7 @@ the directions that support the original site.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/ManyRelocationDepth.lean b/OAI/LinearAlgebra/SpectralBooks/ManyRelocationDepth.lean
+index 451da371fea849ed0d716427475520f368bbc092..5811f962b0472f07f7588d94ce581eec550321cc 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/ManyRelocationDepth.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/ManyRelocationDepth.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.DepthLimit
+-import Mathlib.Data.List.FinRange
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.DepthLimit
++public import Mathlib.Data.List.FinRange
+
+ /-! # Cycling the marked indices in a relocation tree
+@@ -10,4 +12,7 @@ schedule can be made simultaneous before selecting an actual branch.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/MarkedPower.lean b/OAI/LinearAlgebra/SpectralBooks/MarkedPower.lean
+index 452512915a9346f44fd3dabc00e719ec327b977b..2a77b7ce9284b0832de22b335028b7ae2ef33ed0 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/MarkedPower.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/MarkedPower.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.Prices
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Split
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Prices
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Split
+
+ /-! # A finite marked basis for tensor powers
+@@ -8,4 +10,7 @@ the basis labels used by the exterior operators.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/MarkedRelocation.lean b/OAI/LinearAlgebra/SpectralBooks/MarkedRelocation.lean
+index 7e2c483e1c6de0876b18b8cb2c9dbaa15702d38f..89a03bfa2d4c359046897dad5974603e3dd83be5 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/MarkedRelocation.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/MarkedRelocation.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.MarkedPower
+-import OAI.LinearAlgebra.SpectralBooks.TensorGroupCompose
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorGrouping
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.MarkedPower
++public import OAI.LinearAlgebra.SpectralBooks.TensorGroupCompose
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorGrouping
+
+ /-! # Separating a distinguished factor of a placed tensor
+@@ -10,4 +12,7 @@ update of any single index in a placement.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/MaskDiagonal.lean b/OAI/LinearAlgebra/SpectralBooks/MaskDiagonal.lean
+index bfab7373ff204bea884d0a20a205dfa2fa5bf2f2..0034f51b88ea8a4f0ec43dd6fe57fe8e50e485e4 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/MaskDiagonal.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/MaskDiagonal.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
+
+ /-! # Common-label diagonals in a fixed space of sites
+@@ -8,4 +10,7 @@ proposition implements both cases in one coordinate format.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/MaskDiagonalPrice.lean b/OAI/LinearAlgebra/SpectralBooks/MaskDiagonalPrice.lean
+index 8253622e5ffdf7e27d33c9d0773c3d98ae7c38a0..2ae73b54e2554f730f14048cbd477018c626462d 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/MaskDiagonalPrice.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/MaskDiagonalPrice.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.MaskDiagonal
+-import OAI.LinearAlgebra.SpectralBooks.NatSpectralExponent
+-import OAI.LinearAlgebra.SpectralBooks.RawLogPrice
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.MaskDiagonal
++public import OAI.LinearAlgebra.SpectralBooks.NatSpectralExponent
++public import OAI.LinearAlgebra.SpectralBooks.RawLogPrice
+
+ /-! # Prices of partial diagonals on a fixed set of sites
+@@ -10,4 +12,7 @@ logarithmic price law is determined by the binary label.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/MatrixMinors.lean b/OAI/LinearAlgebra/SpectralBooks/MatrixMinors.lean
+index e24c60eedf68a3e68ddbd2c10cafcd4aa52df84b..16076b30f6731a233caf43620e689b67fceef5d8 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/MatrixMinors.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/MatrixMinors.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexMatrixTensor
+-import Mathlib.Data.Matrix.Diagonal
++module
++
++public import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexMatrixTensor
++public import Mathlib.Data.Matrix.Diagonal
+
+ /-! # Identity minors of the matrix multiplication tensor
+@@ -9,4 +11,7 @@ submatrix the identity, independently of the scalar characteristic.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/MinkowskiDensity.lean b/OAI/LinearAlgebra/SpectralBooks/MinkowskiDensity.lean
+index fcb0eb904f6d5f63a8678d118f1e0bb05a5ef3a7..cdc69d7667c6ae54a9495e44459b204b0e2fdf5e 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/MinkowskiDensity.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/MinkowskiDensity.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.TriangleSpan
+-import OAI.LinearAlgebra.SpectralBooks.TriangleWidth
+-import OAI.LinearAlgebra.SpectralBooks.PriceContinuity
+-import OAI.LinearAlgebra.SpectralBooks.TriangleAdditivity
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TriangleSpan
++public import OAI.LinearAlgebra.SpectralBooks.TriangleWidth
++public import OAI.LinearAlgebra.SpectralBooks.PriceContinuity
++public import OAI.LinearAlgebra.SpectralBooks.TriangleAdditivity
+
+ /-! # From triangle support density to the homogeneous flat diagonal law
+@@ -13,4 +15,7 @@ polytope.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/MinkowskiSupport.lean b/OAI/LinearAlgebra/SpectralBooks/MinkowskiSupport.lean
+index f69b210e3bdacc78614c5235fea5a8fb7e2491b7..159bfdca667ab6093c0cfada99e01182f2050f5f 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/MinkowskiSupport.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/MinkowskiSupport.lean
+@@ -1,9 +1,14 @@
+-import OAI.LinearAlgebra.SpectralBooks.Width
+-import Mathlib.Analysis.Normed.Module.Normalize
+-import Mathlib.Topology.ContinuousMap.Compact
+-import Mathlib.Algebra.Group.Pointwise.Finset.Basic
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Width
++public import Mathlib.Analysis.Normed.Module.Normalize
++public import Mathlib.Topology.ContinuousMap.Compact
++public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+
+ /-! # Support functions of Minkowski sums and continuity of Gaussian mean width -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/MovingIndependent.lean b/OAI/LinearAlgebra/SpectralBooks/MovingIndependent.lean
+index bfb4ef54dbb13dae2e965e6ecb215efaa758221f..29c5e7c6bd0bc13c435e38a04f914f207c94c667 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/MovingIndependent.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/MovingIndependent.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.OneIndexRelocation
+-import OAI.LinearAlgebra.SpectralBooks.IndependentRelocation
+-import OAI.LinearAlgebra.SpectralBooks.MovingNode
+-import OAI.LinearAlgebra.SpectralBooks.CubeTable.CubeCost
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.OneIndexRelocation
++public import OAI.LinearAlgebra.SpectralBooks.IndependentRelocation
++public import OAI.LinearAlgebra.SpectralBooks.MovingNode
++public import OAI.LinearAlgebra.SpectralBooks.CubeTable.CubeCost
+
+ /-! # The product endpoint bound for actual exterior splitting nodes
+@@ -12,4 +14,7 @@ the offset for all auxiliary wires.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/MovingNode.lean b/OAI/LinearAlgebra/SpectralBooks/MovingNode.lean
+index 9744e6b2b467806beddca4a5b76c6c635a20f52d..05fcfc5f59b570154baf5b86aa8aa5ffb7917d9b 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/MovingNode.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/MovingNode.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.MovingTensor
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.MovingTensor
+
+ /-! # The normalized log price at an exterior splitting node
+@@ -7,4 +9,7 @@ amount is subtracted at the interior and at every endpoint of the cube.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/MultinomialExpansion.lean b/OAI/LinearAlgebra/SpectralBooks/MultinomialExpansion.lean
+index 16ee5e064b29be1511145c73d44fb18da077ee4e..644667c7bf83955c2610155ce8b5a86274af684a 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/MultinomialExpansion.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/MultinomialExpansion.lean
+@@ -1,4 +1,6 @@
+-import Mathlib.Data.Nat.Choose.Multinomial
+-import Mathlib.Data.Fintype.Card
++module
++
++public import Mathlib.Data.Nat.Choose.Multinomial
++public import Mathlib.Data.Fintype.Card
+
+ /-! # Counting exponent vectors in a multinomial expansion
+@@ -9,4 +11,7 @@ in `m`, and each coefficient is bounded by the total number of words.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/NatSpectralExponent.lean b/OAI/LinearAlgebra/SpectralBooks/NatSpectralExponent.lean
+index 9aba008987a5e6e652d409fe91327aeb254281e3..1f17b2ce32fdf0751e18cff47427922879511729 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/NatSpectralExponent.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/NatSpectralExponent.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.DimensionLaw
+-import Mathlib.Analysis.SpecialFunctions.Log.Base
+-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.DimensionLaw
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
++public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+
+ /-! # Natural diagonal evaluations
+@@ -9,4 +11,7 @@ evaluation to be a single power, determined by the binary diagonal.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PartialDiagonal.lean b/OAI/LinearAlgebra/SpectralBooks/PartialDiagonal.lean
+index fbed3a28c438bcb3c38eea4b9c3dd678379d6ee3..3520c03dd0634d33c92ed5dd8c8fd5d60e2f9e39 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PartialDiagonal.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PartialDiagonal.lean
+@@ -1,9 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.DiagonalProduct
+-import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.DiagonalRaw
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.DiagonalEmbedding
+-import OAI.LinearAlgebra.SpectralBooks.TrivialSlots
+-import OAI.LinearAlgebra.SpectralBooks.Spectrum
+-import OAI.LinearAlgebra.SpectralBooks.NatSpectralExponent
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.DiagonalProduct
++public import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.DiagonalRaw
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.DiagonalEmbedding
++public import OAI.LinearAlgebra.SpectralBooks.TrivialSlots
++public import OAI.LinearAlgebra.SpectralBooks.Spectrum
++public import OAI.LinearAlgebra.SpectralBooks.NatSpectralExponent
+
+ /-! # The value of a diagonal supported on a subset of sites
+@@ -15,4 +17,7 @@ partial diagonal to be a fixed power of its dimension.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PatchContinuity.lean b/OAI/LinearAlgebra/SpectralBooks/PatchContinuity.lean
+index 9c79a2195e04937545880ee14995a4d324e0ae07..f712a5cb56913aca1e054eef69c2c1ff09e7fbcc 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PatchContinuity.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PatchContinuity.lean
+@@ -1,8 +1,10 @@
+-import OAI.LinearAlgebra.SpectralBooks.SpineConditioning
+-import OAI.LinearAlgebra.SpectralBooks.PatchIncrement
+-import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+-import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+-import Mathlib.Topology.Instances.Real.Lemmas
+-import Mathlib.Topology.Algebra.Monoid
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SpineConditioning
++public import OAI.LinearAlgebra.SpectralBooks.PatchIncrement
++public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
++public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
++public import Mathlib.Topology.Instances.Real.Lemmas
++public import Mathlib.Topology.Algebra.Monoid
+
+ /-! # Continuity of the price of moving sites
+@@ -13,4 +15,7 @@ when sites collide or approach the boundary of a convex patch.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PatchHull.lean b/OAI/LinearAlgebra/SpectralBooks/PatchHull.lean
+index 09b0a2c0542554760a06ca737667e9bfa062c160..ddd0e57648da6a9f7847dc1dcacb66e21ec97538 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PatchHull.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PatchHull.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.PatchPrice
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PatchPrice
+
+ /-! # Finite convex hulls inside a patch
+@@ -7,4 +9,7 @@ segment yields the convexity of its price sublevel within the patch.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PatchIncrement.lean b/OAI/LinearAlgebra/SpectralBooks/PatchIncrement.lean
+index abcf4a8e297d0662db80a472e1bb4025f3c33ef3..b690f09c5f7758715c774ab9e3246c2e9db3531c 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PatchIncrement.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PatchIncrement.lean
+@@ -1,7 +1,12 @@
+-import OAI.LinearAlgebra.SpectralBooks.Increment
+-import Mathlib.Analysis.Convex.Hull
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Increment
++public import Mathlib.Analysis.Convex.Hull
+
+ /-! # Bounding the price of an insertion by its price on an inner patch -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PatchPrice.lean b/OAI/LinearAlgebra/SpectralBooks/PatchPrice.lean
+index e88692c9b000635a86ad5dde3206872a94d4e2c8..b2195c8dc8c5b12d2db8ad19e557d340dbb334cc 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PatchPrice.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PatchPrice.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.PlacementConvexity
+-import OAI.LinearAlgebra.SpectralBooks.TangentPrice
+-import Mathlib.Analysis.Normed.Module.Basic
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PlacementConvexity
++public import OAI.LinearAlgebra.SpectralBooks.TangentPrice
++public import Mathlib.Analysis.Normed.Module.Basic
+
+ /-! # Prices on a Euclidean patch and their infinitesimal limits
+@@ -10,4 +12,7 @@ after a sufficiently small dilation.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PatchPullback.lean b/OAI/LinearAlgebra/SpectralBooks/PatchPullback.lean
+index 4e7ec1e055d60cc899eb4770e7a99967a59d8b62..0413638ef6c3e3d06f5400111a3cbf71b667ac72 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PatchPullback.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PatchPullback.lean
+@@ -1,7 +1,12 @@
+-import OAI.LinearAlgebra.SpectralBooks.EuclideanPrice
+-import Mathlib.Analysis.Normed.Affine.Isometry
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.EuclideanPrice
++public import Mathlib.Analysis.Normed.Affine.Isometry
+
+ /-! # Restricting finite prices to an affine subspace -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PermutationControl.lean b/OAI/LinearAlgebra/SpectralBooks/PermutationControl.lean
+index 32e91865e3d870937cd8c9742c5fd61e71773a6b..a39591c63fa0af7dafaa491131a83218b1476cb2 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PermutationControl.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PermutationControl.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.PermutationStretch
+-import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+-import Mathlib.LinearAlgebra.Pi
+-import Mathlib.Data.Fintype.BigOperators
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PermutationStretch
++public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
++public import Mathlib.LinearAlgebra.Pi
++public import Mathlib.Data.Fintype.BigOperators
+
+ /-! # The two upper restrictions for permutation stretch
+@@ -13,4 +15,7 @@ single copy of that product tensor.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PermutationStretch.lean b/OAI/LinearAlgebra/SpectralBooks/PermutationStretch.lean
+index 88c523b47cf270de403de475eca8f4afbc10d67f..1bd5833e661909d605b854021e2e4a8cd59fc7f2 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PermutationStretch.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PermutationStretch.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensor
+-import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
++module
++
++public import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensor
++public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+
+ /-!
+@@ -12,4 +14,7 @@ permutation of the private `C` tensor. This yields equation `doubling-independen
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PlacedDiagonal.lean b/OAI/LinearAlgebra/SpectralBooks/PlacedDiagonal.lean
+index 43eb7b3404534dfbd066df01830378aa20113ceb..636b3368277443ffa395d62f9b9dc94fad28c31b 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PlacedDiagonal.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PlacedDiagonal.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.Prices
+-import OAI.LinearAlgebra.SpectralBooks.SpectralFlatLaw
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Prices
++public import OAI.LinearAlgebra.SpectralBooks.SpectralFlatLaw
+
+ /-! # From normalized finite relocation to synchronized diagonal convexity
+@@ -9,4 +11,7 @@ The finite alphabet may list the same metric site more than once.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PlacedSpectralWires.lean b/OAI/LinearAlgebra/SpectralBooks/PlacedSpectralWires.lean
+index c22716d629318aa5e5786d33498327cfb72b9510..5e3347fa814dc649022c6e3f05ab1c2288fc8597 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PlacedSpectralWires.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PlacedSpectralWires.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteWireClasses
+-import OAI.LinearAlgebra.SpectralBooks.BinaryWirePlacement
+-import OAI.LinearAlgebra.SpectralBooks.PlacementDiagonal
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteWireClasses
++public import OAI.LinearAlgebra.SpectralBooks.BinaryWirePlacement
++public import OAI.LinearAlgebra.SpectralBooks.PlacementDiagonal
+
+ /-! # Matrix multiplication wires at an injective placement
+@@ -10,4 +12,7 @@ spectral space into wire evaluations in every positive dimension.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+@@ -46,5 +51,5 @@ section
+ variable {F X : Type*} [Field F] [PseudoMetricSpace X]
+
+-private theorem wire_scale {P : SpectralPlacementPrices F X} {e : Fin 3 ↪ X}
++theorem wire_scale {P : SpectralPlacementPrices F X} {e : Fin 3 ↪ X}
+     {φ : normalizedSpectrum ((· ≤ ·) : TensorClass.{0} (Fin 3) F → _ → Prop)} {c : ℝ}
+     (hm : ∀ S : Finset (Fin 3), S.Nonempty → P.diagonal (S.map e) =
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PlacementConvexity.lean b/OAI/LinearAlgebra/SpectralBooks/PlacementConvexity.lean
+index b6e4d6bf8d45927c57dc330de5b2105e2940e491..e7a702ba0def9d4e885ea8babcbac7d3d4f9827a 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PlacementConvexity.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PlacementConvexity.lean
+@@ -1,5 +1,7 @@
+-import Mathlib.Analysis.Convex.Hull
+-import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Analysis.Convex.Hull
++public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
++public import Mathlib.Tactic
+
+ /-! # Consequences of convexity of placed diagonal prices
+@@ -11,4 +13,7 @@ all pairs of vertices implies subadditivity for Minkowski addition.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PlacementDiagonal.lean b/OAI/LinearAlgebra/SpectralBooks/PlacementDiagonal.lean
+index 0f437e73f7851c03c77af6e27f881f45a5cf6503..513fedd0c841f68ec79aef4bacf1891c1fb50346 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PlacementDiagonal.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PlacementDiagonal.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.MaskDiagonal
+-import OAI.LinearAlgebra.SpectralBooks.SpectralDiagonal
+-import Mathlib.Data.Finset.Image
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.MaskDiagonal
++public import OAI.LinearAlgebra.SpectralBooks.SpectralDiagonal
++public import Mathlib.Data.Finset.Image
+
+ /-! # Partial diagonals at a finite placement
+@@ -10,4 +12,7 @@ one finite placement can be read from its single normalized spectral point.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PlacementPullback.lean b/OAI/LinearAlgebra/SpectralBooks/PlacementPullback.lean
+index 044055ad8f6c014a383e685f2535ed0b2d00f905..8e1a330b009e157a850ae83b7e80661c73b3b527 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PlacementPullback.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PlacementPullback.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorGrouping
+-import OAI.LinearAlgebra.SpectralBooks.StretchClassPrice
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorGrouping
++public import OAI.LinearAlgebra.SpectralBooks.StretchClassPrice
+
+ /-! # Pulling a price back to the indices of a placement
+@@ -10,4 +12,7 @@ back to the original tensor semiring.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PolynomialOverhead.lean b/OAI/LinearAlgebra/SpectralBooks/PolynomialOverhead.lean
+index f9b27d383c781a2fc146220e2b00c966ae4a0e18..405d52092b4ca28d25ab8509086a07c14234dda5 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PolynomialOverhead.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PolynomialOverhead.lean
+@@ -1,7 +1,12 @@
+-import Mathlib.Analysis.SpecificLimits.Normed
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Analysis.SpecificLimits.Normed
++public import Mathlib.Tactic
+
+ /-! # Removing polynomial overheads from tensor-power inequalities -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PowerClosure.lean b/OAI/LinearAlgebra/SpectralBooks/PowerClosure.lean
+index 66afe7429008f762660954c2bf7410531628e97d..b4ed48df19c7c91837e9a4cd1966e5a5ba87b5a5 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PowerClosure.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PowerClosure.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.BorderRank
+-import Mathlib.LinearAlgebra.Dual.Lemmas
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.BorderRank
++public import Mathlib.LinearAlgebra.Dual.Lemmas
+
+ /-! # Closure of the tensor-power span
+@@ -9,4 +11,7 @@ Zariski closure of a rank locus.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PowerSpan.lean b/OAI/LinearAlgebra/SpectralBooks/PowerSpan.lean
+index 395573003f80cb93cbdd5a24c85669d1623db551..0373b4b811e38fa4527d001dd958390c4b843271 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PowerSpan.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PowerSpan.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.ZariskiCurve
+-import Mathlib.LinearAlgebra.Dual.Lemmas
+-import Mathlib.LinearAlgebra.Pi
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.ZariskiCurve
++public import Mathlib.LinearAlgebra.Dual.Lemmas
++public import Mathlib.LinearAlgebra.Pi
+
+ /-! # Powers of tensors in an affine Zariski closure
+@@ -10,4 +12,7 @@ closure therefore lie in the span of the powers of the original points.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PowerSpanDimension.lean b/OAI/LinearAlgebra/SpectralBooks/PowerSpanDimension.lean
+index 11551ab75c929af023fb85a822fc53699f983e22..f4c8f65008383708f73ae78f038ca276d5e0b329 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PowerSpanDimension.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PowerSpanDimension.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.PowerSpan
+-import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PowerSpan
++public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+
+ /-! # A polynomial dimension bound for the span of coordinate powers
+@@ -9,4 +11,7 @@ dimension of the power span over any field.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PriceContinuity.lean b/OAI/LinearAlgebra/SpectralBooks/PriceContinuity.lean
+index 41cced371f488e26745a443d220acd2e5b768f68..01abacf68fc4fef91343201f6bf2c5725d3e07ab 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PriceContinuity.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PriceContinuity.lean
+@@ -1,7 +1,9 @@
+-import OAI.LinearAlgebra.SpectralBooks.Width
+-import OAI.LinearAlgebra.SpectralBooks.PlacementConvexity
+-import Mathlib.Analysis.Normed.Affine.Convex
+-import Mathlib.Analysis.LocallyConvex.Separation
+-import Mathlib.Analysis.InnerProductSpace.Dual
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Width
++public import OAI.LinearAlgebra.SpectralBooks.PlacementConvexity
++public import Mathlib.Analysis.Normed.Affine.Convex
++public import Mathlib.Analysis.LocallyConvex.Separation
++public import Mathlib.Analysis.InnerProductSpace.Dual
+
+ /-! # Uniform support bounds control polytope prices
+@@ -12,4 +14,7 @@ against unit vectors.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PriceOrdinary.lean b/OAI/LinearAlgebra/SpectralBooks/PriceOrdinary.lean
+index 3bfe63405e12c40cef4c78ab5c477eaf3a44d82e..2bac095b10e36448ff5cd9a3e69b24246f8a4d81 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PriceOrdinary.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PriceOrdinary.lean
+@@ -1,7 +1,9 @@
+-import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
+-import OAI.LinearAlgebra.SpectralBooks.SiteSpectrum
+-import Mathlib.Analysis.SpecialFunctions.Log.Base
+-import Mathlib.Data.Fintype.Lattice
+-import Mathlib.Tactic
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
++public import OAI.LinearAlgebra.SpectralBooks.SiteSpectrum
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
++public import Mathlib.Data.Fintype.Lattice
++public import Mathlib.Tactic
+
+ /-! # Spectral price of an ordinary sum
+@@ -12,4 +14,7 @@ sum of the values. Taking logarithms selects one nonzero summand.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/PriceSelection.lean b/OAI/LinearAlgebra/SpectralBooks/PriceSelection.lean
+index 772dd406b381fec4a394824f29e875a9ee8b32b1..a4b535adfe7f860ba0fe79fefd3095abd13a2c31 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/PriceSelection.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/PriceSelection.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.Doubling
+-import OAI.LinearAlgebra.SpectralBooks.Spectrum
+-import OAI.LinearAlgebra.SpectralBooks.StrictComparison
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Doubling
++public import OAI.LinearAlgebra.SpectralBooks.Spectrum
++public import OAI.LinearAlgebra.SpectralBooks.StrictComparison
+
+ /-!
+@@ -12,4 +14,7 @@ expansion from strict comparison and the permutation-stretch estimate.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Prices.lean b/OAI/LinearAlgebra/SpectralBooks/Prices.lean
+index 40ecad74cf5e8feac48450daf1b43e952bcf9d16..bd295977220c75f52840de2261aa428e7b31c047 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Prices.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Prices.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.GroupedPower
+-import OAI.LinearAlgebra.SpectralBooks.PlacementPullback
+-import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
+-import OAI.LinearAlgebra.SpectralBooks.RawPriceTransport
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.GroupedPower
++public import OAI.LinearAlgebra.SpectralBooks.PlacementPullback
++public import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
++public import OAI.LinearAlgebra.SpectralBooks.RawPriceTransport
+
+ /-! # Prices for the exterior-algebra relocation argument
+@@ -11,4 +13,7 @@ factor for the ordinary addition loss throughout the argument.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Rank.lean b/OAI/LinearAlgebra/SpectralBooks/Rank.lean
+index 87aabc3cf22c287de34c1ed310c610ba1b358e11..43e076afe3f3559f69f41877fc12fcbe805d1a18 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Rank.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Rank.lean
+@@ -1,13 +1,15 @@
+-import Mathlib.Algebra.BigOperators.Fin
+-import Mathlib.Analysis.Real.Sqrt
+-import Mathlib.Analysis.SpecialFunctions.Log.Base
+-import Mathlib.Data.Fin.VecNotation
+-import Mathlib.Tactic.FieldSimp
+-import Mathlib.Tactic.FinCases
+-import Mathlib.Tactic.FunProp
+-import Mathlib.Tactic.Linarith
+-import Mathlib.Tactic.NormNum
+-import Mathlib.Tactic.Positivity
+-import Mathlib.Tactic.Ring
++module
++
++public import Mathlib.Algebra.BigOperators.Fin
++public import Mathlib.Analysis.Real.Sqrt
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
++public import Mathlib.Data.Fin.VecNotation
++public import Mathlib.Tactic.FieldSimp
++public import Mathlib.Tactic.FinCases
++public import Mathlib.Tactic.FunProp
++public import Mathlib.Tactic.Linarith
++public import Mathlib.Tactic.NormNum
++public import Mathlib.Tactic.Positivity
++public import Mathlib.Tactic.Ring
+
+ /-! # The height and radical tests for rectangular matrix multiplication
+@@ -18,4 +20,7 @@ rank theorem, including the cases of zero loads and saturated flattenings.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/RankGrowth.lean b/OAI/LinearAlgebra/SpectralBooks/RankGrowth.lean
+index d0fd16929beaa8bf456dba31168f1766d06d894b..354e1a007a88a9194cc60e7959522c665b87ff4f 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/RankGrowth.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/RankGrowth.lean
+@@ -1,7 +1,12 @@
+-import OAI.LinearAlgebra.SpectralBooks.RankLimit
+-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.RankLimit
++public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+ /-! # Polynomial factors in tensor-power rank bounds -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/RankLimit.lean b/OAI/LinearAlgebra/SpectralBooks/RankLimit.lean
+index 8ca8464c78afc2c9aa6887f9f98730985db0fdfc..80729125972860f4e7402f0f891536aa3958775b 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/RankLimit.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/RankLimit.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.Tensor
+-import Mathlib.Analysis.Subadditive
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Tensor
++public import Mathlib.Analysis.Subadditive
+
+ /-! # The limit defining asymptotic tensor rank
+@@ -9,4 +11,7 @@ limit with the infimum of the positive-index rank roots.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/RankProfileHistogram.lean b/OAI/LinearAlgebra/SpectralBooks/RankProfileHistogram.lean
+index cb85c104b445865b23782be11095f27aad402910..ca707c00c73b95d6e0924f2f91d01b65edc4e867 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/RankProfileHistogram.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/RankProfileHistogram.lean
+@@ -1,8 +1,13 @@
+-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+-import Mathlib.Data.Fintype.Prod
+-import Mathlib.Data.Fintype.Card
++module
++
++public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
++public import Mathlib.Data.Fintype.Prod
++public import Mathlib.Data.Fintype.Card
+
+ /-! # Histograms of the factor indices of a tensor power -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/RankProfiles.lean b/OAI/LinearAlgebra/SpectralBooks/RankProfiles.lean
+index ca01b253d56cd1af8d052f274e3d666e1857a8f3..5c2f0c124fbecb4b35fc6564df5c2fad7e9f72d5 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/RankProfiles.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/RankProfiles.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.Tensor
+-import OAI.LinearAlgebra.SpectralBooks.RankProfileHistogram
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Tensor
++public import OAI.LinearAlgebra.SpectralBooks.RankProfileHistogram
+
+ /-!
+@@ -11,4 +13,7 @@ Each member is itself a sum indexed by the words of rank summands.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/RankSpan.lean b/OAI/LinearAlgebra/SpectralBooks/RankSpan.lean
+index 361eb32b5e4d179a57b93532566d842e95992073..f0de10986be22bc893f24e30abb9d94a8071171f 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/RankSpan.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/RankSpan.lean
+@@ -1,8 +1,13 @@
+-import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensor
+-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+-import Mathlib.Tactic.Choose
++module
++
++public import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensor
++public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
++public import Mathlib.Tactic.Choose
+
+ /-! # Rank of tensors in a finitely generated span -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/RawLogPrice.lean b/OAI/LinearAlgebra/SpectralBooks/RawLogPrice.lean
+index b2fd8fdb8e430dcab216d5c4d52251ff25aed985..2d8bc5ef255045dab55e878362ad6e1e28cc98db 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/RawLogPrice.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/RawLogPrice.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.PriceSelection
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PriceSelection
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero
+
+ /-!
+@@ -10,4 +12,7 @@ price monotonically to the zero tensor.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/RawPriceTransport.lean b/OAI/LinearAlgebra/SpectralBooks/RawPriceTransport.lean
+index 4fa1ca89cdafca79540e5dc0f2138be59117063f..8b9f80c62e2b4309183117168df3903d294bd23a 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/RawPriceTransport.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/RawPriceTransport.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorGrouping
+-import OAI.LinearAlgebra.SpectralBooks.WireTransport
+-import OAI.LinearAlgebra.SpectralBooks.WireSymmetry
+-import OAI.LinearAlgebra.SpectralBooks.SiteTransportChain
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorGrouping
++public import OAI.LinearAlgebra.SpectralBooks.WireTransport
++public import OAI.LinearAlgebra.SpectralBooks.WireSymmetry
++public import OAI.LinearAlgebra.SpectralBooks.SiteTransportChain
+
+ /-! # Transport and collapse for an actual spectral point
+@@ -11,4 +13,7 @@ site set. Moving indices across wires of price zero preserves the price.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/RestrictionClosure.lean b/OAI/LinearAlgebra/SpectralBooks/RestrictionClosure.lean
+index 7fea7e77ce908104cf82fd2af9f66f33e560d4a9..d45703deaba8a68f5fc309c24541f22eed268a10 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/RestrictionClosure.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/RestrictionClosure.lean
+@@ -1,7 +1,12 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction
+-import OAI.LinearAlgebra.SpectralBooks.ZariskiCurve
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction
++public import OAI.LinearAlgebra.SpectralBooks.ZariskiCurve
+
+ /-! # Zariski closure under local linear maps -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/RestrictionProfiles.lean b/OAI/LinearAlgebra/SpectralBooks/RestrictionProfiles.lean
+index 748a8969bd8566132e06015e04f291772e1cb022..7d662d898191d5b63c6dc96735af4f6626bc2a6f 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/RestrictionProfiles.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/RestrictionProfiles.lean
+@@ -1,4 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.GroupedPower
+-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.GroupedPower
++public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
++import Mathlib.Algebra.BigOperators.Ring.Finset
+
+ /-! # Matrix-entry histograms in a power of a restriction
+@@ -11,4 +14,7 @@ when the original restriction matrices have extension-field entries.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+@@ -27,5 +33,5 @@ variable {I K E : Type*} [Fintype I] [Field K] [Field E]
+ abbrev RestrictionProfile (A B : I → Type*) (n : ℕ) := (Σ i, B i × A i) → Fin (n + 1)
+
+-private def localHistogram {n : ℕ} {V : Type*} (w : Fin n → V) (v : V) : Fin (n + 1) :=
++def localHistogram {n : ℕ} {V : Type*} (w : Fin n → V) (v : V) : Fin (n + 1) :=
+   ⟨(Finset.univ.filter (w · = v)).card,
+     Nat.lt_succ_of_le (by simpa using Finset.card_filter_le Finset.univ (w · = v))⟩
+@@ -35,5 +41,5 @@ private theorem prod_histogram {V : Type*} [Fintype V] {n : ℕ} (w : Fin n →
+   simpa only [localHistogram, Finset.prod_const] using Finset.prod_fiberwise' Finset.univ w f
+
+-private def profileMatrix (n : ℕ) (p : RestrictionProfile A B n) (i : I)
++def profileMatrix (n : ℕ) (p : RestrictionProfile A B n) (i : I)
+     (b : Fin n → B i) (a : Fin n → A i) : K :=
+   if (localHistogram fun j ↦ (b j, a j)) = fun v ↦ p ⟨i, v⟩ then 1 else 0
+diff --git a/OAI/LinearAlgebra/SpectralBooks/RieszSplit.lean b/OAI/LinearAlgebra/SpectralBooks/RieszSplit.lean
+index 436675fc3c0f23f6d5db42619f8633b789f83009..2ea919194da60197ab11450b6538b49cbf66784d 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/RieszSplit.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/RieszSplit.lean
+@@ -1,9 +1,14 @@
+-import Mathlib.Analysis.Convex.Cone.Extension
+-import Mathlib.Topology.ContinuousMap.Compact
+-import Mathlib.Topology.ContinuousMap.Ordered
+-import Mathlib.Algebra.Order.Module.PositiveLinearMap
++module
++
++public import Mathlib.Analysis.Convex.Cone.Extension
++public import Mathlib.Topology.ContinuousMap.Compact
++public import Mathlib.Topology.ContinuousMap.Ordered
++public import Mathlib.Algebra.Order.Module.PositiveLinearMap
+
+ /-! # Decomposition of a real continuous functional into positive functionals -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/ScalarRestriction.lean b/OAI/LinearAlgebra/SpectralBooks/ScalarRestriction.lean
+index 9243271ff7fde45dd747a840075d10681e08c717..9907699d86efbafd8d175b5e349c624706577f87 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/ScalarRestriction.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/ScalarRestriction.lean
+@@ -1,6 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction
+
+ /-! # Absorbing a scalar in one tensor leg -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/ScalarSpanDescent.lean b/OAI/LinearAlgebra/SpectralBooks/ScalarSpanDescent.lean
+index 97b9b2db259afbe1d215c01cf6a823c304c7868d..6b70f32252979b74497ece872d23c54899bcf380 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/ScalarSpanDescent.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/ScalarSpanDescent.lean
+@@ -1,8 +1,13 @@
+-import Mathlib.Algebra.Algebra.IsSimpleRing
+-import Mathlib.LinearAlgebra.Basis.VectorSpace
+-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
++module
++
++public import Mathlib.Algebra.Algebra.IsSimpleRing
++public import Mathlib.LinearAlgebra.Basis.VectorSpace
++public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+
+ /-! # Descent of span membership under scalar extension -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Scaling.lean b/OAI/LinearAlgebra/SpectralBooks/Scaling.lean
+index 08f967bb02ced51e3887bdd23e6b2be7e247c9a4..86c338eca1e32171e4bbe2e99f841bc4477a3575 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Scaling.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Scaling.lean
+@@ -1,6 +1,11 @@
+-import Mathlib
++module
++
++public import Mathlib
+
+ /-! # Logarithmic scaling of rectangular wire dimensions -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SegmentAdditivity.lean b/OAI/LinearAlgebra/SpectralBooks/SegmentAdditivity.lean
+index 71ef5c950067a5f40bac638aeb638a249ddaf9c1..c715dc687e862d9c27e2d0d8f9f2b1ab5819d450 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SegmentAdditivity.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SegmentAdditivity.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.Increment
+-import Mathlib.Analysis.Normed.Module.Basic
+-import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+-import Mathlib.Tactic
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Increment
++public import Mathlib.Analysis.Normed.Module.Basic
++public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
++public import Mathlib.Tactic
+
+ /-! # Adding a segment to a polytope
+@@ -11,4 +13,7 @@ controls the price of every successive translate.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SitePriceEval/StretchPriceModel.lean b/OAI/LinearAlgebra/SpectralBooks/SitePriceEval/StretchPriceModel.lean
+index 8fc82529ba9d265cfb7b2a88804939d715ccdfaa..53ebacd9a1cda45188f038b500cf75f60d075819 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SitePriceEval/StretchPriceModel.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SitePriceEval/StretchPriceModel.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.BookRaw
+-import OAI.LinearAlgebra.SpectralBooks.RawLogPrice
+-import OAI.LinearAlgebra.SpectralBooks.SitePriceEval.StretchWordPrice
+-import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.BookRaw
++public import OAI.LinearAlgebra.SpectralBooks.RawLogPrice
++public import OAI.LinearAlgebra.SpectralBooks.SitePriceEval.StretchWordPrice
++public import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
+
+ /-!
+@@ -8,4 +10,7 @@ import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SitePriceEval/StretchWordPrice.lean b/OAI/LinearAlgebra/SpectralBooks/SitePriceEval/StretchWordPrice.lean
+index dfb91169f9531a3ce252fe746eee353f2650b50a..bc86c84bcd35353409d970bae42052ade8d535a5 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SitePriceEval/StretchWordPrice.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SitePriceEval/StretchWordPrice.lean
+@@ -1,6 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.StretchProducts
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.StretchProducts
+
+ /-! # Additivity of price on product words -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteRankFunctional.lean b/OAI/LinearAlgebra/SpectralBooks/SiteRankFunctional.lean
+index 48c3dd2db0edcd2adcc7a801af83e4cc4e0ca3f8..0a492488f27a0e1f1c330a7404a8e9557419a03e 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteRankFunctional.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteRankFunctional.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Diagonal
+-import OAI.LinearAlgebra.SpectralBooks.SpectralPoint
+-import OAI.LinearAlgebra.SpectralBooks.Spectrum
+-import Mathlib.Data.Fin.VecNotation
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Diagonal
++public import OAI.LinearAlgebra.SpectralBooks.SpectralPoint
++public import OAI.LinearAlgebra.SpectralBooks.Spectrum
++public import Mathlib.Data.Fin.VecNotation
+
+ /-! # Evaluating three-site tensors at a finite-site spectral point
+@@ -12,4 +14,7 @@ relabeling coordinates.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+@@ -24,5 +29,5 @@ open scoped BigOperators Classical NNReal
+ noncomputable section
+
+-private def tuple {A : Fin 3 → Type*} (x : A 0) (y : A 1) (z : A 2) : ∀ i, A i :=
++def tuple {A : Fin 3 → Type*} (x : A 0) (y : A 1) (z : A 2) : ∀ i, A i :=
+   Fin.cons x (Fin.cons y (Fin.cons z (fun i => i.elim0)))
+
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteRestrictionBridge.lean b/OAI/LinearAlgebra/SpectralBooks/SiteRestrictionBridge.lean
+index 0ea0d03771658ae1c134ea8f1fb85bb75c59b592..b547043fa9e0db2a91ac0403c51f26e3204530f2 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteRestrictionBridge.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteRestrictionBridge.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.Crossing
+-import OAI.LinearAlgebra.SpectralBooks.PermutationStretch
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Crossing
++public import OAI.LinearAlgebra.SpectralBooks.PermutationStretch
+
+ /-!
+@@ -9,4 +11,7 @@ their disjoint union. This identifies the two matrix descriptions of tensor rest
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteSpectrum.lean b/OAI/LinearAlgebra/SpectralBooks/SiteSpectrum.lean
+index a29402eddcf314867713e20cc65819914573d89a..7ee1036de0c1bd26223b34a9e13c80d782efc19e 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteSpectrum.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteSpectrum.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
+-import OAI.LinearAlgebra.SpectralBooks.Spectrum
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
++public import OAI.LinearAlgebra.SpectralBooks.Spectrum
+
+ /-!
+@@ -12,4 +14,7 @@ simultaneously once every finite list can be matched.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/AddLaws.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/AddLaws.lean
+index 16fec9bd651c03d7eaedadb7c13f54cdb5dea584..dd65138ac31e16e4136a81188d4a40c6c0625941 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/AddLaws.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/AddLaws.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef
+
+ /-!
+@@ -5,4 +7,7 @@ import OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Collocation.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Collocation.lean
+index 9faea07a93d2907efd901ff0db7a1752592bc8a0..6001e446afef09dee8519183b28f00a662971600 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Collocation.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Collocation.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Split
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Split
+
+ /-! # Collocated exterior operators in the endpoint-coupling recursion
+@@ -7,4 +9,7 @@ regardless of the dimension of the intermediate operator level.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Diagonal.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Diagonal.lean
+index 8cf658cb506d2ddd6168b6ffc7b70849b00c5872..629a137e9329cd480f4b97ec759fe4993451b4ec 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Diagonal.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Diagonal.lean
+@@ -1,8 +1,13 @@
+-import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.DiagonalRaw
+-import Mathlib.Data.Fintype.Option
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.DiagonalRaw
++public import Mathlib.Data.Fintype.Option
+
+ /-! # Natural numbers in the tensor semiring -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/DiagonalEmbedding.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/DiagonalEmbedding.lean
+index c80cff08001b42348a818b703d9b9e8797722389..2b64fcca15784fd6822ce1b7bec035fdeaa9bba9 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/DiagonalEmbedding.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/DiagonalEmbedding.lean
+@@ -1,6 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
+
+ /-! # Embedding the labels of a diagonal tensor -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/DiagonalRaw.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/DiagonalRaw.lean
+index 144ff92020b9af7cc6c9a1225e5dd4bd60dc0014..48befffa8afccf7212d1bfd304f018ec961ee8cd 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/DiagonalRaw.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/DiagonalRaw.lean
+@@ -1,6 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops
+
+ /-! # Diagonal tensors and their direct sums -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Distrib.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Distrib.lean
+index 96b62f04f1c8a8b75a31eb361c5aacd761dd53d6..0ffa12edaf58d272792d536a87197b4e6e4ab1ab 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Distrib.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Distrib.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef
+-import Mathlib.Logic.Equiv.Sum
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef
++public import Mathlib.Logic.Equiv.Sum
+
+ /-! # Tensor product distributes over the direct sum
+@@ -9,4 +11,7 @@ the same tag for a coefficient of the direct sum to contribute.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/EndpointPrices.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/EndpointPrices.lean
+index 204887fa7944623ab55813a0a3d615eeab20cb20..392bc194d2cfd7d57ca5983d0dca350f2e991da4 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/EndpointPrices.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/EndpointPrices.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Collocation
+-import OAI.LinearAlgebra.SpectralBooks.RawPriceTransport
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Collocation
++public import OAI.LinearAlgebra.SpectralBooks.RawPriceTransport
+
+ /-! # Endpoint costs for one exterior split
+@@ -10,4 +12,7 @@ vanishing children and coincident endpoints.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/FiniteBound.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/FiniteBound.lean
+index aff05e2f163949738e9a79d22aca8be275aa5f37..ca30cc58b24a9f781e4db024b9f35124fb8c8cd3 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/FiniteBound.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/FiniteBound.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.RawPriceTransport
+-import OAI.LinearAlgebra.SpectralBooks.DiagonalProduct
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Identity
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.WireProduct
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.RawPriceTransport
++public import OAI.LinearAlgebra.SpectralBooks.DiagonalProduct
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Identity
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.WireProduct
+
+ /-! # Prices of the two exterior restrictions
+@@ -11,4 +13,7 @@ of the logarithms of adjacent exterior dimensions.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Identity.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Identity.lean
+index e4e6ea260112bd64bd9ebbddba121b8567af3e05..878253a6a28e91687fd0f3cf32417b69af73ee43 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Identity.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Identity.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.Exterior.Exterior
+-import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Split
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Exterior.Exterior
++public import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Split
+
+ /-! # The ordinary sum identity for an exterior split
+@@ -11,4 +13,7 @@ bound on the sum of their classes even when the placement has collisions.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Joint.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Joint.lean
+index a955a12f46d26d98be30c94bad9ca27ec3e61c66..540d6f620f64427a7d7b6bb11f32706885df76fe 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Joint.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Joint.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.MovingTensorStep
+-import OAI.LinearAlgebra.SpectralBooks.MovingIndependent
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Padding
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.MovingTensorStep
++public import OAI.LinearAlgebra.SpectralBooks.MovingIndependent
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Padding
+
+ /-! # Joint convexity of arbitrary placed tensors
+@@ -10,4 +12,7 @@ have the same dimension in the exterior splitting argument.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/MovingTensor.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/MovingTensor.lean
+index 82dbab2740b1f64f03afd9dc070d44e60c2251be..d9fb0708c5602340cac379c40457005dc314bde6 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/MovingTensor.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/MovingTensor.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.MarkedRelocation
+-import OAI.LinearAlgebra.SpectralBooks.Prices
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.MarkedRelocation
++public import OAI.LinearAlgebra.SpectralBooks.Prices
+
+ /-! # Fixed movable indices in an exterior splitting tree
+@@ -9,4 +11,7 @@ exterior indices. The other marks keep their original coordinate dimensions.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+@@ -113,8 +118,8 @@ theorem marked_ne_zero [Field K] (i : Fin r) (hs : s.T.coeff ≠ 0) :
+   marked_fin_ne_zero s.T (s.mark i) (s.markEquiv i) hs
+
+-private def childMark (i j : Fin r) : {k // k ≠ s.mark i} ⊕ Fin 3 :=
++def childMark (i j : Fin r) : {k // k ≠ s.mark i} ⊕ Fin 3 :=
+   if h : j = i then .inr 0 else .inl ⟨s.mark j, fun hk ↦ h (s.mark_injective hk)⟩
+
+-private def childSlot (i : Fin r) (a b : J) : {k // k ≠ s.mark i} ⊕ Fin 3 → Fin r ⊕ J :=
++def childSlot (i : Fin r) (a b : J) : {k // k ≠ s.mark i} ⊕ Fin 3 → Fin r ⊕ J :=
+   Sum.elim (s.slot ∘ Subtype.val) ![Sum.inl i, Sum.inr a, Sum.inr b]
+
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/MovingTensorStep.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/MovingTensorStep.lean
+index 52f7500ee4fc90f7b5149d3e5072524ca57c7c20..85366bb6558e2b28047362f069e8296d89d75cda 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/MovingTensorStep.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/MovingTensorStep.lean
+@@ -1,7 +1,9 @@
+-import OAI.LinearAlgebra.SpectralBooks.MovingNode
+-import OAI.LinearAlgebra.SpectralBooks.CubeTable.ManyRelocationPricing
+-import OAI.LinearAlgebra.SpectralBooks.Levels
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.EndpointPrices
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Select
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.MovingNode
++public import OAI.LinearAlgebra.SpectralBooks.CubeTable.ManyRelocationPricing
++public import OAI.LinearAlgebra.SpectralBooks.Levels
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.EndpointPrices
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Select
+
+ /-! # One actual tensor step of the many-index relocation tree
+@@ -13,4 +15,7 @@ Subtracting the middle exterior wire cost implements the clipping of the table.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/MulLaws.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/MulLaws.lean
+index 0c3516aec924f5a80a03488901395532afe82763..daa723daaa14b2f175154f56ee43322c33f5ba15 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/MulLaws.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/MulLaws.lean
+@@ -1,6 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
+
+ /-! # Multiplication laws for finite tensors up to mutual restriction -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Nonzero.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Nonzero.lean
+index 72a0acfb8f3a06b832c5e6ab63d0ce11d6ddd611..c92322531d338454efeb6c07cc251cbee1f1ad93 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Nonzero.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Nonzero.lean
+@@ -1,7 +1,12 @@
+-import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
+-import OAI.LinearAlgebra.SpectralBooks.SiteSpectrum
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
++public import OAI.LinearAlgebra.SpectralBooks.SiteSpectrum
+
+ /-! # Nonzero tensors up to restriction -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/OneIndexRelocation.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/OneIndexRelocation.lean
+index 1c5789004196028aaddf3808e34ec22d5aa42897..dd260a5299effb7c22dd4f6aaff11698e68be632 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/OneIndexRelocation.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/OneIndexRelocation.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.Limit
+-import OAI.LinearAlgebra.SpectralBooks.Levels
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.FiniteBound
+-import OAI.LinearAlgebra.SpectralBooks.MarkedRelocation
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Limit
++public import OAI.LinearAlgebra.SpectralBooks.Levels
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.FiniteBound
++public import OAI.LinearAlgebra.SpectralBooks.MarkedRelocation
+
+ /-! # Relocating one tensor index along a spectral interval
+@@ -11,4 +13,7 @@ the exterior degree for which the two branches have equal limiting cost.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Ops.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Ops.lean
+index 9ef533d5a26e538b9b141b1a4a385fcd5ee71873..0923c4f49271f47f28f7dab8af5215b6e2b5d256 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Ops.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Ops.lean
+@@ -1,8 +1,13 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Product
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Product
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef
+
+ /-! # Direct sum of finite coefficient tensors -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Padding.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Padding.lean
+index 25407e932771ed913ad90ec40a5ef6d2c245539c..7b532b1583788490ffed8ad745b7784712273a14 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Padding.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Padding.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Push
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Push
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero
+
+ /-! # A uniform dyadic format for finite-site tensors
+@@ -9,4 +11,7 @@ a local restriction even when some local basis, or the site set, is empty.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Product.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Product.lean
+index 0c6f8882d336f80450c20ea8a0a82d7b5614cb88..f396724c206d424da414a06044297044ab4d3075 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Product.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Product.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.Crossing
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Crossing
+
+ /-!
+@@ -8,4 +10,7 @@ Kronecker products.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Push.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Push.lean
+index 88483c6cbba8a02e8184c9f53cdd776e0170ace7..8ce05368d172a08e428f2e30131ec7bc124bdd5f 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Push.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Push.lean
+@@ -1,6 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef
+
+ /-! # Padding the local coordinate spaces with zeros -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Quotient.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Quotient.lean
+index 0c1915024f2fa994177b6322c440981b28ccaacf..dcdc18ef9ea732f11978dc6e3e25b928a4b21815 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Quotient.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Quotient.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw
+
+ /-! # Tensor classes ordered by restriction
+@@ -7,4 +9,7 @@ bounds in the local restriction preorder.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Raw.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Raw.lean
+index e9c1fc784174424c7380e5a61beaa226ff7c0538..37d925e9c04e467796520f041d2889f9451b0d3c 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Raw.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Raw.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Restriction
+
+ /-! # Finite coefficient tensors and local restriction
+@@ -9,4 +11,7 @@ and redundant local dimensions.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Restriction.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Restriction.lean
+index dfffe6b4545fd17284f2ea90eae432e9a550aa76..758047b83aa1eeac7c0aea16010fddbba5f584f3 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Restriction.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Restriction.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.Crossing
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Crossing
+
+ /-!
+@@ -5,4 +7,7 @@ import OAI.LinearAlgebra.SpectralBooks.Crossing
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Select.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Select.lean
+index d5b6ba43cd54f772005baf27e2450c0823924665..a5d774150f8d2ffb0e13659e7bba98df4c34bac6 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Select.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Select.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Identity
+-import OAI.LinearAlgebra.SpectralBooks.Prices
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.WireProduct
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Identity
++public import OAI.LinearAlgebra.SpectralBooks.Prices
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.WireProduct
+
+ /-! # Following a nonzero child of an exterior split
+@@ -9,4 +11,7 @@ scale factor of the parent tensored with the exterior-level wire.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Split.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Split.lean
+index c94de34a1be37d242f5bc1cdc1cf3f4627309e90..c51603796f5c045b85aed1cee0c91d74076cc52e 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Split.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Split.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.TensorGroupRaw
+-import OAI.LinearAlgebra.SpectralBooks.WireTransport
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TensorGroupRaw
++public import OAI.LinearAlgebra.SpectralBooks.WireTransport
+
+ /-! # Local restrictions for the two exterior factorizations
+@@ -9,4 +11,7 @@ and exterior row in that order.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Sum.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Sum.lean
+index 560da8ec1195d0c40d75f97250a8513fe5650c06..3894d72fb6891ca59f2d717d34bb518c94d2b7d6 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Sum.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/Sum.lean
+@@ -1,6 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.SumDef
+
+ /-! # Direct sums preserve tensor restrictions -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/SumDef.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/SumDef.lean
+index 648af67b60df94ee9bcf8fa24cec433668ff4139..b744a3ea27e37eb521ac828908a7623715eada0a 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/SumDef.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/SumDef.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.Crossing
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Crossing
+
+ /-! # Direct sums in coordinates
+@@ -7,4 +9,7 @@ two summand inclusions at every site and adds the resulting coefficients.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/TensorGrouping.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/TensorGrouping.lean
+index c84f418aa1a364f4f886c546342ffdd4632d984c..e81c8629fcaefcd69cd9e0a0df927beebd1a55e6 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/TensorGrouping.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/TensorGrouping.lean
+@@ -1,8 +1,10 @@
+-import OAI.LinearAlgebra.SpectralBooks.TensorGroupRaw
+-import OAI.LinearAlgebra.SpectralBooks.TensorGroupAdd
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Diagonal
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.DiagonalEmbedding
+-import OAI.LinearAlgebra.SpectralBooks.RawLogPrice
+-import OAI.LinearAlgebra.SpectralBooks.NatSpectralExponent
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TensorGroupRaw
++public import OAI.LinearAlgebra.SpectralBooks.TensorGroupAdd
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Diagonal
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.DiagonalEmbedding
++public import OAI.LinearAlgebra.SpectralBooks.RawLogPrice
++public import OAI.LinearAlgebra.SpectralBooks.NatSpectralExponent
+
+ /-! # Grouping placed tensors on restriction classes
+@@ -13,4 +15,7 @@ any normalized spectral point therefore evaluates a power of that dimension.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/WireProduct.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/WireProduct.lean
+index 08065045f94e100d19b92ee1221fb235e96b0e09..62eb28cdfad9f61921c2b41730edf5d9e71be75f 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTensor/WireProduct.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTensor/WireProduct.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Split
+-import OAI.LinearAlgebra.SpectralBooks.DiagonalProduct
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Split
++public import OAI.LinearAlgebra.SpectralBooks.DiagonalProduct
+
+ /-! # The identity term of an exterior split
+@@ -9,4 +11,7 @@ The local coordinate identifications allow all three sites to coincide.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteTransportChain.lean b/OAI/LinearAlgebra/SpectralBooks/SiteTransportChain.lean
+index ff391dab3e837c8c69d2502ecf96fa5c7dca2ad3..24c8e52069de7bdc8ebdfa04d318ba2a94116472 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteTransportChain.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteTransportChain.lean
+@@ -1,4 +1,6 @@
+-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+-import Mathlib.Analysis.SpecialFunctions.Log.Base
++module
++
++public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
+
+ /-! # Transport by moving one site at a time
+@@ -8,4 +10,7 @@ bound. Symmetry of the move costs supplies the bound for the absolute difference
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SiteWireClasses.lean b/OAI/LinearAlgebra/SpectralBooks/SiteWireClasses.lean
+index f9f205b2d79fe46064cbb5fe81d3b1b5d7c5a13e..59ea51e2c66f2a300f86fffdb1670ef99d7fa58a 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SiteWireClasses.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SiteWireClasses.lean
+@@ -1,8 +1,13 @@
+-import OAI.LinearAlgebra.SpectralBooks.MaskDiagonalPrice
+-import OAI.LinearAlgebra.SpectralBooks.SiteRankFunctional
+-import OAI.LinearAlgebra.SpectralBooks.WireProduct
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.MaskDiagonalPrice
++public import OAI.LinearAlgebra.SpectralBooks.SiteRankFunctional
++public import OAI.LinearAlgebra.SpectralBooks.WireProduct
+
+ /-! # Three-site wire classes as partial diagonals -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SourceRestrictions.lean b/OAI/LinearAlgebra/SpectralBooks/SourceRestrictions.lean
+index b62e62b2aee23d647837103d878414defce1c87d..edeb2f54be3c01d2e23fa3b552f6008e8f3334a9 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SourceRestrictions.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SourceRestrictions.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.Interpolation
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Interpolation
+
+ /-! # Local coefficient maps for the common-label restriction
+@@ -8,4 +10,7 @@ The final leg of the auxiliary diagonal supplies the new site with `g`.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SpanDescent.lean b/OAI/LinearAlgebra/SpectralBooks/SpanDescent.lean
+index e57450b799b1ad1103d0a021255006c93ad5d55d..8507100f0f3cc972b92f2a9413ed8bc4ecf0e692 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SpanDescent.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SpanDescent.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.BorderRank
+-import Mathlib.LinearAlgebra.Basis.VectorSpace
+-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.BorderRank
++public import Mathlib.LinearAlgebra.Basis.VectorSpace
++public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+
+ /-! # Descent of a linear span in a fixed tensor format
+@@ -9,4 +11,7 @@ a ground-field expansion from a linear combination of scalar-extended tensors.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SpanValue.lean b/OAI/LinearAlgebra/SpectralBooks/SpanValue.lean
+index 2ddc7238ac4bf55ea945679bfb560781b078f72a..fcf88a2471418588b3bb086edb0c8d15b9912074 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SpanValue.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SpanValue.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.GroupedPower
+-import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
+-import OAI.LinearAlgebra.SpectralBooks.ScalarRestriction
+-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.GroupedPower
++public import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
++public import OAI.LinearAlgebra.SpectralBooks.ScalarRestriction
++public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+
+ /-! # Spectral evaluation on finite linear spans and tensor powers
+@@ -11,4 +13,7 @@ independently of the field coefficients. Powers evaluate multiplicatively.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SpectralDiagonal.lean b/OAI/LinearAlgebra/SpectralBooks/SpectralDiagonal.lean
+index 3ce117e9ff19a5ecc3b6f9008e1ebf59cd1b17cf..b702a5d80787f6b90e333e95cd2b0d4b8e3bf0c1 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SpectralDiagonal.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SpectralDiagonal.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorGrouping
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorGrouping
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Nonzero
+
+ /-! # The binary diagonal price on occupied sites
+@@ -9,4 +11,7 @@ binary diagonal class because surjective grouping is a semiring homomorphism.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SpectralFlatLaw.lean b/OAI/LinearAlgebra/SpectralBooks/SpectralFlatLaw.lean
+index 66a12acbb8417b7c6582c54b6ec1e72995d6a0b4..9845e512432c8f5384654e21f4f9e97a722288be 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SpectralFlatLaw.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SpectralFlatLaw.lean
+@@ -1,7 +1,9 @@
+-import OAI.Geometry.HyperbolicGroups.CATZero
+-import OAI.LinearAlgebra.SpectralBooks.DiagonalMonotonicity
+-import OAI.LinearAlgebra.SpectralBooks.FlatLaw
+-import OAI.LinearAlgebra.SpectralBooks.IntersectingSubmodularity
+-import OAI.LinearAlgebra.SpectralBooks.TriangleSemiperimeter
++module
++
++public import OAI.Geometry.HyperbolicGroups.CATZero
++public import OAI.LinearAlgebra.SpectralBooks.DiagonalMonotonicity
++public import OAI.LinearAlgebra.SpectralBooks.FlatLaw
++public import OAI.LinearAlgebra.SpectralBooks.IntersectingSubmodularity
++public import OAI.LinearAlgebra.SpectralBooks.TriangleSemiperimeter
+
+ /-! # The flat diagonal law for spectral placement prices
+@@ -12,4 +14,7 @@ from the evaluations of the concrete tensors.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SpectralPoint.lean b/OAI/LinearAlgebra/SpectralBooks/SpectralPoint.lean
+index 172fc2e3eefeefb9cfbbbab50a089b92bc029e22..81ba84d95c33f88742ba4f633a921beb85001255 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SpectralPoint.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SpectralPoint.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.Tensor
+-import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensorBatching
+-import Mathlib.Analysis.SpecialFunctions.Log.Base
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Tensor
++public import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensorBatching
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
+
+ /-! # Spectral evaluation and tensor rank
+@@ -11,4 +13,7 @@ to every positive tensor power.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SpectralSpace.lean b/OAI/LinearAlgebra/SpectralBooks/SpectralSpace.lean
+index ec1c3d53fb6ccbd9a96223e767c01aee04ac18d2..159c78a74221510d454451b1d912240350c9f82f 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SpectralSpace.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SpectralSpace.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
+-import OAI.LinearAlgebra.SpectralBooks.Spectrum
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TensorSemiring
++public import OAI.LinearAlgebra.SpectralBooks.Spectrum
+
+ /-! # Prices of tensors placed in a metric space
+@@ -10,4 +12,7 @@ collisions, relabelings and insertion of trivial slots.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SpectralSublevels.lean b/OAI/LinearAlgebra/SpectralBooks/SpectralSublevels.lean
+index fd5652ef709ddb4fb1e16135b8ad28add1e80aef..6e3deab09373bb1dd7454b67588af6a5bd383cbc 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SpectralSublevels.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SpectralSublevels.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.PolynomialOverhead
+-import OAI.LinearAlgebra.SpectralBooks.PowerSpanDimension
+-import OAI.LinearAlgebra.SpectralBooks.SpanValue
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PolynomialOverhead
++public import OAI.LinearAlgebra.SpectralBooks.PowerSpanDimension
++public import OAI.LinearAlgebra.SpectralBooks.SpanValue
+
+ /-! # Zariski closed sublevels of finite-site spectral values
+@@ -11,4 +13,7 @@ The span includes the powers of all points in its Zariski closure. Taking
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Spectrum.lean b/OAI/LinearAlgebra/SpectralBooks/Spectrum.lean
+index a9a8d01b4347c43e75724b69bb289e4eedc93918..4f5a83742b24952bcc4e412d894428f6c4a615c0 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Spectrum.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Spectrum.lean
+@@ -1,4 +1,6 @@
+-import Mathlib.Analysis.SpecialFunctions.Log.Base
+-import Mathlib.Topology.Algebra.Monoid
++module
++
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
++public import Mathlib.Topology.Algebra.Monoid
+
+ /-!
+@@ -10,4 +12,7 @@ point as a function into the nonnegative reals with the topology of pointwise co
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SphereProjections.lean b/OAI/LinearAlgebra/SpectralBooks/SphereProjections.lean
+index 6f375328bf5b53b65abdb9323e795d177ca12f6c..da333f6763940123bece819091b6b78d4dc16c44 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SphereProjections.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SphereProjections.lean
+@@ -1,6 +1,11 @@
+-import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
++module
++
++public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
+
+ /-! # Determining a sphere measure from half-line projections -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SpineConditioning.lean b/OAI/LinearAlgebra/SpectralBooks/SpineConditioning.lean
+index 3151b383a38cd7655bb340ec6e52baa50345ff24..58f4bf829a65ec3322b3f48c6acd55a2a98cfe06 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SpineConditioning.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SpineConditioning.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.Increment
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Increment
+
+ /-!
+@@ -9,4 +11,7 @@ with points of the spine.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/StretchClassPrice.lean b/OAI/LinearAlgebra/SpectralBooks/StretchClassPrice.lean
+index 4079f6c361e8f8ece1fa26a5d52b49178250736b..c7194bb16fb82514f87d9a5bc67ab6eb87d5c58a 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/StretchClassPrice.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/StretchClassPrice.lean
+@@ -1,8 +1,13 @@
+-import OAI.LinearAlgebra.SpectralBooks.StretchSupportedPrice
+-import OAI.LinearAlgebra.SpectralBooks.ClassComparison
+-import OAI.LinearAlgebra.SpectralBooks.BookDiagonalRaw
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.StretchSupportedPrice
++public import OAI.LinearAlgebra.SpectralBooks.ClassComparison
++public import OAI.LinearAlgebra.SpectralBooks.BookDiagonalRaw
+
+ /-! # Coordinate evaluation of a spectral price on nonzero tensor classes -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/StretchPrice.lean b/OAI/LinearAlgebra/SpectralBooks/StretchPrice.lean
+index 1c7e3c561b62c5c8721d58c52aac0b45cd30693f..5867338133a69560ef8c972941d987fe72d45f18 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/StretchPrice.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/StretchPrice.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.PermutationStretch
+-import Mathlib.Analysis.SpecialFunctions.Log.Base
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PermutationStretch
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
+
+ /-! # Log prices on tensor coefficients at the sites of the stretch
+@@ -9,4 +11,7 @@ coordinate evaluation for use in selecting one common summand.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/StretchProducts.lean b/OAI/LinearAlgebra/SpectralBooks/StretchProducts.lean
+index 1b55d7f93be1bd1fb1ad2c4081ff68a8b6518f4d..21ac0971325100b58968b06e54122460819722fa 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/StretchProducts.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/StretchProducts.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.StretchPrice
+-import OAI.LinearAlgebra.SpectralBooks.PermutationControl
+-import Mathlib.Tactic
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.StretchPrice
++public import OAI.LinearAlgebra.SpectralBooks.PermutationControl
++public import Mathlib.Tactic
+
+ /-! # Pricing the independent diagonals
+@@ -10,4 +12,7 @@ take place separately at each original site.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/StretchSupportedPrice.lean b/OAI/LinearAlgebra/SpectralBooks/StretchSupportedPrice.lean
+index 8ef755307f2429769d52e0cbab0f37b22a64e14b..5987fca7d9a3b533c6e0336c47f1a964d66681a6 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/StretchSupportedPrice.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/StretchSupportedPrice.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.SitePriceEval.StretchPriceModel
+-import OAI.LinearAlgebra.SpectralBooks.SubsetPriceOrdinary
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SitePriceEval.StretchPriceModel
++public import OAI.LinearAlgebra.SpectralBooks.SubsetPriceOrdinary
+
+ /-!
+@@ -10,4 +12,7 @@ price of the binary diagonal on the occupied sites.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/StrictComparison.lean b/OAI/LinearAlgebra/SpectralBooks/StrictComparison.lean
+index 0c3572446475bfa1c77332ac20dded8e677942b4..9a81aff676e3581ecc85e43c8a285e6001a1c45e 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/StrictComparison.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/StrictComparison.lean
+@@ -1,4 +1,6 @@
+-import Mathlib.Analysis.SpecialFunctions.Log.Base
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
++public import Mathlib.Tactic
+
+ /-!
+@@ -12,4 +14,7 @@ the zero images. The constant `K` may vary with the initial power `k`.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SubadditiveSpectralBound.lean b/OAI/LinearAlgebra/SpectralBooks/SubadditiveSpectralBound.lean
+index e65e13d395253fb4551368cc03512ecda79bf049..2484fb92f93146a86c6239d8a31b958a86b92aab 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SubadditiveSpectralBound.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SubadditiveSpectralBound.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.PolynomialOverhead
+-import OAI.LinearAlgebra.SpectralBooks.MultinomialExpansion
+-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+-import Mathlib.Analysis.SpecialFunctions.Log.Base
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PolynomialOverhead
++public import OAI.LinearAlgebra.SpectralBooks.MultinomialExpansion
++public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
+
+ /-!
+@@ -13,4 +15,7 @@ Each multinomial coefficient costs at most `(L^p)^m`.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/SubsetPriceOrdinary.lean b/OAI/LinearAlgebra/SpectralBooks/SubsetPriceOrdinary.lean
+index 40e7a8db76cc35d37a471583bb8237c142272036..c04d8cb9b09d7bb574fa650246266632d9b98b00 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/SubsetPriceOrdinary.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/SubsetPriceOrdinary.lean
+@@ -1,8 +1,10 @@
+-import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
+-import OAI.LinearAlgebra.SpectralBooks.ConcreteSpectrum
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Diagonal
+-import OAI.LinearAlgebra.SpectralBooks.TrivialSlotsAdd
+-import OAI.LinearAlgebra.SpectralBooks.PartialDiagonal
+-import OAI.LinearAlgebra.SpectralBooks.SubadditiveSpectralBound
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
++public import OAI.LinearAlgebra.SpectralBooks.ConcreteSpectrum
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Diagonal
++public import OAI.LinearAlgebra.SpectralBooks.TrivialSlotsAdd
++public import OAI.LinearAlgebra.SpectralBooks.PartialDiagonal
++public import OAI.LinearAlgebra.SpectralBooks.SubadditiveSpectralBound
+
+ /-! # Ordinary sums priced by the diagonal of their support
+@@ -15,4 +17,7 @@ logarithmic cost involving the binary diagonal on the occupied sites.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TangentPrice.lean b/OAI/LinearAlgebra/SpectralBooks/TangentPrice.lean
+index 8857d48eea5e9e9e0af0a879a9db64ab79a2d191..e938db3db4e518299d46c01c1e9c0d4baa00fff0 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TangentPrice.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TangentPrice.lean
+@@ -1,6 +1,11 @@
+-import Mathlib.Analysis.Convex.Deriv
++module
++
++public import Mathlib.Analysis.Convex.Deriv
+
+ /-! # One-sided tangent prices of convex dilation profiles -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TangentProperties.lean b/OAI/LinearAlgebra/SpectralBooks/TangentProperties.lean
+index 6b99873e0da9d3adf547d1084c143736ff6c6f86..e2ceadd9905121e8ed7cc81ddcc45e78f8f9515f 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TangentProperties.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TangentProperties.lean
+@@ -1,6 +1,8 @@
+-import OAI.LinearAlgebra.SpectralBooks.PatchPrice
+-import OAI.LinearAlgebra.SpectralBooks.PlacementConvexity
+-import OAI.LinearAlgebra.SpectralBooks.Increment
+-import OAI.LinearAlgebra.SpectralBooks.TangentPrice
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PatchPrice
++public import OAI.LinearAlgebra.SpectralBooks.PlacementConvexity
++public import OAI.LinearAlgebra.SpectralBooks.Increment
++public import OAI.LinearAlgebra.SpectralBooks.TangentPrice
+
+ /-! # Structural properties of tangent diagonal prices
+@@ -10,4 +12,7 @@ inequalities and makes the limiting price homogeneous.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Tensor.lean b/OAI/LinearAlgebra/SpectralBooks/Tensor.lean
+index 18289cd19051ac69b710d330502c52b65d385615..2c257a9e4c5b1b945092cb0215b440b8ff3c4bf1 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Tensor.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Tensor.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensorFlattening
+-import Mathlib.Analysis.SpecialFunctions.Pow.Real
++module
++
++public import OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensorFlattening
++public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+ /-!
+@@ -11,4 +13,7 @@ indexed by `Fin n31 × Fin n12`.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TensorGroupAdd.lean b/OAI/LinearAlgebra/SpectralBooks/TensorGroupAdd.lean
+index a2bb55e8f04ec8f27074856f45552ba15752ecbe..712572fd7c462ba6d9083d7322140ee40db1d08d 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TensorGroupAdd.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TensorGroupAdd.lean
+@@ -1,7 +1,12 @@
+-import OAI.LinearAlgebra.SpectralBooks.TensorGroupRaw
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Push
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TensorGroupRaw
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Push
+
+ /-! # Grouping a direct sum over occupied sites -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TensorGroupCompose.lean b/OAI/LinearAlgebra/SpectralBooks/TensorGroupCompose.lean
+index e5808cad6b644c5de509c558f0b2d9d83388435e..980de4cbe8c588c644ed0000dd42f746f3967516 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TensorGroupCompose.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TensorGroupCompose.lean
+@@ -1,6 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.TensorGroupRaw
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TensorGroupRaw
+
+ /-! # Identity and composition of tensor groupings -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TensorGroupRaw.lean b/OAI/LinearAlgebra/SpectralBooks/TensorGroupRaw.lean
+index 985e8a10d606a4771a892432f71055e09f49ce3f..0ad7126811d66de21727c25ca75ec8a45194f556 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TensorGroupRaw.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TensorGroupRaw.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.SpectralSpace
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SpectralSpace
+
+ /-! # Grouping local indices along a placement
+@@ -7,4 +9,7 @@ on its preimages. This makes grouping monotone for arbitrary placements.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TensorSemiring.lean b/OAI/LinearAlgebra/SpectralBooks/TensorSemiring.lean
+index 051e71cc32b9b67176c203dc5af9f55eeb7e1c47..39f744533e163d8ec573c71cd0b19530a6343acf 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TensorSemiring.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TensorSemiring.lean
+@@ -1,8 +1,10 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Quotient
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Sum
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.AddLaws
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.MulLaws
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Distrib
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Quotient
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Sum
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.AddLaws
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.MulLaws
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Distrib
+
+ /-! # The semiring of tensors up to mutual restriction
+@@ -13,4 +15,7 @@ tensor product grouped at each site. Both operations preserve local restriction.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+@@ -44,9 +49,9 @@ instance : One (TensorClass.{v} I K) := ⟨ofRaw (Raw.one I K)⟩
+ @[simp] theorem ofRaw_one : ofRaw (Raw.one.{v} I K) = 1 := rfl
+
+-private theorem class_add_comm (X Y : TensorClass.{v} I K) : X + Y = Y + X :=
++theorem class_add_comm (X Y : TensorClass.{v} I K) : X + Y = Y + X :=
+   Quotient.inductionOn₂ X Y fun x y => Quotient.sound <|
+     Raw.reindex_equivalent (fun _ => Equiv.sumComm _ _) (sumCoeff_comm x.coeff y.coeff)
+
+-private theorem class_zero_add (X : TensorClass.{v} I K) : 0 + X = X := by
++theorem class_zero_add (X : TensorClass.{v} I K) : 0 + X = X := by
+   let (i : I) : IsEmpty ((Raw.zero.{v} I K).Leg i) := inferInstanceAs (IsEmpty PEmpty)
+   exact
+@@ -54,16 +59,16 @@ private theorem class_zero_add (X : TensorClass.{v} I K) : 0 + X = X := by
+     Raw.reindex_equivalent (fun _ => Equiv.emptySum _ _) (zero_sumCoeff x.coeff)
+
+-private theorem class_mul_comm (X Y : TensorClass.{v} I K) : X * Y = Y * X :=
++theorem class_mul_comm (X Y : TensorClass.{v} I K) : X * Y = Y * X :=
+   Quotient.inductionOn₂ X Y fun x y => Quotient.sound (x.mul_comm_equivalent y)
+
+-private theorem class_one_mul (X : TensorClass.{v} I K) : 1 * X = X :=
++theorem class_one_mul (X : TensorClass.{v} I K) : 1 * X = X :=
+   Quotient.inductionOn X fun x => Quotient.sound (x.one_mul_equivalent)
+
+ variable [Nonempty I]
+
+-private theorem class_zero_mul (X : TensorClass.{v} I K) : 0 * X = 0 :=
++theorem class_zero_mul (X : TensorClass.{v} I K) : 0 * X = 0 :=
+   Quotient.inductionOn X fun x => Quotient.sound (x.zero_mul_equivalent)
+
+-private theorem class_left_distrib (X Y Z : TensorClass.{v} I K) :
++theorem class_left_distrib (X Y Z : TensorClass.{v} I K) :
+     X * (Y + Z) = X * Y + X * Z :=
+   Quotient.inductionOn₃ X Y Z fun x y z => Quotient.sound <|
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TriangleAPComparison.lean b/OAI/LinearAlgebra/SpectralBooks/TriangleAPComparison.lean
+index 3526f585ac1457a84e384f998d88d6a41a84c58d..d92944ff9a6131d16e30ff6a123a52816ea3453e 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TriangleAPComparison.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TriangleAPComparison.lean
+@@ -1,8 +1,13 @@
+-import OAI.LinearAlgebra.SpectralBooks.TriangleAPDiagonal
+-import OAI.LinearAlgebra.SpectralBooks.TriangleAPDegeneration
+-import OAI.LinearAlgebra.SpectralBooks.RestrictionClosure
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TriangleAPDiagonal
++public import OAI.LinearAlgebra.SpectralBooks.TriangleAPDegeneration
++public import OAI.LinearAlgebra.SpectralBooks.RestrictionClosure
+
+ /-! # The comparison between the triangle of wires and the common pair of labels -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TriangleAPDegeneration.lean b/OAI/LinearAlgebra/SpectralBooks/TriangleAPDegeneration.lean
+index 626f4bf1152799dbed68e2f1718a5863daeb07b4..ceff337ada7a8d8906ee4665645ff2d2f95db10e 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TriangleAPDegeneration.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TriangleAPDegeneration.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.GeometricRestriction
+-import OAI.LinearAlgebra.SpectralBooks.TriangleAPFormat
+-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.GeometricRestriction
++public import OAI.LinearAlgebra.SpectralBooks.TriangleAPFormat
++public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+
+ /-! # Specializing the wire triangle to arithmetic-progression support
+@@ -11,4 +13,7 @@ retains exactly the arithmetic progressions, in every characteristic.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TriangleAPDiagonal.lean b/OAI/LinearAlgebra/SpectralBooks/TriangleAPDiagonal.lean
+index 1e4ae700f34fa79eb1d01b36e68f48e2f6d0e430..7566c16e0ebf66de9c894a04e144c8a64cdc4db0 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TriangleAPDiagonal.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TriangleAPDiagonal.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.MaskDiagonalPrice
+-import OAI.LinearAlgebra.SpectralBooks.TriangleAPFormat
+-import OAI.LinearAlgebra.SpectralBooks.DiagonalProduct
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.MaskDiagonalPrice
++public import OAI.LinearAlgebra.SpectralBooks.TriangleAPFormat
++public import OAI.LinearAlgebra.SpectralBooks.DiagonalProduct
+
+ /-! # The diagonal inside the arithmetic-progression tensor
+@@ -11,4 +13,7 @@ common label of size `r²`.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TriangleAPFormat.lean b/OAI/LinearAlgebra/SpectralBooks/TriangleAPFormat.lean
+index 93788feb380e516c4d00fbd727a3d1eba80d8bc8..69c957bfc13410a990f43123e8a8b565a72fda07 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TriangleAPFormat.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TriangleAPFormat.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.Crossing
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Crossing
+
+ /-! # The three wires and the progression support
+@@ -8,4 +10,7 @@ those indices determine the entire term.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TriangleAdditivity.lean b/OAI/LinearAlgebra/SpectralBooks/TriangleAdditivity.lean
+index f310ae5c48926204baf010e5b8d60825a25f16ee..7df251bd0ef2012084c0e13f7e27b7c36a9104b5 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TriangleAdditivity.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TriangleAdditivity.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.SegmentAdditivity
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SegmentAdditivity
+
+ /-! # Adding a triangle to a polytope
+@@ -8,4 +10,7 @@ triangle law therefore force additivity upon just the first addition.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TriangleDensity.lean b/OAI/LinearAlgebra/SpectralBooks/TriangleDensity.lean
+index 8559fe4b075e939bc8d7c6b766fae61720aa2f69..be7b02f82ce949ed74a7209a61b7e8826971590b 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TriangleDensity.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TriangleDensity.lean
+@@ -1,11 +1,16 @@
+-import Mathlib.Probability.Distributions.Gaussian.Multivariate
+-import Mathlib.RingTheory.Polynomial.Hermite.Gaussian
+-import Mathlib.Probability.Distributions.Gaussian.Fernique
+-import Mathlib.Analysis.Calculus.ParametricIntegral
+-import Mathlib.Analysis.Calculus.Deriv.Abs
+-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
++module
++
++public import Mathlib.Probability.Distributions.Gaussian.Multivariate
++public import Mathlib.RingTheory.Polynomial.Hermite.Gaussian
++public import Mathlib.Probability.Distributions.Gaussian.Fernique
++public import Mathlib.Analysis.Calculus.ParametricIntegral
++public import Mathlib.Analysis.Calculus.Deriv.Abs
++public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+
+ /-! # Gaussian smoothing of the absolute projections in the triangle-density argument -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TriangleMeasure.lean b/OAI/LinearAlgebra/SpectralBooks/TriangleMeasure.lean
+index dc511fc3e2f370ac480d9906c1af6cf477f63b02..c08e9639b05f6640b593171da2fdff12a7c9baa4 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TriangleMeasure.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TriangleMeasure.lean
+@@ -1,8 +1,13 @@
+-import OAI.LinearAlgebra.SpectralBooks.TriangleDensity
+-import OAI.LinearAlgebra.SpectralBooks.HemisphereMoments
+-import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TriangleDensity
++public import OAI.LinearAlgebra.SpectralBooks.HemisphereMoments
++public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
+
+ /-! # Hemisphere projections determined by triangle supports -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TriangleSemiperimeter.lean b/OAI/LinearAlgebra/SpectralBooks/TriangleSemiperimeter.lean
+index 2b1ef29c13e97378c1ca8f0fe690c381ba3421be..3b1b488de831b66d7107bb93e42d8eb3e2b5d51d 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TriangleSemiperimeter.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TriangleSemiperimeter.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.TriangleAPComparison
+-import OAI.LinearAlgebra.SpectralBooks.TriangleWirePrice
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TriangleAPComparison
++public import OAI.LinearAlgebra.SpectralBooks.TriangleWirePrice
+
+ /-! # The triangle diagonal is bounded above by its semiperimeter
+@@ -10,4 +12,7 @@ every field and all three points, including repeated points.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TriangleSpan.lean b/OAI/LinearAlgebra/SpectralBooks/TriangleSpan.lean
+index ba232205f156df619feb9f99cc5aad29f2641d0b..a367e1af9c58eb706930f7d5237c865bb047968a 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TriangleSpan.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TriangleSpan.lean
+@@ -1,11 +1,16 @@
+-import OAI.LinearAlgebra.SpectralBooks.MinkowskiSupport
+-import OAI.LinearAlgebra.SpectralBooks.TriangleMeasure
+-import OAI.LinearAlgebra.SpectralBooks.RieszSplit
+-import Mathlib.Analysis.LocallyConvex.Separation
+-import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
+-import Mathlib.Topology.ContinuousMap.Compact
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.MinkowskiSupport
++public import OAI.LinearAlgebra.SpectralBooks.TriangleMeasure
++public import OAI.LinearAlgebra.SpectralBooks.RieszSplit
++public import Mathlib.Analysis.LocallyConvex.Separation
++public import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
++public import Mathlib.Topology.ContinuousMap.Compact
+
+ /-! # Uniform density from separation of finite Borel measures -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TriangleWidth.lean b/OAI/LinearAlgebra/SpectralBooks/TriangleWidth.lean
+index d3b106218f74e4b6f9edfeb4fda839f7b8bbb7da..b79eca3515b6100439a476b5a4ce7d95cd3cd32b 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TriangleWidth.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TriangleWidth.lean
+@@ -1,7 +1,12 @@
+-import OAI.LinearAlgebra.SpectralBooks.Width
+-import OAI.LinearAlgebra.SpectralBooks.GaussianAbsolute
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Width
++public import OAI.LinearAlgebra.SpectralBooks.GaussianAbsolute
+
+ /-! # Gaussian mean width of segments and triangles -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TriangleWirePrice.lean b/OAI/LinearAlgebra/SpectralBooks/TriangleWirePrice.lean
+index 00a1a9eeb7488ac3e3b5c23b8d2c9f640b6a9215..428b2885e373abed998f8c348e95a16e744f4959 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TriangleWirePrice.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TriangleWirePrice.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
+-import OAI.LinearAlgebra.SpectralBooks.TriangleAPFormat
+-import OAI.LinearAlgebra.SpectralBooks.PlacedSpectralWires
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.PriceOrdinary
++public import OAI.LinearAlgebra.SpectralBooks.TriangleAPFormat
++public import OAI.LinearAlgebra.SpectralBooks.PlacedSpectralWires
+
+ /-! # The price of a three-wire tensor
+@@ -11,4 +13,7 @@ bounds the price of the full diagonal by half the perimeter.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TrivialSlots.lean b/OAI/LinearAlgebra/SpectralBooks/TrivialSlots.lean
+index 3a256b53a9b26972c6789448c9819a0dc2cc5249..1e5ebebbd80bc284052c03e3d91446704a762624 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TrivialSlots.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TrivialSlots.lean
+@@ -1,6 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SiteTensor.Ops
+
+ /-! # Extending a tensor by one-dimensional slots -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/TrivialSlotsAdd.lean b/OAI/LinearAlgebra/SpectralBooks/TrivialSlotsAdd.lean
+index f5e0db4922c3ff063dadcb1bb2dab3f1d057105f..f3890310717b8a252456c73fe278c917f71b9140 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/TrivialSlotsAdd.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/TrivialSlotsAdd.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.TrivialSlots
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.TrivialSlots
+
+ /-! # Direct sums with one-dimensional slots
+@@ -7,4 +9,7 @@ to the single scalar slot. The occupied sites retain their two blocks.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/Width.lean b/OAI/LinearAlgebra/SpectralBooks/Width.lean
+index 196373c6ab73bbe613c6ba9dcffee303cfb5b59f..5ceb43bcc2890e7b5f8c907143110607c568989a 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/Width.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/Width.lean
+@@ -1,8 +1,10 @@
+-import Mathlib.Analysis.Calculus.Deriv.Slope
+-import Mathlib.MeasureTheory.Function.L2Space
+-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+-import Mathlib.Probability.Distributions.Gaussian.Fernique
+-import Mathlib.Probability.Distributions.Gaussian.Multivariate
+-import Mathlib.Tactic.Linarith
++module
++
++public import Mathlib.Analysis.Calculus.Deriv.Slope
++public import Mathlib.MeasureTheory.Function.L2Space
++public import Mathlib.MeasureTheory.Integral.DominatedConvergence
++public import Mathlib.Probability.Distributions.Gaussian.Fernique
++public import Mathlib.Probability.Distributions.Gaussian.Multivariate
++public import Mathlib.Tactic.Linarith
+
+ /-!
+@@ -13,4 +15,7 @@ site leaves the origin is an integral over the directions supported at the origi
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/WidthPartition.lean b/OAI/LinearAlgebra/SpectralBooks/WidthPartition.lean
+index e1448b188753ed36cbd8d0e589179cf74051939a..62c9c9062fe621f541e392f61011c5ce2a204712 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/WidthPartition.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/WidthPartition.lean
+@@ -1,4 +1,6 @@
+-import OAI.LinearAlgebra.SpectralBooks.Width
+-import OAI.LinearAlgebra.SpectralBooks.GaussianTies
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Width
++public import OAI.LinearAlgebra.SpectralBooks.GaussianTies
+
+ /-! # Splitting mean width over the maximizing sites
+@@ -8,4 +10,7 @@ This yields the sum of the marginal integrals at the end of the flat diagonal la
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/WidthSphere.lean b/OAI/LinearAlgebra/SpectralBooks/WidthSphere.lean
+index 96dadaf7c4c40eb6435cf7f32e16326911187b79..4c47f507993dd9c506b04a89d8d0cfdce813b1f3 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/WidthSphere.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/WidthSphere.lean
+@@ -1,3 +1,5 @@
+-import OAI.Analysis.AffineBernstein.SphereIsometry
++module
++
++public import OAI.Analysis.AffineBernstein.SphereIsometry
+
+ /-! # Surface measure in the flat diagonal law
+@@ -7,4 +9,7 @@ support of a unit segment, so that every segment has width equal to its length.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/WireEvaluation.lean b/OAI/LinearAlgebra/SpectralBooks/WireEvaluation.lean
+index c4411ce6d41cead4130beb6a4194b747a260b68a..00cd6252fc0b54a46a3b07c9cb49c58e55071d71 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/WireEvaluation.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/WireEvaluation.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.DimensionLaw
+-import OAI.LinearAlgebra.SpectralBooks.SpectralPoint
+-import OAI.LinearAlgebra.SpectralBooks.WireProduct
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.DimensionLaw
++public import OAI.LinearAlgebra.SpectralBooks.SpectralPoint
++public import OAI.LinearAlgebra.SpectralBooks.WireProduct
+
+ /-! # The price of each matrix multiplication wire
+@@ -10,4 +12,7 @@ wire price is its binary wire price times the logarithm of the dimension.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/WireProduct.lean b/OAI/LinearAlgebra/SpectralBooks/WireProduct.lean
+index a952f960daa8ee79bc4177abf5902f103b7922e6..a9ca59dea081308fbdadd4b7bae060b55e49fd92 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/WireProduct.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/WireProduct.lean
+@@ -1,3 +1,5 @@
+-import OAI.LinearAlgebra.SpectralBooks.Tensor
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.Tensor
+
+ /-! # Matrix multiplication as a product of wires
+@@ -9,4 +11,7 @@ of rectangular matrix multiplication.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/WireSymmetry.lean b/OAI/LinearAlgebra/SpectralBooks/WireSymmetry.lean
+index 3556014df9415207e1c7deb9da9134088e8a0f0d..ad8bd531fc71d5791acaca3fbb1f128d76710ea0 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/WireSymmetry.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/WireSymmetry.lean
+@@ -1,6 +1,11 @@
+-import OAI.LinearAlgebra.SpectralBooks.SpectralSpace
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SpectralSpace
+
+ /-! # Relabeling the ends of a placed wire -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/WireTransport.lean b/OAI/LinearAlgebra/SpectralBooks/WireTransport.lean
+index 6bdef212634606d4fb612e171f6c32843dc510a0..8fe7d10fce1da25f50dbf1700bc784888bcbf0ef 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/WireTransport.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/WireTransport.lean
+@@ -1,5 +1,7 @@
+-import OAI.LinearAlgebra.SpectralBooks.SpectralSpace
+-import OAI.LinearAlgebra.SpectralBooks.WireSymmetry
+-import Mathlib.Tactic.FinCases
++module
++
++public import OAI.LinearAlgebra.SpectralBooks.SpectralSpace
++public import OAI.LinearAlgebra.SpectralBooks.WireSymmetry
++public import Mathlib.Tactic.FinCases
+
+ /-!
+@@ -12,4 +14,7 @@ exactly the coefficients of the original tensor at the new placement.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/LinearAlgebra/SpectralBooks/ZariskiCurve.lean b/OAI/LinearAlgebra/SpectralBooks/ZariskiCurve.lean
+index 7acee80bb9a3161165346f5a41863f8a679f9e8f..cbfb204434f3697ed9c90b8dec4de6b690757753 100644
+--- a/OAI/LinearAlgebra/SpectralBooks/ZariskiCurve.lean
++++ b/OAI/LinearAlgebra/SpectralBooks/ZariskiCurve.lean
+@@ -1,4 +1,6 @@
+-import Mathlib.Algebra.MvPolynomial.Polynomial
+-import Mathlib.Algebra.Polynomial.Roots
++module
++
++public import Mathlib.Algebra.MvPolynomial.Polynomial
++public import Mathlib.Algebra.Polynomial.Roots
+
+ /-! # Specialization of polynomial tensor coordinates
+@@ -8,4 +10,7 @@ over an infinite field also vanishes at its specialization to zero.
+ -/
+
++
++@[expose] public section
++
+ namespace OAI
+ namespace LinearAlgebra
+diff --git a/OAI/Probability/Perceptron/Brownian/GaussianField.lean b/OAI/Probability/Perceptron/Brownian/GaussianField.lean
+index f5098e1a04aa07753ed2aeb9c3f341a256340332..13b1e56dabcc8aa686834bd91c21d929da95358f 100644
+--- a/OAI/Probability/Perceptron/Brownian/GaussianField.lean
++++ b/OAI/Probability/Perceptron/Brownian/GaussianField.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.StableLaplaceConstant
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.StableLaplaceConstant
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Cascade/DecoratedWeightedTotal.lean b/OAI/Probability/Perceptron/Cascade/DecoratedWeightedTotal.lean
+index 2aef50c07d2cd8f5cc0356bf29e56b92739e589e..a7f1e1a21767395b433feb5d4df41600cb45dd32 100644
+--- a/OAI/Probability/Perceptron/Cascade/DecoratedWeightedTotal.lean
++++ b/OAI/Probability/Perceptron/Cascade/DecoratedWeightedTotal.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.FocusedShapeProbability
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.FocusedShapeProbability
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Cascade/PoissonLaplace.lean b/OAI/Probability/Perceptron/Cascade/PoissonLaplace.lean
+index 74bf79061a1ee757c8bc6dbf40ef725df8c17d4b..437535b9c13e19d65818ecd609686bb64c4cf297 100644
+--- a/OAI/Probability/Perceptron/Cascade/PoissonLaplace.lean
++++ b/OAI/Probability/Perceptron/Cascade/PoissonLaplace.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Interpolation.FiniteOverlap
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Interpolation.FiniteOverlap
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Cascade/PoissonWeightedTotal.lean b/OAI/Probability/Perceptron/Cascade/PoissonWeightedTotal.lean
+index 4f0b818e477c63b5ecdd233f32800d9a9894316a..176eba7b5511e2c6c70530d787eed6e06ef99f6e 100644
+--- a/OAI/Probability/Perceptron/Cascade/PoissonWeightedTotal.lean
++++ b/OAI/Probability/Perceptron/Cascade/PoissonWeightedTotal.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Cascade.StablePoissonTotalLogMemLpTwo
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Cascade.StablePoissonTotalLogMemLpTwo
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Cascade/StableCascade.lean b/OAI/Probability/Perceptron/Cascade/StableCascade.lean
+index 1f82e5a56089529b3ebceceed72b4eff78882bd3..06eb11d6fb6363874acfaeeaf2ddcc1c675dc7ac 100644
+--- a/OAI/Probability/Perceptron/Cascade/StableCascade.lean
++++ b/OAI/Probability/Perceptron/Cascade/StableCascade.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.BoundedC1
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.BoundedC1
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Cascade/StablePoissonTotalLogMemLpTwo.lean b/OAI/Probability/Perceptron/Cascade/StablePoissonTotalLogMemLpTwo.lean
+index 6a7f8fdda38f7b7167b8e46ed6f5a73a920f050c..6b993683f4fe700d4d2aa547d9450c719bdcd3ce 100644
+--- a/OAI/Probability/Perceptron/Cascade/StablePoissonTotalLogMemLpTwo.lean
++++ b/OAI/Probability/Perceptron/Cascade/StablePoissonTotalLogMemLpTwo.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Interpolation.TiltReplicaCoordinate
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Interpolation.TiltReplicaCoordinate
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Cascade/WeightedTotalBiasedLaw.lean b/OAI/Probability/Perceptron/Cascade/WeightedTotalBiasedLaw.lean
+index 8029f77a9b377b4a180dad10618037de8284a28a..9cdf1198e3de1ea129f07496686dbfc0267cd242 100644
+--- a/OAI/Probability/Perceptron/Cascade/WeightedTotalBiasedLaw.lean
++++ b/OAI/Probability/Perceptron/Cascade/WeightedTotalBiasedLaw.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.MarkedTotalBiasedLaw
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.MarkedTotalBiasedLaw
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Control/ControlDrift.lean b/OAI/Probability/Perceptron/Control/ControlDrift.lean
+index 5833c889c12b129f4ca05ab090d7158bceb1ba50..902a8bf6cc7aae4aa9060db36eb63db99de37101 100644
+--- a/OAI/Probability/Perceptron/Control/ControlDrift.lean
++++ b/OAI/Probability/Perceptron/Control/ControlDrift.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.Trial
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.Trial
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Interpolation/FiniteOverlap.lean b/OAI/Probability/Perceptron/Interpolation/FiniteOverlap.lean
+index c3bf53ad8b216a31899d3aabf2efb8470c597eba..44418599abe463b938c25fad1a14ed3d9e7f8224 100644
+--- a/OAI/Probability/Perceptron/Interpolation/FiniteOverlap.lean
++++ b/OAI/Probability/Perceptron/Interpolation/FiniteOverlap.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Model
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Model
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Interpolation/TiltReplicaCoordinate.lean b/OAI/Probability/Perceptron/Interpolation/TiltReplicaCoordinate.lean
+index c89267c7b2f09027de1240c0ec012dc78451ba21..0d3ddc77a0380e193cd57739f53e4740357356a7 100644
+--- a/OAI/Probability/Perceptron/Interpolation/TiltReplicaCoordinate.lean
++++ b/OAI/Probability/Perceptron/Interpolation/TiltReplicaCoordinate.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Brownian.GaussianField
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Brownian.GaussianField
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Model.lean b/OAI/Probability/Perceptron/Model.lean
+index 6daf6d78d411c2c790b07ac8a89e47c6b59c77ed..3f7b90b0a5904af74b903f599dbc95f7ca2ed4a7 100644
+--- a/OAI/Probability/Perceptron/Model.lean
++++ b/OAI/Probability/Perceptron/Model.lean
+@@ -1,3 +1,8 @@
+-import Mathlib
++module
++
++public import Mathlib
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Pressure/FiniteTerminal.lean b/OAI/Probability/Perceptron/Pressure/FiniteTerminal.lean
+index f7d2f3e0eb401806cefdc250f1c7187b1d93ca79..d04ea7c65c876fdcaca0d40afe2187e1368c2b73 100644
+--- a/OAI/Probability/Perceptron/Pressure/FiniteTerminal.lean
++++ b/OAI/Probability/Perceptron/Pressure/FiniteTerminal.lean
+@@ -1,5 +1,10 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.HeatLogBCF
+-import OAI.Probability.Perceptron.Variational.CovarianceMatrix
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.HeatLogBCF
++public import OAI.Probability.Perceptron.Variational.CovarianceMatrix
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Pressure/TerminalVariational.lean b/OAI/Probability/Perceptron/Pressure/TerminalVariational.lean
+index 06c00354790fe183cc744784072de2725c844a37..80dd12a54c1c95eb15d1d42ccf8c93f94acd9c9c 100644
+--- a/OAI/Probability/Perceptron/Pressure/TerminalVariational.lean
++++ b/OAI/Probability/Perceptron/Pressure/TerminalVariational.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Control.ControlDrift
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Control.ControlDrift
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Sphere/GaussianPolar.lean b/OAI/Probability/Perceptron/Sphere/GaussianPolar.lean
+index 59c4bf507b3337a0e2e9403043f4791ac512ac2d..23eb4f94b30d3fc31711541ad3e7580870fb0d52 100644
+--- a/OAI/Probability/Perceptron/Sphere/GaussianPolar.lean
++++ b/OAI/Probability/Perceptron/Sphere/GaussianPolar.lean
+@@ -1,5 +1,10 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Sphere.SphereBridge
+-import OAI.Probability.Perceptron.Sphere.SphereHeat
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Sphere.SphereBridge
++public import OAI.Probability.Perceptron.Sphere.SphereHeat
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Sphere/SphereBridge.lean b/OAI/Probability/Perceptron/Sphere/SphereBridge.lean
+index 2eb2ede534907677f868865179f5290c2ac383c9..29eaae69497e766c51c60c036f32bb7ebc5b252b 100644
+--- a/OAI/Probability/Perceptron/Sphere/SphereBridge.lean
++++ b/OAI/Probability/Perceptron/Sphere/SphereBridge.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.IntegrableProdConditionalSquare
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.IntegrableProdConditionalSquare
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Sphere/SphereHeat.lean b/OAI/Probability/Perceptron/Sphere/SphereHeat.lean
+index be638703f65315c523051327003e74a92e31d07d..d69e896bc6d2db43531dba3b5ce297d3885be308 100644
+--- a/OAI/Probability/Perceptron/Sphere/SphereHeat.lean
++++ b/OAI/Probability/Perceptron/Sphere/SphereHeat.lean
+@@ -1,5 +1,10 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.NormSquareBand
+-import OAI.Probability.Perceptron.Variational.EntropicHeat
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.NormSquareBand
++public import OAI.Probability.Perceptron.Variational.EntropicHeat
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Sphere/SphereIsometryMap.lean b/OAI/Probability/Perceptron/Sphere/SphereIsometryMap.lean
+index e8916232207db691352e75007361dff6971c2b98..b43c5ff7b93ad70c186d7ae83c552674b645bf32 100644
+--- a/OAI/Probability/Perceptron/Sphere/SphereIsometryMap.lean
++++ b/OAI/Probability/Perceptron/Sphere/SphereIsometryMap.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.StableLogIntensity
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.StableLogIntensity
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/BcfEvalRingHom.lean b/OAI/Probability/Perceptron/Variational/BcfEvalRingHom.lean
+index dd8ac6f99332b148c4128e2410bd6a70b48990c3..a12a79379753289a76b4b898ad2ca77b1aa4aced 100644
+--- a/OAI/Probability/Perceptron/Variational/BcfEvalRingHom.lean
++++ b/OAI/Probability/Perceptron/Variational/BcfEvalRingHom.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.HeatTilt
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.HeatTilt
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/BoundedC1.lean b/OAI/Probability/Perceptron/Variational/BoundedC1.lean
+index 5708b6dd4bfcee7124fc4e567c67e10a6ffbc88b..d008e42a2d1ee0e5558249dd0d0a94d32203c828 100644
+--- a/OAI/Probability/Perceptron/Variational/BoundedC1.lean
++++ b/OAI/Probability/Perceptron/Variational/BoundedC1.lean
+@@ -1,5 +1,10 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Cascade.PoissonWeightedTotal
+-import OAI.Probability.Perceptron.Variational.BcfEvalRingHom
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Cascade.PoissonWeightedTotal
++public import OAI.Probability.Perceptron.Variational.BcfEvalRingHom
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/CovarianceMatrix.lean b/OAI/Probability/Perceptron/Variational/CovarianceMatrix.lean
+index c308f7fd2d7ff475ca94cee07a155d8729377b6a..ede2f383b2ac43bc638fe005525d7aa09577bff2 100644
+--- a/OAI/Probability/Perceptron/Variational/CovarianceMatrix.lean
++++ b/OAI/Probability/Perceptron/Variational/CovarianceMatrix.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Model
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Model
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/EntropicHeat.lean b/OAI/Probability/Perceptron/Variational/EntropicHeat.lean
+index f1b5617383ac6f66e266ad12a41bd1716015dd3b..29160b97095f501422c245501d94ec3ecae71606 100644
+--- a/OAI/Probability/Perceptron/Variational/EntropicHeat.lean
++++ b/OAI/Probability/Perceptron/Variational/EntropicHeat.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.EntropicParameter
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.EntropicParameter
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/EntropicParameter.lean b/OAI/Probability/Perceptron/Variational/EntropicParameter.lean
+index a9729cd97c90e91fcafeec6f9ce8fc580de5e26f..5b7edb15bc9e0ae78253ab22cb57dce59c35f702 100644
+--- a/OAI/Probability/Perceptron/Variational/EntropicParameter.lean
++++ b/OAI/Probability/Perceptron/Variational/EntropicParameter.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Model
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Model
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/FocusedShapeProbability.lean b/OAI/Probability/Perceptron/Variational/FocusedShapeProbability.lean
+index 31ee950557bb44bba70cd25748916a4ea72f4e21..ab2d828ddb1716ac5dc7f31f88c0d9fdd0fbea4f 100644
+--- a/OAI/Probability/Perceptron/Variational/FocusedShapeProbability.lean
++++ b/OAI/Probability/Perceptron/Variational/FocusedShapeProbability.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Cascade.WeightedTotalBiasedLaw
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Cascade.WeightedTotalBiasedLaw
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/GaussianAverage.lean b/OAI/Probability/Perceptron/Variational/GaussianAverage.lean
+index a384c62bdcd4c92cd561c52aa20b57a47740e667..f527b77706ab9344acc2e19b885bff9785772b59 100644
+--- a/OAI/Probability/Perceptron/Variational/GaussianAverage.lean
++++ b/OAI/Probability/Perceptron/Variational/GaussianAverage.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Pressure.TerminalVariational
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Pressure.TerminalVariational
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/HeatLogBCF.lean b/OAI/Probability/Perceptron/Variational/HeatLogBCF.lean
+index c7f66faebbe0b9fc18c06d2f32a7d35edd1ade18..13e4d634ec41fe39a0f838c76795a65c85be9461 100644
+--- a/OAI/Probability/Perceptron/Variational/HeatLogBCF.lean
++++ b/OAI/Probability/Perceptron/Variational/HeatLogBCF.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.GaussianAverage
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.GaussianAverage
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/HeatTilt.lean b/OAI/Probability/Perceptron/Variational/HeatTilt.lean
+index 81f9706e07180542e484f5171bf5d97d36f01ec3..6eee31de7742c9ab8d0abb9ae97054033f0be922 100644
+--- a/OAI/Probability/Perceptron/Variational/HeatTilt.lean
++++ b/OAI/Probability/Perceptron/Variational/HeatTilt.lean
+@@ -1,5 +1,10 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.StableLaplaceConstant
+-import OAI.Probability.Perceptron.Variational.NormSquareBand
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.StableLaplaceConstant
++public import OAI.Probability.Perceptron.Variational.NormSquareBand
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/IntegrableProdConditionalSquare.lean b/OAI/Probability/Perceptron/Variational/IntegrableProdConditionalSquare.lean
+index a2096ee057a28d50b1f7b8fb05639068014830a7..25d08f82257563f92bede67a9f47c152645ee792 100644
+--- a/OAI/Probability/Perceptron/Variational/IntegrableProdConditionalSquare.lean
++++ b/OAI/Probability/Perceptron/Variational/IntegrableProdConditionalSquare.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.PiMarkLaw
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.PiMarkLaw
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/MarkedTotalBiasedLaw.lean b/OAI/Probability/Perceptron/Variational/MarkedTotalBiasedLaw.lean
+index 58a216c7bae947d84249a5d1a6e562824332e065..a754808f46403210806a6d44b925566e17e45a06 100644
+--- a/OAI/Probability/Perceptron/Variational/MarkedTotalBiasedLaw.lean
++++ b/OAI/Probability/Perceptron/Variational/MarkedTotalBiasedLaw.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.StableTotalBiasedLaw
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.StableTotalBiasedLaw
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/NormSquareBand.lean b/OAI/Probability/Perceptron/Variational/NormSquareBand.lean
+index 77751f7e9597453925c46af8ddba0ab3abd88bd2..e8959de9ee677b82048fc2b74932318623766dfc 100644
+--- a/OAI/Probability/Perceptron/Variational/NormSquareBand.lean
++++ b/OAI/Probability/Perceptron/Variational/NormSquareBand.lean
+@@ -1,5 +1,10 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Sphere.SphereIsometryMap
+-import OAI.Probability.Perceptron.Pressure.FiniteTerminal
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Sphere.SphereIsometryMap
++public import OAI.Probability.Perceptron.Pressure.FiniteTerminal
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/PiMarkLaw.lean b/OAI/Probability/Perceptron/Variational/PiMarkLaw.lean
+index 69ea9c775fc4ee64f31eac6afb7bf2314c20b2f9..19ed4f5113e3071ee4b26a2ddee8b6189e433539 100644
+--- a/OAI/Probability/Perceptron/Variational/PiMarkLaw.lean
++++ b/OAI/Probability/Perceptron/Variational/PiMarkLaw.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.ProductMarkLaw
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.ProductMarkLaw
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/ProductMarkLaw.lean b/OAI/Probability/Perceptron/Variational/ProductMarkLaw.lean
+index b600f051228dcf1da3a85022d48277df8ce27275..89a0043431b4856c3ddaedbcd122bd4ec38eba9f 100644
+--- a/OAI/Probability/Perceptron/Variational/ProductMarkLaw.lean
++++ b/OAI/Probability/Perceptron/Variational/ProductMarkLaw.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Cascade.DecoratedWeightedTotal
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Cascade.DecoratedWeightedTotal
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/StableLaplaceConstant.lean b/OAI/Probability/Perceptron/Variational/StableLaplaceConstant.lean
+index 9ba750d9558a19fb838fc66afa37dc7fc9c3124f..a44b141263268e4e3a1b217cfaf1d8da607d10e5 100644
+--- a/OAI/Probability/Perceptron/Variational/StableLaplaceConstant.lean
++++ b/OAI/Probability/Perceptron/Variational/StableLaplaceConstant.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.StableLogIntensity
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.StableLogIntensity
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/StableLogIntensity.lean b/OAI/Probability/Perceptron/Variational/StableLogIntensity.lean
+index 0510ebf7ee51528e3687cc36e4a32d692bb27374..28a8973fabb6618c8fbf759726f43e435522fc0f 100644
+--- a/OAI/Probability/Perceptron/Variational/StableLogIntensity.lean
++++ b/OAI/Probability/Perceptron/Variational/StableLogIntensity.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Cascade.PoissonLaplace
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Cascade.PoissonLaplace
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/StableMassKernel.lean b/OAI/Probability/Perceptron/Variational/StableMassKernel.lean
+index 9f2038b350424c05fbfbf6d43dbe5cb466159cc0..4bbeece2af4d7680c8df6e199c8a6e04d647ec3d 100644
+--- a/OAI/Probability/Perceptron/Variational/StableMassKernel.lean
++++ b/OAI/Probability/Perceptron/Variational/StableMassKernel.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Cascade.StableCascade
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Cascade.StableCascade
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/StableTotalBiasedLaw.lean b/OAI/Probability/Perceptron/Variational/StableTotalBiasedLaw.lean
+index 392725fa7a34824f605c56c1c939c4857e9116e9..e66635a75fa27a15793e9d6c3f6ba7ac8ba0f523 100644
+--- a/OAI/Probability/Perceptron/Variational/StableTotalBiasedLaw.lean
++++ b/OAI/Probability/Perceptron/Variational/StableTotalBiasedLaw.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Variational.StableMassKernel
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Variational.StableMassKernel
++
++
++@[expose] public section
+
+ namespace OAI
+diff --git a/OAI/Probability/Perceptron/Variational/Trial.lean b/OAI/Probability/Perceptron/Variational/Trial.lean
+index 985f28f08e666d1aaa3d60b92ab01f28c9d20391..7eb9af9fe83219b0924d26a32e7da793bf66ca47 100644
+--- a/OAI/Probability/Perceptron/Variational/Trial.lean
++++ b/OAI/Probability/Perceptron/Variational/Trial.lean
+@@ -1,4 +1,9 @@
+-import Mathlib
+-import OAI.Probability.Perceptron.Model
++module
++
++public import Mathlib
++public import OAI.Probability.Perceptron.Model
++
++
++@[expose] public section
+
+ namespace OAI

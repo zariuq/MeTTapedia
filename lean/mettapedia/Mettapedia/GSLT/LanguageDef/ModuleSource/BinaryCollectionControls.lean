@@ -63,7 +63,7 @@ def wrappedRow : Replacement :=
   { bareRow with rule := { bareRow.rule with collectionRepresentation := .wrapped } }
 
 def result (row : Replacement) : Value :=
-  (replaceRow sourceValue row).toOption.getD sourceValue
+  (elaborateReplacement sourceValue row).toOption.getD sourceValue
 
 def source : LanguageDef := flattenRaw "Source" sourceValue
 def target (row : Replacement) : LanguageDef := flattenRaw "Target" (result row)
@@ -73,12 +73,12 @@ def free : FreeTypeContext := fun _ => some item
 theorem coherent : TermLabelsCoherent sourceValue :=
   (checkTermLabelsCoherent_iff _).mp (by decide +kernel)
 theorem valid : ModuleAlgebra.Valid sourceValue.entries.toFinset := by decide +kernel
-theorem bare_accepted : replaceRow sourceValue bareRow = .ok (result bareRow) :=
+theorem bare_accepted : elaborateReplacement sourceValue bareRow = .ok (result bareRow) :=
   AlgebraExtractionControls.actual_word_replacement_succeeds
-theorem wrapped_accepted : replaceRow sourceValue wrappedRow = .ok (result wrappedRow) := by
-  have checked : (replaceRow sourceValue wrappedRow).isOk = true := by decide +kernel
+theorem wrapped_accepted : elaborateReplacement sourceValue wrappedRow = .ok (result wrappedRow) := by
+  have checked : (elaborateReplacement sourceValue wrappedRow).isOk = true := by decide +kernel
   unfold result
-  generalize actual : replaceRow sourceValue wrappedRow = computed at checked ⊢
+  generalize actual : elaborateReplacement sourceValue wrappedRow = computed at checked ⊢
   cases computed with
   | error _ => cases checked
   | ok _ => rfl
@@ -98,7 +98,7 @@ theorem original_selected {rule : GrammarRule} (member : rule ∈ source.terms)
   · rfl
 
 theorem all_patterns_typed (row : Replacement)
-    (accepted : replaceRow sourceValue row = .ok (result row))
+    (accepted : elaborateReplacement sourceValue row = .ok (result row))
     (label : row.old = bareRow.old)
     (named : namedArguments? old row.rule = false)
     (shape : row.rule.params = [.simple "xs" (.collection .vec item)])
@@ -106,8 +106,10 @@ theorem all_patterns_typed (row : Replacement)
     (context : FreeTypeContext) (bound : List TypeExpr) {pattern : Pattern} {type : TypeExpr}
     (typed : HasType source context bound pattern type) :
     HasType (target row) context bound (translated (target row) old row.rule .vec pattern) type := by
-  obtain ⟨selected, _, selectedLabel, _, checked, signature⟩ :=
-    signature_of_replaceRow sourceValue row accepted coherent valid "Source" "Target"
+  obtain ⟨selected, plan, selectedLabel, signature⟩ :=
+    signature_of_elaborateReplacement sourceValue row accepted coherent valid "Source" "Target"
+  have checked : checkReplacementTyping selected row.rule = true := by
+    simp [checkReplacementTyping, SignatureInterpretation.buildReplacementPlan_complete plan]
   have same := original_selected signature.selected (selectedLabel.trans label)
   subst selected
   exact BinaryCollectionLowering.typed signature ((checkRepresentation_iff _ _ _ _ _).mp represented)
@@ -142,11 +144,11 @@ theorem wrapped_lookup : (CoreReduction.bareLabels (target wrappedRow)).lookup "
 
 theorem bare_shape : lowered bareRow nested =
     .collection .vec [.collection .vec [.fvar "x", .fvar "y"] none, .fvar "z"] none := by
-  simp [lowered, translated, nested, renameConstructor, old_label, bare_label, packing,
+  simp [lowered, translated, nested, packPattern, old_label, bare_label, packing,
     CoreReduction.unwrap, bare_lookup]
 theorem wrapped_shape : lowered wrappedRow nested =
     .apply "Word" [.collection .vec [.apply "Word" [.collection .vec [.fvar "x", .fvar "y"] none], .fvar "z"] none] := by
-  simp [lowered, translated, nested, renameConstructor, old_label, wrapped_label, packing,
+  simp [lowered, translated, nested, packPattern, old_label, wrapped_label, packing,
     CoreReduction.unwrap, wrapped_lookup]
 
 theorem representation_is_not_interchangeable :
@@ -160,14 +162,14 @@ theorem packing_does_not_change_kind :
       (.apply "Word" [.collection .hashBag [.fvar "x", .fvar "y"] none]) item = false := by decide +kernel
 
 theorem missing_commutativity_refuses_bag :
-    (replaceRow sourceValue { bareRow with rule :=
+    (elaborateReplacement sourceValue { bareRow with rule :=
       { bareRow.rule with params := [.simple "xs" (.collection .hashBag item)] } }).isOk = false := by
   decide +kernel
 
 /-- The actual producer and the source equations earn the full model and the
 generic interpretation theorem; the control supplies no target algebra laws. -/
 theorem actual_model (row : Replacement)
-    (accepted : replaceRow sourceValue row = .ok (result row))
+    (accepted : elaborateReplacement sourceValue row = .ok (result row))
     (label : row.old = bareRow.old)
     (named : namedArguments? old row.rule = false)
     (shape : row.rule.params = [.simple "xs" (.collection .vec item)])
@@ -220,7 +222,7 @@ theorem nestedWithUnit_typed : HasType source free [] nestedWithUnit item :=
   checkHasType_sound (by decide +kernel)
 
 theorem normalized_interpretation (row : Replacement)
-    (accepted : replaceRow sourceValue row = .ok (result row))
+    (accepted : elaborateReplacement sourceValue row = .ok (result row))
     (named : namedArguments? old row.rule = false)
     (shape : row.rule.params = [.simple "xs" (.collection .vec item)])
     (represented : BinaryCollectionLowering.checkRepresentation source (target row) old row.rule .vec = true)

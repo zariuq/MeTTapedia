@@ -1,6 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentsDecode
-import Mettapedia.Logic.TierZero.Adequacy.LeanHypothetical
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Reader
+import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Logic.TierZero.Certification.ReconstructionSource
+import Mettapedia.Logic.TierZero.Adequacy.LeanLogicSource
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 import Lean
 
@@ -19,106 +19,6 @@ namespace CheckJudgmentSources
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Logic.TierZero.Adequacy.LeanHypothetical (leanDecls leanRows)
-open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
-open LbnfDecode (Decode node list token)
-open Judgments.Decode (judgmentsBlock inferencesBlock)
-
-abbrev Surface := Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
-
-mutual
-def importAtom : Surface → Decode Atom
-  | .sym s => pure (.symbol s)
-  | .gnd (.str s) => pure (.grounded (.string s))
-  | .gnd (.int n) => pure (.grounded (.int n))
-  | .expr xs => return .expression (← importArgs xs)
-  | _ => throw "unexpected atom in the grammar tree"
-termination_by structural a => a
-
-def importArgs : List Surface → Decode (List Atom)
-  | [] => pure []
-  | arg :: rest => return (← importAtom arg) :: (← importArgs rest)
-termination_by structural xs => xs
-end
-
-def readTree (root source : System.FilePath) : IO Atom := do
-  let file ← IO.FS.realPath source
-  let script := "!(import! &self \"lib/tcalc_gslt_read.metta\")\n" ++
-    "!(let (gslt:parser $parser) (gslt:module-parser) " ++
-    "(let (LangDef:AuthoredParseAccepted $l $a $b ($tree)) (langdef:parse-authored-file $parser " ++
-    (Lean.toJson file.toString).compress ++ ") $tree))"
-  let result ← IO.Process.output {cmd := (root / "cetta").toString, args := #["-e",script], cwd := some root}
-  unless result.exitCode == 0 do throw (IO.userError result.stderr)
-  let ["true", tree] := result.stdout.trimAscii.toString.splitOn "\n"
-    | throw (IO.userError s!"expected a unique accepted tree for {source.fileName.getD "input"}")
-  let atom ← IO.ofExcept (Mettapedia.Languages.MeTTa.PLeaTTa.Source.Runtime.parseSExpr tree)
-  IO.ofExcept (importAtom atom)
-
-/-- The pattern representation of ?f[a,...] is the application of
-the formal f to the whole ordered spine. Give the common declaration
-reader its ordinary PCall notation for that very constructor. -/
-partial def readApplications (atom : Atom) : Decode Atom := do
-  let .expression fields := atom | return atom
-  let children ← fields.mapM readApplications
-  let rebuilt := Atom.expression children
-  match children with
-  | [.symbol "LbnfAstNodeV1", _, .grounded (.string "PApplyFormal"), _, _] =>
-    let (_, [name, args]) ← node rebuilt | throw "malformed formal application"
-    let actual ← (← list args).mapM fun argument => do
-      let ("CArg", [p]) ← node argument | throw "expected a formal argument"
-      return p
-    let x ← token name
-    return Judgments.Decode.Controls.constant Pattern.evalHead (Judgments.Decode.Controls.var x :: actual)
-  | _ => return rebuilt
-
-structure Evidence where
-  declarations : List Judgments.Declaration := []
-  inferences : List Judgments.Inference := []
-  formation : List (String × String) := []
-
-def splitBlocks (blocks : List Atom) : Decode (Evidence × List Atom) := do
-  let mut data : Evidence := {}
-  let mut syntaxBlocks := #[]
-  for block in blocks do
-    let (label, fields) ← node block
-    match label with
-    | "BJudgments" =>
-      data := {data with declarations := data.declarations ++ (← judgmentsBlock block)}
-    | "BInferences" =>
-      let checked ← inferencesBlock (← readApplications block)
-      data := {data with inferences := data.inferences ++ checked}
-    | "BFormation" =>
-      let [args] := fields | throw "malformed Formation block"
-      for item in ← list args do
-        let ("FConversion",[sort,relation]) ← node item | throw "malformed Formation field"
-        data := {data with formation := data.formation ++ [(← token sort, ← token relation)]}
-    | _ => syntaxBlocks := syntaxBlocks.push block
-  return (data, syntaxBlocks.toList)
-
-/-- Keep proof declarations indexed by their introducing theory. Send
-the language component to the normal module elaborator. -/
-def splitTheory (tree : Atom) : Decode ((String × Evidence) × Atom) := do
-  let ("MTheory", [name, params, content]) ← node tree | throw "expected theory"
-  let n ← token name
-  let parts := match ← node content with
-    | ("MExtend", [base, first, rest]) => some (some base, first, rest)
-    | ("MBlocks", [first, rest]) => some (none, first, rest)
-    | _ => none
-  let some (parent, first, rest) := parts | return ((n,{}),tree)
-  let (proof, terms) ← splitBlocks (first :: (← list rest))
-  let body ← match parent, terms with
-    | some base, [] => pure base
-    | none, [] => throw "a theory of judgments needs a language"
-    | some base, t :: ts =>
-      pure (Judgments.Decode.Controls.nodeOf "MExtend" [base,t,Judgments.Decode.Controls.listOf ts])
-    | none, t :: ts =>
-      pure (Judgments.Decode.Controls.nodeOf "MBlocks" [t,Judgments.Decode.Controls.listOf ts])
-  return ((n,proof), Judgments.Decode.Controls.nodeOf "MTheory" [name,params,body])
-
-def document (tree : Atom) : Decode (Module × List (String × Evidence)) := do
-  let ("MFile",[im, name, theories, entry]) ← node tree | throw "expected module"
-  let results ← (← list theories).mapM splitTheory
-  let lang ← LbnfDecode.decodePresentation im name (Judgments.Decode.Controls.listOf (results.map Prod.snd)) entry
-  return (lang, results.map Prod.fst)
 
 def inspect : IO Unit := do
   let some root ← IO.getEnv "CETTA_ROOT" | throw (IO.userError "set CETTA_ROOT")
@@ -129,6 +29,8 @@ def inspect : IO Unit := do
     let (src, evidence) ← IO.ofExcept (document tree)
     let theory := fun n => evidence.lookup n
     if name == "LeanLogic" then
+      unless evidence = Mettapedia.Logic.TierZero.Adequacy.LeanLogicSource.LeanLogic.judgments do
+        throw (IO.userError "the grammar and module commands read different judgments")
       let some base := theory "Lean" | throw (IO.userError "missing Lean")
       unless base.formation = [("Expr","eq")] do throw (IO.userError "unexpected formation judgment")
       let some ext := theory "LeanExt" | throw (IO.userError "missing LeanExt")
@@ -165,5 +67,87 @@ def inspect : IO Unit := do
     library := (file,src) :: library
 
 #eval inspect
+
+/-- Exercise the ordinary module frontend on independent edits of the text.
+A change to the entry, a binder, a formal's argument, a formation annotation,
+or a premise order must be visible to the core correspondence check. -/
+unsafe def inspectEdits : Lean.Elab.Command.CommandElabM Unit := do
+  let file := "../../metta/gslt/module/LeanLogic.module"
+  let text ← IO.FS.readFile file
+  let agrees := fun s => do
+    let (m, bs) ← Judgments.Commands.readJudgmentText s
+    let core := Mettapedia.Logic.TierZero.Adequacy.LeanLogicSource.core? m bs
+    return decide (Mettapedia.Logic.TierZero.Adequacy.LeanLogicSource.rules? core = some leanRows)
+  unless ← agrees text do throwError "authored core does not agree"
+  let edits :=
+    [("entry", "theory Lean()", "theory Extended()"),
+     ("binding", "^x.b:[Expr -> Expr]", "b:Expr"),
+     ("formal argument", "?B[a]", "?B[f]"),
+     ("formation", "Formation { Expr : eq; }", "Formation { Expr : lookup; }"),
+     ("premise order", "eq(a, b, T), eq(b, c, T)", "eq(b, c, T), eq(a, b, T)"),
+     ("assumption", "with lookup(x, A)", "with lookup(x, C)")]
+  for (label,before,after) in edits do
+    let variant := text.replace before after
+    if variant == text then throwError "no source change for {label}"
+    if ← agrees variant then throwError "undetected source change for {label}"
+  IO.println s!"Core correspondence distinguished {edits.length} source edits."
+
+#eval inspectEdits
+
+/-- Exercise the grammar reader against the four authored state operations. -/
+unsafe def inspectReconstruction : Lean.Elab.Command.CommandElabM Unit := do
+  let some root ← IO.getEnv "CETTA_ROOT" | throwError "set CETTA_ROOT"
+  let file := "../../metta/gslt/module/ProofReconstruction.module"
+  let tree ← readTree root file
+  let (_,evidence) ← IO.ofExcept (document tree)
+  unless evidence = Mettapedia.Logic.TierZero.ReconstructionSource.ProofReconstruction.judgments do
+    throwError "reconstruction inference data disagree"
+  let text ← IO.FS.readFile file
+  let agrees := fun s => do
+    let (m,bs) ← Judgments.Commands.readJudgmentText s
+    return decide (Mettapedia.Logic.TierZero.ReconstructionSource.read? m bs =
+      some Mettapedia.Logic.TierZero.ReconstructionSource.rules)
+  unless ← agrees text do throwError "reconstruction source mismatch"
+  for (before,after) in [("\"readChildren\"(s)", "\"applyRule\"(s)"),
+      ("accepts(\"finished\"(s))","accepts(s)")] do
+    if ← agrees (text.replace before after) then throwError "undetected reconstruction edit"
+  IO.println "Reconstruction correspondence distinguished both source edits."
+
+#eval inspectReconstruction
+
+
+/-- Check the other judgment modes on a standalone theory without an explicit base. -/
+unsafe def inspectModes : Lean.Elab.Command.CommandElabM Unit := do
+  let (_, [("Rules", blocks)]) ← Judgments.Commands.readJudgmentText
+      "Module JD {
+        Theory Rules() {
+          Types { A; B; }
+          Terms { \"pair\". fresh:A, with:A |- \"pair\" fresh with : B; }
+          Judgments { decideJ(A); outJ(A) -> (B); stepJ(A) ~> (B); convJ(A) == (A); }
+          Inferences {
+            Observe . a:A, b:B, c:A |
+              [A] a /= c, [A] a == c, [A] a ~> c, [A,B] a ~> b,
+              [A] a ~>* c, [A,B] a ~>* b |- outJ(a,b);
+          }
+        }
+        theory Rules()
+      }" | throwError "expected one theory"
+  let a := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "A"
+  let b := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "B"
+  unless blocks.declarations =
+      [⟨"decideJ",[a],[],.ordinary⟩, ⟨"outJ",[a],[b],.ordinary⟩,
+       ⟨"stepJ",[a],[b],.step⟩, ⟨"convJ",[a],[a],.equation⟩] do
+    throwError "judgment input/output modes disagree"
+  let [rule] := blocks.inferences | throwError "expected one inference"
+  unless rule.premises =
+      [.proving .apart a a (.fvar "a") (.fvar "c"),
+       .proving (.holds .equation) a a (.fvar "a") (.fvar "c"),
+       .proving (.holds .step) a a (.fvar "a") (.fvar "c"),
+       .proving (.holds .step) a b (.fvar "a") (.fvar "b"),
+       .proving .path a a (.fvar "a") (.fvar "c"),
+       .proving .path a b (.fvar "a") (.fvar "b")] do
+    throwError "judgment conditions disagree"
+
+#eval inspectModes
 
 end CheckJudgmentSources

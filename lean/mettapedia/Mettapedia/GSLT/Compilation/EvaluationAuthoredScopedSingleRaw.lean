@@ -45,12 +45,12 @@ private theorem covers_single {c : Program l n ty} (derived : derive? l n ty = s
     intro empty
     have act := RawInstantiation.elaborateAuthoredSchema?_instantiates c.input (input_from_derive derived) [] σ
       (fun a mem => by rw [empty] at mem; contradiction)
-    have usedInSource : x ∈ c.input.source.freeFvarNames := by
-      rw [(Option.some.inj c.input.atSite).symm,
+    have usedInSource : x ∈ c.input.source.eraseBinderMetadata.freeFvarNames := by
+      rw [c.input.comparison_eq (authored := (l.rewrites.get n).left) rfl,
         (GeneralEquationCanonical.erase_support (l.rewrites.get n).left).2.1]
       exact used
     have cannot := RawInstantiation.instantiateAt?_missing_capture (l.rewrites.get n) c.input.spec 0 .left [] 0 []
-      c.input.source x usedInSource rfl
+      c.input.source.eraseBinderMetadata x usedInSource rfl
     simp only [List.length_nil] at act
     rw [cannot] at act
     contradiction

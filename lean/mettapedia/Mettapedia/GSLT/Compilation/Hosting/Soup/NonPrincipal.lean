@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.Recognizer
-public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.EquationInvariant
 public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
@@ -21,10 +21,10 @@ instance of it is equal to the process in the theory; the matching is principal 
   the theory does not identify (one more `τ`). The presentation has no closed name
   (`ccsWithoutRestriction_no_names`), so `Tau` is the reaction that fires on closed processes.
 
-**The invariant.** A former whose count every generator keeps (`KeepsCount`): every authored equation instance
-keeps it, it is no declared unit, and the presentation declares no set. Equation instances are read by the ordinary
-matcher: an equation that is premise-free, has plain sides with as many of the former and the same unknowns,
-keeps the count at every instance (`KeepsAtEveryInstance`, `equationInstance_keeps`).
+**The invariant.** Give the distinguished former weight one and all other
+constructors weight zero. Each equation uses the same unknowns with the same
+multiplicity. The presentation has no set law, and no unit or disappearing
+operation head has positive weight.
 -/
 
 
@@ -43,57 +43,9 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 /-! ## Counting a former -/
 
-mutual
-  /-- How many times a former occurs in a pattern. -/
-  def countLabel (c : String) : Pattern → ℕ
-    | .bvar _ => 0
-    | .fvar _ => 0
-    | .apply d args => (if d = c then 1 else 0) + countLabelList c args
-    | .lambda _ body => countLabel c body
-    | .multiLambda _ _ body => countLabel c body
-    | .subst body r => countLabel c body + countLabel c r
-    | .collection _ elems _ => countLabelList c elems
-  termination_by structural p => p
+def labelWeight (c d : String) : Nat := if d = c then 1 else 0
 
-  /-- How many times a former occurs in a list of patterns. -/
-  def countLabelList (c : String) : List Pattern → ℕ
-    | [] => 0
-    | p :: ps => countLabel c p + countLabelList c ps
-  termination_by structural ps => ps
-end
-
-theorem countLabelList_append (c : String) (ps qs : List Pattern) :
-    countLabelList c (ps ++ qs) = countLabelList c ps + countLabelList c qs := by
-  induction ps with
-  | nil => simp [countLabelList]
-  | cons p ps ih =>
-      simp only [List.cons_append, countLabelList, ih]
-      omega
-
-theorem countLabelList_perm (c : String) {ps qs : List Pattern} (perm : ps.Perm qs) :
-    countLabelList c ps = countLabelList c qs := by
-  induction perm with
-  | nil => rfl
-  | cons p _ ih => simp only [countLabelList, ih]
-  | swap p q ps =>
-      simp only [countLabelList]
-      omega
-  | trans _ _ one two => exact one.trans two
-
-/-- Counts that agree on a redex and a contractum agree in every context. -/
-theorem countLabel_fill (c : String) {a b : Pattern} (same : countLabel c a = countLabel c b) :
-    ∀ C : OneHoleContext, countLabel c (C.fill a) = countLabel c (C.fill b)
-  | .hole => same
-  | .apply _ before inner after => by
-      simp only [OneHoleContext.fill, countLabel, countLabelList_append, countLabelList,
-        countLabel_fill c same inner]
-  | .lambda _ inner => by simp only [OneHoleContext.fill, countLabel, countLabel_fill c same inner]
-  | .multiLambda _ _ inner => by simp only [OneHoleContext.fill, countLabel, countLabel_fill c same inner]
-  | .substBody inner _ => by simp only [OneHoleContext.fill, countLabel, countLabel_fill c same inner]
-  | .substReplacement _ inner => by simp only [OneHoleContext.fill, countLabel, countLabel_fill c same inner]
-  | .collection _ before inner after _ => by
-      simp only [OneHoleContext.fill, countLabel, countLabelList_append, countLabelList,
-        countLabel_fill c same inner]
+def countLabel (c : String) : Pattern → ℕ := Pattern.weigh (labelWeight c)
 
 /-! ## Equation instances -/
 
@@ -104,16 +56,16 @@ mutual
       ∀ p : Pattern, isMatchCorrectAux p = true →
         countLabel c (applyBindings b p) =
           countLabel c p + ((Pattern.freeFvarNames p).map fun x => countLabel c (applyBindings b (.fvar x))).sum
-    | .fvar x, _ => by simp [countLabel, Pattern.freeFvarNames]
+    | .fvar x, _ => by simp [countLabel, Pattern.weigh, Pattern.freeFvarNames]
     | .bvar n, _ => by
         have unfolded : applyBindings b (.bvar n) = .bvar n := by rw [applyBindings]
-        simp [unfolded, countLabel, Pattern.freeFvarNames]
+        simp [unfolded, countLabel, Pattern.weigh, Pattern.freeFvarNames]
     | .apply d args, correct => by
         have inner := countLabelList_applyBindings b c args (by simpa [isMatchCorrectAux] using correct)
         have unfolded : applyBindings b (.apply d args) = .apply d (args.map (applyBindings b)) := by
           rw [applyBindings]
         rw [unfolded]
-        simp only [countLabel, Pattern.freeFvarNames, inner]
+        simp only [countLabel, Pattern.weigh, Pattern.freeFvarNames, inner]
         omega
     | .lambda _ _, correct => by simp [isMatchCorrectAux] at correct
     | .multiLambda _ _ _, correct => by simp [isMatchCorrectAux] at correct
@@ -123,16 +75,17 @@ mutual
 
   theorem countLabelList_applyBindings (b : Bindings) (c : String) :
       ∀ ps : List Pattern, isMatchCorrectListAux ps = true →
-        countLabelList c (ps.map (applyBindings b)) =
-          countLabelList c ps +
+        Pattern.weighList (labelWeight c) (ps.map (applyBindings b)) =
+          Pattern.weighList (labelWeight c) ps +
             ((Pattern.freeFvarNamesList ps).map fun x => countLabel c (applyBindings b (.fvar x))).sum
-    | [], _ => by simp [countLabelList, Pattern.freeFvarNamesList]
+    | [], _ => by simp [Pattern.weighList, Pattern.freeFvarNamesList]
     | p :: ps, correct => by
         simp only [isMatchCorrectListAux, Bool.and_eq_true] at correct
         have head := countLabel_applyBindings b c p correct.1
         have tail := countLabelList_applyBindings b c ps correct.2
-        simp only [List.map_cons, countLabelList, Pattern.freeFvarNamesList, List.map_append, List.sum_append,
-          head, tail]
+        unfold countLabel at head tail ⊢
+        simp only [List.map_cons, Pattern.weighList, Pattern.freeFvarNamesList, List.map_append,
+          List.sum_append, head, tail]
         omega
   termination_by structural ps _ => ps
 end
@@ -155,88 +108,18 @@ theorem countLabel_instance {c : String} {e : Equation} (b : Bindings) (keeps : 
   rw [countLabel_applyBindings b c _ left, countLabel_applyBindings b c _ right, formers,
     (unknowns.map _).sum_eq]
 
-/-- **Every instance of such equations keeps the count.** -/
-theorem equationInstance_keeps {base : BasePremiseEvaluator} {L : LanguageDef} {c : String}
-    (every : ∀ e ∈ L.equations, KeepsAtEveryInstance c e) {fuel : ℕ} {s t : Pattern}
-    (inst : EquationInstanceAt base L fuel s t) : countLabel c s = countLabel c t := by
-  cases inst with
-  | forward member _ matched premises made =>
-      have keeps := every _ member
-      have noPremises := keeps.1
-      rw [noPremises] at premises
-      cases premises
-      have source := matchPattern_correct matched keeps.2.2.1
-      subst source
-      subst made
-      exact countLabel_instance _ keeps
-  | reverse member _ matched premises made =>
-      have keeps := every _ member
-      have noPremises := keeps.1
-      rw [noPremises] at premises
-      cases premises
-      have source := matchPattern_correct matched keeps.2.2.2.1
-      subst source
-      subst made
-      exact (countLabel_instance _ keeps).symm
-  | declared member raw _ =>
-      have keeps := every _ member
-      rw [readsRaw_of_keepsPlace keeps.2.1] at raw
-      exact absurd raw (by decide)
-  | moving member notPlain _ _ _ _ =>
-      have keeps := every _ member
-      rw [keeps.2.1] at notPlain
-      exact absurd notPlain (by decide)
-
-/-! ## The invariant -/
-
-/-- **A former whose count every generator of a presentation's theory keeps.** -/
-structure KeepsCount (base : BasePremiseEvaluator) (L : LanguageDef) (c : String) : Prop where
-  equations : ∀ {fuel : ℕ} {s t : Pattern}, EquationInstanceAt base L fuel s t → countLabel c s = countLabel c t
-  units : ∀ g ∈ L.terms, ∀ a : CollectionAlgebra, g.algebra? = some a → a.unit ≠ some c
-  sets : ∀ g ∈ L.terms, ∀ p ∈ g.params, p.typeExpr.mentionsCollection .hashSet = false
-
-/-- Every law a presentation derives for its collections keeps such a count. -/
-theorem countLabel_derived {L : LanguageDef} {c : String}
-    (units : ∀ g ∈ L.terms, ∀ a : CollectionAlgebra, g.algebra? = some a → a.unit ≠ some c)
-    (sets : ∀ g ∈ L.terms, ∀ p ∈ g.params, p.typeExpr.mentionsCollection .hashSet = false)
-    {s t : Pattern} (law : DerivedInstance L s t) : countLabel c s = countLabel c t := by
-  cases law with
-  | bagPerm _ _ perm => simp only [countLabel, countLabelList_perm c perm]
-  | setPerm _ _ perm => simp only [countLabel, countLabelList_perm c perm]
-  | setDedup member typed =>
-      obtain ⟨p, inParams, mentions⟩ := typed.mentions
-      rw [sets _ member p inParams] at mentions
-      exact absurd mentions (by decide)
-  | flatten _ _ _ =>
-      simp only [countLabel, countLabelList_append, countLabelList]
-      omega
-  | singleton _ _ _ =>
-      simp only [countLabel, countLabelList]
-      omega
-  | @unitElim rule kind algebra unit pre post declared unitIs _ =>
-      have different : unit ≠ c := fun same =>
-        units rule declared.authored algebra declared.declared (unitIs.trans (congrArg some same))
-      simp only [countLabel, countLabelList_append, countLabelList, ite_eq_right different]
-      omega
-  | @emptyUnit rule kind algebra unit declared unitIs _ =>
-      have different : unit ≠ c := fun same =>
-        units rule declared.authored algebra declared.declared (unitIs.trans (congrArg some same))
-      simp only [countLabel, countLabelList, ite_eq_right different]
-
-/-- **The count is an invariant of the theory.** -/
+/-- Specialize the additive invariant to the count of one label. -/
 theorem countLabel_equationEquiv {base : BasePremiseEvaluator} {L : LanguageDef} {c : String}
-    (keeps : KeepsCount base L c) {p q : Pattern} (equal : EquationEquiv base L p q) :
+    (laws : ∀ e ∈ L.equations, KeepsAtEveryInstance c e)
+    (sets : L.usesCollection .hashSet = false)
+    (neutral : NeutralAlgebras L (labelWeight c))
+    {p q : Pattern} (equal : EquationEquiv base L p q) :
     countLabel c p = countLabel c q := by
-  induction equal with
-  | rel _ _ step =>
-      cases step with
-      | inContext context generator =>
-          rcases generator with ⟨_, inst⟩ | law
-          · exact countLabel_fill c (keeps.equations inst) context
-          · exact countLabel_fill c (countLabel_derived keeps.units keeps.sets law) context
-  | refl => rfl
-  | symm _ _ _ ih => exact ih.symm
-  | trans _ _ _ _ _ one two => exact one.trans two
+  refine equationEquiv_weigh (labelWeight c) ?_ sets neutral
+    (fun e h b => countLabel_instance b (laws e h)) equal
+  intro e member
+  obtain ⟨premises, place, left, right, -⟩ := laws e member
+  exact ⟨premises, left, right, place⟩
 
 /-- The theory relates a pattern to the result of one equation instance. -/
 theorem equationEquiv_of_instance {base : BasePremiseEvaluator} {L : LanguageDef} {fuel : ℕ} {s t : Pattern}
@@ -283,20 +166,6 @@ theorem swap_made : applyBindings swapBindings swapEquation.right = twoOutputs :
 
 theorem rhoSwap_keeps : ∀ e ∈ rhoSwap.equations, KeepsAtEveryInstance "POutput" e := by decide +kernel
 
-theorem rhoSwap_units : ∀ g ∈ rhoSwap.terms, g.algebra?.bind CollectionAlgebra.unit ≠ some "POutput" := by
-  decide +kernel
-
-theorem rhoSwap_sets : ∀ g ∈ rhoSwap.terms, ∀ p ∈ g.params, p.typeExpr.mentionsCollection .hashSet = false := by
-  decide +kernel
-
-/-- **Every generator of the theory of `rhoSwap` keeps the number of outputs.** -/
-theorem rhoSwap_keepsCount (base : BasePremiseEvaluator) : KeepsCount base rhoSwap "POutput" where
-  equations := equationInstance_keeps rhoSwap_keeps
-  units g member a declared := by
-    have := rhoSwap_units g member
-    rwa [declared] at this
-  sets := rhoSwap_sets
-
 /-- **The output member has no principal matching modulo the equations of `rhoSwap`**: it matches
 `@0!(@(@0!(0))!(0))` on the channel `@0`, and modulo the commuting outputs on the channel `@(@0!(0))`; the theory
 does not identify the two channels. -/
@@ -319,7 +188,8 @@ theorem swap_not_principal (base : BasePremiseEvaluator) :
       (EquationInstanceAt.forward (fuel := 0) swap (readsRaw_of_none rfl) matched
         (PremisesAt.nil swapBindings) swap_made)
   · intro equal
-    have counts := countLabel_equationEquiv (rhoSwap_keepsCount base) equal
+    have counts := countLabel_equationEquiv rhoSwap_keeps (by decide +kernel)
+      (neutralAlgebras_of_check (by decide +kernel)) equal
     have first : countLabel "POutput" nameA = 0 := by decide +kernel
     have second : countLabel "POutput" nameB = 1 := by decide +kernel
     omega
@@ -359,28 +229,10 @@ theorem sum_matchings : matchPattern tauMember twoSummands = [onFirst, onSecond]
   simp [tauMember, twoSummands, tauNil, tauSum, onFirst, onSecond, matchPattern, matchArgs, matchBag,
     mergeBindings, List.zipIdx]
 
-theorem ccsWithoutRestriction_units :
-    ∀ g ∈ ccsWithoutRestriction.terms, g.algebra?.bind CollectionAlgebra.unit ≠ some "CTau" := by
-  decide +kernel
-
-theorem ccsWithoutRestriction_sets :
-    ∀ g ∈ ccsWithoutRestriction.terms, ∀ p ∈ g.params, p.typeExpr.mentionsCollection .hashSet = false := by
-  decide +kernel
-
-/-- **Every generator of the theory of CCS without restriction keeps the number of `τ` prefixes**: it has no
-equation. -/
-theorem ccsWithoutRestriction_keepsCount (base : BasePremiseEvaluator) :
-    KeepsCount base ccsWithoutRestriction "CTau" where
-  equations inst := by
-    cases inst with
-    | forward member => rw [ccsWithoutRestriction_equations] at member; cases member
-    | reverse member => rw [ccsWithoutRestriction_equations] at member; cases member
-    | declared member => rw [ccsWithoutRestriction_equations] at member; cases member
-    | moving member => rw [ccsWithoutRestriction_equations] at member; cases member
-  units g member a declared := by
-    have := ccsWithoutRestriction_units g member
-    rwa [declared] at this
-  sets := ccsWithoutRestriction_sets
+theorem ccsWithoutRestriction_keeps :
+    ∀ e ∈ ccsWithoutRestriction.equations, KeepsAtEveryInstance "CTau" e := by
+  rw [ccsWithoutRestriction_equations]
+  simp
 
 /-- **The member of `Tau` has no principal matching**: the matcher matches the sum `[τ.0 + τ.[τ.0]]` once for each
 summand, with the continuations `0` and `[τ.0]`, and the theory of CCS without restriction does not identify
@@ -391,7 +243,8 @@ theorem sum_not_principal (base : BasePremiseEvaluator) :
       onSecond.lookup "p" = some (.apply "CSum" [.collection .hashBag [tauNil] none]) ∧
       ¬ EquationEquiv base ccsWithoutRestriction (.apply "CNil" []) (.apply "CSum" [.collection .hashBag [tauNil] none]) := by
   refine ⟨sum_matchings, by decide +kernel, by decide +kernel, fun equal => ?_⟩
-  have counts := countLabel_equationEquiv (ccsWithoutRestriction_keepsCount base) equal
+  have counts := countLabel_equationEquiv ccsWithoutRestriction_keeps (by decide +kernel)
+      (neutralAlgebras_of_check (by decide +kernel)) equal
   have first : countLabel "CTau" (.apply "CNil" []) = 0 := by decide +kernel
   have second : countLabel "CTau" (.apply "CSum" [.collection .hashBag [tauNil] none]) = 1 := by decide +kernel
   omega

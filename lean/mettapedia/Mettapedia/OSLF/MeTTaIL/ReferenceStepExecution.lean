@@ -3,9 +3,9 @@ module
 public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 /-!
-# Executing the reference step relation
+# Enumerating steps with fixed inputs
 
-`stepsAt fuel source` lists steps of `source` together with their witnesses, every derivation at most
+`stepsAt fuel source` lists fixed-input steps together with their witnesses, every derivation at most
 `fuel` rule layers deep. Premise evaluation takes the recursive stepper as an argument
 (`premiseAtUsing`), as the least contextual relation's compiler does, so a step premise at one layer
 uses the steps one layer down.
@@ -129,10 +129,10 @@ theorem Witness.depthList_le_iff {bound : ℕ} : ∀ {witnesses : List Witness},
 /-- **Every listed premise witness is valid**, when the recursive stepper lists only valid steps. -/
 theorem premiseValid_of_mem_premiseAtUsing {recursive : Pattern → List (Witness × Pattern)}
     (recursiveSound : ∀ {source witness target}, (witness, target) ∈ recursive source →
-      StepValid relEnv language source witness target) :
+      Fixed.StepValid relEnv language source witness target) :
     ∀ (premise : Premise) {sites : Pattern} {bindings result : Bindings} {witness : Witness},
       (witness, result) ∈ premiseAtUsing relEnv language recursive sites bindings premise →
-        PremiseValid relEnv language sites bindings premise witness result
+        Fixed.PremiseValid relEnv language sites bindings premise witness result
   | .forAll collection parameter body, sites, bindings, result, witness, member => by
     simp only [premiseAtUsing] at member
     split at member
@@ -172,10 +172,10 @@ theorem premiseValid_of_mem_premiseAtUsing {recursive : Pattern → List (Witnes
 
 theorem premisesValid_of_mem_premisesAtUsing {recursive : Pattern → List (Witness × Pattern)}
     (recursiveSound : ∀ {source witness target}, (witness, target) ∈ recursive source →
-      StepValid relEnv language source witness target) {sites : Pattern} :
+      Fixed.StepValid relEnv language source witness target) {sites : Pattern} :
     ∀ {premises : List Premise} {bindings final : Bindings} {witnesses : List Witness},
       (witnesses, final) ∈ premisesAtUsing relEnv language recursive sites bindings premises →
-        PremisesValid relEnv language sites bindings premises witnesses final
+        Fixed.PremisesValid relEnv language sites bindings premises witnesses final
   | [], bindings, final, witnesses, member => by
     simp only [premisesAtUsing, List.mem_singleton, Prod.mk.injEq] at member
     obtain ⟨rfl, rfl⟩ := member
@@ -188,7 +188,7 @@ theorem premisesValid_of_mem_premisesAtUsing {recursive : Pattern → List (Witn
 
 /-- **Sound**: every listed step comes with a valid witness. -/
 theorem stepValid_of_mem_stepsAt : ∀ {fuel : ℕ} {source target : Pattern} {witness : Witness},
-    (witness, target) ∈ stepsAt relEnv language fuel source → StepValid relEnv language source witness target
+    (witness, target) ∈ stepsAt relEnv language fuel source → Fixed.StepValid relEnv language source witness target
   | 0, _, _, _, member => by simp [stepsAt] at member
   | fuel + 1, source, target, witness, member => by
     simp only [stepsAt, List.mem_flatMap, List.mem_range] at member
@@ -209,10 +209,10 @@ choices. -/
 theorem forall₂_of_forAllValid {sites : Pattern} {bindings : Bindings} {parameter : String} {body : Premise}
     {bound : ℕ} {choices : Pattern → List (Witness × Bindings)}
     (listed : ∀ {element : Pattern} {witness : Witness} {result : Bindings},
-      PremiseValid relEnv language sites (bindParameter bindings parameter element) body witness result →
+      Fixed.PremiseValid relEnv language sites (bindParameter bindings parameter element) body witness result →
         witness.depth ≤ bound → (witness, result) ∈ choices element) :
     ∀ {elements : List Pattern} {bodies : List Witness},
-      ForAllValid relEnv language sites bindings parameter body elements bodies →
+      Fixed.ForAllValid relEnv language sites bindings parameter body elements bodies →
       (∀ witness ∈ bodies, witness.depth ≤ bound) →
         List.Forall₂ (fun element choice => ∃ other, (choice, other) ∈ choices element) elements bodies
   | [], [], _, _ => .nil
@@ -227,10 +227,10 @@ theorem forall₂_of_forAllValid {sites : Pattern} {bindings : Bindings} {parame
 /-- **Every valid premise witness is listed**, when the recursive stepper lists every valid step no
 deeper than the witness. -/
 theorem mem_premiseAtUsing_of_premiseValid {recursive : Pattern → List (Witness × Pattern)} {bound : ℕ}
-    (recursiveComplete : ∀ {source witness target}, StepValid relEnv language source witness target →
+    (recursiveComplete : ∀ {source witness target}, Fixed.StepValid relEnv language source witness target →
       witness.depth ≤ bound → (witness, target) ∈ recursive source) :
     ∀ (premise : Premise) {sites : Pattern} {bindings result : Bindings} {witness : Witness},
-      PremiseValid relEnv language sites bindings premise witness result → witness.depth ≤ bound →
+      Fixed.PremiseValid relEnv language sites bindings premise witness result → witness.depth ≤ bound →
         (witness, result) ∈ premiseAtUsing relEnv language recursive sites bindings premise
   | .forAll collection parameter body, sites, bindings, result, witness, valid, bounded => by
     cases valid with
@@ -275,10 +275,10 @@ theorem mem_premiseAtUsing_of_premiseValid {recursive : Pattern → List (Witnes
       exact ⟨_, moved, _, recursiveComplete stepped bounded, _, matchedMember, _, merged, rfl, rfl⟩
 
 theorem mem_premisesAtUsing_of_premisesValid {recursive : Pattern → List (Witness × Pattern)} {bound : ℕ}
-    (recursiveComplete : ∀ {source witness target}, StepValid relEnv language source witness target →
+    (recursiveComplete : ∀ {source witness target}, Fixed.StepValid relEnv language source witness target →
       witness.depth ≤ bound → (witness, target) ∈ recursive source) {sites : Pattern} :
     ∀ {premises : List Premise} {bindings final : Bindings} {witnesses : List Witness},
-      PremisesValid relEnv language sites bindings premises witnesses final →
+      Fixed.PremisesValid relEnv language sites bindings premises witnesses final →
       (∀ witness ∈ witnesses, witness.depth ≤ bound) →
         (witnesses, final) ∈ premisesAtUsing relEnv language recursive sites bindings premises
   | [], _, _, _, valid, _ => by
@@ -295,7 +295,7 @@ theorem mem_premisesAtUsing_of_premisesValid {recursive : Pattern → List (Witn
 
 /-- **Complete**: a valid witness is listed once the fuel reaches its depth. -/
 theorem mem_stepsAt_of_stepValid : ∀ {fuel : ℕ} {source target : Pattern} {witness : Witness},
-    StepValid relEnv language source witness target → witness.depth ≤ fuel →
+    Fixed.StepValid relEnv language source witness target → witness.depth ≤ fuel →
       (witness, target) ∈ stepsAt relEnv language fuel source
   | fuel, source, target, witness, valid, bounded => by
     cases valid with
@@ -317,7 +317,7 @@ theorem mem_stepsAt_of_stepValid : ∀ {fuel : ℕ} {source target : Pattern} {w
 
 /-- **The reference relation is the union of the executor's layers.** -/
 theorem step_iff_exists_mem_stepsAt {source target : Pattern} :
-    Step relEnv language source target ↔ ∃ fuel witness, (witness, target) ∈ stepsAt relEnv language fuel source := by
+    Fixed.Step relEnv language source target ↔ ∃ fuel witness, (witness, target) ∈ stepsAt relEnv language fuel source := by
   constructor
   · rintro ⟨witness, valid⟩
     exact ⟨witness.depth, witness, mem_stepsAt_of_stepValid relEnv language valid le_rfl⟩
@@ -371,10 +371,10 @@ theorem depthList_le_of_forAllValid {check : Pattern → Bool} {bound : ℕ} {si
     {parameter : String} {body : Premise}
     (bodyBound : ∀ {bindings' : Bindings} {result : Bindings} {witness : Witness},
       premiseEnoughUsing check sites bindings' body = true →
-        PremiseValid relEnv language sites bindings' body witness result → witness.depth ≤ bound) :
+        Fixed.PremiseValid relEnv language sites bindings' body witness result → witness.depth ≤ bound) :
     ∀ {elements : List Pattern} {bodies : List Witness},
       (∀ element ∈ elements, premiseEnoughUsing check sites (bindParameter bindings parameter element) body = true) →
-        ForAllValid relEnv language sites bindings parameter body elements bodies → ∀ witness ∈ bodies, witness.depth ≤ bound
+        Fixed.ForAllValid relEnv language sites bindings parameter body elements bodies → ∀ witness ∈ bodies, witness.depth ≤ bound
   | [], [], _, _ => by simp
   | [], _ :: _, _, valid => by cases valid
   | _ :: _, [], _, valid => by cases valid
@@ -388,11 +388,11 @@ theorem depthList_le_of_forAllValid {check : Pattern → Bool} {bound : ℕ} {si
           (fun element' inside => checked element' (List.mem_cons_of_mem _ inside)) tail other member
 
 theorem depth_le_of_premiseEnough {check : Pattern → Bool} {bound : ℕ}
-    (checkBound : ∀ {source witness target}, check source = true → StepValid relEnv language source witness target →
+    (checkBound : ∀ {source witness target}, check source = true → Fixed.StepValid relEnv language source witness target →
       witness.depth ≤ bound) :
     ∀ (premise : Premise) {sites : Pattern} {bindings result : Bindings} {witness : Witness},
       premiseEnoughUsing check sites bindings premise = true →
-        PremiseValid relEnv language sites bindings premise witness result → witness.depth ≤ bound
+        Fixed.PremiseValid relEnv language sites bindings premise witness result → witness.depth ≤ bound
   | .forAll collection parameter body, sites, bindings, result, witness, checked, valid => by
     cases valid with
     | base baseCase _ => simp [isBase] at baseCase
@@ -416,6 +416,8 @@ theorem depth_le_of_premiseEnough {check : Pattern → Bool} {bound : ℕ}
     | step endpoints moved stepped _ _ =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
+      simp only [Inputs.request?, Inputs.enter?, Inputs.send, Inputs.level, Option.bind_eq_bind,
+        Option.bind_some] at moved
       simp only [premiseEnoughUsing, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, moved,
         Option.all_some] at checked
       simp only [Witness.depth]
@@ -426,6 +428,8 @@ theorem depth_le_of_premiseEnough {check : Pattern → Bool} {bound : ℕ}
     | step endpoints moved stepped _ _ =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
+      simp only [Inputs.request?, Inputs.enter?, Inputs.send, Inputs.level, Option.bind_eq_bind,
+        Option.bind_some] at moved
       simp only [premiseEnoughUsing, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, moved,
         Option.all_some] at checked
       simp only [Witness.depth]
@@ -433,13 +437,13 @@ theorem depth_le_of_premiseEnough {check : Pattern → Bool} {bound : ℕ}
 
 theorem depth_le_of_premisesEnough {recursive : Pattern → List (Witness × Pattern)} {check : Pattern → Bool}
     {bound : ℕ}
-    (recursiveComplete : ∀ {source witness target}, StepValid relEnv language source witness target →
+    (recursiveComplete : ∀ {source witness target}, Fixed.StepValid relEnv language source witness target →
       witness.depth ≤ bound → (witness, target) ∈ recursive source)
-    (checkBound : ∀ {source witness target}, check source = true → StepValid relEnv language source witness target →
+    (checkBound : ∀ {source witness target}, check source = true → Fixed.StepValid relEnv language source witness target →
       witness.depth ≤ bound) {sites : Pattern} :
     ∀ {premises : List Premise} {bindings final : Bindings} {witnesses : List Witness},
       premisesEnoughUsing relEnv language recursive check sites bindings premises = true →
-        PremisesValid relEnv language sites bindings premises witnesses final → ∀ witness ∈ witnesses, witness.depth ≤ bound
+        Fixed.PremisesValid relEnv language sites bindings premises witnesses final → ∀ witness ∈ witnesses, witness.depth ≤ bound
   | [], _, _, _, _, valid => by
     cases valid
     simp
@@ -457,12 +461,12 @@ theorem depth_le_of_premisesEnough {recursive : Pattern → List (Witness × Pat
 
 /-- **When the fuel is enough, no derivation is cut off.** -/
 theorem depth_le_of_enough : ∀ {fuel : ℕ} {source target : Pattern} {witness : Witness},
-    enough relEnv language fuel source = true → StepValid relEnv language source witness target → witness.depth ≤ fuel
+    enough relEnv language fuel source = true → Fixed.StepValid relEnv language source witness target → witness.depth ≤ fuel
   | 0, source, target, witness, checked, valid => by
     cases valid with
     | @rule _ _ index rule initial final witnesses found matched premises =>
       simp only [enough, List.all_eq_true, List.isEmpty_iff] at checked
-      rw [checked rule (List.mem_of_getElem? found)] at matched
+      rw [Inputs.left_literal, checked rule (List.mem_of_getElem? found)] at matched
       cases matched
   | fuel + 1, source, target, witness, checked, valid => by
     cases valid with
@@ -478,7 +482,7 @@ theorem depth_le_of_enough : ∀ {fuel : ℕ} {source target : Pattern} {witness
 
 /-- **When the fuel is enough, the listing holds every step.** -/
 theorem mem_stepsAt_of_enough {fuel : ℕ} {source target : Pattern} {witness : Witness}
-    (checked : enough relEnv language fuel source = true) (valid : StepValid relEnv language source witness target) :
+    (checked : enough relEnv language fuel source = true) (valid : Fixed.StepValid relEnv language source witness target) :
     (witness, target) ∈ stepsAt relEnv language fuel source :=
   mem_stepsAt_of_stepValid relEnv language valid (depth_le_of_enough checked valid)
 
@@ -486,7 +490,7 @@ theorem mem_stepsAt_of_enough {fuel : ℕ} {source target : Pattern} {witness : 
 targets. -/
 theorem step_iff_mem_of_enough {fuel : ℕ} {source target : Pattern}
     (checked : enough relEnv language fuel source = true) :
-    Step relEnv language source target ↔ target ∈ (stepsAt relEnv language fuel source).map (·.2) := by
+    Fixed.Step relEnv language source target ↔ target ∈ (stepsAt relEnv language fuel source).map (·.2) := by
   constructor
   · rintro ⟨witness, valid⟩
     exact List.mem_map.mpr ⟨(witness, target), mem_stepsAt_of_enough checked valid, rfl⟩

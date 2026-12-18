@@ -138,7 +138,7 @@ private theorem no_sorted_equation {s t : Pattern} (separated : disjointChanges 
   · exact no_authored_at c rfl rfl (fun eq => different (congrArg bagNF eq)) separated instance_
   · apply different
     apply LanguageDef.BagNormalForm.normalForm_fill_congr
-    apply LanguageDef.BagNormalForm.normalForm_derived onlyBag
+    apply LanguageDef.BagNormalForm.normalForm_derived (onlyBag.asBare rfl)
     apply LanguageDef.RestrictionBlocks.derived_mono (first := piDeclaredCanonical)
       (show piDeclaredCanonical.terms ⊆ bagLanguage.terms by rfl)
     exact derivedInstance_of_sorted derived

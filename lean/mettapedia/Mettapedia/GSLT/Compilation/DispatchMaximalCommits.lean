@@ -11,6 +11,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.LinearCongruence (enabled steps_eq)
 open AuthoredDispatchMachine (Derived)
 open DerivedEvaluator (Output)
 open DispatchRunRefinement (Budget guest checkpoint)
@@ -31,6 +32,7 @@ Infinite histories are single firing runs with infinitely many commits. -/
 theorem maximal_commits_iff (out : Output) (env : RelationEnv) (budget : Budget) (w : Pattern) (d : Derived)
     (port : out.boundary = .dispatch d) {as : List Result} (ok : check out env budget w = some as)
     (free : out.entry.language.eraseBinderMetadata.isEquationFree = true) (provider : out.Provider env)
+    (reading : enabled out.entry.language.eraseBinderMetadata)
     (accept : Result → Prop) (typed : OpenPatternWellSorted out.entry.language.eraseBinderMetadata FreeTypeContext.empty
       [] (.base out.code.sort) (checkpoint out d (.scan 0 w))) (initial : SState O)
     (reads : ReadsBag initial {current (placeRow [] (.base out.code.sort) (checkpoint out d (.scan 0 w)))}) :
@@ -40,6 +42,7 @@ theorem maximal_commits_iff (out : Output) (env : RelationEnv) (budget : Budget)
         publication ⟨out,d,env,budget⟩ accept x) word) ↔
       MustResolve (guest d env) d.declaration.arms w accept := by
   have law := checked_must out env budget w d port ok accept
+  rw [← steps_eq env reading] at law
   exact (EvaluationCommitMust.equationFree out env provider free []
     (fun _ => LanguageDef.SortedRewriting.nil_mem_collectionFreeContexts_empty) _ _ typed initial reads).trans
     (law.2.trans law.1.symm)

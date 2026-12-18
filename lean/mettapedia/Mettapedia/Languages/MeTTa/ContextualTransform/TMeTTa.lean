@@ -201,12 +201,7 @@ theorem activation_moves (p : SourceLanguage.Program mkeys [] () MTy) (supply : 
 
 theorem unbound_input_waits (p : SourceLanguage.Program mkeys [] () MTy) (site index body) :
     ¬ Activates p [] (Toolkit.foD [] site index) body := by
-  rintro ⟨θ, principal, ready, _⟩
-  have idModel : Models (ContextualFamily.generator (fam mkeys)) ([] : List (Constraint mkeys [] ())) := fun _ h => nomatch h
-  have fixed := principal.2 _ _ idModel (Toolkit.fo [] site index)
-  rw [ContextualFamily.instantiate_identity] at fixed
-  rw [Toolkit.instantiate_foD, fixed] at ready
-  contradiction
+  exact Collection.activation_waits p _ body (Toolkit.fo [] site index) rfl
 
 /-- The two hosted queries are distinct whenever their held templates are. -/
 theorem query_encoding_retains_template (p : SourceLanguage.Program mkeys [] () MTy)

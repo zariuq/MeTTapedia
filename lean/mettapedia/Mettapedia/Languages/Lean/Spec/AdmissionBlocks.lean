@@ -8,17 +8,17 @@ public import Mettapedia.Languages.Lean.Spec.Admission
 * **Installation, exactly** (`addInduct_exact`, `addInduct_isSome`): the constants and equations
   of a lean4lean environment after a block are those before and those of the block; a block whose
   constants have fresh, distinct names is installed.
-* **lean4lean's blocks, read as the specification's** (`allConsts_ofV`, `blockInfos_consts_ofV`,
-  `blockInfos_cover_ofV`, `blockEqns_ofV`): the records and equations of the image of a lean4lean
-  block are the images of its constants and equations.
+* **Embedding blocks over `VExpr`** (`allConsts_ofV`, `blockInfos_consts_ofV`,
+  `blockInfos_cover_ofV`, `blockEqns_ofV`): the records and equations of the image of a block
+  over `VExpr` are the images of its constants and equations.
 * **The erasure is kept** (`envSim_addInductive`, `envReadBack_addInductive`,
-  `erasure_addInductive`): when lean4lean declares a well-formed block in an ordered environment
+  `erasure_addInductive`): when the extension installs a well-formed block in an ordered environment
   that is exactly the erasure of an environment, the environment it grows into is ordered and
   exactly the erasure of the environment with the block's records and equations.
 * **`Bool`** (`boolDecl`, `twoCtorDecl_typedWF`, `admit_bool`): a type with two constructors and no
   fields passes the block check over the specification's judgment in every environment, and Lean's
-  `Bool` is admitted from the empty environment; lean4lean's block standing for it passes
-  lean4lean's check (`twoCtorDecl_wf`) and is installed (`twoCtor_installed`).
+  `Bool` is admitted from the empty environment; its erasure passes
+  the extension's check (`twoCtorDecl_wf`) and is installed (`twoCtor_installed`).
 * **Refusals**: no environment admitted from the empty one has an open equation
   (`open_equation_refused`), or the forged record of `Bool` that lists only `Bool.false`, under
   which structure eta proves `Bool.true ≡ Bool.false : Bool` (`forged_derives_true_eq_false`,
@@ -169,7 +169,7 @@ theorem addInduct_isSome {venv : VEnv} {decl : VInductDecl}
   exact ⟨(decl.iotaRules ++ decl.etaRules).foldl VEnv.addDefEq envR, by
     simp [VEnv.addInduct, hT, hC, hR]⟩
 
-/-! ## 2. lean4lean's blocks, read as the specification's -/
+/-! ## 2. Embedding blocks over `VExpr` -/
 
 section Image
 
@@ -194,7 +194,7 @@ theorem typeInfos_names_ofV :
   rw [typeInfos_names, InductDecl.typeConstants_ofV, List.map_map]
   rfl
 
-/-- Every record of the image of a lean4lean block is the image of one of the block's
+/-- Every record of the image of a block over `VExpr` is the image of one of the block's
 constants. -/
 theorem blockInfos_consts_ofV : ∀ ci ∈ blockInfos (InductDecl.ofV vdecl) isUnsafe,
     ∃ vty, ci.type = ofV vty ∧ (ci.name, ⟨ci.uvars, vty⟩) ∈ allConsts vdecl := by
@@ -220,7 +220,7 @@ theorem typeInfos_consts_ofV : ∀ ci ∈ typeInfos (InductDecl.ofV vdecl) isUns
   rw [← h1, ← h2]
   exact hc
 
-/-- Every constant of a lean4lean block is the image of one of the records of its image. -/
+/-- Every constant of a block over `VExpr` is the image of one of the records of its image. -/
 theorem blockInfos_cover_ofV : ∀ c ∈ allConsts vdecl,
     ∃ ci ∈ blockInfos (InductDecl.ofV vdecl) isUnsafe, ci.name = c.1 ∧ ci.uvars = c.2.uvars ∧
       ci.type = ofV c.2.type := fun c hc =>
@@ -231,7 +231,7 @@ theorem typeInfos_cover_ofV : ∀ c ∈ vdecl.typeConstants,
       ci.type = ofV c.2.type := fun c hc =>
   typeInfos_cover _ isUnsafe _ (by rw [InductDecl.typeConstants_ofV]; exact List.mem_map_of_mem hc)
 
-/-- The equations of the image of a lean4lean block are the images of its equations. -/
+/-- The equations of the image of a block over `VExpr` are the images of its equations. -/
 theorem blockEqns_ofV :
     blockEqns (InductDecl.ofV vdecl) isUnsafe =
       (vdecl.iotaRules ++ vdecl.etaRules).map fun v => { Equation.ofV v with isUnsafe } := by
@@ -251,7 +251,7 @@ theorem blockEqns_defeqs {venv venv' : VEnv} {vdecl : VInductDecl} {isUnsafe : B
   obtain ⟨d, hd, rfl⟩ := List.mem_map.mp h
   exact ⟨d.lhs, d.rhs, d.type, toV_ofV _, toV_ofV _, toV_ofV _, (addInduct_spec hadd).2.2.2 d hd⟩
 
-/-- The records of a block lean4lean declares have distinct names. -/
+/-- The records of a block installed by `VEnv.addInduct` have distinct names. -/
 theorem blockInfos_nodup {venv venv' : VEnv} {vdecl : VInductDecl} (isUnsafe : Bool)
     (hadd : venv.addInduct vdecl = some venv') :
     ((blockInfos (InductDecl.ofV vdecl) isUnsafe).map ConstInfo.name).Nodup := by
@@ -320,7 +320,7 @@ theorem envReadBack_addInductive
       · rw [show isUnsafe = true from h']
         rfl
 
-/-- **The erasure is kept across blocks**: when lean4lean declares a well-formed block in an
+/-- **The erasure is kept across blocks**: when the extension installs a well-formed block in an
 ordered environment that is exactly the erasure of an environment, the environment it grows into is
 ordered and exactly the erasure of the environment with the block's records and equations. -/
 theorem erasure_addInductive
@@ -355,8 +355,7 @@ abbrev boolDecl : InductDecl := twoCtorDecl `Bool `Bool.false `Bool.true
 theorem succ_zero_wf : VLevel.WF 0 (.succ .zero) := by decide
 theorem succ_zero_equiv : VLevel.succ VLevel.zero ≈ VLevel.succ VLevel.zero := by decide
 
-/-- lean4lean's block standing for a type with two constructors and no fields passes lean4lean's
-check, in every environment. -/
+/-- A type with two nullary constructors passes the extension's check in every environment. -/
 theorem twoCtorDecl_wf (I f t : Name) (venv : VEnv) : (twoCtorDecl I f t).eraseV.WF venv := by
   show VInductDecl.WF venv ⟨0, [], [⟨I, .sort (.succ .zero), [], .succ .zero,
     [⟨f, [], [], []⟩, ⟨t, [], [], []⟩], none⟩]⟩
@@ -386,7 +385,7 @@ theorem twoCtor_names (I f t : Name) (isUnsafe : Bool) :
 theorem twoCtor_allConsts_names (I f t : Name) :
     (allConsts (twoCtorDecl I f t).eraseV).map Prod.fst = [I, f, t, recName I] := rfl
 
-/-- lean4lean's block standing for `Bool` is installed in every lean4lean environment without its
+/-- The erasure of `Bool` is installed in every lean4lean environment without its
 names. -/
 theorem twoCtor_installed {I f t : Name} {venv : VEnv} (hd : [I, f, t, recName I].Nodup)
     (hf : ∀ n ∈ [I, f, t, recName I], venv.constants n = none) :
@@ -533,7 +532,8 @@ theorem forged_derives_true_eq_false :
       rfl, rfl⟩
     rw [forgedBoolInfos, bool_tail]; simp
   obtain ⟨ci, hl, hty, huv, hs, hp⟩ := hT
-  exact TypedDefEq.structEta (ls := []) (params := []) rfl hI hF rfl
+  exact TypedDefEq.structEta (ls := []) (params := []) (ΓT := []) (lT := .succ .zero) (ΔC := [])
+    (BC := .const `Bool []) rfl hI hF rfl rfl rfl rfl
     (forged_typed hl hty huv hs hp) (forged_typed hF rfl rfl rfl rfl)
 
 

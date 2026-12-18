@@ -189,6 +189,7 @@ structure ErasingEquation (lang : LanguageDef) (sort : String) (rule : GrammarRu
     rule.params = [.simple first (.base sort), .simple second (.base sort)]
   authored : equation ∈ lang.equations
   premiseFree : equation.premises = []
+  arity : nullary equation = true
   sides : ∃ kept erased : String, kept ≠ erased ∧
     equation.left = .apply rule.label [.fvar kept, .fvar erased] ∧ equation.right = .fvar kept
 
@@ -203,9 +204,9 @@ theorem ErasingEquation.generator {lang : LanguageDef} {sort : String} {rule : G
   refine .inl ⟨0, .forward (equation := equation)
     (initialBindings := [(erased, second), (kept, first)])
     (finalBindings := [(erased, second), (kept, first)])
-    (plain := keepsPlace_of_binderFree (by simp [left, binderFree, binderFreeList]) (by simp [right, binderFree]))
+    (plain := keepsPlace_of_binderFree (by simp [left, binderFree, binderFreeList]) (by simp [right, binderFree]) erasing.arity)
     erasing.authored
-    (by simp [readsRaw, left, right, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList]) ?_ ?_ ?_⟩
+    (by simp [readsRaw, erasing.arity, left, right, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList]) ?_ ?_ ?_⟩
   · rw [left]
     simp [matchPattern, matchArgs, mergeBindings, differ]
   · rw [erasing.premiseFree]
@@ -243,6 +244,7 @@ structure CopyingEquation (lang : LanguageDef) (sort : String) (copy pair : Gram
     pair.params = [.simple first (.base sort), .simple second (.base sort)]
   authored : equation ∈ lang.equations
   premiseFree : equation.premises = []
+  arity : nullary equation = true
   sides : ∃ copied : String, equation.left = .apply copy.label [.fvar copied] ∧
     equation.right = .apply pair.label [.fvar copied, .fvar copied]
 
@@ -255,9 +257,9 @@ theorem CopyingEquation.generator {lang : LanguageDef} {sort : String} {copy pai
   refine .inl ⟨0, .forward (equation := equation) (initialBindings := [(copied, pattern)])
     (finalBindings := [(copied, pattern)])
     (plain := keepsPlace_of_binderFree (by simp [left, binderFree, binderFreeList])
-      (by simp [right, binderFree, binderFreeList]))
+      (by simp [right, binderFree, binderFreeList]) copying.arity)
     copying.authored
-    (by simp [readsRaw, left, right, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList]) ?_ ?_ ?_⟩
+    (by simp [readsRaw, copying.arity, left, right, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList]) ?_ ?_ ?_⟩
   · rw [left]
     simp [matchPattern, matchArgs, mergeBindings]
   · rw [copying.premiseFree]
@@ -465,6 +467,7 @@ theorem erasingLanguage_erasingEquation :
   params := ⟨"kept", "erased", rfl⟩
   authored := List.mem_singleton.mpr rfl
   premiseFree := rfl
+  arity := rfl
   sides := ⟨"kept", "erased", by decide, rfl, rfl⟩
 
 /-- The point, a closed term. -/
@@ -545,6 +548,7 @@ theorem copyingLanguage_copyingEquation :
   pairParams := ⟨"left", "right", rfl⟩
   authored := List.mem_singleton.mpr rfl
   premiseFree := rfl
+  arity := rfl
   sides := ⟨"copied", rfl, rfl⟩
 
 /-- The point of the language with a copying equation. -/

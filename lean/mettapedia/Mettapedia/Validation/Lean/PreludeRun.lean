@@ -1,16 +1,20 @@
 module
 
 public import Mettapedia.Tools.Formats.Lean.KernelEnv
+public import Mettapedia.Languages.Lean.Spec.CheckCache
 public meta import Mettapedia.Tools.Formats.Lean.KernelEnv
+public meta import Mettapedia.Languages.Lean.Spec.CheckCache
 public meta import Lean.Util.FoldConsts
 
 /-!
 # `Init.Prelude` through the checker
 
 Every declaration of `Init.Prelude`, as Lean's kernel received it, read (`KernelRead`) and checked
-by `Check.checkDecl` in an order in which each declaration follows those it mentions, the
-environment extended by each declaration admitted. A `partial` or `unsafe` definition is read with
-the block of mutual definitions its `all` names, as one declaration.
+by `Check.checkDecl` (or, under `cache`, by the cached search `Check.checkDeclC`, which decides
+exactly as `Check.checkDecl` does: `Check.checkDeclC_eq`) in an order in which each declaration
+follows those it mentions, the environment extended by each declaration admitted. A `partial` or
+`unsafe` definition is read with the block of mutual definitions its `all` names, as one
+declaration.
 
 An admission is the checker's verdict computed by Lean's evaluation of its code, not a theorem:
 `checkDecl_sound` turns the same verdict into the specification's admission once the kernel
@@ -93,8 +97,21 @@ def terms (env : Environment) : Group → List Expr
   | .quot =>
     [``Quot, ``Quot.mk, ``Quot.lift, ``Quot.ind].filterMap fun c => (env.find? c).map (·.type)
 
+/-- The declarations a declaration rests on: those of the constants its terms mention, and those
+its literals need, as the kernel needs them declared first. A string literal is typed through
+`String.ofList` and `Char.ofNat`, whose own declarations bring `String`, `List` and `Char`; a
+natural-number literal is typed `Nat`. -/
 def deps (env : Environment) (g : Group) : List Group :=
-  let names := (terms env g).foldl (fun s e => s ++ e.getUsedConstantsAsSet) ({} : NameSet)
+  let ts := terms env g
+  let names := ts.foldl (fun s e => s ++ e.getUsedConstantsAsSet) ({} : NameSet)
+  let names :=
+    if ts.any fun e => (e.find? fun x => x matches .lit (.strVal _)).isSome then
+      (names.insert ``String.ofList).insert ``Char.ofNat
+    else names
+  let names :=
+    if ts.any fun e => (e.find? fun x => x matches .lit (.natVal _)).isSome then
+      names.insert ``Nat
+    else names
   names.toList.filterMap fun n =>
     match groupOf env n with
     | some g' => if g' == g then none else some g'
@@ -222,11 +239,21 @@ def Res.isOut {α : Type} : Spec.Check.Res α → Bool
 larger fuel: it is when the searches it rests on ended with fuel to spare (`Check.sortRes_mono`,
 `Check.checkRes_mono`; for a block, `Check.checkB_true_mono` when the block passes its check and
 a side condition refuses it, `Check.checkB_eq_false_of_no` when its claims are refused, and
-`Check.checkB_mono` when a claim is refused). -/
-def diagnose (st : State) (fuel : Nat) (d : Spec.Check.Decl) : Verdict × Bool :=
+`Check.checkB_mono` when a claim is refused). Under `cache` the searches run by the cached
+search, which gives the same answers (`Check.sortResC_eq`, `Check.checkResC_eq`,
+`Check.sortOfC_eq`, `Check.checkBC_eq`). -/
+def diagnose (st : State) (fuel : Nat) (d : Spec.Check.Decl) (cache : Bool := false) :
+    Verdict × Bool :=
   let E := Spec.Check.envOf st.rcis st.q
   let s := safetyOf d
-  let claim (E : Spec.Env) := Spec.Check.claimRes true .semEqZero E st.eqL s fuel
+  let claim (E : Spec.Env) (c : Spec.Block.Claim) : Spec.Check.Res Unit :=
+    if cache then
+      Spec.Check.checkResC true .semEqZero E st.eqL [] c.1 s fuel (c.2.1.map .cdecl) c.2.2.1
+        c.2.2.2.1 c.2.2.2.2
+    else Spec.Check.claimRes true .semEqZero E st.eqL s fuel c
+  let sortOf (E : Spec.Env) : Spec.Block.SortOracle :=
+    if cache then Spec.Check.sortOfC true .semEqZero E st.eqL s fuel
+    else Spec.Check.sortOf true .semEqZero E st.eqL s fuel
   let witness (st : State) (U : Nat) (e : Spec.Expr) : String :=
     match smallestFailure st U s fuel [] e with
     | some (Γ, x) => s!"at depth {Γ.length}: {exprStr 6 x}"
@@ -247,10 +274,10 @@ def diagnose (st : State) (fuel : Nat) (d : Spec.Check.Decl) : Verdict × Bool :
   match d with
   | .inductDecl u b =>
     let ET := (Spec.Block.typeInfos b u).foldl Spec.Check.extendN E
-    if Spec.Check.checkB true .semEqZero E ET st.eqL s fuel b then (.side, true)
+    if (if cache then Spec.Check.checkBC true .semEqZero E st.eqL s fuel ET b
+        else Spec.Check.checkB true .semEqZero E ET st.eqL s fuel b) then (.side, true)
     else
-      match Spec.Block.blockClaims (Spec.Check.sortOf true .semEqZero E st.eqL s fuel)
-          (Spec.Check.sortOf true .semEqZero ET st.eqL s fuel) b with
+      match Spec.Block.blockClaims (sortOf E) (sortOf ET) b with
       | .ok (cs, csT) =>
         if cs.any (fun c => Res.isOut (claim E c)) || csT.any (fun c => Res.isOut (claim ET c))
         then (.exhausted "block's claims", false)
@@ -259,13 +286,18 @@ def diagnose (st : State) (fuel : Nat) (d : Spec.Check.Decl) : Verdict × Bool :
       | .out => (.exhausted "block's sorts", false)
   | _ =>
     let sorts := tvs.findSome? fun (U, ty, _) =>
-      match Spec.Check.sortRes true .semEqZero E st.eqL [] U s fuel ty with
+      match (if cache then Spec.Check.sortResC true .semEqZero E st.eqL [] U s fuel [] ty
+          else Spec.Check.sortRes true .semEqZero E st.eqL [] U s fuel ty) with
       | .out => some (Verdict.exhausted "type's sort", false)
       | .no => some (.type (witness st U ty), true)
       | .ok _ => none
     let values := fun (_ : Unit) => tvs.findSome? fun (U, ty, v?) => v?.bind fun v =>
-      match Spec.Check.checkRes true .semEqZero (Spec.Check.envOf stV.rcis stV.q) st.eqL [] U s
-          fuel [] v v ty with
+      match (if cache then
+          Spec.Check.checkResC true .semEqZero (Spec.Check.envOf stV.rcis stV.q) st.eqL [] U s
+            fuel [] v v ty
+        else
+          Spec.Check.checkRes true .semEqZero (Spec.Check.envOf stV.rcis stV.q) st.eqL [] U s
+            fuel [] v v ty) with
       | .ok _ => none
       | .out => some (Verdict.exhausted "value's type", false)
       | .no => some (.value (witness stV U v), true)
@@ -275,16 +307,21 @@ def diagnose (st : State) (fuel : Nat) (d : Spec.Check.Decl) : Verdict × Bool :
 
 /-- The verdict on `d` and the fuel it is reached at: admitted at the first fuel of `fuels` at
 which the checker admits it, or refused at the first fuel at which no search ends with the fuel,
-or at the last. -/
-def climb (st : State) (d : Spec.Check.Decl) : List Nat → Verdict × Nat
+or at the last; under `cache`, by the cached search, with the same verdicts
+(`Check.checkDeclC_eq`). -/
+def climb (st : State) (d : Spec.Check.Decl) (fuels : List Nat) (cache : Bool := false) :
+    Verdict × Nat :=
+  match fuels with
   | [] => (.exhausted "empty ladder", 0)
   | f :: fs =>
-    if Spec.Check.checkDecl true .semEqZero policy (Spec.Check.envOf st.rcis st.q) st.eqL [] f d
+    let E := Spec.Check.envOf st.rcis st.q
+    if (if cache then Spec.Check.checkDeclC true .semEqZero policy E st.eqL [] f d
+        else Spec.Check.checkDecl true .semEqZero policy E st.eqL [] f d)
     then (.admitted f, f)
     else
-      match diagnose st f d, fs with
+      match diagnose st f d cache, fs with
       | (v, true), _ | (v, _), [] => (v, f)
-      | (_, false), _ :: _ => climb st d fs
+      | (_, false), _ :: _ => climb st d fs cache
 
 /-- The records Lean holds for the names of `d`'s records, against `d`'s. -/
 def recordsDiffer (env : Environment) (d : Spec.Check.Decl) : List Name :=
@@ -383,7 +420,7 @@ def Report.tsv (r : Report) : String := Id.run do
 /-- Check `order` in turn, each declaration on the ladder `fuels` (`climb`), the environment
 extended by each admitted. -/
 def runGroups (env : Environment) (order cycles : Array Group) (fuels : List Nat)
-    (trace : Bool := false) : MetaM (Report × State) :=
+    (trace : Bool := false) (cache : Bool := false) : MetaM (Report × State) :=
     withEnv env do
   -- the process's own error stream, which `#eval` does not collect, for progress as it happens
   let err? ← if trace then some <$> IO.FS.Handle.mk "/dev/stderr" .append else pure none
@@ -419,7 +456,7 @@ def runGroups (env : Environment) (order cycles : Array Group) (fuels : List Nat
       | none, none =>
         match read with
         | .error msg => (if msg == nestedMsg then .nested else .reader msg, 0)
-        | .ok d => climb st d fuels
+        | .ok d => climb st d fuels cache
     match verdict, read with
     | .admitted _, .ok d =>
       if !(recordsDiffer env d).isEmpty then rep := { rep with records := rep.records.push g.name }
@@ -435,11 +472,11 @@ def runGroups (env : Environment) (order cycles : Array Group) (fuels : List Nat
   return ({ rep with totalMs := (← IO.monoMsNow) - t0 }, st)
 
 /-- Check the first `limit` declarations of the module `m` of `env` in kernel order, each on the
-ladder `fuels`. -/
+ladder `fuels`, by the cached search under `cache`. -/
 def run (env : Environment) (m : Name) (fuels : List Nat) (limit : Nat := 1000000)
-    (trace : Bool := false) : MetaM Report := do
+    (trace : Bool := false) (cache : Bool := false) : MetaM Report := do
   let (order, cycles) := kernelOrder env m
-  return (← runGroups env (order.extract 0 limit) cycles fuels trace).1
+  return (← runGroups env (order.extract 0 limit) cycles fuels trace cache).1
 
 /-- The declarations of the module `m` that the declarations of `ns` rest on, theirs included, in
 kernel order. -/

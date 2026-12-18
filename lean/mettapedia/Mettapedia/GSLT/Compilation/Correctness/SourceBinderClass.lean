@@ -119,7 +119,7 @@ theorem left_input_names {source : Authored language n ty}
   have found := elaborateAuthoredSchema?_compilation source.left (read_sides read).1
   have same := compiled_input_names .left _ _ _ _ _ _ found
   exact same.trans ((congrArg Pattern.freeFvarNames
-    (source.left.source_eq (authored := (language.rewrites.get n).left) rfl)).trans
+    (source.left.comparison_eq (authored := (language.rewrites.get n).left) rfl)).trans
       (GeneralEquationCanonical.erase_support _).2.1)
 
 theorem leftReads_eq_contains {source : Authored language n ty}
@@ -422,7 +422,7 @@ theorem holds_adequate_of_binder_typing {relEnv : Engine.RelationEnv}
     (∃ t : Term (signatureOf language) Γ ty, (presentation language).Holds
       (claim (F := objectFrame (signatureOf language)) (includeTerm (noMetas (signatureOf language)) s)
         (includeTerm (noMetas (signatureOf language)) t)) ∧ erase t = p) ↔
-      ReferenceStep.Step relEnv language (erase s) p := by
+      ReferenceStep.Fixed.Step relEnv language (erase s) p := by
   refine holds_adequate_binder_of_reads (inClass_of_source ?_) (reads_of_typed_language typed) canonical p
   intro r member
   simp only [typedBinderLanguage, Bool.and_eq_true, List.all_eq_true] at typed
@@ -436,7 +436,7 @@ theorem transform_adequate_of_binder_typing {relEnv : Engine.RelationEnv}
     (∃ t : Term (signatureOf language) Γ ty, ((presentation language).firings (label language)).calls.leastModel
       (claim (F := objectFrame (signatureOf language)) (includeTerm (noMetas (signatureOf language)) s)
         (includeTerm (noMetas (signatureOf language)) t)) () ∧ erase t = p) ↔
-      ReferenceStep.Step relEnv language (erase s) p :=
+      ReferenceStep.Fixed.Step relEnv language (erase s) p :=
   (exists_congr fun _ => and_congr (transform_iff_holds language _) Iff.rfl).trans
     (holds_adequate_of_binder_typing typed canonical p)
 
@@ -481,7 +481,7 @@ theorem diamond_iff_reference (relEnv : Engine.RelationEnv)
     {Γ : List TypeExpr} {s : Term (signatureOf language) Γ ty} (canonical : CanonicalObject s)
     (φ : Pattern → Prop) :
     derivedDiamond (answerSpan language Γ ty) φ (erase s) ↔
-      ∃ p, ReferenceStep.Step relEnv language (erase s) p ∧ φ p := by
+      ∃ p, ReferenceStep.Fixed.Step relEnv language (erase s) p ∧ φ p := by
   constructor
   · rintro ⟨e, atSource, holds⟩
     change erase e.source = erase s at atSource
@@ -499,7 +499,7 @@ theorem forward_box_iff_reference (relEnv : Engine.RelationEnv)
     {Γ : List TypeExpr} {s : Term (signatureOf language) Γ ty} (canonical : CanonicalObject s)
     (φ : Pattern → Prop) :
     derivedForwardBox (answerSpan language Γ ty) φ (erase s) ↔
-      ∀ p, ReferenceStep.Step relEnv language (erase s) p → φ p := by
+      ∀ p, ReferenceStep.Fixed.Step relEnv language (erase s) p → φ p := by
   constructor
   · intro all p step
     obtain ⟨t, answered, rfl⟩ := (transform_adequate_of_binder_typing typed canonical p).mpr step

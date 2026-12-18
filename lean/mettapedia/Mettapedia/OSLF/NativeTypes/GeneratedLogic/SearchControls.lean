@@ -29,6 +29,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
 
+open Mettapedia.Machines.LevinSearch
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.NativeTypes.Executable.FiniteModelControls

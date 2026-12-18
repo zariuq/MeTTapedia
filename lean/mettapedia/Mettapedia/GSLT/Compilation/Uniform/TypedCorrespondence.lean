@@ -58,7 +58,8 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel matchPattern_sound)
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (PremiseAt StepAt engineBasePremises)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (StepValid PremiseValid PremisesValid ForAllValid Witness Step
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (StepValid PremiseValid PremisesValid ForAllValid Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Witness Inputs
   ReferenceProfile premiseAligned ruleAligned ruleAligned_parts ruleAligned_leftByCapture
   matchRule_eq_matchPattern stepEndpoints isBase bindParameter captureSitesOf
   instantiate_source premiseAt_of_premiseValid contextualStep_iff_step ruleReduct?_of_readsByCapture)
@@ -413,7 +414,8 @@ private theorem premise_nested {ambient : List TypeExpr} (inContext : ambient �
           | congruence stepTyped =>
               simp only [readsFrom, stepSource?, Option.all_some, Bool.and_eq_true, List.all_eq_true,
                 decide_eq_true_eq] at reads
-              rw [instantiate_source sites initial aligned rfl, Option.some.injEq] at moved
+              simp only [Inputs.request?, Inputs.enter?, bind, Option.bind, Inputs.send, Inputs.level,
+                instantiate_source sites initial aligned rfl, Option.some.injEq] at moved
               subst moved
               exact ⟨_, _, _, _, closure ambient inContext, steps rfl stepTyped.sourceTyped,
                 applyBindings_scoped_typed stepTyped.sourceTyped stepTyped.sourceCanonical
@@ -431,7 +433,8 @@ private theorem premise_nested {ambient : List TypeExpr} (inContext : ambient �
           | scopedStep stepTyped =>
               simp only [readsFrom, stepSource?, Option.all_some, Bool.and_eq_true, List.all_eq_true,
                 decide_eq_true_eq] at reads
-              rw [instantiate_source sites initial aligned rfl, Option.some.injEq] at moved
+              simp only [Inputs.request?, Inputs.enter?, bind, Option.bind, Inputs.send, Inputs.level,
+                instantiate_source sites initial aligned rfl, Option.some.injEq] at moved
               subst moved
               exact ⟨_, _, _, _, closure ambient inContext, steps rfl stepTyped.sourceTyped,
                 applyBindings_scoped_typed stepTyped.sourceTyped stepTyped.sourceCanonical
@@ -582,7 +585,8 @@ theorem fromObject_closes (valid : language.validate = []) (choice : CollectionC
       | rule found matched passed _reduced =>
           rename_i index rule initial final witnesses
           have ruleIn := List.mem_iff_getElem?.mpr ⟨index, found⟩
-          rw [matchRule_eq_matchPattern (ruleAligned_leftByCapture (profile rule ruleIn))] at matched
+          rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal,
+            matchRule_eq_matchPattern (ruleAligned_leftByCapture (profile rule ruleIn))] at matched
           obtain ⟨_, sorted, bindingsSorted, spliced, nested⟩ := instance_sorted valid choice profile evaluator
             presentation ruleIn (matchPattern_sound matched) passed inContext
             sort sourceObject
@@ -766,6 +770,7 @@ theorem derives_of_fromObject (valid : language.validate = []) (choice : Collect
           rw [found, Option.some.injEq] at found'
           subst found'
           have ruleIn := List.mem_iff_getElem?.mpr ⟨index, found⟩
+          rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal] at matched matched'
           have readMatched := matched
           rw [StepPremises.matchRule_of_captureReadable (clauses.byCapture rule ruleIn)] at readMatched
           rw [matchRule_eq_matchPattern (ruleAligned_leftByCapture (profile rule ruleIn))] at matched matched'

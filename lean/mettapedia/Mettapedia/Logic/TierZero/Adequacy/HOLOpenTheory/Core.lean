@@ -32,9 +32,9 @@ theorem walk_iff (fr : Frame) (hs : List Tm) (goal : Tm) :
   rw [← accepts_iff_derivable (articleEnv 4) fr article_rules_determined hs goal]
   constructor
   · rintro ⟨pf, root, done, hw, hr⟩
-    exact ⟨pf,root,by rw [Claim.checkCB_eq_runT,hw]; simpa using hr⟩
+    exact ⟨pf,root,by rw [Claim.checkImplicit_eq_runT,hw]; simpa using hr⟩
   · rintro ⟨pf,root,h⟩
-    rw [Claim.checkCB_eq_runT] at h
+    rw [Claim.checkImplicit_eq_runT] at h
     cases hw : runT (articleEnv 4) fr hs [] pf with
     | none => simp [hw] at h
     | some done => exact ⟨pf,root,done,hw,by simpa [hw] using h⟩

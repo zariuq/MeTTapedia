@@ -198,6 +198,12 @@ theorem no_set (laws : ParallelBag language bag unit multisets) {rule : GrammarR
       obtain rfl := List.mem_singleton.mp member
       exact not_set_in_bag occurs
 
+theorem algebra_bare (laws : ParallelBag language bag unit multisets)
+    {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
+    (declared : AlgebraRule language rule kind algebra) : rule.collectionRepresentation = .bare := by
+  rw [(laws.algebra_rule declared).1]
+  exact laws.representedBare
+
 /-- **A bag law keeps a term of a collection-free type typed.** -/
 theorem derived_hasType (laws : ParallelBag language bag unit multisets)
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr}
@@ -205,7 +211,7 @@ theorem derived_hasType (laws : ParallelBag language bag unit multisets)
     (typed : HasType language free bound source type)
     (collectionless : collectionFree type = true) :
     HasType language free bound target type := by
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare laws.algebra_bare with
   | bagPerm _ _ permutation =>
       obtain ⟨-, rfl, elementsTyped⟩ := laws.bag_typing typed collectionless
       apply laws.bag_hasType

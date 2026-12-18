@@ -152,18 +152,18 @@ theorem execute_emit (base : Equations σ) (state : Frame σ) (level taken made 
           SymbolicExecution.execute base now (.seq (takesFrom level 0 taken)
             (.seq (makesFrom level 0 made) (.ret .completed passReg)))) := rfl
   by_cases exhausted : state.machine.budget - state.machine.spent < (1 : Word)
-  · rw [if_pos exhausted, start, fund, money, if_pos exhausted]
+  · rw [ite_eq_left exhausted, start, fund, money, ite_eq_left exhausted]
     rfl
   · have takes : SymbolicExecution.execute base paid (takesFrom level 0 taken) = .continuing reduced :=
       takesFrom_execute (profile base) level (state.levels level) taken 0 paid rfl (by simpa using takeCount)
     have makes : SymbolicExecution.execute base reduced (makesFrom level 0 made) = .continuing filled :=
       makesFrom_execute (profile base) level (state.levels level) made 0 reduced rfl (by simpa using makeCount)
-    rw [if_neg exhausted]
+    rw [ite_eq_right exhausted]
     refine ⟨filled, ?_, rfl, rfl, rfl⟩
-    rw [start, fund, money, if_neg exhausted]
+    rw [start, fund, money, ite_eq_right exhausted]
     change (SymbolicExecution.execute base paid (takesFrom level 0 taken)).thenContinue
       (fun next => SymbolicExecution.execute base next (.seq (makesFrom level 0 made) (.ret .completed passReg))) = _
-    rw [takes, Flow.thenContinue]
+    rw [takes, Structured.Flow.thenContinue]
     change (SymbolicExecution.execute base reduced (makesFrom level 0 made)).thenContinue
       (fun next => SymbolicExecution.execute base next (.ret .completed passReg)) = _
     rw [makes]

@@ -293,75 +293,16 @@ theorem preservesSteps_transport_default (morphism : StructuralMorphism source t
     (SymbolMapSimulation.engineBasePremises_empty_maps_results morphism.symbols relationFixesEq)
     (engineBasePremises_empty_mono _ _)
 
-/-! ## Maps that fix the declared units -/
-
-/-- **A map of declarations that fixes the declared units preserves the
-static equivalence of every interface.**  The evaluator hypotheses are those
-under which reduction is carried along the map. -/
-theorem preservesEquations_of_fixesUnits (morphism : StructuralMorphism source target)
-    (units : FixesDeclaredUnits morphism.symbols source.language)
-    (mapsBaseResults : MapsBasePremiseResults morphism.symbols base base)
-    (baseMono : ∀ bindings premise result,
-      result ∈ base (mapLanguageDef morphism.symbols source.language) bindings premise →
-        result ∈ base target.language bindings premise) :
-    PreservesEquations base morphism :=
-  preservesEquations_of_contextSteps base morphism fun step =>
-    equationContextStep_map_of_structuralMorphism morphism units mapsBaseResults baseMono step
-
-/-- **Such a map preserves reduction at every interface.**  Reduction at an
-interface is reduction of patterns between equivalent terms of the interface,
-and the map carries both. -/
-theorem preservesSteps_of_fixesUnits (morphism : StructuralMorphism source target)
-    (units : FixesDeclaredUnits morphism.symbols source.language)
-    (mapsBaseResults : MapsBasePremiseResults morphism.symbols base base)
-    (baseMono : ∀ bindings premise result,
-      result ∈ base (mapLanguageDef morphism.symbols source.language) bindings premise →
-        result ∈ base target.language bindings premise) :
-    PreservesSteps base morphism := by
-  intro interface term next step
-  obtain ⟨redex, contractum, before, primitive, after⟩ := step
-  have equations : PreservesEquations base morphism :=
-    preservesEquations_of_fixesUnits base morphism units mapsBaseResults baseMono
-  exact ⟨Term.map morphism redex, Term.map morphism contractum, equations before,
-    SymbolMapSimulation.step_map_of_structuralMorphism morphism mapsBaseResults baseMono
-      primitive,
-    equations after⟩
-
-/-- For the evaluator with no external relation the evaluator hypotheses
-reduce to one condition on names: the relation map fixes the built-in
-relation `"eq"`. -/
-theorem preservesEquations_default (morphism : StructuralMorphism source target)
-    (relationFixesEq : morphism.symbols.relation "eq" = "eq")
-    (units : FixesDeclaredUnits morphism.symbols source.language) :
-    PreservesEquations (engineBasePremises RelationEnv.empty) morphism :=
-  preservesEquations_of_fixesUnits _ morphism units
-    (SymbolMapSimulation.engineBasePremises_empty_maps_results morphism.symbols
-      relationFixesEq)
-    (engineBasePremises_empty_mono _ _)
-
-/-- Reduction at every interface is preserved, for the evaluator with no
-external relation. -/
-theorem preservesSteps_default (morphism : StructuralMorphism source target)
-    (relationFixesEq : morphism.symbols.relation "eq" = "eq")
-    (units : FixesDeclaredUnits morphism.symbols source.language) :
-    PreservesSteps (engineBasePremises RelationEnv.empty) morphism :=
-  preservesSteps_of_fixesUnits _ morphism units
-    (SymbolMapSimulation.engineBasePremises_empty_maps_results morphism.symbols
-      relationFixesEq)
-    (engineBasePremises_empty_mono _ _)
-
-/-- **A map of declarations that reflects the reductions of images is a
-morphism of theories.**  Preservation of the static equivalence and of
-reductions is proved, not assumed; the two conditions on names are that the
-built-in relation and the declared units keep theirs. -/
+/-- Reflection of reductions on the image supplies the remaining
+condition for a morphism of theories. Complete declaration transport
+already carries equations and reductions. -/
 def structuralContextMorphism_of_reflects (morphism : StructuralMorphism source target)
     (relationFixesEq : morphism.symbols.relation "eq" = "eq")
-    (units : FixesDeclaredUnits morphism.symbols source.language)
     (reflects : ReflectsSteps (engineBasePremises RelationEnv.empty) morphism) :
     ContextMorphism (contextTheory (engineBasePremises RelationEnv.empty) source)
       (contextTheory (engineBasePremises RelationEnv.empty) target) :=
   structuralContextMorphism _ morphism
-    (preservesEquations_default morphism relationFixesEq units)
-    (preservesSteps_default morphism relationFixesEq units) reflects
+    (preservesEquations_transport_default morphism relationFixesEq)
+    (preservesSteps_transport_default morphism relationFixesEq) reflects
 
 end Mettapedia.GSLT.LanguageDef.Contexts

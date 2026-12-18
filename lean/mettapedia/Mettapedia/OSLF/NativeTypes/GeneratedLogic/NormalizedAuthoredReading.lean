@@ -198,6 +198,8 @@ theorem objectEquivalent_iff {first second : Pattern} (firstAdmitted : Admitted 
 /-- **A reference step from a term ends at `Done` and starts from a presentation of `Two`.** -/
 theorem stepValid_cases {redex contractum : Pattern} {witness : Witness}
     (valid : StepValid providerEnv language redex witness contractum) : redex = two ∧ contractum = done := by
+  have aligned : ReferenceProfile language := profile_of_aligned (by decide)
+  rw [← LinearCongruence.witness_iff providerEnv aligned (by decide)] at valid
   cases valid with
   | rule found matched premises reduced =>
     rename_i index rule initial final witnesses
@@ -212,7 +214,7 @@ theorem stepValid_cases {redex contractum : Pattern} {witness : Witness}
         exact ⟨rfl, rfl, rfl, rfl⟩
       · simp at found
     obtain ⟨left, right, premiseFree, undeclared⟩ := shape
-    rw [matchRule_eq_matchPattern (leftByCapture_of_binderFree undeclared (by rw [left]; rfl)), left] at matched
+    rw [Inputs.left_literal,matchRule_eq_matchPattern (leftByCapture_of_binderFree undeclared (by rw [left]; rfl)), left] at matched
     refine ⟨matchPattern_atom matched, ?_⟩
     rw [ruleReduct?_of_undeclared undeclared (keepsCaptures_of_binderFree (by
       simp only [captureSites, captureSitesOf, premiseFree, left, List.foldl_nil]; decide) _), right,
@@ -369,7 +371,7 @@ theorem coherent (fuel : ℕ) : Coherent providerEnv language (fuel + 1) normal 
     · exact absurd ((objectEquivalent_keeps before).1.mp rfl) (by decide)
   subst stateTwo
   rw [enoughAt_singleton] at complete
-  exact ⟨(witness, done), by rw [listedAt_singleton]; exact mem_stepsAt_of_enough complete valid, fun _ => rfl, rfl⟩
+  exact ⟨(witness, done), by rw [listedAt_singleton]; exact Mettapedia.GSLT.Compilation.Correctness.ScopedSearch.steps_complete _ _ complete valid, fun _ => rfl, rfl⟩
 
 /-- **The canonical forms of the authored language**, for the front door. -/
 def forms (fuel : ℕ) : CanonicalForms providerEnv language (fuel + 1) :=

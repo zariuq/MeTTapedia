@@ -4,7 +4,7 @@ public import Mettapedia.GSLT.LanguageDef.ModuleSource.StrategyLbnfDecode
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
 public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.BinderApplications
 
 /-!
 # `.module` data from a grammar-driven parse
@@ -27,20 +27,22 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
 
-partial def path (atom : Atom) : Decode Path := do
-  match ← node atom with
+def path (atom : Atom) : Decode Path := do
+  match ← subterms atom with
   | ("MPathOne", [name]) => pure [← token name]
   | ("MPathMore", [name, rest]) => pure ((← token name) :: (← path rest))
   | (label, _) => throw s!"unexpected path {label}"
+termination_by sizeOf atom
 
 /-! ## Rows -/
 
-partial def inductiveTerm (atom : Atom) : Decode InductiveSyntax.Term := do
-  match ← node atom with
+def inductiveTerm (atom : Atom) : Decode InductiveSyntax.Term := do
+  match ← subterms atom with
   | ("ITName", [name]) => pure (.name (← token name))
   | ("ITApp", [function, argument]) => pure (.app (← inductiveTerm function) (← inductiveTerm argument))
   | ("ITArrow", [domain, codomain]) => pure (.arrow (← inductiveTerm domain) (← inductiveTerm codomain))
   | (label, _) => throw s!"unexpected inductive term {label}"
+termination_by sizeOf atom
 
 def inductiveBinder (atom : Atom) : Decode InductiveSyntax.Binder := do
   match ← node atom with
@@ -76,8 +78,8 @@ def operationRow (atom : Atom) : Decode ContextualOperationDeclarations.Operatio
       pure ⟨← token name, ← (← list fields).mapM operationParam, ← inductiveTerm result⟩
   | (label, _) => throw s!"unexpected operation declaration {label}"
 
-partial def typeExpr (atom : Atom) : Decode TypeExpr := do
-  match ← node atom with
+def typeExpr (atom : Atom) : Decode TypeExpr := do
+  match ← subterms atom with
   | ("TyBase", [name]) => pure (.base (← token name))
   | ("TyColl", [kind, element]) =>
       let kind ← match ← token kind with
@@ -86,13 +88,20 @@ partial def typeExpr (atom : Atom) : Decode TypeExpr := do
         | "Vec" => pure CollType.vec
         | other => throw s!"unknown collection {other}"
       pure (.collection kind (← typeExpr element))
+  | ("TyMultiArrow", [name, codomain]) =>
+      return .arrow (.multiBinder (.base (← token name))) (← typeExpr codomain)
   | ("TyArrow", [domain, codomain]) => pure (.arrow (← typeExpr domain) (← typeExpr codomain))
   | (label, _) => throw s!"unexpected type {label}"
+termination_by sizeOf atom
 
 def termParam (atom : Atom) : Decode TermParam := do
   match ← node atom with
   | ("TPSimple", [name, type]) => pure (.simple (← token name) (← typeExpr type))
   | ("TPBinder", [binder, name, type]) => pure (.abstractionNamed (some (← token binder)) (← token name) (← typeExpr type))
+  | ("TPMulti", [binders, name, type]) =>
+      return .multiAbstractionNamed (← (← list binders).mapM token) (← token name) (← typeExpr type)
+  | ("TPMultiEmpty", [name, type]) =>
+      return .multiAbstractionNamed [] (← token name) (← typeExpr type)
   | ("TPAnon", [name, type]) => pure (.abstractionNamed none (← token name) (← typeExpr type))
   | (label, _) => throw s!"unexpected parameter {label}"
 
@@ -133,33 +142,36 @@ def evalPolicy (atom : Atom) : Decode TermEvalPolicy := do
   | ("EPOracle", []) => pure .oracle
   | (label, _) => throw s!"unexpected evaluation policy {label}"
 
+/-- Constructor identifiers and variable names inhabit separate namespaces. -/
+def operator (atom : Atom) : Decode String := Pattern.literalHead <$> token atom
+
 def termDecl (atom : Atom) : Decode GrammarRule := do
   match ← node atom with
   | ("TDecl", [label, params, items, category])
   | ("TDeclQuoted", [label, params, items, category]) =>
-      pure { label := ← token label, category := ← token category,
+      pure { label := ← operator label, category := ← token category,
              params := ← (← list params).mapM termParam, syntaxPattern := ← syntaxItemsOf (← list items) }
   | ("TDeclCore", [label, params, items, category]) =>
-      pure { label := ← token label, category := ← token category,
+      pure { label := ← operator label, category := ← token category,
              params := ← (← list params).mapM termParam, syntaxPattern := ← syntaxItemsOf (← list items) }
   | ("TDeclWrapped", [label, params, items, category])
   | ("TDeclCoreWrapped", [label, params, items, category]) =>
-      pure { label := ← token label, category := ← token category,
+      pure { label := ← operator label, category := ← token category,
              params := ← (← list params).mapM termParam, syntaxPattern := ← syntaxItemsOf (← list items),
              collectionRepresentation := .wrapped }
   | ("TDeclPolicy", [label, params, items, category, policy])
   | ("TDeclCorePolicy", [label, params, items, category, policy]) =>
-      pure { label := ← token label, category := ← token category,
+      pure { label := ← operator label, category := ← token category,
              params := ← (← list params).mapM termParam, syntaxPattern := ← syntaxItemsOf (← list items),
              evalPolicy? := some (← evalPolicy policy) }
   | ("TDeclPolicyWrapped", [label, params, items, category, policy])
   | ("TDeclCorePolicyWrapped", [label, params, items, category, policy]) =>
-      pure { label := ← token label, category := ← token category,
+      pure { label := ← operator label, category := ← token category,
              params := ← (← list params).mapM termParam, syntaxPattern := ← syntaxItemsOf (← list items),
              evalPolicy? := some (← evalPolicy policy), collectionRepresentation := .wrapped }
   | ("TRule", [label, category, items]) =>
       let (params, syntaxPattern) ← ruleItems (← list items)
-      pure { label := ← token label, category := ← token category, params, syntaxPattern }
+      pure { label := ← operator label, category := ← token category, params, syntaxPattern }
   | (label, _) => throw s!"unexpected constructor {label}"
 
 /-- A collection constructor's algebra from its words, as `languageDef!` reads them: `flatten`, `unit` with the
@@ -181,8 +193,8 @@ def termDeclWithBare (atom : Atom) : Decode (GrammarRule × Bool) := do
       match ← node word with
       | ("MWord", [name]) => token name
       | (other, _) => throw s!"unexpected constructor word {other}"
-    let unit ← unit.mapM token
-    let ruleLabel ← token label
+    let unit ← unit.mapM operator
+    let ruleLabel ← operator label
     let ruleCategory ← token category
     let ruleParams ← (← list params).mapM termParam
     let ruleSyntax ← syntaxItemsOf (← list items)
@@ -200,22 +212,25 @@ def termDeclWithBare (atom : Atom) : Decode (GrammarRule × Bool) := do
       modified label params items category words (some unit)
   | _ => pure (← termDecl atom, false)
 
+open Mettapedia.OSLF.MeTTaIL.CoreReduction (Applications applicationDepths bodyNames)
+
 /-- The authored pattern retains names until the same binding read used
 by the Lean syntax elaborator. -/
-partial def pattern (atom : Atom) : Decode Pattern := do
-  match ← node atom with
+def patternAt (φ : Applications) (atom : Atom) : Decode Pattern := do
+  match ← subterms atom with
   | ("PVar", [name]) | ("PQuotedVar", [name]) => pure (.fvar (← token name))
   | ("PApp", [label, arguments])
   | ("PAppQuoted", [label, arguments]) =>
-      let arguments ← (← list arguments).mapM fun argument => do
-        match ← node argument with
-        | ("AArg", [inner]) => pattern inner
+      let arguments ← (← elements arguments).mapM fun (argument : Child arguments) => do
+        match ← subterms argument with
+        | ("AArg", [inner]) => patternAt φ inner
         | (label, _) => throw s!"unexpected argument {label}"
       -- `(One)` is the name `One`, resolved against the nullary constructors where the theory is
       -- elaborated, as `languageDef!` reads it.
       let label ← token label
-      pure (if arguments.isEmpty then .fvar label else .apply label arguments)
-  | ("PSubst", [body, argument]) => pure (.apply Pattern.evalHead [← pattern body, ← pattern argument])
+      let head := Pattern.literalHead label
+      pure (if arguments.isEmpty && head == label then .fvar label else φ.object head arguments)
+  | ("PSubst", [body, argument]) => pure (φ.apply (← patternAt φ body) (← patternAt φ argument))
   | ("PBag", [elements]) => pure (.collection .hashBag (← elementsOf elements) none)
   | ("PBagRest", [elements, rest]) => pure (.collection .hashBag (← elementsOf elements) (some (← token rest)))
   | ("PRestOnly", [rest]) => pure (.collection .hashBag [] (some (← token rest)))
@@ -228,48 +243,82 @@ partial def pattern (atom : Atom) : Decode Pattern := do
   | ("PSetRest", [elements, rest]) => pure (.collection .hashSet (← elementsOf elements) (some (← token rest)))
   | ("PSetRestOnly", [rest]) => pure (.collection .hashSet [] (some (← token rest)))
   | ("PSetEmpty", []) => pure (.collection .hashSet [] none)
-  | ("PBinder", [binder, body]) => pure (.lambda (some (← token binder)) (← pattern body))
-  | ("PBinderAnon", [body]) => pure (.lambda none (← pattern body))
+  | ("PBinder", [binder, body]) =>
+      let x ← token binder
+      pure (.lambda (some x) (← patternAt (φ.under 1 [x]) body))
+  | ("PMulti", [binders, body]) =>
+      let names ← (← list binders).mapM token
+      return .multiLambda names.length names (← patternAt (φ.under names.length names) body)
+  | ("PMultiEmpty", [body]) => return .multiLambda 0 [] (← patternAt φ body)
+  | ("PMultiAnon", [count, body]) =>
+      let some n := (← token count).toNat? | throw "a binder arity must be a natural number"
+      return .multiLambda n [] (← patternAt (φ.under n) body)
+  | ("PBinderAnon", [body]) => pure (.lambda none (← patternAt (φ.under 1) body))
   | ("PIndex", [index]) =>
       match (← token index).toNat? with
       | some index => pure (.bvar index)
       | none => throw "an index is a number"
   | ("PInstantiate", [replacement, index, body]) =>
       unless (← token index) == "0" do throw "a substitution replaces the bound variable #0 of its body"
-      pure (.subst (← pattern body) (← pattern replacement))
+      pure (.subst (← patternAt (φ.under 1) body) (← patternAt φ replacement))
+  | ("PApplyFormal", [name, arguments]) =>
+      φ.formal (← token name) (← callArguments arguments)
   | ("PCall", [label, arguments]) =>
-      pure (.apply (← token label) (← callArguments arguments))
-  | ("PConst", [label]) => pure (.apply (← token label) [])
+      pure (φ.object (← operator label) (← callArguments arguments))
+  | ("PConst", [label]) => pure (.apply (← operator label) [])
   | (label, _) => throw s!"unexpected pattern {label}"
+termination_by sizeOf atom
 where
   callArguments (atom : Atom) : Decode (List Pattern) := do
-    (← list atom).mapM fun argument => do
-      match ← node argument with
-      | ("CArg", [inner]) => pattern inner
+    (← elements atom).mapM fun (argument : Child atom) => do
+      match ← subterms argument with
+      | ("CArg", [inner]) => patternAt φ inner
       | (label, _) => throw s!"unexpected argument {label}"
+  termination_by sizeOf atom
   elementsOf (atom : Atom) : Decode (List Pattern) := do
-    (← list atom).mapM fun element => do
-      match ← node element with
-      | ("EElem", [inner]) => pattern inner
+    (← elements atom).mapM fun (element : Child atom) => do
+      match ← subterms element with
+      | ("EElem", [inner]) => patternAt φ inner
       | (label, _) => throw s!"unexpected element {label}"
+  termination_by sizeOf atom
 
-partial def premise (atom : Atom) : Decode Premise := do
-  match ← node atom with
-  | ("PrFresh", [name, term]) => pure (.freshness ⟨← token name, ← pattern term⟩)
-  | ("PrStep", [source, target]) => pure (.congruence (← pattern source) (← pattern target))
+def pattern := patternAt {}
+def pattern.callArguments := patternAt.callArguments {}
+def pattern.elementsOf := patternAt.elementsOf {}
+
+/-- Binding sites for a rewrite belong to its input, while an equation
+can be used from either side. A lexical bound variable contributes no
+site for an identically spelled free name. -/
+def applicationSites (bodies : List String) (sources : List Atom)
+    (slots : List (String × List Nat) := []) : Applications :=
+  { bodies, slots, captured := fun name =>
+    let inputs := sources.filterMap fun atom => (patternAt {slots} atom).toOption
+    (inputs.flatMap (applicationDepths name)).min?.getD 0 }
+
+def applications (context : List (String × TypeExpr)) (sources : List Atom) : Applications :=
+  applicationSites (bodyNames context) sources
+
+def premiseAt (φ : Applications) (atom : Atom) : Decode Premise := do
+  match ← subterms atom with
+  | ("PrFresh", [name, term]) => pure (.freshness ⟨← token name, ← patternAt φ term⟩)
+  | ("PrStep", [source, target]) => pure (.congruence (← patternAt φ source) (← patternAt φ target))
   | ("PrScopedStep", [binders, result, source, target]) =>
       let context ← (← list binders).mapM typeExpr
       let sort ← typeExpr result
-      let left := Mettapedia.OSLF.MeTTaIL.CoreReduction.bindNames [] (← pattern source)
-      let right := Mettapedia.OSLF.MeTTaIL.CoreReduction.bindNames [] (← pattern target)
+      let left := Mettapedia.OSLF.MeTTaIL.CoreReduction.bindNames [] (← patternAt (φ.under context.length) source)
+      let right := Mettapedia.OSLF.MeTTaIL.CoreReduction.bindNames [] (← patternAt (φ.under context.length) target)
       pure (.scopedStep ⟨context,sort,left,right⟩)
   | ("PrQuery", [relation, arguments]) =>
-      pure (.relationQuery (← token relation) (← pattern.callArguments arguments))
+      pure (.relationQuery (← token relation) (← patternAt.callArguments φ arguments))
   | ("PrNamedQuery", [relation, arguments]) =>
-      pure (.relationQuery (← token relation) (← pattern.callArguments arguments))
+      pure (.relationQuery (← token relation) (← patternAt.callArguments φ arguments))
   | ("PrForAll", [collection, parameter, body]) =>
-      pure (.forAll (← token collection) (← token parameter) (← premise body))
+      let x ← token parameter
+      pure (.forAll (← token collection) x (← premiseAt (φ.shadow x) body))
   | (label, _) => throw s!"unexpected premise {label}"
+termination_by sizeOf atom
+
+def premise := premiseAt {}
 
 /-- A typed context of a core row. -/
 def bindings (atom : Atom) : Decode (List (String × TypeExpr)) := do
@@ -277,6 +326,22 @@ def bindings (atom : Atom) : Decode (List (String × TypeExpr)) := do
     match ← node binding with
     | ("CBinding", [name, type]) => pure (← token name, ← typeExpr type)
     | (label, _) => throw s!"unexpected binding {label}"
+
+/-- All positions of a declaration use the same formal context. The
+argument list of a quantified member is scoped to the nested premise. -/
+def typedClause (equation : Bool) (label context left right : Atom) (guards : Option Atom) :
+    Decode RewriteRule := do
+  let types ← bindings context
+  let φ := applications types (if equation then [left,right] else [left])
+  let premises ← match guards with
+    | none => pure []
+    | some ps => (← list ps).mapM (premiseAt φ)
+  return { name := ← token label, typeContext := types, premises,
+           left := ← patternAt φ left, right := ← patternAt φ right }
+
+def typedEquation (label context left right : Atom) (guards : Option Atom) : Decode Equation := do
+  let r ← typedClause true label context left right guards
+  return ⟨r.name,r.typeContext,r.premises,r.left,r.right,r.bindings⟩
 
 /-! ## Theories -/
 
@@ -297,20 +362,12 @@ def equationRow (atom : Atom) : Numbered Equation := do
       let premises ← ((← list premises).mapM premise : Decode _)
       pure { name := ← nextEquation, typeContext := [], premises,
              left := ← pattern left, right := ← pattern right }
-  | ("EqCore", [label, context, left, right]) =>
-      pure { name := ← token label, typeContext := ← bindings context, premises := [],
-             left := ← pattern left, right := ← pattern right }
+  | ("EqCore", [label, context, left, right])
   | ("EqNamedCore", [label, context, left, right]) =>
-      pure { name := ← token label, typeContext := ← bindings context, premises := [],
-             left := ← pattern left, right := ← pattern right }
-  | ("EqCoreIf", [label, context, premises, left, right]) =>
-      pure { name := ← token label, typeContext := ← bindings context,
-             premises := ← ((← list premises).mapM premise : Decode _),
-             left := ← pattern left, right := ← pattern right }
+      typedEquation label context left right none
+  | ("EqCoreIf", [label, context, premises, left, right])
   | ("EqNamedCoreIf", [label, context, premises, left, right]) =>
-      pure { name := ← token label, typeContext := ← bindings context,
-             premises := ← ((← list premises).mapM premise : Decode _),
-             left := ← pattern left, right := ← pattern right }
+      typedEquation label context left right (some premises)
   | (label, _) => throw s!"unexpected equation {label}"
 
 def rewriteRow (atom : Atom) : Decode RewriteRule := do
@@ -325,18 +382,12 @@ def rewriteRow (atom : Atom) : Decode RewriteRule := do
   | ("RwIf", [label, premises, left, right]) =>
       pure { name := ← token label, typeContext := [], premises := ← (← list premises).mapM premise,
              left := ← pattern left, right := ← pattern right }
-  | ("RwCore", [label, context, left, right]) =>
-      pure { name := ← token label, typeContext := ← bindings context, premises := [],
-             left := ← pattern left, right := ← pattern right }
+  | ("RwCore", [label, context, left, right])
   | ("RwNamedCore", [label, context, left, right]) =>
-      pure { name := ← token label, typeContext := ← bindings context, premises := [],
-             left := ← pattern left, right := ← pattern right }
-  | ("RwCoreIf", [label, context, premises, left, right]) =>
-      pure { name := ← token label, typeContext := ← bindings context, premises := ← (← list premises).mapM premise,
-             left := ← pattern left, right := ← pattern right }
+      typedClause false label context left right none
+  | ("RwCoreIf", [label, context, premises, left, right])
   | ("RwNamedCoreIf", [label, context, premises, left, right]) =>
-      pure { name := ← token label, typeContext := ← bindings context, premises := ← (← list premises).mapM premise,
-             left := ← pattern left, right := ← pattern right }
+      typedClause false label context left right (some premises)
   | (label, _) => throw s!"unexpected rewrite {label}"
 
 def regexItem (atom : Atom) : Decode PresentationRows.RegexItem := do
@@ -367,7 +418,7 @@ def nonempty (atom : Atom) : Decode Bool := do
 
 def presentationRow (atom : Atom) : Decode PresentationRows.Row := do
   match ← node atom with
-  | ("TRule", [name,category,rhs]) => return .production (← token name) (← token category) (← (← list rhs).mapM presentationPart)
+  | ("TRule", [name,category,rhs]) => return .production (← operator name) (← token category) (← (← list rhs).mapM presentationPart)
   | ("TComment", [start]) => return .directive (.comment (← token start) none)
   | ("TComments", [start,stop]) => return .directive (.comment (← token start) (some (← token stop)))
   | ("TToken", [n,items]) => return .directive (.token (← token n) (← (← list items).mapM regexItem))
@@ -418,26 +469,29 @@ def block (atom : Atom) : Numbered Block := do
   | ("BReplacements", [rows]) =>
       pure (.replacements (← (← list rows).mapM fun row => do
         match ← node row with
-        | ("RRow", [old, rule]) => pure ⟨← token old, ← termDecl rule⟩
+        | ("RRow", [old, rule]) =>
+            let (replacement, _) ← termDeclWithBare rule
+            pure ⟨← operator old, replacement⟩
         | (label, _) => throw s!"unexpected replacement {label}"))
   | ("BEquations", [rows]) => pure (.equations (← (← list rows).mapM equationRow))
   | ("BRewrites", [rows]) => pure (.rewrites (← ((← list rows).mapM rewriteRow : Decode _)))
   | ("BInductives", [rows]) => pure (.inductives (← ((← list rows).mapM inductiveFamily : Decode _)))
   | (label, _) => throw s!"unexpected block {label}"
 
-partial def expr (atom : Atom) : Numbered Expr := do
-  match ← node atom with
+def expr (atom : Atom) : Numbered Expr := do
+  match ← subterms atom with
   | ("MRef", [name]) =>
       -- `Empty` is the empty theory, as the Lean commands read it.
       let name ← token name
       pure (if name == "Empty" then .extend none [] else .ref name)
-  | ("MApply", [target, args]) => pure (.apply (← path target) (← (← list args).mapM expr))
+  | ("MApply", [target, args]) => pure (.apply (← path target) (← (← elements args).mapM (fun (arg : Child args) => expr arg)))
   | ("MJoin", [left, right]) => pure (.join (← expr left) (← expr right))
   | ("MLet", [name, value, body]) => pure (.letIn (← token name) (← expr value) (← expr body))
   | ("MExtend", [base, first, rest]) =>
       pure (.extend (some (← expr base)) ((← block first) :: (← (← list rest).mapM block)))
   | ("MBlocks", [first, rest]) => pure (.extend none ((← block first) :: (← (← list rest).mapM block)))
   | (label, _) => throw s!"unexpected expression {label}"
+termination_by sizeOf atom
 
 def theory (atom : Atom) : Decode Theory := do
   match ← node atom with

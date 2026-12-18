@@ -66,13 +66,13 @@ private theorem observed_at {m : Module} {l : LanguageDef} (i : Nat)
     simp [observed,read?,h,bind,Except.bind,pure,Except.pure,Except.toOption]
 
 private def compoundRows : LanguageDef := module_language_view% ((withEntry [] compound CheckedViews.rows).toOption)
-private def compoundLanguage : LanguageDef := module_language_view% ((CheckedViews.inferOutput compoundRows).map Prod.fst)
+private def compoundLanguage : LanguageDef := module_language_view% ((CheckedViews.readOutput compoundRows).map Prod.fst)
 
 set_option maxHeartbeats 1600000 in
 private theorem compound_rows : (withEntry [] compound CheckedViews.rows).toOption = some compoundRows := by decide_cbv
 
 set_option maxHeartbeats 1600000 in
-private theorem compound_infers : CheckedViews.inferOutput compoundRows = some (compoundLanguage,[]) := by decide_cbv
+private theorem compound_infers : CheckedViews.readOutput compoundRows = some (compoundLanguage,[]) := by decide_cbv
 
 set_option maxHeartbeats 1000000 in
 private theorem exchange_fields : guest.rewrites[0]?.bind (extract? guest) = some swapped := by decide_cbv

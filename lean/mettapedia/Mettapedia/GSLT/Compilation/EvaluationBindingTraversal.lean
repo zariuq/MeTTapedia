@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
 
 /-! # Closed typed operands in nested continuations
 
-A strict frame comes from an ordinary constructor and keeps independently
+In the fixed-input control table, a strict frame comes from an ordinary constructor and keeps independently
 typed siblings. A unary abstraction constructor is a value: the reader's
 expanded binder is matched and returned intact, without descending into
 the abstraction or treating its open body as a closed operand.
@@ -16,7 +16,7 @@ the abstraction or treating its open body as a closed operand.
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control (Declaration TermView)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine)

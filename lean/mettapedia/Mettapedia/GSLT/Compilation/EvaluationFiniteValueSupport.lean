@@ -39,7 +39,9 @@ public section
 The two finite state graphs are explored independently, using the original
 source evaluator and the rules read back from the emitted module. A successful
 check compares the complete sets of published values. Revisiting a state can
-close a cyclic graph. An open frontier supplies no negative verdict.
+close a cyclic graph. An open frontier supplies no negative verdict. Target
+reachability uses `ReferenceStep.Fixed.Step`, matching `EvaluationPremiseMachine.run_iff`
+and `ModuleProgram.equationFree_reach_exact` on general admitted guest tables.
 -/
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.FiniteSupport
@@ -97,7 +99,7 @@ variable {V : Control.TermView} [DecidableEq V.Term] [DecidableEq V.Con]
 private instance : DecidableEq (Job V) := fun a b => by
   cases a <;> cases b <;> simp only [reduceCtorEq,Job.eval.injEq,Job.fields.injEq] <;> infer_instance
 private instance : DecidableEq (Frame V) := fun a b => by
-  cases a; cases b; simp only [Frame.mk.injEq]; infer_instance
+  cases a; cases b; simp only [Control.StructuralValues.Frame.mk.injEq]; infer_instance
 private instance : DecidableEq (State V) := fun a b => by
   cases a <;> cases b <;> simp only [reduceCtorEq,State.run.injEq,State.ret.injEq] <;> infer_instance
 end Frames
@@ -171,7 +173,7 @@ private theorem published_iff (h : String) (x v : Pattern) :
   · rintro rfl; simp [published]
 
 private theorem target_edge {l : LanguageDef} (admitted : EvaluationPremiseMachine.Admitted l) (x y : Pattern) :
-    y ∈ targetNext l x ↔ Step Engine.RelationEnv.empty l x y := by
+    y ∈ targetNext l x ↔ Fixed.Step Engine.RelationEnv.empty l x y := by
   simp only [targetNext,List.mem_toFinset,List.mem_map]
   constructor
   · rintro ⟨⟨w,z⟩,hit,rfl⟩; exact ⟨w,(EvaluationPremiseMachine.run_iff l _ admitted ..).mp hit⟩
@@ -182,7 +184,7 @@ private def targetAnswers (l : LanguageDef) (n : EvaluationMachineLowering.Layou
 
 private theorem target_iff {l n sort t rounds answers} (admitted : EvaluationPremiseMachine.Admitted l)
     (closed_ : targetAnswers l n sort t rounds = some answers) (v : Pattern) :
-    v ∈ answers ↔ ReflTransGen (Step Engine.RelationEnv.empty l) (load n sort t) (value n sort v) := by
+    v ∈ answers ↔ ReflTransGen (Fixed.Step Engine.RelationEnv.empty l) (load n sort t) (value n sort v) := by
   rw [observed_iff closed_]
   simp only [target_edge admitted,published_iff,exists_eq_right]
   rfl
@@ -219,7 +221,7 @@ def validate (p : Program) (c : EvaluationMachineLowering.Code) (out : ModulePro
 
 theorem exact {p c out sort t n m answers} (ok : validate p c out sort t n m = .agreement answers) (v : Pattern) :
     ((∃ w, Evaluates (p.code.strategy p.language Engine.RelationEnv.empty) (.eval t) w v) ↔ v ∈ answers) ∧
-    (ReflTransGen (Step Engine.RelationEnv.empty out.entry.language.eraseBinderMetadata)
+    (ReflTransGen (Fixed.Step Engine.RelationEnv.empty out.entry.language.eraseBinderMetadata)
       (load c.layout sort t) (value c.layout sort v) ↔ v ∈ answers) := by
   unfold validate at ok
   dsimp only at ok
@@ -238,7 +240,7 @@ side. Empty budgets and unsupported target rules cannot produce this report. -/
 theorem separates {p c out sort t n m missing extra} (diff : validate p c out sort t n m = .disagreement missing extra)
     (v : Pattern) :
     let source := ∃ w, Evaluates (p.code.strategy p.language Engine.RelationEnv.empty) (.eval t) w v
-    let target := ReflTransGen (Step Engine.RelationEnv.empty out.entry.language.eraseBinderMetadata)
+    let target := ReflTransGen (Fixed.Step Engine.RelationEnv.empty out.entry.language.eraseBinderMetadata)
       (load c.layout sort t) (value c.layout sort v)
     (v ∈ missing ↔ source ∧ ¬target) ∧ (v ∈ extra ↔ target ∧ ¬source) := by
   unfold validate at diff
@@ -268,12 +270,12 @@ theorem finite_coverage (p : Program) (c : EvaluationMachineLowering.Code) (out 
     (sourceClosed : ∀ x ∈ src, ∀ w y, Control.StructuralValues.Step
       (p.code.strategy p.language Engine.RelationEnv.empty) x w y → y ∈ src)
     (targetStart : load c.layout sort t ∈ dst)
-    (targetClosed : ∀ x ∈ dst, ∀ y, Step Engine.RelationEnv.empty out.entry.language.eraseBinderMetadata x y → y ∈ dst)
+    (targetClosed : ∀ x ∈ dst, ∀ y, Fixed.Step Engine.RelationEnv.empty out.entry.language.eraseBinderMetadata x y → y ∈ dst)
     (admitted : EvaluationPremiseMachine.Admitted out.entry.language.eraseBinderMetadata)
     (n m : Nat) (sourceSize : src.card ≤ n+1) (targetSize : dst.card ≤ m+1) :
     (∃ answers, validate p c out sort t n m = .agreement answers) ↔ ∀ v,
       (∃ w, Evaluates (p.code.strategy p.language Engine.RelationEnv.empty) (.eval t) w v) ↔
-      ReflTransGen (Step Engine.RelationEnv.empty out.entry.language.eraseBinderMetadata) (load c.layout sort t) (value c.layout sort v) := by
+      ReflTransGen (Fixed.Step Engine.RelationEnv.empty out.entry.language.eraseBinderMetadata) (load c.layout sort t) (value c.layout sort v) := by
   constructor
   · rintro ⟨answers,ok⟩ v
     exact (exact ok v).1.trans (exact ok v).2.symm

@@ -2,6 +2,8 @@ module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.StrategySyntax
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Identifier
+public import Mettapedia.OSLF.MeTTaIL.BinderApplications
 
 /-!
 # Printing `.module` text
@@ -10,7 +12,7 @@ public import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
 written as `languageDef!` writes them:
 - a named binder as `^x.p`, its bound variable by its name; an anonymous binder as `^.p`, its bound variable by index
   (`#0`); an abstraction parameter without a binder name as `^body:[A -> B]`;
-- an application of an authored abstraction as `(subst body argument)`, and the substitution for the bound variable
+- an application of a formal as `?f[x,y]`, an application of an abstraction as `(subst body argument)`, and the substitution for the bound variable
   of an open body as `[argument/#0]body`;
 - a nullary constructor as `"Zero"`, a curried binder type as `[A -> B -> C]` (an arrow domain in parentheses);
 - a variable name as `? "name"`, retaining punctuation and keywords with the same name resolution as an identifier;
@@ -61,69 +63,91 @@ def type : TypeExpr → String
       let collection := match kind with | .vec => "Vec" | .hashBag => "HashBag" | .hashSet => "HashSet"
       collection ++ "(" ++ type element ++ ")"
 
+protected def bareName (x : String) : Bool :=
+  match x.toList with
+  | [] => false
+  | first :: rest => Identifier.initial first && rest.all Identifier.subsequent
+
+def application (arguments : List Pattern) (fields : List String) (fallback : String)
+    (bodies : List String := []) : String :=
+  match arguments with
+  | .fvar name :: _ =>
+    if bodies.contains name && fields.length == 2 then "(subst " ++ " ".intercalate fields ++ ")"
+    else if Printer.bareName name then "?" ++ name ++ "[" ++ Printer.commas fields.tail ++ "]"
+    else fallback
+  | [_,_] => "(subst " ++ " ".intercalate fields ++ ")"
+  | _ => fallback
+
 /-- A pattern, with the names of the enclosing binders innermost first. Quoted constructor heads retain punctuation,
 keywords and escaped literal contents. A named binder is written `^x.p` and its bound variable by its name; an
 anonymous binder is written `^.p` and its bound variable by index, `#0`. A binder whose body is a collection writes
 a space before the body, `^x. {…}`: `.{` is Lean's token for explicit universes. The substitution of `r` for the
 bound variable `#0` of a body `b` is written `[r/#0]b`. -/
-def pattern (names : List (Option String)) : Pattern → String
+def patternIn (bodies : List String) (names : List (Option String)) : Pattern → String
   | .bvar index =>
       match names[index]? with
-      | some (some name) => name
+      | some (some name) =>
+        if names.findIdx? (· == some name) = some index then name else s!"#{index}"
       | _ => s!"#{index}"
   | .fvar name => "? " ++ stringLiteral name
-  | .apply label [] => stringLiteral label
+  | .apply label [] => stringLiteral (Pattern.displayHead label)
   | .apply label arguments =>
-      if label == Pattern.evalHead then
-        "(subst " ++ " ".intercalate (arguments.map (pattern names)) ++ ")"
-      else
-        stringLiteral label ++ "(" ++ Printer.commas (arguments.map (pattern names)) ++ ")"
+      let fields := arguments.map (patternIn bodies names)
+      let call := stringLiteral (Pattern.displayHead label) ++ "(" ++ Printer.commas fields ++ ")"
+      if label == Pattern.evalHead then application arguments fields call bodies else call
   | .lambda binder body =>
       let head := match binder with
         | some name => s!"^{name}."
         | none => "^."
-      let text := pattern (binder :: names) body
+      let text := patternIn bodies (binder :: names) body
       match body with
       | .collection .. => head ++ " " ++ text
       | _ => head ++ text
-  | .multiLambda _ binders body =>
-      let text := pattern (binders.reverse.map some ++ names) body
+  | .multiLambda count binders body =>
+      let slots := if binders.isEmpty && count > 0 then toString count else ",".intercalate binders
+      let scope := if binders.length = count then binders.reverse.map some else List.replicate count none
+      let head := "^[" ++ slots ++ "]."
+      let text := patternIn bodies (scope ++ names) body
       match body with
-      | .collection .. => "^[" ++ ",".intercalate binders ++ "]. " ++ text
-      | _ => "^[" ++ ",".intercalate binders ++ "]." ++ text
-  | .subst body replacement => "[" ++ pattern names replacement ++ "/#0]" ++ pattern names body
+      | .collection .. => head ++ " " ++ text
+      | _ => head ++ text
+  | .subst body replacement => "[" ++ patternIn bodies names replacement ++ "/#0]" ++ patternIn bodies names body
   | .collection kind elements rest =>
       let open_ := match kind with | .hashBag => "{" | .vec => "[" | .hashSet => "#{"
       let close := match kind with | .hashBag => "}" | .vec => "]" | .hashSet => "}"
-      let items := elements.map (pattern names) ++ (rest.map (fun name => s!"...{name}")).toList
+      let items := elements.map (patternIn bodies names) ++ (rest.map (fun name => s!"...{name}")).toList
       open_ ++ Printer.commas items ++ close
 decreasing_by all_goals sizeOf_pattern_dec
 
+def pattern := patternIn []
+
 theorem pattern_nullary (names : List (Option String)) (label : String) :
-    pattern names (.apply label []) = stringLiteral label := by
-  rw [pattern]
+    pattern names (.apply label []) = stringLiteral (Pattern.displayHead label) := by
+  rw [pattern,patternIn]
 
 theorem pattern_free (names : List (Option String)) (name : String) :
     pattern names (.fvar name) = "? " ++ stringLiteral name := by
-  rw [pattern]
+  rw [pattern,patternIn]
 
 theorem pattern_apply_one (names : List (Option String)) (label : String) (child : Pattern)
     (ordinary : label ≠ Pattern.evalHead) :
     pattern names (.apply label [child]) =
-      stringLiteral label ++ "(" ++ pattern names child ++ ")" := by
-  rw [pattern] <;> simp [ordinary, Printer.commas]
+      stringLiteral (Pattern.displayHead label) ++ "(" ++ pattern names child ++ ")" := by
+  rw [pattern,patternIn] <;> simp [ordinary, Printer.commas]
 
-def premise : Premise → String
+def premiseIn (bodies : List String) : Premise → String
   | .freshness condition =>
       match condition.term with
       | .collection .hashBag [] (some rest) => s!"{condition.varName} # ...{rest}"
-      | term => s!"{condition.varName} # {pattern [] term}"
-  | .congruence source target => s!"{pattern [] source} ~> {pattern [] target}"
+      | term => s!"{condition.varName} # {patternIn bodies [] term}"
+  | .congruence source target => s!"{patternIn bodies [] source} ~> {patternIn bodies [] target}"
   | .scopedStep step =>
       s!"scopedStep([{Printer.commas (step.binders.map type)}], {type step.resultType}, " ++
-        s!"{pattern [] step.source}, {pattern [] step.target})"
-  | .relationQuery relation arguments => s!"{stringLiteral relation}({Printer.commas (arguments.map (pattern []))})"
-  | .forAll collection param body => s!"forAll({collection}, {param}, {premise body})"
+        s!"{patternIn bodies [] step.source}, {patternIn bodies [] step.target})"
+  | .relationQuery relation arguments => s!"{stringLiteral relation}({Printer.commas (arguments.map (patternIn bodies []))})"
+  | .forAll collection param body => s!"forAll({collection}, {param}, {premiseIn (bodies.erase param) body})"
+
+def premise := premiseIn []
 
 def termParam : TermParam → String
   | .simple name sort => s!"{name}:{type sort}"
@@ -173,7 +197,7 @@ def algebra (algebra : Option CollectionAlgebra) (bare : Bool := false) : String
     | some { flatten, unit } => (if flatten then ["flatten"] else []) ++ (if unit.isSome then ["unit"] else [])
   let words := (if bare then ["bare"] else []) ++ laws
   let label := match algebra with
-    | some { unit := some unit, .. } => " " ++ stringLiteral unit
+    | some { unit := some unit, .. } => " " ++ stringLiteral (Pattern.displayHead unit)
     | _ => ""
   if algebra.isNone && !bare then "" else " ![" ++ Printer.commas words ++ label ++ "]"
 
@@ -183,7 +207,7 @@ def presentationPart : PresentationRows.Part → String
   | .listCategory c => "[" ++ c ++ "]"
 
 def productionRow (label category : String) (items : List PresentationRows.Part) :=
-  label ++ " . " ++ category ++ " ::= " ++ " ".intercalate (items.map presentationPart) ++ ";"
+  Pattern.displayHead label ++ " . " ++ category ++ " ::= " ++ " ".intercalate (items.map presentationPart) ++ ";"
 
 /-- The delimiter is a single quote. A double quote in the character
 payload is written literally, as required by the LBNF character lexer. -/
@@ -215,7 +239,7 @@ def rule (row : GrammarRule) (bare : Bool := false) : String := Id.run do
   let representation := match row.collectionRepresentation with
     | .bare => ""
     | .wrapped => " ![wrapped]"
-  return s!"{stringLiteral row.label} . {Printer.commas (row.params.map termParam)} |- {" ".intercalate (syntaxItems row.syntaxPattern)} : " ++
+  return s!"{stringLiteral (Pattern.displayHead row.label)} . {Printer.commas (row.params.map termParam)} |- {" ".intercalate (syntaxItems row.syntaxPattern)} : " ++
     s!"{row.category}{evalPolicy row.evalPolicy?}{representation}{algebra row.algebra? bare};"
 
 protected def guarded (premises : List Premise) (body : String) : String :=
@@ -230,17 +254,19 @@ def generatedEquationName (name : String) : Bool :=
 /-- An equation: unnamed, `l == r;`, when its name is the reader's for an unnamed equation and it has no typing
 context; otherwise under its name. -/
 def equation (row : Equation) : String :=
+  let bodies := Mettapedia.OSLF.MeTTaIL.CoreReduction.bodyNames row.typeContext
   if row.typeContext.isEmpty && generatedEquationName row.name then
-    Printer.guarded row.premises s!"{pattern [] row.left} == {pattern [] row.right};"
+    Printer.guarded row.premises s!"{patternIn bodies [] row.left} == {patternIn bodies [] row.right};"
   else
     let context := Printer.commas (row.typeContext.map fun (name, sort) => s!"{name}:{type sort}")
-    let conditions := if row.premises.isEmpty then "" else " | " ++ Printer.commas (row.premises.map premise)
-    s!"{stringLiteral row.name} . {context}{conditions} |- {pattern [] row.left} = {pattern [] row.right};"
+    let conditions := if row.premises.isEmpty then "" else " | " ++ Printer.commas (row.premises.map (premiseIn bodies))
+    s!"{stringLiteral row.name} . {context}{conditions} |- {patternIn bodies [] row.left} = {patternIn bodies [] row.right};"
 
 def rewrite (row : RewriteRule) : String :=
+  let bodies := Mettapedia.OSLF.MeTTaIL.CoreReduction.bodyNames row.typeContext
   let context := Printer.commas (row.typeContext.map fun (name, sort) => s!"{name}:{type sort}")
-  let conditions := if row.premises.isEmpty then "" else " | " ++ Printer.commas (row.premises.map premise)
-  s!"{stringLiteral row.name} . {context}{conditions} |- {pattern [] row.left} ~> {pattern [] row.right};"
+  let conditions := if row.premises.isEmpty then "" else " | " ++ Printer.commas (row.premises.map (premiseIn bodies))
+  s!"{stringLiteral row.name} . {context}{conditions} |- {patternIn bodies [] row.left} ~> {patternIn bodies [] row.right};"
 
 /-! ## Modules -/
 
@@ -266,7 +292,7 @@ def block : Block → List String
       | none => row.sort ++ ";"
       | some target => s!"{row.sort} => {target};")
   | .terms rows bare => Printer.blockLines "Terms" (rows.map fun row => rule row (bare.contains row.label))
-  | .replacements rows => Printer.blockLines "Replacements" (rows.map fun row => s!"{row.old} => {rule row.rule}")
+  | .replacements rows => Printer.blockLines "Replacements" (rows.map fun row => s!"{Pattern.displayHead row.old} => {rule row.rule}")
   | .equations rows => Printer.blockLines "Equations" (rows.map equation)
   | .rewrites rows => Printer.blockLines "Rewrites" (rows.map rewrite)
   | .inductives families => Printer.blockLines "Inductives" (families.map InductiveSyntax.Family.print)

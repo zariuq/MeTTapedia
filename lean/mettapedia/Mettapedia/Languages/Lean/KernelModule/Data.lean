@@ -850,11 +850,15 @@ theorem «NUM-POW-POS-POS» [Data.Heads S] : ValSoundW S H (kernel_row% "NUM-POW
     Data.compare_bit0_bit1, Data.compare_bit1_bit0, Data.compare_bit0_bit0,
     Data.compare_bit1_bit1, Data.isEq_compare, Data.isLE_compare, Nat.shiftLeft_eq]
 
-theorem «NUM-SHIFTLEFT» [Data.Heads S] : ValSoundW S H (kernel_row% "NUM-SHIFTLEFT") := by
+theorem «NUM-SHIFTLEFT-ZERO» [Data.Heads S] :
+    ValSoundW S H (kernel_row% "NUM-SHIFTLEFT-ZERO") := by
   row_intro; data_heads
-  kclose [Prim.compare_succ, Prim.eq_compare_iff, Prim.lt_compare_iff, Prim.gt_compare_iff,
-    Data.compare_bit0_bit1, Data.compare_bit1_bit0, Data.compare_bit0_bit0,
-    Data.compare_bit1_bit1, Data.isEq_compare, Data.isLE_compare, Nat.shiftLeft_eq]
+  kclose [Nat.zero_shiftLeft]
+
+theorem «NUM-SHIFTLEFT-POS» [Data.Heads S] :
+    ValSoundW S H (kernel_row% "NUM-SHIFTLEFT-POS") := by
+  row_intro; data_heads
+  kclose [Nat.shiftLeft_eq]
 
 theorem «NAME-EQOPT-NONE» [Data.Heads S] : ValSoundW S H (kernel_row% "NAME-EQOPT-NONE") := by
   row_intro; data_heads

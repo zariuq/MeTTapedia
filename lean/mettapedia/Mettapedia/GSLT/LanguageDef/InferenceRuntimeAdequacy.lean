@@ -6,10 +6,11 @@ public import Mettapedia.GSLT.LanguageDef.InferenceLanguageWireFormat
 # Adequacy of the closed-payload inference runtime
 
 The catalog runtime checks one property beyond the foundation-neutral
-inference checker: every fixed application appearing in an article argument
-must belong to the catalog's declared constructor vocabulary at the declared
-arity.  This module makes that restriction explicit and proves that it is the
-only acceptance gap.
+inference checker: each application in the article's arguments must
+satisfy the catalog's arity policy. Undeclared nullary applications are
+opaque atoms; a declared head must have exactly the declared arity.
+Acceptance is equivalent to that condition and a derivation erasing to
+this exact article.
 
 Consequently, a proof whose complete argument payload is closed under the
 catalog vocabulary is accepted by runtime replay exactly when it is accepted
@@ -29,8 +30,7 @@ namespace RuntimeInferenceLanguage
 
 mutual
 
-/-- Every rule argument in a raw article uses only constructors admitted by
-the runtime catalog. -/
+/-- Every rule argument satisfies the structural and open-atom policy. -/
 def proofPayloadsValid (definition : RuntimeInferenceLanguage) :
     RawProof → Bool
   | .node ruleInstance children =>
@@ -186,8 +186,74 @@ termination_by sizeOf proofs
 end
 
 
+theorem arguments_closed (d : RuntimeInferenceLanguage)
+    {formals : List (String × Nat)} {arguments : List Pattern}
+    (ok : d.argumentsValidAt formals arguments = true) :
+    d.fixedConstructorListsValid arguments = true := by
+  induction formals generalizing arguments with
+  | nil => cases arguments <;> simp_all [argumentsValidAt, fixedConstructorListsValid]
+  | cons h formals ih =>
+    cases arguments with
+    | nil => rw [fixedConstructorListsValid]
+    | cons x xs =>
+      simp only [argumentsValidAt, argumentValidAt, Bool.and_eq_true] at ok
+      rw [fixedConstructorListsValid, Bool.and_eq_true]
+      exact ⟨ok.1.2, ih ok.2⟩
+
+theorem instance_closed (d : RuntimeInferenceLanguage)
+    {inst : RuleInstance} {premises : List Pattern} {conclusion : Pattern}
+    (ok : d.instantiateRule? inst = some (premises, conclusion)) :
+    d.fixedConstructorListsValid inst.arguments = true := by
+  unfold instantiateRule? at ok
+  split at ok
+  · contradiction
+  · split at ok
+    · exact arguments_closed _ ‹_›
+    · contradiction
+
+mutual
+
+/-- Acceptance supplies payload validity, including off the root. -/
+theorem checkRaw_closed (d : RuntimeInferenceLanguage) (goal : Pattern) (p : RawProof)
+    (ok : d.checkRaw goal p = true) : d.proofPayloadsValid p = true := by
+  cases p with
+  | node inst children =>
+    rw [checkRaw] at ok
+    cases hit : d.instantiateRule? inst with
+    | none => simp [hit] at ok
+    | some result =>
+      obtain ⟨premises, conclusion⟩ := result
+      simp only [hit, Bool.and_eq_true] at ok
+      rw [proofPayloadsValid, Bool.and_eq_true]
+      exact ⟨d.instance_closed hit, d.checkRawChildren_closed premises children ok.2⟩
+termination_by sizeOf p
+
+theorem checkRawChildren_closed (d : RuntimeInferenceLanguage)
+    (goals : List Pattern) (ps : List RawProof)
+    (ok : d.checkRawChildren goals ps = true) : d.proofPayloadListsValid ps = true := by
+  cases ps with
+  | nil => rw [proofPayloadListsValid]
+  | cons p ps =>
+    cases goals with
+    | nil => simp [checkRawChildren] at ok
+    | cons g gs =>
+      rw [checkRawChildren, Bool.and_eq_true] at ok
+      rw [proofPayloadListsValid, Bool.and_eq_true]
+      exact ⟨d.checkRaw_closed g p ok.1, d.checkRawChildren_closed gs ps ok.2⟩
+termination_by sizeOf ps
+
+end
+
+theorem checkRaw_iff (d : ValidatedCalculusLanguageDef) (goal : Pattern) (p : RawProof) :
+    (ofDefinition d.1).checkRaw goal p = true ↔
+      (ofDefinition d.1).proofPayloadsValid p = true ∧
+        ∃ derivation : Derivation d goal, derivation.erase = p := by
+  rw [← G2_checkRaw_iff_exists_derivation_erases_to]
+  exact ⟨fun ok => ⟨checkRaw_closed _ goal p ok, checkRaw_sound d goal p ok⟩,
+    fun ⟨valid, generic⟩ => checkRaw_complete d goal p generic valid⟩
+
 /-- The closed-payload runtime and generic SemanticService replay agree exactly whenever
-the article carries only declared fixed constructors. -/
+the article satisfies the constructor policy. -/
 theorem checkRaw_iff_generic_of_payloadsValid
     (definition : ValidatedCalculusLanguageDef) (goal : Pattern) (proof : RawProof)
     (payloadValid :
@@ -196,11 +262,7 @@ theorem checkRaw_iff_generic_of_payloadsValid
     (RuntimeInferenceLanguage.ofDefinition definition.1).checkRaw
           goal proof = true ↔
       InferenceChecker.checkRaw definition goal proof = true := by
-  constructor
-  · exact RuntimeInferenceLanguage.checkRaw_sound definition goal proof
-  · intro genericAccepted
-    exact RuntimeInferenceLanguage.checkRaw_complete definition goal proof
-      genericAccepted payloadValid
+  rw [checkRaw_iff, payloadValid, eq_self, true_and, G2_checkRaw_iff_exists_derivation_erases_to]
 
 def payloadCanaryPresentation : RuntimeInferenceLanguage :=
   { constructors :=

@@ -31,19 +31,47 @@ open Mettapedia.Languages.Lean.Spec.Check
 
 namespace Proj
 
-/-- The records of a structure, from the record of its constructor, if any (`structRec?`). -/
-def structRec3 (tn tn' : Name) (indU nP nI : ℕ) (isRec : Bool) (ctorNm : Name) :
-    Option ConstInfo → Option StructRec
+/-- Expose a product by inspection. Only the receiver and the sort of a
+field can require reduction. -/
+def peelStep (n : ℕ) : Option (Expr × Expr) → Option (List Expr × Expr)
+  | none => none
+  | some (a, b) => (Expr.peelForall n b).map fun t => (a :: t.1, t.2)
+
+theorem peel_step (n : ℕ) (e : Expr) :
+    Expr.peelForall (n + 1) e = peelStep n (Conv.toPiK (.ok e)).toOption := by
+  cases e <;> rfl
+
+/-- Both telescopes must have their declared lengths. The former ends
+in the level used by the projection guard. -/
+def structureOf (indU nP nI : ℕ) (isRec : Bool) (ctorNm : Name) (ctorU nF : ℕ)
+    (ts : List Expr) (l : Option VLevel) (ds : List Expr) (b : Expr) : Option StructRec :=
+  l.map fun u => ⟨indU, nP, nI, isRec, ctorNm, ctorU, nF, ts, u, ds, b⟩
+
+def recordOf (indU nP nI : ℕ) (isRec : Bool) (ctorNm : Name) (ctorU nF : ℕ) :
+    Option (List Expr × Expr) → Option (List Expr × Expr) → Option StructRec
+  | some (ts, .sort u), some (ds, b) =>
+    some ⟨indU, nP, nI, isRec, ctorNm, ctorU, nF, ts, u, ds, b⟩
+  | _, _ => none
+
+theorem recordOf_some (indU nP nI : ℕ) (isRec : Bool) (ctorNm : Name) (ctorU nF : ℕ)
+    (ts : List Expr) (t : Expr) (ds : List Expr) (b : Expr) :
+    recordOf indU nP nI isRec ctorNm ctorU nF (some (ts, t)) (some (ds, b)) =
+      structureOf indU nP nI isRec ctorNm ctorU nF ts (Conv.toSortK (.ok t)).toOption ds b := by
+  cases t <;> rfl
+
+def structRec3 (tn tn' : Name) (indU : ℕ) (indTy : Expr) (nP nI : ℕ) (isRec : Bool)
+    (ctorNm : Name) : Option ConstInfo → Option StructRec
   | some (.ctorInfo ctorNm' ctorU ctorTy tn'' cidx nP' nF _) =>
     if nameEqB tn' tn ∧ nameEqB ctorNm' ctorNm ∧ nameEqB tn'' tn ∧ cidx = 0 ∧ nP' = nP then
-      some ⟨indU, nP, nI, isRec, ctorNm, ctorU, ctorTy, nF⟩
+      recordOf indU nP nI isRec ctorNm ctorU nF
+        (Expr.peelForall (nP + nI) indTy) (Expr.peelForall (nP + nF) ctorTy)
     else none
   | _ => none
 
 /-- The records of a structure, from the record of its type, if any (`structRec?`). -/
 def structRec1 (E : Env) (tn : Name) : Option ConstInfo → Option StructRec
-  | some (.inductInfo tn' indU _ nP nI _ _ [ctorNm] isRec _ _) =>
-    structRec3 tn tn' indU nP nI isRec ctorNm (E.lookup ctorNm)
+  | some (.inductInfo tn' indU indTy nP nI _ _ [ctorNm] isRec _ _) =>
+    structRec3 tn tn' indU indTy nP nI isRec ctorNm (E.lookup ctorNm)
   | _ => none
 
 /-- `projAt` from the sort `fl` of the field's type `a` (`projAt`). -/
@@ -55,26 +83,23 @@ def projAtField (pg : ProjGuardPolicy) (rec : Task → Res Expr) (Γ : List Loca
     (a : Expr) : Res Expr :=
   (rec (.synth Γ a a)).bind fun S' => (toSort rec Γ S').bind fun fl => projAtLevel pg sl a fl
 
-/-- `projAt` from the walk along the constructor's type (`projAt`). -/
-def projAtWalked (pg : ProjGuardPolicy) (rec : Task → Res Expr) (Γ : List LocalDecl) (sl : VLevel)
-    (j : ℕ) (w : List Expr × List Expr × List Expr × List VLevel) : Res Expr :=
-  (piJ rec Γ (w.1.getD j (.sort .zero))).bind fun p => projAtField pg rec Γ sl p.1
+/-- The field is the domain of the remaining product. -/
+def projAtWalked (pg : ProjGuardPolicy) (rec : Task → Res Expr) (Γ : List LocalDecl)
+    (sl : VLevel) (t : Expr) : Res Expr :=
+  (Conv.toPiK (.ok t)).bind fun p => projAtField pg rec Γ sl p.1
 
-/-- `projAt` from the structure's sort `sl` (`projAt`). -/
 def projAtSort (pg : ProjGuardPolicy) (U : ℕ) (rec : Task → Res Expr) (Γ : List LocalDecl)
     (tn : Name) (i : ℕ) (s : Expr) (r : StructRec) (ls : List VLevel) (args : List Expr)
     (sl : VLevel) : Res Expr :=
-  (walk rec Γ (projGuard pg U rec Γ r.nP sl) 0 (r.ctorTy.instL ls)
-      (args.take r.nP ++ (List.range i).map fun j => .proj tn j s)).bind fun w =>
-    projAtWalked pg rec Γ sl (r.nP + i) w
+  (Conv.remaining (fun j _ d b => projGuard pg U rec Γ r.nP sl j d b) 0 (r.ctorTy.instL ls)
+      (args.take r.nP ++ (List.range i).map fun j => .proj tn j s)).bind fun t =>
+    projAtWalked pg rec Γ sl t
 
-/-- `projAt` at the reduct `T'` of the structure's type, a type former at levels `ls` applied to
-`args` (`projAt`). -/
 def projAtBody (pg : ProjGuardPolicy) (U : ℕ) (rec : Task → Res Expr) (Γ : List LocalDecl)
     (tn : Name) (i : ℕ) (s : Expr) (r : StructRec) (T' : Expr) (ls : List VLevel)
     (args : List Expr) : Res Expr :=
-  (rec (.synth Γ T' T')).bind fun S =>
-    (toSort rec Γ S).bind fun sl => projAtSort pg U rec Γ tn i s r ls args sl
+  (typedAt rec Γ T' (.sort (r.lT.inst ls))).bind fun _ =>
+    projAtSort pg U rec Γ tn i s r ls args (r.lT.inst ls)
 
 /-- `projAt` at the head and the arguments of the reduct `T'` of the structure's type
 (`projAt`). -/
@@ -104,14 +129,21 @@ def projBeta4 (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ) (rec : Tas
     (conv rec Γ T' T).map fun _ => (val, T)
   | none => .no
 
-/-- `projBetaJ` at the structure's records and the head and arguments of the term
-(`projBetaJ`). -/
-def projBetaSp (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ) (rec : Task → Res Expr)
-    (Γ : List LocalDecl) (tn : Name) (i : ℕ) (s : Expr) :
+/-- Successful selection still needs a typing for every argument of
+the constructor. Failure and exhaustion of the selection propagate. -/
+def checkArgs (rec : Task → Res Expr) (Γ : List LocalDecl) (ty : Expr) (args : List Expr)
+    (p : Res (Expr × Expr)) : Res (Expr × Expr) :=
+  p.bind fun answer =>
+    (Conv.remaining (fun _ v d _ => typedAt rec Γ v d) 0 ty args).map fun _ => answer
+
+def projBetaSp (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ)
+    (rec : Task → Res Expr) (Γ : List LocalDecl) (tn : Name) (i : ℕ) (s : Expr) :
     Option StructRec → Expr → List Expr → Res (Expr × Expr)
-  | some r, .const c _, args =>
-    if ext = true ∧ nameEqB c r.ctorNm ∧ i < r.nF ∧ args.length = r.nP + r.nF then
-      projBeta4 ext pg E U rec Γ tn i s args[r.nP + i]?
+  | some r, .const c ls, args =>
+    if ext = true ∧ nameEqB c r.ctorNm ∧ i < r.nF ∧ args.length = r.nP + r.nF ∧
+        ls.length = r.ctorU then
+      checkArgs rec Γ (r.ctorTy.instL ls) args
+        (projBeta4 ext pg E U rec Γ tn i s args[r.nP + i]?)
     else .no
   | _, _, _ => .no
 
@@ -136,27 +168,59 @@ def chkStructRec2 (h : Host) : HeadSpec
   | _, _ => False
 
 def chkStructRec3 (h : Host) : HeadSpec
-  | [o, tn, t2, iu, np, ni, ir, c], w =>
-    ∀ O TN T2 IU NP NI IR Cn, Read.opt (Read.ci h) o = some O → Read.name h tn = some TN →
-      Read.name h t2 = some T2 → Read.nat iu = some IU → Read.nat np = some NP →
+  | [o, tn, t2, iu, ty, np, ni, ir, c], w =>
+    ∀ O TN T2 IU Ty NP NI IR Cn, Read.opt (Read.ci h) o = some O → Read.name h tn = some TN →
+      Read.name h t2 = some T2 → Read.nat iu = some IU → Read.expr h ty = some Ty → Read.nat np = some NP →
       Read.nat ni = some NI → Read.bool ir = some IR → Read.name h c = some Cn →
-      Read.opt (Read.structRec h) w = some (structRec3 TN T2 IU NP NI IR Cn O)
+      Read.opt (Read.structRec h) w = some (structRec3 TN T2 IU Ty NP NI IR Cn O)
   | _, _ => False
 
 /-- A structure's records, given whether its constructor's record is a constructor's. -/
 def chkStructRec4 (h : Host) : HeadSpec
-  | [b, ci, tn, t2, iu, np, ni, ir, c], w =>
-    ∀ B C TN T2 IU NP NI IR Cn, Read.bool b = some B → Read.ci h ci = some C →
-      Read.name h tn = some TN → Read.name h t2 = some T2 → Read.nat iu = some IU →
+  | [b, ci, tn, t2, iu, ty, np, ni, ir, c], w =>
+    ∀ B C TN T2 IU Ty NP NI IR Cn, Read.bool b = some B → Read.ci h ci = some C →
+      Read.name h tn = some TN → Read.name h t2 = some T2 → Read.nat iu = some IU → Read.expr h ty = some Ty →
       Read.nat np = some NP → Read.nat ni = some NI → Read.bool ir = some IR →
       Read.name h c = some Cn → B = decide (Consts.tag C = 6) →
-      Read.opt (Read.structRec h) w = some (structRec3 TN T2 IU NP NI IR Cn (some C))
+      Read.opt (Read.structRec h) w = some (structRec3 TN T2 IU Ty NP NI IR Cn (some C))
+  | _, _ => False
+
+def ePeelForall (h : Host) : HeadSpec
+  | [n, t], w =>
+    ∀ N T, Read.nat n = some N → Read.expr h t = some T →
+      Read.opt (Read.pair (Read.exprs h) (Read.expr h)) w = some (Expr.peelForall N T)
+  | _, _ => False
+
+def ePeelStep (h : Host) : HeadSpec
+  | [n, p], w =>
+    ∀ N P, Read.nat n = some N → Read.opt (Read.pair (Read.expr h) (Read.expr h)) p = some P →
+      Read.opt (Read.pair (Read.exprs h) (Read.expr h)) w = some (peelStep N P)
+  | _, _ => False
+
+def ePeelCons (h : Host) : HeadSpec
+  | [a, p], w =>
+    ∀ A P, Read.expr h a = some A → Read.opt (Read.pair (Read.exprs h) (Read.expr h)) p = some P →
+      Read.opt (Read.pair (Read.exprs h) (Read.expr h)) w = some (P.map fun t => (A :: t.1, t.2))
   | _, _ => False
 
 def chkStructRec5 (h : Host) : HeadSpec
-  | [b, sr], w =>
-    ∀ B Sr, Read.bool b = some B → Read.structRec h sr = some Sr →
-      Read.opt (Read.structRec h) w = some (if B then some Sr else none)
+  | [b, iu, np, ni, ir, c, cu, nf, ts, ds], w =>
+    ∀ B IU NP NI IR C CU NF Ts Ds, Read.bool b = some B → Read.nat iu = some IU →
+      Read.nat np = some NP → Read.nat ni = some NI → Read.bool ir = some IR →
+      Read.name h c = some C → Read.nat cu = some CU → Read.nat nf = some NF →
+      Read.opt (Read.pair (Read.exprs h) (Read.expr h)) ts = some Ts →
+      Read.opt (Read.pair (Read.exprs h) (Read.expr h)) ds = some Ds →
+      Read.opt (Read.structRec h) w = some (if B then recordOf IU NP NI IR C CU NF Ts Ds else none)
+  | _, _ => False
+
+def chkStructure (h : Host) : HeadSpec
+  | [iu, np, ni, ir, c, cu, nf, ts, l, ds, b], w =>
+    ∀ IU NP NI IR C CU NF Ts L Ds B, Read.nat iu = some IU →
+      Read.nat np = some NP → Read.nat ni = some NI → Read.bool ir = some IR →
+      Read.name h c = some C → Read.nat cu = some CU → Read.nat nf = some NF →
+      Read.exprs h ts = some Ts → Read.opt Read.level l = some L →
+      Read.exprs h ds = some Ds → Read.expr h b = some B →
+      Read.opt (Read.structRec h) w = some (structureOf IU NP NI IR C CU NF Ts L Ds B)
   | _, _ => False
 
 def chkProjAt (h : Host) : HeadSpec
@@ -243,13 +307,23 @@ def chkProjBetaJ2 (h : Host) : HeadSpec
   | _, _ => False
 
 def chkProjBetaJ3 (h : Host) : HeadSpec
-  | [b, j, args, k, f, g, tn, i, s], w =>
-    ∀ B J Args K Fu Γ TN I S1, Read.bool b = some B → Read.nat j = some J →
+  | [b, j, args, k, f, g, tn, i, s, ty], w =>
+    ∀ B J Args K Fu Γ TN I S1 Ty, Read.bool b = some B → Read.nat j = some J →
       Read.exprs h args = some Args → Read.kx h k = some K → Read.num f = some Fu →
       Read.ctx h g = some Γ → Read.name h tn = some TN → Read.nat i = some I →
-      Read.expr h s = some S1 →
+      Read.expr h s = some S1 → Read.expr h ty = some Ty →
       Read.res (Read.pair (Read.expr h) (Read.expr h)) w =
-        some (if B then projBeta4 K.ext K.pg K.E K.U (Conv.runK K Fu) Γ TN I S1 Args[J]? else .no)
+        some (if B then checkArgs (Conv.runK K Fu) Γ Ty Args
+          (projBeta4 K.ext K.pg K.E K.U (Conv.runK K Fu) Γ TN I S1 Args[J]?) else .no)
+  | _, _ => False
+
+def chkCheckArgs (h : Host) : HeadSpec
+  | [p, k, f, g, ty, args], w =>
+    ∀ P K Fu Γ Ty Args, Read.res (Read.pair (Read.expr h) (Read.expr h)) p = some P →
+      Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
+      Read.expr h ty = some Ty → Read.exprs h args = some Args →
+      Read.res (Read.pair (Read.expr h) (Read.expr h)) w =
+        some (checkArgs (Conv.runK K Fu) Γ Ty Args P)
   | _, _ => False
 
 def chkProjBetaJ4 (h : Host) : HeadSpec
@@ -271,42 +345,28 @@ def kProjAt1 (h : Host) : HeadSpec
         some (projAtSp K.pg K.U (Conv.runK K Fu) Γ TN I S1 Sr T2 (spine T2 []).1 (spine T2 []).2)
   | _, _ => False
 
-/-- After the type of the structure's type in `projAt`. -/
-def kProjAt2 (h : Host) : HeadSpec
-  | [k, f, g, tn, i, s, sr, ls, args, st], w =>
-    ∀ K Fu Γ TN I S1 Sr Ls Args ST, Read.kx h k = some K → Read.num f = some Fu →
-      Read.ctx h g = some Γ → Read.name h tn = some TN → Read.nat i = some I →
-      Read.expr h s = some S1 → Read.structRec h sr = some Sr → Read.levels ls = some Ls →
-      Read.exprs h args = some Args → Read.expr h st = some ST →
-      Read.res (Read.expr h) w =
-        some ((toSort (Conv.runK K Fu) Γ ST).bind fun sl =>
-          projAtSort K.pg K.U (Conv.runK K Fu) Γ TN I S1 Sr Ls Args sl)
-  | _, _ => False
-
-/-- After the structure's sort in `projAt`. -/
+/-- The type former has been checked at its declared level. -/
 def kProjAt3 (h : Host) : HeadSpec
-  | [k, f, g, tn, i, s, sr, ls, args, sl], w =>
-    ∀ K Fu Γ TN I S1 Sr Ls Args SL, Read.kx h k = some K → Read.num f = some Fu →
+  | [k, f, g, tn, i, s, sr, ls, args, sl, u], w =>
+    ∀ K Fu Γ TN I S1 Sr Ls Args SL U, Read.kx h k = some K → Read.num f = some Fu →
       Read.ctx h g = some Γ → Read.name h tn = some TN → Read.nat i = some I →
       Read.expr h s = some S1 → Read.structRec h sr = some Sr → Read.levels ls = some Ls →
-      Read.exprs h args = some Args → Read.level sl = some SL →
+      Read.exprs h args = some Args → Read.level sl = some SL → Read.unit u = some U →
       Read.res (Read.expr h) w = some (projAtSort K.pg K.U (Conv.runK K Fu) Γ TN I S1 Sr Ls Args SL)
   | _, _ => False
 
-/-- After the walk in `projAt`. -/
+/-- After the literal walk. -/
 def kProjAt4 (h : Host) : HeadSpec
-  | [k, f, g, j, sl, q], w =>
-    ∀ K Fu Γ J SL W, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
-      Read.nat j = some J → Read.level sl = some SL →
-      Read.quad (Read.exprs h) (Read.exprs h) (Read.exprs h) Read.levels q = some W →
-      Read.res (Read.expr h) w = some (projAtWalked K.pg (Conv.runK K Fu) Γ SL J W)
+  | [k, f, g, sl, t], w =>
+    ∀ K Fu Γ SL T, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
+      Read.level sl = some SL → Read.expr h t = some T →
+      Read.res (Read.expr h) w = some (projAtWalked K.pg (Conv.runK K Fu) Γ SL T)
   | _, _ => False
 
-/-- After the field's product in `projAt`. -/
 def kProjAt5 (h : Host) : HeadSpec
   | [k, f, g, sl, p], w =>
     ∀ K Fu Γ SL P, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
-      Read.level sl = some SL → Read.triple (Read.expr h) (Read.expr h) Read.level p = some P →
+      Read.level sl = some SL → Read.pair (Read.expr h) (Read.expr h) p = some P →
       Read.res (Read.expr h) w = some (projAtField K.pg (Conv.runK K Fu) Γ SL P.1)
   | _, _ => False
 
@@ -357,15 +417,17 @@ def kProjBeta2 (h : Host) : HeadSpec
 theorem structRec?_eq (E : Env) (tn : Name) : structRec? E tn = structRec1 E tn (E.lookup tn) := by
   unfold structRec? structRec1
   generalize E.lookup tn = o
-  rcases o with _ | ⟨_ | _ | _ | _ | _ | _ | _ | _⟩ <;> rfl
+  rcases o with _ | ci
+  · rfl
+  cases ci <;> rfl
 
 theorem structRec1_of_tag {E : Env} {tn : Name} {C : ConstInfo} (hC : ¬Consts.tag C = 5) :
     structRec1 E tn (some C) = none := by
   cases C <;> first | exact absurd rfl hC | rfl
 
-theorem structRec3_of_tag {tn tn' : Name} {indU nP nI : ℕ} {isRec : Bool} {ctorNm : Name}
+theorem structRec3_of_tag {tn tn' : Name} {indTy : Expr} {indU nP nI : ℕ} {isRec : Bool} {ctorNm : Name}
     {C : ConstInfo} (hC : ¬Consts.tag C = 6) :
-    structRec3 tn tn' indU nP nI isRec ctorNm (some C) = none := by
+    structRec3 tn tn' indU indTy nP nI isRec ctorNm (some C) = none := by
   cases C <;> first | exact absurd rfl hC | rfl
 
 theorem projAt_eq (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ) (rec : Task → Res Expr)
@@ -382,7 +444,25 @@ theorem projAt_eq (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ) (rec :
     funext T'
     generalize spine T' [] = p
     obtain ⟨Hd, args⟩ := p
-    cases Hd <;> rfl
+    cases Hd <;> try rfl
+    case const n ls =>
+      simp only [projAtSp]
+      split
+      · next h =>
+        have length : (args.take r.nP ++ (List.range i).map (fun j => Expr.proj tn j s)).length =
+            r.nP + i := by
+          simp [List.length_take, h.2.2.1]
+        unfold projAtBody projAtSort Conv.remaining
+        rw [length]
+        congr 1
+        funext _
+        generalize walk _ _ _ _ = ans
+        cases ans <;> try rfl
+        case ok w =>
+          simp only [Res.map, Res.bind, projAtWalked]
+          generalize w.1.getD (r.nP + i) (.sort .zero) = field
+          cases field <;> rfl
+      · rfl
 
 theorem projAtSp_of_tag {pg : ProjGuardPolicy} {U : ℕ} {rec : Task → Res Expr}
     {Γ : List LocalDecl} {tn : Name} {i : ℕ} {s : Expr} {r : StructRec} {T' Hd : Expr}
@@ -398,7 +478,24 @@ theorem projBetaJ_eq (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ)
   generalize structRec? E tn = o
   generalize spine s [] = p
   obtain ⟨Hd, args⟩ := p
-  rcases o with _ | r <;> cases Hd <;> rfl
+  rcases o with _ | r
+  · cases Hd <;> rfl
+  cases Hd <;> try rfl
+  case const c ls =>
+    simp only [projBetaSp]
+    split
+    · generalize args[r.nP + i]? = val
+      cases val with
+      | none => rfl
+      | some v =>
+        simp only [projBeta4, checkArgs, Conv.remaining]
+        cases projJ ext pg E U rec Γ tn i s s <;> simp only [Res.bind, Res.map]
+        case ok T =>
+          cases rec (.synth Γ v v) <;> simp only
+          case ok T' =>
+            cases conv rec Γ T' T <;> simp only
+            cases walk (fun _ x d _ => typedAt rec Γ x d) 0 (r.ctorTy.instL ls) args <;> rfl
+    · rfl
 
 theorem projBetaSp_of_tag {ext : Bool} {pg : ProjGuardPolicy} {E : Env} {U : ℕ}
     {rec : Task → Res Expr} {Γ : List LocalDecl} {tn : Name} {i : ℕ} {s : Expr}
@@ -413,6 +510,11 @@ class Heads (S : KernelModule.Heads) (h : Host) (F : KernelModule.Heads) : Prop 
   chkStructRec2 : S "chk.structRec.2" = Proj.chkStructRec2 h
   chkStructRec3 : S "chk.structRec.3" = Proj.chkStructRec3 h
   chkStructRec4 : S "chk.structRec.4" = Proj.chkStructRec4 h
+  ePeelForall : S "e.peelForall" = Proj.ePeelForall h
+  ePeelStep : S "e.peelStep" = Proj.ePeelStep h
+  ePeelCons : S "e.peelCons" = Proj.ePeelCons h
+  chkStructure : S "chk.structure" = Proj.chkStructure h
+  chkCheckArgs : S "chk.checkArgs" = Proj.chkCheckArgs h
   chkStructRec5 : S "chk.structRec.5" = Proj.chkStructRec5 h
   chkProjAt : S "chk.projAt" = Proj.chkProjAt h
   chkProjAt1 : S "chk.projAt.1" = Proj.chkProjAt1 h
@@ -426,7 +528,6 @@ class Heads (S : KernelModule.Heads) (h : Host) (F : KernelModule.Heads) : Prop 
   chkProjBetaJ3 : S "chk.projBetaJ.3" = Proj.chkProjBetaJ3 h
   chkProjBetaJ4 : S "chk.projBetaJ.4" = Proj.chkProjBetaJ4 h
   kProjAt1 : F "k.projAt.1" = Proj.kProjAt1 h
-  kProjAt2 : F "k.projAt.2" = Proj.kProjAt2 h
   kProjAt3 : F "k.projAt.3" = Proj.kProjAt3 h
   kProjAt4 : F "k.projAt.4" = Proj.kProjAt4 h
   kProjAt5 : F "k.projAt.5" = Proj.kProjAt5 h
@@ -446,6 +547,11 @@ macro "proj_heads" : tactic => `(tactic| try simp only [
   Proj.Heads.chkStructRec2 (S := S) (h := h) (F := F),
   Proj.Heads.chkStructRec3 (S := S) (h := h) (F := F),
   Proj.Heads.chkStructRec4 (S := S) (h := h) (F := F),
+  Proj.Heads.ePeelForall (S := S) (h := h) (F := F),
+  Proj.Heads.ePeelStep (S := S) (h := h) (F := F),
+  Proj.Heads.ePeelCons (S := S) (h := h) (F := F),
+  Proj.Heads.chkStructure (S := S) (h := h) (F := F),
+  Proj.Heads.chkCheckArgs (S := S) (h := h) (F := F),
   Proj.Heads.chkStructRec5 (S := S) (h := h) (F := F),
   Proj.Heads.chkProjAt (S := S) (h := h) (F := F),
   Proj.Heads.chkProjAt1 (S := S) (h := h) (F := F),
@@ -458,16 +564,17 @@ macro "proj_heads" : tactic => `(tactic| try simp only [
   Proj.Heads.chkProjBetaJ2 (S := S) (h := h) (F := F),
   Proj.Heads.chkProjBetaJ3 (S := S) (h := h) (F := F),
   Proj.Heads.chkProjBetaJ4 (S := S) (h := h) (F := F),
-  Proj.Heads.kProjAt1 (S := S) (h := h) (F := F), Proj.Heads.kProjAt2 (S := S) (h := h) (F := F),
+  Proj.Heads.kProjAt1 (S := S) (h := h) (F := F),
   Proj.Heads.kProjAt3 (S := S) (h := h) (F := F), Proj.Heads.kProjAt4 (S := S) (h := h) (F := F),
   Proj.Heads.kProjAt5 (S := S) (h := h) (F := F), Proj.Heads.kProjAt6 (S := S) (h := h) (F := F),
   Proj.Heads.kProjAt7 (S := S) (h := h) (F := F), Proj.Heads.kProjJ (S := S) (h := h) (F := F),
   Proj.Heads.kProjBeta1 (S := S) (h := h) (F := F),
   Proj.Heads.kProjBeta2 (S := S) (h := h) (F := F), Proj.chkStructRec, Proj.chkStructRec1,
+  Proj.ePeelForall, Proj.ePeelStep, Proj.ePeelCons, Proj.chkStructure, Proj.chkCheckArgs,
   Proj.chkStructRec2, Proj.chkStructRec3, Proj.chkStructRec4, Proj.chkStructRec5, Proj.chkProjAt,
   Proj.chkProjAt1, Proj.chkProjAt2, Proj.chkProjAt3, Proj.chkProjAt4, Proj.chkProjJ,
   Proj.chkProjBetaJ, Proj.chkProjBetaJ1, Proj.chkProjBetaJ2, Proj.chkProjBetaJ3,
-  Proj.chkProjBetaJ4, Proj.kProjAt1, Proj.kProjAt2, Proj.kProjAt3, Proj.kProjAt4, Proj.kProjAt5,
+  Proj.chkProjBetaJ4, Proj.kProjAt1, Proj.kProjAt3, Proj.kProjAt4, Proj.kProjAt5,
   Proj.kProjAt6, Proj.kProjAt7, Proj.kProjJ, Proj.kProjBeta1, Proj.kProjBeta2, Answers.apF] at hp ⊢)
 
 namespace Rows
@@ -546,17 +653,69 @@ theorem «STRUCTREC-4-T» [Prim.Heads S] [Proj.Heads S h F] :
     Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Term.pair_eq_spine, Proj.structRec3,
     Proj.structRec3_of_tag]
 
-theorem «STRUCTREC-5-T» [Proj.Heads S h F] :
-    ValSoundW S H (kernel_row% "STRUCTREC-5-T") := by
+theorem «PEEL-ZERO» [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "PEEL-ZERO") := by
   row_intro; proj_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Term.pair_eq_spine]
+  kclose [Expr.peelForall]
+
+theorem «PEEL-SUCC» [Answers.Heads S h F] [Conv.Heads S h F] [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "PEEL-SUCC") := by
+  row_intro; answers_heads; conv_heads; proj_heads
+  kclose [Proj.peel_step]
+
+theorem «PEEL-MISSING» [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "PEEL-MISSING") := by
+  row_intro; proj_heads
+  kclose [Proj.peelStep]
+
+theorem «PEEL-STEP» [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "PEEL-STEP") := by
+  row_intro; proj_heads
+  kclose [Proj.peelStep]
+
+theorem «PEEL-CONS-NONE» [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "PEEL-CONS-NONE") := by
+  row_intro; proj_heads
+  kclose [Option.map]
+
+theorem «PEEL-CONS» [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "PEEL-CONS") := by
+  row_intro; proj_heads
+  kclose [Option.map]
 
 theorem «STRUCTREC-5-F» [Proj.Heads S h F] :
     ValSoundW S H (kernel_row% "STRUCTREC-5-F") := by
   row_intro; proj_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Term.pair_eq_spine]
+  kclose [Proj.recordOf]
+
+theorem «STRUCTREC-5-FORMER» [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "STRUCTREC-5-FORMER") := by
+  row_intro; proj_heads
+  kclose [Proj.recordOf]
+
+theorem «STRUCTREC-5-CTOR» [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "STRUCTREC-5-CTOR") := by
+  row_intro; proj_heads
+  kclose [Proj.recordOf]
+
+theorem «STRUCTREC-5-T» [Answers.Heads S h F] [Conv.Heads S h F] [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "STRUCTREC-5-T") := by
+  row_intro; answers_heads; conv_heads; proj_heads
+  kclose [Proj.recordOf_some]
+
+theorem «STRUCTURE-NONE» [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "STRUCTURE-NONE") := by
+  row_intro; proj_heads
+  kclose [Proj.structureOf]
+
+theorem «STRUCTURE» [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "STRUCTURE") := by
+  row_intro; proj_heads
+  intro u np ni recFlag ctor cu nf ts l ds b hu hnp hni hr hc hcu hnf hts hl hds hb
+  simp only [Read.opt, Option.map_eq_some_iff] at hl
+  obtain ⟨level, hlevel, rfl⟩ := hl
+  simp only [Read.opt, Read.structRec, hu, hnp, hni, hr, hc, hcu, hnf, hts, hlevel, hds, hb,
+    Option.bind_eq_bind, Option.bind_some, Option.map_some, Proj.structureOf]
 
 theorem «PROJAT» [Proj.Heads S h F] :
     ValSoundW S H (kernel_row% "PROJAT") := by
@@ -601,13 +760,11 @@ theorem «PROJAT-3-F» [Proj.Heads S h F] :
     Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Term.pair_eq_spine, Proj.projAtSp,
     Proj.projAtSp_of_tag]
 
-theorem «PROJAT-3-T»
-    [Prim.Heads S] [Data.Heads S] [Level.Heads S] [Term.Heads S h] [Proj.Heads S h F] :
+theorem «PROJAT-3-T» [Prim.Heads S] [Data.Heads S] [Level.Heads S] [Term.Heads S h] [Tel.Heads S h] [Proj.Heads S h F] :
     ValSoundW S H (kernel_row% "PROJAT-3-T") := by
-  row_intro; prim_heads; data_heads; level_heads; term_heads; proj_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Term.pair_eq_spine, Proj.projAtSp,
-    Proj.projAtSp_of_tag]
+  row_intro; prim_heads; data_heads; level_heads; term_heads; tel_heads; proj_heads
+  kclose [Bool.and_assoc, Read.name_eqB, Term.pair_eq_spine, Proj.projAtSp,
+    Proj.projAtSp_of_tag, StructRec.ctorTy]
 
 theorem «PROJAT-4-F» [Proj.Heads S h F] :
     ValSoundW S H (kernel_row% "PROJAT-4-F") := by
@@ -615,31 +772,20 @@ theorem «PROJAT-4-F» [Proj.Heads S h F] :
   kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
     Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Term.pair_eq_spine, Proj.projAtBody]
 
-theorem «PROJAT-4-T» [Answers.Heads S h F] [Conv.Heads S h F] [Proj.Heads S h F] :
+theorem «PROJAT-4-T» [Level.Heads S] [Answers.Heads S h F] [Conv.Heads S h F] [Proj.Heads S h F] :
     ValSoundW S H (kernel_row% "PROJAT-4-T") := by
-  row_intro; answers_heads; conv_heads; proj_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Term.pair_eq_spine, Proj.projAtBody]
+  row_intro; level_heads; answers_heads; conv_heads; proj_heads
+  kclose [Proj.projAtBody, Res.bind]
 
-theorem «K-PROJAT-2» [Answers.Heads S h F] [Conv.Heads S h F] [Proj.Heads S h F] :
-    ValSoundW S H (kernel_row% "K-PROJAT-2") := by
-  row_intro; answers_heads; conv_heads; proj_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Term.pair_eq_spine]
-
-theorem «K-PROJAT-3»
-    [Prim.Heads S] [Term.Heads S h] [Answers.Heads S h F] [Conv.Heads S h F] [Proj.Heads S h F] :
+theorem «K-PROJAT-3» [Term.Heads S h] [Tel.Heads S h] [Answers.Heads S h F] [Conv.Heads S h F] [Proj.Heads S h F] :
     ValSoundW S H (kernel_row% "K-PROJAT-3") := by
-  row_intro; prim_heads; term_heads; answers_heads; conv_heads; proj_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Term.pair_eq_spine, Proj.projAtSort,
-    Conv.projGuardOf, List.range_eq_range']
+  row_intro; term_heads; tel_heads; answers_heads; conv_heads; proj_heads
+  kclose [Proj.projAtSort, Res.bind, Conv.checkStep, StructRec.ctorTy, List.range_eq_range']
 
-theorem «K-PROJAT-4» [Term.Heads S h] [Answers.Heads S h F] [Conv.Heads S h F] [Proj.Heads S h F] :
+theorem «K-PROJAT-4» [Answers.Heads S h F] [Conv.Heads S h F] [Proj.Heads S h F] :
     ValSoundW S H (kernel_row% "K-PROJAT-4") := by
-  row_intro; term_heads; answers_heads; conv_heads; proj_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Term.pair_eq_spine, Proj.projAtWalked]
+  row_intro; answers_heads; conv_heads; proj_heads
+  kclose [Proj.projAtWalked, Res.bind]
 
 theorem «K-PROJAT-5» [Answers.Heads S h F] [Conv.Heads S h F] [Proj.Heads S h F] :
     ValSoundW S H (kernel_row% "K-PROJAT-5") := by
@@ -696,12 +842,11 @@ theorem «PROJBETAJ-2-F» [Proj.Heads S h F] :
     Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Term.pair_eq_spine, Proj.projBetaSp,
     Proj.projBetaSp_of_tag]
 
-theorem «PROJBETAJ-2-T» [Prim.Heads S] [Data.Heads S] [Term.Heads S h] [Proj.Heads S h F] :
+theorem «PROJBETAJ-2-T» [Prim.Heads S] [Data.Heads S] [Level.Heads S] [Term.Heads S h] [Tel.Heads S h] [Proj.Heads S h F] :
     ValSoundW S H (kernel_row% "PROJBETAJ-2-T") := by
-  row_intro; prim_heads; data_heads; term_heads; proj_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Term.pair_eq_spine, Proj.projBetaSp,
-    Proj.projBetaSp_of_tag]
+  row_intro; prim_heads; data_heads; level_heads; term_heads; tel_heads; proj_heads
+  kclose [Bool.and_assoc, Read.name_eqB, Term.pair_eq_spine, Proj.projBetaSp,
+    Proj.projBetaSp_of_tag, StructRec.ctorTy]
 
 theorem «PROJBETAJ-3-F» [Proj.Heads S h F] :
     ValSoundW S H (kernel_row% "PROJBETAJ-3-F") := by
@@ -714,6 +859,21 @@ theorem «PROJBETAJ-3-T» [Term.Heads S h] [Proj.Heads S h F] :
   row_intro; term_heads; proj_heads
   kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
     Res.orElse, Res.bindElse, Res.ofOption, Res.guard, Term.pair_eq_spine]
+
+theorem «CHECK-ARGS-NO» [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "CHECK-ARGS-NO") := by
+  row_intro; proj_heads
+  kclose [Proj.checkArgs, Res.bind]
+
+theorem «CHECK-ARGS-OUT» [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "CHECK-ARGS-OUT") := by
+  row_intro; proj_heads
+  kclose [Proj.checkArgs, Res.bind]
+
+theorem «CHECK-ARGS-OK» [Answers.Heads S h F] [Conv.Heads S h F] [Proj.Heads S h F] :
+    ValSoundW S H (kernel_row% "CHECK-ARGS-OK") := by
+  row_intro; answers_heads; conv_heads; proj_heads
+  kclose [Proj.checkArgs, Conv.checkStep, Res.bind, Res.map]
 
 theorem «PROJBETAJ-4-NONE» [Proj.Heads S h F] :
     ValSoundW S H (kernel_row% "PROJBETAJ-4-NONE") := by

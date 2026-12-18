@@ -144,7 +144,9 @@ end
 
 theorem readsRaw_mapEquationSchemaNames (f : String → String) (equation : Equation) :
     readsRaw (mapEquationSchemaNames f equation) = readsRaw equation := by
-  simp [readsRaw, mapEquationSchemaNames, binderFree_rename]
+  cases spec : equation.bindings <;>
+    simp [readsRaw, EquationSemantics.nullary, mapEquationSchemaNames, binderFree_rename,
+      spec, mapBindingSchemaNames, List.all_map, Function.comp_def]
 
 theorem orientedRule_rename_left (f : String → String) (equation : Equation) (orientation : Orientation) :
     (orientedRule (mapEquationSchemaNames f equation) orientation).left =
@@ -273,5 +275,53 @@ theorem keepsPlace_mapEquationSchemaNames (injective : Function.Injective f) (eq
     show (mapEquationSchemaNames f equation).right = mapPatternSchemaNames f equation.right from rfl,
     show (mapEquationSchemaNames f equation).premises = equation.premises.map (mapPremiseSchemaNames f) from rfl,
     deeper, deeper]
+
+/-- Changing the names of a declaration in two stages changes every
+actual argument by the composite. Numeric binder positions stay fixed. -/
+theorem names_comp (g f : String → String) (t : Pattern) :
+    mapPatternSchemaNames g (mapPatternSchemaNames f t) =
+      mapPatternSchemaNames (g ∘ f) t := by
+  induction t using Pattern.inductionOn <;>
+    simp_all [mapPatternSchemaNames, mapPatternListSchemaNames_eq_map,
+      Option.map_map, List.map_map, List.map_inj_left]
+
+private theorem map_id_on {α : Type} {g : α → α} {xs : List α}
+    (h : ∀ x ∈ xs, g x = x) : xs.map g = xs :=
+  (List.map_congr_left (g := id) h).trans (List.map_id _)
+
+theorem names_id (t : Pattern) : mapPatternSchemaNames id t = t := by
+  induction t using Pattern.inductionOn <;>
+    simp_all [mapPatternSchemaNames, mapPatternListSchemaNames_eq_map] <;> apply map_id_on <;> assumption
+
+theorem binding_comp (g f : String → String) (b : RuleBindingSpec) :
+    mapBindingSchemaNames g (mapBindingSchemaNames f b) =
+      mapBindingSchemaNames (g ∘ f) b := by
+  simp [mapBindingSchemaNames, List.map_map, Function.comp_def, names_comp]
+
+theorem binding_id (b : RuleBindingSpec) : mapBindingSchemaNames id b = b := by
+  have args (xs : List Pattern) : xs.map (mapPatternSchemaNames id) = xs :=
+    map_id_on (fun x _ => names_id x)
+  simp [mapBindingSchemaNames, args]
+
+/-- Only the argument of the occurrence mentions the free name
+`input`. Moving the variable and leaving the argument behind changes
+the application even though the visible endpoints have the same head. -/
+private def supplied : Equation :=
+  ⟨"observe", [("f",.base "T")], [], .fvar "f", .apply "Done" [],
+    some ⟨[("f",[.base "T"])],
+      [⟨"f",.left,[],[.apply "Wrap" [.fvar "input"]]⟩]⟩⟩
+
+private def renameInput (x : String) := if x = "input" then "argument" else x
+
+private theorem actual_moves :
+    (mapEquationSchemaNames renameInput supplied).left = supplied.left ∧
+    (mapEquationSchemaNames renameInput supplied).bindings ≠ supplied.bindings ∧
+    (mapEquationSchemaNames renameInput supplied).bindings =
+      some ⟨[("f",[.base "T"])],
+        [⟨"f",.left,[],[.apply "Wrap" [.fvar "argument"]]⟩]⟩ := by decide +kernel
+
+#print axioms binding_comp
+#print axioms binding_id
+#print axioms actual_moves
 
 end Mettapedia.GSLT.LanguageDef.SchemaNamePlaces

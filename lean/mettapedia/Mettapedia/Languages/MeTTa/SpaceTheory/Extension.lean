@@ -67,11 +67,7 @@ theorem base_steps_in_snapshot (core : ValidatedLanguageDef) (order : Order) (at
     (localTheory.theory (engineBasePremises RelationEnv.empty)).Step input output := by
   obtain ⟨inclusion, symbols⟩ := snapshot_extends core order atoms presented valid
   have builtIn : inclusion.symbols.relation "eq" = "eq" := by rw [symbols]; rfl
-  have units : FixesDeclaredUnits inclusion.symbols core.language := by
-    rw [symbols]
-    intro _ _ _ _ _ _
-    rfl
-  have mapped := stepModuloEquations_map_default inclusion builtIn units source
+  have mapped := stepModuloEquations_transport_default inclusion builtIn source
   change StepModuloEquations (engineBasePremises RelationEnv.empty) localTheory.language input output
   simpa only [symbols, mapPattern_id] using mapped
 

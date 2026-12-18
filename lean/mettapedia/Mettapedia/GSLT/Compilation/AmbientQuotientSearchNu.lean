@@ -83,7 +83,7 @@ theorem sound {s t : Pattern} (good : domain s = true) (hit : t ∈ representati
   have raw := pure_step (Comm.commSuccessors_sound _ (Nat.lt_succ_self _) hit)
     (coreExtension.avoids_of_typed (typed_of_domain gs).1)
   have gt := raw_preserves gs raw
-  obtain ⟨wit,valid⟩ := AmbientNuForms.step_iff_raw.mpr raw
+  obtain ⟨wit,valid⟩ := AmbientNuForms.of_raw raw
   exact ⟨isState good,isState gt,shown,t,wit,.trans _ _ _ ((canonical RelationEnv.empty).equivalent good) eq,
     isState gs,valid,isState gt,.refl _,rfl⟩
 
@@ -91,7 +91,7 @@ theorem complete {s t : Pattern} (good : domain s = true) (step : system.step s 
     ∃ u ∈ representatives s, equivalent u t := by
   obtain ⟨_,_,redex,contractum,w,before,_,valid,_,after,_⟩ := step
   have gr := (domain_iff_of_equivalent before).mp good
-  have raw := AmbientNuForms.step_iff_raw.mp ⟨w,valid⟩
+  have raw := (AmbientNuForms.step_iff_raw gr).mp ⟨w,valid⟩
   obtain ⟨typed,obj⟩ := typed_of_domain gr
   obtain ⟨shown,member,u,fired,coreEq⟩ := Steps.presented_pruned names_names raw (core_typed typed) obj
   have shownEq := presentation_equivalent gr member
@@ -106,7 +106,8 @@ theorem complete {s t : Pattern} (good : domain s = true) (step : system.step s 
 
 theorem step_preserves {s t : Pattern} (good : domain s = true) (step : system.step s .any t) : domain t = true := by
   obtain ⟨_,_,redex,contractum,w,before,_,valid,_,after,_⟩ := step
+  have gr := (domain_iff_of_equivalent before).mp good
   exact (domain_iff_of_equivalent after).mp
-    (raw_preserves ((domain_iff_of_equivalent before).mp good) (AmbientNuForms.step_iff_raw.mp ⟨w,valid⟩))
+    (raw_preserves gr ((AmbientNuForms.step_iff_raw gr).mp ⟨w,valid⟩))
 
 end Mettapedia.GSLT.Compilation.AmbientQuotientSearch.Nu

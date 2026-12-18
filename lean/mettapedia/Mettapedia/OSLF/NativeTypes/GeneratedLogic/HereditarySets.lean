@@ -50,6 +50,14 @@ def hereditaryList (language : LanguageDef) (sort : String) : List Pattern → B
   | value :: values => hereditary language sort value && hereditaryList language sort values
 end
 
+/-- Hereditary sets use only constants and set formation. Equality
+of their captures up to display names is literal equality. -/
+theorem Hereditary.canonical {term : Pattern} (holds : Hereditary language sort term) :
+    term.hasCanonicalBinderMetadata := by
+  induction holds with
+  | atom => rfl
+  | members _ ih => exact (Pattern.hasCanonicalBinderMetadataList_eq_true_iff _).mpr ih
+
 theorem Hereditary.cases {term : Pattern} (holds : Hereditary language sort term) :
     (∃ label, term = token label ∧ AtomOf language sort label) ∨
       (∃ values, term = set values ∧ ∀ value ∈ values, Hereditary language sort value) := by
@@ -729,11 +737,13 @@ theorem flat_coherent (lang : FlatSetLanguage language carrier width) (fuel : �
     obtain ⟨patterns, rest, leftIs, short, flat, noPremises⟩ := lang.rules rule (List.mem_of_getElem? found)
     have reads := lang.byCapture rule (List.mem_of_getElem? found)
     have plain := lang.leftByCapture rule (List.mem_of_getElem? found)
-    rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
-    subst reduced
+    have sites := CapturedResult.empty noPremises
+    have coverage := CapturedResult.complete reads sites reduced
+    have result := CapturedResult.result reads sites reduced
+    subst contractum
     rw [noPremises] at premises
     cases premises
-    rw [matchRule_eq_matchPattern plain, leftIs] at matched
+    rw [Fixed.left (.inr plain) redexHolds.canonical,matchRule_eq_matchPattern plain, leftIs] at matched
     have related := matchPattern_iff_matchRel.mp matched
     cases related with
     | collection _ bag =>
@@ -789,13 +799,14 @@ theorem flat_coherent (lang : FlatSetLanguage language carrier width) (fuel : �
       have matched' : bindings' ∈ matchRule rule (.collection .hashSet (values ++ copies) none) := by
         rw [matchRule_eq_matchPattern plain, leftIs]
         exact matchPattern_iff_matchRel.mpr (.collection (by decide) bag')
-      have fired := StepValid.rule (relEnv := relEnv) found matched' (by rw [noPremises]; exact .nil _)
-        (ruleReduct?_of_readsByCapture reads _)
+      have fired := StepValid.rule (relEnv := relEnv) (witnesses := []) found
+        ((Fixed.included plain _).subset matched') (by rw [noPremises]; exact .nil _)
+        (CapturedResult.emit reads sites (sameBindings.complete coverage))
       have shown : Pattern.collection .hashSet (values ++ copies) none ∈ copiesPresentations width (set values) := by
         simp only [set, copiesPresentations, List.mem_map]
         exact ⟨copies, mem_copyChoices width extra (fun value => by simp only [extra]; split <;> omega) values, rfl⟩
       refine ⟨(.rule index bindings' [], applyBindingsScoped (captureSites rule) bindings' 0 rule.right),
-        mem_listedAt.mpr ⟨_, shown, mem_stepsAt_of_enough (enoughAt_iff.mp complete _ shown) fired⟩,
+        mem_listedAt.mpr ⟨_, shown, BagForms.listed (enoughAt_iff.mp complete _ shown) fired⟩,
         fun label => by cases label <;> rfl, ?_⟩
       rw [BagForms.sortBags_eq_canon]
       exact (BagForms.applyBindingsScoped_same (captureSites rule) sameBindings 0 rule.right).symm

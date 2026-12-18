@@ -1,0 +1,22 @@
+-- Exchange changes the order of the abstractions. The process p
+-- may use both bound names. It is the same process on both sides.
+delimiter $ ( $ $ ) $;
+sort chan;
+sort proc;
+provable sort claim;
+term start : proc > proc;
+term result : proc > proc;
+term nu {x: chan} : proc x > proc;
+term out : chan > chan > proc;
+term move : proc > proc > claim;
+axiom exchange {x y: chan} (p: proc x y):
+  $ move (start (nu x (nu y p))) (result (nu y (nu x p))) $;
+
+theorem both {x y: chan}:
+  $ move (start (nu x (nu y (out y x)))) (result (nu y (nu x (out y x)))) $;
+theorem other {x y: chan}:
+  $ move (start (nu x (nu y (out x y)))) (result (nu y (nu x (out x y)))) $;
+theorem inner {x y: chan}:
+  $ move (start (nu x (nu y (out y y)))) (result (nu y (nu x (out y y)))) $;
+theorem outer {x y: chan}:
+  $ move (start (nu x (nu y (out x x)))) (result (nu y (nu x (out x x)))) $;

@@ -1,0 +1,51 @@
+Module IndexedMembers {
+  Theory Points() {
+    Types { Point; }
+    Terms {
+      A . |- "a" : Point;
+      B . |- "b" : Point;
+      C . |- "c" : Point;
+    }
+  }
+  Theory Badges(p:Points) {
+    p
+    Inductives {
+      Ticket parameters () indices (x : Point) : Type {
+        Issue (x : Point) : Ticket x;
+      }
+    }
+    Judgments {
+      ticket[x : Point] -> [t : Ticket x];
+      marked[x : Point];
+    }
+    Inferences {
+      First . |- ticket("A"(),"Issue"("A"()));
+      Second . |- ticket("A"(),"Issue"("A"()));
+      Other . |- ticket("B"(),"Issue"("B"()));
+      Mark[x : Point] | ticket(x,"Issue"(x)),
+        fresh z:Point in {with ticket(z,"Issue"(z)) in {ticket(z,"Issue"(z))}}
+        |- marked(x);
+    }
+  }
+  Theory Batches(p:Points) {
+    p
+    Types { Answer; Bag; Distinct; Tape; }
+    Terms {
+      Done . |- "done" : Answer;
+      Bunch . xs:HashBag(Point) |- "{" xs sep(",") "}" : Bag;
+      Group . xs:HashSet(Point) |- "#{" xs sep(",") "}" : Distinct;
+      Sequence . xs:Vec(Point) |- "[" xs sep(",") "]" : Tape;
+      Collect . xs:Bag |- "collect" xs : Answer;
+      Distinguish . xs:Distinct |- "distinct" xs : Answer;
+      Visit . xs:Tape |- "visit" xs : Answer;
+    }
+    Rewrites {
+      Each . xs:HashBag(Point) | forAll(xs,x,marked(x)) |- "Collect"({...xs}) ~> "Done"();
+      Unique . xs:HashSet(Point) | forAll(xs,x,marked(x)) |- "Distinguish"(#{...xs}) ~> "Done"();
+      Ordered . xs:Vec(Point) | forAll(xs,x,marked(x)) |- "Visit"([...xs]) ~> "Done"();
+    }
+  }
+  Theory Shared(p:Points) { (Badges(p) \/ Batches(p)) }
+  Theory Main() { Shared(Points()) }
+  theory Main()
+}

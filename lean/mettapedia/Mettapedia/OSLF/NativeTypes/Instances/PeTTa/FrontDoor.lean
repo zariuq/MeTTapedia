@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.OSLF.NativeTypes.Instances.PeTTa.QueryFormation
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EngineAgreement
 public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
 
@@ -7,9 +8,9 @@ public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
 # PeTTa at the front door
 
 PeTTa's machine is authored as a language over its configurations (`ConfigurationLanguageDef.language`), whose
-computational premises a program supplies (`relationEnv`). The language is aligned and equation-free (`profile`,
-`ConfigurationLanguageDef.equation_free`), so its native types are read through the engine's steps
-(`EngineAgreement`), and the engine's steps are PeTTa's own transitions:
+computational premises a program supplies (`relationEnv`). On encoded configurations every service response
+preserves the data representation (`localReading`). Together with rule alignment and absence of equations
+this gives agreement with the engine, whose steps are PeTTa's transitions.
 
 - **a configuration's transitions are its native type** (`sat_step_iff`): some step from the encoded configuration to
   a term holds exactly when PeTTa's transition relation takes the configuration to a configuration that term encodes;
@@ -55,8 +56,8 @@ theorem sat_step_iff (program : SpaceSemantics.Program) (source : Eval.Configura
     (sourceState : IsState (encode source names)) (targetState : IsState target) :
     (Machine program).sat Env.closed (.possibly .any (.is target)) (encode source names) ↔
       ∃ after, DeclarativeSpec.Transition program source after ∧ target = encode after (cellSupportAfter source names) := by
-  rw [sat_possibly_is_iff profile equation_free sourceState targetState, langReduces_iff_generated,
-    generated_step_iff program source names vacant covers]
+  rw [sat_possibly_is_iff profile equation_free (localReading program source names) sourceState targetState,
+    langReduces_iff_generated, generated_step_iff program source names vacant covers]
 
 /-- **And its executable evaluator's**: the step reaches exactly the encoding of what `Eval.step` computes. -/
 theorem sat_step_iff_eval (program : SpaceSemantics.Program) (source : Eval.Configuration) (names : List String)
@@ -76,7 +77,8 @@ theorem sat_stuck_iff (program : SpaceSemantics.Program) (source : Eval.Configur
     (targetsState : ∀ after, IsState (encode after (cellSupportAfter source names))) :
     (Machine program).sat Env.closed (.necessarily .any .bot) (encode source names) ↔
       ∀ after, ¬ DeclarativeSpec.Transition program source after := by
-  rw [Mettapedia.OSLF.NativeTypes.GeneratedLogic.sat_stuck_iff profile equation_free sourceState]
+  rw [Mettapedia.OSLF.NativeTypes.GeneratedLogic.sat_stuck_iff profile equation_free
+    (localReading program source names) sourceState]
   constructor
   · intro none after transition
     exact none _ (targetsState after) ((langReduces_iff_generated program _ _).mpr

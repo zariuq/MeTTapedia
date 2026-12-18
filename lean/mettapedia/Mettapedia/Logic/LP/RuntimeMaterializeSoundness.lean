@@ -1014,7 +1014,7 @@ theorem runChecked_ok {σ : LPSignature} {α : Type _}
       case pos =>
       rw [ite_eq_left hWS'] at h
       cases h
-      exact ⟨hWF, hWS, by first | exact hrun | rfl, hWF', hWS'⟩
+      exact ⟨hWF, hWS, rfl, hWF', hWS'⟩
 
 /-- **Public term round-trip**: materializing one finite term extends the
 canonical memory by real allocations only, and reading the returned root from

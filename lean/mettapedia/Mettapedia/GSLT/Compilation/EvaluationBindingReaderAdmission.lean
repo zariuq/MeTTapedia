@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.EvaluationLocalBindings
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadRows
 public import Mettapedia.GSLT.Compilation.EvaluationBindingValueQualification
 public import Mettapedia.GSLT.Compilation.EvaluationBindingReturnSorts
 import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadQualification
@@ -29,18 +30,6 @@ open private read_static_fields from Mettapedia.GSLT.Compilation.EvaluationBindi
 def readInstruction? (l : LanguageDef) (s : Spec) (r : RewriteRule) :=
   Reader.readRule? (rowPresentation l s) (representRow (rowPresentation l s) r)
 
-private theorem quiet_rows {l : LanguageDef} {s : Spec} (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
-    ∀ q ∈ rows l s false, q.premises = [] := by
-  intro q mem
-  simp only [rows,Bool.false_eq_true,↓reduceIte,List.nil_append,List.mem_append] at mem
-  rcases mem with (control | halt) | wrap
-  · obtain ⟨g,_,ins⟩ := List.mem_flatMap.mp control
-    exact (ordinary_controls _ _ _ _ ins).2.1
-  · obtain ⟨ty,_,rfl⟩ := List.mem_map.mp halt; rfl
-  · obtain ⟨⟨r,i⟩,at_,ins⟩ := List.mem_flatMap.mp wrap
-    obtain ⟨ty,_,rfl⟩ := List.mem_map.mp ins
-    exact quiet r (List.fst_mem_of_mem_zipIdx at_)
-
 theorem halt_read {l : LanguageDef} {s : Spec} (valid : l.validate = []) {sort : String} (decl : sort ∈ l.typeNames) :
     readInstruction? l s (haltRule (layout l) sort) = some (haltRule (layout l) sort) := by
   let r := haltRule (layout l) sort
@@ -59,7 +48,8 @@ theorem halt_read {l : LanguageDef} {s : Spec} (valid : l.validate = []) {sort :
 
 theorem rows_of_source {l : LanguageDef} {s : Spec} (valid : l.validate = []) (empty : l.equations = [])
     (quiet : ∀ r ∈ l.rewrites, r.premises = []) (arity : BinderArity.first? l = none)
-    (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (base : BaseSlotsFor l s) (located : LocatedRootsFor l) :
+    (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (base : BaseSlotsFor l s) (located : LocatedRootsFor l)
+    (scopes : ResolvedSource l) :
     ∃ c, emitFor l s false = .ok c ∧
       ((ModuleProgram.read [] c.module_).toOption.map (fun entry => (entry.language,entry.signatures))) =
         ((rows l s false).mapM (readInstruction? l s)).map (fun rs => (withRows (rowPresentation l s) [] rs,[])) := by
@@ -74,7 +64,7 @@ theorem rows_of_source {l : LanguageDef} {s : Spec} (valid : l.validate = []) (e
     rw [inv,emitted] at mem
     obtain ⟨q,ins,rfl⟩ := List.mem_map.mp mem
     simp [representRow,CollectionLiteralKinds.rekindRule,explicitSubstRule,bindNamesRule,etaLongRule,quiet_rows quiet q ins]
-  refine ⟨c,em,(Reader.public_table stage eqs qr).trans ?_⟩
+  refine ⟨c,em,(Reader.public_table stage (resolved_rows scopes quiet eqs (inv.trans (congrArg _ emitted))) eqs qr).trans ?_⟩
   have rowReads (r) : Reader.readRule? repr r = Reader.readRule? (rowPresentation l s) r := by
     conv_lhs => rw [same]
     exact Reader.readRule?_withRows ..
@@ -90,13 +80,14 @@ are already covered. The criterion checks the original parameter lists
 and original rule ordinals. -/
 theorem by_source_component {l : LanguageDef} {s : Spec} (valid : l.validate = []) (empty : l.equations = [])
     (quiet : ∀ r ∈ l.rewrites, r.premises = []) (arity : BinderArity.first? l = none)
-    (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (base : BaseSlotsFor l s) (located : LocatedRootsFor l) :
+    (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (base : BaseSlotsFor l s) (located : LocatedRootsFor l)
+    (scopes : ResolvedSource l) :
     let n := layout l
     ∃ c, emitFor l s false = .ok c ∧
       ((ModuleProgram.read [] c.module_).toOption.isSome ↔
       (∀ g ∈ l.terms, ∀ r ∈ controlRules n s g (slots s g), (readInstruction? l s r).isSome) ∧
       (∀ ri ∈ l.rewrites.zipIdx, ∀ r ∈ wrappers n l ri, (readInstruction? l s r).isSome)) := by
-  obtain ⟨c,em,out⟩ := rows_of_source valid empty quiet arity params base located
+  obtain ⟨c,em,out⟩ := rows_of_source valid empty quiet arity params base located scopes
   refine ⟨c,em,?_⟩
   have agree := congrArg Option.isSome out
   simp only [Option.isSome_map] at agree

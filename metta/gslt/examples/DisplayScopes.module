@@ -1,0 +1,23 @@
+Module DisplayScopes {
+  Theory Reading() {
+    Types { T; }
+    Terms {
+      A . |- "a" : T;
+      B . |- "b" : T;
+      Pair . u:T, v:T |- "pair" u v : T;
+      Guard . ^[A,B].body:[T -> T -> T] |- "guard" body : T;
+      Probe . ^[A,B].body:[T -> T -> T] |- "probe" body : T;
+      Keep . ^B.body:[T -> T] |- "keep" body : T;
+    }
+    Equations {
+      Exchange . p:T |- "Guard"(^[A,B]."Pair"(p,A)) = "Guard"(^[B,A]."Pair"(p,A));
+    }
+    Rewrites {
+      Without . p:T | A # p |- "Guard"(^[A,B]."Pair"(p,"Pair"(A,B))) ~> "Keep"(^B.p);
+      Inspect . p:T | A # p, "Keep"(^B."Pair"(B,"A"())) ~> "Keep"(^B."Pair"(B,"B"()))
+        |- "Probe"(^[A,B]."Pair"(p,"Pair"(A,B))) ~> "Keep"(^B.p);
+      Witness . |- "Keep"(^A."Pair"(A,"A"())) ~> "Keep"(^B."Pair"(B,"B"()));
+    }
+  }
+  theory Reading()
+}

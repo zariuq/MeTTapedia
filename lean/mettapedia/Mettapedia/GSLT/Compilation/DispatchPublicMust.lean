@@ -17,7 +17,8 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchPublicStages.Prepared
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.LinearCongruence (enabled steps_eq)
 open LanguageDef.ModuleSource (ApplicationPolicy Module)
 open LanguageDef.WellSorted (checkOpenPatternWellSorted_sound)
 open DispatchSourceResolution (Result MustResolve)
@@ -60,6 +61,14 @@ theorem must_reference (w : Pattern) (accept : Result → Prop) (well : b.accept
       exact ⟨_,rfl,r,rfl,h⟩
   rw [valPred,readout] at law
   exact law.symm.trans (DispatchStageMachine.source_must b.qualifies w object accept)
+
+theorem schematic_must (w : Pattern) (accept : Result → Prop) (well : b.acceptsStore w = true)
+    (reading : enabled b.out.entry.language.eraseBinderMetadata) :
+    Inevitable (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step RelationEnv.empty b.out.entry.language.eraseBinderMetadata)
+      (b.observes accept) (b.start w) ↔
+      MustResolve (guest b.dispatch RelationEnv.empty) b.dispatch.declaration.arms w accept := by
+  rw [← steps_eq RelationEnv.empty reading]
+  exact b.must_reference w accept well
 
 variable {O : Type} [DecidableEq O] [Infinite O]
 

@@ -16,7 +16,7 @@ The module takes the specification's alternatives one at a time; they are named 
 alternative on, and a lemma says the specification's function is their composition (`stepJ_app`,
 `stepJ_letE`, `stepJ_lit`, `synthStep_eq`, `whnfStep_eq`). Where the module decides between two
 alternatives by a test, the alternatives are named with the test's value as an argument
-(`synthStep1`, `synthHeads1`).
+(`synthStep1`, `synthLiterals`, `synthHeads1`).
 
 A chain of steps at one level of the search that may take `c` more steps goes on with the rest of
 the chain (`chainTail`; `tailK` at a setting): the end of the fuel when no step is left, and
@@ -38,18 +38,28 @@ open Mettapedia.Languages.Lean.Spec.NatLitArith (NatOp natE litE)
 
 namespace Step
 
-/-- The rest of a chain of steps that may take `chain` more steps: the end of the fuel when no
-step is left (`runChain`). -/
-def chainTail (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+/-- The rest of a chain of steps that may take `chain` more steps, parameterized by whether early
+proof irrelevance (`ir`) is active: the end of the fuel when no step is left (`runChainAt`). -/
+def chainTailAt (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
     (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety) (rec : Task → Res Expr) :
-    ℕ → Task → Res Expr
-  | 0 => fun _ => .out
-  | chain + 1 => runChain ext pg E eqL arithL U safety rec chain
+    ℕ → Bool → Task → Res Expr
+  | 0 => fun _ _ => .out
+  | chain + 1 => runChainAt ext pg E eqL arithL U safety rec chain
 
-/-- The rest of a chain at the setting `K` that may take `C` more steps, the premises answered by
-the search with premises nested `Fu` deep (`chainTail`, `Conv.runK`). -/
-def tailK (K : Setting) (Fu C : ℕ) : Task → Res Expr :=
-  chainTail K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu) C
+/-- The rest of a chain of steps with early proof irrelevance enabled (`ir = true`). -/
+abbrev chainTail (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety) (rec : Task → Res Expr)
+    (chain : ℕ) : Task → Res Expr :=
+  chainTailAt ext pg E eqL arithL U safety rec chain true
+
+/-- The rest of a chain at the setting `K` that may take `C` more steps, carrying `ir : Bool`
+(`chainTailAt`, `Conv.runK`). -/
+def tailAtK (K : Setting) (Fu C : ℕ) : Bool → Task → Res Expr :=
+  chainTailAt K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu) C
+
+/-- The rest of a chain at the setting `K` with `ir = true` (`tailAtK`). -/
+abbrev tailK (K : Setting) (Fu C : ℕ) : Task → Res Expr :=
+  tailAtK K Fu C true
 
 /-- A step `p` of the function of `f a`, taken to a step of `f a` (`stepJ`). -/
 def stepFnK (rec : Task → Res Expr) (Γ : List LocalDecl) (a : Expr) (p : Expr × Expr) :
@@ -128,59 +138,85 @@ def whnfRed (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
   (stepJ ext pg E eqL arithL U safety rec Γ true false T).bindElse
     (fun p => (toSort rec Γ p.2).bind fun _ => tail (.whnfTy Γ p.1)) fun _ => .ok T
 
-/-- Structure eta, otherwise proof irrelevance (`synthStep`). -/
-def synthEtaStruct (ext : Bool) (E : Env) (U : ℕ) (rec : Task → Res Expr) (Γ : List LocalDecl)
+/-- Structure eta (`synthStepAt`). -/
+def synthEtaStruct (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ)
+    (safety : DefinitionSafety) (rec : Task → Res Expr) (Γ : List LocalDecl)
     (e₁ e₂ : Expr) : Res Expr :=
-  (etaStructJ ext E rec Γ e₁ e₂).orElse fun _ => irrelJ U rec Γ e₁ e₂
+  etaStructJ ext pg E U safety rec Γ e₁ e₂
 
-/-- Function eta, otherwise structure eta and proof irrelevance (`synthStep`). -/
-def synthEta (ext : Bool) (E : Env) (U : ℕ) (rec : Task → Res Expr) (Γ : List LocalDecl)
-    (e₁ e₂ : Expr) : Res Expr :=
-  (etaJ rec Γ e₁ e₂).orElse fun _ => synthEtaStruct ext E U rec Γ e₁ e₂
+/-- Function eta, otherwise structure eta (`synthStepAt`). -/
+def synthEta (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (Γ : List LocalDecl) (e₁ e₂ : Expr) : Res Expr :=
+  (etaJ rec Γ e₁ e₂).orElse fun _ => synthEtaStruct ext pg E U safety rec Γ e₁ e₂
 
-/-- Congruence and unfolding, unfolding first when the head constants differ (`synthStep`). -/
+/-- Congruence and unfolding (with `ir = false` on the delta continuation), unfolding first when
+the head constants differ (`synthStepAt`). -/
 def synthHeads1 (differ ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
-    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety) (rec tail : Task → Res Expr)
+    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr)
     (Γ : List LocalDecl) (e₁ e₂ : Expr) : Res Expr :=
   if differ then
-    (unfoldJ ext pg E eqL arithL U safety rec tail Γ e₁ e₂).orElse fun _ =>
+    (unfoldJ ext pg E eqL arithL U safety rec (tail false) Γ e₁ e₂).orElse fun _ =>
       cong ext pg E U safety rec Γ e₁ e₂
   else
     (cong ext pg E U safety rec Γ e₁ e₂).orElse fun _ =>
-      unfoldJ ext pg E eqL arithL U safety rec tail Γ e₁ e₂
+      unfoldJ ext pg E eqL arithL U safety rec (tail false) Γ e₁ e₂
 
-/-- Congruence and unfolding, in the order the head constants set, otherwise eta and proof
-irrelevance (`synthStep`). -/
+/-- Congruence and unfolding, in the order the head constants set, otherwise eta (`synthStepAt`). -/
 def synthHeads (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
-    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety) (rec tail : Task → Res Expr)
+    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr)
     (Γ : List LocalDecl) (e₁ e₂ : Expr) : Res Expr :=
   (synthHeads1 (headsDiffer e₁ e₂) ext pg E eqL arithL U safety rec tail Γ e₁ e₂).orElse fun _ =>
-    synthEta ext E U rec Γ e₁ e₂
+    synthEta ext pg E U safety rec Γ e₁ e₂
 
-/-- A core step on the right side, otherwise congruence, unfolding, eta and proof irrelevance
-(`synthStep`). -/
-def synthR (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
-    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety) (rec tail : Task → Res Expr)
+/-- Early proof irrelevance when `ir = true`, falling back to congruence, unfolding, and eta
+(`synthStepAt`). -/
+def synthIrrel (ir ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr)
+    (Γ : List LocalDecl) (e₁ e₂ : Expr) : Res Expr :=
+  if ir then
+    irrelOrElse U rec Γ e₁ e₂ fun _ =>
+      synthHeads ext pg E eqL arithL U safety rec tail Γ e₁ e₂
+  else
+    synthHeads ext pg E eqL arithL U safety rec tail Γ e₁ e₂
+
+/-- A core step on the right side, otherwise early proof irrelevance (when `ir = true`),
+congruence, unfolding, and eta (`synthStepAt`). -/
+def synthR (ir ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr)
     (Γ : List LocalDecl) (e₁ e₂ : Expr) : Res Expr :=
   (stepJ ext pg E eqL arithL U safety rec Γ false false e₂).bindElse
-    (fun p => transR rec tail Γ e₁ p.1 p.2) fun _ =>
-  synthHeads ext pg E eqL arithL U safety rec tail Γ e₁ e₂
+    (fun p => transR rec (tail ir) Γ e₁ p.1 p.2) fun _ =>
+  synthIrrel ir ext pg E eqL arithL U safety rec tail Γ e₁ e₂
 
-/-- The comparison of two terms that differ: a core step on the left side, otherwise the
-alternatives after it (`synthStep`). -/
-def synthDiff (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
-    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety) (rec tail : Task → Res Expr)
+/-- The reduction branch for different terms. Try a core step on the
+left side, then the remaining alternatives of `synthStepAt`. -/
+def synthDiff (ir ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr)
     (Γ : List LocalDecl) (e₁ e₂ : Expr) : Res Expr :=
   (stepJ ext pg E eqL arithL U safety rec Γ false false e₁).bindElse
-    (fun p => transL rec tail Γ p.1 p.2 e₂) fun _ =>
-  synthR ext pg E eqL arithL U safety rec tail Γ e₁ e₂
+    (fun p => transL rec (tail ir) Γ p.1 p.2 e₂) fun _ =>
+  synthR ir ext pg E eqL arithL U safety rec tail Γ e₁ e₂
 
-/-- A comparison, given whether the two terms are the same (`synthStep`). -/
-def synthStep1 (same ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
-    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety) (rec tail : Task → Res Expr)
+/-- After structural inequality, two literals give a definite refusal.
+Otherwise comparison continues with reduction. -/
+def synthLiterals (ir both ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr)
+    (Γ : List LocalDecl) (e₁ e₂ : Expr) : Res Expr :=
+  if both then .no else synthDiff ir ext pg E eqL arithL U safety rec tail Γ e₁ e₂
+
+/-- A comparison, given whether the two terms are the same (`synthStepAt`). -/
+def synthStep1 (ir same ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr)
     (Γ : List LocalDecl) (e₁ e₂ : Expr) : Res Expr :=
   if same then cong ext pg E U safety rec Γ e₁ e₁
-  else synthDiff ext pg E eqL arithL U safety rec tail Γ e₁ e₂
+  else synthLiterals ir (literal e₁ && literal e₂) ext pg E eqL arithL U safety rec tail Γ e₁ e₂
 
 def chkStepJ (h : Host) : HeadSpec
   | [k, f, g, d, nu, e], w =>
@@ -271,8 +307,8 @@ def chkSynthStep (h : Host) : HeadSpec
     ∀ K Fu C Γ A B, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
       Read.ctx h g = some Γ → Read.expr h a = some A → Read.expr h b = some B →
       Read.res (Read.expr h) w =
-        some (synthStep K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu) (tailK K Fu C)
-          Γ A B)
+        some (synthStep K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+          (tailAtK K Fu C) Γ A B)
   | _, _ => False
 
 def chkSynthStep1 (h : Host) : HeadSpec
@@ -281,8 +317,57 @@ def chkSynthStep1 (h : Host) : HeadSpec
       Read.num c = some C → Read.ctx h g = some Γ → Read.expr h a = some A →
       Read.expr h b = some B →
       Read.res (Read.expr h) w =
-        some (synthStep1 X K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu) (tailK K Fu
-          C) Γ A B)
+        some (synthStep1 true X K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+          (tailAtK K Fu C) Γ A B)
+  | _, _ => False
+
+def chkSynthStepLiterals (h : Host) : HeadSpec
+  | [x, k, f, c, g, a, b], w =>
+    ∀ X K Fu C Γ A B, Read.bool x = some X → Read.kx h k = some K → Read.num f = some Fu →
+      Read.num c = some C → Read.ctx h g = some Γ → Read.expr h a = some A →
+      Read.expr h b = some B →
+      Read.res (Read.expr h) w =
+        some (synthLiterals true X K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+          (tailAtK K Fu C) Γ A B)
+  | _, _ => False
+
+def chkSynthStepD (h : Host) : HeadSpec
+  | [k, f, c, g, a, b], w =>
+    ∀ K Fu C Γ A B, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
+      Read.ctx h g = some Γ → Read.expr h a = some A → Read.expr h b = some B →
+      Read.res (Read.expr h) w =
+        some (synthStepAt false K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+          (tailAtK K Fu C) Γ A B)
+  | _, _ => False
+
+def chkSynthStepD1 (h : Host) : HeadSpec
+  | [x, k, f, c, g, a, b], w =>
+    ∀ X K Fu C Γ A B, Read.bool x = some X → Read.kx h k = some K → Read.num f = some Fu →
+      Read.num c = some C → Read.ctx h g = some Γ → Read.expr h a = some A →
+      Read.expr h b = some B →
+      Read.res (Read.expr h) w =
+        some (synthStep1 false X K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+          (tailAtK K Fu C) Γ A B)
+  | _, _ => False
+
+def chkSynthStepDLiterals (h : Host) : HeadSpec
+  | [x, k, f, c, g, a, b], w =>
+    ∀ X K Fu C Γ A B, Read.bool x = some X → Read.kx h k = some K → Read.num f = some Fu →
+      Read.num c = some C → Read.ctx h g = some Γ → Read.expr h a = some A →
+      Read.expr h b = some B →
+      Read.res (Read.expr h) w =
+        some (synthLiterals false X K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+          (tailAtK K Fu C) Γ A B)
+  | _, _ => False
+
+def chkSynthStepRed (h : Host) : HeadSpec
+  | [ir, k, f, c, g, a, b], w =>
+    ∀ Ir K Fu C Γ A B, Read.bool ir = some Ir → Read.kx h k = some K → Read.num f = some Fu →
+      Read.num c = some C → Read.ctx h g = some Γ → Read.expr h a = some A →
+      Read.expr h b = some B →
+      Read.res (Read.expr h) w =
+        some (synthDiff Ir K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+          (tailAtK K Fu C) Γ A B)
   | _, _ => False
 
 def chkSynthStepHeads (h : Host) : HeadSpec
@@ -291,8 +376,8 @@ def chkSynthStepHeads (h : Host) : HeadSpec
       Read.num c = some C → Read.ctx h g = some Γ → Read.expr h a = some A →
       Read.expr h b = some B →
       Read.res (Read.expr h) w =
-        some (synthHeads1 X K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu) (tailK K Fu
-          C) Γ A B)
+        some (synthHeads1 X K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+          (tailAtK K Fu C) Γ A B)
   | _, _ => False
 
 def chkUnfoldJ (h : Host) : HeadSpec
@@ -300,24 +385,24 @@ def chkUnfoldJ (h : Host) : HeadSpec
     ∀ K Fu C Γ A B, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
       Read.ctx h g = some Γ → Read.expr h a = some A → Read.expr h b = some B →
       Read.res (Read.expr h) w =
-        some (unfoldJ K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu) (tailK K Fu C) Γ
-          A B)
+        some (unfoldJ K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+          (tailAtK K Fu C false) Γ A B)
   | _, _ => False
 
 def chkTransL (h : Host) : HeadSpec
-  | [k, f, c, g, wv, t, e2], w =>
-    ∀ K Fu C Γ W T E2, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
-      Read.ctx h g = some Γ → Read.expr h wv = some W → Read.expr h t = some T →
-      Read.expr h e2 = some E2 →
-      Read.res (Read.expr h) w = some (transL (Conv.runK K Fu) (tailK K Fu C) Γ W T E2)
+  | [ir, k, f, c, g, wv, t, e2], w =>
+    ∀ Ir K Fu C Γ W T E2, Read.bool ir = some Ir → Read.kx h k = some K → Read.num f = some Fu →
+      Read.num c = some C → Read.ctx h g = some Γ → Read.expr h wv = some W →
+      Read.expr h t = some T → Read.expr h e2 = some E2 →
+      Read.res (Read.expr h) w = some (transL (Conv.runK K Fu) (tailAtK K Fu C Ir) Γ W T E2)
   | _, _ => False
 
 def chkTransR (h : Host) : HeadSpec
-  | [k, f, c, g, e1, wv, t], w =>
-    ∀ K Fu C Γ E1 W T, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
-      Read.ctx h g = some Γ → Read.expr h e1 = some E1 → Read.expr h wv = some W →
-      Read.expr h t = some T →
-      Read.res (Read.expr h) w = some (transR (Conv.runK K Fu) (tailK K Fu C) Γ E1 W T)
+  | [ir, k, f, c, g, e1, wv, t], w =>
+    ∀ Ir K Fu C Γ E1 W T, Read.bool ir = some Ir → Read.kx h k = some K → Read.num f = some Fu →
+      Read.num c = some C → Read.ctx h g = some Γ → Read.expr h e1 = some E1 →
+      Read.expr h wv = some W → Read.expr h t = some T →
+      Read.res (Read.expr h) w = some (transR (Conv.runK K Fu) (tailAtK K Fu C Ir) Γ E1 W T)
   | _, _ => False
 
 def chkChain (h : Host) : HeadSpec
@@ -332,6 +417,21 @@ def chkTail (h : Host) : HeadSpec
   | [k, f, c, t], w =>
     ∀ K Fu C T, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
       Read.task h t = some T → Read.res (Read.expr h) w = some (tailK K Fu C T)
+  | _, _ => False
+
+def chkTailD (h : Host) : HeadSpec
+  | [k, f, c, g, a, b], w =>
+    ∀ K Fu C Γ A B, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
+      Read.ctx h g = some Γ → Read.expr h a = some A → Read.expr h b = some B →
+      Read.res (Read.expr h) w = some (tailAtK K Fu C false (.synth Γ A B))
+  | _, _ => False
+
+def chkTailAt (h : Host) : HeadSpec
+  | [ir, k, f, c, g, a, b], w =>
+    ∀ Ir K Fu C Γ A B, Read.bool ir = some Ir → Read.kx h k = some K → Read.num f = some Fu →
+      Read.num c = some C → Read.ctx h g = some Γ → Read.expr h a = some A →
+      Read.expr h b = some B →
+      Read.res (Read.expr h) w = some (tailAtK K Fu C Ir (.synth Γ A B))
   | _, _ => False
 
 def chkCheckRes (h : Host) : HeadSpec
@@ -509,76 +609,81 @@ def kWhnf2 (h : Host) : HeadSpec
       Read.res (Read.expr h) w = some (tailK K Fu C (.whnfTy Γ W))
   | _, _ => False
 
-/-- After a core step on the left side in `synthStep`. -/
+/-- After a core step on the left side in `synthStepAt`. -/
 def kSsL (h : Host) : HeadSpec
-  | [k, f, c, g, b, p], w =>
-    ∀ K Fu C Γ B P, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
-      Read.ctx h g = some Γ → Read.expr h b = some B →
+  | [ir, k, f, c, g, b, p], w =>
+    ∀ Ir K Fu C Γ B P, Read.bool ir = some Ir → Read.kx h k = some K → Read.num f = some Fu →
+      Read.num c = some C → Read.ctx h g = some Γ → Read.expr h b = some B →
       Read.pair (Read.expr h) (Read.expr h) p = some P →
-      Read.res (Read.expr h) w = some (transL (Conv.runK K Fu) (tailK K Fu C) Γ P.1 P.2 B)
+      Read.res (Read.expr h) w = some (transL (Conv.runK K Fu) (tailAtK K Fu C Ir) Γ P.1 P.2 B)
   | _, _ => False
 
-/-- The alternatives after a core step on the left side in `synthStep`. -/
+/-- The alternatives after a core step on the left side in `synthStepAt`. -/
 def thSsR (h : Host) : HeadSpec
-  | [k, f, c, g, a, b], w =>
-    ∀ K Fu C Γ A B, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
-      Read.ctx h g = some Γ → Read.expr h a = some A → Read.expr h b = some B →
+  | [ir, k, f, c, g, a, b], w =>
+    ∀ Ir K Fu C Γ A B, Read.bool ir = some Ir → Read.kx h k = some K → Read.num f = some Fu →
+      Read.num c = some C → Read.ctx h g = some Γ → Read.expr h a = some A →
+      Read.expr h b = some B →
       Read.res (Read.expr h) w =
-        some (synthR K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu) (tailK K Fu C) Γ A
-          B)
+        some (synthR Ir K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+          (tailAtK K Fu C) Γ A B)
   | _, _ => False
 
-/-- After a core step on the right side in `synthStep`. -/
+/-- After a core step on the right side in `synthStepAt`. -/
 def kSsR (h : Host) : HeadSpec
-  | [k, f, c, g, a, p], w =>
-    ∀ K Fu C Γ A P, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
-      Read.ctx h g = some Γ → Read.expr h a = some A →
+  | [ir, k, f, c, g, a, p], w =>
+    ∀ Ir K Fu C Γ A P, Read.bool ir = some Ir → Read.kx h k = some K → Read.num f = some Fu →
+      Read.num c = some C → Read.ctx h g = some Γ → Read.expr h a = some A →
       Read.pair (Read.expr h) (Read.expr h) p = some P →
-      Read.res (Read.expr h) w = some (transR (Conv.runK K Fu) (tailK K Fu C) Γ A P.1 P.2)
+      Read.res (Read.expr h) w = some (transR (Conv.runK K Fu) (tailAtK K Fu C Ir) Γ A P.1 P.2)
   | _, _ => False
 
-/-- The alternatives after the core steps in `synthStep`. -/
+/-- Early proof irrelevance (when `ir = true`) and the remaining alternatives in `synthStepAt`. -/
+def thSsIrrel (h : Host) : HeadSpec
+  | [ir, k, f, c, g, a, b], w =>
+    ∀ Ir K Fu C Γ A B, Read.bool ir = some Ir → Read.kx h k = some K → Read.num f = some Fu →
+      Read.num c = some C → Read.ctx h g = some Γ → Read.expr h a = some A →
+      Read.expr h b = some B →
+      Read.res (Read.expr h) w =
+        some (synthIrrel Ir K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+          (tailAtK K Fu C) Γ A B)
+  | _, _ => False
+
+/-- The alternatives after early proof irrelevance in `synthStepAt`. -/
 def thSsHeads (h : Host) : HeadSpec
   | [k, f, c, g, a, b], w =>
     ∀ K Fu C Γ A B, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
       Read.ctx h g = some Γ → Read.expr h a = some A → Read.expr h b = some B →
       Read.res (Read.expr h) w =
-        some (synthHeads K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu) (tailK K Fu C)
-          Γ A B)
+        some (synthHeads K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+          (tailAtK K Fu C) Γ A B)
   | _, _ => False
 
-/-- Unfolding after congruence in `synthStep`. -/
+/-- Unfolding after congruence in `synthStepAt`. -/
 def thUnfold (h : Host) : HeadSpec
   | [k, f, c, g, a, b], w =>
     ∀ K Fu C Γ A B, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
       Read.ctx h g = some Γ → Read.expr h a = some A → Read.expr h b = some B →
       Read.res (Read.expr h) w =
-        some (unfoldJ K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu) (tailK K Fu C) Γ
-          A B)
+        some (unfoldJ K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+          (tailAtK K Fu C false) Γ A B)
   | _, _ => False
 
-/-- Eta and proof irrelevance in `synthStep`. -/
+/-- Function and structure eta in `synthStepAt`. -/
 def thSsEta (h : Host) : HeadSpec
   | [k, f, g, a, b], w =>
     ∀ K Fu Γ A B, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
       Read.expr h a = some A → Read.expr h b = some B →
-      Read.res (Read.expr h) w = some (synthEta K.ext K.E K.U (Conv.runK K Fu) Γ A B)
+      Read.res (Read.expr h) w = some (synthEta K.ext K.pg K.E K.U K.safety (Conv.runK K Fu) Γ A B)
   | _, _ => False
 
-/-- Structure eta and proof irrelevance in `synthStep`. -/
+/-- Structure eta in `synthStepAt`. -/
 def thSsEtaStruct (h : Host) : HeadSpec
   | [k, f, g, a, b], w =>
     ∀ K Fu Γ A B, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
       Read.expr h a = some A → Read.expr h b = some B →
-      Read.res (Read.expr h) w = some (synthEtaStruct K.ext K.E K.U (Conv.runK K Fu) Γ A B)
-  | _, _ => False
-
-/-- Proof irrelevance in `synthStep`. -/
-def thIrrel (h : Host) : HeadSpec
-  | [k, f, g, a, b], w =>
-    ∀ K Fu Γ A B, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
-      Read.expr h a = some A → Read.expr h b = some B →
-      Read.res (Read.expr h) w = some (irrelJ K.U (Conv.runK K Fu) Γ A B)
+      Read.res (Read.expr h) w =
+        some (synthEtaStruct K.ext K.pg K.E K.U K.safety (Conv.runK K Fu) Γ A B)
   | _, _ => False
 
 /-- After a step on the left side in `unfoldJ`. -/
@@ -587,7 +692,7 @@ def kUnfoldL (h : Host) : HeadSpec
     ∀ K Fu C Γ B P, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
       Read.ctx h g = some Γ → Read.expr h b = some B →
       Read.pair (Read.expr h) (Read.expr h) p = some P →
-      Read.res (Read.expr h) w = some (transL (Conv.runK K Fu) (tailK K Fu C) Γ P.1 P.2 B)
+      Read.res (Read.expr h) w = some (transL (Conv.runK K Fu) (tailAtK K Fu C false) Γ P.1 P.2 B)
   | _, _ => False
 
 /-- A step on the right side in `unfoldJ`. -/
@@ -597,7 +702,8 @@ def thUnfoldR (h : Host) : HeadSpec
       Read.ctx h g = some Γ → Read.expr h a = some A → Read.expr h b = some B →
       Read.res (Read.expr h) w =
         some ((stepJ K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu) Γ true false
-          B).bindElse (fun p => transR (Conv.runK K Fu) (tailK K Fu C) Γ A p.1 p.2) fun _ => .no)
+          B).bindElse (fun p => transR (Conv.runK K Fu) (tailAtK K Fu C false) Γ A p.1 p.2)
+          fun _ => .no)
   | _, _ => False
 
 /-- After a step on the right side in `unfoldJ`. -/
@@ -606,7 +712,7 @@ def kUnfoldR (h : Host) : HeadSpec
     ∀ K Fu C Γ A P, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
       Read.ctx h g = some Γ → Read.expr h a = some A →
       Read.pair (Read.expr h) (Read.expr h) p = some P →
-      Read.res (Read.expr h) w = some (transR (Conv.runK K Fu) (tailK K Fu C) Γ A P.1 P.2)
+      Read.res (Read.expr h) w = some (transR (Conv.runK K Fu) (tailAtK K Fu C false) Γ A P.1 P.2)
   | _, _ => False
 
 /-- After the rest of the chain in `transL`. -/
@@ -666,19 +772,36 @@ theorem whnfStep_eq (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Eq
       | T => whnfRed ext pg E eqL arithL U safety rec tail Γ T := by
   cases T <;> rfl
 
+theorem synthStepAt_eq (ir : Bool) (ext : Bool) (pg : ProjGuardPolicy) (E : Env)
+    (eqL : List Equation) (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr)
+    (Γ : List LocalDecl) (e₁ e₂ : Expr) :
+    synthStepAt ir ext pg E eqL arithL U safety rec tail Γ e₁ e₂ =
+      synthStep1 ir (e₁.eqB e₂) ext pg E eqL arithL U safety rec tail Γ e₁ e₂ :=
+  rfl
+
 theorem synthStep_eq (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
-    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety) (rec tail : Task → Res Expr)
+    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (tail : Bool → Task → Res Expr)
     (Γ : List LocalDecl) (e₁ e₂ : Expr) :
     synthStep ext pg E eqL arithL U safety rec tail Γ e₁ e₂ =
-      synthStep1 (e₁.eqB e₂) ext pg E eqL arithL U safety rec tail Γ e₁ e₂ :=
+      synthStep1 true (e₁.eqB e₂) ext pg E eqL arithL U safety rec tail Γ e₁ e₂ :=
   rfl
+
+theorem runChainAt_eq (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+    (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety) (rec : Task → Res Expr)
+    (chain : ℕ) (ir : Bool) :
+    runChainAt ext pg E eqL arithL U safety rec chain ir =
+      stepAt ir ext pg E eqL arithL U safety rec
+        (chainTailAt ext pg E eqL arithL U safety rec chain) := by
+  cases chain <;> rfl
 
 theorem runChain_eq (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
     (arithL : List NatOp) (U : ℕ) (safety : DefinitionSafety) (rec : Task → Res Expr)
     (chain : ℕ) :
     runChain ext pg E eqL arithL U safety rec chain =
       step ext pg E eqL arithL U safety rec
-        (chainTail ext pg E eqL arithL U safety rec chain) := by
+        (chainTailAt ext pg E eqL arithL U safety rec chain) := by
   cases chain <;> rfl
 
 /-- The heads of `Step` have their specifications. -/
@@ -695,12 +818,19 @@ class Heads (S : KernelModule.Heads) (h : Host) (F : KernelModule.Heads) : Prop 
   chkWhnfStepRed : S "chk.whnfStep.red" = Step.chkWhnfStepRed h
   chkSynthStep : S "chk.synthStep" = Step.chkSynthStep h
   chkSynthStep1 : S "chk.synthStep.1" = Step.chkSynthStep1 h
+  chkSynthStepLiterals : S "chk.synthStep.literals" = Step.chkSynthStepLiterals h
+  chkSynthStepD : S "chk.synthStepD" = Step.chkSynthStepD h
+  chkSynthStepD1 : S "chk.synthStepD.1" = Step.chkSynthStepD1 h
+  chkSynthStepDLiterals : S "chk.synthStepD.literals" = Step.chkSynthStepDLiterals h
+  chkSynthStepRed : S "chk.synthStep.red" = Step.chkSynthStepRed h
   chkSynthStepHeads : S "chk.synthStep.heads" = Step.chkSynthStepHeads h
   chkUnfoldJ : S "chk.unfoldJ" = Step.chkUnfoldJ h
   chkTransL : S "chk.transL" = Step.chkTransL h
   chkTransR : S "chk.transR" = Step.chkTransR h
   chkChain : S "chk.chain" = Step.chkChain h
   chkTail : S "chk.tail" = Step.chkTail h
+  chkTailD : S "chk.tailD" = Step.chkTailD h
+  chkTailAt : S "chk.tailAt" = Step.chkTailAt h
   chkCheckRes : S "chk.checkRes" = Step.chkCheckRes h
   chkCheck : S "chk.check" = Step.chkCheck h
   thStepAppBeta : F "th.step.app.beta" = Step.thStepAppBeta h
@@ -723,11 +853,11 @@ class Heads (S : KernelModule.Heads) (h : Host) (F : KernelModule.Heads) : Prop 
   kSsL : F "k.ss.l" = Step.kSsL h
   thSsR : F "th.ss.r" = Step.thSsR h
   kSsR : F "k.ss.r" = Step.kSsR h
+  thSsIrrel : F "th.ss.irrel" = Step.thSsIrrel h
   thSsHeads : F "th.ss.heads" = Step.thSsHeads h
   thUnfold : F "th.unfold" = Step.thUnfold h
   thSsEta : F "th.ss.eta" = Step.thSsEta h
   thSsEtaStruct : F "th.ss.etaStruct" = Step.thSsEtaStruct h
-  thIrrel : F "th.irrel" = Step.thIrrel h
   kUnfoldL : F "k.unfold.l" = Step.kUnfoldL h
   thUnfoldR : F "th.unfold.r" = Step.thUnfoldR h
   kUnfoldR : F "k.unfold.r" = Step.kUnfoldR h
@@ -752,11 +882,18 @@ macro "step_heads" : tactic => `(tactic| try simp only [
   Step.Heads.chkWhnfStepRed (S := S) (h := h) (F := F),
   Step.Heads.chkSynthStep (S := S) (h := h) (F := F),
   Step.Heads.chkSynthStep1 (S := S) (h := h) (F := F),
+  Step.Heads.chkSynthStepLiterals (S := S) (h := h) (F := F),
+  Step.Heads.chkSynthStepD (S := S) (h := h) (F := F),
+  Step.Heads.chkSynthStepD1 (S := S) (h := h) (F := F),
+  Step.Heads.chkSynthStepDLiterals (S := S) (h := h) (F := F),
+  Step.Heads.chkSynthStepRed (S := S) (h := h) (F := F),
   Step.Heads.chkSynthStepHeads (S := S) (h := h) (F := F),
   Step.Heads.chkUnfoldJ (S := S) (h := h) (F := F),
   Step.Heads.chkTransL (S := S) (h := h) (F := F),
   Step.Heads.chkTransR (S := S) (h := h) (F := F),
   Step.Heads.chkChain (S := S) (h := h) (F := F), Step.Heads.chkTail (S := S) (h := h) (F := F),
+  Step.Heads.chkTailD (S := S) (h := h) (F := F),
+  Step.Heads.chkTailAt (S := S) (h := h) (F := F),
   Step.Heads.chkCheckRes (S := S) (h := h) (F := F),
   Step.Heads.chkCheck (S := S) (h := h) (F := F),
   Step.Heads.thStepAppBeta (S := S) (h := h) (F := F),
@@ -776,22 +913,26 @@ macro "step_heads" : tactic => `(tactic| try simp only [
   Step.Heads.kStepProj (S := S) (h := h) (F := F), Step.Heads.kWhnf1 (S := S) (h := h) (F := F),
   Step.Heads.kWhnf2 (S := S) (h := h) (F := F), Step.Heads.kSsL (S := S) (h := h) (F := F),
   Step.Heads.thSsR (S := S) (h := h) (F := F), Step.Heads.kSsR (S := S) (h := h) (F := F),
+  Step.Heads.thSsIrrel (S := S) (h := h) (F := F),
   Step.Heads.thSsHeads (S := S) (h := h) (F := F),
   Step.Heads.thUnfold (S := S) (h := h) (F := F), Step.Heads.thSsEta (S := S) (h := h) (F := F),
   Step.Heads.thSsEtaStruct (S := S) (h := h) (F := F),
-  Step.Heads.thIrrel (S := S) (h := h) (F := F), Step.Heads.kUnfoldL (S := S) (h := h) (F := F),
+  Step.Heads.kUnfoldL (S := S) (h := h) (F := F),
   Step.Heads.thUnfoldR (S := S) (h := h) (F := F),
   Step.Heads.kUnfoldR (S := S) (h := h) (F := F), Step.Heads.kTransL (S := S) (h := h) (F := F),
   Step.Heads.kTransR (S := S) (h := h) (F := F), Step.Heads.kCheckRes (S := S) (h := h) (F := F),
   Step.chkStepJ, Step.chkStepJAppNu, Step.chkStepJMajor, Step.chkStepJConstNu,
   Step.chkStepJDelta, Step.chkStepJLet, Step.chkStepJBvar, Step.chkStepJLit, Step.chkWhnfStep,
-  Step.chkWhnfStepRed, Step.chkSynthStep, Step.chkSynthStep1, Step.chkSynthStepHeads,
-  Step.chkUnfoldJ, Step.chkTransL, Step.chkTransR, Step.chkChain, Step.chkTail, Step.chkCheckRes,
+  Step.chkWhnfStepRed, Step.chkSynthStep, Step.chkSynthStep1, Step.chkSynthStepLiterals,
+  Step.chkSynthStepD, Step.chkSynthStepD1, Step.chkSynthStepDLiterals, Step.chkSynthStepRed,
+  Step.chkSynthStepHeads,
+  Step.chkUnfoldJ, Step.chkTransL, Step.chkTransR, Step.chkChain, Step.chkTail, Step.chkTailD,
+  Step.chkTailAt, Step.chkCheckRes,
   Step.chkCheck, Step.thStepAppBeta, Step.thStepAppEq, Step.thStepAppArith, Step.thStepAppFn,
   Step.kStepAppFn, Step.thStepAppMajor, Step.thMajorCtor, Step.kMajorCtor, Step.kMajorCtor2,
   Step.thStepConstEq, Step.thStepConstDelta, Step.kStepLet1, Step.kStepLet2, Step.thStepProj,
-  Step.kStepProj, Step.kWhnf1, Step.kWhnf2, Step.kSsL, Step.thSsR, Step.kSsR, Step.thSsHeads,
-  Step.thUnfold, Step.thSsEta, Step.thSsEtaStruct, Step.thIrrel, Step.kUnfoldL, Step.thUnfoldR,
+  Step.kStepProj, Step.kWhnf1, Step.kWhnf2, Step.kSsL, Step.thSsR, Step.kSsR, Step.thSsIrrel,
+  Step.thSsHeads, Step.thUnfold, Step.thSsEta, Step.thSsEtaStruct, Step.kUnfoldL, Step.thUnfoldR,
   Step.kUnfoldR, Step.kTransL, Step.kTransR, Step.kCheckRes] at hp ⊢)
 
 namespace Rows
@@ -1155,12 +1296,60 @@ theorem «SYNTHSTEP-1-SAME» [Cong.Heads S h F] [Step.Heads S h F] :
     Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, NatLitArith.natE,
     NatLitArith.litE, Step.synthStep1]
 
-theorem «SYNTHSTEP-1-DIFF» [Answers.Heads S h F] [Step.Heads S h F] :
+theorem «SYNTHSTEP-1-DIFF» [Prim.Heads S] [Term.Heads S h] [Step.Heads S h F] :
     ValSoundW S H (kernel_row% "SYNTHSTEP-1-DIFF") := by
+  row_intro; prim_heads; term_heads; step_heads
+  kclose [Step.synthStep1]
+
+theorem «SYNTHSTEP-LITERALS» [Step.Heads S h F] :
+    ValSoundW S H (kernel_row% "SYNTHSTEP-LITERALS") := by
+  row_intro; step_heads
+  kclose [Step.synthLiterals]
+
+theorem «SYNTHSTEP-REDUCE» [Step.Heads S h F] :
+    ValSoundW S H (kernel_row% "SYNTHSTEP-REDUCE") := by
+  row_intro; step_heads
+  kclose [Step.synthLiterals]
+
+theorem «SYNTHSTEPD» [Term.Heads S h] [Step.Heads S h F] :
+    ValSoundW S H (kernel_row% "SYNTHSTEPD") := by
+  row_intro; term_heads; step_heads
+  kclose [Step.synthStepAt_eq]
+
+theorem «SYNTHSTEPD-1-SAME» [Cong.Heads S h F] [Step.Heads S h F] :
+    ValSoundW S H (kernel_row% "SYNTHSTEPD-1-SAME") := by
+  row_intro; cong_heads; step_heads
+  kclose [Step.synthStep1]
+
+theorem «SYNTHSTEPD-1-DIFF» [Prim.Heads S] [Term.Heads S h] [Step.Heads S h F] :
+    ValSoundW S H (kernel_row% "SYNTHSTEPD-1-DIFF") := by
+  row_intro; prim_heads; term_heads; step_heads
+  kclose [Step.synthStep1]
+
+theorem «SYNTHSTEPD-LITERALS» [Step.Heads S h F] :
+    ValSoundW S H (kernel_row% "SYNTHSTEPD-LITERALS") := by
+  row_intro; step_heads
+  kclose [Step.synthLiterals]
+
+theorem «SYNTHSTEPD-REDUCE» [Step.Heads S h F] :
+    ValSoundW S H (kernel_row% "SYNTHSTEPD-REDUCE") := by
+  row_intro; step_heads
+  kclose [Step.synthLiterals]
+
+theorem «SYNTHSTEP-RED» [Answers.Heads S h F] [Step.Heads S h F] :
+    ValSoundW S H (kernel_row% "SYNTHSTEP-RED") := by
   row_intro; answers_heads; step_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, NatLitArith.natE,
-    NatLitArith.litE, Step.synthStep1, Step.synthDiff]
+  kclose [Step.synthDiff, Res.bindElse]
+
+theorem «TAILAT-T» [Step.Heads S h F] :
+    ValSoundW S H (kernel_row% "TAILAT-T") := by
+  row_intro; step_heads
+  kclose [Step.tailK]
+
+theorem «TAILAT-F» [Step.Heads S h F] :
+    ValSoundW S H (kernel_row% "TAILAT-F") := by
+  row_intro; step_heads
+  kclose []
 
 theorem «K-SS-L» [Answers.Heads S h F] [Step.Heads S h F] :
     ValSoundW S H (kernel_row% "K-SS-L") := by
@@ -1314,14 +1503,14 @@ theorem «CHAIN-SYNTH» [Step.Heads S h F] :
   row_intro; step_heads
   kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
     Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, NatLitArith.natE,
-    NatLitArith.litE, Step.runChain_eq, Check.step, Step.tailK]
+    NatLitArith.litE, Step.runChain_eq, Check.step, Check.stepAt, Step.tailAtK]
 
 theorem «CHAIN-WHNF» [Step.Heads S h F] :
     ValSoundW S H (kernel_row% "CHAIN-WHNF") := by
   row_intro; step_heads
   kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
     Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, NatLitArith.natE,
-    NatLitArith.litE, Step.runChain_eq, Check.step, Step.tailK]
+    NatLitArith.litE, Step.runChain_eq, Check.step, Check.stepAt, Step.tailK, Step.tailAtK]
 
 theorem «CHECKRES» [Answers.Heads S h F] [Conv.Heads S h F] [Step.Heads S h F] :
     ValSoundW S H (kernel_row% "CHECKRES") := by

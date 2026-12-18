@@ -3,34 +3,23 @@ module
 public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticContracts
 public import Batteries.Tactic.OpenPrivate
 public import Mettapedia.OSLF.Framework.GeneralCanonicalCongruenceAgreement
-public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.OSLF.MeTTaIL.MatchedOccurrences
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepUnconditionalEquations
 import all Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
-# The general typed semantics is the reference relation on first-order profiles
+# Comparing typed occurrences with the fixed-input matcher
 
-Three agreements compose:
-- on a first-order profile the general typed semantics relates the same well-sorted terms as the
-  canonical relation (`FirstOrderProfile.general_step_iff_canonical`);
-- without equations the canonical relation is the least contextual one
-  (`langSemanticReducesUsing_iff_langReducesUsing_of_equation_free`);
-- on an aligned language the least contextual relation is the reference relation
-  (`ReferenceStep.contextualStep_iff_step`).
+The first-order profile agrees with canonical reduction, hence with the
+fixed-input matcher on aligned rules. The directed profiles also handle
+collection schemas and return the exact rule ordinal of an accepted root.
 
-The directed bridges also support recursively binder-free collection schemas. Primitive caller-role
-and finite-rest certificates support literal inverse reconstruction; a checked uniform carrier
-profile derives eligibility for every valid finite witness in its declared source domain.
-
-The general engines match a rule's left side plainly. The reference step matches it through the
-rule's binding reading (`ReferenceStep.matchRule`), and the two agree exactly on rows whose left
-side reads by the capture convention (`ReferenceStep.leftByCapture`,
-`ReferenceStep.matchRule_eq_matchPattern`). Every row bridged here carries that condition beside
-the reading of its right side by capture (`ReferenceStep.readsByCapture`).
-
-So on a first-order profile whose rules are aligned, the general typed semantics is the reference
-relation (`FirstOrderProfile.general_step_iff_reference`). With equations, the canonical operational
-theory of a language (`langGSLTUsing`) is the reference relation modulo equations when the rules and
-equations are aligned (`langGSLT_step_iff_stepModulo`).
+The scoped reading can choose new inputs in a premise and move replies
+between binding sites. `directed_root_of_aligned` handles a witness for
+which both operations agree with the fixed-input calculation.
+`directed_step_iff_scoped` discharges this requirement from the
+declarations for a class of premise-free languages. General premised
+programs use the scoped calculus directly.
 -/
 
 
@@ -54,7 +43,7 @@ theorem FirstOrderProfile.general_step_iff_reference (profile : FirstOrderProfil
     (typed : OpenPatternWellSorted (rootPlan language provider).snapshot.language
       (rootPlan language provider).snapshot.free bound type source) :
     (GeneralOccurrenceSemantics.gslt (rootPlan language provider) bound type).Step source target ↔
-      ReferenceStep.Step relEnv language source target :=
+      ReferenceStep.Fixed.Step relEnv language source target :=
   (profile.general_step_iff_canonical relEnv reads bound type typed).trans
     ((TypeSynthesis.langSemanticReducesUsing_iff_langReducesUsing_of_equation_free relEnv profile.equationFree
       source target).trans (ReferenceStep.contextualStep_iff_step relEnv language aligned))
@@ -64,7 +53,7 @@ the equations are aligned. -/
 theorem langGSLT_step_iff_stepModulo (relEnv : Engine.RelationEnv) (aligned : ReferenceStep.ReferenceProfile language)
     (equations : ReferenceStep.EquationsAligned language) {source target : Pattern} :
     (TypeSynthesis.langGSLTUsing relEnv language).Step source target ↔
-      ReferenceStep.StepModulo relEnv language source target :=
+      ReferenceStep.OnePass.StepModulo relEnv language source target :=
   ReferenceStep.stepModuloEquations_iff aligned equations
 
 end Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
@@ -757,7 +746,7 @@ theorem validation_toReference_bindings {environment : GeneralPremise.Environmen
     (supported : (GeneralPremise.premiseFlow environment.language environment.provider context.rule context.spec
       available premise).supported = true)
     (held : GeneralPremise.PremiseHolds environment context premise initial final event) :
-    ∃ witness result,ReferenceStep.PremiseValid relEnv environment.language sites bindings premise witness result ∧
+    ∃ witness result,ReferenceStep.Fixed.PremiseValid relEnv environment.language sites bindings premise witness result ∧
       BindingAgreement (GeneralPremise.premiseFlow environment.language environment.provider
         context.rule context.spec available premise).available final result := by
   induction shape generalizing context initial final available bindings event sites with
@@ -805,7 +794,7 @@ theorem validation_toReference_bindings {environment : GeneralPremise.Environmen
               {events : List (Nat × Pattern × List GeneralPremise.Event)},
               GeneralPremise.QuantifiedElements environment context parameter body ordinal items
                 initial initial events →
-              ∃ witnesses,ReferenceStep.ForAllValid relEnv environment.language
+              ∃ witnesses,ReferenceStep.Fixed.ForAllValid relEnv environment.language
                 (ReferenceStep.bodySites sites collection parameter) bindings parameter body items witnesses := by
             intro ordinal items
             induction items generalizing ordinal with
@@ -837,7 +826,7 @@ theorem premises_toReference_bindings {environment : GeneralPremise.Environment}
     (supported : (GeneralPremise.premisesFlow environment.language environment.provider context.rule context.spec
       available premises).supported = true)
     (held : GeneralPremise.PremisesHold environment context premises initial final events) :
-    ∃ witnesses result,ReferenceStep.PremisesValid relEnv environment.language sites bindings premises witnesses result ∧
+    ∃ witnesses result,ReferenceStep.Fixed.PremisesValid relEnv environment.language sites bindings premises witnesses result ∧
       BindingAgreement (GeneralPremise.premisesFlow environment.language environment.provider
         context.rule context.spec available premises).available final result := by
   induction premises generalizing context initial available bindings events with
@@ -902,7 +891,7 @@ theorem root_toReference {environment : GeneralPremise.Environment} {rule : Rewr
     (flow : GeneralPremise.rulePremisesAdmitted environment.language environment.provider rule
       (GeneralRuleBindingInference.inferredSpec rule) = true)
     (fired : GeneralPremise.RootFiring environment bound type source index trace captured completed history target) :
-    ∃ bindings witnesses,ReferenceStep.StepValid relEnv environment.language source
+    ∃ bindings witnesses,ReferenceStep.Fixed.StepValid relEnv environment.language source
       (.rule index bindings witnesses) target := by
   cases fired with
   | @fire _ _ _ _ _ actualRule actualSpec _ _ _ _ actualDeclared actualSpecified _ sourceTyped matched capturedTyped held reduct targetTyped =>
@@ -927,7 +916,7 @@ theorem root_toReference {environment : GeneralPremise.Environment} {rule : Rewr
           (firstOrder_notDeeper _ right)).trans ordinaryRhs
       rw [← scopedRhs]
       exact ⟨bindings,witnesses,.rule declared
-        (by rw [ReferenceStep.matchRule_eq_matchPattern leftByCapture]; exact rawMatched) premisesValid
+        (by rw [ReferenceStep.Inputs.left_literal, ReferenceStep.matchRule_eq_matchPattern leftByCapture]; exact rawMatched) premisesValid
         (ReferenceStep.ruleReduct?_of_readsByCapture byCapture _)⟩
 
 #print axioms validation_toReference_bindings
@@ -1296,7 +1285,7 @@ theorem validation_fromReference_bindings_recursive {Schema : Pattern → Prop}
       context.rule context.spec available premise).supported = true)
     (staticSupported : (GeneralPremise.Static.premiseFlow environment.language environment.provider
       context.rule context.spec context.premiseIndex context.quantifierDepth refinement premise).supported = true)
-    (held : ReferenceStep.PremiseValid relEnv environment.language sites bindings premise witness result) :
+    (held : ReferenceStep.Fixed.PremiseValid relEnv environment.language sites bindings premise witness result) :
     ∃ final event,GeneralPremise.PremiseHolds environment context premise initial final event ∧
       BindingAgreement (GeneralPremise.premiseFlow environment.language environment.provider
         context.rule context.spec available premise).available final result := by
@@ -1313,7 +1302,8 @@ theorem validation_fromReference_bindings_recursive {Schema : Pattern → Prop}
   | @freshness condition subjectShape =>
       cases held with
       | base _ member =>
-          have sameResult := Engine.premiseStepWithEnv_freshness_mem member
+          have sameResult := Engine.premiseStepWithEnv_freshness_mem
+            (relEnv := relEnv) (lang := environment.language) member
           subst result
           obtain ⟨atom,subject,read⟩ := GeneralPremise.Static.freshness_total
             facts.typed zero facts.represented staticSupported
@@ -1327,7 +1317,8 @@ theorem validation_fromReference_bindings_recursive {Schema : Pattern → Prop}
             exact named
           have rawSubject : applyBindings bindings condition.term = subject :=
             (applyBindings_eq_of_lookup_agreement _ (fun name _ => (lookups name).symm)).trans subjectRead
-          obtain ⟨actualAtom,actualNamed,fresh⟩ := Engine.premiseStepWithEnv_freshness_check member
+          obtain ⟨actualAtom,actualNamed,fresh⟩ := Engine.premiseStepWithEnv_freshness_check
+            (relEnv := relEnv) (lang := environment.language) member
           change resolveFreshVarName bindings condition.varName = some actualAtom at actualNamed
           have atomSame := Option.some.inj (actualNamed.symm.trans rawNamed)
           subst actualAtom
@@ -1359,7 +1350,7 @@ theorem validation_fromReference_bindings_recursive {Schema : Pattern → Prop}
             facts.typed zero collectionDeclared read
           have canonical := GeneralPremise.finiteCollection?_canonical facts.canonical read
           have sourceElements : ∀ (ordinal : Nat) {items : List Pattern} {proofs : List ReferenceStep.Witness},
-              ReferenceStep.ForAllValid relEnv environment.language (ReferenceStep.bodySites sites collection parameter) bindings parameter body
+              ReferenceStep.Fixed.ForAllValid relEnv environment.language (ReferenceStep.bodySites sites collection parameter) bindings parameter body
                 items proofs →
               ElementsHaveType environment.language environment.free context.bound items elementType →
               isObjectPatternList items = true → Pattern.hasCanonicalBinderMetadataList items = true →
@@ -1416,7 +1407,7 @@ theorem validation_fromReference_bindings {environment : GeneralPremise.Environm
       context.rule context.spec available premise).supported = true)
     (staticSupported : (GeneralPremise.Static.premiseFlow environment.language environment.provider
       context.rule context.spec context.premiseIndex context.quantifierDepth refinement premise).supported = true)
-    (held : ReferenceStep.PremiseValid relEnv environment.language sites bindings premise witness result) :
+    (held : ReferenceStep.Fixed.PremiseValid relEnv environment.language sites bindings premise witness result) :
     ∃ final event,GeneralPremise.PremiseHolds environment context premise initial final event ∧
       BindingAgreement (GeneralPremise.premiseFlow environment.language environment.provider
         context.rule context.spec available premise).available final result := by
@@ -1432,7 +1423,8 @@ theorem validation_fromReference_bindings {environment : GeneralPremise.Environm
   | @freshness condition subjectShape =>
       cases held with
       | base _ member =>
-          have sameResult := Engine.premiseStepWithEnv_freshness_mem member
+          have sameResult := Engine.premiseStepWithEnv_freshness_mem
+            (relEnv := relEnv) (lang := environment.language) member
           subst result
           have zero : GeneralPremise.checkZeroDependencies context.spec = true := by
             rw [specification]
@@ -1449,7 +1441,8 @@ theorem validation_fromReference_bindings {environment : GeneralPremise.Environm
             exact named
           have rawSubject : applyBindings bindings condition.term = subject :=
             (apply_eq_of_same_lookups subjectShape (fun name _ => (lookups name).symm)).trans subjectRead
-          obtain ⟨actualAtom,actualNamed,fresh⟩ := Engine.premiseStepWithEnv_freshness_check member
+          obtain ⟨actualAtom,actualNamed,fresh⟩ := Engine.premiseStepWithEnv_freshness_check
+            (relEnv := relEnv) (lang := environment.language) member
           change resolveFreshVarName bindings condition.varName = some actualAtom at actualNamed
           have atomSame := Option.some.inj (actualNamed.symm.trans rawNamed)
           subst actualAtom
@@ -1484,7 +1477,7 @@ theorem validation_fromReference_bindings {environment : GeneralPremise.Environm
             facts.typed zero collectionDeclared read
           have canonical := GeneralPremise.finiteCollection?_canonical facts.canonical read
           have sourceElements : ∀ (ordinal : Nat) {items : List Pattern} {proofs : List ReferenceStep.Witness},
-              ReferenceStep.ForAllValid relEnv environment.language (ReferenceStep.bodySites sites collection parameter) bindings parameter body
+              ReferenceStep.Fixed.ForAllValid relEnv environment.language (ReferenceStep.bodySites sites collection parameter) bindings parameter body
                 items proofs →
               ElementsHaveType environment.language environment.free context.bound items elementType →
               isObjectPatternList items = true → Pattern.hasCanonicalBinderMetadataList items = true →
@@ -1546,7 +1539,7 @@ theorem premises_fromReference_bindings_recursive {Schema : Pattern → Prop}
       context.rule context.spec available premises).supported = true)
     (staticSupported : (GeneralPremise.Static.premisesFlow environment.language environment.provider
       context.rule context.spec context.premiseIndex refinement premises).supported = true)
-    (held : ReferenceStep.PremisesValid relEnv environment.language sites bindings premises witnesses result) :
+    (held : ReferenceStep.Fixed.PremisesValid relEnv environment.language sites bindings premises witnesses result) :
     ∃ final history,GeneralPremise.PremisesHold environment context premises initial final history ∧
       BindingAgreement (GeneralPremise.premisesFlow environment.language environment.provider
         context.rule context.spec available premises).available final result := by
@@ -1611,7 +1604,7 @@ theorem premises_fromReference_bindings {environment : GeneralPremise.Environmen
       context.rule context.spec available premises).supported = true)
     (staticSupported : (GeneralPremise.Static.premisesFlow environment.language environment.provider
       context.rule context.spec context.premiseIndex refinement premises).supported = true)
-    (held : ReferenceStep.PremisesValid relEnv environment.language sites bindings premises witnesses result) :
+    (held : ReferenceStep.Fixed.PremisesValid relEnv environment.language sites bindings premises witnesses result) :
     ∃ final history,GeneralPremise.PremisesHold environment context premises initial final history ∧
       BindingAgreement (GeneralPremise.premisesFlow environment.language environment.provider
         context.rule context.spec available premises).available final result := by
@@ -1679,7 +1672,7 @@ theorem root_fromReference {environment : GeneralPremise.Environment} {rule : Re
     (static : GeneralPremise.Static.checkRule environment.language environment.provider rule
       (GeneralRuleBindingInference.inferredSpec rule) = true)
     (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source)
-    (step : ReferenceStep.StepValid relEnv environment.language source (.rule index initial witnesses) target) :
+    (step : ReferenceStep.Fixed.StepValid relEnv environment.language source (.rule index initial witnesses) target) :
     ∃ trace captured completed history,
       GeneralPremise.RootFiring environment bound type source index trace captured completed history target := by
   cases step with
@@ -1688,7 +1681,7 @@ theorem root_fromReference {environment : GeneralPremise.Environment} {rule : Re
       subst actualRule
       rw [ReferenceStep.ruleReduct?_of_readsByCapture byCapture] at reduced
       cases reduced
-      rw [ReferenceStep.matchRule_eq_matchPattern leftByCapture] at matched
+      rw [ReferenceStep.Inputs.left_literal, ReferenceStep.matchRule_eq_matchPattern leftByCapture] at matched
       have rawMatched : MatchRel rule.left source initial := matchPattern_sound matched
       have initialTyped := matching_captures_typed valid left rawMatched leftTyped
         sourceTyped.1 sourceTyped.2.1 sourceTyped.2.2.1
@@ -1777,7 +1770,7 @@ theorem root_iff_reference {environment : GeneralPremise.Environment} {rule : Re
     (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source) :
     (∃ trace captured completed history,
       GeneralPremise.RootFiring environment bound type source index trace captured completed history target) ↔
-    ∃ initial witnesses,ReferenceStep.StepValid relEnv environment.language source
+    ∃ initial witnesses,ReferenceStep.Fixed.StepValid relEnv environment.language source
       (.rule index initial witnesses) target := by
   constructor
   · rintro ⟨trace,captured,completed,history,fired⟩
@@ -1796,8 +1789,8 @@ provider environment and capture sites, but no language rewrite table. -/
 theorem validation_reference_language {first second : LanguageDef} (relEnv : Engine.RelationEnv)
     {premise : Premise} (shape : Validation premise) {sites : Pattern} {bindings result : Bindings}
     {witness : ReferenceStep.Witness}
-    (valid : ReferenceStep.PremiseValid relEnv first sites bindings premise witness result) :
-    ReferenceStep.PremiseValid relEnv second sites bindings premise witness result := by
+    (valid : ReferenceStep.Fixed.PremiseValid relEnv first sites bindings premise witness result) :
+    ReferenceStep.Fixed.PremiseValid relEnv second sites bindings premise witness result := by
   induction shape generalizing sites bindings result witness with
   | query _ _ =>
       cases valid with
@@ -1812,7 +1805,7 @@ theorem validation_reference_language {first second : LanguageDef} (relEnv : Eng
       | base accepted _ => simp [ReferenceStep.isBase] at accepted
       | step endpoints _ _ _ => simp [ReferenceStep.stepEndpoints] at endpoints
       | @forAll _ _ _ _ _ kind elements bodies selected validated =>
-          apply ReferenceStep.PremiseValid.forAll selected
+          apply ReferenceStep.Inputs.PremiseValid.forAll (input := .literal) selected
           clear selected
           induction elements generalizing bodies with
           | nil => cases validated; exact .nil
@@ -1823,8 +1816,8 @@ theorem validation_reference_language {first second : LanguageDef} (relEnv : Eng
 theorem premises_reference_language {first second : LanguageDef} (relEnv : Engine.RelationEnv)
     {premises : List Premise} (shapes : ∀ premise ∈ premises,Validation premise)
     {sites : Pattern} {bindings result : Bindings} {witnesses : List ReferenceStep.Witness}
-    (valid : ReferenceStep.PremisesValid relEnv first sites bindings premises witnesses result) :
-    ReferenceStep.PremisesValid relEnv second sites bindings premises witnesses result := by
+    (valid : ReferenceStep.Fixed.PremisesValid relEnv first sites bindings premises witnesses result) :
+    ReferenceStep.Fixed.PremisesValid relEnv second sites bindings premises witnesses result := by
   induction premises generalizing bindings witnesses with
   | nil => cases valid; exact .nil _
   | cons premise premises tailIH =>
@@ -1977,7 +1970,7 @@ theorem root_fromReference_recursive {Schema : Pattern → Prop} [BinderFreeSynt
         (GeneralPremise.Static.initialRefinement rule) rule.premises).refinement.finite
       (GeneralPremise.restCaptureNames rule.right) = true)
     (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source)
-    (step : ReferenceStep.StepValid relEnv environment.language source (.rule index initial witnesses) target) :
+    (step : ReferenceStep.Fixed.StepValid relEnv environment.language source (.rule index initial witnesses) target) :
     ∃ trace captured completed history,
       GeneralPremise.RootFiring environment bound type source index trace captured completed history target := by
   cases step with
@@ -1986,7 +1979,7 @@ theorem root_fromReference_recursive {Schema : Pattern → Prop} [BinderFreeSynt
     subst actualRule
     rw [ReferenceStep.ruleReduct?_of_readsByCapture byCapture] at reduced
     cases reduced
-    rw [ReferenceStep.matchRule_eq_matchPattern leftByCapture] at matched
+    rw [ReferenceStep.Inputs.left_literal, ReferenceStep.matchRule_eq_matchPattern leftByCapture] at matched
     have rawMatched : MatchRel rule.left source initial := matchPattern_sound matched
     have rawTyped := matching_recursive_captures_typed valid choices (BinderFreeSyntax.binderFree left)
       rawMatched leftTyped sourceTyped
@@ -2410,7 +2403,7 @@ theorem directed_root_toReference_of_forward {Schema : Pattern → Prop} [Binder
     {trace : List GeneralScopedMatchMachine.BagChoice} {captured completed : Assignment}
     {history : List GeneralPremise.Event}
     (fired : GeneralPremise.RootFiring environment bound type source index trace captured completed history target) :
-    ∃ bindings witnesses,ReferenceStep.StepValid relEnv environment.language source
+    ∃ bindings witnesses,ReferenceStep.Fixed.StepValid relEnv environment.language source
       (.rule index bindings witnesses) target :=
   match fired with
   | .fire (rule := rule) (spec := spec) declared specified _ _ matched capturedTyped held reduct _ => by
@@ -2437,7 +2430,7 @@ theorem directed_root_toReference_of_forward {Schema : Pattern → Prop} [Binder
           (binderFree_notDeeper _ (BinderFreeSyntax.binderFree row.right))).trans ordinaryRhs
       rw [← scopedRhs]
       exact ⟨bindings,witnesses,.rule declared
-        (by rw [ReferenceStep.matchRule_eq_matchPattern row.leftByCapture]; exact rawMatched) premisesValid
+        (by rw [ReferenceStep.Inputs.left_literal, ReferenceStep.matchRule_eq_matchPattern row.leftByCapture]; exact rawMatched) premisesValid
         (ReferenceStep.ruleReduct?_of_readsByCapture row.byCapture _)⟩
  termination_by structural fired
 
@@ -2455,7 +2448,7 @@ theorem directed_premises_toReference_of_forward {Schema : Pattern → Prop} [Bi
     (supported : (GeneralPremise.premisesFlow environment.language environment.provider context.rule context.spec
       available premises).supported = true)
     (held : GeneralPremise.PremisesHold environment context premises initial final events) :
-    ∃ witnesses result,ReferenceStep.PremisesValid relEnv environment.language sites bindings premises witnesses result ∧
+    ∃ witnesses result,ReferenceStep.Fixed.PremisesValid relEnv environment.language sites bindings premises witnesses result ∧
       BindingAgreement (GeneralPremise.premisesFlow environment.language environment.provider
         context.rule context.spec available premises).available final result :=
   match held with
@@ -2484,7 +2477,7 @@ theorem directed_premise_toReference_of_forward {Schema : Pattern → Prop} [Bin
     (supported : (GeneralPremise.premiseFlow environment.language environment.provider context.rule context.spec
       available premise).supported = true)
     (held : GeneralPremise.PremiseHolds environment context premise initial final event) :
-    ∃ witness result,ReferenceStep.PremiseValid relEnv environment.language sites bindings premise witness result ∧
+    ∃ witness result,ReferenceStep.Fixed.PremiseValid relEnv environment.language sites bindings premise witness result ∧
       BindingAgreement (GeneralPremise.premiseFlow environment.language environment.provider
         context.rule context.spec available premise).available final result :=
   match held with
@@ -2566,7 +2559,7 @@ theorem directed_elements_toReference_of_forward {Schema : Pattern → Prop} [Bi
     (supported : (GeneralPremise.premiseFlow environment.language environment.provider context.rule context.spec
       (parameter::available) body).supported = true)
     (held : GeneralPremise.QuantifiedElements environment context parameter body ordinal items initial final events) :
-    ∃ witnesses,ReferenceStep.ForAllValid relEnv environment.language sites bindings parameter body items witnesses :=
+    ∃ witnesses,ReferenceStep.Fixed.ForAllValid relEnv environment.language sites bindings parameter body items witnesses :=
   match held with
   | .nil => ⟨[],.nil⟩
   | .cons localTyped bodyHeld tail => by
@@ -2588,7 +2581,7 @@ theorem directed_step_toReference_of_forward {Schema : Pattern → Prop} [Binder
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (fired : ∃ index trace captured completed history,
       GeneralPremise.RootFiring environment bound type source index trace captured completed history target) :
-    ReferenceStep.Step relEnv environment.language source target := by
+    ReferenceStep.Fixed.Step relEnv environment.language source target := by
   obtain ⟨index,trace,captured,completed,history,fired⟩ := fired
   obtain ⟨bindings,witnesses,valid⟩ := directed_root_toReference_of_forward profile relEnv reads fired
   exact ⟨.rule index bindings witnesses,valid⟩
@@ -2603,7 +2596,7 @@ theorem directed_root_toReference {Schema : Pattern → Prop} [BinderFreeSyntax 
     {trace : List GeneralScopedMatchMachine.BagChoice} {captured completed : Assignment}
     {history : List GeneralPremise.Event}
     (fired : GeneralPremise.RootFiring environment bound type source index trace captured completed history target) :
-    ∃ bindings witnesses,ReferenceStep.StepValid relEnv environment.language source
+    ∃ bindings witnesses,ReferenceStep.Fixed.StepValid relEnv environment.language source
       (.rule index bindings witnesses) target :=
   directed_root_toReference_of_forward profile.forward relEnv reads fired
 
@@ -2621,7 +2614,7 @@ theorem directed_premises_toReference {Schema : Pattern → Prop} [BinderFreeSyn
     (supported : (GeneralPremise.premisesFlow environment.language environment.provider context.rule context.spec
       available premises).supported = true)
     (held : GeneralPremise.PremisesHold environment context premises initial final events) :
-    ∃ witnesses result,ReferenceStep.PremisesValid relEnv environment.language sites bindings premises witnesses result ∧
+    ∃ witnesses result,ReferenceStep.Fixed.PremisesValid relEnv environment.language sites bindings premises witnesses result ∧
       BindingAgreement (GeneralPremise.premisesFlow environment.language environment.provider
         context.rule context.spec available premises).available final result :=
   directed_premises_toReference_of_forward profile.forward relEnv reads sites rooted shapes (by rw [specification]; exact inferred_zero _) typed agreement supported held
@@ -2639,7 +2632,7 @@ theorem directed_premise_toReference {Schema : Pattern → Prop} [BinderFreeSynt
     (supported : (GeneralPremise.premiseFlow environment.language environment.provider context.rule context.spec
       available premise).supported = true)
     (held : GeneralPremise.PremiseHolds environment context premise initial final event) :
-    ∃ witness result,ReferenceStep.PremiseValid relEnv environment.language sites bindings premise witness result ∧
+    ∃ witness result,ReferenceStep.Fixed.PremiseValid relEnv environment.language sites bindings premise witness result ∧
       BindingAgreement (GeneralPremise.premiseFlow environment.language environment.provider
         context.rule context.spec available premise).available final result :=
   directed_premise_toReference_of_forward profile.forward relEnv reads shape sites rooted (by rw [specification]; exact inferred_zero _) typed agreement supported held
@@ -2657,7 +2650,7 @@ theorem directed_elements_toReference {Schema : Pattern → Prop} [BinderFreeSyn
     (supported : (GeneralPremise.premiseFlow environment.language environment.provider context.rule context.spec
       (parameter::available) body).supported = true)
     (held : GeneralPremise.QuantifiedElements environment context parameter body ordinal items initial final events) :
-    ∃ witnesses,ReferenceStep.ForAllValid relEnv environment.language sites bindings parameter body items witnesses :=
+    ∃ witnesses,ReferenceStep.Fixed.ForAllValid relEnv environment.language sites bindings parameter body items witnesses :=
   directed_elements_toReference_of_forward profile.forward relEnv reads shape sites rooted (by rw [specification]; exact inferred_zero _) agreement supported held
 
 
@@ -2667,7 +2660,7 @@ theorem directed_step_toReference {Schema : Pattern → Prop} [BinderFreeSyntax 
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (fired : ∃ index trace captured completed history,
       GeneralPremise.RootFiring environment bound type source index trace captured completed history target) :
-    ReferenceStep.Step relEnv environment.language source target :=
+    ReferenceStep.Fixed.Step relEnv environment.language source target :=
   directed_step_toReference_of_forward profile.forward relEnv reads fired
 
 #print axioms directed_root_toReference_of_forward
@@ -2776,7 +2769,7 @@ theorem directed_root_fromReference_recursive_with_bindings {Schema : Pattern �
     {bound : List TypeExpr} {type : TypeExpr}
     (eligible : DirectedInverseEligibility.Step Schema environment type witness)
     (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source)
-    (step : ReferenceStep.StepValid relEnv environment.language source witness target) :
+    (step : ReferenceStep.Fixed.StepValid relEnv environment.language source witness target) :
     ∃ index initial witnesses trace captured completed history,
       witness = .rule index initial witnesses ∧
       GeneralPremise.RootFiring environment bound type source index trace captured completed history target ∧
@@ -2784,7 +2777,7 @@ theorem directed_root_fromReference_recursive_with_bindings {Schema : Pattern �
         environment.language.rewrites[index]? = some rule ∧
         GeneralPremise.specification? environment index = some spec ∧
         BindingAgreement rule.left.freeFvarNames captured initial ∧
-        ReferenceStep.PremisesValid relEnv environment.language (ReferenceStep.captureSites rule)
+        ReferenceStep.Fixed.PremisesValid relEnv environment.language (ReferenceStep.captureSites rule)
           initial rule.premises witnesses referenceFinal ∧
         BindingAgreement (GeneralPremise.premisesFlow environment.language environment.provider
           rule spec rule.left.freeFvarNames rule.premises).available completed referenceFinal :=
@@ -2796,7 +2789,7 @@ theorem directed_root_fromReference_recursive_with_bindings {Schema : Pattern �
         subst actualRule
         rw [ReferenceStep.ruleReduct?_of_readsByCapture row.byCapture] at reduced
         cases reduced
-        rw [ReferenceStep.matchRule_eq_matchPattern row.leftByCapture] at matched
+        rw [ReferenceStep.Inputs.left_literal, ReferenceStep.matchRule_eq_matchPattern row.leftByCapture] at matched
         have rawMatched : MatchRel rule.left source initial := matchPattern_sound matched
         have rawTyped := matching_recursive_captures_typed valid choices (BinderFreeSyntax.binderFree row.left)
           rawMatched row.leftTyped sourceTyped
@@ -2887,7 +2880,7 @@ theorem directed_premises_fromReference_recursive {Schema : Pattern → Prop} [B
       context.rule context.spec context.premiseIndex refinement premises).supported = true)
     (eligible : DirectedInverseEligibility.Premises Schema environment context.rule context.spec
       context.premiseIndex premises witnesses)
-    (held : ReferenceStep.PremisesValid relEnv environment.language sites bindings premises witnesses result) :
+    (held : ReferenceStep.Fixed.PremisesValid relEnv environment.language sites bindings premises witnesses result) :
     ∃ final history,GeneralPremise.PremisesHold environment context premises initial final history ∧
       BindingAgreement (GeneralPremise.premisesFlow environment.language environment.provider
         context.rule context.spec available premises).available final result :=
@@ -2952,7 +2945,7 @@ theorem directed_premise_fromReference_recursive {Schema : Pattern → Prop} [Bi
       context.rule context.spec context.premiseIndex context.quantifierDepth refinement premise).supported = true)
     (eligible : DirectedInverseEligibility.OnePremise Schema environment context.rule context.spec
       context.premiseIndex context.quantifierDepth premise witness)
-    (held : ReferenceStep.PremiseValid relEnv environment.language sites bindings premise witness result) :
+    (held : ReferenceStep.Fixed.PremiseValid relEnv environment.language sites bindings premise witness result) :
     ∃ final event,GeneralPremise.PremiseHolds environment context premise initial final event ∧
       BindingAgreement (GeneralPremise.premiseFlow environment.language environment.provider
         context.rule context.spec available premise).available final result :=
@@ -3014,6 +3007,8 @@ theorem directed_premise_fromReference_recursive {Schema : Pattern → Prop} [Bi
           have movedSource := binderFree_step_moved sites bindings (target := target) rooted
             (BinderFreeSyntax.binderFree sourceShape)
           rw [samePremise] at moved
+          simp only [ReferenceStep.Inputs.request?, ReferenceStep.Inputs.enter?, ReferenceStep.Inputs.level,
+            ReferenceStep.Inputs.send, Option.bind_eq_bind, Option.bind_some] at moved
           rw [moved, rawSource] at movedSource
           exact Option.some.inj movedSource
         have childTyped := GeneralPremise.Static.step_source_typed facts stepStatic sourceFound scopedInstantiation
@@ -3095,7 +3090,7 @@ theorem directed_elements_fromReference_recursive {Schema : Pattern → Prop} [B
     (objects : isObjectPatternList items = true) (canonical : Pattern.hasCanonicalBinderMetadataList items = true)
     (eligible : DirectedInverseEligibility.Elements Schema environment context.rule context.spec
       context.premiseIndex (context.quantifierDepth + 1) body proofs)
-    (held : ReferenceStep.ForAllValid relEnv environment.language sites bindings parameter body items proofs) :
+    (held : ReferenceStep.Fixed.ForAllValid relEnv environment.language sites bindings parameter body items proofs) :
     ∃ events,GeneralPremise.QuantifiedElements environment context parameter body ordinal items initial initial events :=
   match held with
   | .nil => ⟨[],.nil⟩
@@ -3136,7 +3131,7 @@ theorem directed_root_fromReference_recursive {Schema : Pattern → Prop} [Binde
     {bound : List TypeExpr} {type : TypeExpr}
     (eligible : DirectedInverseEligibility.Step Schema environment type witness)
     (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source)
-    (step : ReferenceStep.StepValid relEnv environment.language source witness target) :
+    (step : ReferenceStep.Fixed.StepValid relEnv environment.language source witness target) :
     ∃ index initial witnesses trace captured completed history,
       witness = .rule index initial witnesses ∧
       GeneralPremise.RootFiring environment bound type source index trace captured completed history target := by
@@ -3161,7 +3156,7 @@ theorem directed_root_fromReference {environment : GeneralPremise.Environment}
     {source target : Pattern} {witness : ReferenceStep.Witness}
     {bound : List TypeExpr} {type : TypeExpr}
     (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source)
-    (step : ReferenceStep.StepValid relEnv environment.language source witness target) :
+    (step : ReferenceStep.Fixed.StepValid relEnv environment.language source witness target) :
     ∃ index initial witnesses trace captured completed history,
       witness = .rule index initial witnesses ∧
       GeneralPremise.RootFiring environment bound type source index trace captured completed history target :=
@@ -3170,7 +3165,7 @@ theorem directed_root_fromReference {environment : GeneralPremise.Environment}
       have row := profile.rows declared
       rw [ReferenceStep.ruleReduct?_of_readsByCapture row.byCapture] at reduced
       cases reduced
-      rw [ReferenceStep.matchRule_eq_matchPattern row.leftByCapture] at matched
+      rw [ReferenceStep.Inputs.left_literal, ReferenceStep.matchRule_eq_matchPattern row.leftByCapture] at matched
       have rawMatched : MatchRel rule.left source initial := matchPattern_sound matched
       have leftSource := matchRel_correct rawMatched row.left.isMatchCorrect
       obtain ⟨label,arguments,headed⟩ := row.headed
@@ -3267,7 +3262,7 @@ theorem directed_premises_fromReference {environment : GeneralPremise.Environmen
       context.rule context.spec available premises).supported = true)
     (staticSupported : (GeneralPremise.Static.premisesFlow environment.language environment.provider
       context.rule context.spec context.premiseIndex refinement premises).supported = true)
-    (held : ReferenceStep.PremisesValid relEnv environment.language sites bindings premises witnesses result) :
+    (held : ReferenceStep.Fixed.PremisesValid relEnv environment.language sites bindings premises witnesses result) :
     ∃ final history,GeneralPremise.PremisesHold environment context premises initial final history ∧
       BindingAgreement (GeneralPremise.premisesFlow environment.language environment.provider
         context.rule context.spec available premises).available final result :=
@@ -3319,7 +3314,7 @@ theorem directed_premise_fromReference {environment : GeneralPremise.Environment
       context.rule context.spec available premise).supported = true)
     (staticSupported : (GeneralPremise.Static.premiseFlow environment.language environment.provider
       context.rule context.spec context.premiseIndex context.quantifierDepth refinement premise).supported = true)
-    (held : ReferenceStep.PremiseValid relEnv environment.language sites bindings premise witness result) :
+    (held : ReferenceStep.Fixed.PremiseValid relEnv environment.language sites bindings premise witness result) :
     ∃ final event,GeneralPremise.PremiseHolds environment context premise initial final event ∧
       BindingAgreement (GeneralPremise.premiseFlow environment.language environment.provider
         context.rule context.spec available premise).available final result :=
@@ -3381,6 +3376,8 @@ theorem directed_premise_fromReference {environment : GeneralPremise.Environment
             have movedSource := binderFree_step_moved sites bindings (target := target) rooted
               (BinderFreeSyntax.binderFree sourceShape)
             rw [samePremise] at moved
+            simp only [ReferenceStep.Inputs.request?, ReferenceStep.Inputs.enter?, ReferenceStep.Inputs.level,
+            ReferenceStep.Inputs.send, Option.bind_eq_bind, Option.bind_some] at moved
             rw [moved, rawSource] at movedSource
             exact Option.some.inj movedSource
           have childTyped := GeneralPremise.Static.step_source_typed facts stepStatic sourceFound
@@ -3457,7 +3454,7 @@ theorem directed_elements_fromReference {environment : GeneralPremise.Environmen
       (GeneralPremise.Static.localRefinement refinement parameter) body).supported = true)
     (elementsTyped : ElementsHaveType environment.language environment.free context.bound items elementType)
     (objects : isObjectPatternList items = true) (canonical : Pattern.hasCanonicalBinderMetadataList items = true)
-    (held : ReferenceStep.ForAllValid relEnv environment.language sites bindings parameter body items proofs) :
+    (held : ReferenceStep.Fixed.ForAllValid relEnv environment.language sites bindings parameter body items proofs) :
     ∃ events,GeneralPremise.QuantifiedElements environment context parameter body ordinal items initial initial events :=
   match held with
   | .nil => ⟨[],.nil⟩
@@ -3498,7 +3495,7 @@ theorem directed_root_iff_reference {environment : GeneralPremise.Environment}
     (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source) :
     (∃ trace captured completed history,GeneralPremise.RootFiring environment bound type source index
       trace captured completed history target) ↔
-    ∃ initial witnesses,ReferenceStep.StepValid relEnv environment.language source
+    ∃ initial witnesses,ReferenceStep.Fixed.StepValid relEnv environment.language source
       (.rule index initial witnesses) target := by
   constructor
   · rintro ⟨trace,captured,completed,history,fired⟩
@@ -3518,7 +3515,7 @@ theorem directed_step_iff_reference {environment : GeneralPremise.Environment}
     {source target : Pattern} {bound : List TypeExpr} {type : TypeExpr}
     (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source) :
     (∃ index trace captured completed history,GeneralPremise.RootFiring environment bound type source index
-      trace captured completed history target) ↔ ReferenceStep.Step relEnv environment.language source target := by
+      trace captured completed history target) ↔ ReferenceStep.Fixed.Step relEnv environment.language source target := by
   constructor
   · rintro ⟨index,trace,captured,completed,history,fired⟩
     obtain ⟨initial,witnesses,step⟩ := directed_root_toReference profile relEnv reads fired
@@ -3527,6 +3524,37 @@ theorem directed_step_iff_reference {environment : GeneralPremise.Environment}
     obtain ⟨index,_,_,trace,captured,completed,history,_,fired⟩ :=
       directed_root_fromReference profile relEnv reads sourceTyped step
     exact ⟨index,trace,captured,completed,history,fired⟩
+
+/-- For premise-free rules with supplied remainders the profile also
+agrees with the scoped reference, even on open subjects. -/
+theorem directed_step_iff_scoped {environment : GeneralPremise.Environment}
+    (profile : DirectedProfile environment) (relEnv : Engine.RelationEnv)
+    (reads : ReadsProvider relEnv environment.provider)
+    (direct : ReferenceStep.MatchedOccurrences.Direct environment.language)
+    {source target : Pattern} {bound : List TypeExpr} {type : TypeExpr}
+    (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source) :
+    (∃ index trace captured completed history, GeneralPremise.RootFiring environment bound type source index
+      trace captured completed history target) ↔ ReferenceStep.Step relEnv environment.language source target :=
+  (directed_step_iff_reference profile relEnv reads sourceTyped).trans
+    (ReferenceStep.MatchedOccurrences.direct_iff relEnv direct sourceTyped.2.1)
+
+/-- A scoped proof on a directed profile can be read back with its
+actual rule ordinal whenever its requests and replies are aligned. -/
+theorem directed_root_of_aligned {environment : GeneralPremise.Environment}
+    (profile : DirectedProfile environment) (relEnv : Engine.RelationEnv)
+    (reads : ReadsProvider relEnv environment.provider)
+    {source target : Pattern} {bound : List TypeExpr} {type : TypeExpr}
+    {index : Nat} {initial : Bindings} {children : List ReferenceStep.Witness}
+    (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source)
+    (aligned : ReferenceStep.Fixed.Aligned environment.language (.rule index initial children))
+    (ok : ReferenceStep.StepValid relEnv environment.language source (.rule index initial children) target) :
+    ∃ trace captured completed history, GeneralPremise.RootFiring environment bound type source index
+      trace captured completed history target :=
+  (directed_root_iff_reference profile relEnv reads sourceTyped).mpr
+    ⟨initial, children, (ReferenceStep.Fixed.valid_iff relEnv aligned sourceTyped.2.1).mpr ok⟩
+
+#print axioms directed_step_iff_scoped
+#print axioms directed_root_of_aligned
 
 #print axioms directed_root_iff_reference
 #print axioms directed_step_iff_reference
@@ -3542,8 +3570,8 @@ theorem reference_step_same_core {first second : LanguageDef}
     (firstLeftByCapture : ∀ rule ∈ first.rewrites, ReferenceStep.leftByCapture rule = true)
     (secondLeftByCapture : ∀ rule ∈ second.rewrites, ReferenceStep.leftByCapture rule = true)
     (relEnv : Engine.RelationEnv) {source target : Pattern} {witness : ReferenceStep.Witness}
-    (step : ReferenceStep.StepValid relEnv first source witness target) :
-    ReferenceStep.StepValid relEnv second source witness target :=
+    (step : ReferenceStep.Fixed.StepValid relEnv first source witness target) :
+    ReferenceStep.Fixed.StepValid relEnv second source witness target :=
   match step with
   | .rule (index := index) (rule := rule) (initial := initial) (final := final)
       declared matched premises reduced => by
@@ -3557,6 +3585,7 @@ theorem reference_step_same_core {first second : LanguageDef}
         simp only [ReferenceStep.captureSites,leftEqual,premisesEqual]
       have transformed := reference_premises_same_core sameCore firstCapture secondCapture firstLeftByCapture
         secondLeftByCapture relEnv premises
+      change ReferenceStep.Fixed.PremisesValid relEnv second (ReferenceStep.captureSites rule) _ _ _ _ at transformed
       rw [← sitesEqual,← premisesEqual] at transformed
       have otherMatched : initial ∈ ReferenceStep.matchRule other source := by
         rw [ReferenceStep.matchRule_eq_matchPattern (secondLeftByCapture other (List.mem_of_getElem? otherDeclared)),
@@ -3582,8 +3611,8 @@ theorem reference_premises_same_core {first second : LanguageDef}
     (secondLeftByCapture : ∀ rule ∈ second.rewrites, ReferenceStep.leftByCapture rule = true)
     (relEnv : Engine.RelationEnv) {sites : Pattern} {initial final : Bindings}
     {premises : List Premise} {witnesses : List ReferenceStep.Witness}
-    (held : ReferenceStep.PremisesValid relEnv first sites initial premises witnesses final) :
-    ReferenceStep.PremisesValid relEnv second sites initial premises witnesses final :=
+    (held : ReferenceStep.Fixed.PremisesValid relEnv first sites initial premises witnesses final) :
+    ReferenceStep.Fixed.PremisesValid relEnv second sites initial premises witnesses final :=
   match held with
   | .nil bindings => .nil bindings
   | .cons head tail => .cons
@@ -3603,16 +3632,11 @@ theorem reference_premise_same_core {first second : LanguageDef}
     (secondLeftByCapture : ∀ rule ∈ second.rewrites, ReferenceStep.leftByCapture rule = true)
     (relEnv : Engine.RelationEnv) {sites : Pattern} {initial final : Bindings}
     {premise : Premise} {witness : ReferenceStep.Witness}
-    (held : ReferenceStep.PremiseValid relEnv first sites initial premise witness final) :
-    ReferenceStep.PremiseValid relEnv second sites initial premise witness final :=
+    (held : ReferenceStep.Fixed.PremiseValid relEnv first sites initial premise witness final) :
+    ReferenceStep.Fixed.PremiseValid relEnv second sites initial premise witness final :=
   match held with
   | .base shape member => by
-      have languageUnused : Engine.premiseStepWithEnv relEnv first initial premise =
-          Engine.premiseStepWithEnv relEnv second initial premise := by
-        cases premise with
-        | forAll _ _ _ => cases shape
-        | _ => rfl
-      exact .base shape (languageUnused ▸ member)
+      exact .base shape (ReferenceStep.Guard.observe_mono (fun _ _ => List.Subset.refl _) shape member)
   | .step endpoints moved child matched merged => .step endpoints moved
       (reference_step_same_core sameCore firstCapture secondCapture firstLeftByCapture secondLeftByCapture
         relEnv child) matched merged
@@ -3631,8 +3655,8 @@ theorem reference_elements_same_core {first second : LanguageDef}
     (secondLeftByCapture : ∀ rule ∈ second.rewrites, ReferenceStep.leftByCapture rule = true)
     (relEnv : Engine.RelationEnv) {sites : Pattern} {bindings : Bindings}
     {parameter : String} {body : Premise} {items : List Pattern} {witnesses : List ReferenceStep.Witness}
-    (held : ReferenceStep.ForAllValid relEnv first sites bindings parameter body items witnesses) :
-    ReferenceStep.ForAllValid relEnv second sites bindings parameter body items witnesses :=
+    (held : ReferenceStep.Fixed.ForAllValid relEnv first sites bindings parameter body items witnesses) :
+    ReferenceStep.Fixed.ForAllValid relEnv second sites bindings parameter body items witnesses :=
   match held with
   | .nil => .nil
   | .cons head tail => .cons
@@ -3652,7 +3676,7 @@ theorem reference_step_same_core_iff {first second : LanguageDef}
     (firstLeftByCapture : ∀ rule ∈ first.rewrites, ReferenceStep.leftByCapture rule = true)
     (secondLeftByCapture : ∀ rule ∈ second.rewrites, ReferenceStep.leftByCapture rule = true)
     (relEnv : Engine.RelationEnv) {source target : Pattern} :
-    ReferenceStep.Step relEnv first source target ↔ ReferenceStep.Step relEnv second source target := by
+    ReferenceStep.Fixed.Step relEnv first source target ↔ ReferenceStep.Fixed.Step relEnv second source target := by
   constructor
   · rintro ⟨witness,step⟩
     exact ⟨witness,reference_step_same_core sameCore firstCapture secondCapture firstLeftByCapture
@@ -3673,14 +3697,13 @@ canonical-matcher completeness assertion. -/
 theorem directed_root_toDeclaredReference_of_forward {Schema : Pattern → Prop} [BinderFreeSyntax Schema] {environment : GeneralPremise.Environment}
     (profile : DirectedForwardProfile Schema environment) (relEnv : Engine.RelationEnv)
     (reads : ReadsProvider relEnv environment.provider)
-    (unconditional : ReferenceStep.UnconditionalEquations environment.language)
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern} {index : Nat}
     {trace : List GeneralScopedMatchMachine.BagChoice} {captured completed : Assignment}
     {history : List GeneralPremise.Event}
     (fired : GeneralPremise.RootFiring environment bound type source index trace captured completed history target) :
-    ∃ bindings witnesses,ReferenceStep.StepValid relEnv environment.language source
+    ∃ bindings witnesses,ReferenceStep.Fixed.StepValid relEnv environment.language source
       (.rule index bindings witnesses) target
-      (ReferenceStep.declaredBoundaryPolicy relEnv environment.language unconditional) := by
+      (ReferenceStep.declaredBoundaryPolicy relEnv environment.language) := by
   obtain ⟨bindings,witnesses,step⟩ := directed_root_toReference_of_forward profile relEnv reads fired
   exact ⟨bindings,witnesses,ReferenceStep.stepValid_equational_of_presentation
     (ReferenceStep.equivalentSetoid relEnv environment.language) _ step⟩
@@ -3690,64 +3713,60 @@ theorem directed_root_toDeclaredReference_of_forward {Schema : Pattern → Prop}
 theorem directed_root_toDeclaredReference {Schema : Pattern → Prop} [BinderFreeSyntax Schema] {environment : GeneralPremise.Environment}
     (profile : DirectedProfileWith Schema environment) (relEnv : Engine.RelationEnv)
     (reads : ReadsProvider relEnv environment.provider)
-    (unconditional : ReferenceStep.UnconditionalEquations environment.language)
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern} {index : Nat}
     {trace : List GeneralScopedMatchMachine.BagChoice} {captured completed : Assignment}
     {history : List GeneralPremise.Event}
     (fired : GeneralPremise.RootFiring environment bound type source index trace captured completed history target) :
-    ∃ bindings witnesses,ReferenceStep.StepValid relEnv environment.language source
+    ∃ bindings witnesses,ReferenceStep.Fixed.StepValid relEnv environment.language source
       (.rule index bindings witnesses) target
-      (ReferenceStep.declaredBoundaryPolicy relEnv environment.language unconditional) :=
-  directed_root_toDeclaredReference_of_forward profile.forward relEnv reads unconditional fired
+      (ReferenceStep.declaredBoundaryPolicy relEnv environment.language) :=
+  directed_root_toDeclaredReference_of_forward profile.forward relEnv reads fired
 
 /-- On the genuine equation-free specialization, the full recursive typed
 ordinary interpretation agrees with the explicit declared internal policy. -/
 theorem directed_root_iff_declared_of_isEquationFree {environment : GeneralPremise.Environment}
     (profile : DirectedProfile environment) (relEnv : Engine.RelationEnv)
     (reads : ReadsProvider relEnv environment.provider)
-    (unconditional : ReferenceStep.UnconditionalEquations environment.language)
     (free : environment.language.isEquationFree = true)
     {source target : Pattern} {index : Nat} {bound : List TypeExpr} {type : TypeExpr}
     (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source) :
     (∃ trace captured completed history,GeneralPremise.RootFiring environment bound type source index
       trace captured completed history target) ↔
-    ∃ initial witnesses,ReferenceStep.StepValid relEnv environment.language source
+    ∃ initial witnesses,ReferenceStep.Fixed.StepValid relEnv environment.language source
       (.rule index initial witnesses) target
-      (ReferenceStep.declaredBoundaryPolicy relEnv environment.language unconditional) := by
+      (ReferenceStep.declaredBoundaryPolicy relEnv environment.language) := by
   constructor
   · rintro ⟨trace,captured,completed,history,fired⟩
-    exact directed_root_toDeclaredReference profile relEnv reads unconditional fired
+    exact directed_root_toDeclaredReference profile relEnv reads fired
   · rintro ⟨initial,witnesses,step⟩
     exact (directed_root_iff_reference profile relEnv reads sourceTyped).mpr
-      ⟨initial,witnesses,(ReferenceStep.stepValid_declared_iff_of_isEquationFree unconditional free _).mp step⟩
+      ⟨initial,witnesses,(ReferenceStep.Unconditional.fixed_valid_iff free _).mp step⟩
 
 theorem directed_step_iff_declared_of_isEquationFree {environment : GeneralPremise.Environment}
     (profile : DirectedProfile environment) (relEnv : Engine.RelationEnv)
     (reads : ReadsProvider relEnv environment.provider)
-    (unconditional : ReferenceStep.UnconditionalEquations environment.language)
     (free : environment.language.isEquationFree = true)
     {source target : Pattern} {bound : List TypeExpr} {type : TypeExpr}
     (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source) :
     (∃ index trace captured completed history,GeneralPremise.RootFiring environment bound type source index
       trace captured completed history target) ↔
-    ReferenceStep.StepWith (ReferenceStep.declaredBoundaryPolicy relEnv environment.language unconditional)
+    ReferenceStep.Fixed.StepWith (ReferenceStep.declaredBoundaryPolicy relEnv environment.language)
       relEnv environment.language source target :=
   (directed_step_iff_reference profile relEnv reads sourceTyped).trans
-    (ReferenceStep.stepWith_declared_iff_of_isEquationFree unconditional free).symm
+    (ReferenceStep.Unconditional.fixed_step_iff free).symm
 
 theorem directed_step_iff_declaredModulo_of_isEquationFree {environment : GeneralPremise.Environment}
     (profile : DirectedProfile environment) (relEnv : Engine.RelationEnv)
     (reads : ReadsProvider relEnv environment.provider)
-    (unconditional : ReferenceStep.UnconditionalEquations environment.language)
     (free : environment.language.isEquationFree = true)
     {source target : Pattern} {bound : List TypeExpr} {type : TypeExpr}
     (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source) :
     (∃ index trace captured completed history,GeneralPremise.RootFiring environment bound type source index
       trace captured completed history target) ↔
-    ReferenceStep.StepModuloWith relEnv environment.language
-      (ReferenceStep.declaredBoundaryPolicy relEnv environment.language unconditional) source target :=
+    ReferenceStep.OnePass.StepModuloWith relEnv environment.language
+      (ReferenceStep.declaredBoundaryPolicy relEnv environment.language) source target :=
   (directed_step_iff_reference profile relEnv reads sourceTyped).trans
-    (ReferenceStep.stepModuloWith_declared_iff_of_isEquationFree unconditional free).symm
+    (ReferenceStep.Unconditional.fixed_modulo_iff free).symm
 
 #print axioms directed_root_toDeclaredReference
 #print axioms directed_root_iff_declared_of_isEquationFree
@@ -3952,7 +3971,7 @@ theorem UniformDirectedProfile.step_eligible {Schema : Pattern → Prop}
     (profile : UniformDirectedProfile Schema environment carriers)
     {relEnv : Engine.RelationEnv} {type : TypeExpr} (member : type ∈ carriers)
     {source target : Pattern} {witness : ReferenceStep.Witness}
-    (valid : ReferenceStep.StepValid relEnv environment.language source witness target) :
+    (valid : ReferenceStep.Fixed.StepValid relEnv environment.language source witness target) :
     DirectedInverseEligibility.Step Schema environment type witness :=
   match valid with
   | .rule declared _ premises _ => by
@@ -3968,7 +3987,7 @@ theorem UniformDirectedProfile.premises_eligible {Schema : Pattern → Prop}
     {sites : Pattern} {initial final : Bindings} {premises : List Premise} {witnesses : List ReferenceStep.Witness}
     (shapes : ∀ premise ∈ premises, DirectedValidationWith Schema premise)
     (children : ∀ premise ∈ premises, UniformChildTypes environment carriers rule premise)
-    (valid : ReferenceStep.PremisesValid relEnv environment.language sites initial premises witnesses final) :
+    (valid : ReferenceStep.Fixed.PremisesValid relEnv environment.language sites initial premises witnesses final) :
     DirectedInverseEligibility.Premises Schema environment rule spec index premises witnesses :=
   match valid with
   | .nil _ => .nil
@@ -3986,7 +4005,7 @@ theorem UniformDirectedProfile.premise_eligible {Schema : Pattern → Prop}
     {sites : Pattern} {initial final : Bindings} {premise : Premise} {witness : ReferenceStep.Witness}
     (shape : DirectedValidationWith Schema premise)
     (children : UniformChildTypes environment carriers rule premise)
-    (valid : ReferenceStep.PremiseValid relEnv environment.language sites initial premise witness final) :
+    (valid : ReferenceStep.Fixed.PremiseValid relEnv environment.language sites initial premise witness final) :
     DirectedInverseEligibility.OnePremise Schema environment rule spec index depth premise witness :=
   match valid with
   | .base _ _ => .base
@@ -4015,7 +4034,7 @@ theorem UniformDirectedProfile.elements_eligible {Schema : Pattern → Prop}
     {elements : List Pattern} {witnesses : List ReferenceStep.Witness}
     (shape : DirectedValidationWith Schema body)
     (children : UniformChildTypes environment carriers rule body)
-    (valid : ReferenceStep.ForAllValid relEnv environment.language sites initial parameter body elements witnesses) :
+    (valid : ReferenceStep.Fixed.ForAllValid relEnv environment.language sites initial parameter body elements witnesses) :
     DirectedInverseEligibility.Elements Schema environment rule spec index depth body witnesses :=
   match valid with
   | .nil => .nil
@@ -4047,7 +4066,7 @@ theorem UniformDirectedProfile.roots_iff_reference {Schema : Pattern → Prop} [
     (sourceTyped : OpenPatternWellSorted environment.language environment.free bound type source) :
     (∃ index trace captured completed history,
       GeneralPremise.RootFiring environment bound type source index trace captured completed history target) ↔
-      ReferenceStep.Step relEnv environment.language source target := by
+      ReferenceStep.Fixed.Step relEnv environment.language source target := by
   constructor
   · exact directed_step_toReference_of_forward (profile.forward member) relEnv reads
   · rintro ⟨witness,valid⟩

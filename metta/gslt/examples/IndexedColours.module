@@ -1,0 +1,11 @@
+Module IndexedColours {
+  Theory Colours() {
+    Inductives {
+      Colour parameters () indices () : Type {
+        Red () : Colour;
+        Blue () : Colour;
+      }
+    }
+  }
+  theory Colours()
+}

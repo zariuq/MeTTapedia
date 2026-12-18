@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIR
 public import Mettapedia.OSLF.MeTTaIL.ReferenceStepRuleViews
+public import Mettapedia.OSLF.MeTTaIL.NewReplies
 import Mettapedia.Tools.KernelReflexivity
 meta import Mettapedia.Tools.KernelReflexivity
 import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
@@ -73,49 +74,85 @@ theorem later_premises : later.premises = [premise] := by decide +kernel
 theorem here_byCapture : ReferenceStep.leftByCapture here = true := by decide +kernel
 theorem later_byCapture : ReferenceStep.leftByCapture later = true := by decide +kernel
 
+open ReferenceStep
+
+theorem read_here (x : Pattern) :
+    Inputs.schematic.matchLeft here x = matchPattern here.left x :=
+  (MatchedOccurrences.identical (.inr here_byCapture) (.inr (by decide +kernel)) _).trans
+    (ReferenceStep.matchRule_eq_matchPattern here_byCapture x)
+
+theorem read_later (x : Pattern) :
+    Inputs.schematic.matchLeft later x = matchPattern here.left x :=
+  (MatchedOccurrences.identical (.inr later_byCapture) (.inr (by decide +kernel)) _).trans
+    ((ReferenceStep.matchRule_eq_matchPattern later_byCapture x).trans
+      (congrArg (matchPattern · x) later_left))
+
 theorem match_here (fact : Pattern) (rest : List Pattern) :
-    ReferenceStep.matchRule here (call (fact :: rest)) = [initial fact rest] := by
-  rw [ReferenceStep.matchRule_eq_matchPattern here_byCapture, here_left]
+    Inputs.schematic.matchLeft here (call (fact :: rest)) = [initial fact rest] := by
+  rw [read_here,here_left]
   simp [call,vector,initial,matchPattern,matchArgs,mergeBindings]
 
 theorem match_later (fact : Pattern) (rest : List Pattern) :
-    ReferenceStep.matchRule later (call (fact :: rest)) = [initial fact rest] := by
-  rw [ReferenceStep.matchRule_eq_matchPattern later_byCapture, later_left,
-    ← ReferenceStep.matchRule_eq_matchPattern here_byCapture]
-  exact match_here fact rest
+    Inputs.schematic.matchLeft later (call (fact :: rest)) = [initial fact rest] := by
+  rw [read_later,← read_here,match_here]
 
-theorem rest_captured : captureDepth "rest" 0 (ReferenceStep.captureSites later) = some 0 := by decide +kernel
+def frame := Inputs.schematic.start later
 
-theorem premise_depth :
-    ReferenceStep.stepDepth (ReferenceStep.captureSites later) (.congruence childSource (.fvar "result")) = 0 := by
-  kernel_reflexivity
+theorem rest_captured : captureDepth "rest" 0 frame.sites = some 0 := by decide +kernel
+
+theorem premise_depth : Inputs.schematic.level frame premise = 0 := by kernel_reflexivity
 
 theorem child_instantiated (fact : Pattern) (rest : List Pattern) :
-    ReferenceStep.applyBindingsMoved? (ReferenceStep.captureSites later) (initial fact rest)
-      (ReferenceStep.stepDepth (ReferenceStep.captureSites later) (.congruence childSource (.fvar "result")))
-      childSource = some (call rest) := by
+    ReferenceStep.applyBindingsMoved? frame.sites (initial fact rest)
+      (Inputs.schematic.level frame premise) childSource = some (call rest) := by
   rw [premise_depth, childSource, ReferenceStep.applyBindingsMoved?_apply, ReferenceStep.applyBindingsMovedList?_cons,
     ReferenceStep.applyBindingsMovedList?_nil]
   simp [ReferenceStep.applyBindingsMoved?, initial, rest_captured, ReferenceStep.moveBVars,
     Substitution.liftBVars_zero, call]
 
-theorem here_instantiated (sites fact : Pattern) (rest : List Pattern) :
-    applyBindingsScoped sites (initial fact rest) 0 here.right = fact := by
-  rw [here_right]
-  simp [initial,applyBindingsScoped_fvar_zero,applyBindings]
-
-theorem later_instantiated (sites fact result : Pattern) (rest : List Pattern) :
-    applyBindingsScoped sites (extended fact rest result) 0 later.right = result := by
-  rw [later_right]
-  simp [extended,applyBindingsScoped_fvar_zero,applyBindings]
+/-- The suffix is already bound. The answer introduces the only new
+name, at the root of the receiving pattern. -/
+theorem later_call (env : Engine.RelationEnv) (fact : Pattern) (rest : List Pattern) (out : Bindings) :
+    (∃ w, ReferenceStep.PremiseValid env language frame (initial fact rest) premise w out) ↔
+      ∃ result, ReferenceStep.Step env language (call rest) result ∧ out = extended fact rest result := by
+  let bs := initial fact rest
+  have known : Inputs.missing bs childSource = [] := by rfl
+  have free : ReferenceStep.NewReplies.Unbound bs (.fvar "result") := by
+    intro x h
+    obtain rfl : x = "result" := List.mem_singleton.mp h
+    rfl
+  obtain ⟨sent,reply,done⟩ := ReferenceStep.NewReplies.call
+    (d := Inputs.schematic.level frame premise) frame known
+    (by decide +kernel) (by decide +kernel) free out
+  have request := sent.trans (child_instantiated fact rest)
+  rw [premise,ReferenceStep.congruence_iff]
+  constructor
+  · rintro ⟨u,v,b,ask,used,found,merged⟩
+    obtain rfl := Option.some.inj (ask.symm.trans request)
+    have actual := (reply v) ▸ found
+    rw [done v b actual] at merged
+    rw [matchPattern,List.mem_singleton] at actual
+    subst b
+    exact ⟨v,used,(Option.some.inj merged).symm⟩
+  · rintro ⟨v,used,h⟩
+    have found : [("result",v)] ∈ matchPattern (.fvar "result") v := by simp [matchPattern]
+    refine ⟨call rest,v,[("result",v)],request,used,(reply v).symm ▸ found,?_⟩
+    rw [done _ _ found,h]
+    rfl
 
 theorem here_reduct (fact : Pattern) (rest : List Pattern) :
-    ReferenceStep.ruleReduct? here (initial fact rest) = some fact := by
-  rw [ReferenceStep.ruleReduct?_of_readsByCapture (by decide +kernel), here_instantiated]
+    ReferenceStep.ruleReduct? here (initial fact rest) .schematic = some fact := by
+  rw [ReferenceStep.ruleReduct?,show here.bindings = none from by decide +kernel,here_right]
+  simp [ReferenceStep.applyBindingsMoved?,initial,ReferenceStep.moveBVars,
+    show captureDepth "fact" 0 (Inputs.schematic.sites here) = some 0 from by decide +kernel,
+    Substitution.liftBVars_zero]
 
 theorem later_reduct (fact result : Pattern) (rest : List Pattern) :
-    ReferenceStep.ruleReduct? later (extended fact rest result) = some result := by
-  rw [ReferenceStep.ruleReduct?_of_readsByCapture (by decide +kernel), later_instantiated]
+    ReferenceStep.ruleReduct? later (extended fact rest result) .schematic = some result := by
+  rw [ReferenceStep.ruleReduct?,show later.bindings = none from by decide +kernel,later_right]
+  simp [ReferenceStep.applyBindingsMoved?,extended,ReferenceStep.moveBVars,
+    show captureDepth "result" 0 (Inputs.schematic.sites later) = some 0 from by decide +kernel,
+    Substitution.liftBVars_zero]
 
 theorem here_step (environment : Engine.RelationEnv) (fact : Pattern) (rest : List Pattern) :
     ReferenceStep.Step environment language (call (fact :: rest)) fact := by
@@ -128,13 +165,11 @@ theorem later_step (environment : Engine.RelationEnv) (fact result : Pattern) (r
     (child : ReferenceStep.Step environment language (call rest) result) :
     ReferenceStep.Step environment language (call (fact :: rest)) result := by
   apply (ReferenceStep.step_rule_iff environment language _ _).mpr
-  refine ⟨1,later,later_at,initial fact rest,?_,extended fact rest result,?_,later_reduct _ _ _⟩
+  refine ⟨1,later,later_at,initial fact rest,?_,extended fact rest result,?_,later_reduct fact result rest⟩
   · rw [match_later]; exact List.mem_singleton_self _
   · rw [later_premises,ReferenceStep.premises_cons_iff]
     refine ⟨extended fact rest result,?_,⟨[],.nil _⟩⟩
-    rw [premise,ReferenceStep.congruence_iff]
-    refine ⟨call rest,result,[("result",result)],child_instantiated fact rest,child,by simp [matchPattern],?_⟩
-    simp [initial,extended,mergeBindings]
+    exact (later_call ..).mpr ⟨result,child,rfl⟩
 
 theorem member_step (environment : Engine.RelationEnv) {facts : List Pattern} {result : Pattern}
     (member : result ∈ facts) : ReferenceStep.Step environment language (call facts) result := by
@@ -157,12 +192,12 @@ theorem step_member (environment : Engine.RelationEnv) (facts : List Pattern) (r
     rcases cases with rfl | rfl
     · rw [here_at] at found
       cases Option.some.inj found
-      rw [ReferenceStep.matchRule_eq_matchPattern here_byCapture] at matched
+      rw [read_here] at matched
       simp [here_left,call,vector,matchPattern,matchArgs] at matched
     · rw [later_at] at found
       cases Option.some.inj found
-      rw [ReferenceStep.matchRule_eq_matchPattern later_byCapture] at matched
-      simp [later_left,here_left,call,vector,matchPattern,matchArgs] at matched
+      rw [read_later] at matched
+      simp [here_left,call,vector,matchPattern,matchArgs] at matched
   | cons fact rest ih =>
     obtain ⟨index,rule,found,bindings,matched,final,holds,output⟩ :=
       (ReferenceStep.step_rule_iff environment language _ _).mp stepped
@@ -190,20 +225,10 @@ theorem step_member (environment : Engine.RelationEnv) (facts : List Pattern) (r
       obtain ⟨middle,child,remaining⟩ := holds
       have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
       subst final
-      rw [premise,ReferenceStep.congruence_iff] at child
-      obtain ⟨instantiated,candidate,extension,moved,childStep,candidateMatched,merged⟩ := child
-      rw [child_instantiated, Option.some.injEq] at moved
-      subst moved
-      have present := ih candidate childStep
-      simp only [matchPattern,List.mem_singleton] at candidateMatched
-      subst extension
-      simp [initial,mergeBindings] at merged
-      cases merged
-      have reduct : ReferenceStep.ruleReduct? later [("result", candidate), ("rest", vector rest), ("fact", fact)] =
-          some candidate := later_reduct fact candidate rest
-      rw [reduct] at output
+      obtain ⟨candidate,step,rfl⟩ := (later_call ..).mp child
+      rw [later_reduct] at output
       cases output
-      exact List.mem_cons_of_mem _ present
+      exact List.mem_cons_of_mem _ (ih _ step)
 
 theorem reference_exact (environment : Engine.RelationEnv) (facts : List Pattern) (result : Pattern) :
     ReferenceStep.Step environment language (call facts) result ↔ result ∈ facts :=

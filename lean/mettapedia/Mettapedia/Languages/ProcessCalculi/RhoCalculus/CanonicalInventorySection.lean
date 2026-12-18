@@ -172,7 +172,12 @@ theorem derivedInstance_canonicalize_eq (inventory : CanonicalInventory language
     {source target : Pattern}
     (derived : DerivedInstance language source target) :
     Canonical.canonicalize source = Canonical.canonicalize target := by
-  cases derived with
+  have bare : ∀ {r k a}, AlgebraRule language r k a → r.collectionRepresentation = .bare := by
+    intro r k a declared
+    obtain ⟨_, params⟩ := declared.selfSorted
+    rw [inventory.collection_parameter_row declared.authored params]
+    rfl
+  cases source, target, derived using DerivedInstance.casesBare bare with
   | bagPerm _ _ permutation =>
       exact canonicalize_bag_perm permutation
   | setPerm declaration typed _ =>

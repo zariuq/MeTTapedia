@@ -150,7 +150,7 @@ theorem mixed_data_and_algebra (relEnv : Engine.RelationEnv) :
       reduceAt (CollectionLaws.declared language) [] language FreeTypeContext.empty [] source proc = result ∧
       source ≠ result ∧
       HasType language FreeTypeContext.empty [] result proc ∧
-      ReferenceStep.Equivalent relEnv language source result := by
+      ReferenceStep.OnePass.Equivalent relEnv language source result := by
   have typed : HasType language FreeTypeContext.empty [] source proc := checkHasType_sound (by decide +kernel)
   have actual : reduceAt (CollectionLaws.declared language) [] language FreeTypeContext.empty [] source proc = result := by cbv
   have targetTyped := reduceAt_hasType homogeneous [] source typed
@@ -180,7 +180,7 @@ theorem pending_substitution_scope (relEnv : Engine.RelationEnv) :
       isObjectPattern subSource = false ∧
       reduceAt (CollectionLaws.declared language) [proc] language FreeTypeContext.empty [proc] subSource proc = subResult ∧
       HasType language FreeTypeContext.empty [proc] subResult proc ∧
-      ReferenceStep.Equivalent relEnv language subSource subResult := by
+      ReferenceStep.OnePass.Equivalent relEnv language subSource subResult := by
   have typed : HasType language FreeTypeContext.empty [proc] subSource proc :=
     HasType.subst (domain := proc) (checkHasType_sound (by decide +kernel)) (checkHasType_sound (by decide +kernel))
   have actual : reduceAt (CollectionLaws.declared language) [proc] language FreeTypeContext.empty [proc] subSource proc = subResult := by cbv
@@ -250,7 +250,7 @@ private theorem unlicensed_generator_intrinsic (relEnv : Engine.RelationEnv) {fi
     | emptyUnit declaration _ _ => exact (unlicensed_no_algebra declaration).elim
 
 private theorem unlicensed_equivalent_intrinsic (relEnv : Engine.RelationEnv) {first second : Pattern}
-    (related : ReferenceStep.Equivalent relEnv unlicensedLanguage first second) :
+    (related : ReferenceStep.OnePass.Equivalent relEnv unlicensedLanguage first second) :
     CanonicalBags.Same first second := by
   induction related with
   | rel _ _ step =>
@@ -271,7 +271,7 @@ theorem wrong_unit_source_authority (relEnv : Engine.RelationEnv) :
         FreeTypeContext.empty [] unlicensedSource proc = unlicensedTarget ∧
       HasType unlicensedLanguage FreeTypeContext.empty [] unlicensedTarget proc ∧
       ¬ SourceAlgebras (CollectionLaws.declared unlicensedLanguage) unlicensedLanguage ∧
-      ¬ ReferenceStep.Equivalent relEnv unlicensedLanguage unlicensedSource unlicensedTarget := by
+      ¬ ReferenceStep.OnePass.Equivalent relEnv unlicensedLanguage unlicensedSource unlicensedTarget := by
   refine ⟨by cbv, by decide +kernel, checkHasType_sound (by decide +kernel), by cbv,
     checkHasType_sound (by decide +kernel), ?_, ?_⟩
   · intro authorized
@@ -303,7 +303,7 @@ data presentations which the actual declared unit law equates. -/
 theorem data_unit_comparison_separation (relEnv : Engine.RelationEnv) :
     HasType language FreeTypeContext.empty [] (bag [z]) dataType ∧
       HasType language FreeTypeContext.empty [] (bag []) dataType ∧
-      ReferenceStep.Equivalent relEnv language (bag [z]) (bag []) ∧
+      ReferenceStep.OnePass.Equivalent relEnv language (bag [z]) (bag []) ∧
       reduceAt (CollectionLaws.declared language) [] language FreeTypeContext.empty [] (bag [z]) dataType = bag [z] ∧
       reduceAt (CollectionLaws.declared language) [] language FreeTypeContext.empty [] (bag []) dataType = bag [] ∧
       CanonicalBags.canon
@@ -390,7 +390,7 @@ theorem typed_original_algebra_slot (relEnv : Engine.RelationEnv) :
       TypedAt language FreeTypeContext.empty
         (sourceRecord (CollectionLaws.declared language) [] language FreeTypeContext.empty [] proc algebraSlot).value
         algebraSlot.context [] proc [] proc ∧
-      ReferenceStep.Equivalent relEnv language source result := by
+      ReferenceStep.OnePass.Equivalent relEnv language source result := by
   refine ⟨rfl, rfl, sourceRecord_typedAt homogeneous [] algebraSlot_typed, ?_⟩
   have sourceSlot : ReferenceStep.SourceCollections language algebraSlot.original := by
     have whole := source_eligible
@@ -401,7 +401,7 @@ theorem typed_original_algebra_slot (relEnv : Engine.RelationEnv) :
     (checkSourceAlgebras_sound automatic_source_algebra_authority.1) [] algebraSlot_typed sourceSlot
   have actual : sourceRecord (CollectionLaws.declared language) [] language FreeTypeContext.empty [] proc algebraSlot =
       {algebraSlot with value := bag [a,b]} := by cbv
-  change ReferenceStep.Equivalent relEnv language (algebraSlot.context.fill algebraSlot.original)
+  change ReferenceStep.OnePass.Equivalent relEnv language (algebraSlot.context.fill algebraSlot.original)
     (algebraSlot.context.fill (sourceRecord (CollectionLaws.declared language) [] language
       FreeTypeContext.empty [] proc algebraSlot).value) at equivalent
   rw [actual] at equivalent
@@ -638,7 +638,7 @@ theorem wrong_unit_typed_path_rejected (relEnv : Engine.RelationEnv)
 syntax, so its nontrivial normalization is outside the object typed carrier. -/
 theorem pending_substitution_typed_object_boundary (relEnv : Engine.RelationEnv)
     (discipline : ReferenceStep.EquationDiscipline) :
-    ReferenceStep.Equivalent relEnv language subSource subResult ∧
+    ReferenceStep.OnePass.Equivalent relEnv language subSource subResult ∧
       ¬ ReferenceStep.TypedEquivalent relEnv language discipline FreeTypeContext.empty [proc] proc
         (objectFormation [proc]) subSource subResult := by
   refine ⟨(pending_substitution_scope relEnv).2.2.2.2,?_⟩
@@ -837,13 +837,13 @@ cannot be reused as the empty carrier's declaration authority. -/
 theorem unit_root_presentation_requires_output_declaration (relEnv : Engine.RelationEnv) :
     rootUnitTrace.target = z ∧ readOutput language [] proc rootUnitTrace = some rootUnitEntries ∧
       rootUnitEntries.map (fun entry => entry.origin.declaration) = [some (0,zero)] ∧
-      ReferenceStep.Equivalent relEnv language z (bag []) ∧
+      ReferenceStep.OnePass.Equivalent relEnv language z (bag []) ∧
       readOutput language [] proc unsupportedUnitPresentation = none ∧
       zero ≠ carrier := by
   have emptyTyped : HasType language FreeTypeContext.empty [] (bag []) proc := checkHasType_sound (by decide +kernel)
   have declaredEmpty : DerivedInstance language (bag []) z :=
     .emptyUnit carrier_algebra rfl ⟨FreeTypeContext.empty,[],emptyTyped⟩
-  have equation : ReferenceStep.Equivalent relEnv language (bag []) z :=
+  have equation : ReferenceStep.OnePass.Equivalent relEnv language (bag []) z :=
     .rel _ _ (.inContext .hole (.inr declaredEmpty))
   exact ⟨by decide +kernel,by decide +kernel,by decide +kernel,.symm _ _ equation,
     by decide +kernel,by decide +kernel⟩

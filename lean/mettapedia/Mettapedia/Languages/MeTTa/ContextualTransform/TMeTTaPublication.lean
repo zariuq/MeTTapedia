@@ -140,7 +140,7 @@ theorem publish_stale {action : SubstitutionAction Term Sub} {location : O → R
     (admitted : pick.Valid action labels rule snapshot) :
     publish? location labels pick rule snapshot live guards old current prepared admitted = none := by
   simp only [publish?, Bool.and_eq_true, List.all_eq_true, beq_iff_eq]
-  exact if_neg (fun valid => stale (valid.1 r observed))
+  exact ite_eq_right (fun valid => stale (valid.1 r observed))
 
 theorem publish_prepare_failure {action : SubstitutionAction Term Sub} {location : O → R} (labels : O → Term) (pick : Selection O)
     (rule : RuleInstance Term) (snapshot : Configuration Term O) (live : Finset O) (guards : List R)
@@ -149,7 +149,7 @@ theorem publish_prepare_failure {action : SubstitutionAction Term Sub} {location
     (admitted : pick.Valid action labels rule snapshot) :
     publish? location labels pick rule snapshot live guards old current prepared admitted = none := by
   simp only [publish?, Bool.and_eq_true, List.all_eq_true]
-  exact if_neg (fun valid => Bool.noConfusion (failed.symm.trans (valid.2 r written)))
+  exact ite_eq_right (fun valid => Bool.noConfusion (failed.symm.trans (valid.2 r written)))
 
 /-- On an admitted frozen snapshot successful installation computes exactly
 the selected logical successor, including its residual equations. -/
@@ -175,7 +175,7 @@ theorem outside_preserved {action : SubstitutionAction Term Sub} (location : O �
   · cases committed
     exact (publication_membership location _ _ _ live
       (fun r _ => replacement_eq_source_slice (T := Term) location r pick snapshot.present) o).trans
-        (by rw [if_neg outside])
+        (by rw [ite_eq_right outside])
   · contradiction
 
 /-- Once validation has established that written fibres still match the
@@ -197,11 +197,11 @@ theorem live_successor {action : SubstitutionAction Term Sub} (location : O → 
     rw [publication_membership location _ _ _ live
       (fun r _ => replacement_eq_source_slice (T := Term) location r pick snapshot.present)]
     by_cases covered : location o ∈ destinations location (pick.taken ++ pick.made)
-    · rw [if_pos covered]
+    · rw [ite_eq_left covered]
       have agree := Finset.ext_iff.mp (unchanged (location o) covered) o
       simp only [mem_slice, and_true, eq_self] at agree
       simp [Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.fire, agree]
-    · rw [if_neg covered]
+    · rw [ite_eq_right covered]
       have untouched : o ∉ pick.taken ∧ o ∉ pick.made := by
         constructor <;> intro h <;> apply covered <;> apply (mem_destinations _ _ _).mpr
         · exact ⟨o, List.mem_append_left _ h, rfl⟩

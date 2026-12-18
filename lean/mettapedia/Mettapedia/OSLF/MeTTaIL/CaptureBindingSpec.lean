@@ -584,6 +584,13 @@ A rule without a declaration is read by the capture convention (`ReferenceStep.r
 value of a metavariable may use the binders above its left occurrences, and every use of it supplies them. So a
 declaration that is the capture convention says what no declaration says, and its canonical form is none. -/
 
+/-- A call may supply contextual arguments which are absent from both
+endpoints. Erasing such a declaration loses the premise's meaning. -/
+def endpointsOnly (spec : RuleBindingSpec) : Bool :=
+  spec.occurrences.all fun o => match o.site with
+    | .premise .. => false
+    | _ => true
+
 /-- **A declaration that is the capture convention of a rule**: each occurrence of a metavariable on either side
 receives the capture spine of its declared dependencies at its depth, an occurrence on the left side stands under as
 many binders as its metavariable depends on, and one on the right side under at least as many. A metavariable that may
@@ -591,14 +598,15 @@ not use a binder above its left occurrence, as `F` may not use `x` in `λx. F x 
 than the convention. -/
 def isCaptureConvention (rule : RewriteRule) (spec : RuleBindingSpec) : Bool :=
   let capture := fun name => ((dependencies? spec name).getD []).length
-  ((spineOccurrences capture .left [] 0 rule.left).all fun entry =>
+  endpointsOnly spec &&
+  (((spineOccurrences capture .left [] 0 rule.left).all fun entry =>
       arguments? rule spec entry.occurrence.name entry.occurrence.site entry.occurrence.path ==
           some entry.occurrence.arguments &&
         entry.depth == capture entry.occurrence.name) &&
     (spineOccurrences capture .right [] 0 rule.right).all fun entry =>
       arguments? rule spec entry.occurrence.name entry.occurrence.site entry.occurrence.path ==
           some entry.occurrence.arguments &&
-        decide (capture entry.occurrence.name ≤ entry.depth)
+        decide (capture entry.occurrence.name ≤ entry.depth))
 
 /-- **The canonical form of a rule's declaration**: none when it is the capture convention, the declaration
 otherwise. An equation's is that of its forward rule. -/
@@ -606,6 +614,18 @@ def canonicalDeclaration (rule : RewriteRule) : Option RuleBindingSpec :=
   match rule.bindings with
   | some spec => if isCaptureConvention rule spec then none else some spec
   | none => none
+
+theorem retain_premise {r : RewriteRule} {s : RuleBindingSpec} (present : r.bindings = some s)
+    {o : MetavariableOccurrence} (known : o ∈ s.occurrences)
+    {i depth port : Nat} (location : o.site = .premise i depth port) :
+    canonicalDeclaration r = some s := by
+  have required : endpointsOnly s = false := by
+    apply Bool.eq_false_iff.mpr
+    intro ok
+    have h := List.all_eq_true.mp ok o known
+    rw [location] at h
+    contradiction
+  simp [canonicalDeclaration,present,isCaptureConvention,required]
 
 /-- A declaration supplies the occurrences at a site as the site reads them. -/
 theorem arguments?_congr {first second : RewriteRule} {site : RulePatternSite}
@@ -648,6 +668,7 @@ theorem isCaptureConvention_congr {first second : RewriteRule} (left : first.lef
     rw [(spineOccurrences_address _ site [] 0 pattern entry member).1, arguments?_congr same]
   unfold isCaptureConvention
   rw [left, right]
+  apply congrArg (and (endpointsOnly spec))
   refine congrArg₂ and (Bool.eq_iff_iff.mpr ?_) (Bool.eq_iff_iff.mpr ?_) <;> simp only [List.all_eq_true] <;>
     refine forall₂_congr fun entry member => ?_
   · rw [onSite _ (by simp only [sitePattern?, left]) entry member]

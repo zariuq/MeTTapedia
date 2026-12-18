@@ -108,9 +108,9 @@ theorem history_walk {owner : Env String} (basis : HasBasis owner) (det : EnvDet
   let lib := grants.map grantAtom ++ data.map givenTm
   obtain ⟨full,kids,done,ran,read⟩ := proofs_of_list (P := presOf owner fr) lib js
     (fun p m _ => derivable_proves (all p m))
-  refine ⟨data,ChildBound.erase full,kids,done,js,obs,?_,?_⟩
-  · rw [runT_eq_runCB _ _ det]; exact ChildBound.runCB_complete _ _ _ _ _ ran
-  · have reads := ChildBound.discharge_reads _ _ _ read
+  refine ⟨data,ProofReconstruction.erase full,kids,done,js,obs,?_,?_⟩
+  · rw [runT_eq_replayImplicit _ _ det]; exact ProofReconstruction.replayImplicit_complete _ _ _ _ _ ran
+  · have reads := ProofReconstruction.discharge_reads _ _ _ read
     simpa only [judgmentPremises_presOf,lookupT_eq owner fr] using reads
 
 end Mettapedia.Logic.TierZero.Adequacy.HOL.Compilation

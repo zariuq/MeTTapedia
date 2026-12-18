@@ -969,17 +969,8 @@ private theorem RewriteCertificate.patternsClean
     simp [certificate.contextAvoidsConstructors entry membership]
   · apply List.flatMap_eq_nil_iff.mpr
     intro name membership
-    have bound := certificate.rightBound name membership
-    simp only [List.mem_append] at bound
-    rcases bound with leftBound | premiseBound
-    · unfold LanguageDef.patternFvarNames at leftBound
-      simp only [List.mem_filter] at leftBound
-      simp [leftBound.1]
-    · simp only [List.mem_flatMap] at premiseBound
-      obtain ⟨premise, premiseMembership, nameMembership⟩ := premiseBound
-      simp
-      intro _ premiseAbsent
-      exact (premiseAbsent premise premiseMembership nameMembership).elim
+    rw [List.contains_iff_mem.mpr (certificate.rightBound name membership)]
+    rfl
 
 private def premiseTypesCheck (rewrite : RewriteRule) : Bool :=
   (rewrite.premises.flatMap LanguageDef.premiseStepTypeExprs).all fun type =>
@@ -1595,8 +1586,8 @@ theorem transition_certificate (rewrite : RewriteRule)
         certificate.premisesDeclared pattern patternMembership reference
           referenceMembership
     allPatternsScoped := certificate.allPatternsScoped
-    fvarsAvoidConstructors := by
-      intro name nameMembership
+    unboundAvoidConstructors := by
+      intro name nameMembership _
       change name ∉ terms.map (fun declaration => declaration.label)
       rw [terms_constructorLabels_eq]
       exact certificate.fvarsAvoidConstructors name nameMembership
@@ -1605,8 +1596,8 @@ theorem transition_certificate (rewrite : RewriteRule)
       change name ∉ terms.map (fun declaration => declaration.label)
       rw [terms_constructorLabels_eq]
       exact certificate.bindersAvoidConstructors name nameMembership
-    contextAvoidsConstructors := by
-      intro entry entryMembership
+    unusedAvoidConstructors := by
+      intro entry entryMembership _
       change entry.1 ∉ terms.map (fun declaration => declaration.label)
       rw [terms_constructorLabels_eq]
       exact certificate.contextAvoidsConstructors entry entryMembership

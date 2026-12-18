@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.GSLT.Compilation.IndexedDataFormationSource
+public import Mettapedia.GSLT.Compilation.Correctness.DependentData
 public import Mettapedia.GSLT.Compilation.ModuleReachability
 public import Mettapedia.GSLT.LanguageDef.IndexedOperationFallback
 
@@ -14,8 +14,8 @@ encounters an inductive declaration. Other source diagnostics pass through.
 
 Ordinary theory parameters use the caller's application policy. The indexed
 interface policy governs supplying a missing interface for a registered
-rewrite inventory. A rule-free Nat/Vec presentation instead exposes its
-constructor-formation program.
+rewrite inventory. A pure declaration entry exposes one dependent formation
+site per selected family head, constructor and operation.
 -/
 
 @[expose] public section
@@ -26,29 +26,33 @@ namespace Mettapedia.GSLT.Compilation.ModuleAdmission
 open Mettapedia.GSLT.LanguageDef
 open IndexedOperations.Corpus (InterfacePolicy Selection installWith)
 open ModuleSource (Module ApplicationPolicy)
+open Correctness
 
 inductive Prepared where
   | ordinary (entry : ModuleProgram.Entry)
   | indexed (selection : Selection)
-  | indexedData (program : IndexedDataFormation.Program)
+  | indexedData (program : DependentFormation.Data)
 
 inductive Error where
   | source (reason : ModuleSource.Error)
   | indexedInterface
+  | unresolvedFormation
 
-def indexed (policy : InterfacePolicy) (m : Module) : Except Error Prepared :=
+def indexed (policy : InterfacePolicy) (library : ModuleProgram.Library) (m : Module)
+    (application : ApplicationPolicy) : Except Error Prepared :=
   match installWith policy m with
   | some result => .ok (.indexed result)
   | none =>
-    match IndexedDataFormation.install m with
-    | some program => .ok (.indexedData program)
-    | none => .error .indexedInterface
+    match DependentFormation.review library m application with
+    | .checked program => .ok (.indexedData program)
+    | .unresolved _ => .error .unresolvedFormation
+    | .unavailable => .error .indexedInterface
 
 def prepare (policy : InterfacePolicy) (library : ModuleProgram.Library) (m : Module)
     (application : ApplicationPolicy := .nominal) : Except Error Prepared :=
   match ModuleProgram.read library m application with
   | .ok entry => .ok (.ordinary entry)
-  | .error .requiresIndexedAdmission => indexed policy m
+  | .error .requiresIndexedAdmission => indexed policy library m application
   | .error reason => .error (.source reason)
 
 theorem ordinary_iff (policy : InterfacePolicy) (library : ModuleProgram.Library) (m : Module)
@@ -58,7 +62,7 @@ theorem ordinary_iff (policy : InterfacePolicy) (library : ModuleProgram.Library
   | ok other => simp [prepare,h]
   | error e =>
     cases e <;> simp [prepare,h,indexed]
-    cases hi : installWith policy m <;> cases hf : IndexedDataFormation.install m <;> simp
+    cases hi : installWith policy m <;> cases hf : DependentFormation.review library m application <;> simp
 
 theorem indexed_iff (policy : InterfacePolicy) (library : ModuleProgram.Library) (m : Module)
     (selection : Selection) (application : ApplicationPolicy := .nominal) :
@@ -72,10 +76,10 @@ theorem indexed_iff (policy : InterfacePolicy) (library : ModuleProgram.Library)
     split <;> simp_all
 
 theorem indexedData_iff (policy : InterfacePolicy) (library : ModuleProgram.Library) (m : Module)
-    (program : IndexedDataFormation.Program) (application : ApplicationPolicy := .nominal) :
+    (program : DependentFormation.Data) (application : ApplicationPolicy := .nominal) :
     prepare policy library m application = .ok (.indexedData program) ↔
       ModuleProgram.read library m application = .error .requiresIndexedAdmission ∧
-        installWith policy m = none ∧ IndexedDataFormation.install m = some program := by
+        installWith policy m = none ∧ DependentFormation.review library m application = .checked program := by
   cases h : ModuleProgram.read library m application with
   | ok other => simp [prepare,h]
   | error e =>
@@ -83,19 +87,31 @@ theorem indexedData_iff (policy : InterfacePolicy) (library : ModuleProgram.Libr
     split <;> simp_all
     split <;> simp_all
 
-/-- The selected formation program answers the constructor judgment on the
-terms read from this source, with the displayed index checked by Transform. -/
+/-- A pure source declaration has the same typed answers through its
+ordered calls and the finite certificate checker. The selected entry is
+the result of the actual module application, including its imports. -/
 theorem formation_answer {policy : InterfacePolicy} {library : ModuleProgram.Library} {m : Module}
-    {out : IndexedDataFormation.Program} {application : ApplicationPolicy}
+    {out : DependentFormation.Data} {application : ApplicationPolicy}
     (ready : prepare policy library m application = .ok (.indexedData out))
     (term type : ModuleSource.InductiveSyntax.Term) :
-    out.answer? term type = some true ↔ ∃ t ty, out.labels.read term = some t ∧
-      out.labels.read type = some ty ∧ IndexedDataFormation.Forms t ty :=
-  IndexedDataFormation.answer_iff ((indexedData_iff (application := application) ..).mp ready).2.2 term type
+    DependentFormation.resolveEntry DependentFormation.Standard.defaults library m application =
+      some out.entry ∧
+    ((∃ cert, out.check term type cert) ↔ DependentFormation.Standard.Holds out.entry term type) := by
+  have found := ((indexedData_iff (application := application) ..).mp ready).2.2
+  exact ⟨((DependentFormation.reviewed ..).mp found).1, DependentFormation.Standard.check_iff _ _ _⟩
+
+theorem formation_unresolved {application : ApplicationPolicy} {library : ModuleProgram.Library}
+    {m : Module} {policy : InterfacePolicy}
+    (requested : ModuleProgram.read library m application = .error .requiresIndexedAdmission)
+    (unsupported : installWith policy m = none) {e}
+    (pending : DependentFormation.review library m application = .unresolved e) :
+    prepare policy library m application = .error .unresolvedFormation := by
+  simp [prepare,requested,indexed,unsupported,pending]
 
 theorem indexed_refusal {application : ApplicationPolicy} {library : ModuleProgram.Library} {m : Module} {policy : InterfacePolicy}
     (requested : ModuleProgram.read library m application = .error .requiresIndexedAdmission)
-    (unsupported : installWith policy m = none) (noFormation : IndexedDataFormation.install m = none) :
+    (unsupported : installWith policy m = none)
+    (noFormation : DependentFormation.review library m application = .unavailable) :
     prepare policy library m application = .error .indexedInterface := by
   simp [prepare,requested,indexed,unsupported,noFormation]
 

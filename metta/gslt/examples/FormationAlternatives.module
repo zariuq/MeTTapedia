@@ -1,0 +1,71 @@
+Module FormationAlternatives {
+  Theory Values() {
+    Types { X; Y; }
+    Terms {
+      AtX . |- "left" : X;
+      AtY . |- "right" : Y;
+    }
+    Rewrites {
+      Identity : x ~> x;
+    }
+  }
+  Theory Arrows() {
+    Types { X; Y; }
+    Equations {
+      Reflexive . |- ^x.x = ^y.y;
+    }
+  }
+  Theory Functions() {
+    Types { X; Y; }
+    Terms {
+      End . |- "end" : Y;
+      Hold . f:X -> Y |- "hold" f : X;
+      Bind . ^x.p:[X -> X] |- "bind" p : X;
+      Pair . l:X, r:X |- "pair" l r : X;
+    }
+    Rewrites {
+      Whole . f:X -> Y |- (Hold f) ~> (Hold f);
+      Capture . f:X -> Y |- (Bind ^x.(Hold f)) ~> (Bind ^x.(Hold f));
+      Together . f:X -> Y, g:X -> X |- (Pair (Hold f) (Bind ^x.?g[x])) ~> (Hold f);
+      Once . f:X -> X -> Y |- (Bind ^x.(Hold ?f[x])) ~> (Bind ^x.(Hold ?f[x]));
+    }
+  }
+  Theory Projections() {
+    Types { X; Y; }
+    Equations {
+      Exchange . |- ^x.^y.x = ^a.^b.b;
+      Block . |- ^[x,y].x = ^[a,b].b;
+    }
+  }
+  Theory Carriers() {
+    Types { X; Y; Item; }
+    Terms {
+      Seed . |- "seed" : Item;
+      Left . xs:HashBag(Item) |- "left" xs : X ![bare];
+      Right . xs:HashBag(Item) |- "right" xs : Y ![bare];
+    }
+  }
+  Theory Collections() {
+    Carriers()
+    Rewrites {
+      Retain : {Seed} ~> {Seed};
+    }
+  }
+  Theory Named() {
+    Carriers()
+    Rewrites {
+      Chosen : (Left {Seed}) ~> (Left {Seed});
+    }
+  }
+  Theory Homogeneous() {
+    Collections()
+    Terms {
+      Box . x:X |- "box" x : X;
+    }
+    Rewrites {
+      Open . x:X | scopedStep([Item],X,{Seed},{Seed}) |- (Box x) ~> x;
+      Under : if a ~> b then (Box a) ~> (Box b);
+    }
+  }
+  theory Values()
+}

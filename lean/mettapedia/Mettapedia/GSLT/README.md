@@ -273,6 +273,44 @@ binding terms, commutes with substitution and yields an equivalence of their
 finite-product context categories. Single and repeated binders are retained.
 Equation quotients and rule firing require their own transport laws.
 
+[Named presentations](LanguageDef/NamedPresentation.lean) check binder
+spellings and occurrence arguments before projecting to
+[the core](../OSLF/MeTTaIL/CoreLanguageDef.lean). Two resolved presentations
+give the same core exactly when their normalized grammars agree and their
+rules agree up to bound labels. Swapping the arguments of a metavariable
+changes its declaration. The projection preserves that distinction.
+`readingEquiv` identifies the quotient with the fixed points of reduction.
+For open proofs, `reflects_open_iff` also requires exact rule instances and
+tests whether one spelling of a hypothesis can derive each equivalent spelling.
+The [higher-order compiler](Compilation/Correctness/ScopedContexts.lean)
+currently takes a general `LanguageDef`. Factoring execution through the
+projection still requires a proof that the relevant observations, including
+the responses to premise queries, respect it.
+
+[Binding layouts](LanguageDef/BindingLayout.lean) record which sorted binder
+positions each argument uses. Terminal permutations preserve these layouts,
+including shared and unused positions. Argument scopes recover all names
+exactly when every position is used.
+
+[Judgment notation](LanguageDef/ModuleSource/JudgmentNotation.lean) is local
+to one `Inferences` block. Put the declarations before the first rule.
+
+```text
+Inferences {
+  eq ::= _ ≡ _ : _;
+  lookup ::= _ ∈ _;
+  Var . x:Expr, A:Expr | x ∈ A |- x ≡ x : A;
+}
+```
+
+Here `x ∈ A` expands to `lookup(x, A)`. In
+`fresh x:Expr with x ∈ A in { x ≡ x : A }` the binder scopes over both
+the assumption and the body. See the [complete example](../../../../metta/gslt/examples/BinderNotation.module)
+and its [explicit expansion](../../../../metta/gslt/tools/BinderExpansion.module).
+From the Lean package, `python3 scripts/check_core_reduction.py` compares
+the current reader with the December 12 reader on the same corpus and
+checks the failure cases.
+
 [`LanguageDef/BindingSignatureEquationPresentation.lean`](LanguageDef/BindingSignatureEquationPresentation.lean)
 places successfully compiled, sorted first-order equation rows in the binding
 clone's quotient context category. The left and right arrows become equal there,

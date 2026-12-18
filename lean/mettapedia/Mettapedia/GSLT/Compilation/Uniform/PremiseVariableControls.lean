@@ -33,7 +33,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises mem_rewriteAt_iff_stepAt)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step ReferenceProfile contextualStep_iff_step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile contextualStep_iff_step)
 open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (Orientation orientedRule)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.GSLT.LanguageDef.WellSorted

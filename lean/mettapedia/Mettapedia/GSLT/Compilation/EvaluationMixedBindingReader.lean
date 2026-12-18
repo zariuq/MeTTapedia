@@ -46,6 +46,26 @@ structure ReadableRule (l : LanguageDef) (r : RewriteRule) : Prop where
   binding : (r.bindings = none ∧ Match.binderFree r.left = true ∧ Match.binderFree r.right = true) ∨
     ∃ d, r.bindings = some d ∧ admittedFor r d = true ∧ dependencySortsDeclared l d = true ∧ r.eraseBinderMetadata = r
 
+theorem LocatedSyntax.unapplied {l : LanguageDef} {p : Pattern}
+    (located : LocatedSyntax l p) (regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead) :
+    ContextualApplications.Unapplied p := by
+  induction located with
+  | fvar x => exact .free x
+  | bvar i => exact .bound i
+  | app g decl xs _ ih => exact .app _ _ (regular g decl) ih
+  | lam b _ ih => exact .lam b ih
+  | multi a bs _ ih => exact .group a bs ih
+  | subst _ _ left right => exact .subst left right
+
+theorem readable_scopes {l : LanguageDef}
+    (regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead)
+    (rules : ∀ r ∈ l.rewrites, ReadableRule l r) : SourceInventory.ResolvedSource l := by
+  refine ⟨regular,fun r h => ?_⟩
+  have g := rules r h
+  rcases g.binding with ⟨none,_,_⟩ | ⟨spec,given,proper,_,_⟩
+  · exact .implicit none (g.left.unapplied regular) (g.right.unapplied regular)
+  · exact .declared given proper
+
 theorem premise_free_contraction {l : LanguageDef} (s : Spec) (valid : l.validate = [])
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead)
     {r : RewriteRule} (quiet : r.premises = []) (guest : ReadableRule l r) (idx : Nat) (root : String)
@@ -162,6 +182,7 @@ theorem always_reads_mixed {m : Machine} (quiet : ∀ r ∈ m.language.rewrites,
     ∃ c entry, emit m = .ok c ∧ ModuleProgram.read [] c.module_ = .ok entry := by
   have empty := LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree m.admitted.equationFree
   obtain ⟨c,em,iff⟩ := by_source_component m.admitted.valid empty quiet arity params base located
+    (readable_scopes regular rules)
   have accepted := iff.mpr (And.intro (fun g inside r mem => control_read (m := m) em params inside (regular g inside) (constructors g inside) mem) (by
     rintro ⟨r,idx⟩ inside w member
     have old := List.fst_mem_of_mem_zipIdx inside

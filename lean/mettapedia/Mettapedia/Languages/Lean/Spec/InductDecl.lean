@@ -7,20 +7,20 @@ public import Lean4Lean.Theory.Typing.InductiveLemmas
 /-!
 # Inductive blocks over the kernel's expressions
 
-A block of mutual inductive types (`InductDecl`) as lean4lean declares it (`VInductDecl`), over
-`Spec.Expr`: a parameter telescope and type formers, each with an index telescope, a level and
-constructors, each constructor with its parameter binders, its fields and the indices of its
-result; an auxiliary type former of a nested block stands for its container, a declared type
+The MeTTapedia inductive extension of lean4lean defines `VInductDecl` over `VExpr`.
+Here `InductDecl` gives the same data over `Spec.Expr`, with a parameter telescope and type formers,
+each with an index telescope, a level and constructors. A constructor has parameter binders,
+fields and result indices. An auxiliary type former of a nested block stands for a declared type
 former of an earlier block. Field domains, field types, indices and declared types are terms of
 `Expr`, so they may contain `let`, literals and projections, as the kernel's constructor types may.
 
-* **What a block generates**: lean4lean's constructions, over `Expr`: the constants of the
+* **What a block generates**: the extension's constructions, over `Expr`: the constants of the
   declared type formers, of their constructors and of the recursors (`typeConstants`,
   `ctorConstants`, `recConstants`), the computation rules (`iotaRules`) and the η rules of the
   structure-like type formers (`etaRules`), with everything they are built from (motives, minor
   premises, inductive hypotheses, projections). Names are compared by `nameEqB`, so the
   constructions compute in the kernel.
-* **lean4lean's blocks inside**: `InductDecl.ofV` embeds `VInductDecl`, `InductDecl.toV` erases a
+* **Embedding blocks over `VExpr`**: `InductDecl.ofV` embeds `VInductDecl`, `InductDecl.toV` erases a
   block back exactly on the image (`InductDecl.toV_eq_some`), and every construction commutes
   with the embedding (`InductDecl.typeConstants_ofV`, …, `InductDecl.etaRules_ofV`).
 * **What a block generates is closed** (`InductDecl.Scoped`): a block whose telescopes, fields and
@@ -29,8 +29,8 @@ former of an earlier block. Field domains, field types, indices and declared typ
   former and the parameter binders of its constructors are read by no construction except
   through the occurrence of the block's names; `strip` erases them to lean4lean's terms, keeping
   every name, and leaves every construction unchanged.
-* **lean4lean's block standing for a block** (`InductDecl.eraseV`): every term erased to
-  lean4lean's (`Expr.eraseV`), which is the identity on lean4lean's blocks; the constants and
+* **Total erasure of a block** (`InductDecl.eraseV`): every term erased to
+  lean4lean's (`Expr.eraseV`), which is the identity on blocks over `VExpr`; the constants and
   the computation rules commute with it.
 -/
 
@@ -59,7 +59,7 @@ structure Field where
   level : VLevel
   kind : FieldKind
 
-/-- lean4lean's default field. -/
+/-- The image of the default `VField`. -/
 instance : Inhabited Field := ⟨⟨.sort .zero, .sort .zero, .zero, .nonrecursive⟩⟩
 
 /-- A constructor, whose type is `∀ params fields, I params ret` (`InductDecl.ctorType`). -/
@@ -412,7 +412,7 @@ def recConstants : List (Name × Nat × Expr) :=
 
 end InductDecl
 
-/-! ## 3. lean4lean's blocks inside -/
+/-! ## 3. Embedding blocks over `VExpr` -/
 
 def FieldKind.ofV : VFieldKind → FieldKind
   | .nonrecursive => .nonrecursive
@@ -429,7 +429,7 @@ def InductiveType.ofV (t : VInductiveType) : InductiveType :=
   ⟨t.name, Spec.ofV t.type, t.indices.map Spec.ofV, t.level, t.ctors.map Constructor.ofV,
     t.container.map Container.ofV⟩
 
-/-- lean4lean's blocks are the blocks all of whose terms are lean4lean's. -/
+/-- The embedding replaces every term of a block by its image. -/
 def InductDecl.ofV (d : VInductDecl) : InductDecl :=
   ⟨d.uvars, d.params.map Spec.ofV, d.types.map InductiveType.ofV⟩
 
@@ -454,7 +454,7 @@ def InductiveType.toV (t : InductiveType) : Option VInductiveType := do
   pure ⟨t.name, ← Spec.toV t.type, ← t.indices.mapM Spec.toV, t.level,
     ← t.ctors.mapM Constructor.toV, ← t.container.mapM Container.toV⟩
 
-/-- The erasure of a block to lean4lean, defined exactly on lean4lean's blocks. -/
+/-- The erasure of a block to `VInductDecl`, defined exactly on blocks over `VExpr`. -/
 def InductDecl.toV (d : InductDecl) : Option VInductDecl := do
   pure ⟨d.uvars, ← d.params.mapM Spec.toV, ← d.types.mapM InductiveType.toV⟩
 
@@ -534,7 +534,7 @@ theorem InductiveType.toV_eq_some {t : InductiveType} {v : VInductiveType} :
   · rintro ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
     exact ⟨_, rfl, _, rfl, _, rfl, _, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- A block erases exactly when it is lean4lean's block. -/
+/-- A block erases exactly when it is in the image of `ofV`. -/
 theorem InductDecl.toV_eq_some {d : InductDecl} {v : VInductDecl} :
     d.toV = some v ↔ d = .ofV v := by
   obtain ⟨uvars, params, types⟩ := d
@@ -565,7 +565,7 @@ end Image
 
 /-! ### Every construction commutes with the embedding -/
 
-/-- A recursive field of lean4lean's as one of the specification's. -/
+/-- A recursive field over `VExpr` as one of the specification's. -/
 def recFieldOfV : Nat × List VExpr × Nat × List VExpr → Nat × List Expr × Nat × List Expr
   | (p, xs, j, is) => (p, xs.map Spec.ofV, j, is.map Spec.ofV)
 
@@ -706,7 +706,7 @@ theorem recConst_ofV (j : Nat) : (ofV v).recConst j = Spec.ofV (v.recConst j) :=
 
 section Constructions
 
-/-- Push the embedding through lean4lean's constructions. -/
+/-- Push the embedding through the extension's constructions. -/
 local macro "push_ofV" : tactic => `(tactic| simp only [ofV_forallTel, ofV_lamTel, ofV_appN,
   ofV_liftN, ofV_instL, ofV_substArgs, map_ofV_bvarsFrom, map_ofV_liftTel, map_ofV_indepTel,
   map_ofV_substTel, List.map_map, List.map_append, List.map_cons, List.map_nil, List.length_map,
@@ -1375,7 +1375,7 @@ No construction reads the declared type of an auxiliary type former, and the par
 an auxiliary type former's constructors are read only by `isRec`, through the names occurring in
 them. `strip` erases these parts to lean4lean's terms, keeping the names occurring; every
 construction is unchanged (`InductDecl.typeConstants_strip`, …, `InductDecl.etaRules_strip`), and
-lean4lean's blocks are fixed (`InductDecl.strip_ofV`). -/
+blocks over `VExpr` are fixed (`InductDecl.strip_ofV`). -/
 
 namespace Expr
 
@@ -1790,7 +1790,7 @@ theorem strip_strip : d.strip.strip = d.strip := by
 
 end InductDecl
 
-/-! ## 6. lean4lean's block standing for a block -/
+/-! ## 6. Total erasure of a block -/
 
 namespace Expr
 
@@ -1879,14 +1879,14 @@ def InductiveType.eraseV (t : InductiveType) : VInductiveType :=
   ⟨t.name, t.type.eraseV, t.indices.map Expr.eraseV, t.level, t.ctors.map Constructor.eraseV,
     t.container.map Container.eraseV⟩
 
-/-- **lean4lean's block standing for a block**: every term erased to lean4lean's. -/
+/-- **Total erasure of a block**: every term erased to lean4lean's. -/
 def InductDecl.eraseV (d : InductDecl) : VInductDecl :=
   ⟨d.uvars, d.params.map Expr.eraseV, d.types.map InductiveType.eraseV⟩
 
 def Equation.eraseV (df : Equation) : VDefEq :=
   ⟨df.uvars, df.lhs.eraseV, df.rhs.eraseV, df.type.eraseV⟩
 
-/-- A recursive field of the specification's as lean4lean's. -/
+/-- A recursive field of the specification's over `VExpr`. -/
 def recFieldEraseV : Nat × List Expr × Nat × List Expr → Nat × List VExpr × Nat × List VExpr
   | (p, xs, j, is) => (p, xs.map Expr.eraseV, j, is.map Expr.eraseV)
 
@@ -1923,7 +1923,7 @@ theorem InductDecl.eraseV_ofV (v : VInductDecl) : (InductDecl.ofV v).eraseV = v 
       Option.map_map]
   simp [InductDecl.ofV, InductDecl.eraseV, Function.comp_def, Expr.eraseV_ofV, ht]
 
-/-! ### A block whose terms are lean4lean's is lean4lean's block -/
+/-! ### A block whose terms are lean4lean's is in the image of `ofV` -/
 
 theorem Expr.ofV_eraseV {e : Expr} (h : ∃ v, e = Spec.ofV v) : Spec.ofV e.eraseV = e := by
   obtain ⟨v, rfl⟩ := h
@@ -1982,7 +1982,7 @@ theorem InductDecl.ofV_eraseV {d : InductDecl} (hp : ∀ e ∈ d.params, ∃ v, 
   simp only [InductDecl.ofV, InductDecl.eraseV] at hp ht ⊢
   rw [map_map_eq_self fun e he => Expr.ofV_eraseV (hp e he), map_map_eq_self ht]
 
-/-- **A block's stripped form is lean4lean's block** when every term `strip` keeps is
+/-- **A block's stripped form is in the image of `ofV`** when every term `strip` keeps is
 lean4lean's. -/
 theorem InductDecl.ofV_eraseV_strip {d : InductDecl} (hp : ∀ e ∈ d.params, ∃ v, e = Spec.ofV v)
     (hty : ∀ t ∈ d.types, t.container = none → ∃ v, t.type = Spec.ofV v)

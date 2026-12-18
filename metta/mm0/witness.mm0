@@ -1,0 +1,9 @@
+-- The object sort has no constructors. Both witnesses may be the same.
+sort obj;
+provable sort claim;
+term mark : obj > claim;
+term found : claim;
+axiom start (x: obj): $ mark x $;
+axiom finish (x y: obj): $ mark x $ > $ mark y $ > $ found $;
+
+theorem result: $ found $;

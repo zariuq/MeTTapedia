@@ -238,29 +238,32 @@ Each refusal holds at every fuel: the comparison reaches proof irrelevance only,
 has a type in a sort other than `Prop`. It takes no step, so it never reads the rest of a chain,
 which the proofs leave as `fun _ => .out`. -/
 
-/-- Proof irrelevance has no result for `h` when the search's answers about `h` and its type
-give a sort that is not `Prop`, or end with the fuel. -/
-theorem irrelJ_none {U : Nat} {rec : Task → Res Expr} {Γ : List LocalDecl}
+/-- Proof irrelevance with a refusing fallback has no result for `h` when the search's answers
+about `h` and its type give a sort that is not `Prop`, or end with the fuel. -/
+theorem irrelOrElse_none {U : Nat} {rec : Task → Res Expr} {Γ : List LocalDecl}
     {h h' p : Expr} {u : VLevel}
     (h₁ : rec (.synth Γ h h) = .out ∨ rec (.synth Γ h h) = .ok p)
     (h₂ : rec (.synth Γ p p) = .out ∨ rec (.synth Γ p p) = .ok (.sort u))
-    (hu : ¬ (u.WF U ∧ u ≈ .zero)) : (irrelJ U rec Γ h h').toOption = none := by
-  unfold irrelJ
-  rcases h₁ with h₁ | h₁
-  · rw [h₁]; rfl
-  · rw [h₁]
-    have hp : (isProp U rec Γ p).toOption = none := by
-      unfold isProp
-      rcases h₂ with h₂ | h₂
-      · rw [h₂]; rfl
-      · rw [h₂]
-        show (Res.guard (decide (u.WF U ∧ u ≈ .zero))).toOption = none
-        rw [decide_eq_false hu]; rfl
-    show ((isProp U rec Γ p).bind _).toOption = none
-    cases hq : isProp U rec Γ p with
-    | ok _ => rw [hq] at hp; cases hp
-    | no => rfl
-    | out => rfl
+    (hu : ¬ (u.WF U ∧ u ≈ .zero)) :
+    (irrelOrElse U rec Γ h h' (fun _ => .no)).toOption = none := by
+  unfold irrelOrElse
+  split
+  · rcases h₁ with h₁ | h₁
+    · rw [h₁]; rfl
+    · rw [h₁]
+      have hp : (isProp U rec Γ p).toOption = none := by
+        unfold isProp
+        rcases h₂ with h₂ | h₂
+        · rw [h₂]; rfl
+        · rw [h₂]
+          show (Res.guard (decide (u.WF U ∧ u ≈ .zero))).toOption = none
+          rw [decide_eq_false hu]; rfl
+      show ((isProp U rec Γ p).bindElse _ (fun _ => .no)).toOption = none
+      cases hq : isProp U rec Γ p with
+      | ok _ => rw [hq] at hp; cases hp
+      | no => rfl
+      | out => rfl
+  · rfl
 
 /-- A search that ends in a refusal whatever it first finds has no result. -/
 theorem toOption_bind_no {α β : Type} (x : Res α) :
@@ -272,10 +275,10 @@ section TrueFalse
 /-- `Bool` read through `nameEqB`. -/
 abbrev bEnv : Env := Env.ofInfos (blockInfos boolDecl false)
 
-theorem tf_step (pg : ProjGuardPolicy) (rec tail : Task → Res Expr) :
+theorem tf_step (pg : ProjGuardPolicy) (rec : Task → Res Expr) (tail : Bool → Task → Res Expr) :
     synthStep true pg bEnv [] [] 0 .safe rec tail [] (.const `Bool.true [])
       (.const `Bool.false []) =
-      irrelJ 0 rec [] (.const `Bool.true []) (.const `Bool.false []) := rfl
+      irrelOrElse 0 rec [] (.const `Bool.true []) (.const `Bool.false []) (fun _ => .no) := rfl
 
 theorem tt_diag (pg : ProjGuardPolicy) :
     ∀ n, run true pg bEnv [] [] 0 .safe n (.synth [] (.const `Bool.true [])
@@ -301,24 +304,23 @@ theorem true_false_refused (pg : ProjGuardPolicy) (fuel : Nat) :
   match fuel with
   | 0 => rfl
   | n + 1 =>
-    exact (congrArg Res.toOption (tf_step pg _ fun _ => .out)).trans
-      (irrelJ_none (tt_diag pg n) (bool_diag pg n) (by decide))
+    exact (congrArg Res.toOption (tf_step pg _ fun _ _ => .out)).trans
+      (irrelOrElse_none (tt_diag pg n) (bool_diag pg n) (by decide))
 
 end TrueFalse
 
 section Sorts
 
-theorem s01_step (pg : ProjGuardPolicy) (rec tail : Task → Res Expr) :
+theorem s01_step (pg : ProjGuardPolicy) (rec : Task → Res Expr) (tail : Bool → Task → Res Expr) :
     synthStep true pg Env.empty [] [] 0 .safe rec tail [] (.sort .zero) (.sort (.succ .zero)) =
-      irrelJ 0 rec [] (.sort .zero) (.sort (.succ .zero)) := rfl
+      .no := rfl
 
 theorem sort_diag (pg : ProjGuardPolicy) (l : VLevel) (hl : l.WF 0) :
     ∀ n, run true pg Env.empty [] [] 0 .safe n (.synth [] (.sort l) (.sort l)) = .out ∨
       run true pg Env.empty [] [] 0 .safe n (.synth [] (.sort l) (.sort l)) = .ok (.sort (.succ l))
   | 0 => .inl rfl
   | n + 1 => .inr <| by
-    show synthStep true pg Env.empty [] [] 0 .safe _ _ [] (.sort l) (.sort l) = _
-    rw [synthStep, ite_eq_left (Expr.eqB_iff.mpr rfl)]
+    rw [run_diag_eq]
     simp only [cong]
     rw [ite_eq_left ⟨hl, hl, rfl⟩]
 
@@ -327,10 +329,7 @@ theorem sort_zero_one_refused (pg : ProjGuardPolicy) (fuel : Nat) :
     synth true pg Env.empty [] [] 0 .safe fuel [] (.sort .zero) (.sort (.succ .zero)) = none := by
   match fuel with
   | 0 => rfl
-  | n + 1 =>
-    exact (congrArg Res.toOption (s01_step pg _ fun _ => .out)).trans
-      (irrelJ_none (sort_diag pg .zero trivial n) (sort_diag pg (.succ .zero) trivial n)
-        (by decide))
+  | n + 1 => exact congrArg Res.toOption (s01_step pg (run true pg Env.empty [] [] 0 .safe n) fun _ _ => .out)
 
 end Sorts
 
@@ -340,13 +339,13 @@ section Opaque
 abbrev oEnv' : Env := Env.ofInfos (blockInfos natDecl false ++
     [ConstInfo.axiomInfo `ax 0 tNat false, .opaqueInfo `op 0 tNat tZ false])
 
-theorem op_step (pg : ProjGuardPolicy) (rec tail : Task → Res Expr) :
+theorem op_step (pg : ProjGuardPolicy) (rec : Task → Res Expr) (tail : Bool → Task → Res Expr) :
     synthStep true pg oEnv' [] [] 0 .safe rec tail [] (.const `op []) tZ =
-      irrelJ 0 rec [] (.const `op []) tZ := rfl
+      irrelOrElse 0 rec [] (.const `op []) tZ (fun _ => .no) := rfl
 
-theorem ax_step (pg : ProjGuardPolicy) (rec tail : Task → Res Expr) :
+theorem ax_step (pg : ProjGuardPolicy) (rec : Task → Res Expr) (tail : Bool → Task → Res Expr) :
     synthStep true pg oEnv' [] [] 0 .safe rec tail [] (.const `ax []) tZ =
-      irrelJ 0 rec [] (.const `ax []) tZ := rfl
+      irrelOrElse 0 rec [] (.const `ax []) tZ (fun _ => .no) := rfl
 
 theorem op_diag (pg : ProjGuardPolicy) :
     ∀ n, run true pg oEnv' [] [] 0 .safe n (.synth [] (.const `op []) (.const `op [])) = .out ∨
@@ -373,8 +372,8 @@ theorem opaque_refused (pg : ProjGuardPolicy) (fuel : Nat) :
   match fuel with
   | 0 => rfl
   | n + 1 =>
-    exact (congrArg Res.toOption (op_step pg _ fun _ => .out)).trans
-      (irrelJ_none (op_diag pg n) (nat_diag pg n) (by decide))
+    exact (congrArg Res.toOption (op_step pg _ fun _ _ => .out)).trans
+      (irrelOrElse_none (op_diag pg n) (nat_diag pg n) (by decide))
 
 /-- **An axiom never unfolds**: `ax ≢ Nat.zero`. -/
 theorem axiom_refused (pg : ProjGuardPolicy) (fuel : Nat) :
@@ -383,8 +382,8 @@ theorem axiom_refused (pg : ProjGuardPolicy) (fuel : Nat) :
   match fuel with
   | 0 => rfl
   | n + 1 =>
-    exact (congrArg Res.toOption (ax_step pg _ fun _ => .out)).trans
-      (irrelJ_none (ax_diag pg n) (nat_diag pg n) (by decide))
+    exact (congrArg Res.toOption (ax_step pg _ fun _ _ => .out)).trans
+      (irrelOrElse_none (ax_diag pg n) (nat_diag pg n) (by decide))
 
 end Opaque
 
@@ -395,8 +394,8 @@ theorem proj_refused_without_ext (pg : ProjGuardPolicy) (E : Env) (eqL : List Eq
   match fuel with
   | 0 => rfl
   | n + 1 =>
-    show (synthStep false pg E eqL [] U safety _ _ Γ (.proj tn i s) (.proj tn i s)).toOption = none
-    rw [synthStep, ite_eq_left (Expr.eqB_iff.mpr rfl)]
+    show (run false pg E eqL [] U safety (n + 1) (.synth Γ (.proj tn i s) (.proj tn i s))).toOption = none
+    rw [run_diag_eq]
     simp only [cong]
     split
     · exact toOption_bind_no _
@@ -477,7 +476,8 @@ theorem structEta_typed (pg : ProjGuardPolicy) (eqs : Equation → Prop) :
 
 section BoolProj
 
-theorem bool_proj_step (pg : ProjGuardPolicy) (rec tail : Task → Res Expr) :
+theorem bool_proj_step (pg : ProjGuardPolicy) (rec : Task → Res Expr)
+    (tail : Bool → Task → Res Expr) :
     synthStep true pg bEnv [] [] 0 .safe rec tail [.cdecl tB] (.proj `Bool 0 (.bvar 0))
       (.proj `Bool 0 (.bvar 0)) =
       (rec (.synth [.cdecl tB] (.bvar 0) (.bvar 0))).bind fun _ => .no := rfl
@@ -491,12 +491,13 @@ theorem bool_proj_refused (pg : ProjGuardPolicy) (fuel : Nat) :
   | 0 => rfl
   | n + 1 =>
     exact (congrArg Res.toOption
-      (bool_proj_step pg (run true pg bEnv [] [] 0 .safe n) fun _ => .out)).trans
+      (bool_proj_step pg (run true pg bEnv [] [] 0 .safe n) fun _ _ => .out)).trans
       (toOption_bind_no _)
 
-theorem bool_eta_step (pg : ProjGuardPolicy) (rec tail : Task → Res Expr) :
+theorem bool_eta_step (pg : ProjGuardPolicy) (rec : Task → Res Expr)
+    (tail : Bool → Task → Res Expr) :
     synthStep true pg bEnv [] [] 0 .safe rec tail [.cdecl tB] (.bvar 0) (.const `Bool.true []) =
-      irrelJ 0 rec [.cdecl tB] (.bvar 0) (.const `Bool.true []) := rfl
+      irrelOrElse 0 rec [.cdecl tB] (.bvar 0) (.const `Bool.true []) (fun _ => .no) := rfl
 
 theorem bvar_diag (pg : ProjGuardPolicy) :
     ∀ n, run true pg bEnv [] [] 0 .safe n (.synth [.cdecl tB] (.bvar 0) (.bvar 0)) = .out ∨
@@ -518,8 +519,8 @@ theorem bool_structEta_refused (pg : ProjGuardPolicy) (fuel : Nat) :
   match fuel with
   | 0 => rfl
   | n + 1 =>
-    exact (congrArg Res.toOption (bool_eta_step pg _ fun _ => .out)).trans
-      (irrelJ_none (bvar_diag pg n) (bool_diag' pg n) (by decide))
+    exact (congrArg Res.toOption (bool_eta_step pg _ fun _ _ => .out)).trans
+      (irrelOrElse_none (bvar_diag pg n) (bool_diag' pg n) (by decide))
 
 end BoolProj
 
@@ -550,6 +551,80 @@ theorem pbox_proj_refused_ge (pg : ProjGuardPolicy) {fuel : Nat} (h : 24 ≤ fue
     synth true pg pboxEnv [] [] 0 .safe fuel [.cdecl (.const `PBox [])]
       (.proj `PBox 0 (.bvar 0)) (.proj `PBox 0 (.bvar 0)) = none :=
   synth_eq_none_of_no h (Res.isNo_eq_true (pbox_proj_no pg))
+
+/-! ## The dependent-field guard
+
+The kernel's `infer_proj` walks a proof's constructor type and, past a field the rest of the
+telescope mentions, requires that field to be a proof; the checker's `projGuard` does the same. -/
+
+/-- The records of `inductive PDep (P : Prop) : Prop | mk : (A : Type) → (A → P) → P → PDep P`:
+the rest of the constructor's telescope after `A` mentions `A`, a type; the last field's type, `P`,
+does not. -/
+def pdepEnv : Env :=
+  [ConstInfo.inductInfo `PDep 0 (.forallE (.sort .zero) (.sort .zero)) 1 0 0 [`PDep] [`PDep.mk]
+      false false false,
+    .ctorInfo `PDep.mk 0
+      (.forallE (.sort .zero) (.forallE (.sort (.succ .zero))
+        (.forallE (.forallE (.bvar 0) (.bvar 2))
+          (.forallE (.bvar 2) (.app (.const `PDep []) (.bvar 3))))))
+      `PDep 0 1 3 false].foldl Env.extend Env.empty
+
+/-- `P : Prop, s : PDep P`. -/
+def pdepCtx : List LocalDecl := [.cdecl (.app (.const `PDep []) (.bvar 0)), .cdecl (.sort .zero)]
+
+/-- **A field past a dependent field that is a type is not projected out of a proof**, under both
+policies, as the kernel's `infer_proj` refuses it: in `s : PDep P ⊢ s.2`, the rest of the
+telescope depends on the field `A : Type`, which is not a proposition. The projected field's own
+type, `P`, is a proposition that mentions neither `A` nor `s.0`, so only the dependence guard
+refuses: with the guard removed the checker types `s.2 : P`. -/
+theorem pdep_proj_no (pg : ProjGuardPolicy) :
+    (run true pg pdepEnv [] [] 0 .safe 24 (.synth pdepCtx
+      (.proj `PDep 2 (.bvar 0)) (.proj `PDep 2 (.bvar 0)))).isNo = true := by
+  cases pg
+  all_goals
+    rw [pdepEnv, Env.foldl_extend_empty]; decide +kernel
+
+theorem pdep_proj_refused (pg : ProjGuardPolicy) :
+    synth true pg pdepEnv [] [] 0 .safe 24 pdepCtx (.proj `PDep 2 (.bvar 0))
+      (.proj `PDep 2 (.bvar 0)) = none :=
+  synth_eq_none_of_no (Nat.le_refl _) (Res.isNo_eq_true (pdep_proj_no pg))
+
+/-- The refusal has fuel to spare, so it holds at every larger fuel (`Check.run_no_mono`). -/
+theorem pdep_proj_refused_ge (pg : ProjGuardPolicy) {fuel : Nat} (h : 24 ≤ fuel) :
+    synth true pg pdepEnv [] [] 0 .safe fuel pdepCtx (.proj `PDep 2 (.bvar 0))
+      (.proj `PDep 2 (.bvar 0)) = none :=
+  synth_eq_none_of_no h (Res.isNo_eq_true (pdep_proj_no pg))
+
+/-- The records of `inductive PDepP (P : Prop) (Q : P → Prop) : Prop | mk : (h : P) → Q h →
+PDepP P Q`: the rest of the telescope after `h` mentions `h`, a proof. -/
+def pdepPEnv : Env :=
+  [ConstInfo.inductInfo `PDepP 0
+      (.forallE (.sort .zero) (.forallE (.forallE (.bvar 0) (.sort .zero)) (.sort .zero))) 2 0 0
+      [`PDepP] [`PDepP.mk] false false false,
+    .ctorInfo `PDepP.mk 0
+      (.forallE (.sort .zero) (.forallE (.forallE (.bvar 0) (.sort .zero))
+        (.forallE (.bvar 1) (.forallE (.app (.bvar 1) (.bvar 0))
+          (.app (.app (.const `PDepP []) (.bvar 3)) (.bvar 2))))))
+      `PDepP 0 2 2 false].foldl Env.extend Env.empty
+
+/-- `P : Prop, Q : P → Prop, s : PDepP P Q`. -/
+def pdepPCtx : List LocalDecl :=
+  [.cdecl (.app (.app (.const `PDepP []) (.bvar 1)) (.bvar 0)),
+    .cdecl (.forallE (.bvar 0) (.sort .zero)), .cdecl (.sort .zero)]
+
+theorem pdepP_proj_checked (pg : ProjGuardPolicy) :
+    check true pg pdepPEnv [] [] 0 .safe 24 pdepPCtx (.proj `PDepP 1 (.bvar 0))
+      (.proj `PDepP 1 (.bvar 0)) (.app (.bvar 1) (.proj `PDepP 0 (.bvar 0))) = true := by
+  cases pg
+  all_goals
+    rw [pdepPEnv, Env.foldl_extend_empty]; decide +kernel
+
+/-- **A field past a dependent field that is a proof is projected out of a proof**, the positive
+twin of `pdep_proj_refused`: `s : PDepP P Q ⊢ s.1 : Q s.0`. -/
+theorem pdepP_proj_typed (pg : ProjGuardPolicy) (eqs : Equation → Prop) :
+    TypedHasType true pg pdepPEnv eqs 0 .safe pdepPCtx (.proj `PDepP 1 (.bvar 0))
+      (.app (.bvar 1) (.proj `PDepP 0 (.bvar 0))) :=
+  check_sound (nil_eqs eqs) nil_ops (pdepP_proj_checked pg)
 
 /-! ## Negative controls of the block check -/
 

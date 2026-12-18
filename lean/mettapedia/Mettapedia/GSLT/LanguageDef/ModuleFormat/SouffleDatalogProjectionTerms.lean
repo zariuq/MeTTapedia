@@ -58,7 +58,7 @@ theorem anonymous_instantiated (sites : Pattern) :
 
 theorem variable_step (environment : Engine.RelationEnv) (identifier : Pattern) :
     ReferenceStep.Step environment language (call (variableSource identifier)) (variableResult identifier) := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨34,variableRule,variable_at,variableBindings identifier,?_,variableBindings identifier,?_,
     variable_instantiated _ _⟩
   · rw [variable_match]
@@ -68,7 +68,7 @@ theorem variable_step (environment : Engine.RelationEnv) (identifier : Pattern) 
 
 theorem anonymous_step (environment : Engine.RelationEnv) :
     ReferenceStep.Step environment language (call anonymous) anonymousResult := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨35,anonymousRule,anonymous_at,[],?_,[],?_,anonymous_instantiated _⟩
   · rw [anonymous_match]
     exact List.mem_singleton_self _
@@ -79,7 +79,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (source target : Pa
     (stepped : ReferenceStep.Step environment language (call source) target) :
     Reference.term? source = some target := by
   obtain ⟨index,candidate,selected,found,initial,matched,final,holds,output⟩ :=
-    (step_candidates_iff environment "ProjectTerm" [source] target).mp stepped
+    (step_candidates_iff environment "ProjectTerm" [source] target (by decide +kernel)).mp stepped
   rw [term_candidates] at candidate
   simp only [List.mem_cons,List.not_mem_nil,or_false] at candidate
   rcases candidate with rfl | rfl | rfl

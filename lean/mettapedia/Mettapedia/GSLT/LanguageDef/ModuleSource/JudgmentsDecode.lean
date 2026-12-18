@@ -1,8 +1,10 @@
 module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentNotation
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
 public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentNotation
 public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
 
 /-!
@@ -15,7 +17,8 @@ patterns keep their authored names as every other row's do.
 
 * `declaration`: `JInputs` (`j(A, B);`), `JOutputs` (`j(A) -> (B);`), `JStep` (`j(A) ~> (B);`),
   `JEquation` (`j(A) == (B);`).
-* `call`: `JApply` (`j(p, …)`).
+* `call`: `JApply` (`j(p, …)`). The block reader expands local infix forms and the
+  combined binder and assumption through `Judgments.Notation` first.
 * `premise`: `JPCall`; `JPFresh` (`fresh x:A in {…}`) and `JPWith` (`with j(…) in {…}`), whose
   first word the grammar reads as an identifier, so the decoder checks its spelling; `JPEquation`
   (`[A] l == r`), `JPStep` (`[A] l ~> r`), `JPStepBetween` (`[A, B] l ~> r`), `JPPath`
@@ -23,13 +26,12 @@ patterns keep their authored names as every other row's do.
 * `inference`: `IConclusion` (no premises) and `IConditional`.
 * `judgmentsBlock`, `inferencesBlock`: the rows of a `BJudgments` or `BInferences` node.
 
-The application of a formal, `?b[x]` (`PApplyFormal`), is a pattern, read by
-`LbnfDecode.pattern`; that decoder does not yet read it, so a row that applies a formal is refused
-until it does (the `Controls` record the refusal).
+The application of a formal, `?b[x]` (`PApplyFormal`), retains the formal and the
+ordered argument spine under `Pattern.evalHead`, including under binders.
 
 Controls (`Controls`): trees built as the grammar's productions build them, for each production a
 positive case (its row) and negative cases (a wrong keyword, a production of another block).
-They are checked by evaluation, since `LbnfDecode`'s pattern decoder is a `partial` function.
+The premise decoder descends structurally through both binders and local hypotheses.
 -/
 
 @[expose] public section
@@ -38,9 +40,9 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments.Decode
 
-open Mettapedia.OSLF.MeTTaIL.Syntax (TypeExpr)
+open Mettapedia.OSLF.MeTTaIL.Syntax (TypeExpr Pattern)
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
-open LbnfDecode (Decode node list token typeExpr pattern bindings)
+open LbnfDecode (Decode node list token typeExpr pattern bindings Child subterms elements)
 
 /-- The sorts of a declaration's places. -/
 def sorts (atom : Atom) : Decode (List TypeExpr) := do
@@ -65,20 +67,23 @@ def call (atom : Atom) : Decode Call := do
   | (label, _) => throw s!"unexpected judgment call {label}"
 
 /-- **A premise of an inference.** -/
-partial def premise (atom : Atom) : Decode Premise := do
-  match ← node atom with
+def premise (atom : Atom) : Decode Premise := do
+  match ← subterms atom with
   | ("JPCall", [judgment]) => pure (.call (← call judgment))
   | ("JPFresh", [keyword, name, sort, body]) =>
       let word ← token keyword
       unless word == "fresh" do throw s!"a binder premise begins with fresh, found {word}"
-      pure (.fresh (← token name) (← typeExpr sort) (← (← list body).mapM premise))
+      pure (.fresh (← token name) (← typeExpr sort) (← (← elements body).mapM (fun (item : Child body) => premise item)))
   | ("JPWith", [keyword, fact, body]) =>
       let word ← token keyword
       unless word == "with" do throw s!"an assumption premise begins with with, found {word}"
-      pure (.assuming (← call fact) (← (← list body).mapM premise))
+      pure (.assuming (← call fact) (← (← elements body).mapM (fun (item : Child body) => premise item)))
   | ("JPEquation", [sort, left, right]) =>
       let sort ← typeExpr sort
       pure (.proving (.holds .equation) sort sort (← pattern left) (← pattern right))
+  | ("JPApart", [sort, left, right]) =>
+      let sort ← typeExpr sort
+      pure (.proving .apart sort sort (← pattern left) (← pattern right))
   | ("JPStep", [sort, left, right]) =>
       let sort ← typeExpr sort
       pure (.proving (.holds .step) sort sort (← pattern left) (← pattern right))
@@ -92,6 +97,7 @@ partial def premise (atom : Atom) : Decode Premise := do
       pure (.proving .path (← typeExpr input) (← typeExpr output) (← pattern left)
         (← pattern right))
   | (label, _) => throw s!"unexpected judgment premise {label}"
+termination_by sizeOf atom
 
 /-- **An inference.** -/
 def inference (atom : Atom) : Decode Inference := do
@@ -112,8 +118,72 @@ def judgmentsBlock (atom : Atom) : Decode (List Declaration) := do
 /-- The rows of an `Inferences` block. -/
 def inferencesBlock (atom : Atom) : Decode (List Inference) := do
   match ← node atom with
-  | ("BInferences", [rows]) => (← list rows).mapM inference
+  | ("BInferences", [rows]) => (← Notation.inferences rows).mapM inference
   | (label, _) => throw s!"expected an Inferences block, found {label}"
+
+/-- Replace only the children. The original source span, production
+label and syntactic category all stay with their node. -/
+def setItems (tree : Atom) (xs : List Atom) : Decode Atom :=
+  match tree with
+  | .expression [.symbol "LbnfAstNodeV1", sort, label, span, _] =>
+    return .expression [.symbol "LbnfAstNodeV1",sort,label,span,LbnfDecode.packItems xs]
+  | .expression [.symbol "LbnfAstListV1", sort, span, _] =>
+    return .expression [.symbol "LbnfAstListV1",sort,span,LbnfDecode.packItems xs]
+  | _ => throw "expected a production or a list"
+
+def splitBlocks (blocks : List Atom) : Decode (Blocks × List Atom) := do
+  let mut data : Blocks := {}
+  let mut syntaxBlocks := #[]
+  for block in blocks do
+    let (label, fields) ← node block
+    match label with
+    | "BJudgments" =>
+      data := {data with declarations := data.declarations ++ (← judgmentsBlock block)}
+    | "BInferences" =>
+      let checked ← inferencesBlock block
+      data := {data with inferences := data.inferences ++ checked}
+    | "BFormation" =>
+      let [args] := fields | throw "malformed Formation block"
+      for item in ← list args do
+        let ("FConversion",[sort,relation]) ← node item | throw "malformed Formation field"
+        data := {data with formation := data.formation ++ [(← token sort, ← token relation)]}
+    | _ => syntaxBlocks := syntaxBlocks.push block
+  return (data, syntaxBlocks.toList)
+
+/-- Keep proof declarations indexed by their introducing theory. Send
+the language component to the normal module elaborator. -/
+def splitTheory (tree : Atom) : Decode ((String × Blocks) × Atom) := do
+  let ("MTheory", [name, params, content]) ← node tree | throw "expected theory"
+  let n ← token name
+  let parts := match ← node content with
+    | ("MExtend", [base, first, rest]) => some (some base, first, rest)
+    | ("MBlocks", [first, rest]) => some (none, first, rest)
+    | _ => none
+  let some (parent, first, rest) := parts | return ((n,{}),tree)
+  let (proof, terms) ← splitBlocks (first :: (← list rest))
+  let body ← match parent, terms with
+    | some base, [] => pure base
+    | none, [] => throw "a theory of judgments needs a language"
+    | some base, t :: ts => setItems content [base,t,← setItems rest ts]
+    | none, t :: ts => setItems content [t,← setItems rest ts]
+  return ((n,proof),← setItems tree [name,params,body])
+
+/-- Split the declaration and proof parts of a document, including all
+its local strategy declarations. Each theory occurrence keeps its own
+evidence in source order. -/
+def annotated (tree : Atom) : Decode (Document × List (String × Blocks)) := do
+  let (label, im :: name :: theories :: suffix) ← node tree | throw "expected module"
+  unless label == "MFile" || label == "MFileAttached" do throw "expected module"
+  let results ← (← list theories).mapM splitTheory
+  let language ← setItems theories (results.map Prod.snd)
+  let plain ← setItems tree (im :: name :: language :: suffix)
+  return (← LbnfDecode.decodeDocument plain, results.map Prod.fst)
+
+/-- Projection for a strategy-free module. -/
+def document (tree : Atom) : Decode (Module × List (String × Blocks)) := do
+  let ("MFile",_) ← node tree | throw "expected module"
+  let (d,bs) ← annotated tree
+  return (d.presentation,bs)
 
 /-! ## Controls -/
 
@@ -224,6 +294,10 @@ def binderTree (keyword assumption : String) : Atom :=
 -- `[Expr] a == b`, `[Expr] a ~> b`, `[Expr, Level] a ~> b`.
 #guard decodes (premise (nodeOf "JPEquation" [base "Expr", var "a", var "b"]))
   (.proving (.holds .equation) (.base "Expr") (.base "Expr") (.fvar "a") (.fvar "b"))
+#guard decodes (premise (nodeOf "JPApart" [base "Expr", var "a", var "b"]))
+  (.proving .apart (.base "Expr") (.base "Expr") (.fvar "a") (.fvar "b"))
+#guard refuses (premise (nodeOf "JPApart" [base "Expr", base "Level", var "a", var "b"]))
+  "unexpected judgment premise JPApart"
 #guard decodes (premise (nodeOf "JPStep" [base "Expr", var "a", var "b"]))
   (.proving (.holds .step) (.base "Expr") (.base "Expr") (.fvar "a") (.fvar "b"))
 #guard decodes (premise (nodeOf "JPStepBetween" [base "Expr", base "Level", var "a", var "b"]))
@@ -292,8 +366,20 @@ def etaTree : Atom :=
       [constant "lean:lam" [var "A", binder "x" (constant "lean:app" [var "e", var "x"])],
       var "e", pi]]
 
--- The application of a formal is not yet read by `LbnfDecode.pattern`: the row is refused.
-#guard refuses (inference etaTree) "unexpected pattern PApplyFormal"
+def etaPi : Pattern :=
+  .apply "lean:pi" [.fvar "A", .lambda (some "x") (.apply Pattern.evalHead [.fvar "B", .fvar "x"])]
+
+#guard decodes (inference etaTree)
+  ⟨"Eta", [("e", .base "Expr"), ("A", .base "Expr"), ("B", .arrow (.base "Expr") (.base "Expr"))],
+    [.call ⟨"eq", [.fvar "e", .fvar "e", etaPi]⟩],
+    ⟨"eq", [.apply "lean:lam" [.fvar "A",
+      .lambda (some "x") (.apply "lean:app" [.fvar "e", .fvar "x"])], .fvar "e", etaPi]⟩⟩
+#guard decodes (pattern (applyFormal "f" [var "a", var "b"]))
+  (.apply Pattern.evalHead [.fvar "f", .fvar "a", .fvar "b"])
+#guard !decodes (pattern (applyFormal "f" [var "a", var "b"]))
+  (.apply Pattern.evalHead [.fvar "f", .fvar "b", .fvar "a"])
+#guard refuses (pattern (nodeOf "PApplyFormal" [ident "f", listOf [var "x"]]))
+  "unexpected argument PVar"
 
 /-! ### Blocks -/
 

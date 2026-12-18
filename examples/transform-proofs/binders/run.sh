@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the binder specimens, runs them on the native kernels, takes the source verdicts from Lean, Agda, Rocq,
-# Dedukti and Metamath, and prints the measurements.
+# HOL4, Dedukti and Metamath, and prints the measurements.
 #
 #   ./run.sh             everything (then ./measure.sh for time and trusted lines, side by side)
 #   WORKSPACE=...        the directory holding tcalc/, repos/ and Mettapedia/ (default: four levels up)
@@ -13,12 +13,17 @@ B="$HERE/build"
 SRC="$B/src"
 AGDA="${AGDA:-$WS/repos/agda-2.8.0.2/bin/agda}"
 METAMATH="${METAMATH:-$WS/repos/metamath-exe/metamath}"
-LEAN_ROOT="${LEAN_ROOT:-$WS/Mettapedia/lean/mettapedia}"
+LEAN_ROOT="${LEAN_ROOT:-$HERE/../../../lean/mettapedia}"
 bad=0
 say() { printf '%s\n' "$*"; }
 want() { # want <0|1 expected status> <label> <command...>
-  local expected="$1" label="$2"; shift 2
-  if "$@" >"$B/last.log" 2>&1; then got=0; else got=1; fi
+  local expected="$1" label="$2" got=0 status=0; shift 2
+  "$@" >"$B/last.log" 2>&1 || status=$?
+  if (( status == 126 || status == 127 || (status > 128 && status < 160) )); then
+    say "  $label UNEXPECTED: checker failed to run (status $status)"
+    bad=$((bad + 1)); return
+  fi
+  [ "$status" = 0 ] || got=1
   if [ "$got" = "$expected" ]; then printf '  %-62s %s\n' "$label" "$([ "$got" = 0 ] && echo accepted || echo refused)"
   else printf '  %-62s %s\n' "$label" "$([ "$got" = 0 ] && echo 'ACCEPTED (expected a refusal)' || echo 'REFUSED (expected acceptance)')"; bad=$((bad + 1)); fi
 }
@@ -77,19 +82,22 @@ steps lessons-eta-beta "L14 eta; HOL06 beta" 2
 
 say
 say "== source verdicts"
-CUR="${CURRICULUM:-$WS/Mettapedia/MettaKernel/Curriculum}"
-want 0 "Lean: curriculum Lean/16_binders_debruijn.lean" sh -c "cd '$LEAN_ROOT' && lean '$CUR/Lean/16_binders_debruijn.lean'"
-want 1 "Lean: curriculum Lean/neg_binder_capture_claim.lean" sh -c "cd '$LEAN_ROOT' && lean '$CUR/Lean/neg_binder_capture_claim.lean'"
-want 0 "Lean: curriculum Lean/14_proof_irrelevance_eta.lean" sh -c "cd '$LEAN_ROOT' && lean '$CUR/Lean/14_proof_irrelevance_eta.lean'"
+lean_check() (cd "$LEAN_ROOT" && lean "$@")
+in_source() (cd "$SRC" && "$@")
+CUR="${CURRICULUM:-$HERE/../../../MettaKernel/Curriculum}"
+want 0 "Lean: curriculum Lean/16_binders_debruijn.lean" lean_check "$CUR/Lean/16_binders_debruijn.lean"
+want 1 "Lean: curriculum Lean/neg_binder_capture_claim.lean" lean_check "$CUR/Lean/neg_binder_capture_claim.lean"
+want 0 "Lean: curriculum Lean/14_proof_irrelevance_eta.lean" lean_check "$CUR/Lean/14_proof_irrelevance_eta.lean"
 cp "$CUR/Coq/ICL03_def_vs_prop_equality.v" "$SRC/ICL03.v"
-want 0 "Rocq: curriculum Coq/ICL03_def_vs_prop_equality.v" sh -c "cd '$SRC' && rocq c ICL03.v"
-want 0 "Lean: the proofs (Binders.lean)" sh -c "cd '$LEAN_ROOT' && lean '$SRC/Binders.lean'"
+want 0 "Rocq: curriculum Coq/ICL03_def_vs_prop_equality.v" in_source rocq c ICL03.v
+want 0 "Lean: the proofs (Binders.lean)" lean_check "$SRC/Binders.lean"
 grep -h 'depends on axioms' "$B/last.log" | sed 's/^/      /'
 want 0 "Agda --safe --without-K: the proofs (Binders.agda)" "$AGDA" --no-libraries -i "$SRC" "$SRC/Binders.agda"
-want 0 "Rocq: the proofs (Binders.v)" sh -c "cd '$SRC' && rocq c Binders.v"
-want 0 "Rocq: congruence under a binder from a pointwise equation" sh -c "cd '$SRC' && rocq c FunextRocq.v"
+want 0 "Rocq: the proofs (Binders.v)" in_source rocq c Binders.v
+want 0 "Rocq: congruence under a binder from a pointwise equation" in_source rocq c FunextRocq.v
 grep -h -A1 '^Axioms' "$B/last.log" | sed 's/^/      /'
-grep -v '^#' "$HERE/source/negatives.txt" | while IFS='|' read -r id lean agda rocq; do
+while IFS='|' read -r id lean agda rocq; do
+  [[ -n "$id" && "$id" != '#'* ]] || continue
   n="${id%% *}"
   printf '%s\n' "$lean" | sed 's/ ; /\n/g' >"$SRC/$n.lean"
   { echo '{-# OPTIONS --safe --without-K #-}'; echo "module $n (D : Set) where"; echo 'open import Agda.Builtin.Equality'
@@ -97,16 +105,14 @@ grep -v '^#' "$HERE/source/negatives.txt" | while IFS='|' read -r id lean agda r
     echo 'lemK : (t c : D) → (λ (_ : D) → t) c ≡ t'; echo 'lemK t c = refl'
     printf '%s\n' "$agda" | sed 's/ ; /\n/g'; } >"$SRC/$n.agda"
   { echo 'Section Neg.'; echo 'Variable D : Type.'; printf '%s\n' "$rocq"; echo 'End Neg.'; } >"$SRC/$n.v"
-  want 1 "Lean: $id" sh -c "cd '$LEAN_ROOT' && lean '$SRC/$n.lean'"
+  want 1 "Lean: $id" lean_check "$SRC/$n.lean"
   want 1 "Agda: $id" "$AGDA" --no-libraries -i "$SRC" "$SRC/$n.agda"
-  want 1 "Rocq: $id" sh -c "cd '$SRC' && rocq c $n.v"
-  echo "$bad" >"$B/bad.count"
-done
-[ -f "$B/bad.count" ] && bad="$(cat "$B/bad.count")"
+  want 1 "Rocq: $id" in_source rocq c "$n.v"
+done <"$HERE/source/negatives.txt"
 # the quantifier lessons: the curriculum's own files, and Lean on each refused twin and its kept neighbour
-want 0 "Lean: curriculum Lean/03_propositions.lean" sh -c "cd '$LEAN_ROOT' && lean '$CUR/Lean/03_propositions.lean'"
+want 0 "Lean: curriculum Lean/03_propositions.lean" lean_check "$CUR/Lean/03_propositions.lean"
 cp "$CUR/Coq/ICL02_propositions_proofs.v" "$SRC/ICL02.v"
-want 0 "Rocq: curriculum Coq/ICL02_propositions_proofs.v" sh -c "cd '$SRC' && rocq c ICL02.v"
+want 0 "Rocq: curriculum Coq/ICL02_propositions_proofs.v" in_source rocq c ICL02.v
 MEG="${MEGALODON:-$WS/repos/megalodon-1.13/bin/megalodon}"
 MEGPRE="${MEGALODON_PREAMBLES:-$WS/repos/megalodon-1.13/examples/egal}"
 for mg in 01_basics 02_tactics 03_sets; do
@@ -116,21 +122,39 @@ for mg in 01_basics 02_tactics 03_sets; do
     else want 0 "Megalodon: curriculum Megalodon/$mg.mg" "$MEG" "$CUR/Megalodon/$mg.mg"; fi
   else say "  NOT RUN: Megalodon/$mg.mg (no megalodon at $MEG)"; fi
 done
-say "  NOT RUN: HOL/HOL04_higher_orderScript.sml (HOL4 is not run here)"
-grep -v '^#' "$HERE/source/quantifier-twins.txt" | while IFS='|' read -r id status lean; do
+HOLDIR="${HOLDIR:-$WS/CakeML/HOL4}"
+if [ -x "$HOLDIR/bin/Holmake" ] && command -v python3 >/dev/null 2>&1; then
+  hol_sources() {
+    HOLDIR="$HOLDIR" PYTHONPATH="$HERE/../curriculum" python3 -B - "$CUR/HOL" "$B" <<'PYTHON'
+from pathlib import Path
+import sys
+import tempfile
+from sources import holmake
+
+hol = Path(sys.argv[1])
+with tempfile.TemporaryDirectory(dir=sys.argv[2]) as output:
+    work = Path(output)
+    holmake([hol / "HOL04_higher_orderScript.sml"], work)
+    for name, reason in [("neg_typeerror", "type error in function application"),
+                         ("neg_unprovable", "unsolved goals")]:
+        holmake([hol / "neg" / (name + "Script.sml")], work / name, expect=False, errors=(reason,))
+PYTHON
+  }
+  want 0 "HOL4: HOL04 and both refusal controls" hol_sources
+else say "  NOT RUN: HOL04 and its controls need Holmake and python3"; fi
+while IFS='|' read -r id status lean; do
+  [[ -n "$id" && "$id" != '#'* ]] || continue
   n="${id%% *}"
   printf '%s\n' "$lean" >"$SRC/$n.lean"
-  want "$status" "Lean: $id" sh -c "cd '$LEAN_ROOT' && lean '$SRC/$n.lean'"
-  echo "$bad" >"$B/bad.count"
-done
-[ -f "$B/bad.count" ] && bad="$(cat "$B/bad.count")"
+  want "$status" "Lean: $id" lean_check "$SRC/$n.lean"
+done <"$HERE/source/quantifier-twins.txt"
 
 say
 say "== which behaviours are laws of a theory: the source tools"
-want 1 "Dedukti: p : P (h a) used at P (\\x. h a x)" sh -c "cd '$SRC' && dk check EtaByReflexivity.dk"
-want 0 "Dedukti --eta: the same file" sh -c "cd '$SRC' && dk check --eta EtaByReflexivity.dk"
-want 0 "Dedukti: p : P (f (g a) (g a)) used at P ((\\x. f x x) (g a))" sh -c "cd '$SRC' && dk check BetaByReflexivity.dk"
-mm() { cd "$SRC" && "$METAMATH" "read \"$1\"" 'verify proof *' 'exit' | tee "$B/mm.log" | grep -q 'violation' && return 1; grep -q 'All proofs in the database were verified' "$B/mm.log"; }
+want 1 "Dedukti: p : P (h a) used at P (\\x. h a x)" in_source dk check EtaByReflexivity.dk
+want 0 "Dedukti --eta: the same file" in_source dk check --eta EtaByReflexivity.dk
+want 0 "Dedukti: p : P (f (g a) (g a)) used at P ((\\x. f x x) (g a))" in_source dk check BetaByReflexivity.dk
+mm() { in_source "$METAMATH" "read \"$1\"" 'verify proof *' 'exit' | tee "$B/mm.log" | grep -q 'violation' && return 1; grep -q 'All proofs in the database were verified' "$B/mm.log"; }
 want 0 "Metamath: one variable for two variables of an axiom" mm same-variable.mm
 want 1 "Metamath: the same, the axiom declaring them distinct" mm same-variable-distinct.mm
 want 1 "Metamath Zero on tcalc.c: one bound variable for two" "$B/mm0_tcalc" "$SRC/same-variable.mmu" --proof-only
@@ -140,12 +164,30 @@ say "== lessons of the proof curriculum in CeTTa's tcalc language (lessons/)"
 CETTA="${CETTA:-$WS/hyperon/cetta-megalodon-source-20261104/cetta}"
 LOGIC="${LOGIC:-$HERE/../curriculum/logic.tcalc}"
 L="$HERE/lessons"
-# every process of the runner is held to 8 GB of address space
-R="$B/lessons_ref_capped"
-printf '#!/usr/bin/env bash\nulimit -v 8388608\nexec "%s" "$@"\n' "$B/lessons_ref" >"$R" && chmod +x "$R"
-# loads <lesson> <theory files...>: the lesson adds only what the theory lets a lesson add (lessons_ref.c checks
-# it when the lesson is loaded; CeTTa has no such check, so every lesson is checked here before CeTTa reads it)
-loads() { local l="$1"; shift; "$R" --check "$@" --lesson "$L/$l.tcalc" >/dev/null 2>"$B/$l.load"; }
+R="$B/lessons_ref"
+# Only the lesson atoms admitted by its theory enter CeTTa, all as (put ...) data.
+# A refusal by the loader and a proof search that finishes without a proof are separate controls.
+run_lesson() {
+  local l="$1" file="$B/$1.tcalc" steps status
+  shift
+  if ! cat "$@" >"$file"; then
+    say "  $l UNEXPECTED: cannot assemble theory"; bad=$((bad + 1)); return 1
+  fi
+  if "$R" --emit-lesson "$@" --lesson "$L/$l.tcalc" >>"$file" 2>"$B/$l.load"; then
+    if out="$("$CETTA" --lang tcalc --profile 'step=every;observe=outcomes' "$file" 2>&1)" &&
+       grep -q '^[(]explored .*(finished true)' <<<"$out" &&
+       steps="$("$CETTA" --lang tcalc --profile 'step=one;observe=run' "$file" 2>&1)" &&
+       grep -q '^[(]explored .*(finished true)' <<<"$steps"; then
+      firings=$(($(grep -c '^(state ' <<<"$steps") - 1))
+      if [ "$firings" -ge 0 ]; then return 0; fi
+    fi
+    say "  $l UNEXPECTED: CeTTa did not complete both observations"
+  else
+    status=$?
+    say "  $l UNEXPECTED: lesson failed to load ($status): $(head -1 "$B/$l.load")"
+  fi
+  bad=$((bad + 1)); return 1
+}
 squeeze() { tr -s ' \t\n' ' ' | sed 's/^ //; s/ $//'; }
 # the term of the lesson's own (prove NAME TERM HOW) or (claim NAME TERM PROOF), and the whole form
 claim_of() { grep -v '^ *;' "$1" | squeeze | awk -v part="$2" '{
@@ -156,39 +198,30 @@ claim_of() { grep -v '^ *;' "$1" | squeeze | awk -v part="$2" '{
                          if (depth == 0) { whole = substr(s, 1, i); break } }
     else if (c == " " && depth == 1) { field++; if (field == 2) start = 0 } }
   print (part == "term" ? term : whole) }'; }
-firings() { echo $(( $("$CETTA" --lang tcalc --profile 'step=one;observe=run' "$1" 2>&1 | grep -c '^(state ') - 1 )); }
 source_chars() { # characters of the lesson's statement and proof in its source file
   local row; row="$(grep "^$1|" "$L/sources.txt")"; [ -n "$row" ] || { echo '?'; return; }
   IFS='|' read -r _ file from to <<<"$row"
   sed -n "${from},${to}p" "$CUR/$file" | squeeze | wc -m; }
 numbers() { # numbers <lesson> <proved names...>: a lesson about the indices themselves, nameless.tcalc alone
-  local l="$1"; shift
-  cat "$L/nameless.tcalc" "$L/$l.tcalc" >"$B/$l.tcalc"
-  if loads "$l" "$L/nameless.tcalc"; then out="$("$CETTA" --lang tcalc --profile 'step=every;observe=outcomes' "$B/$l.tcalc" 2>&1)"
-  else out='(refused at load) (finished true)'; fi
+  local l="$1" out firings; shift
+  run_lesson "$l" "$L/nameless.tcalc" || return
   got="$(printf '%s' "$out" | grep -o '(proved [a-z0-9-]*' | sed 's/(proved //' | sort -u | tr '\n' ' ')"
   want="$(printf '%s\n' "$@" | sort -u | tr '\n' ' ')"; [ $# = 0 ] && want=""
-  if printf '%s' "$out" | grep -q '(finished true)' && [ "$got" = "$want" ]; then
+  if [ "$got" = "$want" ]; then
     printf '  %-34s %-8s %4s firings; learner %4s characters, source %s\n' "$l" "$([ -n "$want" ] && echo proved || echo refused)" \
-      "$(firings "$B/$l.tcalc")" "$(grep -v '^ *;' "$L/$l.tcalc" | grep -v '^(next' | squeeze | wc -m)" "$(source_chars "$l")"
+      "$firings" "$(grep -v '^ *;' "$L/$l.tcalc" | grep -v '^(next' | squeeze | wc -m)" "$(source_chars "$l")"
   else printf '  %-34s UNEXPECTED: proved [%s], wanted [%s]\n' "$l" "$got" "$want"; bad=$((bad + 1)); fi
 }
 named() { # named <lesson> <shown|refused>: names on the surface; the claim shown back must be the learner's own
-  local l="$1" expect="$2" term whole
-  cat "$L/nameless.tcalc" "$LOGIC" "$L/quantifiers.tcalc" "$L/names.tcalc" "$L/$l.tcalc" >"$B/$l.tcalc"
-  if ! loads "$l" "$L/nameless.tcalc" "$LOGIC" "$L/quantifiers.tcalc" "$L/names.tcalc"; then
-    if [ "$expect" = refused ]; then printf '  %-42s refused when loaded: %s\n' "$l" "$(sed 's/^[^:]*:[^:]*:[0-9]*: //' "$B/$l.load")"
-    else printf '  %-42s UNEXPECTED: refused when loaded, wanted %s\n' "$l" "$expect"; bad=$((bad + 1)); fi
-    return
-  fi
-  out="$("$CETTA" --lang tcalc --profile 'step=every;observe=outcomes' "$B/$l.tcalc" 2>&1)"
+  local l="$1" expect="$2" term whole out firings
+  run_lesson "$l" "$L/nameless.tcalc" "$LOGIC" "$L/quantifiers.tcalc" "$L/names.tcalc" || return
   term="$(claim_of "$L/$l.tcalc" term)"; whole="$(claim_of "$L/$l.tcalc" whole)"
   name="$(printf '%s' "$whole" | awk '{print $2}')"
   if printf '%s' "$out" | grep -q -F "(shown $name $term)"; then got=shown
   elif printf '%s' "$out" | grep -q "(shown $name "; then got='shown as another claim'; else got=refused; fi
   printf '%s' "$out" | grep -o "(nameless-[a-z]* $name .*" | awk '{d = 0; for (i = 1; i <= length($0); i++) { c = substr($0, i, 1); if (c == "(") d++; if (c == ")") { d--; if (d == 0) { print substr($0, 1, i); exit } } } }' >"$B/$l.nameless"
-  if printf '%s' "$out" | grep -q '(finished true)' && [ "$got" = "$expect" ]; then
-    printf '  %-34s %-8s %4s firings; learner %4s characters, source %s\n' "$l" "$got" "$(firings "$B/$l.tcalc")" \
+  if [ "$got" = "$expect" ]; then
+    printf '  %-34s %-8s %4s firings; learner %4s characters, source %s\n' "$l" "$got" "$firings" \
       "$(printf '%s' "$whole" | wc -m)" "$(source_chars "$l")"
   else printf '  %-34s UNEXPECTED: %s, wanted %s\n' "$l" "$got" "$expect"; bad=$((bad + 1)); fi
 }
@@ -234,7 +267,11 @@ if [ -x "$CETTA" ] && [ -f "$LOGIC" ]; then
            declared-compound-swap-refused declared-compound-function-refused declared-compound-beta-refused \
            number-bound-beta-refused number-bound-forall-refused number-bound-big-refused law-false-elimination-refused \
            table-binds-forall-refused table-binds-implies-refused table-successor-refused native-binder-index-refused; do
-    named "$l" refused
+    "$R" --emit-lesson "$L/nameless.tcalc" "$LOGIC" "$L/quantifiers.tcalc" "$L/names.tcalc" \
+      --lesson "$L/$l.tcalc" >"$B/$l.tcalc" 2>"$B/$l.load"
+    if [ "$?" = 3 ] && [ ! -s "$B/$l.tcalc" ] && grep -q '^refused at load:' "$B/$l.load"; then
+      printf '  %-42s refused when loaded: %s\n' "$l" "$(sed 's/^[^:]*:[^:]*:[0-9]*: //' "$B/$l.load")"
+    else say "  $l UNEXPECTED: expected a refusal at load with no emitted facts"; bad=$((bad + 1)); fi
   done
 else say "  NOT RUN: no CeTTa at $CETTA, or no proof language at $LOGIC"; fi
 
@@ -334,14 +371,11 @@ if [ -x "$EMIT" ]; then
   done
 else say "  NOT CHECKED: no $EMIT (lake build tcalc_emit_proof_rules in the engine's Lean specification)"; fi
 # The kernel reads the two files' bytes, as they are now: their forms are the declarations and the rules'
-# forms (TCalcSpec.ProofRules.FileText). The module is elaborated afresh, since lake does not track the
-# files it reads; under the workspace's memory wrapper where there is one.
+# forms (TCalcSpec.ProofRules.FileText). The module is elaborated afresh
+# because Lake does not track the files it reads.
 SPEC="$WS/tcalc/reference/lean"
 if [ -f "$SPEC/TCalcSpec/ProofRules/FileText.lean" ] && command -v lake >/dev/null 2>&1; then
-  WRAP="$WS/tools/lean_within_memory.sh"
-  if [ -x "$WRAP" ]; then run_lean() { LEAN_RUN_ROOT="$SPEC" "$WRAP" file "$@"; }
-  else run_lean() { lake env lean "$@"; }; fi
-  if (cd "$SPEC" && run_lean TCalcSpec/ProofRules/FileText.lean) >"$B/filetext.log" 2>&1; then
+  if (cd "$SPEC" && lake env lean TCalcSpec/ProofRules/FileText.lean) >"$B/filetext.log" 2>&1; then
     say "  both files, read in the kernel: the declarations and the rules' forms (TCalcSpec.ProofRules.FileText)"
   else say "  UNEXPECTED: the files read in the kernel are not the rules' forms (build/filetext.log)"; bad=$((bad + 1)); fi
 else say "  NOT CHECKED: no TCalcSpec/ProofRules/FileText.lean in the engine's Lean specification, or no lake"; fi
@@ -349,8 +383,8 @@ else say "  NOT CHECKED: no TCalcSpec/ProofRules/FileText.lean in the engine's L
 say
 say "== two theorems about the lambda-calculus, lambda being the engine's binder (lessons/stlc*.tcalc)"
 say "   the rules: derivations.tcalc (induction and cases, no judgment named in it); contexts.tcalc (what a context is)"
-CLOSED="$L/stlc.tcalc $LOGIC $L/derivations.tcalc"
-OPEN="$L/stlc.tcalc $L/stlc-variables.tcalc $LOGIC $L/derivations.tcalc $L/contexts.tcalc"
+CLOSED=("$L/stlc.tcalc" "$LOGIC" "$L/derivations.tcalc")
+OPEN=("$L/stlc.tcalc" "$L/stlc-variables.tcalc" "$LOGIC" "$L/derivations.tcalc" "$L/contexts.tcalc")
 theorem() { # theorem <lesson> <name> <proved|refused> <note> <theory files...>: the lesson file as it is
   local l="$1" name="$2" expect="$3" note="$4" out got; shift 4
   out="$("$R" "$@" --lesson "$L/$l.tcalc" 2>&1)"
@@ -363,50 +397,55 @@ theorem() { # theorem <lesson> <name> <proved|refused> <note> <theory files...>:
 }
 if [ -x "$R" ] && [ -f "$LOGIC" ]; then
   say "   with the general rules alone (no variable can be assumed)"
-  theorem stlc-preservation preservation proved "" $CLOSED
-  theorem stlc-preservation-missing-case-refused preservation refused "" $CLOSED
-  theorem stlc-preservation-not-smaller-refused preservation refused "" $CLOSED
-  theorem stlc-preservation-wrong-premise-refused preservation refused "" $CLOSED
-  theorem stlc-unique-types-without-context-refused unique_types refused "the abstraction case stays open" $CLOSED
-  out="$("$R" $CLOSED "$L/stlc-beta-controls.tcalc" 2>&1)"
+  theorem stlc-preservation preservation proved "" "${CLOSED[@]}"
+  theorem stlc-preservation-missing-case-refused preservation refused "" "${CLOSED[@]}"
+  theorem stlc-preservation-not-smaller-refused preservation refused "" "${CLOSED[@]}"
+  theorem stlc-preservation-wrong-premise-refused preservation refused "" "${CLOSED[@]}"
+  theorem stlc-unique-types-without-context-refused unique_types refused "the abstraction case stays open" "${CLOSED[@]}"
+  out="$("$R" "${CLOSED[@]}" "$L/stlc-beta-controls.tcalc" 2>&1)"
   if [ "$(printf '%s' "$out" | grep '^(proved ' | tr '\n' ' ')" = "(proved beta-kept-apart) " ]; then
     say "  the body at the argument below an inner binder: kept apart proved; captured and dropped refused"
   else say "  UNEXPECTED: the beta controls gave $(printf '%s' "$out" | grep '^(proved ' | tr '\n' ' ')"; bad=$((bad + 1)); fi
   say "   with a variable assumed in typed (stlc-variables.tcalc) and contexts.tcalc"
-  theorem stlc-unique-types unique_types proved "" $OPEN
-  theorem stlc-unique-types-no-variable-case-refused unique_types refused "" $OPEN
-  theorem stlc-unique-types-not-smaller-refused unique_types refused "" $OPEN
-  theorem stlc-unique-types-wrong-variable-refused unique_types refused "" $OPEN
-  theorem stlc-unique-types-without-context-refused unique_types refused "" $OPEN
-  theorem stlc-preservation preservation proved "the same text" $OPEN
+  theorem stlc-unique-types unique_types proved "" "${OPEN[@]}"
+  theorem stlc-unique-types-no-variable-case-refused unique_types refused "" "${OPEN[@]}"
+  theorem stlc-unique-types-not-smaller-refused unique_types refused "" "${OPEN[@]}"
+  theorem stlc-unique-types-wrong-variable-refused unique_types refused "" "${OPEN[@]}"
+  theorem stlc-unique-types-without-context-refused unique_types refused "" "${OPEN[@]}"
+  theorem stlc-preservation preservation proved "the same text" "${OPEN[@]}"
   say "   attacks kept as controls (lessons/attacks/): the false theorem each one names is not proved"
   attack() { # attack <lesson> <false theorem> <theory files...>
-    local l="$1" name="$2"; shift 2
-    if "$R" "$@" --lesson "$L/attacks/$l-refused.tcalc" 2>&1 | grep -q "^(proved $name)"; then
+    local l="$1" name="$2" out status=0; shift 2
+    out="$("$R" "$@" --lesson "$L/attacks/$l-refused.tcalc" 2>&1)" || status=$?
+    if grep -Fqx "(proved $name)" <<<"$out"; then
       printf '  %-34s UNEXPECTED: %s is proved\n' "$l" "$name"; bad=$((bad + 1))
-    else printf '  %-34s refused\n' "$l"; fi
+    elif [ "$status" = 3 ] && grep -q '^refused at load:' <<<"$out"; then
+      printf '  %-34s refused when loaded\n' "$l"
+    elif [ "$status" = 0 ] && grep -q '^[(]explored .*(finished true)' <<<"$out"; then
+      printf '  %-34s refused\n' "$l"
+    else say "  $l UNEXPECTED: no verdict"; bad=$((bad + 1)); fi
   }
-  attack ruled-out-by-no-solution beta-to-abs $CLOSED
-  attack anti-preservation anti-preservation $CLOSED
-  attack same-name-twice dup-first-ih $CLOSED
-  attack list-as-name collide $CLOSED
-  attack proof-as-name use-s-false $CLOSED
-  attack theorem-as-name on-hyp-thm-name $CLOSED
-  attack case-twice dup-arm-false $CLOSED
-  attack shadowed-assumption ctx-shadow-false $OPEN
-  attack let-to-abs let-to-abs "$L/languages/more-let-fix.tcalc" $LOGIC "$L/derivations.tcalc" "$L/contexts.tcalc"
-  attack lcase-to-abs lcase-to-abs "$L/languages/more-lists.tcalc" $LOGIC "$L/derivations.tcalc" "$L/contexts.tcalc"
-  attack rebound-name on-hyp-shadow-false "$L/languages/stlc-bool.tcalc" $LOGIC "$L/derivations.tcalc" "$L/contexts.tcalc"
+  attack ruled-out-by-no-solution beta-to-abs "${CLOSED[@]}"
+  attack anti-preservation anti-preservation "${CLOSED[@]}"
+  attack same-name-twice dup-first-ih "${CLOSED[@]}"
+  attack list-as-name collide "${CLOSED[@]}"
+  attack proof-as-name use-s-false "${CLOSED[@]}"
+  attack theorem-as-name on-hyp-thm-name "${CLOSED[@]}"
+  attack case-twice dup-arm-false "${CLOSED[@]}"
+  attack shadowed-assumption ctx-shadow-false "${OPEN[@]}"
+  attack let-to-abs let-to-abs "$L/languages/more-let-fix.tcalc" "$LOGIC" "$L/derivations.tcalc" "$L/contexts.tcalc"
+  attack lcase-to-abs lcase-to-abs "$L/languages/more-lists.tcalc" "$LOGIC" "$L/derivations.tcalc" "$L/contexts.tcalc"
+  attack rebound-name on-hyp-shadow-false "$L/languages/stlc-bool.tcalc" "$LOGIC" "$L/derivations.tcalc" "$L/contexts.tcalc"
   say "   a name is one symbol: a hypothesis named by a list, of two members or of ten, is none the proof can use"
-  attack name-of-two-members named-by-two $CLOSED
-  attack name-of-ten-members named-by-ten $CLOSED
+  attack name-of-two-members named-by-two "${CLOSED[@]}"
+  attack name-of-ten-members named-by-ten "${CLOSED[@]}"
   say "   intro and either bind one name, never a list, and the empty list is no name"
-  BOOLV="$L/languages/stlc-bool.tcalc $L/languages/stlc-bool-variables.tcalc $LOGIC $L/derivations.tcalc $L/contexts.tcalc"
-  attack intro-binds-a-list tru-eq-fls-from-abs-typed $BOOLV
-  attack either-binds-a-list tru-eq-fls-either $BOOLV
-  attack empty-list-bound intro-empty "$L/languages/stlc-bool.tcalc" $LOGIC "$L/derivations.tcalc"
-  attack empty-list-as-hypothesis empty-hyp "$L/languages/stlc-bool.tcalc" $LOGIC "$L/derivations.tcalc"
-  attack engine-symbol-bound intro-engine-symbol "$L/languages/stlc-bool.tcalc" $LOGIC "$L/derivations.tcalc"
+  BOOLV=("$L/languages/stlc-bool.tcalc" "$L/languages/stlc-bool-variables.tcalc" "$LOGIC" "$L/derivations.tcalc" "$L/contexts.tcalc")
+  attack intro-binds-a-list tru-eq-fls-from-abs-typed "${BOOLV[@]}"
+  attack either-binds-a-list tru-eq-fls-either "${BOOLV[@]}"
+  attack empty-list-bound intro-empty "$L/languages/stlc-bool.tcalc" "$LOGIC" "$L/derivations.tcalc"
+  attack empty-list-as-hypothesis empty-hyp "$L/languages/stlc-bool.tcalc" "$LOGIC" "$L/derivations.tcalc"
+  attack engine-symbol-bound intro-engine-symbol "$L/languages/stlc-bool.tcalc" "$LOGIC" "$L/derivations.tcalc"
   say "   the same read as theory files, where no lesson check applies: the rules alone refuse them (the theorem"
   say "   being proved used on (F D) takes what F proves at the variable, not a hypothesis bound to those words)"
   rules_refuse() { # rules_refuse <file> <false theorem> <theory files...>: the file read as a theory file
@@ -418,13 +457,16 @@ if [ -x "$R" ] && [ -f "$LOGIC" ]; then
     else printf '  %-34s UNEXPECTED: the run did not finish\n' "$l"; bad=$((bad + 1)); fi
   }
   rules_refuse ih-at-a-bound-list-rules tru-eq-fls "$L/languages/stlc-bool.tcalc" "$L/languages/typecheck.tcalc" \
-    $LOGIC "$L/derivations.tcalc" "$L/contexts.tcalc"
-  rules_refuse either-at-a-bound-list-rules tru-eq-fls-either $BOOLV
+    "$LOGIC" "$L/derivations.tcalc" "$L/contexts.tcalc"
+  rules_refuse either-at-a-bound-list-rules tru-eq-fls-either "${BOOLV[@]}"
   say "   a variable assumed in two judgments, and the induction hypothesis at a premise used on something"
-  TOGETHER="$L/languages/stlc-bool.tcalc $L/languages/typecheck.tcalc $LOGIC $L/derivations.tcalc $L/contexts.tcalc"
+  TOGETHER=("$L/languages/stlc-bool.tcalc" "$L/languages/typecheck.tcalc" "$LOGIC" "$L/derivations.tcalc" "$L/contexts.tcalc")
   stays_open() { # stays_open <lesson> <node> <theory files...>: the case at the node is not closed
-    local l="$1" node="$2"; shift 2
-    if "$R" "$@" --lesson "$L/attacks/$l-refused.tcalc" 2>&1 | grep -q -F "(closed $node)"; then
+    local l="$1" node="$2" out; shift 2
+    if ! out="$("$R" "$@" --lesson "$L/attacks/$l-refused.tcalc" 2>&1)" ||
+       ! grep -q '^[(]explored .*(finished true)' <<<"$out"; then
+      say "  $l UNEXPECTED: no verdict"; bad=$((bad + 1))
+    elif grep -Fqx "(closed $node)" <<<"$out"; then
       printf '  %-34s UNEXPECTED: the case %s is closed\n' "$l" "$node"; bad=$((bad + 1))
     else printf '  %-34s refused\n' "$l"; fi
   }
@@ -436,12 +478,12 @@ if [ -x "$R" ] && [ -f "$LOGIC" ]; then
     elif printf '%s' "$out" | grep -q '(finished true)'; then printf '  %-34s %s is not marked inside\n' "$l" "$name"
     else printf '  %-34s UNEXPECTED: the run did not finish\n' "$l"; bad=$((bad + 1)); fi
   }
-  attack together-second-assumption progress $TOGETHER
-  not_marked together-second-not-inside dt $TOGETHER
-  attack premise-named-use use-atom-false $OPEN
-  attack premise-named-theorem thm-atom-false $OPEN
-  attack premise-named-fst fst-atom-absurd $OPEN
-  stays_open let-premise-at-a-term "(child (root let-nonvar) d T_Let)" "$L/languages/more-let-fix.tcalc" $LOGIC \
+  attack together-second-assumption progress "${TOGETHER[@]}"
+  not_marked together-second-not-inside dt "${TOGETHER[@]}"
+  attack premise-named-use use-atom-false "${OPEN[@]}"
+  attack premise-named-theorem thm-atom-false "${OPEN[@]}"
+  attack premise-named-fst fst-atom-absurd "${OPEN[@]}"
+  stays_open let-premise-at-a-term "(child (root let-nonvar) d T_Let)" "$L/languages/more-let-fix.tcalc" "$LOGIC" \
     "$L/derivations.tcalc" "$L/contexts.tcalc"
 else say "  NOT RUN: no $R, or no proof language at $LOGIC"; fi
 
@@ -449,11 +491,11 @@ say
 say "== the other theorems about typed languages (lessons/languages/), on derivations.tcalc and contexts.tcalc"
 say "   each line: the lesson, its theorems proved, firings; then its wrong version, refused"
 G="$L/languages"
-KERNEL="$LOGIC $L/derivations.tcalc $L/contexts.tcalc"
+KERNEL=("$LOGIC" "$L/derivations.tcalc" "$L/contexts.tcalc")
 sweep() { # sweep <lesson> <wanted theorem> <theory files...>: proved, and its -refused twin not
   local l="$1" name="$2" out bad_out; shift 2
-  out="$( (ulimit -v 8388608; "$R" "$@" $KERNEL --lesson "$G/$l.tcalc" 2>&1) )"
-  bad_out="$( (ulimit -v 8388608; "$R" "$@" $KERNEL --lesson "$G/$l-refused.tcalc" 2>&1) )"
+  out="$("$R" "$@" "${KERNEL[@]}" --lesson "$G/$l.tcalc" 2>&1)"
+  bad_out="$("$R" "$@" "${KERNEL[@]}" --lesson "$G/$l-refused.tcalc" 2>&1)"
   if printf '%s' "$out" | grep -q "^(proved $name)" && printf '%s' "$out" | grep -q '(finished true)' &&
      ! printf '%s' "$bad_out" | grep -q "^(proved $name)" && printf '%s' "$bad_out" | grep -q '(finished true)'; then
     printf '  %-34s proved: %s %5s firings; wrong version refused\n' "$l" \
@@ -474,7 +516,7 @@ if [ -x "$R" ] && [ -f "$LOGIC" ]; then
   sweep sub-inversion sub_inversion_arrow "$G/sub.tcalc"
   sweep typecheck-sound type_checking_sound "$G/stlc-bool.tcalc" "$G/typecheck.tcalc"
   sed 's/(more T_App (more T_Abs end))/(more T_App end)/' "$L/stlc.tcalc" >"$B/stlc-unlisted.tcalc"
-  if "$R" --check "$B/stlc-unlisted.tcalc" $LOGIC "$L/derivations.tcalc" --lesson "$L/stlc-preservation.tcalc" >/dev/null 2>"$B/unlisted.load"; then
+  if "$R" --check "$B/stlc-unlisted.tcalc" "$LOGIC" "$L/derivations.tcalc" --lesson "$L/stlc-preservation.tcalc" >/dev/null 2>"$B/unlisted.load"; then
     say "  UNEXPECTED: a theory with a rule it does not list was accepted"; bad=$((bad + 1))
   else say "  a theory that gives a rule and does not list it: $(sed 's/^[^:]*:[^:]*:[0-9]*: //' "$B/unlisted.load")"; fi
 else say "  NOT RUN: no $R, or no proof language at $LOGIC"; fi
@@ -490,22 +532,21 @@ else say "  NOT RUN: no $R, or no questions at $QUESTIONS"; fi
 
 say
 say "== the reference kernel on terms with a loose index (open_terms.c), and the same through the check"
-"$B/open_terms" | sed 's/^/  /'
-"$B/open_terms_checked" | tail -1 | sed 's/^/  /'
-# the same seven citations in the engine's Lean specification (checked there, never built there)
+if ! (set -o pipefail; "$B/open_terms" | sed 's/^/  /'); then bad=$((bad + 1)); fi
+if ! (set -o pipefail; "$B/open_terms_checked" | tail -1 | sed 's/^/  /'); then bad=$((bad + 1)); fi
+# The same seven citations in the engine's Lean specification.
 SPEC="$WS/tcalc/reference/lean"
 if [ -d "$SPEC/.lake" ] && command -v lake >/dev/null 2>&1; then
   say "  in the Lean specification (OpenTerms.lean):"
-  (cd "$SPEC" && timeout 600 lake env lean -M 8192 "$HERE/OpenTerms.lean" 2>&1) | sed 's/\\n */ /g' |
-    awk '{ verdict = "refused"; if (index($0, ": admitted")) verdict = "admitted";
-           note = ""; if (index($0, "(the instance asked for)")) note = "  the instance asked for";
-           if (index($0, "NOT the instance")) note = "  NOT the instance asked for";
-           split($0, part, ":"); gsub(/^"/, "", part[1]); printf "    %-40s %s%s\n", part[1], verdict, note }'
+  if ! (cd "$SPEC" && lake env lean "$HERE/OpenTerms.lean") >"$B/open_terms.log" 2>&1; then
+    say "  UNEXPECTED: the open-term specification checks failed"; bad=$((bad + 1))
+  fi
+  sed 's/^/    /' "$B/open_terms.log"
 else say "  NOT RUN: no built Lean specification at $SPEC"; fi
 say
 say "== the reference kernel on an unknown bare below a binder (bare_unknown.c)"
-"$B/bare_unknown" | sed 's/^/  /'
+if ! (set -o pipefail; "$B/bare_unknown" | sed 's/^/  /'); then bad=$((bad + 1)); fi
 
 say
-[ "$bad" = 0 ] && say "binders: all proofs accepted, all controls refused" || say "binders: $bad UNEXPECTED"
-[ "$bad" = 0 ]
+if [ "$bad" = 0 ]; then say "binders: all proofs accepted, all controls refused"
+else say "binders: $bad UNEXPECTED"; exit 1; fi

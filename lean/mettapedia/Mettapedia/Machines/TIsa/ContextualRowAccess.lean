@@ -33,7 +33,7 @@ theorem load_executes (code : Code locals captures Γ sort) (slot : Fin code.nam
     (destination : Reg) {convention : Convention} {state : State} {offset : Nat}
     (layout : FrameLayout convention state offset code.names.length)
     (words : Fin code.names.length → Word)
-    (present : state.memory (frameAddress convention state offset (slotByte convention slot)) =
+    (present : state.word (frameAddress convention state offset (slotByte convention slot)) =
       some (words slot)) :
     execute state (load convention code slot destination) = .continuing (state.write destination (words slot)) :=
   layout.loadsSlot destination slot (words slot) present

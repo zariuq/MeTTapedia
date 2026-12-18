@@ -52,7 +52,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel)
 open Mettapedia.OSLF.MeTTaIL.Engine
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step ReferenceProfile contextualStep_iff_step captureSites premiseStepDepth?)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile contextualStep_iff_step captureSites premiseStepDepth?)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope)
@@ -177,7 +178,7 @@ theorem petri_fires : ∃ program, clausesOf petri [] = .ok program ∧
     checkOpenPatternWellSorted_sound (by decide +kernel)
   refine ⟨program, computed, (compiled nil_mem_collectionFreeContexts_empty object _).mpr ⟨_, rfl, ?_, ?_⟩⟩
   · exact ⟨.rule 0 [("rest", .collection .hashBag [] none)] [],
-      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty petri _).mp
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty petri _).mp
         (by decide +kernel)⟩
   · exact checkOpenPatternWellSorted_sound (by decide +kernel)
 

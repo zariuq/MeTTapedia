@@ -284,7 +284,7 @@ theorem steps {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest 
 an inner recursive premise. Its exact source witness and ground result persist. -/
 theorem witnesses {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest combined = true)
     (env : RelationEnv) {s t : Pattern} (ground : Ground a s) {w : Witness} :
-    StepValid env combined s w t ↔ StepValid env guest s w t := by
+    Fixed.StepValid env combined s w t ↔ Fixed.StepValid env guest s w t := by
   constructor <;> intro valid
   · have mem := mem_stepsAt_of_stepValid env combined valid le_rfl
     rw [(steps ok env _ s ground).1] at mem
@@ -294,31 +294,31 @@ theorem witnesses {a : Alphabet} {guest combined : LanguageDef} (ok : check a gu
     exact stepValid_of_mem_stepsAt env combined mem
 
 theorem guest_only {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest combined = true)
-    (env : RelationEnv) {s t : Pattern} (ground : Ground a s) {w : Witness} (v : StepValid env combined s w t) :
+    (env : RelationEnv) {s t : Pattern} (ground : Ground a s) {w : Witness} (v : Fixed.StepValid env combined s w t) :
     insideRows guest.rewrites.length w = true := by
   obtain ⟨suffix,ht⟩ := of_decide_eq_true (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp ok).1).1
   exact ((guest_witness_iff ht.symm w).mp ((witnesses ok env ground).mp v)).2
 
 theorem move {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest combined = true)
     (env : RelationEnv) {s t : Pattern} (ground : Ground a s) :
-    Step env combined s t ↔ Step env guest s t := exists_congr fun _ => witnesses ok env ground
+    Fixed.Step env combined s t ↔ Fixed.Step env guest s t := exists_congr fun _ => witnesses ok env ground
 
 theorem preserves {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest combined = true)
-    (env : RelationEnv) {s t : Pattern} (ground : Ground a s) (h : Step env guest s t) : Ground a t := by
+    (env : RelationEnv) {s t : Pattern} (ground : Ground a s) (h : Fixed.Step env guest s t) : Ground a t := by
   obtain ⟨w,h⟩ := h
   exact (steps ok env w.depth s ground).2 (w,t) (mem_stepsAt_of_stepValid env guest h le_rfl)
 
 theorem paths {a : Alphabet} {guest combined : LanguageDef} (ok : check a guest combined = true)
     (env : RelationEnv) {s t : Pattern} (ground : Ground a s) :
-    Relation.ReflTransGen (Step env combined) s t ↔ Relation.ReflTransGen (Step env guest) s t := by
+    Relation.ReflTransGen (Fixed.Step env combined) s t ↔ Relation.ReflTransGen (Fixed.Step env guest) s t := by
   constructor <;> intro path
-  · suffices h : Relation.ReflTransGen (Step env guest) s t ∧ Ground a t from h.1
+  · suffices h : Relation.ReflTransGen (Fixed.Step env guest) s t ∧ Ground a t from h.1
     induction path with
     | refl => exact ⟨.refl,ground⟩
     | tail _ h ih =>
       have actual := (move ok env ih.2).mp h
       exact ⟨ih.1.tail actual,preserves ok env ih.2 actual⟩
-  · suffices h : Relation.ReflTransGen (Step env combined) s t ∧ Ground a t from h.1
+  · suffices h : Relation.ReflTransGen (Fixed.Step env combined) s t ∧ Ground a t from h.1
     induction path with
     | refl => exact ⟨.refl,ground⟩
     | tail _ h ih => exact ⟨ih.1.tail ((move ok env ih.2).mpr h),preserves ok env ih.2 h⟩

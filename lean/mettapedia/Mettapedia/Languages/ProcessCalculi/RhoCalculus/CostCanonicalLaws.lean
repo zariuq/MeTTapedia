@@ -2554,18 +2554,24 @@ theorem rho_costDerivedGenerator_canonicalize_eq
       exact absurd (EquationSemantics.usesCollection_eq_true_of_collectionTypedAt member receipt.erase)
         (by rw [rho_costWholeLanguage_usesCollection_hashSet]; decide)
   | flatten rule kind algebra pre inner post algebraRule _ _ =>
+      simp only [EquationSemantics.collectionValue_bare
+        (EquationSemantics.algebra_bare_of_check (by decide +kernel) algebraRule)]
       obtain ⟨rfl, _⟩ := rho_costAlgebraRule_shape algebraRule
       simpa only [rhoCostDerivedGeneratorColor, rho_costParallelCollection] using
         canonicalize_parallel_flatten_middle
           (costStaticReflectivePresentationDecl rhoCIGSLT (rhoCostAlgebraColor rule)
             rhoReflectivePresentation.toReflectivePresentationDecl) pre inner post
   | singleton rule kind algebra element algebraRule _ _ =>
+      simp only [EquationSemantics.collectionValue_bare
+        (EquationSemantics.algebra_bare_of_check (by decide +kernel) algebraRule)]
       obtain ⟨rfl, _⟩ := rho_costAlgebraRule_shape algebraRule
       simpa only [rhoCostDerivedGeneratorColor, rho_costParallelCollection] using
         canonicalize_parallel_singleton
           (costStaticReflectivePresentationDecl rhoCIGSLT (rhoCostAlgebraColor rule)
             rhoReflectivePresentation.toReflectivePresentationDecl) _
   | unitElim rule kind algebra unit pre post algebraRule unitEq _ =>
+      simp only [EquationSemantics.collectionValue_bare
+        (EquationSemantics.algebra_bare_of_check (by decide +kernel) algebraRule)]
       obtain ⟨rfl, unitShape⟩ := rho_costAlgebraRule_shape algebraRule
       have unitEquality := Option.some.inj (unitEq.symm.trans unitShape)
       subst unit
@@ -2574,6 +2580,8 @@ theorem rho_costDerivedGenerator_canonicalize_eq
           (costStaticReflectivePresentationDecl rhoCIGSLT (rhoCostAlgebraColor rule)
             rhoReflectivePresentation.toReflectivePresentationDecl) pre post
   | emptyUnit rule kind algebra unit algebraRule unitEq _ =>
+      simp only [EquationSemantics.collectionValue_bare
+        (EquationSemantics.algebra_bare_of_check (by decide +kernel) algebraRule)]
       obtain ⟨rfl, unitShape⟩ := rho_costAlgebraRule_shape algebraRule
       have unitEquality := Option.some.inj (unitEq.symm.trans unitShape)
       subst unit

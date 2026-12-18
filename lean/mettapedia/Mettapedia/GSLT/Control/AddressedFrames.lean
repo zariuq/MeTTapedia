@@ -23,6 +23,8 @@ address does not depend on the name. `FramedAt` is that step, with its address.
   a pattern whose free names it fixes (`renameFVars_fresh`).
 * Below a binder of several variables, a step at one list of fresh names is carried to any other,
   one swap at a time (`framedAt_rename_opened`).
+* A theory may also distinguish a finite set of literal names. Then it suffices to swap names
+  outside that set (`framedAt_rename_away`). Literal names need never be chosen to open a binder.
 * The frames a language declares read no names (`declared_equivariant`).
 -/
 
@@ -219,6 +221,16 @@ theorem exists_fresh_names : ∀ (n : Nat) (L : List String),
 def Equivariant (R : Pattern → Pattern → Prop) : Prop :=
   ∀ a b r r', R r r' → R (renameFVars (swapName a b) r) (renameFVars (swapName a b) r')
 
+/-- The literal names fixed by a theory may occur in values. A fresh
+opening can range over the complement of this finite support. -/
+def SupportedBy (literals : List String) (R : Pattern → Pattern → Prop) : Prop :=
+  ∀ a b, a ∉ literals → b ∉ literals →
+    ∀ r r', R r r' → R (renameFVars (swapName a b) r) (renameFVars (swapName a b) r')
+
+theorem Equivariant.supportedBy {R} (h : Equivariant R) (literals : List String) :
+    SupportedBy literals R :=
+  fun a b _ _ => h a b
+
 /-- **Name-generic frames**: no guard reads a name. -/
 structure FrameSet.Equivariant (F : FrameSet) : Prop where
   argument : ∀ a b c args i,
@@ -288,12 +300,15 @@ theorem readyRoot_equivariant {root : Pattern → Pattern → Prop} (generic : E
 end Declarations
 
 /-- **Swapping two names carries an addressed step along its address.** -/
-theorem framedAt_swap {F : FrameSet} {root : Pattern → Pattern → Prop} (frames : F.Equivariant)
-    (generic : Equivariant root) (a b : String) {s t : Pattern} {p : Address}
+theorem framedAt_swap_of {F : FrameSet} {root : Pattern → Pattern → Prop} (frames : F.Equivariant)
+    {a b : String}
+    (generic : ∀ r r', root r r' →
+      root (renameFVars (swapName a b) r) (renameFVars (swapName a b) r'))
+    {s t : Pattern} {p : Address}
     (step : FramedAt F root s p t) :
     FramedAt F root (renameFVars (swapName a b) s) p (renameFVars (swapName a b) t) := by
   induction step with
-  | root contracts => exact .root (generic a b _ _ contracts)
+  | root contracts => exact .root (generic _ _ contracts)
   | argument frame at' _ ih =>
       simp only [renameFVars]
       rw [List.map_set]
@@ -329,7 +344,7 @@ theorem framedAt_swap {F : FrameSet} {root : Pattern → Pattern → Prop} (fram
       simp only [renameFVars, List.map_cons]
       exact .keep (by rw [frames.element]; exact frame) (by rw [List.getElem?_map, at']; rfl) ih
   | @group ct elems rest unit codes y frame unordered cut contracts =>
-      have moved := generic a b _ _ contracts
+      have moved := generic _ _ contracts
       rw [renameFVars_packPart, ← partOf_map] at moved
       have result : renameFVars (swapName a b) (.collection ct (splice ⟨ct, unit⟩ y ++ restOf codes elems) rest) =
           .collection ct (splice ⟨ct, unit⟩ (renameFVars (swapName a b) y) ++
@@ -341,7 +356,7 @@ theorem framedAt_swap {F : FrameSet} {root : Pattern → Pattern → Prop} (fram
       rw [source, result]
       exact .group (by rw [frames.group]; exact frame) unordered (by rwa [List.length_map]) moved
   | @segment elems rest unit start len y frame segment contracts =>
-      have moved := generic a b _ _ contracts
+      have moved := generic _ _ contracts
       rw [renameFVars_packPart, List.map_take, List.map_drop] at moved
       have result : renameFVars (swapName a b)
           (.collection .vec (elems.take start ++ splice ⟨.vec, unit⟩ y ++ elems.drop (start + len)) rest) =
@@ -355,23 +370,32 @@ theorem framedAt_swap {F : FrameSet} {root : Pattern → Pattern → Prop} (fram
       rw [source, result]
       exact .segment (by rw [frames.group]; exact frame) (by rwa [List.length_map]) moved
 
-/-- **Below a binder, a step at one list of fresh names is a step at any other**, one swap at a
-time: the names already moved (`done`) stay, and each next name `x` is swapped with its target `y`. -/
-theorem framedAt_rename_opened {F : FrameSet} {root : Pattern → Pattern → Prop} (frames : F.Equivariant)
-    (generic : Equivariant root) {body body' : Pattern} {p : Address} :
+theorem framedAt_swap {F : FrameSet} {root : Pattern → Pattern → Prop} (frames : F.Equivariant)
+    (generic : Equivariant root) (a b : String) {s t : Pattern} {p : Address}
+    (step : FramedAt F root s p t) :
+    FramedAt F root (renameFVars (swapName a b) s) p (renameFVars (swapName a b) t) :=
+  framedAt_swap_of frames (generic a b) step
+
+/-- Below a binder the names already moved (`done`) stay, and each next
+name `x` is swapped with its target `y`. Both names avoid the literals. -/
+theorem framedAt_rename_away {F : FrameSet} {root : Pattern → Pattern → Prop} (frames : F.Equivariant)
+    {literals : List String} (generic : SupportedBy literals root)
+    {body body' : Pattern} {p : Address} :
     ∀ (done xs ys : List String), xs.length = ys.length → xs.Nodup → ys.Nodup → (∀ x ∈ xs, x ∉ ys) →
       (∀ z ∈ done, z ∉ xs ∧ z ∉ ys) → (∀ x ∈ xs ++ ys, x ∉ freeVars body ∧ x ∉ freeVars body') →
+      (∀ x ∈ xs ++ ys, x ∉ literals) →
       FramedAt F root (openNames 0 (done ++ xs) body) p (openNames 0 (done ++ xs) body') →
       FramedAt F root (openNames 0 (done ++ ys) body) p (openNames 0 (done ++ ys) body')
-  | _, [], [], _, _, _, _, _, _, step => step
-  | done, x :: xs, y :: ys, length, nodupX, nodupY, apart, before, fresh, step => by
+  | _, [], [], _, _, _, _, _, _, _, step => step
+  | done, x :: xs, y :: ys, length, nodupX, nodupY, apart, before, fresh, away, step => by
       obtain ⟨xNotXs, nodupXs⟩ := List.nodup_cons.mp nodupX
       obtain ⟨yNotYs, nodupYs⟩ := List.nodup_cons.mp nodupY
       have yNotXs : y ∉ xs := fun member =>
         apart y (List.mem_cons_of_mem _ member) (List.mem_cons_self ..)
       have freshX := fresh x (by simp)
       have freshY := fresh y (by simp)
-      have moved := framedAt_swap frames generic x y step
+      have moved := framedAt_swap_of frames
+        (generic x y (away x (by simp)) (away y (by simp))) step
       rw [renameFVars_openNames, renameFVars_openNames] at moved
       have fixBody : renameFVars (swapName x y) body = body :=
         renameFVars_fresh _ body fun z hz =>
@@ -392,7 +416,12 @@ theorem framedAt_rename_opened {F : FrameSet} {root : Pattern → Pattern → Pr
         rw [List.map_append, List.map_cons, fixDone, fixXs, swapName_left, List.append_assoc,
           List.singleton_append]
       rw [names, fixBody, fixBody'] at moved
-      have rest := framedAt_rename_opened frames generic (done ++ [y]) xs ys
+      have subset : ∀ z ∈ xs ++ ys, z ∈ (x :: xs) ++ y :: ys := by
+        intro z member
+        rcases List.mem_append.mp member with member | member
+        · exact List.mem_append_left _ (List.mem_cons_of_mem _ member)
+        · exact List.mem_append_right _ (List.mem_cons_of_mem _ member)
+      have rest := framedAt_rename_away frames generic (done ++ [y]) xs ys
         (by simpa using length) nodupXs nodupYs
         (fun z member hz => apart z (List.mem_cons_of_mem _ member) (List.mem_cons_of_mem _ hz))
         (fun z member => by
@@ -401,14 +430,23 @@ theorem framedAt_rename_opened {F : FrameSet} {root : Pattern → Pattern → Pr
               fun hz => (before z member).2 (List.mem_cons_of_mem _ hz)⟩
           · obtain rfl := List.mem_singleton.mp member
             exact ⟨yNotXs, yNotYs⟩)
-        (fun z member => fresh z (by
-          rcases List.mem_append.mp member with member | member
-          · exact List.mem_append_left _ (List.mem_cons_of_mem _ member)
-          · exact List.mem_append_right _ (List.mem_cons_of_mem _ member)))
+        (fun z member => fresh z (subset z member))
+        (fun z member => away z (subset z member))
         moved
       simpa only [List.append_assoc, List.singleton_append] using rest
-  | _, [], _ :: _, length, _, _, _, _, _, _ => by simp at length
-  | _, _ :: _, [], length, _, _, _, _, _, _ => by simp at length
+  | _, [], _ :: _, length, _, _, _, _, _, _, _ => by simp at length
+  | _, _ :: _, [], length, _, _, _, _, _, _, _ => by simp at length
+
+theorem framedAt_rename_opened {F : FrameSet} {root : Pattern → Pattern → Prop} (frames : F.Equivariant)
+    (generic : Equivariant root) {body body' : Pattern} {p : Address}
+    (done xs ys : List String) (length : xs.length = ys.length)
+    (nodupX : xs.Nodup) (nodupY : ys.Nodup) (apart : ∀ x ∈ xs, x ∉ ys)
+    (before : ∀ z ∈ done, z ∉ xs ∧ z ∉ ys)
+    (fresh : ∀ x ∈ xs ++ ys, x ∉ freeVars body ∧ x ∉ freeVars body') :
+    FramedAt F root (openNames 0 (done ++ xs) body) p (openNames 0 (done ++ xs) body') →
+    FramedAt F root (openNames 0 (done ++ ys) body) p (openNames 0 (done ++ ys) body') :=
+  framedAt_rename_away frames (generic.supportedBy []) done xs ys length nodupX nodupY
+    apart before fresh (by simp)
 
 /-- **Under name-generic rules and frames, every framed step has an address.** -/
 theorem framedAt_of_framed {F : FrameSet} {root : Pattern → Pattern → Prop} (frames : F.Equivariant)

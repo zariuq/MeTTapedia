@@ -1,0 +1,927 @@
+import "core.mm0";
+
+pub theorem leftTyping (E: world) (n: num) (G: scope) (a: expr) (b: expr) (A: expr)
+  (h0: $ (eq E n G a b A) $):
+  $ (eq E n G a a A) $ =
+  '(! trans $ E $ $ n $ $ G $ $ a $ $ b $ $ a $ $ A $
+     h0
+     (! symm $ E $ $ n $ $ G $ $ a $ $ b $ $ A $
+       h0));
+
+pub theorem rightTyping (E: world) (n: num) (G: scope) (a: expr) (b: expr) (A: expr)
+  (h0: $ (eq E n G a b A) $):
+  $ (eq E n G b b A) $ =
+  '(! trans $ E $ $ n $ $ G $ $ b $ $ a $ $ b $ $ A $
+     (! symm $ E $ $ n $ $ G $ $ a $ $ b $ $ A $
+       h0)
+     h0);
+
+pub theorem convertRight (E: world) (n: num) (G: scope) (a: expr) (b: expr) (A: expr) (B: expr) (u: level)
+  (h0: $ (eq E n G a b A) $)
+  (h1: $ (eq E n G A B (univ u)) $):
+  $ (eq E n G b b B) $ =
+  '(! conv $ E $ $ n $ $ G $ $ A $ $ B $ $ b $ $ b $ $ u $
+     h1
+     (! trans $ E $ $ n $ $ G $ $ b $ $ a $ $ b $ $ A $
+       (! symm $ E $ $ n $ $ G $ $ a $ $ b $ $ A $
+         h0)
+       h0));
+
+pub theorem positiveImax (E: world):
+  $ (eq E (next (next zero)) empty (univ (imax (param zero) (succ (param (next zero))))) (univ (join (param zero) (succ (param (next zero))))) (univ (succ (imax (param zero) (succ (param (next zero))))))) $ =
+  '(! sortEq $ E $ $ (next (next zero)) $ $ empty $
+     $ (imax (param zero) (succ (param (next zero)))) $
+     $ (join (param zero) (succ (param (next zero)))) $
+     (! byCases $ (next (next zero)) $ $ (imax (param zero) (succ (param (next zero)))) $
+       $ (join (param zero) (succ (param (next zero)))) $
+       (! fork $ (next zero) $ $ start $ $ (imax (param zero) (succ (param (next zero)))) $
+         $ (join (param zero) (succ (param (next zero)))) $
+         (! fork $ zero $ $ (off start) $ $ (imax (param zero) (succ (param (next zero)))) $
+           $ (join (param zero) (succ (param (next zero)))) $
+           (! leaf $ (off (off start)) $ $ (imax (param zero) (succ (param (next zero)))) $
+             $ (join (param zero) (succ (param (next zero)))) $ $ (join base (succ base)) $
+             $ (join base (succ base)) $
+             (! branchImpPos $ (off (off start)) $ $ (param zero) $ $ (succ (param (next zero))) $
+               $ base $ $ (succ base) $
+               (! branchParam $ (off (off start)) $ $ zero $ $ base $
+                 (! bitOff $ (off start) $))
+               (! branchSucc $ (off (off start)) $ $ (param (next zero)) $ $ base $ $ (succ base) $
+                 (! branchParam $ (off (off start)) $ $ (next zero) $ $ base $
+                   (! offZero $ (off start) $ $ zero $
+                     (! bitOff $ start $)))
+                 (! succDirect $ base $))
+               (! posSucc $ base $))
+             (! branchJoin $ (off (off start)) $ $ (param zero) $ $ (succ (param (next zero))) $
+               $ base $ $ (succ base) $
+               (! branchParam $ (off (off start)) $ $ zero $ $ base $
+                 (! bitOff $ (off start) $))
+               (! branchSucc $ (off (off start)) $ $ (param (next zero)) $ $ base $ $ (succ base) $
+                 (! branchParam $ (off (off start)) $ $ (next zero) $ $ base $
+                   (! offZero $ (off start) $ $ zero $
+                     (! bitOff $ start $)))
+                 (! succDirect $ base $)))
+             (! leJoin $ base $ $ (succ base) $ $ (join base (succ base)) $
+               (! leBase $ (join base (succ base)) $)
+               (! leRight $ (succ base) $ $ base $ $ (succ base) $
+                 (! leSucc $ base $ $ base $
+                   (! leBase $ base $))))
+             (! leJoin $ base $ $ (succ base) $ $ (join base (succ base)) $
+               (! leBase $ (join base (succ base)) $)
+               (! leRight $ (succ base) $ $ base $ $ (succ base) $
+                 (! leSucc $ base $ $ base $
+                   (! leBase $ base $)))))
+           (! leaf $ (on (off start)) $ $ (imax (param zero) (succ (param (next zero)))) $
+             $ (join (param zero) (succ (param (next zero)))) $
+             $ (join (succ (param zero)) (succ base)) $ $ (join (succ (param zero)) (succ base)) $
+             (! branchImpPos $ (on (off start)) $ $ (param zero) $ $ (succ (param (next zero))) $
+               $ (succ (param zero)) $ $ (succ base) $
+               (! branchParam $ (on (off start)) $ $ zero $ $ (succ (param zero)) $
+                 (! bitOn $ (off start) $))
+               (! branchSucc $ (on (off start)) $ $ (param (next zero)) $ $ base $ $ (succ base) $
+                 (! branchParam $ (on (off start)) $ $ (next zero) $ $ base $
+                   (! onZero $ (off start) $ $ zero $
+                     (! bitOff $ start $)))
+                 (! succDirect $ base $))
+               (! posSucc $ base $))
+             (! branchJoin $ (on (off start)) $ $ (param zero) $ $ (succ (param (next zero))) $
+               $ (succ (param zero)) $ $ (succ base) $
+               (! branchParam $ (on (off start)) $ $ zero $ $ (succ (param zero)) $
+                 (! bitOn $ (off start) $))
+               (! branchSucc $ (on (off start)) $ $ (param (next zero)) $ $ base $ $ (succ base) $
+                 (! branchParam $ (on (off start)) $ $ (next zero) $ $ base $
+                   (! onZero $ (off start) $ $ zero $
+                     (! bitOff $ start $)))
+                 (! succDirect $ base $)))
+             (! leJoin $ (succ (param zero)) $ $ (succ base) $
+               $ (join (succ (param zero)) (succ base)) $
+               (! leLeft $ (succ (param zero)) $ $ (succ (param zero)) $ $ (succ base) $
+                 (! leSucc $ (param zero) $ $ (param zero) $
+                   (! leParam $ zero $)))
+               (! leLeft $ (succ base) $ $ (succ (param zero)) $ $ (succ base) $
+                 (! leSucc $ base $ $ (param zero) $
+                   (! leBase $ (param zero) $))))
+             (! leJoin $ (succ (param zero)) $ $ (succ base) $
+               $ (join (succ (param zero)) (succ base)) $
+               (! leLeft $ (succ (param zero)) $ $ (succ (param zero)) $ $ (succ base) $
+                 (! leSucc $ (param zero) $ $ (param zero) $
+                   (! leParam $ zero $)))
+               (! leLeft $ (succ base) $ $ (succ (param zero)) $ $ (succ base) $
+                 (! leSucc $ base $ $ (param zero) $
+                   (! leBase $ (param zero) $))))))
+         (! fork $ zero $ $ (on start) $ $ (imax (param zero) (succ (param (next zero)))) $
+           $ (join (param zero) (succ (param (next zero)))) $
+           (! leaf $ (off (on start)) $ $ (imax (param zero) (succ (param (next zero)))) $
+             $ (join (param zero) (succ (param (next zero)))) $
+             $ (join base (succ (succ (param (next zero))))) $
+             $ (join base (succ (succ (param (next zero))))) $
+             (! branchImpPos $ (off (on start)) $ $ (param zero) $ $ (succ (param (next zero))) $
+               $ base $ $ (succ (succ (param (next zero)))) $
+               (! branchParam $ (off (on start)) $ $ zero $ $ base $
+                 (! bitOff $ (on start) $))
+               (! branchSucc $ (off (on start)) $ $ (param (next zero)) $
+                 $ (succ (param (next zero))) $ $ (succ (succ (param (next zero)))) $
+                 (! branchParam $ (off (on start)) $ $ (next zero) $ $ (succ (param (next zero))) $
+                   (! offSucc $ (on start) $ $ zero $
+                     (! bitOn $ start $)))
+                 (! succDirect $ (succ (param (next zero))) $))
+               (! posSucc $ (succ (param (next zero))) $))
+             (! branchJoin $ (off (on start)) $ $ (param zero) $ $ (succ (param (next zero))) $
+               $ base $ $ (succ (succ (param (next zero)))) $
+               (! branchParam $ (off (on start)) $ $ zero $ $ base $
+                 (! bitOff $ (on start) $))
+               (! branchSucc $ (off (on start)) $ $ (param (next zero)) $
+                 $ (succ (param (next zero))) $ $ (succ (succ (param (next zero)))) $
+                 (! branchParam $ (off (on start)) $ $ (next zero) $ $ (succ (param (next zero))) $
+                   (! offSucc $ (on start) $ $ zero $
+                     (! bitOn $ start $)))
+                 (! succDirect $ (succ (param (next zero))) $)))
+             (! leJoin $ base $ $ (succ (succ (param (next zero)))) $
+               $ (join base (succ (succ (param (next zero))))) $
+               (! leBase $ (join base (succ (succ (param (next zero))))) $)
+               (! leRight $ (succ (succ (param (next zero)))) $ $ base $
+                 $ (succ (succ (param (next zero)))) $
+                 (! leSucc $ (succ (param (next zero))) $ $ (succ (param (next zero))) $
+                   (! leSucc $ (param (next zero)) $ $ (param (next zero)) $
+                     (! leParam $ (next zero) $)))))
+             (! leJoin $ base $ $ (succ (succ (param (next zero)))) $
+               $ (join base (succ (succ (param (next zero))))) $
+               (! leBase $ (join base (succ (succ (param (next zero))))) $)
+               (! leRight $ (succ (succ (param (next zero)))) $ $ base $
+                 $ (succ (succ (param (next zero)))) $
+                 (! leSucc $ (succ (param (next zero))) $ $ (succ (param (next zero))) $
+                   (! leSucc $ (param (next zero)) $ $ (param (next zero)) $
+                     (! leParam $ (next zero) $))))))
+           (! leaf $ (on (on start)) $ $ (imax (param zero) (succ (param (next zero)))) $
+             $ (join (param zero) (succ (param (next zero)))) $
+             $ (join (succ (param zero)) (succ (succ (param (next zero))))) $
+             $ (join (succ (param zero)) (succ (succ (param (next zero))))) $
+             (! branchImpPos $ (on (on start)) $ $ (param zero) $ $ (succ (param (next zero))) $
+               $ (succ (param zero)) $ $ (succ (succ (param (next zero)))) $
+               (! branchParam $ (on (on start)) $ $ zero $ $ (succ (param zero)) $
+                 (! bitOn $ (on start) $))
+               (! branchSucc $ (on (on start)) $ $ (param (next zero)) $
+                 $ (succ (param (next zero))) $ $ (succ (succ (param (next zero)))) $
+                 (! branchParam $ (on (on start)) $ $ (next zero) $ $ (succ (param (next zero))) $
+                   (! onSucc $ (on start) $ $ zero $
+                     (! bitOn $ start $)))
+                 (! succDirect $ (succ (param (next zero))) $))
+               (! posSucc $ (succ (param (next zero))) $))
+             (! branchJoin $ (on (on start)) $ $ (param zero) $ $ (succ (param (next zero))) $
+               $ (succ (param zero)) $ $ (succ (succ (param (next zero)))) $
+               (! branchParam $ (on (on start)) $ $ zero $ $ (succ (param zero)) $
+                 (! bitOn $ (on start) $))
+               (! branchSucc $ (on (on start)) $ $ (param (next zero)) $
+                 $ (succ (param (next zero))) $ $ (succ (succ (param (next zero)))) $
+                 (! branchParam $ (on (on start)) $ $ (next zero) $ $ (succ (param (next zero))) $
+                   (! onSucc $ (on start) $ $ zero $
+                     (! bitOn $ start $)))
+                 (! succDirect $ (succ (param (next zero))) $)))
+             (! leJoin $ (succ (param zero)) $ $ (succ (succ (param (next zero)))) $
+               $ (join (succ (param zero)) (succ (succ (param (next zero))))) $
+               (! leLeft $ (succ (param zero)) $ $ (succ (param zero)) $
+                 $ (succ (succ (param (next zero)))) $
+                 (! leSucc $ (param zero) $ $ (param zero) $
+                   (! leParam $ zero $)))
+               (! leRight $ (succ (succ (param (next zero)))) $ $ (succ (param zero)) $
+                 $ (succ (succ (param (next zero)))) $
+                 (! leSucc $ (succ (param (next zero))) $ $ (succ (param (next zero))) $
+                   (! leSucc $ (param (next zero)) $ $ (param (next zero)) $
+                     (! leParam $ (next zero) $)))))
+             (! leJoin $ (succ (param zero)) $ $ (succ (succ (param (next zero)))) $
+               $ (join (succ (param zero)) (succ (succ (param (next zero))))) $
+               (! leLeft $ (succ (param zero)) $ $ (succ (param zero)) $
+                 $ (succ (succ (param (next zero)))) $
+                 (! leSucc $ (param zero) $ $ (param zero) $
+                   (! leParam $ zero $)))
+               (! leRight $ (succ (succ (param (next zero)))) $ $ (succ (param zero)) $
+                 $ (succ (succ (param (next zero)))) $
+                 (! leSucc $ (succ (param (next zero))) $ $ (succ (param (next zero))) $
+                   (! leSucc $ (param (next zero)) $ $ (param (next zero)) $
+                     (! leParam $ (next zero) $))))))))));
+
+pub theorem nestedSuccessor (E: world):
+  $ (eq E (next (next zero)) empty (univ (succ (succ (join (param zero) (param (next zero)))))) (univ (join (succ (succ (param zero))) (succ (succ (param (next zero)))))) (univ (succ (succ (succ (join (param zero) (param (next zero)))))))) $ =
+  '(! sortEq $ E $ $ (next (next zero)) $ $ empty $
+     $ (succ (succ (join (param zero) (param (next zero))))) $
+     $ (join (succ (succ (param zero))) (succ (succ (param (next zero))))) $
+     (! byCases $ (next (next zero)) $ $ (succ (succ (join (param zero) (param (next zero))))) $
+       $ (join (succ (succ (param zero))) (succ (succ (param (next zero))))) $
+       (! fork $ (next zero) $ $ start $ $ (succ (succ (join (param zero) (param (next zero))))) $
+         $ (join (succ (succ (param zero))) (succ (succ (param (next zero))))) $
+         (! fork $ zero $ $ (off start) $ $ (succ (succ (join (param zero) (param (next zero))))) $
+           $ (join (succ (succ (param zero))) (succ (succ (param (next zero))))) $
+           (! leaf $ (off (off start)) $ $ (succ (succ (join (param zero) (param (next zero))))) $
+             $ (join (succ (succ (param zero))) (succ (succ (param (next zero))))) $
+             $ (join (succ (succ base)) (succ (succ base))) $
+             $ (join (succ (succ base)) (succ (succ base))) $
+             (! branchSucc $ (off (off start)) $ $ (succ (join (param zero) (param (next zero)))) $
+               $ (join (succ base) (succ base)) $ $ (join (succ (succ base)) (succ (succ base))) $
+               (! branchSucc $ (off (off start)) $ $ (join (param zero) (param (next zero))) $
+                 $ (join base base) $ $ (join (succ base) (succ base)) $
+                 (! branchJoin $ (off (off start)) $ $ (param zero) $ $ (param (next zero)) $
+                   $ base $ $ base $
+                   (! branchParam $ (off (off start)) $ $ zero $ $ base $
+                     (! bitOff $ (off start) $))
+                   (! branchParam $ (off (off start)) $ $ (next zero) $ $ base $
+                     (! offZero $ (off start) $ $ zero $
+                       (! bitOff $ start $))))
+                 (! succJoin $ base $ $ base $ $ (succ base) $ $ (succ base) $
+                   (! succDirect $ base $)
+                   (! succDirect $ base $)))
+               (! succJoin $ (succ base) $ $ (succ base) $ $ (succ (succ base)) $
+                 $ (succ (succ base)) $
+                 (! succDirect $ (succ base) $)
+                 (! succDirect $ (succ base) $)))
+             (! branchJoin $ (off (off start)) $ $ (succ (succ (param zero))) $
+               $ (succ (succ (param (next zero)))) $ $ (succ (succ base)) $ $ (succ (succ base)) $
+               (! branchSucc $ (off (off start)) $ $ (succ (param zero)) $ $ (succ base) $
+                 $ (succ (succ base)) $
+                 (! branchSucc $ (off (off start)) $ $ (param zero) $ $ base $ $ (succ base) $
+                   (! branchParam $ (off (off start)) $ $ zero $ $ base $
+                     (! bitOff $ (off start) $))
+                   (! succDirect $ base $))
+                 (! succDirect $ (succ base) $))
+               (! branchSucc $ (off (off start)) $ $ (succ (param (next zero))) $ $ (succ base) $
+                 $ (succ (succ base)) $
+                 (! branchSucc $ (off (off start)) $ $ (param (next zero)) $ $ base $
+                   $ (succ base) $
+                   (! branchParam $ (off (off start)) $ $ (next zero) $ $ base $
+                     (! offZero $ (off start) $ $ zero $
+                       (! bitOff $ start $)))
+                   (! succDirect $ base $))
+                 (! succDirect $ (succ base) $)))
+             (! leJoin $ (succ (succ base)) $ $ (succ (succ base)) $
+               $ (join (succ (succ base)) (succ (succ base))) $
+               (! leLeft $ (succ (succ base)) $ $ (succ (succ base)) $ $ (succ (succ base)) $
+                 (! leSucc $ (succ base) $ $ (succ base) $
+                   (! leSucc $ base $ $ base $
+                     (! leBase $ base $))))
+               (! leLeft $ (succ (succ base)) $ $ (succ (succ base)) $ $ (succ (succ base)) $
+                 (! leSucc $ (succ base) $ $ (succ base) $
+                   (! leSucc $ base $ $ base $
+                     (! leBase $ base $)))))
+             (! leJoin $ (succ (succ base)) $ $ (succ (succ base)) $
+               $ (join (succ (succ base)) (succ (succ base))) $
+               (! leLeft $ (succ (succ base)) $ $ (succ (succ base)) $ $ (succ (succ base)) $
+                 (! leSucc $ (succ base) $ $ (succ base) $
+                   (! leSucc $ base $ $ base $
+                     (! leBase $ base $))))
+               (! leLeft $ (succ (succ base)) $ $ (succ (succ base)) $ $ (succ (succ base)) $
+                 (! leSucc $ (succ base) $ $ (succ base) $
+                   (! leSucc $ base $ $ base $
+                     (! leBase $ base $))))))
+           (! leaf $ (on (off start)) $ $ (succ (succ (join (param zero) (param (next zero))))) $
+             $ (join (succ (succ (param zero))) (succ (succ (param (next zero))))) $
+             $ (join (succ (succ (succ (param zero)))) (succ (succ base))) $
+             $ (join (succ (succ (succ (param zero)))) (succ (succ base))) $
+             (! branchSucc $ (on (off start)) $ $ (succ (join (param zero) (param (next zero)))) $
+               $ (join (succ (succ (param zero))) (succ base)) $
+               $ (join (succ (succ (succ (param zero)))) (succ (succ base))) $
+               (! branchSucc $ (on (off start)) $ $ (join (param zero) (param (next zero))) $
+                 $ (join (succ (param zero)) base) $
+                 $ (join (succ (succ (param zero))) (succ base)) $
+                 (! branchJoin $ (on (off start)) $ $ (param zero) $ $ (param (next zero)) $
+                   $ (succ (param zero)) $ $ base $
+                   (! branchParam $ (on (off start)) $ $ zero $ $ (succ (param zero)) $
+                     (! bitOn $ (off start) $))
+                   (! branchParam $ (on (off start)) $ $ (next zero) $ $ base $
+                     (! onZero $ (off start) $ $ zero $
+                       (! bitOff $ start $))))
+                 (! succJoin $ (succ (param zero)) $ $ base $ $ (succ (succ (param zero))) $
+                   $ (succ base) $
+                   (! succDirect $ (succ (param zero)) $)
+                   (! succDirect $ base $)))
+               (! succJoin $ (succ (succ (param zero))) $ $ (succ base) $
+                 $ (succ (succ (succ (param zero)))) $ $ (succ (succ base)) $
+                 (! succDirect $ (succ (succ (param zero))) $)
+                 (! succDirect $ (succ base) $)))
+             (! branchJoin $ (on (off start)) $ $ (succ (succ (param zero))) $
+               $ (succ (succ (param (next zero)))) $ $ (succ (succ (succ (param zero)))) $
+               $ (succ (succ base)) $
+               (! branchSucc $ (on (off start)) $ $ (succ (param zero)) $
+                 $ (succ (succ (param zero))) $ $ (succ (succ (succ (param zero)))) $
+                 (! branchSucc $ (on (off start)) $ $ (param zero) $ $ (succ (param zero)) $
+                   $ (succ (succ (param zero))) $
+                   (! branchParam $ (on (off start)) $ $ zero $ $ (succ (param zero)) $
+                     (! bitOn $ (off start) $))
+                   (! succDirect $ (succ (param zero)) $))
+                 (! succDirect $ (succ (succ (param zero))) $))
+               (! branchSucc $ (on (off start)) $ $ (succ (param (next zero))) $ $ (succ base) $
+                 $ (succ (succ base)) $
+                 (! branchSucc $ (on (off start)) $ $ (param (next zero)) $ $ base $ $ (succ base) $
+                   (! branchParam $ (on (off start)) $ $ (next zero) $ $ base $
+                     (! onZero $ (off start) $ $ zero $
+                       (! bitOff $ start $)))
+                   (! succDirect $ base $))
+                 (! succDirect $ (succ base) $)))
+             (! leJoin $ (succ (succ (succ (param zero)))) $ $ (succ (succ base)) $
+               $ (join (succ (succ (succ (param zero)))) (succ (succ base))) $
+               (! leLeft $ (succ (succ (succ (param zero)))) $ $ (succ (succ (succ (param zero)))) $
+                 $ (succ (succ base)) $
+                 (! leSucc $ (succ (succ (param zero))) $ $ (succ (succ (param zero))) $
+                   (! leSucc $ (succ (param zero)) $ $ (succ (param zero)) $
+                     (! leSucc $ (param zero) $ $ (param zero) $
+                       (! leParam $ zero $)))))
+               (! leLeft $ (succ (succ base)) $ $ (succ (succ (succ (param zero)))) $
+                 $ (succ (succ base)) $
+                 (! leSucc $ (succ base) $ $ (succ (succ (param zero))) $
+                   (! leSucc $ base $ $ (succ (param zero)) $
+                     (! leBase $ (succ (param zero)) $)))))
+             (! leJoin $ (succ (succ (succ (param zero)))) $ $ (succ (succ base)) $
+               $ (join (succ (succ (succ (param zero)))) (succ (succ base))) $
+               (! leLeft $ (succ (succ (succ (param zero)))) $ $ (succ (succ (succ (param zero)))) $
+                 $ (succ (succ base)) $
+                 (! leSucc $ (succ (succ (param zero))) $ $ (succ (succ (param zero))) $
+                   (! leSucc $ (succ (param zero)) $ $ (succ (param zero)) $
+                     (! leSucc $ (param zero) $ $ (param zero) $
+                       (! leParam $ zero $)))))
+               (! leLeft $ (succ (succ base)) $ $ (succ (succ (succ (param zero)))) $
+                 $ (succ (succ base)) $
+                 (! leSucc $ (succ base) $ $ (succ (succ (param zero))) $
+                   (! leSucc $ base $ $ (succ (param zero)) $
+                     (! leBase $ (succ (param zero)) $)))))))
+         (! fork $ zero $ $ (on start) $ $ (succ (succ (join (param zero) (param (next zero))))) $
+           $ (join (succ (succ (param zero))) (succ (succ (param (next zero))))) $
+           (! leaf $ (off (on start)) $ $ (succ (succ (join (param zero) (param (next zero))))) $
+             $ (join (succ (succ (param zero))) (succ (succ (param (next zero))))) $
+             $ (join (succ (succ base)) (succ (succ (succ (param (next zero)))))) $
+             $ (join (succ (succ base)) (succ (succ (succ (param (next zero)))))) $
+             (! branchSucc $ (off (on start)) $ $ (succ (join (param zero) (param (next zero)))) $
+               $ (join (succ base) (succ (succ (param (next zero))))) $
+               $ (join (succ (succ base)) (succ (succ (succ (param (next zero)))))) $
+               (! branchSucc $ (off (on start)) $ $ (join (param zero) (param (next zero))) $
+                 $ (join base (succ (param (next zero)))) $
+                 $ (join (succ base) (succ (succ (param (next zero))))) $
+                 (! branchJoin $ (off (on start)) $ $ (param zero) $ $ (param (next zero)) $
+                   $ base $ $ (succ (param (next zero))) $
+                   (! branchParam $ (off (on start)) $ $ zero $ $ base $
+                     (! bitOff $ (on start) $))
+                   (! branchParam $ (off (on start)) $ $ (next zero) $
+                     $ (succ (param (next zero))) $
+                     (! offSucc $ (on start) $ $ zero $
+                       (! bitOn $ start $))))
+                 (! succJoin $ base $ $ (succ (param (next zero))) $ $ (succ base) $
+                   $ (succ (succ (param (next zero)))) $
+                   (! succDirect $ base $)
+                   (! succDirect $ (succ (param (next zero))) $)))
+               (! succJoin $ (succ base) $ $ (succ (succ (param (next zero)))) $
+                 $ (succ (succ base)) $ $ (succ (succ (succ (param (next zero))))) $
+                 (! succDirect $ (succ base) $)
+                 (! succDirect $ (succ (succ (param (next zero)))) $)))
+             (! branchJoin $ (off (on start)) $ $ (succ (succ (param zero))) $
+               $ (succ (succ (param (next zero)))) $ $ (succ (succ base)) $
+               $ (succ (succ (succ (param (next zero))))) $
+               (! branchSucc $ (off (on start)) $ $ (succ (param zero)) $ $ (succ base) $
+                 $ (succ (succ base)) $
+                 (! branchSucc $ (off (on start)) $ $ (param zero) $ $ base $ $ (succ base) $
+                   (! branchParam $ (off (on start)) $ $ zero $ $ base $
+                     (! bitOff $ (on start) $))
+                   (! succDirect $ base $))
+                 (! succDirect $ (succ base) $))
+               (! branchSucc $ (off (on start)) $ $ (succ (param (next zero))) $
+                 $ (succ (succ (param (next zero)))) $ $ (succ (succ (succ (param (next zero))))) $
+                 (! branchSucc $ (off (on start)) $ $ (param (next zero)) $
+                   $ (succ (param (next zero))) $ $ (succ (succ (param (next zero)))) $
+                   (! branchParam $ (off (on start)) $ $ (next zero) $
+                     $ (succ (param (next zero))) $
+                     (! offSucc $ (on start) $ $ zero $
+                       (! bitOn $ start $)))
+                   (! succDirect $ (succ (param (next zero))) $))
+                 (! succDirect $ (succ (succ (param (next zero)))) $)))
+             (! leJoin $ (succ (succ base)) $ $ (succ (succ (succ (param (next zero))))) $
+               $ (join (succ (succ base)) (succ (succ (succ (param (next zero)))))) $
+               (! leLeft $ (succ (succ base)) $ $ (succ (succ base)) $
+                 $ (succ (succ (succ (param (next zero))))) $
+                 (! leSucc $ (succ base) $ $ (succ base) $
+                   (! leSucc $ base $ $ base $
+                     (! leBase $ base $))))
+               (! leRight $ (succ (succ (succ (param (next zero))))) $ $ (succ (succ base)) $
+                 $ (succ (succ (succ (param (next zero))))) $
+                 (! leSucc $ (succ (succ (param (next zero)))) $
+                   $ (succ (succ (param (next zero)))) $
+                   (! leSucc $ (succ (param (next zero))) $ $ (succ (param (next zero))) $
+                     (! leSucc $ (param (next zero)) $ $ (param (next zero)) $
+                       (! leParam $ (next zero) $))))))
+             (! leJoin $ (succ (succ base)) $ $ (succ (succ (succ (param (next zero))))) $
+               $ (join (succ (succ base)) (succ (succ (succ (param (next zero)))))) $
+               (! leLeft $ (succ (succ base)) $ $ (succ (succ base)) $
+                 $ (succ (succ (succ (param (next zero))))) $
+                 (! leSucc $ (succ base) $ $ (succ base) $
+                   (! leSucc $ base $ $ base $
+                     (! leBase $ base $))))
+               (! leRight $ (succ (succ (succ (param (next zero))))) $ $ (succ (succ base)) $
+                 $ (succ (succ (succ (param (next zero))))) $
+                 (! leSucc $ (succ (succ (param (next zero)))) $
+                   $ (succ (succ (param (next zero)))) $
+                   (! leSucc $ (succ (param (next zero))) $ $ (succ (param (next zero))) $
+                     (! leSucc $ (param (next zero)) $ $ (param (next zero)) $
+                       (! leParam $ (next zero) $)))))))
+           (! leaf $ (on (on start)) $ $ (succ (succ (join (param zero) (param (next zero))))) $
+             $ (join (succ (succ (param zero))) (succ (succ (param (next zero))))) $
+             $ (join (succ (succ (succ (param zero)))) (succ (succ (succ (param (next zero)))))) $
+             $ (join (succ (succ (succ (param zero)))) (succ (succ (succ (param (next zero)))))) $
+             (! branchSucc $ (on (on start)) $ $ (succ (join (param zero) (param (next zero)))) $
+               $ (join (succ (succ (param zero))) (succ (succ (param (next zero))))) $
+               $ (join (succ (succ (succ (param zero)))) (succ (succ (succ (param (next zero)))))) $
+               (! branchSucc $ (on (on start)) $ $ (join (param zero) (param (next zero))) $
+                 $ (join (succ (param zero)) (succ (param (next zero)))) $
+                 $ (join (succ (succ (param zero))) (succ (succ (param (next zero))))) $
+                 (! branchJoin $ (on (on start)) $ $ (param zero) $ $ (param (next zero)) $
+                   $ (succ (param zero)) $ $ (succ (param (next zero))) $
+                   (! branchParam $ (on (on start)) $ $ zero $ $ (succ (param zero)) $
+                     (! bitOn $ (on start) $))
+                   (! branchParam $ (on (on start)) $ $ (next zero) $ $ (succ (param (next zero))) $
+                     (! onSucc $ (on start) $ $ zero $
+                       (! bitOn $ start $))))
+                 (! succJoin $ (succ (param zero)) $ $ (succ (param (next zero))) $
+                   $ (succ (succ (param zero))) $ $ (succ (succ (param (next zero)))) $
+                   (! succDirect $ (succ (param zero)) $)
+                   (! succDirect $ (succ (param (next zero))) $)))
+               (! succJoin $ (succ (succ (param zero))) $ $ (succ (succ (param (next zero)))) $
+                 $ (succ (succ (succ (param zero)))) $ $ (succ (succ (succ (param (next zero))))) $
+                 (! succDirect $ (succ (succ (param zero))) $)
+                 (! succDirect $ (succ (succ (param (next zero)))) $)))
+             (! branchJoin $ (on (on start)) $ $ (succ (succ (param zero))) $
+               $ (succ (succ (param (next zero)))) $ $ (succ (succ (succ (param zero)))) $
+               $ (succ (succ (succ (param (next zero))))) $
+               (! branchSucc $ (on (on start)) $ $ (succ (param zero)) $
+                 $ (succ (succ (param zero))) $ $ (succ (succ (succ (param zero)))) $
+                 (! branchSucc $ (on (on start)) $ $ (param zero) $ $ (succ (param zero)) $
+                   $ (succ (succ (param zero))) $
+                   (! branchParam $ (on (on start)) $ $ zero $ $ (succ (param zero)) $
+                     (! bitOn $ (on start) $))
+                   (! succDirect $ (succ (param zero)) $))
+                 (! succDirect $ (succ (succ (param zero))) $))
+               (! branchSucc $ (on (on start)) $ $ (succ (param (next zero))) $
+                 $ (succ (succ (param (next zero)))) $ $ (succ (succ (succ (param (next zero))))) $
+                 (! branchSucc $ (on (on start)) $ $ (param (next zero)) $
+                   $ (succ (param (next zero))) $ $ (succ (succ (param (next zero)))) $
+                   (! branchParam $ (on (on start)) $ $ (next zero) $ $ (succ (param (next zero))) $
+                     (! onSucc $ (on start) $ $ zero $
+                       (! bitOn $ start $)))
+                   (! succDirect $ (succ (param (next zero))) $))
+                 (! succDirect $ (succ (succ (param (next zero)))) $)))
+             (! leJoin $ (succ (succ (succ (param zero)))) $
+               $ (succ (succ (succ (param (next zero))))) $
+               $ (join (succ (succ (succ (param zero)))) (succ (succ (succ (param (next zero)))))) $
+               (! leLeft $ (succ (succ (succ (param zero)))) $ $ (succ (succ (succ (param zero)))) $
+                 $ (succ (succ (succ (param (next zero))))) $
+                 (! leSucc $ (succ (succ (param zero))) $ $ (succ (succ (param zero))) $
+                   (! leSucc $ (succ (param zero)) $ $ (succ (param zero)) $
+                     (! leSucc $ (param zero) $ $ (param zero) $
+                       (! leParam $ zero $)))))
+               (! leRight $ (succ (succ (succ (param (next zero))))) $
+                 $ (succ (succ (succ (param zero)))) $ $ (succ (succ (succ (param (next zero))))) $
+                 (! leSucc $ (succ (succ (param (next zero)))) $
+                   $ (succ (succ (param (next zero)))) $
+                   (! leSucc $ (succ (param (next zero))) $ $ (succ (param (next zero))) $
+                     (! leSucc $ (param (next zero)) $ $ (param (next zero)) $
+                       (! leParam $ (next zero) $))))))
+             (! leJoin $ (succ (succ (succ (param zero)))) $
+               $ (succ (succ (succ (param (next zero))))) $
+               $ (join (succ (succ (succ (param zero)))) (succ (succ (succ (param (next zero)))))) $
+               (! leLeft $ (succ (succ (succ (param zero)))) $ $ (succ (succ (succ (param zero)))) $
+                 $ (succ (succ (succ (param (next zero))))) $
+                 (! leSucc $ (succ (succ (param zero))) $ $ (succ (succ (param zero))) $
+                   (! leSucc $ (succ (param zero)) $ $ (succ (param zero)) $
+                     (! leSucc $ (param zero) $ $ (param zero) $
+                       (! leParam $ zero $)))))
+               (! leRight $ (succ (succ (succ (param (next zero))))) $
+                 $ (succ (succ (succ (param zero)))) $ $ (succ (succ (succ (param (next zero))))) $
+                 (! leSucc $ (succ (succ (param (next zero)))) $
+                   $ (succ (succ (param (next zero)))) $
+                   (! leSucc $ (succ (param (next zero))) $ $ (succ (param (next zero))) $
+                     (! leSucc $ (param (next zero)) $ $ (param (next zero)) $
+                       (! leParam $ (next zero) $)))))))))));
+
+pub theorem sourceId (E: world) {x0: expr}:
+  $ (eq E zero empty (lam x0 (univ base) x0) (lam x0 (univ base) x0) (pi x0 (univ base) (univ base))) $ =
+  '(! lamEq $ x0 $ $ E $ $ zero $ $ empty $ $ (univ base) $ $ (univ base) $ $ x0 $ $ x0 $
+     $ (univ base) $ $ (succ base) $
+     (! sortEq $ E $ $ zero $ $ empty $ $ base $ $ base $
+       (! levelZero $ zero $))
+     (! var $ x0 $ $ E $ $ zero $ $ (push empty x0 (univ base)) $ $ (univ base) $
+       (! here $ x0 $ $ empty $ $ (univ base) $)));
+
+pub theorem implicitId (E: world) {x0 x1: expr}:
+  $ (eq E (next zero) empty (lam x0 (univ (param zero)) (lam x1 x0 x1)) (lam x0 (univ (param zero)) (lam x1 x0 x1)) (pi x0 (univ (param zero)) (pi x1 x0 x0))) $ =
+  '(! lamEq $ x0 $ $ E $ $ (next zero) $ $ empty $ $ (univ (param zero)) $ $ (univ (param zero)) $
+     $ (lam x1 x0 x1) $ $ (lam x1 x0 x1) $ $ (pi x1 x0 x0) $ $ (succ (param zero)) $
+     (! sortEq $ E $ $ (next zero) $ $ empty $ $ (param zero) $ $ (param zero) $
+       (! levelParam $ zero $ $ (next zero) $
+         (! belowZero $ zero $)))
+     (! lamEq $ x1 $ $ E $ $ (next zero) $ $ (push empty x0 (univ (param zero))) $ $ x0 $ $ x0 $
+       $ x1 $ $ x1 $ $ x0 $ $ (param zero) $
+       (! var $ x0 $ $ E $ $ (next zero) $ $ (push empty x0 (univ (param zero))) $
+         $ (univ (param zero)) $
+         (! here $ x0 $ $ empty $ $ (univ (param zero)) $))
+       (! var $ x1 $ $ E $ $ (next zero) $ $ (push (push empty x0 (univ (param zero))) x1 x0) $
+         $ x0 $
+         (! here $ x1 $ $ (push empty x0 (univ (param zero))) $ $ x0 $))));
+
+pub theorem polyId (E: world) {x0 x1: expr}:
+  $ (eq E (next zero) empty (lam x0 (univ (param zero)) (lam x1 x0 x1)) (lam x0 (univ (param zero)) (lam x1 x0 x1)) (pi x0 (univ (param zero)) (pi x1 x0 x0))) $ =
+  '(! lamEq $ x0 $ $ E $ $ (next zero) $ $ empty $ $ (univ (param zero)) $ $ (univ (param zero)) $
+     $ (lam x1 x0 x1) $ $ (lam x1 x0 x1) $ $ (pi x1 x0 x0) $ $ (succ (param zero)) $
+     (! sortEq $ E $ $ (next zero) $ $ empty $ $ (param zero) $ $ (param zero) $
+       (! levelParam $ zero $ $ (next zero) $
+         (! belowZero $ zero $)))
+     (! lamEq $ x1 $ $ E $ $ (next zero) $ $ (push empty x0 (univ (param zero))) $ $ x0 $ $ x0 $
+       $ x1 $ $ x1 $ $ x0 $ $ (param zero) $
+       (! var $ x0 $ $ E $ $ (next zero) $ $ (push empty x0 (univ (param zero))) $
+         $ (univ (param zero)) $
+         (! here $ x0 $ $ empty $ $ (univ (param zero)) $))
+       (! var $ x1 $ $ E $ $ (next zero) $ $ (push (push empty x0 (univ (param zero))) x1 x0) $
+         $ x0 $
+         (! here $ x1 $ $ (push empty x0 (univ (param zero))) $ $ x0 $))));
+
+pub theorem applyId (E: world) {x0: expr}:
+  $ (eq E zero empty (app (lam x0 (univ (succ base)) x0) (univ base)) (app (lam x0 (univ (succ base)) x0) (univ base)) (univ (succ base))) $ =
+  '(! appEq $ x0 $ $ E $ $ zero $ $ empty $ $ (lam x0 (univ (succ base)) x0) $
+     $ (lam x0 (univ (succ base)) x0) $ $ (univ base) $ $ (univ base) $ $ (univ (succ base)) $
+     $ (univ (succ base)) $ $ (univ (succ base)) $
+     (! lamEq $ x0 $ $ E $ $ zero $ $ empty $ $ (univ (succ base)) $ $ (univ (succ base)) $ $ x0 $
+       $ x0 $ $ (univ (succ base)) $ $ (succ (succ base)) $
+       (! sortEq $ E $ $ zero $ $ empty $ $ (succ base) $ $ (succ base) $
+         (! levelSucc $ zero $ $ base $ $ base $
+           (! levelZero $ zero $)))
+       (! var $ x0 $ $ E $ $ zero $ $ (push empty x0 (univ (succ base))) $ $ (univ (succ base)) $
+         (! here $ x0 $ $ empty $ $ (univ (succ base)) $)))
+     (! sortEq $ E $ $ zero $ $ empty $ $ base $ $ base $
+       (! levelZero $ zero $))
+     (! substFresh $ x0 $ $ (univ base) $ $ (univ (succ base)) $));
+
+pub theorem betaId (E: world) {x0: expr}:
+  $ (eq E zero empty (app (lam x0 (univ (succ base)) x0) (univ base)) (univ base) (univ (succ base))) $ =
+  '(! beta $ x0 $ $ E $ $ zero $ $ empty $ $ (univ (succ base)) $ $ (univ base) $ $ x0 $
+     $ (univ (succ base)) $ $ (univ base) $ $ (univ (succ base)) $
+     (! var $ x0 $ $ E $ $ zero $ $ (push empty x0 (univ (succ base))) $ $ (univ (succ base)) $
+       (! here $ x0 $ $ empty $ $ (univ (succ base)) $))
+     (! sortEq $ E $ $ zero $ $ empty $ $ base $ $ base $
+       (! levelZero $ zero $))
+     (! substVar $ x0 $ $ (univ base) $)
+     (! substFresh $ x0 $ $ (univ base) $ $ (univ (succ base)) $));
+
+pub theorem byTrans (E: world) {x0: expr}:
+  $ (eq E zero empty (app (lam x0 (univ (succ base)) x0) (univ base)) (app (lam x0 (univ (succ base)) x0) (univ base)) (univ (succ base))) $ =
+  '(! trans $ E $ $ zero $ $ empty $ $ (app (lam x0 (univ (succ base)) x0) (univ base)) $
+     $ (univ base) $ $ (app (lam x0 (univ (succ base)) x0) (univ base)) $ $ (univ (succ base)) $
+     (! beta $ x0 $ $ E $ $ zero $ $ empty $ $ (univ (succ base)) $ $ (univ base) $ $ x0 $
+       $ (univ (succ base)) $ $ (univ base) $ $ (univ (succ base)) $
+       (! var $ x0 $ $ E $ $ zero $ $ (push empty x0 (univ (succ base))) $ $ (univ (succ base)) $
+         (! here $ x0 $ $ empty $ $ (univ (succ base)) $))
+       (! sortEq $ E $ $ zero $ $ empty $ $ base $ $ base $
+         (! levelZero $ zero $))
+       (! substVar $ x0 $ $ (univ base) $)
+       (! substFresh $ x0 $ $ (univ base) $ $ (univ (succ base)) $))
+     (! symm $ E $ $ zero $ $ empty $ $ (app (lam x0 (univ (succ base)) x0) (univ base)) $
+       $ (univ base) $ $ (univ (succ base)) $
+       (! beta $ x0 $ $ E $ $ zero $ $ empty $ $ (univ (succ base)) $ $ (univ base) $ $ x0 $
+         $ (univ (succ base)) $ $ (univ base) $ $ (univ (succ base)) $
+         (! var $ x0 $ $ E $ $ zero $ $ (push empty x0 (univ (succ base))) $ $ (univ (succ base)) $
+           (! here $ x0 $ $ empty $ $ (univ (succ base)) $))
+         (! sortEq $ E $ $ zero $ $ empty $ $ base $ $ base $
+           (! levelZero $ zero $))
+         (! substVar $ x0 $ $ (univ base) $)
+         (! substFresh $ x0 $ $ (univ base) $ $ (univ (succ base)) $))));
+
+pub theorem byConv (E: world):
+  $ (eq E zero empty (univ base) (univ base) (univ (succ base))) $ =
+  '(! conv $ E $ $ zero $ $ empty $ $ (univ (succ base)) $ $ (univ (succ base)) $ $ (univ base) $
+     $ (univ base) $ $ (succ (succ base)) $
+     (! sortEq $ E $ $ zero $ $ empty $ $ (succ base) $ $ (succ base) $
+       (! levelSucc $ zero $ $ base $ $ base $
+         (! levelZero $ zero $)))
+     (! sortEq $ E $ $ zero $ $ empty $ $ base $ $ base $
+       (! levelZero $ zero $)));
+
+pub theorem depPi (E: world) {x0: expr}:
+  $ (eq E zero empty (pi x0 (univ base) x0) (pi x0 (univ base) x0) (univ (imax (succ base) base))) $ =
+  '(! piEq $ x0 $ $ E $ $ zero $ $ empty $ $ (univ base) $ $ (univ base) $ $ x0 $ $ x0 $
+     $ (succ base) $ $ base $
+     (! sortEq $ E $ $ zero $ $ empty $ $ base $ $ base $
+       (! levelZero $ zero $))
+     (! var $ x0 $ $ E $ $ zero $ $ (push empty x0 (univ base)) $ $ (univ base) $
+       (! here $ x0 $ $ empty $ $ (univ base) $)));
+
+pub theorem byEta (E: world) {x0 x1: expr}:
+  $ (eq E zero (push empty x0 (pi x1 (univ base) (univ base))) (lam x1 (univ base) (app x0 x1)) x0 (pi x1 (univ base) (univ base))) $ =
+  '(! eta $ x1 $ $ E $ $ zero $ $ (push empty x0 (pi x1 (univ base) (univ base))) $ $ (univ base) $
+     $ x0 $ $ (univ base) $
+     (! var $ x0 $ $ E $ $ zero $ $ (push empty x0 (pi x1 (univ base) (univ base))) $
+       $ (pi x1 (univ base) (univ base)) $
+       (! here $ x0 $ $ empty $ $ (pi x1 (univ base) (univ base)) $)));
+
+pub theorem irrelevance (E: world) {x0 x1 x2: expr}:
+  $ (eq E zero (push (push (push empty x0 (univ base)) x1 x0) x2 x0) x1 x2 x0) $ =
+  '(! proofIrrel $ E $ $ zero $ $ (push (push (push empty x0 (univ base)) x1 x0) x2 x0) $ $ x0 $
+     $ x1 $ $ x2 $
+     (! var $ x0 $ $ E $ $ zero $ $ (push (push (push empty x0 (univ base)) x1 x0) x2 x0) $
+       $ (univ base) $
+       (! there $ x0 $ $ x2 $ $ (push (push empty x0 (univ base)) x1 x0) $ $ (univ base) $ $ x0 $
+         (! there $ x0 $ $ x1 $ $ (push empty x0 (univ base)) $ $ (univ base) $ $ x0 $
+           (! here $ x0 $ $ empty $ $ (univ base) $))))
+     (! var $ x1 $ $ E $ $ zero $ $ (push (push (push empty x0 (univ base)) x1 x0) x2 x0) $ $ x0 $
+       (! there $ x1 $ $ x2 $ $ (push (push empty x0 (univ base)) x1 x0) $ $ x0 $ $ x0 $
+         (! here $ x1 $ $ (push empty x0 (univ base)) $ $ x0 $)))
+     (! var $ x2 $ $ E $ $ zero $ $ (push (push (push empty x0 (univ base)) x1 x0) x2 x0) $ $ x0 $
+       (! here $ x2 $ $ (push (push empty x0 (univ base)) x1 x0) $ $ x0 $)));
+
+pub theorem levelMask (E: world):
+  $ (eq E (next zero) empty (univ (imax (succ (param zero)) base)) (univ base) (univ (succ (imax (succ (param zero)) base)))) $ =
+  '(! sortEq $ E $ $ (next zero) $ $ empty $ $ (imax (succ (param zero)) base) $ $ base $
+     (! byCases $ (next zero) $ $ (imax (succ (param zero)) base) $ $ base $
+       (! fork $ zero $ $ start $ $ (imax (succ (param zero)) base) $ $ base $
+         (! leaf $ (off start) $ $ (imax (succ (param zero)) base) $ $ base $ $ base $ $ base $
+           (! branchImpZero $ (off start) $ $ (succ (param zero)) $ $ base $ $ (succ base) $
+             $ base $
+             (! branchSucc $ (off start) $ $ (param zero) $ $ base $ $ (succ base) $
+               (! branchParam $ (off start) $ $ zero $ $ base $
+                 (! bitOff $ start $))
+               (! succDirect $ base $))
+             (! branchZero $ (off start) $)
+             (! vanBase))
+           (! branchZero $ (off start) $)
+           (! leBase $ base $)
+           (! leBase $ base $))
+         (! leaf $ (on start) $ $ (imax (succ (param zero)) base) $ $ base $ $ base $ $ base $
+           (! branchImpZero $ (on start) $ $ (succ (param zero)) $ $ base $
+             $ (succ (succ (param zero))) $ $ base $
+             (! branchSucc $ (on start) $ $ (param zero) $ $ (succ (param zero)) $
+               $ (succ (succ (param zero))) $
+               (! branchParam $ (on start) $ $ zero $ $ (succ (param zero)) $
+                 (! bitOn $ start $))
+               (! succDirect $ (succ (param zero)) $))
+             (! branchZero $ (on start) $)
+             (! vanBase))
+           (! branchZero $ (on start) $)
+           (! leBase $ base $)
+           (! leBase $ base $)))));
+
+pub theorem byConst (E: world)
+  (h0: $ (has E anon (next zero) (univ (succ (param zero)))) $):
+  $ (eq E zero empty (constant anon (cons base nil)) (constant anon (cons base nil)) (univ (succ base))) $ =
+  '(! constEq $ E $ $ zero $ $ empty $ $ anon $ $ (next zero) $ $ (univ (succ (param zero))) $
+     $ (univ (succ base)) $ $ (cons base nil) $ $ (cons base nil) $
+     h0
+     (! levelsCons $ zero $ $ zero $ $ base $ $ base $ $ nil $ $ nil $
+       (! levelZero $ zero $)
+       (! levelsNil $ zero $))
+     (! instSort $ (cons base nil) $ $ (succ (param zero)) $ $ (succ base) $
+       (! instSucc $ (cons base nil) $ $ (param zero) $ $ base $
+         (! instParam $ (cons base nil) $ $ zero $ $ base $
+           (! selHere $ base $ $ nil $)))));
+
+pub theorem byEquation (E: world)
+  (h0: $ (equation E (next zero) (constant anon (cons (param zero) nil)) (univ (param zero)) (univ (succ (param zero)))) $):
+  $ (eq E zero empty (constant anon (cons base nil)) (univ base) (univ (succ base))) $ =
+  '(! extra $ E $ $ zero $ $ empty $ $ (next zero) $ $ (constant anon (cons (param zero) nil)) $
+     $ (univ (param zero)) $ $ (univ (succ (param zero))) $ $ (constant anon (cons base nil)) $
+     $ (univ base) $ $ (univ (succ base)) $ $ (cons base nil) $
+     h0
+     (! levelsCons $ zero $ $ zero $ $ base $ $ base $ $ nil $ $ nil $
+       (! levelZero $ zero $)
+       (! levelsNil $ zero $))
+     (! instConst $ (cons base nil) $ $ anon $ $ (cons (param zero) nil) $ $ (cons base nil) $
+       (! instCons $ (cons base nil) $ $ (param zero) $ $ base $ $ nil $ $ nil $
+         (! instParam $ (cons base nil) $ $ zero $ $ base $
+           (! selHere $ base $ $ nil $))
+         (! instNil $ (cons base nil) $)))
+     (! instSort $ (cons base nil) $ $ (param zero) $ $ base $
+       (! instParam $ (cons base nil) $ $ zero $ $ base $
+         (! selHere $ base $ $ nil $)))
+     (! instSort $ (cons base nil) $ $ (succ (param zero)) $ $ (succ base) $
+       (! instSucc $ (cons base nil) $ $ (param zero) $ $ base $
+         (! instParam $ (cons base nil) $ $ zero $ $ base $
+           (! selHere $ base $ $ nil $)))));
+
+pub theorem levelScope:
+  $ (equiv (next (next zero)) (imax (param (next zero)) (join base (param zero))) (imax (param (next zero)) (join base (param zero)))) $ =
+  '(! levelImp $ (next (next zero)) $ $ (param (next zero)) $ $ (param (next zero)) $
+     $ (join base (param zero)) $ $ (join base (param zero)) $
+     (! levelParam $ (next zero) $ $ (next (next zero)) $
+       (! belowNext $ zero $ $ (next zero) $
+         (! belowZero $ zero $)))
+     (! levelJoin $ (next (next zero)) $ $ base $ $ base $ $ (param zero) $ $ (param zero) $
+       (! levelZero $ (next (next zero)) $)
+       (! levelParam $ zero $ $ (next (next zero)) $
+         (! belowZero $ (next zero) $))));
+
+pub theorem caseOnJoin:
+  $ (equiv (next zero) (imax base (join base (param zero))) (param zero)) $ =
+  '(! byCases $ (next zero) $ $ (imax base (join base (param zero))) $ $ (param zero) $
+     (! fork $ zero $ $ start $ $ (imax base (join base (param zero))) $ $ (param zero) $
+       (! leaf $ (off start) $ $ (imax base (join base (param zero))) $ $ (param zero) $ $ base $
+         $ base $
+         (! branchImpZero $ (off start) $ $ base $ $ (join base (param zero)) $ $ base $
+           $ (join base base) $
+           (! branchZero $ (off start) $)
+           (! branchJoin $ (off start) $ $ base $ $ (param zero) $ $ base $ $ base $
+             (! branchZero $ (off start) $)
+             (! branchParam $ (off start) $ $ zero $ $ base $
+               (! bitOff $ start $)))
+           (! vanJoin $ base $ $ base $
+             (! vanBase)
+             (! vanBase)))
+         (! branchParam $ (off start) $ $ zero $ $ base $
+           (! bitOff $ start $))
+         (! leBase $ base $)
+         (! leBase $ base $))
+       (! leaf $ (on start) $ $ (imax base (join base (param zero))) $ $ (param zero) $
+         $ (join base (join base (succ (param zero)))) $ $ (succ (param zero)) $
+         (! branchImpPos $ (on start) $ $ base $ $ (join base (param zero)) $ $ base $
+           $ (join base (succ (param zero))) $
+           (! branchZero $ (on start) $)
+           (! branchJoin $ (on start) $ $ base $ $ (param zero) $ $ base $ $ (succ (param zero)) $
+             (! branchZero $ (on start) $)
+             (! branchParam $ (on start) $ $ zero $ $ (succ (param zero)) $
+               (! bitOn $ start $)))
+           (! posRight $ base $ $ (succ (param zero)) $
+             (! posSucc $ (param zero) $)))
+         (! branchParam $ (on start) $ $ zero $ $ (succ (param zero)) $
+           (! bitOn $ start $))
+         (! leJoin $ base $ $ (join base (succ (param zero))) $ $ (succ (param zero)) $
+           (! leBase $ (succ (param zero)) $)
+           (! leJoin $ base $ $ (succ (param zero)) $ $ (succ (param zero)) $
+             (! leBase $ (succ (param zero)) $)
+             (! leSucc $ (param zero) $ $ (param zero) $
+               (! leParam $ zero $))))
+         (! leRight $ (succ (param zero)) $ $ base $ $ (join base (succ (param zero))) $
+           (! leRight $ (succ (param zero)) $ $ base $ $ (succ (param zero)) $
+             (! leSucc $ (param zero) $ $ (param zero) $
+               (! leParam $ zero $)))))));
+
+pub theorem caseOnRaisedJoin:
+  $ (equiv (next zero) (imax base (succ (join base (param zero)))) (succ (param zero))) $ =
+  '(! byCases $ (next zero) $ $ (imax base (succ (join base (param zero)))) $
+     $ (succ (param zero)) $
+     (! fork $ zero $ $ start $ $ (imax base (succ (join base (param zero)))) $
+       $ (succ (param zero)) $
+       (! leaf $ (off start) $ $ (imax base (succ (join base (param zero)))) $
+         $ (succ (param zero)) $ $ (join base (join (succ base) (succ base))) $ $ (succ base) $
+         (! branchImpPos $ (off start) $ $ base $ $ (succ (join base (param zero))) $ $ base $
+           $ (join (succ base) (succ base)) $
+           (! branchZero $ (off start) $)
+           (! branchSucc $ (off start) $ $ (join base (param zero)) $ $ (join base base) $
+             $ (join (succ base) (succ base)) $
+             (! branchJoin $ (off start) $ $ base $ $ (param zero) $ $ base $ $ base $
+               (! branchZero $ (off start) $)
+               (! branchParam $ (off start) $ $ zero $ $ base $
+                 (! bitOff $ start $)))
+             (! succJoin $ base $ $ base $ $ (succ base) $ $ (succ base) $
+               (! succDirect $ base $)
+               (! succDirect $ base $)))
+           (! posLeft $ (succ base) $ $ (succ base) $
+             (! posSucc $ base $)))
+         (! branchSucc $ (off start) $ $ (param zero) $ $ base $ $ (succ base) $
+           (! branchParam $ (off start) $ $ zero $ $ base $
+             (! bitOff $ start $))
+           (! succDirect $ base $))
+         (! leJoin $ base $ $ (join (succ base) (succ base)) $ $ (succ base) $
+           (! leBase $ (succ base) $)
+           (! leJoin $ (succ base) $ $ (succ base) $ $ (succ base) $
+             (! leSucc $ base $ $ base $
+               (! leBase $ base $))
+             (! leSucc $ base $ $ base $
+               (! leBase $ base $))))
+         (! leRight $ (succ base) $ $ base $ $ (join (succ base) (succ base)) $
+           (! leLeft $ (succ base) $ $ (succ base) $ $ (succ base) $
+             (! leSucc $ base $ $ base $
+               (! leBase $ base $)))))
+       (! leaf $ (on start) $ $ (imax base (succ (join base (param zero)))) $
+         $ (succ (param zero)) $ $ (join base (join (succ base) (succ (succ (param zero))))) $
+         $ (succ (succ (param zero))) $
+         (! branchImpPos $ (on start) $ $ base $ $ (succ (join base (param zero))) $ $ base $
+           $ (join (succ base) (succ (succ (param zero)))) $
+           (! branchZero $ (on start) $)
+           (! branchSucc $ (on start) $ $ (join base (param zero)) $
+             $ (join base (succ (param zero))) $ $ (join (succ base) (succ (succ (param zero)))) $
+             (! branchJoin $ (on start) $ $ base $ $ (param zero) $ $ base $ $ (succ (param zero)) $
+               (! branchZero $ (on start) $)
+               (! branchParam $ (on start) $ $ zero $ $ (succ (param zero)) $
+                 (! bitOn $ start $)))
+             (! succJoin $ base $ $ (succ (param zero)) $ $ (succ base) $
+               $ (succ (succ (param zero))) $
+               (! succDirect $ base $)
+               (! succDirect $ (succ (param zero)) $)))
+           (! posLeft $ (succ base) $ $ (succ (succ (param zero))) $
+             (! posSucc $ base $)))
+         (! branchSucc $ (on start) $ $ (param zero) $ $ (succ (param zero)) $
+           $ (succ (succ (param zero))) $
+           (! branchParam $ (on start) $ $ zero $ $ (succ (param zero)) $
+             (! bitOn $ start $))
+           (! succDirect $ (succ (param zero)) $))
+         (! leJoin $ base $ $ (join (succ base) (succ (succ (param zero)))) $
+           $ (succ (succ (param zero))) $
+           (! leBase $ (succ (succ (param zero))) $)
+           (! leJoin $ (succ base) $ $ (succ (succ (param zero))) $ $ (succ (succ (param zero))) $
+             (! leSucc $ base $ $ (succ (param zero)) $
+               (! leBase $ (succ (param zero)) $))
+             (! leSucc $ (succ (param zero)) $ $ (succ (param zero)) $
+               (! leSucc $ (param zero) $ $ (param zero) $
+                 (! leParam $ zero $)))))
+         (! leRight $ (succ (succ (param zero))) $ $ base $
+           $ (join (succ base) (succ (succ (param zero)))) $
+           (! leRight $ (succ (succ (param zero))) $ $ (succ base) $ $ (succ (succ (param zero))) $
+             (! leSucc $ (succ (param zero)) $ $ (succ (param zero)) $
+               (! leSucc $ (param zero) $ $ (param zero) $
+                 (! leParam $ zero $))))))));
+
+pub theorem dominated:
+  $ (equiv (next zero) (join (param zero) (succ (param zero))) (succ (param zero))) $ =
+  '(! byCases $ (next zero) $ $ (join (param zero) (succ (param zero))) $ $ (succ (param zero)) $
+     (! fork $ zero $ $ start $ $ (join (param zero) (succ (param zero))) $ $ (succ (param zero)) $
+       (! leaf $ (off start) $ $ (join (param zero) (succ (param zero))) $ $ (succ (param zero)) $
+         $ (join base (succ base)) $ $ (succ base) $
+         (! branchJoin $ (off start) $ $ (param zero) $ $ (succ (param zero)) $ $ base $
+           $ (succ base) $
+           (! branchParam $ (off start) $ $ zero $ $ base $
+             (! bitOff $ start $))
+           (! branchSucc $ (off start) $ $ (param zero) $ $ base $ $ (succ base) $
+             (! branchParam $ (off start) $ $ zero $ $ base $
+               (! bitOff $ start $))
+             (! succDirect $ base $)))
+         (! branchSucc $ (off start) $ $ (param zero) $ $ base $ $ (succ base) $
+           (! branchParam $ (off start) $ $ zero $ $ base $
+             (! bitOff $ start $))
+           (! succDirect $ base $))
+         (! leJoin $ base $ $ (succ base) $ $ (succ base) $
+           (! leBase $ (succ base) $)
+           (! leSucc $ base $ $ base $
+             (! leBase $ base $)))
+         (! leRight $ (succ base) $ $ base $ $ (succ base) $
+           (! leSucc $ base $ $ base $
+             (! leBase $ base $))))
+       (! leaf $ (on start) $ $ (join (param zero) (succ (param zero))) $ $ (succ (param zero)) $
+         $ (join (succ (param zero)) (succ (succ (param zero)))) $ $ (succ (succ (param zero))) $
+         (! branchJoin $ (on start) $ $ (param zero) $ $ (succ (param zero)) $
+           $ (succ (param zero)) $ $ (succ (succ (param zero))) $
+           (! branchParam $ (on start) $ $ zero $ $ (succ (param zero)) $
+             (! bitOn $ start $))
+           (! branchSucc $ (on start) $ $ (param zero) $ $ (succ (param zero)) $
+             $ (succ (succ (param zero))) $
+             (! branchParam $ (on start) $ $ zero $ $ (succ (param zero)) $
+               (! bitOn $ start $))
+             (! succDirect $ (succ (param zero)) $)))
+         (! branchSucc $ (on start) $ $ (param zero) $ $ (succ (param zero)) $
+           $ (succ (succ (param zero))) $
+           (! branchParam $ (on start) $ $ zero $ $ (succ (param zero)) $
+             (! bitOn $ start $))
+           (! succDirect $ (succ (param zero)) $))
+         (! leJoin $ (succ (param zero)) $ $ (succ (succ (param zero))) $
+           $ (succ (succ (param zero))) $
+           (! leSucc $ (param zero) $ $ (succ (param zero)) $
+             (! leRaise $ (param zero) $ $ (param zero) $
+               (! leParam $ zero $)))
+           (! leSucc $ (succ (param zero)) $ $ (succ (param zero)) $
+             (! leSucc $ (param zero) $ $ (param zero) $
+               (! leParam $ zero $))))
+         (! leRight $ (succ (succ (param zero))) $ $ (succ (param zero)) $
+           $ (succ (succ (param zero))) $
+           (! leSucc $ (succ (param zero)) $ $ (succ (param zero)) $
+             (! leSucc $ (param zero) $ $ (param zero) $
+               (! leParam $ zero $)))))));
+
+pub theorem defaultLevel:
+  $ (select nil zero base) $ =
+  '(! selNil $ zero $);
+
+pub theorem instantiateUnderBinders {x0 x1: expr}:
+  $ (instExpr (cons base (cons (succ base) nil)) (lam x0 (univ (imax (param (next zero)) (join base (param zero)))) (pi x1 (univ (param zero)) (app x0 x1))) (lam x0 (univ (imax (succ base) (join base base))) (pi x1 (univ base) (app x0 x1)))) $ =
+  '(! instLam $ x0 $ $ (cons base (cons (succ base) nil)) $
+     $ (univ (imax (param (next zero)) (join base (param zero)))) $
+     $ (univ (imax (succ base) (join base base))) $ $ (pi x1 (univ (param zero)) (app x0 x1)) $
+     $ (pi x1 (univ base) (app x0 x1)) $
+     (! instSort $ (cons base (cons (succ base) nil)) $
+       $ (imax (param (next zero)) (join base (param zero))) $
+       $ (imax (succ base) (join base base)) $
+       (! instImp $ (cons base (cons (succ base) nil)) $ $ (param (next zero)) $ $ (succ base) $
+         $ (join base (param zero)) $ $ (join base base) $
+         (! instParam $ (cons base (cons (succ base) nil)) $ $ (next zero) $ $ (succ base) $
+           (! selNext $ zero $ $ base $ $ (succ base) $ $ (cons (succ base) nil) $
+             (! selHere $ (succ base) $ $ nil $)))
+         (! instJoin $ (cons base (cons (succ base) nil)) $ $ base $ $ base $ $ (param zero) $
+           $ base $
+           (! instBase $ (cons base (cons (succ base) nil)) $)
+           (! instParam $ (cons base (cons (succ base) nil)) $ $ zero $ $ base $
+             (! selHere $ base $ $ (cons (succ base) nil) $)))))
+     (! instPi $ x1 $ $ (cons base (cons (succ base) nil)) $ $ (univ (param zero)) $ $ (univ base) $
+       $ (app x0 x1) $ $ (app x0 x1) $
+       (! instSort $ (cons base (cons (succ base) nil)) $ $ (param zero) $ $ base $
+         (! instParam $ (cons base (cons (succ base) nil)) $ $ zero $ $ base $
+           (! selHere $ base $ $ (cons (succ base) nil) $)))
+       (! instApp $ (cons base (cons (succ base) nil)) $ $ x0 $ $ x0 $ $ x1 $ $ x1 $
+         (! instVar $ x0 $ $ (cons base (cons (succ base) nil)) $)
+         (! instVar $ x1 $ $ (cons base (cons (succ base) nil)) $))));
+
+pub theorem openUnderBinders {x0 x1 x2: expr}:
+  $ (subst x0 (univ base) (lam x1 (univ base) (pi x2 x0 (app x0 x2))) (lam x1 (univ base) (pi x2 (univ base) (app (univ base) x2)))) $ =
+  '(! substLam $ x0 $ $ x1 $ $ (univ base) $ $ (univ base) $ $ (univ base) $
+     $ (pi x2 x0 (app x0 x2)) $ $ (pi x2 (univ base) (app (univ base) x2)) $
+     (! substFresh $ x0 $ $ (univ base) $ $ (univ base) $)
+     (! substPi $ x0 $ $ x2 $ $ (univ base) $ $ x0 $ $ (univ base) $ $ (app x0 x2) $
+       $ (app (univ base) x2) $
+       (! substVar $ x0 $ $ (univ base) $)
+       (! substApp $ x0 $ $ (univ base) $ $ x0 $ $ x2 $ $ (univ base) $ $ x2 $
+         (! substVar $ x0 $ $ (univ base) $)
+         (! substFresh $ x0 $ $ (univ base) $ $ x2 $))));

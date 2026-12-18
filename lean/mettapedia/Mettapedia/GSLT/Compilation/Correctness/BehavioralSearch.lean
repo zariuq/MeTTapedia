@@ -383,48 +383,57 @@ theorem closure_indiscrete (S : GSLT.{u}) (x y : S.Term) : S.closure.Bisimilar x
   · intro a _ _ _ _
     exact ⟨a,GSLT.closure_step_refl (S := S) a,trivial⟩
 
+/-! ## Observing a single contraction under a supplied boundary policy -/
+
 namespace Compiled
 
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open ScopedContexts
-open ScopedPremiseCorrespondence.ToTransform
+open ScopedPremiseCorrespondence.ToTransform (Image)
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (equalityGSLT)
+open ConditionalExecution (conversion)
 
 variable (select : Nat → Bool) (policy : InternalBoundaryPolicy)
     (env : Engine.RelationEnv) (lang : LanguageDef)
 
-/-- One translated instruction vector, interpreted at any of the
-three internal boundaries. All three execute exactly one root rule. -/
+/-- The root uses the public schematic matching and emission instructions.
+An internal call can use the spelling as given, a supplied list or a
+specified equivalence. The outer equations always use the declared
+recursive closure. -/
 def contraction {n : ℕ} (image : Image n) : Pattern → Pattern → Prop :=
   match policy with
-  | .presentation => contracts select image
+  | .presentation => fun x y =>
+    ∃ w, Focused select (converted ⊥ image) (modulo ⊥ image) x w y
   | .presented choices => ListedExecution.edge choices image select
   | .equational T => fun x y =>
     ∃ w, Focused select (converted T image) (modulo T image) x w y
 
 theorem contraction_iff (x y : Pattern) :
-    contraction select policy (translate env lang) x y ↔ StepWith policy env lang x y := by
+    contraction select policy (PresentedCalls.code env lang) x y ↔ StepWith policy env lang x y := by
   cases policy with
-  | presentation => exact exists_congr fun w => literal_iff env lang select x y w
+  | presentation => exact exists_congr fun w => fires_iff env lang .presentation select x w y
   | presented choices => exact exists_congr fun w => ListedExecution.focus_iff choices env lang select x y w
-  | equational T => exact exists_congr fun w => modulo_iff env lang select T x y w
+  | equational T => exact exists_congr fun w => modulo_iff_at env lang select .schematic T x y w
 
-/-- This graph observes actual moves, including all representatives
-before and after the rewrite. The equations come from the compiled laws. -/
 def graph {n : Nat} (lib : PathsModulo.Library n) :=
-  equalityGSLT Pattern (lib.stepWith (contraction select policy lib.image))
+  equalityGSLT Pattern fun s t => ∃ a b, conversion lib s a ∧
+    contraction select policy lib.image a b ∧ conversion lib b t
 
-abbrev written := PathsModulo.sourceWith env lang policy
+abbrev written := atPolicy env lang policy
 
 theorem outgoing_iff (x y : Pattern) :
-    (graph select policy (PathsModulo.compile env lang)).Step x y ↔
-      (written policy env lang).Step x y :=
-  PathsModulo.relative_step env lang (contraction_iff select policy env lang) x y
+    (graph select policy (compile env lang)).Step x y ↔ (written policy env lang).Step x y := by
+  change (∃ a b, conversion (compile env lang) x a ∧
+      contraction select policy (PresentedCalls.code env lang) a b ∧ conversion (compile env lang) b y) ↔ _
+  exact exists_congr fun a => exists_congr fun b =>
+    and_congr (ConditionalExecution.conversion_iff env lang .schematic x a)
+      (and_congr (contraction_iff select policy env lang a b)
+        (ConditionalExecution.conversion_iff env lang .schematic b y))
 
 theorem bisimilar_iff (x y : Pattern) :
-    (graph select policy (PathsModulo.compile env lang)).Bisimilar x y ↔
+    (graph select policy (compile env lang)).Bisimilar x y ↔
       (written policy env lang).Bisimilar x y := by
-  let G := graph select policy (PathsModulo.compile env lang)
+  let G := graph select policy (compile env lang)
   let W := written policy env lang
   exact ⟨GSLT.bisimilar_map_of_step_iff (source := G) (target := W) (Equiv.refl Pattern)
       (outgoing_iff select policy env lang),
@@ -434,8 +443,8 @@ theorem bisimilar_iff (x y : Pattern) :
 /-- Changing only which instructions execute by context descent
 cannot change the result of a behavioral comparison. -/
 theorem descent_independent (other : Nat → Bool) (x y : Pattern) :
-    (graph select policy (PathsModulo.compile env lang)).Bisimilar x y ↔
-      (graph other policy (PathsModulo.compile env lang)).Bisimilar x y :=
+    (graph select policy (compile env lang)).Bisimilar x y ↔
+      (graph other policy (compile env lang)).Bisimilar x y :=
   (bisimilar_iff select policy env lang x y).trans (bisimilar_iff other policy env lang x y).symm
 
 #print axioms closure_indiscrete
@@ -445,7 +454,7 @@ theorem descent_independent (other : Nat → Bool) (x y : Pattern) :
 /-- Local bisimulation evidence from a finite subgraph of the compiled
 rules is a source comparison. No completeness assumption on the rest
 of the language is needed. -/
-theorem checked (moves : Finite.Moves (graph select policy (PathsModulo.compile env lang)))
+theorem checked (moves : Finite.Moves (graph select policy (compile env lang)))
     (pairs : List (Pattern × Pattern)) (x y : Pattern)
     (accepted : @Finite.check _ (inferInstance : DecidableEq Pattern) moves pairs x y = true) :
     (written policy env lang).Bisimilar x y :=
@@ -455,5 +464,56 @@ theorem checked (moves : Finite.Moves (graph select policy (PathsModulo.compile 
 #print axioms checked
 
 end Compiled
+
+/-! ## Observing one genuine contraction
+
+Behavior is compared before path closure. In particular a state with
+no enabled rule must be able to differ from a looping state even when
+both can reach themselves by a path of length zero.
+-/
+namespace Scoped
+
+open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
+open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (equalityGSLT)
+open ScopedContexts (Reading compile source fires move)
+open ConditionalExecution (conversion)
+
+variable (select : Nat → Bool) (mode : Reading) (env : Engine.RelationEnv) (lang : LanguageDef)
+
+def graph {n : Nat} (lib : PathsModulo.Library n) :=
+  equalityGSLT Pattern (fun s t => ∃ a b w, conversion lib s a ∧
+    fires mode select lib a w b ∧ conversion lib b t)
+
+theorem outgoing_iff (s t : Pattern) :
+    (graph select mode (compile env lang)).Step s t ↔ (source env lang mode).Step s t :=
+  ScopedContexts.step_iff env lang mode select s t
+
+theorem bisimilar_iff (x y : Pattern) :
+    (graph select mode (compile env lang)).Bisimilar x y ↔
+      (source env lang mode).Bisimilar x y := by
+  let G := graph select mode (compile env lang)
+  let W := source env lang mode
+  exact ⟨GSLT.bisimilar_map_of_step_iff (source := G) (target := W) (Equiv.refl Pattern)
+      (outgoing_iff select mode env lang),
+    GSLT.bisimilar_map_of_step_iff (source := W) (target := G) (Equiv.refl Pattern)
+      (fun a b => (outgoing_iff select mode env lang a b).symm)⟩
+
+theorem descent_independent (other : Nat → Bool) (x y : Pattern) :
+    (graph select mode (compile env lang)).Bisimilar x y ↔
+      (graph other mode (compile env lang)).Bisimilar x y :=
+  (bisimilar_iff select mode env lang x y).trans (bisimilar_iff other mode env lang x y).symm
+
+theorem checked (moves : Finite.Moves (graph select mode (compile env lang)))
+    (pairs : List (Pattern × Pattern)) (x y : Pattern)
+    (accepted : @Finite.check _ (inferInstance : DecidableEq Pattern) moves pairs x y = true) :
+    (source env lang mode).Bisimilar x y :=
+  (bisimilar_iff select mode env lang x y).mp
+    (@Finite.sound _ (inferInstance : DecidableEq Pattern) moves pairs x y accepted)
+
+#print axioms bisimilar_iff
+#print axioms descent_independent
+#print axioms checked
+
+end Scoped
 
 end Mettapedia.GSLT.Compilation.Correctness.BehavioralSearch

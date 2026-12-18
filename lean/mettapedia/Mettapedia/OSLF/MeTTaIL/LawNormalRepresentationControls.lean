@@ -3,6 +3,7 @@ module
 public import Mettapedia.OSLF.MeTTaIL.LawNormalTyping
 public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InterpretationAgreement
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraExtraction
 public import Mettapedia.GSLT.LanguageDef.EquationInvariant
 public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
@@ -331,7 +332,7 @@ def sourceValue : Value :=
       newItem 0 .equation "rightUnit" (.equation rightUnit)] }
 
 def replacement : Replacement := { old := "Op", rule := {tokens with algebra? := none} }
-def result : Value := (replaceRow sourceValue replacement).toOption.getD sourceValue
+def result : Value := (elaborateReplacement sourceValue replacement).toOption.getD sourceValue
 def source : LanguageDef := flattenRaw "DataBagSource" sourceValue
 def unprotectedTarget : LanguageDef :=
   declareAlgebras (flattenRaw "DataBagTarget" result) (binaryCollectionLabels result)
@@ -344,8 +345,9 @@ def second : Pattern := .apply "Nest"
 
 def unprotectedLowered (pattern : Pattern) : Pattern :=
   unwrap (bareLabels unprotectedTarget)
-    (renameConstructor binary.label replacement.rule.label
-      ((argumentMap binary replacement.rule).getD id) pattern)
+    (match SignatureInterpretation.buildReplacementPlan binary replacement.rule with
+     | some plan => InterpretationAgreement.specPattern plan pattern
+     | none => pattern)
 
 theorem source_entries_valid :
     Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Valid sourceValue.entries.toFinset := by decide +kernel
@@ -355,10 +357,10 @@ theorem source_entry_labels_coherent :
       | .term rule => decide (item.label = (.term,rule.label))
       | _ => true) = true := by decide +kernel
 
-theorem actual_replacement_accepted : replaceRow sourceValue replacement = .ok result := by
-  have accepted : (replaceRow sourceValue replacement).isOk = true := by decide +kernel
+theorem actual_replacement_accepted : elaborateReplacement sourceValue replacement = .ok result := by
+  have accepted : (elaborateReplacement sourceValue replacement).isOk = true := by decide +kernel
   unfold result
-  generalize actual : replaceRow sourceValue replacement = computed at accepted ⊢
+  generalize actual : elaborateReplacement sourceValue replacement = computed at accepted ⊢
   cases computed with
   | error _ => cases accepted
   | ok _ => rfl
@@ -583,8 +585,9 @@ def protectedTarget : LanguageDef := flatten "DataBagTarget" result
 
 def protectedLowered (pattern : Pattern) : Pattern :=
   unwrap (bareLabels protectedTarget)
-    (renameConstructor binary.label replacement.rule.label
-      ((argumentMap binary replacement.rule).getD id) pattern)
+    (match SignatureInterpretation.buildReplacementPlan binary replacement.rule with
+     | some plan => InterpretationAgreement.specPattern plan pattern
+     | none => pattern)
 
 theorem actual_binary_origin : binaryCollectionLabels result = ["Tokens"] := by cbv
 
@@ -603,10 +606,10 @@ theorem protected_fold_unchanged :
   intro rule member
   have inventory :
       (retainSharedCollectionLabels (flattenRaw "DataBagTarget" result) (binaryCollectionLabels result)).terms =
-        [atom,zero,{tokens with algebra? := none,collectionRepresentation := .wrapped},dataNest] := by cbv
+        [atom,zero,{tokens with algebra? := none,collectionRepresentation := .wrapped},dataNest] := by decide +kernel
   rw [inventory] at member
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
-  rcases member with rfl | rfl | rfl | rfl <;> right <;> cbv
+  rcases member with rfl | rfl | rfl | rfl <;> right <;> decide +kernel
 
 theorem protected_target_equations_retained :
     protectedTarget.equations = (flattenRaw "DataBagTarget" result).equations := by
@@ -989,8 +992,8 @@ def binaryWithoutRows : Value :=
       (fun item => match item.body with | .equation _ => false | _ => true)}
 
 theorem binary_without_rows_replacement_refused :
-    replaceRow binaryWithoutRows Representation.replacement =
-      .error (.replaceAddsLaws "Op" "Tokens" "commutativity") := by cbv
+    elaborateReplacement binaryWithoutRows Representation.replacement =
+      .error (.replaceAddsLaws "Op" "Tokens" "commutativity") := rfl
 
 /-- A manually supplied origin list is not a source-origin certificate. Even
 this raw value cannot make the extraction pass invent missing algebra laws. -/

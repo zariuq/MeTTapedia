@@ -1,0 +1,12 @@
+; A held proof at a fixed point does not extend to an arbitrary input.
+(: Set Type)
+(: A Set)
+(: B Set)
+(: P (-> Set Type))
+(: AtA (P A))
+(: uniform (-> (: $x Set) (P $x)))
+(: proposed (-> (: $x Set) (P $x)))
+!(get-type (= (proposed A) AtA))
+!(get-type (= (proposed $x) AtA))
+!(get-type (= (proposed $x) (uniform $x)))
+!(get-type (uniform B))

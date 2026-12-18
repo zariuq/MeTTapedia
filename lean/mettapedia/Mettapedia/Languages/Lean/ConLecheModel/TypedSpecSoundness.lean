@@ -3,6 +3,7 @@ module
 public import Mettapedia.Languages.Lean.Spec.TypedDefEq
 public import Mettapedia.Languages.Lean.ConLecheModel.CoreSoundness
 public import Mettapedia.Languages.Lean.ConLecheModel.ZFSetInstance
+public import Mettapedia.Languages.Lean.ConLecheModel.SafeVEnv
 
 /-!
 # Set-model soundness of the typed specification: `Spec → Lean4Lean → ConLeche.SetModel → ZFSet`
@@ -21,7 +22,8 @@ Composes three layers:
 So the core judgment of the specification is sound in the set model over every environment that
 simulates a modeled ordered lean4lean environment (in particular a `SafeVEnv`): no closed proof of
 `∀ p : Prop, p`, semantic sort injectivity, and `Sort`/`∀` non-confusion, with concrete controls in
-the empty environment. That every environment admitted by the specification is erased to a
+the empty environment; and no safe lean4lean environment proves `∀ p : Prop, p` in `ZFSet` with ω
+inaccessible cardinals (`consistency_of_omegaInaccessibles`). That every environment admitted by the specification is erased to a
 `SafeVEnv` is a separate statement about admission.
 -/
 
@@ -202,5 +204,19 @@ theorem typedSpec_positive_control_prop_id_in_zf
   exact ⟨ve, vty, he, hty, (hsound .nil).2⟩
 
 end ZFSetConcrete
+
+/-- **Consistency of safe `Lean4Lean` environments relative to `OmegaInaccessibles.{u}`.**
+Matches the exact hypothesis of `lean4lean-model`, restricting `env` to `SafeVEnv`
+(since `raw_VEnv_WF_inconsistent_via_axiom` and `raw_VEnv_WF_inconsistent_via_mutualDef`
+show unrestricted `VEnv.WF` admits inconsistent axioms and cyclic mutual definitions). -/
+theorem consistency_of_omegaInaccessibles
+    (hω : OmegaInaccessibles.{u})
+    {env : Lean4Lean.VEnv}
+    (hsafe : ∀ [SetTheory ZFSet.{u}], VModel.SafeVEnv ZFSet.{u} env)
+    (U : Nat) :
+    ¬ ∃ e, env.HasType U [] e vFalse := by
+  obtain ⟨κ, hmono, hinacc⟩ := hω
+  let _inst : SetTheory ZFSet.{u} := zfSetTheoryOfInaccessibles κ hmono hinacc
+  exact VModel.SafeVEnv.consistent (V := ZFSet.{u}) hsafe U
 
 end Mettapedia.Languages.Lean.ConLecheModel

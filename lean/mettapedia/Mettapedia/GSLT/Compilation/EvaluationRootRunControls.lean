@@ -75,10 +75,42 @@ private def projected : Option (Bool × Bool × List PrefixVerdicts.Verdict) := 
 
 #guard projected == some (true,false,[.yes,.no,.yes])
 
+open Mettapedia.OSLF.MeTTaIL
+
+/-- Every fixed witness out of a ready state replays under the scoped
+reading. Keep the two distinct witnesses yielding the same answer. -/
+private def replayContracts : Option (List Pattern × List Pattern) := do
+  let out ← (DerivedEvaluator.compile [] FairAlternatives.module fair []).toOption
+  let target := out.entry.language.eraseBinderMetadata
+  let replay := fun name => do
+    let s := wire out.code.layout "Goal" .reduce (node name)
+    (ReferenceStep.stepsAt RelationEnv.empty target 1 s).mapM fun (w,t) => do
+      let result ← ReferenceStep.checkStep RelationEnv.empty target s w
+      guard (result == t)
+      let some (.eval,u) := decode out.code.layout "Goal" result | none
+      return u
+  return (← replay "Start",← replay "Spin")
+
+#guard replayContracts == some ([node "Spin",node "Answer",node "Answer"],[node "Spin"])
+
+/-- Repeated open operands are allowed. Noncanonical display names
+can distinguish the two readings on a nonlinear pattern. -/
+private def repeats (a b : Pattern) : Bool × Bool :=
+  let r := controlRule "Equal" [] (.apply "Pair" [.fvar "x",.fvar "x"]) (.fvar "x")
+  let t := Pattern.apply "Pair" [a,b]
+  let hit := fun i : ReferenceStep.Inputs => !(i.matchLeft r t).isEmpty
+  (hit .literal,hit .schematic)
+
+#guard repeats (.fvar "u") (.fvar "u") == (true,true)
+#guard repeats (.fvar "u") (.fvar "v") == (false,false)
+#guard repeats (.lambda (some "x") (.bvar 0)) (.lambda (some "y") (.bvar 0)) == (false,true)
+
 #print axioms source_preserves
 #print axioms step_iff
 #print axioms reaches_iff
 #print axioms value_iff
+#print axioms fixed_divergence_iff
+#print axioms fixed_infinite_projects
 #print axioms divergence_iff
 #print axioms infinite_projects
 #print axioms infinite_run_contracts

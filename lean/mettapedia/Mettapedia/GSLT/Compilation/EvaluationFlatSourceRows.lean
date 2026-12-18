@@ -132,14 +132,45 @@ theorem flatten_first_order (name : String) (v : Value) (base : BaseGrammar (fla
     exact ordinary r (rules ▸ mem)
   exact ⟨algBase,(unwrap_spine alg fo).trans rules⟩
 
+private theorem algebra_no_laws (language : LanguageDef) (labels : List String) (gs : List GrammarRule)
+    (current : LanguageDef) (empty : current.equations = []) :
+    (gs.foldl (extractAlgebra language labels) current).equations = [] := by
+  induction gs generalizing current with
+  | nil => exact empty
+  | cons g gs ih =>
+    rw [List.foldl_cons]
+    apply ih
+    unfold extractAlgebra
+    split
+    · exact empty
+    · split
+      · split
+        · exact by simp [empty]
+        · exact empty
+      · exact empty
+
+private theorem represented_no_laws (name : String) (v : Value)
+    (empty : (flattenRaw name v).equations = []) : (represent name v).equations = [] := by
+  have grammar : (presentationGrammar name v).equations = [] := by
+    unfold presentationGrammar
+    split <;> exact empty
+  let labels := binaryCollectionLabels v
+  let base := keepDeclaredBare v.declaredBare (retainSharedCollectionLabels (presentationGrammar name v) labels)
+  have old := algebra_no_laws base labels base.terms base grammar
+  have present : (presented name v).equations = [] := old
+  simp [represent,normalizeSyntax,flatten,unwrapLanguage,CollectionLiteralKinds.rekindLanguage,
+    explicitSubstLanguage,bindNamesLanguage,etaLongLanguage,canonicalGrammar,present]
+
 /-- Raw declarations supplied by the actual module interpreter suffice to
 establish the complete operational rewrite inventory of its public reader. -/
 theorem read_first_order {lib : ModuleProgram.Library} {src : Module} {policy : ApplicationPolicy}
     {flat : LanguageDef} {entry : ModuleProgram.Entry}
     (raw : (withEntry lib src (fun name v => .ok (flattenRaw name v)) policy).toOption = some flat)
-    (base : BaseGrammar flat) (ordinary : FirstOrderRows flat) (read : ModuleProgram.read lib src policy = .ok entry) :
+    (base : BaseGrammar flat) (ordinary : FirstOrderRows flat)
+    (empty : flat.equations = []) (scopes : ∀ r ∈ flat.rewrites, ContextualApplications.Resolved r)
+    (read : ModuleProgram.read lib src policy = .ok entry) :
     entry.language.eraseBinderMetadata.rewrites.map operationalRow = flat.rewrites.map operationalRow := by
-  obtain ⟨path,args,name,v,_,entryAt,applied,arity,_,_,_⟩ := ModuleProgram.binding_evidence read
+  obtain ⟨path,args,name,v,_,_,entryAt,applied,arity,_,_,_,_⟩ := ModuleProgram.binding_evidence read
   have data : flattenRaw name v = flat := by
     simpa [withEntry,entryAt,applied,bind,Except.bind,Except.toOption] using raw
   subst flat
@@ -150,17 +181,24 @@ theorem read_first_order {lib : ModuleProgram.Library} {src : Module} {policy : 
     simp [withEntry,entryAt,applied,CheckedViews.rows,arity,bind,Except.bind,Except.toOption]
   have known : (represent name v).rewrites.all CheckedBindingRead.alreadySpecified = true := by
     rw [repr]; exact specified_of_first_order base' fo
-  exact (module_reader_preserves staged known read).trans (congrArg (List.map operationalRow) (repr.trans flatRules))
+  have resolved := ContextualApplications.quiet (represented_no_laws name v empty)
+    (by rw [repr,flatRules]; exact fun r mem => (ordinary r mem).1)
+    (by rw [repr,flatRules]; exact fun r mem => (scopes r mem).fixed (ordinary r mem).1)
+  exact (module_reader_preserves staged resolved known read).trans (congrArg (List.map operationalRow) (repr.trans flatRules))
 
 /-- The outstanding source-origin comparison is on the raw entries of the
 module evaluator, before *any* of its grammar or rule transformations. -/
 theorem read_checks_of_entries {m : Machine} {c : Code} (em : emit m = .ok c) (src : OrdinarySource m.language)
     {root : String} (decl : root ∈ m.language.typeNames) {flat : LanguageDef} {entry : ModuleProgram.Entry}
     (raw : (withEntry [] c.module_ (fun name v => .ok (flattenRaw name v))).toOption = some flat)
-    (base : BaseGrammar flat) (ordinary : FirstOrderRows flat) (origin : flat.rewrites = rawRows c)
+    (base : BaseGrammar flat) (ordinary : FirstOrderRows flat) (empty : flat.equations = [])
+    (origin : flat.rewrites = rawRows c)
     (read : ModuleProgram.read [] c.module_ = .ok entry) :
     SortedExecution.check m c.layout entry.language.eraseBinderMetadata root = true := by
-  have rows := (read_first_order raw base ordinary read).trans (congrArg (List.map operationalRow) origin)
+  have scopes : ∀ r ∈ flat.rewrites, ContextualApplications.Resolved r := by
+    rw [origin,emitted_rows em]
+    exact src.scopes.instructions m.spec
+  have rows := (read_first_order raw base ordinary empty scopes read).trans (congrArg (List.map operationalRow) origin)
   exact (check_respects_operational_rows (b := {m.language with «rewrites» := rawRows c}) rows m c.layout root).trans
     (raw_checks src em root decl)
 

@@ -36,6 +36,9 @@ presentation is read from its authored `.module` source, the sorts of its variab
 * **Negative: a source with an open tail.** `{open #0. 0, #0[0] | r}` is no object term of any sort, yet `Open` matches
   it as the bag without its tail, so its sorted step at `Proc` under the binder exists (`tail_sortedStep`). So the
   source of a sorted step need not be an object term of its sort when it is not data.
+* **Step relation.** Like `TypedCorrespondenceProcessCalculi`, this module states its theorems over
+  `ReferenceStep.Fixed.Step`: ambient capabilities (`In`, `Out`, `Open`, `CommName`, `CommCap`) match repeated channel
+  variables in bags, so linear-capture schematic equivalence (`Selected.local_reading`) does not apply.
 -/
 
 set_option autoImplicit false
@@ -47,7 +50,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises mem_rewriteAt_iff_stepAt)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step ReferenceProfile contextualStep_iff_step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile contextualStep_iff_step)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep (Expr)

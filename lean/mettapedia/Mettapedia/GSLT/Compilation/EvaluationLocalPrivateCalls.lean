@@ -4,6 +4,7 @@ public import Mettapedia.GSLT.Compilation.Hosting.Premises.SharedCalls
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.LeastModel
 public import Mettapedia.GSLT.Compilation.EvaluationLocalWordSestoft
 public import Mettapedia.GSLT.Control.LocalStrategyRootMenus
+public import Mettapedia.OSLF.MeTTaIL.LinearCongruence
 
 /-! # Private calls at the next offer of a local strategy
 
@@ -133,14 +134,14 @@ open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open Control.Sestoft (Reading Term Derives)
 open EvaluationLocalWords.SestoftAgreement (Verified witness)
 
-/-- The source derivations suffice to justify the roots offered to a
+/-- The fixed-input derivations suffice to justify the roots offered to a
 compiled authored strategy. Advancing past a root requires absence of a
 source derivation at that completed empty query. -/
-theorem authored_return_sound (p : EvaluationLocalWords.Program) (environment : Engine.RelationEnv)
+theorem authored_return_fixed (p : EvaluationLocalWords.Program) (environment : Engine.RelationEnv)
     (roots : Pattern → List (Witness × Pattern)) (closed : Pattern → Bool)
-    (witnessed : ∀ t w v, (w, v) ∈ roots t → StepValid environment p.presentation t w v)
+    (witnessed : ∀ t w v, (w, v) ∈ roots t → Fixed.StepValid environment p.presentation t w v)
     (empty : ∀ t, roots t = [] → closed t = true →
-      ¬ ∃ w v, StepValid environment p.presentation t w v)
+      ¬ ∃ w v, Fixed.StepValid environment p.presentation t w v)
     (mode : String) (term value : Pattern) (history : List Witness)
     (returns : (controller (p.interface.withRootMenus roots closed)).leastModel
       (request p.interface mode term) (value, history)) :
@@ -159,6 +160,25 @@ theorem authored_return_sound (p : EvaluationLocalWords.Program) (environment : 
     intro event member
     exact empty t absent completed
       ⟨event.1, event.2, (EvaluationLocalWords.root_occurrences p environment t event.2 event.1).mp member⟩
+
+/-- Use a scoped root menu when the presentation certifies equality
+of the two sets of witnesses. This is needed at an empty root too. -/
+theorem authored_return_sound (p : EvaluationLocalWords.Program) (environment : Engine.RelationEnv)
+    (profile : ReferenceProfile p.presentation)
+    (linear : LinearCongruence.checked p.presentation)
+    (roots : Pattern → List (Witness × Pattern)) (closed : Pattern → Bool)
+    (witnessed : ∀ t w v, (w, v) ∈ roots t → StepValid environment p.presentation t w v)
+    (empty : ∀ t, roots t = [] → closed t = true →
+      ¬ ∃ w v, StepValid environment p.presentation t w v)
+    (mode : String) (term value : Pattern) (history : List Witness)
+    (returns : (controller (p.interface.withRootMenus roots closed)).leastModel
+      (request p.interface mode term) (value, history)) :
+    Evaluates p.interface mode term (p.interface.word mode term) history value := by
+  refine authored_return_fixed p environment roots closed ?_ ?_ mode term value history returns
+  · intro t w v member
+    exact (LinearCongruence.witness_iff environment profile linear).mpr (witnessed t w v member)
+  · rintro t absent done ⟨w,v,step⟩
+    exact empty t absent done ⟨w,v,(LinearCongruence.witness_iff environment profile linear).mp step⟩
 
 #print axioms authored_return_sound
 

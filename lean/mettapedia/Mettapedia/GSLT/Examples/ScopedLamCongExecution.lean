@@ -94,7 +94,6 @@ theorem authored_language_valid : language.validate = [] := by
     LanguageDef.nullaryLabels, LanguageDef.ofCore,
     RewriteRule.resolveNullary, Premise.resolveNullary,
     Pattern.resolveNullary, Pattern.resolveNullaryList,
-    Pattern.eraseBinderMetadata,
     LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
     LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
     LanguageDef.validateTypeExpr_eq_nil_iff,

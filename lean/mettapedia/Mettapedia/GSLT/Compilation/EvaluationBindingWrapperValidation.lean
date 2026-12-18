@@ -86,8 +86,8 @@ theorem guest_valid_in_signature {m : Machine} {c : Code} (em : emit m = .ok c)
     obtain ⟨g,mem,eq⟩ := List.mem_map.mp (original.rightDeclared ref inside)
     exact List.mem_map.mpr ⟨g,original_member mem,eq⟩
   · simp [quiet]
-  · intro x mem
-    apply protect _ (original.fvarsAvoidConstructors x mem)
+  · intro x mem outside
+    apply protect _ (original.unboundAvoidConstructors x mem outside)
     simp [LanguageDef.patternFvarNames,quiet] at mem
     simp only [schemaIdentifiers,ruleNames,List.mem_append]
     tauto
@@ -96,8 +96,8 @@ theorem guest_valid_in_signature {m : Machine} {c : Code} (em : emit m = .ok c)
     simp [quiet] at mem
     simp only [schemaIdentifiers,ruleNames,List.mem_append]
     tauto
-  · intro e mem
-    apply protect _ (original.contextAvoidsConstructors e mem)
+  · intro e mem unused
+    apply protect _ (original.unusedAvoidConstructors e mem unused)
     have h := List.mem_map_of_mem (f := Prod.fst) mem
     simp only [schemaIdentifiers,ruleNames,List.mem_append]
     tauto
@@ -151,18 +151,26 @@ theorem wrapped_validation {m : Machine} {c : Code} (em : emit m = .ok c)
     change (Pattern.isWellScoped (.apply _ [r.left,.fvar k]) && Pattern.isWellScoped (.apply _ [r.right,.fvar k]) && _) = true
     simp [Pattern.isWellScoped,Pattern.isWellScopedAt,Pattern.isWellScopedListAt,q] at a b ⊢
     exact ⟨a,b⟩
-  · intro x mem
-    have old := src.fvarsAvoidConstructors x
+  · intro x mem outside
+    have old := src.unboundAvoidConstructors x
+    have unbound : x ∉ r.typeContext.map Prod.fst := by
+      intro entry
+      apply outside
+      change x ∈ (r.typeContext ++ [_]).map Prod.fst
+      rw [List.map_append]
+      exact List.mem_append_left _ entry
     simp [w,contractionRule,wrapRule,app,var_,LanguageDef.patternFvarNames,quiet,Pattern.freeFvarNames] at mem
-    simp [LanguageDef.patternFvarNames,quiet] at old
+    simp [LanguageDef.patternFvarNames,quiet] at old unbound
     have equal : x = k → x ∉ constructorLabels sig := fun e => e ▸ kFresh
     tauto
   · intro x mem
     apply src.bindersAvoidConstructors x
     simpa [w,contractionRule,wrapRule,app,var_,quiet,LanguageDef.patternBinderNames] using mem
-  · intro e mem
+  · intro e mem unused
     rcases List.mem_append.mp mem with old | new_
-    · exact src.contextAvoidsConstructors e old
+    · apply src.unusedAvoidConstructors e old
+      simp [w,contractionRule,wrapRule,app,var_,LanguageDef.patternFvarNames,quiet,Pattern.freeFvarNames] at unused ⊢
+      tauto
     · obtain rfl := List.mem_singleton.mp new_; exact kFresh
   · intro x mem
     have old := src.rightBound x

@@ -28,6 +28,8 @@ public import Mettapedia.OSLF.MeTTaIL.CollectionSelectionTrace
 public meta import Mettapedia.OSLF.MeTTaIL.CollectionSelectionTrace
 public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
 public meta import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
+public import Mettapedia.OSLF.MeTTaIL.MatchedOccurrences
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepUnconditionalEquations
 import all Mathlib.Data.List.Sort
 
 /-! End-to-end source controls for the two authored collection consumers. -/
@@ -2853,13 +2855,13 @@ claim is used. -/
 theorem typed_graph_same_reference_equivalent (relEnv : Engine.RelationEnv) (language : LanguageDef)
     (included : language.terms ⊆ twoRouteLanguage.terms) {source target : Pattern}
     (typed : OpenPatternWellSorted language FreeTypeContext.empty [] (.base "Graph") source)
-    (same : Same source target) : Equivalent relEnv language source target :=
+    (same : Same source target) : OnePass.Equivalent relEnv language source target :=
   equivalent_of_same (typed_graph_source_collections_of_signature language included typed) same
 
 theorem typed_graph_canon_reference_equivalent (relEnv : Engine.RelationEnv) (language : LanguageDef)
     (included : language.terms ⊆ twoRouteLanguage.terms) {source : Pattern}
     (typed : OpenPatternWellSorted language FreeTypeContext.empty [] (.base "Graph") source) :
-    Equivalent relEnv language source (canon source) :=
+    OnePass.Equivalent relEnv language source (canon source) :=
   typed_graph_same_reference_equivalent relEnv language included typed (canon_idempotent source).symm
 
 #print axioms typed_graph_source_collections_of_signature
@@ -2964,11 +2966,18 @@ theorem canonical_transitive_primitive_reference_with_bindings (relEnv : Engine.
   refine ⟨presented, bindings, presentedSame, ?_, agreement⟩
   rw [← scopedRead]
   apply ReferenceStep.StepValid.rule declared
-  · rw [ReferenceStep.matchRule_eq_matchPattern plain, left]
+  · apply (ReferenceStep.Fixed.included plain presented).subset
+    rw [ReferenceStep.matchRule_eq_matchPattern plain, left]
     exact rawMatched
   · rw [empty]
     exact .nil bindings
-  · exact ReferenceStep.ruleReduct?_of_readsByCapture byCapture bindings
+  · have hit : bindings ∈ Match.matchPattern authored.left presented := by
+      rw [left]
+      exact rawMatched
+    have enough : ReferenceStep.MatchedOccurrences.supports authored.left authored.right = true := by
+      rw [left, right, actual_left, actual_right]
+      decide +kernel
+    exact ReferenceStep.MatchedOccurrences.schematic_reduct empty hit enough byCapture
 
 /-- The original source-step soundness interface remains the projection
 of the same primitive construction with binding readback. -/
@@ -2993,6 +3002,12 @@ theorem canonical_transitive_primitive_reference (relEnv : Engine.RelationEnv) (
 
 /-- The original source declaration, including its authored metadata. -/
 def transitiveAuthoredRule : RewriteRule := twoRouteLanguage.rewrites[0]'(by cbv)
+
+private theorem no_conditions : ReferenceStep.UnconditionalEquations twoRouteLanguage := by
+  intro eq member
+  have empty : twoRouteLanguage.equations = [] := by cbv
+  rw [empty] at member
+  cases member
 
 private theorem two_route_reference_metadata :
     (GeneralPlanEnvironment.environment twoRoutePlan).language.rewrites = [actualRule] ∧
@@ -3036,9 +3051,9 @@ theorem canonical_two_route_root_source_modulo (relEnv : Engine.RelationEnv)
         (captureTyped.rootValues zero) reduced
       have typed : OpenPatternWellSorted twoRouteLanguage FreeTypeContext.empty [] (.base "Graph") source := by
         exact (GeneralPlanEnvironment.typing_iff twoRoutePlan [] (.base "Graph") source).mp sorted
-      exact ⟨presented, target,
-        typed_graph_same_reference_equivalent relEnv twoRouteLanguage (fun _ member => member) typed same,
-        ⟨_, step⟩, Relation.EqvGen.refl _⟩
+      exact ReferenceStep.Unconditional.step_of_representative no_conditions
+        (typed_graph_same_reference_equivalent relEnv twoRouteLanguage (fun _ member => member) typed same)
+        ⟨_, step⟩
 
 private theorem canonical_two_route_receipt_root {source : Pattern}
     {receipt : GeneralRuleJobs.Receipt EquationalScopedReceipts.Event}
@@ -3100,8 +3115,10 @@ theorem canonical_two_route_valid_source_modulo (relEnv : Engine.RelationEnv) {s
   have targetEquation := typed_graph_canon_reference_equivalent relEnv twoRouteLanguage
     (fun _ member => member) targetTyped
   obtain ⟨redex, contractum, initial, stepped, final⟩ := canonical_two_route_receipt_source_modulo relEnv justified
-  exact ⟨redex, contractum, Relation.EqvGen.trans _ _ _ (Relation.EqvGen.symm _ _ initialEquation) initial,
-    stepped, Relation.EqvGen.trans _ _ _ final targetEquation⟩
+  have before := ReferenceStep.literal_inclusion _ _ no_conditions initialEquation
+  have after := ReferenceStep.literal_inclusion _ _ no_conditions targetEquation
+  have eqv := (ReferenceStep.equivalentSetoid relEnv twoRouteLanguage).iseqv
+  exact ⟨redex, contractum, eqv.trans (eqv.symm before) initial, stepped, eqv.trans final after⟩
 
 /-- Every receipt-bearing explored edge is a step of the actual original
 source relation modulo its licensed collection laws, even before settlement. -/

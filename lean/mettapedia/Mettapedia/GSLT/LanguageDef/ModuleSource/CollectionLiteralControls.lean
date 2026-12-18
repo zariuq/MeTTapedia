@@ -111,7 +111,7 @@ Module CollectionWrappers {
 
 #module_roundtrip CollectionWrappers
 
-def wrapperLanguage : LanguageDef := CollectionWrappers.language.toOption.get (by decide)
+def wrapperLanguage : LanguageDef := CollectionWrappers.language.toOption.get (by decide +kernel)
 
 theorem wrapper_is_authored :
     wrapperLanguage.terms.map (fun row => (row.collectionRepresentation, row.evalPolicy?)) =
@@ -184,7 +184,7 @@ theorem set_is_not_bag :
 theorem printed_freshness_retains_set :
     Printer.premise (.freshness ⟨"x", .collection .hashSet [] (some "tail")⟩) =
       "x # #{...tail}" := by
-  simp only [Printer.premise, Printer.pattern]
+  simp only [Printer.premise, Printer.premiseIn, Printer.patternIn]
   rfl
 
 /-! ## A sort-changing step, refused -/

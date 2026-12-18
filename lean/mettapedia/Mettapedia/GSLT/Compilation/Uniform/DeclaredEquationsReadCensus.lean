@@ -139,7 +139,7 @@ namespace Mettapedia.GSLT.Compilation.Uniform.DeclaredEquationsReadCensus
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (DeclaredEquationsRead OrientationsAligned orientationsAligned_of_check ReferenceProfile Equivalent
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (DeclaredEquationsRead OrientationsAligned orientationsAligned_of_check ReferenceProfile
   equivalent_of_sortedEquationEquiv leftByCapture)
 open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (orientedRule)
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (SortedEquationEquiv)
@@ -206,7 +206,7 @@ theorem ambientNuCanonical_read : DeclaredEquationsRead ambientNuCanonical := by
 /-- **π's sorted theory of closed terms is inside its reference equivalence**, its restriction exchange included. -/
 theorem piCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pattern}
     (equivalent : SortedEquationEquiv (engineBasePremises relEnv) piCanonical left right) :
-    Equivalent relEnv piCanonical left right :=
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.OnePass.Equivalent relEnv piCanonical left right :=
   equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel)
     (orientationsAligned_of_check (by decide +kernel)) piCanonical_read
     equivalent
@@ -214,7 +214,7 @@ theorem piCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pat
 /-- CCS's sorted theory of closed terms is inside its reference equivalence. -/
 theorem ccsCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pattern}
     (equivalent : SortedEquationEquiv (engineBasePremises relEnv) ccsCanonical left right) :
-    Equivalent relEnv ccsCanonical left right :=
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.OnePass.Equivalent relEnv ccsCanonical left right :=
   equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel)
     (orientationsAligned_of_check (by decide +kernel)) ccsCanonical_read
     equivalent
@@ -222,7 +222,7 @@ theorem ccsCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pa
 /-- The sorted theory of closed terms of CCS with recursion is inside its reference equivalence. -/
 theorem ccsRecCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pattern}
     (equivalent : SortedEquationEquiv (engineBasePremises relEnv) ccsRecCanonical left right) :
-    Equivalent relEnv ccsRecCanonical left right :=
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.OnePass.Equivalent relEnv ccsRecCanonical left right :=
   equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel)
     (orientationsAligned_of_check (by decide +kernel))
     ccsRecCanonical_read equivalent
@@ -230,7 +230,7 @@ theorem ccsRecCanonical_sorted_in_reference (relEnv : RelationEnv) {left right :
 /-- The sorted theory of closed terms of CCS with replication is inside its reference equivalence. -/
 theorem ccsRepCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pattern}
     (equivalent : SortedEquationEquiv (engineBasePremises relEnv) ccsRepCanonical left right) :
-    Equivalent relEnv ccsRepCanonical left right :=
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.OnePass.Equivalent relEnv ccsRepCanonical left right :=
   equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel)
     (orientationsAligned_of_check (by decide +kernel))
     ccsRepCanonical_read equivalent
@@ -238,7 +238,7 @@ theorem ccsRepCanonical_sorted_in_reference (relEnv : RelationEnv) {left right :
 /-- The sorted theory of closed terms of the communicating ambient calculus is inside its reference equivalence. -/
 theorem ambientCommCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pattern}
     (equivalent : SortedEquationEquiv (engineBasePremises relEnv) ambientCommCanonical left right) :
-    Equivalent relEnv ambientCommCanonical left right :=
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.OnePass.Equivalent relEnv ambientCommCanonical left right :=
   equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel)
     (orientationsAligned_of_check (by decide +kernel))
     ambientCommCanonical_read equivalent
@@ -247,7 +247,7 @@ theorem ambientCommCanonical_sorted_in_reference (relEnv : RelationEnv) {left ri
 equivalence. -/
 theorem ambientNuCanonical_sorted_in_reference (relEnv : RelationEnv) {left right : Pattern}
     (equivalent : SortedEquationEquiv (engineBasePremises relEnv) ambientNuCanonical left right) :
-    Equivalent relEnv ambientNuCanonical left right :=
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.OnePass.Equivalent relEnv ambientNuCanonical left right :=
   equivalent_of_sortedEquationEquiv (by unfold ReferenceProfile; decide +kernel)
     (orientationsAligned_of_check (by decide +kernel))
     ambientNuCanonical_read equivalent

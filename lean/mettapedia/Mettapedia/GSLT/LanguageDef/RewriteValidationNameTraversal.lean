@@ -33,7 +33,7 @@ def checkByNameTraversal (language : LanguageDef) (rewrite : RewriteRule) : Bool
     premisesDeclaredCheck language rewrite &&
     allPatternsScopedCheck rewrite &&
     (left.free ++ right.free ++ rewrite.premises.flatMap (Premise.freeNamesOutside [])).all
-      (fun name => decide (name ∉ labels)) &&
+      (fun name => decide (name ∉ rewrite.typeContext.map Prod.fst → name ∉ labels)) &&
     (left.binders ++ right.binders ++
       (rewrite.premises.flatMap LanguageDef.premisePatterns).flatMap
         (fun pattern => pattern.names.binders) ++

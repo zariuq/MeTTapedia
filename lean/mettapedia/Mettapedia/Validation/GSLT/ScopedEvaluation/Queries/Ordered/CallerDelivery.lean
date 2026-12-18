@@ -22,7 +22,8 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PrivateCalls.Queries.Ordered.CallerDelivery
 
 open Lean (Json)
-open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
+open Mettapedia.OSLF.MeTTaIL Syntax
+open ReferenceStep (Witness)
 open Control.AuthoredEvaluation (AnswerDemand)
 open Control.LocalStrategy (Item Language Offer Offers Place Word inspect inspect_iff test)
 open Control.LocalStrategy.Budget (Result)

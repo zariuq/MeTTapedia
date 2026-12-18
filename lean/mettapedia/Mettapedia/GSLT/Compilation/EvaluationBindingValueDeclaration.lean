@@ -38,7 +38,7 @@ theorem admitted {x k : String} (apart : x ≠ k) (label source target head : St
 theorem capture {x k : String} (apart : x ≠ k) (label source target head : String) (dom cod kont : TypeExpr) :
     isCaptureConvention (row label source target head x k cod kont) (spec x k dom) = true := by
   have reverse := Ne.symm apart
-  simp [isCaptureConvention,row,side,context,spec,controlRule,apart,reverse,spineOccurrences,
+  simp [isCaptureConvention,endpointsOnly,row,side,context,spec,controlRule,apart,reverse,spineOccurrences,
     spineOccurrencesList,dependencies?,arguments?,occurrenceDeclared,sitePattern?,RuleBinding.occurrenceAt?,
     captureSpine,bind,Option.bind,guard]
 

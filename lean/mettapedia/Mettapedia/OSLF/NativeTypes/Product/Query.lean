@@ -461,8 +461,7 @@ def certifiedPresentation (direct : LanguageDef) : Option LanguageDef :=
     (Mettapedia.GSLT.LanguageDef.ModuleSource.inferSorts language).toOption.map Sigma.fst == some direct
 
 /-- **The language a loaded module is read as**: the certified language its rows as written (`directReading`)
-present (`certifiedPresentation`), which the certified theorems are about as written; otherwise its core
-(`LanguageDef.toCore`). -/
+present (`certifiedPresentation`), which the certified theorems are about as written; otherwise the checked core. -/
 def readingOf (loaded : Except Mettapedia.GSLT.LanguageDef.ModuleSource.Error LanguageDef) :
     Except String LanguageDef :=
   match loaded with
@@ -486,15 +485,15 @@ def hasBags (language : LanguageDef) : Bool := (signatureOf language).contains (
 equations, no collection algebra, and rules whose premises are queries over metavariables (the guards among them) or
 judgment steps (a judgment over captures stepping to a first-order verdict, or such a step at each element of a captured
 collection), in an environment whose tuples have no set. -/
-def bagFormsIn (relEnv : RelationEnv) (respects : BagForms.RespectsCanon relEnv)
+def bagFormsIn (relEnv : RelationEnv) (respects : BagForms.RespectsQueries relEnv)
     (tuplesFree : BagForms.TuplesSetFree relEnv) (language : LanguageDef) (fuel : ℕ) :
     Option (CanonicalForms relEnv language fuel) :=
   if hasBags language then
     if noEquations : language.equations = [] then
       if noAlgebra : language.hasAlgebraDeclarations = false then
-        if guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true then
+        if guarded : language.rewrites.all BagForms.guardedRule = true then
           some (BagForms.forms noEquations noAlgebra guarded fuel)
-        else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (BagForms.judgmentPremiseAt (captureSites rule))) = true then
+        else if judged : language.rewrites.all BagForms.judgmentRule = true then
           some (BagForms.formsJudgments noEquations noAlgebra respects tuplesFree judged fuel)
         else none
       else none
@@ -503,7 +502,7 @@ def bagFormsIn (relEnv : RelationEnv) (respects : BagForms.RespectsCanon relEnv)
 
 /-- Sorted bags in the empty relation environment. -/
 def bagFormsOf (language : LanguageDef) (fuel : ℕ) : Option (CanonicalForms RelationEnv.empty language fuel) :=
-  bagFormsIn RelationEnv.empty BagForms.respectsCanon_empty BagForms.tuplesSetFree_empty language fuel
+  bagFormsIn RelationEnv.empty BagForms.respectsQueries_empty BagForms.tuplesSetFree_empty language fuel
 
 /-- **The canonical forms the executable knows for a language**: the certified forms of a language that has them
 (`certifiedFormsOf`); otherwise sorted bags, for a language with bags, no authored equations, no collection algebra,
@@ -588,7 +587,7 @@ def askKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term :
     if hasBags language then
       if noEquations : language.equations = [] then
         if noAlgebra : language.hasAlgebraDeclarations = false then
-          if guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true then
+          if guarded : language.rewrites.all BagForms.guardedRule = true then
             thenDecide
               (modalDecider (bagSuccessors fuel noEquations noAlgebra guarded)
                 (((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
@@ -598,15 +597,15 @@ def askKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term :
               formula term
               (askFound RelationEnv.empty language fuel formula term hintBound budget
                 (some (BagForms.forms noEquations noAlgebra guarded fuel)))
-          else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (BagForms.judgmentPremiseAt (captureSites rule))) = true then
+          else if judged : language.rewrites.all BagForms.judgmentRule = true then
             thenDecide
               ((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
-                (BagForms.coherentJudgments noEquations noAlgebra BagForms.respectsCanon_empty BagForms.tuplesSetFree_empty judged fuel)
+                (BagForms.coherentJudgments noEquations noAlgebra BagForms.respectsQueries_empty BagForms.tuplesSetFree_empty judged fuel)
                 (BagForms.parts noEquations noAlgebra) budget).orElse
-                (sortsOf language fuel budget (some (BagForms.formsJudgments noEquations noAlgebra BagForms.respectsCanon_empty BagForms.tuplesSetFree_empty judged fuel)) rfl))
+                (sortsOf language fuel budget (some (BagForms.formsJudgments noEquations noAlgebra BagForms.respectsQueries_empty BagForms.tuplesSetFree_empty judged fuel)) rfl))
               formula term
               (askFound RelationEnv.empty language fuel formula term hintBound budget
-                (some (BagForms.formsJudgments noEquations noAlgebra BagForms.respectsCanon_empty BagForms.tuplesSetFree_empty judged fuel)))
+                (some (BagForms.formsJudgments noEquations noAlgebra BagForms.respectsQueries_empty BagForms.tuplesSetFree_empty judged fuel)))
           else thenDecide (sortsOf language fuel budget none (formsFor_none (reading := .syntax))) formula term
             (askFound RelationEnv.empty language fuel formula term hintBound budget none)
         else thenDecide (sortsOf language fuel budget none (formsFor_none (reading := .syntax))) formula term
@@ -846,7 +845,7 @@ def settleKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (ter
     if hasBags language then
       if noEquations : language.equations = [] then
         if noAlgebra : language.hasAlgebraDeclarations = false then
-          if guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true then
+          if guarded : language.rewrites.all BagForms.guardedRule = true then
             thenDecide
               (modalDecider (bagSuccessors fuel noEquations noAlgebra guarded)
                 (((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
@@ -854,12 +853,12 @@ def settleKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (ter
                   budget).orElse (namedDecider _ _ (BagForms.canonical noEquations noAlgebra))).orElse
                   (sortsOf language fuel budget (some (BagForms.forms noEquations noAlgebra guarded fuel)) rfl)))
               formula term
-          else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (BagForms.judgmentPremiseAt (captureSites rule))) = true then
+          else if judged : language.rewrites.all BagForms.judgmentRule = true then
             thenDecide
               ((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
-                (BagForms.coherentJudgments noEquations noAlgebra BagForms.respectsCanon_empty BagForms.tuplesSetFree_empty judged fuel)
+                (BagForms.coherentJudgments noEquations noAlgebra BagForms.respectsQueries_empty BagForms.tuplesSetFree_empty judged fuel)
                 (BagForms.parts noEquations noAlgebra) budget).orElse
-                (sortsOf language fuel budget (some (BagForms.formsJudgments noEquations noAlgebra BagForms.respectsCanon_empty BagForms.tuplesSetFree_empty judged fuel)) rfl))
+                (sortsOf language fuel budget (some (BagForms.formsJudgments noEquations noAlgebra BagForms.respectsQueries_empty BagForms.tuplesSetFree_empty judged fuel)) rfl))
               formula term
           else thenDecide (sortsOf language fuel budget none (formsFor_none (reading := .syntax))) formula term
         else thenDecide (sortsOf language fuel budget none (formsFor_none (reading := .syntax))) formula term
@@ -958,12 +957,12 @@ open Mettapedia.GSLT.LanguageDef.DecidableRelations (Table tablesEnv isFirstOrde
 /-- **Ask a language in a relation environment that answers modulo the bag laws**: with its sorted bags, when it has
 them, then, for a question the search leaves open, the bag parts decider (and, for guarded rules, the modal decider
 over its sorted successors), then the witness deciders. -/
-def askIn (relEnv : RelationEnv) (respects : BagForms.RespectsCanon relEnv) (tuplesFree : BagForms.TuplesSetFree relEnv)
+def askIn (relEnv : RelationEnv) (respects : BagForms.RespectsQueries relEnv) (tuplesFree : BagForms.TuplesSetFree relEnv)
     (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term : Pattern) (hintBound budget : ℕ) : Answer :=
   if hasBags language then
     if noEquations : language.equations = [] then
       if noAlgebra : language.hasAlgebraDeclarations = false then
-        if guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true then
+        if guarded : language.rewrites.all BagForms.guardedRule = true then
           thenDecide
             (modalDecider (bagSuccessors fuel noEquations noAlgebra guarded)
               ((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
@@ -973,7 +972,7 @@ def askIn (relEnv : RelationEnv) (respects : BagForms.RespectsCanon relEnv) (tup
             formula term
             (askFound relEnv language fuel formula term hintBound budget
               (some (BagForms.forms noEquations noAlgebra guarded fuel)))
-        else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (BagForms.judgmentPremiseAt (captureSites rule))) = true then
+        else if judged : language.rewrites.all BagForms.judgmentRule = true then
           thenDecide
             ((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
               (BagForms.coherentJudgments noEquations noAlgebra respects tuplesFree judged fuel)
@@ -993,7 +992,7 @@ def askIn (relEnv : RelationEnv) (respects : BagForms.RespectsCanon relEnv) (tup
 
 section InEnvironment
 
-variable {relEnv : RelationEnv} {respects : BagForms.RespectsCanon relEnv} {tuplesFree : BagForms.TuplesSetFree relEnv}
+variable {relEnv : RelationEnv} {respects : BagForms.RespectsQueries relEnv} {tuplesFree : BagForms.TuplesSetFree relEnv}
   {language : LanguageDef} {fuel : ℕ} {formula : Formula 0} {term : Pattern} {hintBound budget : ℕ}
   {evidence : Evidence}
 
@@ -1074,14 +1073,14 @@ theorem askIn_refuted
 end InEnvironment
 
 /-- **The executable's answer in an environment**: the language with its scoped steps flattened, asked with `askIn`. -/
-def answerIn (relEnv : RelationEnv) (respects : BagForms.RespectsCanon relEnv)
+def answerIn (relEnv : RelationEnv) (respects : BagForms.RespectsQueries relEnv)
     (tuplesFree : BagForms.TuplesSetFree relEnv) (settings : Settings) (language : LanguageDef) (formula : Formula 0)
     (term : Pattern) (budget : ℕ) : Answer :=
   askIn relEnv respects tuplesFree (flattenScoped language) settings.fuel formula term settings.hintBound budget
 
 /-- **What the executable establishes beside tables holds of the language read from the file**, in the reading of its
 sorted bags. -/
-theorem answerIn_proved {relEnv : RelationEnv} {respects : BagForms.RespectsCanon relEnv}
+theorem answerIn_proved {relEnv : RelationEnv} {respects : BagForms.RespectsQueries relEnv}
     {tuplesFree : BagForms.TuplesSetFree relEnv} {settings : Settings}
     {language : LanguageDef} {formula : Formula 0} {term : Pattern} {budget : ℕ} {evidence : Evidence}
     (answered : answerIn relEnv respects tuplesFree settings language formula term budget = .proved evidence)
@@ -1093,7 +1092,7 @@ theorem answerIn_proved {relEnv : RelationEnv} {respects : BagForms.RespectsCano
   (sat_flattenScoped_iff relEnv language _ reference Env.closed formula term).mp (askIn_proved answered)
 
 /-- **What the executable refutes beside tables fails of the language read from the file.** -/
-theorem answerIn_refuted {relEnv : RelationEnv} {respects : BagForms.RespectsCanon relEnv}
+theorem answerIn_refuted {relEnv : RelationEnv} {respects : BagForms.RespectsQueries relEnv}
     {tuplesFree : BagForms.TuplesSetFree relEnv} {settings : Settings}
     {language : LanguageDef} {formula : Formula 0} {term : Pattern} {budget : ℕ} {evidence : Evidence}
     (answered : answerIn relEnv respects tuplesFree settings language formula term budget = .refuted evidence)
@@ -1143,13 +1142,13 @@ def readTables (text : String) : Except String (List Table) :=
 /-- **The answers a language takes beside tables**: the tables read from a text, when their rows are first-order terms,
 plugged in together as a relation environment that answers modulo the bag laws. -/
 def withTables {α : Type} (text : String)
-    (ask : (relEnv : RelationEnv) → BagForms.RespectsCanon relEnv → BagForms.TuplesSetFree relEnv → α) :
+    (ask : (relEnv : RelationEnv) → BagForms.RespectsQueries relEnv → BagForms.TuplesSetFree relEnv → α) :
     Except String α := do
   let tables ← readTables text
   if first : (tables.all fun table => table.rows.all isFirstOrderList) = true then
     have rowsFirst := fun table member row inRows =>
       isFirstOrderList_iff_firstOrder.mp (List.all_eq_true.mp (List.all_eq_true.mp first table member) row inRows)
-    pure (ask (tablesEnv tables) (BagForms.respectsCanon_tablesEnv rowsFirst) (BagForms.tuplesSetFree_tablesEnv rowsFirst))
+    pure (ask (tablesEnv tables) (BagForms.table_reads rowsFirst) (BagForms.tuplesSetFree_tablesEnv rowsFirst))
   else .error "the rows of a table are first-order terms"
 
 /-- The answers CCS with recursion takes from a definitions text. -/

@@ -166,8 +166,8 @@ theorem agrees (a : Assign V) (keys : List String) (x : String) (mem : x ∈ key
     · subst k; rfl
     · exact ih ((List.mem_cons.mp mem).resolve_left (by assumption))
 
-open EquationSearch (initial covered)
-open scoped EquationSearch
+open Mettapedia.OSLF.MeTTaIL.PatternEnumeration (initial covered)
+open scoped Mettapedia.OSLF.MeTTaIL.PatternEnumeration
 
 variable (ds : List Declaration) (rules : List Inference) [Encodable M.Val]
 

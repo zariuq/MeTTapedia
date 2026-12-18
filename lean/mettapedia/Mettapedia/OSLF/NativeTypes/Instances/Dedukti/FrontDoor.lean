@@ -3,7 +3,7 @@ module
 public import Mettapedia.GSLT.Dedukti.StepScope
 public import Mettapedia.GSLT.Dedukti.Evaluator
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+public import Mettapedia.OSLF.MeTTaIL.CanonicalCongruence
 
 /-!
 # Theories of the λΠ-calculus modulo at the front door
@@ -34,7 +34,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.Match (captureDepth captureDepthList)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ruleAligned readsByCapture ReferenceProfile extraNotDeeper
-  extraNotDeeperList extraSites premiseAligned captureSites contextualStep_iff_step)
+  extraNotDeeperList extraSites premiseAligned captureSites)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.LinearCongruence (Covered accepts canonical_iff)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic
 open Mettapedia.GSLT.Dedukti
 open Mettapedia.GSLT.Dedukti.Language (dkLanguage fixedRules declaredRule Presents encode step_encode_iff nameRule)
@@ -153,11 +154,27 @@ abbrev Dk (names : List String) (rules : List DkRule) : NativeStructure Pattern 
 
 variable {theory : Theory} {names : List String} {rules : List DkRule}
 
+/-- Congruence descends through a fixed context. User-supplied equations of
+reduction have no premises and may duplicate their pattern variables. -/
+theorem covered (names : List String) (rules : List DkRule) : Covered (dkLanguage names rules) := by
+  have contexts : fixedRules.all accepts := by decide +kernel
+  intro r m
+  rcases List.mem_append.mp m with fixed | declared
+  · exact .inr (List.all_eq_true.mp contexts r fixed)
+  · obtain ⟨index,bound,rfl⟩ := List.mem_mapIdx.mp declared
+    exact .inl ⟨rfl,rfl⟩
+
+theorem encode_canonical (term : Term) : (encode term).hasCanonicalBinderMetadata := by
+  induction term with
+  | srt sort => cases sort <;> rfl
+  | _ => simp_all [encode, Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList]
+
 /-- **A reference step from an encoding is the encoding of a step of the theory.** -/
 theorem referenceStep_encode_iff (presents : Presents theory rules) {source : Term} {target : Pattern} :
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step RelationEnv.empty (dkLanguage names rules) (encode source) target ↔
       ∃ next, target = encode next ∧ DkStep theory source next := by
-  rw [← contextualStep_iff_step RelationEnv.empty _ (profile names rules presents.leftAlgebraic)]
+  rw [← canonical_iff RelationEnv.empty (profile names rules presents.leftAlgebraic)
+    (covered names rules) (encode_canonical source)]
   exact step_encode_iff presents
 
 /-- **A step of the front door's structure from the encoding of a closed term is the encoding of a step of the

@@ -42,7 +42,7 @@ def rulePreservesAt (l : LanguageDef) (ty : TypeExpr) (r : RewriteRule) : Bool :
 
 /-- The gate depends only on the source language and selected sort. -/
 def subjectReductionCheck (l : LanguageDef) (ty : TypeExpr) : Bool :=
-  l.validate.isEmpty && collectionChoiceCheck l.terms && l.rewrites.all (rulePreservesAt l ty)
+  l.validate.isEmpty && collectionChoiceCheck l.terms && l.rewrites.all (rulePreservesAt l ty) && staticUses l
 
 private theorem splices {r : RewriteRule} {l : LanguageDef} {free : FreeTypeContext} {Γ : List TypeExpr}
     {scope : BinderScope} {bs : Match.Bindings}
@@ -55,12 +55,12 @@ private theorem splices {r : RewriteRule} {l : LanguageDef} {free : FreeTypeCont
 /-- All successors retain their original sort, free-variable context, binder
 context, object form and canonical metadata. Premise-free source steps can
 be run against any relation provider. -/
-theorem reference_preserves {l : LanguageDef} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
+theorem fixed_reference_preserves {l : LanguageDef} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
     (env : Engine.RelationEnv) {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
-    (start : OpenPatternWellSorted l free Γ ty s) (step : ReferenceStep.Step env l s t) :
+    (start : OpenPatternWellSorted l free Γ ty s) (step : ReferenceStep.Fixed.Step env l s t) :
     OpenPatternWellSorted l free Γ ty t := by
   obtain ⟨⟨valid,choice⟩,rows⟩ := (by simpa only [subjectReductionCheck,Bool.and_eq_true,List.isEmpty_iff,
-    List.all_eq_true] using checked : (l.validate = [] ∧ _) ∧ ∀ r ∈ l.rewrites, rulePreservesAt l ty r = true)
+    List.all_eq_true] using (Bool.and_eq_true_iff.mp checked).1 : (l.validate = [] ∧ _) ∧ ∀ r ∈ l.rewrites, rulePreservesAt l ty r = true)
   have deterministic : CollectionChoiceDeterministic l := collectionChoiceDeterministic_of_check choice
   obtain ⟨_,applied⟩ := step
   cases applied with
@@ -69,7 +69,7 @@ theorem reference_preserves {l : LanguageDef} {ty : TypeExpr} (checked : subject
     have row := rows r (List.mem_iff_getElem?.mpr ⟨i,found⟩)
     simp only [rulePreservesAt,Bool.and_eq_true,List.isEmpty_iff] at row
     obtain ⟨⟨quiet,direct⟩,shapes⟩ := row
-    rw [Uniform.DirectLeftMatching.matchRule_eq_matchPattern direct,MatchSpec.matchPattern_iff_matchRel] at matched
+    rw [ReferenceStep.Inputs.left_literal,Uniform.DirectLeftMatching.matchRule_eq_matchPattern direct,MatchSpec.matchPattern_iff_matchRel] at matched
     rw [quiet] at premises
     cases premises
     have yes := matchesAt_of_match r.left matched start.1
@@ -95,6 +95,45 @@ theorem reference_preserves {l : LanguageDef} {ty : TypeExpr} (checked : subject
         (LanguageDef.CaptureScope.captureSitesOf_nil_alike r.left)]
       exact instantiate_typed sorted typing.right typing.canonical (splices state splice)
 
+theorem fixed_path_preserves {l : LanguageDef} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
+    (env : Engine.RelationEnv) {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
+    (start : OpenPatternWellSorted l free Γ ty s)
+    (path : Relation.ReflTransGen (ReferenceStep.Fixed.Step env l) s t) : OpenPatternWellSorted l free Γ ty t := by
+  induction path with
+  | refl => exact start
+  | tail _ step ih => exact fixed_reference_preserves checked env ih step
+
+theorem step_reading {l : LanguageDef} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
+    (env : Engine.RelationEnv) {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
+    (start : OpenPatternWellSorted l free Γ ty s) :
+    ReferenceStep.Fixed.Step env l s t ↔ ReferenceStep.Step env l s t := by
+  obtain ⟨checks,uses⟩ := Bool.and_eq_true_iff.mp checked
+  refine static_iff ?_ uses env start.2.1
+  intro r here
+  have row := List.all_eq_true.mp (Bool.and_eq_true_iff.mp checks).2 r here
+  simpa only [Bool.and_eq_true,List.isEmpty_iff] using (Bool.and_eq_true_iff.mp row).1
+
+theorem reference_preserves {l : LanguageDef} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
+    (env : Engine.RelationEnv) {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
+    (start : OpenPatternWellSorted l free Γ ty s) (step : ReferenceStep.Step env l s t) :
+    OpenPatternWellSorted l free Γ ty t :=
+  fixed_reference_preserves checked env start ((step_reading checked env start).mpr step)
+
+theorem path_reading {l : LanguageDef} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
+    (env : Engine.RelationEnv) {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
+    (start : OpenPatternWellSorted l free Γ ty s) :
+    Relation.ReflTransGen (ReferenceStep.Fixed.Step env l) s t ↔
+      Relation.ReflTransGen (ReferenceStep.Step env l) s t := by
+  constructor
+  · intro path
+    induction path with
+    | refl => exact .refl
+    | tail pre step ih => exact ih.tail ((step_reading checked env (fixed_path_preserves checked env start pre)).mp step)
+  · intro path
+    induction path with
+    | refl => exact .refl
+    | tail pre step ih => exact ih.tail ((step_reading checked env (fixed_path_preserves checked env start ih)).mpr step)
+
 theorem path_preserves {l : LanguageDef} {ty : TypeExpr} (checked : subjectReductionCheck l ty = true)
     (env : Engine.RelationEnv) {free : FreeTypeContext} {Γ : List TypeExpr} {s t : Pattern}
     (start : OpenPatternWellSorted l free Γ ty s)
@@ -119,12 +158,14 @@ theorem typed_directional_reach (e : ModuleProgram.Entry) (sort : String)
             OpenPatternWellSorted e.language.eraseBinderMetadata free Γ (.base sort) t) ∧
             (∀ fuel depth, out.reach env Γ s t fuel depth = .no →
               ¬Relation.ReflTransGen (ReferenceStep.Step env e.language.eraseBinderMetadata) s t)) := by
-  have valid := List.isEmpty_iff.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp typed).1).1
+  have valid := List.isEmpty_iff.mp (Bool.and_eq_true_iff.mp
+    (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp typed).1).1).1
   obtain ⟨out,compiled,_⟩ := directional_coverage e sort valid equations present rows genuine
   refine ⟨out,compiled,?_⟩
   intro env Γ free s t start
   obtain ⟨yes,no⟩ := reach_exact (t := t) compiled env Γ start
-  exact ⟨⟨fun hit => ⟨yes.mp hit,path_preserves typed env start (yes.mp hit)⟩,fun h => yes.mpr h.1⟩,no⟩
+  rw [←path_reading typed env start]
+  exact ⟨⟨fun hit => ⟨yes.mp hit,fixed_path_preserves typed env start (yes.mp hit)⟩,fun h => yes.mpr h.1⟩,no⟩
 
 #print axioms reference_preserves
 #print axioms typed_directional_reach

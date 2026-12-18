@@ -42,14 +42,14 @@ private theorem represented_cert (o : Fields) (d : Demand) :
   cases o <;> cases d <;> decide_cbv
 
 def target : Fields → Demand → LanguageDef
-  | .testFirst,.test => module_language_view% ((LanguageDef.ModuleSource.CheckedViews.inferOutput (represented .testFirst .test)).map Prod.fst)
-  | .testFirst,.resultThenTest => module_language_view% ((LanguageDef.ModuleSource.CheckedViews.inferOutput (represented .testFirst .resultThenTest)).map Prod.fst)
-  | .resultFirst,.test => module_language_view% ((LanguageDef.ModuleSource.CheckedViews.inferOutput (represented .resultFirst .test)).map Prod.fst)
-  | .resultFirst,.resultThenTest => module_language_view% ((LanguageDef.ModuleSource.CheckedViews.inferOutput (represented .resultFirst .resultThenTest)).map Prod.fst)
+  | .testFirst,.test => module_language_view% ((LanguageDef.ModuleSource.CheckedViews.readOutput (represented .testFirst .test)).map Prod.fst)
+  | .testFirst,.resultThenTest => module_language_view% ((LanguageDef.ModuleSource.CheckedViews.readOutput (represented .testFirst .resultThenTest)).map Prod.fst)
+  | .resultFirst,.test => module_language_view% ((LanguageDef.ModuleSource.CheckedViews.readOutput (represented .resultFirst .test)).map Prod.fst)
+  | .resultFirst,.resultThenTest => module_language_view% ((LanguageDef.ModuleSource.CheckedViews.readOutput (represented .resultFirst .resultThenTest)).map Prod.fst)
 
 set_option maxHeartbeats 1400000 in
 private theorem sorted_cert (o : Fields) (d : Demand) :
-    LanguageDef.ModuleSource.CheckedViews.inferOutput (represented o d) = some (target o d,[]) := by
+    LanguageDef.ModuleSource.CheckedViews.readOutput (represented o d) = some (target o d,[]) := by
   cases o <;> cases d <;> decide_cbv
 
 theorem target_read (o : Fields) (d : Demand) : readings (generated o d).module_ = some (target o d,[]) := by

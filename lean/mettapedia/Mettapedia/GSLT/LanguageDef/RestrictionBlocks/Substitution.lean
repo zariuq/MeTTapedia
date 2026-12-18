@@ -248,7 +248,13 @@ theorem generator_source_head {source target : Pattern} (generator : BlockGenera
   | exchange => exact .inl ⟨_, _, rfl⟩
   | emptyUnit => exact .inl ⟨_, _, rfl⟩
   | emptyUnitReverse => exact .inl ⟨_, _, rfl⟩
-  | derived derivedInstance => cases derivedInstance <;> exact .inr ⟨_, _, _, rfl⟩
+  | derived derivedInstance =>
+      cases derivedInstance <;> try exact .inr ⟨_, _, _, rfl⟩
+      all_goals
+        unfold EquationSemantics.collectionValue
+        split
+        · exact .inr ⟨_, _, _, rfl⟩
+        · exact .inl ⟨_, _, rfl⟩
 
 omit laws in
 theorem substitute_source_notLambda (assignment : Assignment) {source target : Pattern}
@@ -314,8 +320,9 @@ theorem substitute_source_sort (assignment : Assignment) {source target : Patter
   | emptyUnitReverse label listed binder =>
       rw [substitute_restriction] at typed
       simpa using (laws.restriction_typed typed).2
-  | derived derivedInstance =>
-      cases derivedInstance <;> rw [substitute_bag] at typed <;> exact (laws.bag_members typed).2.1
+  | @derived source target derivedInstance =>
+      cases source, target, derivedInstance using EquationSemantics.DerivedInstance.casesBare laws.algebra_bare <;>
+        rw [substitute_bag] at typed <;> exact (laws.bag_members typed).2.1
 
 end Shapes
 

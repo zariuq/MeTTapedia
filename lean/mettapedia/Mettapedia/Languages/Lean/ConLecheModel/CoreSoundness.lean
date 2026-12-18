@@ -22,16 +22,13 @@ Main results (all sorry-free, standard Lean axioms only):
 * `HasType.no_false_of_model`: no ordered environment with a `VModel` proves `∀ (p : Prop), p`.
 * `univ_inj`, `univ_ne_piV`, `sort_inv_of_sat`, `sort_forallE_inv_of_sat`: universe injectivity
   and `Sort`/`∀` non-confusion for satisfiable contexts (including the empty context).
-* `Models.extend_def`, `Models.extend_opaque`, `Models.extend_example`, `Models.extend_eq`,
+* `Models.extend_def`, `Models.extend_opaque`, `Models.extend_example`,
   `Models.extend_quot` (full `Quot`, `Quot.mk`, `Quot.lift`, `Quot.ind`, and `quotDefEq`),
   `Models.extend_propext`, `Models.extend_quot_sound`, and `Models.extend_classical_choice`.
-* `SafeVEnv.consistent`: safe environments built from empty, definitions, opaques, examples,
-  `Eq`, `Quot`, `{propext, Quot.sound, Classical.choice}`, and model-extending inductive blocks
-  admit no closed proof of `∀ (p : Prop), p`.
 * Negative controls `raw_VEnv_WF_inconsistent_via_axiom` and
   `raw_VEnv_WF_inconsistent_via_mutualDef`: unrestricted `Lean4Lean.VEnv.WF` admits both an
   unfiltered `axiom boom : False` and a cyclic `mutualDef loop : False := loop`, confirming why
-  consistency requires `SafeVEnv`.
+  consistency must restrict the environments it speaks of (`SafeVEnv`, in its own module).
 -/
 
 @[expose] public section
@@ -1223,28 +1220,6 @@ theorem Models.extend_quot {M : VModel V} {env env' : VEnv}
                 addConst_ne h2 hmk_ne_eq.symm, addConst_ne h1 hq_ne_eq.symm]
             exact heqS.1
 
-/-- Model extension installing `Eq` with standard interpretation `eqVal`. -/
-theorem Models.extend_eq {M : VModel V} {env env' : VEnv}
-    (ho : env.Ordered) (hm : M.Models env)
-    (hadd : env.addConst ``Eq eqConst = some env') :
-    ∃ M' : VModel V, M'.Models env' ∧ M'.EqStandard env' ∧
-      ∀ c ls, env.contains c → M'.const c ls = M.const c ls := by
-  have hcl : AllConsts env.contains eqConst.type := by
-    simp [eqConst, AllConsts]
-  have hf := addConst_fresh hadd
-  refine ⟨M.update ``Eq eqVal, ?_, ⟨addConst_self hadd, fun u => update_self M ``Eq eqVal [u]⟩, ?_⟩
-  · refine hm.update_fresh ho hadd eqVal (fun ns hlen => ?_) hcl
-    rcases ns with _ | ⟨u, _ | _⟩
-    · simp [eqConst] at hlen
-    · have hcongr : M.eval [u] [] eqConst.type = (VModel.empty (V := V)).eval [u] [] eqConst.type :=
-        eval_congr_const (by simp [eqConst, AllConsts]) []
-      rw [hcongr]
-      exact eqVal_mem u
-    · simp [eqConst] at hlen
-  · intro c ls ⟨a, ha⟩
-    apply update_ne
-    intro heq; subst heq; rw [hf] at ha; cases ha
-
 /-- `propext` with Lean's exact universe level `Eq.{1} (Sort 0) a b`:
 `∀ (a b : Prop), (a → b) → (b → a) → Eq.{1} Prop a b`. -/
 def propextConst : VConstant where
@@ -1475,165 +1450,6 @@ theorem Models.extend_classical_choice {M : VModel V} {env env' : VEnv}
   · simp [classicalChoiceConst, vFalse, AllConsts]
   · intro c ls ⟨a, ha⟩
     apply update_ne; intro heq; subst heq; rw [hf] at ha; cases ha
-
-/-- Reserved names owned by `Eq` and `Quot` primitive admission (so user definitions/axioms
-cannot spoof `Eq`, `Quot`, or `Quot.mk` — matching Lean's kernel reservation check). -/
-def NotReserved (n : Lean.Name) : Prop :=
-  n ≠ ``Eq ∧ n ≠ ``Quot ∧ n ≠ ``Quot.mk
-
-/-- Safe environment formation (empty, `def`, `opaque`, `example`, `Eq`, `Quot`,
-`propext`, `Quot.sound`, `Classical.choice`, and model-extending inductive blocks). -/
-inductive SafeVEnv (V : Type u) [SetTheory V] : VEnv → Prop where
-  | empty : SafeVEnv V VEnv.empty
-  | def_ {env env' : VEnv} {ci : VDefVal} :
-      SafeVEnv V env → NotReserved ci.name → ci.WF env →
-      env.addConst ci.name ci.toVConstant = some env' →
-      SafeVEnv V (env'.addDefEq ci.toDefEq)
-  | opaque_ {env env' : VEnv} {ci : VDefVal} :
-      SafeVEnv V env → NotReserved ci.name → ci.WF env →
-      env.addConst ci.name ci.toVConstant = some env' →
-      SafeVEnv V env'
-  | example_ {env : VEnv} {ci : VDefVal} :
-      SafeVEnv V env → ci.WF env → SafeVEnv V env
-  | eq_ {env env' : VEnv} :
-      SafeVEnv V env → env.addConst ``Eq eqConst = some env' → SafeVEnv V env'
-  | quot_ {env env' : VEnv} :
-      SafeVEnv V env → env.QuotReady → env.addQuot = some env' → SafeVEnv V env'
-  | propext_ {env env' : VEnv} {name : Lean.Name} :
-      SafeVEnv V env → NotReserved name → env.QuotReady → propextConst.WF env →
-      env.addConst name propextConst = some env' → SafeVEnv V env'
-  | quotSound_ {env env' : VEnv} :
-      SafeVEnv V env → env.QuotReady →
-      env.constants ``Quot = some quotConst →
-      env.constants ``Quot.mk = some quotMkConst →
-      quotSoundConst.WF env →
-      env.addConst ``Quot.sound quotSoundConst = some env' → SafeVEnv V env'
-  | choice_ {env env' : VEnv} {name : Lean.Name} :
-      SafeVEnv V env → NotReserved name → classicalChoiceConst.WF env →
-      env.addConst name classicalChoiceConst = some env' → SafeVEnv V env'
-  | induct_ {env env' : VEnv} {decl : VInductDecl} :
-      SafeVEnv V env → decl.WF env → env.addInduct decl = some env' →
-      (∀ M : VModel V, M.Models env →
-        (env.QuotReady → M.EqStandard env) →
-        (env.constants ``Quot = some quotConst → ∀ u, M.const ``Quot [u] = quotVal [u]) →
-        (env.constants ``Quot.mk = some quotMkConst → ∀ u, M.const ``Quot.mk [u] = quotMkVal [u]) →
-        ∃ M' : VModel V, M'.Models env' ∧
-          (env'.QuotReady → M'.EqStandard env') ∧
-          (env'.constants ``Quot = some quotConst → ∀ u, M'.const ``Quot [u] = quotVal [u]) ∧
-          (env'.constants ``Quot.mk = some quotMkConst → ∀ u, M'.const ``Quot.mk [u] = quotMkVal [u])) →
-      SafeVEnv V env'
-
-private theorem preserve_reserved {M M' : VModel V} {env env' : VEnv}
-    {name : Lean.Name} {ci : VConstant}
-    (hnr : NotReserved name)
-    (hadd : env.addConst name ci = some env')
-    (hpres : ∀ c ls, env.contains c → M'.const c ls = M.const c ls)
-    (heq : env.QuotReady → M.EqStandard env)
-    (hq : env.constants ``Quot = some quotConst → ∀ u, M.const ``Quot [u] = quotVal [u])
-    (hmk : env.constants ``Quot.mk = some quotMkConst → ∀ u, M.const ``Quot.mk [u] = quotMkVal [u]) :
-    (env'.QuotReady → M'.EqStandard env') ∧
-    (env'.constants ``Quot = some quotConst → ∀ u, M'.const ``Quot [u] = quotVal [u]) ∧
-    (env'.constants ``Quot.mk = some quotMkConst → ∀ u, M'.const ``Quot.mk [u] = quotMkVal [u]) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro hr
-    have hr0 : env.constants ``Eq = some eqConst := by
-      simpa [VEnv.QuotReady, addConst_ne hadd hnr.1.symm] using hr
-    exact ⟨hr, fun u => (hpres ``Eq [u] ⟨_, hr0⟩).trans ((heq hr0).2 u)⟩
-  · intro hqc
-    have hq0 : env.constants ``Quot = some quotConst := by
-      simpa [addConst_ne hadd hnr.2.1.symm] using hqc
-    exact fun u => (hpres ``Quot [u] ⟨_, hq0⟩).trans (hq hq0 u)
-  · intro hmkc
-    have hmk0 : env.constants ``Quot.mk = some quotMkConst := by
-      simpa [addConst_ne hadd hnr.2.2.symm] using hmkc
-    exact fun u => (hpres ``Quot.mk [u] ⟨_, hmk0⟩).trans (hmk hmk0 u)
-
-theorem SafeVEnv.ordered_and_model {env : VEnv} (hs : SafeVEnv V env) :
-    env.Ordered ∧
-    ∃ M : VModel V, M.Models env ∧
-      (env.QuotReady → M.EqStandard env) ∧
-      (env.constants ``Quot = some quotConst → ∀ u, M.const ``Quot [u] = quotVal [u]) ∧
-      (env.constants ``Quot.mk = some quotMkConst → ∀ u, M.const ``Quot.mk [u] = quotMkVal [u]) := by
-  induction hs with
-  | empty =>
-    refine ⟨.empty, VModel.empty, Models.empty, ?_, ?_, ?_⟩
-    · intro h; cases h
-    · intro h; cases h
-    · intro h; cases h
-  | @def_ env env' ci _ hnr hwf hadd ih =>
-    obtain ⟨ho, M, hm, heq, hq, hmk⟩ := ih
-    obtain ⟨M', hm', hpres⟩ := hm.extend_def ho hwf hadd
-    have ⟨p1, p2, p3⟩ := preserve_reserved hnr hadd hpres heq hq hmk
-    have hty : ci.toVConstant.WF env := hwf.isType ho (show OnCtx [] _ from trivial)
-    have ho1 : env'.Ordered := .const ho hty hadd
-    have hle : env ≤ env' := by
-      unfold VEnv.addConst at hadd
-      cases h : env.constants ci.name with
-      | some _ => rw [h] at hadd; cases hadd
-      | none =>
-        rw [h] at hadd; cases hadd
-        exact ⟨fun {n a} hn => by
-          by_cases he : ci.name = n
-          · subst he; rw [h] at hn; cases hn
-          · simp [he, hn], id⟩
-    have ho2 : (env'.addDefEq ci.toDefEq).Ordered := by
-      have hds := VEnv.addDefEqs_ordered (cis := [ci]) ho1
-        (fun c hc => by cases hc with | head => exact addConst_self hadd | tail _ h => cases h)
-        (fun c hc => by cases hc with | head => exact hwf.mono hle | tail _ h => cases h)
-      exact hds
-    exact ⟨ho2, M', hm', p1, p2, p3⟩
-  | opaque_ _ hnr hwf hadd ih =>
-    obtain ⟨ho, M, hm, heq, hq, hmk⟩ := ih
-    obtain ⟨M', hm', hpres⟩ := hm.extend_opaque ho hwf hadd
-    have ⟨p1, p2, p3⟩ := preserve_reserved hnr hadd hpres heq hq hmk
-    exact ⟨.const ho (hwf.isType ho (show OnCtx [] _ from trivial)) hadd, M', hm', p1, p2, p3⟩
-  | example_ _ _ ih => exact ih
-  | @eq_ env0 _ _ hadd ih =>
-    obtain ⟨ho, M, hm, _, hq, hmk⟩ := ih
-    have hwfEq : eqConst.WF env0 := by
-      refine ⟨VLevel.imax (.succ (.param 0)) (VLevel.imax (.param 0) (VLevel.imax (.param 0) (.succ .zero))),
-        .forallEDF (.sortDF (l := .param 0) (l' := .param 0) (by decide) (by decide) rfl)
-          (.forallEDF (.bvar .zero)
-            (.forallEDF (.bvar (.succ .zero))
-              (.sortDF (l := .zero) (l' := .zero) (by decide) (by decide) rfl)))⟩
-    obtain ⟨M', hm', heq', hpres⟩ := hm.extend_eq ho hadd
-    have hnq : (``Quot : Lean.Name) ≠ ``Eq := by simp
-    have hnmk : (``Quot.mk : Lean.Name) ≠ ``Eq := by simp
-    refine ⟨.const ho hwfEq hadd, M', hm', fun _ => heq', ?_, ?_⟩
-    · intro hqc; rw [addConst_ne hadd hnq] at hqc
-      exact fun u => (hpres ``Quot [u] ⟨_, hqc⟩).trans (hq hqc u)
-    · intro hmkc; rw [addConst_ne hadd hnmk] at hmkc
-      exact fun u => (hpres ``Quot.mk [u] ⟨_, hmkc⟩).trans (hmk hmkc u)
-  | quot_ _ hqr hadd ih =>
-    obtain ⟨ho, M, hm, heq, _, _⟩ := ih
-    obtain ⟨M', hm', heq', hq', hmk', _⟩ := hm.extend_quot ho (heq hqr) hadd
-    exact ⟨VEnv.addQuot_WF ho hqr hadd, M', hm', fun _ => heq', fun _ => hq', fun _ => hmk'⟩
-  | propext_ _ hnr hqr hwf hadd ih =>
-    obtain ⟨ho, M, hm, heq, hq, hmk⟩ := ih
-    obtain ⟨M', hm', _, hpres⟩ := hm.extend_propext ho (heq hqr) _ hadd
-    have ⟨p1, p2, p3⟩ := preserve_reserved hnr hadd hpres heq hq hmk
-    exact ⟨.const ho hwf hadd, M', hm', p1, p2, p3⟩
-  | quotSound_ _ hqr hqc hmkc hwf hadd ih =>
-    obtain ⟨ho, M, hm, heq, hq, hmk⟩ := ih
-    obtain ⟨M', hm', _, hpres⟩ := hm.extend_quot_sound ho (heq hqr) hqc hmkc (hq hqc) (hmk hmkc) hadd
-    have hnr : NotReserved ``Quot.sound := ⟨by simp, by simp, by simp⟩
-    have ⟨p1, p2, p3⟩ := preserve_reserved hnr hadd hpres heq hq hmk
-    exact ⟨.const ho hwf hadd, M', hm', p1, p2, p3⟩
-  | choice_ _ hnr hwf hadd ih =>
-    obtain ⟨ho, M, hm, heq, hq, hmk⟩ := ih
-    obtain ⟨M', hm', hpres⟩ := hm.extend_classical_choice ho _ hadd
-    have ⟨p1, p2, p3⟩ := preserve_reserved hnr hadd hpres heq hq hmk
-    exact ⟨.const ho hwf hadd, M', hm', p1, p2, p3⟩
-  | induct_ _ hwf hadd hmod ih =>
-    obtain ⟨ho, M, hm, heq, hq, hmk⟩ := ih
-    exact ⟨VEnv.addInduct_WF ho hwf hadd, hmod M hm heq hq hmk⟩
-
-/-- **Consistency of safe Lean 4 environments in `ConLeche.SetModel`:**
-no `SafeVEnv` proves `∀ (p : Prop), p` at any universe arity `U`. -/
-theorem SafeVEnv.consistent {env : VEnv} (hs : SafeVEnv V env) (U : Nat) :
-    ¬ ∃ e, env.HasType U [] e vFalse := by
-  obtain ⟨ho, M, hm, _, _, _⟩ := hs.ordered_and_model
-  exact no_false_of_model ho hm U
 
 /-! ## 6. Positive & Negative Controls -/
 

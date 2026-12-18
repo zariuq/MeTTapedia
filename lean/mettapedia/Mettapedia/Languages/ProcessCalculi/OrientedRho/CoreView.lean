@@ -59,9 +59,9 @@ private def represented : LanguageDef :=
 
 private theorem represented_read :
     (withEntry _root_.OrientedRho.library _root_.OrientedRho.module CheckedViews.rows).toOption = some represented := by
-  decide_cbv
+  decide +kernel
 
-private theorem represented_sorted : CheckedViews.inferOutput represented = some (authored,[]) := by decide +kernel
+private theorem represented_sorted : CheckedViews.readOutput represented = some (authored,[]) := by decide +kernel
 
 theorem authored_loaded : _root_.OrientedRho.language.toOption = some authored :=
   (CheckedViews.of_rows represented_read represented_sorted).1

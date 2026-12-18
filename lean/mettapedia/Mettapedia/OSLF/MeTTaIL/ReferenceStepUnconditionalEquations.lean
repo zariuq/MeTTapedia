@@ -35,7 +35,7 @@ theorem authoredEquation_iff (unconditional : UnconditionalEquations language) {
     cases instanceEvidence with
     | @forward equation _ _ initial final member _ matched premises targetEq plain =>
         obtain ⟨⟨read, -⟩, forwardRight, -⟩ := keepsPlace_parts plain
-        have valid : PremisesValid relEnv language (captureSitesOf equation.left equation.premises) initial
+        have valid : Fixed.PremisesValid relEnv language (captureSitesOf equation.left equation.premises) initial
             equation.premises [] final := by
           rw [unconditional equation member] at premises ⊢
           cases premises
@@ -45,7 +45,7 @@ theorem authoredEquation_iff (unconditional : UnconditionalEquations language) {
         exact .forward member read matched valid
     | @reverse equation _ _ initial final member _ matched premises targetEq plain =>
         obtain ⟨⟨-, read⟩, -, reverseLeft⟩ := keepsPlace_parts plain
-        have valid : PremisesValid relEnv language (captureSitesOf equation.right equation.premises) initial
+        have valid : Fixed.PremisesValid relEnv language (captureSitesOf equation.right equation.premises) initial
             equation.premises [] final := by
           rw [unconditional equation member] at premises ⊢
           cases premises
@@ -56,7 +56,7 @@ theorem authoredEquation_iff (unconditional : UnconditionalEquations language) {
     | @moving equation orientation _ _ initial final member _ read matched premises targetEq =>
         rw [unconditional equation member] at premises targetEq
         cases premises
-        have valid : ∀ sites : Pattern, PremisesValid relEnv language sites initial [] [] initial :=
+        have valid : ∀ sites : Pattern, Fixed.PremisesValid relEnv language sites initial [] [] initial :=
           fun _ => .nil _
         subst targetEq
         cases orientation with
@@ -116,9 +116,54 @@ theorem equationStep_iff (unconditional : UnconditionalEquations language) {sour
 
 /-- **On unconditional equations, the engine's equivalence modulo the equations is the authored one.** -/
 theorem equivalent_iff (unconditional : UnconditionalEquations language) {source target : Pattern} :
-    EquationEquiv (engineBasePremises relEnv) language source target ↔ Equivalent relEnv language source target :=
+    EquationEquiv (engineBasePremises relEnv) language source target ↔ OnePass.Equivalent relEnv language source target :=
   ⟨fun related => Relation.EqvGen.mono (fun _ _ step => (equationStep_iff unconditional).mp step) _ _ related,
     fun related => Relation.EqvGen.mono (fun _ _ step => (equationStep_iff unconditional).mpr step) _ _ related⟩
+
+/-- With structural laws alone a single literal pass and the least
+closure agree. Authored laws may compare repeated captures. -/
+theorem onePass_iff (none : language.equations = []) {s t : Pattern} :
+    OnePass.Equivalent relEnv language s t ↔ Equivalent relEnv language s t := by
+  unfold Equivalent
+  rw [equivalentSetoid_structural _ _ none]
+  rfl
+
+theorem step_of_representative (unconditional : UnconditionalEquations language)
+    {s u t : Pattern} (eq : OnePass.Equivalent relEnv language s u)
+    (step : Step relEnv language u t) : StepModulo relEnv language s t :=
+  ⟨u, t, literal_inclusion relEnv language unconditional eq,
+    stepWith_equational_of_presentation _ step, (equivalentSetoid relEnv language).iseqv.refl _⟩
+
+#print axioms step_of_representative
+
+/-- Internal equality has no effect on a fixed-input witness if
+the generated equivalence is diagonal. -/
+theorem fixed_valid_iff (free : language.isEquationFree = true) {s t : Pattern} (w : Witness) :
+    Fixed.StepValid relEnv language s w t (declaredBoundaryPolicy relEnv language) ↔
+      Fixed.StepValid relEnv language s w t := by
+  rw [declaredBoundaryPolicy_structural relEnv language
+    (Mettapedia.GSLT.LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree free)]
+  exact ⟨stepValid_presentation_of_equational
+    (fun _ _ => equivalent_iff_eq_of_isEquationFree free) w,
+    stepValid_equational_of_presentation _ w⟩
+
+theorem fixed_step_iff (free : language.isEquationFree = true) {s t : Pattern} :
+    Fixed.StepWith (declaredBoundaryPolicy relEnv language) relEnv language s t ↔
+      Fixed.Step relEnv language s t :=
+  exists_congr fun w => fixed_valid_iff free w
+
+theorem fixed_modulo_iff (free : language.isEquationFree = true) {s t : Pattern} :
+    OnePass.StepModuloWith relEnv language (declaredBoundaryPolicy relEnv language) s t ↔
+      Fixed.Step relEnv language s t := by
+  simp only [OnePass.StepModuloWith, equivalent_iff_eq_of_isEquationFree free,
+    fixed_step_iff free]
+  constructor
+  · rintro ⟨_,_,rfl,h,rfl⟩
+    exact h
+  · intro h
+    exact ⟨s,t,rfl,h,rfl⟩
+
+#print axioms fixed_modulo_iff
 
 namespace Controls
 

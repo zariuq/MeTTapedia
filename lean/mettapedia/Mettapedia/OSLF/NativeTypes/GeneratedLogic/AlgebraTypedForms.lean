@@ -123,7 +123,7 @@ theorem domain_iff_of_equivalent (cover : SortsCover language sorts) (metadata :
 theorem normalForm_eq_of_objectEquivalent (laws : BareBagTheory language bag unit) {anyReading : LanguageReading}
     {first second : Pattern} (equivalent : ObjectEquivalent relEnv language anyReading first second) :
     normalForm unit first = normalForm unit second :=
-  normalForm_eq_of_equationEquiv laws.toBagTheory
+  normalForm_eq_of_equationEquiv laws
     (AlgebraForms.equationEquiv_of_objectEquivalent laws.equationsEmpty defaultBasePremises equivalent.toSyntax)
 
 /-- **The bag normal form gives canonical forms** on closed terms of the listed sorts, in the typed reading, read off

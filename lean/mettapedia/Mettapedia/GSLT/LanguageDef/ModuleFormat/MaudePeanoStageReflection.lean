@@ -108,7 +108,7 @@ theorem reference_reflect (relEnv : Engine.RelationEnv) {context : Maude.Variabl
     (step : ReferenceStep.Step relEnv (language peano) (encode source) target) :
     ∃ result, target = encode result ∧ Maude.EquationReduction Maude.Examples.peano context "Nat" source result :=
   contextual_reflect relEnv typed
-    ((ReferenceStep.contextualStep_iff_step relEnv (language peano) aligned).mpr step)
+    ((ReferenceStep.LinearCongruence.contextual_iff relEnv aligned linear).mpr step)
 
 theorem reference_step_iff (relEnv : Engine.RelationEnv) {context : Maude.VariableContext}
     {source target : Maude.Term} (typed : Maude.HasSort Maude.Examples.peano.signature context source "Nat") :

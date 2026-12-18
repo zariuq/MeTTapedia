@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+public import Mettapedia.OSLF.MeTTaIL.DeterminedRequests
 import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
 public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
 import all Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
@@ -623,16 +624,16 @@ variable {relEnv : RelationEnv} {language : LanguageDef}
 
 /-- **A simulated step**: from any source with no set, it is matched by a step from the source's canonical form, with
 the same labels and a target with the same canonical form. -/
-def Simulated (relEnv : RelationEnv) (language : LanguageDef) (step : Witness) : Prop :=
-  ∀ {source target : Pattern}, setFree source = true → StepValid relEnv language source step target →
-    ∃ step' target', StepValid relEnv language (canon source) step' target' ∧
+def SimulatedBy (input : Inputs) (relEnv : RelationEnv) (language : LanguageDef) (step : Witness) : Prop :=
+  ∀ {source target : Pattern}, setFree source = true → input.StepValid relEnv language source step target →
+    ∃ step' target', input.StepValid relEnv language (canon source) step' target' ∧
       (∀ label : StepLabel, label.admits step = label.admits step') ∧ canon target' = canon target
 
 /-- Quantified premise evidence over a permutation of the elements: the same evidence, permuted. -/
 theorem forAllValid_perm {sites : Pattern} {bindings : Bindings} {parameter : String} {body : Premise}
     {elements elements' : List Pattern} (permuted : elements.Perm elements') :
-    ∀ {bodies : List Witness}, ForAllValid relEnv language sites bindings parameter body elements bodies →
-      ∃ bodies', ForAllValid relEnv language sites bindings parameter body elements' bodies' ∧ bodies.Perm bodies' := by
+    ∀ {bodies : List Witness}, Fixed.ForAllValid relEnv language sites bindings parameter body elements bodies →
+      ∃ bodies', Fixed.ForAllValid relEnv language sites bindings parameter body elements' bodies' ∧ bodies.Perm bodies' := by
   induction permuted with
   | nil =>
     intro bodies valid
@@ -663,9 +664,9 @@ theorem judgmentCanon {sites : Pattern} {label : String} {arguments : List Patte
     (plainArguments : plainList arguments = true) (firstTarget : isFirstOrder target = true)
     (keeps : keepsCaptures sites (.apply label arguments) = true)
     {bindings result : Bindings} {witness : Witness} (valuesFree : ∀ entry ∈ bindings, setFree entry.2 = true)
-    (simulated : ∀ step ∈ premiseSteps witness, Simulated relEnv language step)
-    (valid : PremiseValid relEnv language sites bindings (.congruence (.apply label arguments) target) witness result) :
-    result = bindings ∧ ∃ witness', PremiseValid relEnv language sites (canonBindings bindings)
+    (simulated : ∀ step ∈ premiseSteps witness, SimulatedBy .literal relEnv language step)
+    (valid : Fixed.PremiseValid relEnv language sites bindings (.congruence (.apply label arguments) target) witness result) :
+    result = bindings ∧ ∃ witness', Fixed.PremiseValid relEnv language sites (canonBindings bindings)
         (.congruence (.apply label arguments) target) witness' (canonBindings bindings) ∧
       StepsAlike (premiseSteps witness) (premiseSteps witness') := by
   cases valid with
@@ -674,6 +675,9 @@ theorem judgmentCanon {sites : Pattern} {label : String} {arguments : List Patte
     rename_i matched source' target' instantiated candidate step
     simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
     obtain ⟨rfl, rfl⟩ := endpoints
+    change matched ∈ matchPattern target candidate at matchedTarget
+    change mergeBindings bindings matched = some result at merged
+    change applyBindingsMoved? sites bindings 0 (.apply label arguments) = some instantiated at moved
     rw [matchPattern_verdict firstTarget] at matchedTarget
     split at matchedTarget
     · rename_i reached
@@ -683,8 +687,7 @@ theorem judgmentCanon {sites : Pattern} {label : String} {arguments : List Patte
       rw [mergeBindings_nil_right, Option.some.injEq] at merged
       subst merged
       have plainSource : plainPattern (.apply label arguments) = true := by simpa [plainPattern] using plainArguments
-      have depth : stepDepth sites (.congruence (.apply label arguments) target) = 0 := rfl
-      rw [depth, applyBindingsMoved?_of_keepsCaptures keeps, Option.some.injEq] at moved
+      rw [applyBindingsMoved?_of_keepsCaptures keeps, Option.some.injEq] at moved
       subst moved
       obtain ⟨step', target'', stepped', alike, sameCanon⟩ := simulated step (by simp [premiseSteps])
         (setFree_applyBindingsScoped_plain sites valuesFree _ plainSource) stepped
@@ -695,7 +698,8 @@ theorem judgmentCanon {sites : Pattern} {label : String} {arguments : List Patte
       subst reachedTarget
       refine ⟨rfl, .premiseStep step' target'' [] (canonBindings bindings), ?_, ?_⟩
       · refine .step (source := .apply label arguments) (target := target'') rfl
-          (by rw [depth]; exact applyBindingsMoved?_of_keepsCaptures keeps _) stepped' ?_ (mergeBindings_nil_right _)
+          (applyBindingsMoved?_of_keepsCaptures keeps (canonBindings bindings)) stepped' ?_ (mergeBindings_nil_right _)
+        change [] ∈ matchPattern target'' target''
         rw [matchPattern_verdict firstTarget]
         simp
       · simpa [premiseSteps] using StepsAlike.single alike
@@ -707,9 +711,9 @@ theorem forAllJudgmentCanon {sites : Pattern} {label : String} {arguments : List
     (keeps : keepsCaptures sites (.apply label arguments) = true) {bindings : Bindings}
     {parameter : String} (valuesFree : ∀ entry ∈ bindings, setFree entry.2 = true) :
     ∀ {elements : List Pattern} {bodies : List Witness}, (∀ element ∈ elements, setFree element = true) →
-      (∀ step ∈ premiseStepsList bodies, Simulated relEnv language step) →
-      ForAllValid relEnv language sites bindings parameter (.congruence (.apply label arguments) target) elements bodies →
-      ∃ bodies', ForAllValid relEnv language sites (canonBindings bindings) parameter
+      (∀ step ∈ premiseStepsList bodies, SimulatedBy .literal relEnv language step) →
+      Fixed.ForAllValid relEnv language sites bindings parameter (.congruence (.apply label arguments) target) elements bodies →
+      ∃ bodies', Fixed.ForAllValid relEnv language sites (canonBindings bindings) parameter
           (.congruence (.apply label arguments) target) (elements.map canon) bodies' ∧
         StepsAlike (premiseStepsList bodies) (premiseStepsList bodies')
   | [], _, _, _, valid => by
@@ -741,10 +745,10 @@ theorem forAllCanon {sites : Pattern} {collection parameter label : String} {arg
     {target : Pattern} (plainArguments : plainList arguments = true) (firstTarget : isFirstOrder target = true)
     (keeps : keepsCaptures (bodySites sites collection parameter) (.apply label arguments) = true)
     {bindings result : Bindings} {witness : Witness} (valuesFree : ∀ entry ∈ bindings, setFree entry.2 = true)
-    (simulated : ∀ step ∈ premiseSteps witness, Simulated relEnv language step)
-    (valid : PremiseValid relEnv language sites bindings
+    (simulated : ∀ step ∈ premiseSteps witness, SimulatedBy .literal relEnv language step)
+    (valid : Fixed.PremiseValid relEnv language sites bindings
       (.forAll collection parameter (.congruence (.apply label arguments) target)) witness result) :
-    result = bindings ∧ ∃ witness', PremiseValid relEnv language sites (canonBindings bindings)
+    result = bindings ∧ ∃ witness', Fixed.PremiseValid relEnv language sites (canonBindings bindings)
         (.forAll collection parameter (.congruence (.apply label arguments) target)) witness' (canonBindings bindings) ∧
       StepsAlike (premiseSteps witness) (premiseSteps witness') := by
   cases valid with
@@ -869,9 +873,9 @@ tells apart, and keeps captures free of sets. -/
 theorem premiseCanon (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv) {sites : Pattern}
     {premise : Premise} {bindings result : Bindings} {witness : Witness}
     (admitted : judgmentPremiseAt sites premise = true) (valuesFree : ∀ entry ∈ bindings, setFree entry.2 = true)
-    (simulated : ∀ step ∈ premiseSteps witness, Simulated relEnv language step)
-    (valid : PremiseValid relEnv language sites bindings premise witness result) :
-    (∀ entry ∈ result, setFree entry.2 = true) ∧ ∃ witness', PremiseValid relEnv language sites
+    (simulated : ∀ step ∈ premiseSteps witness, SimulatedBy .literal relEnv language step)
+    (valid : Fixed.PremiseValid relEnv language sites bindings premise witness result) :
+    (∀ entry ∈ result, setFree entry.2 = true) ∧ ∃ witness', Fixed.PremiseValid relEnv language sites
         (canonBindings bindings) premise witness' (canonBindings result) ∧
       StepsAlike (premiseSteps witness) (premiseSteps witness') := by
   cases premise with
@@ -908,9 +912,9 @@ tells apart. -/
 theorem premisesCanon (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv) {sites : Pattern} :
     ∀ (premises : List Premise) {initial final : Bindings} {witnesses : List Witness},
     premises.all (judgmentPremiseAt sites) = true → (∀ entry ∈ initial, setFree entry.2 = true) →
-    (∀ step ∈ premiseStepsList witnesses, Simulated relEnv language step) →
-    PremisesValid relEnv language sites initial premises witnesses final →
-    ∃ witnesses', PremisesValid relEnv language sites (canonBindings initial) premises witnesses'
+    (∀ step ∈ premiseStepsList witnesses, SimulatedBy .literal relEnv language step) →
+    Fixed.PremisesValid relEnv language sites initial premises witnesses final →
+    ∃ witnesses', Fixed.PremisesValid relEnv language sites (canonBindings initial) premises witnesses'
         (canonBindings final) ∧ StepsAlike (premiseStepsList witnesses) (premiseStepsList witnesses')
   | [], _, _, _, _, _, _, valid => by
     cases valid
@@ -933,9 +937,9 @@ theorem premisesCanon (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetF
 /-- **A step of a language whose premises are admitted is matched from the canonical form of its source**, by the same
 rule, with the same labels and a target with the same canonical form. The steps inside its premises are matched first,
 by the same theorem. -/
-theorem simulatesJudgments (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv)
+private theorem fixedSimulation (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv)
     (admitted : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (judgmentPremiseAt (captureSites rule))) = true) :
-    ∀ witness : Witness, Simulated relEnv language witness
+    ∀ witness : Witness, SimulatedBy .literal relEnv language witness
   | .base _ => fun _ valid => by cases valid
   | .premiseStep _ _ _ _ => fun _ valid => by cases valid
   | .forAll _ => fun _ valid => by cases valid
@@ -949,9 +953,9 @@ theorem simulatesJudgments (respects : RespectsCanon relEnv) (tuplesFree : Tuple
         simpa only [Bool.and_eq_true] using List.all_eq_true.mp admitted rule (List.mem_of_getElem? found)
       rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
       subst reduced
-      have simulated : ∀ step ∈ premiseStepsList witnesses, Simulated relEnv language step :=
-        fun step member => simulatesJudgments respects tuplesFree admitted step
-      rw [matchRule_eq_matchPattern plain, matchPattern_iff_matchRel] at matched
+      have simulated : ∀ step ∈ premiseStepsList witnesses, SimulatedBy .literal relEnv language step :=
+        fun step member => fixedSimulation respects tuplesFree admitted step
+      rw [Inputs.left_literal,matchRule_eq_matchPattern plain, matchPattern_iff_matchRel] at matched
       obtain ⟨witnesses', canonValid, alike⟩ :=
         premisesCanon respects tuplesFree rule.premises judged
           (capturesFree_matchRel rule.left redex initial free matched) simulated premises
@@ -959,16 +963,39 @@ theorem simulatesJudgments (respects : RespectsCanon relEnv) (tuplesFree : Tuple
         applyBindingsScoped (captureSites rule) (canonBindings final) 0 rule.right,
         .rule found ?_ canonValid (ruleReduct?_of_readsByCapture reads _),
         fun label => admits_alike label index _ _ alike, ?_⟩
-      · rw [matchRule_eq_matchPattern plain, matchPattern_iff_matchRel]
+      · rw [Inputs.left_literal,matchRule_eq_matchPattern plain, matchPattern_iff_matchRel]
         exact matchRel_canon rule.left redex initial free matched
       · exact applyBindingsScoped_same _ (bindingsSame_canon final) 0 rule.right
 termination_by witness => sizeOf witness
 decreasing_by exact sizeOf_lt_rule member
 
+/-- This decision procedure requires the inputs of its judgment calls
+to be supplied, including the current member of a quantified premise.
+The unrestricted step still permits premises to introduce unknowns. -/
+def judgmentRule (r : RewriteRule) : Bool :=
+  DeterminedRequests.supported r && r.premises.all (judgmentPremiseAt (captureSites r))
+
+theorem simulatesJudgments (respects : RespectsQueries relEnv) (tuplesFree : TuplesSetFree relEnv)
+    (admitted : language.rewrites.all judgmentRule = true)
+    (witness : Witness) : SimulatedBy .schematic relEnv language witness := by
+  intro source target free valid
+  have move : language.rewrites.all DeterminedRequests.supported := List.all_eq_true.mpr
+    fun r m => (Bool.and_eq_true_iff.mp (List.all_eq_true.mp admitted r m)).1
+  have selected : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule &&
+      rule.premises.all (judgmentPremiseAt (captureSites rule))) := by
+    refine List.all_eq_true.mpr fun r m => ?_
+    have ⟨supported,each⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp admitted r m)
+    exact Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr (RuleComparison.reads supported),each⟩
+  have actual := (DeterminedRequests.witness_iff respects.inputs move).mpr valid
+  obtain ⟨proof,t,step,labels,same⟩ := fixedSimulation respects.sorted tuplesFree selected witness free actual
+  exact ⟨proof,t,(DeterminedRequests.witness_iff respects.inputs move).mp step,labels,same⟩
+
+#print axioms simulatesJudgments
+
 /-- **Languages whose premises are admitted are coherent with sorted bags.** -/
 theorem coherentJudgments (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
-    (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv)
-    (admitted : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (judgmentPremiseAt (captureSites rule))) = true)
+    (respects : RespectsQueries relEnv) (tuplesFree : TuplesSetFree relEnv)
+    (admitted : language.rewrites.all judgmentRule = true)
     (fuel : ℕ) :
     Coherent relEnv language fuel sortBags (domain language) List.singleton :=
   coherent_of_simulation (canonical noEquations noAlgebra) fun {redex _ _} _ inDomain valid => by
@@ -979,8 +1006,8 @@ theorem coherentJudgments (noEquations : language.equations = []) (noAlgebra : l
 /-- **Canonical forms for a bag language with judgment premises**: no authored equations, no collection algebra, and
 rules whose premises are guards, judgment steps, or judgment steps at each element of a captured collection. -/
 def formsJudgments (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
-    (respects : RespectsCanon relEnv) (tuplesFree : TuplesSetFree relEnv)
-    (admitted : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all (judgmentPremiseAt (captureSites rule))) = true)
+    (respects : RespectsQueries relEnv) (tuplesFree : TuplesSetFree relEnv)
+    (admitted : language.rewrites.all judgmentRule = true)
     (fuel : ℕ) :
     CanonicalForms relEnv language fuel :=
   .ofCoherent (canonical noEquations noAlgebra) (coherentJudgments noEquations noAlgebra respects tuplesFree admitted fuel)

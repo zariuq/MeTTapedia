@@ -1,0 +1,27 @@
+Module ReturnArguments {
+  Theory Calls() {
+    Types { T; }
+    Terms {
+      A . |- "a" : T;
+      B . |- "b" : T;
+      Echo . x:T |- "echo" x : T;
+      Pair . x:T, y:T |- "pair" x y : T;
+      Check . ^u.p:[T -> T], a:T, b:T |- "check" p a b : T;
+      Project . ^u.p:[T -> T -> T] |- "project" p : T;
+      CheckBoth . ^x.p:[T -> T], a:T, b:T |- "both" p a b : T;
+    }
+    Rewrites {
+      Return . t:T |- (Echo t) ~> t;
+      Applied . f:T -> T, a:T, b:T |
+        (Echo b) ~> ?f[a]
+        |- (Check ^u.?f[u] a b) ~> A;
+      Diagonal . f:T -> T -> T |
+        scopedStep([T],T,(Echo #0),?f[#0,#0])
+        |- (Project ^u.^v.?f[v,u]) ~> A;
+      Mixed . f:T -> T, a:T, b:T, c:T |
+        (Echo (Pair b a)) ~> (Pair ?f[a] c)
+        |- (CheckBoth ^u.?f[u] a b) ~> c;
+    }
+  }
+  theory Calls()
+}

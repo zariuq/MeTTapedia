@@ -29,8 +29,9 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
+open Mettapedia.GSLT.Compilation.Correctness
 open Mettapedia.OSLF.Framework.FiniteModels (Signature)
-open Mettapedia.Machines.LevinSearch (Family)
+open Mettapedia.Machines.LevinSearch (Family explain explanations)
 
 /-! ## Rounds resume -/
 
@@ -45,7 +46,7 @@ variable {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ}
 
 theorem reachable_eq_iterate (term : Pattern) : ∀ rounds,
     reachable relEnv language fuel term rounds =
-      iterate (fun state => (stepsAt relEnv language fuel state).map (·.2)) [term] rounds
+      iterate (fun state => (ScopedSearch.steps relEnv language fuel state).map (·.2)) [term] rounds
   | 0 => rfl
   | rounds + 1 => by
     rw [iterate_succ, ← reachable_eq_iterate term rounds]
@@ -154,7 +155,7 @@ variable {signature language formula term}
 def Progress.resume (progress : Progress language signature formula term) (extra : ℕ)
     (rules : RuleReading := .reference) : Progress language signature formula term :=
   ⟨progress.rounds + extra,
-    iterate (fun state => (stepsAt relEnv language fuel state).map (·.2)) progress.reached extra,
+    iterate (fun state => (ScopedSearch.steps relEnv language fuel state).map (·.2)) progress.reached extra,
     iterate (nextTerms relEnv language fuel) progress.grown extra,
     iterate (fun state => nextCanonical relEnv language fuel canon presentations state rules) progress.canonical extra,
     searchFrom (explanations CertificateCandidate.decode CertificateCandidate.cost

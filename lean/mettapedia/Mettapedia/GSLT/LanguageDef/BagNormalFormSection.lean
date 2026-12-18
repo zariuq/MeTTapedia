@@ -122,7 +122,7 @@ theorem path_splice (laws : BareBagTheory language bag (some unitName))
         have law : DerivedInstance language
             (.collection .hashBag (done ++ .collection .hashBag inner none :: rest) none)
             (.collection .hashBag (done ++ inner ++ rest) none) :=
-          DerivedInstance.flatten laws.bagAlgebraRule rfl
+          DerivedInstance.flatten_bare laws.bagAlgebraRule laws.representedBare rfl
             (sortedAt_of_admissible laws admissible collectionless)
         have first : Path base language _ _ := path_of_derived (base := base) law
         have next := path_admissible laws first admissible collectionless
@@ -150,7 +150,7 @@ theorem path_dropUnits (laws : BareBagTheory language bag (some unitName))
         have law : DerivedInstance language
             (.collection .hashBag (done ++ .apply unitName [] :: rest) none)
             (.collection .hashBag (done ++ rest) none) :=
-          DerivedInstance.unitElim laws.bagAlgebraRule rfl
+          DerivedInstance.unitElim_bare laws.bagAlgebraRule laws.representedBare rfl
             (sortedAt_of_admissible laws admissible collectionless)
         have first : Path base language _ _ := path_of_derived (base := base) law
         have next := path_admissible laws first admissible collectionless
@@ -174,9 +174,9 @@ theorem path_collapse (laws : BareBagTheory language bag (some unitName))
   have sorted := sortedAt_of_admissible laws admissible collectionless
   match components, sorted with
   | [], sorted =>
-      exact path_of_derived (DerivedInstance.emptyUnit laws.bagAlgebraRule rfl sorted)
+      exact path_of_derived (DerivedInstance.emptyUnit_bare laws.bagAlgebraRule laws.representedBare rfl sorted)
   | [component], sorted =>
-      exact path_of_derived (DerivedInstance.singleton laws.bagAlgebraRule rfl sorted)
+      exact path_of_derived (DerivedInstance.singleton_bare laws.bagAlgebraRule laws.representedBare rfl sorted)
   | first :: second :: rest, _ => exact .refl
 
 end Flattening
@@ -378,7 +378,7 @@ def bagCanonicalSection (theory : IGSLT) {bag : GrammarRule} {unit : Option Stri
   complete := by
     intro left right equivalent
     apply Subtype.ext
-    exact normalForm_eq_of_equationEquiv laws.toBagTheory
+    exact normalForm_eq_of_equationEquiv laws
       (equationEquiv_of_presentedEquationSetoid equivalent)
 
 /-- The section normalizes the underlying pattern by the raw normalizer. -/

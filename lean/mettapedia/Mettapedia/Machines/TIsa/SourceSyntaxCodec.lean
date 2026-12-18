@@ -15,7 +15,9 @@ theorem concerns that structural boundary; byte lexing, C printing and semantic
 admission retain separate contracts. Runtime probes exercise the text reader.
 
 UNINIT remains source data, but has no C printer spelling today; encoding that
-annotation declines rather than silently inventing a type.
+annotation declines rather than silently inventing a type. A checked signed
+operation is spelled as a BIN operation at type U64; any other type tag on it
+is rejected.
 -/
 
 
@@ -72,6 +74,11 @@ def bin? : SExpr → Option Binary
   | .atom "BinAdd" => some .add | .atom "BinSub" => some .sub | .atom "BinAnd" => some .band
   | .atom "BinOr" => some .bor | .atom "BinXor" => some .bxor | .atom "BinMulLo" => some .mulLo
   | _ => none
+def checkedName : Checked → String
+  | .sadd => "BinSAddChk" | .ssub => "BinSSubChk"
+def checked? : SExpr → Option Checked
+  | .atom "BinSAddChk" => some .sadd | .atom "BinSSubChk" => some .ssub
+  | _ => none
 def shiftName : Shift → String
   | .left => "ShiftLeft" | .rightUnsigned => "ShiftRightU" | .rightSigned => "ShiftRightS"
 def shift? : SExpr → Option Shift
@@ -91,7 +98,7 @@ def width? (value : SExpr) : Option Width := do
 def outcome? (value : SExpr) : Option ExitStatus := do
   match ← natural? value with
   | 0 => some .refused | 1 => some .completed | 2 => some .unsupported
-  | 3 => some .invalidInput | 4 => some .exhausted | _ => none
+  | 3 => some .invalidInput | 4 => some .exhausted | 5 => some .overflow | _ => none
 
 def encodeOperand : Operand → SExpr
   | .register r => .list [.atom "OpReg", atom r.val]
@@ -133,6 +140,9 @@ def encodeInstr : Instr → Option SExpr
   | .store width region base disp source =>
       some (.list [.atom "TStore", atom width.bytes, atom region.val, atom base.val,
         .atom (toString disp.toInt), atom source.val])
+  | .checked op dst left right =>
+      some (.list [.atom "TBin", .atom (checkedName op), .atom "TyU64", atom dst.val, atom left.val,
+        atom right.val])
 
 def instr? : SExpr → Option Instr
   | .list [.atom "TImm", ty, dst, value] => do
@@ -140,7 +150,11 @@ def instr? : SExpr → Option Instr
   | .list [.atom "TMov", ty, dst, source] => do
       pure (.move (← type? ty) (← reg? dst) (← reg? source))
   | .list [.atom "TBin", op, ty, dst, left, right] => do
-      pure (.binary (← bin? op) (← type? ty) (← reg? dst) (← reg? left) (← reg? right))
+      match checked? op with
+      | some operation =>
+          if type? ty = some .u64 then pure (.checked operation (← reg? dst) (← reg? left) (← reg? right))
+          else none
+      | none => pure (.binary (← bin? op) (← type? ty) (← reg? dst) (← reg? left) (← reg? right))
   | .list [.atom "TShift", op, ty, dst, source, amount] => do
       let amount ← natural? amount
       if amount < 256 then pure (.shift (← shift? op) (← type? ty) (← reg? dst) (← reg? source) amount) else none
@@ -254,6 +268,16 @@ def sample : String :=
 #eval (instr? (.list [.atom "TImm", .atom "TyU64", .atom "12", .atom "0"])).isNone
 #eval (stmt? (.list [.atom "TFund", .atom "4294967296"])).isNone
 #eval (instr? (.list [.atom "TStore", .atom "2", .atom "0", .atom "1", .atom "0", .atom "1"])).isNone
+
+#guard instr? (.list [.atom "TBin", .atom "BinSAddChk", .atom "TyU64", .atom "3", .atom "1", .atom "2"]) ==
+  some (.checked .sadd 3 1 2)
+#guard instr? (.list [.atom "TBin", .atom "BinSSubChk", .atom "TyU64", .atom "3", .atom "1", .atom "2"]) ==
+  some (.checked .ssub 3 1 2)
+#guard (instr? (.list [.atom "TBin", .atom "BinSAddChk", .atom "TyI32S", .atom "3", .atom "1", .atom "2"])).isNone
+#guard encodeInstr (.checked .ssub 3 1 2) ==
+  some (.list [.atom "TBin", .atom "BinSSubChk", .atom "TyU64", .atom "3", .atom "1", .atom "2"])
+#guard (readText "(TProg () () (TSeq (TInstr (TBin BinSAddChk TyU64 3 1 2)) (TReturn 5 3)))").isOk
+#guard !(readText "(TProg () () (TReturn 6 3))").isOk
 end Controls
 
 end Mettapedia.Machines.TIsa.SourceSyntax

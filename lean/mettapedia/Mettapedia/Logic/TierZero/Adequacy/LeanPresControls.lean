@@ -104,7 +104,7 @@ def ctxαx : Tm := snocT ctxα (fvar 1) (fvar 0)
 
 /-- The kernel's proof of the typing: `Sort u : Sort (u+1)`; `α : Sort u` and `x : α` by lookup;
 the inner and the outer abstraction. -/
-def polyIdProof : List (ChildBound.CNode (leanPres VEnv.empty 1 ⟨2, []⟩)) :=
+def polyIdProof : List (ProofReconstruction.ImplicitNode (leanPres VEnv.empty 1 ⟨2, []⟩)) :=
   [ (.level (.param 0) (.param 0), []),                     -- 0: (lean.level u u)
     (.core "lean:sort", [.hyp 0, .node 0]),                  -- 1: Sort u : Sort (u+1)
     (.core "lean:lookup.here", [.hyp 1]),                    -- 2: α : Sort u
@@ -116,7 +116,7 @@ def polyIdProof : List (ChildBound.CNode (leanPres VEnv.empty 1 ⟨2, []⟩)) :=
 
 /-- **Positive**: the kernel accepts the proof, from the three contexts it cites. -/
 theorem polyId_accepted :
-    ChildBound.checkCB (emptyMatcher 1 ⟨2, []⟩) [givenTm nilT, givenTm ctxα, givenTm ctxαx] polyIdProof
+    ProofReconstruction.checkImplicit (emptyMatcher 1 ⟨2, []⟩) [givenTm nilT, givenTm ctxα, givenTm ctxαx] polyIdProof
       (.node 7) (encJ [] polyId polyId polyIdType) = true := by
   decide +kernel
 
@@ -238,7 +238,7 @@ def guardedHyps : List Tm := [eqT ctxP idPropT idPropT (piT propT propT), eqT ct
 
 /-- **Positive twin**: an application whose argument is typed at the function's domain. -/
 theorem app_guarded_accepted :
-    ChildBound.checkCB (emptyMatcher 0 ⟨1, []⟩) guardedHyps [(.core "lean:app", [.hyp 0, .hyp 1])]
+    ProofReconstruction.checkImplicit (emptyMatcher 0 ⟨1, []⟩) guardedHyps [(.core "lean:app", [.hyp 0, .hyp 1])]
       (.node 0) (eqT ctxP (appT idPropT (fvar 0)) (appT idPropT (fvar 0)) propT) = true := by
   decide +kernel
 
@@ -249,7 +249,7 @@ def illTypedHyps : List Tm := [eqT ctxP idPropT idPropT (piT propT propT), eqT c
 at `Type`, not at the domain `Prop`: the kernel finds no instance of `lean:app`, whatever the goal.
 A formation-blind congruence would accept it (`TypedConversion.formation_blind_collapse`). -/
 theorem app_ill_typed_refused :
-    ChildBound.runCB (emptyMatcher 0 ⟨1, []⟩) illTypedHyps [] [(.core "lean:app", [.hyp 0, .hyp 1])] =
+    ProofReconstruction.replayImplicit (emptyMatcher 0 ⟨1, []⟩) illTypedHyps [] [(.core "lean:app", [.hyp 0, .hyp 1])] =
       none := by
   decide +kernel
 
@@ -259,7 +259,7 @@ def freshHyps : List Tm :=
 
 /-- **Positive twin**: abstracting the fresh name `q` gives `fun (q : Prop) => q : Prop → Prop`. -/
 theorem lam_fresh_name_accepted :
-    ChildBound.checkCB (emptyMatcher 0 ⟨2, []⟩) freshHyps [(.core "lean:lam", [.hyp 0, .hyp 1])]
+    ProofReconstruction.checkImplicit (emptyMatcher 0 ⟨2, []⟩) freshHyps [(.core "lean:lam", [.hyp 0, .hyp 1])]
       (.node 0) (eqT ctxP idPropT idPropT (piT propT propT)) = true := by
   decide +kernel
 
@@ -270,7 +270,7 @@ def reusedHyps : List Tm :=
 /-- **Negative**: a binder whose name the context already declares is refused (`absent-from`), so
 abstraction never captures the context's variable. -/
 theorem lam_reused_name_refused :
-    ChildBound.runCB (emptyMatcher 0 ⟨2, []⟩) reusedHyps [] [(.core "lean:lam", [.hyp 0, .hyp 1])] =
+    ProofReconstruction.replayImplicit (emptyMatcher 0 ⟨2, []⟩) reusedHyps [] [(.core "lean:lam", [.hyp 0, .hyp 1])] =
       none := by
   decide +kernel
 

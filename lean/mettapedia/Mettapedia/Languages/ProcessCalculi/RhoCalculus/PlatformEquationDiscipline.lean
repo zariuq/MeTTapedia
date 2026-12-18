@@ -240,7 +240,8 @@ are compositions, unit constants or processes, and none of those is a quote. -/
 theorem derived_not_quoteHeaded {source target : Pattern}
     (derived : DerivedInstance platform source target) :
     ¬ QuoteHeaded source ∧ ¬ QuoteHeaded target := by
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare
+      (algebra_bare_of_check (language := platform) (by decide +kernel)) with
   | bagPerm _ _ _ =>
       exact ⟨by rintro ⟨_, shape⟩; exact Pattern.noConfusion shape,
         by rintro ⟨_, shape⟩; exact Pattern.noConfusion shape⟩

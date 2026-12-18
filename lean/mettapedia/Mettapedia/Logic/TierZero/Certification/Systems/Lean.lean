@@ -18,11 +18,12 @@ its own rules, and the checker is judged against that signature.
 
 `Rules ext pg E eqs U safety ps j` has one case for each constructor of `TypedDefEq`. Its premises
 `ps` are the constructor's premises in their order, and its hypotheses are the constructor's side
-conditions. One constructor, `projDF`, has families of premises: it walks the constructor's
-telescope with one premise for each of the first `nP + i` steps, listed in order, and asks the
-binder domain of a step to be a proposition where a decidable condition holds, listed for the
-steps that meet it. So every rule has finitely many premises, each a judgment of the same form,
-and the presentation is `ofRules (Rules …)`, with signature `signature …`.
+conditions. Two constructors have families of premises: `projDF` asks the binder domain of a
+step of the constructor's telescope to be a proposition where a decidable condition holds, listed
+for the steps `k < nP + i` that meet it, in order; `projBeta` types each of the constructor's
+`nP + nF` arguments at its domain, one premise each, in order. So every rule has finitely many
+premises, each a judgment of the same form, and the presentation is `ofRules (Rules …)`, with
+signature `signature …`.
 
 * `derives_iff_typedDefEq`: `Derives (Rules …) ⟨Γ, e₁, e₂, A⟩ ↔ TypedDefEq … Γ e₁ e₂ A`, by
   induction over derivations in one direction and over `TypedDefEq` in the other.
@@ -118,9 +119,9 @@ attribute [local instance] decidableProjStructNeverProp
 
 /-- **Lean's typing rules**, one for each constructor of `TypedDefEq`, named after it:
 `Rules ext pg E eqs U safety ps j` concludes `j` from the premises `ps`, the constructor's
-premises in their order, under the constructor's side conditions. `projDF` lists its telescope
-premises for the steps `k < nP + i` in order, and its domain premises for the steps where its
-condition holds. -/
+premises in their order, under the constructor's side conditions. `projDF` lists its domain
+premises for the steps `k < nP + i` where its condition holds, and `projBeta` its argument
+typings, in order. -/
 inductive Rules (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqs : Equation → Prop) (U : Nat)
     (safety : DefinitionSafety) : List Judgment → Judgment → Prop where
   | bvar {Γ i A} :
@@ -205,63 +206,86 @@ inductive Rules (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqs : Equation �
       Rules ext pg E eqs U safety
         [⟨Γ, strLitToConstructor s, strLitToConstructor s, .const stringName []⟩]
         ⟨Γ, .lit (.strVal s), strLitToConstructor s, .const stringName []⟩
-  | projDF {Γ tn indU indTy nP nI nN allNms isRec isRefl uInd ctorNm ctorU ctorTy nF uCtor
-            i ls params indices s₁ s₂ structLvl fieldLvl fieldTy}
-      {rTys stepDoms stepBodies : List Expr} {stepLvls : List VLevel}
-      {finalLvl : VLevel} {finalBody : Expr} :
+  | projDF {Γ tn indU nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
+            i ls params indices s₁ s₂ fieldLvl fieldTy}
+      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
+      {rTys stepDoms stepBodies : List Expr} {finalBody : Expr} :
       ext = true →
-      E.lookup tn = some (.inductInfo tn indU indTy nP nI nN allNms [ctorNm] isRec isRefl uInd) →
-      E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor) →
+      E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
+        [ctorNm] isRec isRefl uInd) →
+      E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
+      ΓT.length = nP + nI →
+      ΔC.length = nP + nF →
       i < nF →
       params.length = nP →
       indices.length = nI →
       ls.length = indU →
       ls.length = ctorU →
       (∀ l ∈ ls, l.WF U) →
-      ctorTy.LevelWF ctorU →
+      (Expr.forallTel ΔC BC).LevelWF ctorU →
       rTys.length = nP + i + 1 →
-      stepLvls.length = nP + i →
       stepDoms.length = nP + i →
       stepBodies.length = nP + i →
-      rTys[0]? = some (ctorTy.instL ls) →
+      rTys[0]? = some ((Expr.forallTel ΔC BC).instL ls) →
+      (∀ k : Fin (nP + i),
+        rTys[k.val]? = some (.forallE (stepDoms.getD k.val (.sort .zero))
+          (stepBodies.getD k.val (.sort .zero)))) →
       (∀ k : Fin (nP + i),
         rTys[k.val + 1]? = some ((stepBodies.getD k.val (.sort .zero)).inst
           ((params ++ (List.range i).map (fun j => Expr.proj tn j s₁)).getD k.val
             (.sort .zero)))) →
-      projFieldAllowed pg structLvl fieldLvl →
+      rTys[nP + i]? = some (.forallE fieldTy finalBody) →
+      projFieldAllowed pg (lT.inst ls) fieldLvl →
       Rules ext pg E eqs U safety
         (([⟨Γ, (Expr.const tn ls).appN (params ++ indices),
-              (Expr.const tn ls).appN (params ++ indices), .sort structLvl⟩,
+              (Expr.const tn ls).appN (params ++ indices), .sort (lT.inst ls)⟩,
             ⟨Γ, s₁, s₂, (Expr.const tn ls).appN (params ++ indices)⟩] : List Judgment) ++
-          List.ofFn (fun k : Fin (nP + i) => (⟨Γ, rTys.getD k.val (.sort .zero),
-            .forallE (stepDoms.getD k.val (.sort .zero)) (stepBodies.getD k.val (.sort .zero)),
-            .sort (stepLvls.getD k.val .zero)⟩ : Judgment)) ++
           ((List.finRange (nP + i)).filter fun k =>
-              decide (nP ≤ k.val ∧ ¬ projStructNeverProp pg structLvl ∧
+              decide (nP ≤ k.val ∧ ¬ projStructNeverProp pg (lT.inst ls) ∧
                 (stepBodies.getD k.val (.sort .zero)).hasLooseBVar 0 = true)).map
             (fun k => (⟨Γ, stepDoms.getD k.val (.sort .zero), stepDoms.getD k.val (.sort .zero),
               .sort .zero⟩ : Judgment)) ++
-          [⟨Γ, rTys.getD (nP + i) (.sort .zero), .forallE fieldTy finalBody, .sort finalLvl⟩,
-            ⟨Γ, fieldTy, fieldTy, .sort fieldLvl⟩])
+          [⟨Γ, fieldTy, fieldTy, .sort fieldLvl⟩])
         ⟨Γ, .proj tn i s₁, .proj tn i s₂, fieldTy⟩
-  | projBeta {Γ tn indU indTy nP nI nN allNms isRec isRefl uInd ctorNm ctorU ctorTy nF uCtor
-              i ls args fieldTy val} :
+  | projBeta {Γ tn indU nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
+              i ls args fieldTy val}
+      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} {aTys aDoms aBodies : List Expr} :
       ext = true →
-      E.lookup tn = some (.inductInfo tn indU indTy nP nI nN allNms [ctorNm] isRec isRefl uInd) →
-      E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor) →
+      E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
+        [ctorNm] isRec isRefl uInd) →
+      E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
+      ΓT.length = nP + nI →
+      ΔC.length = nP + nF →
+      ls.length = ctorU →
       i < nF →
       args.length = nP + nF →
       args[nP + i]? = some val →
+      aTys.length = nP + nF + 1 →
+      aDoms.length = nP + nF →
+      aBodies.length = nP + nF →
+      aTys[0]? = some ((Expr.forallTel ΔC BC).instL ls) →
+      (∀ k : Fin (nP + nF),
+        aTys[k.val]? = some (.forallE (aDoms.getD k.val (.sort .zero))
+          (aBodies.getD k.val (.sort .zero)))) →
+      (∀ k : Fin (nP + nF),
+        aTys[k.val + 1]? = some ((aBodies.getD k.val (.sort .zero)).inst
+          (args.getD k.val (.sort .zero)))) →
       Rules ext pg E eqs U safety
-        [⟨Γ, .proj tn i ((Expr.const ctorNm ls).appN args),
-            .proj tn i ((Expr.const ctorNm ls).appN args), fieldTy⟩,
-          ⟨Γ, val, val, fieldTy⟩]
+        (List.ofFn (fun k : Fin (nP + nF) => (⟨Γ, args.getD k.val (.sort .zero),
+            args.getD k.val (.sort .zero), aDoms.getD k.val (.sort .zero)⟩ : Judgment)) ++
+          [⟨Γ, .proj tn i ((Expr.const ctorNm ls).appN args),
+              .proj tn i ((Expr.const ctorNm ls).appN args), fieldTy⟩,
+            ⟨Γ, val, val, fieldTy⟩])
         ⟨Γ, .proj tn i ((Expr.const ctorNm ls).appN args), val, fieldTy⟩
-  | structEta {Γ tn indU indTy nP nN allNms isRefl uInd ctorNm ctorU ctorTy nF uCtor
-               ls params e} :
+  | structEta {Γ tn indU nP nN allNms isRefl uInd ctorNm ctorU nF uCtor ls params e}
+      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} :
       ext = true →
-      E.lookup tn = some (.inductInfo tn indU indTy nP 0 nN allNms [ctorNm] false isRefl uInd) →
-      E.lookup ctorNm = some (.ctorInfo ctorNm ctorU ctorTy tn 0 nP nF uCtor) →
+      E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP 0 nN allNms
+        [ctorNm] false isRefl uInd) →
+      E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
+      ΓT.length = nP →
+      ΔC.length = nP + nF →
+      ls.length = indU →
       params.length = nP →
       Rules ext pg E eqs U safety
         [⟨Γ, e, e, (Expr.const tn ls).appN params⟩,
@@ -328,27 +352,25 @@ theorem typedDefEq_of_derives {j : Judgment}
       exact .zeta h (ih _ List.mem_cons_self) (ih _ (List.mem_cons_of_mem _ List.mem_cons_self))
     | natLitDF h1 h2 => exact .natLitDF h1 h2 (ih _ List.mem_cons_self)
     | strLitDF h1 h2 => exact .strLitDF h1 h2 (ih _ List.mem_cons_self)
-    | projDF h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h13 h14 h15 h16 h17 h19 h23 =>
-      exact .projDF h1 h2 h3 h4 h5 h6 h7 h8 h9 h10
-        (ih _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
-          List.mem_cons_self))))
-        (ih _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
-          (List.mem_cons_of_mem _ List.mem_cons_self)))))
-        h13 h14 h15 h16 h17
-        (fun k => ih _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _
-          (List.mem_ofFn.mpr ⟨k, rfl⟩)))))
-        h19
+    | projDF h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20 =>
+      exact .projDF h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12
+        (ih _ (List.mem_append_left _ (List.mem_append_left _ List.mem_cons_self)))
+        (ih _ (List.mem_append_left _ (List.mem_append_left _
+          (List.mem_cons_of_mem _ List.mem_cons_self))))
+        h13 h14 h15 h16 h17 h18
         (fun k hk₁ hk₂ hk₃ => ih _ (List.mem_append_left _ (List.mem_append_right _
           (List.mem_map.mpr ⟨k, List.mem_filter.mpr ⟨List.mem_finRange k,
             decide_eq_true ⟨hk₁, hk₂, hk₃⟩⟩, rfl⟩))))
+        h19
+        (ih _ (List.mem_append_right _ List.mem_cons_self))
+        h20
+    | projBeta h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 =>
+      exact .projBeta h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15
+        (fun k => ih _ (List.mem_append_left _ (List.mem_ofFn.mpr ⟨k, rfl⟩)))
         (ih _ (List.mem_append_right _ List.mem_cons_self))
         (ih _ (List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self)))
-        h23
-    | projBeta h1 h2 h3 h4 h5 h6 =>
-      exact .projBeta h1 h2 h3 h4 h5 h6 (ih _ List.mem_cons_self)
-        (ih _ (List.mem_cons_of_mem _ List.mem_cons_self))
-    | structEta h1 h2 h3 h4 =>
-      exact .structEta h1 h2 h3 h4 (ih _ List.mem_cons_self)
+    | structEta h1 h2 h3 h4 h5 h6 h7 =>
+      exact .structEta h1 h2 h3 h4 h5 h6 h7 (ih _ List.mem_cons_self)
         (ih _ (List.mem_cons_of_mem _ List.mem_cons_self))
 
 /-- Every judgment of `TypedDefEq` is derivable by the rules: induction over `TypedDefEq`, each
@@ -382,31 +404,33 @@ theorem derives_of_typedDefEq {Γ : List LocalDecl} {e₁ e₂ A : Expr}
   | zeta h _ _ ih₁ ih₂ => exact .node _ _ (.zeta h) (by simp [ih₁, ih₂])
   | natLitDF h1 h2 _ ih => exact .node _ _ (.natLitDF h1 h2) (by simpa using ih)
   | strLitDF h1 h2 _ ih => exact .node _ _ (.strLitDF h1 h2) (by simpa using ih)
-  | @projDF _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ finalLvl finalBody
-      h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 _ _ h13 h14 h15 h16 h17 _ h19 _ _ _ h23
-      ihT ihS ihSteps ihDoms ihFinal ihField =>
-    refine .node _ _ (.projDF (finalLvl := finalLvl) (finalBody := finalBody) h1 h2 h3 h4 h5 h6
-      h7 h8 h9 h10 h13 h14 h15 h16 h17 h19 h23) fun p hp => ?_
+  | projDF h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 _ _ h13 h14 h15 h16 h17 h18 _ h19 _ h20
+      ihT ihS ihDoms ihField =>
+    refine .node _ _ (.projDF h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19
+      h20) fun p hp => ?_
     rcases List.mem_append.mp hp with hp | hp
     · rcases List.mem_append.mp hp with hp | hp
-      · rcases List.mem_append.mp hp with hp | hp
-        · rcases List.mem_cons.mp hp with rfl | hp
-          · exact ihT
-          · rcases List.mem_singleton.mp hp with rfl
-            exact ihS
-        · obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hp
-          exact ihSteps k
+      · rcases List.mem_cons.mp hp with rfl | hp
+        · exact ihT
+        · rcases List.mem_singleton.mp hp with rfl
+          exact ihS
       · obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hp
         obtain ⟨hk₁, hk₂, hk₃⟩ := of_decide_eq_true (List.mem_filter.mp hk).2
         exact ihDoms k hk₁ hk₂ hk₃
+    · rcases List.mem_singleton.mp hp with rfl
+      exact ihField
+  | projBeta h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 _ _ _ ihArgs ih₁ ih₂ =>
+    refine .node _ _ (.projBeta h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15)
+      fun p hp => ?_
+    rcases List.mem_append.mp hp with hp | hp
+    · obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hp
+      exact ihArgs k
     · rcases List.mem_cons.mp hp with rfl | hp
-      · exact ihFinal
+      · exact ih₁
       · rcases List.mem_singleton.mp hp with rfl
-        exact ihField
-  | projBeta h1 h2 h3 h4 h5 h6 _ _ ih₁ ih₂ =>
-    exact .node _ _ (.projBeta h1 h2 h3 h4 h5 h6) (by simp [ih₁, ih₂])
-  | structEta h1 h2 h3 h4 _ _ ih₁ ih₂ =>
-    exact .node _ _ (.structEta h1 h2 h3 h4) (by simp [ih₁, ih₂])
+        exact ih₂
+  | structEta h1 h2 h3 h4 h5 h6 h7 _ _ ih₁ ih₂ =>
+    exact .node _ _ (.structEta h1 h2 h3 h4 h5 h6 h7) (by simp [ih₁, ih₂])
 
 /-- **The rules derive exactly Lean's typed definitional equality.** -/
 theorem derives_iff_typedDefEq {Γ : List LocalDecl} {e₁ e₂ A : Expr} :

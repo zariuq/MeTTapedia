@@ -17,7 +17,7 @@ A weight is preserved by the equivalence of a presentation when
   weight;
 * the presentation has no set collection, whose idempotence law deletes an
   element;
-* every declared collection unit has weight zero.
+* each declared unit and each retained operation removed by an algebra law has weight zero.
 
 Authored equations are reduced to their two sides under one substitution when
 they carry no premise and their sides are matched exactly.
@@ -153,12 +153,42 @@ theorem equationInstance_sides (plain : PlainEquations language)
   | @moving equation _ _ _ _ _ membership notPlain _ _ _ _ =>
       exact absurd (plain equation membership).2.2.2 (by simp [notPlain])
 
-/-- A presentation-derived law preserves a weight when the presentation has
-no set collection and its declared units weigh nothing. -/
+/-- A unit can disappear and so can a retained operation head. Only
+declarations that can remove a head constrain its weight. -/
+def NeutralAlgebras (language : LanguageDef) (weight : String → Nat) : Prop :=
+  ∀ r ∈ language.terms, ∀ a, r.algebra? = some a →
+    (∀ unit, a.unit = some unit → weight unit = 0) ∧
+    (r.collectionRepresentation = .wrapped → a.flatten ∨ a.unit.isSome → weight r.label = 0)
+
+/-- Check neutrality on the finite declarations, including the heads of
+the operations that may disappear. -/
+theorem neutralAlgebras_of_check {weight : String → Nat}
+    (checked : language.terms.all (fun r => r.algebra?.all fun a =>
+      a.unit.all (fun unit => weight unit == 0) &&
+      decide (r.collectionRepresentation = .wrapped → a.flatten ∨ a.unit.isSome →
+        weight r.label = 0)) = true) :
+    NeutralAlgebras language weight := by
+  intro r member a declared
+  have yes := List.all_eq_true.mp checked _ member
+  rw [declared, Option.all_some, Bool.and_eq_true, decide_eq_true_eq] at yes
+  refine ⟨fun unit found => ?_, yes.2⟩
+  simpa only [found, Option.all_some, beq_iff_eq] using yes.1
+
+theorem AlgebraRule.weigh {weight : String → Nat} (neutral : NeutralAlgebras language weight)
+    {r : GrammarRule} {k : CollType} {a : CollectionAlgebra} (h : AlgebraRule language r k a)
+    (active : a.flatten ∨ a.unit.isSome) (xs : List Pattern) :
+    (collectionValue r k xs).weigh weight = Pattern.weighList weight xs := by
+  cases mode : r.collectionRepresentation with
+  | bare => simp [collectionValue,mode,Pattern.weigh]
+  | wrapped =>
+    have zero := (neutral r h.authored a h.declared).2 mode active
+    simp [collectionValue,mode,Pattern.weigh,Pattern.weighList,zero]
+
+/-- Permutations preserve total weight. Set contraction in general does
+not, and the symbols removed by algebra laws have weight zero. -/
 theorem derivedInstance_weigh (weight : String → Nat)
     (noSets : language.usesCollection .hashSet = false)
-    (units : ∀ rule ∈ language.terms, ∀ algebra, rule.algebra? = some algebra →
-      ∀ unit, algebra.unit = some unit → weight unit = 0)
+    (neutral : NeutralAlgebras language weight)
     {source target : Pattern} (derived : DerivedInstance language source target) :
     source.weigh weight = target.weigh weight := by
   cases derived with
@@ -172,24 +202,27 @@ theorem derivedInstance_weigh (weight : String → Nat)
       have uses := usesCollection_eq_true_of_collectionTypedAt declaration typed
       rw [noSets] at uses
       cases uses
-  | flatten _ _ _ => simp [Pattern.weigh, Pattern.weighList]
-  | singleton _ _ _ => simp [Pattern.weigh, Pattern.weighList]
+  | flatten law flat _ =>
+      simp [law.weigh neutral (.inl flat), Pattern.weighList]
+  | singleton law flat _ =>
+      simp [law.weigh neutral (.inl flat), Pattern.weighList]
   | unitElim algebraRule declaredUnit _ =>
       have weightless :=
-        units _ algebraRule.authored _ algebraRule.declared _ declaredUnit
-      simp [Pattern.weigh, Pattern.weighList, weightless]
+        (neutral _ algebraRule.authored _ algebraRule.declared).1 _ declaredUnit
+      simp [algebraRule.weigh neutral (.inr (by simp [declaredUnit])), Pattern.weigh,
+        Pattern.weighList, weightless]
   | emptyUnit algebraRule declaredUnit _ =>
       have weightless :=
-        units _ algebraRule.authored _ algebraRule.declared _ declaredUnit
-      simp [Pattern.weigh, Pattern.weighList, weightless]
+        (neutral _ algebraRule.authored _ algebraRule.declared).1 _ declaredUnit
+      simp [algebraRule.weigh neutral (.inr (by simp [declaredUnit])), Pattern.weigh,
+        Pattern.weighList, weightless]
 
 /-- **A weight the equations preserve separates terms.**  Equivalent terms
 have equal weight. -/
 theorem equationEquiv_weigh (weight : String → Nat)
     (plain : PlainEquations language)
     (noSets : language.usesCollection .hashSet = false)
-    (units : ∀ rule ∈ language.terms, ∀ algebra, rule.algebra? = some algebra →
-      ∀ unit, algebra.unit = some unit → weight unit = 0)
+    (neutral : NeutralAlgebras language weight)
     (laws : ∀ equation : Equation, List.Mem equation language.equations →
       ∀ bindings : Bindings,
         (applyBindings bindings equation.left).weigh weight =
@@ -203,6 +236,6 @@ theorem equationEquiv_weigh (weight : String → Nat)
       equationInstance_sides plain authored
     · exact laws equation membership bindings
     · exact (laws equation membership bindings).symm
-  · exact derivedInstance_weigh weight noSets units derived
+  · exact derivedInstance_weigh weight noSets neutral derived
 
 end Mettapedia.GSLT.LanguageDef.EquationSemantics

@@ -112,8 +112,8 @@ theorem member_fires (values : List Pattern) (index : ℕ) (bound : index < valu
     rw [matchRule_eq_matchPattern memberRule_leftByCapture]
     exact matchPattern_iff_matchRel.mpr (.collection (by decide) (.cons index bound .fvar .nilRest
       (member_bindings _ _)))
-  have fired := StepValid.rule (relEnv := relEnv) (language := membership) (index := 0) rfl matched (.nil _) rfl
-  rwa [Nat.sub_self, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_zero] at fired
+  refine .rule (rule := memberRule) rfl ((Fixed.included memberRule_leftByCapture _).subset matched) (.nil _) ?_
+  rw [capturedResult (by decide +kernel) (by decide +kernel) (by rfl),member_instance]
 
 /-- **Every step of a presentation of a set leads to one of its members.** -/
 theorem member_of_step {values : List Pattern} {witness : Witness} {contractum : Pattern}
@@ -123,10 +123,11 @@ theorem member_of_step {values : List Pattern} {witness : Witness} {contractum :
     have isMember : rule = memberRule := List.mem_singleton.mp (List.mem_of_getElem? found)
     subst isMember
     cases premises
-    rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.ruleReduct?_of_undeclared rfl
-      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures_of_binderFree (by decide) _), Option.some.injEq] at reduced
-    cases reduced
-    rw [matchRule_eq_matchPattern memberRule_leftByCapture] at matched
+    have value := CapturedResult.result (by decide +kernel : readsByCapture memberRule)
+      (CapturedResult.empty rfl) reduced
+    subst contractum
+    rw [MatchedOccurrences.identical (.inr memberRule_leftByCapture) (.inr (by decide +kernel)),
+      matchRule_eq_matchPattern memberRule_leftByCapture] at matched
     have related := matchPattern_iff_matchRel.mp matched
     cases related with
     | collection _ bag =>

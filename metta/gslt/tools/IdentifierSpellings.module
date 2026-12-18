@@ -1,0 +1,17 @@
+Module IdentifierSpellings {
+  Theory Names() {
+    Empty
+    Types { Term; }
+    Terms {
+      Lam . ^α.b:[Term -> Term] |- "lam" b : Term;
+      Pair . l:Term, r:Term |- "pair" l r : Term;
+      Ok . |- "ok" : Term;
+    }
+    Rewrites {
+      Greek . |- (Lam ^α.(Lam ^x₁.(Pair α x₁))) ~> Ok;
+      Primes . |- (Lam ^x'.(Lam ^v′.(Pair x' v′))) ~> Ok;
+      Script . |- (Lam ^_π.(Lam ^𝔸.(Pair _π 𝔸))) ~> Ok;
+    }
+  }
+  theory Names()
+}

@@ -90,7 +90,7 @@ def underBinder : Pattern := lam (app (lam (.bvar 0)) (.bvar 0))
 
 /-- A listed target is a step. -/
 theorem step_of_mem_targets {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ} {source target : Pattern}
-    (listed : target ∈ (stepsAt relEnv language fuel source).map (·.2)) : Step relEnv language source target := by
+    (listed : target ∈ (stepsAt relEnv language fuel source).map (·.2)) : Fixed.Step relEnv language source target := by
   obtain ⟨⟨witness, _⟩, member, rfl⟩ := List.mem_map.mp listed
   exact ⟨witness, stepValid_of_mem_stepsAt relEnv language member⟩
 
@@ -100,7 +100,7 @@ theorem step_of_mem_targets {relEnv : RelationEnv} {language : LanguageDef} {fue
 #guard ContextualStep.reducts (lambdaWith lamBody) 2 underBinder == [lam (.bvar 0)]
 
 /-- **A body steps in place**: `λx. (λy. y) x` steps to `λx. x`. -/
-theorem body_steps_in_place : Step RelationEnv.empty (lambdaWith lamBody) underBinder (lam (.bvar 0)) :=
+theorem body_steps_in_place : Fixed.Step RelationEnv.empty (lambdaWith lamBody) underBinder (lam (.bvar 0)) :=
   step_of_mem_targets (fuel := 2) (by decide +kernel)
 
 /-- `LamBody` is aligned, so on this language the reference relation is the least contextual one. -/
@@ -115,7 +115,7 @@ theorem lamBody_profile : ReferenceProfile (lambdaWith lamBody) := by
 #guard ContextualStep.reducts (lambdaWith lamScoped) 2 underBinder == []
 
 /-- **A body under a premise-local binder steps.** -/
-theorem body_steps_under_binder : Step RelationEnv.empty (lambdaWith lamScoped) underBinder (lam (.bvar 0)) :=
+theorem body_steps_under_binder : Fixed.Step RelationEnv.empty (lambdaWith lamScoped) underBinder (lam (.bvar 0)) :=
   step_of_mem_targets (fuel := 2) (by decide +kernel)
 
 /-- The least contextual relation has no steps from `λx. (λy. y) x` when the body step has a binder:
@@ -172,7 +172,7 @@ def bad : Pattern := .apply "Bad" []
 #guard Engine.rewriteStepWithPremisesUsing okRelation okLanguage (allOkOf [letterA, letterB]) == [ok]
 
 /-- **Every element is ok, so the bag steps.** -/
-theorem all_ok_steps : Step okRelation okLanguage (allOkOf [letterA, letterB, letterA]) ok :=
+theorem all_ok_steps : Fixed.Step okRelation okLanguage (allOkOf [letterA, letterB, letterA]) ok :=
   step_of_mem_targets (fuel := 1) (by decide +kernel)
 
 /-- The quantified premise's body is a relation query, so `AllOk` is aligned. -/
@@ -211,7 +211,7 @@ theorem bad_no_contextual_step (target : Pattern) :
   cases premises
 
 /-- **The reference relation agrees on the negative.** -/
-theorem bad_no_step (target : Pattern) : ¬ Step okRelation okLanguage (allOkOf [letterA, bad]) target :=
+theorem bad_no_step (target : Pattern) : ¬ Fixed.Step okRelation okLanguage (allOkOf [letterA, bad]) target :=
   fun stepped => bad_no_contextual_step target
     ((contextualStep_iff_step okRelation okLanguage okLanguage_profile).mpr stepped)
 
@@ -242,12 +242,12 @@ theorem lamUnderG_not_aligned : ruleAligned lamUnderG = false := by decide +kern
 
 /-- **Positive control.** A closed value is lowered to the source's depth unchanged: `λx. G c` steps to
 `λx. H c`. -/
-theorem closed_under_steps : Step RelationEnv.empty compoundLanguage closedUnder (lam (.apply "H" [.apply "c" []])) :=
+theorem closed_under_steps : Fixed.Step RelationEnv.empty compoundLanguage closedUnder (lam (.apply "H" [.apply "c" []])) :=
   step_of_mem_targets (fuel := 2) (by decide +kernel)
 
 /-- **Negative control.** A value naming the binder would leave it: the source has no instance, and the reference
 relation takes no step from `λx. G x`. -/
-theorem bound_under_no_step (target : Pattern) : ¬ Step RelationEnv.empty compoundLanguage boundUnder target := by
+theorem bound_under_no_step (target : Pattern) : ¬ Fixed.Step RelationEnv.empty compoundLanguage boundUnder target := by
   rw [step_iff_mem_of_enough (fuel := 1) (by decide +kernel)]
   have empty : (stepsAt RelationEnv.empty compoundLanguage 1 boundUnder).map (·.2) = [] := by decide +kernel
   rw [empty]
@@ -266,7 +266,7 @@ of the two relations. -/
 theorem compound_relations_differ :
     ¬ ∀ source target,
       ContextualStep.Step (ContextualStep.engineBasePremises RelationEnv.empty) compoundLanguage source target ↔
-        Step RelationEnv.empty compoundLanguage source target :=
+        Fixed.Step RelationEnv.empty compoundLanguage source target :=
   fun agree => bound_under_no_step _ ((agree _ _).mp bound_under_contextual)
 
 /-! ## Scopes -/
@@ -275,7 +275,7 @@ theorem compound_relations_differ :
 #guard ContextualStep.reducts (lambdaWith lamDeeper) 2 underBinder == [lam (lam (.bvar 0))]
 
 /-- **The stepped body keeps naming the outer binder.** -/
-theorem deeper_body_lifted : Step RelationEnv.empty (lambdaWith lamDeeper) underBinder (lam (lam (.bvar 1))) :=
+theorem deeper_body_lifted : Fixed.Step RelationEnv.empty (lambdaWith lamDeeper) underBinder (lam (lam (.bvar 1))) :=
   step_of_mem_targets (fuel := 2) (by decide +kernel)
 
 /-- `LamDeeper` uses a premise-bound name deeper than the premise bound it, so it is not aligned. -/
@@ -351,7 +351,7 @@ theorem element_lifted :
 #guard (stepsAt RelationEnv.empty (parameterLanguage underTwo) 2 boundBag).map (·.2) == [ok]
 
 /-- The lifted element `#1` steps, so the rule fires. -/
-theorem underTwo_steps : Step RelationEnv.empty (parameterLanguage underTwo) boundBag ok :=
+theorem underTwo_steps : Fixed.Step RelationEnv.empty (parameterLanguage underTwo) boundBag ok :=
   step_of_mem_targets (fuel := 2) (by decide +kernel)
 
 /-- `Top {...xs} ~> Ok` when every element of `xs` steps in place. -/
@@ -374,7 +374,7 @@ theorem element_at_root_unshifted :
 
 /-- **An empty collection**: the quantified premise holds vacuously. -/
 theorem empty_collection_steps :
-    Step RelationEnv.empty (parameterLanguage underTwo) (lam (.collection .hashBag [] none)) ok :=
+    Fixed.Step RelationEnv.empty (parameterLanguage underTwo) (lam (.collection .hashBag [] none)) ok :=
   step_of_mem_targets (fuel := 1) (by decide +kernel)
 
 /-- `Wrap xs ~> Ok` when every element of the collection `xs` steps under two binders. -/

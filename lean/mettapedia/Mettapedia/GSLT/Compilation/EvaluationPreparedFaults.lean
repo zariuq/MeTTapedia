@@ -13,7 +13,7 @@ import all Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Report SourceStep sourceReport)
 open LanguageDef.ModuleSource (Module ApplicationPolicy)

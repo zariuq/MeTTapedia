@@ -63,7 +63,7 @@ theorem result_instantiated (sites : Pattern) (kind : Fin 6) (left right : Patte
 
 theorem step (environment : Engine.RelationEnv) (kind : Fin 6) (left right : Pattern) :
     ReferenceStep.Step environment language (call (source kind) left right) (result kind left right) := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨42 + kind.val,rule kind,rule_at kind,bindings left right,?_,bindings left right,?_,
     result_instantiated _ _ _ _⟩
   · rw [match_call]
@@ -75,7 +75,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (operator left righ
     (stepped : ReferenceStep.Step environment language (call operator left right) target) :
     Reference.comparisonOperator? operator left right = some target := by
   obtain ⟨index,candidate,selected,found,initial,matched,final,holds,output⟩ :=
-    (step_candidates_iff environment "ProjectComparisonOperator" [operator,left,right] target).mp stepped
+    (step_candidates_iff environment "ProjectComparisonOperator" [operator,left,right] target (by decide +kernel)).mp stepped
   rw [comparison_operator_candidates] at candidate
   have represented : ∃ kind : Fin 6, index = 42 + kind.val := by
     simp only [List.mem_cons,List.not_mem_nil,or_false] at candidate

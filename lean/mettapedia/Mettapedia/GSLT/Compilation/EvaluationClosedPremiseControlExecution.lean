@@ -41,7 +41,8 @@ private theorem readable_hit {l : LanguageDef} {source : Program l} {stage sort 
     (hit : row ∈ emitRootHits source stage sort head) : Reference.readable row = true := by
   obtain ⟨a,_,rfl⟩ := List.mem_map.mp hit
   have requests : requests? (emitHit stage sort a) = some a.qs := (wrappedArm stage sort a).requests
-  simp [Reference.readable,requests]
+  have plain : (emitHit stage sort a).bindings = none := (wrappedArm stage sort a).plain
+  simp [Reference.readable,requests,plain]
 
 private theorem readable_terminal {l : LanguageDef} {source : Program l} {g : GrammarRule}
     {plan : ConstructorPlan g} {row : RewriteRule} (seen : row ∈ terminalRows source g plan) :
@@ -72,7 +73,8 @@ theorem emitted_reference_admitted {l target : LanguageDef} (source : Program l)
     have requests : (requests? (emitRawRow l a.rule i)).isSome = true := by
       change (requests? a.rule).isSome = true
       simp [a.requests]
-    simp [Reference.readable,requests]
+    have plain : (emitRawRow l a.rule i).bindings = none := a.plain
+    simp [Reference.readable,requests,plain]
   · obtain ⟨_,_,seen⟩ := List.mem_flatMap.mp frame
     exact readable_frame _ seen
   · obtain ⟨_,_,rfl⟩ := List.mem_map.mp halt

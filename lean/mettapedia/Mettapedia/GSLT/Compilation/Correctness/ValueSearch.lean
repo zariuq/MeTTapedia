@@ -28,8 +28,8 @@ open InferenceSearch (Propose Tests Goal)
 open ScopedValues (Heads Generated value)
 open IncomingNames (abstractOver bodyAt body_iff close_iff)
 open FiniteAssignments (Table Finitary read)
-open EquationSearch (initial covered)
-open scoped EquationSearch
+open Mettapedia.OSLF.MeTTaIL.PatternEnumeration (initial covered)
+open scoped Mettapedia.OSLF.MeTTaIL.PatternEnumeration
 
 variable {V : Type}
 

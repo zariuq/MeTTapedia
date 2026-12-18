@@ -32,9 +32,9 @@ def program : Stmt := .seq operands (WordDecisionProgram.tisa tree)
 structure Ready (bank : Bank) (fields : Fields) (state : WordState) : Prop where
   readable : (state.regions operandRegion).mode ≠ .absent
   base : state.registers 3 = bank.pointer
-  access : ∀ slot, WordExecution.QwordAccess (state.regions operandRegion) bank.pointer
-    (BitVec.ofNat 32 (WordRegion.offset slot)) (address bank slot)
-  data : ∀ slot, state.memory (address bank slot) = some (words fields slot)
+  access : ∀ slot, WordExecution.Access (state.regions operandRegion) bank.pointer
+    (BitVec.ofNat 32 (WordRegion.offset slot)) 8 (address bank slot)
+  data : ∀ slot, state.word (address bank slot) = some (words fields slot)
 
 private theorem Ready.after_load {bank : Bank} {fields : Fields} {state : WordState}
     (ready : Ready bank fields state) (slot : Fin 4) :
@@ -64,7 +64,7 @@ theorem loads_exact {bank : Bank} {fields : Fields} {before : WordState} (ready 
   have three : WordExecution.instruction s₂ (load 2) = .ok s₃ := load_exact held₂ 2
   have held₃ : Ready bank fields s₃ := held₂.after_load 2
   have four := load_exact held₃ 3
-  simp only [operands, WordExecution.execute, one, two, three, four, WordExecution.Flow.thenContinue]
+  simp only [operands, WordExecution.execute, one, two, three, four, Structured.Flow.thenContinue]
   rfl
 
 structure Reached (fields : Fields) (current : Word) (before after : WordState) : Prop where
@@ -80,20 +80,26 @@ structure Reached (fields : Fields) (current : Word) (before after : WordState) 
 
 theorem executes {bank : Bank} {fields : Fields} {before : WordState}
     (ready : Ready bank fields before) (current : Word)
-    (zero : before.registers 0 = 0) (one : before.registers 1 = 1) (supplied : before.registers 9 = current) :
+    (zero : before.registers 4 = 0) (one : before.registers 1 = 1) (supplied : before.registers 9 = current) :
     ∃ after, WordExecution.execute before program = .continuing after ∧ Reached fields current before after := by
   let input := loaded before fields
   have arguments : ∀ r ∈ tree.reads, input.registers (WordDecisionProgram.wire r) = registers fields current r := by
     intro r recorded
     rcases reads r recorded with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    exacts [zero, one, rfl, rfl, rfl, supplied, rfl]
+    · rw [show WordDecisionProgram.wire 0 = 4 by decide]; exact zero
+    · rw [show WordDecisionProgram.wire 1 = 1 by decide]; exact one
+    · rw [show WordDecisionProgram.wire 2 = 2 by decide]; rfl
+    · rw [show WordDecisionProgram.wire 7 = 7 by decide]; rfl
+    · rw [show WordDecisionProgram.wire 8 = 8 by decide]; rfl
+    · rw [show WordDecisionProgram.wire 9 = 9 by decide]; exact supplied
+    · rw [show WordDecisionProgram.wire 10 = 10 by decide]; rfl
   obtain ⟨after, ran, state⟩ := WordDecisionProgram.executes tree (registers fields current) input readable arguments
   have tag := state.result
   rw [chooses] at tag
   refine ⟨after, ?_, ⟨tag, state.registers 10 (by decide) (by decide),
     (state.registers 9 (by decide) (by decide)).trans supplied, ?_,
     state.memory, state.regions, state.frame, state.budget, state.spent⟩⟩
-  · simp only [program, WordExecution.execute, loads_exact ready, WordExecution.Flow.thenContinue]
+  · simp only [program, WordExecution.execute, loads_exact ready, Structured.Flow.thenContinue]
     exact ran
   · intro r unrelated
     simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at unrelated

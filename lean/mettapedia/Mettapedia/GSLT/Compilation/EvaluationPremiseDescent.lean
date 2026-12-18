@@ -148,7 +148,7 @@ theorem clause_word (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitte
 /-- Every returned witness is valid and every finite reference derivation
 appears. Two witnesses with the same target remain distinct list occurrences. -/
 theorem run_iff (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitted l) (s t : Pattern) (w : Witness) :
-    (w,t) ∈ run (table l) s ↔ StepValid env l s w t := by
+    (w,t) ∈ run (table l) s ↔ Fixed.StepValid env l s w t := by
   let fuel := max (sourceHeight s) w.depth
   rw [run_word l env good s fuel (Nat.le_max_left ..)]
   exact ⟨fun h => stepValid_of_mem_stepsAt env l h, fun h => mem_stepsAt_of_stepValid env l h (Nat.le_max_right ..)⟩

@@ -12,10 +12,10 @@ public import Mettapedia.OSLF.MeTTaIL.EngineCoded.ReferenceSteps
 /-!
 # Every recursively enumerable relation is a step relation
 
-The step relations of languages are exactly the recursively enumerable relations. A relation on
+This file concerns `ReferenceStep.Fixed.Step`. A relation on
 numbers is recursively enumerable exactly when some language, with no relation environment, steps each
 numeral exactly to the numerals it is related to (`re_iff_steps`). One direction is the enumerability of
-the reference relation (`EngineCoded.referenceStep_enumerable`); this file proves the other
+the reference relation (`EngineCoded.fixedStep_enumerable`); this file proves the other
 (`every_re_relation_steps`).
 
 The language of a code `c` (`universal c`) has three kinds of rules:
@@ -1172,7 +1172,7 @@ end Alignment
 
 /-- **In the reference relation, a numeral steps exactly to the numerals the code relates it to.** -/
 theorem reference_numeral_step_iff {m : ℕ} {target : Pattern} :
-    Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step RelationEnv.empty (universal c) (num m) target ↔
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step RelationEnv.empty (universal c) (num m) target ↔
       ∃ n, target = num n ∧ (c.eval (Nat.pair m n)).Dom := by
   rw [← Mettapedia.OSLF.MeTTaIL.ReferenceStep.contextualStep_iff_step RelationEnv.empty (universal c) (profile c)]
   exact numeral_step_iff c
@@ -1183,7 +1183,7 @@ variable {c}
 a numeral steps exactly to the numerals it is related to. -/
 theorem every_re_relation_steps {R : ℕ → ℕ → Prop} (enumerable : REPred fun p : ℕ × ℕ => R p.1 p.2) :
     ∃ language : LanguageDef, ∀ (m : ℕ) (target : Pattern),
-      Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step RelationEnv.empty language (num m) target ↔
+      Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step RelationEnv.empty language (num m) target ↔
         ∃ n, target = num n ∧ R m n := by
   have unpaired : REPred fun k : ℕ => R k.unpair.1 k.unpair.2 :=
     Partrec.comp enumerable Computable.unpair
@@ -1204,12 +1204,12 @@ theorem num_codeComputable : Mettapedia.Computability.CodeComputable num := by
   | zero => rfl
   | succ n ih => rw [Function.iterate_succ_apply', ih]; rfl
 
-/-- **A relation on numbers is recursively enumerable exactly when it is the step relation of a language
-on numerals.** -/
+/-- A relation on numbers is recursively enumerable exactly when it is
+the fixed-input step relation of a language on numerals. -/
 theorem re_iff_steps (R : ℕ → ℕ → Prop) :
     REPred (fun p : ℕ × ℕ => R p.1 p.2) ↔
       ∃ language : LanguageDef, ∀ m n,
-        Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step RelationEnv.empty language (num m) (num n) ↔ R m n := by
+        Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step RelationEnv.empty language (num m) (num n) ↔ R m n := by
   constructor
   · intro enumerable
     obtain ⟨language, steps⟩ := every_re_relation_steps enumerable
@@ -1222,7 +1222,7 @@ theorem re_iff_steps (R : ℕ → ℕ → Prop) :
     · exact fun related => ⟨n, rfl, related⟩
   · rintro ⟨language, steps⟩
     obtain ⟨listed, enumerable, agrees⟩ :=
-      Mettapedia.OSLF.MeTTaIL.EngineCoded.referenceStep_enumerable RelationEnv.empty language
+      Mettapedia.OSLF.MeTTaIL.EngineCoded.fixedStep_enumerable RelationEnv.empty language
         ((Mettapedia.Computability.CodeComputable.const []).of_eq fun _ => rfl)
     obtain ⟨track, computable, tracks⟩ := num_codeComputable
     have numCodes : Computable fun n : ℕ => Mettapedia.Computability.code (num n) :=

@@ -95,6 +95,20 @@ def CoversFormula (observation : SpanMap A B) : {n : Nat} → Formula Traversal 
   | _, .diamond direction inner | _, .box direction inner =>
       CoversDirection observation direction ∧ CoversFormula observation inner
 
+/-- Observations lifting both endpoints cover every traversal in a formula. -/
+theorem CoversFormula.of_lifts {observation : SpanMap A B}
+    (outgoing : observation.SourceLifts) (incoming : observation.TargetLifts)
+    {n : Nat} (formula : Formula Traversal n) : CoversFormula observation formula := by
+  induction formula with
+  | tt | ff | var _ => trivial
+  | neg _ ih | mu _ ih | nu _ ih => exact ih
+  | conj _ _ l r | disj _ _ l r => exact ⟨l, r⟩
+  | diamond d _ ih | box d _ ih =>
+    refine ⟨?_, ih⟩
+    cases d with
+    | future => exact outgoing
+    | past => exact incoming
+
 theorem transition_lifted (observation : SpanMap A B)
     (source : X) (direction : Traversal) (covered : CoversDirection observation direction) {target : Y}
     (step : (transitionSystem B).trans (observation.states source) direction target) :

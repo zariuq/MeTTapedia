@@ -689,8 +689,8 @@ theorem mixConstructor_mem : mixConstructor ∈ universalTerms :=
 
 /-- **The static laws of the theory are those of one bag**: its members
 commute, and nothing else is identified. -/
-theorem universalTheory_bagTheory : BagTheory universalTheory mixConstructor none :=
-  bagTheory_of_check (by decide +kernel)
+theorem universalTheory_bagTheory : BareBagTheory universalTheory mixConstructor none :=
+  (bagTheory_of_check (by decide +kernel)).asBare rfl
 
 /-- A pattern built from constructors alone: no variable, binder or bag. -/
 inductive ConstructorTerm : Pattern → Prop where

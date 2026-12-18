@@ -1,6 +1,8 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.SourceBinderClass
+public import Mettapedia.GSLT.Compilation.Correctness.SyntacticCalls
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepInputAgreement
 
 /-!
 # Making implicit capture declarations explicit
@@ -13,6 +15,11 @@ The test compares the two readings of occurrences on *both* sides.
 When they agree, even witnesses of nested premises replay unchanged in
 either direction. The result is independent of whether the language
 passes the additional typing test used to compile calls.
+
+The inference comparison in this module uses fixed inputs. The last
+section relates it to the public scoped semantics on a region closed
+under its recursive requests. It also checks the scope and assignment
+conditions needed at each use.
 -/
 
 @[expose] public section
@@ -135,21 +142,21 @@ variable {l m : LanguageDef} {env : Engine.RelationEnv}
 
 mutual
 theorem transfer_step (same : SameInstructions l m) :
-    ∀ (w : Witness) {a b : Pattern}, StepValid env l a w b → StepValid env m a w b
+    ∀ (w : Witness) {a b : Pattern}, Fixed.StepValid env l a w b → Fixed.StepValid env m a w b
   | .rule _ _ ws, _, _, h => by
     cases h with
-    | rule found matched premises reduced =>
+    | @rule _ _ _ _ _ final _ found matched premises reduced =>
       obtain ⟨s, selected, matcher, produces, sites, children⟩ := same _ _ found
-      exact .rule selected (by rw [matcher]; exact matched)
-        (by rw [sites, children]; exact transfer_premises same ws premises)
-        (by rw [produces]; exact reduced)
+      exact .rule (final := final) selected (by rw [Inputs.left_literal,matcher]; exact matched)
+        (by simp only [Inputs.start, sites, children]; exact transfer_premises same ws premises)
+        ((congrFun produces final).trans reduced)
   | .base _, _, _, h => by cases h
   | .premiseStep .., _, _, h => by cases h
   | .forAll _, _, _, h => by cases h
 
 theorem transfer_premise (same : SameInstructions l m) :
     ∀ (w : Witness) {sites : Pattern} {initial final : Match.Bindings} {p : Premise},
-      PremiseValid env l sites initial p w final → PremiseValid env m sites initial p w final
+      Fixed.PremiseValid env l sites initial p w final → Fixed.PremiseValid env m sites initial p w final
   | .base _, _, _, _, p, h => by
     cases h with
     | base test member =>
@@ -167,7 +174,7 @@ theorem transfer_premise (same : SameInstructions l m) :
 
 theorem transfer_premises (same : SameInstructions l m) :
     ∀ (ws : List Witness) {sites : Pattern} {initial final : Match.Bindings} {ps : List Premise},
-      PremisesValid env l sites initial ps ws final → PremisesValid env m sites initial ps ws final
+      Fixed.PremisesValid env l sites initial ps ws final → Fixed.PremisesValid env m sites initial ps ws final
   | [], _, _, _, _, h => by cases h; exact .nil _
   | w :: ws, _, _, _, _, h => by
     cases h with
@@ -176,7 +183,7 @@ theorem transfer_premises (same : SameInstructions l m) :
 theorem transfer_elements (same : SameInstructions l m) :
     ∀ (ws : List Witness) {sites : Pattern} {bindings : Match.Bindings} {param : String}
       {body : Premise} {elements : List Pattern},
-      ForAllValid env l sites bindings param body elements ws → ForAllValid env m sites bindings param body elements ws
+      Fixed.ForAllValid env l sites bindings param body elements ws → Fixed.ForAllValid env m sites bindings param body elements ws
   | [], _, _, _, _, _, h => by cases h; exact .nil
   | w :: ws, _, _, _, _, _, h => by
     cases h with
@@ -185,16 +192,16 @@ end
 
 theorem checkStep_infer (ok : captureCompatible language = true)
     (env : Engine.RelationEnv) (s : Pattern) (w : Witness) :
-    checkStep env (withBindings language) s w = checkStep env language s w := by
+    Fixed.checkStep env (withBindings language) s w = Fixed.checkStep env language s w := by
   apply Option.ext
   intro t
-  rw [checkStep_eq_some_iff, checkStep_eq_some_iff]
+  rw [Fixed.checkStep_eq_some_iff, Fixed.checkStep_eq_some_iff]
   exact ⟨transfer_step (same_instructions ok).2 w, transfer_step (same_instructions ok).1 w⟩
 
 theorem step_infer_iff (ok : captureCompatible language = true)
     (env : Engine.RelationEnv) (s t : Pattern) :
-    Step env (withBindings language) s t ↔ Step env language s t := by
-  rw [step_iff_exists_check, step_iff_exists_check]
+    Fixed.Step env (withBindings language) s t ↔ Fixed.Step env language s t := by
+  rw [Fixed.step_iff_exists_check, Fixed.step_iff_exists_check]
   exact exists_congr fun w => by rw [checkStep_infer ok]
 
 /-- A source check for implicit as well as explicit declarations. -/
@@ -210,7 +217,7 @@ theorem transform_adequate_of_inferred_bindings {ty : TypeExpr}
         (claim (F := objectFrame (signatureOf (withBindings language)))
           (includeTerm (noMetas (signatureOf (withBindings language))) s)
           (includeTerm (noMetas (signatureOf (withBindings language))) t)) () ∧ erase t = p) ↔
-      Step env language (erase s) p := by
+      Fixed.Step env language (erase s) p := by
   simp only [acceptsBindings, Bool.and_eq_true] at ok
   exact (transform_adequate_of_binder_typing ok.2 canonical p).trans (step_infer_iff ok.1 env _ _)
 
@@ -226,7 +233,7 @@ theorem recovered_declarations : withBindings implicitLanguage = binderLanguage 
   exact congrArg (fun rs => {binderLanguage with «rewrites» := rs}) rules
 
 theorem implicit_lam_step (env : Engine.RelationEnv) :
-    Step env implicitLanguage lamFPattern lamXPattern := by
+    Fixed.Step env implicitLanguage lamFPattern lamXPattern := by
   have ok := implicit_checked
   simp only [acceptsBindings, Bool.and_eq_true] at ok
   apply (step_infer_iff ok.1 env _ _).mp
@@ -249,3 +256,84 @@ end BinderControls
 #print axioms transform_adequate_of_inferred_bindings
 
 end Mettapedia.GSLT.Compilation.Correctness.CoreRewrites
+
+namespace Mettapedia.GSLT.Compilation.Correctness.SyntacticCalls
+
+open Mettapedia.OSLF.MeTTaIL Syntax
+open ScopedPremiseCorrespondence (answer)
+
+variable (env : Engine.RelationEnv) (lang : LanguageDef)
+
+open CoreRewrites
+open Mettapedia.OSLF.Binding
+open Mettapedia.GSLT.LanguageDef.BindingSyntax
+open Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.TargetReification (CanonicalObject)
+open Mettapedia.OSLF.Binding.ContextualFamily.Rigid (includeTerm)
+open ScopedStepInference (claim)
+
+theorem returns_iff_typed (ok : acceptsBindings lang = true)
+    {Γ : List TypeExpr} {ty : TypeExpr}
+    {s : Mettapedia.OSLF.Binding.Term (signatureOf (withBindings lang)) Γ ty}
+    (canonical : CanonicalObject s) (p : Pattern) :
+    (∃ proof, Returns (compile env lang) (.inl (.step (erase s))) (answer (proof, p))) ↔
+    (∃ t : Mettapedia.OSLF.Binding.Term (signatureOf (withBindings lang)) Γ ty,
+      ((presentation (withBindings lang)).firings (CoreRewrites.label (withBindings lang))).calls.leastModel
+        (claim (F := objectFrame (signatureOf (withBindings lang)))
+          (includeTerm (noMetas (signatureOf (withBindings lang))) s)
+          (includeTerm (noMetas (signatureOf (withBindings lang))) t)) () ∧ erase t = p) :=
+  (returns_iff_step env lang (erase s) p).trans
+    (transform_adequate_of_inferred_bindings env ok canonical p).symm
+
+#print axioms returns_iff_typed
+
+/-! ## Using the fixed-input implementation at a public request -/
+
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep
+open Mettapedia.OSLF.Framework.DerivedModalities
+
+variable {env lang} {Q : Pattern → Prop}
+    (forward : Inputs.CompatibleOn Q env lang .literal .schematic)
+    (backward : Inputs.CompatibleOn Q env lang .schematic .literal)
+include forward backward
+
+/-- At every covered call, the old finite menu at the witness's own
+depth accounts for that exact public proof. -/
+theorem public_witness {s : Pattern} (inRegion : Q s) (w : Witness) (t : Pattern) :
+    StepValid env lang s w t ↔
+      answer (w,t) ∈ ScopedPremiseCorrespondence.ToTransform.enumerate
+        (ScopedPremiseCorrespondence.ToTransform.translate env lang) w.depth (.inl (.step s)) := by
+  rw [← returns_iff_enumerated,returns_iff_checked,← checkStep_eq_some_iff]
+  exact (congrArg (fun answer => answer = some t) (Inputs.agree_on forward backward inRegion w)).symm.to_iff
+
+theorem public_returns {s : Pattern} (inRegion : Q s) (t : Pattern) :
+    (∃ w, Returns (compile env lang) (.inl (.step s)) (answer (w,t))) ↔
+      Step env lang s t := by
+  refine exists_congr fun w => ?_
+  exact (returns_iff_enumerated env lang s t w).trans (public_witness forward backward inRegion w t).symm
+
+theorem public_typed (ok : acceptsBindings lang = true)
+    {Γ : List TypeExpr} {ty : TypeExpr}
+    {s : Mettapedia.OSLF.Binding.Term (signatureOf (withBindings lang)) Γ ty}
+    (canonical : CanonicalObject s) (inRegion : Q (erase s)) (p : Pattern) :
+    Step env lang (erase s) p ↔
+    (∃ t : Mettapedia.OSLF.Binding.Term (signatureOf (withBindings lang)) Γ ty,
+      ((presentation (withBindings lang)).firings (CoreRewrites.label (withBindings lang))).calls.leastModel
+        (claim (F := objectFrame (signatureOf (withBindings lang)))
+          (includeTerm (noMetas (signatureOf (withBindings lang))) s)
+          (includeTerm (noMetas (signatureOf (withBindings lang))) t)) () ∧ erase t = p) :=
+  (public_returns forward backward inRegion p).symm.trans (returns_iff_typed env lang ok canonical p)
+
+/-- The same domain of agreement applies to existential and universal
+one-step observations. No totality of the proof search is used. -/
+theorem public_modal {s : Pattern} (inRegion : Q s) (φ : Pattern → Prop) :
+    (derivedDiamond (span (compile env lang)) φ s ↔ ∃ t, Step env lang s t ∧ φ t) ∧
+    (derivedForwardBox (span (compile env lang)) φ s ↔ ∀ t, Step env lang s t → φ t) := by
+  have same (t : Pattern) : Fixed.Step env lang s t ↔ Step env lang s t :=
+    (returns_iff_step env lang s t).symm.trans (public_returns forward backward inRegion t)
+  simp only [diamond,forward_box,same,and_self]
+
+#print axioms public_witness
+#print axioms public_typed
+#print axioms public_modal
+
+end Mettapedia.GSLT.Compilation.Correctness.SyntacticCalls

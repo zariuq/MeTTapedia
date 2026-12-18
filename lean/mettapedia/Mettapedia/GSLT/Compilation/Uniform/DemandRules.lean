@@ -82,7 +82,8 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open NamesOnTheStep (Expr)
 open RuleSyntax
 open RuleSyntax.Presentation.Schematic
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (StepValid PremisesValid Witness Step stepDepth stepEndpoints
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (StepValid PremisesValid Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Witness stepDepth stepEndpoints
   ruleReduct?_of_readsByCapture readsByCapture applyBindingsMoved?
   captureSitesOf bindParameter bodySites)
 open RootRewritesOnTheStep (labelCode labelCode_injective symTerm appTerm encode encodeList encode_injective
@@ -3623,7 +3624,8 @@ theorem derives_of_stepValid (dataRows : DataRows relEnv language)
         rename_i index rule initial final witnesses
         obtain ⟨top, nested⟩ := (closes_rule_iff found passed).mp closed
         have ruleIn := List.mem_iff_getElem?.mpr ⟨index, found⟩
-        rw [StepPremises.matchRule_of_captureReadable (clauses.byCapture rule ruleIn)] at matched
+        rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal,
+          StepPremises.matchRule_of_captureReadable (clauses.byCapture rule ruleIn)] at matched
         rw [StepPremises.ruleReduct?_of_captureReadable (clauses.byCapture rule ruleIn)] at reduced
         obtain ⟨c, member, lowered⟩ := clauses.clause rule ruleIn
         obtain ⟨θ, input, output, goals⟩ := readTriple_complete clauses.collections clauses.build clauses.forAlls

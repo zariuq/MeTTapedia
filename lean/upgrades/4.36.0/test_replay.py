@@ -3,11 +3,41 @@
 
 import hashlib
 import json
+import shlex
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+
+
+class BootstrapTests(unittest.TestCase):
+    def test_pinned_checkouts_replay_every_recorded_overlay(self):
+        """A clean upstream base can still need a module overlay."""
+        bundle = Path(__file__).resolve().parent
+        repositories = json.loads((bundle / "externals.json").read_text())["repositories"]
+        script = (bundle.parents[1] / "bootstrap_local_repos.sh").read_text()
+        calls = {}
+        for line in script.replace("\\\n", "").splitlines():
+            if line.lstrip().startswith("clone_or_sync_repo "):
+                _, name, _, revision, _, _, _, mode = shlex.split(line)
+                self.assertNotIn(name, calls)
+                calls[name] = revision, mode
+        for name, entry in repositories.items():
+            with self.subTest(repository=name):
+                revision, mode = calls[name]
+                self.assertEqual(revision, entry["base"])
+                overlay = entry.get("overlay")
+                patches = overlay.get("patches", [overlay]) if overlay else []
+                for record in [entry, *patches]:
+                    path = bundle / record["patch"]
+                    self.assertTrue(path.is_file(), record["patch"])
+                    self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
+                                     record["patch_sha256"], record["patch"])
+                if patches or (bundle / entry["patch"]).stat().st_size:
+                    self.assertEqual(mode, "--apply")
+                else:
+                    self.assertIn(mode, ("--apply", "--verify"))
 
 
 class ReplayTests(unittest.TestCase):

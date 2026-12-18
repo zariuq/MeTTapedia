@@ -45,12 +45,11 @@ theorem Agree.write {before after : State} {live : Finset Reg} {destination : Re
   · simpa only [State.write, Function.update_of_ne recently] using
       same.registers reg (Finset.mem_erase.mpr ⟨recently, present⟩)
 
-theorem Agree.store {before after : State} {live : Finset Reg}
-    (same : Agree live before after) (address : Nat) (value : Word) :
-    Agree live (before.store address value) (after.store address value) := by
+theorem Agree.storeBytes {before after : State} {live : Finset Reg}
+    (same : Agree live before after) (address : Nat) (bytes : List (BitVec 8)) :
+    Agree live (before.storeBytes address bytes) (after.storeBytes address bytes) := by
   refine ⟨⟨same.regions, same.frame, ?_, same.budget, same.spent⟩, same.registers⟩
-  change Function.update before.memory address (some value) =
-    Function.update after.memory address (some value)
+  change writeBytes before.memory address bytes = writeBytes after.memory address bytes
   rw [same.memory]
 
 theorem Agree.all {left right : State} (same : Agree Finset.univ left right) : left = right := by
@@ -86,6 +85,11 @@ private def commit (before : State) : Except ExitStatus State → Flow
   | .ok after => .continuing after
   | .error status => fail status before
 
+private theorem execute_commit (state : State) (code : Instr) :
+    execute state (.instruction code) = commit state (instruction state code) := by
+  rw [execute]
+  cases instruction state code <;> rfl
+
 private theorem shared_result {left right : State} (live : Finset Reg) (destination : Reg)
     (same : Agree (live.erase destination) left right) (result : Option Word) :
     Observes live
@@ -110,7 +114,7 @@ theorem instruction_observes (code : Instr) (live : Finset Reg) (left right : St
   have kept := kept_registers same
   have val (reg : Reg) (member : reg ∈ inputs code) : left.registers reg = right.registers reg :=
     register_read same reg member
-  change Observes live (commit left (instruction left code)) (commit right (instruction right code))
+  rw [execute_commit, execute_commit]
   have scalar (dst : Reg) (sameInputs : inputs code = code.reads) (written : code.destination? = some dst)
       (meaning : ∀ before, instruction before code =
         match ScalarInstructions.evaluate code (code.reads.map before.registers) with
@@ -125,7 +129,8 @@ theorem instruction_observes (code : Instr) (live : Finset Reg) (left right : St
     exact shared_result live dst (by simpa only [written, keeps] using kept) _
   cases code with
   | loadFrame ty dst slot =>
-    have stored := same.frame
+    have stored : left.frameWord slot = right.frameWord slot := by
+      simp only [State.frameWord, same.frame, same.budget, same.spent]
     simp only [instruction, stored]
     exact shared_result live dst kept _
   | address region dst base index scale displacement =>
@@ -145,27 +150,34 @@ theorem instruction_observes (code : Instr) (live : Finset Reg) (left right : St
       · exact .returned same.toStorage
   | load ty width region dst base displacement =>
     have value := val base (by simp [inputs, Instr.reads])
-    cases width
+    have bytes : left.read = right.read := by
+      funext address count
+      simp only [State.read, same.memory]
+    simp only [instruction, same.regions, value, bytes]
+    split
     · exact .returned same.toStorage
-    · exact .returned same.toStorage
-    · simp only [instruction, same.regions, value, same.memory]
-      split
-      · exact .returned same.toStorage
-      · cases loaded : (wordAddress (right.regions region) (right.registers base) displacement).bind right.memory with
-        | some word => exact shared_result live dst kept (MemoryInstructions.checkedWord ty word)
-        | none => exact .returned same.toStorage
+    · cases loaded : ((right.regions region).access? (right.registers base) displacement width.bytes).bind
+          (right.read · width.bytes) with
+      | some word => exact shared_result live dst kept (MemoryInstructions.checkedWord ty word)
+      | none => exact .returned same.toStorage
   | store width region base displacement source =>
     have pointer := val base (by simp [inputs, Instr.reads])
     have value := val source (by simp [inputs, Instr.reads])
-    cases width
+    simp only [instruction, same.regions, pointer, value]
+    split
     · exact .returned same.toStorage
-    · exact .returned same.toStorage
-    · simp only [instruction, same.regions, pointer, value]
-      split
+    · split
+      · exact .continuing (kept.storeBytes ..)
       · exact .returned same.toStorage
-      · split
-        · exact .continuing (kept.store ..)
-        · exact .returned same.toStorage
+  | checked operation dst first second =>
+    have firstRead := val first (by simp [inputs, Instr.reads])
+    have secondRead := val second (by simp [inputs, Instr.reads])
+    simp only [instruction, firstRead, secondRead]
+    by_cases overflow : operation.overflows (right.registers first) (right.registers second) = true
+    · simp only [overflow, ↓reduceIte]
+      exact .returned same.toStorage
+    · simp only [overflow, Bool.false_eq_true, ↓reduceIte]
+      exact .continuing (kept.write _)
   | _ =>
     exact scalar _ rfl rfl (by
       intro state

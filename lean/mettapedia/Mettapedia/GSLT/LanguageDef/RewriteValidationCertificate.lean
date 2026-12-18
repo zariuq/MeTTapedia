@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.CostInteractionClosure
 
 `LanguageDef.validateRewrite` is the semantic authority.  This module exposes
 a proof-oriented certificate for the same checks: type references,
-constructor signatures, scoping, collision freedom, and output binding.  The
+constructor signatures, scoping, use of shadowing declarations, and output binding.  The
 certificate's soundness theorem concludes the actual validator result; it is
 not a parallel acceptance criterion.
 
@@ -79,12 +79,12 @@ structure Certificate (language : LanguageDef)
   allPatternsScoped :
     (rewrite.left.isWellScoped && rewrite.right.isWellScoped &&
       rewrite.premises.all LanguageDef.premiseLocallyScoped) = true
-  fvarsAvoidConstructors : ∀ name ∈
+  unboundAvoidConstructors : ∀ name ∈
       ((LanguageDef.patternFvarNames [] rewrite.left ++
         LanguageDef.patternFvarNames [] rewrite.right ++
         rewrite.premises.flatMap
           (LanguageDef.premiseFvarNames [])).eraseDups),
-    name ∉ constructorLabels language
+    name ∉ rewrite.typeContext.map Prod.fst → name ∉ constructorLabels language
   bindersAvoidConstructors : ∀ name ∈
       ((LanguageDef.patternBinderNames rewrite.left ++
         LanguageDef.patternBinderNames rewrite.right ++
@@ -93,7 +93,10 @@ structure Certificate (language : LanguageDef)
         rewrite.premises.flatMap
           LanguageDef.premiseForAllParams).eraseDups),
     name ∉ constructorLabels language
-  contextAvoidsConstructors : ∀ entry ∈ rewrite.typeContext,
+  unusedAvoidConstructors : ∀ entry ∈ rewrite.typeContext,
+    entry.1 ∉ (LanguageDef.patternFvarNames [] rewrite.left ++
+      LanguageDef.patternFvarNames [] rewrite.right ++
+      rewrite.premises.flatMap (LanguageDef.premiseFvarNames [])).eraseDups →
     entry.1 ∉ constructorLabels language
   rightBound : ∀ name ∈
       (LanguageDef.patternFvarNames [] rewrite.right).eraseDups,
@@ -103,8 +106,8 @@ structure Certificate (language : LanguageDef)
 
 theorem Certificate.patternsClean
     {language : LanguageDef} {rewrite : RewriteRule}
-    (certificate : Certificate language rewrite) :
-    LanguageDef.validateRulePatterns s!"rewrite {rewrite.name}"
+    (certificate : Certificate language rewrite) (context : String := s!"rewrite {rewrite.name}") :
+    LanguageDef.validateRulePatterns context
       (constructorLabels language) rewrite.typeContext rewrite.premises
       rewrite.left rewrite.right = [] := by
   unfold LanguageDef.validateRulePatterns
@@ -113,26 +116,24 @@ theorem Certificate.patternsClean
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
   · apply List.flatMap_eq_nil_iff.mpr
     intro name membership
-    simp [certificate.fvarsAvoidConstructors name membership]
+    by_cases localName : name ∈ rewrite.typeContext.map Prod.fst
+    · simp [localName]
+    · simp [certificate.unboundAvoidConstructors name membership localName]
   · apply List.flatMap_eq_nil_iff.mpr
     intro name membership
     simp [certificate.bindersAvoidConstructors name membership]
   · apply List.filterMap_eq_nil_iff.mpr
     intro entry membership
-    simp [certificate.contextAvoidsConstructors entry membership]
+    by_cases used : entry.1 ∈ (LanguageDef.patternFvarNames [] rewrite.left ++
+        LanguageDef.patternFvarNames [] rewrite.right ++
+        rewrite.premises.flatMap (LanguageDef.premiseFvarNames [])).eraseDups
+    · rw [List.contains_iff_mem.mpr used]
+      simp
+    · simp [certificate.unusedAvoidConstructors entry membership used]
   · apply List.flatMap_eq_nil_iff.mpr
     intro name membership
-    have bound := certificate.rightBound name membership
-    simp only [List.mem_append] at bound
-    rcases bound with leftBound | premiseBound
-    · unfold LanguageDef.patternFvarNames at leftBound
-      simp only [List.mem_filter] at leftBound
-      simp [leftBound.1]
-    · simp only [List.mem_flatMap] at premiseBound
-      obtain ⟨premise, premiseMembership, nameMembership⟩ := premiseBound
-      simp
-      intro _ premiseAbsent
-      exact (premiseAbsent premise premiseMembership nameMembership).elim
+    rw [List.contains_iff_mem.mpr (certificate.rightBound name membership)]
+    rfl
 
 theorem validateRewrite_eq_nil
     {language : LanguageDef} {rewrite : RewriteRule}
@@ -194,7 +195,7 @@ def fvarsAvoidConstructorsCheck (language : LanguageDef)
     LanguageDef.patternFvarNames [] rewrite.right ++
     rewrite.premises.flatMap
       (LanguageDef.premiseFvarNames [])).eraseDups).all fun name =>
-    decide (name ∉ constructorLabels language)
+    decide (name ∉ rewrite.typeContext.map Prod.fst → name ∉ constructorLabels language)
 
 def bindersAvoidConstructorsCheck (language : LanguageDef)
     (rewrite : RewriteRule) : Bool :=
@@ -209,7 +210,10 @@ def bindersAvoidConstructorsCheck (language : LanguageDef)
 def contextAvoidsConstructorsCheck (language : LanguageDef)
     (rewrite : RewriteRule) : Bool :=
   rewrite.typeContext.all fun entry =>
-    decide (entry.1 ∉ constructorLabels language)
+    decide (entry.1 ∉ (LanguageDef.patternFvarNames [] rewrite.left ++
+      LanguageDef.patternFvarNames [] rewrite.right ++
+      rewrite.premises.flatMap (LanguageDef.premiseFvarNames [])).eraseDups →
+      entry.1 ∉ constructorLabels language)
 
 def rightBoundCheck (rewrite : RewriteRule) : Bool :=
   let supplied := LanguageDef.patternFvarNames [] rewrite.left ++
@@ -229,56 +233,39 @@ def check (language : LanguageDef) (rewrite : RewriteRule) : Bool :=
                 (contextAvoidsConstructorsCheck language rewrite &&
                   rightBoundCheck rewrite))))))))
 
+/-- The executable check decides exactly the conditions of a certificate,
+including the uses of declared variables that share a constructor name. -/
+theorem check_iff {language : LanguageDef} {rewrite : RewriteRule} :
+    check language rewrite = true ↔ Certificate language rewrite := by
+  simp only [check, contextTypesCheck, premiseTypesCheck, premisesDeclaredCheck,
+    patternDeclaredCheck, fvarsAvoidConstructorsCheck, bindersAvoidConstructorsCheck,
+    contextAvoidsConstructorsCheck, rightBoundCheck, Bool.and_eq_true,
+    List.all_eq_true, decide_eq_true_eq]
+  constructor
+  · rintro ⟨ctx, prem, l, r, ps, scope, vars, binders, used, supplied⟩
+    exact ⟨ctx, prem, l, r, ps, scope, vars, binders, used, supplied⟩
+  · rintro ⟨ctx, prem, l, r, ps, scope, vars, binders, used, supplied⟩
+    exact ⟨ctx, prem, l, r, ps, scope, vars, binders, used, supplied⟩
+
+/-- Validating a row reads just the names of the sorts and the arities
+of the declared constructors. Other rules and equations are immaterial. -/
+theorem check_congr {language other : LanguageDef}
+    (types : language.typeNames = other.typeNames)
+    (signatures : constructorSignatures language = constructorSignatures other)
+    (labels : constructorLabels language = constructorLabels other)
+    (r : RewriteRule) : check language r = check other r := by
+  have same : patternDeclaredCheck language = patternDeclaredCheck other := by
+    funext p
+    simp only [patternDeclaredCheck, signatures]
+  simp only [check, contextTypesCheck, premiseTypesCheck, premisesDeclaredCheck,
+    same, fvarsAvoidConstructorsCheck, bindersAvoidConstructorsCheck,
+    contextAvoidsConstructorsCheck, types, labels]
+
 theorem certificate_of_check
     {language : LanguageDef} {rewrite : RewriteRule}
     (checked : check language rewrite = true) :
-    Certificate language rewrite := by
-  simp only [check, Bool.and_eq_true] at checked
-  rcases checked with
-    ⟨contextChecked, premiseTypesChecked, leftChecked, rightChecked, premisesChecked,
-      scopedChecked, fvarsChecked, bindersChecked, contextNamesChecked,
-      rightBoundedChecked⟩
-  refine {
-    contextTypes := ?_
-    premiseTypes := ?_
-    leftDeclared := ?_
-    rightDeclared := ?_
-    premisesDeclared := ?_
-    allPatternsScoped := scopedChecked
-    fvarsAvoidConstructors := ?_
-    bindersAvoidConstructors := ?_
-    contextAvoidsConstructors := ?_
-    rightBound := ?_ }
-  · intro entry entryMembership name nameMembership
-    exact decide_eq_true_eq.mp (List.all_eq_true.mp
-      (List.all_eq_true.mp contextChecked entry entryMembership)
-      name nameMembership)
-  · intro type typeMembership name nameMembership
-    exact decide_eq_true_eq.mp (List.all_eq_true.mp
-      (List.all_eq_true.mp premiseTypesChecked type typeMembership)
-      name nameMembership)
-  · intro reference referenceMembership
-    exact decide_eq_true_eq.mp
-      (List.all_eq_true.mp leftChecked reference referenceMembership)
-  · intro reference referenceMembership
-    exact decide_eq_true_eq.mp
-      (List.all_eq_true.mp rightChecked reference referenceMembership)
-  · intro pattern patternMembership reference referenceMembership
-    exact decide_eq_true_eq.mp (List.all_eq_true.mp
-      (List.all_eq_true.mp premisesChecked pattern patternMembership)
-      reference referenceMembership)
-  · intro name nameMembership
-    exact decide_eq_true_eq.mp
-      (List.all_eq_true.mp fvarsChecked name nameMembership)
-  · intro name nameMembership
-    exact decide_eq_true_eq.mp
-      (List.all_eq_true.mp bindersChecked name nameMembership)
-  · intro entry entryMembership
-    exact decide_eq_true_eq.mp
-      (List.all_eq_true.mp contextNamesChecked entry entryMembership)
-  · intro name nameMembership
-    exact decide_eq_true_eq.mp
-      (List.all_eq_true.mp rightBoundedChecked name nameMembership)
+    Certificate language rewrite :=
+  check_iff.mp checked
 
 theorem validateRewrite_eq_nil_of_check
     {language : LanguageDef} {rewrite : RewriteRule}

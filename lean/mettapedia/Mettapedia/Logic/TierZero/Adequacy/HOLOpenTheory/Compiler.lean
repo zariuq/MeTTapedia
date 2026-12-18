@@ -97,14 +97,14 @@ and derived operands. Only the names occurring in those instructions are compare
 theorem Base.block {owner : Env String} (det : EnvDetermined owner) {fr : Frame} {grants : List Sequent}
     {ps : List Tm} {goal : Tm} (instructions : List (String × List Kid)) (root : Kid)
     (reads : ∀ r ∈ instructions, articleEnv 4 r.1 = owner r.1)
-    (proof : ChildBound.checkCB (matcherOf (articleEnv 4) fr article_rules_determined) ps instructions root goal = true)
+    (proof : ProofReconstruction.checkImplicit (matcherOf (articleEnv 4) fr article_rules_determined) ps instructions root goal = true)
     (inputs : ∀ x ∈ ps, Base owner fr grants x) : Base owner fr grants goal := by
-  rw [Claim.checkCB_eq_runT] at proof
+  rw [Claim.checkImplicit_eq_runT] at proof
   rw [runs_eq_on fr ps instructions [] reads] at proof
-  have hp : ChildBound.checkCB (matcherOf owner fr det) ps instructions root goal = true := by
-    rw [Claim.checkCB_eq_runT]
+  have hp : ProofReconstruction.checkImplicit (matcherOf owner fr det) ps instructions root goal = true := by
+    rw [Claim.checkImplicit_eq_runT]
     exact proof
-  have deriv := ChildBound.checkCB_sound _ hp
+  have deriv := ProofReconstruction.checkImplicit_sound _ hp
   obtain ⟨data,ready⟩ := Base.pool ps inputs
   exact ⟨data,replaceHyps deriv ready⟩
 
@@ -117,7 +117,7 @@ theorem Result.walk {owner : Env String} {fr : Frame} {grants : List Sequent} {o
         some (jd "hol.thm" [setT (hs.map encCT),encCT out.sequent.concl]) := by
   obtain ⟨hs,hm,data,d⟩ := res
   obtain ⟨instructions,root,accepted⟩ := (accepts_iff_derivable _ _ det _ _).mpr d
-  rw [Claim.checkCB_eq_runT] at accepted
+  rw [Claim.checkImplicit_eq_runT] at accepted
   cases h : runT owner fr (grants.map grantAtom ++ data.map givenTm) [] instructions with
   | none => simp [h] at accepted
   | some done => exact ⟨hs,data,instructions,root,done,hm,h,by simpa [h] using accepted⟩

@@ -41,6 +41,7 @@ end Mettapedia.GSLT.Compilation.ServiceReplyGraph
 namespace Mettapedia.GSLT.Compilation.DispatchGraphObservations
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.LinearCongruence (enabled steps_eq)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
 open ServiceReplyGraph
 open AuthoredDispatchMachine (Derived)
@@ -109,6 +110,7 @@ theorem agreement_iff (out : Output) (env : RelationEnv) (d : Derived) (w : Patt
 theorem public_exact (out : Output) (env : RelationEnv) (b : Budget) (w : Pattern) (d : Derived) (c : Comparison)
     (port : out.boundary = .dispatch d) (ok : compareGraphs out env b w = some c) (same : agrees out d c = true)
     (free : out.entry.language.eraseBinderMetadata.isEquationFree = true) (provider : out.Provider env)
+    (reading : enabled out.entry.language.eraseBinderMetadata)
     (r : Result) (typedStart : LanguageDef.WellSorted.OpenPatternWellSorted out.entry.language.eraseBinderMetadata
       LanguageDef.WellSorted.FreeTypeContext.empty [] (.base out.code.sort) (checkpoint out d (.scan 0 w)))
     (typedGoal : LanguageDef.WellSorted.OpenPatternWellSorted out.entry.language.eraseBinderMetadata
@@ -119,7 +121,7 @@ theorem public_exact (out : Output) (env : RelationEnv) (b : Budget) (w : Patter
       ¬ Resolves (guest d env) d.declaration.arms w r) := by
   have law := ((agreement_iff _ _ _ _ _ (compare_correct _ _ _ _ _ _ port ok)).mp same).1 (publish out d r)
   simp only [(publish_injective out d).eq_iff,exists_eq_right,visible_publish,and_true] at law
-  rw [law]
+  rw [law,← steps_eq env reading]
   exact DerivedEvaluator.equationFree_reach_exact out env provider free []
     (fun _ => LanguageDef.SortedRewriting.nil_mem_collectionFreeContexts_empty) ⟨_,typedStart⟩ ⟨_,typedGoal⟩
 end Mettapedia.GSLT.Compilation.DispatchGraphObservations

@@ -158,8 +158,9 @@ def getKindWitness (category : String) (left right : Pattern) :
       else none
   | _ => none
 
-/-- The legacy sorted endpoint supplies the base-sort premise for algebra
-variants. Intrinsic kinds delegate to the typed-data reader above. -/
+/-- Algebra laws act on the value presented by the selected declaration,
+including the inner value of a flattening. Intrinsic kind laws still
+act on the carrier and use the typed-data reader above. -/
 def getWitness (category : String) (left right : Pattern) (sorted : SortedAt language left category) :
     Data → Option (WitnessAt language category left right)
   | .pair (.atom 0) payload => getKindWitness category left right (.pair (.atom 0) payload)
@@ -171,9 +172,9 @@ def getWitness (category : String) (left right : Pattern) (sorted : SortedAt lan
         let (kind, pre, inner, post) ← flattenCodec.get payload
         let ⟨algebra, ⟨declared⟩⟩ ← algebra? row kind
         if enabled : algebra.flatten = true then
-          let ⟨same⟩ ← endpoints? (.collection kind (pre ++ .collection kind inner none :: post) none)
-            (.collection kind (pre ++ inner ++ post) none) left right
-          let sourceSorted : SortedAt language (.collection kind (pre ++ .collection kind inner none :: post) none) row.val.category := by
+          let ⟨same⟩ ← endpoints? (collectionValue row.val kind (pre ++ collectionValue row.val kind inner :: post))
+            (collectionValue row.val kind (pre ++ inner ++ post)) left right
+          let sourceSorted : SortedAt language (collectionValue row.val kind (pre ++ collectionValue row.val kind inner :: post)) row.val.category := by
             simpa only [same.1, sameCategory] using sorted
           return castWitness ⟨.flatten row.val kind algebra pre inner post declared enabled sourceSorted, sameCategory⟩ same.1 same.2
         else none
@@ -184,8 +185,8 @@ def getWitness (category : String) (left right : Pattern) (sorted : SortedAt lan
         let (kind, element) ← singletonCodec.get payload
         let ⟨algebra, ⟨declared⟩⟩ ← algebra? row kind
         if enabled : algebra.flatten = true then
-          let ⟨same⟩ ← endpoints? (.collection kind [element] none) element left right
-          let sourceSorted : SortedAt language (.collection kind [element] none) row.val.category := by
+          let ⟨same⟩ ← endpoints? (collectionValue row.val kind [element]) element left right
+          let sourceSorted : SortedAt language (collectionValue row.val kind [element]) row.val.category := by
             simpa only [same.1, sameCategory] using sorted
           return castWitness ⟨.singleton row.val kind algebra element declared enabled sourceSorted, sameCategory⟩ same.1 same.2
         else none
@@ -196,9 +197,9 @@ def getWitness (category : String) (left right : Pattern) (sorted : SortedAt lan
         let (kind, unit, pre, post) ← unitCodec.get payload
         let ⟨algebra, ⟨declared⟩⟩ ← algebra? row kind
         if isUnit : algebra.unit = some unit then
-          let ⟨same⟩ ← endpoints? (.collection kind (pre ++ .apply unit [] :: post) none)
-            (.collection kind (pre ++ post) none) left right
-          let sourceSorted : SortedAt language (.collection kind (pre ++ .apply unit [] :: post) none) row.val.category := by
+          let ⟨same⟩ ← endpoints? (collectionValue row.val kind (pre ++ .apply unit [] :: post))
+            (collectionValue row.val kind (pre ++ post)) left right
+          let sourceSorted : SortedAt language (collectionValue row.val kind (pre ++ .apply unit [] :: post)) row.val.category := by
             simpa only [same.1, sameCategory] using sorted
           return castWitness ⟨.unitElim row.val kind algebra unit pre post declared isUnit sourceSorted, sameCategory⟩ same.1 same.2
         else none
@@ -209,8 +210,8 @@ def getWitness (category : String) (left right : Pattern) (sorted : SortedAt lan
         let (kind, unit) ← emptyCodec.get payload
         let ⟨algebra, ⟨declared⟩⟩ ← algebra? row kind
         if isUnit : algebra.unit = some unit then
-          let ⟨same⟩ ← endpoints? (.collection kind [] none) (.apply unit []) left right
-          let sourceSorted : SortedAt language (.collection kind [] none) row.val.category := by
+          let ⟨same⟩ ← endpoints? (collectionValue row.val kind []) (.apply unit []) left right
+          let sourceSorted : SortedAt language (collectionValue row.val kind []) row.val.category := by
             simpa only [same.1, sameCategory] using sorted
           return castWitness ⟨.emptyUnit row.val kind algebra unit declared isUnit sourceSorted, sameCategory⟩ same.1 same.2
         else none
@@ -506,6 +507,54 @@ theorem old_carrier_only_packet_refused :
       (.pair (.atom 2) (.pair ((Wire.rowCodec packetLanguage).put ⟨wrapperRule,wrapper_member⟩)
         (dedupCodec.put (erase a,[erase b])))) = none := by decide +kernel
 
+namespace AlgebraEndpoints
+
+def carrier (label : String) (rep : CollectionRepresentation) : GrammarRule where
+  label := label
+  category := "Term"
+  params := [.simple "args" (.collection .hashBag (.base "Term"))]
+  syntaxPattern := []
+  collectionRepresentation := rep
+  algebra? := some ⟨true,none⟩
+
+def plain := carrier "Bare" .bare
+def named := carrier "Named" .wrapped
+
+def terms : LanguageDef :=
+  LanguageDef.ofCore "AlgebraEndpoints" ["Term"] [atomRule "A",plain,named] [] []
+
+def element : Pattern := .apply "A" []
+def bareValue := collectionValue plain .hashBag [element]
+def namedValue := collectionValue named .hashBag [element]
+
+theorem valid : terms.validate = [] := by decide +kernel
+
+theorem plain_sorted : SortedAt terms bareValue "Term" :=
+  ⟨FreeTypeContext.empty,[],checkHasType_sound (by decide +kernel)⟩
+
+theorem named_sorted : SortedAt terms namedValue "Term" :=
+  ⟨FreeTypeContext.empty,[],checkHasType_sound (by decide +kernel)⟩
+
+theorem rule : AlgebraRule terms named .hashBag ⟨true,none⟩ :=
+  ⟨by decide +kernel,rfl,⟨"args",rfl⟩,fun _ h => by cases h⟩
+
+def namedWitness : DerivedGeneratorWitness terms namedValue element :=
+  .singleton named .hashBag ⟨true,none⟩ element rule rfl named_sorted
+
+theorem named_roundtrip :
+    getWitness "Term" namedValue element named_sorted (putWitness namedWitness) =
+      some ⟨namedWitness,rfl⟩ :=
+  get_putWitness named_sorted namedWitness rfl
+
+theorem bare_refused :
+    (getWitness "Term" bareValue element plain_sorted (putWitness namedWitness)).isSome = false := by
+  decide +kernel
+
+end AlgebraEndpoints
+
+#print axioms AlgebraEndpoints.valid
+#print axioms AlgebraEndpoints.named_roundtrip
+#print axioms AlgebraEndpoints.bare_refused
 #print axioms language_valid
 #print axioms nested_set_packet_roundtrip
 #print axioms nested_set_packet_source_law

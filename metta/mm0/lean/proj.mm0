@@ -1,0 +1,171 @@
+import "alpha.mm0";
+
+-- Hand-written MM0 extension for Lean structure projections (`projDF`,
+-- `projBeta`, `structEta`). A constructor's declared type is walked literally:
+-- each step is a product up to alpha-equivalence (`alpha r (pi x D B)`), which also
+-- lets a proof rename the binder apart from the substituted argument.
+-- Leaves `core.mm0` and `alpha.mm0` untouched.
+--
+-- Note: this file is recorded as a hand-written instance of the LeanExt
+-- projection rules; when generic GSLT-to-MM0 generation covers binders and
+-- substitution, the generated LeanExt fragment should be compared against it.
+
+-- Structure projection expression: (proj tn i s) represents `Expr.proj tn i s`.
+term proj : name > num > expr > expr;
+
+axiom instProj (ls: levels) (tn: name) (i: num) (a b: expr):
+  $ instExpr ls a b $ > $ instExpr ls (proj tn i a) (proj tn i b) $;
+axiom substProj {x: expr} (a: expr) (tn: name) (i: num) (s: expr x) (t: expr):
+  $ subst x a s t $ > $ subst x a (proj tn i s) (proj tn i t) $;
+axiom alphaProj (tn: name) (i: num) (a b: expr):
+  $ alpha a b $ > $ alpha (proj tn i a) (proj tn i b) $;
+
+-- A step of a projection's telescope past a field: the type is the product up to
+-- alpha-equivalence, and its body does not depend on the field or the field is a proof.
+-- In `fstepFree`, `(b: expr)` omits `{x}` dependency so MM0's DV check
+-- enforces `x` not free in `b` (`b.hasLooseBVar 0 = false`).
+term fstep : world > num > scope > expr > expr > claim;
+
+axiom fstepFree {x: expr} (E: world) (n: num) (G: scope) (r D b: expr):
+  $ alpha r (pi x D b) $ > $ fstep E n G r (pi x D b) $;
+axiom fstepProp {x: expr} (E: world) (n: num) (G: scope) (r D: expr) (b: expr x):
+  $ alpha r (pi x D b) $ > $ eq E n G D D (univ base) $ >
+  $ fstep E n G r (pi x D b) $;
+
+-- Spine lists and structural helpers (strict sort `exprs`, analogous to `scope`).
+strict sort exprs;
+term enil : exprs;
+term econs : expr > exprs > exprs;
+
+term appList : num > expr > exprs > expr > claim;
+axiom appNil (h: expr): $ appList zero h enil h $;
+axiom appCons (k: num) (h a r: expr) (as: exprs):
+  $ appList k (app h a) as r $ > $ appList (next k) h (econs a as) r $;
+
+term nthExpr : num > exprs > expr > claim;
+axiom nthHere (a: expr) (as: exprs): $ nthExpr zero (econs a as) a $;
+axiom nthNext (k: num) (a v: expr) (as: exprs):
+  $ nthExpr k as v $ > $ nthExpr (next k) (econs a as) v $;
+
+term appProjs : name > expr > num > num > expr > expr > claim;
+axiom appProjsNil (tn: name) (e: expr) (j: num) (h: expr):
+  $ appProjs tn e j j h h $;
+axiom appProjsStep (tn: name) (e: expr) (j nF: num) (h r: expr):
+  $ appProjs tn e (next j) nF (app h (proj tn j e)) r $ >
+  $ appProjs tn e j nF h r $;
+
+-- World facts licensed exclusively by admitted single-constructor inductive blocks.
+-- `structInfo E tn ctor nL nP nI nF ctorTy lT`: single constructor `[ctor]`,
+-- matching `nL` universe params, `nP` params, `nI` indices, `nF` fields; the type
+-- former's declared type is literally a telescope of `nP + nI` binders ending in
+-- `Sort lT`, and the constructor's declared type `ctorTy` is literally a closed
+-- telescope of `nP + nF` binders.
+-- `structEtaInfo E tn ctor nL nP nF`: same literal records, with `nI = 0` and
+-- `isRec = false`.
+term structInfo : world > name > name > num > num > num > num > expr > level > claim;
+term structEtaInfo : world > name > name > num > num > num > claim;
+
+-- Literal constructor telescope walk over `nP` parameters and `i` preceding fields.
+term walkParams : world > num > scope > num > exprs > expr > expr > claim;
+axiom walkParamsNil (E: world) (n: num) (G: scope) (r: expr):
+  $ walkParams E n G zero enil r r $;
+axiom walkParamsCons {x: expr} (E: world) (n: num) (G: scope) (k: num)
+    (p: expr) (ps: exprs) (r D: expr) (B: expr x) (r1 rOut: expr):
+  $ alpha r (pi x D B) $ > $ subst x p B r1 $ >
+  $ walkParams E n G k ps r1 rOut $ >
+  $ walkParams E n G (next k) (econs p ps) r rOut $;
+
+term walkFields : world > num > scope > name > expr > num > num > expr > expr > claim;
+axiom walkFieldsNil (E: world) (n: num) (G: scope) (tn: name) (s: expr) (j: num) (r: expr):
+  $ walkFields E n G tn s j j r r $;
+axiom walkFieldsStep {x: expr} (E: world) (n: num) (G: scope) (tn: name) (s: expr) (j i: num)
+    (r D: expr) (B: expr x) (r1 rOut: expr):
+  $ alpha r (pi x D B) $ > $ subst x (proj tn j s) B r1 $ >
+  $ walkFields E n G tn s (next j) i r1 rOut $ >
+  $ walkFields E n G tn s j i r rOut $;
+
+term walkFieldsG : world > num > scope > name > expr > num > num > expr > expr > claim;
+axiom walkFieldsGNil (E: world) (n: num) (G: scope) (tn: name) (s: expr) (j: num) (r: expr):
+  $ walkFieldsG E n G tn s j j r r $;
+axiom walkFieldsGStep {x: expr} (E: world) (n: num) (G: scope) (tn: name) (s: expr) (j i: num)
+    (r D: expr) (B: expr x) (r1 rOut: expr):
+  $ fstep E n G r (pi x D B) $ > $ subst x (proj tn j s) B r1 $ >
+  $ walkFieldsG E n G tn s (next j) i r1 rOut $ >
+  $ walkFieldsG E n G tn s j i r rOut $;
+
+-- Syntactic non-zero universe guard (`ProjGuardPolicy.strictNeverZero`, closed under `instL`).
+term neverZero : level > claim;
+axiom nzSucc (a: level): $ neverZero (succ a) $;
+axiom nzJoinL (a b: level): $ neverZero a $ > $ neverZero (join a b) $;
+axiom nzJoinR (a b: level): $ neverZero b $ > $ neverZero (join a b) $;
+axiom nzImp (a b: level): $ neverZero b $ > $ neverZero (imax a b) $;
+
+-- Projection typing (unrestricted non-Prop structure and guarded Prop structure).
+-- The structure's sort is the type former's declared sort at the use's levels.
+axiom projEq {x: expr} (E: world) (n: num) (G: scope) (tn ctor: name)
+    (nL nP nI nF i: num) (ctorTy ctorTyI: expr) (lT: level) (ls: levels)
+    (params indices: exprs) (headP structTy s1 s2 rAfterP rAtI fieldTy: expr)
+    (finalBody: expr x) (structLvl fieldLvl: level):
+  $ structInfo E tn ctor nL nP nI nF ctorTy lT $ > $ below i nF $ >
+  $ sameLevels n nL ls ls $ > $ instExpr ls ctorTy ctorTyI $ > $ inst ls lT structLvl $ >
+  $ appList nP (constant tn ls) params headP $ > $ appList nI headP indices structTy $ >
+  $ eq E n G structTy structTy (univ structLvl) $ > $ eq E n G s1 s2 structTy $ >
+  $ walkParams E n G nP params ctorTyI rAfterP $ >
+  $ walkFields E n G tn s1 zero i rAfterP rAtI $ >
+  $ alpha rAtI (pi x fieldTy finalBody) $ >
+  $ eq E n G fieldTy fieldTy (univ fieldLvl) $ >
+  $ neverZero structLvl $ >
+  $ eq E n G (proj tn i s1) (proj tn i s2) fieldTy $;
+
+axiom projEqProp {x: expr} (E: world) (n: num) (G: scope) (tn ctor: name)
+    (nL nP nI nF i: num) (ctorTy ctorTyI: expr) (lT: level) (ls: levels)
+    (params indices: exprs) (headP structTy s1 s2 rAfterP rAtI fieldTy: expr)
+    (finalBody: expr x) (structLvl fieldLvl: level):
+  $ structInfo E tn ctor nL nP nI nF ctorTy lT $ > $ below i nF $ >
+  $ sameLevels n nL ls ls $ > $ instExpr ls ctorTy ctorTyI $ > $ inst ls lT structLvl $ >
+  $ appList nP (constant tn ls) params headP $ > $ appList nI headP indices structTy $ >
+  $ eq E n G structTy structTy (univ structLvl) $ > $ eq E n G s1 s2 structTy $ >
+  $ walkParams E n G nP params ctorTyI rAfterP $ >
+  $ walkFieldsG E n G tn s1 zero i rAfterP rAtI $ >
+  $ alpha rAtI (pi x fieldTy finalBody) $ >
+  $ eq E n G fieldTy fieldTy (univ fieldLvl) $ >
+  $ equiv n fieldLvl base $ >
+  $ eq E n G (proj tn i s1) (proj tn i s2) fieldTy $;
+
+-- Literal walk of a constructor's declared type over its arguments, each argument
+-- typed at its domain.
+term walkArgs : world > num > scope > exprs > expr > expr > claim;
+axiom walkArgsNil (E: world) (n: num) (G: scope) (r: expr):
+  $ walkArgs E n G enil r r $;
+axiom walkArgsCons {x: expr} (E: world) (n: num) (G: scope) (a: expr) (as: exprs)
+    (r D: expr) (B: expr x) (r1 rOut: expr):
+  $ alpha r (pi x D B) $ > $ eq E n G a a D $ > $ subst x a B r1 $ >
+  $ walkArgs E n G as r1 rOut $ >
+  $ walkArgs E n G (econs a as) r rOut $;
+
+-- Projection reduction (`TypedDefEq.projBeta`, exact 1-to-1 premises): the
+-- constructor's arguments are typed along its declared type, walked literally.
+axiom projBeta (E: world) (n: num) (G: scope) (tn ctor: name)
+    (nL nP nI nF i: num) (ctorTy ctorTyI: expr) (lT: level) (ls: levels)
+    (params fields: exprs) (ctorP ctorApp val fieldTy rMid rOut: expr):
+  $ structInfo E tn ctor nL nP nI nF ctorTy lT $ > $ sameLevels n nL ls ls $ >
+  $ below i nF $ >
+  $ appList nP (constant ctor ls) params ctorP $ > $ appList nF ctorP fields ctorApp $ >
+  $ nthExpr i fields val $ > $ instExpr ls ctorTy ctorTyI $ >
+  $ walkArgs E n G params ctorTyI rMid $ > $ walkArgs E n G fields rMid rOut $ >
+  $ eq E n G (proj tn i ctorApp) (proj tn i ctorApp) fieldTy $ >
+  $ eq E n G val val fieldTy $ >
+  $ eq E n G (proj tn i ctorApp) val fieldTy $;
+
+-- Structure eta (`TypedDefEq.structEta`, non-indexed non-recursive structures, at the
+-- type former's declared number of universe levels).
+axiom structEta (E: world) (n: num) (G: scope) (tn ctor: name)
+    (nL nP nF: num) (ls: levels) (params: exprs)
+    (structTy ctorP ctorApp e: expr):
+  $ structEtaInfo E tn ctor nL nP nF $ > $ sameLevels n nL ls ls $ >
+  $ appList nP (constant tn ls) params structTy $ >
+  $ appList nP (constant ctor ls) params ctorP $ >
+  $ appProjs tn e zero nF ctorP ctorApp $ >
+  $ eq E n G e e structTy $ >
+  $ eq E n G ctorApp ctorApp structTy $ >
+  $ eq E n G e ctorApp structTy $;

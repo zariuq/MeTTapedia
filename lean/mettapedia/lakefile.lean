@@ -345,14 +345,28 @@ meta if tcalcIntegrationEnabled then
   globs := #[Glob.submodules `Mettapedia.GSLT.Compilation.Hosting.EngineStep,
     Glob.submodules `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReferenceSpecification]
 
-/- Modules bridging Lean4Lean's typed core, and the typed Lean specification through it, into
-con-leche's set model: built only under `-Kconleche`, so the ordinary profile never sees them. -/
+/- Modules bridging Lean4Lean's typed core, and the typed Lean specification through it and
+directly, into con-leche's set model: built only under `-Kconleche`, so the ordinary profile
+never sees them. -/
 meta if conlecheIntegrationEnabled then
 @[default_target] lean_lib ConLecheIntegration where
   roots := #[
     `Mettapedia.Languages.Lean.ConLecheModel.CoreSoundness,
     `Mettapedia.Languages.Lean.ConLecheModel.ZFSetInstance,
-    `Mettapedia.Languages.Lean.ConLecheModel.TypedSpecSoundness]
+    `Mettapedia.Languages.Lean.ConLecheModel.TypedSpecSoundness,
+    `Mettapedia.Languages.Lean.ConLecheModel.SourceSoundness,
+    `Mettapedia.Languages.Lean.ConLecheModel.TraceProducts,
+    `Mettapedia.Languages.Lean.ConLecheModel.Upstream.SpecTransferControls,
+    `Mettapedia.Languages.Lean.ConLecheModel.EqKernelControls,
+    `Mettapedia.Languages.Lean.ConLecheModel.SpecSemanticsControls,
+    `Mettapedia.Languages.Lean.ConLecheModel.SpecBlocksControls,
+    `Mettapedia.Validation.Lean.ConLechePreludeGate]
+
+/- The `Init.Prelude` gate of `ConLechePreludeGate`, compiled: with or without the extensions,
+every group's verdict and time (`ConLechePreludeGateMain`). -/
+meta if conlecheIntegrationEnabled then
+lean_exe conLechePreludeGate where
+  root := `Mettapedia.Validation.Lean.ConLechePreludeGateMain
 
 /- Maximal roots of the modules whose declared semantics or executable
 comparison depends on LeaTTa.  Their local imports are built recursively. -/
@@ -1100,6 +1114,21 @@ lean_lib GSLTMachineCorpusQuotation where
   needs := #[`@/gsltRadix16ModuleSource, `@/gsltOCamlIRSource, `@/gsltOCamlMachineSource,
     `@/gsltErlangDataSource, `@/gsltErlangMailboxSource, `@/gsltMachineCorpusInputs]
 
+target gsltLeanKernelInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["KernelPrim.module", "LeanKernel.module"]
+
+lean_lib GSLTLeanKernelQuotation where
+  roots := #[`Mettapedia.Languages.Lean.KernelModule.Source]
+  needs := #[`@/gsltLeanKernelInputs]
+
+input_file gsltCheckedCallsSource where
+  path := "../../metta/gslt/examples/CheckedCalls.module"
+  text := false
+
+lean_lib GSLTCheckedCallsQuotation where
+  roots := #[`Mettapedia.Languages.Lean.KernelModule.CheckedCallRules]
+  needs := #[`@/gsltCheckedCallsSource]
+
 target gsltEntryControlInputs pkg : Array FilePath :=
   gsltModuleInputs pkg #["IndexedNatVec.module", "MeTTaSExpressionPresentation.module", "controls/Spellings.module"]
 
@@ -1122,13 +1151,82 @@ lean_lib GSLTEvaluationSourceQuotation where
     `Mettapedia.GSLT.Compilation.DispatchRunControls, `Mettapedia.GSLT.Compilation.EvaluationSortedRunControls,
     `Mettapedia.GSLT.Compilation.IndexedQueryWitnessControls, `Mettapedia.GSLT.Compilation.RecursiveGuestReading,
     `Mettapedia.GSLT.Compilation.EvaluationWirePermission, `Mettapedia.GSLT.Compilation.EvaluationBindingReaderControls,
-    `Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse, `Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSessionControls, `Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedQueryControls]
+    `Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse,
+    `Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSessionControls,
+    `Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedQueryControls,
+    `Mettapedia.GSLT.Compilation.EvaluationAddressedClausesControls,
+    `Mettapedia.GSLT.Compilation.EvaluationCaptureControls,
+    `Mettapedia.GSLT.Compilation.EvaluationCaptureReplayControls,
+    `Mettapedia.GSLT.Compilation.EvaluationComparisonControls,
+    `Mettapedia.GSLT.Compilation.EvaluationLocalFieldControls,
+    `Mettapedia.GSLT.Compilation.EvaluationLocalStrategyControls,
+    `Mettapedia.GSLT.Compilation.EvaluationLocalWordControls,
+    `Mettapedia.GSLT.Compilation.EvaluationLocalWordCycles,
+    `Mettapedia.GSLT.Compilation.EvaluationNamedBlockControls,
+    `Mettapedia.GSLT.Compilation.EvaluationPremiseControls,
+    `Mettapedia.GSLT.Compilation.EvaluationRelayoutControls,
+    `Mettapedia.GSLT.Compilation.EvaluationStructuralControls,
+    `Mettapedia.GSLT.Compilation.EvaluationStructuralPublicationOrder,
+    `Mettapedia.GSLT.Compilation.EvaluationStructuralTransitionControls,
+    `Mettapedia.GSLT.Compilation.OccurrencePolicyControls]
   needs := #[`@/gsltEvaluationModuleSources]
 
 lean_lib GSLTExampleModuleQuotation where
   roots := #[`Mettapedia.GSLT.Compilation.ModuleProgramControls, `Mettapedia.GSLT.LanguageDef.IndexedOperationPrograms,
-    `Mettapedia.GSLT.LanguageDef.IndexedTabulation]
+    `Mettapedia.GSLT.LanguageDef.IndexedTabulation,
+    `Mettapedia.GSLT.Compilation.Correctness.AuthoredMapExamples,
+    `Mettapedia.GSLT.Compilation.Correctness.AuthoredStageExamples,
+    `Mettapedia.GSLT.Compilation.Correctness.FamilyExamples,
+    `Mettapedia.GSLT.Compilation.Correctness.ModuleDeclarationExamples,
+    `Mettapedia.Validation.GSLT.AuthoredMotion, `Mettapedia.Validation.GSLT.BilateralScopes,
+    `Mettapedia.Validation.GSLT.CollectionJudgments, `Mettapedia.Validation.GSLT.ContextualApplications,
+    `Mettapedia.Validation.GSLT.ContextualLaws, `Mettapedia.Validation.GSLT.DependentData,
+    `Mettapedia.Validation.GSLT.DependentMovement, `Mettapedia.Validation.GSLT.DependentOrder,
+    `Mettapedia.Validation.GSLT.DisplayScopes, `Mettapedia.Validation.GSLT.FormationChoices,
+    `Mettapedia.Validation.GSLT.IndexedMembers, `Mettapedia.Validation.GSLT.MixedApplications,
+    `Mettapedia.Validation.GSLT.MixedReplacements, `Mettapedia.Validation.GSLT.NestedApplications,
+    `Mettapedia.Validation.GSLT.ReturnArguments, `Mettapedia.Validation.GSLT.ScopedInteractions]
   needs := #[`@/gsltExampleModuleSources]
+
+target gsltCompilerModuleInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #[
+    "BinaryCollectionJoin.module", "CollectionIndependentMonoids.module",
+    "CollectionNamedSets.module", "CollectionNestedInputPetri.module",
+    "CollectionNestedOutputPetri.module", "CollectionPetri.module",
+    "CollectionQuantifiedWorkflow.module", "IndexedNatVec.module", "NamedReplacementControl.module",
+    "NativeNaturalCounter.module", "controls/QuotedVariables.module",
+    "controls/ScopedPremises.module"]
+
+lean_lib GSLTCompilerModuleQuotation where
+  roots := #[
+    `Mettapedia.GSLT.Compilation.Correctness.ModuleFiringExamples,
+    `Mettapedia.GSLT.LanguageDef.CollectionInputGuardControls,
+    `Mettapedia.GSLT.LanguageDef.Examples.NativeNaturalCounter,
+    `Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpellingControls,
+    `Mettapedia.GSLT.LanguageDef.ModuleSource.BinaryCollectionControls,
+    `Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentationControls,
+    `Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSourceControls,
+    `Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedVariableControls,
+    `Mettapedia.GSLT.LanguageDef.ModuleSource.RelationSortControls,
+    `Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTransportControls,
+    `Mettapedia.GSLT.LanguageDef.ScopedPremiseLabelsControls, `Mettapedia.Validation.GSLT.ReplacedPrograms,
+    `Mettapedia.Validation.GSLT.ReplacementMaps]
+  needs := #[`@/gsltCompilerModuleInputs]
+
+input_file gsltInterpreterStrategies where
+  path := "../../metta/gslt/lib/InterpreterStrategies.module"
+  text := false
+
+lean_lib GSLTInterpreterQuotation where
+  roots := #[`Mettapedia.GSLT.Compilation.PrivateCalls.WordExport]
+  needs := #[`@/gsltInterpreterStrategies]
+
+target gsltDeclarationInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["KernelPrim.module"]
+
+lean_lib GSLTDeclarationQuotation where
+  roots := #[`Mettapedia.Validation.GSLT.DeclarationComposition]
+  needs := #[`@/gsltDeclarationInputs, `@/gsltExampleModuleSources]
 
 -- A tree can change its imports. Inventory its declared source domains at the
 -- recursive quotation boundary; downstream proofs depend on the resulting Lean module.
@@ -1295,6 +1393,15 @@ lean_exe pettaRun where
 
 lean_exe holLightExportReplay where
   root := `scripts.check_hol_light_export
+
+lean_exe arenaMM0 where
+  root := `scripts.arena_mm0
+
+lean_exe leanEvidence where
+  root := `scripts.replay_lean_derivations
+
+lean_exe leanMicromath where
+  root := `scripts.lean_micromath
 
 lean_exe rhoNativeCheck where
   root := `Mettapedia.Languages.ProcessCalculi.RhoCalculus.CheckNativeEvidence

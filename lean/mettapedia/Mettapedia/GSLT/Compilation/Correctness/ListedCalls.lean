@@ -151,7 +151,7 @@ theorem read_local (d : Nat) (op : Inspection) :
     rw [← List.map_eq_flatMap]
     rfl
 
-theorem read_table (d : Nat) (name : String) (known : Bindings) (args : List Pattern) :
+theorem read_table (d : Nat) (name : String) (known : Bindings) (args : ScopedPatterns.Columns) :
     repliesAt present env lang d (.inl (.relation name known args)) =
       ((queryResults (view present (translate env lang)).query name known args).map Prod.snd).map Sum.inl := by
   cases d with
@@ -174,7 +174,7 @@ theorem match_results (d : Nat) (bs : Bindings) (p : Pattern) (a : Answer)
         (mergeBindings bs m).map fun final => (Witness.premiseStep a.1 a.2 m final,final)).flatMap
           fun (w,b) => bodyAnswers (repliesAt present env lang d) (k w b) := by
   simp only [onReply,inspect_results,Inspection.results,ScopedPatterns.output_exact,
-    List.filterMap_eq_flatMap_toList,List.flatMap_assoc]
+    ScopedPatterns.output_mode,Inputs.combine_literal,List.filterMap_eq_flatMap_toList,List.flatMap_assoc]
   apply List.flatMap_congr
   intro m _
   cases mergeBindings bs m <;> simp [bodyAnswers]
@@ -185,7 +185,9 @@ theorem relation_results (d : Nat) (bs : Bindings) (name : String) (args : List 
       (presentedPremiseAt env lang present (presentedStepsAt env lang present d) sites bs
         (.relationQuery name args)).flatMap fun (w,b) => bodyAnswers (repliesAt present env lang d) (k w b) := by
   simp only [readPremise,bodyAnswers,read_table,presentedPremiseAt,isBase,ite_true,
-    presentedBaseStep,presentedQueryStep,view,translate,queryResults,ScopedPatterns.tuple_exact,
+    presentedBaseStep,observePresented,presentedQueryStep,view,translate,queryResults,ScopedPatterns.Columns.read,
+    ScopedPatterns.Columns.offer,ScopedPatterns.Columns.fields,ScopedPatterns.tuple_exact,
+    Guard.provided,Guard.offer,Guard.accept,
     List.flatMap_map,List.flatMap_assoc]
   generalize Engine.builtinRelationTuples lang name (args.map (applyBindings bs)) ++
     env.tuples name (args.map (applyBindings bs)) = provided
@@ -243,8 +245,9 @@ theorem premise_results (sites : Pattern) (bs : Bindings) (p : Premise)
         fun (w,b) => bodyAnswers (repliesAt present env lang d) (k w b) := by
   cases p with
   | freshness condition =>
-    simp only [readPremise,inspect_results,Inspection.results,presentedPremiseAt,isBase,ite_true,
-      presentedBaseStep,List.flatMap_map,Engine.premiseStepWithEnv]
+    simp only [readPremise,inspect_results,Inspection.results,ScopedPatterns.Subject.offer,ScopedPatterns.NameOperand.read,presentedPremiseAt,isBase,ite_true,
+      presentedBaseStep,observePresented,List.flatMap_map,Guard.read_fresh,Guard.fresh,
+      Guard.subject,Guard.nameAt]
     cases Engine.resolveFreshVarName bs condition.varName <;> rfl
   | relationQuery name args => exact relation_results present env lang d bs name args sites k
   | congruence s t => exact child_results present env lang d lower sites bs (p := .congruence s t) rfl k
@@ -446,7 +449,7 @@ theorem finite_run (q : Q) (v : V) :
 
 theorem returns_iff (s t : Pattern) (w : Witness) :
     CallFirings.Returns (interpreter present (translate env lang)) (root s) (output (w,t)) ↔
-      StepValid env lang s w t (.presented present) := by
+      Fixed.StepValid env lang s w t (.presented present) := by
   rw [finite_run]
   simp only [ordered,List.mem_map,output,answer,Sum.inl.injEq,Reply.reduced.injEq,exists_eq_right]
   exact ⟨fun ⟨_,h⟩ => stepValid_of_mem_presentedStepsAt h,
@@ -454,7 +457,7 @@ theorem returns_iff (s t : Pattern) (w : Witness) :
 
 theorem returns_iff_step (s t : Pattern) :
     (∃ w, CallFirings.Returns (interpreter present (translate env lang)) (root s) (output (w,t))) ↔
-      StepWith (.presented present) env lang s t :=
+      Fixed.StepWith (.presented present) env lang s t :=
   exists_congr fun w => returns_iff present env lang s t w
 
 theorem at_enough {depth : Nat} {s : Pattern} (enough : presentedEnough env lang present depth s = true)

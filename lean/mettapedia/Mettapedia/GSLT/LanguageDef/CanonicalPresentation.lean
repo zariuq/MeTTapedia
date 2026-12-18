@@ -28,33 +28,17 @@ namespace Mettapedia.OSLF.MeTTaIL.Syntax
 
 open Mettapedia.OSLF.MeTTaIL.Match (binderFree binderFreeList)
 
-/-- A premise with the binder display names of its patterns erased. -/
-def Premise.eraseBinderMetadata : Premise → Premise
-  | .freshness condition => .freshness { condition with term := condition.term.eraseBinderMetadata }
-  | .congruence source target => .congruence source.eraseBinderMetadata target.eraseBinderMetadata
-  | .scopedStep step =>
-      .scopedStep { step with source := step.source.eraseBinderMetadata, target := step.target.eraseBinderMetadata }
-  | .relationQuery relation arguments => .relationQuery relation (arguments.map Pattern.eraseBinderMetadata)
-  | .forAll collection parameter body => .forAll collection parameter body.eraseBinderMetadata
-
-/-- A rule with the binder display names of its patterns erased. -/
-def RewriteRule.eraseBinderMetadata (rule : RewriteRule) : RewriteRule :=
-  { rule with
-    premises := rule.premises.map Premise.eraseBinderMetadata
-    left := rule.left.eraseBinderMetadata
-    right := rule.right.eraseBinderMetadata }
-
-/-- The display names of the binders of an equation, on its sides and in its premises. -/
-def Equation.binderNames (equation : Equation) : List String :=
-  LanguageDef.patternBinderNames equation.left ++ LanguageDef.patternBinderNames equation.right ++
-    (equation.premises.flatMap LanguageDef.premisePatterns).flatMap LanguageDef.patternBinderNames
+/-- An equation may bind the subject of a freshness condition at either end. -/
+def Equation.freshnessAnchors (equation : Equation) :=
+  Mettapedia.OSLF.MeTTaIL.CoreReduction.guardAnchors .equation equation.typeContext
+    equation.premises equation.left equation.right
 
 /-- **An equation with the binder display names of its patterns erased**, and with them its conditions on its own
 binders, which name a binder by its display name. -/
 def Equation.eraseBinderMetadata (equation : Equation) : Equation :=
   { equation with
     premises := (equation.premises.filter fun premise =>
-      !Mettapedia.OSLF.MeTTaIL.CoreReduction.boundFreshness equation.binderNames premise).map
+      !Mettapedia.OSLF.MeTTaIL.CoreReduction.boundFreshness equation.freshnessAnchors premise).map
         Premise.eraseBinderMetadata
     left := equation.left.eraseBinderMetadata
     right := equation.right.eraseBinderMetadata }

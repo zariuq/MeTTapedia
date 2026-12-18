@@ -60,6 +60,7 @@ def run {l} (p : Program l) (arrivals : Nat → Pattern → Prop) : Nat → Stor
   | n+1 => round p (run p arrivals n) arrivals (n+1)
 
 structure Invariant (l : LanguageDef) (rel : Engine.RelationEnv) (w : Store) : Prop where
+  canonical : ∀ t, w (.ready t) → t.hasCanonicalBinderMetadata
   sound : ∀ t v, answers w t v → Step rel l t v
   marked : ∀ t, w (.hit t) ↔ ∃ v, answers w t v
   below : ∀ t, w (.ready t) → ∀ x, Below x t → w (.closed x)
@@ -79,16 +80,23 @@ private theorem ready_children {l rel w} (inv : Invariant l rel w) {h xs}
 
 theorem Invariant.advance {l rel w} (p : Program l) (inv : Invariant l rel w) (arrivals n) :
     Invariant l rel (round p w arrivals n) := by
-  have good (t v) (der : p.derives (answers w) t v) : Step rel l t v :=
-    (p.derives_step rel ..).mp (p.local (fun x _ y hit => inv.sound x y hit) der)
+  have good (t v) (ready : w (.ready t)) (der : p.derives (answers w) t v) : Step rel l t v :=
+    (p.derives_step rel t v (inv.canonical _ ready)).mp (p.local (fun x _ y hit => inv.sound x y hit) der)
   have joined (t v) (ready : w (.ready t)) (step_ : Step rel l t v) : p.derives (answers w) t v :=
-    p.local (fun x below y ok => inv.complete x (inv.below t ready x below) y ok) ((p.derives_step rel ..).mpr step_)
+    p.local (fun x below y ok => inv.complete x (inv.below t ready x below) y ok) ((p.derives_step rel t v (inv.canonical _ ready)).mpr step_)
   constructor
+  · rintro t (prev | impossible | made)
+    · exact inv.canonical t prev
+    · contradiction
+    · cases made with
+      | prepare _ _ children =>
+        exact LanguageDef.BagNormalForm.hasCanonicalBinderMetadataList_iff.mpr fun x m =>
+          inv.canonical _ (inv.prepared _ (children x m))
   · intro t v proof
     rcases proof with prev | impossible | produced
     · exact inv.sound t v prev
     · contradiction
-    · cases produced with | answer _ der => exact good t v der
+    · cases produced with | answer ready der => exact good t v ready der
   · intro t
     constructor
     · rintro (prev | impossible | made)

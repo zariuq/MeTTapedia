@@ -36,13 +36,13 @@ protected def control := "(evaluation (values \"Nu\" \"Result\"))"
 private def spec : Spec := ⟨["Nu","Result"],[]⟩
 
 private def sourceRows : LanguageDef := module_language_view% ((withEntry publicLib CompetingScopes.module CheckedViews.rows).toOption)
-private def source : LanguageDef := module_language_view% ((CheckedViews.inferOutput sourceRows).map Prod.fst)
+private def source : LanguageDef := module_language_view% ((CheckedViews.readOutput sourceRows).map Prod.fst)
 private def annotated : LanguageDef := module_language_view% (some (effective source))
 
 set_option maxHeartbeats 1500000 in
 private theorem read_rows : (withEntry publicLib CompetingScopes.module CheckedViews.rows).toOption = some sourceRows := by decide_cbv
 set_option maxHeartbeats 1500000 in
-private theorem sorting : CheckedViews.inferOutput sourceRows = some (source,[]) := by decide_cbv
+private theorem sorting : CheckedViews.readOutput sourceRows = some (source,[]) := by decide_cbv
 set_option maxHeartbeats 1500000 in
 private theorem explicit : effective source = annotated := by decide_cbv
 

@@ -44,7 +44,7 @@ theorem extra_move :
     | rule lookup matched _ _ =>
       have isTick := List.mem_singleton.mp (List.mem_of_getElem? lookup)
       subst isTick
-      have empty : matchRule tick doneState = [] := by decide +kernel
+      have empty : Inputs.schematic.matchLeft tick doneState = [] := by decide +kernel
       rw [empty] at matched
       exact List.not_mem_nil matched
 

@@ -83,7 +83,7 @@ theorem hol_determined : EnvDetermined (envOf Adequacy.HOL.Controls.worldRules) 
 /-- **HOL Light on the logical framework**: the checker accepts a certificate of a goal exactly
 when it is provable in the signature of HOL Light's rules. -/
 theorem hol_accepts_iff_provable (fr : Frame) (hyps : List Tm) (goal : Tm) :
-    (∃ proof root, ChildBound.checkCB (matcherOf (envOf Adequacy.HOL.Controls.worldRules) fr
+    (∃ proof root, ProofReconstruction.checkImplicit (matcherOf (envOf Adequacy.HOL.Controls.worldRules) fr
       hol_determined) hyps proof root goal = true) ↔
       (ofPresentation (presOf (envOf Adequacy.HOL.Controls.worldRules) fr) hyps).signature.Provable
         goal :=
@@ -141,7 +141,7 @@ theorem rho_step_iff_provable (fr : Frame) {p q : Process} (sp : sealedP 0 p = t
 theorem rho_accepts_iff_step (fr : Frame) {p q : Process} (sp : sealedP 0 p = true)
     (sq : sealedP 0 q = true) :
     (∃ gs, (∀ g ∈ gs, IsGiven g) ∧ ∃ proof root,
-      ChildBound.checkCB (matcherOf rhoTable fr rhoTable_determined) gs proof root
+      ProofReconstruction.checkImplicit (matcherOf rhoTable fr rhoTable_determined) gs proof root
         (stepT (procT p) (procT q)) = true) ↔
       rhoLanguageDefGSLT.Step (closedProc p sp) (closedProc q sq) :=
   accepts_step_iff fr sp sq

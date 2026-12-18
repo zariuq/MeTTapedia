@@ -1,0 +1,57 @@
+Module IndexedRoutes {
+  Theory Data() {
+    Inductives {
+      Nat parameters () indices () : Type {
+        Zero () : Nat;
+        Succ (n : Nat) : Nat;
+      }
+      TagValue parameters () indices (n : Nat) : Type {
+        Tag (n : Nat) : TagValue n;
+        OtherTag (n : Nat) : TagValue n;
+      }
+      Certificate parameters () indices (n : Nat, v : TagValue n) : Type {
+        Cert (n : Nat, v : TagValue n) : Certificate n v;
+      }
+    }
+    Types { Input; Output; }
+    Terms {
+      Begin . n:Nat |- "begin" n : Input;
+      Alias . n:Nat |- "alias" n : Input;
+      Finish . n:Nat |- "finish" n : Output;
+      Blocked . n:Nat |- "blocked" n : Output;
+    }
+    Judgments {
+      mark[n : Nat] -> [v : TagValue n];
+      observe[n : Nat] -> [v : TagValue n, c : Certificate n v];
+      compared[n : Nat];
+      scoped();
+    }
+  }
+  Theory Routes(base:Data) {
+    base
+    Equations {
+      Represent . n:Nat | "mark"(n,"Tag"(n)) |- "Begin"(n) = "Alias"(n);
+    }
+    Rewrites {
+      Enter . n:Nat | "mark"(n,"Tag"(n)) |- "Alias"(n) ~> "Tag"(n);
+      Exit . n:Nat |- "Tag"(n) ~> "Finish"(n);
+      Loop . n:Nat | "Begin"(n) ~>* "Blocked"(n) |- "Begin"(n) ~> "Blocked"(n);
+    }
+    Inferences {
+      Display[n : Nat, v : TagValue n] |
+        [Input, Output] "Begin"(n) ~>* "Finish"(n) |- observe(n, v, "Cert"(n,v));
+      Compare[n : Nat] | [Input] "Alias"(n) == "Begin"(n) |- compared(n);
+      Go . | fresh n:Nat in {with mark(n,"Tag"(n)) in {
+        observe(n,"Tag"(n),"Cert"(n,"Tag"(n))), compared(n)
+      }} |- scoped();
+    }
+  }
+  Theory Main() { Routes(Data()) }
+  Theory Bad() {
+    Main()
+    Inferences {
+      Wrong[n : Nat] |- observe(n, "Tag"("Succ"(n)), "Cert"(n,"Tag"(n)));
+    }
+  }
+  theory Main()
+}

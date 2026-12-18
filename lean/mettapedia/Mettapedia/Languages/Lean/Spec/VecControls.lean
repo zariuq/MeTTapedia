@@ -11,7 +11,7 @@ Lean elaborates it (`vecDecl`). Its indices `0` and `n + 1` are
 `@OfNat.ofNat Nat 0 (instOfNatNat 0)` and
 `@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat) n (@OfNat.ofNat Nat 1 (instOfNatNat 1))`,
 which hold raw literals; so do the constructor types and the computation rules the block
-installs. Neither the block nor its stripped form is lean4lean's (`vecDecl_not_image`).
+installs. Neither the block nor its stripped form lies in the image of `ofV` (`vecDecl_not_image`).
 
 * **The signature** (`vecSig`). `Nat` and `outParam` are declared as in the Prelude. The other
   constants the indices mention (`OfNat`, `OfNat.ofNat`, `instOfNatNat`, `Add`, `instAddNat`,
@@ -322,7 +322,7 @@ theorem vecDecl_ctors : vecDecl.ctors = [(0, nilCtor), (0, consCtor)] := rfl
 /-- `Vec.cons`'s type is the elaborated one, with the literal in its index. -/
 theorem vecDecl_ctorType_cons : vecDecl.ctorType 0 consCtor = vecConsType := rfl
 
-/-- The block is not lean4lean's, and stripping it changes nothing. -/
+/-- The block lies outside the image of `ofV`, and stripping it changes nothing. -/
 theorem vecDecl_not_image : InductDecl.toV vecDecl = none ∧ vecDecl.strip = vecDecl :=
   ⟨rfl, rfl⟩
 

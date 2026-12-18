@@ -74,10 +74,12 @@ protected theorem conditions {l : LanguageDef} (ok : staticOK l = true) :
   cases requested
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (conditions)
 
-private theorem table {l : LanguageDef} (ok : staticOK l = true) {c : Code} (em : emitFor l strategy false = .ok c) :
+private theorem table {l : LanguageDef} (ok : staticOK l = true)
+    (resolved : SourceInventory.ResolvedSource.check l = true) {c : Code} (em : emitFor l strategy false = .ok c) :
     (ModuleProgram.read [] c.module_).toOption.map (fun e => (e.language.eraseBinderMetadata,e.signatures)) = expected l := by
   obtain ⟨valid,empty,arity,params,quiet,base,located⟩ := conditions ok
   obtain ⟨c',em',seen⟩ := rows_of_source valid empty quiet arity params base located
+    ((SourceInventory.ResolvedSource.check_iff _).mp resolved)
   obtain rfl := Except.ok.inj (em'.symm.trans em)
   let erase := fun (pair : LanguageDef × List LogicRelationDecl) => (pair.1.eraseBinderMetadata,pair.2)
   have both := congrArg (Option.map erase) seen
@@ -108,7 +110,7 @@ theorem named_read_equals_core {a b : Code} (first : emitFor named strategy fals
     (second : emitFor guest strategy false = .ok b) :
     (ModuleProgram.read [] a.module_).toOption.map (fun e => (e.language.eraseBinderMetadata,e.signatures)) =
       (ModuleProgram.read [] b.module_).toOption.map (fun e => (e.language.eraseBinderMetadata,e.signatures)) := by
-  rw [table named_ok first,table guest_ok second]
+  rw [table named_ok (by decide_cbv) first,table guest_ok (by decide_cbv) second]
   simp only [expected,images_agree,signatures_agree]
 
 #print axioms named_read_equals_core

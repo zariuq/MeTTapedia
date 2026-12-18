@@ -1,0 +1,71 @@
+Module DependentCollections {
+  Theory Universe() {
+    Inductives {
+      U parameters () indices () : Type {
+        Nat () : U;
+        Bool () : U;
+        NatAlias () : U;
+      }
+      El parameters () indices (a : U) : Type {
+        Zero () : El Nat;
+        ZeroAlias () : El Nat;
+        One () : El Nat;
+        Tt () : El Bool;
+      }
+      Answer parameters () indices () : Type {
+        Done () : Answer;
+        Check (a : U, xs : HashBag (El a)) : Answer;
+        CheckSet (a : U, xs : HashSet (El a)) : Answer;
+      }
+    }
+    Equations {
+      Alias . |- "NatAlias"() = "Nat"();
+      ZeroEq . |- "ZeroAlias"() = "Zero"();
+    }
+    Judgments {
+      closed[a : U, x : El a];
+      allClosed[a : U, xs : HashBag (El a)];
+      allClosedSet[a : U, xs : HashSet (El a)];
+      assumedAll[a : U, x : El a];
+    }
+    Inferences {
+      ClosedZero . |- closed("Nat"(), "Zero"());
+      ClosedOne . |- closed("Nat"(), "One"());
+      EmptyBag[a : U] |- allClosed(a, {});
+      SingleBag[a : U, x : El a] | closed(a, x) |- allClosed(a, {x});
+      PairBag[a : U, x : El a, y : El a] | closed(a, x), closed(a, y) |- allClosed(a, {x, y});
+      SingleSet[a : U, x : El a] | closed(a, x) |- allClosedSet(a, #{x});
+      PairSet[a : U, x : El a, y : El a] | closed(a, x), closed(a, y) |- allClosedSet(a, #{x, y});
+      AssumedOne[a : U, x : El a] |
+        with closed(a, x) in { allClosed(a, {x}) } |- assumedAll(a, x);
+    }
+    Rewrites {
+      EachBag : if forAll(xs, x, closed(a, x)) then "Check"(a, {...xs}) ~> "Done"();
+      PeelBag : if closed(a, x) then "Check"(a, {x, ...rest}) ~> "Check"(a, {...rest});
+      EachSet : if forAll(xs, x, closed(a, x)) then "CheckSet"(a, #{...xs}) ~> "Done"();
+    }
+  }
+  Theory WithAssumedEach() {
+    Universe()
+    Judgments {
+      assumedEach[a : U, x : El a];
+    }
+    Inferences {
+      AssumedEach[a : U, x : El a] |
+        with closed(a, x) in { [Answer] "Check"(a, {x, x, x}) ~> "Done"() } |- assumedEach(a, x);
+    }
+  }
+  Theory BadBool() {
+    Universe()
+    Inferences {
+      Wrong . |- allClosed("Bool"(), {"Zero"()});
+    }
+  }
+  Theory BadHetero() {
+    Universe()
+    Inferences {
+      Mixed . |- allClosed("Nat"(), {"Zero"(), "Tt"()});
+    }
+  }
+  theory Universe()
+}

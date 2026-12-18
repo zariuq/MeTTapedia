@@ -48,7 +48,7 @@ structure ReadRows (state : State) (words : Premises) : Prop where
   aligned : ∀ row, (state.regions (region row)).base.toNat % 8 = 0
   extent : ∀ row, 32 ≤ (state.regions (region row)).length.toNat
   fits : ∀ row, (state.regions (region row)).base.toNat + (state.regions (region row)).length.toNat < 2 ^ 64
-  read : ∀ row field, state.memory ((state.regions (region row)).base.toNat + 8 * field.val) =
+  read : ∀ row field, state.word ((state.regions (region row)).base.toNat + 8 * field.val) =
     some (words row field)
 
 structure Held (before after : State) : Prop where
@@ -85,8 +85,9 @@ private theorem ReadRows.held {s t : State} {words : Premises} (inputs : ReadRow
     exact inputs.extent
   · rw [invariant.regions]
     exact inputs.fits
-  · rw [invariant.regions, invariant.memory]
-    exact inputs.read
+  · intro row field
+    rw [invariant.regions, State.word_of_memory invariant.memory]
+    exact inputs.read row field
 
 def load (row field : Fin 4) (destination : Reg) : Instr :=
   .load .u64 .word64 (region row) destination (pointer row) (byteOffset field)
@@ -94,33 +95,19 @@ def load (row field : Fin 4) (destination : Reg) : Instr :=
 private theorem read_word {s : State} {words : Premises} (inputs : ReadRows s words)
     (row field : Fin 4) (destination : Reg) :
     instruction s (load row field destination) = .ok (s.write destination (words row field)) := by
-  let cap := s.regions (region row)
   have offset : (byteOffset field).toInt = (8 * field.val : Nat) := by
     fin_cases field <;> decide
-  have enough : 8 * field.val + 8 ≤ cap.length.toNat := by
+  have enough : 8 * field.val + 8 ≤ (s.regions (region row)).length.toNat := by
     have := inputs.extent row
     have := field.isLt
-    change 8 * field.val + 8 ≤ (s.regions (region row)).length.toNat
     omega
-  have pointerKnown := inputs.pointerAtBase row
-  have within : Memory.access? cap.base cap.length (s.registers (pointer row))
-      (byteOffset field).toInt 8 = some (cap.base.toNat + 8 * field.val) := by
-    rw [pointerKnown]
-    apply (MemoryInstructions.access?_iff_inside cap.base cap.length cap.base _ 8 _
-      (inputs.fits row) (Nat.le_refl _) (by omega)).mpr
-    rw [offset]
-    exact ⟨by omega, by omega, by omega⟩
-  have aligned : (cap.base.toNat + 8 * field.val) % 8 = 0 := by
-    have base : cap.base.toNat % 8 = 0 := inputs.aligned row
-    omega
-  simp only [load, instruction, inputs.readable row, if_false]
-  change (match ((Memory.access? cap.base cap.length (s.registers (pointer row))
-      (byteOffset field).toInt 8).bind (fun a => if a % 8 = 0 then some a else none)).bind s.memory with
-    | some word => match MemoryInstructions.checkedWord .u64 word with
-      | some value => Except.ok (s.write destination value)
-      | none => Except.error ExitStatus.invalidInput
-    | none => Except.error ExitStatus.invalidInput) = .ok (s.write destination (words row field))
-  simp [within, aligned, inputs.read, cap, MemoryInstructions.checkedWord, ScalarInstructions.boolInputs, ScalarInstructions.normalize]
+  have fits := inputs.fits row
+  have access : Access (s.regions (region row)) (s.registers (pointer row)) (byteOffset field) 8
+      ((s.regions (region row)).base.toNat + 8 * field.val) := by
+    rw [inputs.pointerAtBase row]
+    exact ⟨fits, le_rfl, by omega, by omega, by omega, by rw [offset]; omega⟩
+  exact load_qword s (region row) destination (pointer row) (byteOffset field) _ _ (inputs.readable row)
+    access (inputs.read row field)
 
 structure Guard where
   leftRow : Fin 4
@@ -170,11 +157,11 @@ private theorem guard_step {s : State} {words : Premises} (inputs : ReadRows s w
       Function.update]
   have left : instruction s (load g.leftRow g.leftField 6) = .ok first := read_word inputs g.leftRow g.leftField 6
   have right : instruction first (load g.rightRow g.rightField 8) = .ok both := read_word next g.rightRow g.rightField 8
-  simp only [guarded, execute, Flow.thenContinue, left, right, cmp]
+  simp only [guarded, execute, Structured.Flow.thenContinue, left, right, cmp]
   cases accepted : agrees words g <;>
     simp [accepted, guardState, State.write, Function.update, booleanWord, finish,
       execute, instruction, scalarInstruction, Instr.destination?, Instr.reads, ScalarInstructions.evaluate, ScalarInstructions.normalize,
-      Flow.thenContinue]
+      Structured.Flow.thenContinue]
 
 private theorem guards_run (guards : List Guard) (rest : Stmt) {s : State} {words : Premises}
     (inputs : ReadRows s words) :
@@ -190,7 +177,7 @@ private theorem guards_run (guards : List Guard) (rest : Stmt) {s : State} {word
     · simp only [test, Bool.true_and, guardCode, List.foldr_cons, guard_step inputs]
       have kept := guard_keeps s words g
       have further := ih (inputs.held kept)
-      by_cases following : restGuards.all (agrees words) = true <;> simp only [following, if_true] at *
+      by_cases following : restGuards.all (agrees words) = true <;> simp only [following, ite_true] at *
       all_goals
         obtain ⟨after, agrees, ran⟩ := further
         exact ⟨after, kept.trans agrees, ran⟩
@@ -218,7 +205,6 @@ private theorem store_word {s : State} (output : Output s) (field : Fin 4) (sour
   apply WordExecution.store_base s 4 32 (8 * field.val) output.usable
   · have := field.isLt
     omega
-  · omega
   · fin_cases field <;> decide
   · exact output.pointerAtBase
 
@@ -240,35 +226,78 @@ def gatherWords (words : Premises) (first second third fourth : RowField) : Fin 
 def conclusionWords (words : Premises) : Fin 4 → Word :=
   gatherWords words (3, 0) (0, 1) (1, 0) (2, 0)
 
-def writeRow (s : State) (words : Fin 4 → Word) : Nat → Option Word :=
-  (List.finRange 4).foldl (fun m field => Function.update m
-    ((s.regions 4).base.toNat + 8 * field.val) (some (words field))) s.memory
+/-- The bytes after the words of the given fields are written, in order, from `base` on. -/
+def writeFields (base : Nat) (words : Fin 4 → Word) (memory : ByteMemory) (fields : List (Fin 4)) :
+    ByteMemory :=
+  fields.foldl (fun m field => writeBytes m (base + 8 * field.val) (unpackBytes 8 (words field))) memory
+
+/-- The bytes after the four words of a row are written at the output region's base. -/
+def writeRow (s : State) (words : Fin 4 → Word) : ByteMemory :=
+  writeFields (s.regions 4).base.toNat words s.memory (List.finRange 4)
+
+private theorem writeFields_away (base : Nat) (words : Fin 4 → Word) :
+    ∀ (fields : List (Fin 4)) (memory : ByteMemory) (address : Nat),
+      (∀ field ∈ fields, address < base + 8 * field.val ∨ base + 8 * field.val + 8 ≤ address) →
+      writeFields base words memory fields address = memory address
+  | [], _, _, _ => rfl
+  | first :: rest, memory, address, outside => by
+    have later := writeFields_away base words rest
+      (writeBytes memory (base + 8 * first.val) (unpackBytes 8 (words first))) address
+      (fun field member => outside field (List.mem_cons_of_mem _ member))
+    unfold writeFields at later ⊢
+    rw [List.foldl_cons, later]
+    exact writeBytes_outside _ _ _ _ (by rw [unpackBytes_length]; exact outside first List.mem_cons_self)
+
+private theorem writeFields_at (base : Nat) (words : Fin 4 → Word) :
+    ∀ (fields : List (Fin 4)) (memory : ByteMemory) (field : Fin 4), field ∈ fields →
+      readNumber (writeFields base words memory fields) (base + 8 * field.val) 8 = some (words field)
+  | [], _, _, member => absurd member List.not_mem_nil
+  | first :: rest, memory, field, member => by
+    by_cases later : field ∈ rest
+    · have kept := writeFields_at base words rest
+        (writeBytes memory (base + 8 * first.val) (unpackBytes 8 (words first))) field later
+      unfold writeFields at kept ⊢
+      rwa [List.foldl_cons]
+    · have same : field = first := by
+        rcases List.mem_cons.mp member with equal | inside
+        · exact equal
+        · exact absurd inside later
+      subst same
+      have apart : ∀ index < 8, ∀ other ∈ rest,
+          base + 8 * field.val + index < base + 8 * other.val ∨
+            base + 8 * other.val + 8 ≤ base + 8 * field.val + index := by
+        intro index within other member
+        have different : other.val ≠ field.val := fun equal => later (Fin.ext equal ▸ member)
+        omega
+      have kept : readNumber (writeFields base words (writeBytes memory (base + 8 * field.val)
+          (unpackBytes 8 (words field))) rest) (base + 8 * field.val) 8 =
+          readNumber (writeBytes memory (base + 8 * field.val)
+            (unpackBytes 8 (words field))) (base + 8 * field.val) 8 := by
+        simp only [readNumber]
+        rw [readBytes_congr _ 8 fun index within => writeFields_away base words rest _ _ (apart index within)]
+      unfold writeFields at kept ⊢
+      rw [List.foldl_cons, kept]
+      exact readNumber_writeBytes_word _ _ _
 
 private theorem writeRow_at (s : State) (words : Fin 4 → Word) (field : Fin 4) :
-    writeRow s words ((s.regions 4).base.toNat + 8 * field.val) = some (words field) := by
-  have fields : List.finRange 4 = [0, 1, 2, 3] := by decide
-  rw [writeRow, fields]
-  fin_cases field <;> simp [Function.update]
+    readNumber (writeRow s words) ((s.regions 4).base.toNat + 8 * field.val) 8 = some (words field) :=
+  writeFields_at _ words _ _ field (List.mem_finRange field)
 
 private theorem writeRow_away (s : State) (words : Fin 4 → Word) (address : Nat)
-    (outside : ∀ field : Fin 4, address ≠ (s.regions 4).base.toNat + 8 * field.val) :
-    writeRow s words address = s.memory address := by
-  unfold writeRow
-  induction List.finRange 4 using List.reverseRecOn with
-  | nil => rfl
-  | append_singleton prior field ih =>
-    rw [List.foldl_append]
-    simpa only [List.foldl_cons, List.foldl_nil, Function.update_of_ne (outside field)] using ih
+    (outside : address < (s.regions 4).base.toNat ∨ (s.regions 4).base.toNat + 32 ≤ address) :
+    writeRow s words address = s.memory address :=
+  writeFields_away _ words _ _ _ fun field _ => by have := field.isLt; omega
 
-def outputMemory (s : State) (words : Premises) : Nat → Option Word :=
+def outputMemory (s : State) (words : Premises) : ByteMemory :=
   writeRow s (conclusionWords words)
 
 theorem outputMemory_at (s : State) (words : Premises) (field : Fin 4) :
-    outputMemory s words ((s.regions 4).base.toNat + 8 * field.val) = some (conclusionWords words field) :=
+    readNumber (outputMemory s words) ((s.regions 4).base.toNat + 8 * field.val) 8 =
+      some (conclusionWords words field) :=
   writeRow_at s (conclusionWords words) field
 
 theorem outputMemory_away (s : State) (words : Premises) (address : Nat)
-    (outside : ∀ field : Fin 4, address ≠ (s.regions 4).base.toNat + 8 * field.val) :
+    (outside : address < (s.regions 4).base.toNat ∨ (s.regions 4).base.toNat + 32 ≤ address) :
     outputMemory s words address = s.memory address :=
   writeRow_away s (conclusionWords words) address outside
 
@@ -301,18 +330,21 @@ private theorem publish_run {s : State} {words : Premises} (inputs : ReadRows s 
     simpa only [x, base, hd.regions, value] using step
   have put1 : instruction x (store 1 7) = .ok y := by
     have step := store_word (s := x) ⟨out.usable, out.pointerAtBase⟩ 1 7
-    have value : x.registers 7 = words second.1 second.2 := by simp [x, d, c, b, State.store, State.write, Function.update]
+    have value : x.registers 7 = words second.1 second.2 := by
+      simp [x, d, c, b, State.store, State.storeBytes, State.write, Function.update]
     simpa only [y, base, show x.regions = s.regions from hd.regions, value] using step
   have put2 : instruction y (store 2 8) = .ok z := by
     have step := store_word (s := y) ⟨out.usable, out.pointerAtBase⟩ 2 8
-    have value : y.registers 8 = words third.1 third.2 := by simp [y, x, d, c, State.store, State.write, Function.update]
+    have value : y.registers 8 = words third.1 third.2 := by
+      simp [y, x, d, c, State.store, State.storeBytes, State.write, Function.update]
     simpa only [z, base, show y.regions = s.regions from hd.regions, value] using step
   have put3 : instruction z (store 3 9) = .ok w := by
     have step := store_word (s := z) ⟨out.usable, out.pointerAtBase⟩ 3 9
-    have value : z.registers 9 = words fourth.1 fourth.2 := by simp [z, y, x, d, State.store, State.write, Function.update]
+    have value : z.registers 9 = words fourth.1 fourth.2 := by
+      simp [z, y, x, d, State.store, State.storeBytes, State.write, Function.update]
     simpa only [w, base, show z.regions = s.regions from hd.regions, value] using step
   refine ⟨w.write 8 1, ?_, rfl, rfl, rfl, rfl, rfl⟩
-  simp only [publishFrom, List.foldl_cons, List.foldl_nil, execute, Flow.thenContinue,
+  simp only [publishFrom, List.foldl_cons, List.foldl_nil, execute, Structured.Flow.thenContinue,
     read0, read1, read2, read3, put0, put1, put2, put3]
   simp [instruction, scalarInstruction, Instr.destination?, Instr.reads, ScalarInstructions.evaluate,
     ScalarInstructions.normalize, State.write, Function.update]
@@ -334,9 +366,11 @@ private theorem capacity_guard (s : State) (publication : Stmt) :
   let test := booleanWord (decide (s.frame 22 < s.frame 23))
   let entered := b.write 7 test
   have ha : instruction s (.loadFrame .u64 6 22) = .ok a := by
-    simp [a, instruction, MemoryInstructions.checkedWord, ScalarInstructions.boolInputs, ScalarInstructions.normalize]
+    simp [a, instruction, State.frameWord, MemoryInstructions.checkedWord, ScalarInstructions.boolInputs,
+      ScalarInstructions.normalize]
   have hb : instruction a (.loadFrame .u64 8 23) = .ok b := by
-    simp [b, a, instruction, State.write, MemoryInstructions.checkedWord, ScalarInstructions.boolInputs, ScalarInstructions.normalize]
+    simp [b, a, instruction, State.write, State.frameWord, MemoryInstructions.checkedWord,
+      ScalarInstructions.boolInputs, ScalarInstructions.normalize]
   have cmp : instruction b (.compare .lessUnsigned .u64 7 6 (.register 8)) = .ok entered := by
     simp [entered, test, a, b, instruction, scalarInstruction, Instr.destination?, Instr.reads,
       ScalarInstructions.evaluate, ScalarInstructions.compareWords, ScalarInstructions.narrow, Comparison.evaluate, State.write, Function.update]
@@ -344,15 +378,15 @@ private theorem capacity_guard (s : State) (publication : Stmt) :
     (Held.write s 6 _ (by decide)).trans
       ((Held.write a 8 _ (by decide)).trans (Held.write b 7 _ (by decide)))
   by_cases room : s.frame 22 < s.frame 23
-  · rw [if_pos room]
+  · rw [ite_eq_left room]
     refine ⟨entered, kept, ?_⟩
     have ready : entered.registers 7 = 1 := by simp [entered, test, room, booleanWord, State.write]
-    simp [capacityFor, execute, ha, hb, cmp, ready, Flow.thenContinue]
-  · rw [if_neg room]
+    simp [capacityFor, execute, ha, hb, cmp, ready, Structured.Flow.thenContinue]
+  · rw [ite_eq_right room]
     refine ⟨entered.write 8 2, kept.trans (Held.write _ 8 _ (by decide)), ?_⟩
     have full : entered.registers 7 = 0 := by simp [entered, test, room, booleanWord, State.write]
-    simp only [capacityFor, execute, ha, hb, cmp, full, Flow.thenContinue]
-    simp [finish, execute, Flow.thenContinue, instruction, scalarInstruction,
+    simp only [capacityFor, execute, ha, hb, cmp, full, Structured.Flow.thenContinue]
+    simp [finish, execute, Structured.Flow.thenContinue, instruction, scalarInstruction,
       Instr.destination?, Instr.reads, ScalarInstructions.evaluate, ScalarInstructions.normalize, State.write, Function.update]
 
 private def guardStatus (s : State) (accepted : Bool) : ExitStatus :=
@@ -370,13 +404,13 @@ private theorem guarded_publication (s : State) (words : Premises)
   dsimp only
   have head := guards_run guards (capacityFor (publishFrom a b c d)) inputs
   by_cases accepted : guards.all (agrees words) = true
-  · rw [if_pos accepted] at head
+  · rw [ite_eq_left accepted] at head
     obtain ⟨checked, kept, invoked⟩ := head
     have guarded := capacity_guard checked (publishFrom a b c d)
     rw [kept.frame] at guarded
     rw [invoked]
     by_cases room : s.frame 22 < s.frame 23
-    · rw [if_pos room] at guarded
+    · rw [ite_eq_left room] at guarded
       obtain ⟨entered, ready, publishes⟩ := guarded
       have unchanged := kept.trans ready
       obtain ⟨after, runs, memory, regions, frame, budget, spent⟩ :=
@@ -388,13 +422,13 @@ private theorem guarded_publication (s : State) (words : Premises)
         budget.trans unchanged.charges.1, spent.trans unchanged.charges.2⟩
       · simpa [guardStatus, accepted, room, ExitStatus.word, publishes] using runs
       · simpa [guardStatus, accepted, room, memorySame] using memory
-    · rw [if_neg room] at guarded
+    · rw [ite_eq_right room] at guarded
       obtain ⟨stopped, ready, runs⟩ := guarded
       have unchanged := kept.trans ready
       refine ⟨stopped, ?_, ?_, unchanged.regions, unchanged.frame, unchanged.charges.1, unchanged.charges.2⟩
       · simpa [guardStatus, accepted, room, ExitStatus.word] using runs
       · simpa [guardStatus, accepted, room] using unchanged.memory
-  · rw [if_neg accepted] at head
+  · rw [ite_eq_right accepted] at head
     obtain ⟨after, kept, runs⟩ := head
     refine ⟨after, ?_, ?_, kept.regions, kept.frame, kept.charges.1, kept.charges.2⟩
     · simpa [guardStatus, accepted, ExitStatus.word] using runs
@@ -520,7 +554,7 @@ private theorem rowField_at (source : RuleTable.Source) (field : RowField)
     rcases location with ⟨row, column⟩
     by_cases validRow : row < 4
     · by_cases validColumn : column < 4
-      · simp only [rowField?, dif_pos validRow, dif_pos validColumn] at lowered
+      · simp only [rowField?, dite_eq_left validRow, dite_eq_left validColumn] at lowered
         cases lowered
         rfl
       · simp [rowField?, validRow, validColumn] at lowered
@@ -603,9 +637,9 @@ theorem lowerPlan_refines (s : State) (words : Premises) (inputs : ReadRows s wo
       after.regions = s.regions ∧ after.frame = s.frame ∧ after.budget = s.budget ∧ after.spent = s.spent ∧
       (expected ≠ .completed → after.memory = s.memory) ∧
       ∀ candidate, proposed = some candidate → s.frame 22 < s.frame 23 →
-        (∀ field : Fin 4, after.memory ((s.regions 4).base.toNat + 8 * field.val) =
+        (∀ field : Fin 4, after.word ((s.regions 4).base.toNat + 8 * field.val) =
           candidate.fields[field.val]?) ∧
-        ∀ address, (∀ field : Fin 4, address ≠ (s.regions 4).base.toNat + 8 * field.val) →
+        ∀ address, address < (s.regions 4).base.toNat ∨ (s.regions 4).base.toNat + 32 ≤ address →
           after.memory address = s.memory address := by
   obtain ⟨guards, a, b, c, d, rfl, rfl⟩ := lowerPlan_view lowered
   dsimp only
@@ -618,20 +652,20 @@ theorem lowerPlan_refines (s : State) (words : Premises) (inputs : ReadRows s wo
         guardStatus s (guards.all (agrees words)) := by
     by_cases accepted : guards.all (agrees words) = true <;> simp [guardStatus, accepted]
   rw [returnedStatus]
-  refine ⟨after, ran, regions, frame, budget, spent, fun stopped => by rw [memory, if_neg stopped], ?_⟩
+  refine ⟨after, ran, regions, frame, budget, spent, fun stopped => by rw [memory, ite_eq_right stopped], ?_⟩
   intro candidate present room
   have accepted : guards.all (agrees words) = true := by
     by_contra no
     simp [no] at present
-  rw [if_pos accepted] at present
+  rw [ite_eq_left accepted] at present
   have equal := Option.some.inj present
   subst candidate
   have completed : guardStatus s (guards.all (agrees words)) = .completed := by
     simp [guardStatus, accepted, room]
-  rw [memory, if_pos completed]
-  refine ⟨?_, writeRow_away s _⟩
+  refine ⟨?_, fun address outside => by rw [memory, ite_eq_left completed, writeRow_away s _ address outside]⟩
   intro field
-  rw [writeRow_at]
+  show readNumber after.memory _ 8 = _
+  rw [memory, ite_eq_left completed, writeRow_at]
   fin_cases field <;> rfl
 
 /-- The caller's observable result in terms of the original rule. -/
@@ -644,9 +678,9 @@ def ruleExecutionSpec (s : State) (words : Premises) (rule : RuleTable.Rule) (bo
       (status = .completed ↔ (∃ candidate, derives candidate) ∧ s.frame 22 < s.frame 23) ∧
       (status ≠ .completed → after.memory = s.memory) ∧
       ∀ candidate, derives candidate → s.frame 22 < s.frame 23 →
-        (∀ field : Fin 4, after.memory ((s.regions 4).base.toNat + 8 * field.val) =
+        (∀ field : Fin 4, after.word ((s.regions 4).base.toNat + 8 * field.val) =
           candidate.fields[field.val]?) ∧
-        ∀ address, (∀ field : Fin 4, address ≠ (s.regions 4).base.toNat + 8 * field.val) →
+        ∀ address, address < (s.regions 4).base.toNat ∨ (s.regions 4).base.toNat + 32 ≤ address →
           after.memory address = s.memory address
 
 theorem lowerCheckedRule_refines (s : State) (words : Premises) (inputs : ReadRows s words) (output : Output s)

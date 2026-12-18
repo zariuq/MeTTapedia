@@ -36,7 +36,8 @@ def plan (language : LanguageDef) : Hosting.Premises.SharedCalls.Effective
   test := Empty.elim
   test_iff := fun {guard} => guard.elim
 
-theorem root_empty_iff (p : EvaluationLocalWords.Program) (asked : Pattern) :
+theorem root_empty_iff (p : EvaluationLocalWords.Program) (asked : Pattern)
+    (source : ClosedPremises.Program p.presentation) (clean : asked.hasCanonicalBinderMetadata) :
     (¬ ∃ proof value, StepValid Engine.RelationEnv.empty p.presentation asked proof value) ↔
       p.interface.roots asked = [] := by
   constructor
@@ -47,9 +48,11 @@ theorem root_empty_iff (p : EvaluationLocalWords.Program) (asked : Pattern) :
       exfalso
       obtain ⟨proof,value⟩ := answer
       have member : (proof,value) ∈ p.interface.roots asked := found ▸ List.mem_cons_self
-      exact missed ⟨proof,value,(EvaluationLocalWords.root_occurrences p .empty asked value proof).mp member⟩
+      exact missed ⟨proof,value,(source.transport .schematic clean
+        ((EvaluationLocalWords.root_occurrences p .empty asked value proof).mp member)).2⟩
   · rintro empty ⟨proof,value,sourceStep⟩
-    have member := (EvaluationLocalWords.root_occurrences p .empty asked value proof).mpr sourceStep
+    have member := (EvaluationLocalWords.root_occurrences p .empty asked value proof).mpr
+      (source.transport .literal clean sourceStep).2
     simp [empty] at member
 
 namespace WorkBound

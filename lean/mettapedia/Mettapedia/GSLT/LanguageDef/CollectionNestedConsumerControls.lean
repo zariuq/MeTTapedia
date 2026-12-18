@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.OSLF.MeTTaIL.NullaryReading
 public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
 public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
 public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
@@ -1769,82 +1770,36 @@ theorem rule_origin_retained : sourceRule.«name» = RootAgreement.rule.«name»
 
 theorem no_equations_discarded : written.equations = [] ∧ language.equations = [] := by cbv
 
-theorem nullary_premises_iff (rel : RelationEnv) (lang : LanguageDef)
-    (sites : Pattern) (initial final : Bindings) (witnesses : List Witness) :
-    PremisesValid rel lang sites initial [.relationQuery "permit" []] witnesses final →
-      final ∈ premiseStepWithEnv rel lang initial (.relationQuery "permit" []) := by
-  intro held
-  cases held with
-  | cons first tail =>
-      cases tail
-      cases first with
-      | base _ member => exact member
-      | step endpoints _ _ _ => simp [stepEndpoints] at endpoints
-
-theorem reference_iff_engine (rel : RelationEnv) (lang : LanguageDef)
+private theorem reference_iff_engine (rel : RelationEnv) (lang : LanguageDef)
     (rule : RewriteRule) (source target : Pattern)
     (selected : lang.rewrites = [rule])
     (premises : rule.premises = [.relationQuery "permit" []])
-    (binderFree : Match.binderFree rule.right = true) (byCapture : readsByCapture rule = true)
-    (plain : leftByCapture rule = true) :
-    Step rel lang source target ↔
-      target ∈ applyRuleWithPremisesUsing rel lang rule source := by
-  constructor
-  · rintro ⟨witness, valid⟩
-    cases valid with
-    | @rule source _ index actual initial final witnesses declared matched held reduced =>
-        have actualEq : actual = rule := by
-          rw [selected] at declared
-          cases index with
-          | zero => simpa using declared.symm
-          | succ index => simp at declared
-        cases actualEq
-        rw [premises] at held
-        have finalMember := nullary_premises_iff rel lang _ initial final witnesses held
-        simp only [applyRuleWithPremisesUsing, ReflectiveCanonical.matchPatternForRule_eq_syntactic,
-          List.mem_flatMap, List.mem_map]
-        have targetEq := Option.some.inj (reduced.symm.trans (ruleReduct?_of_readsByCapture byCapture final))
-        refine ⟨initial, ?_, final, ?_, ?_⟩
-        · simpa [matchRule_eq_matchPattern plain] using matched
-        · simpa [applyPremisesWithEnv, premises] using finalMember
-        · rw [targetEq, ReflectiveSubstitution.applyBindingsForRule_eq_syntactic, applyRuleBindings,
-            applyBindingsScoped_zero_of_binderFree _ _ _ binderFree,
-            applyBindingsScoped_zero_of_binderFree _ _ _ binderFree]
-  · simp only [applyRuleWithPremisesUsing, ReflectiveCanonical.matchPatternForRule_eq_syntactic,
-      List.mem_flatMap, List.mem_map]
-    rintro ⟨initial, matched, final, held, targetEq⟩
-    have member : final ∈ premiseStepWithEnv rel lang initial (.relationQuery "permit" []) := by
-      simpa [applyPremisesWithEnv, premises] using held
-    have valid : PremisesValid rel lang (captureSites rule) initial rule.premises [.base final] final := by
-      rw [premises]
-      exact .cons (.base rfl member) (.nil final)
-    have result := StepValid.rule (relEnv := rel) (language := lang) (source := source)
-      (index := 0) (rule := rule) (by simp [selected]) (by simpa [matchRule_eq_matchPattern plain] using matched) valid
-      (ruleReduct?_of_readsByCapture byCapture final)
-    refine ⟨.rule 0 initial [.base final], ?_⟩
-    have computed : ReflectiveSubstitution.applyBindingsForRule lang rule final =
-        applyBindingsScoped (captureSites rule) final 0 rule.right := by
-      rw [ReflectiveSubstitution.applyBindingsForRule_eq_syntactic, applyRuleBindings,
-        applyBindingsScoped_zero_of_binderFree _ _ _ binderFree,
-        applyBindingsScoped_zero_of_binderFree _ _ _ binderFree]
-    rw [← computed, targetEq] at result
-    exact result
-
+    (roots : dependencySites rule = [])
+    (plain : leftByCapture rule = true) (reads : readsByCapture rule = true)
+    (supplied : MatchedOccurrences.supports rule.left rule.right = true)
+    (linear : rule.left.freeFvarNames.Nodup) :
+    Step rel lang source target ↔ target ∈ rewriteStepWithPremisesUsing rel lang source := by
+  apply Nullary.step
+  · intro r m
+    obtain rfl := List.mem_singleton.mp (selected ▸ m : r ∈ [rule])
+    refine ⟨?_, roots, plain, reads, supplied⟩
+    intro p member
+    exact ⟨"permit", List.mem_singleton.mp (by simpa only [premises] using member)⟩
+  · right
+    simpa [selected] using linear
 
 theorem authored_reference_iff_engine (permitted : Bool) (source target : Pattern) :
     Step (RootAgreement.relations permitted) written source target ↔
       target ∈ rewriteStepWithPremisesUsing (RootAgreement.relations permitted) written source := by
-  rw [reference_iff_engine _ written sourceRule source target source_rule_selected
-    source_rule_premises (by cbv) (by cbv) (by cbv)]
-  simp [rewriteStepWithPremisesUsing, source_rule_selected]
+  exact reference_iff_engine _ written sourceRule source target source_rule_selected
+    source_rule_premises (by cbv) (by cbv) (by cbv) (by cbv) (by cbv; simp)
 
 theorem core_reference_iff_engine (permitted : Bool) (source target : Pattern) :
     Step (RootAgreement.relations permitted) language source target ↔
       target ∈ rewriteStepWithPremisesUsing (RootAgreement.relations permitted) language source := by
   have selected : language.rewrites = [RootAgreement.rule] := by cbv
-  rw [reference_iff_engine _ language RootAgreement.rule source target selected
-    core_rule_premises (by cbv) (by cbv) (by cbv)]
-  simp [rewriteStepWithPremisesUsing, selected]
+  exact reference_iff_engine _ language RootAgreement.rule source target selected
+    core_rule_premises (by cbv) (by cbv) (by cbv) (by cbv) (by cbv; simp)
 
 theorem authored_reference_iff_core_reference (permitted : Bool)
     (items : List Pattern) (output : Pattern) :
@@ -2436,7 +2391,7 @@ theorem authored_refused_search_control (depth : Nat) (items : List Pattern)
 #print axioms actual_right_reduction
 #print axioms rule_origin_retained
 #print axioms no_equations_discarded
-#print axioms nullary_premises_iff
+#print axioms Nullary.premises
 #print axioms reference_iff_engine
 #print axioms authored_reference_iff_engine
 #print axioms core_reference_iff_engine

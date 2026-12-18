@@ -140,7 +140,7 @@ a proof checked by matching each node's rule against its children, from cited te
 def Accepted (ext : Bool) (pg : ProjGuardPolicy) (E : Spec.Env) (eqs : Equation → Prop)
     (fr : Frame) (c : DeclClaim) : Prop :=
   ∃ gs : List Tm, (∀ g ∈ gs, IsGiven g) ∧ ∃ proof root,
-    ChildBound.checkCB (matcherOf (extTable ext pg E eqs c.U c.safety) fr
+    ProofReconstruction.checkImplicit (matcherOf (extTable ext pg E eqs c.U c.safety) fr
       (extTable_determined ext pg E eqs c.U c.safety)) gs proof root (encJX c.Γ c.e c.e' c.A) = true
 
 variable {ext : Bool} {pg : ProjGuardPolicy} {policy : AxiomPolicy} {fr : Frame}
@@ -202,6 +202,20 @@ inductive OwnerHistory (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy
   | step {s₁ s₂ s₃} :
       OwnerHistory ext pg policy fr s₁ s₂ → OwnerStep ext pg policy fr s₂ s₃ →
       OwnerHistory ext pg policy fr s₁ s₃
+
+/-- The owner admits a declaration at a state: its checks hold and its claims are accepted. -/
+def Admits (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) (fr : Frame) (d : LeanDecl)
+    (st : Spec.Env × (Equation → Prop)) : Prop :=
+  d.Checks policy st.1 st.2 ∧ (∀ c ∈ d.claims, Accepted ext pg st.1 st.2 fr c) ∧
+    ∀ c ∈ d.typeClaims, Accepted ext pg (d.typesEnv st.1) st.2 fr c
+
+theorem ownerStep_iff_admits {st st' : Spec.Env × (Equation → Prop)} :
+    OwnerStep ext pg policy fr st st' ↔ ∃ d, Admits ext pg policy fr d st ∧ st' = d.install st.1 st.2 := by
+  constructor
+  · rintro ⟨d, checks, acc, accT⟩; exact ⟨d, ⟨checks, acc, accT⟩, rfl⟩
+  · rintro ⟨d, ⟨checks, acc, accT⟩, rfl⟩
+    obtain ⟨E, eqs⟩ := st
+    exact .admit d checks acc accT
 
 /-- **The owner's step is the specification's admission**, from a closed environment. -/
 theorem OwnerStep.iff_typedDeclStep {E : Spec.Env} {eqs : Equation → Prop}
@@ -329,7 +343,7 @@ theorem owner_board_iff {E : Spec.Env} {eqs : Equation → Prop}
     {ns : List ℕ} {Γ : List LocalDecl} (nodup : ns.Nodup) (len : ns.length = Γ.length)
     (e e' A : Expr) :
     (∃ gs : List Tm, (∀ g ∈ gs, IsGiven g) ∧ ∃ proof root,
-      ChildBound.checkCB (matcherOf (extTable ext pg E eqs U safety) fr
+      ProofReconstruction.checkImplicit (matcherOf (extTable ext pg E eqs U safety) fr
         (extTable_determined ext pg E eqs U safety)) gs proof root (encEqX ns Γ e e' A) = true) ↔
       TypedDefEq ext pg E eqs U safety Γ e e' A :=
   accepts_iff_typedDefEq ((owner_history_iff _).mp h).envClosed_of_empty fr nodup len e e' A

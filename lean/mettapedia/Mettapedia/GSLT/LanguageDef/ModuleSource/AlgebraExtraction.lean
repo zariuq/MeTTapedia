@@ -77,14 +77,23 @@ theorem declareAlgebras_without_binary_origins (language : LanguageDef) :
         Bool.or_true, Bool.true_eq, ↓reduceIte] using ih current
   exact unchanged language language.terms
 
-/-- The actual argument mapper for a binary-to-collection replacement. The
+/-- The actual argument action for a binary-to-collection replacement plan. The
 old argument order is retained; the collection's equality policy is separate. -/
-theorem argumentMap_binary_collection (old new : GrammarRule)
+theorem plan_binary_collection (old new : GrammarRule)
     (first second elements sort : String) (kind : CollType)
+    (hCat : old.category = new.category) (hElem : old.category = sort)
     (before : old.params = [.simple first (.base sort), .simple second (.base sort)])
     (after : new.params = [.simple elements (.collection kind (.base sort))]) :
-    argumentMap old new = some (fun arguments => [Pattern.collection kind arguments none]) := by
-  simp [argumentMap, namedArguments?, before, after, paramName]
+    ∃ plan : SignatureInterpretation.ReplacementPlan old new,
+      SignatureInterpretation.buildReplacementPlan old new = some plan ∧
+      plan = .pack kind sort elements hCat
+        (by simp [namedArguments?, before, after, paramName]) hElem
+        (by simp [SignatureInterpretation.paramSlots, SignatureInterpretation.paramSort?, before]) after := by
+  let plan : SignatureInterpretation.ReplacementPlan old new :=
+    .pack kind sort elements hCat
+      (by simp [namedArguments?, before, after, paramName]) hElem
+      (by simp [SignatureInterpretation.paramSlots, SignatureInterpretation.paramSort?, before]) after
+  exact ⟨plan, SignatureInterpretation.buildReplacementPlan_complete plan, rfl⟩
 
 namespace AlgebraExtractionControls
 
@@ -1042,7 +1051,7 @@ theorem flattenRaw_labels_unique (sourceName : String) (value : Value)
   obtain ⟨secondItem, secondItemMember, secondBody⟩ := selected second secondMember
   have sameKey : firstItem.label = secondItem.label :=
     (coherent firstItem firstItemMember first firstBody).trans
-      ((congrArg (fun label => (Kind.term, label)) sameLabel).trans
+      ((congrArg (fun label => (LabelKind.term, label)) sameLabel).trans
         (coherent secondItem secondItemMember second secondBody).symm)
   have sameItem := valid firstItem (List.mem_toFinset.mpr firstItemMember)
     secondItem (List.mem_toFinset.mpr secondItemMember) (.inr sameKey)

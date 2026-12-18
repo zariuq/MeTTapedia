@@ -113,7 +113,7 @@ theorem avoids_iff (p : EquationPredicate (theory D)) :
 section Constructors
 
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
-open ConstructorBehavior (Key head respects respects_stable)
+open ConstructorBehavior (Key head respects)
 open ConstructorInvariants (inside invariant transfer)
 open ScopedPremiseCorrespondence.Controls (atom)
 
@@ -128,8 +128,7 @@ theorem family_closed (keys : K → List Key)
     Closed F.system (family F keys) := by
   intro i x y edge hx
   obtain ⟨mid,path,eq⟩ := edge
-  have stable := respects_stable _ (F.stage i).provider (laws i)
-  exact transfer _ _ stable eq (invariant _ _ (F.stage i).policy (rules i) stable hx path)
+  exact transfer _ _ (laws i) eq (invariant _ _ (F.stage i).reading (rules i) (laws i) hx path)
 
 theorem disjoint {xs ys : List Key} (apart : List.Disjoint xs ys) {x : Pattern}
     (a : inside xs x) (b : inside ys x) : False := by

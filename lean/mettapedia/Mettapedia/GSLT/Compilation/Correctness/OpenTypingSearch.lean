@@ -20,7 +20,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.OpenTypingSearch
 
 open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef WellSorted
-open EquationSearch
+open Mettapedia.OSLF.MeTTaIL.PatternEnumeration
 
 /-- A positive answer is conclusive at any level. Every finite witness
 gives positive answers at all sufficiently large levels. -/

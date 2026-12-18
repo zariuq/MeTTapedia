@@ -100,12 +100,12 @@ set_option maxRecDepth 16000 in
 set_option maxHeartbeats 1500000 in
 private theorem represented_cert : (withEntry [] literal LanguageDef.ModuleSource.CheckedViews.rows).toOption = some represented := by decide_cbv
 
-protected def inferred : LanguageDef := module_language_view% ((LanguageDef.ModuleSource.CheckedViews.inferOutput represented).map Prod.fst)
+protected def inferred : LanguageDef := module_language_view% ((LanguageDef.ModuleSource.CheckedViews.readOutput represented).map Prod.fst)
 open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (inferred)
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 1500000 in
-private theorem inferred_cert : LanguageDef.ModuleSource.CheckedViews.inferOutput represented = some (inferred,[]) := by decide_cbv
+private theorem inferred_cert : LanguageDef.ModuleSource.CheckedViews.readOutput represented = some (inferred,[]) := by decide_cbv
 
 def target := inferred.eraseBinderMetadata
 

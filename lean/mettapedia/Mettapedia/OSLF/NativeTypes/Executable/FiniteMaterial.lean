@@ -135,18 +135,8 @@ theorem check_buchi_iff_source_path (faithful : readings.Faithful)
           some (some true) ↔
       BuchiPath (transitionSystem (gsltSpan S)) .future
         (ObservedFamilyEnclosure.valueMember readings ⁻¹' (↑accepting : Set (MaterialState readings)))
-        source := by
-  refine (Finite.check_buchi_iff table accepting budget _ enough).trans ?_
-  refine (Semantics.BuchiTransport.path_pullback
-    (ObservedFamilyEnclosure.Events.observation readings occurrences)
-    (ObservedFamilyEnclosure.Events.sourceLifts readings faithful occurrences)
-    (↑accepting : Set (MaterialState readings)) source).trans ?_
-  have acceptingEq : id ⁻¹'
-      (ObservedFamilyEnclosure.valueMember readings ⁻¹' (↑accepting : Set (MaterialState readings))) =
-      ObservedFamilyEnclosure.valueMember readings ⁻¹' (↑accepting : Set (MaterialState readings)) := rfl
-  simpa only [actionToGSLT, ObservedFamilyEnclosure.Events.observation, id_eq, acceptingEq] using
-    (Semantics.BuchiTransport.path_pullback (actionToGSLT occurrences complete)
-      (actionToGSLT_sourceLifts occurrences complete)
-      (ObservedFamilyEnclosure.valueMember readings ⁻¹' (↑accepting : Set (MaterialState readings))) source).symm
+        source :=
+  (check_buchi_iff_source readings occurrences table faithful complete accepting budget source enough).trans
+    (satisfies_buchi_iff_path _ _ _ _)
 
 end Mettapedia.OSLF.NativeTypes.Executable.FiniteMaterial

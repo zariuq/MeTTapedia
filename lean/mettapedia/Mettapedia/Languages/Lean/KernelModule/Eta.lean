@@ -39,47 +39,56 @@ def etaJ1 (rec : Task → Res Expr) (Γ : List LocalDecl) : Bool → Bool → Ex
 
 /-- The comparisons of structure eta for `e` against `c`, at the expansion `xe` of `e` and the
 type `pt` of the structure at its parameters (`etaStructL`). -/
-def etaStructAt (rec : Task → Res Expr) (Γ : List LocalDecl) (e c xe pt : Expr) : Res Expr :=
+def etaStructAt (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (Γ : List LocalDecl) (e c xe pt : Expr) : Res Expr :=
   (rec (.synth Γ e e)).bind fun T₁ =>
   (rec (.synth Γ xe xe)).bind fun T₂ =>
-  (rec (.synth Γ xe c)).bind fun T₃ =>
+  (cong ext pg E U safety rec Γ xe c).bind fun T₃ =>
   (conv rec Γ T₁ pt).bind fun _ =>
   (conv rec Γ T₂ pt).bind fun _ =>
   (conv rec Γ T₃ pt).map fun _ => pt
 
-/-- Whether structure eta applies, for the constructor `cn` applied to `args`, at the records `r`
-of the structure: the extensions are on, `cn` is the structure's constructor, the structure has no
-indices and no recursive field, and its parameters are among `args` (`etaStructL`). -/
-def etaStructOK (ext : Bool) (cn : Name) (args : List Expr) (r : StructRec) : Bool :=
-  decide (ext = true ∧ nameEqB cn r.ctorNm ∧ r.nI = 0 ∧ r.isRec = false ∧ r.nP ≤ args.length)
+/-- Whether structure eta applies, for `e` against the constructor `cn` applied to `args`, at the
+records `r` of the structure: the extensions are on, `cn` is the structure's constructor, the
+structure has no indices and no recursive field, its parameters are among `args`, its universe arity matches,
+and `e` is not
+already headed by `cn` (`etaStructL`). -/
+def etaStructOK (ext : Bool) (cn : Name) (e : Expr) (ls : List VLevel) (args : List Expr) (r : StructRec) : Bool :=
+  decide (ext = true ∧ nameEqB cn r.ctorNm ∧ r.nI = 0 ∧ r.isRec = false ∧ r.nP ≤ args.length ∧
+    ls.length = r.indU ∧ Rewrite.headIs cn (spine e []).1 = false)
 
 /-- Structure eta at the structure `tn` and its records `r`, given whether it applies
 (`etaStructL`). -/
-def etaStructL5 (b : Bool) (rec : Task → Res Expr) (Γ : List LocalDecl) (e c : Expr) (tn : Name)
+def etaStructL5 (b ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (Γ : List LocalDecl) (e c : Expr) (tn : Name)
     (ls : List VLevel) (args : List Expr) (r : StructRec) : Res Expr :=
   if b then
-    etaStructAt rec Γ e c (etaExpand tn r.ctorNm ls (args.take r.nP) r.nF e)
+    etaStructAt ext pg E U safety rec Γ e c (etaExpand tn r.ctorNm ls (args.take r.nP) r.nF e)
       ((Expr.const tn ls).appN (args.take r.nP))
   else .no
 
 /-- Structure eta at the records of the structure `tn`, if any (`etaStructL`). -/
-def etaStructL4 (ext : Bool) (rec : Task → Res Expr) (Γ : List LocalDecl) (e c : Expr)
+def etaStructL4 (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (Γ : List LocalDecl) (e c : Expr)
     (tn cn : Name) (ls : List VLevel) (args : List Expr) : Option StructRec → Res Expr
-  | some r => etaStructL5 (etaStructOK ext cn args r) rec Γ e c tn ls args r
+  | some r => etaStructL5 (etaStructOK ext cn e ls args r) ext pg E U safety rec Γ e c tn ls args r
   | none => .no
 
 /-- Structure eta at the record of the head constant `cn` of `c`, if any: a constructor's
 (`etaStructL`). -/
-def etaStructL2 (ext : Bool) (E : Env) (rec : Task → Res Expr) (Γ : List LocalDecl) (e c : Expr)
+def etaStructL2 (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (Γ : List LocalDecl) (e c : Expr)
     (cn : Name) (ls : List VLevel) (args : List Expr) : Option ConstInfo → Res Expr
-  | some (.ctorInfo _ _ _ tn _ _ _ _) => etaStructL4 ext rec Γ e c tn cn ls args (structRec? E tn)
+  | some (.ctorInfo _ _ _ tn _ _ _ _) =>
+    etaStructL4 ext pg E U safety rec Γ e c tn cn ls args (structRec? E tn)
   | _ => .no
 
 /-- Structure eta at the head and the arguments of `c`: a constant applied to them
 (`etaStructL`). -/
-def etaStructSp (ext : Bool) (E : Env) (rec : Task → Res Expr) (Γ : List LocalDecl) (e c : Expr) :
+def etaStructSp (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ) (safety : DefinitionSafety)
+    (rec : Task → Res Expr) (Γ : List LocalDecl) (e c : Expr) :
     Expr → List Expr → Res Expr
-  | .const cn ls, args => etaStructL2 ext E rec Γ e c cn ls args (E.lookup cn)
+  | .const cn ls, args => etaStructL2 ext pg E U safety rec Γ e c cn ls args (E.lookup cn)
   | _, _ => .no
 
 def chkEtaJ (h : Host) : HeadSpec
@@ -107,14 +116,16 @@ def chkEtaStructJ (h : Host) : HeadSpec
   | [k, f, g, a, bb], w =>
     ∀ K Fu Γ A B, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
       Read.expr h a = some A → Read.expr h bb = some B →
-      Read.res (Read.expr h) w = some (etaStructJ K.ext K.E (Conv.runK K Fu) Γ A B)
+      Read.res (Read.expr h) w =
+        some (etaStructJ K.ext K.pg K.E K.U K.safety (Conv.runK K Fu) Γ A B)
   | _, _ => False
 
 def chkEtaStructL (h : Host) : HeadSpec
   | [k, f, g, e, c], w =>
     ∀ K Fu Γ E C, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
       Read.expr h e = some E → Read.expr h c = some C →
-      Read.res (Read.expr h) w = some (etaStructL K.ext K.E (Conv.runK K Fu) Γ E C)
+      Read.res (Read.expr h) w =
+        some (etaStructL K.ext K.pg K.E K.U K.safety (Conv.runK K Fu) Γ E C)
   | _, _ => False
 
 /-- Structure eta, given whether the head of `c` is a constant. -/
@@ -123,7 +134,8 @@ def chkEtaStructL1 (h : Host) : HeadSpec
     ∀ B K Fu Γ E C Hd Args, Read.bool b = some B → Read.kx h k = some K → Read.num f = some Fu →
       Read.ctx h g = some Γ → Read.expr h e = some E → Read.expr h c = some C →
       Read.expr h hd = some Hd → Read.exprs h args = some Args → B = decide (Term.tag Hd = 2) →
-      Read.res (Read.expr h) w = some (etaStructSp K.ext K.E (Conv.runK K Fu) Γ E C Hd Args)
+      Read.res (Read.expr h) w =
+        some (etaStructSp K.ext K.pg K.E K.U K.safety (Conv.runK K Fu) Γ E C Hd Args)
   | _, _ => False
 
 def chkEtaStructL2 (h : Host) : HeadSpec
@@ -132,7 +144,8 @@ def chkEtaStructL2 (h : Host) : HeadSpec
       Read.num f = some Fu → Read.ctx h g = some Γ → Read.expr h e = some E →
       Read.expr h c = some C → Read.name h cn = some Cn → Read.levels ls = some Ls →
       Read.exprs h args = some Args →
-      Read.res (Read.expr h) w = some (etaStructL2 K.ext K.E (Conv.runK K Fu) Γ E C Cn Ls Args O)
+      Read.res (Read.expr h) w =
+        some (etaStructL2 K.ext K.pg K.E K.U K.safety (Conv.runK K Fu) Γ E C Cn Ls Args O)
   | _, _ => False
 
 /-- Structure eta at the record of the head constant, given whether it is a constructor's. -/
@@ -143,7 +156,7 @@ def chkEtaStructL3 (h : Host) : HeadSpec
       Read.expr h c = some C → Read.name h cn = some Cn → Read.levels ls = some Ls →
       Read.exprs h args = some Args → B = decide (Consts.tag Ci = 6) →
       Read.res (Read.expr h) w =
-        some (etaStructL2 K.ext K.E (Conv.runK K Fu) Γ E C Cn Ls Args (some Ci))
+        some (etaStructL2 K.ext K.pg K.E K.U K.safety (Conv.runK K Fu) Γ E C Cn Ls Args (some Ci))
   | _, _ => False
 
 def chkEtaStructL4 (h : Host) : HeadSpec
@@ -152,7 +165,8 @@ def chkEtaStructL4 (h : Host) : HeadSpec
       Read.num f = some Fu → Read.ctx h g = some Γ → Read.expr h e = some E →
       Read.expr h c = some C → Read.name h tn = some TN → Read.name h cn = some Cn →
       Read.levels ls = some Ls → Read.exprs h args = some Args →
-      Read.res (Read.expr h) w = some (etaStructL4 K.ext (Conv.runK K Fu) Γ E C TN Cn Ls Args O)
+      Read.res (Read.expr h) w =
+        some (etaStructL4 K.ext K.pg K.E K.U K.safety (Conv.runK K Fu) Γ E C TN Cn Ls Args O)
   | _, _ => False
 
 def chkEtaStructL5 (h : Host) : HeadSpec
@@ -161,14 +175,44 @@ def chkEtaStructL5 (h : Host) : HeadSpec
       Read.num f = some Fu → Read.ctx h g = some Γ → Read.expr h e = some E →
       Read.expr h c = some C → Read.name h tn = some TN → Read.levels ls = some Ls →
       Read.exprs h args = some Args → Read.structRec h sr = some Sr →
-      Read.res (Read.expr h) w = some (etaStructL5 B (Conv.runK K Fu) Γ E C TN Ls Args Sr)
+      Read.res (Read.expr h) w =
+        some (etaStructL5 B K.ext K.pg K.E K.U K.safety (Conv.runK K Fu) Γ E C TN Ls Args Sr)
   | _, _ => False
 
-def chkIrrelJ (h : Host) : HeadSpec
-  | [k, f, g, e1, e2], w =>
-    ∀ K Fu Γ E1 E2, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
-      Read.expr h e1 = some E1 → Read.expr h e2 = some E2 →
-      Read.res (Read.expr h) w = some (irrelJ K.U (Conv.runK K Fu) Γ E1 E2)
+/-- Early proof irrelevance with `Step.synthHeads` as its fallback (`synthIrrel`). -/
+def chkIrrelOrElse (h : Host) : HeadSpec
+  | [k, f, c, g, e1, e2], w =>
+    ∀ K Fu C Γ E1 E2, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
+      Read.ctx h g = some Γ → Read.expr h e1 = some E1 → Read.expr h e2 = some E2 →
+      Read.res (Read.expr h) w =
+        some (irrelOrElse K.U (Conv.runK K Fu) Γ E1 E2 fun _ =>
+          Step.synthHeads K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+            (Step.tailAtK K Fu C) Γ E1 E2)
+  | _, _ => False
+
+/-- Early proof irrelevance, given `mayBeProof e1`. -/
+def chkIrrelOrElse1 (h : Host) : HeadSpec
+  | [m, k, f, c, g, e1, e2], w =>
+    ∀ M K Fu C Γ E1 E2, Read.bool m = some M → Read.kx h k = some K → Read.num f = some Fu →
+      Read.num c = some C → Read.ctx h g = some Γ → Read.expr h e1 = some E1 →
+      Read.expr h e2 = some E2 →
+      Read.res (Read.expr h) w =
+        some (if M then
+          (Conv.runK K Fu (.synth Γ E1 E1)).bindElse
+            (fun p =>
+              (isProp K.U (Conv.runK K Fu) Γ p).bindElse
+                (fun _ =>
+                  (Conv.runK K Fu (.synth Γ E2 E2)).bind fun p' =>
+                  (conv (Conv.runK K Fu) Γ p' p).map fun _ => p)
+                fun _ =>
+                  Step.synthHeads K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+                    (Step.tailAtK K Fu C) Γ E1 E2)
+            fun _ =>
+              Step.synthHeads K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+                (Step.tailAtK K Fu C) Γ E1 E2
+        else
+          Step.synthHeads K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+            (Step.tailAtK K Fu C) Γ E1 E2)
   | _, _ => False
 
 /-- After the type of `e` in `etaL`. -/
@@ -221,7 +265,8 @@ def thEtaStruct (h : Host) : HeadSpec
   | [k, f, g, a, bb], w =>
     ∀ K Fu Γ A B, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
       Read.expr h a = some A → Read.expr h bb = some B →
-      Read.res (Read.expr h) w = some (etaStructL K.ext K.E (Conv.runK K Fu) Γ A B)
+      Read.res (Read.expr h) w =
+        some (etaStructL K.ext K.pg K.E K.U K.safety (Conv.runK K Fu) Γ A B)
   | _, _ => False
 
 /-- After the type of `e` in `etaStructL`. -/
@@ -232,7 +277,7 @@ def kEtaS1 (h : Host) : HeadSpec
       Read.expr h t1 = some T1 →
       Read.res (Read.expr h) w =
         some ((Conv.runK K Fu (.synth Γ XE XE)).bind fun T₂ =>
-          (Conv.runK K Fu (.synth Γ XE C)).bind fun T₃ =>
+          (cong K.ext K.pg K.E K.U K.safety (Conv.runK K Fu) Γ XE C).bind fun T₃ =>
           (conv (Conv.runK K Fu) Γ T1 PT).bind fun _ =>
           (conv (Conv.runK K Fu) Γ T₂ PT).bind fun _ =>
           (conv (Conv.runK K Fu) Γ T₃ PT).map fun _ => PT)
@@ -245,7 +290,7 @@ def kEtaS2 (h : Host) : HeadSpec
       Read.expr h xe = some XE → Read.expr h c = some C → Read.expr h pt = some PT →
       Read.expr h t1 = some T1 → Read.expr h t2 = some T2 →
       Read.res (Read.expr h) w =
-        some ((Conv.runK K Fu (.synth Γ XE C)).bind fun T₃ =>
+        some ((cong K.ext K.pg K.E K.U K.safety (Conv.runK K Fu) Γ XE C).bind fun T₃ =>
           (conv (Conv.runK K Fu) Γ T1 PT).bind fun _ =>
           (conv (Conv.runK K Fu) Γ T2 PT).bind fun _ =>
           (conv (Conv.runK K Fu) Γ T₃ PT).map fun _ => PT)
@@ -282,15 +327,20 @@ def kEtaS5 (h : Host) : HeadSpec
       Read.res (Read.expr h) w = some ((conv (Conv.runK K Fu) Γ T3 PT).map fun _ => PT)
   | _, _ => False
 
-/-- After the type of the first side in `irrelJ`. -/
-def kIrrel1 (h : Host) : HeadSpec
-  | [k, f, g, e2, p], w =>
-    ∀ K Fu Γ E2 P, Read.kx h k = some K → Read.num f = some Fu → Read.ctx h g = some Γ →
-      Read.expr h e2 = some E2 → Read.expr h p = some P →
+/-- After the type of the first side in `irrelOrElse`. -/
+def kIrrelO1 (h : Host) : HeadSpec
+  | [k, f, c, g, e1, e2, p], w =>
+    ∀ K Fu C Γ E1 E2 P, Read.kx h k = some K → Read.num f = some Fu → Read.num c = some C →
+      Read.ctx h g = some Γ → Read.expr h e1 = some E1 → Read.expr h e2 = some E2 →
+      Read.expr h p = some P →
       Read.res (Read.expr h) w =
-        some ((isProp K.U (Conv.runK K Fu) Γ P).bind fun _ =>
-          (Conv.runK K Fu (.synth Γ E2 E2)).bind fun P₂ =>
-          (conv (Conv.runK K Fu) Γ P₂ P).map fun _ => P)
+        some ((isProp K.U (Conv.runK K Fu) Γ P).bindElse
+          (fun _ =>
+            (Conv.runK K Fu (.synth Γ E2 E2)).bind fun P₂ =>
+            (conv (Conv.runK K Fu) Γ P₂ P).map fun _ => P)
+          fun _ =>
+            Step.synthHeads K.ext K.pg K.E K.eqL K.arithL K.U K.safety (Conv.runK K Fu)
+              (Step.tailAtK K Fu C) Γ E1 E2)
   | _, _ => False
 
 /-- After the check that the type is a proposition in `irrelJ`. -/
@@ -316,9 +366,10 @@ theorem etaJ_eq (rec : Task → Res Expr) (Γ : List LocalDecl) (a b : Expr) :
   rcases a with _ | _ | _ | _ | _ | _ | _ | ⟨_ | _⟩ | _ <;>
     rcases b with _ | _ | _ | _ | _ | _ | _ | ⟨_ | _⟩ | _ <;> rfl
 
-theorem etaStructL_eq (ext : Bool) (E : Env) (rec : Task → Res Expr) (Γ : List LocalDecl)
-    (e c : Expr) :
-    etaStructL ext E rec Γ e c = etaStructSp ext E rec Γ e c (spine c []).1 (spine c []).2 := by
+theorem etaStructL_eq (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (U : ℕ)
+    (safety : DefinitionSafety) (rec : Task → Res Expr) (Γ : List LocalDecl) (e c : Expr) :
+    etaStructL ext pg E U safety rec Γ e c =
+      etaStructSp ext pg E U safety rec Γ e c (spine c []).1 (spine c []).2 := by
   unfold etaStructL etaStructSp
   generalize spine c [] = p
   obtain ⟨Hd, args⟩ := p
@@ -337,21 +388,28 @@ theorem etaStructL_eq (ext : Bool) (E : Env) (rec : Task → Res Expr) (Γ : Lis
         rcases o with _ | r
         · rfl
         · dsimp only
+          have hhead : Check.headIsConstNamed cn (spine e []).1 =
+              Rewrite.headIs cn (spine e []).1 := by
+            cases (spine e []).1 <;> rfl
+          rw [hhead]
           by_cases hP : ext = true ∧ nameEqB cn r.ctorNm = true ∧ r.nI = 0 ∧ r.isRec = false ∧
-              r.nP ≤ args.length
+              r.nP ≤ args.length ∧ ls.length = r.indU ∧ Rewrite.headIs cn (spine e []).1 = false
           · rw [ite_eq_left hP, ite_eq_left (decide_eq_true hP)]
           · rw [ite_eq_right hP, ite_eq_right fun hd => hP (of_decide_eq_true hd)]
       | _ => rfl
   | _ => rfl
 
-theorem etaStructSp_of_tag {ext : Bool} {E : Env} {rec : Task → Res Expr} {Γ : List LocalDecl}
+theorem etaStructSp_of_tag {ext : Bool} {pg : ProjGuardPolicy} {E : Env} {U : ℕ}
+    {safety : DefinitionSafety} {rec : Task → Res Expr} {Γ : List LocalDecl}
     {e c Hd : Expr} {args : List Expr} (h : ¬Term.tag Hd = 2) :
-    etaStructSp ext E rec Γ e c Hd args = .no := by
+    etaStructSp ext pg E U safety rec Γ e c Hd args = .no := by
   cases Hd <;> first | rfl | exact absurd rfl h
 
-theorem etaStructL2_of_tag {ext : Bool} {E : Env} {rec : Task → Res Expr} {Γ : List LocalDecl}
+theorem etaStructL2_of_tag {ext : Bool} {pg : ProjGuardPolicy} {E : Env} {U : ℕ}
+    {safety : DefinitionSafety} {rec : Task → Res Expr} {Γ : List LocalDecl}
     {e c : Expr} {cn : Name} {ls : List VLevel} {args : List Expr} {ci : ConstInfo}
-    (h : ¬Consts.tag ci = 6) : etaStructL2 ext E rec Γ e c cn ls args (some ci) = .no := by
+    (h : ¬Consts.tag ci = 6) :
+    etaStructL2 ext pg E U safety rec Γ e c cn ls args (some ci) = .no := by
   cases ci <;> first | rfl | exact absurd rfl h
 
 /-- The heads of `Eta` have their specifications. -/
@@ -366,7 +424,8 @@ class Heads (S : KernelModule.Heads) (h : Host) (F : KernelModule.Heads) : Prop 
   chkEtaStructL3 : S "chk.etaStructL.3" = Eta.chkEtaStructL3 h
   chkEtaStructL4 : S "chk.etaStructL.4" = Eta.chkEtaStructL4 h
   chkEtaStructL5 : S "chk.etaStructL.5" = Eta.chkEtaStructL5 h
-  chkIrrelJ : S "chk.irrelJ" = Eta.chkIrrelJ h
+  chkIrrelOrElse : S "chk.irrelOrElse" = Eta.chkIrrelOrElse h
+  chkIrrelOrElse1 : S "chk.irrelOrElse.1" = Eta.chkIrrelOrElse1 h
   kEta1 : F "k.eta.1" = Eta.kEta1 h
   kEta2 : F "k.eta.2" = Eta.kEta2 h
   kEta3 : F "k.eta.3" = Eta.kEta3 h
@@ -377,7 +436,7 @@ class Heads (S : KernelModule.Heads) (h : Host) (F : KernelModule.Heads) : Prop 
   kEtaS3 : F "k.etaS.3" = Eta.kEtaS3 h
   kEtaS4 : F "k.etaS.4" = Eta.kEtaS4 h
   kEtaS5 : F "k.etaS.5" = Eta.kEtaS5 h
-  kIrrel1 : F "k.irrel.1" = Eta.kIrrel1 h
+  kIrrelO1 : F "k.irrelO.1" = Eta.kIrrelO1 h
   kIrrel2 : F "k.irrel.2" = Eta.kIrrel2 h
   kIrrel3 : F "k.irrel.3" = Eta.kIrrel3 h
 
@@ -395,18 +454,20 @@ macro "eta_heads" : tactic => `(tactic| try simp only [
   Eta.Heads.chkEtaStructL3 (S := S) (h := h) (F := F),
   Eta.Heads.chkEtaStructL4 (S := S) (h := h) (F := F),
   Eta.Heads.chkEtaStructL5 (S := S) (h := h) (F := F),
-  Eta.Heads.chkIrrelJ (S := S) (h := h) (F := F), Eta.Heads.kEta1 (S := S) (h := h) (F := F),
+  Eta.Heads.chkIrrelOrElse (S := S) (h := h) (F := F),
+  Eta.Heads.chkIrrelOrElse1 (S := S) (h := h) (F := F),
+  Eta.Heads.kEta1 (S := S) (h := h) (F := F),
   Eta.Heads.kEta2 (S := S) (h := h) (F := F), Eta.Heads.kEta3 (S := S) (h := h) (F := F),
   Eta.Heads.kEta4 (S := S) (h := h) (F := F), Eta.Heads.thEtaStruct (S := S) (h := h) (F := F),
   Eta.Heads.kEtaS1 (S := S) (h := h) (F := F), Eta.Heads.kEtaS2 (S := S) (h := h) (F := F),
   Eta.Heads.kEtaS3 (S := S) (h := h) (F := F), Eta.Heads.kEtaS4 (S := S) (h := h) (F := F),
-  Eta.Heads.kEtaS5 (S := S) (h := h) (F := F), Eta.Heads.kIrrel1 (S := S) (h := h) (F := F),
+  Eta.Heads.kEtaS5 (S := S) (h := h) (F := F), Eta.Heads.kIrrelO1 (S := S) (h := h) (F := F),
   Eta.Heads.kIrrel2 (S := S) (h := h) (F := F), Eta.Heads.kIrrel3 (S := S) (h := h) (F := F),
   Eta.chkEtaJ, Eta.chkEtaJ1, Eta.chkEtaL, Eta.chkEtaStructJ, Eta.chkEtaStructL,
   Eta.chkEtaStructL1, Eta.chkEtaStructL2, Eta.chkEtaStructL3, Eta.chkEtaStructL4,
-  Eta.chkEtaStructL5, Eta.chkIrrelJ, Eta.kEta1, Eta.kEta2, Eta.kEta3, Eta.kEta4, Eta.thEtaStruct,
-  Eta.kEtaS1, Eta.kEtaS2, Eta.kEtaS3, Eta.kEtaS4, Eta.kEtaS5, Eta.kIrrel1, Eta.kIrrel2,
-  Eta.kIrrel3] at hp ⊢)
+  Eta.chkEtaStructL5, Eta.chkIrrelOrElse, Eta.chkIrrelOrElse1, Eta.kEta1, Eta.kEta2, Eta.kEta3,
+  Eta.kEta4, Eta.thEtaStruct, Eta.kEtaS1, Eta.kEtaS2, Eta.kEtaS3, Eta.kEtaS4, Eta.kEtaS5,
+  Eta.kIrrelO1, Eta.kIrrel2, Eta.kIrrel3] at hp ⊢)
 
 namespace Rows
 
@@ -547,9 +608,10 @@ theorem «ETASTRUCTL-4-NONE» [Eta.Heads S h F] :
     Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, Term.pair_eq_spine,
     Eta.etaStructL4, Eta.etaStructOK]
 
-theorem «ETASTRUCTL-4-SOME» [Prim.Heads S] [Data.Heads S] [Term.Heads S h] [Eta.Heads S h F] :
+theorem «ETASTRUCTL-4-SOME» [Prim.Heads S] [Data.Heads S] [Level.Heads S] [Term.Heads S h] [Rewrite.Heads S h F]
+    [Eta.Heads S h F] :
     ValSoundW S H (kernel_row% "ETASTRUCTL-4-SOME") := by
-  row_intro; prim_heads; data_heads; term_heads; eta_heads
+  row_intro; prim_heads; data_heads; level_heads; term_heads; rewrite_heads; eta_heads
   kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
     Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, Term.pair_eq_spine,
     Eta.etaStructL4, Eta.etaStructOK]
@@ -575,9 +637,9 @@ theorem «K-ETAS-1» [Answers.Heads S h F] [Conv.Heads S h F] [Eta.Heads S h F] 
   kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
     Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, Term.pair_eq_spine]
 
-theorem «K-ETAS-2» [Answers.Heads S h F] [Conv.Heads S h F] [Eta.Heads S h F] :
+theorem «K-ETAS-2» [Answers.Heads S h F] [Cong.Heads S h F] [Eta.Heads S h F] :
     ValSoundW S H (kernel_row% "K-ETAS-2") := by
-  row_intro; answers_heads; conv_heads; eta_heads
+  row_intro; answers_heads; cong_heads; eta_heads
   kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
     Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, Term.pair_eq_spine]
 
@@ -599,18 +661,27 @@ theorem «K-ETAS-5» [Answers.Heads S h F] [Conv.Heads S h F] [Eta.Heads S h F] 
   kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
     Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, Term.pair_eq_spine]
 
-theorem «IRRELJ» [Answers.Heads S h F] [Conv.Heads S h F] [Eta.Heads S h F] :
-    ValSoundW S H (kernel_row% "IRRELJ") := by
-  row_intro; answers_heads; conv_heads; eta_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, Term.pair_eq_spine,
-    Check.irrelJ]
+theorem «IRRELORELSE» [Term.Heads S h] [Eta.Heads S h F] :
+    ValSoundW S H (kernel_row% "IRRELORELSE") := by
+  row_intro; term_heads; eta_heads
+  kclose [Check.irrelOrElse]
 
-theorem «K-IRREL-1» [Answers.Heads S h F] [Conv.Heads S h F] [Eta.Heads S h F] :
-    ValSoundW S H (kernel_row% "K-IRREL-1") := by
-  row_intro; answers_heads; conv_heads; eta_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, Term.pair_eq_spine]
+theorem «IRRELORELSE-1-F» [Answers.Heads S h F] [Step.Heads S h F] [Eta.Heads S h F] :
+    ValSoundW S H (kernel_row% "IRRELORELSE-1-F") := by
+  row_intro; answers_heads; step_heads; eta_heads
+  kclose []
+
+theorem «IRRELORELSE-1-T»
+    [Answers.Heads S h F] [Conv.Heads S h F] [Step.Heads S h F] [Eta.Heads S h F] :
+    ValSoundW S H (kernel_row% "IRRELORELSE-1-T") := by
+  row_intro; answers_heads; conv_heads; step_heads; eta_heads
+  kclose [Res.bindElse]
+
+theorem «K-IRRELO-1»
+    [Answers.Heads S h F] [Conv.Heads S h F] [Step.Heads S h F] [Eta.Heads S h F] :
+    ValSoundW S H (kernel_row% "K-IRRELO-1") := by
+  row_intro; answers_heads; conv_heads; step_heads; eta_heads
+  kclose [Res.bindElse]
 
 theorem «K-IRREL-2» [Answers.Heads S h F] [Conv.Heads S h F] [Eta.Heads S h F] :
     ValSoundW S H (kernel_row% "K-IRREL-2") := by
@@ -624,6 +695,16 @@ theorem «K-IRREL-3» [Answers.Heads S h F] [Conv.Heads S h F] [Eta.Heads S h F]
   kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
     Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, Term.pair_eq_spine]
 
+theorem «TH-SS-IRREL-T» [Answers.Heads S h F] [Step.Heads S h F] [Eta.Heads S h F] :
+    ValSoundW S H (kernel_row% "TH-SS-IRREL-T") := by
+  row_intro; answers_heads; step_heads; eta_heads
+  kclose [Step.synthIrrel]
+
+theorem «TH-SS-IRREL-F» [Answers.Heads S h F] [Step.Heads S h F] :
+    ValSoundW S H (kernel_row% "TH-SS-IRREL-F") := by
+  row_intro; answers_heads; step_heads
+  kclose [Step.synthIrrel]
+
 theorem «TH-SS-ETA» [Answers.Heads S h F] [Step.Heads S h F] [Eta.Heads S h F] :
     ValSoundW S H (kernel_row% "TH-SS-ETA") := by
   row_intro; answers_heads; step_heads; eta_heads
@@ -634,16 +715,7 @@ theorem «TH-SS-ETA» [Answers.Heads S h F] [Step.Heads S h F] [Eta.Heads S h F]
 theorem «TH-SS-ETASTRUCT» [Answers.Heads S h F] [Step.Heads S h F] [Eta.Heads S h F] :
     ValSoundW S H (kernel_row% "TH-SS-ETASTRUCT") := by
   row_intro; answers_heads; step_heads; eta_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, NatLitArith.natE,
-    NatLitArith.litE, Step.synthEtaStruct]
-
-theorem «TH-IRREL» [Answers.Heads S h F] [Step.Heads S h F] [Eta.Heads S h F] :
-    ValSoundW S H (kernel_row% "TH-IRREL") := by
-  row_intro; answers_heads; step_heads; eta_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Consts.nameEqB_eq_decide, NatLitArith.natE,
-    NatLitArith.litE]
+  kclose [Step.synthEtaStruct]
 
 end Rows
 

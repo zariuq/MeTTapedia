@@ -63,21 +63,21 @@ def hostingMorphism (machine : Machine) :
     ContextMorphism (contextTheory base (naive machine))
       (contextTheory base (oneSorted machine)) :=
   structuralContextMorphism_of_reflects (toOneSort machine) rfl
-    (mergeSorts_fixesDeclaredUnits _ _) (toOneSort_reflectsSteps machine)
+    (toOneSort_reflectsSteps machine)
 
 /-- The morphism preserves the transitions that contexts label. -/
 theorem hostingMorphism_preservesTransitions (machine : Machine) :
     (hostingMorphism machine).toContextMap.PreservesTransitions :=
   structuralContextMap_preservesTransitions base (toOneSort machine)
-    (preservesEquations_default (toOneSort machine) rfl (mergeSorts_fixesDeclaredUnits _ _))
-    (preservesSteps_default (toOneSort machine) rfl (mergeSorts_fixesDeclaredUnits _ _))
+    (preservesEquations_transport_default (toOneSort machine) rfl)
+    (preservesSteps_transport_default (toOneSort machine) rfl)
 
 /-- The morphism reflects the transitions of images along images of
 contexts. -/
 theorem hostingMorphism_reflectsTransitions (machine : Machine) :
     (hostingMorphism machine).toContextMap.ReflectsTransitions :=
   structuralContextMap_reflectsTransitions base (toOneSort machine)
-    (preservesEquations_default (toOneSort machine) rfl (mergeSorts_fixesDeclaredUnits _ _))
+    (preservesEquations_transport_default (toOneSort machine) rfl)
     (toOneSort_reflectsSteps machine)
 
 /-! ## Hosting -/

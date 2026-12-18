@@ -19,7 +19,7 @@ namespace Mettapedia.GSLT.Compilation.Correctness.CollectionSearch
 
 open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.LanguageDef WellSorted EquationSemantics
-open EquationSearch OpenTypingSearch OpenTypingSearch.Test
+open Mettapedia.OSLF.MeTTaIL.PatternEnumeration EquationSearch OpenTypingSearch OpenTypingSearch.Test
 
 variable (lang : LanguageDef)
 
@@ -46,33 +46,34 @@ def declaredUnit (r : GrammarRule) (a : CollectionAlgebra) :
     exact (among lang.terms fun d => exactTest
       (d.label = u ∧ d.category = r.category ∧ d.params = [])).via (by simp)
 
-def enabled (k : CollType) (xs : List Pattern)
+abbrev Operation := {r : GrammarRule // r ∈ lang.terms}
+
+/-- An algebra law acts at one declaration. Its sort and head are fixed
+before the contents and the law's other conditions are checked. -/
+def enabled (r : Operation lang) (k : CollType) (xs : List Pattern)
     (P : CollectionAlgebra → Prop) (check : ∀ a, Test (P a)) :
-    Test (∃ r a, AlgebraRule lang r k a ∧ P a ∧
-      SortedAt lang (.collection k xs none) r.category) := by
-  have branch (r : GrammarRule) : Test (∃ a, r.algebra? = some a ∧
-      (∃ name, r.params = [.simple name (.collection k (.base r.category))]) ∧
-      (∀ u, a.unit = some u → ∃ d ∈ lang.terms,
-        d.label = u ∧ d.category = r.category ∧ d.params = []) ∧ P a ∧
-      SortedAt lang (.collection k xs none) r.category) := by
-    cases h : r.algebra? with
-    | none => exact impossible (by simp)
-    | some a =>
-      exact ((carrier r k).both ((declaredUnit lang r a).both
-        ((check a).both (someTyping lang (.collection k xs none) (.base r.category))))).via
-          (by simp [SortedAt,HasSort])
-  refine (among lang.terms branch).via ?_
-  constructor
-  · rintro ⟨r,m,a,e,c,u,p,h⟩
-    exact ⟨r,a,⟨m,e,c,u⟩,p,h⟩
-  · rintro ⟨r,a,h,p,t⟩
-    exact ⟨r,h.authored,a,h.declared,h.selfSorted,h.unitAuthored,p,t⟩
+    Test (∃ a, AlgebraRule lang r.val k a ∧ P a ∧
+      SortedAt lang (collectionValue r.val k xs) r.val.category) := by
+  cases h : r.val.algebra? with
+  | none =>
+    apply impossible
+    rintro ⟨a,law,_⟩
+    cases h.symm.trans law.declared
+  | some a =>
+    refine ((carrier r.val k).both ((declaredUnit lang r.val a).both
+      ((check a).both (someTyping lang (collectionValue r.val k xs) (.base r.val.category))))).via ?_
+    constructor
+    · rintro ⟨shape,unit,p,t⟩
+      exact ⟨a,⟨r.property,h,shape,unit⟩,p,t⟩
+    · rintro ⟨b,law,p,t⟩
+      obtain rfl := Option.some.inj (h.symm.trans law.declared)
+      exact ⟨law.selfSorted,law.unitAuthored,p,t⟩
 
-def flatten (k : CollType) (xs : List Pattern) :=
-  enabled lang k xs (fun a => a.flatten = true) (fun a => exactTest (a.flatten = true))
+def flatten (r : Operation lang) (k : CollType) (xs : List Pattern) :=
+  enabled lang r k xs (fun a => a.flatten = true) (fun a => exactTest (a.flatten = true))
 
-def unit (k : CollType) (xs : List Pattern) (u : String) :=
-  enabled lang k xs (fun a => a.unit = some u) (fun a => exactTest (a.unit = some u))
+def unit (r : Operation lang) (k : CollType) (xs : List Pattern) (u : String) :=
+  enabled lang r k xs (fun a => a.unit = some u) (fun a => exactTest (a.unit = some u))
 
 structure Offer where
   left : Pattern
@@ -102,35 +103,43 @@ def dedup (x : Pattern) (xs : List Pattern) :=
   offer (.collection .hashSet (x :: x :: xs) none) (.collection .hashSet (x :: xs) none)
     (declaredKind lang .hashSet (x :: x :: xs)) (fun ⟨_,m,h⟩ => .setDedup m h)
 
-def splice (k : CollType) (pre inner post : List Pattern) :=
-  let xs := pre ++ .collection k inner none :: post
-  offer (.collection k xs none) (.collection k (pre ++ inner ++ post) none)
-    (flatten lang k xs) (fun ⟨_,_,a,f,t⟩ => .flatten a f t)
+def splice (r : Operation lang) (k : CollType) (pre inner post : List Pattern) :=
+  let xs := pre ++ collectionValue r.val k inner :: post
+  offer (collectionValue r.val k xs) (collectionValue r.val k (pre ++ inner ++ post))
+    (flatten lang r k xs) (fun ⟨_,a,f,t⟩ => .flatten a f t)
 
-def singleton (k : CollType) (x : Pattern) :=
-  offer (.collection k [x] none) x (flatten lang k [x]) (fun ⟨_,_,a,f,t⟩ => .singleton a f t)
+def singleton (r : Operation lang) (k : CollType) (x : Pattern) :=
+  offer (collectionValue r.val k [x]) x
+    (flatten lang r k [x]) (fun ⟨_,a,f,t⟩ => .singleton a f t)
 
-def dropUnit (k : CollType) (pre post : List Pattern) (u : String) :=
+def dropUnit (r : Operation lang) (k : CollType) (pre post : List Pattern) (u : String) :=
   let xs := pre ++ .apply u [] :: post
-  offer (.collection k xs none) (.collection k (pre ++ post) none)
-    (unit lang k xs u) (fun ⟨_,_,a,f,t⟩ => .unitElim a f t)
+  offer (collectionValue r.val k xs) (collectionValue r.val k (pre ++ post))
+    (unit lang r k xs u) (fun ⟨_,a,f,t⟩ => .unitElim a f t)
 
-def emptyUnit (k : CollType) (u : String) :=
-  offer (.collection k [] none) (.apply u []) (unit lang k [] u)
-    (fun ⟨_,_,a,f,t⟩ => .emptyUnit a f t)
+def emptyUnit (r : Operation lang) (k : CollType) (u : String) :=
+  offer (collectionValue r.val k []) (.apply u []) (unit lang r k [] u)
+    (fun ⟨_,a,f,t⟩ => .emptyUnit a f t)
 
 abbrev Pairs := List Pattern × List Pattern
 abbrev Splits := CollType × List Pattern × List Pattern × List Pattern
 abbrev UnitSites := CollType × List Pattern × List Pattern × String
 
+def algebraOffers (n : Nat) (r : Operation lang) : List (Offer lang) :=
+  (initial Splits n).map (fun (k,xs,ys,zs) => splice lang r k xs ys zs) ++
+  (initial (CollType × Pattern) n).map (fun (k,x) => singleton lang r k x) ++
+  (initial UnitSites n).map (fun (k,xs,zs,u) => dropUnit lang r k xs zs u) ++
+  (initial (CollType × String) n).map (fun (k,u) => emptyUnit lang r k u)
+
 def offers (n : Nat) : List (Offer lang) :=
   (initial Pairs n).map (fun (xs,ys) => bagPerm lang xs ys) ++
   (initial Pairs n).map (fun (xs,ys) => setPerm lang xs ys) ++
   (initial (Pattern × List Pattern) n).map (fun (x,xs) => dedup lang x xs) ++
-  (initial Splits n).map (fun (k,xs,ys,zs) => splice lang k xs ys zs) ++
-  (initial (CollType × Pattern) n).map (fun (k,x) => singleton lang k x) ++
-  (initial UnitSites n).map (fun (k,xs,zs,u) => dropUnit lang k xs zs u) ++
-  (initial (CollType × String) n).map (fun (k,u) => emptyUnit lang k u)
+  lang.terms.attach.flatMap (algebraOffers lang n)
+
+theorem algebra_visible (r : Operation lang) (n : Nat) (o : Offer lang)
+    (h : o ∈ algebraOffers lang n r) : o ∈ offers lang n :=
+  List.mem_append_right _ (List.mem_flatMap.mpr ⟨r,List.mem_attach _ r,h⟩)
 
 def instances (n : Nat) : List (Pattern × Pattern) :=
   (offers lang n).filterMap fun o =>
@@ -162,20 +171,27 @@ theorem covers : Covers (instances lang) (DerivedInstance lang) := by
     case' setDedup r x xs m t =>
       refine offer_hits lang (fun z : Pattern × List Pattern => dedup lang z.1 z.2) (x,xs) ?_ ⟨r,m,t⟩
     case' flatten r k a xs ys zs adm f t =>
-      refine offer_hits lang (fun z : Splits => splice lang z.1 z.2.1 z.2.2.1 z.2.2.2)
-        (k,xs,ys,zs) ?_ ⟨r,a,adm,f,t⟩
+      let site : Operation lang := ⟨r,adm.authored⟩
+      refine offer_hits lang (fun z : Splits => splice lang site z.1 z.2.1 z.2.2.1 z.2.2.2)
+        (k,xs,ys,zs) ?_ ⟨a,adm,f,t⟩
     case' singleton r k a adm f t =>
-      refine offer_hits lang (fun z : CollType × Pattern => singleton lang z.1 z.2)
-        (k,y) ?_ ⟨r,a,adm,f,t⟩
+      let site : Operation lang := ⟨r,adm.authored⟩
+      refine offer_hits lang (fun z : CollType × Pattern => singleton lang site z.1 z.2)
+        (k,y) ?_ ⟨a,adm,f,t⟩
     case' unitElim r k a u xs zs adm f t =>
-      refine offer_hits lang (fun z : UnitSites => dropUnit lang z.1 z.2.1 z.2.2.1 z.2.2.2)
-        (k,xs,zs,u) ?_ ⟨r,a,adm,f,t⟩
+      let site : Operation lang := ⟨r,adm.authored⟩
+      refine offer_hits lang (fun z : UnitSites => dropUnit lang site z.1 z.2.1 z.2.2.1 z.2.2.2)
+        (k,xs,zs,u) ?_ ⟨a,adm,f,t⟩
     case' emptyUnit r k a u adm f t =>
-      refine offer_hits lang (fun z : CollType × String => emptyUnit lang z.1 z.2)
-        (k,u) ?_ ⟨r,a,adm,f,t⟩
+      let site : Operation lang := ⟨r,adm.authored⟩
+      refine offer_hits lang (fun z : CollType × String => emptyUnit lang site z.1 z.2)
+        (k,u) ?_ ⟨a,adm,f,t⟩
     all_goals
       intro n o mem
-      simp only [offers,List.mem_append]
+      first
+      | apply algebra_visible lang ‹Operation lang›
+        simp only [algebraOffers,List.mem_append]
+      | simp only [offers,List.mem_append]
       repeat' first | exact mem | exact .inr mem | apply Or.inl
 
 #print axioms covers

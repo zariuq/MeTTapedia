@@ -4,14 +4,12 @@ import argparse
 import re
 from pathlib import Path
 
-from common import HERE, WORKSPACE
+from common import HERE, LEAN_ROOT
 from compiled_normalization import CETTA_SOURCE, compile_trace
 from hol_compression import fit
 from hol_evaluation import normalization_steps, native_trace
 from lesson import display, parse
 from sources import run
-
-LEAN = WORKSPACE / "tools/lean_within_memory.sh"
 
 
 def name(text):
@@ -107,7 +105,7 @@ def lean_equations(source, theorem, definitions, work):
         + ", ".join("``" + name(n) for n in definitions)
         + "]\n"
     )
-    lines = run([LEAN, "file", extractor], WORKSPACE).splitlines()
+    lines = run(["lean", extractor], LEAN_ROOT).splitlines()
     items = [
         parse(line.removeprefix("EQUATION "))
         for line in lines
@@ -234,8 +232,8 @@ def check(source, theorem, definitions, rulec, runtime, work, rocq_lemmas, to_ro
         "Print Assumptions compiledResult." if rocq else "#print axioms compiledResult"
     )
     result.write_text(declarations + "\n" + claim(rhs) + body + "\n" + audit + "\n")
-    command = ["rocq", "c"] if rocq else [LEAN, "file"]
-    out = run([*command, result], work if rocq else WORKSPACE)
+    command = ["rocq", "c"] if rocq else ["lean"]
+    out = run([*command, result], work if rocq else LEAN_ROOT)
     expected = (
         "Closed under the global context"
         if rocq
@@ -249,7 +247,7 @@ def check(source, theorem, definitions, rulec, runtime, work, rocq_lemmas, to_ro
     )
     run(
         [*command, refused],
-        work if rocq else WORKSPACE,
+        work if rocq else LEAN_ROOT,
         expect=False,
         errors=("invalid 'calc' step", "type mismatch", "expected to have type"),
     )

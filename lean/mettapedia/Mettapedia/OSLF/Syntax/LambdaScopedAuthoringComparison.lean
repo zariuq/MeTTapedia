@@ -70,14 +70,7 @@ theorem authored_endpoints_encode :
         encodeTerm (lamT openRedex) ∧
       authoredRule.right.eraseBinderMetadata =
         encodeTerm (lamT openTarget) := by
-  constructor <;>
-    simp [authoredRule, lambdaScoped,
-      LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith,
-      LanguageDef.nullaryLabels, LanguageDef.ofCore,
-      RewriteRule.resolveNullary, Pattern.resolveNullary,
-      Pattern.resolveNullaryList, Pattern.eraseBinderMetadata,
-      lamT, appT, encodeTerm, encodeArgs, wrapBinders,
-      varIdx, openRedex, openTarget]
+  exact ⟨rfl,rfl⟩
 
 /-- The source declaration corresponds to a genuine binder-local reduction
 and the enclosing LamCong step, retaining the open beta witness. -/

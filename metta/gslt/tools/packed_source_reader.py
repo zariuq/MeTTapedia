@@ -43,8 +43,10 @@ def build_native_reader(host, output, commands, *, selections=False):
         "parser_pack_abi_stream_v1.c", "parser_action_bytecode_v1.c",
         "parser_pack_native_v1.c", "parser_pack_gll_v1.c", "parser_pack_glr_v1.c"]]
     sources.append(TOOLS / "parse_gslt_source.c")
-    if (host / "src/scalar_trie.c").is_file():
-        sources.append(host / "src/scalar_trie.c")
+    for support in ("scalar_trie.c", "decimal_integer.c"):
+        source = host / "src" / support
+        if source.is_file():
+            sources.append(source)
     compiler = shutil.which("cc")
     if compiler is None:
         raise RuntimeError("a C compiler is required")

@@ -25,7 +25,7 @@ open scoped ModuleSource.ComputedViews
 
 def holRStream : LanguageDef := module_language_view% HOLRStream.language.toOption
 
-private theorem checkedInference : CheckedViews.inferOutput HOLRStream.represented = some (holRStream,[]) := by decide +kernel
+private theorem checkedInference : CheckedViews.readOutput HOLRStream.represented = some (holRStream,[]) := by decide +kernel
 
 private theorem checked : CheckedViews.views HOLRStream.library HOLRStream.module = some (holRStream,[]) := by
   unfold CheckedViews.views elaborateWithLogic

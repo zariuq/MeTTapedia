@@ -352,32 +352,32 @@ inductive DerivedGeneratorWitness (language : LanguageDef) :
       AlgebraRule language rule kind algebra →
       algebra.flatten = true →
       SortedAt language
-        (.collection kind (pre ++ (.collection kind inner none) :: post) none)
+        (collectionValue rule kind (pre ++ (collectionValue rule kind inner) :: post))
         rule.category →
       DerivedGeneratorWitness language
-        (.collection kind (pre ++ (.collection kind inner none) :: post) none)
-        (.collection kind (pre ++ inner ++ post) none)
+        (collectionValue rule kind (pre ++ (collectionValue rule kind inner) :: post))
+        (collectionValue rule kind (pre ++ inner ++ post))
   | singleton (rule : GrammarRule) (kind : CollType) (algebra : CollectionAlgebra)
       (element : Pattern) :
       AlgebraRule language rule kind algebra →
       algebra.flatten = true →
-      SortedAt language (.collection kind [element] none) rule.category →
-      DerivedGeneratorWitness language (.collection kind [element] none) element
+      SortedAt language (collectionValue rule kind [element]) rule.category →
+      DerivedGeneratorWitness language (collectionValue rule kind [element]) element
   | unitElim (rule : GrammarRule) (kind : CollType) (algebra : CollectionAlgebra)
       (unit : String) (pre post : List Pattern) :
       AlgebraRule language rule kind algebra →
       algebra.unit = some unit →
       SortedAt language
-        (.collection kind (pre ++ (.apply unit []) :: post) none) rule.category →
+        (collectionValue rule kind (pre ++ (.apply unit []) :: post)) rule.category →
       DerivedGeneratorWitness language
-        (.collection kind (pre ++ (.apply unit []) :: post) none)
-        (.collection kind (pre ++ post) none)
+        (collectionValue rule kind (pre ++ (.apply unit []) :: post))
+        (collectionValue rule kind (pre ++ post))
   | emptyUnit (rule : GrammarRule) (kind : CollType) (algebra : CollectionAlgebra)
       (unit : String) :
       AlgebraRule language rule kind algebra →
       algebra.unit = some unit →
-      SortedAt language (.collection kind [] none) rule.category →
-      DerivedGeneratorWitness language (.collection kind [] none) (.apply unit [])
+      SortedAt language (collectionValue rule kind []) rule.category →
+      DerivedGeneratorWitness language (collectionValue rule kind []) (.apply unit [])
 
 namespace DerivedGeneratorWitness
 

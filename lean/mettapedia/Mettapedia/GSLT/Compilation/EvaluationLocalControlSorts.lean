@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.Compilation.EvaluationControlRowTyping
 public import Mettapedia.GSLT.LanguageDef.SortedStepInclusion
 import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceReader
 import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
-import all Mettapedia.GSLT.Compilation.EvaluationFormationSignature
+public import Mettapedia.GSLT.Compilation.EvaluationFormationSignature
 import all Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
 /-! # Sort inference for ordinary control instructions in a mixed grammar
@@ -27,14 +27,14 @@ open LanguageDef.ModuleSource
 open LanguageDef.WellSorted
 open LanguageDef.SortedRewriting (ruleTyping_of_terms_subset)
 open LanguageDef.SchemaSortInference
-open private complete_names from Mettapedia.GSLT.Compilation.EvaluationFormationSignature
 open private extended from Mettapedia.GSLT.Compilation.EvaluationBindingSourceReader
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 open private control_head from Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
 protected theorem static_valid {l : LanguageDef} (s : Spec) (valid : l.validate = []) :
     (withRows (rowPresentation l s) [] []).validate = [] :=
-  LanguageDef.validate_eq_nil_of_rows _ (complete_names (writtenPresentation l s) (DeclarationKeys.distinct_type_headers l valid))
+  LanguageDef.validate_eq_nil_of_rows _ (SortVocabulary.close_distinct
+    (writtenPresentation l s) (DeclarationKeys.distinct_type_headers l valid))
     (DeclarationKeys.distinct_term_headers l s valid) List.nodup_nil List.nodup_nil
     (fun _ mem => valid_constructor valid mem) (fun _ mem => nomatch mem) (fun _ mem => nomatch mem)
 open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (static_valid)

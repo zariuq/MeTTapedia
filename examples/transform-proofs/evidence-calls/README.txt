@@ -3,11 +3,11 @@ Checked Transform calls
 Run from the workspace root with a built tcalc, Lean, Megalodon and HOL4.
 
     python3 Mettapedia/examples/transform-proofs/evidence-calls/run.py \
-      --out scratch/evidence-call-check --exponent 8 --calls 256 --repeats 24
+      --out OUTPUT_DIR --exponent 8 --calls 256 --repeats 24
 
-The runner uses the repository's Lean memory wrapper and existing prover
-builds. Set HOLDIR if your HOL4 build is outside CakeML/HOL4. Its output
-directory holds the native fixture, receipts, controls and prover inputs.
+The runner uses the workspace's existing prover builds. Set HOLDIR if your HOL4
+build is outside CakeML/HOL4. Its output directory holds the native fixture,
+receipts, controls and prover inputs.
 
 The caller supplies two ordered proofs of equality, a return ticket and the
 context in which to use transitivity. For a unary operation F the composed

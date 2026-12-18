@@ -129,14 +129,14 @@ private theorem discharge_exact (env : Env Name) (fr : Frame) (look : Kid → Op
       | some values => simp [discharge, presOf, List.mapM_cons, observed,
           discharge_exact env fr look rest more, tail]
 
-private theorem run_one {fr : Frame} (m : ChildBound.Matcher (presOf env fr))
+private theorem run_one {fr : Frame} (m : ProofReconstruction.Matcher (presOf env fr))
     {asked : List Tm} {arguments : List Tm}
     (reads : children.mapM (lookup (P := presOf env fr) hyps done) = some asked)
     (picked : m.solve name asked = some arguments)
     (instance_ : (presOf env fr).inst name arguments = some (asked, out))
     (ok : discharge (P := presOf env fr) (lookup hyps done) asked children = true) :
-    ChildBound.runCB m hyps done [(name, children)] = some (done ++ [out]) := by
-  rw [ChildBound.runCB.eq_def (P := presOf env fr)]
+    ProofReconstruction.replayImplicit m hyps done [(name, children)] = some (done ++ [out]) := by
+  rw [ProofReconstruction.replayImplicit.eq_def (P := presOf env fr)]
   simp only [reads, picked]
   cases table : env name with
   | none => simp [presOf, table] at instance_
@@ -147,26 +147,26 @@ private theorem run_one {fr : Frame} (m : ChildBound.Matcher (presOf env fr))
     rw [actual]
     dsimp only
     rw [ite_eq_left ok]
-    rw [ChildBound.runCB.eq_def (P := presOf env fr)]
+    rw [ProofReconstruction.replayImplicit.eq_def (P := presOf env fr)]
 
 /-- Exact one-firing admission for the existing determined source walk.
 This covers every installed rule and any number of list premises, and
 neither quotients equal children nor forgets their read order. -/
 theorem source_step_iff (wf : EnvDetermined env)
     (validShelf : ∀ j ∈ done, Derivable (presOf env opening.telescope) hyps j) :
-    ChildBound.runCB (matcherOf env opening.telescope wf) hyps done [(name, children)] =
+    ProofReconstruction.replayImplicit (matcherOf env opening.telescope wf) hyps done [(name, children)] =
         some (done ++ [out]) ↔
       Nonempty (Selected env hyps done opening name children out) := by
   let m := matcherOf env opening.telescope wf
   let look := lookup (P := presOf env opening.telescope) hyps done
   constructor
   · intro step
-    change ChildBound.runCB m hyps done [(name, children)] = _ at step
+    change ProofReconstruction.replayImplicit m hyps done [(name, children)] = _ at step
     cases prems : children.mapM look with
-    | none => simp [ChildBound.runCB, look, prems] at step
+    | none => simp [ProofReconstruction.replayImplicit, look, prems] at step
     | some js =>
       cases solved : m.solve name js with
-      | none => simp [ChildBound.runCB, look, prems, solved] at step
+      | none => simp [ProofReconstruction.replayImplicit, look, prems, solved] at step
       | some args =>
         obtain ⟨ps, result, inst, needed⟩ := m.sound name js args solved
         rw [judgmentPremises_presOf] at needed

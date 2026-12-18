@@ -555,9 +555,9 @@ theorem hypPats_mm0 : (mm0Claim id Γ H e proof root).hypPats = ctxPats Γ ++ H.
   simp only [Claim.hypPats, mm0Claim, List.map_nil, List.append_nil]
   rw [List.append_assoc, judgPats_append, judgPats_judg, judgPats_sides, List.append_nil]
 
-theorem mm0Claim_cbHyps (hH : ∀ h ∈ H, Preterm.VarsBelow Γ.length h) :
-    (mm0Claim id Γ H e proof root).cbHyps = some (hypsOf Γ H) := by
-  rw [Claim.cbHyps_eq, hypPats_mm0, Claim.instAll_append, instAll_ctx, instAll_hyps hH]
+theorem mm0Claim_citedHypotheses (hH : ∀ h ∈ H, Preterm.VarsBelow Γ.length h) :
+    (mm0Claim id Γ H e proof root).citedHypotheses = some (hypsOf Γ H) := by
+  rw [Claim.citedHypotheses_eq, hypPats_mm0, Claim.instAll_append, instAll_ctx, instAll_hyps hH]
   rfl
 
 theorem mm0Claim_goal (he : Preterm.VarsBelow Γ.length e) :
@@ -673,14 +673,14 @@ theorem kernel_accepts_iff_derives {E : MM0Env} (wf : E.WF) (deps : DepsBound Γ
   constructor
   · rintro ⟨proof, root, h⟩
     obtain ⟨hs, g, hh, hg, d⟩ := verdictR_sound (rules_determined wf) h
-    rw [mm0Claim_cbHyps hH] at hh
+    rw [mm0Claim_citedHypotheses hH] at hh
     rw [mm0Claim_goal he] at hg
     cases hh; cases hg
     exact derivable_pf_derives _ d
   · intro d
     have c0 := mm0Claim id Γ H e [] (.node 0)
     obtain ⟨proof, root, h⟩ := verdictR_complete (rules_determined wf) (c := mm0Claim id Γ H e [] (.node 0))
-      (mm0Claim_stmtOk deps hH he) (mm0Claim_cbHyps hH) (mm0Claim_goal he) (pf_derivable d)
+      (mm0Claim_stmtOk deps hH he) (mm0Claim_citedHypotheses hH) (mm0Claim_goal he) (pf_derivable d)
     exact ⟨proof, root, h⟩
 
 /-! ## Controls -/

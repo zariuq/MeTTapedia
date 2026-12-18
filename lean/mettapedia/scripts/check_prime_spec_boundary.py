@@ -560,7 +560,21 @@ def protected_subject_modules(graph):
     }
 
 
+# Concrete instances of the executable declaration package. Keep the
+# reference-only clients separate: no direct candidate imports there.
+COMPUTING = ("Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting."
+             "NativeTypesOnTheStep.Computing.")
+EXECUTABLE = CANDIDATE + ".DeclarationBased.CertifiedTransformProgram.ExecutableModel."
+EXECUTABLE_CLIENTS = {
+    "Qualification": ("Comparison",),
+    "Eventually.Instances": ("SNValueSound", "ConvObject"),
+    "DirectedAnswers.Normalization": (),
+    "DirectedAnswers.Packages": (),
+    "Vectors.Checker.Acceptance": ("Comparison", "Model", "Typings", "Rules"),
+}
 EXTERNAL_INTEGRATIONS = {
+    **{COMPUTING + name: [EXECUTABLE + dep for dep in deps]
+       for name, deps in EXECUTABLE_CLIENTS.items()},
     "Mettapedia": None,
     "Mettapedia.Languages.MeTTa.PrimeOptions.Graph": [
         COMPARISONS + ".Weights.WeightAlgebras"],
@@ -598,7 +612,10 @@ BUILD_ROOTS = (
     CANDIDATE + ".DeclarationBased.ContextualJudgmentExamples",
     "Mettapedia.Validation.MeTTaIL.CheckAuthoredPremises",
 )
-IMPORT = re.compile(r"^(?:public\s+)?import\s+([\w.]+)\s*$", re.MULTILINE)
+IMPORT = re.compile(
+    r"^[ \t]*(?:(?:public|private|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?([\w.]+)[ \t]*$",
+    re.MULTILINE)
+MODULE_HEADER = re.compile(r"\A\s*module[ \t]*(?:\n|\Z)")
 INTEGRATION_REFERENCE = re.compile(
     r"\b(PrimeCandidates|PrimeCeTTaCurrent|PrimeComparisons)\b")
 REFERENCE_PREFIXES = {
@@ -665,19 +682,26 @@ def source_code(source):
 def integration_references(source):
     if not INTEGRATION_REFERENCE.search(source):
         return set()
+    # This qualified validation namespace is not the language namespace.
+    # An unqualified reference or a real candidate import in the same file
+    # must still register. Import edges are checked independently.
+    code = re.sub(r"\bMettapedia\.Validation\.MeTTa\.PrimeCandidates\b", "",
+                  source_code(source))
     return {REFERENCE_PREFIXES[name]
-            for name in INTEGRATION_REFERENCE.findall(source_code(source))}
+            for name in INTEGRATION_REFERENCE.findall(code)}
 
 
 def import_only(source):
-    return not IMPORT.sub("", source_code(source)).strip()
+    header = MODULE_HEADER.sub("", source_code(source), count=1)
+    return not IMPORT.sub("", header).strip()
 
 
 def imports(root):
+    from check_two_sort_boundaries import imports as lean_imports, mask_lean
     files = list((root / "Mettapedia").rglob("*.lean")) + [root / "Mettapedia.lean"]
     return {
         ".".join(path.relative_to(root).with_suffix("").parts):
-            IMPORT.findall(path.read_text(encoding="utf-8"))
+            lean_imports(mask_lean(path.read_text(encoding="utf-8"))[1])
         for path in files
     }
 
@@ -721,6 +745,17 @@ def boundary_crossings(graph):
 
 
 def self_test(verbose=True):
+    from check_two_sort_boundaries import imports as lean_imports, mask_lean
+    for form in ("public import", "public meta import", "import all"):
+        sample = f"module\n{form} {CANDIDATE}.Unexpected"
+        assert CANDIDATE + ".Unexpected" in lean_imports(mask_lean(sample)[1])
+    validation = "namespace Mettapedia.Validation.MeTTa.PrimeCandidates.AuthoredPremiseServices"
+    assert not integration_references(validation)
+    assert integration_references(validation + "\nopen PrimeCandidates") == {CANDIDATE}
+    assert integration_references(validation + "\nopen " + CANDIDATE) == {CANDIDATE}
+    assert COMPUTING + "Unexpected" not in EXTERNAL_INTEGRATIONS
+    assert not EXTERNAL_INTEGRATIONS[COMPUTING + "DirectedAnswers.Packages"]
+    assert EXECUTABLE + "Rules" not in EXTERNAL_INTEGRATIONS[COMPUTING + "Qualification"]
     # Negative control follows a transitive leak, not just a direct import.
     graph = {"Core": ["Helper"], "Helper": [CANDIDATE], CANDIDATE: []}
     assert violations(graph, "Core", [CANDIDATE]) == [CANDIDATE]
@@ -750,6 +785,10 @@ def self_test(verbose=True):
         '/- PrimeCandidates /- PrimeCeTTaCurrent -/ -/\n'
         '-- PrimeComparisons\ndef label := "PrimeCandidates.LanguageDef"')
     assert import_only("import Example.Core\n/- Collection documentation. -/")
+    assert import_only("module\npublic import Example.Core\nmeta import Example.Meta")
+    assert not import_only("module\npublic import Example.Core\nprivate def hidden := 1")
+    assert not import_only("module\nmodule\nimport Example.Core")
+    assert not import_only("module\nimport Example.Core\nopen PrimeCandidates")
     assert not import_only("import Example.Core\nprivate def hidden := 1")
     assert not RETIRED_FOUNDATION.search(source_code('def wire := "Prime.Id.old"'))
     assert RETIRED_FOUNDATION.search(source_code(

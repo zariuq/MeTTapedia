@@ -70,7 +70,9 @@ theorem metavariables?_fvars :
 def rowOf? (equation : Equation) : Option Row :=
   match equation.premises, equation.left with
   | [], .apply head arguments =>
-      (metavariables? arguments).map (fun formals => ⟨head, formals, equation.right⟩)
+      if EquationSemantics.nullary equation then
+        (metavariables? arguments).map (fun formals => ⟨head, formals, equation.right⟩)
+      else none
   | _, _ => none
 
 theorem rowOf?_sound {equation : Equation} {row : Row} (found : rowOf? equation = some row) :
@@ -78,18 +80,21 @@ theorem rowOf?_sound {equation : Equation} {row : Row} (found : rowOf? equation 
   unfold rowOf? at found
   split at found
   · rename_i head arguments noPremises shape
+    split at found
+    case isFalse => cases found
+    rename_i arity
     cases names : metavariables? arguments with
     | none => simp [names] at found
     | some formals =>
       have same : (⟨head, formals, equation.right⟩ : Row) = row := by
         simpa [names] using found
       subst same
-      exact ⟨noPremises, by rw [shape, metavariables?_sound names]; rfl, rfl⟩
+      exact ⟨noPremises, by rw [shape, metavariables?_sound names]; rfl, rfl, arity⟩
   · cases found
 
 theorem rowOf?_complete {equation : Equation} {row : Row} (defines : Defines equation row) :
     rowOf? equation = some row := by
-  simp only [rowOf?, defines.noPremises, defines.left, Row.left, metavariables?_fvars,
+  simp only [rowOf?, defines.noPremises, defines.left, defines.arity, ite_true, Row.left, metavariables?_fvars,
     Option.map_some, defines.right]
 
 theorem rowOf?_eq_some_iff {equation : Equation} {row : Row} :

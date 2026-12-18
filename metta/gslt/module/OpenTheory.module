@@ -1,0 +1,324 @@
+-- OpenTheory's nine primitive inferences, two definitional extensions and
+-- article imports. A book supplies a signature and the authorized premises.
+-- A pending definition occupies one address and carries no theorem.
+-- The two premises for an imported theorem and an axiom stay distinct.
+Module OpenTheory {
+  Theory Kernel() {
+    Empty
+    Types {
+      Name = String; Key; Ty; TypeList; Variables; Expr; Hypotheses;
+      TypesMap; TermsMap; Declaration; Signature; Fact; Facts;
+    }
+    Terms {
+      Here . |- "here" : Key;
+      Left . k:Key |- "left" k : Key;
+      Right . k:Key |- "right" k : Key;
+
+      TVar . n:Name |- "var" n : Ty;
+      Bool . |- "bool" : Ty;
+      Ind . |- "ind" : Ty;
+      Fun . A:Ty, B:Ty |- "fun" A B : Ty;
+      TyOp . k:Key, ts:TypeList |- "type" k ts : Ty;
+      NoTypes . |- "endTypes" : TypeList;
+      MoreTypes . A:Ty, ts:TypeList |- "typeList" A ts : TypeList;
+      NoVars . |- "endVars" : Variables;
+      MoreVars . n:Name, ns:Variables |- "variables" n ns : Variables;
+      Var . n:Name, A:Ty |- "variable" n A : Expr;
+      Const . k:Key, A:Ty |- "constant" k A : Expr;
+      Equal . A:Ty |- "equality" A : Expr;
+      Select . A:Ty |- "selection" A : Expr;
+      Apply . f:Expr, x:Expr |- "apply" f x : Expr;
+      Lambda . A:Ty, ^x.b:[Expr -> Expr] |- "lambda" A b : Expr;
+      Nil . |- "empty" : Hypotheses;
+      Add . p:Expr, H:Hypotheses |- "include" p H : Hypotheses;
+
+      NoTypeMap . |- "endTypeSubstitution" : TypesMap;
+      MapType . n:Name, A:Ty, s:TypesMap |- "replaceType" n A s : TypesMap;
+      NoTermMap . |- "endSubstitution" : TermsMap;
+      MapTerm . x:Expr, t:Expr, s:TermsMap |- "replace" x t s : TermsMap;
+
+      Vacant . |- "vacant" : Declaration;
+      Scheme . A:Ty |- "scheme" A : Declaration;
+      Operator . ns:Variables |- "operator" ns : Declaration;
+      Definition . t:Expr |- "definition" t : Declaration;
+      TypeDefinition . ns:Variables, p:Expr, a:Key, r:Key |- "typeDefinition" ns p a r : Declaration;
+      Abstraction . k:Key |- "abstraction" k : Declaration;
+      Representation . k:Key |- "representation" k : Declaration;
+      NoNames . |- "noNames" : Signature;
+      At . d:Declaration, l:Signature, r:Signature |- "at" d l r : Signature;
+
+      Imported . H:Hypotheses, p:Expr |- "import" H p : Fact;
+      Authorized . H:Hypotheses, p:Expr |- "authorize" H p : Fact;
+      Proven . H:Hypotheses, p:Expr |- "proven" H p : Fact;
+      Defines . k:Key, t:Expr, A:Ty |- "defines" k t A : Fact;
+      DefinesType . k:Key, ns:Variables, p:Expr, a:Key, r:Key, A:Ty
+        |- "definesType" k ns p a r A : Fact;
+      Nothing . |- "none" : Facts;
+      Single . f:Fact |- "single" f : Facts;
+      Both . l:Facts, r:Facts |- "both" l r : Facts;
+    }
+    Judgments {
+      basis(Signature,Facts);
+      locate(Signature,Key,Declaration);
+      registered(Key,Declaration);
+      includes(Facts,Fact);
+      supplied(Fact);
+      check(Signature,Facts,Facts);
+      establishes(Facts);
+      established(Fact);
+      defines(Key,Expr,Ty);
+      definesType(Key,Variables,Expr,Key,Key,Ty);
+      knownOp(Key,Variables);
+      knownConst(Key,Ty);
+      arguments(Variables,TypeList);
+      type(Ty);
+      types(TypeList,Variables);
+      typing(Expr,Ty);
+      propositions(Hypotheses);
+      away(Expr,Expr);
+      absent(Expr,Hypotheses);
+      member(Expr,Hypotheses);
+      insert(Expr,Hypotheses,Hypotheses);
+      union(Hypotheses,Hypotheses,Hypotheses);
+      remove(Expr,Hypotheses,Hypotheses);
+      replaceTypes(TypesMap);
+      replaceTerms(TermsMap);
+      typeImage(TypesMap,Ty,Ty);
+      typeImages(TypesMap,TypeList,TypeList);
+      value(TermsMap,Expr,Expr);
+      image(TypesMap,TermsMap,Expr,Expr);
+      images(TypesMap,TermsMap,Hypotheses,Hypotheses);
+      typeMember(Name,Variables);
+      typeAbsent(Name,Variables);
+      occurs(Name,Ty);
+      occursList(Name,TypeList);
+      occursIn(Name,Expr);
+      coversType(Variables,Ty);
+      coversTerm(Variables,Expr);
+      withinType(Ty,Variables);
+      withinTypes(TypeList,Variables);
+      closed(Expr,Variables);
+      theorem(Hypotheses,Expr);
+    }
+    Inferences {
+      -- All members of the result use precisely the same signature and grants.
+      Check . S:Signature, B:Facts, R:Facts |
+        with basis(S,B) in {establishes(R)} |- check(S,B,R);
+      Conjoin . X:Facts, Y:Facts | establishes(X), establishes(Y) |- establishes("Both"(X,Y));
+      Finish . f:Fact | established(f) |- establishes("Single"(f));
+      Theorem . H:Hypotheses, p:Expr | theorem(H,p) |- established("Proven"(H,p));
+      Constant . k:Key, t:Expr, A:Ty | defines(k,t,A) |- established("Defines"(k,t,A));
+      Operator . k:Key, ns:Variables, p:Expr, a:Key, r:Key, A:Ty |
+        definesType(k,ns,p,a,r,A) |- established("DefinesType"(k,ns,p,a,r,A));
+
+      Supplied . S:Signature, B:Facts, f:Fact | basis(S,B), includes(B,f) |- supplied(f);
+      SingleFact . f:Fact |- includes("Single"(f),f);
+      FactLeft . X:Facts, Y:Facts, f:Fact | includes(X,f) |- includes("Both"(X,Y),f);
+      FactRight . X:Facts, Y:Facts, f:Fact | includes(Y,f) |- includes("Both"(X,Y),f);
+      Registered . S:Signature, B:Facts, k:Key, d:Declaration |
+        basis(S,B), locate(S,k,d) |- registered(k,d);
+      Present . d:Declaration, l:Signature, r:Signature |- locate("At"(d,l,r),"Here",d);
+      Earlier . d:Declaration, e:Declaration, l:Signature, r:Signature, k:Key |
+        locate(l,k,e) |- locate("At"(d,l,r),"Left"(k),e);
+      Later . d:Declaration, e:Declaration, l:Signature, r:Signature, k:Key |
+        locate(r,k,e) |- locate("At"(d,l,r),"Right"(k),e);
+
+      -- A type operator is introduced together with its two inverse maps.
+      Define . k:Key, t:Expr, A:Ty, ns:Variables |
+        registered(k,"Definition"(t)), typing(t,A), closed(t,ns), coversType(ns,A)
+        |- defines(k,t,A);
+      DefineType . k:Key, ns:Variables, p:Expr, a:Key, r:Key, t:Expr, A:Ty |
+        registered(k,"TypeDefinition"(ns,p,a,r)), registered(a,"Abstraction"(k)),
+        registered(r,"Representation"(k)), theorem("Nil","Apply"(p,t)), typing(t,A),
+        closed(p,ns), coversTerm(ns,p) |- definesType(k,ns,p,a,r,A);
+      ImportedOp . k:Key, ns:Variables | registered(k,"Operator"(ns)) |- knownOp(k,ns);
+      NewOp . k:Key, ns:Variables, p:Expr, a:Key, r:Key, A:Ty |
+        definesType(k,ns,p,a,r,A) |- knownOp(k,ns);
+      ImportedConst . k:Key, A:Ty | registered(k,"Scheme"(A)) |- knownConst(k,A);
+      NewConst . k:Key, t:Expr, A:Ty | defines(k,t,A) |- knownConst(k,A);
+      AbsConst . k:Key, ns:Variables, p:Expr, a:Key, r:Key, A:Ty, ts:TypeList |
+        definesType(k,ns,p,a,r,A), arguments(ns,ts) |- knownConst(a,"Fun"(A,"TyOp"(k,ts)));
+      RepConst . k:Key, ns:Variables, p:Expr, a:Key, r:Key, A:Ty, ts:TypeList |
+        definesType(k,ns,p,a,r,A), arguments(ns,ts) |- knownConst(r,"Fun"("TyOp"(k,ts),A));
+      ArgumentsNil . |- arguments("NoVars","NoTypes");
+      ArgumentsNext . n:Name, ns:Variables, ts:TypeList |
+        arguments(ns,ts) |- arguments("MoreVars"(n,ns),"MoreTypes"("TVar"(n),ts));
+
+      TypeVar . n:Name |- type("TVar"(n));
+      TypeBool . |- type("Bool");
+      TypeInd . |- type("Ind");
+      TypeFun . A:Ty, B:Ty | type(A), type(B) |- type("Fun"(A,B));
+      TypeOp . k:Key, ns:Variables, ts:TypeList | knownOp(k,ns), types(ts,ns) |- type("TyOp"(k,ts));
+      TypesNil . |- types("NoTypes","NoVars");
+      TypesNext . n:Name, ns:Variables, A:Ty, ts:TypeList |
+        type(A), types(ts,ns) |- types("MoreTypes"(A,ts),"MoreVars"(n,ns));
+      Variable . n:Name, A:Ty | type(A) |- typing("Var"(n,A),A);
+      Equality . A:Ty | type(A) |- typing("Equal"(A),"Fun"(A,"Fun"(A,"Bool")));
+      Selection . A:Ty | type(A) |- typing("Select"(A),"Fun"("Fun"(A,"Bool"),A));
+      UseConst . k:Key, A:Ty, B:Ty, s:TypesMap |
+        knownConst(k,A), type(B), typeImage(s,A,B) |- typing("Const"(k,B),B);
+      Application . f:Expr, x:Expr, A:Ty, B:Ty |
+        typing(f,"Fun"(A,B)), typing(x,A) |- typing("Apply"(f,x),B);
+      Abstraction . A:Ty, B:Ty, b:Expr -> Expr |
+        type(A), fresh x:Expr in {with typing(x,A) in {typing(?b[x],B)}}
+        |- typing("Lambda"(A,^x.?b[x]),"Fun"(A,B));
+      PropositionsNil . |- propositions("Nil");
+      PropositionsNext . H:Hypotheses, p:Expr |
+        typing(p,"Bool"), propositions(H) |- propositions("Add"(p,H));
+
+      -- Typed variables are compared by both name and type. Opening a
+      -- binder at a closed constant exposes exactly its free variables.
+      AwayVar . x:Expr, n:Name, A:Ty | [Expr] x /= "Var"(n,A) |- away(x,"Var"(n,A));
+      AwayConst . x:Expr, k:Key, A:Ty |- away(x,"Const"(k,A));
+      AwayEq . x:Expr, A:Ty |- away(x,"Equal"(A));
+      AwaySelect . x:Expr, A:Ty |- away(x,"Select"(A));
+      AwayApp . x:Expr, f:Expr, a:Expr | away(x,f), away(x,a) |- away(x,"Apply"(f,a));
+      AwayAbs . x:Expr, A:Ty, b:Expr -> Expr |
+        away(x,?b["Equal"("Bool")]) |- away(x,"Lambda"(A,^y.?b[y]));
+      AbsentNil . x:Expr |- absent(x,"Nil");
+      AbsentNext . x:Expr, p:Expr, H:Hypotheses |
+        away(x,p), absent(x,H) |- absent(x,"Add"(p,H));
+
+      -- List representatives of finite hypothesis sets. A repeated member
+      -- can be retained once. Its position has no logical significance.
+      MemberFirst . p:Expr, H:Hypotheses |- member(p,"Add"(p,H));
+      MemberNext . p:Expr, q:Expr, H:Hypotheses | member(p,H) |- member(p,"Add"(q,H));
+      InsertKnown . p:Expr, H:Hypotheses | member(p,H) |- insert(p,H,H);
+      InsertFirst . p:Expr, H:Hypotheses |- insert(p,H,"Add"(p,H));
+      InsertNext . p:Expr, q:Expr, H:Hypotheses, G:Hypotheses |
+        insert(p,H,G) |- insert(p,"Add"(q,H),"Add"(q,G));
+      UnionNil . H:Hypotheses |- union("Nil",H,H);
+      UnionNext . p:Expr, G:Hypotheses, H:Hypotheses, D:Hypotheses, U:Hypotheses |
+        union(G,H,D), insert(p,D,U) |- union("Add"(p,G),H,U);
+      RemoveNil . p:Expr |- remove(p,"Nil","Nil");
+      RemoveHere . p:Expr, H:Hypotheses, G:Hypotheses |
+        remove(p,H,G) |- remove(p,"Add"(p,H),G);
+      RemoveNext . p:Expr, q:Expr, H:Hypotheses, G:Hypotheses |
+        [Expr] p /= q, remove(p,H,G) |- remove(p,"Add"(q,H),"Add"(q,G));
+
+      -- "Apply" a type substitution before consulting the term substitution.
+      ReplaceTypesNil . |- replaceTypes("NoTypeMap");
+      ReplaceTypesNext . s:TypesMap, n:Name, A:Ty |
+        type(A), replaceTypes(s) |- replaceTypes("MapType"(n,A,s));
+      ReplaceTermsNil . |- replaceTerms("NoTermMap");
+      ReplaceTermsNext . s:TermsMap, n:Name, A:Ty, t:Expr |
+        typing(t,A), replaceTerms(s) |- replaceTerms("MapTerm"("Var"(n,A),t,s));
+      TypeIdentity . A:Ty |- typeImage("NoTypeMap",A,A);
+      TypeHit . n:Name, A:Ty, s:TypesMap |- typeImage("MapType"(n,A,s),"TVar"(n),A);
+      TypeMiss . n:Name, m:Name, A:Ty, B:Ty, s:TypesMap |
+        [Name] n /= m, typeImage(s,"TVar"(n),B) |- typeImage("MapType"(m,A,s),"TVar"(n),B);
+      ImageBool . s:TypesMap |- typeImage(s,"Bool","Bool");
+      ImageInd . s:TypesMap |- typeImage(s,"Ind","Ind");
+      ImageFun . s:TypesMap, A:Ty, B:Ty, C:Ty, D:Ty |
+        typeImage(s,A,C), typeImage(s,B,D) |- typeImage(s,"Fun"(A,B),"Fun"(C,D));
+      ImageOp . s:TypesMap, k:Key, ts:TypeList, us:TypeList |
+        typeImages(s,ts,us) |- typeImage(s,"TyOp"(k,ts),"TyOp"(k,us));
+      ImageTypesNil . s:TypesMap |- typeImages(s,"NoTypes","NoTypes");
+      ImageTypesNext . s:TypesMap, A:Ty, B:Ty, ts:TypeList, us:TypeList |
+        typeImage(s,A,B), typeImages(s,ts,us) |- typeImages(s,"MoreTypes"(A,ts),"MoreTypes"(B,us));
+      ValueNil . x:Expr |- value("NoTermMap",x,x);
+      ValueHit . x:Expr, t:Expr, s:TermsMap |- value("MapTerm"(x,t,s),x,t);
+      ValueMiss . x:Expr, y:Expr, t:Expr, u:Expr, s:TermsMap |
+        [Expr] x /= y, value(s,x,u) |- value("MapTerm"(y,t,s),x,u);
+      ImageVar . s:TypesMap, d:TermsMap, n:Name, A:Ty, B:Ty, t:Expr |
+        typeImage(s,A,B), value(d,"Var"(n,B),t) |- image(s,d,"Var"(n,A),t);
+      ImageConst . s:TypesMap, d:TermsMap, k:Key, A:Ty, B:Ty |
+        typeImage(s,A,B) |- image(s,d,"Const"(k,A),"Const"(k,B));
+      ImageEq . s:TypesMap, d:TermsMap, A:Ty, B:Ty |
+        typeImage(s,A,B) |- image(s,d,"Equal"(A),"Equal"(B));
+      ImageSelect . s:TypesMap, d:TermsMap, A:Ty, B:Ty |
+        typeImage(s,A,B) |- image(s,d,"Select"(A),"Select"(B));
+      ImageApp . s:TypesMap, d:TermsMap, f:Expr, a:Expr, g:Expr, b:Expr |
+        image(s,d,f,g), image(s,d,a,b) |- image(s,d,"Apply"(f,a),"Apply"(g,b));
+      ImageAbs . s:TypesMap, d:TermsMap, A:Ty, B:Ty, m:Expr -> Expr, n:Expr -> Expr |
+        typeImage(s,A,B), fresh x:Expr in {with image(s,d,x,x) in {image(s,d,?m[x],?n[x])}}
+        |- image(s,d,"Lambda"(A,^x.?m[x]),"Lambda"(B,^y.?n[y]));
+      ImagesNil . s:TypesMap, d:TermsMap |- images(s,d,"Nil","Nil");
+      ImagesNext . s:TypesMap, d:TermsMap, p:Expr, q:Expr, H:Hypotheses, G:Hypotheses, D:Hypotheses |
+        image(s,d,p,q), images(s,d,H,G), insert(q,G,D) |- images(s,d,"Add"(p,H),D);
+
+      -- Type variables of a definition must be accounted for at its type.
+      VarHere . n:Name, ns:Variables |- typeMember(n,"MoreVars"(n,ns));
+      VarLater . n:Name, m:Name, ns:Variables | typeMember(n,ns) |- typeMember(n,"MoreVars"(m,ns));
+      NotHere . n:Name |- typeAbsent(n,"NoVars");
+      NotLater . n:Name, m:Name, ns:Variables |
+        [Name] n /= m, typeAbsent(n,ns) |- typeAbsent(n,"MoreVars"(m,ns));
+      OccursVar . n:Name |- occurs(n,"TVar"(n));
+      OccursDomain . n:Name, A:Ty, B:Ty | occurs(n,A) |- occurs(n,"Fun"(A,B));
+      OccursRange . n:Name, A:Ty, B:Ty | occurs(n,B) |- occurs(n,"Fun"(A,B));
+      OccursOp . n:Name, k:Key, ts:TypeList | occursList(n,ts) |- occurs(n,"TyOp"(k,ts));
+      OccursHead . n:Name, A:Ty, ts:TypeList | occurs(n,A) |- occursList(n,"MoreTypes"(A,ts));
+      OccursTail . n:Name, A:Ty, ts:TypeList | occursList(n,ts) |- occursList(n,"MoreTypes"(A,ts));
+      OccursVariable . n:Name, m:Name, A:Ty | occurs(n,A) |- occursIn(n,"Var"(m,A));
+      OccursConstant . n:Name, k:Key, A:Ty | occurs(n,A) |- occursIn(n,"Const"(k,A));
+      OccursEquality . n:Name, A:Ty | occurs(n,A) |- occursIn(n,"Equal"(A));
+      OccursSelection . n:Name, A:Ty | occurs(n,A) |- occursIn(n,"Select"(A));
+      OccursOperator . n:Name, f:Expr, a:Expr | occursIn(n,f) |- occursIn(n,"Apply"(f,a));
+      OccursOperand . n:Name, f:Expr, a:Expr | occursIn(n,a) |- occursIn(n,"Apply"(f,a));
+      OccursBinder . n:Name, A:Ty, b:Expr -> Expr | occurs(n,A) |- occursIn(n,"Lambda"(A,^x.?b[x]));
+      OccursBody . n:Name, A:Ty, b:Expr -> Expr |
+        occursIn(n,?b["Equal"("Bool")]) |- occursIn(n,"Lambda"(A,^x.?b[x]));
+      CoversTypeNil . A:Ty |- coversType("NoVars",A);
+      CoversTypeNext . n:Name, ns:Variables, A:Ty |
+        occurs(n,A), coversType(ns,A) |- coversType("MoreVars"(n,ns),A);
+      CoversTermNil . p:Expr |- coversTerm("NoVars",p);
+      CoversTermNext . n:Name, ns:Variables, p:Expr |
+        typeAbsent(n,ns), occursIn(n,p), coversTerm(ns,p) |- coversTerm("MoreVars"(n,ns),p);
+      WithinBool . ns:Variables |- withinType("Bool",ns);
+      WithinInd . ns:Variables |- withinType("Ind",ns);
+      WithinVar . ns:Variables, n:Name | typeMember(n,ns) |- withinType("TVar"(n),ns);
+      WithinFun . ns:Variables, A:Ty, B:Ty |
+        withinType(A,ns), withinType(B,ns) |- withinType("Fun"(A,B),ns);
+      WithinOp . ns:Variables, k:Key, ts:TypeList | withinTypes(ts,ns) |- withinType("TyOp"(k,ts),ns);
+      WithinNil . ns:Variables |- withinTypes("NoTypes",ns);
+      WithinNext . ns:Variables, A:Ty, ts:TypeList |
+        withinType(A,ns), withinTypes(ts,ns) |- withinTypes("MoreTypes"(A,ts),ns);
+      ClosedEqual . A:Ty, ns:Variables | withinType(A,ns) |- closed("Equal"(A),ns);
+      ClosedSelect . A:Ty, ns:Variables | withinType(A,ns) |- closed("Select"(A),ns);
+      ClosedConst . k:Key, A:Ty, ns:Variables | withinType(A,ns) |- closed("Const"(k,A),ns);
+      ClosedApply . f:Expr, a:Expr, ns:Variables | closed(f,ns), closed(a,ns) |- closed("Apply"(f,a),ns);
+      ClosedLambda . A:Ty, b:Expr -> Expr, ns:Variables |
+        withinType(A,ns), closed(?b["Equal"("Bool")],ns) |- closed("Lambda"(A,^x.?b[x]),ns);
+
+      -- Primitive rules. Equality is the ordinary curried constant.
+      Axiom . H:Hypotheses, p:Expr |
+        supplied("Authorized"(H,p)), propositions(H), typing(p,"Bool") |- theorem(H,p);
+      Assume . p:Expr | typing(p,"Bool") |- theorem("Add"(p,"Nil"),p);
+      Refl . t:Expr, A:Ty | typing(t,A) |- theorem("Nil","Apply"("Apply"("Equal"(A),t),t));
+      App . G:Hypotheses, H:Hypotheses, U:Hypotheses, A:Ty, B:Ty,
+            f:Expr, g:Expr, x:Expr, y:Expr |
+        theorem(G,"Apply"("Apply"("Equal"("Fun"(A,B)),f),g)),
+        theorem(H,"Apply"("Apply"("Equal"(A),x),y)), union(G,H,U)
+        |- theorem(U,"Apply"("Apply"("Equal"(B),"Apply"(f,x)),"Apply"(g,y)));
+      Abs . H:Hypotheses, n:Name, A:Ty, B:Ty, b:Expr -> Expr, c:Expr -> Expr |
+        type(A), theorem(H,"Apply"("Apply"("Equal"(B),?b["Var"(n,A)]),?c["Var"(n,A)])),
+        absent("Var"(n,A),H), away("Var"(n,A),"Lambda"(A,^x.?b[x])), away("Var"(n,A),"Lambda"(A,^x.?c[x]))
+        |- theorem(H,"Apply"("Apply"("Equal"("Fun"(A,B)),"Lambda"(A,^x.?b[x])),"Lambda"(A,^x.?c[x])));
+      Beta . A:Ty, B:Ty, b:Expr -> Expr, t:Expr |
+        typing("Apply"("Lambda"(A,^x.?b[x]),t),B)
+        |- theorem("Nil","Apply"("Apply"("Equal"(B),"Apply"("Lambda"(A,^x.?b[x]),t)),?b[t]));
+      Deduct . G:Hypotheses, H:Hypotheses, I:Hypotheses, J:Hypotheses, U:Hypotheses, p:Expr, q:Expr |
+        theorem(G,p), theorem(H,q), remove(q,G,I), remove(p,H,J), union(I,J,U)
+        |- theorem(U,"Apply"("Apply"("Equal"("Bool"),p),q));
+      EqMp . G:Hypotheses, H:Hypotheses, U:Hypotheses, p:Expr, q:Expr |
+        theorem(G,"Apply"("Apply"("Equal"("Bool"),p),q)), theorem(H,p), union(G,H,U) |- theorem(U,q);
+      Subst . G:Hypotheses, H:Hypotheses, p:Expr, q:Expr, s:TypesMap, d:TermsMap |
+        theorem(G,p), replaceTypes(s), replaceTerms(d), image(s,d,p,q), images(s,d,G,H) |- theorem(H,q);
+
+      Import . H:Hypotheses, p:Expr | supplied("Imported"(H,p)) |- theorem(H,p);
+      DefinitionRule . k:Key, t:Expr, A:Ty |
+        defines(k,t,A) |- theorem("Nil","Apply"("Apply"("Equal"(A),"Const"(k,A)),t));
+      AbsRep . k:Key, ns:Variables, p:Expr, a:Key, r:Key, A:Ty, ts:TypeList |
+        definesType(k,ns,p,a,r,A), arguments(ns,ts)
+        |- theorem("Nil","Apply"("Apply"("Equal"("Fun"("TyOp"(k,ts),"TyOp"(k,ts))),
+             "Lambda"("TyOp"(k,ts),^x."Apply"("Const"(a,"Fun"(A,"TyOp"(k,ts))),"Apply"("Const"(r,"Fun"("TyOp"(k,ts),A)),x)))),
+             "Lambda"("TyOp"(k,ts),^x.x)));
+      RepAbs . k:Key, ns:Variables, p:Expr, a:Key, r:Key, A:Ty, ts:TypeList |
+        definesType(k,ns,p,a,r,A), arguments(ns,ts)
+        |- theorem("Nil","Apply"("Apply"("Equal"("Fun"(A,"Bool")),
+             "Lambda"(A,^x."Apply"("Apply"("Equal"(A),"Apply"("Const"(r,"Fun"("TyOp"(k,ts),A)),"Apply"("Const"(a,"Fun"(A,"TyOp"(k,ts))),x))),x))),
+             "Lambda"(A,^x."Apply"(p,x))));
+    }
+  }
+  theory Kernel()
+}

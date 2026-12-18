@@ -86,8 +86,9 @@ theorem mixed_signature {m : Machine} (covered : MixedSource m.language m.spec) 
     e.language.eraseBinderMetadata.terms = (rowPresentation m.language m.spec).terms ∧
     e.language.eraseBinderMetadata.types = (rowPresentation m.language m.spec).types := by
   have empty := LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree m.admitted.equationFree
+  have params (g : GrammarRule) (mem : g ∈ m.language.terms) := parameter_of_constructor (covered.constructors g mem)
   obtain ⟨c',em',out⟩ := rows_of_source m.admitted.valid empty covered.quiet covered.arity
-    (fun g mem => parameter_of_constructor (covered.constructors g mem)) covered.base covered.located
+    params covered.base covered.located (readable_scopes covered.regular covered.rules)
   obtain rfl := Except.ok.inj (em'.symm.trans em)
   rw [read] at out
   obtain ⟨_,_,pair⟩ := Option.map_eq_some_iff.mp (show _ = some (e.language,e.signatures) from out.symm)

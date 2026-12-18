@@ -3,14 +3,21 @@ module
 public import Mettapedia.GSLT.Compilation.EvaluationMixedForwardBackend
 public import Mettapedia.GSLT.Compilation.EvaluationMixedBindingStatic
 
-/-! # Exact public reachability for the source-checked directional evaluator -/
+/-! # Exact public reachability for the source-checked directional evaluator
+
+`mixedForwardCheck` certifies the directional `DeclaredRewriteRules` table on
+`ReferenceStep.Fixed.Step` without checking `linearInstructions`; when
+`mixedRunCheck` also holds, `deployed_steps` equates `Fixed.Step` with
+schematic `ReferenceStep.Step` (see `mixed_forward_reach_schematic` in
+`EvaluationMixedPublicRuns`). -/
 
 @[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
-open Syntax ReferenceStep
+open Syntax
+open ReferenceStep.Fixed (Step)
 open Control.AuthoredEvaluation (Machine)
 open LanguageDef.WellSorted (OpenPatternWellSorted FreeTypeContext)
 open Uniform.DeclaredRewriteRules (compileAt? reach_exact)

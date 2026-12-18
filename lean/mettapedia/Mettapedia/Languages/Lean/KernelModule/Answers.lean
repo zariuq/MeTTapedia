@@ -8,8 +8,7 @@ public import Mettapedia.Languages.Lean.KernelModule.DeclData
 The checker's search answers with a result, a refusal or the end of the fuel (`Check.Res`). The
 module writes each function the specification passes to `Res.bind`, `Res.map`, `Res.orElse`,
 `Res.bindElse` or `&&` as a value built by a former of its own (a continuation, a function, a
-thunk, a guard), and applies it by a head (`kont.ap`, `fn.ap`, `thunk.force`, `bthunk.force`,
-`guard.ap`).
+thunk, an alternative), and applies it by a head (`kont.ap`, `fn.ap`, `thunk.force`, `bthunk.force`).
 
 A former is specified like a head, in a second table `F`: the specification of a former, at the
 arguments it was built from followed by those it is applied to, says what the application answers
@@ -133,11 +132,6 @@ def bthunkForce (F : KernelModule.Heads) : HeadSpec
   | [t], w => apF F t [] w
   | _, _ => False
 
-/-- A guard applied to a position, a domain and a body. -/
-def guardAp (F : KernelModule.Heads) : HeadSpec
-  | [gd, j, dom, body], w => apF F gd [j, dom, body] w
-  | _, _ => False
-
 /-- The alternative that refuses. -/
 def thNo : HeadSpec
   | [], w => w = .atom "res.no"
@@ -203,23 +197,6 @@ def fnProjPair (h : Host) : HeadSpec
       Read.expr h t = some T → Read.pair (Read.expr h) (Read.expr h) w = some ((.proj TN I W, T))
   | _, _ => False
 
-/-- `fun l => (a, b, l)`. -/
-def fnTriple (h : Host) : HeadSpec
-  | [a, b, l], w =>
-    ∀ A B L, Read.expr h a = some A → Read.expr h b = some B → Read.level l = some L →
-      Read.triple (Read.expr h) (Read.expr h) Read.level w = some ((A, B, L))
-  | _, _ => False
-
-/-- `fun w => (r :: w.1, a :: w.2.1, b :: w.2.2.1, l :: w.2.2.2)`. -/
-def fnWalkCons (h : Host) : HeadSpec
-  | [r, a, b, l, q], w =>
-    ∀ R A B L Q, Read.expr h r = some R → Read.expr h a = some A → Read.expr h b = some B →
-      Read.level l = some L → Read.quad (Read.exprs h) (Read.exprs h) (Read.exprs h) Read.levels q =
-        some Q →
-      Read.quad (Read.exprs h) (Read.exprs h) (Read.exprs h) Read.levels w =
-        some (R :: Q.1, A :: Q.2.1, B :: Q.2.2.1, L :: Q.2.2.2)
-  | _, _ => False
-
 /-- The type of a literal, from the names that came with its check, its type's first. -/
 def fnLitTy (h : Host) : HeadSpec
   | [ns], w => ∀ N _Ns, Read.names h ns = some (N :: _Ns) → Read.expr h w = some (.const N [])
@@ -276,7 +253,6 @@ class Heads (S : KernelModule.Heads) (h : Host) (F : KernelModule.Heads) : Prop 
   fnAp : S "fn.ap" = Answers.fnAp F
   thunkForce : S "thunk.force" = Answers.thunkForce F
   bthunkForce : S "bthunk.force" = Answers.bthunkForce F
-  guardAp : S "guard.ap" = Answers.guardAp F
   thNo : F "th.no" = Answers.thNo
   thOk : F "th.ok" = Answers.thOk
   fnUnit : F "fn.unit" = Answers.fnUnit
@@ -288,8 +264,6 @@ class Heads (S : KernelModule.Heads) (h : Host) (F : KernelModule.Heads) : Prop 
   fnReduct : F "fn.reduct" = Answers.fnReduct h
   fnAppPair : F "fn.appPair" = Answers.fnAppPair h
   fnProjPair : F "fn.projPair" = Answers.fnProjPair h
-  fnTriple : F "fn.triple" = Answers.fnTriple h
-  fnWalkCons : F "fn.walkCons" = Answers.fnWalkCons h
   fnLitTy : F "fn.litTy" = Answers.fnLitTy h
   fnNatLitPair : F "fn.natLitPair" = Answers.fnNatLitPair h
   fnNatCtor : F "fn.natCtor" = Answers.fnNatCtor h
@@ -313,7 +287,6 @@ macro "answers_heads" : tactic => `(tactic| try simp only [
   Answers.Heads.kontAp (S := S) (h := h) (F := F), Answers.Heads.fnAp (S := S) (h := h) (F := F),
   Answers.Heads.thunkForce (S := S) (h := h) (F := F),
   Answers.Heads.bthunkForce (S := S) (h := h) (F := F),
-  Answers.Heads.guardAp (S := S) (h := h) (F := F),
   Answers.Heads.thNo (S := S) (h := h) (F := F), Answers.Heads.thOk (S := S) (h := h) (F := F),
   Answers.Heads.fnUnit (S := S) (h := h) (F := F),
   Answers.Heads.fnConst (S := S) (h := h) (F := F),
@@ -324,18 +297,16 @@ macro "answers_heads" : tactic => `(tactic| try simp only [
   Answers.Heads.fnReduct (S := S) (h := h) (F := F),
   Answers.Heads.fnAppPair (S := S) (h := h) (F := F),
   Answers.Heads.fnProjPair (S := S) (h := h) (F := F),
-  Answers.Heads.fnTriple (S := S) (h := h) (F := F),
-  Answers.Heads.fnWalkCons (S := S) (h := h) (F := F),
   Answers.Heads.fnLitTy (S := S) (h := h) (F := F),
   Answers.Heads.fnNatLitPair (S := S) (h := h) (F := F),
   Answers.Heads.fnNatCtor (S := S) (h := h) (F := F),
   Answers.Heads.fnStrCtor (S := S) (h := h) (F := F), Answers.resBind, Answers.resMap,
   Answers.resOrElse, Answers.resBindElse, Answers.resOfOpt, Answers.resGuard, Answers.resIsOk,
   Answers.resToOpt, Answers.resOutOrNo, Answers.boolAndThen, Answers.kontAp, Answers.fnAp,
-  Answers.thunkForce, Answers.bthunkForce, Answers.guardAp, Answers.thNo, Answers.thOk,
+  Answers.thunkForce, Answers.bthunkForce, Answers.thNo, Answers.thOk,
   Answers.fnUnit, Answers.fnConst, Answers.fnInstBody, Answers.fnInstBy, Answers.fnPi,
-  Answers.fnImaxSort, Answers.fnReduct, Answers.fnAppPair, Answers.fnProjPair, Answers.fnTriple,
-  Answers.fnWalkCons, Answers.fnLitTy, Answers.fnNatLitPair, Answers.fnNatCtor,
+  Answers.fnImaxSort, Answers.fnReduct, Answers.fnAppPair, Answers.fnProjPair,
+  Answers.fnLitTy, Answers.fnNatLitPair, Answers.fnNatCtor,
   Answers.fnStrCtor, Answers.apF] at hp ⊢)
 
 namespace Rows
@@ -559,20 +530,6 @@ theorem «FN-APP-PAIR» [Answers.Heads S h F] :
 
 theorem «FN-PROJ-PAIR» [Answers.Heads S h F] :
     ValSoundW S H (kernel_row% "FN-PROJ-PAIR") := by
-  row_intro; answers_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.toOption, Res.isOk, Res.outOrNo, Res.guard,
-    Answers.natCtorOf, Answers.natCtorOf_of_pos]
-
-theorem «FN-TRIPLE» [Answers.Heads S h F] :
-    ValSoundW S H (kernel_row% "FN-TRIPLE") := by
-  row_intro; answers_heads
-  kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
-    Res.orElse, Res.bindElse, Res.ofOption, Res.toOption, Res.isOk, Res.outOrNo, Res.guard,
-    Answers.natCtorOf, Answers.natCtorOf_of_pos]
-
-theorem «FN-WALK-CONS» [Answers.Heads S h F] :
-    ValSoundW S H (kernel_row% "FN-WALK-CONS") := by
   row_intro; answers_heads
   kclose [Function.comp_def, Bool.or_assoc, Bool.and_assoc, Read.name_eqB, Res.bind, Res.map,
     Res.orElse, Res.bindElse, Res.ofOption, Res.toOption, Res.isOk, Res.outOrNo, Res.guard,

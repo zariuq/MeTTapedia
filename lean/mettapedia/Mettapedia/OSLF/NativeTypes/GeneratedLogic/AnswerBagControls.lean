@@ -78,7 +78,7 @@ theorem no_equations : (answers payloadCalc).equations = [] := rfl
 theorem no_algebra : (answers payloadCalc).hasAlgebraDeclarations = false := answers_algebra payload
 
 theorem guarded :
-    (answers payloadCalc).rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true :=
+    (answers payloadCalc).rewrites.all BagForms.guardedRule = true :=
   rfl
 
 /-- The bags' canonical forms. -/

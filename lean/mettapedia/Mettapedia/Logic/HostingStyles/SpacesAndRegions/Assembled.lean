@@ -238,31 +238,14 @@ theorem withPair_atomRules_checked {lang : LanguageDef}
     ∀ rewrite ∈ [betaRule, appFunctionRule, appArgumentRule, piDomainRule, piBodyRule,
         lamDomainRule, lamBodyRule, releaseRule] ++ headedRoots ++ [pairRoot],
       RewriteValidationCertificate.check lang rewrite = true := by
+  have rows : ∀ rewrite ∈ [betaRule, appFunctionRule, appArgumentRule, piDomainRule, piBodyRule,
+        lamDomainRule, lamBodyRule, releaseRule] ++ headedRoots ++ [pairRoot],
+      RewriteValidationCertificate.check writtenWithPair rewrite = true := by
+    decide +kernel
   intro rewrite member
-  simp only [headedRoots, pairRoot, List.cons_append, List.nil_append, List.mem_cons,
-    List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl <;>
-    simp [RewriteValidationCertificate.check,
-      RewriteValidationCertificate.contextTypesCheck,
-      RewriteValidationCertificate.premiseTypesCheck,
-      RewriteValidationCertificate.patternDeclaredCheck,
-      RewriteValidationCertificate.premisesDeclaredCheck,
-      RewriteValidationCertificate.allPatternsScopedCheck,
-      RewriteValidationCertificate.fvarsAvoidConstructorsCheck,
-      RewriteValidationCertificate.bindersAvoidConstructorsCheck,
-      RewriteValidationCertificate.contextAvoidsConstructorsCheck,
-      RewriteValidationCertificate.rightBoundCheck,
-      types, signatures, labels,
-      betaRule, betaLeft, appFunctionRule, appArgumentRule, piDomainRule, piBodyRule,
-      lamDomainRule, lamBodyRule, appLeft, piLeft, lamLeft, releaseRule, headedRootRule,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
-      Pattern.constructorRefs, Pattern.constructorRefsList,
-      Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt]
+  rw [RewriteValidationCertificate.check_congr (other := writtenWithPair)
+    (types.trans (by decide)) (signatures.trans (by decide)) (labels.trans (by decide))]
+  exact rows rewrite member
 
 /-- The rewrites about a run pass their rows of the declaration gate, in
 every such language. -/
@@ -279,32 +262,14 @@ theorem withPair_runRules_checked {lang : LanguageDef}
     ∀ rewrite ∈ spatialCongruences ++ headedRunRoots ++ [pairRunRoot] ++
         [runBetaRule, runReleaseRule, runRunRule],
       RewriteValidationCertificate.check lang rewrite = true := by
+  have rows : ∀ rewrite ∈ spatialCongruences ++ headedRunRoots ++ [pairRunRoot] ++
+        [runBetaRule, runReleaseRule, runRunRule],
+      RewriteValidationCertificate.check writtenWithPair rewrite = true := by
+    decide +kernel
   intro rewrite member
-  simp only [spatialCongruences, headedRunRoots, pairRunRoot, List.cons_append, List.nil_append,
-    List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl <;>
-    simp [RewriteValidationCertificate.check,
-      RewriteValidationCertificate.contextTypesCheck,
-      RewriteValidationCertificate.premiseTypesCheck,
-      RewriteValidationCertificate.patternDeclaredCheck,
-      RewriteValidationCertificate.premisesDeclaredCheck,
-      RewriteValidationCertificate.allPatternsScopedCheck,
-      RewriteValidationCertificate.fvarsAvoidConstructorsCheck,
-      RewriteValidationCertificate.bindersAvoidConstructorsCheck,
-      RewriteValidationCertificate.contextAvoidsConstructorsCheck,
-      RewriteValidationCertificate.rightBoundCheck,
-      types, signatures, labels,
-      betaLeft, appLeft, piLeft, lamLeft, headedRunRootRule, runAppFunctionRule,
-      runAppArgumentRule, runPiDomainRule, runPiBodyRule, runLamDomainRule, runLamBodyRule,
-      runBetaRule, runReleaseRule, runRunRule, runPattern,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams, LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
-      Pattern.constructorRefs, Pattern.constructorRefsList,
-      Pattern.freeFvarNames, Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt]
+  rw [RewriteValidationCertificate.check_congr (other := writtenWithPair)
+    (types.trans (by decide)) (signatures.trans (by decide)) (labels.trans (by decide))]
+  exact rows rewrite member
 
 /-- Every rewrite of the written presentation with the pair passes its row
 of the declaration gate. -/

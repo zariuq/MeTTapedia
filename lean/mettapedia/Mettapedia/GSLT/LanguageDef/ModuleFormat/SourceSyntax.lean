@@ -23,7 +23,7 @@ def replyAt? (library : List (String × ModuleSource.Module))
     (module : ModuleSource.Module) (theory port : String) (request : Pattern) :
     Option (ModuleSource.Item × Pattern) := do
   let (_, fragment) ← (ModuleSource.applyTheory library module [theory] []).toOption
-  match fragment.entries.filter (fun entry => entry.label == (.rewrite, port)) with
+  match fragment.entries.filter (fun entry => entry.label == (.rewrite entry.origin.inst, port)) with
   | [entry] =>
       match entry.body with
       | .rewrite rule =>

@@ -245,9 +245,8 @@ theorem contactWith_no_collections (laws : List Equation) :
     decide
 
 /-- No constructor declares a unit, so every weight is admissible. -/
-theorem contactWith_units (laws : List Equation) (weight : String → Nat) :
-    ∀ rule ∈ (contactWith laws).terms, ∀ algebra, rule.algebra? = some algebra →
-      ∀ unit, algebra.unit = some unit → weight unit = 0 := by
+theorem contactWith_neutral (laws : List Equation) (weight : String → Nat) :
+    NeutralAlgebras (contactWith laws) weight := by
   intro rule membership algebra declared
   change rule ∈ terms at membership
   simp only [terms, List.mem_cons, List.not_mem_nil, or_false] at membership
@@ -282,7 +281,7 @@ theorem assoc_preserves_size {left right : Pattern}
     (equivalent : EquationEquiv base (contactWith [assocLaw]) left right) :
     left.weigh (fun _ => 1) = right.weigh (fun _ => 1) := by
   apply equationEquiv_weigh (fun _ => 1) _ (contactWith_no_collections _).1
-    (contactWith_units _ _) _ equivalent
+    (contactWith_neutral _ _) _ equivalent
   · intro equation membership
     obtain rfl : equation = assocLaw := List.mem_singleton.mp membership
     exact ⟨rfl, by decide, by decide⟩
@@ -390,7 +389,7 @@ theorem ac_preserves_countA {left right : Pattern}
     (equivalent : EquationEquiv base (contactWith [assocLaw, commLaw]) left right) :
     left.weigh countA = right.weigh countA := by
   apply equationEquiv_weigh countA _ (contactWith_no_collections _).1
-    (contactWith_units _ _) _ equivalent
+    (contactWith_neutral _ _) _ equivalent
   · intro equation membership
     have cases : equation = assocLaw ∨ equation = commLaw := by
       have listed : equation ∈ [assocLaw, commLaw] := membership

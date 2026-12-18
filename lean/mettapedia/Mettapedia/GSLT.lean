@@ -4,6 +4,10 @@ public import Mettapedia.GSLT.LanguageDef.AuthoredBindingEquationServices
 public import Mettapedia.GSLT.LanguageDef.GSLTILAuthoredFibre
 public import Mettapedia.GSLT.LanguageDef.GeneralPremiseNativeEvidence
 public import Mettapedia.GSLT.Core.LambdaTheoryCategory
+public import Mettapedia.GSLT.Core.EnumerablePaths
+public import Mettapedia.GSLT.Poly.CollectionInitial
+public import Mettapedia.GSLT.Poly.CollectionInitialControls
+public import Mettapedia.GSLT.Poly.ScopedCollectionActions
 public import Mettapedia.GSLT.Core.StepFree
 public import Mettapedia.GSLT.Core.ContextualLadder
 public import Mettapedia.GSLT.Core.ContextualLadderBaseCategory

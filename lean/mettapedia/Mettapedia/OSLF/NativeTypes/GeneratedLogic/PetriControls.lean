@@ -252,7 +252,7 @@ section Deciding
 
 variable {relEnv : RelationEnv} {language : LanguageDef} (noEquations : language.equations = [])
   (noAlgebra : language.hasAlgebraDeclarations = false)
-  (guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true)
+  (guarded : language.rewrites.all BagForms.guardedRule = true)
 include noEquations noAlgebra guarded
 
 theorem decided_true {formula : Formula 0} {term : Pattern} (rounds : ℕ) (behavioural : formula.behaviouralForward = true)
@@ -277,8 +277,8 @@ section DecidingQueries
 
 variable {relEnv : RelationEnv} {language : LanguageDef} (noEquations : language.equations = [])
   (noAlgebra : language.hasAlgebraDeclarations = false)
-  (queried : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.query) = true)
-  (respects : BagForms.RespectsCanon relEnv)
+  (queried : language.rewrites.all BagForms.queriedRule = true)
+  (respects : BagForms.RespectsQueries relEnv)
 include noEquations noAlgebra queried respects
 
 theorem decided_true_queries {formula : Formula 0} {term : Pattern} (rounds : ℕ)
@@ -329,7 +329,7 @@ theorem petri_no_equations : petriCore.equations = [] := rfl
 theorem petri_no_algebra : petriCore.hasAlgebraDeclarations = false := by decide
 
 theorem petri_guarded :
-    petriCore.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true := by
+    petriCore.rewrites.all BagForms.guardedRule = true := by
   decide
 
 /-- Every bag sorted, with its contract, as the front door takes it. -/
@@ -448,7 +448,7 @@ theorem guarded_no_equations : guardedCore.equations = [] := rfl
 theorem guarded_no_algebra : guardedCore.hasAlgebraDeclarations = false := by decide
 
 theorem guarded_guarded :
-    guardedCore.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true := by
+    guardedCore.rewrites.all BagForms.guardedRule = true := by
   decide
 
 /-- `permit()` holds. -/
@@ -522,7 +522,7 @@ theorem inspected_no_equations : inspectedCore.equations = [] := rfl
 theorem inspected_no_algebra : inspectedCore.hasAlgebraDeclarations = false := by decide
 
 theorem inspected_queried :
-    inspectedCore.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.query) = true := by
+    inspectedCore.rewrites.all BagForms.queriedRule = true := by
   decide
 
 /-- Whether a bag holds a `B`. -/
@@ -551,21 +551,31 @@ theorem inspecting_respects : BagForms.RespectsCanon inspecting := by
     · simp [holds] at member
   · simp at member
 
+theorem inspecting_reads : BagForms.RespectsQueries inspecting := by
+  refine ⟨inspecting_respects,?_⟩
+  intro rel args tuple emitted
+  simp only [inspecting] at emitted
+  split at emitted
+  all_goals try exact False.elim (List.not_mem_nil emitted)
+  split at emitted <;> try exact False.elim (List.not_mem_nil emitted)
+  cases List.mem_singleton.mp emitted
+  exact RootQueries.Preserves.copy (by simp [RootQueries.Preserves])
+
 abbrev Inspected := referenceStructure inspecting inspectedCore
 
 /-- **`workflow {A, B}` steps**: the rest `{B}` holds a `B`. -/
 theorem ab_inspected_steps : Inspected.sat Env.closed steps (workflow [token "A", token "B"]) :=
-  decided_true_queries inspected_no_equations inspected_no_algebra inspected_queried inspecting_respects 4 rfl
+  decided_true_queries inspected_no_equations inspected_no_algebra inspected_queried inspecting_reads 4 rfl
     (by decide +kernel)
 
 /-- **`workflow {A, A}` does not**: the rest `{A}` holds no `B`. -/
 theorem aa_inspected_stuck : ¬ Inspected.sat Env.closed steps (workflow [token "A", token "A"]) :=
-  decided_false_queries inspected_no_equations inspected_no_algebra inspected_queried inspecting_respects 4 rfl
+  decided_false_queries inspected_no_equations inspected_no_algebra inspected_queried inspecting_reads 4 rfl
     (by decide +kernel)
 
 /-- **Every run from `workflow {A, B, A}` reaches `workflow {B, B, B}`.** -/
 theorem aba_inspected_reaches_bbb : Inspected.sat Env.closed reachesBBB aba :=
-  decided_true_queries inspected_no_equations inspected_no_algebra inspected_queried inspecting_respects 4 rfl
+  decided_true_queries inspected_no_equations inspected_no_algebra inspected_queried inspecting_reads 4 rfl
     (by decide +kernel)
 
 /-! ## The relabelled workflow -/
@@ -589,7 +599,7 @@ theorem relabelled_no_equations : relabelledCore.equations = [] := rfl
 
 theorem relabelled_no_algebra : relabelledCore.hasAlgebraDeclarations = false := by decide
 
-theorem relabelled_queried : relabelledCore.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.query) = true := by
+theorem relabelled_queried : relabelledCore.rewrites.all BagForms.queriedRule = true := by
   decide
 
 /-- The place a place is relabelled to. -/
@@ -630,6 +640,33 @@ theorem nexting_respects : BagForms.RespectsCanon nexting := by
     · simp at member
   · simp at member
 
+private theorem token_input {v : Pattern} {label : String} (agree : Inputs.schematic.equality (token label) v) :
+    Inputs.literal.equality (token label) v := by
+  cases v <;> simp [Inputs.equality,Frame.agrees,Pattern.eraseBinderMetadata,token] at agree ⊢
+  obtain ⟨rfl,h⟩ := agree
+  exact ⟨rfl,h⟩
+
+theorem nexting_reads : BagForms.RespectsQueries nexting := by
+  refine ⟨nexting_respects,?_⟩
+  intro rel args tuple emitted
+  simp only [nexting] at emitted
+  split at emitted
+  all_goals try exact False.elim (List.not_mem_nil emitted)
+  split at emitted <;> try exact False.elim (List.not_mem_nil emitted)
+  cases List.mem_singleton.mp emitted
+  rename_i place output _ next found
+  intro u v m
+  have tokens : (∃ n, BagForms.sortBags place = token n) ∧ (∃ n, next = token n) := by
+    unfold nextPlace at found
+    split at found <;> cases found
+    · exact ⟨⟨"A",by exact ‹_ = Pattern.apply _ []›⟩,⟨"B",rfl⟩⟩
+    · exact ⟨⟨"B",by exact ‹_ = Pattern.apply _ []›⟩,⟨"C",rfl⟩⟩
+  obtain ⟨⟨_,first⟩,⟨_,last⟩⟩ := tokens
+  rw [first,last] at m
+  simp only [List.zip_cons_cons,List.zip_nil_left,List.mem_cons,List.not_mem_nil,
+    or_false,Prod.mk.injEq] at m
+  rcases m with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> exact token_input
+
 abbrev Relabelled := referenceStructure nexting relabelledCore
 
 /-- Some run reaches the term. -/
@@ -642,24 +679,24 @@ def everyRunReaches (target : Pattern) : Formula 0 :=
 /-- **Some run from `workflow {A, B}` reaches `workflow {C, C}`**: each answer binds the output `y`. -/
 theorem ab_relabelled_reaches_cc :
     Relabelled.sat Env.closed (someRunReaches (workflow [token "C", token "C"])) (workflow [token "A", token "B"]) :=
-  decided_true_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_respects 4 rfl
+  decided_true_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_reads 4 rfl
     (by decide +kernel)
 
 /-- **Every run from `workflow {A, A}` reaches `workflow {C, C}`.** -/
 theorem aa_relabelled_reaches_cc :
     Relabelled.sat Env.closed (everyRunReaches (workflow [token "C", token "C"])) (workflow [token "A", token "A"]) :=
-  decided_true_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_respects 5 rfl
+  decided_true_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_reads 5 rfl
     (by decide +kernel)
 
 /-- **`workflow {C}` does not step**: `next` answers nothing for `C`. -/
 theorem c_relabelled_stuck : ¬ Relabelled.sat Env.closed steps (workflow [token "C"]) :=
-  decided_false_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_respects 4 rfl
+  decided_false_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_reads 4 rfl
     (by decide +kernel)
 
 /-- **No run from `workflow {B}` reaches `workflow {A}`.** -/
 theorem b_relabelled_not_a :
     ¬ Relabelled.sat Env.closed (someRunReaches (workflow [token "A"])) (workflow [token "B"]) :=
-  decided_false_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_respects 4 rfl
+  decided_false_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_reads 4 rfl
     (by decide +kernel)
 
 /-! ## Sets -/

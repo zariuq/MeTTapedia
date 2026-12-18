@@ -353,7 +353,7 @@ theorem reachable_rules_determined {w : World R} (h : Reachable w) : w.Determine
 hypotheses, locals and stored terms in the presentation of the rules on `L` at that moment. -/
 theorem kernelStep_accepts_sound {w w' : World R} (hw : Reachable w) (h : kernelStep w = some w')
     {c : Claim R} (hc : c.id ∉ w.T) (acc : c.id ∈ w'.T) (hW : w.A = [] ∧ w.W.head? = some c) :
-    ∃ hs g, c.cbHyps = some hs ∧ c.goal = some g ∧ Derivable (presOf w.env c.frame) hs g := by
+    ∃ hs g, c.citedHypotheses = some hs ∧ c.goal = some g ∧ Derivable (presOf w.env c.frame) hs g := by
   obtain ⟨hA, hW⟩ := hW
   unfold kernelStep at h
   rw [hA] at h

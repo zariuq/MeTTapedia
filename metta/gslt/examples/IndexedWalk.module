@@ -1,0 +1,20 @@
+import "IndexedColours.module" as paint
+
+Module IndexedWalk {
+  Theory Paths(colours:paint.Colours) {
+    colours
+    Inductives {
+      Walk parameters (Label : Type) indices (start : Colour, finish : Colour) : Type {
+        Wait (c : Colour) : Walk Label c c;
+        Go (u : Colour, v : Colour, w : Colour, step : Label, rest : Walk Label v w) : Walk Label u w;
+      }
+    }
+    Operations {
+      Loop (A : Type, loops : [i : Colour] Walk A i i, here : Colour) : Walk A here here;
+    }
+  }
+  Theory Entry() {
+    let c = paint.Colours() in (Paths(c) \/ c)
+  }
+  theory Entry()
+}

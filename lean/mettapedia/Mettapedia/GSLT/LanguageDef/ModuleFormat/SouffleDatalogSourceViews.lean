@@ -31,7 +31,7 @@ theorem grammar_exact : grammar? = some grammar := by decide +kernel
 
 def lexicalPayload? : Option Pattern := do
   let (_, fragment) ← lexicalFragment.toOption
-  match fragment.entries.filter (fun entry => entry.label == (.rewrite,"ReturnLexicalProfile")) with
+  match fragment.entries.filter (fun entry => entry.label == (.rewrite entry.origin.inst,"ReturnLexicalProfile")) with
   | [entry] => match entry.body with
       | .rewrite rule =>
           if rule.left == profileRequest && rule.premises.isEmpty && rule.bindings.isNone
@@ -53,7 +53,7 @@ private theorem reply_payload_bridge :
   | some pair =>
     rcases pair with ⟨name, fragment⟩
     cases selected : fragment.entries.filter
-        (fun entry => entry.label == (.rewrite,"ReturnLexicalProfile")) with
+        (fun entry => entry.label == (.rewrite entry.origin.inst,"ReturnLexicalProfile")) with
     | nil => simp [selected]
     | cons entry rest =>
       cases rest with

@@ -23,8 +23,8 @@ external/
 - The toolchain uses Lean 4.36.0 (see `lean-toolchain`).
 - The Mathlib revision is recorded in `lake-manifest.json`.
 - The default local developer configuration is `lakefile.lean`. It uses local
-  repos in `../externals/` (TauCeti, OrderedSemigroups, Foundation, cslib, PolyFun,
-  exchangeability, provenance, Metatheory, CertifyingDatalog, lean4lean and
+  repos in `../externals/` (TauCeti, ordered_semigroups, Foundation, cslib, PolyFun,
+  exchangeability, provenance, Metatheory, certifyingDatalog, lean4lean and
   spectral-books), in `../standalone/` (`mm-lean4` and the Knuth-Skilling
   foundations), and the sibling packages `../algorithms`,
   `../batteries/mettail-core` and `../batteries/gf-core`.
@@ -101,6 +101,10 @@ Three integrations build only on request: LeaTTa (`-Kleatta`), the transform
 engine's Lean specification (`-Ktcalc`) and the con-leche set model
 (`-Kconleche`). The comments in `lakefile.lean` give the exact commands.
 
+The [Lean core guide](Mettapedia/Languages/Lean/README.md) maps lean4lean's
+thirteen rules to the authored GSLT and shows how to interpret a Transform
+answer in the con-leche set model.
+
 ## Notable subprojects
 
 - `Examples/PLN/`
@@ -108,8 +112,8 @@ engine's Lean specification (`-Ktcalc`) and the con-leche set model
     raven induction, disease abduction, multi-source evidence, estimator
     envelopes, WM-4 introspection, and the LC/BinaryEvidence logic tower.
 
-- `ProbabilityTheory/KnuthSkilling/`
-  - ProbabilityTheory/KnuthSkilling hosts Knuth-Skilling Foundations of Inference proofs
+- `../standalone/ks-foundations-of-inference/`
+  - Standalone package hosting the Knuth-Skilling Foundations of Inference proofs
 
 - `ProbabilityTheory/Cox/`
   - ProbabilityTheory/Cox hosts Cox-style probability calculus formalization
@@ -147,49 +151,48 @@ engine's Lean specification (`-Ktcalc`) and the con-leche set model
 - `CognitiveArchitecture/`
   - CognitiveArchitecture hosts MetaMo, OpenPsi, MicroPsi, and value-system models
 
-- `Algebra/OrderedSemigroups/`
-  - Algebra/OrderedSemigroups hosts ordered semigroup formalization
+- `../externals/ordered_semigroups/`
+  - External package hosting the ordered semigroup formalization
 
 - `UniversalAI/`
-  - UniversalAI hosts Hutter (2005) Chapters 4–7: AIXI agents, value functions, intelligence measure, time-bounded AIXI, problem classes, multi-agent extensions, self-modification, Gödel machines (~27K lines, 71 files)
+  - UniversalAI hosts Hutter (2005) Chapters 4–7: AIXI agents, value functions, intelligence measure, time-bounded AIXI, problem classes, multi-agent extensions, self-modification, Gödel machines (~68K lines, 164 files)
 
 - `Logic/HOL/`
-  - Logic/HOL hosts Church-style higher-order logic: Henkin semantics, classical + intuitionistic soundness, Lindenbaum quotients, Henkinization, logical induction, probabilistic semantics (54 files)
+  - Logic/HOL hosts Church-style higher-order logic: Henkin semantics, classical + intuitionistic soundness, Lindenbaum quotients, Henkinization, logical induction, probabilistic semantics (604 files)
 
-- `Logic/UniversalPrediction/`
-  - Logic/UniversalPrediction hosts Solomonoff–Hutter universal prediction theory (Chapters 2–3): prefix measures, enumeration, convergence, loss/error bounds, optimality (37 files, ~12.9K lines)
+- `UniversalAI/UniversalPrediction/`
+  - UniversalAI/UniversalPrediction hosts Solomonoff–Hutter universal prediction theory (Chapters 2–3): prefix measures, enumeration, convergence, loss/error bounds, optimality (47 files, ~13.9K lines)
 
-- `Languages/MeTTa/TwoSortKernel/`
-  - Languages/MeTTa/TwoSortKernel hosts the trusted proof kernel for dependently-typed MeTTa Pure: Pi/Sigma/Id/universes, general declaration mechanism, pilot families (Bool, Nat, Unit)
+- `TypeTheory/Calculi/TwoSortPiSigmaId/`
+  - TypeTheory/Calculi/TwoSortPiSigmaId hosts the two-sort Pi/Sigma/Id kernel and general declaration mechanism (with a MeTTa fragment bridge in `Languages/MeTTa/Experimental/TwoSortPiSigmaId/`)
 
 - `Ethics/`
   - Ethics hosts Gewirth PGC formalization (port of Fuenmayor & Benzmüller AFP Isabelle/HOL work into Lean 4; drops 5 of 8 axioms as unnecessary)
 
 - `Conformance/`
-  - Conformance hosts runtime/spec boundary testing: kernel-checked I→O derivation proofs matching unit test expectations (6 files, ~2.7K lines)
+  - Conformance hosts runtime/spec boundary testing: kernel-checked I→O derivation proofs matching unit test expectations (9 files, ~4.5K lines)
 
 - `CategoricalLogic/`
   - CategoricalLogic hosts categorical logic formalization
 
 ## Lean to mettail-rust example
 
-The roundtrip and benchmark scripts live in the companion ai-agents workspace
-(`hyperon/mettail-rust`), outside this repository.
+The roundtrip and benchmark scripts live in the companion `mettail-rust`
+repository, outside this repository.
 
 ```bash
-# in the ai-agents workspace:
-cd hyperon/mettail-rust
+# in a mettail-rust checkout:
 ./scripts/roundtrip_mettaminimal.sh
 ./scripts/bench_mettaminimal_roundtrip.sh
 ```
 
-- the exporter is hyperon/mettail-rust/scripts/lean/ExportMeTTaMinimalRoundTrip.lean (same workspace).
+- the exporter is `scripts/lean/ExportMeTTaMinimalRoundTrip.lean` in that repository.
 
 ## Status review
 
 - Proof completeness varies by subproject.
 - Use `rg -n "s[o]rry" Mettapedia/` to find proof gaps.
-- `Mettapedia/ProbabilityTheory/KnuthSkilling/README.md` contains the
+- `../standalone/ks-foundations-of-inference/README.md` contains the
   Knuth-Skilling structure and build targets.
 
 ```bash

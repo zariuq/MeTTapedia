@@ -299,10 +299,17 @@ theorem ObjectEquivalent.toSyntax {first second : Pattern}
     ObjectEquivalent relEnv language .syntax first second :=
   Relation.EqvGen.mono (fun _ _ step => ⟨step.1, step.2.1, readingStep_toSyntax step.2.2⟩) _ _ equivalent
 
-/-- Equivalence through object terms is equivalence. -/
+/-- Project to the same single-pass instance reading on arbitrary terms. -/
 theorem ObjectEquivalent.equivalent {first second : Pattern}
-    (equivalent : ObjectEquivalent relEnv language reading first second) : Equivalent relEnv language first second :=
+    (equivalent : ObjectEquivalent relEnv language reading first second) : OnePass.Equivalent relEnv language first second :=
   Relation.EqvGen.mono (fun _ _ step => readingStep_toSyntax step.2.2) _ _ equivalent
+
+/-- For unconditional laws every such conversion is available in the
+least equation theory, including its scope-correct capture comparison. -/
+theorem ObjectEquivalent.declared {first second : Pattern}
+    (equivalent : ObjectEquivalent relEnv language reading first second)
+    (plain : UnconditionalEquations language) : Equivalent relEnv language first second :=
+  literal_inclusion relEnv language plain equivalent.equivalent
 
 /-- **In an equation-free language, equivalence of object terms is equality**, in every reading. -/
 theorem objectEquivalent_iff_eq_of_isEquationFree (free : language.isEquationFree = true) {first second : Pattern} :

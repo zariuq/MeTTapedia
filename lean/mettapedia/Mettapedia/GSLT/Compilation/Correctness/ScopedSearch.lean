@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.FilteredExecution
+public import Mettapedia.OSLF.MeTTaIL.PatternEnumeration
 public import Mettapedia.GSLT.Control.ListedStageRoutes
 public import Mathlib.Data.List.Sections
 
@@ -25,6 +26,8 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.Correctness.ScopedSearch
 
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
+open PatternEnumeration (initial covered)
+open scoped PatternEnumeration
 open ScopedPremiseCorrespondence (Question Response Continuation answer Inspection Reply)
 open ScopedPremiseCorrespondence.ToTransform
 open Hosting.Premises.CallReturn (Body)
@@ -46,16 +49,16 @@ def child (present : Pattern → List Pattern) (ask : Replies) (s : Pattern) : L
       | _ => []
 
 def query (image : Image size) (present : Pattern → List Pattern)
-    (name : String) (known : Bindings) (args : List Pattern) : List Response :=
-  let fields := args.map ScopedPatterns.field
-  (image.query name (args.map (applyBindings known))).flatMap fun tuple =>
+    (name : String) (known : Bindings) (args : ScopedPatterns.Columns) : List Response :=
+  (args.read (image.query name) known).flatMap fun tuple =>
     (List.sections (tuple.map present)).flatMap fun shown =>
-      (ScopedPatterns.tuple known fields shown).filterMap fun extra =>
+      (ScopedPatterns.tuple known args.fields shown).filterMap fun extra =>
         (mergeBindings known extra).map fun final => .inl (.related tuple final)
 
 /-- A finite layer. An invocation may use any answer of the previous
 layer, including a different choice for each use of a shared call. -/
-def advance (image : Image size) (present : Pattern → List Pattern) (ask : Replies) : Replies
+def advance (image : Image size) (present : Pattern → List Pattern) (ask : Replies)
+    (hints : List Pattern) (rank : Nat) : Replies
   | .inl s => (List.finRange size).flatMap fun i =>
     let code := image.rules.get i
     (ScopedPatterns.run code.left s).flatMap fun bs =>
@@ -64,11 +67,19 @@ def advance (image : Image size) (present : Pattern → List Pattern) (ask : Rep
   | .inr (.inl (.relation name known args)) => query image present name known args
   | .inr (.inr (.capture out value)) =>
     (present value).flatMap fun shown => (ScopedPatterns.run out shown).map Sum.inr
-  | .inr (.inr (.fresh current c)) => (Inspection.fresh current c).results.map Sum.inr
+  | .inr (.inr (.fresh current x term)) => (Inspection.fresh current x term).results.map Sum.inr
+  | .inr (.inr (.supply current names)) =>
+    let choices := (List.sections (names.map fun _ => hints)).map (List.zip names)
+    ((choices ++ initial Bindings rank).filterMap
+      (ScopedPremiseCorrespondence.assign? current names)).eraseDups.map Sum.inr
 
-def level (image : Image size) (present : Supply) : Nat → Replies
+/-- Try the suggested values in every combination. The finite prefix
+of all assignments ensures completeness even with no suggestions. -/
+def levelWith (image : Image size) (present : Supply) (hints : List Pattern) : Nat → Replies
   | 0 => fun _ => []
-  | n+1 => advance image (present n) (level image present n)
+  | n+1 => advance image (present n) (levelWith image present hints n) hints n
+
+def level (image : Image size) (present : Supply) := levelWith image present []
 
 def Eventually (results : Nat → Replies) : Answers :=
   fun q v => ∃ n, ∀ b ≥ n, v ∈ results b q
@@ -102,7 +113,9 @@ theorem body_complete (results : Nat → Replies) (b : Continuation) (v : Respon
 
 variable {T : Setoid Pattern} {present : Supply} (cover : ∀ t, Enumerates (fun n => present n t) (T.r t))
 
-include cover in
+variable (valid : ∀ t n b, b ∈ present n t → T.r t b)
+
+include valid in
 theorem fields_sound (n : Nat) (args shown : List Pattern)
     (seen : shown ∈ List.sections (args.map (present n))) : List.Forall₂ T.r args shown := by
   induction args generalizing shown with
@@ -110,7 +123,7 @@ theorem fields_sound (n : Nat) (args shown : List Pattern)
   | cons a rest ih =>
     simp only [List.map_cons, List.sections, List.mem_flatMap, List.mem_map] at seen
     obtain ⟨_, later, b, found, rfl⟩ := seen
-    exact .cons ((cover a).sound n b found) (ih _ later)
+    exact .cons (valid a n b found) (ih _ later)
 
 include cover in
 theorem fields_complete {args shown : List Pattern} (equiv : List.Forall₂ T.r args shown) :
@@ -126,15 +139,17 @@ theorem fields_complete {args shown : List Pattern} (equiv : List.Forall₂ T.r 
 
 variable (image : Image size)
 
-include cover in
-theorem sound (n : Nat) (q : RequestAt) (v : Response) (seen : v ∈ level image present n q) :
+include valid in
+/-- Each finite answer needs soundness only for the representatives
+that could be read. Exhaustiveness is independent. -/
+theorem sound_from (hints : List Pattern) (n : Nat) (q : RequestAt) (v : Response) (seen : v ∈ levelWith image present hints n q) :
     (calls T image).leastModel q v := by
   induction n generalizing q v with
   | zero => cases seen
   | succ n ih =>
     apply (CallConversion.one T image q v).mpr
-    rw [level] at seen
-    rcases q with s | (s | ⟨name, known, args⟩) | (⟨out,value⟩ | ⟨current,c⟩)
+    rw [levelWith] at seen
+    rcases q with s | (s | ⟨name, known, args⟩) | (⟨out,value⟩ | ⟨current,x,term⟩ | ⟨current, names⟩)
     · rw [advance] at seen
       obtain ⟨i,_,inside⟩ := List.mem_flatMap.mp seen
       obtain ⟨bs,found,result⟩ := List.mem_flatMap.mp inside
@@ -145,7 +160,7 @@ theorem sound (n : Nat) (q : RequestAt) (v : Response) (seen : v ∈ level image
       obtain ⟨r,reply,last⟩ := List.mem_flatMap.mp more
       rcases r with (⟨⟨w,b⟩⟩ | ⟨tuple,bs⟩) | extra <;> try cases last
       obtain ⟨t,right,rfl⟩ := List.mem_map.mp last
-      let p : CallConversion.Passage T := ⟨s,a,b,t,(cover s).sound n a left,(cover b).sound n t right⟩
+      let p : CallConversion.Passage T := ⟨s,a,b,t,valid s n a left,valid b n t right⟩
       exact ⟨.child,p,rfl,(CallConversion.child_run T _ p _).mpr ⟨w,ih _ _ reply,rfl⟩⟩
     · rw [advance,query] at seen
       obtain ⟨tuple,actual,tail⟩ := List.mem_flatMap.mp seen
@@ -153,18 +168,27 @@ theorem sound (n : Nat) (q : RequestAt) (v : Response) (seen : v ∈ level image
       obtain ⟨extra,matched,merged⟩ := List.mem_filterMap.mp later
       obtain ⟨final,e,rfl⟩ := Option.map_eq_some_iff.mp merged
       exact ⟨.read,.relation name known args tuple shown actual
-        (fields_sound cover _ _ _ eq) extra final matched e,rfl,rfl⟩
+        (fields_sound valid _ _ _ eq) extra final matched e,rfl,rfl⟩
     · rw [advance] at seen
       obtain ⟨shown,same,outputs⟩ := List.mem_flatMap.mp seen
       obtain ⟨bs,found,rfl⟩ := List.mem_map.mp outputs
-      exact ⟨.read,.capture out value shown ((cover value).sound n shown same) bs found,rfl,rfl⟩
+      exact ⟨.read,.capture out value shown (valid value n shown same) bs found,rfl,rfl⟩
     · rw [advance] at seen
       obtain ⟨bs,found,rfl⟩ := List.mem_map.mp seen
-      exact ⟨.read,.fresh current c bs found,rfl,rfl⟩
+      exact ⟨.read,.fresh current x term bs found,rfl,rfl⟩
+    · rw [advance] at seen
+      obtain ⟨known, found, rfl⟩ := List.mem_map.mp seen
+      obtain ⟨proposal, _, entered⟩ := List.mem_filterMap.mp (List.mem_eraseDups.mp found)
+      exact ⟨.read, .supply current names known ⟨proposal, entered⟩, rfl, rfl⟩
 
 include cover in
-theorem complete :
-    (calls T image).leastModel ≤ Eventually (level image present) := by
+theorem sound_at (hints : List Pattern) (n : Nat) (q : RequestAt) (v : Response)
+    (seen : v ∈ levelWith image present hints n q) : (calls T image).leastModel q v :=
+  sound_from (fun t => (cover t).sound) image hints n q v seen
+
+include cover in
+theorem complete_at (hints : List Pattern) :
+    (calls T image).leastModel ≤ Eventually (levelWith image present hints) := by
   apply Hosting.Premises.CallReturn.Program.leastModel_le
   rintro q v ⟨_,_,⟨i,p,rfl,rfl,rfl⟩,good⟩
   change Runs _ ((entries T image i).body p) v at good
@@ -174,7 +198,7 @@ theorem complete :
     refine ⟨n+1, ?_⟩
     rintro (_|k) le
     · omega
-    rw [level]
+    rw [levelWith]
     exact List.mem_flatMap.mpr ⟨i,List.mem_finRange i,List.mem_flatMap.mpr
       ⟨_,List.get_mem _ p.2,eventual k (by omega)⟩⟩
   | child =>
@@ -184,14 +208,21 @@ theorem complete :
     refine ⟨max (max i j) m + 1, ?_⟩
     rintro (_|k) le
     · omega
-    simp only [level,entries,advance,child]
+    simp only [levelWith,entries,advance,child]
     exact List.mem_flatMap.mpr ⟨_,left k (by omega),List.mem_flatMap.mpr
       ⟨_,hit k (by omega),List.mem_map.mpr ⟨_,right k (by omega),rfl⟩⟩⟩
   | read =>
     change p.response = v at good
     subst v
     cases p with
-    | fresh current c result checked =>
+    | supply current names known selected =>
+      obtain ⟨proposal, entered⟩ := selected
+      refine ⟨Encodable.encode proposal + 1, ?_⟩
+      rintro (_|k) le
+      · omega
+      exact List.mem_map.mpr ⟨known, List.mem_eraseDups.mpr (List.mem_filterMap.mpr
+        ⟨proposal, List.mem_append.mpr (.inr (covered proposal (by omega))), entered⟩), rfl⟩
+    | fresh current x term result checked =>
       refine ⟨1, ?_⟩
       rintro (_|k) le
       · omega
@@ -211,12 +242,63 @@ theorem complete :
         ⟨_,eventual k (by omega),List.mem_filterMap.mpr
           ⟨_,matched,Option.map_eq_some_iff.mpr ⟨_,merged,rfl⟩⟩⟩⟩
 
+include cover in
+theorem sound (n : Nat) (q : RequestAt) (v : Response) (seen : v ∈ level image present n q) :
+    (calls T image).leastModel q v := sound_at cover image [] n q v seen
+
+include cover in
+theorem complete :
+    (calls T image).leastModel ≤ Eventually (level image present) := complete_at cover image []
+
 #print axioms sound
 #print axioms complete
 
+/- Candidate terms affect the first successful level only. In both
+directions the rule occurrences and child witnesses are unchanged. -/
+include cover in
+theorem answers_with (hints : List Pattern) (q : RequestAt) :
+    Enumerates (fun n => levelWith image present hints n q)
+      (CallFirings.Returns (CallConversion.compile T image) q) := by
+  have transfer (v : Response) : CallFirings.Returns (CallConversion.compile T image) q v ↔
+      (calls T image).leastModel q v := by
+    rw [CallConversion.compile, CallFirings.Entry.returns_iff, ← Hosting.Premises.CallReturn.Program.leastModel_iff_derivable]
+    rfl
+  exact ⟨fun n v h => (transfer v).mpr (sound_at cover image hints n q v h),
+    fun v ok => complete_at cover image hints _ _ ((transfer v).mp ok)⟩
+
+def unchanged : Supply := fun _ p => [p]
+
+theorem unchanged_exact (x : Pattern) :
+    Enumerates (fun n => unchanged n x) ((⊥ : Setoid Pattern).r x) := by
+  constructor
+  · intro _ y h
+    exact (List.mem_singleton.mp h).symm
+  · intro y h
+    change x = y at h
+    exact ⟨0, fun _ _ => List.mem_singleton.mpr h.symm⟩
+
+/-- The answers obtained by executing the compiled vector are exactly
+the witnesses the independently defined source checker accepts. -/
+theorem discover_iff_checked (mode : Inputs) (env : Engine.RelationEnv) (lang : LanguageDef)
+    (hints : List Pattern) (s t : Pattern) (w : Witness) :
+    (∃ n, answer (w,t) ∈ levelWith (ScopedPremiseCorrespondence.RequestInputs.translate mode env lang)
+        unchanged hints n (.inl s)) ↔
+      mode.checkStep env lang s w = some t := by
+  have fair := answers_with unchanged_exact (ScopedPremiseCorrespondence.RequestInputs.translate mode env lang)
+    hints (.inl s)
+  rw [← CallConversion.returns_iff_checked]
+  constructor
+  · rintro ⟨n, found⟩
+    exact fair.sound n _ found
+  · intro h
+    obtain ⟨n, eventual⟩ := fair.complete _ h
+    exact ⟨n, eventual n le_rfl⟩
+
+#print axioms discover_iff_checked
+
 /-- Keep exactly the object answers of a root request. -/
-def endpoints (present : Supply) (depth : Nat) (s : Pattern) : List Pattern :=
-  (level image present depth (.inl s)).filterMap fun
+def endpointsWith (present : Supply) (hints : List Pattern) (depth : Nat) (s : Pattern) : List Pattern :=
+  (levelWith image present hints depth (.inl s)).filterMap fun
     | .inl (.reduced (_,t)) => some t
     | _ => none
 
@@ -224,25 +306,28 @@ include cover in
 theorem returns (q : RequestAt) :
     Enumerates (fun n => level image present n q)
       (CallFirings.Returns (CallConversion.compile T image) q) := by
-  have transfer (v : Response) : CallFirings.Returns (CallConversion.compile T image) q v ↔
-      (calls T image).leastModel q v := by
-    rw [CallConversion.compile, CallFirings.Entry.returns_iff, ← Hosting.Premises.CallReturn.Program.leastModel_iff_derivable]
-    rfl
-  exact ⟨fun n v h => (transfer v).mpr (sound cover image n q v h),
-    fun v ok => complete cover image _ _ ((transfer v).mp ok)⟩
+  exact answers_with cover image [] q
 
 include cover in
-theorem endpoints_enumerate (s : Pattern) :
-    Enumerates (fun n => endpoints image present n s)
+theorem endpointsWith_enumerate (hints : List Pattern) (s : Pattern) :
+    Enumerates (fun n => endpointsWith image present hints n s)
       (fun t => ∃ w, CallFirings.Returns (CallConversion.compile T image) (.inl s) (answer (w,t))) := by
   constructor
   · intro n t member
     obtain ⟨v,seen,eq⟩ := List.mem_filterMap.mp member
     rcases v with (⟨⟨w,v⟩⟩ | ⟨ts,bs⟩) | bs <;> cases eq
-    exact ⟨w,(returns cover image _).sound _ _ seen⟩
+    exact ⟨w,(answers_with cover image hints _).sound _ _ seen⟩
   · rintro t ⟨w,valid⟩
-    obtain ⟨n,eventual⟩ := (returns cover image _).complete _ valid
+    obtain ⟨n,eventual⟩ := (answers_with cover image hints _).complete _ valid
     exact ⟨n,fun b hb => List.mem_filterMap.mpr ⟨_,eventual b hb,rfl⟩⟩
+
+def endpoints (present : Supply) := endpointsWith image present []
+
+include cover in
+theorem endpoints_enumerate (s : Pattern) :
+    Enumerates (fun n => endpoints image present n s)
+      (fun t => ∃ w, CallFirings.Returns (CallConversion.compile T image) (.inl s) (answer (w,t))) :=
+  endpointsWith_enumerate cover image [] s
 
 /-- Literal presentation requires no change of representatives. -/
 def literal (image : Image size) (depth : Nat) (s : Pattern) : List Pattern :=
@@ -251,7 +336,7 @@ def literal (image : Image size) (depth : Nat) (s : Pattern) : List Pattern :=
     | _ => none
 
 theorem literal_enumerate (env : Engine.RelationEnv) (lang : LanguageDef) (s : Pattern) :
-    Enumerates (fun n => literal (translate env lang) n s) (Step env lang s) := by
+    Enumerates (fun n => literal (translate env lang) n s) (Fixed.Step env lang s) := by
   have results (n : Nat) : literal (translate env lang) n s = (stepsAt env lang n s).map Prod.snd := by
     rw [literal, enumerate_exact]
     induction stepsAt env lang n s with
@@ -276,15 +361,17 @@ theorem literal_enumerate (env : Engine.RelationEnv) (lang : LanguageDef) (s : P
 open FilteredExecution (Stage)
 open Control.FairOccurrenceEnumeration (boundedEndpoints)
 
-/-- Only a primitive equation enumerator is needed. The interpreter
-computes its closure, the calls at that closure and then the paths. -/
+/-- A supply of representatives for the declared least congruence.
+It may expose them at any finite depths, in any order. -/
 def Edges (s : Stage) (moves : Supply) : Prop :=
-  ∀ x, Enumerates (fun n => moves n x) (s.compile.travel x)
+  ∀ x, Enumerates (fun n => moves n x) ((equivalentSetoid s.provider s.language).r x)
 
-def roots (s : Stage) (moves : Supply) : Supply :=
+def rootsWith (s : Stage) (moves : Supply) (hints : List Pattern) : Supply :=
   match s.reading with
-  | .presentation => literal s.compile.image
-  | .equational => endpoints s.compile.image (boundedEndpoints moves)
+  | .presentation => endpointsWith s.compile.image unchanged hints
+  | .equational => endpointsWith s.compile.image moves hints
+
+def roots (s : Stage) (moves : Supply) := rootsWith s moves []
 
 def next (s : Stage) (moves : Supply) (n : Nat) (x : Pattern) : List Pattern :=
   roots s moves n x ++ moves n x
@@ -296,24 +383,32 @@ def test (s : Stage) (moves : Supply) (x y : Pattern) (n : Nat) : Bool :=
 
 variable {s : Stage} {moves : Supply}
 
-theorem roots_enumerate (e : Edges s moves) (x : Pattern) :
-    Enumerates (fun n => roots s moves n x) (StepWith s.policy s.provider s.language x) := by
+theorem rootsWith_enumerate (e : Edges s moves) (hints : List Pattern) (x : Pattern) :
+    Enumerates (fun n => rootsWith s moves hints n x) (StepWith s.policy s.provider s.language x) := by
   rcases s with ⟨lang,env,mode⟩
+  let image := ScopedPremiseCorrespondence.RequestInputs.translate .schematic env lang
   cases mode with
-  | presentation => exact literal_enumerate env lang x
+  | presentation =>
+    have hits := endpointsWith_enumerate unchanged_exact image hints x
+    have eq (y : Pattern) :
+        (∃ w, CallFirings.Returns (CallConversion.compile ⊥ image) (.inl x) (answer (w,y))) ↔
+          StepWith .presentation env lang x y :=
+      (exists_congr fun w => CallConversion.returns_iff_checked env lang .schematic x y w).trans
+        (step_iff_exists_check env lang).symm
+    exact ⟨fun n y h => (eq y).mp (hits.sound n y h), fun y h => hits.complete y ((eq y).mpr h)⟩
   | equational =>
-    have reps := Control.FairOccurrenceEnumeration.endpoints_enumerate
-      (next := moves) (step := (PathsModulo.compile env lang).travel) e
-    have result := endpoints_enumerate (T := CallConversion.conversion (PathsModulo.compile env lang))
-      (present := boundedEndpoints moves) reps (translate env lang) x
-    exact ⟨fun n t h => (CallConversion.application_iff env lang x t).mp (result.sound n t h),
-      fun t h => result.complete t ((CallConversion.application_iff env lang x t).mpr h)⟩
+    have hits := endpointsWith_enumerate (T := equivalentSetoid env lang) (present := moves) e image hints x
+    have eq := CallConversion.returns_iff_step_at (equivalentSetoid env lang) env lang .schematic x
+    exact ⟨fun n y h => (eq y).mp (hits.sound n y h), fun y h => hits.complete y ((eq y).mpr h)⟩
+
+theorem roots_enumerate (e : Edges s moves) (x : Pattern) :
+    Enumerates (fun n => roots s moves n x) (StepWith s.policy s.provider s.language x) :=
+  rootsWith_enumerate e [] x
 
 theorem paths_enumerate (e : Edges s moves) (x : Pattern) :
     Enumerates (fun n => paths s moves n x) (s.source.closure.Step x) := by
-  let root := StepWith s.policy s.provider s.language
-  have one (a : Pattern) :
-      Enumerates (fun n => next s moves n a) (s.compile.moveWith root a) := by
+  let R := fun a b => StepWith s.policy s.provider s.language a b ∨ Equivalent s.provider s.language a b
+  have one (a : Pattern) : Enumerates (fun n => next s moves n a) (R a) := by
     constructor
     · intro b t hit
       exact (List.mem_append.mp hit).imp ((roots_enumerate e a).sound b t) ((e a).sound b t)
@@ -322,10 +417,9 @@ theorem paths_enumerate (e : Edges s moves) (x : Pattern) :
         exact ⟨n,fun k le => List.mem_append.mpr (.inl (h k le))⟩
       · obtain ⟨n,h⟩ := (e a).complete b eq
         exact ⟨n,fun k le => List.mem_append.mpr (.inr (h k le))⟩
-  have reach := Control.FairOccurrenceEnumeration.endpoints_enumerate (next := next s moves)
-    (step := s.compile.moveWith root) one x
-  have eq (y : Pattern) := PathsModulo.relative_reachability s.provider s.language
-    (root := root) (policy := s.policy) (fun _ _ => Iff.rfl) x y
+  have reach := Control.FairOccurrenceEnumeration.endpoints_enumerate (next := next s moves) (step := R) one x
+  have eq (y : Pattern) := ScopedContexts.paths_iff s.provider s.language s.reading
+    (R := R) (fun _ _ => Iff.rfl) x y
   exact ⟨fun b y h => (eq y).mp (reach.sound b y h),fun y h => reach.complete y ((eq y).mpr h)⟩
 
 theorem path_iff (e : Edges s moves) (x y : Pattern) :

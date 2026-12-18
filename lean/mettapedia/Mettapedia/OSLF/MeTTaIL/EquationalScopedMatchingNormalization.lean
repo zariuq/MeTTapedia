@@ -179,7 +179,7 @@ theorem canonical_has_source_presentation {language : LanguageDef} {relEnv : Eng
     {path : List Nat} {depth : Nat} {initial final : Assignment} {schema target : Pattern}
     (eligible : ReferenceStep.SourceCollections language target)
     (matched : Meaning literalBodyComparison rule spec ambient site path depth initial schema (canon target) final) :
-    ∃ presented,ReferenceStep.Equivalent relEnv language target presented ∧
+    ∃ presented,ReferenceStep.OnePass.Equivalent relEnv language target presented ∧
       GeneralScopedMatch.Matches rule spec ambient site path depth initial schema presented final := by
   obtain ⟨presented,same,ordinary⟩ := meaning_has_ordinary_presentation matched
   have sourceSame : Same target presented := by
@@ -199,7 +199,7 @@ theorem runAt_source_observation_iff {language : LanguageDef} {relEnv : Engine.R
     (initialCanonical : canonAssignment initial = initial) :
     observed ∈ (runAt literalBodyComparison rule spec ambient site path depth initial schema (canon target)).map
         canonAssignment ↔
-      ∃ presented captured,ReferenceStep.Equivalent relEnv language target presented ∧
+      ∃ presented captured,ReferenceStep.OnePass.Equivalent relEnv language target presented ∧
         GeneralScopedMatch.Matches rule spec ambient site path depth initial schema presented captured ∧
         observed = canonAssignment captured := by
   constructor

@@ -71,16 +71,9 @@ theorem actionToGSLT_targetLifts (complete : ActionsPresentSteps (M := M)) :
 
 theorem actionToGSLT_covers (complete : ActionsPresentSteps (M := M))
     {n : Nat} (formula : Formula Traversal n) :
-    CoversFormula (actionToGSLT occurrences complete) formula := by
-  induction formula with
-  | tt | ff | var _ => trivial
-  | neg _ ih | mu _ ih | nu _ ih => exact ih
-  | conj _ _ il ir | disj _ _ il ir => exact ⟨il, ir⟩
-  | diamond direction _ ih | box direction _ ih =>
-      refine ⟨?_, ih⟩
-      cases direction with
-      | future => exact actionToGSLT_sourceLifts occurrences complete
-      | past => exact actionToGSLT_targetLifts occurrences complete
+    CoversFormula (actionToGSLT occurrences complete) formula :=
+  CoversFormula.of_lifts (actionToGSLT_sourceLifts occurrences complete)
+    (actionToGSLT_targetLifts occurrences complete) formula
 
 /-- Independently authored action events and GSLT steps agree on all admitted
 modal fixed-point formulas, including past traversals. -/

@@ -1,4 +1,5 @@
-import scripts.CheckJudgmentSources
+import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 import Mettapedia.GSLT.Compilation.Correctness.BehavioralFamilies
 import Mettapedia.GSLT.Compilation.Correctness.ConstructorInvariants
 
@@ -16,7 +17,6 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.GSLT.Compilation.Correctness
 open ConstructorBehavior
-open Mettapedia.GSLT.Compilation.ScopedPremiseCorrespondence.ToTransform (translate)
 
 def roots : List Key := [("Start",1),("Begin",1),("Middle",1)]
 
@@ -66,7 +66,7 @@ def inspect : IO Unit := do
   unless preserves growing loops roots larger toBegin && !(preserves growing loops roots larger toReady) do
     throw (IO.userError "unexpected result for the two operation images")
   let p := Pattern.apply "Start" [.apply "Box" [.lambda (some "original") (.bvar 0)]]
-  let image := translate Engine.RelationEnv.empty growing
+  let image := PresentedCalls.code Engine.RelationEnv.empty growing
   let next := ListedExecution.endpoints (fun x => [x]) image 1 p
   let [step] := next | throw (IO.userError "expected one step from Start")
   let expected := Pattern.apply "Start" [.apply "Box" [.lambda (some "v")

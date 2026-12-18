@@ -49,12 +49,16 @@ inductive KStep : KStore P → KStore P → Prop
   /-- Obligations are worked on in any order: rotate the list. -/
   | rotate {s : KStore P} {o rest} : s.obs = o :: rest → KStep s ⟨rest ++ [o], s.thms⟩
 
-/-- The store is honest. -/
-def Honest (s : KStore P) : Prop :=
-  (∀ o ∈ s.obs, (∀ p ∈ o.2, P.side p = false → Derivable P [] p) → Derivable P [] o.1) ∧
-    ∀ j ∈ s.thms, Derivable P [] j
+/-- Store soundness relative to the fixed hypotheses of one claim. Clients
+cannot add hypotheses during the run. -/
+def HonestFrom (hyps : List P.J) (s : KStore P) : Prop :=
+  (∀ o ∈ s.obs, (∀ p ∈ o.2, P.side p = false → Derivable P hyps p) → Derivable P hyps o.1) ∧
+    ∀ j ∈ s.thms, Derivable P hyps j
 
-theorem kernel_honest {s t : KStore P} (step : KStep s t) (h : Honest s) : Honest t := by
+def Honest (s : KStore P) : Prop := HonestFrom [] s
+
+theorem kernel_honest_from {hyps : List P.J} {s t : KStore P}
+    (step : KStep s t) (h : HonestFrom hyps s) : HonestFrom hyps t := by
   obtain ⟨hobs, hthms⟩ := h
   cases step with
   | «open» hi =>
@@ -99,18 +103,26 @@ theorem kernel_honest {s t : KStore P} (step : KStep s t) (h : Honest s) : Hones
       · rw [List.mem_singleton.mp mem']
         exact hobs _ (by rw [hs]; exact List.mem_cons_self)
 
+theorem kernel_honest {s t : KStore P} (step : KStep s t) (h : Honest s) : Honest t :=
+  kernel_honest_from step h
+
+theorem reachable_derivable_from {hyps : List P.J} {t : KStore P}
+    (reach : Relation.ReflTransGen KStep ⟨[], hyps⟩ t) :
+    ∀ j ∈ t.thms, Derivable P hyps j := by
+  have inv : HonestFrom hyps t := by
+    induction reach with
+    | refl => exact ⟨by simp, fun _ mem => .hyp mem⟩
+    | tail _ step ih => exact kernel_honest_from step ih
+  exact inv.2
+
 theorem honest_empty : Honest (⟨[], []⟩ : KStore P) := ⟨by simp, by simp⟩
 
 /-- **Only kernel steps make theorems**: from the empty store, every theorem is derivable. Client
 submissions enter only through `open`, which reads the rule instance; so this covers any
 interleaving of kernel steps and client submissions. -/
 theorem reachable_theorem_derivable {t : KStore P}
-    (reach : Relation.ReflTransGen KStep ⟨[], []⟩ t) : ∀ j ∈ t.thms, Derivable P [] j := by
-  have : Honest t := by
-    induction reach with
-    | refl => exact honest_empty
-    | tail _ step ih => exact kernel_honest step ih
-  exact this.2
+    (reach : Relation.ReflTransGen KStep ⟨[], []⟩ t) : ∀ j ∈ t.thms, Derivable P [] j :=
+  reachable_derivable_from reach
 
 /-- Steps when clients may also add obligations. -/
 inductive OpenStep : KStore P → KStore P → Prop

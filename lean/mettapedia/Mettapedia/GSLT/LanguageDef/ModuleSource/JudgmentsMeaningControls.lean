@@ -155,6 +155,20 @@ theorem ren_lifted :
     model.ren (liftK 1 (· + 1)) (.pair (.var 0) (.var 1)) = .pair (.var 0) (.var 2) :=
   rfl
 
+/-- Two names opened by a premise retain their distinction. -/
+example (A : TypeExpr) : model.claim .apart A A (.var 0) (.var 1) 2 := by
+  refine ⟨rfl, fun f => ?_⟩
+  change Tm.var (liftK 2 f 0) ≠ Tm.var (liftK 2 f 1)
+  rw [liftK_lt (by decide : 0 < 2), liftK_lt (by decide : 1 < 2)]
+  decide
+
+/-- The same indices, when ambient, can be identified. -/
+example (A : TypeExpr) : ¬ model.claim .apart A A (.var 0) (.var 1) := by
+  intro h
+  have different := h.2 (fun _ => 0)
+  rw [liftK_zero] at different
+  exact different rfl
+
 /-! ## The rows -/
 
 /-- The sort of the control terms. -/

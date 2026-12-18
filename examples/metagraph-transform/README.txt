@@ -1,6 +1,19 @@
 For the firing relation, the scope of each licence, and the module map,
 see CALCULUS.md before choosing a host or an optimization.
 
+A reviewed transfer
+===================
+
+A two-argument continuation may publish before withdrawal of a review,
+but not after it. Neither order deletes the original readings.
+
+  cetta --lang tcalc reviewed-correspondence.tcalc
+
+For the independent check of both terminal stores and 32 variants, see
+../observable-realization/perspectives/README.md. The Lean program
+ReviewTransferCheck.lean tests scoped publication and adaptive review
+programs in the formal model; it does not parse the textual example.
+
 Metagraph Transform conformance vectors
 ======================================
 
@@ -793,15 +806,15 @@ hosted workloads twice, counting instructions inside the explorer only.
 Columns distinguish the unchecked host, a checked single-occurrence API
 experiment, the batch call alone (incorrect on declaration refusal), and
 the batch call with its storage replay fixed. The last was qualified on
-Opt objects without installing it. projection-storage-instructions.tsv
-records a separate comparison of all 227 ordinary workloads on Nik: the
+configured CeTTa objects without installing it. projection-storage-instructions.tsv
+records a separate comparison of all 227 ordinary workloads on a CeTTa store build: the
 unchanged store, the refusal and cursor fixes, and those same fixes with
 a redundant type-index lookup removed. Binary SHA-256 prefixes in column
 order are a6edda7b, 6cd5a960 and 7995c687. The timing showcase varies only
 in 18 elapsed times; the comparison retains every other printed value.
 projection-view-phases.tsv records elapsed nanoseconds for a separate
 20-edge maintained view. Fresh hosts alternated control/final order across
-41 pairs on the same core, using measure_transform_views.py. These times
+41 pairs on the same core, using CeTTa's tests/support/measure_transform_views.py. These times
 are observations, not instruction counts or a hard latency guarantee.
 
 The two prior-terminal programs have identical visible prefixes on late
@@ -957,7 +970,7 @@ its bounded shape check may return a candidate but never admits one. Only
 open survivors need solver readback. The reference reifies the whole bag;
 both use the legacy canonical naming policy so that budget-cut frontiers
 can be compared without silently adopting a stronger state quotient.
-shared_terms.tcalc exercises two ports to the same subterm over thirty
+CeTTa's tests/tcalc/shared_terms.tcalc exercises two ports to the same subterm over thirty
 firings. Counting the resulting tree's paths is not how to compute its
 image. State-name validation, width calculation and readback use the
 shared term graph.

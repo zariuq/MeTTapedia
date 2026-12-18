@@ -83,6 +83,57 @@ theorem withMetavariable_not_closed : ¬ ClosedTermWellSorted language sortT wit
 
 theorem withLooseVariable_not_closed : ¬ ClosedTermWellSorted language sortT withLooseVariable := by decide +kernel
 
+section Queries
+
+open Mettapedia.OSLF.MeTTaIL Engine ReferenceStep
+
+def probe : LanguageDef :=
+  let check : RewriteRule := {
+    name := "Query"
+    typeContext := [("x",.base "T")]
+    premises := [.relationQuery "observe" [.fvar "x"]]
+    left := .fvar "x"
+    right := .apply "Z" [] }
+  {language with rewrites := [check]}
+
+def answer : RelationEnv := ⟨fun _ _ => [[withBinderName]]⟩
+def test : Witness := .rule 0 [("x",bound)] [.base [("x",bound)]]
+
+theorem profile : ReferenceProfile probe :=
+  fun r mem => List.all_eq_true.mp (show probe.rewrites.all ruleAligned from by decide +kernel) r mem
+
+theorem scoped_answer : StepValid answer probe bound test (.apply "Z" []) :=
+  (checkStep_eq_some_iff _ _ _).mp (by decide +kernel)
+
+/-- Renaming a binder preserves the supplied term up to alpha.
+An aligned rule by itself cannot justify literal comparison. -/
+theorem needs_local_agreement : ¬ LocalReading answer probe bound := by
+  intro same
+  have hit := (Fixed.checkStep_eq_some_iff _ _ _).mpr (same.iff.mpr scoped_answer)
+  have miss : Inputs.literal.checkStep answer probe bound test = none := by decide +kernel
+  rw [miss] at hit
+  contradiction
+
+def echo : RelationEnv := ⟨fun _ asked => [asked]⟩
+
+theorem echo_agrees : LocalReading echo probe bound := by
+  refine RootQueries.reading (by decide +kernel) ?_ _
+  intro _ asked answered seen
+  have same : answered = asked := List.mem_singleton.mp seen
+  subst answered
+  clear seen
+  induction asked with
+  | nil => exact fun _ _ h => by cases h
+  | cons p _ ih => exact RootQueries.Preserves.copy ih
+
+theorem echoed_answer : Fixed.StepValid echo probe bound test (.apply "Z" []) :=
+  echo_agrees.iff.mpr ((checkStep_eq_some_iff _ _ _).mp (by decide +kernel))
+
+end Queries
+
+#print axioms needs_local_agreement
+#print axioms echoed_answer
+
 end Mettapedia.GSLT.LanguageDef.ConformanceControls
 
 #print axioms Mettapedia.GSLT.LanguageDef.Conformance.checkClosedTerm_eq_true_iff
@@ -90,7 +141,9 @@ end Mettapedia.GSLT.LanguageDef.ConformanceControls
 #print axioms Mettapedia.GSLT.LanguageDef.Conformance.admit_eq_error_iff
 #print axioms Mettapedia.GSLT.LanguageDef.WellSorted.ClosedTermWellSorted.of_sortedStep
 #print axioms Mettapedia.GSLT.LanguageDef.WellSorted.ClosedTermWellSorted.of_step
+#print axioms Mettapedia.GSLT.LanguageDef.WellSorted.ClosedTermWellSorted.of_alignedStep
 #print axioms Mettapedia.GSLT.LanguageDef.WellSorted.ClosedTermWellSorted.of_referenceStep
+#print axioms Mettapedia.GSLT.LanguageDef.WellSorted.ClosedTermWellSorted.of_directStep
 #print axioms Mettapedia.GSLT.LanguageDef.Conformance.sorted_of_matchRule
 #print axioms Mettapedia.GSLT.LanguageDef.Conformance.declaredReduct?_of_matchRule
 #print axioms Mettapedia.GSLT.LanguageDef.ConformanceControls.successor_admitted

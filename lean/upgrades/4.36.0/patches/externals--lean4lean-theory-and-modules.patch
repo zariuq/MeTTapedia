@@ -1,0 +1,1790 @@
+diff --git a/Lean4Lean/Environment/Basic.lean b/Lean4Lean/Environment/Basic.lean
+index 4a203e06e5b1529851861efde67c896b3254336b..a152bec7e43f241e826033926c8ac74f5bb5cfc6 100644
+--- a/Lean4Lean/Environment/Basic.lean
++++ b/Lean4Lean/Environment/Basic.lean
+@@ -1,5 +1,13 @@
+-import Lean.Environment
+-import Batteries.Tactic.OpenPrivate
++module
++
++public import Lean.Environment
++public import Batteries.Tactic.OpenPrivate
++import all Lean.Environment
++meta import Lean.AddDecl
++meta import Lean.Elab.Command
++meta import Lean.Meta.Match.MatcherInfo
++
++@[expose] public section
+ 
+ namespace Lean.Kernel.Environment
+ 
+@@ -62,7 +70,7 @@ def checkName (env : Environment) (n : Name)
+ open private subsumesInfo Kernel.Environment.mk EnvironmentHeader.mk moduleNames
+   moduleNameMap parts toEffectiveImport getData? from Lean.Environment
+ 
+-def empty (mainModule : Name) (stage₁ := false) (trustLevel : UInt32 := 0) : Environment :=
++@[no_expose] def empty (mainModule : Name) (stage₁ := false) (trustLevel : UInt32 := 0) : Environment :=
+   Kernel.Environment.mk
+     (constants := { stage₁ })
+     (quotInit := false)
+@@ -84,14 +92,14 @@ def empty (mainModule : Name) (stage₁ := false) (trustLevel : UInt32 := 0) : E
+       (importAllModules := #[])
+       (moduleData := #[]))
+ 
+-def throwAlreadyImported (s : ImportState) (const2ModIdx : Std.HashMap Name ModuleIdx)
++@[no_expose] def throwAlreadyImported (s : ImportState) (const2ModIdx : Std.HashMap Name ModuleIdx)
+     (modIdx : Nat) (cname : Name) : Except Exception α := do
+   let modName := (moduleNames s)[modIdx]!
+   let constModName := (moduleNames s)[const2ModIdx[cname]!.toNat]!
+   throw <| .other
+     s!"import {modName} failed, environment already contains '{cname}' from {constModName}"
+ 
+-def finalizeImport (s : ImportState) (imports : Array Import) (mainModule : Name)
++private def finalizeImportImpl (s : ImportState) (imports : Array Import) (mainModule : Name)
+     (trustLevel : UInt32 := 0) : Except Exception Environment := do
+   let modules := (moduleNames s).filterMap ((moduleNameMap s)[·]?)
+   let moduleData ← modules.mapM fun mod => do
+@@ -142,3 +150,48 @@ def finalizeImport (s : ImportState) (imports : Array Import) (mainModule : Name
+       (moduleName2Idx := moduleName2Idx)
+       (importAllModules := #[])
+       (moduleData := moduleData))
++
++@[no_expose] def finalizeImport (s : ImportState) (imports : Array Import) (mainModule : Name)
++    (trustLevel : UInt32 := 0) : Except Exception Environment :=
++  finalizeImportImpl s imports mainModule trustLevel
++
++/- Retain the pure public matchers of the legacy loader without exposing the
++loader's calls to the private kernel environment constructor. -/
++open Lean Elab Command in
++run_cmd do
++  for (oldIndex, newIndex) in [(1, 1), (3, 4), (5, 6), (7, 8)] do
++    let parentName := `Lean.Kernel.Environment.finalizeImport
++    let name := Name.str parentName s!"match_{oldIndex}"
++    let hidden := mkPrivateNameCore `Lean4Lean.Environment.Basic (Name.str `Lean.Kernel.Environment.finalizeImportImpl s!"match_{newIndex}")
++    let (definition, info) ← withoutExporting do
++      let .defnInfo d ← getConstInfo hidden
++        | throwError "expected a generated definition for {hidden}"
++      let some info ← Meta.getMatcherInfo? hidden
++        | throwError "expected checked matcher metadata for {hidden}"
++      pure (d, info)
++    unless definition.safety == .safe do
++      throwError "expected a safe generated matcher for {hidden}"
++    let sparseName := mkPrivateNameCore `Lean4Lean.Environment.Basic
++      `Lean.Kernel.Environment.finalizeImportImpl._sparseCasesOn_1
++    let value ← if definition.value.getUsedConstantsAsSet.contains sparseName then
++      withoutExporting do
++        let .defnInfo sparse ← getConstInfo sparseName
++          | throwError "expected a generated sparse case dispatcher"
++        unless sparse.safety == .safe do
++          throwError "expected a safe generated sparse case dispatcher"
++        pure <| definition.value.replace fun e =>
++          match e with
++          | .const n ls => if n == sparseName then
++                some (sparse.value.instantiateLevelParams sparse.levelParams ls)
++              else none
++          | _ => none
++    else
++      pure definition.value
++    let dependencies := definition.type.getUsedConstantsAsSet ++ value.getUsedConstantsAsSet
++    if dependencies.toList.any isPrivateName then
++      throwError "refusing to expose a matcher with private dependencies: {hidden}"
++    liftCoreM do
++      let declaration := Declaration.defnDecl { definition with name := name, value := value, all := [name] }
++      Lean.addDecl declaration (forceExpose := true)
++      Meta.Match.addMatcherInfo name info
++      Lean.compileDecl declaration
+diff --git a/Lean4Lean/Experimental/SExpr.lean b/Lean4Lean/Experimental/SExpr.lean
+index 75ac925a4c2242cfe81f27070f318abce5ba0aaa..3f5f1c1bfca3828b49d7c08d67ab4a71a3030514 100644
+--- a/Lean4Lean/Experimental/SExpr.lean
++++ b/Lean4Lean/Experimental/SExpr.lean
+@@ -611,11 +611,58 @@ inductive IsDefEq : List SExpr → SExpr → SExpr → SExpr → Prop where
+   | extra : env.defeqs df → ls.length = df.uvars →
+     Γ ⊢ .instL ls (.mk df.lhs) ≡ .instL ls (.mk df.rhs) : .instL ls (.mk df.type)
+ 
+-axiom Params.extra_pat (Γ) : env.defeqs df → ls.length = df.uvars →
+-  ∃ p r m1 m2 dfs, Pat p r ∧ p.MatchesS (.instL ls (.mk df.lhs)) m1 m2 ∧
+-    (dfs : List _).map (·.2) = r.2.defeqsS m1 m2 ∧
+-    (∀ a b A, (A, a, b) ∈ dfs → Γ ⊢ a ≡ b : A) ∧
+-    .instL ls (.mk df.rhs) = r.1.applyS m1 m2
++/-- The rule package covers the environment: every equation of the environment, at every universe
++instantiation, is an instance of one of the pattern rules, whose side conditions hold in every
++context. This mentions the typing judgment, so it cannot be a field of `Params`; it is a separate
++hypothesis on the package. It does not follow from the other laws (`Params.not_extraPat` below). -/
++class Params.ExtraPat : Prop where
++  extra_pat (Γ) : env.defeqs df → ls.length = df.uvars →
++    ∃ p r m1 m2 dfs, Pat p r ∧ p.MatchesS (.instL ls (.mk df.lhs)) m1 m2 ∧
++      (dfs : List _).map (·.2) = r.2.defeqsS m1 m2 ∧
++      (∀ a b A, (A, a, b) ∈ dfs → Γ ⊢ a ≡ b : A) ∧
++      .instL ls (.mk df.rhs) = r.1.applyS m1 m2
++
++theorem Params.extra_pat [Params.ExtraPat] (Γ) : env.defeqs df → ls.length = df.uvars →
++    ∃ p r m1 m2 dfs, Pat p r ∧ p.MatchesS (.instL ls (.mk df.lhs)) m1 m2 ∧
++      (dfs : List _).map (·.2) = r.2.defeqsS m1 m2 ∧
++      (∀ a b A, (A, a, b) ∈ dfs → Γ ⊢ a ≡ b : A) ∧
++      .instL ls (.mk df.rhs) = r.1.applyS m1 m2 :=
++  Params.ExtraPat.extra_pat Γ
++
++namespace Params.ExtraPatControl
++
++omit [Params] in
++/-- `Prop ≡ Prop : Type`, a well-typed equation over the empty environment. -/
++def df0 : VDefEq := { uvars := 0, lhs := .sort .zero, rhs := .sort .zero, type := .sort (.succ .zero) }
++
++omit [Params] in
++theorem df0_WF : df0.WF VEnv.empty :=
++  ⟨VEnv.HasType.sort (U := 0) (Γ := []) (l := .zero) trivial,
++   VEnv.HasType.sort (U := 0) (Γ := []) (l := .zero) trivial⟩
++
++omit [Params] in
++/-- A rule package with no patterns over the empty environment extended by `df0`: its laws hold
++vacuously. -/
++abbrev emptyParams : Params where
++  env := VEnv.empty.addDefEq df0
++  henv := .defeq .empty df0_WF
++  univs := 0
++  Pat _ _ := False
++  classify _ := none
++  pat_simple h := h.elim
++  pat_wf h := h.elim
++  pat_uniq h _ _ _ := h.elim
++
++end Params.ExtraPatControl
++
++open Params.ExtraPatControl in
++omit [Params] in
++/-- `Params.ExtraPat` is a genuine restriction on the rule package: the package with no patterns
++satisfies every field of `Params` but not `Params.ExtraPat`. -/
++theorem Params.not_extraPat : ¬ @Params.ExtraPat emptyParams := fun h => by
++  obtain ⟨_, _, _, _, _, hPat, _⟩ :=
++    @Params.ExtraPat.extra_pat emptyParams h df0 [] [] (Or.inl rfl) rfl
++  exact hPat
+ 
+ def CtorBundle.IsCtor (c : Name) : Prop :=
+   ∃ cl, Params.classify c = some cl ∧ cl matches .ctor .. | .etaCtor ..
+diff --git a/Lean4Lean/Experimental/ShapeLogRel.lean b/Lean4Lean/Experimental/ShapeLogRel.lean
+index 164038b916be90c99f988c97a98cbe3e6b1c9b1e..41293b5d31ba5244cd8309b0f681a7ee3d47bd23 100644
+--- a/Lean4Lean/Experimental/ShapeLogRel.lean
++++ b/Lean4Lean/Experimental/ShapeLogRel.lean
+@@ -5051,7 +5051,7 @@ theorem LE_Interp.build_spine {m1 : p.Path → TShape} {m2} (a2 : p.MatchesS LHS
+         Const.indTy (rargs := .replicate args.length .bot) (List.length_replicate ▸ hI) .rfl
+           |>.lift k'.le_succ .mono
+ 
+-theorem LE_Interp.strongSound (H : Γ ⊢ M ≡ N : A) : StrongSoundEq Γ M N A := by
++theorem LE_Interp.strongSound [Params.ExtraPat] (H : Γ ⊢ M ≡ N : A) : StrongSoundEq Γ M N A := by
+   replace H := H.strong
+   induction H with
+   | @bvar _ i A _ h h2 ih =>
+@@ -5258,7 +5258,7 @@ theorem LE_Interp.strongSound (H : Γ ⊢ M ≡ N : A) : StrongSoundEq Γ M N A
+       exact .mono hm_le_typed <| h_foldr_eq ▸ apps_realize W h_m_typed_HT.T ha
+         (h_foldr_eq ▸ ih1.left) h_per_arg (.pat a1 hMatch (hRHS.mono_l hbnd))
+ 
+-theorem LE_Interp.sound (H : Γ ⊢ M ≡ N : A) (W : Valuation.Fits Γ₀ Γ ρ) {m} :
++theorem LE_Interp.sound [Params.ExtraPat] (H : Γ ⊢ M ≡ N : A) (W : Valuation.Fits Γ₀ Γ ρ) {m} :
+     (LE_Interp ρ m M ↔ LE_Interp ρ m N) ∧ (LE_Interp ρ m M → InterpTyped ρ m M A) :=
+   ⟨(strongSound H).sound W, (strongSound H).left.sound W⟩
+ 
+diff --git a/Lean4Lean/Experimental/ShapeLogRelAdequacy.lean b/Lean4Lean/Experimental/ShapeLogRelAdequacy.lean
+index 1bda20410099c650c443089d62b0b101abcfc0f9..192476aaeae7aad357102ce5a1ffeb34934f6bfb 100644
+--- a/Lean4Lean/Experimental/ShapeLogRelAdequacy.lean
++++ b/Lean4Lean/Experimental/ShapeLogRelAdequacy.lean
+@@ -42,6 +42,7 @@ theorem LR.Adequate.trans' : Adequate Γ₀ Γ ρ A₁ A₂ (.sort u) a s →
+     have h2 := (LR _).trans' (a1 W.symm.left).2 (b2 W.symm.left)
+     exact (LR _).trans ((LR _).symm h1) <| (LR _).trans (a1 W).2 h2
+ 
++variable [Params.ExtraPat]
+ theorem LR.Adequate.cons
+     (ihA : ∀ {ρ n} {m a : WShape n}, LE_Interp ρ m.T A → LE_Interp ρ a.T (.sort u) →
+       m.HasType a → Adequate Γ₀ Γ ρ A A' (sort u) m a)
+@@ -90,6 +91,7 @@ theorem LR.Adequate.cons
+     · exact (TyDefEq.lift le_k hp.isType).2 (valTyA hA₁ hp.isType)
+     · exact (TyDefEq.lift le_n ht.isType).2 (valTyA ha' ht.isType)
+ 
++omit [Params.ExtraPat] in
+ /-- Extract `TyDefEq` from a `DefEq` at sort type. -/
+ theorem LR.toValTy {m : WShape n'} {b : WShape n} (le_n : n ≤ n') (le_a : b.T ≤ m.T)
+     (ht : b.HasType .type) (hSort : LE_Interp ρ a.T (.sort u)) (hmem' : m.HasType a)
+diff --git a/Lean4Lean/Expr.lean b/Lean4Lean/Expr.lean
+index e9bf4da3459904763544469108fd8885aaa37d4d..de16749a7cb74948b52f56c38889b7b2edc9eeb9 100644
+--- a/Lean4Lean/Expr.lean
++++ b/Lean4Lean/Expr.lean
+@@ -1,4 +1,8 @@
+-import Lean.Environment
++module
++
++public import Lean.Environment
++
++@[expose] public section
+ 
+ namespace Lean
+ namespace Expr
+diff --git a/Lean4Lean/Inductive/Reduce.lean b/Lean4Lean/Inductive/Reduce.lean
+index 8f3385e99339b7eeeac22f53fec249aaf3f39b67..3e249e4e9eba364c299a06116e80978dfb6f7612 100644
+--- a/Lean4Lean/Inductive/Reduce.lean
++++ b/Lean4Lean/Inductive/Reduce.lean
+@@ -1,6 +1,10 @@
+-import Lean.Structure
+-import Lean4Lean.Expr
+-import Lean4Lean.Environment.Basic
++module
++
++public import Lean.Structure
++public import Lean4Lean.Expr
++public import Lean4Lean.Environment.Basic
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ open Lean hiding Environment
+diff --git a/Lean4Lean/Std/Control.lean b/Lean4Lean/Std/Control.lean
+index d4c9e9d7391f558783a8485737bc67042b460f2e..fd8036bceb2224d2a8493dc1db499290b22b5e95 100644
+--- a/Lean4Lean/Std/Control.lean
++++ b/Lean4Lean/Std/Control.lean
+@@ -1,2 +1,6 @@
+ 
++module
++
++@[expose] public section
++
+ instance [Alternative m] : MonadLift Option m := ⟨fun | none => failure | some a => pure a⟩
+diff --git a/Lean4Lean/Std/ToExpr.lean b/Lean4Lean/Std/ToExpr.lean
+index 7a96073131309ab1ac407394168e5eccfad70671..87bcdef31ee33ffd503170bb951f64f2e3612f12 100644
+--- a/Lean4Lean/Std/ToExpr.lean
++++ b/Lean4Lean/Std/ToExpr.lean
+@@ -3,7 +3,9 @@ Copyright (c) 2023 Kyle Miller. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Kyle Miller
+ -/
+-import Lean
++module
++
++public import Lean
+ 
+ /-! # `ToExpr` instances for Mathlib
+ 
+@@ -15,6 +17,8 @@ that come from core Lean 4 that do not handle universe polymorphism.
+ In addition, we provide some additional `ToExpr` instances for core definitions.
+ -/
+ 
++@[expose] public section
++
+ set_option autoImplicit true
+ 
+ namespace Mathlib
+@@ -39,7 +43,7 @@ open DataValue in
+ /-- Core of a hand-written `ToExpr` handler for `MData`.
+ Uses the `KVMap.set*` functions rather than going into the internals
+ of the `KVMap` data structure. -/
+-private def toExprMData (md : MData) : Expr := Id.run do
++def toExprMData (md : MData) : Expr := Id.run do
+   let mut e := mkConst ``MData.empty
+   for (k, v) in md do
+     let k := toExpr k
+diff --git a/Lean4Lean/Theory/Inductive.lean b/Lean4Lean/Theory/Inductive.lean
+index a5684f3d632c56c20cce00da1ebf89884a3f6b66..d91ba853c5c68e509457c2d2241d8d6725615fa1 100644
+--- a/Lean4Lean/Theory/Inductive.lean
++++ b/Lean4Lean/Theory/Inductive.lean
+@@ -1,7 +1,12 @@
+-import Lean4Lean.Theory.Telescope
+-import Lean4Lean.Theory.VDecl
+-import Lean4Lean.Theory.LevelDecide
+-import Lean4Lean.Theory.Typing.Basic
++module
++
++public import Lean4Lean.Theory.Telescope
++public import Lean4Lean.Theory.VDecl
++public import Lean4Lean.Theory.LevelDecide
++public import Lean4Lean.Theory.Typing.Basic
++import all Init.Prelude
++
++@[expose] public section
+ 
+ /-!
+ # Inductive declarations
+diff --git a/Lean4Lean/Theory/Meta.lean b/Lean4Lean/Theory/Meta.lean
+index 42ec4a3a00c3cefb1326935591bf4c0ed5d50b71..e0f9fa2af204c70a033f31400245241cefba1f2c 100644
+--- a/Lean4Lean/Theory/Meta.lean
++++ b/Lean4Lean/Theory/Meta.lean
+@@ -1,81 +1,15 @@
+-import Batteries.Lean.Expr
+-import Lean4Lean.Std.Control
+-import Lean4Lean.Std.ToExpr
+-import Lean4Lean.Theory.VEnv
+-import Lean4Lean.Inductive.Reduce
++module
++
++public import Lean4Lean.Theory.MetaCore
++meta import Lean4Lean.Theory.MetaCore
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ 
+ namespace Meta
+ open Lean Meta Elab Term
+ 
+-def expandProj (structName : Name) (idx : Nat) (e : Expr) : MetaM Expr := do
+-  let failed {α} : Unit → MetaM α := fun _ => do
+-    throwError "invalid projection{indentExpr (mkProj structName idx e)}"
+-  let ival ← getConstInfoInduct structName
+-  let [ctor] := ival.ctors | failed ()
+-  let ctorInfo ← getConstInfoCtor ctor
+-  unless idx < ctorInfo.numFields do failed ()
+-  let args : Array Term ← (Array.range ctorInfo.numFields).mapM fun _ => do
+-    `($(mkIdent (← mkFreshId)):ident)
+-  let args' ← args.mapM fun x => `(Lean.Parser.Term.funBinder| $x)
+-  let casesOn := mkCIdent (mkCasesOnName structName)
+-  TermElabM.run' do
+-    let stx ← `($casesOn:ident $(← e.toSyntax) fun $args'* => $(args[idx]!))
+-    elabTerm stx (← inferType (.proj structName idx e))
+-
+-partial def expandExpr (e : Expr) : MetaM Expr :=
+-  Meta.transform e
+-    (pre := fun
+-      | .mdata _ e => return .visit e
+-      | .proj s i e => return .continue (← expandProj s i e)
+-      | e@(.mvar _) => return .continue (← instantiateMVars e)
+-      | _ => return .continue)
+-
+-variable (ls : List Name) (fvarToIdx : FVarIdMap Nat) in
+-partial def ofExpr : Expr → (k :_:= 0) → MetaM VExpr
+-  | .bvar i, _ => return .bvar i
+-  | .sort u, _ => return .sort (← VLevel.ofLevel ls u)
+-  | .const c us, _ => return .const c (← liftM <| us.mapM (VLevel.ofLevel ls))
+-  | .app fn arg, k => return .app (← ofExpr fn k) (← ofExpr arg k)
+-  | .lam _ ty body _, k => return .lam (← ofExpr ty k) (← ofExpr body (k+1))
+-  | .forallE _ ty body _, k => return .forallE (← ofExpr ty k) (← ofExpr body (k+1))
+-  | .mdata _ e, k => ofExpr e k
+-  | .lit l, k => ofExpr l.toConstructor k
+-  | .letE _ _ value body _, k => return (← ofExpr body (k+1)).inst (← ofExpr value k)
+-  | e@(.proj ..), _ => throwError "invalid expression {e}"
+-  | e@(.mvar ..), _ => throwError "expression contains metavariables {e}"
+-  | .fvar e, k => do
+-    if let some i := fvarToIdx.get? e then return .bvar (i+k)
+-    let lctx ← getLCtx
+-    let some e := (do (← lctx.find? e).value?) | throwError "undeclared free var {Expr.fvar e}"
+-    ofExpr e
+-
+-deriving instance ToExpr for VLevel
+-deriving instance ToExpr for VExpr
+-deriving instance ToExpr for VConstant
+-deriving instance ToExpr for VDefEq
+-
+-def toVExprWrapper (bis : Option (TSyntaxArray ``Parser.Term.funBinder))
+-    (x : FVarIdMap Nat → TermElabM α) : TermElabM α := do
+-  withLevelNames [] <|
+-  elabFunBinders (bis.getD #[]) none fun xs _ =>
+-  withAutoBoundImplicit <|
+-  x <|
+-  xs.foldr (fun fvar (n, m) => (n+1, m.insert fvar.fvarId! n)) (0, ({}:FVarIdMap Nat)) |>.2
+-
+-def elabForVExpr (e : Expr) : TermElabM Expr := do
+-  let e ← levelMVarToParam e
+-  if ← logUnassignedUsingErrorInfos (← getMVars e) then throwAbortCommand
+-  expandExpr e
+-
+-def toVExprCore (bis : Option (TSyntaxArray ``Parser.Term.funBinder))
+-    (e : Term) : TermElabM (Nat × VExpr) := do
+-  toVExprWrapper bis fun map => do
+-    let e ← elabForVExpr (← elabTerm e none)
+-    let ls := (← getLevelNames).reverse
+-    return (ls.length, ← ofExpr ls map e)
+-
+ syntax "vexpr(" atomic(Parser.Term.funBinder* " ⊢ ")? term ")" : term
+ 
+ elab_rules : term
+diff --git a/Lean4Lean/Theory/MetaCore.lean b/Lean4Lean/Theory/MetaCore.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..aaf55f637fa925c79a06bffd0658ce44a93708ac
+--- /dev/null
++++ b/Lean4Lean/Theory/MetaCore.lean
+@@ -0,0 +1,84 @@
++module
++
++public import Batteries.Lean.Expr
++public import Lean4Lean.Std.Control
++public import Lean4Lean.Std.ToExpr
++public import Lean4Lean.Theory.VEnv
++public import Lean4Lean.Inductive.Reduce
++
++@[expose] public section
++
++namespace Lean4Lean
++
++namespace Meta
++open Lean Meta Elab Term
++
++def expandProj (structName : Name) (idx : Nat) (e : Expr) : MetaM Expr := do
++  let failed {α} : Unit → MetaM α := fun _ => do
++    throwError "invalid projection{indentExpr (mkProj structName idx e)}"
++  let ival ← getConstInfoInduct structName
++  let [ctor] := ival.ctors | failed ()
++  let ctorInfo ← getConstInfoCtor ctor
++  unless idx < ctorInfo.numFields do failed ()
++  let args : Array Term ← (Array.range ctorInfo.numFields).mapM fun _ => do
++    `($(mkIdent (← mkFreshId)):ident)
++  let args' ← args.mapM fun x => `(Lean.Parser.Term.funBinder| $x)
++  let casesOn := mkCIdent (mkCasesOnName structName)
++  TermElabM.run' do
++    let stx ← `($casesOn:ident $(← e.toSyntax) fun $args'* => $(args[idx]!))
++    elabTerm stx (← inferType (.proj structName idx e))
++
++partial def expandExpr (e : Expr) : MetaM Expr :=
++  Meta.transform e
++    (pre := fun
++      | .mdata _ e => return .visit e
++      | .proj s i e => return .continue (← expandProj s i e)
++      | e@(.mvar _) => return .continue (← instantiateMVars e)
++      | _ => return .continue)
++
++variable (ls : List Name) (fvarToIdx : FVarIdMap Nat) in
++partial def ofExpr : Expr → (k :_:= 0) → MetaM VExpr
++  | .bvar i, _ => return .bvar i
++  | .sort u, _ => return .sort (← VLevel.ofLevel ls u)
++  | .const c us, _ => return .const c (← liftM <| us.mapM (VLevel.ofLevel ls))
++  | .app fn arg, k => return .app (← ofExpr fn k) (← ofExpr arg k)
++  | .lam _ ty body _, k => return .lam (← ofExpr ty k) (← ofExpr body (k+1))
++  | .forallE _ ty body _, k => return .forallE (← ofExpr ty k) (← ofExpr body (k+1))
++  | .mdata _ e, k => ofExpr e k
++  | .lit l, k => ofExpr l.toConstructor k
++  | .letE _ _ value body _, k => return (← ofExpr body (k+1)).inst (← ofExpr value k)
++  | e@(.proj ..), _ => throwError "invalid expression {e}"
++  | e@(.mvar ..), _ => throwError "expression contains metavariables {e}"
++  | .fvar e, k => do
++    if let some i := fvarToIdx.get? e then return .bvar (i+k)
++    let lctx ← getLCtx
++    let some e := (do (← lctx.find? e).value?) | throwError "undeclared free var {Expr.fvar e}"
++    ofExpr e
++
++deriving instance ToExpr for VLevel
++deriving instance ToExpr for VExpr
++deriving instance ToExpr for VConstant
++deriving instance ToExpr for VDefEq
++
++def toVExprWrapper (bis : Option (TSyntaxArray ``Parser.Term.funBinder))
++    (x : FVarIdMap Nat → TermElabM α) : TermElabM α := do
++  withLevelNames [] <|
++  elabFunBinders (bis.getD #[]) none fun xs _ =>
++  withAutoBoundImplicit <|
++  x <|
++  xs.foldr (fun fvar (n, m) => (n+1, m.insert fvar.fvarId! n)) (0, ({}:FVarIdMap Nat)) |>.2
++
++def elabForVExpr (e : Expr) : TermElabM Expr := do
++  let e ← levelMVarToParam e
++  if ← logUnassignedUsingErrorInfos (← getMVars e) then throwAbortCommand
++  expandExpr e
++
++def toVExprCore (bis : Option (TSyntaxArray ``Parser.Term.funBinder))
++    (e : Term) : TermElabM (Nat × VExpr) := do
++  toVExprWrapper bis fun map => do
++    let e ← elabForVExpr (← elabTerm e none)
++    let ls := (← getLevelNames).reverse
++    return (ls.length, ← ofExpr ls map e)
++
++end Meta
++end Lean4Lean
+diff --git a/Lean4Lean/Theory/Quot.lean b/Lean4Lean/Theory/Quot.lean
+index e52a57609c3ee143c9609dfd03ef474316873aeb..72a1eb4c2abac0478f08726a7f53f8e49a016d08 100644
+--- a/Lean4Lean/Theory/Quot.lean
++++ b/Lean4Lean/Theory/Quot.lean
+@@ -1,5 +1,10 @@
+-import Lean4Lean.Theory.VEnv
+-import Lean4Lean.Theory.Meta
++module
++
++public import Lean4Lean.Theory.VEnv
++public import Lean4Lean.Theory.Meta
++meta import Lean4Lean.Theory.Meta
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ 
+diff --git a/Lean4Lean/Theory/Telescope.lean b/Lean4Lean/Theory/Telescope.lean
+index 75681bfc3dce57076700c7b5119be8cb190f598e..bb7a473e2df283bf2196bcd775135a5d3ed4795a 100644
+--- a/Lean4Lean/Theory/Telescope.lean
++++ b/Lean4Lean/Theory/Telescope.lean
+@@ -1,4 +1,8 @@
+-import Lean4Lean.Theory.VExpr
++module
++
++public import Lean4Lean.Theory.VExpr
++
++@[expose] public section
+ 
+ /-!
+ # Telescopes and application spines
+diff --git a/Lean4Lean/Theory/Typing/ChurchRosser.lean b/Lean4Lean/Theory/Typing/ChurchRosser.lean
+index 83e0215f852a1129dbf6e365f10dd37400c70ae4..25bef30438334890db59072be2176e2459b698de 100644
+--- a/Lean4Lean/Theory/Typing/ChurchRosser.lean
++++ b/Lean4Lean/Theory/Typing/ChurchRosser.lean
+@@ -1,6 +1,11 @@
+-import Lean4Lean.Theory.Typing.Pattern
+-import Lean4Lean.Theory.Typing.Strong
+-import Lean4Lean.Theory.Typing.UniqueTyping
++module
++
++public import Lean4Lean.Theory.Typing.Pattern
++public import Lean4Lean.Theory.Typing.Strong
++public import Lean4Lean.Theory.Typing.UniqueTyping
++public import Lean4Lean.Theory.Typing.RuleFormat
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ open Lean4Lean
+@@ -9,6 +14,20 @@ namespace VEnv
+ 
+ open VExpr
+ 
++/-- Equality up to proofs of one proposition: the two terms agree except at subterms that are
++proofs of the same proposition. -/
++inductive IrrelEq (env : VEnv) (U : Nat) : List VExpr → VExpr → VExpr → Prop where
++  | refl : IrrelEq env U Γ e e
++  | app :
++    env.HasType U Γ f (.forallE A B) → env.HasType U Γ f' (.forallE A B) →
++    env.HasType U Γ a A → env.HasType U Γ a' A →
++    IrrelEq env U Γ f f' → IrrelEq env U Γ a a' → IrrelEq env U Γ (.app f a) (.app f' a')
++  | lam : env.HasType U Γ A (.sort u) → IrrelEq env U (A::Γ) b b' →
++    IrrelEq env U Γ (.lam A b) (.lam A b')
++  | proofIrrel :
++    env.HasType U Γ P (.sort .zero) → env.HasType U Γ h P → env.HasType U Γ h' P →
++    IrrelEq env U Γ h h'
++
+ class Params where
+   env : VEnv
+   henv : env.WF
+@@ -24,9 +43,67 @@ class Params where
+     Subpattern (.app p₁' p₂') p' → Subpattern (.var p₃) p₁ → p₁'.inter p₃ = none
+   pat_app_uniq : Pat p r → Pat p' r' → Subpattern (.app p₁ p₂) p →
+     Subpattern (.app p₁' p₂') p' → Subpattern p₃ p₁ → Subpattern p₃' p₂' → p₃.inter p₃' = none
+-  extra_pat : env.defeqs df → (∀ l ∈ ls, l.WF uvars) → ls.length = df.uvars →
+-    ∃ p r m1 m2, Pat p r ∧ p.Matches (df.lhs.instL ls) m1 m2 ∧ r.2.OK (IsDefEqU env univs Γ) m1 m2 ∧
+-    df.rhs.instL ls = r.1.apply m1 m2
++  /-- An instance of a rule whose left side is an application (an ι rule), at a major premise
++  that is a proof, is itself a proof: no such rule eliminates from a proposition into a larger
++  sort. It restricts how the rules present large eliminations from propositions, and does not
++  follow from the other fields: presenting the large elimination of `inductive T : Prop | intro`
++  by its ι rule satisfies them, and `NormalEq.parRed` fails for that package (the recursor at a
++  variable of type `T` is definitionally a Π-type but irreducible).
++  Packages satisfy it when every large elimination from a proposition is unconditional K (no
++  index condition: `True`, `And`, `Acc`) and is presented by a rule on the recursor constant,
++  which fires at any major premise; for the remaining ι rules (small eliminations, and types
++  that are never propositions) it is a typing fact, discharged like `pat_wf`, by inversion.
++  Packages with conditional K (`Eq`, `HEq`, `Quot` at `Prop`) do not satisfy it yet: no rule on
++  the recursor constant presents those eliminations. -/
++  pat_irrel : Pat (.app p₁ p₂) r → (Pattern.app p₁ p₂).Matches (.app f b) m1 m2 →
++    OnCtx Γ (IsType env univs) → HasType env univs Γ (.app f b) A →
++    HasType env univs Γ P (.sort .zero) → HasType env univs Γ b P →
++    ∃ Q, HasType env univs Γ Q (.sort .zero) ∧ HasType env univs Γ (.app f b) Q
++  /-- The major premise of a rule whose left side is an application, an applied constructor,
++  never has a Π-type. For the ι rules of inductive types this is an inversion fact of the typing
++  judgment (an applied type former is not definitionally a Π-type), still open. Its only use is
++  the second rule case of `NormalEq.parRed`, through `NormalEq.parRed_extra_app`, which takes it as
++  an explicit argument. -/
++  pat_major_not_pi : Pat (.app p₁ p₂) r → p₂.Matches b m1 m2 → OnCtx Γ (IsType env univs) →
++    ¬HasType env univs Γ b (.forallE A B)
++  /-- The rules cover the environment. Every equation of the environment, at every universe
++  instantiation, abstracts its two bodies `L` and `R` over one telescope `Δ`: the computation rules
++  of inductive types and quotients are such abstractions, definitions have an empty `Δ`. Under `Δ`,
++  `L` either is `R` up to proofs of one proposition (`IrrelEq`), or becomes so once a rule fires at
++  the head of `L`, applied to further arguments, and the β-redexes of the rule's right side applied
++  to them are contracted. -/
++  extra_pat : env.defeqs df → (∀ l ∈ ls, l.WF univs) → ls.length = df.uvars →
++    ∃ Δ L R L', df.lhs.instL ls = lamTel Δ L ∧ df.rhs.instL ls = lamTel Δ R ∧
++      (L' = L ∨ ∃ L₀ es p r m1 m2 Θ b as, L = appN L₀ es ∧ Pat p r ∧ p.Matches L₀ m1 m2 ∧
++        (∀ Γ, OnCtx (Δ.reverse ++ Γ) (IsType env univs) →
++          r.2.OK (IsDefEqU env univs (Δ.reverse ++ Γ)) m1 m2) ∧
++        appN (r.1.apply m1 m2) es = appN (lamTel Θ b) as ∧ as.length = Θ.length ∧
++        L' = substArgs b as) ∧
++      ∀ Γ, OnCtx (Δ.reverse ++ Γ) (IsType env univs) → IrrelEq env univs (Δ.reverse ++ Γ) L' R
++
++/-- **The computation rules of inductive types fit `Params.extra_pat`.** For the computation rule
++of a constructor there are an ι pattern and a right-hand side such that, once they are among the
++rules with no side condition, every universe instance of the computation rule has the form
++`Params.extra_pat` asks for: the rule fires on the left body under the telescope and the
++β-reduced right-hand side is the right body. -/
++theorem _root_.Lean4Lean.VInductDecl.iotaRule_extraForm {decl : VInductDecl} {m d : Nat}
++    {c : VConstructor} (hcl : (decl.iotaRule m d c).rhs.Closed) :
++    ∃ (sp : SimplePattern) (rhs : sp.toPattern.RHS), ∀ (env : VEnv) (univs : Nat)
++      (Pat : (p : Pattern) → p.RHS × p.Check → Prop), Pat sp.toPattern (rhs, .true) →
++      ∀ ls : List VLevel, ls.length = decl.recUvars →
++      ∃ Δ L R L', (decl.iotaRule m d c).lhs.instL ls = lamTel Δ L ∧
++        (decl.iotaRule m d c).rhs.instL ls = lamTel Δ R ∧
++        (L' = L ∨ ∃ L₀ es p r m1 m2 Θ b as, L = appN L₀ es ∧ Pat p r ∧ p.Matches L₀ m1 m2 ∧
++          (∀ Γ, OnCtx (Δ.reverse ++ Γ) (IsType env univs) →
++            r.2.OK (IsDefEqU env univs (Δ.reverse ++ Γ)) m1 m2) ∧
++          appN (r.1.apply m1 m2) es = appN (lamTel Θ b) as ∧ as.length = Θ.length ∧
++          L' = substArgs b as) ∧
++        ∀ Γ, OnCtx (Δ.reverse ++ Γ) (IsType env univs) → IrrelEq env univs (Δ.reverse ++ Γ) L' R := by
++  obtain ⟨sp, rhs, h⟩ := VInductDecl.iotaRule_patternForm hcl
++  refine ⟨sp, rhs, fun env univs Pat hPat ls hls => ?_⟩
++  obtain ⟨Δ, L, R, m2, hL, hR, hm, happ, hsub⟩ := h ls hls
++  exact ⟨Δ, L, R, R, hL, hR, .inr ⟨L, [], _, _, ls, m2, Δ, R, bvarsFrom 0 Δ.length, rfl, hPat, hm,
++    fun _ _ => trivial, happ, by simp, hsub.symm⟩, fun _ _ => .refl⟩
+ 
+ variable [Params]
+ open Params
+@@ -429,7 +506,7 @@ theorem NormalEq.trans (hΓ : OnCtx Γ (IsType env univs)) :
+         (.defeqU_l henv hΓ ⟨_, .eta l1⟩ (.lam hA h2))
+         (.defeqU_l henv hΓ ⟨_, .eta r1⟩ (.lam hA h3))
+       have hw := let ⟨_, h⟩ := hA.isType henv hΓ; h.sort_inv henv
+-      exact ⟨_, .sortDF ⟨hw, ⟨⟩⟩ ⟨⟩ rfl⟩
++      exact ⟨_, .sortDF ⟨hw, ⟨⟩⟩ ⟨⟩ VLevel.imax_zero⟩
+     | appDF _ _ _ _ ih => exact (NormalEq.weakN_iff (by exact ⟨hΓ, _, hA⟩) .one).1 ih
+   | .refl h, H2 => H2
+   | .proofIrrel l1 l2 l3, H2 => .proofIrrel l1 l2 (.defeqU_l henv hΓ (H2.defeq hΓ) l3)
+@@ -449,6 +526,64 @@ theorem NormalEq.trans (hΓ : OnCtx Γ (IsType env univs)) :
+   | H1, .proofIrrel h1 h2 h3 => .proofIrrel h1 (.defeqU_l henv hΓ (H1.defeq hΓ).symm h2) h3
+ termination_by meas e1 + meas e2 + meas e3
+ 
++omit [Params] in
++/-- Instantiating any term at two lists of well-formed, pointwise equivalent universe levels gives
++terms equal up to levels. -/
++theorem EqUpToLevels.instL_congr {U : Nat} {ls ls' : List VLevel}
++    (hls : ∀ l ∈ ls, l.WF U) (hls' : ∀ l ∈ ls', l.WF U) (heq : List.Forall₂ (· ≈ ·) ls ls') :
++    ∀ e : VExpr, EqUpToLevels U (e.instL ls) (e.instL ls')
++  | .bvar _ => .bvar
++  | .sort _ => .sort (.inst hls) (.inst hls') (VLevel.inst_congr rfl heq)
++  | .const _ _ => .const (List.forall_mem_map.2 fun _ _ => .inst hls)
++      (List.forall_mem_map.2 fun _ _ => .inst hls')
++      (List.forall₂_map_left_iff.2 <| List.forall₂_map_right_iff.2 <|
++        .rfl fun _ _ => VLevel.inst_congr rfl heq)
++  | .app f a => .app (instL_congr hls hls' heq f) (instL_congr hls hls' heq a)
++  | .lam A e => .lam (instL_congr hls hls' heq A) (instL_congr hls hls' heq e)
++  | .forallE A B => .forallE (instL_congr hls hls' heq A) (instL_congr hls hls' heq B)
++
++omit [Params] in
++theorem EqUpToLevels.refl_of_levelWF {U : Nat} : ∀ {e : VExpr}, e.LevelWF U → EqUpToLevels U e e
++  | .bvar _, _ => .bvar
++  | .sort _, h => .sort h h rfl
++  | .const _ _, h => .const h h (.rfl fun _ _ => rfl)
++  | .app _ _, h => .app (refl_of_levelWF h.1) (refl_of_levelWF h.2)
++  | .lam _ _, h => .lam (refl_of_levelWF h.1) (refl_of_levelWF h.2)
++  | .forallE _ _, h => .forallE (refl_of_levelWF h.1) (refl_of_levelWF h.2)
++
++omit [Params] in
++/-- A pattern right-hand side instantiated at two lists of equivalent universe levels, with the
++same pattern variables, gives terms equal up to levels. -/
++theorem _root_.Lean4Lean.Pattern.RHS.eqUpToLevels {U : Nat} {p : Pattern} (r : p.RHS)
++    {m1 m1' : List VLevel} {m2 : p.Path → VExpr}
++    (hls : ∀ l ∈ m1, l.WF U) (hls' : ∀ l ∈ m1', l.WF U) (heq : List.Forall₂ (· ≈ ·) m1 m1')
++    (hm : ∀ a, (m2 a).LevelWF U) : EqUpToLevels U (r.apply m1 m2) (r.apply m1' m2) := by
++  induction r with
++  | fixed c _ => exact EqUpToLevels.instL_congr hls hls' heq c
++  | app _ _ ih1 ih2 => exact .app ih1 ih2
++  | var a => exact EqUpToLevels.refl_of_levelWF (hm a)
++
++variable! (hΓ : OnCtx Γ (IsType env univs)) in
++/-- Terms equal up to levels are related by `≡ₚ`, once the first is well typed. -/
++theorem NormalEq.of_eqUpToLevels (he : Γ ⊢ e : A) (H : EqUpToLevels univs e e') :
++    Γ ⊢ e ≡ₚ e' := by
++  induction H generalizing Γ A with
++  | bvar => exact .refl he
++  | const h1 h2 h3 =>
++    have ⟨_, c1, _, c3⟩ := he.const_inv henv hΓ
++    exact .constDF c1 h1 h2 c3 h3
++  | sort h1 h2 h3 => exact .sortDF h1 h2 h3
++  | app _ _ ih1 ih2 =>
++    have ⟨_, _, hf, ha⟩ := he.app_inv henv hΓ
++    have e1 := ih1 hΓ hf; have e2 := ih2 hΓ ha
++    exact .appDF hf (.defeqU_l henv hΓ (e1.defeq hΓ) hf) ha (.defeqU_l henv hΓ (e2.defeq hΓ) ha) e1 e2
++  | lam _ _ ih1 ih2 =>
++    have ⟨⟨_, hA⟩, _, hb⟩ := he.lam_inv henv hΓ
++    exact .lamDF hA (((ih1 hΓ hA).defeq hΓ).of_l henv hΓ hA) (ih2 ⟨hΓ, _, hA⟩ hb)
++  | forallE _ _ ih1 ih2 =>
++    have ⟨⟨_, hA⟩, _, hB⟩ := he.forallE_inv henv
++    exact .forallEDF hA (ih1 hΓ hA) hB (ih2 ⟨hΓ, _, hA⟩ hB)
++
+ open Pattern.RHS in
+ variable! (hΓ : OnCtx Γ (IsType env univs)) in
+ theorem NormalEq.apply_pat
+@@ -1174,6 +1309,526 @@ theorem ParRedExt.parRed_beta :
+       exact .defeqU_r henv hΓ H.symm this
+   | _ => cases l.isApp eq
+ 
++/-! ### Applications of a constant modulo `≡ₚ`
++
++A term related by `≡ₚ` to an application `c xs` of a constant is, after β-reducing the
++η-expansions it contains, an application of `c`, at equivalent universe levels, to arguments
++related by `≡ₚ`; a proof of a proposition; or an η-expansion of the application (`SpineRes`). This
++is what a pattern rule needs in order to fire on both sides of `≡ₚ`. -/
++
++omit [Params] in
++theorem appN_eq_app_inv : ∀ {h : VExpr} {xs : List VExpr} {g a : VExpr}, appN h xs = .app g a →
++    (xs = [] ∧ h = .app g a) ∨ ∃ xs₀, xs = xs₀ ++ [a] ∧ g = appN h xs₀
++  | _, [], _, _, e => .inl ⟨rfl, e⟩
++  | h, y :: ys, _, _, e => by
++    rcases appN_eq_app_inv (h := .app h y) (xs := ys) e with ⟨rfl, e'⟩ | ⟨ys₀, rfl, rfl⟩
++    · cases e'; exact .inr ⟨[], rfl, rfl⟩
++    · exact .inr ⟨y :: ys₀, rfl, rfl⟩
++
++omit [Params] in
++theorem appN_cons_isApp : ∀ {h y : VExpr} {ys : List VExpr}, ∃ g a, appN h (y :: ys) = .app g a
++  | _, _, [] => ⟨_, _, rfl⟩
++  | h, y, z :: zs => appN_cons_isApp (h := .app h y) (y := z) (ys := zs)
++
++omit [Params] in
++/-- An application of a constant is the constant itself, without arguments, or an application. -/
++theorem appN_const_shape (e : appN (.const c ls) xs = t) :
++    (xs = [] ∧ t = .const c ls) ∨ ∃ g a, t = .app g a := by
++  cases xs with
++  | nil => exact .inl ⟨rfl, e.symm⟩
++  | cons y ys =>
++    obtain ⟨g, a, h⟩ := appN_cons_isApp (h := .const c ls) (y := y) (ys := ys)
++    exact .inr ⟨g, a, e.symm.trans h⟩
++
++omit [Params] in
++theorem appN_const_eq_app (e : appN (.const c ls) xs = .app g a) :
++    ∃ xs₀, xs = xs₀ ++ [a] ∧ g = appN (.const c ls) xs₀ := by
++  rcases appN_eq_app_inv e with ⟨_, ⟨⟩⟩ | h
++  exact h
++
++omit [Params] in
++theorem forall₂_append_cons_inv {R : α → β → Prop} :
++    ∀ {xs : List β} {l : List α}, List.Forall₂ R l (xs ++ b :: extra) →
++    ∃ xs' z extra', l = xs' ++ z :: extra' ∧ List.Forall₂ R xs' xs ∧ R z b ∧
++      List.Forall₂ R extra' extra
++  | [], _, h => by
++    obtain ⟨z, extra', h1, h2, rfl⟩ := List.forall₂_cons_right_iff.1 h
++    exact ⟨[], z, extra', rfl, .nil, h1, h2⟩
++  | _ :: _, _, h => by
++    obtain ⟨y, l', h1, h2, rfl⟩ := List.forall₂_cons_right_iff.1 h
++    obtain ⟨xs', z, extra', rfl, h3, h4, h5⟩ := forall₂_append_cons_inv h2
++    exact ⟨y :: xs', z, extra', rfl, .cons h1 h3, h4, h5⟩
++
++omit [Params] in
++theorem _root_.Lean4Lean.Pattern.Matches.varN_inv {k : Nat} {e : VExpr} {m1 m2}
++    (H : (Pattern.varN (.const c) k).Matches e m1 m2) :
++    ∃ xs, e = appN (.const c m1) xs ∧ xs.length = k := by
++  induction k generalizing e with
++  | zero => cases H; exact ⟨[], rfl, rfl⟩
++  | succ k ih =>
++    cases H with | var h =>
++    obtain ⟨xs, rfl, rfl⟩ := ih h
++    exact ⟨xs ++ [_], (appN_append _ xs [_]).symm, by simp⟩
++
++omit [Params] in
++/-- An application of a constant, with each argument replaced by a related one, matches the same
++spine pattern, at any universe levels, with related pattern variables. -/
++theorem _root_.Lean4Lean.Pattern.Matches.varN_congr {R : VExpr → VExpr → Prop} {k : Nat}
++    {xs xs' : List VExpr} {ls m1 m2} (ls' : List VLevel)
++    (H : (Pattern.varN (.const c) k).Matches (appN (.const c ls) xs) m1 m2)
++    (hR : List.Forall₂ R xs' xs) :
++    ∃ m2', (Pattern.varN (.const c) k).Matches (appN (.const c ls') xs') ls' m2' ∧
++      ∀ y, R (m2' y) (m2 y) := by
++  induction k generalizing xs xs' with
++  | zero =>
++    generalize eq : appN (.const c ls) xs = t at H
++    cases H
++    obtain ⟨rfl, -⟩ | ⟨_, _, ⟨⟩⟩ := appN_const_shape eq
++    cases hR
++    exact ⟨nofun, .const, nofun⟩
++  | succ k ih =>
++    generalize eq : appN (.const c ls) xs = t at H
++    cases H with | var h =>
++    obtain ⟨xs₀, rfl, rfl⟩ := appN_const_eq_app eq
++    obtain ⟨xs₀', z, _, rfl, h1, h2, h3⟩ := forall₂_append_cons_inv hR
++    cases h3
++    obtain ⟨g1', h4, h5⟩ := ih h h1
++    refine ⟨(·.elim z g1'), ?_, fun y => ?_⟩
++    · rw [appN_append]; exact .var h4
++    · cases y <;> [exact h2; exact h5 _]
++
++/-- Reducing the pattern variables of a pattern instance reduces the instance, keeping the match. -/
++theorem ParRed.matches_red {p : Pattern} {e : VExpr} {m1} {m2 m2' : p.Path → VExpr}
++    (H : p.Matches e m1 m2) (hr : ∀ x, Γ ⊢ m2 x ≫ m2' x) :
++    ∃ e', Γ ⊢ e ≫ e' ∧ p.Matches e' m1 m2' := by
++  induction H with
++  | const =>
++    obtain rfl : m2' = nofun := funext nofun
++    exact ⟨_, .const, .const⟩
++  | var _ ih =>
++    obtain ⟨_, h1, h2⟩ := ih (m2' := (m2' <| some ·)) (hr <| some ·)
++    refine ⟨_, .app h1 (hr none), ?_⟩
++    rw [show m2' = (·.elim (m2' none) (m2' <| some ·)) from funext fun x => by cases x <;> rfl]
++    exact .var h2
++  | app _ _ ih1 ih2 =>
++    obtain ⟨_, h1, h2⟩ := ih1 (m2' := (m2' <| .inl ·)) (hr <| .inl ·)
++    obtain ⟨_, h3, h4⟩ := ih2 (m2' := (m2' <| .inr ·)) (hr <| .inr ·)
++    refine ⟨_, .app h1 h3, ?_⟩
++    rw [show m2' = Sum.elim (m2' <| .inl ·) (m2' <| .inr ·) from funext fun x => by cases x <;> rfl]
++    exact .app h2 h4
++
++theorem ParRed.appN_head :
++    ∀ {f f' : VExpr} {xs : List VExpr}, Γ ⊢ f ≫ f' → Γ ⊢ appN f xs ≫ appN f' xs
++  | _, _, [], h => h
++  | f, f', x :: xs, h => ParRed.appN_head (f := .app f x) (f' := .app f' x) (xs := xs) (.app h .rfl)
++
++theorem ParRedS.appN_head :
++    ∀ {f f' : VExpr} {xs : List VExpr}, Γ ⊢ f ≫* f' → Γ ⊢ appN f xs ≫* appN f' xs
++  | _, _, [], h => h
++  | f, f', x :: xs, h => ParRedS.appN_head (f := .app f x) (f' := .app f' x) (xs := xs) (.app h .rfl)
++
++variable! (h₀ : Γ₀ ⊢ a : A₀) in
++theorem ParRedS.instN (W : Ctx.InstN Γ₀ a A₀ k Γ₁ Γ) (H : Γ₁ ⊢ e ≫* e') :
++    Γ ⊢ e.inst a k ≫* e'.inst a k := by
++  induction H with
++  | rfl => exact .rfl
++  | tail _ h ih => exact .tail ih (ParRed.instN .rfl h₀ W h)
++
++theorem HasType.appN_inv (hΓ : OnCtx Γ (IsType env univs)) :
++    ∀ {f : VExpr} {xs : List VExpr} {T : VExpr}, Γ ⊢ appN f xs : T →
++    (∃ A, Γ ⊢ f : A) ∧ ∀ x ∈ xs, ∃ A, Γ ⊢ x : A
++  | _, [], _, h => ⟨⟨_, h⟩, nofun⟩
++  | f, y :: ys, T, h => by
++    have ⟨⟨_, h1⟩, h2⟩ := HasType.appN_inv hΓ (f := .app f y) (xs := ys) (T := T) h
++    have ⟨_, _, hf, hy⟩ := h1.app_inv henv hΓ
++    exact ⟨⟨_, hf⟩, List.forall_mem_cons.2 ⟨⟨_, hy⟩, h2⟩⟩
++
++variable! (hΓ : OnCtx Γ (IsType env univs)) in
++/-- A function that is a proof of a proposition has propositions as values. -/
++theorem HasType.app_proof (hf : Γ ⊢ f : .forallE A B) (ha : Γ ⊢ a : A)
++    (hP : Γ ⊢ P : .sort .zero) (hfP : Γ ⊢ f : P) : Γ ⊢ B.inst a : .sort .zero := by
++  have h1 := hP.defeqU_l henv hΓ (hfP.uniqU henv hΓ hf)
++  have ⟨⟨_, b1⟩, _, b2⟩ := h1.forallE_inv henv
++  have := ((b1.forallE b2).uniqU henv hΓ h1).sort_inv henv hΓ
++  have b3 := let ⟨_, h⟩ := b2.isType henv (by exact ⟨hΓ, _, b1⟩); h.sort_inv henv
++  have b2 := IsDefEq.defeq (.sortDF b3 (by trivial) (VLevel.imax_eq_zero.1 this)) b2
++  exact b2.instN henv .zero ha
++
++/-- A proof of a proposition applied to arguments is a proof of a proposition. -/
++theorem HasType.appN_proof (hΓ : OnCtx Γ (IsType env univs)) :
++    ∀ {f : VExpr} {xs : List VExpr} {P T : VExpr}, Γ ⊢ P : .sort .zero → Γ ⊢ f : P →
++    Γ ⊢ appN f xs : T → ∃ Q, Γ ⊢ Q : .sort .zero ∧ Γ ⊢ appN f xs : Q
++  | _, [], _, _, hP, hf, _ => ⟨_, hP, hf⟩
++  | f, y :: ys, _, T, hP, hf, h => by
++    have ⟨⟨_, h1⟩, _⟩ := HasType.appN_inv hΓ (f := .app f y) (xs := ys) (T := T) h
++    have ⟨_, _, a1, a2⟩ := h1.app_inv henv hΓ
++    exact HasType.appN_proof hΓ (f := .app f y) (xs := ys) (T := T)
++      (HasType.app_proof hΓ a1 a2 hP hf) (a1.app a2) h
++
++theorem IsDefEqU.appN_head (hΓ : OnCtx Γ (IsType env univs)) :
++    ∀ {f f' : VExpr} {xs : List VExpr} {T : VExpr}, Γ ⊢ f ≡ f' → Γ ⊢ appN f xs : T →
++    Γ ⊢ appN f xs ≡ appN f' xs
++  | _, _, [], _, h, _ => h
++  | f, f', y :: ys, T, h, hT => by
++    have ⟨⟨_, h1⟩, _⟩ := HasType.appN_inv hΓ (f := .app f y) (xs := ys) (T := T) hT
++    have ⟨_, _, hf, hx⟩ := h1.app_inv henv hΓ
++    exact IsDefEqU.appN_head hΓ (f := .app f y) (f' := .app f' y) (xs := ys) (T := T)
++      ⟨_, .appDF (h.of_l henv hΓ hf) hx⟩ hT
++
++theorem NormalEq.appN_congr (hΓ : OnCtx Γ (IsType env univs)) :
++    ∀ {f f' : VExpr} {xs xs' : List VExpr} {T : VExpr}, Γ ⊢ f ≡ₚ f' →
++    List.Forall₂ (fun x x' => Γ ⊢ x ≡ₚ x') xs xs' → Γ ⊢ appN f xs : T →
++    Γ ⊢ appN f xs ≡ₚ appN f' xs'
++  | _, _, [], [], _, hf, .nil, _ => hf
++  | f, f', y :: ys, y' :: ys', T, hf, .cons hx hxs, h => by
++    have ⟨⟨_, h1⟩, _⟩ := HasType.appN_inv hΓ (f := .app f y) (xs := ys) (T := T) h
++    have ⟨_, _, a1, a2⟩ := h1.app_inv henv hΓ
++    exact NormalEq.appN_congr hΓ (f := .app f y) (f' := .app f' y') (xs := ys) (xs' := ys') (T := T)
++      (.appDF a1 (.defeqU_l henv hΓ (hf.defeq hΓ) a1) a2
++        (.defeqU_l henv hΓ (hx.defeq hΓ) a2) hf hx) hxs h
++
++variable! (hΓ : OnCtx Γ (IsType env univs)) in
++/-- A pattern right-hand side at equivalent universe levels and definitionally equal pattern
++variables. -/
++theorem IsDefEq.apply_pat_levels {p : Pattern} {r : p.RHS} {m1 m1' : List VLevel}
++    {m2 m2' : p.Path → VExpr} (he : Γ ⊢ r.apply m1 m2 : A)
++    (hls : ∀ l ∈ m1, l.WF univs) (hls' : ∀ l ∈ m1', l.WF univs)
++    (heq : List.Forall₂ (· ≈ ·) m1 m1') (hv : ∀ x, Γ ⊢ m2 x ≡ m2' x) :
++    Γ ⊢ r.apply m1 m2 ≡ r.apply m1' m2' : A := by
++  have h1 := IsDefEq.apply_pat hΓ (fun x _ _ => hv x) he
++  refine IsDefEq.eqUpToLevels henv hΓ h1 (r.eqUpToLevels hls hls' heq fun x => ?_)
++  have ⟨_, h⟩ := hv x
++  exact (h.levelWF (CtxStrong.strong henv hΓ).levelWF).2.1
++
++variable! (hΓ : OnCtx Γ (IsType env univs)) in
++/-- A pattern right-hand side at equivalent universe levels and pattern variables related by
++`≡ₚ`. -/
++theorem NormalEq.apply_pat_levels {p : Pattern} {r : p.RHS} {m1 m1' : List VLevel}
++    {m2 m2' : p.Path → VExpr} (he : Γ ⊢ r.apply m1 m2 : A)
++    (hls : ∀ l ∈ m1, l.WF univs) (hls' : ∀ l ∈ m1', l.WF univs)
++    (heq : List.Forall₂ (· ≈ ·) m1 m1') (hv : ∀ x, Γ ⊢ m2 x ≡ₚ m2' x) :
++    Γ ⊢ r.apply m1 m2 ≡ₚ r.apply m1' m2' := by
++  have h1 := NormalEq.apply_pat hΓ (fun x _ _ => hv x) he
++  have h2 := (h1.defeq hΓ).of_l henv hΓ he
++  refine h1.trans hΓ (.of_eqUpToLevels hΓ h2.hasType.2 (r.eqUpToLevels hls hls' heq fun x => ?_))
++  have ⟨_, h⟩ := (hv x).defeq hΓ
++  exact (h.levelWF (CtxStrong.strong henv hΓ).levelWF).2.1
++
++/-- How a term related by `≡ₚ` to an application of a constant `c` at levels `ls` to arguments
++`xs` looks after β-reducing the η-expansions it contains. Each case records that the term is
++definitionally equal to the application. -/
++inductive SpineRes : List VExpr → VExpr → Name → List VLevel → List VExpr → Prop where
++  /-- an application of `c` at equivalent levels to arguments related by `≡ₚ` -/
++  | struct :
++    IsDefEqU env univs Γ e (appN (.const c ls) xs) →
++    ParRedS Γ e (appN (.const c ls') xs') → List.Forall₂ (· ≈ ·) ls' ls →
++    List.Forall₂ (fun x' x => NormalEq Γ x' x) xs' xs → SpineRes Γ e c ls xs
++  /-- a proof of a proposition -/
++  | irrel :
++    HasType env univs Γ P (.sort .zero) → IsDefEq env univs Γ e (appN (.const c ls) xs) P →
++    SpineRes Γ e c ls xs
++  /-- an η-expansion of the application -/
++  | eta :
++    IsDefEqU env univs Γ e (appN (.const c ls) xs) → ParRedS Γ e (.lam A e₀) →
++    HasType env univs Γ (appN (.const c ls) xs) (.forallE A B) →
++    SpineRes (A::Γ) e₀ c ls (xs.map VExpr.lift ++ [.bvar 0]) → SpineRes Γ e c ls xs
++
++theorem SpineRes.defeq : SpineRes Γ e c ls xs → IsDefEqU env univs Γ e (appN (.const c ls) xs)
++  | .struct h .. | .eta h .. => h
++  | .irrel _ h => ⟨_, h⟩
++
++variable! (hΓ : OnCtx Γ (IsType env univs)) in
++theorem SpineRes.prefix (H1 : Γ ⊢ e ≫* e') (he : Γ ⊢ e : T)
++    (H : SpineRes Γ e' c ls xs) : SpineRes Γ e c ls xs := by
++  have h1 := H1.defeq hΓ he
++  cases H with
++  | struct h2 h3 h4 h5 => exact .struct (.trans henv hΓ ⟨_, h1⟩ h2) (H1.trans h3) h4 h5
++  | irrel h2 h3 => exact .irrel h2 (h1.trans_r henv hΓ h3)
++  | eta h2 h3 h4 h5 => exact .eta (.trans henv hΓ ⟨_, h1⟩ h2) (H1.trans h3) h4 h5
++
++variable! (h₀ : Γ₀ ⊢ a : A₀) in
++theorem SpineRes.instN (W : Ctx.InstN Γ₀ a A₀ k Γ₁ Γ) (H : SpineRes Γ₁ e c ls xs) :
++    SpineRes Γ (e.inst a k) c ls (xs.map (·.inst a k)) := by
++  induction H generalizing Γ k with
++  | @struct _ _ _ _ _ _ xs' h1 h2 h3 h4 =>
++    refine .struct (xs' := xs'.map (·.inst a k)) ?_ ?_ h3 ?_
++    · have := h1.instN henv W h₀; rwa [inst_appN] at this
++    · have := ParRedS.instN h₀ W h2; rwa [inst_appN] at this
++    · exact List.forall₂_map_left_iff.2 <| List.forall₂_map_right_iff.2 <|
++        h4.imp fun _ _ h => h.instN h₀ W
++  | irrel h1 h2 =>
++    refine .irrel (h1.instN henv W h₀) ?_
++    have := h2.instN henv h₀ W; rwa [inst_appN] at this
++  | eta h1 h2 h3 h4 ih =>
++    refine .eta (by have := h1.instN henv W h₀; rwa [inst_appN] at this) (ParRedS.instN h₀ W h2)
++      (by have := h3.instN henv W h₀; rwa [inst_appN] at this) ?_
++    have := ih W.succ
++    simpa [List.map_append, List.map_map, Function.comp_def, ← lift_instN_lo, inst, instVar]
++      using this
++
++theorem IsDefEqU.appN_const_args (hΓ : OnCtx Γ (IsType env univs))
++    (h : IsDefEqU env univs Γ e (appN (.const c ls) xs))
++    (hx : List.Forall₂ (fun x y => Γ ⊢ x ≡ₚ y) xs ys) :
++    IsDefEqU env univs Γ (appN (.const c ls) xs) (appN (.const c ls) ys) := by
++  have ⟨_, h⟩ := h
++  have ⟨⟨_, hc⟩, _⟩ := HasType.appN_inv hΓ h.hasType.2
++  exact (NormalEq.appN_congr hΓ (.refl hc) hx h.hasType.2).defeq hΓ
++
++theorem SpineRes.replace (hΓ : OnCtx Γ (IsType env univs)) (H : SpineRes Γ e c ls xs)
++    (hx : List.Forall₂ (fun x y => Γ ⊢ x ≡ₚ y) xs ys) : SpineRes Γ e c ls ys := by
++  induction H generalizing ys with
++  | struct h1 h2 h3 h4 =>
++    exact .struct (.trans henv hΓ h1 (h1.appN_const_args hΓ hx)) h2 h3
++      (h4.trans (fun _ _ _ a b => a.trans hΓ b) hx)
++  | irrel h1 h2 => exact .irrel h1 (h2.transU_l henv hΓ (IsDefEqU.appN_const_args hΓ ⟨_, h2⟩ hx))
++  | eta h1 h2 h3 h4 ih =>
++    have hc := h1.appN_const_args hΓ hx
++    have ⟨⟨_, hA⟩, _⟩ := let ⟨_, h⟩ := h3.isType henv hΓ; h.forallE_inv henv
++    refine .eta (.trans henv hΓ h1 hc) h2 (h3.defeqU_l henv hΓ hc) (ih ⟨hΓ, _, hA⟩ ?_)
++    exact (List.Forall₂.append_of_left (by simpa using hx.length_eq)).2
++      ⟨List.forall₂_map_left_iff.2 <| List.forall₂_map_right_iff.2 <|
++        hx.imp fun _ _ h => h.weakN .one, .cons (.refl (.bvar .zero)) .nil⟩
++
++/-- **Spine matching modulo `≡ₚ`.** A term related by `≡ₚ` to an application of a constant is,
++after β-reducing the η-expansions it contains, an application of the constant at equivalent levels
++to related arguments, a proof, or an η-expansion of the application. -/
++theorem NormalEq.spine (hΓ : OnCtx Γ (IsType env univs))
++    (H : Γ ⊢ e ≡ₚ appN (.const c ls) xs) : SpineRes Γ e c ls xs := by
++  have hdef := H.defeq hΓ
++  induction e generalizing Γ xs with
++  | app f₁ a₁ ihf _ =>
++    generalize eq : appN (.const c ls) xs = t at H
++    cases H with
++    | refl he =>
++      obtain ⟨xs₀, rfl, rfl⟩ := appN_const_eq_app eq
++      rw [show VExpr.app (appN (.const c ls) xs₀) a₁ = appN (.const c ls) (xs₀ ++ [a₁]) from
++        (appN_append _ _ [_]).symm] at he
++      have he' := he
++      refine .struct (ls' := ls) (xs' := xs₀ ++ [a₁]) hdef (by rw [appN_append]; exact .rfl)
++        (.rfl fun _ _ => rfl) (.rfl fun x hx => ?_)
++      have ⟨_, h⟩ := (HasType.appN_inv hΓ he').2 x hx
++      exact .refl h
++    | appDF l1 l2 l3 l4 l5 l6 =>
++      obtain ⟨xs₀, rfl, rfl⟩ := appN_const_eq_app eq
++      rcases ihf hΓ l5 (l5.defeq hΓ) with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2⟩ | ⟨h1, h2, h3, h4⟩
++      · refine .struct (xs' := _ ++ [a₁]) hdef (by rw [appN_append]; exact ParRedS.app h2 .rfl) h3
++          ((List.Forall₂.append_of_left h4.length_eq).2 ⟨h4, .cons l6 .nil⟩)
++      · exact .irrel (HasType.app_proof hΓ l1 l3 h1 h2.hasType.1) (hdef.of_l henv hΓ (l1.app l3))
++      · have hf1 := h3.defeqU_l henv hΓ h1.symm
++        have ⟨⟨_, hAA⟩, _⟩ := (l1.uniqU henv hΓ hf1).forallE_inv henv hΓ
++        have ha1 := hAA.defeq l3
++        have s := SpineRes.instN ha1 .zero h4
++        simp only [List.map_append, List.map_map, Function.comp_def, VExpr.lift, inst_liftN,
++          List.map_id', List.map_cons, List.map_nil] at s
++        rw [show (VExpr.bvar 0).inst a₁ = a₁ by simp [inst, instVar]] at s
++        have hxs := (HasType.appN_inv hΓ h3).2
++        refine (s.replace hΓ ((List.Forall₂.append_of_left rfl).2
++          ⟨.rfl fun x hx => ?_, .cons l6 .nil⟩)).prefix hΓ
++          ((ParRedS.app h2 .rfl).tail (.beta .rfl .rfl)) (l1.app l3)
++        have ⟨_, h⟩ := hxs x hx
++        exact .refl h
++    | etaR l1 l2 => obtain ⟨-, ⟨⟩⟩ | ⟨_, _, ⟨⟩⟩ := appN_const_shape eq
++    | proofIrrel l1 l2 l3 => subst eq; exact .irrel l1 (.proofIrrel l1 l2 l3)
++  | lam A b _ ihb =>
++    generalize eq : appN (.const c ls) xs = t at H
++    cases H with
++    | refl => obtain ⟨-, ⟨⟩⟩ | ⟨_, _, ⟨⟩⟩ := appN_const_shape eq
++    | lamDF => obtain ⟨-, ⟨⟩⟩ | ⟨_, _, ⟨⟩⟩ := appN_const_shape eq
++    | etaL l1 l2 =>
++      subst eq
++      have ⟨⟨_, hA⟩, _⟩ := let ⟨_, h⟩ := l1.isType henv hΓ; h.forallE_inv henv
++      have hΓ' : OnCtx (A::Γ) (IsType env univs) := ⟨hΓ, _, hA⟩
++      have key : (appN (.const c ls) xs).lift = appN (.const c ls) (xs.map VExpr.lift) :=
++        liftN_appN 1 0 _ xs
++      have l2' : A::Γ ⊢ b ≡ₚ appN (.const c ls) (xs.map VExpr.lift ++ [.bvar 0]) := by
++        rw [appN_append]; exact key ▸ l2
++      exact .eta hdef .rfl l1 (ihb hΓ' l2' (l2'.defeq hΓ'))
++    | etaR => obtain ⟨-, ⟨⟩⟩ | ⟨_, _, ⟨⟩⟩ := appN_const_shape eq
++    | proofIrrel l1 l2 l3 => subst eq; exact .irrel l1 (.proofIrrel l1 l2 l3)
++  | const c' ls'' =>
++    generalize eq : appN (.const c ls) xs = t at H
++    cases H with
++    | refl =>
++      obtain ⟨rfl, ⟨⟩⟩ | ⟨_, _, ⟨⟩⟩ := appN_const_shape eq
++      exact .struct (ls' := ls) (xs' := []) hdef .rfl (.rfl fun _ _ => rfl) .nil
++    | constDF _ _ _ _ h5 =>
++      obtain ⟨rfl, ⟨⟩⟩ | ⟨_, _, ⟨⟩⟩ := appN_const_shape eq
++      exact .struct (ls' := ls'') (xs' := []) hdef .rfl h5 .nil
++    | etaR => obtain ⟨-, ⟨⟩⟩ | ⟨_, _, ⟨⟩⟩ := appN_const_shape eq
++    | proofIrrel l1 l2 l3 => subst eq; exact .irrel l1 (.proofIrrel l1 l2 l3)
++  | bvar | sort | forallE =>
++    generalize eq : appN (.const c ls) xs = t at H
++    cases H with
++    | proofIrrel l1 l2 l3 => subst eq; exact .irrel l1 (.proofIrrel l1 l2 l3)
++    | _ => obtain ⟨-, ⟨⟩⟩ | ⟨_, _, ⟨⟩⟩ := appN_const_shape eq
++
++/-- **Firing an application rule modulo `≡ₚ`.** If `E` is related, in the sense of `SpineRes`, to an
++instance of a rule whose left side is an application (an ι rule), applied to further arguments,
++then `E` reduces to a term related by `≡ₚ` to the rule's right side applied to them. A major
++premise related to the constructor only by proof irrelevance is handled by `pat_irrel`; one that
++is an η-expansion is excluded by the explicit argument `majorNotPi`, an inversion fact for ι rules
++(an applied type former is not definitionally a Π-type), still open. -/
++theorem SpineRes.fire (hΓ : OnCtx Γ (IsType env univs))
++    (majorNotPi : ∀ {Γ p₁ p₂ r b m1 m2 A B}, Pat (.app p₁ p₂) r → p₂.Matches b m1 m2 →
++      OnCtx Γ (IsType env univs) → ¬HasType env univs Γ b (.forallE A B))
++    (r1 : Pat (.app (.varN (.const rc) m) (.varN (.const ct) n)) r)
++    (H : SpineRes Γ E rc ls (xs ++ appN (.const ct ls₂) ys :: extra))
++    (hm : (Pattern.app (.varN (.const rc) m) (.varN (.const ct) n)).Matches
++      (.app (appN (.const rc ls) xs) (appN (.const ct ls₂) ys)) ls m2)
++    (hck : r.2.OK (IsDefEqU env univs Γ) ls m2) :
++    ∃ E', Γ ⊢ E ≫* E' ∧ Γ ⊢ E' ≡ₚ appN (r.1.apply ls m2) extra := by
++  generalize hargs : xs ++ appN (.const ct ls₂) ys :: extra = args at H
++  induction H generalizing xs ys extra with
++  | @struct Γ E rc ls _ ls' _ h1 h2 h3 h4 =>
++    subst hargs
++    rw [appN_append] at h1
++    have ⟨_, hE⟩ := h1
++    have hEt := hE.hasType.1
++    have ht := hE.hasType.2
++    have ⟨⟨_, hinst⟩, _⟩ := HasType.appN_inv hΓ
++      (f := .app (appN (.const rc ls) xs) (appN (.const ct ls₂) ys)) (xs := extra) ht
++    have hR := IsDefEqU.appN_head hΓ (pat_wf r1 hm hinst hck) ht
++    obtain ⟨xs', z, extra', rfl, hx, hz, hext⟩ := forall₂_append_cons_inv h4
++    cases NormalEq.spine hΓ hz with
++    | @struct _ _ _ _ _ ls₂' ys' k1 k2 k3 k4 =>
++      -- the major premise reduces to an applied constructor: fire the rule on this side
++      cases hm with | @app _ _ _ q1 _ _ _ q2 hm₁ hm₂ =>
++      obtain ⟨g1', hm₁', hv1⟩ := hm₁.varN_congr ls' hx
++      obtain ⟨g2', hm₂', hv2⟩ := hm₂.varN_congr ls₂' k4
++      have hmm := Pattern.Matches.app hm₁' hm₂'
++      have hv : ∀ y, Γ ⊢ Sum.elim g1' g2' y ≡ₚ Sum.elim q1 q2 y := fun
++        | .inl y => hv1 y
++        | .inr y => hv2 y
++      have s1 : Γ ⊢ E ≫* appN (.app (appN (.const rc ls') xs') (appN (.const ct ls₂') ys')) extra' := by
++        refine h2.trans ?_
++        rw [appN_append]
++        exact ParRedS.appN_head (xs := extra') (ParRedS.app .rfl k2)
++      have hE' := s1.hasType hΓ hEt
++      have ⟨⟨_, hinst'⟩, _⟩ := HasType.appN_inv hΓ (xs := extra') hE'
++      have hlsWF : ∀ l ∈ ls, l.WF univs := by
++        have ⟨_, _, hf, _⟩ := hinst.app_inv henv hΓ
++        have ⟨⟨_, h⟩, _⟩ := HasType.appN_inv hΓ (f := .const rc ls) (xs := xs) hf
++        obtain ⟨_, _, hw, _⟩ := h.const_inv henv hΓ
++        exact hw
++      have hls'WF : ∀ l ∈ ls', l.WF univs := by
++        have ⟨_, _, hf, _⟩ := hinst'.app_inv henv hΓ
++        have ⟨⟨_, h⟩, _⟩ := HasType.appN_inv hΓ (f := .const rc ls') (xs := xs') hf
++        obtain ⟨_, _, hw, _⟩ := h.const_inv henv hΓ
++        exact hw
++      have hl : List.Forall₂ (· ≈ ·) ls ls' := h3.flip.imp fun _ _ h => h.symm
++      have hvd : ∀ y, Γ ⊢ Sum.elim q1 q2 y ≡ Sum.elim g1' g2' y := fun y => ((hv y).defeq hΓ).symm
++      have hck' : @Pattern.Check.OK (IsDefEqU env univs Γ)
++          (Pattern.app (.varN (.const rc) m) (.varN (.const ct) n)) ls' (Sum.elim g1' g2') r.2 :=
++        hck.map fun _ _ ⟨_, h⟩ =>
++          ⟨_, (IsDefEq.apply_pat_levels hΓ h.hasType.1 hlsWF hls'WF hl hvd).symm.trans
++            (h.trans (IsDefEq.apply_pat_levels hΓ h.hasType.2 hlsWF hls'WF hl hvd))⟩
++      have f1 := ParRed.extra r1 hmm hck' (fun _ => .rfl)
++      have hred := s1.tail (ParRed.appN_head (xs := extra') f1)
++      refine ⟨_, hred, NormalEq.appN_congr hΓ ?_ hext (ParRedS.hasType hΓ hred hEt)⟩
++      exact NormalEq.apply_pat_levels hΓ (f1.hasType hΓ hinst') hls'WF hlsWF h3 hv
++    | irrel g1 g2 =>
++      -- the major premise is a proof, so the instance is a proof
++      obtain ⟨_, hQ, hQi⟩ := pat_irrel r1 hm hΓ hinst g1 g2.hasType.2
++      obtain ⟨_, hQ', hQ't⟩ := HasType.appN_proof hΓ (xs := extra) hQ hQi ht
++      exact ⟨_, .rfl, .proofIrrel hQ' (h1.of_r henv hΓ hQ't).hasType.1 (hQ't.defeqU_l henv hΓ hR)⟩
++    | eta _ _ g3 _ =>
++      -- the major premise has a Π-type: impossible
++      cases hm with | app _ hm₂ => exact absurd g3 (majorNotPi r1 hm₂ hΓ)
++  | @irrel Γ _ E rc ls _ h1 h2 =>
++    subst hargs
++    rw [appN_append] at h2
++    have ht := h2.hasType.2
++    have ⟨⟨_, hinst⟩, _⟩ := HasType.appN_inv hΓ
++      (f := .app (appN (.const rc ls) xs) (appN (.const ct ls₂) ys)) (xs := extra) ht
++    have hR := IsDefEqU.appN_head hΓ (pat_wf r1 hm hinst hck) ht
++    exact ⟨_, .rfl, .proofIrrel h1 h2.hasType.1 (ht.defeqU_l henv hΓ hR)⟩
++  | @eta Γ E rc ls _ A _ _ h1 h2 h3 _ ih =>
++    subst hargs
++    have h3' := h3
++    rw [appN_append] at h3'
++    have ⟨⟨_, hinst⟩, _⟩ := HasType.appN_inv hΓ
++      (f := .app (appN (.const rc ls) xs) (appN (.const ct ls₂) ys)) (xs := extra) h3'
++    have hR := IsDefEqU.appN_head hΓ (pat_wf r1 hm hinst hck) h3'
++    have ⟨⟨_, hA⟩, _⟩ := let ⟨_, h⟩ := h3.isType henv hΓ; h.forallE_inv henv
++    have hΓ' : OnCtx (A::Γ) (IsType env univs) := ⟨hΓ, _, hA⟩
++    have kx : ∀ {c ls zs}, (appN (.const c ls) zs).lift = appN (.const c ls) (zs.map VExpr.lift) :=
++      liftN_appN 1 0 _ _
++    have hm' := (Pattern.matches_liftN (n := 1) (k := 0)).2 ⟨_, hm, fun _ => rfl⟩
++    rw [show (VExpr.app (appN (.const rc ls) xs) (appN (.const ct ls₂) ys)).liftN 1 0 =
++      .app (appN (.const rc ls) (xs.map VExpr.lift)) (appN (.const ct ls₂) (ys.map VExpr.lift))
++      from by
++        show VExpr.app (appN (.const rc ls) xs).lift (appN (.const ct ls₂) ys).lift = _
++        rw [kx, kx]] at hm'
++    have hck' := Pattern.Check.OK.weakN (Γ' := A::Γ) .one r.2 hck
++    have heq' : xs.map VExpr.lift ++ appN (.const ct ls₂) (ys.map VExpr.lift) ::
++        (extra.map VExpr.lift ++ [.bvar 0]) =
++        (xs ++ appN (.const ct ls₂) ys :: extra).map VExpr.lift ++ [.bvar 0] := by
++      simp [kx]
++    obtain ⟨E₀', c1, c2⟩ := ih hΓ' r1 hm' hck' heq'
++    have key : appN (r.1.apply ls fun x => (m2 x).liftN 1 0) (extra.map VExpr.lift ++ [.bvar 0]) =
++        .app (appN (r.1.apply ls m2) extra).lift (.bvar 0) := by
++      rw [appN_append, VExpr.lift, liftN_appN, Pattern.RHS.liftN_apply]; rfl
++    rw [key] at c2
++    exact ⟨_, h2.trans (ParRedS.lam .rfl c1), .etaL (h3'.defeqU_l henv hΓ hR) c2⟩
++
++variable! (hΓ : OnCtx Γ (IsType env univs)) in
++/-- The `constDF` case of `NormalEq.parRed` for a step by a rule: a rule that fires on a constant
++fires on every instance of the constant at equivalent universe levels, with a result related by
++`≡ₚ`. It needs no inversion fact. -/
++theorem NormalEq.parRed_extra_const (l1 : env.constants c = some ci)
++    (l2 : ∀ l ∈ ls, l.WF univs) (l3 : ∀ l ∈ ls', l.WF univs) (l4 : ls.length = ci.uvars)
++    (l5 : List.Forall₂ (· ≈ ·) ls ls') (r1 : Pat p r) (r2 : p.Matches (.const c ls') m1 m2)
++    (r3 : r.2.OK (IsDefEqU env univs Γ) m1 m2) (r4 : ∀ a, Γ ⊢ m2 a ≫ m2' a) :
++    ∃ e₁', Γ ⊢ .const c ls ≫* e₁' ∧ Γ ⊢ e₁' ≡ₚ r.1.apply m1 m2' := by
++  cases r2
++  have l5' : List.Forall₂ (fun l l' : VLevel => l ≈ l') _ _ := l5.flip.imp fun _ _ h => h.symm
++  have h := ParRed.extra r1 .const (r3.map fun a b ⟨_, h⟩ =>
++    ⟨_, (IsDefEq.eqUpToLevels henv hΓ h.hasType.1 (a.eqUpToLevels l3 l2 l5' nofun)).symm.trans
++      (h.trans (IsDefEq.eqUpToLevels henv hΓ h.hasType.2 (b.eqUpToLevels l3 l2 l5' nofun)))⟩) r4
++  refine ⟨_, .tail .rfl h, .of_eqUpToLevels hΓ (h.hasType hΓ (.const l1 l2 l4)) ?_⟩
++  exact Pattern.RHS.eqUpToLevels _ l2 l3 l5 nofun
++
++variable! (hΓ : OnCtx Γ (IsType env univs)) in
++/-- The `appDF` case of `NormalEq.parRed` for a step by a rule whose left side is an application
++(an ι rule): the rule's pattern variables are reduced on the other side of `≡ₚ` first, and the
++rule then fires there modulo `≡ₚ` (`SpineRes.fire`). The explicit argument `majorNotPi` says that
++no instance of the major premise sub-pattern has a Π-type. For the ι rules of inductive types it is
++an inversion fact of the typing judgment (an applied type former is not definitionally a Π-type),
++still open; for an arbitrary rule package it is a restriction on the rules. -/
++theorem NormalEq.parRed_extra_app
++    (majorNotPi : ∀ {Γ p₁ p₂ r b m1 m2 A B}, Pat (.app p₁ p₂) r → p₂.Matches b m1 m2 →
++      OnCtx Γ (IsType env univs) → ¬HasType env univs Γ b (.forallE A B))
++    (l2 : Γ ⊢ f₂ : .forallE A B) (l4 : Γ ⊢ b : A)
++    (ih1 : ∀ {e₂'}, Γ ⊢ f₂ ≫ e₂' → ∃ e₁', Γ ⊢ f ≫* e₁' ∧ Γ ⊢ e₁' ≡ₚ e₂')
++    (ih2 : ∀ {e₂'}, Γ ⊢ b ≫ e₂' → ∃ e₁', Γ ⊢ a ≫* e₁' ∧ Γ ⊢ e₁' ≡ₚ e₂')
++    (r1 : Pat p r) (r2 : p.Matches (.app f₂ b) m1 m2) (r3 : r.2.OK (IsDefEqU env univs Γ) m1 m2)
++    (r4 : ∀ x, Γ ⊢ m2 x ≫ m2' x) :
++    ∃ e₁', Γ ⊢ .app f a ≫* e₁' ∧ Γ ⊢ e₁' ≡ₚ r.1.apply m1 m2' := by
++  obtain ⟨⟨rc, m, ct, n⟩ | ⟨_⟩, rfl⟩ := pat_simple r1 <;> [skip; cases r2]
++  cases r2 with | app h₁ h₂ =>
++  obtain ⟨xs, rfl, -⟩ := h₁.varN_inv
++  obtain ⟨ys, rfl, -⟩ := h₂.varN_inv
++  obtain ⟨_, s1, h₁'⟩ := ParRed.matches_red h₁ (r4 <| .inl ·)
++  obtain ⟨_, s2, h₂'⟩ := ParRed.matches_red h₂ (r4 <| .inr ·)
++  obtain ⟨xs', rfl, -⟩ := h₁'.varN_inv
++  obtain ⟨ys', rfl, -⟩ := h₂'.varN_inv
++  have ⟨_, a1, a2⟩ := ih1 s1
++  have ⟨_, b1, b2⟩ := ih2 s2
++  have t1 := s1.hasType hΓ l2
++  have t2 := s2.hasType hΓ l4
++  have H := NormalEq.appDF (.defeqU_l henv hΓ (a2.defeq hΓ).symm t1) t1
++    (.defeqU_l henv hΓ (b2.defeq hΓ).symm t2) t2 a2 b2
++  rw [show VExpr.app (appN (.const rc _) xs') (appN (.const ct _) ys') =
++    appN (.const rc _) (xs' ++ appN (.const ct _) ys' :: []) from (appN_append _ _ [_]).symm] at H
++  have hm := Pattern.Matches.app h₁' h₂'
++  rw [show Sum.elim (fun y => m2' (.inl y)) (fun y => m2' (.inr y)) = m2' from
++    funext fun x => by cases x <;> rfl] at hm
++  obtain ⟨E', c1, c2⟩ := SpineRes.fire (extra := []) hΓ majorNotPi r1 (NormalEq.spine hΓ H) hm
++    (r3.map fun _ _ ⟨_, h⟩ =>
++      ⟨_, .trans (.symm <| .apply_pat hΓ (fun x _ hx => ⟨_, (r4 x).defeq hΓ hx⟩) h.hasType.1)
++        (.trans h <| .apply_pat hΓ (fun x _ hx => ⟨_, (r4 x).defeq hΓ hx⟩) h.hasType.2)⟩)
++  exact ⟨E', (ParRedS.app a1 b1).trans c1, c2⟩
++
+ variable! (hΓ : OnCtx Γ (IsType env univs)) in
+ theorem NormalEq.parRed (H1 : Γ ⊢ e₁ ≡ₚ e₂) (H2 : Γ ⊢ e₂ ≫ e₂') :
+     ∃ e₁', Γ ⊢ e₁ ≫* e₁' ∧ Γ ⊢ e₁' ≡ₚ e₂' := by
+@@ -1186,8 +1841,7 @@ theorem NormalEq.parRed (H1 : Γ ⊢ e₁ ≡ₚ e₂) (H2 : Γ ⊢ e₂ ≫ e
+   | constDF l1 l2 l3 l4 l5 =>
+     cases H2 with
+     | const => exact ⟨_, .tail .rfl .const, .constDF l1 l2 l3 l4 l5⟩
+-    | extra r1 r2 r3 r4 =>
+-      sorry
++    | extra r1 r2 r3 r4 => exact NormalEq.parRed_extra_const hΓ l1 l2 l3 l4 l5 r1 r2 r3 r4
+   | @appDF Γ f A B f₂ a b l1 l2 l3 l4 l5 l6 ih1 ih2 =>
+     cases H2 with
+     | app r1 r2 =>
+@@ -1206,7 +1860,7 @@ theorem NormalEq.parRed (H1 : Γ ⊢ e₁ ≡ₚ e₂) (H2 : Γ ⊢ e₂ ≫ e
+         (.app (.defeqU_l henv hΓ (a2.defeq hΓ).symm (d1.lam d2)) l3)
+       exact ⟨_, .trans (a1.app b1) h1, h2.trans hΓ (.instN_r hΓ' l3 b2 .zero d2)⟩
+     | extra r1 r2 r3 r4 =>
+-      sorry
++      exact NormalEq.parRed_extra_app hΓ pat_major_not_pi l2 l4 (ih1 hΓ) (ih2 hΓ) r1 r2 r3 r4
+   | lamDF l1 l2 l3 ih1 =>
+     cases H2 with
+     | lam r1 r2 =>
+@@ -1340,6 +1994,65 @@ theorem CRDefEq.trans : Γ ⊢ e₁ ≫≪ e₂ → Γ ⊢ e₂ ≫≪ e₃ →
+     let ⟨_, b1, b2⟩ := (r5.symm hΓ).parRedS hΓ m2
+     exact ⟨l1, r2, _, _, .trans l3 a1, .trans r4 b1, a2.trans hΓ <| m3.trans hΓ (b2.symm hΓ)⟩
+ 
++/-! ### Equations under a telescope -/
++
++omit [Params] in
++theorem _root_.Lean4Lean.OnCtx.of_append {P : List VExpr → VExpr → Prop} :
++    ∀ {Δ Γ : List VExpr}, OnCtx (Δ ++ Γ) P → OnCtx Γ P
++  | [], _, h => h
++  | _ :: Δ, _, h => OnCtx.of_append (Δ := Δ) h.1
++
++theorem ParRedS.lamTel : ∀ {Γ Δ : List VExpr} {L L' : VExpr},
++    Δ.reverse ++ Γ ⊢ L ≫* L' → Γ ⊢ VExpr.lamTel Δ L ≫* VExpr.lamTel Δ L'
++  | _, [], _, _, h => h
++  | Γ, A :: Δ, L, L', h => by
++    have h' : Δ.reverse ++ A :: Γ ⊢ L ≫* L' := by simpa using h
++    exact ParRedS.lam .rfl (ParRedS.lamTel (Γ := A :: Γ) h')
++
++/-- An abstraction over a telescope applied to as many arguments β-reduces to its body with the
++arguments substituted. -/
++theorem ParRedS.appN_lamTel : ∀ {Θ as : List VExpr} {b : VExpr}, as.length = Θ.length →
++    Γ ⊢ appN (VExpr.lamTel Θ b) as ≫* substArgs b as
++  | [], [], _, _ => .rfl
++  | A :: Θ, a :: as, b, h => by
++    have hl : as.length = Θ.length := by simpa using h
++    have h1 := ParRed.appN_head (Γ := Γ) (xs := as)
++      (ParRed.beta (A := A) (e₁ := VExpr.lamTel Θ b) (e₂ := a) .rfl .rfl)
++    rw [inst_lamTel, Nat.zero_add] at h1
++    have h2 := ParRedS.appN_lamTel (Γ := Γ) (Θ := instTel a 0 Θ) (as := as)
++      (b := b.inst a Θ.length) (by simpa using hl)
++    rw [substArgs_cons, hl]
++    exact .trans (.tail .rfl h1) h2
++
++theorem HasType.lamTel_inv : ∀ {Γ Δ : List VExpr} {L T : VExpr}, OnCtx Γ (IsType env univs) →
++    Γ ⊢ VExpr.lamTel Δ L : T →
++    OnCtx (Δ.reverse ++ Γ) (IsType env univs) ∧ ∃ B, Δ.reverse ++ Γ ⊢ L : B
++  | _, [], _, _, hΓ, h => ⟨hΓ, _, h⟩
++  | Γ, A :: Δ, _, _, hΓ, h => by
++    have ⟨⟨_, hA⟩, _, hb⟩ := h.lam_inv henv hΓ
++    have := HasType.lamTel_inv (Γ := A :: Γ) (Δ := Δ) ⟨hΓ, _, hA⟩ hb
++    simpa using this
++
++theorem NormalEq.lamTel : ∀ {Γ Δ : List VExpr} {L R : VExpr},
++    OnCtx (Δ.reverse ++ Γ) (IsType env univs) → Δ.reverse ++ Γ ⊢ L ≡ₚ R →
++    Γ ⊢ VExpr.lamTel Δ L ≡ₚ VExpr.lamTel Δ R
++  | _, [], _, _, _, h => h
++  | Γ, A :: Δ, L, R, hΓ, h => by
++    have hΓ' : OnCtx (Δ.reverse ++ A :: Γ) (IsType env univs) := by simpa using hΓ
++    have h' : Δ.reverse ++ A :: Γ ⊢ L ≡ₚ R := by simpa using h
++    have ⟨_, hA⟩ := (OnCtx.of_append hΓ').2
++    exact .lamDF hA hA (NormalEq.lamTel (Γ := A :: Γ) hΓ' h')
++
++variable! (hΓ : OnCtx Γ (IsType env univs)) in
++theorem IrrelEq.normalEq (H : IrrelEq env univs Γ e e') (he : Γ ⊢ e : A) : Γ ⊢ e ≡ₚ e' := by
++  induction H generalizing A with
++  | refl => exact .refl he
++  | app hf hf' ha ha' _ _ ih1 ih2 => exact .appDF hf hf' ha ha' (ih1 hΓ hf) (ih2 hΓ ha)
++  | lam hA _ ih =>
++    have ⟨_, _, hb⟩ := he.lam_inv henv hΓ
++    exact .lamDF hA hA (ih ⟨hΓ, _, hA⟩ hb)
++  | proofIrrel h1 h2 h3 => exact .proofIrrel h1 h2 h3
++
+ variable! (hΓ : OnCtx Γ (IsType env univs)) in
+ theorem IsDefEq.church_rosser
+     (H : Γ ⊢ e₁ ≡ e₂ : A) : Γ ⊢ e₁ ≫≪ e₂ := by
+@@ -1380,7 +2093,19 @@ theorem IsDefEq.church_rosser
+     exact .normalEq hΓ <| .etaL this <| .refl <| .app (this.weak henv) (.bvar .zero)
+   | proofIrrel h1 h2 h3 ih1 ih2 ih3 =>
+     exact .normalEq hΓ <| .proofIrrel h1.hasType.1 h2.hasType.1 h3.hasType.1
+-  | @extra _ _ Γ h1 h2 h3 =>
+-    have ⟨_, _, _, _, a1, a2, a3, a4⟩ := extra_pat h1 h2 h3 (Γ := Γ)
+-    refine have h := .extra h1 h2 h3; mk h (.tail .rfl (.extra a1 a2 a3 fun _ => .rfl)) .rfl ?_
+-    exact a4 ▸ .refl h.hasType.2
++  | @extra df ls Γ h1 h2 h3 =>
++    -- the equation abstracts both bodies over one telescope; reduce under it
++    have h : Γ ⊢ df.lhs.instL ls ≡ df.rhs.instL ls : df.type.instL ls := .extra h1 h2 h3
++    obtain ⟨Δ, L, R, L', hL, hR, hstep, hirr⟩ := extra_pat h1 h2 h3
++    have hLt := h.hasType.1
++    rw [hL] at hLt
++    have ⟨hΓ', _, hL0⟩ := HasType.lamTel_inv hΓ hLt
++    have hred : Δ.reverse ++ Γ ⊢ L ≫* L' := by
++      rcases hstep with rfl | ⟨L₀, es, p, r, m1, m2, Θ, b, as, rfl, hp, hm, hck, happ, hlen, rfl⟩
++      · exact .rfl
++      · have := ParRed.appN_head (xs := es) (ParRed.extra (m2' := m2) hp hm (hck Γ hΓ') fun _ => .rfl)
++        rw [happ] at this
++        exact .trans (.tail .rfl this) (ParRedS.appN_lamTel hlen)
++    refine mk (e₁' := VExpr.lamTel Δ L') (e₂' := VExpr.lamTel Δ R) h (by rw [hL]; exact ParRedS.lamTel hred)
++      (by rw [hR]; exact .rfl) ?_
++    exact NormalEq.lamTel hΓ' ((hirr Γ hΓ').normalEq hΓ' (ParRedS.hasType hΓ' hred hL0))
+diff --git a/Lean4Lean/Theory/Typing/Env.lean b/Lean4Lean/Theory/Typing/Env.lean
+index e0eb8db59294f537876ae8c20be76b992e40e93e..553dd361a449ae55c6ec834b0f7442d73d183dc6 100644
+--- a/Lean4Lean/Theory/Typing/Env.lean
++++ b/Lean4Lean/Theory/Typing/Env.lean
+@@ -1,7 +1,11 @@
+-import Lean4Lean.Theory.Typing.Basic
+-import Lean4Lean.Theory.VDecl
+-import Lean4Lean.Theory.Quot
+-import Lean4Lean.Theory.Inductive
++module
++
++public import Lean4Lean.Theory.Typing.Basic
++public import Lean4Lean.Theory.VDecl
++public import Lean4Lean.Theory.Quot
++public import Lean4Lean.Theory.Inductive
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ 
+diff --git a/Lean4Lean/Theory/Typing/EnvLemmas.lean b/Lean4Lean/Theory/Typing/EnvLemmas.lean
+index bbbdc26382daece566d95fb7d3fe2044a90cd2fb..4eaa0508c97f323d0518486fde2a07dce7b7cf39 100644
+--- a/Lean4Lean/Theory/Typing/EnvLemmas.lean
++++ b/Lean4Lean/Theory/Typing/EnvLemmas.lean
+@@ -1,7 +1,11 @@
+-import Lean4Lean.Theory.Typing.Lemmas
+-import Lean4Lean.Theory.Typing.Env
+-import Lean4Lean.Theory.Typing.QuotLemmas
+-import Lean4Lean.Theory.Typing.InductiveLemmas
++module
++
++public import Lean4Lean.Theory.Typing.Lemmas
++public import Lean4Lean.Theory.Typing.Env
++public import Lean4Lean.Theory.Typing.QuotLemmas
++public import Lean4Lean.Theory.Typing.InductiveLemmas
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ 
+diff --git a/Lean4Lean/Theory/Typing/Eta.lean b/Lean4Lean/Theory/Typing/Eta.lean
+index 4a1eebbd08e13fe49ae502d47e41562dea31a9d8..5687f7892c14fe333cd89584b72afb738ade8e11 100644
+--- a/Lean4Lean/Theory/Typing/Eta.lean
++++ b/Lean4Lean/Theory/Typing/Eta.lean
+@@ -1,4 +1,8 @@
+-import Lean4Lean.Theory.Typing.Projection
++module
++
++public import Lean4Lean.Theory.Typing.Projection
++
++@[expose] public section
+ 
+ /-!
+ # Typing the η rules of structure-like type formers
+diff --git a/Lean4Lean/Theory/Typing/HeadReduction.lean b/Lean4Lean/Theory/Typing/HeadReduction.lean
+index e452edb764cd849de0abfa29b92717b0ca8331d9..ca757c5eb8741e4a8a9e18b2d9a767701d114672 100644
+--- a/Lean4Lean/Theory/Typing/HeadReduction.lean
++++ b/Lean4Lean/Theory/Typing/HeadReduction.lean
+@@ -1,4 +1,6 @@
+-import Lean4Lean.Theory.Typing.ChurchRosser
++module
++
++public import Lean4Lean.Theory.Typing.ChurchRosser
+ 
+ /-!
+ 
+@@ -10,6 +12,8 @@ Ryo Kashima, "A Proof of the Standardization Theorem in λ-Calculus"
+ 
+ -/
+ 
++@[expose] public section
++
+ namespace Lean4Lean
+ open Lean4Lean
+ 
+diff --git a/Lean4Lean/Theory/Typing/InductiveEnv.lean b/Lean4Lean/Theory/Typing/InductiveEnv.lean
+index 3864875e077194df0fddb661ae575af4eb9ab1c8..25e61db70aced4e94005b0372cf72a678131d182 100644
+--- a/Lean4Lean/Theory/Typing/InductiveEnv.lean
++++ b/Lean4Lean/Theory/Typing/InductiveEnv.lean
+@@ -1,5 +1,9 @@
+-import Lean4Lean.Theory.Typing.Lemmas
+-import Lean4Lean.Theory.Typing.Telescope
++module
++
++public import Lean4Lean.Theory.Typing.Lemmas
++public import Lean4Lean.Theory.Typing.Telescope
++
++@[expose] public section
+ 
+ /-!
+ # Declaring lists of constants and rules
+diff --git a/Lean4Lean/Theory/Typing/InductiveLemmas.lean b/Lean4Lean/Theory/Typing/InductiveLemmas.lean
+index 50b8111dd98ab7356c642667188d89f92c1db9e0..7ccf00555a948409ed6c01a7ccd920ec8d3a527e 100644
+--- a/Lean4Lean/Theory/Typing/InductiveLemmas.lean
++++ b/Lean4Lean/Theory/Typing/InductiveLemmas.lean
+@@ -1,8 +1,12 @@
+-import Std
+-import Lean4Lean.Theory.Typing.Lemmas
+-import Lean4Lean.Theory.Typing.Env
+-import Lean4Lean.Theory.Typing.InductiveWF
+-import Lean4Lean.Theory.Typing.Eta
++module
++
++public import Std
++public import Lean4Lean.Theory.Typing.Lemmas
++public import Lean4Lean.Theory.Typing.Env
++public import Lean4Lean.Theory.Typing.InductiveWF
++public import Lean4Lean.Theory.Typing.Eta
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ namespace VEnv
+diff --git a/Lean4Lean/Theory/Typing/InductiveWF.lean b/Lean4Lean/Theory/Typing/InductiveWF.lean
+index 5b1dbcee4038ef9d831dba912e869e1cf56bc599..cd193aaf02a2936cc76678d6a95906b55cfd3316 100644
+--- a/Lean4Lean/Theory/Typing/InductiveWF.lean
++++ b/Lean4Lean/Theory/Typing/InductiveWF.lean
+@@ -1,4 +1,8 @@
+-import Lean4Lean.Theory.Typing.Rules
++module
++
++public import Lean4Lean.Theory.Typing.Rules
++
++@[expose] public section
+ 
+ /-!
+ # Declaring a well-formed inductive block keeps the environment ordered
+diff --git a/Lean4Lean/Theory/Typing/Injectivity.lean b/Lean4Lean/Theory/Typing/Injectivity.lean
+index 462173f70ca93a620b716a8e7c771e6af24b1c10..4a8a7cfb98b97beccff7117ff27d3e14faaecb67 100644
+--- a/Lean4Lean/Theory/Typing/Injectivity.lean
++++ b/Lean4Lean/Theory/Typing/Injectivity.lean
+@@ -1,10 +1,14 @@
+-import Lean4Lean.Theory.Typing.EnvLemmas
+-import Lean4Lean.Theory.Typing.Strong
++module
++
++public import Lean4Lean.Theory.Typing.EnvLemmas
++public import Lean4Lean.Theory.Typing.Strong
+ 
+ /-!
+ A bunch of important structural theorems which we can't prove :(
+ -/
+ 
++@[expose] public section
++
+ namespace Lean4Lean
+ namespace VEnv
+ 
+diff --git a/Lean4Lean/Theory/Typing/Meta.lean b/Lean4Lean/Theory/Typing/Meta.lean
+index e02c7ecbd2ec7bd22b5cf6122ba1487af0007239..bd898b17d11560a8a47674aab233915c3e85e6c4 100644
+--- a/Lean4Lean/Theory/Typing/Meta.lean
++++ b/Lean4Lean/Theory/Typing/Meta.lean
+@@ -1,4 +1,8 @@
+-import Lean4Lean.Theory.Typing.Lemmas
++module
++
++public import Lean4Lean.Theory.Typing.Lemmas
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ namespace VEnv
+diff --git a/Lean4Lean/Theory/Typing/Pattern.lean b/Lean4Lean/Theory/Typing/Pattern.lean
+index 52a0c53b865972c0b3032d087231df0e8540c6c3..bf3dcbaf4ac20263d38b947cc8a21a1467e3c758 100644
+--- a/Lean4Lean/Theory/Typing/Pattern.lean
++++ b/Lean4Lean/Theory/Typing/Pattern.lean
+@@ -1,4 +1,8 @@
+-import Lean4Lean.Theory.VExpr
++module
++
++public import Lean4Lean.Theory.VExpr
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ 
+diff --git a/Lean4Lean/Theory/Typing/Projection.lean b/Lean4Lean/Theory/Typing/Projection.lean
+index 7e5c19cfea500eddce16045758a06df0ef980aa2..d43b45ab701185a5e4d413fde29bbc1482346cef 100644
+--- a/Lean4Lean/Theory/Typing/Projection.lean
++++ b/Lean4Lean/Theory/Typing/Projection.lean
+@@ -1,4 +1,8 @@
+-import Lean4Lean.Theory.Typing.Rules
++module
++
++public import Lean4Lean.Theory.Typing.Rules
++
++@[expose] public section
+ 
+ /-!
+ # Projections of structure-like type formers in any block
+diff --git a/Lean4Lean/Theory/Typing/QuotLemmas.lean b/Lean4Lean/Theory/Typing/QuotLemmas.lean
+index cc20adf14ab257151164c78d5f119e33d43613f4..901b7924c0cc92bac72b8d49a6eeb2a1f99cc520 100644
+--- a/Lean4Lean/Theory/Typing/QuotLemmas.lean
++++ b/Lean4Lean/Theory/Typing/QuotLemmas.lean
+@@ -1,5 +1,9 @@
+-import Lean4Lean.Theory.Typing.Env
+-import Lean4Lean.Theory.Typing.Meta
++module
++
++public import Lean4Lean.Theory.Typing.Env
++public import Lean4Lean.Theory.Typing.Meta
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ namespace VEnv
+diff --git a/Lean4Lean/Theory/Typing/Recursor.lean b/Lean4Lean/Theory/Typing/Recursor.lean
+index c09225f83ceec4792256277aee5d0524bf8db506..34e14c10fbfe517b063f52bf788930f69ec3352c 100644
+--- a/Lean4Lean/Theory/Typing/Recursor.lean
++++ b/Lean4Lean/Theory/Typing/Recursor.lean
+@@ -1,4 +1,8 @@
+-import Lean4Lean.Theory.Typing.InductiveEnv
++module
++
++public import Lean4Lean.Theory.Typing.InductiveEnv
++
++@[expose] public section
+ 
+ /-!
+ # Typing the recursors of an inductive block
+diff --git a/Lean4Lean/Theory/Typing/RuleFormat.lean b/Lean4Lean/Theory/Typing/RuleFormat.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf0883966ec4271f002944754c4a344341bba0ee
+--- /dev/null
++++ b/Lean4Lean/Theory/Typing/RuleFormat.lean
+@@ -0,0 +1,179 @@
++module
++
++public import Lean4Lean.Theory.Typing.Rules
++public import Lean4Lean.Theory.Typing.Pattern
++
++@[expose] public section
++
++/-!
++# Computation rules as pattern rules under their telescope
++
++A computation rule that `VEnv.addInduct` installs abstracts both of its sides over one telescope,
++the rule's binders, so no first-order `Pattern` matches its left side. Under the telescope,
++however, its left body is an instance of the ι pattern of its recursor and constructor
++(`SimplePattern.iota`), and the rule's own right side, applied to the variables of the telescope,
++which are pattern variables of that instance, β-reduces to its right body. This is the form the
++Church–Rosser development (`VEnv.Params.extra_pat`) asks of the equations of an environment; the
++right-hand side and the pattern do not depend on the universe instantiation.
++-/
++
++namespace Lean4Lean
++open VExpr
++
++namespace Pattern
++
++/-- The paths to the arguments of the spine `p` applied to `n` pattern variables, from the last
++argument inwards. -/
++def varNPathsRev (p : Pattern) : (n : Nat) → List (p.varN n).Path
++  | 0 => []
++  | n+1 => (none :: (varNPathsRev p n).map some : List (Option (p.varN n).Path))
++
++/-- The paths to the arguments of the spine `p` applied to `n` pattern variables, from the head
++outwards. -/
++def varNPaths (p : Pattern) (n : Nat) : List (p.varN n).Path := (p.varNPathsRev n).reverse
++
++theorem map_map_some {α β : Type} (f : Option β → α) (l : List β) :
++    (l.map some).map f = l.map fun y => f (some y) := by
++  rw [List.map_map]; rfl
++
++/-- A constant applied to `n` arguments matches the spine pattern with `n` pattern variables; the
++arguments are the values of its paths. -/
++theorem matches_varN_appN (c : Name) (ls : List VLevel) : ∀ (n : Nat) (xs : List VExpr),
++    xs.length = n →
++    ∃ m2, (Pattern.varN (.const c) n).Matches (appN (.const c ls) xs) ls m2 ∧
++      ((Pattern.const c).varNPaths n).map m2 = xs := by
++  suffices ∀ (n : Nat) (xs : List VExpr), xs.length = n →
++      ∃ m2, (Pattern.varN (.const c) n).Matches (appN (.const c ls) xs) ls m2 ∧
++        ((Pattern.const c).varNPathsRev n).map m2 = xs.reverse by
++    intro n xs hl
++    obtain ⟨m2, h1, h2⟩ := this n xs hl
++    exact ⟨m2, h1, by rw [varNPaths, List.map_reverse, h2, List.reverse_reverse]⟩
++  intro n
++  induction n with
++  | zero => intro xs hl; cases xs with | nil => exact ⟨nofun, .const, rfl⟩ | cons => simp at hl
++  | succ n ih =>
++    intro xs hl
++    have hne : xs ≠ [] := by rintro rfl; simp at hl
++    obtain ⟨xs₀, x, rfl⟩ : ∃ xs₀ x, xs = xs₀ ++ [x] :=
++      ⟨_, _, (List.dropLast_concat_getLast hne).symm⟩
++    have hl' : xs₀.length = n := by simpa using hl
++    obtain ⟨g, hg, hgm⟩ := ih xs₀ hl'
++    refine ⟨(·.elim x g), ?_, ?_⟩
++    · rw [appN_append]; exact .var hg
++    · show List.map (fun y : Option _ => y.elim x g) (none :: (varNPathsRev _ n).map some) = _
++      rw [List.map_cons, map_map_some, List.reverse_append]
++      exact congrArg (x :: ·) hgm
++
++/-- Pattern right-hand sides applied in turn to a head. -/
++def RHS.appNs {p : Pattern} (f : p.RHS) : List p.RHS → p.RHS
++  | [] => f
++  | a :: as => RHS.appNs (.app f a) as
++
++theorem RHS.appNs_apply {p : Pattern} (m1 : List VLevel) (m2 : p.Path → VExpr) :
++    ∀ (f : p.RHS) (as : List p.RHS),
++    (f.appNs as).apply m1 m2 = appN (f.apply m1 m2) (as.map (·.apply m1 m2))
++  | _, [] => rfl
++  | f, a :: as => RHS.appNs_apply m1 m2 (.app f a) as
++
++theorem RHS.appNs_var_apply {p : Pattern} (m1 : List VLevel) (m2 : p.Path → VExpr) (f : p.RHS)
++    (L : List p.Path) : (f.appNs (L.map RHS.var)).apply m1 m2 = appN (f.apply m1 m2) (L.map m2) := by
++  rw [RHS.appNs_apply, List.map_map]; rfl
++
++end Pattern
++
++namespace VInductDecl
++variable {decl : VInductDecl}
++
++theorem ruleCtorApp_spine (d : Nat) (c : VConstructor) : ∃ lvls pre,
++    decl.ruleCtorApp d c = appN (.const c.name lvls) (pre ++ bvarsFrom 0 c.fields.length) := by
++  unfold ruleCtorApp ctorApp toRec
++  split
++  · simp only [instL_appN, List.map_append, map_instL_bvarsFrom, instL]; exact ⟨_, _, rfl⟩
++  · simp only [instL_appN, List.map_append, map_instL_bvarsFrom, instL]; exact ⟨_, _, rfl⟩
++
++/-- The binders of a computation rule: parameters, motives, minor premises and fields. -/
++theorem ruleBinders_length (c : VConstructor) :
++    (decl.ruleBinders c).length = decl.nparams + decl.ntypes + decl.nminors + c.fields.length := by
++  simp [ruleBinders, motives_length, minors_length, nparams]; omega
++
++theorem closedN_lamTel_body : ∀ {Δ : List VExpr} {b : VExpr} {k : Nat},
++    (lamTel Δ b).ClosedN k → b.ClosedN (k + Δ.length)
++  | [], _, _, h => h
++  | _ :: Δ, _, k, h => by
++    have := closedN_lamTel_body (Δ := Δ) h.2
++    simpa [Nat.add_assoc, Nat.add_comm 1] using this
++
++theorem substArgs_bvarsFrom_of_closedN {e : VExpr} {n : Nat} (he : e.ClosedN n) :
++    substArgs e (bvarsFrom 0 n) = e := by
++  have h := substArgs_liftN_bvarsFrom e n
++  rwa [he.liftN_eq (Nat.le_refl _)] at h
++
++/-- **A computation rule is a pattern rule under its telescope.** For the computation rule of the
++`m`-th constructor there are an ι pattern and a pattern right-hand side, both independent of the
++universe instantiation, such that at every instantiation the rule's sides abstract two bodies over
++one telescope, the left body matches the pattern, and the right-hand side at the match is the rule's
++right side applied to the telescope's variables, which β-reduces to the right body. -/
++theorem iotaRule_patternForm {m d : Nat} {c : VConstructor}
++    (hcl : (decl.iotaRule m d c).rhs.Closed) :
++    ∃ (sp : SimplePattern) (rhs : sp.toPattern.RHS), ∀ ls : List VLevel,
++      ls.length = decl.recUvars →
++      ∃ Δ L R m2, (decl.iotaRule m d c).lhs.instL ls = lamTel Δ L ∧
++        (decl.iotaRule m d c).rhs.instL ls = lamTel Δ R ∧
++        sp.toPattern.Matches L ls m2 ∧
++        rhs.apply ls m2 = appN (lamTel Δ R) (bvarsFrom 0 Δ.length) ∧
++        substArgs R (bvarsFrom 0 Δ.length) = R := by
++  obtain ⟨lvls, pre, hctor⟩ := ruleCtorApp_spine (decl := decl) d c
++  obtain ⟨nf, hnf⟩ : ∃ nf, nf = c.fields.length := ⟨_, rfl⟩
++  obtain ⟨n0, hn0⟩ : ∃ n0, n0 = decl.nparams + decl.ntypes + decl.nminors := ⟨_, rfl⟩
++  obtain ⟨M, hM⟩ : ∃ M, M = n0 + (decl.ruleRet c).length := ⟨_, rfl⟩
++  obtain ⟨N, hN⟩ : ∃ N, N = pre.length + nf := ⟨_, rfl⟩
++  have hlen : (decl.ruleBinders c).length = n0 + nf := by rw [ruleBinders_length]; omega
++  -- the telescope's variables, outermost first: the first `n0` arguments of the recursor, then
++  -- the last `nf` arguments of the constructor
++  let paths : List (((Pattern.const (decl.recNameOf d)).varN M).Path ⊕
++      ((Pattern.const c.name).varN N).Path) :=
++    (((Pattern.const _).varNPaths M).take n0).map Sum.inl ++
++    (((Pattern.const _).varNPaths N).drop pre.length).map Sum.inr
++  refine ⟨.iota (decl.recNameOf d) M c.name N,
++    (Pattern.RHS.fixed _ hcl).appNs (paths.map Pattern.RHS.var), fun ls hls => ?_⟩
++  have hrec : (decl.recConst d).instL ls = .const (decl.recNameOf d) ls := by
++    simp [recConst, instL, VLevel.inst_map_id hls]
++  -- the left body: the recursor's spine applied to the constructor's spine
++  have hL : (VExpr.app (appN (decl.recHead c.fields.length 0 d) (decl.ruleRet c))
++      (decl.ruleCtorApp d c)).instL ls =
++      .app (appN (.const (decl.recNameOf d) ls)
++        (bvarsFrom nf n0 ++ (decl.ruleRet c).map (·.instL ls)))
++        (appN (.const c.name (lvls.map (VLevel.inst ls))) (pre.map (·.instL ls) ++ bvarsFrom 0 nf)) := by
++    rw [recHead_eq, hctor, hnf, hn0]
++    simp only [instL, instL_appN, map_instL_bvarsFrom, hrec, appN_append, Nat.zero_add]
++  have hra : (bvarsFrom nf n0 ++ (decl.ruleRet c).map (·.instL ls)).length = M := by simp [hM]
++  have hca : (pre.map (·.instL ls) ++ bvarsFrom 0 nf).length = N := by simp [hN]
++  obtain ⟨g1, hg1, hg1m⟩ := Pattern.matches_varN_appN (decl.recNameOf d) ls M _ hra
++  obtain ⟨g2, hg2, hg2m⟩ := Pattern.matches_varN_appN c.name (lvls.map (VLevel.inst ls)) N _ hca
++  refine ⟨_, _, _, Sum.elim g1 g2, instL_lamTel .., instL_lamTel .., ?_, ?_, ?_⟩
++  · rw [hL]
++    exact .app hg1 hg2
++  · -- the right-hand side picks out the telescope's variables
++    have hvars : paths.map (Sum.elim g1 g2) = bvarsFrom 0 (n0 + nf) := by
++      rw [bvarsFrom_add, Nat.zero_add]
++      simp only [paths, List.map_append, List.map_map]
++      congr 1
++      · show ((Pattern.const _).varNPaths M |>.take n0).map g1 = _
++        rw [List.map_take, hg1m, List.take_left' (by simp)]
++      · show ((Pattern.const _).varNPaths N |>.drop pre.length).map g2 = _
++        rw [List.map_drop, hg2m, List.drop_left' (by simp)]
++    have key := Pattern.RHS.appNs_var_apply
++      (p := (SimplePattern.iota (decl.recNameOf d) M c.name N).toPattern)
++      ls (Sum.elim g1 g2) (.fixed _ hcl) paths
++    rw [key]
++    erw [hvars]
++    simp only [Pattern.RHS.apply, List.length_map, hlen, iotaRule, instL_lamTel]
++  · -- the right body is closed beyond the telescope
++    have h0 := hcl.instL (ls := ls)
++    rw [show (decl.iotaRule m d c).rhs = lamTel (decl.ruleBinders c) _ from rfl, instL_lamTel] at h0
++    have h1 := closedN_lamTel_body (k := 0) h0
++    rw [Nat.zero_add] at h1
++    exact substArgs_bvarsFrom_of_closedN h1
++
++end VInductDecl
++end Lean4Lean
+diff --git a/Lean4Lean/Theory/Typing/Rules.lean b/Lean4Lean/Theory/Typing/Rules.lean
+index 797da8f3460e8ae32a72c7a6a514e5a85fde10cc..c7e0a42be76a5a654b9ea43ab4bc4ee34ae20180 100644
+--- a/Lean4Lean/Theory/Typing/Rules.lean
++++ b/Lean4Lean/Theory/Typing/Rules.lean
+@@ -1,4 +1,8 @@
+-import Lean4Lean.Theory.Typing.Recursor
++module
++
++public import Lean4Lean.Theory.Typing.Recursor
++
++@[expose] public section
+ 
+ /-!
+ # Typing the computation rules and η rules of an inductive block
+diff --git a/Lean4Lean/Theory/Typing/Telescope.lean b/Lean4Lean/Theory/Typing/Telescope.lean
+index 6d4b08cb3135c6413600aa31f000497d1ba44764..c72fd7d1146a1a5c066f9ce12fecbb5a4d70dd82 100644
+--- a/Lean4Lean/Theory/Typing/Telescope.lean
++++ b/Lean4Lean/Theory/Typing/Telescope.lean
+@@ -1,5 +1,9 @@
+-import Lean4Lean.Theory.Typing.Lemmas
+-import Lean4Lean.Theory.Inductive
++module
++
++public import Lean4Lean.Theory.Typing.Lemmas
++public import Lean4Lean.Theory.Inductive
++
++@[expose] public section
+ 
+ /-!
+ # Typing telescopes and application spines
+diff --git a/Lean4Lean/Theory/Typing/UniqueTyping.lean b/Lean4Lean/Theory/Typing/UniqueTyping.lean
+index 901627706f4561edefa3db9976eb83afc94157b6..218794fe9f3b9a4bef88f6ef39f2954bb7063c87 100644
+--- a/Lean4Lean/Theory/Typing/UniqueTyping.lean
++++ b/Lean4Lean/Theory/Typing/UniqueTyping.lean
+@@ -1,8 +1,12 @@
+-import Lean4Lean.Theory.Typing.Injectivity
+-import Lean4Lean.Theory.Typing.Pattern
++module
++
++public import Lean4Lean.Theory.Typing.Injectivity
++public import Lean4Lean.Theory.Typing.Pattern
+ 
+ /-! # Unique typing and its consequences. -/
+ 
++@[expose] public section
++
+ namespace Lean4Lean
+ namespace VEnv
+ 

@@ -93,11 +93,12 @@ discharged by the preceding theorems. -/
 theorem read_checks {m : Machine} (ordinary : OrdinarySource m.language) {c : Code} (em : emit m = .ok c)
     {root : String} (rootDeclared : root ∈ m.language.typeNames) {represented : LanguageDef} {entry : ModuleProgram.Entry}
     (staged : (withEntry [] c.module_ CheckedViews.rows).toOption = some represented)
+    (resolved : ContextualApplications.language represented = .ok represented)
     (specified : represented.rewrites.all CheckedBindingRead.alreadySpecified = true)
     (representation : represented.rewrites.map operationalRow = (rawRows c).map operationalRow)
     (read : ModuleProgram.read [] c.module_ = .ok entry) :
     SortedExecution.check m c.layout entry.language.eraseBinderMetadata root = true := by
-  have equal := (module_reader_preserves staged specified read).trans representation
+  have equal := (module_reader_preserves staged resolved specified read).trans representation
   exact (check_respects_operational_rows (b := {m.language with «rewrites» := rawRows c}) equal m c.layout root).trans
     (raw_checks ordinary em root rootDeclared)
 

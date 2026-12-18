@@ -6,7 +6,7 @@ public import Mettapedia.Languages.Lean.KernelModule.HostRel
 /-!
 # Terms, contexts and options
 
-The kernel's heads on terms: their formers by number, lifting and instantiation of bound
+The kernel's heads on terms include former codes, literal recognition, lifting and instantiation of bound
 variables, instantiation of universe parameters, the scope of levels and of variables, structural
 equality (formers compared by number first; string literals through the host), the head and the
 arguments of an application spine and whether two heads differ, application to a list of
@@ -79,6 +79,17 @@ def eTag (h : Host) : HeadSpec
 def eIs (h : Host) : HeadSpec
   | [n, e], w =>
     ∀ N E, Read.nat n = some N → Read.expr h e = some E → Read.bool w = some (decide (tag E = N))
+  | _, _ => False
+
+/-- Both natural numbers and strings are literals for direct comparison. -/
+def eLiteral (h : Host) : HeadSpec
+  | [e], w => ∀ E, Read.expr h e = some E → Read.bool w = some (Check.literal E)
+  | _, _ => False
+
+/-- Whether an expression can possibly have a type in `Prop` (excludes `Sort`, `Pi`, and `Nat`
+literals). -/
+def eMayBeProof (h : Host) : HeadSpec
+  | [e], w => ∀ E, Read.expr h e = some E → Read.bool w = some (Check.mayBeProof E)
   | _, _ => False
 
 /-- `Expr.liftN`. -/
@@ -441,6 +452,8 @@ theorem binLit4_of_tag {o : Option Name} {z : Expr} {n : ℕ} (hz : ¬tag z = 7)
 class Heads (S : KernelModule.Heads) (h : Host) : Prop where
   eTag : S "e.tag" = Term.eTag h
   eIs : S "e.is" = Term.eIs h
+  eLiteral : S "e.literal" = Term.eLiteral h
+  eMayBeProof : S "e.mayBeProof" = Term.eMayBeProof h
   eLiftN : S "e.liftN" = Term.eLiftN h
   eLiftVar : S "e.liftVar" = Term.eLiftVar
   eLift : S "e.lift" = Term.eLift h
@@ -497,6 +510,8 @@ set_option hygiene false in
 /-- Rewrite the heads of `Term` to their specifications, and unfold those. -/
 macro "term_heads" : tactic => `(tactic| try simp only [
   Term.Heads.eTag (S := S) (h := h), Term.Heads.eIs (S := S) (h := h),
+  Term.Heads.eLiteral (S := S) (h := h),
+  Term.Heads.eMayBeProof (S := S) (h := h),
   Term.Heads.eLiftN (S := S) (h := h), Term.Heads.eLiftVar (S := S) (h := h),
   Term.Heads.eLift (S := S) (h := h), Term.Heads.eInst (S := S) (h := h),
   Term.Heads.eInstVar (S := S) (h := h), Term.Heads.eInstL (S := S) (h := h),
@@ -521,7 +536,8 @@ macro "term_heads" : tactic => `(tactic| try simp only [
   Term.Heads.optIsSome (S := S) (h := h), Term.Heads.optGetD (S := S) (h := h),
   Term.Heads.osGet (S := S) (h := h), Term.Heads.osSet (S := S) (h := h),
   Term.Heads.osGetD (S := S) (h := h), Term.Heads.osReplicate (S := S) (h := h),
-  Term.Heads.eLowerBy (S := S) (h := h), Term.eTag, Term.eIs, Term.eLiftN, Term.eLiftVar,
+  Term.Heads.eLowerBy (S := S) (h := h), Term.eTag, Term.eIs, Term.eLiteral, Term.eMayBeProof,
+  Term.eLiftN, Term.eLiftVar,
   Term.eLift, Term.eInst, Term.eInstVar, Term.eInstL, Term.eLevelWF, Term.eClosedN, Term.eEqB,
   Term.eEqBK, Term.eEqBAnd, Term.eEqBLvs, Term.eEqBNat, Term.eHead, Term.eHeadK,
   Term.eHeadsDiffer, Term.eHeadsDifferK, Term.eSpine, Term.eSpineK, Term.eAppN, Term.eHasLoose,
@@ -674,6 +690,106 @@ theorem «E-TAG-PROJ» [Term.Heads S h] :
     List.range'_succ, localTy?, localVal?, lowerBy, Prim.compare_succ, Prim.eq_compare_iff,
     Prim.lt_compare_iff, Prim.gt_compare_iff, List.getD_eq_getElem?_getD, Nat.lt_asymm,
     Nat.ne_of_gt, compare_lt_iff_lt, compare_eq_iff_eq, compare_gt_iff_gt, List.replicate_succ]
+
+theorem «E-LITERAL-BVAR» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-LITERAL-BVAR") := by
+  row_intro; term_heads
+  kclose [Check.literal]
+
+theorem «E-LITERAL-SORT» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-LITERAL-SORT") := by
+  row_intro; term_heads
+  kclose [Check.literal]
+
+theorem «E-LITERAL-CONST» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-LITERAL-CONST") := by
+  row_intro; term_heads
+  kclose [Check.literal]
+
+theorem «E-LITERAL-APP» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-LITERAL-APP") := by
+  row_intro; term_heads
+  kclose [Check.literal]
+
+theorem «E-LITERAL-LAM» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-LITERAL-LAM") := by
+  row_intro; term_heads
+  kclose [Check.literal]
+
+theorem «E-LITERAL-PI» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-LITERAL-PI") := by
+  row_intro; term_heads
+  kclose [Check.literal]
+
+theorem «E-LITERAL-LET» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-LITERAL-LET") := by
+  row_intro; term_heads
+  kclose [Check.literal]
+
+theorem «E-LITERAL-NAT» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-LITERAL-NAT") := by
+  row_intro; term_heads
+  kclose [Check.literal]
+
+theorem «E-LITERAL-STR» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-LITERAL-STR") := by
+  row_intro; term_heads
+  kclose [Check.literal]
+
+theorem «E-LITERAL-PROJ» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-LITERAL-PROJ") := by
+  row_intro; term_heads
+  kclose [Check.literal]
+
+theorem «E-MAYBEPROOF-BVAR» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-MAYBEPROOF-BVAR") := by
+  row_intro; term_heads
+  kclose [Check.mayBeProof]
+
+theorem «E-MAYBEPROOF-SORT» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-MAYBEPROOF-SORT") := by
+  row_intro; term_heads
+  kclose [Check.mayBeProof]
+
+theorem «E-MAYBEPROOF-CONST» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-MAYBEPROOF-CONST") := by
+  row_intro; term_heads
+  kclose [Check.mayBeProof]
+
+theorem «E-MAYBEPROOF-APP» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-MAYBEPROOF-APP") := by
+  row_intro; term_heads
+  kclose [Check.mayBeProof]
+
+theorem «E-MAYBEPROOF-LAM» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-MAYBEPROOF-LAM") := by
+  row_intro; term_heads
+  kclose [Check.mayBeProof]
+
+theorem «E-MAYBEPROOF-PI» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-MAYBEPROOF-PI") := by
+  row_intro; term_heads
+  kclose [Check.mayBeProof]
+
+theorem «E-MAYBEPROOF-LET» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-MAYBEPROOF-LET") := by
+  row_intro; term_heads
+  kclose [Check.mayBeProof]
+
+theorem «E-MAYBEPROOF-NAT» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-MAYBEPROOF-NAT") := by
+  row_intro; term_heads
+  kclose [Check.mayBeProof]
+
+theorem «E-MAYBEPROOF-STR» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-MAYBEPROOF-STR") := by
+  row_intro; term_heads
+  kclose [Check.mayBeProof]
+
+theorem «E-MAYBEPROOF-PROJ» [Term.Heads S h] :
+    ValSoundW S H (kernel_row% "E-MAYBEPROOF-PROJ") := by
+  row_intro; term_heads
+  kclose [Check.mayBeProof]
 
 theorem «E-IS» [Prim.Heads S] [Term.Heads S h] :
     ValSoundW S H (kernel_row% "E-IS") := by

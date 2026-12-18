@@ -1412,7 +1412,7 @@ namespace Claim
 /-- **The declared discipline of a claim**, any formal kinds, any dummies: an accepted claim passing
 it becomes a rule; one failing it is a verdict only. -/
 def declaredB (env : Env R) (c : Claim R) : Bool :=
-  match c.cbHyps, c.translate with
+  match c.citedHypotheses, c.translate with
   | some hs, some (pf, _) => runDisc env c.frame c.nformals c.nvars c.σ c.hyps hs [] pf
   | _, _ => false
 
@@ -2255,7 +2255,7 @@ theorem derived_instance_derivable_with (env : Env R) (wf : EnvDetermined env) (
   have F : InstFacts c.frame fr' a f c.σ c.hyps :=
     ⟨by simp only [Claim.frame]; rw [len']; exact Claim.nformals_le c, holds, hypsNoFv', dvFacts, inj,
       fresh, apart⟩
-  cases hh : c.cbHyps with
+  cases hh : c.citedHypotheses with
   | none => simp [hh] at acc
   | some hs =>
   cases hg : c.goal with
@@ -2280,13 +2280,13 @@ theorem derived_instance_derivable_with (env : Env R) (wf : EnvDetermined env) (
     simp only [Claim.goal] at hg
     rw [hg] at e
     simpa using e
-  have chk : ChildBound.checkCB (matcherOf env fr' wf) (hs.map (substN a f)) pf rt cl = true := by
-    rw [Claim.checkCB_eq_runT, run']
+  have chk : ProofReconstruction.checkImplicit (matcherOf env fr' wf) (hs.map (substN a f)) pf rt cl = true := by
+    rw [Claim.checkImplicit_eq_runT, run']
     simp [lookupT_substN, acc, gcl]
-  have der := ChildBound.checkCB_sound _ chk
+  have der := ProofReconstruction.checkImplicit_sound _ chk
   -- the claim's hypotheses, carried, are the instance's premises, stored terms and locals
   have hpats : instAll θ c.hypPats = some (hs.map (substN a f)) := by
-    rw [hθ, ← instAll_substN a f c.σ c.hypPats ?_, ← Claim.cbHyps_eq, hh]; rfl
+    rw [hθ, ← instAll_substN a f c.σ c.hypPats ?_, ← Claim.citedHypotheses_eq, hh]; rfl
     intro p mp
     simp only [Claim.hypPats, List.mem_append, List.mem_map] at mp
     rcases mp with (mp | ⟨l, -, rfl⟩) | ⟨x, mx, rfl⟩

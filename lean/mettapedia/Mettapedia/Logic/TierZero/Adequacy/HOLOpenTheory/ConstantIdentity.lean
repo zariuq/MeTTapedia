@@ -147,7 +147,7 @@ theorem determined (f : Bool) : EnvDetermined (envOf (rules f)) := by
 def childMatcher (f : Bool) := matcherOf (envOf (rules f)) fr (determined f)
 
 def data (f : Bool) := [givenTm (str "p"),givenTm (setT [app f left])]
-def proof (f : Bool) : List (ChildBound.CNode (pres f)) :=
+def proof (f : Bool) : List (ProofReconstruction.ImplicitNode (pres f)) :=
   [("bool",[]),("arrow",[.node 0,.node 0]),("variable",[.hyp 0,.node 0]),
    ("left map",[.node 1]),("right map",[.node 1]),
    ("application",[.node 3,.node 2]),("application",[.node 4,.node 2]),
@@ -161,25 +161,25 @@ private def results (f : Bool) :=
     jd "hol.thm" [setT [app f left],app f left]]
 
 private theorem replay (f : Bool) :
-    ChildBound.runCB (childMatcher f) (data f) [] (proof f) = some (results f) := by
+    ProofReconstruction.replayImplicit (childMatcher f) (data f) [] (proof f) = some (results f) := by
   cases f <;> decide +kernel
 
 /-- Evaluate the actual child-addressed proof, querying its root at a given
 source namespace. The proof does not receive a theorem grant. -/
 def verdict (full : Bool) (ns : String) : Bool :=
-  ChildBound.checkCB (childMatcher full) (data full) (proof full) (.node 7)
+  ProofReconstruction.checkImplicit (childMatcher full) (data full) (proof full) (.node 7)
     (jd "hol.thm" [setT [app full left],app full ns])
 
 /-- The component-only encoding answers yes even for the invalid target. -/
 theorem component_verdict (ns : String) : verdict false ns = true := by
-  unfold verdict ChildBound.checkCB
+  unfold verdict ProofReconstruction.checkImplicit
   rw [replay]
   rfl
 
 /-- The full-name encoding accepts exactly the source constant used by ASSUME,
 including when other namespace components contain literal separators. -/
 theorem full_verdict_iff (ns : String) : verdict true ns = true ↔ ns = "left" := by
-  unfold verdict ChildBound.checkCB
+  unfold verdict ProofReconstruction.checkImplicit
   rw [replay]
   change decide (some (jd "hol.thm" [setT [app true left],app true left]) =
     some (jd "hol.thm" [setT [app true left],app true ns])) = true ↔ ns = "left"

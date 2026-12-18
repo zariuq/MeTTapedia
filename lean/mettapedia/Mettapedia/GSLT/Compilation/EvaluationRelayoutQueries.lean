@@ -9,8 +9,10 @@ public import Mettapedia.GSLT.Compilation.EvaluationStructuralGuestQueries
 
 The finite tables certify the new value grammar and the sequence of
 demanded fields at every constructor. Transport of primitive guest
-contractions is a separate condition. Together these preserve and reflect
-every finite returning event word at the guest query's supplied budget.
+contractions is a separate condition over `ReferenceStep.Fixed.StepValid`
+(matching `EvaluationStructuralValues.Code.strategy`, which admits general
+guest rules). Together these preserve and reflect every finite returning
+event word at the guest query's supplied budget.
 -/
 
 @[expose] public section
@@ -109,8 +111,8 @@ theorem values_iff {p : Layout.Slots Control.TermView.ofPattern} {a b : Code} (o
 
 def Guest (p : Layout.Slots Control.TermView.ofPattern) (f : Witness → Witness)
     (a b : LanguageDef) (env : Engine.RelationEnv) : Prop :=
-  ∀ {t u v e}, Related (V := Control.TermView.ofPattern) p t u → StepValid env a t e v →
-    ∃ z, StepValid env b u (f e) z ∧ Related (V := Control.TermView.ofPattern) p v z
+  ∀ {t u v e}, Related (V := Control.TermView.ofPattern) p t u → Fixed.StepValid env a t e v →
+    ∃ z, Fixed.StepValid env b u (f e) z ∧ Related (V := Control.TermView.ofPattern) p v z
 
 private theorem maps {p : Layout.Slots Control.TermView.ofPattern} {a b : Program} {env f}
     (ok : check p a.code b.code = true) (guest : Guest p f a.language b.language env) :

@@ -110,6 +110,17 @@ private theorem arm_types {l : LanguageDef} {a : Arm} {s : String} {t : Pattern}
     obtain ⟨input,result⟩ := Bool.and_eq_true_iff.mp patterns
     exact ⟨by rwa [left],result,List.all_eq_true.mp requests⟩
 
+mutual
+private theorem canonical {sig s t} (obj : Object sig s t) : t.hasCanonicalBinderMetadata := by
+  cases obj with
+  | app _ fields => exact canonical_fields fields
+private theorem canonical_fields {sig ss xs} (fields : Objects sig ss xs) :
+    Pattern.hasCanonicalBinderMetadataList xs := by
+  cases fields with
+  | nil => rfl
+  | cons head tail => exact Bool.and_eq_true_iff.mpr ⟨canonical head,canonical_fields tail⟩
+end
+
 /-- Every checked guest contraction preserves the sort determined by the
 source signature, including answers reached through recursive requests. -/
 theorem Checked.preserves {l : LanguageDef} (rules : Checked l) (rel : Engine.RelationEnv)
@@ -117,7 +128,7 @@ theorem Checked.preserves {l : LanguageDef} (rules : Checked l) (rel : Engine.Re
     Object (signature l) s v := by
   induction nEq : sizeOf t using Nat.strongRecOn generalizing t v s with
   | ind n ih =>
-    obtain ⟨a,member,b,matched,requests,output⟩ := (rules.program.derives_step rel t v).mpr step
+    obtain ⟨a,member,b,matched,requests,output⟩ := (rules.program.derives_step rel t v (canonical obj)).mpr step
     obtain ⟨input,result,targets⟩ := arm_types (rules.sorted a member) obj matched
     have given := (pattern_fill (signature l) (sortOf a.rule) b a.rule.left input).mp (matched.symm ▸ obj)
     rw [←output,(pattern_fill (signature l) (sortOf a.rule) b a.rule.right result)]
@@ -136,12 +147,14 @@ theorem Checked.roots {p : EvaluationLocalWords.Program} (rules : Checked p.pres
     Reference.Frames.RootsPreserve p := by
   intro sort t w u obj occurrence
   change (w,u) ∈ p.source.roots.run t at occurrence
+  apply rules.preserves .empty obj
+  apply (rules.program.reading .empty (canonical obj)).mp
   cases scan : p.source.roots with
   | ordinary admitted =>
     rw [scan] at occurrence
-    exact rules.preserves .empty obj ⟨w,(run_iff p.presentation .empty admitted t u w).mp occurrence⟩
+    exact ⟨w,(run_iff p.presentation .empty admitted t u w).mp occurrence⟩
   | captured _ =>
     rw [scan] at occurrence
-    exact rules.preserves .empty obj ⟨w,stepValid_of_mem_stepsAt .empty p.presentation occurrence⟩
+    exact ⟨w,stepValid_of_mem_stepsAt .empty p.presentation occurrence⟩
 
 end Mettapedia.GSLT.Compilation.ClosedPremises.SourceTyping

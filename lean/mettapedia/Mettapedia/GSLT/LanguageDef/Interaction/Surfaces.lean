@@ -72,11 +72,15 @@ theorem rho_preserves_outputs {left right : Pattern}
   · intro equation membership
     obtain rfl := List.mem_singleton.mp membership
     exact ⟨rfl, by decide, by decide⟩
-  · intro rule membership algebra declared unit declaredUnit
+  · intro rule membership algebra declared
     simp only [rhoCalc, List.mem_cons, List.not_mem_nil, or_false] at membership
     rcases membership with rfl | rfl | rfl | rfl | rfl | rfl <;> cases declared
-    cases declaredUnit
-    decide
+    constructor
+    · intro unit declaredUnit
+      cases declaredUnit
+      decide
+    · intro wrapped
+      cases wrapped
   · intro equation membership bindings
     obtain rfl := List.mem_singleton.mp membership
     simp [applyBindings, Pattern.weigh, Pattern.weighList, countOutputs]

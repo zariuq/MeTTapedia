@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.ConditionalExecution
-public import Mettapedia.GSLT.Compilation.Correctness.EffectivePaths
+public import Mettapedia.GSLT.Compilation.Correctness.CollectionSearch
 
 /-!
 # Enumerating higher-order computations with recursive conditions
@@ -29,26 +29,27 @@ open ScopedPatterns (build useBindings)
 open ScopedPremiseCorrespondence (Response)
 open ScopedPremiseCorrespondence.ToTransform
 open ScopedSearch (Supply)
-open ConditionalClosure (Theory)
+open EquationClosure (Theory)
 open ConditionalExecution (fires)
-open Mettapedia.GSLT.LanguageDef.EquationSemantics (closedRoot extendClosed)
-open EquationSearch (Stream Covers initial covered both mem_replaceAt)
-open scoped EquationSearch
+open Mettapedia.GSLT.LanguageDef.EquationSemantics (closedRoot)
+open EquationSearch (Stream Covers both mem_replaceAt)
+open Mettapedia.OSLF.MeTTaIL.PatternEnumeration (initial covered)
+open scoped Mettapedia.OSLF.MeTTaIL.PatternEnumeration
 
 variable {size : Nat} {T : Theory} {supply : Supply}
   (cover : ∀ t, Enumerates (fun n => supply n t) (T.r t))
-  (image : Image size)
+  (image : Image size) (values : List Pattern)
 
 def finish (supply : Supply) (n : Nat) (tests : List Test) (initial : Bindings) : List Bindings :=
-  (bodyAnswers (fun q => ScopedSearch.level image supply n (.inr q))
+  (bodyAnswers (fun q => ScopedSearch.levelWith image supply values n (.inr q))
     (CallFirings.visit perform tests initial fun _ final => .yield (.inr final))).filterMap Sum.getRight?
 
 include cover in
 theorem finished (tests : List Test) (ini : Bindings) :
-    Enumerates (fun n => finish image supply n tests ini) (ConditionalExecution.finish T image tests ini) := by
+    Enumerates (fun n => finish image values supply n tests ini) (ConditionalExecution.finish T image tests ini) := by
   let k := CallFirings.visit perform tests ini fun _ f => .yield (.inr f)
   let A := CallFirings.Returns (CallConversion.compile T image)
-  have every := ScopedSearch.returns cover image
+  have every := ScopedSearch.answers_with cover image values
   constructor
   · intro n final mem
     obtain ⟨v,h,r⟩ := List.mem_filterMap.mp mem
@@ -58,42 +59,53 @@ theorem finished (tests : List Test) (ini : Bindings) :
       cases r
       exact ScopedSearch.body_sound A _ (fun q v => (every q).sound n v) k _ h
   · intro final valid
-    have sound : A ≤ ScopedSearch.Eventually (ScopedSearch.level image supply) :=
+    have sound : A ≤ ScopedSearch.Eventually (ScopedSearch.levelWith image supply values) :=
       fun q v h => (every q).complete v h
-    obtain ⟨m,hit⟩ := ScopedSearch.body_complete (ScopedSearch.level image supply) k (.inr final)
+    obtain ⟨m,hit⟩ := ScopedSearch.body_complete (ScopedSearch.levelWith image supply values) k (.inr final)
       (Body.holdsIn_mono sound _ _ valid)
     exact ⟨m, fun n le => List.mem_filterMap.mpr ⟨_,hit n le,rfl⟩⟩
 
 def outputs (supply : Supply) (n d : Nat) (s : Pattern) : Reading → List Pattern
   | .disabled => []
-  | .ordinary left tests right =>
-      (ScopedPatterns.run left s).flatMap fun bs =>
-        (finish image supply n tests bs).filterMap fun f => build (useBindings f) right
-  | .scoped left tests right =>
+  | .rule domain code =>
+      if domain.accepts d s then
+        (ScopedPatterns.run code.left s).flatMap fun bs =>
+          ((finish image values supply n code.tests bs).filterMap
+            (ScopedPatterns.emit code.right)).filter (domain.accepts d)
+      else []
+  | .scoped mode spec left tests right =>
       if s.isWellScopedAt d then
-        (EquationPatterns.collect d [] left s).flatMap fun captured =>
+        (EquationPatterns.collect mode d [] left s).flatMap fun captured =>
           let assignments := if tests.isEmpty then [captured] else
-            (finish image supply n tests (closedRoot captured)).map (extendClosed d captured)
+            (finish image values supply n tests (EquationClosure.arguments mode captured)).filterMap
+              (EquationClosure.reconcile mode spec d captured)
           (assignments.filterMap (EquationPatterns.instantiate right d)).filter fun t =>
             t.isWellScopedAt d
       else []
 
 include cover in
 theorem outputs_exact (d : Nat) (s : Pattern) (reading : Reading) :
-    Enumerates (fun n => outputs image supply n d s reading)
+    Enumerates (fun n => outputs image values supply n d s reading)
       (fun t => fires T image d s t reading) := by
   cases reading with
   | disabled => exact ⟨fun _ _ h => False.elim (List.not_mem_nil h), fun _ h => False.elim h⟩
-  | ordinary left tests right =>
-    constructor
-    · intro n t mem
-      obtain ⟨a,m,other⟩ := List.mem_flatMap.mp mem
-      obtain ⟨b,h,e⟩ := List.mem_filterMap.mp other
-      exact ⟨a,m,b,(finished cover image tests a).sound n b h,e⟩
-    · rintro t ⟨a,m,b,h,e⟩
-      obtain ⟨k,all⟩ := (finished cover image tests a).complete b h
-      exact ⟨k,fun n le => List.mem_flatMap.mpr ⟨a,m,List.mem_filterMap.mpr ⟨b,all n le,e⟩⟩⟩
-  | «scoped» left tests right =>
+  | rule domain code =>
+    by_cases valid : domain.accepts d s = true
+    · constructor
+      · intro n t mem
+        simp only [outputs, valid, ite_true, List.mem_flatMap, List.mem_filter, List.mem_filterMap] at mem
+        obtain ⟨a,m,⟨b,h,e⟩,scopedOut⟩ := mem
+        exact ⟨valid,scopedOut,a,m,b,(finished cover image values code.tests a).sound n b h,e⟩
+      · rintro t ⟨_,scopedOut,a,m,b,h,e⟩
+        obtain ⟨k,all⟩ := (finished cover image values code.tests a).complete b h
+        simp only [outputs, valid, ite_true, List.mem_flatMap, List.mem_filter, List.mem_filterMap]
+        exact ⟨k,fun n le => ⟨a,m,⟨b,all n le,e⟩,scopedOut⟩⟩
+    · constructor
+      · intro n t h
+        simp [outputs,valid] at h
+      · intro t h
+        exact False.elim (valid h.1)
+  | «scoped» mode spec left tests right =>
     by_cases well : s.isWellScopedAt d = true
     · constructor
       · intro n t mem
@@ -104,8 +116,8 @@ theorem outputs_exact (d : Nat) (s : Pattern) (reading : Reading) :
         next empty => rw [ite_eq_left empty]; exact List.mem_singleton.mp choice
         next nonempty =>
           rw [ite_eq_right nonempty]
-          obtain ⟨g,f,e⟩ := List.mem_map.mp choice
-          exact ⟨g,(finished cover image tests _).sound n _ f,e.symm⟩
+          obtain ⟨g,f,e⟩ := List.mem_filterMap.mp choice
+          exact ⟨g,(finished cover image values tests _).sound n _ f,e⟩
       · rintro t ⟨_,valid,cap,m,a,choice,out⟩
         simp only [outputs,well,ite_true,List.mem_flatMap,List.mem_filter,List.mem_filterMap]
         split at choice
@@ -114,15 +126,32 @@ theorem outputs_exact (d : Nat) (s : Pattern) (reading : Reading) :
           exact ⟨0,fun _ _ => ⟨cap,m,⟨a,choice,out⟩,valid⟩⟩
         next nonempty =>
           obtain ⟨g,h,e⟩ := choice
-          obtain ⟨k,all⟩ := (finished cover image tests _).complete g h
-          simp only [ite_eq_right nonempty,List.mem_map]
-          exact ⟨k,fun n le => ⟨cap,m,⟨a,⟨g,all n le,e.symm⟩,out⟩,valid⟩⟩
+          obtain ⟨k,all⟩ := (finished cover image values tests _).complete g h
+          simp only [ite_eq_right nonempty,List.mem_filterMap]
+          exact ⟨k,fun n le => ⟨cap,m,⟨a,⟨g,all n le,e⟩,out⟩,valid⟩⟩
     · constructor
       · intro n t h
         simp [outputs,well] at h
       · intro t h
         exact False.elim (well h.1)
 
+include cover in
+/-- Application of a single law with its shared assignment. This is
+uniform in the supplied conversion relation, including any finite
+approximation to recursive conversion. No ordering of the arms is needed. -/
+theorem instance_iff (env : Engine.RelationEnv) (l : LanguageDef)
+    (e : Equation) (dir : ScopedEquationExecution.Orientation) (depth : Nat) (s t : Pattern) :
+    EquationClosure.Instance .schematic env l T e dir depth s t ↔
+      ∃ k, ∀ n ≥ k, t ∈ outputs (ScopedPremiseCorrespondence.RequestInputs.translate .schematic env l)
+        values supply n depth s (EquationFirings.orient e dir .schematic) := by
+  let listed := outputs_exact cover (ScopedPremiseCorrespondence.RequestInputs.translate .schematic env l)
+    values depth s (EquationFirings.orient e dir .schematic)
+  rw [← ConditionalExecution.fires_iff]
+  refine ⟨listed.complete t, ?_⟩
+  rintro ⟨n,found⟩
+  exact listed.sound n t (found n le_rfl)
+
+#print axioms instance_iff
 #print axioms outputs_exact
 
 open ScopedEquationExecution (Orientation)
@@ -137,7 +166,7 @@ def pairs (supply : Supply) (n : Nat) : List (Pattern × Pattern) :=
     [Orientation.forward,.reverse].flatMap fun dir =>
       (List.range (n+1)).flatMap fun d =>
         (hints ++ initial Pattern n).flatMap fun x =>
-          (outputs lib.image supply n d x (law.atSide dir)).map (x, ·)
+          (outputs lib.image hints supply n d x (law.atSide dir)).map (x, ·)
 
 variable (laws : Covers structural lib.structural)
 
@@ -149,11 +178,11 @@ theorem pairs_exact : Covers (pairs lib hints structural supply) (root T lib) :=
     · exact .inl (laws.sound n p prim)
     simp only [List.mem_flatMap,List.mem_map] at given
     obtain ⟨law,m,dir,_,d,_,x,_,y,hit,rfl⟩ := given
-    exact .inr ⟨law,m,dir,d,(outputs_exact cover _ _ _ _).sound n y hit⟩
+    exact .inr ⟨law,m,dir,d,(outputs_exact cover _ hints _ _ _).sound n y hit⟩
   · rintro ⟨x,y⟩ (prim | ⟨law,m,dir,d,valid⟩)
     · obtain ⟨n,h⟩ := laws.complete (x,y) prim
       exact ⟨n,fun b hb => List.mem_append.mpr (.inl (h b hb))⟩
-    obtain ⟨k,all⟩ := (outputs_exact cover lib.image d x (law.atSide dir)).complete y valid
+    obtain ⟨k,all⟩ := (outputs_exact cover lib.image hints d x (law.atSide dir)).complete y valid
     refine ⟨max (max k d) (Encodable.encode x),fun n le => List.mem_append.mpr (.inr ?_)⟩
     simp only [List.mem_flatMap,List.mem_map]
     exact ⟨law,m,dir,by cases dir <;> simp,d,List.mem_range.mpr (by omega),
@@ -238,60 +267,33 @@ theorem presentations_exact (x : Pattern) :
 
 #print axioms presentations_exact
 
-open ConditionalClosure (equality)
-open FilteredExecution (Reading)
+open EquationClosure (equality)
+open ScopedContexts (policy source)
 open Mettapedia.GSLT.IndexedOperational
 
 variable (env : Engine.RelationEnv) (lang : LanguageDef)
-  (mode : FilteredExecution.Reading)
-
-def policy : InternalBoundaryPolicy :=
-  match mode with
-  | .presentation => .presentation
-  | .equational => .equational (equality env lang)
-
-/-- The equation theory is independent of the outer rewrite observation. -/
-abbrev source : GSLT where
-  Term := Pattern
-  equations := equality env lang
-  rewrites x y := ∃ a b, (equality env lang).r x a ∧
-    StepWith (policy env lang mode) env lang a b ∧ (equality env lang).r b y
-  rewrites_resp_left := by
-    rintro a b t same ⟨redex, target, first, step, last⟩
-    have e := (equality env lang).iseqv
-    exact ⟨t, ⟨redex,target,e.trans (e.symm same) first,step,last⟩,e.refl _⟩
-  rewrites_resp_right := by
-    rintro a b c ⟨redex,target,first,step,last⟩ same
-    exact ⟨redex,target,first,step,(equality env lang).iseqv.trans last same⟩
+  (mode : ScopedContexts.Reading)
 
 /-- All schedules here consume the same compiled declaration vector.
-Bare steps can use the literal or equational interpreter. -/
+Bare steps can use the presentation or equational interpretation. -/
 def representatives : Supply :=
-  presentations (PathsModulo.compile env lang) hints (CollectionSearch.instances lang)
+  presentations (ConditionalClosure.compile .schematic env lang) hints (CollectionSearch.instances lang)
 
 theorem representatives_exact (x : Pattern) :
-    Enumerates (fun n => representatives hints env lang n x) ((equality env lang).r x) := by
-  have hits := presentations_exact (PathsModulo.compile env lang) hints _
+    Enumerates (fun n => representatives hints env lang n x) ((equality .schematic env lang).r x) := by
+  have hits := presentations_exact (ConditionalClosure.compile .schematic env lang) hints _
     (CollectionSearch.covers lang) x
-  exact ⟨fun n y h => (ConditionalExecution.conversion_iff env lang x y).mp (hits.sound n y h),
-    fun y h => hits.complete y ((ConditionalExecution.conversion_iff env lang x y).mpr h)⟩
+  exact ⟨fun n y h => (ConditionalExecution.conversion_iff env lang .schematic x y).mp (hits.sound n y h),
+    fun y h => hits.complete y ((ConditionalExecution.conversion_iff env lang .schematic x y).mpr h)⟩
 
 def contractions : Supply :=
-  match mode with
-  | .presentation => ScopedSearch.literal (PathsModulo.compile env lang).image
-  | .equational => ScopedSearch.endpoints (PathsModulo.compile env lang).image
-      (representatives hints env lang)
+  ScopedSearch.rootsWith ⟨lang,env,mode⟩ (representatives hints env lang) hints
 
 theorem contractions_exact (x : Pattern) :
     Enumerates (fun n => contractions hints env lang mode n x)
-      (StepWith (policy env lang mode) env lang x) := by
-  cases mode with
-  | presentation => exact ScopedSearch.literal_enumerate env lang x
-  | equational =>
-    have hits := ScopedSearch.endpoints_enumerate (representatives_exact hints env lang)
-      (translate env lang) x
-    have eq := CallConversion.returns_iff_step (equality env lang) env lang x
-    exact ⟨fun n y h => (eq y).mp (hits.sound n y h), fun y h => hits.complete y ((eq y).mpr h)⟩
+      (StepWith (policy env lang mode) env lang x) :=
+  ScopedSearch.rootsWith_enumerate (s := ⟨lang,env,mode⟩)
+    (moves := representatives hints env lang) (representatives_exact hints env lang) hints x
 
 def steps (n : Nat) (x : Pattern) :=
   (representatives hints env lang n x).flatMap fun a =>
@@ -339,13 +341,8 @@ theorem paths_exact (x : Pattern) :
     obtain ⟨j,v⟩ := (representatives_exact hints env lang a).complete y post
     exact ⟨max i j,fun n le => List.mem_flatMap.mpr ⟨a,u n (by omega),v n (by omega)⟩⟩
 
-/-- Plug into common-stage path and OSLF observation search. -/
-def search : EffectivePaths.Search (source env lang mode).closure :=
-  EffectivePaths.ofClosure _ (paths hints env lang mode) (paths_exact hints env lang mode)
-
 #print axioms representatives_exact
 #print axioms steps_exact
 #print axioms paths_exact
-#print axioms search
 
 end Mettapedia.GSLT.Compilation.Correctness.ConditionalSearch

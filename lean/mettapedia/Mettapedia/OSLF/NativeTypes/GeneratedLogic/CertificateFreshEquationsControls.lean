@@ -102,7 +102,7 @@ theorem eta_expands (context : OneHoleContext) (function : Pattern) :
       (context.fill (lam (app (liftBVars 0 1 function) (.bvar 0)))) := by
   have expanded := AuthoredEquation.reverse (relEnv := RelationEnv.empty) (language := etaCalc) (equation := eta)
     (source := function) (initial := [("F", function)]) (List.mem_singleton_self _) eta_read.1
-    (by simp [eta, Mettapedia.OSLF.MeTTaIL.Match.matchPattern]) (PremisesValid.nil _)
+    (by simp [eta, Mettapedia.OSLF.MeTTaIL.Match.matchPattern]) (.nil _)
   have target : applyBindingsScoped (captureSitesOf eta.right eta.premises) [("F", function)] 0 eta.left =
       lam (app (liftBVars 0 1 function) (.bvar 0)) := by
     simp [eta, lam, app, applyBindingsScoped, captureSitesOf, Mettapedia.OSLF.MeTTaIL.Match.captureDepth,

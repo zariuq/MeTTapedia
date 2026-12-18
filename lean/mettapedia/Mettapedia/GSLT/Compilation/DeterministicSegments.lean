@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public import Mettapedia.GSLT.Compilation.Correctness.ScopedDecisions
 
 /-! # Checking a finite deterministic interval of a rule program
 
@@ -16,7 +16,8 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DeterministicSegments
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step stepsAt enough step_iff_mem_of_enough)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Correctness.ScopedSearch (steps completeAt step_iff_of_complete)
 variable {X : Type*}
 
 inductive Interval (step : X → X → Prop) (publish : X → Bool) : Nat → X → X → Prop where
@@ -59,9 +60,9 @@ theorem publication_iff (a : Interval step publish n x y) (stop : ∀ z, ¬ step
 end Interval
 
 /-- Some returns a complete ordered occurrence table; none records a
-proof-depth bound that did not establish completeness. -/
+search bound at which some reachable request is still open. -/
 def successors (env : RelationEnv) (lang : LanguageDef) (proofDepth : Nat) (x : Pattern) : Option (List Pattern) :=
-  if enough env lang proofDepth x then some ((stepsAt env lang proofDepth x).map Prod.snd) else none
+  if completeAt env lang proofDepth x then some ((steps env lang proofDepth x).map Prod.snd) else none
 
 theorem successors_exact {env : RelationEnv} {lang : LanguageDef} {proofDepth : Nat} {x : Pattern} {ys : List Pattern}
     (checked : successors env lang proofDepth x = some ys) (y : Pattern) : Step env lang x y ↔ y ∈ ys := by
@@ -69,7 +70,14 @@ theorem successors_exact {env : RelationEnv} {lang : LanguageDef} {proofDepth : 
   split at checked
   · rename_i h
     obtain rfl := Option.some.inj checked
-    exact step_iff_mem_of_enough h
+    constructor
+    · rintro ⟨w,ok⟩
+      exact List.mem_map.mpr ⟨(w,y),(step_iff_of_complete env lang h).mp ok,rfl⟩
+    · intro seen
+      obtain ⟨⟨w,z⟩,inside,e⟩ := List.mem_map.mp seen
+      change z = y at e
+      subst z
+      exact ⟨w,(step_iff_of_complete env lang h).mpr inside⟩
   · contradiction
 
 def stopped (next : X → Option (List X)) (x : X) : Bool :=

@@ -20,7 +20,7 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleSource.FreshJoinCertificate
 open Mettapedia.GSLT.LanguageDef.ModuleAlgebra
 open Std
 attribute [local instance] lexOrd
-open Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate (labelKey)
+open Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate (labelKey labelIndex)
 open Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate (originKey)
 open Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate (kindCode)
 def freshScan {α : Type} [Ord α] : TreeSet α → List α → Bool
@@ -90,7 +90,7 @@ private theorem distinct_sound (xs ys : List Item) (h : distinctKeys xs ys = tru
   have os : ((xs ++ ys).map (·.origin)).Nodup :=
     key_unique _ (fun o => (o.inst,kindCode o.kind,o.name)) (fresh_sound ho).1
   have ls : ((xs ++ ys).map (·.label)).Nodup :=
-    key_unique _ (fun l => (kindCode l.1,l.2)) (fresh_sound hl).1
+    key_unique _ labelIndex (fresh_sound hl).1
   have complete := union_fresh [] (xs ++ ys) (by simpa using os) (by simpa using ls)
   simp [joinEntries,orderedJoin?,orderedCheck?,complete]
 theorem joinEntries_eq (xs ys : List Item) : joinEntries xs ys =
@@ -131,46 +131,46 @@ theorem apply_terms {n : Nat} {v : Value} {ts : List GrammarRule} (h : termsFres
 bodies do not need to be traversed to certify a wholly fresh block. -/
 def freshRewriteNames (inst : Nat) (v : Value) (names : List String) : Bool :=
   freshScan ∅ (v.entries.map originKey ++ names.map fun n => (inst,kindCode .rewrite,n)) &&
-    freshScan ∅ (v.entries.map labelKey ++ names.map fun n => (kindCode .rewrite,n))
+    freshScan ∅ (v.entries.map labelKey ++ names.map fun n => ((kindCode .rewrite,n),inst))
 
 def freshRewrites (inst : Nat) (v : Value) (rows : List Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule) :=
   freshRewriteNames inst v (rows.map (·.name))
 
 def withRewrites (inst : Nat) (v : Value) (rows : List Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule) : Value :=
   let appended := rows.map fun r => newItem inst .rewrite r.name
-    (.rewrite (Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule.resolveNullary (nullaries v) r))
-  { v with entries := v.entries ++ appended }
+    (.rewrite (Lexical.rewrite v r))
+  { v with entries := v.entries ++ appended, literalScopes := Lexical.Collections.scopes v appended }
 
 theorem apply_rewrites {inst : Nat} {v : Value} {rows : List Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule}
     (h : freshRewrites inst v rows = true) :
     applyBlock inst v (.rewrites rows) = .ok (withRewrites inst v rows) := by
   let extra := rows.map fun r => newItem inst .rewrite r.name
-    (.rewrite (Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule.resolveNullary (nullaries v) r))
+    (.rewrite (Lexical.rewrite v r))
   have keys : distinctKeys v.entries extra = true := by
-    simpa [distinctKeys,freshRewrites,freshRewriteNames,extra,List.map_append,List.map_map,originKey,labelKey,newItem,Function.comp_def] using h
+    simpa [distinctKeys,freshRewrites,freshRewriteNames,extra,List.map_append,List.map_map,originKey,labelKey,labelIndex,newItem,Kind.atInstance,Function.comp_def] using h
   have joined := distinct_sound v.entries extra keys
-  change (do let es ← joinEntries v.entries extra; return {v with entries := es}) = _
+  change (do let es ← joinEntries v.entries extra
+             return {v with entries := es, literalScopes := Lexical.Collections.scopes v extra}) = _
   rw [joined]
   rfl
 
 def labelText (k : Nat × String) := toString k.1 ++ ":" ++ k.2
-def keys (v : Value) := v.entries.map fun e => labelText (labelKey e)
+def keys (v : Value) := v.entries.map fun e => labelText (labelKey e).1
 def origins (v : Value) := v.entries.map fun e => labelText (originKey e).2
 def sortName (d : TypeDecl) := labelText (kindCode .sort,d.name)
 def termName (g : GrammarRule) := labelText (kindCode .term,g.label)
 def rewriteName (s : String) := labelText (kindCode .rewrite,s)
 
-private theorem checkedKeys (os : List (Nat × Nat × String)) (ls : List (Nat × String))
-    (same : os.map (fun o => labelText o.2) = ls.map labelText) (unique : (ls.map labelText).Nodup) :
+private theorem checkedKeys (os : List (Nat × Nat × String)) (ls : List ((Nat × String) × Nat))
+    (same : os.map (fun o => labelText o.2) = ls.map (fun k => labelText k.1)) (unique : (ls.map (fun k => labelText k.1)).Nodup) :
     (freshScan ∅ os && freshScan ∅ ls) = true := by
   have ho : os.Nodup := List.Nodup.of_map (fun o => labelText o.2) (same ▸ unique)
-  have hl := List.Nodup.of_map labelText unique
-  simp [fresh_complete ho (by simp : ∀ x ∈ os, x ∉ (∅ : TreeSet (Nat × Nat × String))),
-    fresh_complete hl (by simp : ∀ x ∈ ls, x ∉ (∅ : TreeSet (Nat × String)))]
+  have hl := List.Nodup.of_map (fun k : (Nat × String) × Nat => labelText k.1) unique
+  exact Bool.and_eq_true_iff.mpr ⟨fresh_complete ho (by simp), fresh_complete hl (by simp)⟩
 
 /-- A single distinctness certificate licenses a source extension with a
-sort, constructor and rewrite block in order. Within a plain extension the
-origin and exposed label of each row retain the same kind and name. -/
+sort, constructor and rewrite block in order. Projecting the key to its kind and
+name gives a sufficient distinctness check, even for instance-local rules. -/
 theorem three_blocks (n : Nat) (v : Value) (ds : List TypeDecl) (ts : List GrammarRule) (ns : List String)
     (same : origins v = keys v)
     (unique : (((keys v ++ ds.map sortName) ++ ts.map termName) ++ ns.map rewriteName).Nodup) :

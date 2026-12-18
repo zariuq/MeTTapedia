@@ -1,7 +1,12 @@
 module
 
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+
 public import Mettapedia.GSLT.Compilation.ModuleAdmission
 public import Mettapedia.GSLT.Compilation.ModuleProgramControls
+public import Mettapedia.GSLT.Compilation.IndexedDataFormationSource
 
 /-! # Public admission at the ordinary and indexed module entries -/
 
@@ -50,10 +55,18 @@ theorem missing_entry_is_preserved :
     rfl
   · intro impossible; cases impossible
 
+private def unavailable : Correctness.DependentFormation.Review → Bool
+  | .unavailable => true
+  | _ => false
+
+private theorem unavailable_only {r} (h : unavailable r) :
+    r = Correctness.DependentFormation.Review.unavailable := by
+  cases r <;> first | rfl | contradiction
+
 theorem malformed_interface :
     prepare .registeredDefault [] Append.wrong = .error .indexedInterface := by
   have indexedSource : ModuleProgram.read [] Append.wrong = .error .requiresIndexedAdmission := need (by decide_cbv)
-  exact indexed_refusal indexedSource wrong_interface_refused (by decide_cbv)
+  exact indexed_refusal indexedSource wrong_interface_refused (unavailable_only (by decide +kernel))
 
 /-- At one free Nat binder the registered program reads that binder from its
 actual input. The open AddZero row uses a different rule and context than
@@ -83,6 +96,20 @@ theorem indexed_data_length :
        let v := node "Cons" [node "Nat",node "Zero",node "Zero",node "Nil" [node "Nat"]]
        some (p.answer? v (node "Vec" [node "Nat",node "Succ" [node "Zero"]]),
              p.answer? v (node "Vec" [node "Nat",node "Zero"]))
-     | _ => none) = some (some true,some false) := by decide_cbv
+     | _ => none) = some (some true,some false) := by decide +kernel
+
+/-- The independent closed Nat/Vec presentation and the dependent
+formation program agree at both indices. -/
+theorem indexed_data_agrees :
+    let v := node "Cons" [node "Nat",node "Zero",node "Zero",node "Nil" [node "Nat"]]
+    let right := node "Vec" [node "Nat",node "Succ" [node "Zero"]]
+    let wrong := node "Vec" [node "Nat",node "Zero"]
+    (match prepare .strict IndexedNatVec.library IndexedNatVec.module with
+     | .ok (.indexedData p) => some (p.answer? v right,p.answer? v wrong)
+     | _ => none) =
+      (IndexedDataFormation.install IndexedNatVec.module).map
+        (fun p => (p.answer? v right,p.answer? v wrong)) := by
+  refine indexed_data_length.trans ?_
+  decide_cbv
 
 end Mettapedia.GSLT.Compilation.ModuleAdmission.Controls

@@ -163,7 +163,7 @@ theorem execute_matches (base : Equations σ) (world : LiveWorld σ) (role : Rol
         (.instruction (.immediate .u64 indexReg (.ofNat 64 ordinal))) = .continuing seeded := rfl
     have chosen : SymbolicExecution.propose role port.1 (seeded.levels start) (port.2, world.state.label port.2) = some extended := by
       change SymbolicExecution.propose role port.1 (state.levels start) (port.2, world.state.label port.2) = _
-      rw [starts, SymbolicExecution.propose, if_pos usable]
+      rw [starts, SymbolicExecution.propose, ite_eq_left usable]
       rfl
     have tried : SymbolicExecution.execute base seeded (.instruction (.transform (.premise role port.1 start indexReg passReg))) =
         .continuing advanced := by
@@ -181,7 +181,7 @@ theorem execute_matches (base : Equations σ) (world : LiveWorld σ) (role : Rol
         (fun seed => (SymbolicExecution.execute base seed (.instruction (.transform (.premise role port.1 start indexReg passReg)))).thenContinue
           (fun updated => SymbolicExecution.execute base updated (.branch passReg
             (emit world.live role (start + 1) rest later) (.ret .refused passReg)))) = _
-      rw [entered, Flow.thenContinue, tried, Flow.thenContinue]
-      simpa only [executeWith, passed, if_true] using code
+      rw [entered, Structured.Flow.thenContinue, tried, Structured.Flow.thenContinue]
+      simpa only [executeWith, passed, ite_true] using code
 
 end Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPortCode

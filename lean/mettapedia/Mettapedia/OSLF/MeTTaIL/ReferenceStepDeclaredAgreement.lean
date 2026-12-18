@@ -140,7 +140,7 @@ theorem equationStep_iff_readAlike (profile : ReferenceProfile language) (equati
 /-- **On equations read alike, equivalence is the canonical equivalence.** -/
 theorem equivalent_iff_readAlike (profile : ReferenceProfile language) (equations : EquationsReadAlike language)
     {source target : Pattern} :
-    EquationEquiv (engineBasePremises relEnv) language source target ↔ Equivalent relEnv language source target :=
+    EquationEquiv (engineBasePremises relEnv) language source target ↔ OnePass.Equivalent relEnv language source target :=
   ⟨fun equivalent =>
       Relation.EqvGen.mono (fun _ _ step => (equationStep_iff_readAlike profile equations).mp step) _ _ equivalent,
     fun equivalent =>
@@ -151,7 +151,7 @@ one**, declared equations with premises included. -/
 theorem stepModuloEquations_iff_readAlike (profile : ReferenceProfile language)
     (equations : EquationsReadAlike language) {source target : Pattern} :
     StepModuloEquations (engineBasePremises relEnv) language source target ↔
-      StepModulo relEnv language source target := by
+      OnePass.StepModulo relEnv language source target := by
   constructor
   · rintro ⟨redex, contractum, before, step, after⟩
     exact ⟨redex, contractum, (equivalent_iff_readAlike profile equations).mp before,

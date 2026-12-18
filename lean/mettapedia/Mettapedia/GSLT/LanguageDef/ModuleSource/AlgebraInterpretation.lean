@@ -33,7 +33,7 @@ def read? (operations : String → List A → A) (assignment : String → A) : P
       (arguments.mapM (read? operations assignment)).map (operations label)
   | _ => none
 termination_by pattern => sizeOf pattern
-decreasing_by all_goals sizeOf_pattern_dec
+decreasing_by sizeOf_pattern_dec
 
 def EquationHolds (operations : String → List A → A) (left right : Pattern) : Prop :=
   ∀ assignment, ∃ value,
@@ -266,7 +266,7 @@ theorem checkFaithful_collection_basis {value : Value} {old new : GrammarRule}
     Bool.and_self, ↓reduceIte] at accepted
   split_ifs at accepted <;>
     simp_all [bind, Except.bind, pure, Except.pure, Bool.and_eq_true, Bool.or_eq_true]
-  all_goals cases kind <;> simp_all
+  cases kind <;> simp_all
 
 /-- The actual replacement admission, interpreted in a source equation
 model, constructs the lawful finite fold with exactly its collection policy. -/
@@ -292,7 +292,7 @@ separate obligation. -/
 theorem replacement_collection_fold_model {operations : String → List A → A}
     {value result : Value} {replacement : Replacement} {item : Item} {old : GrammarRule}
     {name : String} {kind : CollType} {element : TypeExpr}
-    (accepted : replaceRow value replacement = .ok result)
+    (accepted : elaborateReplacement value replacement = .ok result)
     (selected : value.entries.find? (·.label == (.term, replacement.old)) = some item)
     (body : item.body = .term old) (source : collectionParameterKind old = none)
     (target : replacement.rule.params = [.simple name (.collection kind element)])
@@ -302,8 +302,8 @@ theorem replacement_collection_fold_model {operations : String → List A → A}
       (∀ first second, fold.fold [first, second] = operations old.label [first, second]) ∧
       (kind ≠ .vec → fold.PermutationInvariant) ∧
       (kind = .hashSet → fold.MembershipInvariant) := by
-  obtain ⟨actualItem, actualRule, _, found, actualBody, _, _, faithful⟩ :=
-    replaceRow_typing_readout value replacement accepted
+  obtain ⟨actualItem, actualRule, _, _, found, actualBody, _, faithful, _, _, _, _, _⟩ :=
+    InterpretationAgreement.elaborateReplacement_meets_spec value replacement accepted
   have sameItem : actualItem = item := Option.some.inj (found.symm.trans selected)
   subst actualItem
   have sameRule : actualRule = old := Decl.term.inj (actualBody.symm.trans body)
@@ -441,7 +441,7 @@ The right-side variable condition is essential for ordinary matching to
 read the same finite substitution on both sides. -/
 theorem equation_holds (base : BasePremiseEvaluator) {language : LanguageDef} {row : Equation}
     (member : row ∈ language.equations) (unconditional : row.premises = [])
-    (leftShape : FirstOrder row.left) (rightShape : FirstOrder row.right)
+    (leftShape : FirstOrder row.left) (rightShape : FirstOrder row.right) (arity : nullary row = true)
     (closed : ∀ identifier ∈ row.right.freeFvarNames, identifier ∈ row.left.freeFvarNames) :
     EquationHolds (operations base language) row.left row.right := by
   intro assignment
@@ -456,9 +456,9 @@ theorem equation_holds (base : BasePremiseEvaluator) {language : LanguageDef} {r
   have step : EquationInstance base language
       (applyBindings environment row.left) (applyBindings environment row.right) := by
     have raw : readsRaw row = true := by
-      simp [readsRaw, binderFree_of_firstOrder leftShape, binderFree_of_firstOrder rightShape]
+      simp [readsRaw, binderFree_of_firstOrder leftShape, binderFree_of_firstOrder rightShape, arity]
     refine ⟨0, .forward member raw (matchRel_complete matched) ?_ rightRead
-      (keepsPlace_of_binderFree (binderFree_of_firstOrder leftShape) (binderFree_of_firstOrder rightShape))⟩
+      (keepsPlace_of_binderFree (binderFree_of_firstOrder leftShape) (binderFree_of_firstOrder rightShape) arity)⟩
     simpa only [unconditional] using (PremisesAt.nil bindings : PremisesAt base language 0 bindings [] bindings)
   have equivalent : EquationEquiv base language
       (applyBindings environment row.left) (applyBindings environment row.right) :=
@@ -481,14 +481,14 @@ theorem equation_holds (base : BasePremiseEvaluator) {language : LanguageDef} {r
 quotient model used by binary collection replacement. -/
 theorem sourceEquationsHold (base : BasePremiseEvaluator) (sourceName : String) (value : Value)
     (rows : ∀ row ∈ (flattenRaw sourceName value).equations, row.premises = [] →
-      FirstOrder row.left ∧ FirstOrder row.right ∧
+      FirstOrder row.left ∧ FirstOrder row.right ∧ nullary row = true ∧
         ∀ identifier ∈ row.right.freeFvarNames, identifier ∈ row.left.freeFvarNames) :
     SourceEquationsHold (operations base (flattenRaw sourceName value)) value := by
   intro item member row body unconditional
   have declared : row ∈ (flattenRaw sourceName value).equations :=
     List.mem_filterMap.mpr ⟨item, member, by simp [body]⟩
-  obtain ⟨leftShape, rightShape, closed⟩ := rows row declared unconditional
-  exact equation_holds base declared unconditional leftShape rightShape closed
+  obtain ⟨leftShape, rightShape, arity, closed⟩ := rows row declared unconditional
+  exact equation_holds base declared unconditional leftShape rightShape arity closed
 
 #print axioms operations_classOf
 #print axioms read_instance

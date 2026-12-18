@@ -38,9 +38,9 @@ theorem completedAt_iff {l : LanguageDef} (qualified : ClosedPremises.Program l)
 
 theorem available_receipt {l : LanguageDef} (qualified : ClosedPremises.Program l) (depth : Nat)
     {t out : Pattern} {proof : Witness} (found : (proof,out) ∈ runAt (table l) depth t)
-    (env : Engine.RelationEnv) : StepValid env l t proof out := by
+    (env : Engine.RelationEnv) (clean : t.hasCanonicalBinderMetadata) : StepValid env l t proof out := by
   obtain ⟨trace,ran⟩ := evaluation_of_mem_at (table l) depth t (proof,out) found
-  exact (source_occurrence_iff_walk qualified t out proof env).mp
+  exact (source_occurrence_iff_walk qualified t out proof env clean).mp
     ⟨trace,ran.walk (program (table l)) []⟩
 
 def valueOffer (p : EvaluationLocalWords.Program) (mode : String) (t : Pattern) :

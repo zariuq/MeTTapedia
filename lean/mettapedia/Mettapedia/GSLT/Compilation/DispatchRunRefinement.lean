@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Compilation.DispatchSourceResolution
 public import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
+public import Mettapedia.OSLF.MeTTaIL.LinearCongruence
 
 /-! # Dispatch observations on the emitted Transform program
 
@@ -19,6 +20,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchRunRefinement
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.LinearCongruence (enabled steps_eq)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
 open LanguageDef.SortedRewriting (ObjectTerm collectionFreeContexts)
 open LanguageDef.WellSorted (FreeTypeContext OpenPatternWellSorted)
@@ -109,11 +111,13 @@ theorem reference_iff (out : Output) (env : RelationEnv) (limits : Budget) (w : 
   rw [path.publication_iff stop (visible_publish out d y),meaning y]
   exact (publish_injective out d).eq_iff
 
-/-- The caller's actual `Output.reach` observes the guest decision and final
-store. A completed exclusion rules it out at every source execution length. -/
+/-- On the declared linear fragment, the fixed-input query and the
+schematic search agree on every step, including steps on open terms.
+A completed exclusion rules out publication at every execution length. -/
 theorem public_exact (out : Output) (env : RelationEnv) (limits : Budget) (w : Pattern) (d : Derived)
     (boundary : out.boundary = .dispatch d) {r : Result} (accepted : check out env limits w = some r)
     (free : out.entry.language.eraseBinderMetadata.isEquationFree = true) (provider : out.Provider env)
+    (reading : enabled out.entry.language.eraseBinderMetadata)
     (y : Result) (startTyped : OpenPatternWellSorted out.entry.language.eraseBinderMetadata FreeTypeContext.empty []
       (.base out.code.sort) (checkpoint out d (.scan 0 w)))
     (goalTyped : OpenPatternWellSorted out.entry.language.eraseBinderMetadata FreeTypeContext.empty []
@@ -122,7 +126,7 @@ theorem public_exact (out : Output) (env : RelationEnv) (limits : Budget) (w : P
       Resolves (guest d env) d.declaration.arms w y) ∧
     (∀ fuel depth, out.target.reach env [] (checkpoint out d (.scan 0 w)) (publish out d y) fuel depth = .no →
       ¬ Resolves (guest d env) d.declaration.arms w y) := by
-  rw [← reference_iff out env limits w d boundary accepted]
+  rw [← reference_iff out env limits w d boundary accepted, ← steps_eq env reading]
   exact DerivedEvaluator.equationFree_reach_exact out env provider free [] (fun _ => LanguageDef.SortedRewriting.nil_mem_collectionFreeContexts_empty)
     ⟨_,startTyped⟩ ⟨_,goalTyped⟩
 

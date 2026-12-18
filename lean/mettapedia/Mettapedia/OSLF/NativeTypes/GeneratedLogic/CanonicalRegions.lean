@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
 public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
-public import Mettapedia.OSLF.MeTTaIL.ReferenceStepTabled
+public import Mettapedia.GSLT.Compilation.Correctness.PresentedTables
 
 /-!
 # Closed regions modulo equations
@@ -14,7 +14,7 @@ forward, singletons, fixed points and the connectives (`Formula.behaviouralForwa
 - **Step morphisms** (`StepMorphism`): steps go forward and come back, identity is preserved and
   reflected, and terms name the same elements. Along one, every behavioural formula is preserved and
   reflected (`StepMorphism.sat_iff`).
-- **The contract a language provides** (`Canonical`, `Coherent`):
+- **Canonical representatives and their coherence** (`Canonical`, `Coherent`):
   - canonical forms: each object term is equivalent to its canonical form, and equivalent terms have
     the same one;
   - coherence: a step from any term equivalent to a canonical state is matched, up to canonical form and
@@ -327,26 +327,31 @@ end StepMorphism
 /-! ## The steps a reading of the rules lists -/
 
 open Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep (rewriteAt mem_rewriteAt_iff_stepAt)
+open Mettapedia.GSLT.Compilation.Correctness
 
 /-- **The steps a reading of the rules lists at a term**, with some fuel: the reference relation's witnessed steps, or
 the interpretation's contracta with the witness of no rule. -/
 def ruleSteps (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) :
     RuleReading → Pattern → List (Witness × Pattern)
-  | .reference => stepsAt relEnv language fuel
+  | .reference => ScopedSearch.steps relEnv language fuel
   | .interpreted interpretation base => fun term =>
     (rewriteAt interpretation base language fuel term).map fun target => (.base [], target)
-  | .modulo canon presentations => presentedStepsAt relEnv language (listedPresent canon presentations) fuel
+  | .modulo canon presentations =>
+    PresentedCalls.explore (PresentedCalls.code relEnv language) (listedPresent canon presentations) [] fuel
   | .moduloTabled canon presentations _ table _ => fun shown =>
     (tableStepper table shown).filter fun step =>
-      checkPresentedStep relEnv language (listedPresent canon presentations) shown step.1 == some step.2
+      checkPresentedStep relEnv language (listedPresent canon presentations) .schematic shown step.1 == some step.2
 
 /-- **Whether the fuel lists a reading's steps at a term completely**: the reference relation checks it; an
 interpretation claims nothing, and canonical forms coherent for it are coherent at the fuel they list at. -/
 def ruleEnough (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) : RuleReading → Pattern → Bool
-  | .reference => enough relEnv language fuel
+  | .reference => ScopedSearch.completeAt relEnv language fuel
   | .interpreted _ _ => fun _ => true
-  | .modulo canon presentations => presentedEnough relEnv language (listedPresent canon presentations) fuel
-  | .moduloTabled _ _ todo _ complete => fun shown => complete && decide (shown ∈ todo)
+  | .modulo canon presentations => fun shown =>
+    PresentedCalls.enough (PresentedCalls.code relEnv language) (listedPresent canon presentations) [] fuel shown
+  | .moduloTabled canon presentations todo table complete => fun shown =>
+    complete && decide (shown ∈ todo) && (tableStepper table shown).all fun step =>
+      checkPresentedStep relEnv language (listedPresent canon presentations) .schematic shown step.1 == some step.2
 
 /-- **Every listed step is a step of the reading.** -/
 theorem ruleValid_of_mem_ruleSteps {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ} {rules : RuleReading}
@@ -354,14 +359,15 @@ theorem ruleValid_of_mem_ruleSteps {relEnv : RelationEnv} {language : LanguageDe
     RuleValid relEnv language rules source entry.1 entry.2 := by
   obtain ⟨witness, target⟩ := entry
   cases rules with
-  | reference => exact stepValid_of_mem_stepsAt relEnv language member
+  | reference => exact ScopedSearch.steps_sound relEnv language member
   | interpreted interpretation base =>
     obtain ⟨contractum, listed, same⟩ := List.mem_map.mp member
     cases same
     exact ⟨rfl, fuel, mem_rewriteAt_iff_stepAt.mp listed⟩
   | modulo canon presentations =>
-    exact stepValid_equational_of_presented (fun _ _ listed => (canon_eq_of_mem_listedPresent listed).symm) _
-      (stepValid_of_mem_presentedStepsAt member)
+    exact stepValid_equational_of_presented
+      (fun _ _ listed => (canon_eq_of_mem_listedPresent listed).symm) _
+      (PresentedCalls.explore_sound (listedPresent canon presentations) [] relEnv language _ _ _ _ member)
   | moduloTabled canon presentations todo table complete =>
     obtain ⟨-, checked⟩ := List.mem_filter.mp member
     exact stepValid_equational_of_presented (fun _ _ listed => (canon_eq_of_mem_listedPresent listed).symm) _
@@ -448,11 +454,11 @@ theorem enoughAt_iff {state : Pattern} {rules : RuleReading} :
   simp only [enoughAt, List.all_eq_true]
 
 theorem listedAt_singleton (state : Pattern) :
-    listedAt relEnv language fuel List.singleton state = stepsAt relEnv language fuel state := by
+    listedAt relEnv language fuel List.singleton state = ScopedSearch.steps relEnv language fuel state := by
   simp [listedAt, List.singleton, ruleSteps]
 
 theorem enoughAt_singleton (state : Pattern) :
-    enoughAt relEnv language fuel List.singleton state = enough relEnv language fuel state := by
+    enoughAt relEnv language fuel List.singleton state = ScopedSearch.completeAt relEnv language fuel state := by
   simp [enoughAt, List.singleton, ruleEnough]
 
 /-- Coherence is coherence for plain steps. -/
@@ -1029,7 +1035,7 @@ theorem coherent_of_simulation (canonical : Canonical relEnv language canon doma
   have same : canon redex = state := ((canonical.same stateAdmitted before).symm).trans canonState
   rw [same] at simulated
   rw [enoughAt_singleton] at complete
-  exact ⟨(witness', contractum'), by rw [listedAt_singleton]; exact mem_stepsAt_of_enough complete simulated,
+  exact ⟨(witness', contractum'), by rw [listedAt_singleton]; exact ScopedSearch.steps_complete relEnv language complete simulated,
     sameLabels, sameCanon⟩
 
 /-- **Coherence for plain steps when canonical forms simulate steps**: a step from an admitted state is matched,
@@ -1047,7 +1053,7 @@ theorem coherentPlain_of_simulation (canonical : Canonical relEnv language canon
   have same : canon redex = state := ((canonical.same stateAdmitted before).symm).trans canonState
   rw [same] at simulated
   rw [enoughAt_singleton] at complete
-  exact ⟨(witness', contractum'), by rw [listedAt_singleton]; exact mem_stepsAt_of_enough complete simulated,
+  exact ⟨(witness', contractum'), by rw [listedAt_singleton]; exact ScopedSearch.steps_complete relEnv language complete simulated,
     sameCanon⟩
 
 /-- **Coherence for plain steps when presentations of canonical forms simulate steps**: a step from an admitted
@@ -1067,7 +1073,7 @@ theorem coherentPlain_of_presented_simulation (canonical : Canonical relEnv lang
   have same : canon redex = state := ((canonical.same stateAdmitted before).symm).trans canonState
   rw [same] at presented
   have enoughShown := (enoughAt_iff.mp complete) shown presented
-  exact ⟨(witness', contractum'), mem_listedAt.mpr ⟨shown, presented, mem_stepsAt_of_enough enoughShown simulated⟩,
+  exact ⟨(witness', contractum'), mem_listedAt.mpr ⟨shown, presented, ScopedSearch.steps_complete relEnv language enoughShown simulated⟩,
     sameCanon⟩
 
 /-- **Coherence when rules fire only on canonical terms**: a step from an equivalent of a canonical state is
@@ -1149,7 +1155,7 @@ theorem identity_coherent (free : language.isEquationFree = true) (reference : r
   rw [reference] at complete valid ⊢
   rw [← (objectEquivalent_iff_eq_of_isEquationFree free).mp before] at valid
   rw [enoughAt_singleton] at complete
-  exact ⟨(witness, contractum), by rw [listedAt_singleton]; exact mem_stepsAt_of_enough complete valid,
+  exact ⟨(witness, contractum), by rw [listedAt_singleton]; exact ScopedSearch.steps_complete relEnv language complete valid,
     fun _ => rfl, rfl⟩
 
 /-! ## Canonical forms as a parameter -/

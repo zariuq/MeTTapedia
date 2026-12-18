@@ -164,9 +164,7 @@ theorem patternFvarNames_nil (pattern : Pattern) :
   simp [LanguageDef.patternFvarNames]
 
 /-- In a validated premise-free schema, every right-hand metavariable is
-already supplied by the left.  The constructor-name escape hatch in the
-dangling check cannot apply because the same validator independently rejects
-constructor/metavariable collisions. -/
+already supplied by the left. -/
 theorem rightFvar_mem_left_of_validateRulePatterns_noPremises_eq_nil
     (context : String) (knownConstructors : List String)
     (typeContext : List (String × TypeExpr)) (left right : Pattern)
@@ -176,34 +174,7 @@ theorem rightFvar_mem_left_of_validateRulePatterns_noPremises_eq_nil
     (rightMembership :
       name ∈ LanguageDef.patternFvarNames [] right) :
     name ∈ LanguageDef.patternFvarNames [] left := by
-  have rightEraseMembership :
-      name ∈ (LanguageDef.patternFvarNames [] right).eraseDups := by
-    simpa using rightMembership
-  have bothEraseMembership :
-      name ∈
-        ((LanguageDef.patternFvarNames [] left ++
-          LanguageDef.patternFvarNames [] right).eraseDups) := by
-    simpa using (show name ∈
-      LanguageDef.patternFvarNames [] left ++
-        LanguageDef.patternFvarNames [] right from
-          List.mem_append.mpr (Or.inr rightMembership))
-  unfold LanguageDef.validateRulePatterns at clean
-  simp only [List.flatMap_nil, List.append_nil,
-    List.append_eq_nil_iff] at clean
-  rcases clean with
-    ⟨⟨⟨⟨_scopeClean, labelCollisionsClean⟩, _binderCollisionsClean⟩,
-      _contextCollisionsClean⟩, danglingClean⟩
-  have labelComponent :=
-    (List.flatMap_eq_nil_iff.mp labelCollisionsClean)
-      name bothEraseMembership
-  have notConstructor : name ∉ knownConstructors := by
-    intro constructorMembership
-    simp [constructorMembership] at labelComponent
-  have danglingComponent :=
-    (List.flatMap_eq_nil_iff.mp danglingClean) name rightEraseMembership
-  by_contra missingLeft
-  simp [notConstructor] at danglingComponent
-  exact missingLeft (by simpa using danglingComponent)
+  simpa only [List.flatMap_nil,List.append_nil] using LanguageDef.right_supplied clean rightMembership
 
 /-- In a validated premise-free rewrite, every right-hand metavariable is
 supplied by its authored redex. -/

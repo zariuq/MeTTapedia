@@ -42,7 +42,7 @@ theorem value_query_exact {lib : ModuleProgram.Library} {d : LanguageDef.ModuleS
   simp only [valueQuery,Bool.and_eq_true] at ok
   obtain ⟨⟨⟨⟨⟨passed,free⟩,typed⟩,val⟩,input⟩,output⟩ := ok
   have object := checkOpenPatternWellSorted_sound typed
-  have source := published_iff env passed (recognizes_iff .. |>.mp val) object.1 object.2.1 goal
+  have source := published_iff_fixed env passed (recognizes_iff .. |>.mp val) object.1 object.2.1 goal
   have reach := ModuleProgram.equationFree_reach_exact target free env rows data [] nil_mem_collectionFreeContexts_empty
     ⟨_,checkOpenPatternWellSorted_sound input⟩ ⟨_,checkOpenPatternWellSorted_sound output⟩
   exact ⟨reach.1.trans source,fun f n no eq => reach.2 f n no (source.mpr eq),em⟩

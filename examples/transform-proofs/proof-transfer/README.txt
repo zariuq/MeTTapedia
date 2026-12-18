@@ -96,7 +96,7 @@ the actual complete valuation tree. Rocq checks that tree against the source
 ICL15 semantics and applies decide_valid_correct to its computed verdict.
 The HOL readback consumes the same tree with a source classical principle, or
 uses a checked constructive derivation when one is available. The shared
-derived rules are in BoolProof.dk; alternative_justification_chars measures
+derived rules are in compression/BoolProof.dk; alternative_justification_chars measures
 the expanded HOL evidence separately from the six-character instruction. For recursive evaluation, Transform obtains the redex
 sequence from the source definition's clauses, and HOL4 replays the resulting
 sequence at its recorded positions. For arithmetic goals the source doubling clause is matched against its

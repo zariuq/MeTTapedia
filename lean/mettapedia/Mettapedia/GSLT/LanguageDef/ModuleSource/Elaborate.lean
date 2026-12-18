@@ -4,8 +4,10 @@ public import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionCarrierPolicy
 public import Mettapedia.GSLT.LanguageDef.PositiveInterface
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticSignature
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.BinderArity
-public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedBindingRead
-public import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementOccurrences
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.LexicalNames
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.AppliedDeclarations
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.SortVocabulary
 public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
 public import Mettapedia.OSLF.MeTTaIL.Substitution
 public import Mettapedia.OSLF.MeTTaIL.CollectionLaws
@@ -14,6 +16,7 @@ public import Mettapedia.GSLT.LanguageDef.LanguageSortInference
 public import Mettapedia.GSLT.LanguageDef.LogicExtension
 public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionLiteralKinds
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.SignatureInterpretation
 
 /-!
 # Elaborating `.module` into `LanguageDef`
@@ -95,7 +98,7 @@ Facts:
 - `joinEntries_presentation`: a computed join is `Presentation.join`, a pushout over the shared
   entries; `evalExpr_join`: elaborating a join joins the elaborations;
 - `joinEntries_self`: a fragment joined with itself is itself, so sharing never duplicates;
-- `replace_origins`, `renameSort_origins`: replacing and renaming keep every origin;
+- `elaborateReplacement`, `elaborateExport`: replacing a constructor or renaming a sort elaborates through `SignatureInterpretation.SourceInterpretation` (`DerivedSigMor`), keeping every origin;
 - `fresh_lt`: every application gets an instance id larger than every earlier one;
 - `inferEquationSorts_spec`, `inferRuleSorts_spec`: an elaborated equation or rule carries the
   context inferred for it, over the same grammar and signatures;
@@ -146,7 +149,23 @@ structure Origin where
   name : String
   deriving DecidableEq, Repr
 
-abbrev Label := Kind × String
+/-- Sorts and constructors share one namespace per kind across a join.
+An equation or rewrite belongs to the instance that declared it. Distinct
+instances may each have a rule called `Pick`. A diamond sees a declaration
+of the common instance just once. -/
+inductive LabelKind where
+  | sort | term
+  | equation (inst : Nat)
+  | rewrite (inst : Nat)
+  deriving DecidableEq, Repr
+
+def Kind.atInstance (inst : Nat) : Kind → LabelKind
+  | .sort => .sort
+  | .term => .term
+  | .equation => .equation inst
+  | .rewrite => .rewrite inst
+
+abbrev Label := LabelKind × String
 
 inductive Decl where
   | sort (declaration : TypeDecl)
@@ -180,6 +199,9 @@ structure Value where
   /-- The operations its `Operations` blocks declare, which are not part of its language. -/
   operations : List ContextualOperationDeclarations.Operation := []
   lexical : List LexicalEntry := []
+  /-- The collection operations in scope for the implicit notation
+  of each rule or equation. Both entries use introduction origins. -/
+  literalScopes : List (Origin × List Origin) := []
 
 /-- Why a module does not elaborate. -/
 inductive Error where
@@ -196,6 +218,7 @@ inductive Error where
   | noEntry
   | replaceAddsLaws (old new law : String)
   | replaceCollectionBasis (old new : String)
+  | replaceAlgebra (old new : String)
   | requiresIndexedAdmission
   | equationSort (equation : String) (reason : EquationSortInference.SortInferenceError)
   | ruleSort (rule : String) (reason : EquationSortInference.SortInferenceError)
@@ -203,6 +226,7 @@ inductive Error where
   | relationsNotAdmitted
   | binding (reason : Mettapedia.OSLF.MeTTaIL.CoreReduction.Failure)
   | binderArity (fault : BinderArity.Fault)
+  | application (reason : String)
 
 /-- What a refusal of the sorts of variables or relation arguments says. -/
 def sortRefusalText : EquationSortInference.SortInferenceError → String
@@ -236,10 +260,13 @@ instance : Repr Error where
     | .importMissing file, _ => s!"import {file} is not available"
     | .noEntry, _ => "the module has no entry theory"
     | .replaceAddsLaws old new law, _ => s!"replacing {old} by {new} would add {law}, which {old} does not have"
+    | .replaceAlgebra old new, _ =>
+        s!"replacing {old} by {new} changes its declared collection algebra"
     | .replaceCollectionBasis old new, _ =>
         s!"replacing {old} by {new} requires a binary associative operation and a declared unit"
     | .binderArity fault, _ => s!"{fault.row}: declared binder arity {fault.expected}, supplied name count {fault.supplied}"
     | .binding reason, _ => "invalid binding declaration: " ++ repr reason
+    | .application reason, _ => "invalid contextual application: " ++ reason
     | .requiresIndexedAdmission, _ => "inductive declarations require the indexed admission route"
     | .equationSort equation (.illSorted name first second), _ =>
         s!"equation {equation}: {name} stands at positions of two sorts, {repr first} and {repr second}"
@@ -291,7 +318,22 @@ def joinValues (left right : Value) : Except Error Value := do
          binaryCollections := (left.binaryCollections ++ right.binaryCollections).eraseDups,
          declaredBare := (left.declaredBare ++ right.declaredBare).eraseDups,
          operations := (left.operations ++ right.operations).eraseDups,
+         literalScopes := (left.literalScopes ++ right.literalScopes).eraseDups,
          lexical := (left.lexical ++ right.lexical).eraseDups }
+
+/-- A join preserves the notation of every original declaration.
+Sharing the declaration along two paths adds no new assignment. -/
+theorem literalScopes_join {first second joined : Value}
+    (h : joinValues first second = .ok joined) (key : Origin) (owners : List Origin) :
+    (key, owners) ∈ joined.literalScopes ↔
+      (key, owners) ∈ first.literalScopes ∨ (key, owners) ∈ second.literalScopes := by
+  unfold joinValues at h
+  cases result : joinEntries first.entries second.entries with
+  | error msg => simp [result,bind,Except.bind] at h
+  | ok rows =>
+    simp only [result, bind, Except.bind, pure, Except.pure, Except.ok.injEq] at h
+    subst joined
+    simp
 
 theorem joinEntries_isSome_iff (first second : List Item) :
     (∃ joined, joinEntries first second = .ok joined) ↔
@@ -383,74 +425,9 @@ theorem joinEntries_self (items : List Item) (checked : ModuleAlgebra.orderedChe
     exact union_members items (checked_allCompatible items checked) items (fun _ member => member)
   simp [joinEntries, joined]
 
-/-! ## Renaming a sort -/
+/-! ## Renaming a sort and replacing a constructor (via `SignatureInterpretation`) -/
 
-section Rename
-
-variable (old new : String)
-
-def renameName (name : String) : String := if name = old then new else name
-
-def renameType : TypeExpr → TypeExpr
-  | .base name => .base (renameName old new name)
-  | .arrow domain codomain => .arrow (renameType domain) (renameType codomain)
-  | .multiBinder body => .multiBinder (renameType body)
-  | .collection kind element => .collection kind (renameType element)
-
-def renameParam : TermParam → TermParam
-  | .simple name type => .simple name (renameType old new type)
-  | .abstractionNamed binder name type => .abstractionNamed binder name (renameType old new type)
-  | .multiAbstractionNamed binders name type => .multiAbstractionNamed binders name (renameType old new type)
-
-def renamePremise : Premise → Premise
-  | .freshness condition => .freshness condition
-  | .congruence source target => .congruence source target
-  | .scopedStep step => .scopedStep { step with binders := step.binders.map (renameType old new),
-                                                resultType := renameType old new step.resultType }
-  | .relationQuery relation arguments => .relationQuery relation arguments
-  | .forAll index element body => .forAll index element (renamePremise body)
-
-def renameSpec (spec : RuleBindingSpec) : RuleBindingSpec :=
-  { spec with dependencies := spec.dependencies.map fun entry => (entry.1, entry.2.map (renameType old new)) }
-
-def renameContext (context : List (String × TypeExpr)) : List (String × TypeExpr) :=
-  context.map fun entry => (entry.1, renameType old new entry.2)
-
-def renameDecl : Decl → Decl
-  | .sort declaration => .sort { declaration with name := renameName old new declaration.name }
-  | .term rule => .term { rule with category := renameName old new rule.category,
-                                    params := rule.params.map (renameParam old new) }
-  | .equation row => .equation { row with typeContext := renameContext old new row.typeContext,
-                                          premises := row.premises.map (renamePremise old new),
-                                          bindings := row.bindings.map (renameSpec old new) }
-  | .rewrite row => .rewrite { row with typeContext := renameContext old new row.typeContext,
-                                        premises := row.premises.map (renamePremise old new),
-                                        bindings := row.bindings.map (renameSpec old new) }
-
-def renameItem (item : Item) : Item :=
-  { item with label := if item.label = (.sort, old) then (.sort, new) else item.label,
-              body := renameDecl old new item.body }
-
-/-- **Renaming a sort keeps every origin.** -/
-theorem renameSort_origins (items : List Item) :
-    (items.map (renameItem old new)).map (·.origin) = items.map (·.origin) := by
-  simp [renameItem, Function.comp_def]
-
-end Rename
-
-/-! ## Replacing a constructor -/
-
-def paramName : TermParam → String
-  | .simple name _ => name
-  | .abstractionNamed _ name _ => name
-  | .multiAbstractionNamed _ name _ => name
-
-/-- Parameter names select an argument permutation; they grant no authority
-to change the selected argument's type or binding representation. -/
-def namedArguments? (old new : GrammarRule) : Bool :=
-  let oldNames := old.params.map paramName
-  let newNames := new.params.map paramName
-  newNames.length = oldNames.length && newNames.all oldNames.contains && newNames.Nodup
+export SignatureInterpretation (renameName renameType renameParam paramName namedArguments?)
 
 /-- The declaration-derived parameter type and its required term form.
 Binder display names do not alter either component. -/
@@ -467,36 +444,7 @@ def compatibleParameter? (old new : TermParam) : Bool :=
 their types and binding forms; binary collection packing has a homogeneous
 carrier. Sort renaming is the separate `Exports` operation. -/
 def checkReplacementTyping (old new : GrammarRule) : Bool :=
-  old.category == new.category &&
-    if namedArguments? old new then
-      WellSorted.usesBareCollection? old == WellSorted.usesBareCollection? new &&
-        new.params.all fun parameter =>
-          (old.params[(old.params.map paramName).idxOf (paramName parameter)]?).any
-            (fun previous => compatibleParameter? previous parameter)
-    else match new.params with
-      | [.simple _ (.collection _ (.base element))] =>
-          old.params.length == 2 && old.category == element &&
-            old.params.all (fun parameter => match parameter with
-              | .simple _ (.base sort) => sort == element
-              | _ => false)
-      | _ => false
-
-/-- How the old constructor's arguments become the new one's: by parameter name, or, for a bag
-constructor of the old parameters' sort, collected into the bag. -/
-def argumentMap (old new : GrammarRule) : Option (List Pattern → List Pattern) :=
-  let oldNames := old.params.map paramName
-  let newNames := new.params.map paramName
-  if namedArguments? old new then
-    some fun arguments => newNames.map fun name => (arguments[oldNames.idxOf name]?).getD (.fvar name)
-  else
-    match new.params with
-    | [.simple _ (.collection kind (.base element))] =>
-        if old.params.all (fun param => match param with
-            | .simple _ (.base sort) => sort = element
-            | _ => false) then
-          some fun arguments => [.collection kind arguments none]
-        else none
-    | _ => none
+  (SignatureInterpretation.buildReplacementPlan old new).isSome
 
 /-- `(op x y) == (op y x)`: the binary constructor `op` commutes. -/
 def statesCommutative (op : String) (left right : Pattern) : Bool :=
@@ -552,7 +500,12 @@ def binaryFoldReady (value : Value) (op : String) : Bool :=
     units.any fun other => candidate.1 == other.1 && candidate.2 != other.2 ||
       holdsOf value statesCommutative op
 
-/-- **A replacement re-spells an operation; it never adds laws.** A binary operation becomes a bag
+/-- Algebra units are constructor references. They follow the same symbol
+action as term occurrences, while the declaration's other fields remain. -/
+abbrev renameUnitReferences := SignatureInterpretation.renameUnitInAlgebra
+
+/-- A change of name for a collection preserves its declared algebra,
+including the name of its unit in the receiving grammar. A binary operation becomes a bag
 constructor only when it commutes, and a set constructor only when it is also idempotent, because
 those collections quotient out exactly that. -/
 def checkFaithful (value : Value) (old : GrammarRule) (new : GrammarRule) : Except Error Unit := do
@@ -560,6 +513,9 @@ def checkFaithful (value : Value) (old : GrammarRule) (new : GrammarRule) : Exce
       collectionParameterKind new with
   | some first, some second =>
       unless first == second do throw (.replaceShape old.label new.label)
+      unless (renameUnitReferences old.label new.label new).algebra? =
+          (renameUnitReferences old.label new.label old).algebra? do
+        throw (.replaceAlgebra old.label new.label)
   | _, _ => pure ()
   match new.params with
   | [.simple _ (.collection kind _)] =>
@@ -576,65 +532,14 @@ def checkFaithful (value : Value) (old : GrammarRule) (new : GrammarRule) : Exce
     unless old.params.length == 2 && binaryFoldReady value old.label do
       throw (.replaceCollectionBasis old.label new.label)
 
-section Constructor
-
-variable (old new : String) (map : List Pattern → List Pattern)
-
-/-- Algebra units are constructor references. They follow the same symbol
-action as term occurrences, while the declaration's other fields remain. -/
-def renameUnitReferences (rule : GrammarRule) : GrammarRule :=
-  { rule with algebra? := rule.algebra?.map (StructuralMorphism.mapCollectionAlgebra (renameName old new)) }
-
-def renameConstructor : Pattern → Pattern
-  | .bvar index => .bvar index
-  | .fvar name => .fvar name
-  | .apply label arguments =>
-      let inner := arguments.map renameConstructor
-      if label = old then .apply new (map inner) else .apply label inner
-  | .lambda binder body => .lambda binder (renameConstructor body)
-  | .multiLambda arity binders body => .multiLambda arity binders (renameConstructor body)
-  | .subst body replacement => .subst (renameConstructor body) (renameConstructor replacement)
-  | .collection kind elements rest => .collection kind (elements.map renameConstructor) rest
-decreasing_by all_goals sizeOf_pattern_dec
-
-def replacePremise : Premise → Premise
-  | .freshness condition => .freshness { condition with term := renameConstructor old new map condition.term }
-  | .congruence source target =>
-      .congruence (renameConstructor old new map source) (renameConstructor old new map target)
-  | .scopedStep step => .scopedStep { step with source := renameConstructor old new map step.source,
-                                                target := renameConstructor old new map step.target }
-  | .relationQuery relation arguments => .relationQuery relation (arguments.map (renameConstructor old new map))
-  | .forAll index element body => .forAll index element (replacePremise body)
-
-def replaceDecl : Decl → Decl
-  | .term rule => .term (renameUnitReferences old new rule)
-  | .equation row => .equation { row with premises := row.premises.map (replacePremise old new map),
-                                          left := renameConstructor old new map row.left,
-                                          right := renameConstructor old new map row.right }
-  | .rewrite row => .rewrite { row with premises := row.premises.map (replacePremise old new map),
-                                        left := renameConstructor old new map row.left,
-                                        right := renameConstructor old new map row.right }
-  | other => other
-
-end Constructor
-
-/-- The constructor `old` becomes `rule`, keeping its origin; every reference follows. -/
-def replaceItems (items : List Item) (row : Replacement) (map : List Pattern → List Pattern) : List Item :=
-  items.map fun item =>
-    if item.label = (.term, row.old) then
-      { item with
-        label := (.term, row.rule.label)
-        body := .term (renameUnitReferences row.old row.rule.label row.rule) }
-    else { item with body := replaceDecl row.old row.rule.label map item.body }
-
-/-- **Replacing a constructor keeps every origin.** -/
-theorem replace_origins (items : List Item) (row : Replacement) (map : List Pattern → List Pattern) :
-    (replaceItems items row map).map (·.origin) = items.map (·.origin) := by
-  simp only [replaceItems, List.map_map]
-  apply List.map_congr_left
-  intro item _
-  simp only [Function.comp_apply]
-  split <;> rfl
+theorem checkFaithful_algebra {value : Value} {old new : GrammarRule} (kind : CollType)
+    (source : collectionParameterKind old = some kind)
+    (target : collectionParameterKind new = some kind)
+    (ok : checkFaithful value old new = .ok ()) :
+    (renameUnitReferences old.label new.label new).algebra? =
+      (renameUnitReferences old.label new.label old).algebra? := by
+  by_contra changed
+  simp [checkFaithful,source,target,changed,bind,Except.bind,pure,Except.pure,throw] at ok
 
 /-! ## Blocks -/
 
@@ -644,12 +549,56 @@ def recheck (items : List Item) : Except Error (List Item) :=
   | some checked => .ok checked
   | none => .error (.collision (firstCollision items))
 
-def newItem (inst : Nat) (kind : Kind) (name : String) (body : Decl) : Item := ⟨⟨inst, kind, name⟩, (kind, name), body⟩
+def newItem (inst : Nat) (kind : Kind) (name : String) (body : Decl) : Item :=
+  ⟨⟨inst, kind, name⟩, (kind.atInstance inst, name), body⟩
 
-/-- An export row. A theory's exports are the sorts of the language it exports: a sort it has not declared is declared
-by its export, as the module algebra's `Exports` builder declares the exported categories. Renaming on export needs
-the sort to rename. -/
-def exportRow (inst : Nat) (value : Value) (row : Export) : Except Error Value := do
+def Decl.occurrences : Decl → ConstructorOccurrences.Uses
+  | .equation e => ConstructorOccurrences.clause e.premises e.left e.right e.bindings
+  | .rewrite r => ConstructorOccurrences.clause r.premises r.left r.right r.bindings
+  | .sort _ | .term _ => []
+
+def Decl.hasBindings : Decl → Bool
+  | .equation e => e.bindings.isSome
+  | .rewrite r => r.bindings.isSome
+  | .sort _ | .term _ => false
+
+/-- Extract the declared `GrammarRule`s from a `Value`'s entries in order. -/
+def termRules (entries : List Item) : List GrammarRule :=
+  entries.filterMap fun item => match item.body with
+    | .term rule => some rule
+    | _ => none
+
+/-- Lift a `SignatureInterpretation.FormationError` to `ModuleSource.Error.arity`. -/
+def liftFormationError (e : SignatureInterpretation.FormationError) : Error :=
+  .arity e.1 e.2.1 e.2.2
+
+/-- Map a single `Item` through a sort-renaming `SourceInterpretation`. -/
+def applyRenameItem {srcRules tgtRules : List GrammarRule}
+    {srcArities tgtArities : List (String × Nat)}
+    (I : SignatureInterpretation.SourceInterpretation srcRules tgtRules srcArities tgtArities)
+    (old target : String) (item : Item) : Except Error Item := do
+  let label : Label := match item.label with
+    | (.sort, name) => (.sort, I.sortNameMap name)
+    | other => other
+  match item.body with
+  | .sort decl =>
+      return { item with label, body := .sort { decl with name := I.sortNameMap decl.name } }
+  | .term rule =>
+      return { item with label, body := .term (SignatureInterpretation.renameGrammarRuleSort old target rule) }
+  | .equation e =>
+      match I.applyEquation e with
+      | .error fe => .error (liftFormationError fe)
+      | .ok (e', _) => return { item with label, body := .equation e' }
+  | .rewrite r =>
+      match I.applyRewriteRule r with
+      | .error fe => .error (liftFormationError fe)
+      | .ok (r', _) => return { item with label, body := .rewrite r' }
+
+/-- An export row elaborated through `SignatureInterpretation.SourceInterpretation.ofRename`.
+A theory's exports are the sorts of the language it exports: a sort it has not declared is declared
+by its export, as the module algebra's `Exports` builder declares the exported categories.
+Renaming on export requires the sort to exist and checks whole-signature arity formation. -/
+def elaborateExport (inst : Nat) (value : Value) (row : Export) : Except Error Value := do
   match row.renamed with
   | none =>
       if value.entries.any (·.label == (.sort, row.sort)) then
@@ -659,28 +608,173 @@ def exportRow (inst : Nat) (value : Value) (row : Export) : Except Error Value :
         pure { value with entries, exports := value.exports ++ [row.sort] }
   | some target =>
       unless value.entries.any (·.label == (.sort, row.sort)) do throw (.renameMissing row.sort)
-      let entries ← recheck (value.entries.map (renameItem row.sort target))
-      pure { value with entries, exports := value.exports.map (renameName row.sort target) ++ [target] }
+      let rules := termRules value.entries
+      let interp := SignatureInterpretation.SourceInterpretation.ofRename rules row.sort target
+      let mapped ← value.entries.mapM (applyRenameItem interp row.sort target)
+      let entries ← recheck mapped
+      pure { value with
+        entries
+        exports := value.exports.map (renameName row.sort target) ++ [target] }
 
-def replaceRow (value : Value) (row : Replacement) : Except Error Value := do
-  let some found := value.entries.find? (·.label == (.term, row.old)) | throw (.replaceMissing row.old)
-  let .term oldRule := found.body | throw (.replaceMissing row.old)
-  let some map := argumentMap oldRule row.rule | throw (.replaceShape row.old row.rule.label)
-  unless checkReplacementTyping oldRule row.rule do throw (.replaceTyping row.old row.rule.label)
-  checkFaithful value oldRule row.rule
-  let entries ← recheck (replaceItems value.entries row map)
-  let binaryCollections :=
-    if oldRule.params.length == 2 &&
-        (collectionParameterKind row.rule).isSome then
-      found.origin :: value.binaryCollections
-    else value.binaryCollections
-  pure { value with entries, binaryCollections }
+/-- Map a single `Item` through a `SourceInterpretation` for a replacement step. -/
+def applyReplacementItem {srcRules tgtRules : List GrammarRule}
+    {srcArities tgtArities : List (String × Nat)}
+    (I : SignatureInterpretation.SourceInterpretation srcRules tgtRules srcArities tgtArities)
+    (row : Replacement) (item : Item) : Except Error (Item × Bool) :=
+  if item.label = (.term, row.old) then
+    .ok ({ item with
+      label := (.term, row.rule.label)
+      body := .term (renameUnitReferences row.old row.rule.label row.rule) }, true)
+  else
+    match item.body with
+    | .sort _ => .ok (item, true)
+    | .term rule =>
+        .ok ({ item with body := .term (renameUnitReferences row.old row.rule.label rule) }, true)
+    | .equation e =>
+        match I.applyEquation e with
+        | .error fe => .error (liftFormationError fe)
+        | .ok (e', retained) => .ok ({ item with body := .equation e' }, retained)
+    | .rewrite r =>
+        match I.applyRewriteRule r with
+        | .error fe => .error (liftFormationError fe)
+        | .ok (r', retained) => .ok ({ item with body := .rewrite r' }, retained)
+
+/-- Unified `DerivedSigMor`-backed replacement elaboration. Checks whole-signature arity
+formation, parameter typing/packing via `buildReplacementPlan`, faithfulness, binding
+occurrence relocation, and fragment admissibility. -/
+def elaborateReplacement (value : Value) (row : Replacement) : Except Error Value :=
+  match value.entries.find? (·.label == (.term, row.old)) with
+  | none => .error (.replaceMissing row.old)
+  | some found =>
+      match found.body with
+      | .term oldRule =>
+          let rules := termRules value.entries
+          if oldRule.label = row.old then
+            if hMatch : ∀ (idx : Fin rules.length), (rules.get idx).label = oldRule.label → rules.get idx = oldRule then
+              if hFresh : ∀ r ∈ rules, r.label = row.rule.label → r.label = oldRule.label then
+                if hPresent : (oldRule.label, oldRule.params.length) ∈ SignatureInterpretation.declaredArities rules then
+                  match SignatureInterpretation.buildReplacementPlan oldRule row.rule with
+                  | none =>
+                      let hasShape :=
+                        namedArguments? oldRule row.rule ||
+                          match row.rule.params with
+                          | [.simple _ (.collection _ (.base elem))] =>
+                              oldRule.params.all fun param => match param with
+                                | .simple _ (.base s) => s == elem
+                                | _ => false
+                          | _ => false
+                      if hasShape then .error (.replaceTyping row.old row.rule.label)
+                      else .error (.replaceShape row.old row.rule.label)
+                  | some plan =>
+                      match checkFaithful value oldRule row.rule with
+                      | .error err => .error err
+                      | .ok () =>
+                          let interp := SignatureInterpretation.SourceInterpretation.ofReplacement
+                            rules oldRule row.rule plan hMatch hPresent hFresh
+                          match value.entries.mapM (applyReplacementItem interp row) with
+                          | .error err => .error err
+                          | .ok mapped =>
+                              if mapped.all Prod.snd then
+                                match recheck (mapped.map Prod.fst) with
+                                | .error err => .error err
+                                | .ok entries =>
+                                    let binaryCollections :=
+                                      match plan with
+                                      | .pack _ _ _ _ _ _ _ _ => found.origin :: value.binaryCollections
+                                      | .permute _ _ _ _ _ _ _ _ _ _ _ => value.binaryCollections
+                                    .ok { value with entries, binaryCollections }
+                              else
+                                .error (.replaceShape row.old row.rule.label)
+                else .error (.replaceMissing row.old)
+              else .error (.collision (firstCollision value.entries))
+            else .error (.collision (firstCollision value.entries))
+          else .error (.replaceMissing row.old)
+      | _ => .error (.replaceMissing row.old)
 
 /-- The nullary constructors a value declares. -/
 def nullaries (value : Value) : List String :=
   value.entries.filterMap fun item => match item.body with
-    | .term rule => if rule.params.isEmpty then some rule.label else none
+    | .term rule => if rule.params.isEmpty && Pattern.literalHead rule.label == rule.label then some rule.label else none
     | _ => none
+
+namespace Lexical
+
+def rewrite (v : Value) := readRule (nullaries v)
+
+def equation (v : Value) (e : Equation) : Equation :=
+  let r := readRuleAt (nullaries v) .equation (ReplacementOccurrences.asRule e)
+  ⟨r.name,r.typeContext,r.premises,r.left,r.right,r.bindings⟩
+
+namespace Collections
+
+/-- Snapshot the carrier signature before subsequent blocks, joins
+or replacements. A named argument of collection type is structural.
+Only literal endpoints themselves can ask to disambiguate two
+unmarked operations at the same result sort. -/
+structure Carrier where
+  id : Origin
+  category : String
+  kind : CollType
+  element : TypeExpr
+  marked : Bool
+
+def carriers (v : Value) : List Carrier :=
+  v.entries.filterMap fun i => do
+    let .term r := i.body | none
+    let [.simple _ (.collection k t)] := r.bareParams | none
+    return ⟨i.origin, r.category, k, t, v.declaredBare.contains r.label⟩
+
+def literalRoot (k : CollType) : Pattern → Bool
+  | .collection j .. => k == j
+  | _ => false
+
+def endpoint (k : CollType) : Decl → Bool
+  | .rewrite r => literalRoot k r.left || literalRoot k r.right
+  | .equation e => literalRoot k e.left || literalRoot k e.right
+  | _ => false
+
+def visible (cs : List Carrier) (row : Decl) (c : Carrier) : Bool :=
+  c.marked ||
+    (!(cs.any fun d => d.marked && d.kind == c.kind && d.category == c.category) &&
+      (endpoint c.kind row ||
+        !(cs.any fun d => d.id != c.id && d.kind == c.kind && d.category == c.category)))
+
+def scopes (v : Value) (rows : List Item) : List (Origin × List Origin) :=
+  let cs := carriers v
+  if cs.isEmpty then v.literalScopes else
+    v.literalScopes ++ rows.map fun i =>
+      (i.origin, (cs.filter (visible cs i.body)).map Carrier.id)
+
+theorem marked_visible (cs : List Carrier) (row : Decl) (c : Carrier) (h : c.marked) :
+    visible cs row c := by simp [visible,h]
+
+theorem shadowed {cs : List Carrier} {c d : Carrier} (row : Decl) (plain : c.marked = false)
+    (present : d ∈ cs) (explicit : d.marked) (kind : d.kind = c.kind)
+    (category : d.category = c.category) : visible cs row c = false := by
+  have priority : cs.any fun e => e.marked && e.kind == c.kind && e.category == c.category :=
+    List.any_eq_true.mpr ⟨d,present,by simp [explicit,kind,category]⟩
+  simp [visible,plain,priority]
+
+/-- A mark at a different result sort cannot displace the only operation
+of the expected type. In particular this applies under a binder. -/
+theorem unique_visible {cs : List Carrier} {c : Carrier} (row : Decl)
+    (only : ∀ d ∈ cs, d.kind = c.kind → d.category = c.category → d = c) :
+    visible cs row c := by
+  by_cases h : c.marked
+  · exact marked_visible cs row c h
+  have clear : ¬cs.any fun d => d.marked && d.kind == c.kind && d.category == c.category := by
+    simp only [List.any_eq_true,Bool.and_eq_true,beq_iff_eq]
+    rintro ⟨d,mem,⟨mark,k⟩,s⟩
+    exact h ((only d mem k s) ▸ mark)
+  have single : ¬cs.any fun d => d.id != c.id && d.kind == c.kind && d.category == c.category := by
+    simp only [List.any_eq_true,Bool.and_eq_true,beq_iff_eq,bne_iff_ne]
+    rintro ⟨d,mem,⟨ne,k⟩,s⟩
+    exact ne (congrArg Carrier.id (only d mem k s))
+  simp [visible,clear,single]
+
+end Collections
+
+end Lexical
 
 def applyBlock (inst : Nat) (value : Value) : Block → Except Error Value
   | .types declarations =>
@@ -697,27 +791,47 @@ def applyBlock (inst : Nat) (value : Value) : Block → Except Error Value
       pure { value with
         declaredBare := value.declaredBare ++ rows.filterMap PresentationRows.Row.bare?
         lexical := value.lexical ++ declarations }
-  | .equations rows => add (rows.map fun row =>
+  | .equations rows => declare (rows.map fun row =>
       let label := s!"{row.name}@{inst}"
-      ⟨⟨inst, .equation, row.name⟩, (.equation, label), .equation (Equation.resolveNullary (nullaries value) { row with name := label })⟩)
-  | .rewrites rows => add (rows.map fun row =>
-      newItem inst .rewrite row.name (.rewrite (RewriteRule.resolveNullary (nullaries value) row)))
-  | .exports rows => rows.foldlM (exportRow inst) value
-  | .replacements rows => rows.foldlM replaceRow value
+      newItem inst .equation row.name (.equation (Lexical.equation value { row with name := label })))
+  | .rewrites rows => declare (rows.map fun row =>
+      newItem inst .rewrite row.name (.rewrite (Lexical.rewrite value row)))
+  | .exports rows => rows.foldlM (elaborateExport inst) value
+  | .replacements rows => rows.foldlM elaborateReplacement value
   | .inductives _ => .error .requiresIndexedAdmission
   | .operations rows => pure { value with operations := value.operations ++ rows }
 where
   add (fresh : List Item) : Except Error Value := do
     let entries ← joinEntries value.entries fresh
     pure { value with entries }
+  declare (fresh : List Item) : Except Error Value := do
+    let entries ← joinEntries value.entries fresh
+    pure { value with entries, literalScopes := Lexical.Collections.scopes value fresh }
 
 /-! ## Theories and modules -/
 
-/-- A theory ready to apply: its canonical name, its parameters' theories, and its body. -/
+/-- A parameter remembers the theory resolved in the declaring lexical
+scope, including how to open its own formal parameters. -/
+structure Formal where
+  param : String
+  target : String
+  instantiate : M Value
+
+/-- A theory ready to apply with its canonical name, parameters and body. -/
 structure Closure where
   name : String
-  params : List (String × String)
+  formals : List Formal
   run : List Value → M Value
+
+def Closure.params (c : Closure) : List (String × String) :=
+  c.formals.map fun p => (p.param,p.target)
+
+/-- Open the formal parameters in declaration order, then run the
+ordinary closure on those values. Each formal was captured when its
+theory was looked up, even if a different module now imports it. -/
+def Closure.generic (c : Closure) : M Value := do
+  let args ← c.formals.mapM Formal.instantiate
+  c.run args
 
 /-- What names mean while a theory body is elaborated. -/
 structure Scope where
@@ -920,9 +1034,6 @@ def binaryCollectionLabels (value : Value) : List String :=
       | _ => none
     else none
 
-/-- The categories of labelled BNF whose terms are tokens. -/
-def tokenCategories : List String := ["Ident", "Integer", "Double", "String", "Char"]
-
 /-- The base sorts a type mentions. -/
 def baseSorts : TypeExpr → List String
   | .base name => [name]
@@ -930,13 +1041,9 @@ def baseSorts : TypeExpr → List String
   | .multiBinder body => baseSorts body
   | .collection _ element => baseSorts element
 
-/-- **The sorts a language's constructors use and nothing declares**, in order of first use: each constructor's
-category, then the sorts of its parameters. They are declared as the runtime's module reader declares them: with the
-abstract syntax, and the token categories of labelled BNF with raw token carriers. -/
-def implicitSorts (language : LanguageDef) : List TypeDecl :=
-  let used := language.terms.flatMap fun rule => rule.category :: rule.params.flatMap (baseSorts ·.typeExpr)
-  (used.eraseDups.filter fun sort => !language.types.any (·.name == sort)).map fun sort =>
-    ⟨sort, if tokenCategories.contains sort then .tokenRaw else .ast⟩
+/-- Result categories introduce sorts in declaration order. The
+labelled BNF token categories are available at their first use. -/
+def implicitSorts := SortVocabulary.inferred
 
 /-- **Declared representations are kept**: a constructor declared bare (`![bare]`) keeps its bare collections, where
 the shared-carrier protection would keep its label. The protection is for constructors whose representation a module
@@ -956,19 +1063,22 @@ def presentationGrammar (name : String) (value : Value) : LanguageDef :=
     { raw with terms := raw.terms.map (PresentationRows.projectRule ds),
                types := raw.types ++ additional.map fun n => ⟨n,.tokenRaw⟩ }
 
-/-- A value as a `LanguageDef`, its declarations in order, with collection
-algebras declared only after carrier representations have been protected, its rules and equations in the
-representation of its terms (`CoreReduction.unwrapLanguage`), and the sorts its constructors use and
-nothing declares declared after the declared ones. -/
-def flatten (name : String) (value : Value) : LanguageDef :=
+/-- Preserve each written constructor until the carrier choices have
+been read. Algebra extraction and implicit sorts are shared by the
+annotated and underlying presentations. -/
+def presented (name : String) (value : Value) : LanguageDef :=
   let binaryLabels := binaryCollectionLabels value
   let projected := presentationGrammar name value
-  let language := Mettapedia.OSLF.MeTTaIL.CoreReduction.unwrapLanguage (declareAlgebras
+  let language := declareAlgebras
     (keepDeclaredBare value.declaredBare (retainSharedCollectionLabels projected binaryLabels))
-    binaryLabels)
+    binaryLabels
   { language with «types» := language.types ++ implicitSorts language }
 
-/-- **A module value as the language its rows denote**: `flatten`, its constructors declared as the core declares them
+/-- The core reading projects named collection constructors to literals. -/
+def flatten (name : String) (value : Value) : LanguageDef :=
+  Mettapedia.OSLF.MeTTaIL.CoreReduction.unwrapLanguage (presented name value)
+
+/-- Normalize a presentation with its constructors as the core declares them
 (`CoreReduction.canonicalGrammar`: a binder over a curried type is a single-name abstraction), with every abstraction
 slot eta-long, a metavariable filling one whole the body metavariable under the slot's binders
 (`CoreReduction.etaLongLanguage`), then every binder's name used in its body the binder
@@ -976,12 +1086,15 @@ slot eta-long, a metavariable filling one whole the body metavariable under the 
 (`CoreReduction.explicitSubstLanguage`), then every collection literal at the kind of the position it fills
 (`CollectionLiteralKinds.rekindLanguage`). Sort inference reads this language, and the core reads its grammar as it
 stands. -/
-def represent (name : String) (value : Value) : LanguageDef :=
+def normalizeSyntax (language : LanguageDef) : LanguageDef :=
   CollectionLiteralKinds.rekindLanguage
     (Mettapedia.OSLF.MeTTaIL.CoreReduction.explicitSubstLanguage
       (Mettapedia.OSLF.MeTTaIL.CoreReduction.bindNamesLanguage
         (Mettapedia.OSLF.MeTTaIL.CoreReduction.etaLongLanguage
-          (Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar (flatten name value)))))
+          (Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar language))))
+
+def represent (name : String) (value : Value) : LanguageDef :=
+  normalizeSyntax (flatten name value)
 
 /-- **One equation with the sorts of its variables**, inferred from their positions, its queries read at the
 relation signatures (`SchemaSortInference.inferEquationTypeContext`): a declared sort is kept and checked, an
@@ -1142,44 +1255,78 @@ theorem inferSorts_spec {language : LanguageDef} {total : LogicExtension.layer.T
                 simp [LogicExtension.LogicProgram.relationDeclarations, List.filterMap_map]
               · cases computed
 
-/-- Resolve the sorts of an entry and check its binder declarations before the
-compiler can erase display names. Keep the relation interface attached to the
-same rows. A failed binding read retains the diagnostic of the source checker. -/
+/-- The surface was normalized before its written applications were
+recognized. A changed head can expose an abstraction slot. Read the
+result in the same grammar, then compare the argument addresses with
+the source when installing the declarations. -/
+def interpreted (source addressed : LanguageDef) : LanguageDef :=
+  if source = addressed then source
+  else normalizeSyntax (Mettapedia.OSLF.MeTTaIL.CoreReduction.unwrapLanguage addressed)
+
+theorem interpreted_source (name : String) (value : Value) (addressed : LanguageDef) :
+    ∃ basis, interpreted (represent name value) addressed =
+      normalizeSyntax (Mettapedia.OSLF.MeTTaIL.CoreReduction.unwrapLanguage basis) := by
+  unfold interpreted
+  split
+  · exact ⟨presented name value,rfl⟩
+  · exact ⟨addressed,rfl⟩
+
+/-- All operator arguments come from their written sites. The sorted
+binder installation checks every source position against that reading. -/
+def readSource (source : LanguageDef) : Except Error LogicExtension.layer.Total :=
+  match ContextualApplications.language source with
+  | .error msg => .error (.application msg)
+  | .ok addressed => do
+    let input ← inferSorts (interpreted source addressed)
+    let program := input.2.1
+    match checked : AppliedDeclarations.install program.relationDeclarations source input.1 with
+    | .error reason => .error (.binding reason)
+    | .ok output =>
+      let proof := AppliedDeclarations.install_sound checked
+      return ⟨output,program,(proof.admissible program).trans input.2.2⟩
+
 def elaborateValue (name : String) (value : Value) : Except Error LogicExtension.layer.Total :=
   match BinderArity.first? (flattenRaw name value) with
   | some fault => .error (.binderArity fault)
-  | none => do
-    let input ← inferSorts (represent name value)
-    let program := input.2.1
-    match checked : CheckedBindingRead.install program.relationDeclarations input.1 with
-    | .error reason => .error (.binding reason)
-    | .ok output =>
-      let proof := CheckedBindingRead.install_sound checked
-      return ⟨output,program,(proof.admissible program).trans input.2.2⟩
+  | none => readSource (represent name value)
 
-/-- Every elaborated entry retains the sorted relation program and the
-checked binding evidence for each source equation and rewrite in order. -/
-theorem elaborateValue_ok {name : String} {value : Value} {output : LogicExtension.layer.Total}
-    (ok : elaborateValue name value = .ok output) :
-    ∃ input : LogicExtension.layer.Total, inferSorts (represent name value) = .ok input ∧
-      CheckedBindingRead.Installed input.2.1.relationDeclarations input.1 output.1 ∧ output.2.1 = input.2.1 := by
-  unfold elaborateValue at ok
-  cases arity : BinderArity.first? (flattenRaw name value) with
-  | some fault => simp [arity] at ok
-  | none =>
-    simp only [arity] at ok
-    cases hs : inferSorts (represent name value) with
+theorem readSource_ok {source : LanguageDef} {output : LogicExtension.layer.Total}
+    (ok : readSource source = .ok output) :
+    ∃ (addressed : LanguageDef) (input : LogicExtension.layer.Total),
+      ContextualApplications.language source = .ok addressed ∧
+      inferSorts (interpreted source addressed) = .ok input ∧
+      AppliedDeclarations.Installed input.2.1.relationDeclarations source input.1 output.1 ∧
+      output.2.1 = input.2.1 := by
+  unfold readSource at ok
+  cases h : ContextualApplications.language source with
+  | error msg => simp [h] at ok
+  | ok addressed =>
+    simp only [h] at ok
+    cases hs : inferSorts (interpreted source addressed) with
     | error failure => simp [hs,bind,Except.bind] at ok
     | ok input =>
       simp only [hs,bind,Except.bind] at ok
       split at ok
       · exact nomatch ok
       · rename_i target checked
-        obtain rfl := Except.ok.inj ok
-        exact ⟨input,rfl,CheckedBindingRead.install_sound checked,rfl⟩
+        simp only [pure,Except.pure,Except.ok.injEq] at ok
+        subst output
+        exact ⟨addressed,input,rfl,hs,AppliedDeclarations.install_sound checked,rfl⟩
 
-/-- Successful elaboration preserves the arity check on the authored
-patterns, before normalization of slots or substitutions. -/
+/-- The source is recovered by the declaration reader at the same
+operator applications as in the direct higher-order interpreter. -/
+theorem elaborateValue_ok {name : String} {value : Value} {output : LogicExtension.layer.Total}
+    (ok : elaborateValue name value = .ok output) :
+    ∃ (addressed : LanguageDef) (input : LogicExtension.layer.Total),
+      ContextualApplications.language (represent name value) = .ok addressed ∧
+      inferSorts (interpreted (represent name value) addressed) = .ok input ∧
+      AppliedDeclarations.Installed input.2.1.relationDeclarations
+        (represent name value) input.1 output.1 ∧ output.2.1 = input.2.1 := by
+  unfold elaborateValue at ok
+  split at ok
+  · contradiction
+  exact readSource_ok ok
+
 theorem elaborateValue_arity {name : String} {value : Value} {output : LogicExtension.layer.Total}
     (ok : elaborateValue name value = .ok output) : BinderArity.first? (flattenRaw name value) = none := by
   cases h : BinderArity.first? (flattenRaw name value) with
@@ -1194,16 +1341,22 @@ inductive ApplicationPolicy where
   | positiveInclusion
   deriving DecidableEq, Repr
 
+/-- A constructor introduces its result category. Use the same carrier
+choice as the module reader. An argument sort must be declared, introduced by a result or
+provided by a built-in token category. -/
+def interfaceSignature (formal : String) (required : Value) : LanguageDef :=
+  let written := flattenRaw formal required
+  {SortVocabulary.close written with «rewrites» := [], «equations» := []}
+
 /-- The nonnominal policies compare source signatures. Exported sorts
 must remain available and lexical directives, dependent operations and
-evaluator obligations need their own interpretation. Required sort names
-must close the written grammar before implicit sorts are introduced. -/
+evaluator obligations need their own interpretation. -/
 def interfaceMetadata (formal : String) (required supplied : Value) : Bool :=
   let written := flattenRaw formal required
   written.equations.isEmpty && required.operations.isEmpty && required.lexical.isEmpty &&
     required.exports.all (supplied.exports.contains ·) &&
     written.terms.all (fun r => r.evalPolicy?.isNone) &&
-    ({written with «rewrites» := [], «equations» := []} : LanguageDef).validate.isEmpty
+    (interfaceSignature formal required).validate.isEmpty
 
 def staticRealizes (formal : String) (required supplied : Value) : Bool :=
   (flattenRaw formal required).rewrites.isEmpty && interfaceMetadata formal required supplied &&
@@ -1226,14 +1379,14 @@ def ApplicationPolicy.realizes (policy : ApplicationPolicy) (formal : String) (r
   | .staticInclusion => .ok (staticRealizes formal required supplied)
   | .positiveInclusion => positiveRealizes formal required supplied
 
-/-- A nonnominal application inspects the closed formal through the
-selected policy. Evaluating it cannot spend an identifier belonging to
-the enclosing module. -/
+/-- A nonnominal application inspects the generic instance under the
+selected policy. Its private counter is shared by the parameter values
+and the formal body and never advances the caller's counter. -/
 def admitArgument (policy : ApplicationPolicy) (owner param : String) (expected : Closure)
     (arg : Value) : Except Error Unit := do
   if arg.instanceOf.contains expected.name then return ()
-  if policy != .nominal && expected.params.isEmpty then
-    let required ← (expected.run []).run' 0
+  if policy != .nominal then
+    let required ← expected.generic.run' 0
     if ← policy.realizes expected.name required arg then return ()
   throw (.notInstance owner param expected.name)
 
@@ -1243,7 +1396,9 @@ def closure (theories : List (Path × Closure)) (canonical : String) (theory : T
   let formals ← theory.params.mapM fun param => do
     let target ← lookupTheory { theories } param.theory
     pure (param.name, target)
-  pure { name := canonical, params := formals.map (fun p => (p.1,p.2.name)), run := fun args => do
+  pure { name := canonical
+         formals := formals.map (fun p => ⟨p.1,p.2.name,p.2.generic⟩)
+         run := fun args => do
     if args.length ≠ formals.length then throw (.arity canonical formals.length args.length)
     for ((param, expected), arg) in formals.zip args do
       liftExcept (admitArgument policy canonical param expected arg)
@@ -1317,11 +1472,27 @@ which carries the instance that introduced it (`Assoc@2`): a join of two instanc
 equations apart by it. A module that writes one language reads back under the names it was written with: the entry's
 name as the module writes it, and each equation under its own name. -/
 
-/-- A value with each equation under the name it was written with. -/
+/-- Choose the shortest run of `@` that begins no authored name. -/
+def qualificationPrefix (names : List String) : String :=
+  let leading := names.map fun n => (n.toList.takeWhile (· == '@')).length
+  String.ofList (List.replicate (leading.foldl max 0 + 1) '@')
+
+/-- Retrieve authored labels from their origins. Only colliding names need
+a qualification when presenting the result in a single namespace. -/
 def authoredNames (value : Value) : Value :=
+  let names := value.entries.filterMap fun item =>
+    match item.body with
+    | .rewrite _ | .equation _ => some item.origin.name
+    | _ => none
+  let counts := names.foldl (fun (m : Std.HashMap String Nat) n =>
+    m.insert n (m.getD n 0 + 1)) ∅
+  let mark := qualificationPrefix names
+  let showName := fun (o : Origin) (ending : String) =>
+    if counts.getD o.name 0 > 1 then s!"{mark}{o.name}@{o.inst}{ending}" else o.name
   { value with entries := value.entries.map fun item =>
       match item.body with
-      | .equation row => { item with body := .equation { row with name := item.origin.name } }
+      | .equation row => { item with body := .equation { row with name := showName item.origin "" } }
+      | .rewrite row => { item with body := .rewrite { row with name := showName item.origin ":rewrite" } }
       | _ => item }
 
 /-- **A module's `LanguageDef` under its authored names**: `elaborate`, named as the module writes it. -/

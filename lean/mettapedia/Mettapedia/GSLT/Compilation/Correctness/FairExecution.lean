@@ -1,6 +1,7 @@
 module
 
-public import Mettapedia.GSLT.Compilation.Correctness.CollectionSearch
+public import Mettapedia.GSLT.Compilation.Correctness.ConditionalSearch
+meta import Mettapedia.GSLT.Compilation.Correctness.ConditionalSearch
 meta import Mettapedia.GSLT.Compilation.Correctness.CollectionSearch
 
 /-!
@@ -31,16 +32,16 @@ open FilteredExecution (Stage)
 open OpenTypingSearch (Test)
 
 def changes (s : Stage) (hints : List Pattern) : ScopedSearch.Supply :=
-  EquationSearch.both (EquationSearch.combined s.compile hints (CollectionSearch.instances s.language))
+  ConditionalSearch.representatives hints s.provider s.language
 
 theorem changes_exact (s : Stage) (hints : List Pattern) : ScopedSearch.Edges s (changes s hints) :=
-  EquationSearch.travel_covers s.compile hints (CollectionSearch.covers s.language)
+  ConditionalSearch.representatives_exact hints s.provider s.language
 
-def paths (s : Stage) (hints : List Pattern) := ScopedSearch.paths s (changes s hints)
+def paths (s : Stage) (hints : List Pattern) := ConditionalSearch.paths hints s.provider s.language s.reading
 
 theorem paths_exact (s : Stage) (hints : List Pattern) (x : Pattern) :
     Enumerates (fun b => paths s hints b x) (s.source.closure.Step x) :=
-  ScopedSearch.paths_enumerate (changes_exact s hints) x
+  ConditionalSearch.paths_exact hints s.provider s.language s.reading x
 
 /-- The selected sites affect the decomposition of a run into contexts.
 The endpoint observation forgets that decomposition. -/
@@ -211,9 +212,9 @@ def declared := LanguageDef.ofCore "Collections" [] [bucket,empty] [] []
 #guard !(localPath late (aliases 0) (atom "Done") (atom "Ask")).run 3
 #guard (CollectionSearch.dedup declared (atom "Empty") []).tryAt.run 0
 #guard !(CollectionSearch.dedup declared (atom "Undeclared") []).tryAt.run 0
-#guard (CollectionSearch.emptyUnit declared .hashSet "Empty").tryAt.run 0
-#guard !(CollectionSearch.emptyUnit declared .hashBag "Empty").tryAt.run 0
-#guard !(CollectionSearch.emptyUnit {declared with terms := [bucket]} .hashSet "Empty").tryAt.run 0
+#guard (CollectionSearch.emptyUnit declared ⟨bucket,by simp [declared,LanguageDef.ofCore]⟩ .hashSet "Empty").tryAt.run 0
+#guard !(CollectionSearch.emptyUnit declared ⟨bucket,by simp [declared,LanguageDef.ofCore]⟩ .hashBag "Empty").tryAt.run 0
+#guard !(CollectionSearch.emptyUnit {declared with terms := [bucket]} ⟨bucket,by simp⟩ .hashSet "Empty").tryAt.run 0
 
 /-- Reindex the growing example by a monotone clock. Each arrow
 still maps terms identically. -/
@@ -239,10 +240,7 @@ theorem delayed_present (n : Nat) : Answer (delayed n) := by
   refine ⟨n+1,homOfLE (Nat.zero_le _),?_⟩
   change (growing.stage (n+1-n)).Run (fun _ => true) (atom "Ask") (atom "Done")
   rw [show n+1-n = 1 by omega]
-  apply (late.run_iff _ _ _).mpr
-  apply GSLT.closure_step_of_step
-  exact ⟨_,_,.refl _,(CallConversion.application_iff _ _ _ _).mp
-    CallConversion.Examples.inner_required.1,.refl _⟩
+  exact (late.run_iff _ _ _).mpr (GSLT.closure_step_of_step FilteredExecution.Examples.late_step)
 
 def AgreeThrough (m : Nat) (D E : FilteredExecution.Diagram ℕ) : Prop :=
   (∀ k ≤ m, D.stage k = E.stage k) ∧

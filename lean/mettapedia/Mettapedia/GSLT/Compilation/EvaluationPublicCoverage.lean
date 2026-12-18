@@ -25,17 +25,20 @@ open LanguageDef.RewriteValidationCertificate (constructorLabels)
 open Administration (rawRows)
 open private same_guest from Mettapedia.GSLT.Compilation.EvaluationPublicRowTyping
 
-protected theorem resolved_variables (labels : List String) {p : Pattern} (ordinary : FirstOrder p) :
-    ∀ x ∈ (p.resolveNullary labels []).freeFvarNames, x ∉ labels := by
+protected theorem resolved_variables (labels bound : List String) {p : Pattern} (ordinary : FirstOrder p) :
+    ∀ x ∈ (p.resolveNullary labels bound).freeFvarNames, x ∉ bound → x ∉ labels := by
   induction ordinary with
   | metavariable n =>
-    intro x h
+    intro x h free
+    by_cases localName : n ∈ bound
+    · simp [Pattern.resolveNullary,localName,Pattern.freeFvarNames] at h
+      exact (free (h.symm ▸ localName)).elim
     by_cases inside : n ∈ labels
-    · simp [Pattern.resolveNullary,inside,Pattern.freeFvarNames] at h
+    · simp [Pattern.resolveNullary,inside,localName,Pattern.freeFvarNames] at h
     · have eq : x = n := by simpa [Pattern.resolveNullary,inside,Pattern.freeFvarNames] using h
       exact eq ▸ inside
   | constructor h xs children ih =>
-    change ∀ x ∈ Pattern.freeFvarNamesList (Pattern.resolveNullaryList labels [] xs), x ∉ labels
+    change ∀ x ∈ Pattern.freeFvarNamesList (Pattern.resolveNullaryList labels bound xs), x ∉ bound → x ∉ labels
     clear children
     induction xs with
     | nil => intro _ mem; cases mem
@@ -67,11 +70,11 @@ theorem validates_emission {m : Machine} {guest : ModuleProgram.Entry} {supply :
   apply valid_of_rule_formation _ _ m.admitted.valid
   intro r inside
   obtain ⟨q,a,b⟩ := rows_first_order em fo r (original.symm ▸ inside)
-  apply valid_row_of_typing (l := sig) (emitted_base_params l s ordinary) (fun _ mem _ field => parameter_declared mem field)
+  apply valid_row_of_typing (l := sig) (emitted_base_params l s ordinary) (fun _ mem _ field => parameter_declared m.admitted.valid mem field)
     (DeclarationKeys.distinct_term_headers l s m.admitted.valid) stated (row_witnesses admission canonical ordinary fo em r inside) q a b
   intro x mem
-  have fixed := InsertionHygiene.emitted_left_resolves em m.admitted.valid labels contained r (original.symm ▸ inside)
-  apply resolved_variables labels a x
+  have fixed := InsertionHygiene.emitted_left_resolves em m.admitted.valid (fun _ h => (fo _ h).1) labels contained r (original.symm ▸ inside)
+  apply resolved_variables labels (r.typeContext.map Prod.fst) a x
   rw [fixed]
   exact mem
 

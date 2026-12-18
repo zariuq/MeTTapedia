@@ -37,7 +37,7 @@ theorem table_determined : EnvDetermined table := by
 theorem all_rules_exact (opening : Scope Frame) (library done : List Tm)
     (name : String) (children : List Kid) (out : Tm)
     (proved : ∀ t ∈ done, Derivable (presOf table opening.telescope) library t) :
-    ChildBound.runCB (matcherOf table opening.telescope table_determined)
+    ProofReconstruction.replayImplicit (matcherOf table opening.telescope table_determined)
         library done [(name, children)] = some (done ++ [out]) ↔
       Nonempty (SelectedRule table library done opening name children out) :=
   LogicalFramework.ScopedTransformRule.source_step_iff table_determined proved
@@ -83,7 +83,7 @@ def absFiring : SelectedRule table library [] opening "hol:ABS" groups goal wher
       exact ⟨rfl, .hyp (by simp [library])⟩)
 
 theorem abs_fires_in_the_source :
-    ChildBound.runCB (matcherOf table frame table_determined) library [] [("hol:ABS", groups)] =
+    ProofReconstruction.replayImplicit (matcherOf table frame table_determined) library [] [("hol:ABS", groups)] =
       some [goal] :=
   (all_rules_exact opening library [] "hol:ABS" groups goal (by simp)).mpr ⟨absFiring⟩
 

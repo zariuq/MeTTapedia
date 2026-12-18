@@ -18,7 +18,7 @@ order refuses it, this walk fires `k` in the first round and `mp` in the second.
 * `checkF_complete`: every derivable goal has a proof this walk accepts: a proof the walk in order
   accepts fires completely in its first round (`runF_of_runT`);
 * so `checkF_iff_derivable`: this walk accepts exactly the derivable judgments, as the walk in order
-  does (`ChildBound.checkCB_iff_derivable`).
+  does (`ProofReconstruction.checkImplicit_iff_derivable`).
 -/
 
 
@@ -408,8 +408,8 @@ theorem runF_of_runT {env : Env R} {fr : Frame} {hyps : List Tm} {proof : List (
 theorem checkF_complete {env : Env R} {fr : Frame} (wf : EnvDetermined env) {hyps : List Tm} {goal : Tm}
     (d : Derivable (presOf env fr) hyps goal) :
     ∃ (proof : List (R × List Kid)) (root : Kid), checkF env fr hyps proof root goal = true := by
-  obtain ⟨pf, rt, acc⟩ := (ChildBound.checkCB_iff_derivable (matcherOf env fr wf) hyps goal).mpr d
-  rw [Claim.checkCB_eq_runT env fr wf] at acc
+  obtain ⟨pf, rt, acc⟩ := (ProofReconstruction.checkImplicit_iff_derivable (matcherOf env fr wf) hyps goal).mpr d
+  rw [Claim.checkImplicit_eq_runT env fr wf] at acc
   cases hrun : runT env fr hyps [] pf with
   | none => rw [hrun] at acc; cases acc
   | some out =>

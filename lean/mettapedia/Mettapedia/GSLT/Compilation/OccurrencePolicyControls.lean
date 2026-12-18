@@ -1,5 +1,9 @@
 module
 
+public import Mettapedia.GSLT.Compilation.Correctness.ScopedOccurrenceMenus
+public meta import Mettapedia.GSLT.Compilation.Correctness.ScopedOccurrenceMenus
+public import Mettapedia.OSLF.MeTTaIL.LinearCongruence
+public meta import Mettapedia.OSLF.MeTTaIL.LinearCongruence
 public import Mettapedia.GSLT.Control.StagedOccurrenceMenus
 public meta import Mettapedia.GSLT.Control.StagedOccurrenceMenus
 public import Mettapedia.GSLT.Core.BranchingTemporal
@@ -38,6 +42,9 @@ open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open HistoryResolver
 open Control.FairOccurrenceEnumeration (Status prefixAnswers status)
 open EvaluationPremiseMachine (Admitted requests? run run_iff table)
+open Correctness.ScopedOccurrences (Subject)
+open Correctness.ScopedSearch (steps completeAt steps_complete)
+open scoped LanguageDef.ModuleSource.ComputedViews
 
 open scoped LanguageDef.ModuleSource.Commands
 #module_file "../../../../../metta/gslt/examples/evaluation/BranchingPremises.module"
@@ -65,7 +72,7 @@ private def premiseSelections (permit : LanguageDef → ReplyHistory → Answer 
     Option (List (List String × Pattern) × List String) := do
   let l ← BranchingPremises.language.toOption
   let call := fun term =>
-    let replies := run (table l) term
+    let replies := steps .empty l 1 term
     if firstOnly then replies.take 1 else replies
   let leaf := node "Leaf"
   let found := scanSelecting (table l) call (fun _ history _ answer => permit l history answer)
@@ -102,33 +109,35 @@ section Search
 
 open Core.BranchingTemporal (BranchingSystem Scheduler)
 
-structure Subject (l : LanguageDef) where
-  term : Pattern
-
-local instance (l : LanguageDef) : Quiver (Subject l) where
-  Hom s t := {w : Witness // StepValid .empty l s.term w t.term}
-
-private def rootMenu (l : LanguageDef) (ready : Admitted l) :
+private def rootMenu (l : LanguageDef) (ready : Admitted l) (simple : LinearCongruence.enabled l) :
     {menu : Menu (Subject l) // ∀ s e, e ∈ menu s} := by
+  have agree (s t : Pattern) (w : Witness) :=
+    LinearCongruence.witness_iff Engine.RelationEnv.empty (s := s) (t := t) (w := w)
+      (LinearCongruence.profile simple) (LinearCongruence.enabled_iff.mp simple).2
   refine ⟨fun s => ((run (table l) s.term).attach).map fun ⟨⟨w,t⟩,found⟩ =>
-    ⟨⟨t⟩, ⟨w, (run_iff l .empty ready s.term t w).mp found⟩⟩, ?_⟩
+    ⟨⟨t⟩, ⟨w, ((run_iff l .empty ready s.term t w).trans (agree ..)).mp found⟩⟩, ?_⟩
   rintro ⟨s⟩ ⟨⟨t⟩, ⟨w, valid⟩⟩
-  let entry : {a // a ∈ run (table l) s} := ⟨(w,t), (run_iff l .empty ready s t w).mpr valid⟩
+  let entry : {a // a ∈ run (table l) s} :=
+    ⟨(w,t), ((run_iff l .empty ready s t w).trans (agree ..)).mpr valid⟩
   exact List.mem_map.mpr ⟨entry, List.mem_attach .., rfl⟩
+
+private def fair : LanguageDef := module_language_view% FairAlternatives.language.toOption
+
+private theorem fairChecked :
+    FairAlternatives.language.toOption = some fair ∧
+    (∀ r ∈ fair.rewrites, (requests? r).isSome) ∧ LinearCongruence.enabled fair := by
+  decide +kernel
 
 private def observeSearch {A : Type} (loopOnce : Bool)
     (observe : {l : LanguageDef} → (start : Subject l) →
       BranchingSystem (Prefix start) (List String) → A) : Option A := do
-  let l ← FairAlternatives.language.toOption
-  if ready : ∀ r ∈ l.rewrites, (requests? r).isSome then
-    let start : Subject l := ⟨node "Start"⟩
-    let permit : Permission start := fun past _ => !loopOnce || past.length < 2
-    let report : Prefix start → Option (List String) := fun q =>
-      if q.1.term == node "Answer" then
-        some (q.2.observations (V := Subject l) (fun edge => (ruleName l (Subtype.val edge)).toList))
-      else none
-    return observe start ⟨report, successors (rootMenu l ready).val permit⟩
-  else none
+  let start : Subject fair := ⟨node "Start"⟩
+  let permit : Permission start := fun past _ => !loopOnce || past.length < 2
+  let report : Prefix start → Option (List String) := fun q =>
+    if q.1.term == node "Answer" then
+      some (q.2.observations (V := Subject fair) (fun edge => (ruleName fair (Subtype.val edge)).toList))
+    else none
+  return observe start ⟨report, successors (rootMenu fair fairChecked.2.1 fairChecked.2.2).val permit⟩
 
 private def search (loopOnce : Bool) (rounds : Nat) : Option (List (List String) × Status) :=
   observeSearch loopOnce fun start system =>
@@ -150,34 +159,6 @@ private def scheduledSearch (fifo : Bool) (ticks : Nat) : Option (List (List Str
 #guard scheduledSearch true 5 == some [["Second"], ["Third"]]
 #guard scheduledSearch false 40 == some []
 
-private def atWitnessDepth (l : LanguageDef) (depth : Nat) : Menu (Subject l) := fun s =>
-  ((stepsAt .empty l depth s.term).attach).filterMap fun ⟨⟨w, t⟩, seen⟩ =>
-    if w.depth = depth then some ⟨⟨t⟩, ⟨w, stepValid_of_mem_stepsAt .empty l seen⟩⟩
-    else none
-
-private def discoveredMenu (l : LanguageDef) (stage : Nat) : Menu (Subject l) := fun s =>
-  (List.range (stage + 1)).flatMap fun depth => atWitnessDepth l depth s
-
-private theorem mem_discoveredMenu (l : LanguageDef) (n : Nat) {s t : Subject l}
-    (e : s ⟶ t) : ⟨t,e⟩ ∈ discoveredMenu l n s ↔ (Subtype.val e).depth ≤ n := by
-  constructor
-  · intro found
-    obtain ⟨depth, within, offered⟩ := List.mem_flatMap.mp found
-    obtain ⟨⟨⟨w, result⟩, seen⟩, _, issued⟩ := List.mem_filterMap.mp offered
-    by_cases same : w.depth = depth
-    · simp only [ite_eq_left same, Option.some.injEq] at issued
-      cases issued
-      simpa only [same] using Nat.lt_succ_iff.mp (List.mem_range.mp within)
-    · simp [same] at issued
-  · rcases s with ⟨s⟩
-    rcases t with ⟨t⟩
-    rcases e with ⟨w, valid⟩
-    intro bound
-    refine List.mem_flatMap.mpr ⟨w.depth, List.mem_range.mpr (Nat.lt_succ_iff.mpr bound), ?_⟩
-    let entry : {a // a ∈ stepsAt .empty l w.depth s} :=
-      ⟨(w,t), mem_stepsAt_of_stepValid .empty l valid le_rfl⟩
-    exact List.mem_filterMap.mpr ⟨entry, List.mem_attach .., by simp [entry]⟩
-
 private def proofReports (l : LanguageDef) {start : Subject l} (q : Prefix start) :
     List (List (String × Nat)) :=
   if q.1.term == node "Ok" then
@@ -188,12 +169,10 @@ private def proofReports (l : LanguageDef) {start : Subject l} (q : Prefix start
 
 private def stagedSearch (l : LanguageDef) (approval : Nat) (start : Subject l) :
     Discovery start (List (String × Nat)) where
-  menu := discoveredMenu l
+  menu := Correctness.ScopedOccurrences.menu []
   permit := fun stage {_ _} _ _ => decide (approval ≤ stage)
   publish _ := proofReports l
-  menu_mono _ le := by
-    rintro ⟨_, e⟩ seen
-    exact (mem_discoveredMenu l _ e).mpr (((mem_discoveredMenu l _ e).mp seen).trans le)
+  menu_mono s le := Correctness.ScopedOccurrences.stable s le
   permit_mono := by
     intro i j _ _ _ _ le ready
     have allowed : approval ≤ i := of_decide_eq_true ready
@@ -213,13 +192,11 @@ private theorem stagedSearch_realizes (l : LanguageDef) (approval : Nat) (start 
     ⟨fun found => ⟨allLive q.2, found⟩, And.right⟩
   refine reports.trans ((stagedSearch l approval start).realizes policy ?_ ?_ ?_)
   · intro _ _ _ e _
-    exact ⟨(Subtype.val e).depth, (mem_discoveredMenu l _ e).mpr le_rfl⟩
+    exact Correctness.ScopedOccurrences.eventual [] e
   · intro _ _ _ _
     exact ⟨fun _ => ⟨approval, decide_eq_true le_rfl⟩, fun _ => trivial⟩
   · intro _ _
     exact ⟨fun h => ⟨0, h⟩, fun ⟨_, h⟩ => h⟩
-
-open scoped LanguageDef.ModuleSource.ComputedViews
 
 def recursiveLanguage : LanguageDef := module_language_view% Recursion.language.toOption
 def recursiveSource : Pattern := .apply "Wrap" [node "Ok"]
@@ -233,14 +210,14 @@ private def recursiveWitness : Nat → Witness
     [.premiseStep (recursiveWitness n) (node "Ok") [("y", node "Ok")]
       [("y", node "Ok"), ("x", node "Ok")]]
 
-private theorem recursiveWitness_valid (n : Nat) :
-    StepValid .empty recursiveLanguage recursiveSource (recursiveWitness n) (node "Ok") := by
+private theorem recursiveWitness_valid (n : Nat) (mode : Inputs := .schematic) :
+    Inputs.StepValid mode .empty recursiveLanguage recursiveSource (recursiveWitness n) (node "Ok") := by
   induction n with
-  | zero => exact .rule rfl (by decide +kernel) (.nil []) rfl
+  | zero => cases mode <;> exact .rule rfl (by decide +kernel) (.nil []) rfl
   | succ n ih =>
-    refine .rule (final := [("y", node "Ok"), ("x", node "Ok")])
+    cases mode <;> refine .rule (final := [("y", node "Ok"), ("x", node "Ok")])
       rfl (by decide +kernel) (.cons ?_ (.nil _)) rfl
-    exact .step rfl rfl ih (by decide +kernel) rfl
+    all_goals exact .step rfl rfl ih (by decide +kernel) rfl
 
 private theorem recursiveWitness_depth (n : Nat) : (recursiveWitness n).depth = n + 1 := by
   induction n with
@@ -258,7 +235,7 @@ theorem recursiveProofs_stay_open (n : Nat) :
   cases closed : enough .empty recursiveLanguage n recursiveSource with
   | false => rfl
   | true =>
-    have bound := depth_le_of_enough closed (recursiveWitness_valid n)
+    have bound := depth_le_of_enough closed (recursiveWitness_valid n .literal)
     rw [recursiveWitness_depth] at bound
     exact (Nat.not_succ_le_self n bound).elim
 
@@ -282,14 +259,21 @@ theorem recursiveProofs_no_finite_menu (answers : List (Witness × Pattern)) :
   rw [recursiveWitness_depth] at fit
   exact Nat.not_succ_le_self _ fit
 
+theorem recursiveSearch_stays_open (n : Nat) :
+    completeAt .empty recursiveLanguage n recursiveSource = false := by
+  cases h : completeAt .empty recursiveLanguage n recursiveSource with
+  | false => rfl
+  | true =>
+    exact (recursiveProofs_no_finite_menu _ (fun _ _ ok => steps_complete .empty _ h ok)).elim
+
 private def discoveredProofs (work approval : Nat) :
     Option (List (List (String × Nat)) × Option String × Bool) := do
   let l ← Recursion.language.toOption
   let start : Subject l := ⟨recursiveSource⟩
   let staged := stagedSearch l approval start
   return ((staged.reportsAt work).map Prod.snd,
-    ((stepsAt .empty l work start.term).head?).bind fun pair => ruleName l pair.1,
-    enough .empty l work start.term)
+    ((steps .empty l work start.term).head?).bind fun pair => ruleName l pair.1,
+    completeAt .empty l work start.term)
 
 -- A checked witness is available while an earlier rule still has open
 -- premises. The stage ordering is distinct from source rule priority.
@@ -299,6 +283,30 @@ private def discoveredProofs (work approval : Nat) :
 #guard discoveredProofs 1 2 == some ([], some "Base", false)
 #guard discoveredProofs 3 2 ==
   some ([[("Base", 1)], [("Again", 2)], [("Again", 3)]], some "Again", false)
+
+/-- A new search level reports a different proof of the same result.
+Two cuts of the same search preserve the original order of discovery. -/
+private def resumedProofs : List (List Nat) :=
+  let start : Subject recursiveLanguage := ⟨recursiveSource⟩
+  let first := (Correctness.ScopedOccurrences.Cursor.start [] start).next
+  let second := first.next
+  [first.rows,first.batch,second.batch,(first.resume 2).rows].map fun rows =>
+    rows.map fun r => r.1.depth
+
+#guard resumedProofs == [[1],[2],[3],[1,2,3]]
+
+private def closedProofs : List (List String) :=
+  let start : Subject fair := ⟨node "Start"⟩
+  let first := (Correctness.ScopedOccurrences.Cursor.start [] start).next
+  [first.rows, first.batch, (first.resume 2).rows].map fun rows =>
+    rows.filterMap fun r => ruleName fair r.1
+
+#guard closedProofs == [["First","Second","Third"],[],["First","Second","Third"]]
+
+#print axioms stagedSearch_realizes
+#print axioms recursiveProofs_unbounded
+#print axioms recursiveProofs_no_finite_menu
+#print axioms recursiveSearch_stays_open
 
 end Search
 

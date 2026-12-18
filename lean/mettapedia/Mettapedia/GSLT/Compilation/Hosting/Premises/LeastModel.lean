@@ -263,4 +263,78 @@ example : ¬ (freshGate false).leastModel () true := by
     cases body with
     | fresh allowed => cases allowed
 
+section LocalTransfer
+
+universe v w
+variable {A V T I : Type v} {B W U J : Type w}
+  (P : Program A V T I) (Q : Program B W U J) (R : A → V → B → W → Prop)
+
+/-- Each source rule is admissible in every closed target interpretation
+when its recursive calls are read through `R`. -/
+def LocalTransfer : Prop :=
+  ∀ (D : Answers B W), Q.consequence D ≤ D →
+    ∀ x a i b, P.entry x i b →
+      (P.scopedBody b).holdsIn P.holds (fun y c => ∀ z d, R y c z d → D z d) a →
+      ∀ y c, R x a y c → D y c
+
+theorem transfer_least (s : LocalTransfer P Q R) {x a y c} (r : R x a y c) :
+    P.leastModel x a → Q.leastModel y c := by
+  let M : Answers A V := fun t w => ∀ z d, R t w z d → Q.leastModel z d
+  have closed : P.consequence M ≤ M := by
+    rintro t w ⟨i, b, e, h⟩
+    exact s _ Q.consequence_leastModel.le t w i b e h
+  exact fun h => P.leastModel_le closed x a h y c r
+
+theorem transfer_iff (s : LocalTransfer P Q R)
+    (t : LocalTransfer Q P (fun y c x a => R x a y c)) {x a y c} (r : R x a y c) :
+    P.leastModel x a ↔ Q.leastModel y c :=
+  ⟨transfer_least P Q R s r, transfer_least Q P _ t r⟩
+
+/-! ### Negative control: an extra target fact breaks unrestricted reflection
+
+Forward `LocalTransfer` alone does not imply backward reflection: adding a single
+target-only fact for an existing predicate preserves forward transfer on every request
+while invalidating backward transfer and least-model equivalence. -/
+
+def baseFactProgram : Program Bool Unit Empty Unit where
+  entry q _ b := q = false ∧ b = .yield ()
+  holds := Empty.elim
+  opensNames := false
+
+def extraFactProgram : Program Bool Unit Empty Unit where
+  entry _ _ b := b = .yield ()
+  holds := Empty.elim
+  opensNames := false
+
+/-- Forward `LocalTransfer` holds from `baseFactProgram` to `extraFactProgram`, yet
+`extraFactProgram` derives `true` while `baseFactProgram` does not, so backward
+`LocalTransfer` is strictly necessary for `transfer_iff`. -/
+theorem extra_target_fact_breaks_reflection :
+    LocalTransfer baseFactProgram extraFactProgram (fun x a y c => x = y ∧ a = c) ∧
+    ¬ LocalTransfer extraFactProgram baseFactProgram (fun y c x a => x = y ∧ a = c) ∧
+    ¬ (baseFactProgram.leastModel true () ↔ extraFactProgram.leastModel true ()) := by
+  have hFwd : LocalTransfer baseFactProgram extraFactProgram (fun x a y c => x = y ∧ a = c) := by
+    intro D hClosed x a i b hEntry hBody y c ⟨hxy, hac⟩
+    subst hxy; subst hac
+    rcases hEntry with ⟨rfl, rfl⟩
+    exact hClosed false a ⟨(), .yield (), rfl, hBody⟩
+  have hBaseTrue : ¬ baseFactProgram.leastModel true () := by
+    intro h
+    exact baseFactProgram.leastModel_le (answers := fun q _ => q = false)
+      (by rintro q ⟨⟩ ⟨_, _, ⟨hq, _⟩, _⟩; exact hq) true () h |> Bool.noConfusion
+  have hExtraTrue : extraFactProgram.leastModel true () := by
+    rw [← extraFactProgram.consequence_leastModel]
+    exact ⟨(), .yield (), rfl, rfl⟩
+  have hNotIff : ¬ (baseFactProgram.leastModel true () ↔ extraFactProgram.leastModel true ()) :=
+    fun h => hBaseTrue (h.mpr hExtraTrue)
+  have hNotBwd : ¬ LocalTransfer extraFactProgram baseFactProgram (fun y c x a => x = y ∧ a = c) :=
+    fun hBwd => hBaseTrue (transfer_least extraFactProgram baseFactProgram _ hBwd ⟨rfl, rfl⟩ hExtraTrue)
+  exact ⟨hFwd, hNotBwd, hNotIff⟩
+
+end LocalTransfer
+
+#print axioms transfer_least
+#print axioms transfer_iff
+#print axioms extra_target_fact_breaks_reflection
+
 end Mettapedia.GSLT.Compilation.Hosting.Premises.CallReturn

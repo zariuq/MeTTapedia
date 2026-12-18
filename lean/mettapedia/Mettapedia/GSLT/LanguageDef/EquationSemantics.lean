@@ -65,10 +65,21 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
-/-- **An equation the ordinary matcher reads**: one declaring no binding dependencies, or one whose sides hold no
-binder, where a declaration says nothing the matcher does not. -/
+/-- Only nullary parameters can be read as plain values. Even when
+neither side binds a name, an occurrence can instantiate a function at
+an argument supplied by a premise. Check the arities and the uses. -/
+def nullary (equation : Equation) : Bool :=
+  equation.bindings.all fun b =>
+    b.dependencies.all (fun d => d.2.isEmpty) &&
+    b.occurrences.all (fun o => o.arguments.isEmpty)
+
+theorem nullary_of_none {equation : Equation} (none : equation.bindings = Option.none) :
+    nullary equation = true := by simp [nullary, none]
+
+/-- Without a declaration use the capture convention. A declaration can
+be omitted from matching only on binder-free sides at arity zero. -/
 def readsRaw (equation : Equation) : Bool :=
-  equation.bindings.isNone || (binderFree equation.left && binderFree equation.right)
+  equation.bindings.isNone || (binderFree equation.left && binderFree equation.right && nullary equation)
 
 theorem readsRaw_of_none {equation : Equation} (undeclared : equation.bindings = none) : readsRaw equation = true := by
   simp [readsRaw, undeclared]
@@ -105,9 +116,11 @@ theorem readsRaw_of_readsOriented {equation : Equation} {orientation : Orientati
     Mettapedia.GSLT.LanguageDef.EquationSemantics.readsRaw equation = true :=
   (readsOriented_parts read).1
 
-/-- **An equation without binders is read in both orientations.** -/
+/-- **A binder-free equation at arity zero is read in both orientations.** -/
 theorem readsOriented_of_binderFree {equation : Equation} (left : binderFree equation.left = true)
-    (right : binderFree equation.right = true) (orientation : Orientation) :
+    (right : binderFree equation.right = true)
+    (arity : Mettapedia.GSLT.LanguageDef.EquationSemantics.nullary equation = true)
+    (orientation : Orientation) :
     readsOriented equation orientation = true := by
   have sides : binderFree (orientedRule equation orientation).left = true ∧
       binderFree (orientedRule equation orientation).right = true := by
@@ -115,7 +128,7 @@ theorem readsOriented_of_binderFree {equation : Equation} (left : binderFree equ
     · exact ⟨left, right⟩
     · exact ⟨right, left⟩
   have raw : Mettapedia.GSLT.LanguageDef.EquationSemantics.readsRaw equation = true := by
-    simp [Mettapedia.GSLT.LanguageDef.EquationSemantics.readsRaw, left, right]
+    simp [Mettapedia.GSLT.LanguageDef.EquationSemantics.readsRaw, left, right, arity]
   have captures : keepsCaptures (orientedRule equation orientation).left (orientedRule equation orientation).right =
       true := by
     simp only [keepsCaptures, List.all_eq_true, Option.all_eq_true, decide_eq_true_eq]
@@ -273,10 +286,10 @@ theorem keepsPlace_parts {equation : Equation} (plain : keepsPlace equation = tr
 theorem readsRaw_of_keepsPlace {equation : Equation} (plain : keepsPlace equation = true) : readsRaw equation = true :=
   Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsRaw_of_readsOriented (keepsPlace_parts plain).1.1
 
-/-- **An equation without binders keeps its places.** -/
+/-- **A binder-free equation at arity zero keeps its places.** -/
 theorem keepsPlace_of_binderFree {equation : Equation} (left : binderFree equation.left = true)
-    (right : binderFree equation.right = true) : keepsPlace equation = true := by
-  simp [keepsPlace, Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsOriented_of_binderFree left right,
+    (right : binderFree equation.right = true) (arity : nullary equation = true) : keepsPlace equation = true := by
+  simp [keepsPlace, Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsOriented_of_binderFree left right arity,
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.notDeeper_of_binderFree _ _ left,
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.notDeeper_of_binderFree _ _ right]
 
@@ -549,6 +562,37 @@ structure AlgebraRule (language : LanguageDef) (rule : GrammarRule)
       unitRule.label = unit ∧ unitRule.category = rule.category ∧
         unitRule.params = []
 
+/-- The value formed by a particular collection operation. A retained
+operation owns its equations, even when another declaration has the same
+kind, element type and result type. The structural argument itself has
+the laws of its collection kind. -/
+def collectionValue (rule : GrammarRule) (kind : CollType) (elements : List Pattern) : Pattern :=
+  match rule.collectionRepresentation with
+  | .bare => .collection kind elements none
+  | .wrapped => .apply rule.label [.collection kind elements none]
+
+theorem collectionValue_bare {rule : GrammarRule}
+    (bare : rule.collectionRepresentation = .bare) (kind : CollType) (xs : List Pattern) :
+    collectionValue rule kind xs = .collection kind xs none := by
+  simp [collectionValue,bare]
+
+theorem collectionValue_wrapped {rule : GrammarRule}
+    (wrapped : rule.collectionRepresentation = .wrapped) (kind : CollType) (xs : List Pattern) :
+    collectionValue rule kind xs = .apply rule.label [.collection kind xs none] := by
+  simp [collectionValue,wrapped]
+
+theorem collectionValue_object (rule : GrammarRule) (kind : CollType) (xs : List Pattern) :
+    WellSorted.isObjectPattern (collectionValue rule kind xs) =
+      WellSorted.isObjectPatternList xs := by
+  cases h : rule.collectionRepresentation <;>
+    simp [collectionValue,h,WellSorted.isObjectPattern,WellSorted.isObjectPatternList]
+
+theorem collectionValue_metadata (rule : GrammarRule) (kind : CollType) (xs : List Pattern) :
+    (collectionValue rule kind xs).hasCanonicalBinderMetadata =
+      Pattern.hasCanonicalBinderMetadataList xs := by
+  cases h : rule.collectionRepresentation <;>
+    simp [collectionValue,h,Pattern.hasCanonicalBinderMetadata,Pattern.hasCanonicalBinderMetadataList]
+
 /-- The laws a presentation derives from its collection carriers and its
 collection-algebra declarations.  Every law carries the declaration and sort
 evidence for its concrete closed value.  A collection carrying a rest variable
@@ -578,32 +622,208 @@ inductive DerivedInstance (language : LanguageDef) :
       AlgebraRule language rule kind algebra →
       algebra.flatten = true →
       SortedAt language
-        (.collection kind (pre ++ (.collection kind inner none) :: post) none)
+        (collectionValue rule kind (pre ++ (collectionValue rule kind inner) :: post))
         rule.category →
       DerivedInstance language
-        (.collection kind (pre ++ (.collection kind inner none) :: post) none)
-        (.collection kind (pre ++ inner ++ post) none)
+        (collectionValue rule kind (pre ++ (collectionValue rule kind inner) :: post))
+        (collectionValue rule kind (pre ++ inner ++ post))
   | singleton {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
       {element : Pattern} :
       AlgebraRule language rule kind algebra →
       algebra.flatten = true →
-      SortedAt language (.collection kind [element] none) rule.category →
-      DerivedInstance language (.collection kind [element] none) element
+      SortedAt language (collectionValue rule kind [element]) rule.category →
+      DerivedInstance language (collectionValue rule kind [element]) element
   | unitElim {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
       {unit : String} {pre post : List Pattern} :
       AlgebraRule language rule kind algebra →
       algebra.unit = some unit →
       SortedAt language
-        (.collection kind (pre ++ (.apply unit []) :: post) none) rule.category →
+        (collectionValue rule kind (pre ++ (.apply unit []) :: post)) rule.category →
       DerivedInstance language
-        (.collection kind (pre ++ (.apply unit []) :: post) none)
-        (.collection kind (pre ++ post) none)
+        (collectionValue rule kind (pre ++ (.apply unit []) :: post))
+        (collectionValue rule kind (pre ++ post))
   | emptyUnit {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
       {unit : String} :
       AlgebraRule language rule kind algebra →
       algebra.unit = some unit →
-      SortedAt language (.collection kind [] none) rule.category →
-      DerivedInstance language (.collection kind [] none) (.apply unit [])
+      SortedAt language (collectionValue rule kind []) rule.category →
+      DerivedInstance language (collectionValue rule kind []) (.apply unit [])
+
+section Bare
+
+variable {language : LanguageDef}
+
+theorem DerivedInstance.flatten_bare {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
+    {pre inner post : List Pattern}
+    (declared : AlgebraRule language rule kind algebra) (bare : rule.collectionRepresentation = .bare)
+    (enabled : algebra.flatten = true) (sorted : SortedAt language
+      (.collection kind (pre ++ .collection kind inner none :: post) none)
+      rule.category) :
+    DerivedInstance language
+      (.collection kind (pre ++ .collection kind inner none :: post) none)
+      (.collection kind (pre ++ inner ++ post) none) := by
+  simpa only [collectionValue_bare bare] using
+    DerivedInstance.flatten (pre := pre) (inner := inner) (post := post) declared enabled
+      (by simpa only [collectionValue_bare bare] using sorted)
+
+theorem DerivedInstance.singleton_bare {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
+    {element : Pattern}
+    (declared : AlgebraRule language rule kind algebra) (bare : rule.collectionRepresentation = .bare)
+    (enabled : algebra.flatten = true) (sorted : SortedAt language (.collection kind [element] none) rule.category) :
+    DerivedInstance language (.collection kind [element] none) element := by
+  simpa only [collectionValue_bare bare] using
+    DerivedInstance.singleton (element := element) declared enabled
+      (by simpa only [collectionValue_bare bare] using sorted)
+
+theorem DerivedInstance.unitElim_bare {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
+    {unit : String} {pre post : List Pattern}
+    (declared : AlgebraRule language rule kind algebra) (bare : rule.collectionRepresentation = .bare)
+    (enabled : algebra.unit = some unit) (sorted : SortedAt language
+      (.collection kind (pre ++ (.apply unit []) :: post) none) rule.category) :
+    DerivedInstance language
+      (.collection kind (pre ++ (.apply unit []) :: post) none)
+      (.collection kind (pre ++ post) none) := by
+  simpa only [collectionValue_bare bare] using
+    DerivedInstance.unitElim (unit := unit) (pre := pre) (post := post) declared enabled
+      (by simpa only [collectionValue_bare bare] using sorted)
+
+theorem DerivedInstance.emptyUnit_bare {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
+    {unit : String}
+    (declared : AlgebraRule language rule kind algebra) (bare : rule.collectionRepresentation = .bare)
+    (enabled : algebra.unit = some unit) (sorted : SortedAt language (.collection kind [] none) rule.category) :
+    DerivedInstance language (.collection kind [] none) (.apply unit []) := by
+  simpa only [collectionValue_bare bare] using
+    DerivedInstance.emptyUnit (unit := unit) declared enabled
+      (by simpa only [collectionValue_bare bare] using sorted)
+
+end Bare
+
+/-- A finite signature check for the specialization to structural laws.
+Only operations with a declared algebra need a bare representation. -/
+theorem algebra_bare_of_check {language : LanguageDef}
+    (checked : language.terms.all (fun r => r.algebra?.isNone ||
+      decide (r.collectionRepresentation = .bare)) = true)
+    {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
+    (h : AlgebraRule language rule kind algebra) : rule.collectionRepresentation = .bare := by
+  have yes := List.all_eq_true.mp checked _ h.authored
+  simpa only [h.declared, Option.isNone_some, Bool.false_or, decide_eq_true_eq] using yes
+
+/-- Elimination for presentations whose algebraic operations have bare
+representations. Wrapped constructors with no algebra may still occur. -/
+@[elab_as_elim]
+theorem DerivedInstance.casesBare {language : LanguageDef}
+    (bare : ∀ {rule kind algebra}, AlgebraRule language rule kind algebra →
+      rule.collectionRepresentation = .bare)
+    {motive : ∀ {s t}, DerivedInstance language s t → Prop} {source target : Pattern}
+    (h : DerivedInstance language source target)
+    (bagPerm : ∀ {r xs ys} (d : r ∈ language.terms)
+      (t : WellSorted.CollectionTypedAt language r .hashBag xs) (p : xs.Perm ys),
+      motive (.bagPerm d t p))
+    (setPerm : ∀ {r xs ys} (d : r ∈ language.terms)
+      (t : WellSorted.CollectionTypedAt language r .hashSet xs) (p : xs.Perm ys),
+      motive (.setPerm d t p))
+    (setDedup : ∀ {r x xs} (d : r ∈ language.terms)
+      (t : WellSorted.CollectionTypedAt language r .hashSet (x :: x :: xs)),
+      motive (.setDedup d t))
+    (flatten : ∀ {r k alg} {pre inner post : List Pattern} (a : AlgebraRule language r k alg)
+      (f : alg.flatten = true) (t : SortedAt language
+        (.collection k (pre ++ .collection k inner none :: post) none) r.category),
+      motive (.flatten_bare a (bare a) f t))
+    (singleton : ∀ {r k alg x} (a : AlgebraRule language r k alg)
+      (f : alg.flatten = true) (t : SortedAt language (.collection k [x] none) r.category),
+      motive (.singleton_bare a (bare a) f t))
+    (unitElim : ∀ {r k alg u} {pre post : List Pattern} (a : AlgebraRule language r k alg)
+      (e : alg.unit = some u) (t : SortedAt language
+        (.collection k (pre ++ .apply u [] :: post) none) r.category),
+      motive (.unitElim_bare a (bare a) e t))
+    (emptyUnit : ∀ {r k alg u} (a : AlgebraRule language r k alg)
+      (e : alg.unit = some u) (t : SortedAt language (.collection k [] none) r.category),
+      motive (.emptyUnit_bare a (bare a) e t)) :
+    motive h := by
+  cases h with
+  | bagPerm a t p => exact bagPerm a t p
+  | setPerm a t p => exact setPerm a t p
+  | setDedup a t => exact setDedup a t
+  | flatten a f t =>
+      simp only [collectionValue_bare (bare a)] at t ⊢
+      exact flatten a f t
+  | singleton a f t =>
+      simp only [collectionValue_bare (bare a)] at t ⊢
+      exact singleton a f t
+  | unitElim a u t =>
+      simp only [collectionValue_bare (bare a)] at t ⊢
+      exact unitElim a u t
+  | emptyUnit a u t =>
+      simp only [collectionValue_bare (bare a)] at t ⊢
+      exact emptyUnit a u t
+
+/-- Transport the structural laws and the declared operations separately.
+For each source algebra the receiving signature supplies one operation on
+the same collection kind. The names of that operation and its unit may
+change. There is no injectivity or uniqueness requirement on the map. -/
+theorem DerivedInstance.map {source target : LanguageDef} (f : Pattern → Pattern)
+    (payload : ∀ k xs, f (.collection k xs none) = .collection k (xs.map f) none)
+    (carrier : ∀ {r k xs}, r ∈ source.terms → (k = .hashBag ∨ k = .hashSet) →
+      WellSorted.CollectionTypedAt source r k xs →
+      ∃ s ∈ target.terms, WellSorted.CollectionTypedAt target s k (xs.map f))
+    (operation : ∀ {r k a}, AlgebraRule source r k a →
+      ∃ s b, AlgebraRule target s k b ∧ (a.flatten → b.flatten) ∧
+        (∀ u, a.unit = some u → ∃ v, b.unit = some v ∧ f (.apply u []) = .apply v []) ∧
+        (∀ xs, f (collectionValue r k xs) = collectionValue s k (xs.map f)) ∧
+        ∀ x, SortedAt source x r.category → SortedAt target (f x) s.category)
+    {x y : Pattern} (law : DerivedInstance source x y) : DerivedInstance target (f x) (f y) := by
+  cases law with
+  | bagPerm member typed perm =>
+    obtain ⟨_,declared,formed⟩ := carrier member (.inl rfl) typed
+    rw [payload,payload]
+    exact .bagPerm declared formed (perm.map f)
+  | setPerm member typed perm =>
+    obtain ⟨_,declared,formed⟩ := carrier member (.inr rfl) typed
+    rw [payload,payload]
+    exact .setPerm declared formed (perm.map f)
+  | setDedup member typed =>
+    obtain ⟨_,declared,formed⟩ := carrier member (.inr rfl) typed
+    simp only [payload,List.map_cons]
+    exact .setDedup declared formed
+  | flatten h active t =>
+    obtain ⟨_,_,a,flat,_,value,sort⟩ := operation h
+    have mapped := sort _ t
+    simp only [value,List.map_append,List.map_cons] at mapped ⊢
+    exact .flatten a (flat active) mapped
+  | singleton h active t =>
+    obtain ⟨_,_,a,flat,_,value,sort⟩ := operation h
+    have mapped := sort _ t
+    simp only [value,List.map_cons,List.map_nil] at mapped ⊢
+    exact .singleton a (flat active) mapped
+  | unitElim h unit t =>
+    obtain ⟨_,_,a,_,units,value,sort⟩ := operation h
+    obtain ⟨_,declared,image⟩ := units _ unit
+    have mapped := sort _ t
+    simp only [value,List.map_append,List.map_cons,image] at mapped ⊢
+    exact .unitElim a declared mapped
+  | emptyUnit h unit t =>
+    obtain ⟨_,_,a,_,units,value,sort⟩ := operation h
+    obtain ⟨_,declared,image⟩ := units _ unit
+    have mapped := sort _ t
+    simp only [value,List.map_nil,image] at mapped ⊢
+    exact .emptyUnit a declared mapped
+
+/-- An operation on terms preserving the signature, constructor applications
+and closed collections respects every derived law if it preserves sorting. -/
+theorem DerivedInstance.map_terms {l : LanguageDef} (f : Pattern → Pattern)
+    (app : ∀ c xs, f (.apply c xs) = .apply c (xs.map f))
+    (payload : ∀ k xs, f (.collection k xs none) = .collection k (xs.map f) none)
+    (typed : ∀ {r k xs}, WellSorted.CollectionTypedAt l r k xs →
+      WellSorted.CollectionTypedAt l r k (xs.map f))
+    (sort : ∀ {x c}, SortedAt l x c → SortedAt l (f x) c)
+    {x y : Pattern} (law : DerivedInstance l x y) : DerivedInstance l (f x) (f y) := by
+  refine law.map f payload (fun {_ _ _} mem _ h => ⟨_,mem,typed h⟩) ?_
+  intro r k a h
+  refine ⟨r,a,h,id,fun u unit => ⟨u,unit,by rw [app]; rfl⟩,?_,fun _ t => sort t⟩
+  intro xs
+  cases mode : r.collectionRepresentation <;> simp [collectionValue,mode,payload,app]
+
+#print axioms DerivedInstance.map
 
 /-- Ordinary bare sorting is a specialization of type-based kind laws.
 The actual typing declaration is recovered, rather than guessed from another
@@ -637,7 +857,9 @@ theorem no_derivedInstance_of_open_collection_source
     (rest : String) (target : Pattern) :
     ¬ DerivedInstance language (.collection kind elements (some rest)) target := by
   intro derived
-  cases derived
+  generalize eq : Pattern.collection kind elements (some rest) = x at derived
+  cases derived <;> simp [collectionValue] at eq
+  all_goals split at eq <;> simp at eq
 
 /-- One generator of the equation theory: an authored equation instance or a
 presentation-derived law. -/
@@ -1001,6 +1223,21 @@ theorem no_algebraRule_of_hasAlgebraDeclarations_eq_false
   have := anyFalse rule algebraRule.authored
   rw [algebraRule.declared] at this
   simp at this
+
+/-- With no algebraic operation the structural laws only relate
+collection payloads. In particular neither endpoint is an application. -/
+theorem not_derivedInstance_apply {language : LanguageDef}
+    (noAlgebra : language.hasAlgebraDeclarations = false)
+    {head : String} {arguments : List Pattern} {other : Pattern} :
+    ¬ DerivedInstance language (.apply head arguments) other ∧
+      ¬ DerivedInstance language other (.apply head arguments) := by
+  have shape {s t} (law : DerivedInstance language s t) :
+      s ≠ .apply head arguments ∧ t ≠ .apply head arguments := by
+    cases law with
+    | bagPerm | setPerm | setDedup => exact ⟨nofun,nofun⟩
+    | flatten h | singleton h | unitElim h | emptyUnit h =>
+      exact (no_algebraRule_of_hasAlgebraDeclarations_eq_false noAlgebra h).elim
+  exact ⟨fun h => (shape h).1 rfl,fun h => (shape h).2 rfl⟩
 
 /-- A typed collection occurrence uses the existing recursive declared-kind
 inventory, including wrapped slots and nested collection element types. -/

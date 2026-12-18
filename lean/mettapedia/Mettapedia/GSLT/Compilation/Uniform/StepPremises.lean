@@ -62,7 +62,8 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.Framework.PredFiniteSufficient
 open Mettapedia.OSLF.MeTTaIL.Substitution (checkFreshness)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (StepValid PremiseValid PremisesValid ForAllValid Witness Step stepDepth
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (StepValid PremiseValid PremisesValid ForAllValid Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Witness stepDepth
   ruleReduct?_of_readsByCapture readsByCapture ruleReduct?_of_undeclared_moved keepsCaptures_of_readsByCapture
   applyBindingsMoved? applyBindingsMoved?_of_keepsCaptures captureSites ruleReduct?
   stepEndpoints captureSitesOf isBase bindParameter bodySites)
@@ -762,7 +763,7 @@ theorem premiseValid_extends {sites : Pattern} {bindings result : Bindings} {pre
   | base base member =>
       cases premise with
       | freshness condition =>
-          obtain ⟨rfl, -⟩ := fresh_mem.mp member
+          obtain ⟨rfl, -⟩ := (fresh_mem (relEnv := relEnv) (language := language)).mp member
           exact extends_refl _
       | relationQuery relation arguments =>
           obtain ⟨_, _, _, _, merged⟩ := mem_query.mp member
@@ -1396,7 +1397,8 @@ theorem premises_complete {good : Bindings → Prop} (witness : Bindings)
     intro seed covered keys valued hold
     obtain ⟨final, witnesses, found, finalCovered, finalKeys, finalValued⟩ :=
       ih witness settled restsBound covered keys valued hold.2
-    refine ⟨final, .base seed :: witnesses, .cons (.base rfl (fresh_mem.mpr ⟨rfl, ?_⟩)) found, finalCovered,
+    refine ⟨final, .base seed :: witnesses,
+      .cons (.base rfl ((fresh_mem (relEnv := relEnv) (language := language)).mpr ⟨rfl, ?_⟩)) found, finalCovered,
       finalKeys, finalValued⟩
     exact freshHolds_agree (fun name _ => (lookupOrFvar_point keys
       (fun _ member => lookup_of_valued valued covered member) name).symm) hold.1
@@ -1485,11 +1487,11 @@ theorem step_iff (byCapture : ∀ rule ∈ language.rewrites, captureCompatible 
       rename_i index rule initial final witnesses
       have member := List.mem_iff_getElem?.mpr ⟨index, found⟩
       rw [ruleReduct?_of_captureCompatible (byCapture rule member)] at reduced
-      rw [captureCompatible_match (byCapture rule member)] at matched
+      rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal, captureCompatible_match (byCapture rule member)] at matched
       exact ⟨rule, member, initial, final, witnesses, matchPattern_sound matched, passed, reduced⟩
   · rintro ⟨rule, member, initial, final, witnesses, matched, passed, instance_⟩
     obtain ⟨index, found⟩ := List.mem_iff_getElem?.mp member
-    exact ⟨_, .rule found (by rw [captureCompatible_match (byCapture rule member)]; exact matchPattern_iff_matchRel.mpr matched)
+    exact ⟨_, .rule found (by rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal, captureCompatible_match (byCapture rule member)]; exact matchPattern_iff_matchRel.mpr matched)
       passed ((ruleReduct?_of_captureCompatible (byCapture rule member) final).trans instance_)⟩
 
 /-- **A triple instance from data passes its premises at data bindings, and its target is data when it closes its
@@ -1812,11 +1814,11 @@ theorem step_iff_read (readable : ∀ rule ∈ language.rewrites, captureReadabl
       rename_i index rule initial final witnesses
       have member := List.mem_iff_getElem?.mpr ⟨index, found⟩
       rw [ruleReduct?_of_captureReadable (readable rule member)] at reduced
-      rw [matchRule_of_captureReadable (readable rule member)] at matched
+      rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal, matchRule_of_captureReadable (readable rule member)] at matched
       exact ⟨rule, member, initial, final, witnesses, matched, passed, reduced⟩
   · rintro ⟨rule, member, initial, final, witnesses, matched, passed, instance_⟩
     obtain ⟨index, found⟩ := List.mem_iff_getElem?.mp member
-    exact ⟨_, .rule found (by rw [matchRule_of_captureReadable (readable rule member)]; exact matched)
+    exact ⟨_, .rule found (by rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal, matchRule_of_captureReadable (readable rule member)]; exact matched)
       passed ((ruleReduct?_of_captureReadable (readable rule member) final).trans instance_)⟩
 
 /-! ### Transferring a match between readings -/
@@ -2743,7 +2745,7 @@ theorem stepValid_data (dataRows : DataRows relEnv language)
         have member := List.mem_iff_getElem?.mpr ⟨index, found⟩
         rw [ruleReduct?_of_captureReadable (readable rule member)] at reduced
         obtain ⟨top, nested⟩ := (closes_rule_iff found passed).mp closed
-        rw [matchRule_of_captureReadable (readable rule member)] at matched
+        rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal, matchRule_of_captureReadable (readable rule member)] at matched
         exact (readTriple_data dataRows (shapes rule member) (rows rule member)
           (S := fun u v => ∃ w, sizeOf w < n ∧ StepValid relEnv language u w v ∧ closes language w = true)
           (fun _ _ uData ⟨_, wSmall, wValid, wClosed⟩ => stepValid_data dataRows readable shapes rows n wSmall

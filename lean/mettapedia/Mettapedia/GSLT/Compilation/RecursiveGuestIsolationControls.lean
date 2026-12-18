@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.RecursiveGuestContraction
+public import Mettapedia.OSLF.MeTTaIL.LinearCongruence
 public import Mettapedia.GSLT.Compilation.RecursiveGuestReading
 public meta import Mettapedia.GSLT.Compilation.RecursiveGuestReading
 -- Kernel evaluation in this file needs these upstream bodies (found by the hidden-body walk).
@@ -51,6 +52,11 @@ theorem nested_proof :
   rw [pure_steps 2 _ (by decide),pure_steps 3 _ (by decide)]
   decide +kernel
 
+/-- Both the guest and its generated evaluator preserve exact
+witnesses for every term, including the injected control term below. -/
+private theorem receiver : LinearCongruence.enabled target := by decide +kernel
+private theorem original : LinearCongruence.enabled guest := by decide +kernel
+
 private theorem wrapping_port : Unary.checkPort {stem := "Cek"} target "Term" "Wrap" "Wrap" 1 = true := by decide +kernel
 
 /-- On every actual successful return of the public generator, every ranked operand
@@ -60,7 +66,7 @@ theorem public_contraction {out : DerivedEvaluator.Output} (returned : installed
     Step env out.entry.language.eraseBinderMetadata (.apply (out.code.layout.reduce "Term") [wrap x,k]) endpoint ↔
       ∃ y, Step env guest x y ∧ endpoint = .apply (out.code.layout.eval "Term") [wrap y,k] := by
   obtain ⟨layout,language⟩ := generated_table returned
-  rw [layout,language]
+  rw [layout,language,← LinearCongruence.steps_eq env receiver,← LinearCongruence.steps_eq env original]
   exact Unary.contraction checked _ _ _ _ _ wrapping_port env x k endpoint ground
 
 private theorem wrapping_source : Unary.checkRoot guest "InWrap" "Wrap" "Wrap" = true := by decide +kernel
@@ -70,8 +76,9 @@ theorem public_source_move {out : DerivedEvaluator.Output} (returned : installed
     Step env out.entry.language.eraseBinderMetadata (.apply (out.code.layout.reduce "Term") [wrap x,k]) endpoint ↔
       ∃ t, Step env guest (wrap x) t ∧ endpoint = .apply (out.code.layout.eval "Term") [t,k] := by
   rw [public_contraction returned env x k endpoint ground]
-  have wrapped (t : Pattern) : Step env guest (wrap x) t ↔ ∃ y, Step env guest x y ∧ t = wrap y :=
-    Unary.guest_root guest "InWrap" "Wrap" "Wrap" wrapping_source env x t
+  have wrapped (t : Pattern) : Step env guest (wrap x) t ↔ ∃ y, Step env guest x y ∧ t = wrap y := by
+    rw [← LinearCongruence.steps_eq env original]
+    exact Unary.guest_root guest "InWrap" "Wrap" "Wrap" wrapping_source env x t
   constructor
   · rintro ⟨y,step,rfl⟩
     exact ⟨_,(wrapped _).mpr ⟨y,step,rfl⟩,rfl⟩
@@ -81,6 +88,7 @@ theorem public_source_move {out : DerivedEvaluator.Output} (returned : installed
 
 /-- No guest proof at any depth can step the smuggled control term. -/
 theorem injected_guest_stuck (env : RelationEnv) (t : Pattern) : ¬ Step env guest (wrap evalLeaf) t := by
+  rw [← LinearCongruence.steps_eq env original]
   intro attempt
   obtain ⟨u,⟨w,child⟩,_⟩ := (Unary.guest_root guest "InWrap" "Wrap" "Wrap" wrapping_source env evalLeaf t).mp attempt
   cases child with
@@ -106,9 +114,13 @@ theorem injected_control : ∃ w, (w,wrap retLeaf) ∈ badEvents ∧
   have tagged : insideRows guest.rewrites.length w = false := by decide +kernel
   have prefix_ : guest.rewrites <+: target.rewrites := by decide +kernel
   obtain ⟨suffix,rows⟩ := prefix_
-  refine ⟨w,actual,stepValid_of_mem_stepsAt _ _ actual,?_,?_,tagged⟩
+  have carried := LinearCongruence.witness_iff RelationEnv.empty (LinearCongruence.profile receiver)
+    (LinearCongruence.enabled_iff.mp receiver).2 (w := w) (s := wrap evalLeaf) (t := wrap retLeaf)
+  refine ⟨w,actual,carried.mp (stepValid_of_mem_stepsAt _ _ actual),?_,?_,tagged⟩
   · intro h
-    have inside := ((guest_witness_iff rows.symm w).mp h).2
+    have fixed := (LinearCongruence.witness_iff RelationEnv.empty (LinearCongruence.profile original)
+      (LinearCongruence.enabled_iff.mp original).2).mpr h
+    have inside := ((guest_witness_iff rows.symm w).mp fixed).2
     rw [tagged] at inside
     contradiction
   · have outer : (match w with | .rule i _ _ => some i | _ => none) = some 1 := by decide +kernel
@@ -116,6 +128,9 @@ theorem injected_control : ∃ w, (w,wrap retLeaf) ∈ badEvents ∧
     case rule i b children =>
       obtain rfl : i = 1 := Option.some.inj outer
       exact ⟨1,b,children,rfl,by decide +kernel⟩
+
+#print axioms public_contraction
+#print axioms injected_control
 
 /-- Public requests distinguish the recursive guest port and outer evaluation strategy.
 The declared value Leaf returns immediately at the latter port. -/

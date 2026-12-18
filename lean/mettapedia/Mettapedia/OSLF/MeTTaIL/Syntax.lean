@@ -1,10 +1,12 @@
 module
 
 public import Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+public import Mettapedia.OSLF.MeTTaIL.Syntax.OperatorHeads
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.String.Basic
 public import Mettapedia.Util.LinearHash
 meta import Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+meta import Mettapedia.OSLF.MeTTaIL.Syntax.OperatorHeads
 meta import Mettapedia.Util.LinearHash
 public meta import Mettapedia.Tools.ExposedRepr
 meta import Mettapedia.Tools.ConstructorMatcher
@@ -186,10 +188,6 @@ namespace Pattern
 /-- Backward-compatible alias used by legacy process-calculus files. -/
 @[match_pattern] abbrev var (name : String) : Pattern := .fvar name
 
-def zipHead : String := "$zip"
-def mapHead : String := "$map"
-def evalHead : String := "$eval"
-
 def mkFVar (name : String) : Pattern := .fvar name
 def mkBVar (n : Nat) : Pattern := .bvar n
 
@@ -299,7 +297,7 @@ mutual
                     "{\"kind\":\"eval\",\"scope\":" ++ scope.renderJson
                       ++ ",\"repl\":" ++ repl.renderJson ++ "}"
                 | none =>
-                    "{\"kind\":\"apply\",\"ctor\":" ++ jsonStrSyntax ctor
+                    "{\"kind\":\"apply\",\"ctor\":" ++ jsonStrSyntax (Pattern.displayHead ctor)
                       ++ ",\"args\":[" ++ String.intercalate "," (renderJsonPatternList args) ++ "]}"
     | .lambda binderName? body =>
         let nmJson := match binderName? with
@@ -789,9 +787,9 @@ mutual
     | .apply ctor args =>
         let nested := constructorRefsList args
         match ctor, args with
-        | "$zip", [_, _] => nested
-        | "$map", [_, .multiLambda _ _ _] => nested
-        | "$eval", [_, _] => nested
+        | zipHead, [_, _] => nested
+        | mapHead, [_, .multiLambda _ _ _] => nested
+        | evalHead, [_, _] => nested
         | _, _ => (ctor, args.length) :: nested
     | .lambda _ body => constructorRefs body
     | .multiLambda _ _ body => constructorRefs body
@@ -1845,14 +1843,11 @@ def premiseForAllParams : Premise → List String
   | .forAll _ param p => param :: premiseForAllParams p
   | _ => []
 
-/-- Anti-wildcard checks on one rule-shaped item (rewrite or equation):
-(f) a free pattern variable sharing a name with ANY declared constructor label
-    is a silent wildcard / arity misuse / typo — error;
-(b) a binder or forAll-param named like a declared label is ambiguous
-    authorship — error;
-(d) a typeContext name colliding with a declared label — error;
-(dangling) a right-hand-side variable bound neither on the left nor by an
-    output-capable premise position leaks into outputs as a free atom — error. -/
+/-- A rule variable and a constructor may share a spelling when the
+variable is declared in the telescope and used as a variable. An
+unresolved wildcard and an unused shadowing declaration remain errors.
+A declaration supplies a sort. Only matching the left side or a premise
+can supply a value to the right side. -/
 def validateRulePatterns
     (ctx : String) (knownConstructors : List String)
     (typeContext : List (String × TypeExpr)) (premises : List Premise)
@@ -1864,10 +1859,12 @@ def validateRulePatterns
       []
     else
       [mkValidationError ctx "rule contains an out-of-scope de Bruijn index"]
+  let usedNames := (patternFvarNames [] left ++ patternFvarNames [] right ++
+    premises.flatMap (premiseFvarNames [])).eraseDups
+  let declared := typeContext.map Prod.fst
   let labelCollisions :=
-    ((patternFvarNames [] left ++ patternFvarNames [] right ++
-        premises.flatMap (premiseFvarNames [])).eraseDups).flatMap fun n =>
-      if knownConstructors.contains n then
+    usedNames.flatMap fun n =>
+      if knownConstructors.contains n && !declared.contains n then
         [mkValidationError ctx
           s!"pattern variable `{n}` collides with declared constructor label `{n}` (silent wildcard)"]
       else []
@@ -1881,19 +1878,55 @@ def validateRulePatterns
       else []
   let ctxCollisions :=
     typeContext.filterMap fun (n, _) =>
-      if knownConstructors.contains n then
+      if knownConstructors.contains n && !usedNames.contains n then
         some (mkValidationError ctx
-          s!"typeContext declares `{n}` which is also a constructor label")
+          s!"unused variable `{n}` shadows a constructor label")
       else none
   let boundByLeftOrPremises :=
     patternFvarNames [] left ++ premises.flatMap (premiseProducedFvarNames [])
   let dangling :=
     ((patternFvarNames [] right).eraseDups).flatMap fun n =>
-      if boundByLeftOrPremises.contains n || knownConstructors.contains n then []
+      if boundByLeftOrPremises.contains n then []
       else
         [mkValidationError ctx
           s!"right-hand side variable `{n}` is bound neither on the left nor by a premise"]
   scopeErrors ++ labelCollisions ++ binderCollisions ++ ctxCollisions ++ dangling
+
+/-- Where a constructor and a variable share a spelling, successful
+validation pairs a variable use with a declaration in either direction. -/
+theorem variable_iff_declared {ctx : String} {labels : List String}
+    {types : List (String × TypeExpr)} {premises : List Premise} {left right : Pattern}
+    (valid : validateRulePatterns ctx labels types premises left right = [])
+    {x : String} (label : x ∈ labels) :
+    x ∈ (patternFvarNames [] left ++ patternFvarNames [] right ++
+      premises.flatMap (premiseFvarNames [])).eraseDups ↔ x ∈ types.map Prod.fst := by
+  simp only [validateRulePatterns, List.append_eq_nil_iff] at valid
+  constructor
+  · intro used
+    by_contra undeclared
+    have issue := List.flatMap_eq_nil_iff.mp valid.1.1.1.2 x used
+    rw [List.contains_iff_mem.mpr label,
+      Bool.eq_false_iff.mpr (mt List.contains_iff_mem.mp undeclared)] at issue
+    contradiction
+  · intro declared
+    obtain ⟨entry,member,rfl⟩ := List.mem_map.mp declared
+    by_contra unused
+    have issue := List.filterMap_eq_nil_iff.mp valid.1.2 entry member
+    rw [List.contains_iff_mem.mpr label,
+      Bool.eq_false_iff.mpr (mt List.contains_iff_mem.mp unused)] at issue
+    contradiction
+
+/-- A type annotation cannot supply a missing result. -/
+theorem right_supplied {ctx : String} {labels : List String}
+    {types : List (String × TypeExpr)} {premises : List Premise} {left right : Pattern}
+    (valid : validateRulePatterns ctx labels types premises left right = [])
+    {x : String} (used : x ∈ patternFvarNames [] right) :
+    x ∈ patternFvarNames [] left ++ premises.flatMap (premiseProducedFvarNames []) := by
+  simp only [validateRulePatterns, List.append_eq_nil_iff] at valid
+  have check := List.flatMap_eq_nil_iff.mp valid.2 x (List.mem_eraseDups.mpr used)
+  by_contra absent
+  rw [Bool.eq_false_iff.mpr (mt List.contains_iff_mem.mp absent)] at check
+  contradiction
 
 /-- Validation errors contributed by one bidirectional equation schema.
 
@@ -3700,9 +3733,11 @@ def Equation.nullaryClean (ls : List String) (e : Equation) : Bool :=
 
 namespace LanguageDef
 
-/-- Labels of declared zero-parameter constructors. -/
+/-- Zero-parameter labels available to bare identifiers. A quoted label
+in the operator namespace is always read as a constructor at its quoted
+site and cannot capture a variable spelled like its internal code. -/
 def nullaryLabels (lang : LanguageDef) : List String :=
-  lang.terms.filterMap (fun r => if r.params.isEmpty then some r.label else none)
+  lang.terms.filterMap (fun r => if r.params.isEmpty && Pattern.literalHead r.label == r.label then some r.label else none)
 
 /-- Worker with an explicit label set — indexed families sharing `terms`
 resolve with a FIXED set, so monotonicity lemmas survive resolution verbatim. -/
@@ -4179,7 +4214,25 @@ private def wildToy (rw : RewriteRule) : LanguageDef :=
 #guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" []
     [.forAll "items" "K" (.congruence (.fvar "K") (.fvar "K"))]
     (.apply "K" []) (.apply "K" []))).validate ≠ [])
--- (d) typeContext colliding with a declared label
+-- A typed occurrence of K is a variable, even beside the constructor K.
+private def namedArgument (x : String) : RewriteRule :=
+  ⟨"arg", [(x,.base "T")], [], .apply "F" [.fvar x], .apply "K" [], none⟩
+
+#guard (wildToy (namedArgument "K")).validate.isEmpty
+#guard (wildToy (namedArgument "K")).validate == (wildToy (namedArgument "x")).validate
+#guard (namedArgument "K").resolveNullary ["K"] == namedArgument "K"
+#guard !(wildToy {namedArgument "K" with typeContext := []}).validate.isEmpty
+-- A type declaration alone cannot bind a value on the right.
+#guard !(wildToy (RewriteRule.mk (bindings := none) "r" [("K",.base "T")] []
+    (.apply "K" []) (.fvar "K"))).validate.isEmpty
+private def shadowedBool (x : String) :=
+  LanguageDef.validateRulePatterns "arg" ["b1"] [(x,.base "Bool")] []
+    (.fvar x) (.apply "b1" [])
+
+#guard (shadowedBool "b1").isEmpty
+#guard shadowedBool "b1" == shadowedBool "b2"
+
+-- The declaration shadows a label without any variable occurrence.
 #guard decide ((wildToy (RewriteRule.mk (bindings := none) "r" [("K", .base "T")] []
     (.apply "K" []) (.apply "K" []))).validate ≠ [])
 -- (dangling) RHS variable bound nowhere

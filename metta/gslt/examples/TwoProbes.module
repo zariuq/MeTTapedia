@@ -1,0 +1,24 @@
+Module TwoProbes {
+  Theory Main() {
+    Types { T; }
+    Terms {
+      Zero . |- "zero" : T;
+      One . |- "one" : T;
+      Two . |- "two" : T;
+      Done1 . |- "first" : T;
+      Done2 . |- "second" : T;
+      Both . ^a.p:[T -> T], ^b.q:[T -> T] |- "both" p q : T;
+      Join . a:T, b:T |- "join" a b : T;
+      Probe . a:T, b:T |- "probe" a b : T;
+    }
+    Equations {
+      Eval0 . f:T -> T, g:T -> T |- (Both ^a.?f[a] ^b.?g[b]) = (Join ?f[(Zero)] ?g[(Zero)]);
+      Eval1 . f:T -> T, g:T -> T |- (Both ^a.?f[a] ^b.?g[b]) = (Probe ?f[(One)] ?g[(Two)]);
+    }
+    Rewrites {
+      Hit1 . |- (Probe (One) (Two)) ~> (Done1);
+      Hit2 . |- (Probe (One) (Zero)) ~> (Done2);
+    }
+  }
+  theory Main()
+}

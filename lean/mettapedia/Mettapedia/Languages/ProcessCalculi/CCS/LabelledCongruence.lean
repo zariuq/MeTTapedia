@@ -216,7 +216,7 @@ theorem generator_summands {free : FreeTypeContext} {bound : List TypeExpr} (bas
       subst typeIs
       exact elementsHaveType_iff.mp elementsTyped element inside
     · cases typeIs
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare ccsRecBlockLanguage.algebra_bare with
   | bagPerm _ _ permutation => exact ⟨_, _, rfl, rfl, permutation⟩
   | setPerm declaration kindTyped _ => exact absurd kindTyped (ccsRecBlockLanguage.no_set_rule declaration)
   | setDedup declaration kindTyped => exact absurd kindTyped (ccsRecBlockLanguage.no_set_rule declaration)
@@ -612,8 +612,8 @@ theorem generator_matched (admitted : admits definitions = true) {free : FreeTyp
       simp at listed
       subst listed
       exact ⟨matched_still restrictedNil, matched_still fun _ _ => emptySum_no_step⟩
-  | derived derivedInstance =>
-      cases derivedInstance with
+  | @derived source target derivedInstance =>
+      cases source, target, derivedInstance using DerivedInstance.casesBare ccsRecBlockLanguage.algebra_bare with
       | bagPerm _ _ permutation =>
           exact ⟨matched_bagPerm admitted permutation sourceTyped sourceObject,
             matched_bagPerm admitted permutation.symm targetTyped targetObject⟩

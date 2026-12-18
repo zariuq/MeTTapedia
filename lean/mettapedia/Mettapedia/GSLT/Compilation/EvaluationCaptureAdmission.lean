@@ -37,12 +37,12 @@ open EvaluationAuthoredScopedRule (effective)
 open scoped LanguageDef.ModuleSource.ComputedViews
 
 private def parsed : LanguageDef := module_language_view% ((withEntry [] CallByValue.module CheckedViews.rows).toOption)
-private def source : LanguageDef := module_language_view% ((CheckedViews.inferOutput parsed).map Prod.fst)
+private def source : LanguageDef := module_language_view% ((CheckedViews.readOutput parsed).map Prod.fst)
 private def annotated : LanguageDef := module_language_view% (some (effective source))
 set_option maxHeartbeats 1500000 in
 private theorem read_rows : (withEntry [] CallByValue.module CheckedViews.rows).toOption = some parsed := by decide_cbv
 set_option maxHeartbeats 1500000 in
-private theorem sorted_rows : CheckedViews.inferOutput parsed = some (source,[]) := by decide_cbv
+private theorem sorted_rows : CheckedViews.readOutput parsed = some (source,[]) := by decide_cbv
 set_option maxHeartbeats 1500000 in
 private theorem explicit : effective source = annotated := by decide_cbv
 

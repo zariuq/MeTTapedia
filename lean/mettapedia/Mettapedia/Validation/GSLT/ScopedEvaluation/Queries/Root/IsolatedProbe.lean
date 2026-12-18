@@ -108,11 +108,13 @@ protected def checkOrdinary (p : Program) (kind : betaNames p = none)
     (by
       intro reply present
       obtain ⟨proof,value,valid,key⟩ := checked.reply_sound source present .empty
-      exact ⟨(proof,value),(root_occurrences p .empty ..).mpr valid,by simpa [rootReplyKey,kind] using key⟩),
+      exact ⟨(proof,value),(root_occurrences p .empty ..).mpr
+        (source.transport .literal checked.canonical valid).2,by simpa [rootReplyKey,kind] using key⟩),
     (by
       rintro closed ⟨proof,value⟩ present
       have valid := (root_occurrences p .empty ..).mp present
-      have seen := (checked.closed_step_iff source closed proof value .empty).mpr valid
+      have seen := (checked.closed_step_iff source closed proof value .empty).mpr
+        (source.transport .schematic checked.canonical valid).2
       obtain ⟨reply,key⟩ := List.exists_mapM_eq_some_iff.mp ⟨_,checked.observed⟩ _ seen
       exact ⟨reply,(mem_option_mapM checked.observed reply).mpr ⟨_,seen,key⟩,by simpa [rootReplyKey,kind] using key⟩)⟩
 open Mettapedia.GSLT.Compilation.PrivateCalls.Queries.Root.IsolatedProbe (checkOrdinary)

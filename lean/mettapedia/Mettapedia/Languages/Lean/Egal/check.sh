@@ -35,6 +35,26 @@
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(cd "$here/../../../../../.." && pwd)
+# Print the identical combined document for the proof-dependency audit.
+assemble() {
+    local relative
+    local -a after_functions
+    after_functions=()
+    for relative in Library/DecideFacts.mg Library/NatAdd.mg Library/NatMul.mg Library/NatSub.mg Library/NatDecide.mg Library/NatDiv.mg; do
+        if ! grep -Fqx "(** Embedded proof support: $relative **)" "$here/generated/LeanFunctions.mg"; then
+            after_functions+=("$here/$relative")
+        fi
+    done
+    cat "$here/Library/Conversion.mg" "$here/Library/Quotients.mg" "$here/Library/EquivalenceClosure.mg" "$here/Library/RankedRecursion.mg" "$here/LeanInEgal.mg" "$here/Library/Typing.mg" "$here/Library/QuotientTyping.mg" "$here/Library/Digits.mg" "$here/generated/LeanFamilies.mg" "$here/Library/EqFacts.mg" "$here/Library/QuotientProofs.mg" "$here/FamilyFacts.mg" \
+        "$here/Numerals.mg" "$here/Decidable.mg" "$here/Library/NumeralDecisions.mg" \
+        "$here/Library/AlgebraicStructures.mg" "$here/Library/NatAlgebra.mg" "$here/Library/Propositions.mg" \
+        "$here/generated/LeanFunctions.mg" "${after_functions[@]}" \
+        "$here/generated/LeanComputations.mg"
+}
+if [[ ${1:-} == --assemble ]]; then
+    assemble
+    exit 0
+fi
 megalodon=${MEGALODON:-$root/megalodon/bin/megalodon}
 mgcheck=${MG_CHECK:-mg-check}
 cetta=$(command -v "${CETTA:-cetta}") || { echo "no CeTTa: ${CETTA:-cetta}" >&2; exit 1; }
@@ -86,17 +106,7 @@ if "$cetta" --lang petta --quiet "$decls/families.metta" "$decls/terms.metta" \
 fi
 grep -q '^source-equation proof .* is not an exported obligation' "$work/evidence-source-control.txt"
 echo "refused:   unexported source equation"
-after_functions=()
-for relative in Library/DecideFacts.mg Library/NatAdd.mg Library/NatMul.mg Library/NatSub.mg Library/NatDecide.mg Library/NatDiv.mg; do
-    if ! grep -Fqx "(** Embedded proof support: $relative **)" "$here/generated/LeanFunctions.mg"; then
-        after_functions+=("$here/$relative")
-    fi
-done
-cat "$here/Library/Conversion.mg" "$here/Library/Quotients.mg" "$here/Library/EquivalenceClosure.mg" "$here/Library/RankedRecursion.mg" "$here/LeanInEgal.mg" "$here/Library/Typing.mg" "$here/Library/QuotientTyping.mg" "$here/Library/Digits.mg" "$here/generated/LeanFamilies.mg" "$here/Library/EqFacts.mg" "$here/Library/QuotientProofs.mg" "$here/FamilyFacts.mg" \
-    "$here/Numerals.mg" "$here/Decidable.mg" "$here/Library/NumeralDecisions.mg" \
-    "$here/Library/AlgebraicStructures.mg" "$here/Library/NatAlgebra.mg" "$here/Library/Propositions.mg" \
-    "$here/generated/LeanFunctions.mg" "${after_functions[@]}" \
-    "$here/generated/LeanComputations.mg" > "$library"
+assemble > "$library"
 trap cleanup EXIT
 fail=0
 

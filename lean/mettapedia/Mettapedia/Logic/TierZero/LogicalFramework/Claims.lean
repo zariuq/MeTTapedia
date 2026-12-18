@@ -21,11 +21,11 @@ become the rule's formals when the claim is accepted), then dummies `n … n+m-1
   variable with its dependencies; MeTTa's `(over X (Y …))`): the names in a term are its MM0
   support.
 
-**Reading the claim** (`Claim.cbHyps`, `Claim.translate`): its judgment hypotheses become the
+**Reading the claim** (`Claim.citedHypotheses`, `Claim.translate`): its judgment hypotheses become the
 theorems `(hyp i)`; a hypothesis that is a side condition or a `(given X)` is no theorem (F2); each
 local `(SORT k)` is the theorem `(local i)`; each stored term `T` is the hypothesis `(given T)`,
 cited as `(term TID)`; a node cites earlier nodes by name. The kernel translates these into
-`ChildBound`'s children (`Kid.hyp`, `Kid.node`), refusing a citation of a non-judgment hypothesis, of
+`ProofReconstruction`'s children (`Kid.hyp`, `Kid.node`), refusing a citation of a non-judgment hypothesis, of
 an absent term, or of a later or unknown node.
 
 **Well-formedness** (`Claim.wellFormed`, the admission checks of the MeTTa logical framework's
@@ -33,7 +33,7 @@ an absent term, or of a later or unknown node.
 local names a dummy; each local distinct pair involves a dummy; stored terms mention claim variables
 only; term ids and node names are each used once (F4).
 
-**The verdict** (`Claim.verdict`) is `ChildBound.checkCB` on the translation.
+**The verdict** (`Claim.verdict`) is `ProofReconstruction.checkImplicit` on the translation.
 
 * `verdict_sound`: an accepted claim's conclusion is derivable from its hypotheses, locals and
   stored terms in the presentation of the rules, in the claim's frame.
@@ -215,7 +215,7 @@ def localJudgment (c : Claim R) (l : String × ℕ) : Option Tm := (c.vals[l.2]?
 
 /-- **The hypotheses the claim's proof may cite**: its judgment hypotheses, its locals, and
 `(given T)` for each stored term, in this order. -/
-def cbHyps (c : Claim R) : Option (List Tm) := do
+def citedHypotheses (c : Claim R) : Option (List Tm) := do
   let hj ← (judgPats c.hyps).mapM fun p => p.inst c.σ
   let hl ← c.locals.mapM c.localJudgment
   let hg ← c.terms.mapM fun x => (x.2.inst c.σ).map givenTm
@@ -306,11 +306,11 @@ theorem tids_nodup {c : Claim R} (h : c.stmtOk = true) : (c.terms.map Prod.fst).
   exact h.1.1.1.1.1.1.1
 
 /-- **The verdict on a claim**: well-formed, and its translation is accepted by the
-children-bound kernel in the claim's frame. -/
+logical framework in the claim's frame. -/
 def verdict (env : Env R) (wf : EnvDetermined env) (c : Claim R) : Bool :=
   c.wellFormed &&
-    match c.cbHyps, c.goal, c.translate with
-    | some hs, some g, some (pf, rt) => ChildBound.checkCB (matcherOf env c.frame wf) hs pf rt g
+    match c.citedHypotheses, c.goal, c.translate with
+    | some hs, some g, some (pf, rt) => ProofReconstruction.checkImplicit (matcherOf env c.frame wf) hs pf rt g
     | _, _, _ => false
 
 end Claim
@@ -321,10 +321,10 @@ end Claim
 locals and stored terms, in the presentation of the rules in the claim's frame. -/
 theorem verdict_sound {R : Type} {env : Env R} {wf : EnvDetermined env} {c : Claim R}
     (h : c.verdict env wf = true) :
-    ∃ hs g, c.cbHyps = some hs ∧ c.goal = some g ∧ Derivable (presOf env c.frame) hs g := by
+    ∃ hs g, c.citedHypotheses = some hs ∧ c.goal = some g ∧ Derivable (presOf env c.frame) hs g := by
   simp only [Claim.verdict, Bool.and_eq_true] at h
   obtain ⟨-, h⟩ := h
-  cases hh : c.cbHyps with
+  cases hh : c.citedHypotheses with
   | none => simp [hh] at h
   | some hs =>
       cases hg : c.goal with
@@ -335,9 +335,9 @@ theorem verdict_sound {R : Type} {env : Env R} {wf : EnvDetermined env} {c : Cla
           | some pr =>
               obtain ⟨pf, rt⟩ := pr
               simp only [hh, hg, ht] at h
-              exact ⟨hs, g, rfl, rfl, ChildBound.checkCB_sound _ h⟩
+              exact ⟨hs, g, rfl, rfl, ProofReconstruction.checkImplicit_sound _ h⟩
 
-/-! ## Completeness: writing any accepted children-bound proof as a claim proof -/
+/-! ## Completeness: writing any accepted proof with implicit arguments as a claim proof -/
 
 section Completeness
 
@@ -372,19 +372,19 @@ theorem mapM_lookup_valid {hyps done : List P.J} :
               · exact lookup_valid hk
               · exact mapM_lookup_valid hks kid m
 
-/-- **The children of an accepted version-2 walk are valid**: each node cites hypotheses that
+/-- **The children of a successful implicit replay are valid**: each node cites hypotheses that
 exist and earlier nodes only, and the walk adds one conclusion per node. -/
-theorem runCB_valid (M : ChildBound.Matcher P) (hyps : List P.J) :
-    ∀ (done : List P.J) (proof : List (ChildBound.CNode P)) (out : List P.J),
-      ChildBound.runCB M hyps done proof = some out →
+theorem replayImplicit_valid (M : ProofReconstruction.Matcher P) (hyps : List P.J) :
+    ∀ (done : List P.J) (proof : List (ProofReconstruction.ImplicitNode P)) (out : List P.J),
+      ProofReconstruction.replayImplicit M hyps done proof = some out →
         out.length = done.length + proof.length ∧
-        ∀ i (x : ChildBound.CNode P), proof[i]? = some x →
+        ∀ i (x : ProofReconstruction.ImplicitNode P), proof[i]? = some x →
           ∀ kid ∈ x.2, KidValid hyps.length (done.length + i) kid
   | done, [], out, h => by
-      simp only [ChildBound.runCB, Option.some.injEq] at h
+      simp only [ProofReconstruction.replayImplicit, Option.some.injEq] at h
       subst h; simp
   | done, (r, kids) :: rest, out, h => by
-      simp only [ChildBound.runCB] at h
+      simp only [ProofReconstruction.replayImplicit] at h
       cases hk : kids.mapM (lookup hyps done) with
       | none => simp [hk] at h
       | some js =>
@@ -400,7 +400,7 @@ theorem runCB_valid (M : ChildBound.Matcher P) (hyps : List P.J) :
                   simp only [hi] at h
                   by_cases hd : discharge (lookup hyps done) ps kids = true
                   · simp only [hd, ↓reduceIte] at h
-                    obtain ⟨len, valid⟩ := runCB_valid M hyps (done ++ [c]) rest out h
+                    obtain ⟨len, valid⟩ := replayImplicit_valid M hyps (done ++ [c]) rest out h
                     refine ⟨by simp at len ⊢; omega, ?_⟩
                     intro i x hx kid m
                     cases i with
@@ -442,7 +442,7 @@ namespace Claim
 
 variable {R : Type}
 
-/-- Write a version-2 child as a claim child. -/
+/-- Write an implicit node reference as a claim child. -/
 def backKid (c : Claim R) : Kid → CKid
   | .node n => .node n
   | .hyp p =>
@@ -450,13 +450,13 @@ def backKid (c : Claim R) : Kid → CKid
       else if p < c.nJ + c.nL then .loc (p - c.nJ)
       else .term (((c.terms.map Prod.fst)[p - c.nJ - c.nL]?).getD 0)
 
-/-- Write a version-2 proof as a claim proof: node `i` is named `i`. -/
+/-- Write a proof with implicit arguments as a claim proof: node `i` is named `i`. -/
 def backProof (c : Claim R) (pf : List (R × List Kid)) (k : ℕ) : List (CProofNode R) :=
   (pf.zipIdx k).map fun x => ⟨x.2, x.1.1, x.1.2.map c.backKid⟩
 
-theorem length_cbHyps {c : Claim R} {hs : List Tm} (h : c.cbHyps = some hs) :
+theorem length_citedHypotheses {c : Claim R} {hs : List Tm} (h : c.citedHypotheses = some hs) :
     hs.length = c.nJ + c.nL + c.terms.length := by
-  simp only [cbHyps, Option.bind_eq_bind, Option.pure_def] at h
+  simp only [citedHypotheses, Option.bind_eq_bind, Option.pure_def] at h
   cases h1 : (judgPats c.hyps).mapM fun p => p.inst c.σ with
   | none => simp [h1] at h
   | some hj =>
@@ -524,8 +524,8 @@ theorem translateProof_back (c : Claim R) (tidsNodup : (c.terms.map Prod.fst).No
       rw [here, more]
 
 /-- Replacing a claim's proof and root changes nothing else it is read for. -/
-theorem withProof_cbHyps (c : Claim R) (p : List (CProofNode R)) (r : CKid) :
-    ({ c with proof := p, root := r } : Claim R).cbHyps = c.cbHyps := rfl
+theorem withProof_citedHypotheses (c : Claim R) (p : List (CProofNode R)) (r : CKid) :
+    ({ c with proof := p, root := r } : Claim R).citedHypotheses = c.citedHypotheses := rfl
 
 theorem withProof_goal (c : Claim R) (p : List (CProofNode R)) (r : CKid) :
     ({ c with proof := p, root := r } : Claim R).goal = c.goal := rfl
@@ -559,19 +559,19 @@ end Claim
 /-- **Completeness of the verdict**: a claim whose statement passes the admission checks and whose
 conclusion is derivable is accepted with some proof and root. -/
 theorem verdict_complete {R : Type} {env : Env R} {wf : EnvDetermined env} {c : Claim R}
-    (ok : c.stmtOk = true) {hs : List Tm} {g : Tm} (hh : c.cbHyps = some hs)
+    (ok : c.stmtOk = true) {hs : List Tm} {g : Tm} (hh : c.citedHypotheses = some hs)
     (hg : c.goal = some g) (d : Derivable (presOf env c.frame) hs g) :
     ∃ (proof : List (CProofNode R)) (root : CKid),
       ({ c with proof := proof, root := root } : Claim R).verdict env wf = true := by
-  obtain ⟨pf, rt, acc⟩ := (ChildBound.checkCB_iff_derivable (matcherOf env c.frame wf) hs g).mpr d
-  unfold ChildBound.checkCB at acc
-  cases hrun : ChildBound.runCB (matcherOf env c.frame wf) hs [] pf with
+  obtain ⟨pf, rt, acc⟩ := (ProofReconstruction.checkImplicit_iff_derivable (matcherOf env c.frame wf) hs g).mpr d
+  unfold ProofReconstruction.checkImplicit at acc
+  cases hrun : ProofReconstruction.replayImplicit (matcherOf env c.frame wf) hs [] pf with
   | none => simp [hrun] at acc
   | some out =>
       simp only [hrun, decide_eq_true_eq] at acc
-      obtain ⟨len, valid⟩ := runCB_valid (matcherOf env c.frame wf) hs [] pf out hrun
+      obtain ⟨len, valid⟩ := replayImplicit_valid (matcherOf env c.frame wf) hs [] pf out hrun
       simp only [List.length_nil, Nat.zero_add] at len valid
-      have hlen := Claim.length_cbHyps hh
+      have hlen := Claim.length_citedHypotheses hh
       have tids := Claim.tids_nodup ok
       refine ⟨c.backProof pf 0, c.backKid rt, ?_⟩
       have names : (c.backProof pf 0).map CProofNode.name = List.range pf.length :=
@@ -583,10 +583,10 @@ theorem verdict_complete {R : Type} {env : Env R} {wf : EnvDetermined env} {c : 
         have := lookup_valid acc; rwa [len] at this
       have trR : c.translateKid (List.range pf.length) (c.backKid rt) = some rt :=
         Claim.translateKid_back c tids hlen pf.length rootValid
-      have checked : ChildBound.checkCB (matcherOf env c.frame wf) hs pf rt g = true := by
-        simp [ChildBound.checkCB, hrun, acc]
+      have checked : ProofReconstruction.checkImplicit (matcherOf env c.frame wf) hs pf rt g = true := by
+        simp [ProofReconstruction.checkImplicit, hrun, acc]
       simp only [Claim.verdict, Claim.wellFormed, Claim.withProof_stmtOk, ok, Bool.true_and,
-        Claim.withProof_cbHyps, hh, Claim.withProof_goal, hg, Claim.translate,
+        Claim.withProof_citedHypotheses, hh, Claim.withProof_goal, hg, Claim.translate,
         Claim.withProof_translateProof, trP, Claim.withProof_translateKid, names, trR,
         List.nodup_range, decide_true]
       exact checked

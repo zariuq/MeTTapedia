@@ -493,6 +493,30 @@ theorem step_cellMove
         · exact .commitFault o owner f
       · rw [Heap.setKnownCache_preserves_other _ _ _ hSame]; exact .untouched _
 
+/-- Pointwise lifecycle legality does not by itself imply this bound:
+a single transition cannot alter two distinct current entries. -/
+theorem step_write_unique
+    (spec : Spec Origin Local Resume Rule Value StableFault RetryableFault Effect)
+    {machine next : Machine Origin Local Resume Rule Value StableFault RetryableFault Effect}
+    (hNext : next ∈ step spec machine) {i j : CellId}
+    (left : next.world.heap.lookup i ≠ machine.world.heap.lookup i)
+    (right : next.world.heap.lookup j ≠ machine.world.heap.lookup j) : i = j := by
+  have unique (c : CellId) (other : ∀ k, k ≠ c →
+      next.world.heap.lookup k = machine.world.heap.lookup k) : i = j :=
+    (show i = c from Decidable.byContradiction fun ne => left (other i ne)).trans
+      (show j = c from Decidable.byContradiction fun ne => right (other j ne)).symm
+  cases step_world_transition spec hNext with
+  | noop same _ => exact (left (by rw [same])).elim
+  | forkBeginEval forced _ _ _ _ _ _ other => exact unique forced other
+  | allocate _ _ _ fresh allocated same _ =>
+    apply unique fresh
+    intro k ne
+    rw [same, World.allocate?_preserves_other allocated ne]
+  | commitUpdate target _ _ _ _ _ same _ =>
+    apply unique target
+    intro k ne
+    rw [same, Heap.setKnownCache_preserves_other _ _ _ ne]
+
 /-! ## The four laws -/
 
 /-- **Forced once, one step.**  A completed record survives a small step

@@ -10,6 +10,8 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Composition
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Relay
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Removal
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.RetainedEvidence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Replay
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Publish
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Equations
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Exec
@@ -47,6 +49,15 @@ codes, or as the closed row of a term under its own information, and may remove 
 whose codes its terms denote; a rule query asks that no held rule of a zone could take a row of a
 pattern. Admission and the result are derived as in `RuleSyntax/Core`, and `rstep` is an
 `Interface.Step.Standard`.
+
+**Occurrence evidence** (`RetainedEvidence`). Tagging rows and held rules separately preserves
+admission, the firing word and the result of every run. On that representation a single test of
+creation names at the endpoint tells exactly which positive citations survived every cut.
+
+**Replay of held rules** (`Replay`). When a rule and its inputs survive, each new solution
+restricts to an old one with the same captured arguments. Only a newly held rule can defeat an
+earlier negative query at such a solution. The remaining tests concern consistency, changes in
+row matches, code denotation and publication.
 
 **The present step is its instance** (`Plain`, `Program`, `IndexedPrograms`, `Derivations`).
 The construction `IndexedProgram.realization` uses each ambient site as its code and each held

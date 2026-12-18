@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.OSLF.MeTTaIL.Syntax
 public meta import Mettapedia.OSLF.MeTTaIL.Syntax
-public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.BinderApplications
 
 /-!
 # Generic `language!`-Style DSL for Any `LanguageDef`
@@ -111,6 +111,7 @@ scoped syntax langDefPatternOp ".*map(" "|" ident,* "|" langDefPattern ")" : lan
 scoped syntax "#" num : langDefPattern
 scoped syntax str : langDefPattern
 scoped syntax "?" str : langDefPattern
+scoped syntax "?" ident "[" langDefPattern,* "]" : langDefPattern
 scoped syntax ident : langDefPattern
 scoped syntax langDefPatternOp : langDefPattern
 scoped syntax "..." ident : langDefPattern
@@ -119,6 +120,7 @@ scoped syntax "-" num : langDefPattern
 scoped syntax "eval(" langDefPattern "," langDefPattern ")" : langDefPattern
 scoped syntax "(" "eval" ident langDefPattern ")" : langDefPattern
 scoped syntax "(" "eval" langDefPattern langDefPattern ")" : langDefPattern
+scoped syntax (priority := high) "subst" ident langDefPattern : langDefPattern
 scoped syntax "subst" langDefPattern langDefPattern : langDefPattern
 scoped syntax str "(" langDefPattern,* ")" : langDefPattern
 /-- A call `C(a, b)`. `C(a)` also reads as the juxtaposition `C (a)`, with the same meaning; the call is
@@ -137,6 +139,9 @@ scoped syntax "^" "." langDefPattern : langDefPattern
 scoped syntax "^" ".(" langDefPattern ")" : langDefPattern
 /-- The substitution of `r` for the bound variable `#0` of the open body `b`, `[r/#0]b`. -/
 scoped syntax "[" langDefPattern "/" "#" num "]" langDefPattern : langDefPattern
+/-- A simultaneous anonymous binder of the indicated arity. -/
+scoped syntax "^[" num "]" "." langDefPattern : langDefPattern
+scoped syntax "^[" num "]" ".(" langDefPattern ")" : langDefPattern
 scoped syntax "^[" ident,* "]" "." langDefPattern : langDefPattern
 scoped syntax "^[" ident,* "]" ".(" langDefPattern ")" : langDefPattern
 scoped syntax "^[" ident,* "]" "." "(" langDefPattern ")" : langDefPattern
@@ -550,18 +555,25 @@ private partial def expandPatternInfo (stx0 : TSyntax `langDefPattern) : MacroM 
       let term ← `(Pattern.bvar $(quote n.getNat))
       pure (mkExpandedPattern term s!"#{n.getNat}")
   | `(langDefPattern| $nm:str) => do
-      let term ← `(Pattern.apply $nm [])
+      let term ← `(Pattern.apply (Pattern.literalHead $nm) [])
       pure (mkExpandedPattern term (renderSourceStringLit nm.getString))
   | `(langDefPattern| ? $nm:str) => do
       let term ← `(Pattern.fvar $nm)
       pure (mkExpandedPattern term ("? " ++ renderSourceStringLit nm.getString))
+  | `(langDefPattern| ? $fn:ident [ $args:langDefPattern,* ]) => do
+      let xs ← args.getElems.toList.mapM expandPatternInfo
+      let x ← `(Pattern.fvar $(mkStrTerm (coreName fn.getId)))
+      let operands ← mkTermList (x :: xs.map (·.term))
+      let term ← `(Pattern.apply Pattern.evalHead $operands)
+      let fields := String.intercalate ", " (xs.map (·.sourceText))
+      pure (mkExpandedPattern term s!"?{fn.getId.toString}[{fields}]")
   | `(langDefPattern| $ctor:ident $args*) => do
       let argSyntax ← args.toList.mapM (fun arg => splitPrefixPatternArgs ⟨arg⟩)
       let args' ← (flattenLists argSyntax).mapM expandPatternInfo
       let argsTerm ← mkTermList (args'.map (·.term))
       let ctorName := coreName ctor.getId
       let sourceArgs := String.intercalate " " (args'.map (·.sourceText))
-      let term ← `(Pattern.apply $(mkStrTerm ctorName) $argsTerm)
+      let term ← `(Pattern.apply (Pattern.literalHead $(mkStrTerm ctorName)) $argsTerm)
       pure (mkExpandedPattern term s!"{ctor.getId.toString} {sourceArgs}")
   | `(langDefPattern| $nm:ident) => do
       let raw := coreName nm.getId
@@ -586,18 +598,23 @@ private partial def expandPatternInfo (stx0 : TSyntax `langDefPattern) : MacroM 
       let argsTerm ← mkTermList (args'.map (·.term))
       let ctorName := renderSourceStringLit ctor.getString
       let sourceArgs := String.intercalate ", " (args'.map (·.sourceText))
-      let term ← `(Pattern.apply $ctor $argsTerm)
+      let term ← `(Pattern.apply (Pattern.literalHead $ctor) $argsTerm)
       pure (mkExpandedPattern term s!"{ctorName}({sourceArgs})")
   | `(langDefPattern| $ctor:ident($args:langDefPattern,*)) => do
       let args' ← args.getElems.toList.mapM expandPatternInfo
       let argsTerm ← mkTermList (args'.map (·.term))
       let ctorName := coreName ctor.getId
       let sourceArgs := String.intercalate ", " (args'.map (·.sourceText))
-      let term ← `(Pattern.apply $(mkStrTerm ctorName) $argsTerm)
+      let term ← `(Pattern.apply (Pattern.literalHead $(mkStrTerm ctorName)) $argsTerm)
       pure (mkExpandedPattern term s!"{ctor.getId.toString}({sourceArgs})")
   | `(langDefPattern| ($inner:langDefPattern)) => do
       let inner' ← expandPatternInfo inner
       pure (mkExpandedPattern inner'.term s!"({inner'.sourceText})")
+  | `(langDefPattern| subst $body:ident $repl:langDefPattern) => do
+      let repl' ← expandPatternInfo repl
+      let scopeTerm ← `(Pattern.fvar $(mkStrTerm (coreName body.getId)))
+      let term ← `(Pattern.eval $scopeTerm $(repl'.term))
+      pure (mkExpandedPattern term s!"(subst {body.getId.toString} {repl'.sourceText})")
   | `(langDefPattern| subst $body:langDefPattern $repl:langDefPattern) => do
       let body' ← expandPatternInfo body
       let repl' ← expandPatternInfo repl
@@ -664,9 +681,14 @@ private partial def expandPatternInfo (stx0 : TSyntax `langDefPattern) : MacroM 
       let binderTerm := mkStrTerm binderName
       let term ← `(Pattern.lambda (some $binderTerm) $bodyTerm)
       pure (mkExpandedPattern term s!"^{binderAndBody.getId.toString}")
+  | `(langDefPattern| ^[ $n:num ] . $body:langDefPattern)
+  | `(langDefPattern| ^[ $n:num ] .( $body:langDefPattern )) => do
+      let info ← expandPatternInfo body
+      let term ← `(Pattern.multiLambda $(quote n.getNat) [] $(info.term))
+      pure (mkExpandedPattern term s!"^[{n.getNat}].({info.sourceText})")
   | `(langDefPattern| ^[ $binders:ident,* ] . $body:langDefPattern) => do
       let body' ← expandPatternInfo body
-      let binderNames := binders.getElems.toList.map (·.getId.toString)
+      let binderNames := binders.getElems.toList.map (fun b => coreName b.getId)
       let renderedBinders := String.intercalate ", " binderNames
       let bodyTerm := body'.term
       let binderTerms ← binders.getElems.toList.mapM (fun b =>
@@ -676,7 +698,7 @@ private partial def expandPatternInfo (stx0 : TSyntax `langDefPattern) : MacroM 
       pure (mkExpandedPattern term s!"^[{renderedBinders}].{body'.sourceText}")
   | `(langDefPattern| ^[ $binders:ident,* ] .( $body:langDefPattern )) => do
       let body' ← expandPatternInfo body
-      let binderNames := binders.getElems.toList.map (·.getId.toString)
+      let binderNames := binders.getElems.toList.map (fun b => coreName b.getId)
       let renderedBinders := String.intercalate ", " binderNames
       let bodyTerm := body'.term
       let binderTerms ← binders.getElems.toList.mapM (fun b =>
@@ -686,7 +708,7 @@ private partial def expandPatternInfo (stx0 : TSyntax `langDefPattern) : MacroM 
       pure (mkExpandedPattern term s!"^[{renderedBinders}].({body'.sourceText})")
   | `(langDefPattern| ^[ $binders:ident,* ] . ($body:langDefPattern)) => do
       let body' ← expandPatternInfo body
-      let binderNames := binders.getElems.toList.map (·.getId.toString)
+      let binderNames := binders.getElems.toList.map (fun b => coreName b.getId)
       let renderedBinders := String.intercalate ", " binderNames
       let bodyTerm := body'.term
       let binderTerms ← binders.getElems.toList.mapM (fun b =>
@@ -869,7 +891,7 @@ private def expandNamedTermDecl (label : String) (category : TSyntax `ident)
     | some value => do
       let resolved ← resolveEvalPolicyName value
       `(some $(evalPolicyTerm resolved))
-  `(({ label := $(mkStrTerm label), category := $(mkStrTerm (coreName category.getId)),
+  `(({ label := Pattern.literalHead $(mkStrTerm label), category := $(mkStrTerm (coreName category.getId)),
        params := $paramsTerm, syntaxPattern := $synsTerm, evalPolicy? := $policyTerm,
        algebra? := none, collectionRepresentation := .bare } : GrammarRule))
 
@@ -889,7 +911,7 @@ private def expandRuleDecl (label : String) (category : TSyntax `ident) (items :
     | other => Macro.throwErrorAt other "unsupported rule item"
   let paramsTerm ← mkTermList params.toList
   let synsTerm ← mkTermList syns.toList
-  `(({ label := $(mkStrTerm label), category := $(mkStrTerm (coreName category.getId)),
+  `(({ label := Pattern.literalHead $(mkStrTerm label), category := $(mkStrTerm (coreName category.getId)),
        params := $paramsTerm, syntaxPattern := $synsTerm, evalPolicy? := none,
        algebra? := none, collectionRepresentation := .bare } : GrammarRule))
 
@@ -905,7 +927,7 @@ private def expandAlgebra (words : Array (TSyntax `ident)) (unit : Option (TSynt
     return ← `(none)
   let flatten := names.contains "flatten"
   match names.contains "unit", unit with
-  | true, some label => `(some ({ flatten := $(quote flatten), unit := some $label } : CollectionAlgebra))
+  | true, some label => `(some ({ flatten := $(quote flatten), unit := some (Pattern.literalHead $label) } : CollectionAlgebra))
   | false, none => `(some ({ flatten := $(quote flatten), unit := none } : CollectionAlgebra))
   | true, none => Macro.throwError "`unit` names the unit's label: `unit \"label\"`"
   | false, some label => Macro.throwErrorAt label "a label follows `unit`"
@@ -949,25 +971,82 @@ private def rowLabel (nm : Syntax) : String :=
   | some text => text
   | none => coreName nm.getId
 
+private def bodiesOf (context : TSyntax `term) : List String :=
+  match context with
+  | `([$pairs,*]) =>
+      pairs.getElems.toList.filterMap fun p =>
+        match p with
+        | `(($_:str,TypeExpr.arrow $_ $_)) => none
+        | `(($nm:str, $_)) => some nm.getString
+        | _ => none
+  | _ => []
+
+/-- Recurse over the terms just generated from the pattern grammar.
+`subst` retains its role as a body application, while a constructor and
+a formal with the same spelling retain their own heads. -/
+private partial def atApplications (φ : TSyntax `term) (bodies : List String) (raw : Syntax) : MacroM Syntax := do
+  let t : TSyntax `term := ⟨raw⟩
+  let visit (env child : TSyntax `term) (scope : List String := bodies) := do
+    return (⟨← atApplications env scope child.raw⟩ : TSyntax `term)
+  match t with
+  | `(Pattern.apply Pattern.evalHead [$args,*]) => do
+    if let some op := args.getElems.toList.head? then
+      if let `(Pattern.fvar $x:str) := op.raw then
+        if x.getString ∈ bodies && args.getElems.size > 1 then
+          Macro.throwErrorAt op s!"{x.getString} requires an arrow sort for explicit application"
+    let fields ← args.getElems.mapM fun term => visit φ term
+    return (← `(Pattern.apply Pattern.evalHead [$fields,*])).raw
+  | `(Pattern.eval $fn $arg) => do
+    let x ← visit φ fn
+    let y ← visit φ arg
+    return (← `(Mettapedia.OSLF.MeTTaIL.CoreReduction.Applications.apply $φ $x $y)).raw
+  | `(Pattern.lambda $n $body) => do
+    let inner ← `(Mettapedia.OSLF.MeTTaIL.CoreReduction.Applications.under $φ 1 (Option.toList $n))
+    let scope := match n with
+      | `((some $x:str)) => bodies.erase x.getString
+      | _ => bodies
+    return (← `(Pattern.lambda $n $(← visit inner body scope))).raw
+  | `(Pattern.multiLambda $k $names $body) => do
+    let inner ← `(Mettapedia.OSLF.MeTTaIL.CoreReduction.Applications.under $φ $k $names)
+    let scope := match names with
+      | `([$labels,*]) =>
+        labels.getElems.foldl (fun ds x => match x.raw.isStrLit? with
+          | some binder => ds.erase binder
+          | none => ds) bodies
+      | _ => bodies
+    return (← `(Pattern.multiLambda $k $names $(← visit inner body scope))).raw
+  | `(Pattern.subst $body $repl) => do
+    let inner ← `(Mettapedia.OSLF.MeTTaIL.CoreReduction.Applications.under $φ 1)
+    return (← `(Pattern.subst $(← visit inner body) $(← visit φ repl))).raw
+  | `(Premise.forAll $c $x $body) => do
+    let inner ← `(Mettapedia.OSLF.MeTTaIL.CoreReduction.Applications.shadow $φ $x)
+    let scope := x.raw.isStrLit?.elim bodies bodies.erase
+    return (← `(Premise.forAll $c $x $(← visit inner body scope))).raw
+  | _ =>
+    match raw with
+    | .node i k fields => return .node i k (← fields.mapM (atApplications φ bodies))
+    | _ => return raw
+
+private def place (φ context body : TSyntax `term) : MacroM (TSyntax `term) := do
+  return ⟨← atApplications φ (bodiesOf context) body.raw⟩
+
 private def mkEquationTerm
     (nm : Syntax)
     (ctxTerm premisesTerm lhsTerm rhsTerm : TSyntax `term) :
     MacroM (TSyntax `term) :=
-  `(Equation.mk (bindings := none) $(mkStrTerm (rowLabel nm))
-      $ctxTerm
-      $premisesTerm
-      $lhsTerm
-      $rhsTerm)
+  do
+    let env ← `(Mettapedia.OSLF.MeTTaIL.CoreReduction.Applications.ofPatterns $ctxTerm [$lhsTerm,$rhsTerm])
+    `(Equation.mk (bindings := none) $(mkStrTerm (rowLabel nm))
+        $ctxTerm $(← place env ctxTerm premisesTerm) $(← place env ctxTerm lhsTerm) $(← place env ctxTerm rhsTerm))
 
 private def mkRewriteTerm
     (nm : Syntax)
     (ctxTerm premisesTerm lhsTerm rhsTerm : TSyntax `term) :
     MacroM (TSyntax `term) :=
-  `(RewriteRule.mk (bindings := none) $(mkStrTerm (rowLabel nm))
-      $ctxTerm
-      $premisesTerm
-      $lhsTerm
-      $rhsTerm)
+  do
+    let env ← `(Mettapedia.OSLF.MeTTaIL.CoreReduction.Applications.ofPatterns $ctxTerm [$lhsTerm])
+    `(RewriteRule.mk (bindings := none) $(mkStrTerm (rowLabel nm))
+        $ctxTerm $(← place env ctxTerm premisesTerm) $(← place env ctxTerm lhsTerm) $(← place env ctxTerm rhsTerm))
 
 private def expandEquationDecl (stx : TSyntax `langDefEquationDecl) : MacroM (TSyntax `term) := do
   let raw := unwrapChoiceSyntax stx.raw
@@ -1062,7 +1141,7 @@ macro_rules
   | `(AParam! $nm:str : $ty:str) => `(TermParam.abstraction $nm (TypeExpr.base $ty))
   | `(MParam! $nm:str : $ty:str) => `(TermParam.multiAbstraction $nm (TypeExpr.base $ty))
   | `(Var! $nm:str) => `(Pattern.fvar $nm)
-  | `(App! $ctor:str [ $args,* ]) => `(Pattern.apply $ctor [ $args,* ])
+  | `(App! $ctor:str [ $args,* ]) => `(Pattern.apply (Pattern.literalHead $ctor) [ $args,* ])
   | `(Rel! $rel:str [ $args,* ]) => `(Premise.relationQuery $rel [ $args,* ])
   | `(languageDef! {
       name : $langName,
@@ -1081,7 +1160,7 @@ public section
 def gRule (label category : String) (params : List TermParam) (syntaxPattern : List SyntaxItem)
     (evalPolicy? : Option TermEvalPolicy := none) :
     GrammarRule :=
-  { label := label
+  { label := Pattern.literalHead label
     category := category
     params := params
     syntaxPattern := syntaxPattern

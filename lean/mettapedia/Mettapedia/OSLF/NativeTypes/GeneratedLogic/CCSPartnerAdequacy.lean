@@ -42,7 +42,7 @@ open Mettapedia.Languages.ProcessCalculi.CCS (ccsCalc CCSRawStep)
 open Mettapedia.Languages.ProcessCalculi.CCS.Steps (typed_of_raw)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSForms (reading domain canon typed_of_domain domain_of_typed
   canonical admissible_of_typed names names_context domain_iff_of_equivalent equationEquiv_of_objectEquivalent
-  reference_iff_raw)
+  reference_iff_raw of_raw)
 
 /-! ## The successors of a pattern -/
 
@@ -288,7 +288,7 @@ theorem reduces_process {source target : Pattern} (sourceIn : processes source) 
     processes target := by
   obtain ⟨-, -, redex, contractum, witness, before, -, valid, -, after, -⟩ := step
   have redexIn := (domain_iff_of_equivalent before).mp sourceIn
-  have contractumIn := process_of_raw redexIn (reference_iff_raw.mp ⟨witness, valid⟩)
+  have contractumIn := process_of_raw redexIn ((reference_iff_raw redexIn).mp ⟨witness, valid⟩)
   exact (domain_iff_of_equivalent after).mp contractumIn
 
 /-- **A reduction is matched by a reaction or silent step of the canonical form**, to a process with the same canonical form. -/
@@ -298,7 +298,7 @@ theorem reduces_canonical {source target : Pattern} (sourceIn : processes source
   obtain ⟨sourceState, targetState, redex, contractum, witness, before, redexState, valid, contractumState, after,
     -⟩ := step
   have redexIn := (domain_iff_of_equivalent before).mp sourceIn
-  have raw := reference_iff_raw.mp ⟨witness, valid⟩
+  have raw := (reference_iff_raw redexIn).mp ⟨witness, valid⟩
   obtain ⟨next, raw', same⟩ := Mettapedia.Languages.ProcessCalculi.CCS.Steps.simulation names_context raw
     (typed_of_domain redexIn).1 (typed_of_domain redexIn).2
   have canonSame : canon redex = canon source := (canonical.same sourceIn before).symm
@@ -309,7 +309,7 @@ theorem reduces_canonical {source target : Pattern} (sourceIn : processes source
   have canonIn : processes (canon source) := canonical.admitted_canon sourceIn
   have nextIn : processes next := process_of_raw canonIn (by rw [canonIs]; exact raw')
   have contractumIn := process_of_raw redexIn raw
-  obtain ⟨witness', valid'⟩ := reference_iff_raw.mpr (show CCSRawStep (canon source) next by rw [canonIs]; exact raw')
+  obtain ⟨witness', valid'⟩ := of_raw (show CCSRawStep (canon source) next by rw [canonIs]; exact raw')
   refine ⟨next, mem_rawSuccessors (by rw [canonIs]; exact raw'), ?_, ?_⟩
   · exact ⟨sourceState, isState_of_process nextIn, canon source, next, witness', canonical.equivalent sourceIn,
       isState_of_process canonIn, valid', isState_of_process nextIn, .refl _, rfl⟩
@@ -506,7 +506,7 @@ theorem reduces_of_listed {source next : Pattern} (sourceIn : processes source)
   have raw := rawSuccessors_sound _ (Nat.lt_succ_self _) member
   have canonIn : processes (canon source) := canonical.admitted_canon sourceIn
   have nextIn := process_of_raw canonIn raw
-  obtain ⟨witness, valid⟩ := reference_iff_raw.mpr raw
+  obtain ⟨witness, valid⟩ := of_raw raw
   exact ⟨isState_of_process sourceIn, isState_of_process nextIn, canon source, next, witness,
     canonical.equivalent sourceIn, isState_of_process canonIn, valid, isState_of_process nextIn, .refl _, rfl⟩
 

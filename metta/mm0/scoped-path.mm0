@@ -1,0 +1,14 @@
+-- The source objects are the abstractions themselves.
+delimiter $ ( $ $ ) $;
+provable sort claim;
+sort obj;
+term lam {x: obj} : obj x > obj;
+term edge : obj > obj > claim;
+term path : obj > obj > claim;
+axiom one (x y: obj): $ edge x y $ > $ path x y $;
+axiom extend (x y z: obj): $ path x y $ > $ edge y z $ > $ path x z $;
+
+theorem throughId {x y: obj}:
+  $ edge (lam x (lam y x)) (lam x x) $ >
+  $ edge (lam x x) (lam x (lam y y)) $ >
+  $ path (lam x (lam y x)) (lam x (lam y y)) $;

@@ -1,11 +1,11 @@
 module
 
-public import Mettapedia.GSLT.Compilation.Correctness.FilteredExecution
+public import Mettapedia.GSLT.Compilation.Correctness.ScopedFocus
 
 /-!
-# Internal conversion and conditions of equations
+# The first layer of conditional equations
 
-The language generates its equivalence using literal proofs of the
+The first layer generates its equivalence using fixed-input proofs of the
 conditions. A rewrite can cite that equivalence at its premise boundaries.
 Even the same child request can have different answers at these two
 positions. The explicit equational reading never changes which equations
@@ -51,20 +51,6 @@ theorem agree (a b : Nat → Bool) (free : lang.isEquationFree = true) (s w t) :
   exact stepValid_presentation_of_equational
     (fun _ _ => equivalent_iff_eq_of_isEquationFree free) w same
 
-/-- Conversion may be enabled for an entire positive path without
-altering any of its intermediate terms. An equation application keeps
-its own proof of the conditions. -/
-theorem lift_run {a s t} (b : Nat → Bool)
-    (h : FilteredExecution.Stage.Run ⟨lang,env,.presentation⟩ a s t) :
-    FilteredExecution.Stage.Run ⟨lang,env,.equational⟩ b s t := by
-  induction h with
-  | refl => exact .refl
-  | tail _ edge ih =>
-    refine .tail ih ?_
-    rcases edge with ⟨w,step⟩|equation
-    · exact .inl ⟨w,reuse env lang b step⟩
-    · exact .inr equation
-
 namespace Examples
 
 open CallConversion.Examples (aliasLaw first second exampleProof)
@@ -79,7 +65,7 @@ abbrev emptyEnv := Engine.RelationEnv.empty
 abbrev lib := PathsModulo.compile emptyEnv language
 
 theorem converted_child : application lib (atom "Ask") (atom "Done") := by
-  have same : Equivalent emptyEnv language (atom "A") (atom "B") := by
+  have same : OnePass.Equivalent emptyEnv language (atom "A") (atom "B") := by
     refine .rel _ _ (.inContext .hole (redex := atom "A") (contractum := atom "B") (.inl ?_))
     exact .forward (equation := aliasLaw) (initial := []) (final := []) (by decide +kernel)
       (by decide +kernel) (by decide +kernel) (.nil _)
@@ -91,7 +77,7 @@ theorem converted_child : application lib (atom "Ask") (atom "Done") := by
       (by decide +kernel) (by decide +kernel) (.equationalNil _) (by decide +kernel))
     (.refl _) ⟨_, .refl _, by decide +kernel⟩ (by decide +kernel)
 
-theorem literal_stuck (t : Pattern) : ¬ Step emptyEnv language (atom "Ask") t := by
+theorem literal_stuck (t : Pattern) : ¬ Fixed.Step emptyEnv language (atom "Ask") t := by
   have bound : enough emptyEnv language 1 (atom "Ask") = true := by decide +kernel
   rw [step_iff_mem_of_enough bound]
   have no : stepsAt emptyEnv language 1 (atom "Ask") = [] := by decide +kernel
@@ -103,9 +89,9 @@ theorem good : Fires lib.image (declare granted).forward 0 (atom "Good") (atom "
 /-- Even at unbounded search depth the negative guard cannot obtain a
 literal proof. In particular it cannot reuse the converted proof above. -/
 theorem denied_condition (sites : Pattern) (ws : List Witness) (final : Bindings) :
-    ¬ PremisesValid emptyEnv language sites [] denied.premises ws final := by
+    ¬ Fixed.PremisesValid emptyEnv language sites [] denied.premises ws final := by
   intro valid
-  change PremisesValid _ _ _ _ [.congruence (atom "Ask") (atom "Done")] _ _ at valid
+  change Fixed.PremisesValid _ _ _ _ [.congruence (atom "Ask") (atom "Done")] _ _ at valid
   cases valid with
   | cons h _ =>
     cases h with
@@ -148,6 +134,5 @@ end Examples
 
 #print axioms reuse
 #print axioms agree
-#print axioms lift_run
 
 end Mettapedia.GSLT.Compilation.Correctness.ConditionalCalls

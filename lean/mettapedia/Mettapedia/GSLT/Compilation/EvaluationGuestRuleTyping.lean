@@ -17,19 +17,15 @@ open LanguageDef.WellSorted
 open LanguageDef.SortedRewriting
 open LanguageDef.EquationSortInference (rootSorts)
 open Uniform.WellFormedCheck (ruleSorts)
-open private variables_disjoint from Mettapedia.GSLT.Compilation.EvaluationInsertionHygiene
 
 theorem rhs_bound {l : LanguageDef} (valid : l.validate = []) {r : RewriteRule} (source : r ∈ l.rewrites)
     (quiet : r.premises = []) : r.right.freeFvarNames ⊆ r.left.freeFvarNames := by
   intro x mem
   have good := LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil l valid r source
   simp only [LanguageDef.validateRewrite,List.append_eq_nil_iff] at good
-  have body := good.2
-  simp only [LanguageDef.validateRulePatterns,List.append_eq_nil_iff] at body
-  have final := List.flatMap_eq_nil_iff.mp body.2 x (by simpa [LanguageDef.patternFvarNames] using mem)
-  have no := variables_disjoint valid source (.inr mem)
-  by_contra missing
-  simp [LanguageDef.patternFvarNames,quiet,no,missing] at final
+  have bound := LanguageDef.right_supplied good.2 (x := x)
+    (by simpa [LanguageDef.patternFvarNames] using mem)
+  simpa [quiet,LanguageDef.patternFvarNames] using bound
 
 private theorem candidates_agree {l : LanguageDef} (valid : l.validate = []) {ctx : List (String × TypeExpr)} {p : Pattern}
     {t : TypeExpr} (fo : FirstOrder p) (typed : HasType l (FreeTypeContext.ofList ctx) [] p t) :

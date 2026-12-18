@@ -7,7 +7,7 @@ public import Mathlib.Data.Finset.Sort
 /-!
 # Packing the free support of scoped syntax
 
-The raw renaming observer depends exactly on the free coordinates of the
+Raw substitution and renaming depend exactly on the free coordinates of the
 term. Reindexing a checked partial substitution preserves its readout,
 including absence. These laws give an executable, minimal presentation
 of a raw term by its packed syntax and the increasing map of used slots.
@@ -19,34 +19,44 @@ set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 
-private theorem lifted_agreement_iff {n m : Nat} (ρ σ : Ren n m) (used : Set (Fin (n + 1))) :
-    (∀ i ∈ used, liftRen ρ i = liftRen σ i) ↔
+private theorem lifted_sub_agreement_iff {Head : Type} {n m : Nat}
+    (ρ σ : Sub Head n m) (used : Set (Fin (n + 1))) :
+    (∀ i ∈ used, liftSub ρ i = liftSub σ i) ↔
       ∀ i, Fin.succ i ∈ used → ρ i = σ i := by
   constructor
   · intro h i hi
-    have equal : Fin.succ (ρ i) = Fin.succ (σ i) := h (Fin.succ i) hi
-    exact Fin.succ_inj.mp equal
+    have same : rename wk (ρ i) = rename wk (σ i) := h (Fin.succ i) hi
+    simpa only [inst0_rename_wk] using congrArg (inst0 (ρ i)) same
   · intro h i
     refine Fin.cases ?_ (fun j hj => ?_) i
     · intro _
       rfl
-    · exact congrArg Fin.succ (h j hj)
+    · exact congrArg (rename wk) (h j hj)
+
+/-- Syntactic substitution admits exactly the same minimal read set as
+renaming. Equality here is of the raw result, not of its normal form. -/
+theorem subst_eq_iff_agree_freeVariables {Head : Type} {n m : Nat}
+    (term : Tm Head n) (ρ σ : Sub Head n m) :
+    subst ρ term = subst σ term ↔ ∀ i ∈ term.freeVariables, ρ i = σ i := by
+  induction term generalizing m with
+  | var i => simp [subst, Tm.freeVariables, Set.mem_singleton_iff]
+  | const c | head c => simp [subst, Tm.freeVariables]
+  | pi A B ha hb | sigma A B ha hb =>
+      simp [subst, Tm.freeVariables, ha, hb, lifted_sub_agreement_iff, or_imp, forall_and]
+  | id A x y ha hx hy =>
+      simp [subst, Tm.freeVariables, ha, hx, hy, or_imp, forall_and, and_assoc]
+  | lam body ih => simp [subst, Tm.freeVariables, ih, lifted_sub_agreement_iff]
+  | app f a hf ha | pair f a hf ha =>
+      simp [subst, Tm.freeVariables, hf, ha, or_imp, forall_and]
+  | fst p ih | snd p ih | refl p ih => simp [subst, Tm.freeVariables, ih]
 
 /-- A syntactic readout under a renaming observes exactly its free variables. -/
 theorem rename_eq_iff_agree_freeVariables {Head : Type} {n m : Nat}
     (term : Tm Head n) (ρ σ : Ren n m) :
     rename ρ term = rename σ term ↔ ∀ i ∈ term.freeVariables, ρ i = σ i := by
-  induction term generalizing m with
-  | var i => simp [rename, Tm.freeVariables, Set.mem_singleton_iff]
-  | const c | head c => simp [rename, Tm.freeVariables]
-  | pi A B ha hb | sigma A B ha hb =>
-      simp [rename, Tm.freeVariables, ha, hb, lifted_agreement_iff, or_imp, forall_and]
-  | id A x y ha hx hy =>
-      simp [rename, Tm.freeVariables, ha, hx, hy, or_imp, forall_and, and_assoc]
-  | lam body ih => simp [rename, Tm.freeVariables, ih, lifted_agreement_iff]
-  | app f a hf ha | pair f a hf ha =>
-      simp [rename, Tm.freeVariables, hf, ha, or_imp, forall_and]
-  | fst p ih | snd p ih | refl p ih => simp [rename, Tm.freeVariables, ih]
+  rw [← subst_ids (rename ρ term), ← subst_ids (rename σ term), subst_rename, subst_rename,
+    subst_eq_iff_agree_freeVariables]
+  simp only [ids, Tm.var.injEq]
 
 /-- The free-variable set is the least set of slots that determines renaming
 readout. Two target slots suffice to detect a missing free variable. -/

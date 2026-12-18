@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open EvaluationMachineLowering
-open Administration (publish_step_iff)
+open Administration (publish_reading_iff)
 open BindingExecution (Object)
 open LanguageDef.WellSorted
 open Control.StructuralValues (Runs Evaluates)
@@ -26,7 +26,7 @@ def runCheck (p : Program) (n : Layout) (l : LanguageDef) (root : String) :=
 
 private theorem next_node {p : Program} {n : Layout} {l : LanguageDef} {guest target : Engine.RelationEnv}
     {root : String} (checked : runCheck p n l root = true) (preserves : Preserves p guest)
-    (node : Node p) (atRoot : node.root = root) {out : Pattern} (edge : Step target l (node.wire n) out) :
+    (node : Node p) (atRoot : node.root = root) {out : Pattern} (edge : Fixed.Step target l (node.wire n) out) :
     ∃ (next : Node p) (w : List Witness), next.root = root ∧ next.wire n = out ∧
       Runs (p.code.strategy p.language guest) node.source w next.source := by
   obtain ⟨⟨⟨ok,heads⟩,halt⟩,terminal⟩ := (by simpa only [runCheck,Bool.and_eq_true] using checked :
@@ -36,7 +36,7 @@ private theorem next_node {p : Program} {n : Layout} {l : LanguageDef} {guest ta
     obtain ⟨g,_,cat,args,rfl,_⟩ := BindingExecution.object_head (fun g h _ bad => by
       have valid := List.all_eq_true.mp heads g h
       simp [(usesBareCollection?_eq_true_iff _).mpr bad] at valid) typed
-    obtain ⟨c,pos,same,transition⟩ := enterCursor ok target typed (stack.wire n)
+    obtain ⟨c,pos,same,transition⟩ := enterCursor_reading (mode := .literal) ok target typed (stack.wire n)
     have fit : stack.Fits c.g.category := same.symm ▸ fits
     obtain ⟨z,rootEq,wire,path⟩ := settle n guest (.operands c) stack fit
     refine ⟨z,[],rootEq.trans atRoot,wire.trans ((transition.one_iff _).mp edge).symm,?_⟩
@@ -51,7 +51,7 @@ private theorem next_node {p : Program} {n : Layout} {l : LanguageDef} {guest ta
       | nil => exact (active fields).elim
       | cons i more =>
         simp only [fields] at table
-        have moved := ((exit_only table target c.args (stack.wire n)).one_iff _).mp edge
+        have moved := ((exit_only_reading (mode := .literal) table target c.args (stack.wire n)).one_iff _).mp edge
         refine ⟨.ret _ _ c.typed stack fit,[],atRoot,moved.symm,?_⟩
         simp only [Node.source,Cursor.job,end_,portIndices,List.map_nil]
         exact .cons (.data fields) .nil
@@ -67,11 +67,11 @@ private theorem next_node {p : Program} {n : Layout} {l : LanguageDef} {guest ta
       change s = root at atRoot
       change s = sort at fit
       subst s; subst root
-      have done_ := (publish_step_iff halt target v _).mp edge
+      have done_ := (publish_reading_iff (mode := .literal) halt target v _).mp edge
       exact ⟨.done_ sort v,[],rfl,done_.symm,.nil⟩
     | more c port rest todo k =>
       obtain ⟨rfl,parent⟩ := fit
-      obtain ⟨d,pos,cat,transition⟩ := c.advance ok target todo typed (k.wire n)
+      obtain ⟨d,pos,cat,transition⟩ := c.advance_reading (mode := .literal) ok target todo typed (k.wire n)
       have fits : k.Fits d.g.category := by rw [cat]; exact parent
       obtain ⟨z,rootEq,wire,path⟩ := settle n guest (.operands d) k fits
       refine ⟨z,[],rootEq.trans atRoot,wire.trans ((transition.one_iff _).mp edge).symm,?_⟩
@@ -81,15 +81,15 @@ private theorem next_node {p : Program} {n : Layout} {l : LanguageDef} {guest ta
   | done_ s v =>
     change s = root at atRoot
     subst s
-    exact (RootExecution.no_done terminal target v _ edge).elim
+    exact (RootExecution.no_done_reading (i := .literal) terminal target v _ edge).elim
 
 theorem readback {p : Program} {n : Layout} {l : LanguageDef} {guest target : Engine.RelationEnv}
     {sort : String} (checked : runCheck p n l sort = true) (preserves : Preserves p guest)
     {t v : Pattern} (typed : Object p.language sort t)
-    (path : Relation.ReflTransGen (Step target l) (load n sort t) (value n sort v)) :
+    (path : Relation.ReflTransGen (Fixed.Step target l) (load n sort t) (value n sort v)) :
     ∃ w, Evaluates (p.code.strategy p.language guest) (.eval t) w v := by
   let initial : Node p := .eval sort t typed (.halt sort) rfl
-  have represents {u : Pattern} (walk : Relation.ReflTransGen (Step target l) (load n sort t) u) :
+  have represents {u : Pattern} (walk : Relation.ReflTransGen (Fixed.Step target l) (load n sort t) u) :
       ∃ (z : Node p) (w : List Witness), z.root = sort ∧ z.wire n = u ∧ Runs (p.code.strategy p.language guest) initial.source w z.source := by
     induction walk with
     | refl => exact ⟨initial,[],rfl,rfl,.nil⟩
@@ -104,13 +104,13 @@ theorem readback {p : Program} {n : Layout} {l : LanguageDef} {guest target : En
 theorem publication_iff {p : Program} {n : Layout} {l : LanguageDef} {guest target : Engine.RelationEnv}
     {sort : String} (checked : runCheck p n l sort = true) (preserves : Preserves p guest)
     {t v : Pattern} (typed : Object p.language sort t) :
-    Relation.ReflTransGen (Step target l) (load n sort t) (value n sort v) ↔
+    Relation.ReflTransGen (Fixed.Step target l) (load n sort t) (value n sort v) ↔
       ∃ w, Evaluates (p.code.strategy p.language guest) (.eval t) w v := by
   refine ⟨readback checked preserves typed,?_⟩
   rintro ⟨w,derivation⟩
   obtain ⟨⟨⟨ok,_⟩,halt⟩,_⟩ := (by simpa only [runCheck,Bool.and_eq_true] using checked :
     ((executionCheck p n l = true ∧ _) ∧ _) ∧ _)
   have run := (evaluation_returns (target := target) ok preserves typed derivation (.apply (n.halt sort) [])).2
-  exact run.tail ((publish_step_iff halt target v _).mpr rfl)
+  exact run.tail ((publish_reading_iff (mode := .literal) halt target v _).mpr rfl)
 
 end Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical

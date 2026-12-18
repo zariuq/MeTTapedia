@@ -72,7 +72,7 @@ theorem ground_guest {p : Layouts} {a b : LanguageDef} (ok : groundTable p a b =
     obtain ⟨x,y,one,two,redex,answer⟩ := (row_iff ..).mp row
     obtain ⟨empty,ground,cap,returns⟩ := literal_spec one
     obtain ⟨quiet,ground',cap',returns'⟩ := literal_spec two
-    rw [matchRule_eq_matchPattern cap,matchPattern_firstOrder ground] at matched
+    rw [Inputs.left_literal,matchRule_eq_matchPattern cap,matchPattern_firstOrder ground] at matched
     split at matched
     next eq =>
       obtain rfl : initial = [] := by simpa using matched
@@ -81,7 +81,7 @@ theorem ground_guest {p : Layouts} {a b : LanguageDef} (ok : groundTable p a b =
       have targetEq : v = x := Option.some.inj (reduct.symm.trans returns)
       have equal : u = s.left := (eq ▸ redex : Layout.Related (V := Control.TermView.ofPattern) p t s.left).functional pair |>.symm
       refine ⟨y,.rule (rule := s) (List.getElem?_eq_getElem j.isLt) ?_ ?_ returns',targetEq ▸ answer⟩
-      · rw [equal,matchRule_eq_matchPattern cap',matchPattern_firstOrder ground']; simp
+      · rw [Inputs.left_literal,equal,matchRule_eq_matchPattern cap',matchPattern_firstOrder ground']; simp
       · rw [quiet]; exact .nil []
     next => contradiction
 

@@ -63,7 +63,7 @@ theorem localClaim_checked : localClaim.verdict localEnv localEnv_determined = t
 conclusion: its inferred interface contains the local premise. -/
 theorem accepted_local_claim_retains_its_assumption :
     ∃ hypotheses goal proof root used,
-      localClaim.cbHyps = some hypotheses ∧ localClaim.goal = some goal ∧
+      localClaim.citedHypotheses = some hypotheses ∧ localClaim.goal = some goal ∧
       localClaim.translate = some (proof, root) ∧ localClaim.inferUsed = some used ∧
       localClaim.inferredInterface = some ⟨used, localClaim.usedOrigins used⟩ ∧
       Supports (P := presOf localEnv localClaim.frame) hypotheses [] used goal :=

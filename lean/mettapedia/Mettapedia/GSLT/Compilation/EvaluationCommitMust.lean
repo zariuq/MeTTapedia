@@ -134,7 +134,7 @@ theorem equationFree (out : DerivedEvaluator.Output) (env : RelationEnv) (provid
     (∀ w, MaximalCommitExecutions.Physical (Uniform.DemandRules.premiseRelations env out.entry.language.eraseBinderMetadata)
       out.target.clauses moves initial (placeRow bound (.base out.code.sort) start) w →
       Hits (fun row => ∃ u, row = placeRow bound (.base out.code.sort) u ∧ hit u) w) ↔
-      Inevitable (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step env out.entry.language.eraseBinderMetadata) hit start :=
+      Inevitable (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step env out.entry.language.eraseBinderMetadata) hit start :=
   (committed_iff _ _ _ out.moded initial reads (CommittedStopping.initialized ..) _).trans
     (DerivedEvaluator.equationFree_must out env provider free bound legal hit typed)
 

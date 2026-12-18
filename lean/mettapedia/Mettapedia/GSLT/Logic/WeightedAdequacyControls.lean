@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.GSLT.Logic.WeightedAdequacy
+public import Mettapedia.GSLT.Logic.WeightedTransport
 public import Mathlib.Algebra.Order.Group.Nat
 public import Mathlib.Algebra.Group.Int.Defs
 public import Mathlib.Data.Finset.Lattice.Fold
@@ -533,5 +533,87 @@ theorem threshold_two_separates :
     omega
 
 end Merging
+
+namespace Parallel
+
+/-- Two derivations from every state to every natural number. -/
+def copies : WeightedSpan ℕ ℕ where
+  span := { Edge := ℕ × ℕ × Bool, source := Prod.fst, target := fun e => e.2.1 }
+  Label := Unit
+  label _ := ()
+  weight _ := 1
+  Atom := ℕ
+  observes a x := x = a
+
+def merged (w : ℕ) : WeightedSpan ℕ ℕ where
+  span := { Edge := ℕ × ℕ, source := Prod.fst, target := Prod.snd }
+  Label := Unit
+  label _ := ()
+  weight _ := w
+  Atom := ℕ
+  observes a x := x = a
+
+def labels : copies.Relabeling (merged 2) id := ⟨id,id,fun _ _ => Iff.rfl⟩
+
+theorem unbounded : ¬ copies.EdgeFinite := by
+  intro finite
+  have h := finite () 0
+  let f : ℕ → copies.span.Edge := fun i => (0,i,false)
+  have incl : ∀ i, f i ∈ {e | copies.label e = () ∧ copies.span.source e = 0} :=
+    fun _ => ⟨rfl,rfl⟩
+  have inj : Function.Injective f := fun _ _ e => congrArg copies.span.target e
+  exact Set.infinite_range_of_injective inj (h.subset (Set.range_subset_iff.mpr incl))
+
+/-- Each pair of copies may merge at its own destination. -/
+theorem balanced (φ : Formula ℕ Unit (Threshold ℕ)) (x : ℕ) :
+    copies.sat thresholdTest φ x ↔ (merged 2).sat thresholdTest φ x := by
+  have same := WeightedSpan.sat_of_coupling thresholdTest labels upwardClosed_nat
+  suffices copies.sat thresholdTest φ x ↔
+      (merged 2).sat thresholdTest (φ.map id id) x by
+    erw [Formula.map_id φ] at this
+    exact this
+  apply same _ φ x
+  intro k y
+  let p : ℕ × Bool → copies.span.Edge := fun i => (y,i)
+  let q : ℕ × Bool → (merged 2).span.Edge := fun i => (y,i.1)
+  refine ⟨ℕ × Bool,fun _ => 1,p,q,⟨fun _ => ⟨rfl,rfl⟩,?_⟩,⟨fun _ => ⟨rfl,rfl⟩,?_⟩,fun _ => rfl⟩
+  · rintro ⟨s,u⟩ _ rfl
+    refine ⟨{u},?_,?_⟩
+    · simp [p,copies]
+    · simp [copies]
+  · rintro ⟨s,m⟩ _ rfl
+    refine ⟨{(m,false),(m,true)},?_,?_⟩
+    · rintro ⟨j,b⟩
+      cases b <;> simp [q,merged]
+    · simp [merged]
+
+/-- Endpoints and support are unchanged if each pair is charged
+only once. The threshold at a single destination detects the loss. -/
+theorem undercount :
+    copies.sat thresholdTest (.test () (.atLeast 2) (.atom (0 : ℕ))) 0 ∧
+      ¬ (merged 1).sat thresholdTest (.test () (.atLeast 2) (.atom (0 : ℕ))) 0 := by
+  constructor
+  · apply (balanced (.test () (.atLeast 2) (.atom (0 : ℕ))) 0).mpr
+    refine ⟨{(0,0)},?_,?_⟩
+    · intro e h
+      obtain rfl := Finset.mem_singleton.mp h
+      exact ⟨rfl,rfl,rfl⟩
+    · erw [Finset.sum_singleton]
+      exact naturalLE_refl 2
+  · rintro ⟨F,into,c,h⟩
+    change Finset (ℕ × ℕ) at F
+    have sub : F ⊆ {(0,0)} := by
+      intro e live
+      exact Finset.mem_singleton.mpr (Prod.ext (into e live).2.1 (into e live).2.2)
+    have small : F.card ≤ 1 := (Finset.card_le_card sub).trans (by simp)
+    change (∑ _ ∈ F, (1 : ℕ)) = 2 + c at h
+    simp at h
+    omega
+
+#print axioms unbounded
+#print axioms balanced
+#print axioms undercount
+
+end Parallel
 
 end Mettapedia.GSLT.WeightedAdequacy.Controls

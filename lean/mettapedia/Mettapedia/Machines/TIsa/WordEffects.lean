@@ -53,11 +53,10 @@ private theorem instruction_keeps (state : State) (op : Instr) :
   | ok after =>
     change KeepsAllowance state after
     cases op
-    case' load ty width region dst base displacement => cases width
-    case' store width region base displacement source => cases width
     all_goals simp only [instruction, scalarInstruction, Instr.destination?] at call
     all_goals repeat' split at call
-    all_goals cases call <;> exact ⟨rfl, rfl⟩
+    all_goals cases call
+    all_goals exact ⟨rfl, rfl⟩
 
 private theorem guard_keeps (state : State) (guard : Option Reg) (next : State → Flow)
     (kept : KeepsAllowance state (next state).after) :
@@ -76,7 +75,7 @@ private theorem loop_keeps (body : State → Flow) (bodyKeeps : ∀ state, Keeps
   induction remaining generalizing state with
   | zero => exact ⟨rfl, rfl⟩
   | succ rest ih =>
-    unfold loop
+    rw [loop]
     apply guard_keeps
     have first := bodyKeeps state
     cases transition : body state with

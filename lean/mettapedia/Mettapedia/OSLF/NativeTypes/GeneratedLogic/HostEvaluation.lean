@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+public import Mettapedia.OSLF.MeTTaIL.RootQueries
 public import Mettapedia.OSLF.MeTTaIL.LinearMatch
 
 /-!
@@ -14,7 +14,7 @@ meets every external relation, in the relation environment it is asked with.
 - **The host rule of a host-evaluated constructor** (`hostRule`): `f(x₁, …, xₙ) ⇒ y` when the host relation
   `host:f` holds of `(x₁, …, xₙ, y)`. A language with its host rules (`withHost`) keeps its own rules first.
 - **The host rules step exactly as the host answers** (`hostStep_iff`): a step by the host rule of `f` goes from
-  `f(v₁, …, vₙ)` to `w` exactly when the host's tuples for the request `(v₁, …, vₙ, y)` include `(v₁, …, vₙ, w)`.
+  `f(v₁, …, vₙ)` to `w` exactly when the host's tuples for the request `(v₁, …, vₙ, y)` include `(v₁, …, vₙ, w)` up to renaming binders in the input columns.
 - **Without a host nothing is evaluated** (`no_hostStep_of_empty`), and a language with no host-evaluated constructor
   is unchanged (`withHost_of_none`).
 -/
@@ -55,7 +55,7 @@ def resultName : String := "host:result"
 def hostRule (rule : GrammarRule) : RewriteRule where
   name := relationOf rule
   typeContext := (argumentNames rule).zip (rule.params.map TermParam.typeExpr) ++ [(resultName, .base rule.category)]
-  premises := [.relationQuery (relationOf rule) ((argumentNames rule).map .fvar ++ [.fvar resultName])]
+  premises := [.relationQuery (relationOf rule) ((argumentNames rule).map .fvar ++ [Pattern.fvar resultName])]
   left := .apply rule.label ((argumentNames rule).map .fvar)
   right := .fvar resultName
 
@@ -144,53 +144,71 @@ theorem not_mem_of_lookup {table : Bindings} {name : String} (none : table.looku
 
 /-! ## The host's answer as a match -/
 
-/-- **A request whose arguments are bound and whose answer is free matches exactly the tuples that extend the
-arguments by one answer**, and binds only the answer. -/
-theorem mem_matchRelationArgs_iff {seed : Bindings} {result : String}
+/-- A reply repeats the inputs up to alpha equivalence, keeping their
+order, and supplies exactly one value at the last position. -/
+def Reply (arguments tuple : List Pattern) (answer : Pattern) : Prop :=
+  ∃ actual, List.Forall₂ Pattern.AlphaEquiv actual arguments ∧ tuple = actual ++ [answer]
+
+theorem reply_nil (tuple : List Pattern) (answer : Pattern) : Reply [] tuple answer ↔ tuple = [answer] := by
+  constructor
+  · rintro ⟨_,h,rfl⟩
+    cases h
+    rfl
+  · exact fun h => ⟨[],.nil,h⟩
+
+theorem reply_cons (a b : Pattern) (args tuple : List Pattern) (answer : Pattern) :
+    Reply (a::args) (b::tuple) answer ↔ Frame.agrees b a = true ∧ Reply args tuple answer := by
+  constructor
+  · rintro ⟨actual,h,e⟩
+    cases h with
+    | cons same rest =>
+      obtain ⟨eq,rfl⟩ := List.cons.inj e
+      exact ⟨Frame.agrees_iff.mpr (eq.symm ▸ same),_,rest,rfl⟩
+  · rintro ⟨head,ts,tail,rfl⟩
+    exact ⟨b::ts,.cons (Frame.agrees_iff.mp head) tail,rfl⟩
+
+/-- At the root, supplied fields are compared with the actual
+arguments. Only the result column binds a new value. -/
+theorem mem_fields_iff {seed : Bindings} {result : String}
     (unbound : seed.lookup result = none) :
     ∀ (names : List String) (arguments : List Pattern),
       result ∉ names → names.length = arguments.length →
       (∀ pair ∈ names.zip arguments, seed.lookup pair.1 = some pair.2) →
       ∀ (tuple : List Pattern) (extension : Bindings),
-        extension ∈ matchRelationArgs seed (names.map Pattern.fvar ++ [.fvar result]) tuple ↔
-          ∃ answer, tuple = arguments ++ [answer] ∧ extension = [(result, answer)]
+        extension ∈ RootQueries.fields .schematic seed (names ++ [result]) tuple ↔
+          ∃ answer, Reply arguments tuple answer ∧ extension = [(result, answer)]
   | [], [], _, _, _, tuple, extension => by
     have found := find?_of_not_mem (not_mem_of_lookup unbound)
     cases tuple with
-    | nil => simp [matchRelationArgs]
+    | nil => simp [RootQueries.fields, reply_nil]
     | cons answer rest =>
-      cases rest with
-      | nil => simp [matchRelationArgs, matchRelationArgument, unbound, mergeBindings, found]
-      | cons extra more => simp [matchRelationArgs, matchRelationArgument, unbound, mergeBindings, found]
+      cases rest <;>
+        simp [RootQueries.fields, RootQueries.field, unbound, mergeBindings, found,reply_nil]
   | [], _ :: _, _, lengths, _, _, _ => by simp at lengths
   | _ :: _, [], _, lengths, _, _, _ => by simp at lengths
   | name :: names, argument :: arguments, absent, lengths, bound, tuple, extension => by
     have headBound : seed.lookup name = some argument := bound (name, argument) (by simp)
-    have rest := mem_matchRelationArgs_iff unbound names arguments
+    have rest := mem_fields_iff unbound names arguments
       (fun member => absent (List.mem_cons_of_mem _ member)) (by simpa using lengths)
       (fun pair member => bound pair (by simp [member]))
     cases tuple with
-    | nil => simp [matchRelationArgs]
+    | nil =>
+      simp only [List.cons_append,RootQueries.fields,List.not_mem_nil,false_iff,not_exists]
+      rintro answer ⟨⟨actual,h,eq⟩,_⟩
+      cases h
+      cases eq
     | cons value values =>
-      simp only [List.map_cons, List.cons_append, matchRelationArgs, matchRelationArgument, headBound]
-      by_cases same : argument = value
-      · subst same
-        have mergedSeed : mergeBindings seed [] = some seed := rfl
-        simp only [ite_true, List.flatMap_cons, List.flatMap_nil, List.append_nil, mergedSeed, List.mem_filterMap]
+      have mergedSeed : mergeBindings seed [] = some seed := rfl
+      simp only [List.cons_append,RootQueries.fields,RootQueries.field,headBound,Inputs.equality,reply_cons]
+      by_cases same : Frame.agrees value argument
+      · simp only [same,ite_true,true_and,List.flatMap_cons,List.flatMap_nil,List.append_nil,mergedSeed,List.mem_filterMap]
         constructor
         · rintro ⟨tail, inTail, merged⟩
-          obtain ⟨answer, rfl, rfl⟩ := (rest values tail).mp inTail
-          refine ⟨answer, rfl, ?_⟩
-          simp [mergeBindings] at merged
-          exact merged.symm
-        · rintro ⟨answer, sameTuple, rfl⟩
-          simp only [List.cons.injEq, true_and] at sameTuple
-          subst sameTuple
-          exact ⟨[(result, answer)], (rest _ _).mpr ⟨answer, rfl, rfl⟩, by simp [mergeBindings]⟩
-      · simp only [same, ite_false, List.flatMap_nil, List.not_mem_nil, false_iff, not_exists, not_and]
-        intro answer sameTuple
-        simp only [List.cons.injEq] at sameTuple
-        exact absurd sameTuple.1.symm same
+          obtain ⟨answer, reply, rfl⟩ := (rest values tail).mp inTail
+          exact ⟨answer,reply,by simpa [mergeBindings] using merged.symm⟩
+        · rintro ⟨answer,reply,rfl⟩
+          exact ⟨[(result, answer)], (rest _ _).mpr ⟨answer, reply, rfl⟩, by simp [mergeBindings]⟩
+      · simp [same]
 
 /-! ## The host rules step exactly as the host answers -/
 
@@ -250,22 +268,53 @@ theorem applyBindings_request {rule : GrammarRule} {initial : Bindings} {argumen
     (by rw [length_argumentNames, lengths]) pairs]
   simp only [List.map_cons, List.map_nil, applyBindings, find?_of_not_mem absent]
 
-/-- **The host rules step exactly as the host answers**: a step by the host rule of a constructor goes from the
-constructor applied to arguments to an answer exactly when the host's tuples for the request, the arguments with the
-answer left open, include the arguments with that answer. -/
+theorem binderFree_sites (rule : GrammarRule) : binderFree (captureSites (hostRule rule)) = true := by
+  simp [captureSites, captureSitesOf, premiseSites, hostRule, binderFree, binderFreeList, binderFreeList_append,
+    binderFreeList_fvars]
+
+theorem host_match (rule : GrammarRule) (subject : Pattern) :
+    Inputs.schematic.matchLeft (hostRule rule) subject = matchRule (hostRule rule) subject :=
+  MatchedOccurrences.identical (.inr (hostRule_leftByCapture rule))
+    (.inr (by
+      change (Pattern.freeFvarNamesList ((argumentNames rule).map .fvar)).Nodup
+      rw [RootQueries.free_fields]
+      exact argumentNames_nodup rule)) .schematic
+
+theorem host_output (rule : GrammarRule) (bs : Bindings) :
+    ruleReduct? (hostRule rule) bs .schematic =
+      some (applyBindingsScoped (captureSites (hostRule rule)) bs 0 (hostRule rule).right) := by
+  have sites : Inputs.schematic.sites (hostRule rule) = captureSites (hostRule rule) := rfl
+  simp only [ruleReduct?,show (hostRule rule).bindings = none from rfl,sites]
+  exact applyBindingsMoved?_of_keepsCaptures (hostRule_keepsCaptures rule) _
+
+theorem host_query (env : RelationEnv) (l : LanguageDef) (rule : GrammarRule) (initial : Bindings) :
+    Guard.observe (Inputs.schematic.scope (Inputs.schematic.start (hostRule rule))) env l initial
+        (.relationQuery (relationOf rule) ((argumentNames rule).map .fvar ++ [Pattern.fvar resultName])) =
+      (env.tuples (relationOf rule)
+        (((argumentNames rule).map Pattern.fvar ++ [Pattern.fvar resultName]).map (applyBindings initial))).flatMap
+          fun tuple => (RootQueries.fields .schematic initial (argumentNames rule ++ [resultName]) tuple).filterMap
+            (mergeBindings initial) := by
+  have h : Inputs.schematic.start (hostRule rule) = RootQueries.frame (captureSites (hostRule rule)) := rfl
+  have names : (argumentNames rule).map Pattern.fvar ++ [Pattern.fvar resultName] =
+      (argumentNames rule ++ [resultName]).map .fvar := by simp
+  rw [h,names,Guard.read_query,Guard.query,RootQueries.provide (binderFree_sites _) (relationOf_ne_eq _)]
+  simp only [RootQueries.accepts_fields (binderFree_sites _)]
+
+/-- The selected host rule steps precisely on a response with matching
+inputs and the specified answer. Its argument labels may differ. -/
 theorem hostStep_iff (relEnv : RelationEnv) (language : LanguageDef) {index : ℕ} {rule : GrammarRule}
     (found : (withHost language).rewrites[index]? = some (hostRule rule)) (source target : Pattern) :
     (∃ initial witnesses, StepValid relEnv (withHost language) source (.rule index initial witnesses) target) ↔
       ∃ arguments, source = .apply rule.label arguments ∧ arguments.length = rule.params.length ∧
-        arguments ++ [target] ∈ relEnv.tuples (relationOf rule) (arguments ++ [.fvar resultName]) := by
+        ∃ tuple ∈ relEnv.tuples (relationOf rule) (arguments ++ [Pattern.fvar resultName]), Reply arguments tuple target := by
   constructor
   · rintro ⟨initial, witnesses, valid⟩
     cases valid with
     | rule found' matched premises reduced =>
       obtain rfl := Option.some.inj (found'.symm.trans found)
-      rw [ruleReduct?_of_undeclared rfl (hostRule_keepsCaptures rule)] at reduced
+      rw [host_output] at reduced
       cases reduced
-      rw [matchRule_eq_matchPattern (hostRule_leftByCapture rule)] at matched
+      rw [host_match, matchRule_eq_matchPattern (hostRule_leftByCapture rule)] at matched
       obtain ⟨arguments, rfl, lengths, names, nodup, pairs⟩ := matchPattern_hostRule matched
       have absent : resultName ∉ initial.map Prod.fst := by
         intro member
@@ -277,19 +326,19 @@ theorem hostStep_iff (relEnv : RelationEnv) (language : LanguageDef) {index : �
         | nil =>
           cases premise with
           | base _ member =>
-            simp only [premiseStepWithEnv, relationQueryStep] at member
-            rw [applyBindings_request lengths names nodup pairs, builtinRelationTuples_host, List.nil_append] at member
+            rw [host_query] at member
+            rw [applyBindings_request lengths names nodup pairs] at member
             simp only [List.mem_flatMap, List.mem_filterMap] at member
             obtain ⟨tuple, provided, extension, matchedTuple, merged⟩ := member
-            obtain ⟨answer, rfl, rfl⟩ := (mem_matchRelationArgs_iff (lookup_of_not_mem absent) (argumentNames rule)
+            obtain ⟨answer, reply, rfl⟩ := (mem_fields_iff (lookup_of_not_mem absent) (argumentNames rule)
               arguments (resultName_not_argument rule) (by rw [length_argumentNames, lengths])
               (fun pair member => lookup_of_mem nodup (pairs pair member)) tuple extension).mp matchedTuple
             simp only [mergeBindings, List.foldlM_cons, List.foldlM_nil, find?_of_not_mem absent] at merged
             obtain rfl := (Option.some.inj merged).symm
-            refine ⟨arguments, rfl, lengths, ?_⟩
-            simpa [hostRule, applyBindings] using provided
+            refine ⟨arguments, rfl, lengths, tuple, provided, ?_⟩
+            simpa [hostRule, applyBindings] using reply
           | step endpoints => simp [stepEndpoints] at endpoints
-  · rintro ⟨arguments, rfl, lengths, provided⟩
+  · rintro ⟨arguments, rfl, lengths, tuple, provided, reply⟩
     obtain ⟨initial, matched, nodup, namesIff, pairs⟩ := Mettapedia.OSLF.MeTTaIL.LinearMatch.matchArgs_fvars
       (argumentNames rule) arguments (argumentNames_nodup rule) (by rw [length_argumentNames, lengths])
     have names : ∀ pair ∈ initial, pair.1 ∈ argumentNames rule :=
@@ -302,18 +351,19 @@ theorem hostStep_iff (relEnv : RelationEnv) (language : LanguageDef) {index : �
       rw [ite_eq_left (by simp [length_argumentNames, lengths])]
       exact matched
     have member : ((resultName, target) :: initial) ∈
-        premiseStepWithEnv relEnv (withHost language) initial
-          (.relationQuery (relationOf rule) ((argumentNames rule).map .fvar ++ [.fvar resultName])) := by
-      simp only [premiseStepWithEnv, relationQueryStep]
-      rw [applyBindings_request lengths names nodup pairs, builtinRelationTuples_host, List.nil_append]
+        Guard.observe (Inputs.schematic.scope (Inputs.schematic.start (hostRule rule))) relEnv (withHost language) initial
+          (.relationQuery (relationOf rule) ((argumentNames rule).map .fvar ++ [Pattern.fvar resultName])) := by
+      rw [host_query]
+      rw [applyBindings_request lengths names nodup pairs]
       simp only [List.mem_flatMap, List.mem_filterMap]
-      refine ⟨arguments ++ [target], provided, [(resultName, target)], ?_, ?_⟩
-      · exact (mem_matchRelationArgs_iff (lookup_of_not_mem absent) (argumentNames rule) arguments
+      refine ⟨tuple, provided, [(resultName, target)], ?_, ?_⟩
+      · exact (mem_fields_iff (lookup_of_not_mem absent) (argumentNames rule) arguments
           (resultName_not_argument rule) (by rw [length_argumentNames, lengths])
-          (fun pair member => lookup_of_mem nodup (pairs pair member)) _ _).mpr ⟨target, rfl, rfl⟩
+          (fun pair member => lookup_of_mem nodup (pairs pair member)) _ _).mpr ⟨target, reply, rfl⟩
       · simp [mergeBindings, find?_of_not_mem absent]
-    have valid := StepValid.rule (relEnv := relEnv) found matchedRule
-      (PremisesValid.cons (PremiseValid.base rfl member) (PremisesValid.nil _)) (ruleReduct?_of_undeclared rfl (hostRule_keepsCaptures rule) _)
+    have valid := Inputs.StepValid.rule (input := .schematic) (relEnv := relEnv) found
+      (by rw [host_match]; exact matchedRule)
+      (.cons (.base rfl member) (.nil _)) (host_output rule _)
     have reached : applyBindingsScoped (captureSites (hostRule rule)) ((resultName, target) :: initial) 0
         (hostRule rule).right = target := by
       simp [hostRule, applyBindings]
@@ -325,7 +375,23 @@ theorem no_hostStep_of_empty (language : LanguageDef) {index : ℕ} {rule : Gram
     (found : (withHost language).rewrites[index]? = some (hostRule rule)) (source target : Pattern) :
     ¬ ∃ initial witnesses, StepValid RelationEnv.empty (withHost language) source (.rule index initial witnesses) target := by
   rw [hostStep_iff RelationEnv.empty language found]
-  rintro ⟨_, _, _, provided⟩
+  rintro ⟨_, _, _, _, provided, _⟩
   simp [RelationEnv.empty] at provided
+
+/-- Supplied lambda labels are not part of the argument. Changing
+which binder owns the variable changes the argument. -/
+theorem renamed_reply (answer : Pattern) :
+    Reply [.lambda (some "x") (.bvar 0)] [.lambda (some "y") (.bvar 0),answer] answer :=
+  ⟨[.lambda (some "y") (.bvar 0)],.cons rfl .nil,rfl⟩
+
+theorem captured_reply (answer : Pattern) :
+    ¬ Reply [.lambda (some "x") (.lambda none (.bvar 1))]
+        [.lambda (some "y") (.lambda none (.bvar 0)),answer] answer := by
+  intro hit
+  have wrong := (reply_cons ..).mp hit
+  exact Bool.false_ne_true wrong.1
+
+#print axioms hostStep_iff
+#print axioms captured_reply
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.HostEvaluation

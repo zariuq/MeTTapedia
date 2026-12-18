@@ -1,0 +1,70 @@
+Module VecAURich {
+  Theory Ordered() {
+    Types { T; }
+    Terms {
+      A . |- "a" : T;
+      B . |- "b" : T;
+      C . |- "c" : T;
+      D . |- "d" : T;
+      Z . |- "z" : T;
+      P . a:T, b:T |- "pair" a b : T;
+      Tag . x:T |- "tag" x : T;
+      Use . x:T |- "use" x : T;
+      Wrap . x:T |- "wrap" x : T;
+      Done . |- "done" : T;
+      Out . x:T, y:T |- "out" x y : T;
+      Out3 . x:T, y:T, z:T |- "out3" x y z : T;
+      StepSrc . x:T |- "src" x : T;
+      Call . x:T |- "call" x : T;
+      Box . ^v.r:[T -> T] |- "box" r : T;
+      Lam . ^x.r:[T -> T] |- "lam" r : T;
+    }
+    Equations {
+      Assoc . x:T, y:T, z:T |- "P"("P"(x, y), z) = "P"(x, "P"(y, z));
+      UnitL . x:T |- "P"("Z"(), x) = x;
+      UnitR . x:T |- "P"(x, "Z"()) = x;
+    }
+    Judgments {
+      ok(T);
+      pair_ok(T, T);
+    }
+    Inferences {
+      OkA . |- ok("A"());
+      OkB . |- ok("B"());
+      OkC . |- ok("C"());
+      OkD . |- ok("D"());
+      OkZ . |- ok("Z"());
+      OkTag . x:T | ok(x) |- ok("Tag"(x));
+      OkP . x:T, y:T | ok(x), ok(y) |- ok("P"(x, y));
+      PairOk . x:T, y:T | ok(x), ok(y) |- pair_ok(x, y);
+    }
+    Rewrites {
+      Flip . x:T, y:T |- "Use"("P"(x, y)) ~> "Done"();
+      See . x:T, y:T |- "Use"("P"(x, y)) ~> "Out"(x, y);
+      Root . x:T, y:T |- "P"(x, y) ~> "Done"();
+      Trees . x:T, y:T, z:T |- "Use"("P"("P"(x, y), z)) ~> "Done"();
+      TreesSee . x:T, y:T, z:T |- "Use"("P"("P"(x, y), z)) ~> "Out3"(x, y, z);
+      TreesR . x:T, y:T, z:T |- "Use"("P"(x, "P"(y, z))) ~> "Done"();
+      Tagged . x:T, y:T |- "Use"("P"("Tag"(x), y)) ~> "Done"();
+      TwoTags . x:T, y:T |- "Use"("P"("Tag"(x), "Tag"(y))) ~> "Done"();
+      WithUnit . x:T |- "Use"("P"("Tag"(x), "Z"())) ~> "Done"();
+      WithConst . y:T |- "Use"("P"("B"(), y)) ~> "Done"();
+      WithUnitLeft . y:T |- "Use"("P"("Z"(), y)) ~> "Done"();
+      Dup . x:T |- "Use"("P"(x, x)) ~> "Done"();
+      Feed . x:T |- "StepSrc"(x) ~> x;
+      Prem . x:T, y:T, z:T | "StepSrc"(z) ~> "P"(x, y) |- "Call"(z) ~> "Done"();
+      PremSee . x:T, y:T, z:T | "StepSrc"(z) ~> "P"(x, y) |- "Call"(z) ~> "Out"(x, y);
+      TypedFlip . x:T, y:T | pair_ok(x, y) |- "Wrap"("P"(x, y)) ~> "Done"();
+      TypedSee . x:T, y:T | ok(x), ok(y) |- "Wrap"("P"(x, y)) ~> "Out"(x, y);
+      Inside : if S ~> U then "Box"(^.S) ~> "Box"(^.U);
+      UnderLam : if S ~> U then "Lam"(^.S) ~> "Lam"(^.U);
+      InP0 : if S ~> U then "P"(S, y) ~> "P"(U, y);
+    }
+  }
+  Theory Pack(src:Ordered) {
+    src
+    Replacements { P => Seq . xs:Vec(T) |- "items" xs : T; }
+  }
+  Theory After() { Pack(Ordered()) }
+  theory Ordered()
+}

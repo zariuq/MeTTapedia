@@ -134,7 +134,7 @@ theorem replicationLaws_keepPlace (block : ReplicationBlock) :
       (by simp [replicationUnfoldOf, replicationNilOf, replicationTwiceOf, replicationParOf, replicationIdempotentOf, Mettapedia.OSLF.MeTTaIL.Match.binderFree,
         Mettapedia.OSLF.MeTTaIL.Match.binderFreeList])
       (by simp [replicationUnfoldOf, replicationNilOf, replicationTwiceOf, replicationParOf, replicationIdempotentOf, Mettapedia.OSLF.MeTTaIL.Match.binderFree,
-        Mettapedia.OSLF.MeTTaIL.Match.binderFreeList])
+        Mettapedia.OSLF.MeTTaIL.Match.binderFreeList]) rfl
 
 /-- A law of a calculus with restriction and replication is a law of its blocks or of replication. -/
 theorem mem_replicationBlockLaws {block : ReplicationBlock} {law : Equation} :

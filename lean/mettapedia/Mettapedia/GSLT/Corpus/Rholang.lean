@@ -55,10 +55,10 @@ private def rholangRows : LanguageDef :=
   module_language_view% ((withEntry Rholang.library Rholang.module CheckedViews.rows).toOption)
 
 private theorem rholangRows_read :
-    (withEntry Rholang.library Rholang.module CheckedViews.rows).toOption = some rholangRows := by decide_cbv
+    (withEntry Rholang.library Rholang.module CheckedViews.rows).toOption = some rholangRows := by decide +kernel
 
 private theorem rholangRows_sorted :
-    CheckedViews.inferOutput rholangRows = some (rholang,rholangSignatures) := by decide_cbv
+    CheckedViews.readOutput rholangRows = some (rholang,rholangSignatures) := by decide_cbv
 
 theorem rholang_loaded : Rholang.language.toOption = some rholang :=
   (CheckedViews.of_rows rholangRows_read rholangRows_sorted).1

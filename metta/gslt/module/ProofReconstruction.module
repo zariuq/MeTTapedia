@@ -1,0 +1,24 @@
+-- A State carries the pending proof graph, the open hypotheses, the
+-- conclusions already established, and the requested root and goal.
+-- The four partial operations have disjoint domains. The rule table
+-- and its argument matcher are parameters of the interpretation.
+Module ProofReconstruction {
+  Theory Reconstruction() {
+    Empty
+    Types { State; }
+    Terms {
+      "readChildren". s:State |- "readChildren" s : State;
+      "matchArguments". s:State |- "matchArguments" s : State;
+      "applyRule". s:State |- "applyRule" s : State;
+      "finished". s:State |- "finished" s : State;
+    }
+    Judgments { accepts(State); }
+    Inferences {
+      Read . s:State | accepts("readChildren"(s)) |- accepts(s);
+      Match . s:State | accepts("matchArguments"(s)) |- accepts(s);
+      Apply . s:State | accepts("applyRule"(s)) |- accepts(s);
+      Finish . s:State |- accepts("finished"(s));
+    }
+  }
+  theory Reconstruction()
+}

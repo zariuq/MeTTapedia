@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Compilation.EvaluationRootFallbackExecution
 public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public import Mettapedia.OSLF.MeTTaIL.LinearCongruence
 
 /-! # Complete ordered histories from two independently loaded machines
 
@@ -125,15 +126,15 @@ theorem source_fair (p : EvaluationLocalWords.Program) (m : String) (t v : Patte
       ∃ w, Evaluates p.interface m t (p.interface.word m t) w v ∧ w.map ordinal = h :=
   sourceWith_fair ordinal p m t v h
 
-/-- Each observed target history is built from actual reference rule
-occurrences. Administrative names do not consume a guest ordinal. -/
-theorem target_fair {p : EvaluationLocalWords.Program} {tbl : NativeTable.Table} (sort : String) (t v : Pattern)
+/-- The native target uses the fixed-input premise machine. Each
+step retains its guest position. Administrative names consume none. -/
+theorem target_fair_fixed {p : EvaluationLocalWords.Program} {tbl : NativeTable.Table} (sort : String) (t v : Pattern)
     (log : List (Option Nat)) (env : Engine.RelationEnv)
     (ok : EvaluationPremiseMachine.Admitted {p.presentation with rewrites := tbl.rows}) :
     let l := {p.presentation with rewrites := tbl.rows}
     let names := p.presentation.rewrites.map RewriteRule.name
     let edge := fun (a b : List (Option Nat) × Pattern) =>
-      ∃ w, StepValid env l a.2 w b.2 ∧ b.1 = replayLog l names a.1 w
+      ∃ w, Fixed.StepValid env l a.2 w b.2 ∧ b.1 = replayLog l names a.1 w
     (∃ n, (log,v) ∈ (target p tbl sort t n).answers) ↔
       ∃ d, AtDepth edge [([],load NativeTable.layout sort t)] d (log.reverse,value NativeTable.layout sort v) := by
   intro l names edge
@@ -166,6 +167,24 @@ theorem target_fair {p : EvaluationLocalWords.Program} {tbl : NativeTable.Table}
     refine ⟨d,_,path,?_⟩
     change targetReport sort (log.reverse,Pattern.apply (NativeTable.layout.done_ sort) [v]) = _
     simp [targetReport]
+
+/-- Linear heads and in-place replies allow scoped replay at every
+state of the history, including open terms under named binders. -/
+theorem target_fair {p : EvaluationLocalWords.Program} {tbl : NativeTable.Table} (sort : String) (t v : Pattern)
+    (log : List (Option Nat)) (env : Engine.RelationEnv)
+    (ok : EvaluationPremiseMachine.Admitted {p.presentation with rewrites := tbl.rows})
+    (profile : ReferenceProfile {p.presentation with rewrites := tbl.rows})
+    (linear : LinearCongruence.checked {p.presentation with rewrites := tbl.rows}) :
+    let l := {p.presentation with rewrites := tbl.rows}
+    let names := p.presentation.rewrites.map RewriteRule.name
+    let edge := fun (a b : List (Option Nat) × Pattern) =>
+      ∃ w, StepValid env l a.2 w b.2 ∧ b.1 = replayLog l names a.1 w
+    (∃ n, (log,v) ∈ (target p tbl sort t n).answers) ↔
+      ∃ d, AtDepth edge [([],load NativeTable.layout sort t)] d (log.reverse,value NativeTable.layout sort v) := by
+  have fixed := target_fair_fixed (p := p) (tbl := tbl) sort t v log env ok
+  simpa only [LinearCongruence.witness_iff env profile linear] using fixed
+
+#print axioms target_fair
 
 inductive Comparison where
   | agreement (answers : List Receipt)
@@ -231,7 +250,9 @@ theorem replay_iff {p mode tbl sort t n m answers}
     (checked : compare (source p mode t n) (target p tbl sort t m) = .agreement answers)
     (env : Engine.RelationEnv)
     (ok : EvaluationPremiseMachine.Admitted {p.presentation with rewrites := tbl.rows})
-    (log : List (Option Nat)) (v : Pattern) :
+    (log : List (Option Nat)) (v : Pattern)
+    (profile : ReferenceProfile {p.presentation with rewrites := tbl.rows})
+    (linear : LinearCongruence.checked {p.presentation with rewrites := tbl.rows}) :
     let l := {p.presentation with rewrites := tbl.rows}
     let names := p.presentation.rewrites.map RewriteRule.name
     let edge := fun (a b : List (Option Nat) × Pattern) =>
@@ -241,7 +262,7 @@ theorem replay_iff {p mode tbl sort t n m answers}
   obtain ⟨a,b⟩ := agreement_iff.mp checked 0 0
   have src := closed_mem _ _ _ n answers (log,v) a
   have dst := closed_mem _ _ _ m answers (log,v) b
-  exact (source_fair p mode t v log).symm.trans (src.symm.trans (dst.trans (target_fair sort t v log env ok)))
+  exact (source_fair p mode t v log).symm.trans (src.symm.trans (dst.trans (target_fair sort t v log env ok profile linear)))
 
 
 end Mettapedia.GSLT.Compilation.NativeRootFallback.Histories

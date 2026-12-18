@@ -12,19 +12,18 @@ public import Lean4Lean.Theory.Typing.Telescope
 the part of `(E, eqs)` allowed at the safety `s` (`EnvSim`, `EnvReadBack`). This is the premise of
 the core agreement `typedDefEq_core_iff`.
 
-**The block check agrees with lean4lean's** (`blockWF_core_iff`): with the extensions off, in an
-environment that an ordered lean4lean environment erases exactly, a block passes the check over the
-specification's judgment exactly when its stripped form is a lean4lean block that passes
-lean4lean's `VInductDecl.WF` there. So a block that lean4lean declares in the erasure is admitted,
-with or without the extensions (`TypedDeclStep.addInductive_of_lean4lean`), and an admitted block
-grows the erasure as lean4lean declares its stripped form.
+**The block check under erasure** (`blockWF_core_iff`). In an environment with an exact
+ordered erasure, a block passes the core check exactly when its stripped form is the
+image of a block accepted by MeTTapedia's inductive extension of lean4lean.
+`TypedDeclStep.addInductive_ofV` admits the image with or without the extensions.
+An admitted core block extends the erasure by its stripped form.
 
 Each kind of declaration keeps an erasure:
 * a constant without unfolding, such as an axiom or an opaque, adds its erased type
   (`IsErasure.extend_const`);
 * a definition or a theorem adds its erased type and its unfolding (`IsErasure.extend_delta`);
 * a constant outside the allowed part changes nothing (`IsErasure.extend_of_not_allowed`);
-* an inductive block grows it as lean4lean declares the block (`IsErasure.addInductive`);
+* an inductive block grows it by `VEnv.addInduct` (`IsErasure.addInductive`);
 * the quotient's declaration grows it as lean4lean's `VEnv.addQuot` does: the four constants and
   the equation `quotDefEq`, the erasure of `quotEqn` (`IsErasure.addQuot`), once `Eq` is safe.
 
@@ -288,7 +287,7 @@ theorem IsErasure.typedJ_iff {s : Lean.DefinitionSafety} (he : IsErasure E eqs s
   · rintro ⟨ve, ve', vA, rfl, rfl, rfl, hd⟩
     exact (typedDefEq_core_iff he.1 he.2.1 he.2.2).mpr hd
 
-/-- **A lean4lean block is present in an environment exactly when it is present in its
+/-- **A block over `VExpr` is present in an environment exactly when it is present in its
 erasure.** -/
 theorem inEnvOf_iff_inEnv {s : Lean.DefinitionSafety} (he : IsErasure E eqs s venv)
     (cdecl : VInductDecl) : InEnvOf E eqs s (InductDecl.ofV cdecl) ↔ cdecl.InEnv venv := by
@@ -346,7 +345,7 @@ theorem IsErasure.inEnv_eraseV {s : Lean.DefinitionSafety} (he : IsErasure E eqs
       Expr.eraseV_of_toV h3]
     exact h4
 
-/-- **A container is present in an environment exactly when lean4lean reads it as present in the
+/-- **A container is present in an environment exactly when the block extension reads it as present in the
 erasure.** -/
 theorem IsErasure.containerIn_iff {s : Lean.DefinitionSafety} (he : IsErasure E eqs s venv)
     (C : Container) (ns : List Name) :
@@ -432,7 +431,7 @@ theorem IsErasure.addTypes {vT : List (Name × VConstant)}
     · exact Or.inl ⟨c, ci, val, hleE.lookup h1, h2⟩
     · exact Or.inr h
 
-/-- The type formers of a block whose type formers pass lean4lean's check are well formed. -/
+/-- The type formers of a block whose type formers pass the extension's check are well formed. -/
 theorem typeConstants_wf (ht : ∀ t ∈ vdecl.types, t.WF venv vdecl) :
     ∀ c ∈ vdecl.typeConstants, c.2.WF venv := by
   intro c hc
@@ -458,10 +457,10 @@ theorem typeConstants_images {s : Lean.DefinitionSafety} (he : IsErasure E eqs s
   obtain rfl := ofV_injective (v := .sort u) h3
   exact ⟨ve, h1, u, hd.hasType.1⟩
 
-/-- **The block check agrees with lean4lean's**: with the extensions off, in an environment that
+/-- **The block check under erasure**: with the extensions off, in an environment that
 the ordered lean4lean environment `venv` erases exactly, a block whose type formers have fresh,
 distinct names passes the check over the specification's judgment exactly when its stripped form
-is a lean4lean block that passes lean4lean's `VInductDecl.WF` in `venv`. -/
+is the image of a block satisfying the extension's `VInductDecl.WF` in `venv`. -/
 theorem blockWF_core_iff
     (he : IsErasure E eqs (if isUnsafe then .unsafe else .safe) venv)
     (hfresh : ∀ ci ∈ typeInfos decl isUnsafe, E.lookup ci.name = none)
@@ -515,14 +514,14 @@ theorem blockWF_core_iff
       obtain ⟨rfl, rfl, h3⟩ := he'
       rw [ofV_injective h3]
     rw [← hvv] at hT
-    exact ⟨v, hv, (wf_iff_lean4lean venv hT).mp hw⟩
+    exact ⟨v, hv, (wf_ofV_iff venv hT).mp hw⟩
   · rintro ⟨v, hv, hw⟩
     obtain ⟨envT, hT, hiff⟩ := key v.typeConstants (hstrip v hv) (typeConstants_wf hw.2.2.2.1)
-    exact hiff.mpr ⟨v, hv, (wf_iff_lean4lean venv hT).mpr hw⟩
+    exact hiff.mpr ⟨v, hv, (wf_ofV_iff venv hT).mpr hw⟩
 
-/-- A block passing lean4lean's check in the erasure passes the check over the specification's
+/-- A block passing the extension's check in the erasure passes the check over the specification's
 judgment, with or without the extensions. -/
-theorem blockWF_of_lean4lean {ext : Bool}
+theorem blockWF_ofV {ext : Bool}
     (he : IsErasure E eqs (if isUnsafe then .unsafe else .safe) venv)
     (hfresh : ∀ ci ∈ typeInfos (InductDecl.ofV vdecl) isUnsafe, E.lookup ci.name = none)
     (hnd : ((typeInfos (InductDecl.ofV vdecl) isUnsafe).map ConstInfo.name).Nodup)
@@ -538,7 +537,7 @@ theorem blockWF_of_lean4lean {ext : Bool}
     exact h0.mono (fun _ _ _ _ _ h => TypedDefEq.toExt h) (fun _ h => h)
       (fun _ _ _ _ _ h => TypedDefEq.toExt h)
 
-/-- **The erasure grows with a block** that lean4lean declares in it. -/
+/-- **The erasure grows with a block** installed by `VEnv.addInduct`. -/
 theorem IsErasure.addInductive {venv' : VEnv}
     (he : IsErasure E eqs (if isUnsafe then .unsafe else .safe) venv)
     (hfresh : ∀ ci ∈ blockInfos (InductDecl.ofV vdecl) isUnsafe, E.lookup ci.name = none)
@@ -548,8 +547,8 @@ theorem IsErasure.addInductive {venv' : VEnv}
       (if isUnsafe then .unsafe else .safe) venv' :=
   erasure_addInductive hfresh he.2.1 he.2.2 he.1 hwf hadd
 
-/-- **A block lean4lean declares in the erasure is admitted**, with or without the extensions. -/
-theorem TypedDeclStep.addInductive_of_lean4lean {ext : Bool} {policy : AxiomPolicy} {venv' : VEnv}
+/-- **The image of a block installed in the erasure is admitted**, with or without the extensions. -/
+theorem TypedDeclStep.addInductive_ofV {ext : Bool} {policy : AxiomPolicy} {venv' : VEnv}
     (hpol : isUnsafe = true → policy.allowUnsafe = true)
     (hnotq : ∀ ci ∈ blockInfos (InductDecl.ofV vdecl) isUnsafe, isQuotFamily ci.name = false)
     (hfresh : ∀ ci ∈ blockInfos (InductDecl.ofV vdecl) isUnsafe, E.lookup ci.name = none)
@@ -559,7 +558,7 @@ theorem TypedDeclStep.addInductive_of_lean4lean {ext : Bool} {policy : AxiomPoli
       ((blockInfos (InductDecl.ofV vdecl) isUnsafe).foldl Env.extend E,
         fun df => eqs df ∨ df ∈ blockEqns (InductDecl.ofV vdecl) isUnsafe) :=
   .addInductive isUnsafe (InductDecl.ofV vdecl) hpol hnotq hfresh (blockInfos_nodup isUnsafe hadd)
-    (blockWF_of_lean4lean he (fun ci hci => hfresh ci (typeInfos_sublist _ _ ci hci))
+    (blockWF_ofV he (fun ci hci => hfresh ci (typeInfos_sublist _ _ ci hci))
       (Block.typeInfos_nodup (blockInfos_nodup isUnsafe hadd)) hwf)
 
 end Agreement

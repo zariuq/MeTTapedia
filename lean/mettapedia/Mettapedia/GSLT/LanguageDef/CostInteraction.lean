@@ -144,6 +144,13 @@ theorem ofList_mapTypeContextSchemaNames
 
 end WellSorted.FreeTypeContext
 
+/-- A function and all of its call sites move together. A local
+name map leaves occurrence addresses and dependency sorts in place. -/
+def mapBindingSchemaNames (f : String → String) (spec : RuleBindingSpec) : RuleBindingSpec where
+  dependencies := spec.dependencies.map fun (name, sorts) => (f name, sorts)
+  occurrences := spec.occurrences.map fun site =>
+    { site with name := f site.name, arguments := site.arguments.map (mapPatternSchemaNames f) }
+
 /-- Rename every schema-local name of an equation.  Language symbols and the
 equation's declaration name have already been handled by structural theory
 transport and are deliberately left untouched here. -/
@@ -153,7 +160,8 @@ def mapEquationSchemaNames (mapName : String → String)
     typeContext := mapTypeContextSchemaNames mapName equation.typeContext
     premises := equation.premises.map (mapPremiseSchemaNames mapName)
     left := mapPatternSchemaNames mapName equation.left
-    right := mapPatternSchemaNames mapName equation.right }
+    right := mapPatternSchemaNames mapName equation.right
+    bindings := equation.bindings.map (mapBindingSchemaNames mapName) }
 
 /-- Schema-local alpha-renaming preserves the quote/drop equation shape
 recognized by the reflective validator. -/
@@ -449,25 +457,26 @@ theorem mapPatternSchemaNames_constructorRefs
           | cons second tail =>
               cases tail with
               | nil =>
-                  by_cases zip : constructor = "$zip"
+                  by_cases zip : constructor = Pattern.zipHead
                   · subst constructor
                     simpa [mapPatternSchemaNames,
                       mapPatternListSchemaNames,
-                      Pattern.constructorRefs] using listReferences
-                  by_cases map : constructor = "$map"
+                      Pattern.constructorRefs, Pattern.zipHead, Pattern.mapHead, Pattern.evalHead] using listReferences
+                  by_cases map : constructor = Pattern.mapHead
                   · subst constructor
                     cases second <;>
                       simpa [mapPatternSchemaNames,
                         mapPatternListSchemaNames,
-                        Pattern.constructorRefs] using listReferences
-                  by_cases evaluate : constructor = "$eval"
+                        Pattern.constructorRefs, Pattern.zipHead, Pattern.mapHead, Pattern.evalHead] using listReferences
+                  by_cases evaluate : constructor = Pattern.evalHead
                   · subst constructor
                     simpa [mapPatternSchemaNames,
                       mapPatternListSchemaNames,
-                      Pattern.constructorRefs] using listReferences
-                  · simpa [mapPatternSchemaNames,
+                      Pattern.constructorRefs, Pattern.zipHead, Pattern.mapHead, Pattern.evalHead] using listReferences
+                  · simp only [Pattern.zipHead,Pattern.mapHead,Pattern.evalHead] at zip map evaluate
+                    simpa [mapPatternSchemaNames,
                       mapPatternListSchemaNames,
-                      Pattern.constructorRefs, zip, map, evaluate] using
+                      Pattern.constructorRefs, Pattern.zipHead, Pattern.mapHead, Pattern.evalHead, zip, map, evaluate] using
                         listReferences
               | cons third tail =>
                   simpa [mapPatternSchemaNames,
@@ -554,6 +563,15 @@ theorem mapTypeContext_mapTypeContextSchemaNames
   simp [mapTypeContext, mapTypeContextSchemaNames, List.map_map,
     Function.comp_def]
 
+/-- Symbol maps transport object symbols and the sorts of dependencies.
+Renaming commutes with them at every argument of every application. -/
+@[simp] theorem mapRuleBindingSpec_mapBindingSchemaNames
+    (symbols : LanguageDefSymbolMap) (f : String → String) (spec : RuleBindingSpec) :
+    mapRuleBindingSpec symbols (mapBindingSchemaNames f spec) =
+      mapBindingSchemaNames f (mapRuleBindingSpec symbols spec) := by
+  simp [mapRuleBindingSpec, mapBindingSchemaNames, mapMetavariableOccurrence,
+    List.map_map, Function.comp_def]
+
 /-- Equation transport is independent of the collision-free choice of local
 schema names. -/
 @[simp]
@@ -563,7 +581,7 @@ theorem mapEquation_mapEquationSchemaNames
     mapEquation symbols (mapEquationSchemaNames mapName equation) =
       mapEquationSchemaNames mapName (mapEquation symbols equation) := by
   rcases equation with ⟨name, context, premises, left, right⟩
-  simp [mapEquation, mapEquationSchemaNames, List.map_map]
+  simp [mapEquation, mapEquationSchemaNames, List.map_map, Option.map_map, Function.comp_def]
 
 namespace WrappableIGSLT.Morphism
 

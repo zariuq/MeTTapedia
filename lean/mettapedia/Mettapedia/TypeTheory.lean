@@ -117,6 +117,11 @@ public import Mettapedia.TypeTheory.PositiveInductiveBlock
 public import Mettapedia.TypeTheory.PositiveInductiveScenarios
 public import Mettapedia.TypeTheory.IndexedPolynomial
 public import Mettapedia.TypeTheory.IndexedPolynomialEquivalence
+public import Mettapedia.TypeTheory.IndexedPolynomialBekic
+public import Mettapedia.TypeTheory.IndexedPolynomialListExpansion
+public import Mettapedia.TypeTheory.IndexedPolynomialListExamples
+public import Mettapedia.TypeTheory.IndexedPolynomialQuotient
+public import Mettapedia.TypeTheory.IndexedPolynomialInitialEmbedding
 public import Mettapedia.TypeTheory.IndexedPolynomialDescription
 public import Mettapedia.TypeTheory.IndexedPolynomialInduction
 public import Mettapedia.TypeTheory.IndexedPolynomialInductionControls

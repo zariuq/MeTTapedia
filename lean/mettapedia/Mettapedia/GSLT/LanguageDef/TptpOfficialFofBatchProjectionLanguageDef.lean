@@ -676,12 +676,12 @@ private theorem projection_rule_certificate (entry : RolePolicyEntry)
     projection_premisesDeclared entry entryMembership withRefinement
   allPatternsScoped :=
     projection_allPatternsScoped entry entryMembership withRefinement
-  fvarsAvoidConstructors :=
-    projection_fvarsAvoidConstructors entry entryMembership withRefinement
+  unboundAvoidConstructors := fun x h _ =>
+    projection_fvarsAvoidConstructors entry entryMembership withRefinement x h
   bindersAvoidConstructors :=
     projection_bindersAvoidConstructors entry entryMembership withRefinement
-  contextAvoidsConstructors :=
-    projection_contextAvoidsConstructors entry entryMembership withRefinement
+  unusedAvoidConstructors := fun e h _ =>
+    projection_contextAvoidsConstructors entry entryMembership withRefinement e h
   rightBound := projection_rightBound entry entryMembership withRefinement
 
 private theorem projection_rewrites_valid (rewrite : RewriteRule)

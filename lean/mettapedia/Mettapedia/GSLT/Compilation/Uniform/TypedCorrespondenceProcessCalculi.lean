@@ -49,7 +49,8 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises rewriteAt applyR
   premiseStepUsing mem_rewriteAt_iff_stepAt)
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (mergeBindings_subsumed_left)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step ReferenceProfile contextualStep_iff_step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile contextualStep_iff_step)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope)

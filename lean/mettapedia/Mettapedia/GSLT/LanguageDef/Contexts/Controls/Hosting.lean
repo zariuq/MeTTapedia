@@ -22,10 +22,8 @@ An iGSLT morphism is a map of declarations that preserves reduction
 bisimilarity.  When its map of declarations also preserves the static
 equivalence, preserves reductions and reflects the reductions of images, it
 is a morphism of the context theories.  The first two of these hold of
-themselves as soon as the map fixes the name of the built-in relation and the
-units that collection algebras declare, so the reflection of reductions is
-the one condition left.  The renaming of `B` to `A`, which is not injective,
-is an instance.
+themselves when the map preserves built-in equality. The renaming of
+`B` to `A` illustrates reflection even for a noninjective map.
 -/
 
 
@@ -52,9 +50,8 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 equivalence, preserves reductions and reflects the reductions of images is a
 morphism of the context theories.**  The three conditions are not part of an
 iGSLT morphism, which asks only that reduction bisimilarity be preserved.
-This form asks nothing of the names the map fixes; when it fixes the built-in
-relation and the declared units, `ofReflectingIGSLTMorphism` needs the third
-condition alone. -/
+For a map preserving built-in equality, `ofReflectingIGSLTMorphism`
+needs only reflection. -/
 def ofIGSLTMorphism {source target : IGSLT} (morphism : source ⟶ target)
     (equations : PreservesEquations defaultBasePremises morphism.structural.structural)
     (steps : PreservesSteps defaultBasePremises morphism.structural.structural)
@@ -65,36 +62,26 @@ def ofIGSLTMorphism {source target : IGSLT} (morphism : source ⟶ target)
     reflects
 
 /-- **An iGSLT morphism that reflects the reductions of images is a morphism
-of the context theories.**  That it preserves the static equivalence and
-reductions is proved; the two conditions on names are that the built-in
-relation and the units declared by collection algebras keep theirs. -/
+of the context theories** when it preserves built-in equality. -/
 def ofReflectingIGSLTMorphism {source target : IGSLT} (morphism : source ⟶ target)
     (relationFixesEq : morphism.structural.structural.symbols.relation "eq" = "eq")
-    (units : EquationSimulation.FixesDeclaredUnits morphism.structural.structural.symbols
-      source.presentation.presentation.language)
     (reflects : ReflectsSteps defaultBasePremises morphism.structural.structural) :
     ContextMorphism (contextTheory defaultBasePremises source.presentation.presentation)
       (contextTheory defaultBasePremises target.presentation.presentation) :=
-  structuralContextMorphism_of_reflects morphism.structural.structural relationFixesEq units
+  structuralContextMorphism_of_reflects morphism.structural.structural relationFixesEq
     reflects
 
 /-! ## The renaming -/
 
-/-- The contact theory declares no collection algebra, so the renaming has no
-declared unit to fix. -/
-theorem collapse_fixesUnits :
-    EquationSimulation.FixesDeclaredUnits collapseStructural.symbols bareValidated.language :=
-  EquationSimulation.fixesDeclaredUnits_of_no_algebra _ (by decide)
-
 /-- The renaming preserves the static equivalence: an instance of the general
 statement at a map that is not injective. -/
 theorem collapse_preservesEquations : PreservesEquations base collapseStructural :=
-  preservesEquations_default collapseStructural rfl collapse_fixesUnits
+  preservesEquations_transport_default collapseStructural rfl
 
 /-- The renaming preserves reduction at every interface, by the same general
 statement. -/
 theorem collapse_preservesSteps : PreservesSteps base collapseStructural :=
-  preservesSteps_default collapseStructural rfl collapse_fixesUnits
+  preservesSteps_transport_default collapseStructural rfl
 
 /-- Every reduction of the renaming of a term is the renaming of a
 reduction. -/
@@ -117,7 +104,7 @@ theorem collapse_reflectsSteps : ReflectsSteps base collapseStructural :=
 theories.** -/
 def collapseMorphism :
     ContextMorphism (contextTheory base bareValidated) (contextTheory base bareValidated) :=
-  ofReflectingIGSLTMorphism collapse rfl collapse_fixesUnits collapse_reflectsSteps
+  ofReflectingIGSLTMorphism collapse rfl collapse_reflectsSteps
 
 /-- In the contact theory, terms of an interface are equivalent only when
 they are equal. -/

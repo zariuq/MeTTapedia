@@ -54,23 +54,20 @@ def primLanguage := language primName primRow
 def kernelLanguage := language kernelName Certificate.row
 def kernelRelations : List LogicRelationDecl := [⟨"identity",[.base "Name",.base "Tp",.base "Tm"]⟩]
 
-private def normalize (l : LanguageDef) := CollectionLiteralKinds.rekindLanguage
-  (explicitSubstLanguage (bindNamesLanguage (etaLongLanguage (canonicalGrammar l))))
-
 private theorem flat_independent (n : Nat) :
     flatten kernelName (supplied n) = flatten kernelName (supplied 0) := by
   have binary (i : Nat) : binaryCollectionLabels (supplied i) = [] := by
     have h : (supplied i).binaryCollections = [] := rfl
     simp [binaryCollectionLabels,h]
   have lex (i : Nat) : (supplied i).lexical.isEmpty = true := rfl
-  simp only [flatten,presentationGrammar,lex,ite_true,binary,raw_independent n]
+  simp only [flatten,presented,presentationGrammar,lex,ite_true,binary,raw_independent n]
   rfl
 
 theorem prim_represented : represent primName required = primLanguage := by rfl
 private theorem kernel_flat : flatten kernelName (supplied 0) = kernelLanguage := by rfl
-private theorem kernel_canonical : normalize kernelLanguage = kernelLanguage := by rfl
+private theorem kernel_canonical : normalizeSyntax kernelLanguage = kernelLanguage := by rfl
 theorem kernel_represented (n : Nat) : represent kernelName (supplied n) = kernelLanguage :=
-  (congrArg normalize ((flat_independent n).trans kernel_flat)).trans kernel_canonical
+  (congrArg normalizeSyntax ((flat_independent n).trans kernel_flat)).trans kernel_canonical
 
 theorem required_arity : BinderArity.first? (flattenRaw primName required) = none := by rfl
 private theorem rawArity : BinderArity.first? (flattenRaw kernelName (supplied 0)) = none := by rfl

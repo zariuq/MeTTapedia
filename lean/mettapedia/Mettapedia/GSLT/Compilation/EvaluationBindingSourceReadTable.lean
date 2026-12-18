@@ -130,18 +130,23 @@ theorem public_contractions_iff {l : LanguageDef} {s : Spec} (valid : l.validate
     (settled : ∀ r ∈ l.rewrites, SettledRow l r)
     (place : ∀ r ∈ l.rewrites, ∀ sort, .base sort ∈ Uniform.WellFormedCheck.ruleSorts l r → sort ∈ l.typeNames)
     (base : BaseSlotsFor l s) (located : LocatedRootsFor l) (heads : ∀ r ∈ l.rewrites, ∃ h args, r.left = .apply h args)
+    (scopes : ResolvedSource l)
     {g : GrammarRule} (inLang : g ∈ l.terms)
-    (qualify : ∀ r ∈ l.rewrites, possibleHead g.label r.left = true → contractionClass r = true) :
+    (qualify : ∀ r ∈ l.rewrites, possibleHead g.label r.left = true → contractionClass r = true)
+    (aligned : Administration.Selected.check (layout l) l g.category g.label) :
     let n := layout l
     ∃ c repr, emitFor l s false = .ok c ∧ withEntry [] c.module_ CheckedViews.rows = .ok repr ∧
       ∀ e : ModuleProgram.Entry, ModuleProgram.read [] c.module_ = .ok e →
       ∀ (src dst : Engine.RelationEnv) (xs : List Pattern) (k out : Pattern),
-        ReferenceStep.Step dst e.language.eraseBinderMetadata (.apply (n.reduce g.category) [.apply g.label xs,k]) out ↔
-          ∃ t, ReferenceStep.Step src l (.apply g.label xs) t ∧ out = .apply (n.eval g.category) [t,k] := by
-  obtain ⟨c,repr,em,stage,_,_,inv⟩ := binding_representation valid empty quiet arity params base located
+        (ReferenceStep.Step dst e.language.eraseBinderMetadata (.apply (n.reduce g.category) [.apply g.label xs,k]) out ↔
+          ∃ t, ReferenceStep.Step src l (.apply g.label xs) t ∧ out = .apply (n.eval g.category) [t,k]) ∧
+        (ReferenceStep.Fixed.Step dst e.language.eraseBinderMetadata (.apply (n.reduce g.category) [.apply g.label xs,k]) out ↔
+          ∃ t, ReferenceStep.Fixed.Step src l (.apply g.label xs) t ∧ out = .apply (n.eval g.category) [t,k]) := by
+  obtain ⟨c,repr,em,stage,_,eqs,inv⟩ := binding_representation valid empty quiet arity params base located
   refine ⟨c,repr,em,stage,?_⟩
   intro e found src dst xs k out
-  have table := read_table valid params regular quiet settled place em (inv ▸ reader_rows stage found) g.category g.label
+  have direct := resolved_rows scopes quiet eqs (inv.trans (congrArg _ (emitted_rows em)))
+  have table := read_table valid params regular quiet settled place em (inv ▸ reader_rows stage direct found) g.category g.label
   have candidates := SourceInventory.contraction_candidates em heads inLang
   let n := layout l
   let selected := l.rewrites.zipIdx.filter (fun ri => possibleHead g.label ri.1.left)
@@ -156,7 +161,9 @@ theorem public_contractions_iff {l : LanguageDef} {s : Spec} (valid : l.validate
     · dsimp only at table candidates
       rw [table,candidates]
       simp [selected,wrap,n,List.map_map,Function.comp_def]
-  exact Administration.checkedTable_step_iff checked (contraction_law n g.category) dst src xs k out
+  exact ⟨Administration.Selected.contracts checked (contraction_law n g.category)
+    aligned dst src xs k out (by simp) (by simp),
+    Administration.checkedTable_step_iff checked (contraction_law n g.category) dst src xs k out⟩
 
 #print axioms public_contractions_iff
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource

@@ -32,6 +32,7 @@ public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping
 public import Mettapedia.OSLF.MeTTaIL.RuleBinding
 public import Mettapedia.OSLF.MeTTaIL.BindingAgreement
 public import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+public import Mettapedia.OSLF.MeTTaIL.ScopedInstantiationAlpha
 public import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
 public import Mettapedia.OSLF.Syntax.VariableArgumentRecognition
 public import Mettapedia.OSLF.Syntax.BoundPrefixProjection
@@ -2785,9 +2786,9 @@ end
 
 /-- A whole side retains its physical rewrite, attached binding specification,
 original premises and independently checked source typing. No premise is
-removed or reinterpreted by this term-elaboration boundary. Its source is the
-site's pattern with the binder labels erased: labels are presentation data,
-and the schema reads back exactly to the erased pattern. -/
+removed or reinterpreted by this term-elaboration boundary. The occurrence
+retains its complete spelling. Only the index of the intrinsic matcher
+projects to binder positions. -/
 structure AuthoredSchema (language : LanguageDef) (ruleIndex : Fin language.rewrites.length)
     (site : RulePatternSite) (sort : TypeExpr) where
   spec : RuleBindingSpec
@@ -2795,16 +2796,15 @@ structure AuthoredSchema (language : LanguageDef) (ruleIndex : Fin language.rewr
   admitted : admittedFor (language.rewrites.get ruleIndex) spec = true
   sortsDeclared : dependencySortsDeclared language spec = true
   source : Pattern
-  atSite : (sitePattern? (language.rewrites.get ruleIndex) site).map Pattern.eraseBinderMetadata =
-    some source
-  compiled : CompiledSchema language (language.rewrites.get ruleIndex) spec [] source sort
+  atSite : sitePattern? (language.rewrites.get ruleIndex) site = some source
+  compiled : CompiledSchema language (language.rewrites.get ruleIndex) spec [] source.eraseBinderMetadata sort
   source_typed : HasType language
     (FreeTypeContext.ofList (language.rewrites.get ruleIndex).typeContext) [] source sort
 
 /-- The public entry starts in the actual side's empty binder context. Nested
 contexts come from declaration scopes and structural binder types, while the
-original source checker supplies a separate typing derivation. The site's
-pattern is read with its binder labels erased, once, here. -/
+original source checker supplies a typing derivation for the named pattern.
+Its comparison with the intrinsic syntax is insensitive to labels. -/
 def elaborateAuthoredSchema? (language : LanguageDef)
     (ruleIndex : Fin language.rewrites.length) (site : RulePatternSite) (sort : TypeExpr) :
     Option (AuthoredSchema language ruleIndex site sort) := do
@@ -2827,46 +2827,48 @@ def elaborateAuthoredSchema? (language : LanguageDef)
                     attached := attached
                     admitted := admitted
                     sortsDeclared := declared
-                    source := authored.eraseBinderMetadata
-                    atSite := by rw [atSite]; rfl
+                    source := authored
+                    atSite := atSite
                     compiled := compiled
-                    source_typed := checkHasType_sound typed }
+                    source_typed := HasType.of_eraseBinderMetadata authored (checkHasType_sound typed) }
                 else none
         | .premise _ _ _ => none
       else none
     else none
   else none
 
-/-- The authored schema's source is the erasure of the site's pattern. -/
+/-- The selected occurrence determines the source, including all binder labels. -/
 theorem AuthoredSchema.source_eq {ruleIndex : Fin language.rewrites.length}
     {site : RulePatternSite} {sort : TypeExpr} (compiled : AuthoredSchema language ruleIndex site sort)
     {authored : Pattern} (atSite : sitePattern? (language.rewrites.get ruleIndex) site = some authored) :
-    compiled.source = authored.eraseBinderMetadata := by
-  have erased := compiled.atSite
-  rw [atSite, Option.map_some, Option.some.injEq] at erased
-  exact erased.symm
+    compiled.source = authored :=
+  Option.some.inj (compiled.atSite.symm.trans atSite)
+
+theorem AuthoredSchema.comparison_eq {ruleIndex : Fin language.rewrites.length}
+    {site : RulePatternSite} {sort : TypeExpr} (compiled : AuthoredSchema language ruleIndex site sort)
+    {authored : Pattern} (atSite : sitePattern? (language.rewrites.get ruleIndex) site = some authored) :
+    compiled.source.eraseBinderMetadata = authored.eraseBinderMetadata :=
+  congrArg Pattern.eraseBinderMetadata (compiled.source_eq atSite)
 
 /-- At a site whose pattern carries no binder label, the source is that pattern. -/
-theorem AuthoredSchema.source_eq_of_canonical {ruleIndex : Fin language.rewrites.length}
+theorem AuthoredSchema.comparison_eq_of_canonical {ruleIndex : Fin language.rewrites.length}
     {site : RulePatternSite} {sort : TypeExpr} (compiled : AuthoredSchema language ruleIndex site sort)
     {authored : Pattern} (atSite : sitePattern? (language.rewrites.get ruleIndex) site = some authored)
     (canonical : authored.hasCanonicalBinderMetadata = true) :
-    compiled.source = authored := by
+    compiled.source.eraseBinderMetadata = authored := by
   rw [compiled.source_eq atSite, Pattern.eraseBinderMetadata_eq_self_of_canonical canonical]
 
-/-- Computed whole-side admission implies typing in the original source
-judgment and exact readback, from the declaration-derived intrinsic schema, of
-the site's pattern with its binder labels erased. -/
+/-- Each accepted side retains its original typed term. Reading the
+intrinsic schema recovers the same term up to binder labels. -/
 theorem elaborateAuthoredSchema?_source {ruleIndex : Fin language.rewrites.length}
     {site : RulePatternSite} {sort : TypeExpr}
     {compiled : AuthoredSchema language ruleIndex site sort}
     (_accepted : elaborateAuthoredSchema? language ruleIndex site sort = some compiled) :
-    (sitePattern? (language.rewrites.get ruleIndex) site).map Pattern.eraseBinderMetadata =
-        some (readback compiled.compiled.term) ∧
+    sitePattern? (language.rewrites.get ruleIndex) site = some compiled.source ∧
+      readback compiled.compiled.term = compiled.source.eraseBinderMetadata ∧
       HasType language (FreeTypeContext.ofList (language.rewrites.get ruleIndex).typeContext)
-        [] (readback compiled.compiled.term) sort := by
-  rw [compiled.compiled.source_readback]
-  exact ⟨compiled.atSite, compiled.source_typed⟩
+        [] compiled.source sort :=
+  ⟨compiled.atSite, compiled.compiled.source_readback, compiled.source_typed⟩
 
 def emptySubstitution (language : LanguageDef) : Sub (signatureOf language) [] [] :=
   fun _ position => nomatch position
@@ -3011,7 +3013,7 @@ theorem elaborateAuthoredSchema?_compilation {ruleIndex : Fin language.rewrites.
     {site : RulePatternSite} {sort : TypeExpr} (compiled : AuthoredSchema language ruleIndex site sort)
     (found : elaborateAuthoredSchema? language ruleIndex site sort = some compiled) :
     compileSchemaWithFuel? language (language.rewrites.get ruleIndex) compiled.spec site
-      (sourceHeight compiled.source) [] [] compiled.source sort = some compiled.compiled := by
+      (sourceHeight compiled.source.eraseBinderMetadata) [] [] compiled.source.eraseBinderMetadata sort = some compiled.compiled := by
   cases site with
   | premise index argument depth => simp [elaborateAuthoredSchema?] at found
   | left =>
@@ -3068,7 +3070,7 @@ theorem elaborateAuthoredSchema?_ordered (language : LanguageDef)
     {ruleIndex : Fin language.rewrites.length} {site : RulePatternSite} {sort : TypeExpr}
     (compiled : AuthoredSchema language ruleIndex site sort)
     (found : elaborateAuthoredSchema? language ruleIndex site sort = some compiled) :
-    OrderedPattern compiled.source := by
+    OrderedPattern compiled.source.eraseBinderMetadata := by
   exact compileSchemaWithFuel?_ordered language _ compiled.spec site _ _ _ _ _ compiled.compiled
     (elaborateAuthoredSchema?_compilation compiled found)
 
@@ -3128,7 +3130,7 @@ theorem elaborateAuthoredSchema?_site_ordered (language : LanguageDef)
     {authored : Pattern} (atSite : sitePattern? (language.rewrites.get ruleIndex) site = some authored) :
     OrderedPattern authored := by
   have ordered := elaborateAuthoredSchema?_ordered language compiled found
-  rw [compiled.source_eq atSite] at ordered
+  rw [compiled.comparison_eq atSite] at ordered
   exact (orderedPattern_eraseBinderMetadata_iff authored).mp ordered
 
 end OrderedSupport
@@ -3424,8 +3426,8 @@ theorem canonicalObject?_rename {bound target : List TypeExpr}
         simp only [rename, canonicalObject?, recoded]
 termination_by _ term => 2 * termSize term
 decreasing_by
-  all_goals simp only [termSize]
-  all_goals omega
+  simp only [termSize]
+  omega
 
 theorem canonicalObjectArguments?_rename {bound target : List TypeExpr}
     (rho : Ren (signatureOf language) bound target) :
@@ -6003,7 +6005,7 @@ theorem authored_left_match
       (smatchT emptyMAcc compiled.compiled.term target.term) := by
   have observed := (elaborateAuthoredSchema?_matches compiled found).observed
     [] emptyMAcc empty_corresponds target.term target.canonical
-  have atSite := compiled.source_eq (authored := (language.rewrites.get ruleIndex).left) rfl
+  have atSite := compiled.comparison_eq (authored := (language.rewrites.get ruleIndex).left) rfl
   simpa only [atSite, target.readback, matchAt, matchAtWith_eraseBinderMetadata, matchRuleAt,
     matchRuleWithAt, smatchT, List.length_nil] using observed
 
@@ -6440,8 +6442,8 @@ theorem authored_right_instantiates {ruleIndex : Fin language.rewrites.length} {
     reduct? (language.rewrites.get ruleIndex) compiled.spec 0 raw =
       some (erase (instantiate bodies compiled.compiled.term)) := by
   have action := elaborateAuthoredSchema?_instantiates compiled found raw bodies captured
-  have source : compiled.source = (language.rewrites.get ruleIndex).right :=
-    compiled.source_eq_of_canonical rfl canonical
+  have source : compiled.source.eraseBinderMetadata = (language.rewrites.get ruleIndex).right :=
+    compiled.comparison_eq_of_canonical rfl canonical
   simpa only [reduct?, List.length_nil, source] using action
 
 
@@ -6573,7 +6575,7 @@ schema signatures; no rule-name lookup chooses a different occurrence. -/
 def alignedRightSchema {ruleIndex : Fin language.rewrites.length} {sort : TypeExpr}
     (left : AuthoredSchema language ruleIndex .left sort)
     (right : AuthoredSchema language ruleIndex .right sort) :
-    CompiledSchema language (language.rewrites.get ruleIndex) left.spec [] right.source sort :=
+    CompiledSchema language (language.rewrites.get ruleIndex) left.spec [] right.source.eraseBinderMetadata sort :=
   (authored_specs_equal left right).symm ▸ right.compiled
 
 private theorem instantiatesAt_transport_spec {other : RuleBindingSpec}
@@ -6651,8 +6653,8 @@ theorem authored_rule_instance_step
   have captures := matched_captures_right_inputs (alignedRightSchema left right) coverage
     matched related invocation.body realizes
   have action := alignedRightSchema_instantiates left right rightFound raw invocation.body captures
-  have source : right.source = (language.rewrites.get ruleIndex).right :=
-    right.source_eq_of_canonical rfl rightCanonical
+  have source : right.source.eraseBinderMetadata = (language.rewrites.get ruleIndex).right :=
+    right.comparison_eq_of_canonical rfl rightCanonical
   have close := root_instance_close_empty left right invocation
   have rhsClosed : bind invocation.close (instantiate invocation.body (alignedRightSchema left right).term) =
       instantiate invocation.body (alignedRightSchema left right).term := by
@@ -7233,8 +7235,8 @@ theorem authored_right_instantiates {ruleIndex : Fin language.rewrites.length} {
     reduct? (language.rewrites.get ruleIndex) compiled.spec ambient.length raw =
       some (erase (scopedInstantiation bodies compiled.compiled.term)) := by
   have action := elaborateAuthoredSchema?_instantiates compiled found raw bodies captured
-  have source : compiled.source = (language.rewrites.get ruleIndex).right :=
-    compiled.source_eq_of_canonical rfl canonical
+  have source : compiled.source.eraseBinderMetadata = (language.rewrites.get ruleIndex).right :=
+    compiled.comparison_eq_of_canonical rfl canonical
   simpa only [reduct?, List.length_nil, source] using action
 
 private theorem instantiatesAt_transport_spec {other : RuleBindingSpec}
@@ -7367,10 +7369,10 @@ theorem authored_contextual_instance_execution
         (alignedRightSchema left right).term) = erase invocation.target := by
     exact (congrArg (erase (language := language) (bound := ambient) (type := sort))
       (contextual_instance_target left right invocation)).symm
-  have leftSource : left.source = (language.rewrites.get ruleIndex).left :=
-    left.source_eq_of_canonical rfl leftCanonical
-  have rightSource : right.source = (language.rewrites.get ruleIndex).right :=
-    right.source_eq_of_canonical rfl rightCanonical
+  have leftSource : left.source.eraseBinderMetadata = (language.rewrites.get ruleIndex).left :=
+    left.comparison_eq_of_canonical rfl leftCanonical
+  have rightSource : right.source.eraseBinderMetadata = (language.rewrites.get ruleIndex).right :=
+    right.comparison_eq_of_canonical rfl rightCanonical
   refine ⟨?_, ?_, ⟨⟨invocation, rfl, rfl⟩⟩⟩
   · simpa only [leftSource, List.length_nil] using
       leftAction.trans (congrArg some sourceErasure)
@@ -8414,7 +8416,7 @@ theorem authored_left_match_canonical_iff
       ContextualCapturesInputs left.compiled.inputOccurrences raw bodies) ↔
       scopedInstantiation bodies left.compiled.term = target := by
   have properties := elaborateAuthoredSchema?_matching (ambient := ambient) left found
-  have leftSource := left.source_eq (authored := (language.rewrites.get ruleIndex).left) rfl
+  have leftSource := left.comparison_eq (authored := (language.rewrites.get ruleIndex).left) rfl
   change (∃ raw ∈ matchAt (language.rewrites.get ruleIndex) left.spec ambient.length .left [] 0 []
       (language.rewrites.get ruleIndex).left (erase target),
     ContextualCapturesInputs left.compiled.inputOccurrences raw bodies) ↔ _
@@ -8469,13 +8471,13 @@ theorem authored_contextual_match_captures
     ContextualCapturesInputs left.compiled.inputOccurrences raw invocation.body ∧
       ContextualAgreesInputs (alignedRightSchema left right).inputOccurrences raw invocation.body := by
   have observed := (elaborateAuthoredSchema?_matching (ambient := ambient) left leftFound).1 [] invocation.body
-  have leftSource := left.source_eq (authored := (language.rewrites.get ruleIndex).left) rfl
+  have leftSource := left.comparison_eq (authored := (language.rewrites.get ruleIndex).left) rfl
   have sourceErasure : erase (scopedInstantiation (ambient := ambient) (locals := [])
       invocation.body left.compiled.term) = erase invocation.source :=
     (congrArg (erase (language := language) (bound := ambient) (type := sort))
       (contextual_instance_source left right invocation)).symm
   have sameResults : matchAt (language.rewrites.get ruleIndex) left.spec ambient.length .left [] 0 []
-      left.source (erase (scopedInstantiation invocation.body left.compiled.term)) =
+      left.source.eraseBinderMetadata (erase (scopedInstantiation invocation.body left.compiled.term)) =
       matchRuleAt (language.rewrites.get ruleIndex) left.spec ambient.length (erase invocation.source) := by
     simp only [matchRuleAt, matchRuleWithAt, matchAt, leftSource, matchAtWith_eraseBinderMetadata]
     exact congrArg (matchAtWith literalBodyComparison (language.rewrites.get ruleIndex) left.spec
@@ -8526,7 +8528,7 @@ theorem authored_contextual_instance_has_match
       (authoredRootSchema left right).unpositioned ambient) :
     ∃ raw, raw ∈ matchRuleAt (language.rewrites.get ruleIndex) left.spec ambient.length (erase invocation.source) := by
   have observed := (elaborateAuthoredSchema?_matching (ambient := ambient) left leftFound).1 [] invocation.body
-  have leftSource := left.source_eq (authored := (language.rewrites.get ruleIndex).left) rfl
+  have leftSource := left.comparison_eq (authored := (language.rewrites.get ruleIndex).left) rfl
   have sourceErasure : erase (scopedInstantiation (ambient := ambient) (locals := [])
       invocation.body left.compiled.term) = erase invocation.source :=
     (congrArg (erase (language := language) (bound := ambient) (type := sort))
@@ -9022,7 +9024,7 @@ def compiledLeft : AuthoredSchema recursiveLanguage recursiveIndex .left t :=
 theorem independent_constructor_source_readback :
     readback compiledLeft.compiled.term = recursiveSource := by
   rw [compiledLeft.compiled.source_readback]
-  exact compiledLeft.source_eq_of_canonical (authored := recursiveSource) rfl (by decide +kernel)
+  exact compiledLeft.comparison_eq_of_canonical (authored := recursiveSource) rfl (by decide +kernel)
 
 theorem declaration_binder_name_retained :
     (recursiveLanguage.terms.get ⟨1, by decide⟩).params =
@@ -9238,7 +9240,7 @@ def compiledVector : AuthoredSchema vectorLanguage ⟨0, by decide⟩ .left (.co
 
 theorem ordered_vector_source_readback : readback compiledVector.compiled.term = vectorSource := by
   rw [compiledVector.compiled.source_readback]
-  exact compiledVector.source_eq_of_canonical (authored := vectorSource) rfl (by decide +kernel)
+  exact compiledVector.comparison_eq_of_canonical (authored := vectorSource) rfl (by decide +kernel)
 
 theorem vector_occurrence_order_and_multiplicity :
     compiledVector.compiled.inputOccurrences.map (fun evidence => evidence.2.2.1) =
@@ -9291,7 +9293,7 @@ theorem bare_vector_physical_declaration_retained :
 theorem bare_vector_original_shape_retained :
     readback compiledBareVector.compiled.term = bareVectorSource := by
   rw [compiledBareVector.compiled.source_readback]
-  exact compiledBareVector.source_eq_of_canonical (authored := bareVectorSource) rfl
+  exact compiledBareVector.comparison_eq_of_canonical (authored := bareVectorSource) rfl
     (by decide +kernel)
 
 def ambiguousBareVectorLanguage : LanguageDef :=
@@ -9367,11 +9369,16 @@ theorem named_source_wrapper_admitted :
 def namedWrapperLeft : AuthoredSchema namedWrapperLanguage ⟨0, by decide⟩ .left t :=
   Option.get _ named_source_wrapper_admitted
 
-/-- The labelled wrapper reads back as the unlabelled one. -/
-theorem named_source_wrapper_reads_back_unlabelled :
+theorem named_source_wrapper_retained :
+    namedWrapperLeft.source = namedWrapperRule.left ∧
+    namedWrapperLeft.source ≠ recursiveSource ∧
     readback namedWrapperLeft.compiled.term = recursiveSource := by
-  rw [namedWrapperLeft.compiled.source_readback, namedWrapperLeft.source_eq rfl]
+  have original : namedWrapperLeft.source = namedWrapperRule.left :=
+    namedWrapperLeft.source_eq rfl
+  rw [namedWrapperLeft.compiled.source_readback, original]
   decide +kernel
+
+#print axioms named_source_wrapper_retained
 
 def multipleWrapperRule : RewriteRule :=
   { recursiveRule with
@@ -11657,13 +11664,12 @@ structure AuthoredOutputSchema (language : LanguageDef) (ruleIndex : Fin languag
   admitted : admittedFor (language.rewrites.get ruleIndex) spec = true
   sortsDeclared : dependencySortsDeclared language spec = true
   source : Pattern
-  atSite : (sitePattern? (language.rewrites.get ruleIndex) site).map Pattern.eraseBinderMetadata =
-    some source
+  atSite : sitePattern? (language.rewrites.get ruleIndex) site = some source
   locals : List TypeExpr
   atBinders : siteBinders? (language.rewrites.get ruleIndex) site = some locals
-  compiled : OutputSchema language (language.rewrites.get ruleIndex) spec locals source sort
+  compiled : OutputSchema language (language.rewrites.get ruleIndex) spec locals source.eraseBinderMetadata sort
   compiled_from : (outputAssembly language (language.rewrites.get ruleIndex) spec site).walk
-    (sourceHeight source) locals [] source sort = some compiled
+    (sourceHeight source.eraseBinderMetadata) locals [] source.eraseBinderMetadata sort = some compiled
   source_typed : HasType language
     (FreeTypeContext.ofList (language.rewrites.get ruleIndex).typeContext) locals source sort
 
@@ -11686,9 +11692,10 @@ def elaborateAuthoredOutput? (language : LanguageDef)
               | none => none
               | some compiled => pure {
                   spec := spec, attached := attached, admitted := admitted, sortsDeclared := declared,
-                  source := authored.eraseBinderMetadata, atSite := by rw [atSite]; rfl, locals := locals,
+                  source := authored, atSite := atSite, locals := locals,
                   atBinders := atBinders, compiled := compiled, compiled_from := compiledFound,
-                  source_typed := SchemaTyping.checkSchemaType_sound typed }
+                  source_typed := HasType.of_eraseBinderMetadata authored
+                    (SchemaTyping.checkSchemaType_sound typed) }
             else none
           else none
         else none
@@ -12272,19 +12279,60 @@ theorem AuthoredOutputSchema.instantiates {ruleIndex : Fin language.rewrites.len
     (bodies : AmbientBodies language (language.rewrites.get ruleIndex) compiled.spec ambient)
     (captured : CapturesOutputs compiled.compiled.occurrences raw bodies) :
     instantiateAt? (language.rewrites.get ruleIndex) compiled.spec ambient.length
-        site [] compiled.locals.length raw compiled.source =
+        site [] compiled.locals.length raw compiled.source.eraseBinderMetadata =
       some (erase (outputInstantiation bodies compiled.compiled.term)) :=
   outputAssembly_walk_instantiates language _ compiled.spec site ambient
     compiled.compiled compiled.compiled_from raw bodies captured
 
-/-- The authored output's source is the erasure of the site's pattern. -/
+/-- The selected occurrence determines the source, including all binder labels. -/
 theorem AuthoredOutputSchema.source_eq {ruleIndex : Fin language.rewrites.length}
     {site : RulePatternSite} {sort : TypeExpr} (compiled : AuthoredOutputSchema language ruleIndex site sort)
     {authored : Pattern} (atSite : sitePattern? (language.rewrites.get ruleIndex) site = some authored) :
-    compiled.source = authored.eraseBinderMetadata := by
-  have erased := compiled.atSite
-  rw [atSite, Option.map_some, Option.some.injEq] at erased
-  exact erased.symm
+    compiled.source = authored :=
+  Option.some.inj (compiled.atSite.symm.trans atSite)
+
+theorem AuthoredOutputSchema.comparison_eq {ruleIndex : Fin language.rewrites.length}
+    {site : RulePatternSite} {sort : TypeExpr} (compiled : AuthoredOutputSchema language ruleIndex site sort)
+    {authored : Pattern} (atSite : sitePattern? (language.rewrites.get ruleIndex) site = some authored) :
+    compiled.source.eraseBinderMetadata = authored.eraseBinderMetadata :=
+  congrArg Pattern.eraseBinderMetadata (compiled.source_eq atSite)
+
+/-- Instantiation on the stored source returns a labelled pattern for
+every capture admitted by the intrinsic checker. It has exactly the
+intrinsic result at the comparison projection. This covers right sides
+and both endpoints of a premise under its own binders. -/
+theorem AuthoredOutputSchema.named_instance {ruleIndex : Fin language.rewrites.length}
+    {site : RulePatternSite} {sort : TypeExpr} {ambient : List TypeExpr}
+    (compiled : AuthoredOutputSchema language ruleIndex site sort)
+    (raw : Assignment)
+    (bodies : AmbientBodies language (language.rewrites.get ruleIndex) compiled.spec ambient)
+    (captured : CapturesOutputs compiled.compiled.occurrences raw bodies) :
+    ∃ value, instantiateAt? (language.rewrites.get ruleIndex) compiled.spec ambient.length
+        site [] compiled.locals.length raw compiled.source = some value ∧
+      value.eraseBinderMetadata = erase (outputInstantiation bodies compiled.compiled.term) := by
+  apply Option.map_eq_some_iff.mp
+  rw [instantiateAt?_eraseBinderMetadata, compiled.instantiates raw bodies captured,
+    Option.map_some, Pattern.eraseBinderMetadata_eq_self_of_canonical
+      (AmbientMatching.erase_hasCanonicalBinderMetadata _)]
+
+/-- A labelled right side needs no canonical spelling assumption. -/
+theorem AuthoredOutputSchema.named_reduct {ruleIndex : Fin language.rewrites.length}
+    {sort : TypeExpr} {ambient : List TypeExpr}
+    (compiled : AuthoredOutputSchema language ruleIndex .right sort)
+    (raw : Assignment)
+    (bodies : AmbientBodies language (language.rewrites.get ruleIndex) compiled.spec ambient)
+    (captured : CapturesOutputs compiled.compiled.occurrences raw bodies) :
+    ∃ value, reduct? (language.rewrites.get ruleIndex) compiled.spec ambient.length raw = some value ∧
+      value.eraseBinderMetadata = erase (outputInstantiation bodies compiled.compiled.term) := by
+  have locals : compiled.locals = [] := by
+    have actual := compiled.atBinders
+    simp only [siteBinders?, Option.some.injEq] at actual
+    exact actual.symm
+  simpa only [reduct?, compiled.source_eq rfl, locals, List.length_nil]
+    using compiled.named_instance raw bodies captured
+
+#print axioms AuthoredOutputSchema.named_instance
+#print axioms AuthoredOutputSchema.named_reduct
 
 /-- The effective output schema is precisely the contractum produced by the
 original rule engine, including explicit substitution and open ambient data.
@@ -12299,8 +12347,8 @@ theorem AuthoredOutputSchema.reduct {ruleIndex : Fin language.rewrites.length}
     (captured : CapturesOutputs compiled.compiled.occurrences raw bodies) :
     reduct? (language.rewrites.get ruleIndex) compiled.spec ambient.length raw =
       some (erase (outputInstantiation bodies compiled.compiled.term)) := by
-  have source : compiled.source = (language.rewrites.get ruleIndex).right := by
-    rw [compiled.source_eq rfl, Pattern.eraseBinderMetadata_eq_self_of_canonical canonical]
+  have source : compiled.source.eraseBinderMetadata = (language.rewrites.get ruleIndex).right := by
+    rw [compiled.comparison_eq rfl, Pattern.eraseBinderMetadata_eq_self_of_canonical canonical]
   have locals : compiled.locals = [] := by
     have actual := compiled.atBinders
     simp only [siteBinders?, Option.some.injEq] at actual
@@ -12328,14 +12376,14 @@ theorem AuthoredOutputSchema.premise_endpoint {language : LanguageDef}
     rw [siteBinders?_scopedStep _ index step found endpoint valid] at context
     exact (Option.some.inj context).symm
   have original :
-      compiled.source = (if endpoint = 0 then step.source else step.target).eraseBinderMetadata := by
+      compiled.source.eraseBinderMetadata = (if endpoint = 0 then step.source else step.target).eraseBinderMetadata := by
     have actualSite : sitePattern? (language.rewrites.get ruleIndex) (.premise index 0 endpoint) =
         some (if endpoint = 0 then step.source else step.target) := by
       have cases : endpoint = 0 ∨ endpoint = 1 := by omega
       rcases cases with rfl | rfl
       · dsimp only [sitePattern?]; rw [found]; rfl
       · dsimp only [sitePattern?]; rw [found]; rfl
-    exact compiled.source_eq actualSite
+    exact compiled.comparison_eq actualSite
   simpa only [locals, original] using compiled.instantiates raw bodies captured
 
 theorem AuthoredOutputSchema.premise_source {language : LanguageDef}

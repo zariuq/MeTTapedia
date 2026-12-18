@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.OSLF.MeTTaIL.RigidSorts
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ComputedNormalForm
 public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Blocks
@@ -471,7 +472,7 @@ theorem admissible_of_raw {source target : Pattern} (step : PiRawStep source tar
 /-! ## Coherence -/
 
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (StepValid ReferenceProfile contextualStep_iff_step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance (pi_step_iff_raw)
 
 /-- The parallel fragment's static theory is its bag alone. -/
@@ -538,7 +539,7 @@ theorem canonical_iff_of_step {base : BasePremiseEvaluator} {first second : Patt
       · exact ⟨fun canonical => hasCanonicalBinderMetadata_fill_replace context canonical
             (derived_hasCanonicalBinderMetadata derived),
           fun canonical => hasCanonicalBinderMetadata_fill_replace context canonical
-            (AlgebraForms.derived_hasCanonicalBinderMetadata_back derived)⟩
+            derived.hasCanonicalBinderMetadata_iff.mpr⟩
 
 /-- **A step of π's reading relates the domain only to the domain**, both ways: a law of the bag keeps the sort and
 moves no binder display name. -/
@@ -590,15 +591,26 @@ theorem admissible_iff {free : FreeTypeContext} {bound : List TypeExpr} {type : 
     fun admitted => ⟨HasType.of_terms_subset (source := piCalc) (target := piParallelFragment)
       (fun _ member => member) admitted.typed, admitted.canonical, admitted.object⟩⟩
 
-/-- The reference steps of the fragment are the steps of π's occurrence specification. -/
-theorem step_iff_raw {source target : Pattern} :
-    (∃ witness, StepValid RelationEnv.empty piParallelFragment source witness target) ↔ PiRawStep source target :=
+private theorem rigidChannels : RigidArguments.supported piParallelFragment ["Name"] := by decide
+
+private theorem fixed_iff_raw {source target : Pattern} :
+    Fixed.Step RelationEnv.empty piParallelFragment source target ↔ PiRawStep source target :=
   (contextualStep_iff_step RelationEnv.empty piParallelFragment profile).symm.trans
     ⟨fun step => (pi_step_iff_raw source target).mp
         (Mettapedia.OSLF.MeTTaIL.ContextualStep.Step.mono_rules (lang₁ := piParallelFragment) (lang₂ := piCalc)
           (fun _ member => member) step),
       fun raw => Mettapedia.OSLF.MeTTaIL.ContextualStep.Step.mono_rules (lang₁ := piCalc)
         (lang₂ := piParallelFragment) (fun _ member => member) ((pi_step_iff_raw source target).mpr raw)⟩
+
+theorem of_raw {source target : Pattern} (step : PiRawStep source target) :
+    (∃ witness, StepValid RelationEnv.empty piParallelFragment source witness target) :=
+  RigidArguments.includedStep profile rigidChannels (fixed_iff_raw.mpr step)
+
+/-- On object processes, the reference steps of the fragment are the steps of π's occurrence specification. -/
+theorem step_iff_raw {source target : Pattern} (admitted : domain source = true) :
+    (∃ witness, StepValid RelationEnv.empty piParallelFragment source witness target) ↔ PiRawStep source target :=
+  (RigidArguments.step_iff RelationEnv.empty profile rigidChannels
+    (domain_iff.mp admitted).typed (domain_iff.mp admitted).object).symm.trans fixed_iff_raw
 
 /-- **The bag normal form gives canonical forms** on object processes, in π's typed reading, whose domain is read
 off them. -/
@@ -620,7 +632,7 @@ theorem canonicalDetermined (relEnv : RelationEnv) :
     have secondAdmitted := (domain_iff_of_equivalent equivalent).mp admitted
     unfold canon
     rw [ite_eq_left admitted, ite_eq_left secondAdmitted]
-    exact normalForm_eq_of_equationEquiv bareBagTheory.toBagTheory (Relation.EqvGen.mono
+    exact normalForm_eq_of_equationEquiv bareBagTheory (Relation.EqvGen.mono
       (fun _ _ step => AlgebraForms.equationContextStep_of_step bareBagTheory.equationsEmpty defaultBasePremises step)
       _ _ equivalent.equivalent)
   closed {term} admitted := by
@@ -640,10 +652,10 @@ theorem coherentPlain (fuel : ℕ) :
     CoherentPlain RelationEnv.empty piParallelFragment fuel canon domain List.singleton reading :=
   coherentPlain_of_simulation (canonical RelationEnv.empty) fun {redex witness contractum} _ admitted valid => by
     have redexAdmissible := domain_iff.mp admitted
-    have raw := step_iff_raw.mp ⟨witness, valid⟩
+    have raw := (step_iff_raw admitted).mp ⟨witness, valid⟩
     obtain ⟨contractum', raw', same⟩ := simulation raw redexAdmissible.object
     have normalAdmissible := normal_admissible redexAdmissible
-    obtain ⟨witness', valid'⟩ := step_iff_raw.mpr raw'
+    obtain ⟨witness', valid'⟩ := of_raw raw'
     have contractumAdmitted : domain contractum = true :=
       domain_iff.mpr (admissible_iff.mpr (admissible_of_raw raw (admissible_iff.mp redexAdmissible)))
     have contractum'Admitted : domain contractum' = true :=

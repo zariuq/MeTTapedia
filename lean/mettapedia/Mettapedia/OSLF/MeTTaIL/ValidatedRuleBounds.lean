@@ -3,8 +3,7 @@ module
 public import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
 
 /-! Successful source validation forbids a premise-free rewrite from
-inventing output captures. Constructor-label collisions and dangling
-variables are read from the original validator's distinct error lists.
+inventing output captures, even when a variable has a constructor's spelling.
 -/
 
 @[expose] public section
@@ -22,23 +21,9 @@ theorem validated_premise_free_bound (language : LanguageDef) (rule : RewriteRul
     unfold validateRewrite at rowChecked
     simp only [List.append_eq_nil_iff] at rowChecked
     exact rowChecked.2
-  rw [premiseFree] at patterns
-  unfold validateRulePatterns at patterns
-  simp only [List.flatMap_nil, List.append_nil, List.append_eq_nil_iff,
-    patternFvarNames_nil] at patterns
   intro name present
-  have listed : name ∈ (rule.left.freeFvarNames ++ rule.right.freeFvarNames).eraseDups :=
-    List.mem_eraseDups.mpr (List.mem_append_right _ present)
-  have collision := (List.flatMap_eq_nil_iff.mp patterns.1.1.1.2) name listed
-  have noConstructor : (language.terms.map GrammarRule.label).contains name = false := by
-    cases found : (language.terms.map GrammarRule.label).contains name with
-    | false => rfl
-    | true => simp only [found, ite_true, List.cons_ne_nil] at collision
-  have outputListed := List.mem_eraseDups.mpr present
-  have supplied := (List.flatMap_eq_nil_iff.mp patterns.2) name outputListed
-  cases found : rule.left.freeFvarNames.contains name with
-  | false => simp only [found, noConstructor, Bool.or_self, Bool.false_eq_true, ite_false, List.cons_ne_nil] at supplied
-  | true => exact List.contains_iff_mem.mp found
+  have bound := right_supplied patterns (x := name) (by simpa only [patternFvarNames_nil] using present)
+  simpa [patternFvarNames_nil,premiseFree] using bound
 
 #print axioms validated_premise_free_bound
 

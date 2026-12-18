@@ -104,11 +104,33 @@ def hostNamesValid (separator : String) (program : Program) : Bool :=
     decide (first = second) ||
       decide (String.intercalate separator first ≠ String.intercalate separator second)
 
+/-- The PeTTa reader gives these tokens a Boolean value. In a relation
+position their quoted spelling keeps the name distinct from a truth value. -/
+def quotedRelation (name : String) : Bool :=
+  name == "True" || name == "False" || name == "true" || name == "false"
+
+def relationHead (name : String) : Mettapedia.Languages.MeTTa.OSLFCore.Atom :=
+  if quotedRelation name then .grounded (.string name) else .symbol name
+
+def relationName? : Mettapedia.Languages.MeTTa.OSLFCore.Atom → Option String
+  | .symbol name => some name
+  | .grounded (.string name) => if quotedRelation name then some name else none
+  | _ => none
+
+theorem relationName_head (name : String) : relationName? (relationHead name) = some name := by
+  unfold relationHead
+  split <;> simp_all [relationName?]
+
+theorem relationHead_injective : Function.Injective relationHead := by
+  intro left right same
+  simpa only [relationName_head, Option.some.injEq] using congrArg relationName? same
+
 /-- Namespace spelling is a host adapter parameter, not Datalog semantics.
 Each input occurrence is read independently, before set closure is selected. -/
 def captureRow (separator : String) (program : Program) (row : Mettapedia.Languages.MeTTa.OSLFCore.Atom) : Except String (List GroundFact) := do
     match row with
-    | .expression (.symbol head :: values) =>
+    | .expression (first :: values) =>
+      let some head := relationName? first | pure []
       match (inputRelations program).find? (fun name => String.intercalate separator name == head) with
       | none => pure []
       | some name =>

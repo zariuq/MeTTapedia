@@ -10,7 +10,7 @@ import all Init.Data.Repr
 The ordinary evaluator builds its theory from an empty scope and instantiates
 it once. Fresh declaration keys license concatenation at each block. The
 result records every declared type and constructor, and exactly the authored
-rewrite list after the reader's ordinary nullary resolution.
+rewrite list after scope-aware resolution of nullary constructors.
 -/
 
 @[expose] public section
@@ -68,7 +68,7 @@ theorem uniqueHeaders_of_names {ds : List TypeDecl} {gs : List GrammarRule} {rs 
 private theorem eqs_empty (inst : Nat) (v : Value) (fresh : FreshJoinCertificate.freshRewrites inst v [] = true) :
     applyBlock inst v (.equations []) = .ok v := by
   change applyBlock inst v (.rewrites []) = .ok v
-  simpa only [withRewrites,List.map_nil,List.append_nil] using FreshJoinCertificate.apply_rewrites fresh
+  simpa [withRewrites,Lexical.Collections.scopes] using FreshJoinCertificate.apply_rewrites fresh
 
 private theorem applied_blocks (ds : List TypeDecl) (gs : List GrammarRule) (rs : List RewriteRule)
     (fresh : uniqueHeaders ds gs rs) :
@@ -112,13 +112,13 @@ theorem application (name th : String) (ds : List TypeDecl) (gs : List GrammarRu
   unfold applyTheory
   simp [scope,found,StateT.run',run,bind,Except.bind,pure,Except.pure,cname,owner]
 
-def labels (gs : List GrammarRule) := gs.filterMap fun g => if g.params.isEmpty then some g.label else none
+def labels (gs : List GrammarRule) := gs.filterMap fun g => if g.params.isEmpty && Pattern.literalHead g.label == g.label then some g.label else none
 
 private theorem stored_rows (owner : String) (ds : List TypeDecl) (gs : List GrammarRule) (rs : List RewriteRule) :
     flattenRaw owner (tag owner (stored ds gs rs)) =
-      { name := owner, types := ds, terms := gs, equations := [], rewrites := rs.map (·.resolveNullary (labels gs)) } := by
+      { name := owner, types := ds, terms := gs, equations := [], rewrites := rs.map (Lexical.readRule (labels gs)) } := by
   simp [flattenRaw,stored,tag,withRewrites,withTerms,withTypes,empty,FreshJoinCertificate.typeItems,
-    FreshJoinCertificate.termItems,newItem,nullaries,labels,List.filterMap_append,List.filterMap_map,
+    FreshJoinCertificate.termItems,newItem,Lexical.rewrite,nullaries,labels,List.filterMap_append,List.filterMap_map,
     List.filterMap_eq_map']
 
 /-- Raw source keys suffice to identify all original declaration bodies at
@@ -126,7 +126,7 @@ the ordinary public entry. Variable resolution is displayed explicitly. -/
 theorem read_rows (name th : String) (ds : List TypeDecl) (gs : List GrammarRule) (rs : List RewriteRule)
     (fresh : uniqueHeaders ds gs rs) :
     withEntry [] (program name th ds gs rs) (fun key value => .ok (flattenRaw key value)) =
-      .ok { name := name ++ "." ++ th, types := ds, terms := gs, equations := [], rewrites := rs.map (·.resolveNullary (labels gs)) } := by
+      .ok { name := name ++ "." ++ th, types := ds, terms := gs, equations := [], rewrites := rs.map (Lexical.readRule (labels gs)) } := by
   have start := application name th ds gs rs fresh
   unfold withEntry
   change (do let pair ← applyTheory [] (program name th ds gs rs) [th] []; pure (flattenRaw pair.1 pair.2)) = _

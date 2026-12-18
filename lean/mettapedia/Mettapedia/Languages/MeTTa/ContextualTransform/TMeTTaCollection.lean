@@ -238,8 +238,15 @@ theorem close_spec (c next : Cursor D) (valid : c.active.Valid) (step : close? c
 def unary (head : String) (arg : Datum) : Datum :=
   .op (.inl (.inl (.tup 2))) (.cons (.op (.inl (.inl (.sym head))) .nil) (.cons arg .nil))
 
-/-- Text can be activated once its principal image exposes code. An
-unassigned first-order input retains the branch for a later binding. -/
+/-- An unknown at the root may still have its entire contextual argument
+spine. Its head determines which binding can make the text executable. -/
+def headVariable {S : Signature} {κ : Keys S} {Γ : Ctx S} {s : S.Srt}
+    (t : Data κ Γ s) : Option (Name κ) :=
+  match t with
+  | .op (.inr (.mk name)) _ => some name
+  | _ => none
+
+/-- An input directly equatable to a closed value at the same sort. -/
 def bare {S : Signature} {κ : Keys S} {Γ : Ctx S} {s : S.Srt} (t : Data κ Γ s) : Bool :=
   match t with
   | .op (.inr (.mk name)) _ => (κ.arity name.key).1.isEmpty
@@ -247,7 +254,24 @@ def bare {S : Signature} {κ : Keys S} {Γ : Ctx S} {s : S.Srt} (t : Data κ Γ 
 
 def Activation {S : Signature} {κ : Keys S} {Γ : Ctx S} {s : S.Srt} {Ty : Type}
     (p : Program κ Γ s Ty) (known : List (Constraint κ Γ s)) (t : Data κ Γ s) (body : Comp κ Γ s Ty) : Prop :=
-  ∃ θ, Principal known θ ∧ bare (instantiate θ t) = false ∧ body = p.reflect (instantiate θ t)
+  ∃ θ, Principal known θ ∧ headVariable (instantiate θ t) = none ∧ body = p.reflect (instantiate θ t)
+
+/-- Under empty knowledge the principal image cannot expose a head
+that is still an unknown, even when it is applied to parameters. -/
+theorem activation_waits {S : Signature} {κ : Keys S} {Γ : Ctx S} {s : S.Srt} {Ty : Type}
+    (p : Program κ Γ s Ty) (t : Data κ Γ s) (body : Comp κ Γ s Ty) (n : Name κ)
+    (openHead : headVariable t = some n) :
+    ¬ Activation p [] t body := by
+  rintro ⟨θ, primary, ready, _⟩
+  have emptyModel : Models (generator (fam κ)) ([] : List (Constraint κ Γ s)) :=
+    fun _ h => nomatch h
+  have same : θ = generator (fam κ) := by
+    funext x
+    have fixed := primary.2 _ _ emptyModel x
+    rw [instantiate_identity] at fixed
+    exact fixed
+  rw [same, instantiate_identity, openHead] at ready
+  contradiction
 
 def collectorHead (head : String) : Prop := head = "reify" ∨ head = "collapse"
 
@@ -948,7 +972,7 @@ theorem execute_nested_empty (w : World keys [] ()) (heap : Heap D) (depth : Nat
   | succ n ih =>
     have read : p.reflect (nest (n+1)) = .apply (unary "reify" (nest n)) := by
       change (if nest (n+1) = emptyText then Comp.fail else .apply (nest (n+1))) = _
-      exact if_neg (nest_ne_empty n)
+      exact ite_eq_right (nest_ne_empty n)
     rw [read]
     let k : Delimiter D := ⟨branch (.apply (unary "reify" (nest n))), State.initial ⟨w, 0⟩, ∅⟩
     have push := Step.push (D := D) (p := p) (supply := supply) w k.caller 0 [] 0 stack heap revisions

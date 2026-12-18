@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.GSLT.Compilation.ModuleCompilerBoundary
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public import Mettapedia.GSLT.Compilation.DeterministicSegments
 
 import all Mettapedia.GSLT.Compilation.ModuleCompilerBoundary
 import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
@@ -53,7 +53,8 @@ namespace Mettapedia.GSLT.Compilation.ModuleCompilerBoundaryControls
 open Mettapedia.OSLF.MeTTaIL
 open Syntax
 open Engine (RelationEnv)
-open ReferenceStep (Step readsByCapture stepsAt)
+open ReferenceStep (Step readsByCapture)
+open DeterministicSegments (successors successors_exact)
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (readsRaw SortedEquationInstance)
 open Mettapedia.GSLT.LanguageDef.SortedRewriting (SortedStep)
@@ -168,10 +169,9 @@ theorem rewrite_has_real_exchange :
       before ≠ after ∧ Step RelationEnv.empty rewriteLanguage.eraseBinderMetadata before after := by
   refine ⟨checkOpenPatternWellSorted_sound (by decide_cbv),
     checkOpenPatternWellSorted_sound (by decide_cbv), by decide_cbv, ?_⟩
-  have listed : after ∈ (stepsAt RelationEnv.empty rewriteLanguage.eraseBinderMetadata 1 before).map Prod.snd :=
-    by decide_cbv
-  obtain ⟨⟨witness, target⟩, member, rfl⟩ := List.mem_map.mp listed
-  exact (ReferenceStep.step_iff_exists_mem_stepsAt ..).mpr ⟨1, witness, member⟩
+  have listed : successors RelationEnv.empty rewriteLanguage.eraseBinderMetadata 1 before = some [after] :=
+    by decide +kernel
+  exact (successors_exact listed _).mpr (List.mem_singleton_self _)
 
 theorem rewrite_fails_capture :
     ∃ rule ∈ rewriteLanguage.eraseBinderMetadata.rewrites,
@@ -246,11 +246,10 @@ def ready : RelationEnv :=
 binders when the guard has its stated answer. An empty provider gives no result. -/
 theorem guarded_orientation_checks_its_premise :
     Step ready guardedOrientation before after ∧ ¬ Step RelationEnv.empty guardedOrientation before after := by
-  have listed : after ∈ (stepsAt ready guardedOrientation 1 before).map Prod.snd := by decide_cbv
-  obtain ⟨⟨witness, target⟩, member, rfl⟩ := List.mem_map.mp listed
-  refine ⟨(ReferenceStep.step_iff_exists_mem_stepsAt ..).mpr ⟨1, witness, member⟩, ?_⟩
-  rw [ReferenceStep.step_iff_mem_of_enough (fuel := 1) (by decide_cbv)]
-  decide_cbv
+  have listed : successors ready guardedOrientation 1 before = some [after] := by decide +kernel
+  have empty : successors RelationEnv.empty guardedOrientation 1 before = some [] := by decide +kernel
+  exact ⟨(successors_exact listed _).mpr (List.mem_singleton_self _),
+    fun h => List.not_mem_nil ((successors_exact empty _).mp h)⟩
 
 theorem binder_at_unrelated_sort_refused :
     (match prepare "UnrelatedBinder" with | .error (.sort _) => true | _ => false) = true := by

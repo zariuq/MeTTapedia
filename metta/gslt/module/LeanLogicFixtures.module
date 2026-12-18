@@ -4,7 +4,7 @@ import "LeanLogic.module" as lean
 -- universe-polymorphic `id.{u} : (α : Sort u) → α → α`, with the universe levels it uses.
 --
 -- A constant is a rule over its level parameters: `id`'s rule has the formals `l` and `m` and the
--- premise `level(l, m)`, so `id.{l} ≡ id.{m}` whenever the levels are equivalent, at the type of
+-- premise `l ≈ m`, so `id.{l} ≡ id.{m}` whenever the levels are equivalent, at the type of
 -- `id.{l}`.  The levels are the environment's axioms, one per equivalent pair.
 --
 -- A name's string component is a value of the carrier `Text = String`, which a rule's pattern
@@ -22,23 +22,25 @@ Module LeanLogicFixtures {
       "id". |- "id" : Text;
     }
     Inferences {
-      LevelZero . |- level("lean:zero", "lean:zero");
-      LevelOne . |- level("lean:succ"("lean:zero"), "lean:succ"("lean:zero"));
+      level ::= _ ≈ _;
+      eq ::= _ ≡ _ : _;
+      LevelZero . |- "lean:zero" ≈ "lean:zero";
+      LevelOne . |- "lean:succ"("lean:zero") ≈ "lean:succ"("lean:zero");
       LevelScheme . |-
-        level("lean:imax"("lean:succ"("lean:zero"),
-                "lean:imax"("lean:zero", "lean:imax"("lean:zero", "lean:zero"))), "lean:zero");
+        "lean:imax"("lean:succ"("lean:zero"),
+          "lean:imax"("lean:zero", "lean:imax"("lean:zero", "lean:zero"))) ≈ "lean:zero";
       ConstNat . |-
-        eq("lean:const"("lean:str"("lean:anonymous", "Nat"), []),
-           "lean:const"("lean:str"("lean:anonymous", "Nat"), []),
-           "lean:sort"("lean:succ"("lean:zero")));
+        "lean:const"("lean:str"("lean:anonymous", "Nat"), [])
+        ≡ "lean:const"("lean:str"("lean:anonymous", "Nat"), [])
+        : "lean:sort"("lean:succ"("lean:zero"));
       ConstNatZero . |-
-        eq("lean:const"("lean:str"("lean:str"("lean:anonymous", "Nat"), "zero"), []),
-           "lean:const"("lean:str"("lean:str"("lean:anonymous", "Nat"), "zero"), []),
-           "lean:const"("lean:str"("lean:anonymous", "Nat"), []));
-      ConstId . l:Level, m:Level | level(l, m) |-
-        eq("lean:const"("lean:str"("lean:anonymous", "id"), [l]),
-           "lean:const"("lean:str"("lean:anonymous", "id"), [m]),
-           "lean:pi"("lean:sort"(l), ^a."lean:pi"(a, ^y.a)));
+        "lean:const"("lean:str"("lean:str"("lean:anonymous", "Nat"), "zero"), [])
+        ≡ "lean:const"("lean:str"("lean:str"("lean:anonymous", "Nat"), "zero"), [])
+        : "lean:const"("lean:str"("lean:anonymous", "Nat"), []);
+      ConstId . l:Level, m:Level | l ≈ m |-
+        "lean:const"("lean:str"("lean:anonymous", "id"), [l])
+        ≡ "lean:const"("lean:str"("lean:anonymous", "id"), [m])
+        : "lean:pi"("lean:sort"(l), ^a."lean:pi"(a, ^y.a));
     }
   }
   Theory Fixtures() { Environment(lean.Lean()) }

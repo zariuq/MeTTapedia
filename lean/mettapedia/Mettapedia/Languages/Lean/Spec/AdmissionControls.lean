@@ -6,9 +6,9 @@ public import Mettapedia.Languages.Lean.Spec.Literals
 /-!
 # Controls: inductive blocks admitted
 
-* `admit_of_erasure`: a block that is lean4lean's, with distinct names, none of the quotient's and
-  all fresh, is admitted wherever its lean4lean form passes lean4lean's check in an erasure
-  (`TypedDeclStep.addInductive_of_lean4lean`); `admit_from_empty` is the case of the empty
+* `admit_of_erasure`: a block in the image of `ofV`, with distinct names, none of the quotient's and
+  all fresh, is admitted wherever its erasure passes the extension's check in an erasure
+  (`TypedDeclStep.addInductive_ofV`); `admit_from_empty` is the case of the empty
   environment.
 * `Nat` (`natDecl`, `admit_nat`): a recursive block. Once admitted, its type former's record is the
   Prelude's `Nat` that the literal rules ask for (`natEnvI_lookup`).
@@ -55,10 +55,10 @@ open Lean4Lean
 open Block
 
 
-/-! ## Admission of a block that is lean4lean's -/
+/-! ## Admission of a block in the image of `ofV` -/
 
-/-- **A block that is lean4lean's is admitted** where an erasure lets lean4lean declare it: its
-names distinct, none of the quotient's and all fresh, and its lean4lean form well formed in the
+/-- **A block in the image of `ofV` is admitted** when the extension can install it: its
+names distinct, none of the quotient's and all fresh, and its erasure well formed in the
 erasure. -/
 theorem admit_of_erasure {ext : Bool} {pg : ProjGuardPolicy} {policy : AxiomPolicy} {E : Env}
     {eqs : Equation → Prop} {venv : VEnv} (he : IsErasure E eqs .safe venv) (decl : InductDecl)
@@ -74,10 +74,10 @@ theorem admit_of_erasure {ext : Bool} {pg : ProjGuardPolicy} {policy : AxiomPoli
     (by rw [← blockInfos_names_ofV _ false]; exact hnd) (fun c hc => by
       obtain ⟨ci, hci, hn, -, -⟩ := blockInfos_cover_ofV vdecl false c hc
       rw [← hn]; exact he.constants_none (hfresh ci hci))
-  exact TypedDeclStep.addInductive_of_lean4lean (isUnsafe := false) (fun h => nomatch h)
+  exact TypedDeclStep.addInductive_ofV (isUnsafe := false) (fun h => nomatch h)
     (fun ci hci => hq _ (List.mem_map_of_mem hci)) hfresh he hwf hadd
 
-/-- A block that is lean4lean's, with distinct names, none of the quotient's, whose lean4lean form
+/-- A block in the image of `ofV`, with distinct names, none of the quotient's, whose erasure
 is well formed in the empty lean4lean environment, is admitted from the empty environment. -/
 theorem admit_from_empty (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy)
     (decl : InductDecl) (vdecl : VInductDecl) (hv : decl = InductDecl.ofV vdecl)
@@ -990,14 +990,13 @@ theorem bool_typed_pt {Γ : List LocalDecl} :
 theorem ptx_body_typed :
     TypedHasType true pg ptEnv ptEqs 0 .safe [.cdecl (.const `Pt [])] (.proj `Pt 0 (.bvar 0))
       (.const `Bool []) :=
-  TypedDefEq.projDF (ls := []) (params := []) (indices := []) (structLvl := .succ .zero)
+  TypedDefEq.projDF (ls := []) (params := []) (indices := [])
+    (ΓT := []) (lT := .succ .zero) (ΔC := [.const `Bool []]) (BC := .const `Pt [])
     (fieldLvl := .succ .zero) (rTys := [.forallE (.const `Bool []) (.const `Pt [])])
-    (stepDoms := []) (stepBodies := []) (stepLvls := [])
-    (finalLvl := .imax (.succ .zero) (.succ .zero)) (finalBody := .const `Pt [])
-    rfl ptEnv_lookup_Pt ptEnv_lookup_mk (by decide) rfl rfl rfl rfl (fun _ h => by cases h)
-    (by decide) (pt_typed pg) (.bvar .zeroC) rfl rfl rfl rfl rfl
-    (fun k => k.elim0) (fun k => k.elim0) (fun k => k.elim0)
-    (.forallEDF (bool_typed_pt pg) (pt_typed pg)) (bool_typed_pt pg)
+    (stepDoms := []) (stepBodies := []) (finalBody := .const `Pt [])
+    rfl ptEnv_lookup_Pt ptEnv_lookup_mk rfl rfl (by decide) rfl rfl rfl rfl
+    (fun _ h => by cases h) (by decide) (pt_typed pg) (.bvar .zeroC) rfl rfl rfl rfl
+    (fun k => k.elim0) (fun k => k.elim0) (fun k => k.elim0) rfl (bool_typed_pt pg)
     (Or.inl (ProjControl.succ_zero_allowed pg))
 
 /-- `def ptx : Pt → Bool := fun p => p.1`, by a projection. -/

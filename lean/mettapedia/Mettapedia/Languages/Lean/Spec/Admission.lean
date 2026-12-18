@@ -17,8 +17,8 @@ What admitting a declaration (`TypedDeclStep`) does to an environment.
   block check, whose judgment judges closed terms over closed contexts (`typedJ_closed`).
 * **Constructors are listed** (`CtorsListed`, `TypedEnvExt.ctorsListed_of_empty`): in every
   environment admitted from the empty one, every constructor record names a type former record
-  that lists it.
-* **lean4lean's blocks** (`addInduct_spec`): what lean4lean's `addInduct` adds.
+  that lists it. Conversely every listed constructor has its record (`CtorsPresent`).
+* **Blocks over `VExpr`** (`addInduct_spec`): what MeTTapedia's extension adds to a `VEnv`.
 * **The quotient** (`QuotInv`, `TypedEnvExt.quotInstalled_iff`, `TypedEnvExt.quotEqn_iff`,
   `TypedDeclStep.addQuot_installs`, `TypedDeclStep.quotInit_of_not_eqInstalled`): along an
   admission history from the empty environment, the quotient is installed exactly when it is
@@ -254,7 +254,71 @@ theorem TypedEnvExt.ctorsListed_of_empty {ext : Bool} {pg : ProjGuardPolicy}
     (h : TypedEnvExt ext pg policy (Env.empty, fun _ => False) (E, eqs)) : CtorsListed E :=
   h.ctorsListed (st := (Env.empty, fun _ => False)) CtorsListed.empty
 
-/-! ## 4. lean4lean's blocks -/
+/-- Every name listed as a constructor has an installed constructor record
+pointing back to the type former. A later addition cannot complete a
+partially installed block. -/
+def CtorsPresent (E : Env) : Prop :=
+  ∀ ⦃n : Name⦄ ⦃ci : ConstInfo⦄, E.lookup n = some ci →
+    ∀ c ∈ ci.ctorsOf, ∃ cj, E.lookup c = some cj ∧ cj.inductOf? = some n
+
+theorem Block.blockInfos_ctorPresent (decl : InductDecl) (unsafeFlag : Bool)
+    {ci : ConstInfo} (h : ci ∈ blockInfos decl unsafeFlag) {c : Name} (hc : c ∈ ci.ctorsOf) :
+    ∃ cj ∈ blockInfos decl unsafeFlag, cj.name = c ∧ cj.inductOf? = some ci.name := by
+  simp only [blockInfos, List.mem_append, List.mem_map] at h
+  rcases h with (⟨t, ht, rfl⟩ | ⟨⟨d,k⟩, _, rfl⟩) | ⟨d, _, rfl⟩
+  · obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp ht
+    rw [List.getElem?_take] at hi
+    split at hi
+    · rename_i lt
+      change c ∈ t.ctors.map (·.name) at hc
+      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hc
+      refine ⟨ctorInfo decl unsafeFlag i k, ?_, rfl, ?_⟩
+      · apply List.mem_append_left
+        apply List.mem_append_right
+        exact List.mem_map.mpr ⟨(i,k),List.mem_filter.mpr
+          ⟨InductDecl.mem_ctors.mpr ⟨t,hi,hk⟩,decide_eq_true lt⟩,rfl⟩
+      · simp [ctorInfo, typeInfo, ConstInfo.inductOf?, ConstInfo.name, InductDecl.typeName, hi]
+    · cases hi
+  · cases hc
+  · cases hc
+
+theorem TypedDeclStep.ctorsPresent {ext : Bool} {pg : ProjGuardPolicy} {policy : AxiomPolicy}
+    {st st' : Env × (Equation → Prop)} (h : TypedDeclStep ext pg policy st st')
+    (hc : CtorsPresent st.1) : CtorsPresent st'.1 := by
+  intro n ci look c mem
+  have old (prev : st.1.lookup n = some ci) :
+      ∃ cj, st'.1.lookup c = some cj ∧ cj.inductOf? = some n := by
+    obtain ⟨cj,hl,hi⟩ := hc prev c mem
+    exact ⟨cj,h.le.lookup hl,hi⟩
+  cases h with
+  | addAxiom | addDef | addThm | addOpaque =>
+    rcases Env.lookup_extend_cases look with rfl | hl
+    · cases mem
+    exact old hl
+  | addQuot =>
+    rcases Env.addQuot_lookup_cases look with ⟨hm,_⟩ | hl
+    · simp only [quotInfos, List.mem_cons, List.mem_nil_iff, or_false] at hm
+      rcases hm with rfl | rfl | rfl | rfl <;> cases mem
+    exact old hl
+  | addMutual =>
+    rcases Env.lookup_foldl_extend look with ⟨hm,_⟩ | hl
+    · obtain ⟨d,_,rfl⟩ := List.mem_map.mp hm
+      cases mem
+    exact old hl
+  | addInductive x decl _ _ _ nd =>
+    rcases Env.lookup_foldl_extend look with ⟨hm,rfl⟩ | hl
+    · obtain ⟨cj,hj,rfl,back⟩ := Block.blockInfos_ctorPresent decl x hm mem
+      exact ⟨cj, Env.lookup_foldl_extend_of_mem nd hj, back⟩
+    exact old hl
+
+theorem TypedEnvExt.ctorsPresent_of_empty {ext : Bool} {pg : ProjGuardPolicy} {policy : AxiomPolicy}
+    {st : Env × (Equation → Prop)}
+    (h : TypedEnvExt ext pg policy (Env.empty, fun _ => False) st) : CtorsPresent st.1 := by
+  induction h with
+  | refl => exact fun _ _ he => nomatch he
+  | step _ hs ih => exact hs.ctorsPresent ih
+
+/-! ## 4. Blocks over `VExpr` -/
 
 theorem addConstList_fresh : ∀ {env env' : VEnv} {cs : List (Name × VConstant)},
     env.addConstList cs = some env' →
@@ -281,7 +345,7 @@ theorem addConstList_fresh : ∀ {env env' : VEnv} {cs : List (Name × VConstant
         · have := hfr c' hm
           simpa [Ne.symm (hne c' hm)] using this
 
-/-- What declaring a block does in lean4lean: the names of its constants are distinct, every
+/-- What `VEnv.addInduct` installs: the names of its constants are distinct, every
 constant and every equation of the block is in the new environment, and the environment grows. -/
 theorem addInduct_spec {venv venv' : VEnv} {decl : VInductDecl}
     (h : venv.addInduct decl = some venv') :

@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+public import Mettapedia.OSLF.MeTTaIL.LinearEquations
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
 
@@ -60,6 +61,14 @@ theorem rhoCalc_equationsAligned : EquationsAligned rhoCalc := by
   simp only [rhoCalc, List.mem_singleton] at member
   subst member
   rfl
+
+theorem rhoCalc_linear : LinearEquations rhoCalc := by
+  intro e m
+  refine ⟨rhoCalc_unconditional e m,?_⟩
+  simp only [rhoCalc, List.mem_singleton] at m
+  subst e
+  intro d
+  cases d <;> decide
 
 variable {relEnv : RelationEnv}
 
@@ -653,6 +662,7 @@ theorem canonicalize_eq_of_equationStep {source target : Pattern} (step : Equati
 /-- **Equivalence in the syntax theory keeps the canonical form.** -/
 theorem canonicalize_eq_of_equivalent {source target : Pattern} (equivalent : Equivalent relEnv rhoCalc source target) :
     canonicalize source = canonicalize target := by
+  rw [rhoCalc_linear.iff_onePass] at equivalent
   induction equivalent with
   | rel _ _ step => exact canonicalize_eq_of_equationStep step
   | refl => rfl
@@ -663,7 +673,7 @@ theorem canonicalize_eq_of_equivalent {source target : Pattern} (equivalent : Eq
 theorem canonicalize_eq_of_disciplinedEquivalent {discipline : EquationDiscipline} {source target : Pattern}
     (equivalent : DisciplinedEquivalent relEnv rhoCalc discipline source target) :
     canonicalize source = canonicalize target :=
-  canonicalize_eq_of_equivalent equivalent.toEquivalent
+  canonicalize_eq_of_equivalent (rhoCalc_linear.iff_onePass.mpr equivalent.toEquivalent)
 
 /-! ## The typed reading is canonical equality -/
 

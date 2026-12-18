@@ -141,32 +141,6 @@ theorem not_equationInstance_of_headed_target
           simp only [applyBindingsScoped, Pattern.apply.injEq] at applied
           exact leftDifferent applied.1
 
-/-- Without a declared collection algebra, a presentation-derived law relates
-collections to collections: it neither consumes nor produces a constructor
-application. -/
-theorem not_derivedInstance_apply
-    (noAlgebra : language.hasAlgebraDeclarations = false)
-    {head : String} {arguments : List Pattern} {other : Pattern} :
-    ¬ DerivedInstance language (.apply head arguments) other ∧
-      ¬ DerivedInstance language other (.apply head arguments) := by
-  constructor
-  · intro derived
-    cases derived
-  · intro derived
-    generalize target : Pattern.apply head arguments = produced at derived
-    cases derived with
-    | bagPerm _ _ _ => cases target
-    | setPerm _ _ _ => cases target
-    | setDedup _ _ => cases target
-    | flatten algebraRule _ _ =>
-        exact no_algebraRule_of_hasAlgebraDeclarations_eq_false noAlgebra algebraRule
-    | singleton algebraRule _ _ =>
-        exact no_algebraRule_of_hasAlgebraDeclarations_eq_false noAlgebra algebraRule
-    | unitElim algebraRule _ _ =>
-        exact no_algebraRule_of_hasAlgebraDeclarations_eq_false noAlgebra algebraRule
-    | emptyUnit algebraRule _ _ =>
-        exact no_algebraRule_of_hasAlgebraDeclarations_eq_false noAlgebra algebraRule
-
 /-- One equation step out of a term headed by `label` changes one operand and
 leaves the head and the other operands in place. -/
 theorem contextStep_of_headed_source

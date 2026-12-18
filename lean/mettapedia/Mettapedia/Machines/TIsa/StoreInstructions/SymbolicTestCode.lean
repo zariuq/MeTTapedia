@@ -62,8 +62,8 @@ theorem execute_emit (base : Equations σ) (state : Frame σ) (level : ℕ)
       refine ⟨stopped, rfl, ⟨rfl, rfl⟩, ?_⟩
       change (SymbolicExecution.execute base state (.instruction (.transform (.test first level passReg)))).thenContinue
         (fun s => SymbolicExecution.execute base s (.branch passReg (emit level rest next) (.ret .refused passReg))) = _
-      rw [firstStep, Flow.thenContinue]
-      simp only [executeWith, flag, clear, if_false, if_true]
+      rw [firstStep, Structured.Flow.thenContinue]
+      simp only [executeWith, flag, clear, ite_false, ite_true]
     | some passing =>
       let prepared := (state.setLevel level passing).write passReg 1
       have firstStep : SymbolicExecution.execute base state (.instruction (.transform (.test first level passReg))) =
@@ -86,8 +86,8 @@ theorem execute_emit (base : Equations σ) (state : Frame σ) (level : ℕ)
             SymbolicExecution.execute base prepared (emit level rest next) := by
         change (SymbolicExecution.execute base state (.instruction (.transform (.test first level passReg)))).thenContinue
           (fun s => SymbolicExecution.execute base s (.branch passReg (emit level rest next) (.ret .refused passReg))) = _
-        rw [firstStep, Flow.thenContinue]
-        simp only [executeWith, flag, if_true]
+        rw [firstStep, Structured.Flow.thenContinue]
+        simp only [executeWith, flag, ite_true]
       change (match apply base state.store (first :: rest) (state.levels level) with
         | none => ∃ stopped, stopped.store = state.store ∧ SameFuel state stopped ∧
             SymbolicExecution.execute base state (emit level (first :: rest) next) = .returned .refused 0 stopped

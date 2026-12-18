@@ -225,17 +225,17 @@ theorem raw_of_instance {source : Authored language n ty} (read : Authored.read 
   have leftInstance := scopedInstantiation_ofClosed_empty (language := language)
     (rule := language.rewrites.get n) (spec := source.left.spec) (locals := []) σ source.left.compiled.term
   have observed := (elaborateAuthoredSchema?_matching (ambient := []) source.left (read_sides read).1).1 [] bodies
-  have src := source.left.source_eq (authored := (language.rewrites.get n).left) rfl
+  have src := source.left.comparison_eq (authored := (language.rewrites.get n).left) rfl
   have hits (a : ScopedRuleMatching.Assignment) :
       a ∈ matchRuleAt (language.rewrites.get n) source.left.spec 0
           (erase (Mettapedia.OSLF.Binding.instantiate σ source.left.compiled.term)) ↔
-        a ∈ matchAt (language.rewrites.get n) source.left.spec 0 .left [] 0 [] source.left.source
+        a ∈ matchAt (language.rewrites.get n) source.left.spec 0 .left [] 0 [] source.left.source.eraseBinderMetadata
           (erase (scopedInstantiation bodies source.left.compiled.term)) := by
     rw [leftInstance]
     let subject := erase (Mettapedia.OSLF.Binding.instantiate σ source.left.compiled.term)
     let readMatches := fun pattern =>
       matchAt (language.rewrites.get n) source.left.spec 0 .left [] 0 [] pattern subject
-    change a ∈ readMatches (language.rewrites.get n).left ↔ a ∈ readMatches source.left.source
+    change a ∈ readMatches (language.rewrites.get n).left ↔ a ∈ readMatches source.left.source.eraseBinderMetadata
     have labels := Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.RawMatching.matchAt_eraseBinderMetadata
       (language.rewrites.get n) source.left.spec 0 .left [] 0 [] (language.rewrites.get n).left subject
     exact (congrArg (fun results => a ∈ results) (labels.symm.trans (congrArg readMatches src.symm))).to_iff
@@ -251,8 +251,8 @@ theorem raw_of_instance {source : Authored language n ty} (read : Authored.read 
     (Option.some.inj source.right.atBinders.symm) σ
   rw [show erase (Mettapedia.OSLF.Binding.instantiate σ (outputTerm source.left source.right)) =
       erase (outputInstantiation (outputBodies source bodies) source.right.compiled.term) from output.symm]
-  rw [specs, reduct?, instantiateAt?_eraseBinderMetadata, ← source.right.source_eq rfl]
-  rw [show instantiateAt? (language.rewrites.get n) source.right.spec 0 .right [] 0 a source.right.source =
+  rw [specs, reduct?, instantiateAt?_eraseBinderMetadata, ← source.right.comparison_eq rfl]
+  rw [show instantiateAt? (language.rewrites.get n) source.right.spec 0 .right [] 0 a source.right.source.eraseBinderMetadata =
       some (erase (outputInstantiation (outputBodies source bodies) source.right.compiled.term)) by
     simpa only [locals, List.length_nil] using instantiated]
   rw [Option.map_some, Pattern.eraseBinderMetadata_eq_self_of_canonical (erase_hasCanonicalBinderMetadata _)]
@@ -847,7 +847,7 @@ theorem restFree_eraseBinderMetadata (pattern : Pattern) :
 /-- **The right side of a rule that reads carries no collection rest.** -/
 theorem right_restFree {n : Fin language.rewrites.length} {ty : TypeExpr} (source : Authored language n ty) :
     (language.rewrites.get n).right.restFree = true := by
-  rw [← restFree_eraseBinderMetadata, ← source.right.source_eq (authored := (language.rewrites.get n).right) rfl,
+  rw [← restFree_eraseBinderMetadata, ← source.right.comparison_eq (authored := (language.rewrites.get n).right) rfl,
     ← source.right.compiled.source_readback]
   exact readback_restFree _
 
@@ -1057,7 +1057,7 @@ theorem holds_iff_of_canonicalOutputs
 /-- **The reference step of a premise-free language is a root step of one of its rules.** -/
 theorem referenceStep_iff_of_premiseFree {relEnv : Engine.RelationEnv}
     (premiseFree : ∀ rule ∈ language.rewrites, rule.premises = []) {source target : Pattern} :
-    ReferenceStep.Step relEnv language source target ↔
+    ReferenceStep.Fixed.Step relEnv language source target ↔
       ∃ n : Fin language.rewrites.length, ∃ bindings ∈ ReferenceStep.matchRule (language.rewrites.get n) source,
         ReferenceStep.ruleReduct? (language.rewrites.get n) bindings = some target := by
   constructor
@@ -1106,7 +1106,7 @@ theorem holds_adequate_referenceStep {relEnv : Engine.RelationEnv}
         (Authored.read language n ty).isSome = true)
     (p : Pattern) :
     (∃ t, (presentation language).Holds (objectClaim s t) ∧ erase t = p) ↔
-      ∃ target, ReferenceStep.Step relEnv language (erase s) target ∧ target.eraseBinderMetadata = p := by
+      ∃ target, ReferenceStep.Fixed.Step relEnv language (erase s) target ∧ target.eraseBinderMetadata = p := by
   rw [holds_adequate (fun n _ => premiseFree _ (List.get_mem _ _)) covered inhabited canonical p]
   constructor
   · rintro ⟨n, -, bindings, matched, reduced⟩

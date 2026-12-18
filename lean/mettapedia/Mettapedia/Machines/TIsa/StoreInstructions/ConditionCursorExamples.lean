@@ -37,18 +37,23 @@ theorem compiled_reject_and_duplicate :
       (·.words) = some [0, 7, 7] := by
   decide +kernel
 
+/-- The header words at `4096` and the reply words at `8192`. The third header word is the tape
+base, which the t-ISA program reads from the tape's capability instead. -/
+def cells (pos : Nat) : Nat → Option Word := fun address =>
+  if address = 4096 then some (BitVec.ofNat 64 pos)
+  else if address = 4104 then some 3
+  else if address = 4112 then some 8192
+  else if address = 8192 then some 0
+  else if address = 8200 || address = 8208 then some 7
+  else none
+
+/-- The header at `4096` and the reply tape at `8192`. -/
+def regions : SourceSyntax.Region → WordExecution.Capability := fun reg =>
+  if reg = headerRegion then ⟨4096, 24, .readWrite⟩ else ⟨8192, 24, .readWrite⟩
+
 def exampleState (pos : Nat) : WordState :=
-  ⟨fun reg => if reg = 0 then 4096 else 0,
-    fun reg => if reg = headerRegion then ⟨4096, 24, .readWrite⟩ else ⟨8192, 24, .readWrite⟩,
-    fun _ => 0,
-    fun address =>
-      if address = 4096 then some (BitVec.ofNat 64 pos)
-      else if address = 4104 then some 3
-      else if address = 4112 then some 8192
-      else if address = 8192 then some 0
-      else if address = 8200 || address = 8208 then some 7
-      else none,
-    100, 4⟩
+  ⟨fun reg => if reg = ConditionCursorProgram.headerReg then 4096 else 0,
+    regions, FrameWords.record regions (fun _ => 0), WordExecution.alignedWords (cells pos), 100, 4⟩
 
 theorem example_ready (pos : Nat) (bound : pos ≤ 3) :
     Ready [0, 7, 7] pos (exampleState pos) := by
@@ -56,12 +61,19 @@ theorem example_ready (pos : Nat) (bound : pos ≤ 3) :
     show WordExecution.Usable ⟨4096, 24, .readWrite⟩ 24 from ⟨rfl, by decide, by decide, by decide⟩
   have tape : WordExecution.Usable ((exampleState pos).regions tapeRegion) 24 :=
     show WordExecution.Usable ⟨8192, 24, .readWrite⟩ 24 from ⟨rfl, by decide, by decide, by decide⟩
-  refine ⟨header, tape, rfl, rfl, rfl, rfl, ?_, bound, Or.inl (by change 4096 + 24 ≤ 8192; decide)⟩
+  have read (address : Nat) (word : Word) (aligned : address % 8 = 0) (placed : cells pos address = some word) :
+      (exampleState pos).word address = some word :=
+    WordExecution.readNumber_alignedWords _ address word aligned placed
+  refine ⟨header, tape, rfl, read 4096 _ (by decide) rfl, read 4104 _ (by decide) rfl,
+    rfl, ?_, bound, Or.inl (by change 4096 + 24 ≤ 8192; decide)⟩
   intro i inside
   have slots : i = 0 ∨ i = 1 ∨ i = 2 := by
     change i < 3 at inside
     omega
-  rcases slots with rfl | rfl | rfl <;> rfl
+  rcases slots with rfl | rfl | rfl
+  · exact read 8192 _ (by decide) rfl
+  · exact read 8200 _ (by decide) rfl
+  · exact read 8208 _ (by decide) rfl
 
 def run : Nat → WordState → Option (List (Word × Option Word))
   | 0, _ => some []

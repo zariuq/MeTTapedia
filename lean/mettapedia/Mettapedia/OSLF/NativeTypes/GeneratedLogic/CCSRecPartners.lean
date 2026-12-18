@@ -110,7 +110,7 @@ theorem reduces_process (admitted : admits definitions = true) {source target : 
     (reduces : Reduces definitions source target) : processes target := by
   obtain ⟨-, -, redex, contractum, witness, before, -, valid, -, after, -⟩ := reduces
   have redexIn : processes redex := (domain_iff_of_equivalent before).mp sourceIn
-  have raw := reference_iff_raw.mp ⟨witness, valid⟩
+  have raw := (reference_iff_raw admitted redexIn).mp ⟨witness, valid⟩
   obtain ⟨contractumTyped, contractumObject⟩ :=
     typed_of_raw admitted raw (typed_of_domain redexIn).1 (typed_of_domain redexIn).2
   exact (domain_iff_of_equivalent after).mp (domain_of_typed contractumTyped contractumObject)
@@ -123,7 +123,7 @@ theorem reduces_iff_tau (admitted : admits definitions = true) {source target : 
   constructor
   · rintro ⟨-, -, redex, contractum, witness, before, -, valid, -, after, -⟩
     have redexIn : processes redex := (domain_iff_of_equivalent before).mp sourceIn
-    have raw := reference_iff_raw.mp ⟨witness, valid⟩
+    have raw := (reference_iff_raw admitted redexIn).mp ⟨witness, valid⟩
     obtain ⟨-, contractumObject⟩ := typed_of_raw admitted raw (typed_of_domain redexIn).1 (typed_of_domain redexIn).2
     obtain ⟨-, backward⟩ := matched_of_procEquiv admitted names_context
       (procEquiv_of_canon sourceIn redexIn (canon_eq_of_equivalent sourceIn before)) (typed_of_domain sourceIn).2
@@ -139,7 +139,7 @@ theorem reduces_iff_tau (admitted : admits definitions = true) {source target : 
     have canonIn : processes (blockCanon source) := domain_of_typed canonTyped canonObject
     obtain ⟨contractumTyped, contractumObject⟩ := typed_of_raw admitted raw canonTyped canonObject
     have contractumIn : processes contractum := domain_of_typed contractumTyped contractumObject
-    obtain ⟨witness, valid⟩ := reference_iff_raw.mpr raw
+    obtain ⟨witness, valid⟩ := (reference_iff_raw admitted canonIn).mpr raw
     exact ⟨isState_of_process sourceIn, isState_of_process targetIn, _, _, witness,
       objectEquivalent_of_sortedEquiv _ canonEquivalent sourceObject, isState_of_process canonIn, valid,
       isState_of_process contractumIn, equivalent_of_canon_eq contractumIn targetIn (contractumSame.trans same), rfl⟩

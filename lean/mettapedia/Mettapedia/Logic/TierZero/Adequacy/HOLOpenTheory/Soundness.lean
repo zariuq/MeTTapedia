@@ -316,7 +316,7 @@ theorem owner_walk_sound {sig ds p fr hs g c}
   apply owner_derivation_sound s lic start
   apply (accepts_iff_derivable _ fr det hs _).mp
   refine ⟨proof,root,?_⟩
-  rw [Claim.checkCB_eq_runT,run]
+  rw [Claim.checkImplicit_eq_runT,run]
   simpa only [lookupT_eq (OwnerEnv ds) fr,decide_eq_true_eq] using atRoot
 
 /-- The receiving policy licenses each frozen axiom independently. All other

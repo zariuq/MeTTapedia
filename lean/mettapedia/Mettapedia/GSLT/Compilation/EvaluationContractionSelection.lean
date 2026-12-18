@@ -70,8 +70,8 @@ theorem checkedTable_step_iff {n : Layout} {guest target : LanguageDef} {sort he
       Fires (contractionRule n r i sort (n.wrapperName r)) (.apply (n.reduce sort) [s,k]) out ↔
       ∃ t, Fires r s t ∧ out = .apply (n.eval sort) [t,k])
     (targetEnv guestEnv : RelationEnv) (fields : List Pattern) (k out : Pattern) :
-    Step targetEnv target (.apply (n.reduce sort) [.apply head fields,k]) out ↔
-      ∃ t, Step guestEnv guest (.apply head fields) t ∧ out = .apply (n.eval sort) [t,k] := by
+    Fixed.Step targetEnv target (.apply (n.reduce sort) [.apply head fields,k]) out ↔
+      ∃ t, Fixed.Step guestEnv guest (.apply head fields) t ∧ out = .apply (n.eval sort) [t,k] := by
   simp only [checkedTable,Bool.and_eq_true,List.all_eq_true,beq_iff_eq] at checked
   obtain ⟨flat,table⟩ := checked
   constructor
@@ -111,8 +111,8 @@ theorem checkedTable_step_iff {n : Layout} {guest target : LanguageDef} {sort he
 theorem step_contract_iff {n : Layout} {guest target : LanguageDef} {sort head : String}
     (checked : contractionTable n guest target sort head = true) (targetEnv guestEnv : RelationEnv)
     (fields : List Pattern) (k out : Pattern) :
-    Step targetEnv target (.apply (n.reduce sort) [.apply head fields,k]) out ↔
-      ∃ t, Step guestEnv guest (.apply head fields) t ∧ out = .apply (n.eval sort) [t,k] := by
+    Fixed.Step targetEnv target (.apply (n.reduce sort) [.apply head fields,k]) out ↔
+      ∃ t, Fixed.Step guestEnv guest (.apply head fields) t ∧ out = .apply (n.eval sort) [t,k] := by
   exact checkedTable_step_iff checked (fun r i ok =>
     ⟨(flat_of_check ok).plain,contraction_fires_iff n (flat_of_check ok) i sort⟩) targetEnv guestEnv fields k out
 

@@ -21,8 +21,8 @@ The executable kernel: every term of a claim lives in one canonical thinned stor
 **The refinement.** Each store-level function computes the tree-level one on what the references
 stand for: `solveKindsR_spec`, `ruleStepR_spec`, `nodeStepR_spec`, `runR_spec`. Hence
 `Claim.verdictR_eq_verdict`: the kernel on thinned terms gives every claim the verdict of
-`Claim.verdict`, which is `ChildBound.checkCB` on the claim's translation, so
-`verdictR_sound` and `verdictR_complete` carry `ChildBound.checkCB_iff_derivable` and
+`Claim.verdict`, which is `ProofReconstruction.checkImplicit` on the claim's translation, so
+`verdictR_sound` and `verdictR_complete` carry `ProofReconstruction.checkImplicit_iff_derivable` and
 `Kernel.check_iff_derivable` over to the executable kernel.
 -/
 
@@ -659,8 +659,8 @@ theorem instAll_eq_mapM (σ : Subst ℕ Tm) : ∀ ps : List Pat, instAll σ ps =
       simp only [instAll, List.mapM_cons, Option.bind_eq_bind, Option.pure_def, instAll_eq_mapM σ ps]
       cases p.inst σ <;> cases ps.mapM (·.inst σ) <;> simp
 
-theorem cbHyps_eq (c : Claim R) : c.cbHyps = instAll c.σ c.hypPats := by
-  unfold cbHyps hypPats
+theorem citedHypotheses_eq (c : Claim R) : c.citedHypotheses = instAll c.σ c.hypPats := by
+  unfold citedHypotheses hypPats
   rw [instAll_append, instAll_append, instAll_eq_mapM, instAll_eq_mapM, instAll_eq_mapM]
   have hl : (c.locals.map fun l => pjd l.1 [pv l.2]).mapM (·.inst c.σ) = c.locals.mapM c.localJudgment := by
     rw [List.mapM_map]
@@ -750,7 +750,7 @@ theorem verdictR_eq_verdictT (env : Env R) (c : Claim R) : c.verdictR env = c.ve
       have uσ : unfoldSubst St0 (fun v => vs[v]?) = c.σ := by
         rw [unfoldSubst_list, e0]; rfl
       obtain ⟨g1, c1, cr1, e1⟩ := instAllR_spec c.hypPats St0 _ c0 hσ0
-      rw [uσ, ← cbHyps_eq] at e1
+      rw [uσ, ← citedHypotheses_eq] at e1
       generalize instAllR c.hypPats St0 (fun v => vs[v]?) = res1 at g1 c1 cr1 e1 ⊢
       obtain ⟨St1, res1⟩ := res1
       dsimp only at g1 c1 cr1 e1 ⊢
@@ -805,12 +805,12 @@ end Claim
 /-- **Soundness of the kernel on thinned terms.** -/
 theorem verdictR_sound {env : Env R} (wf : EnvDetermined env) {c : Claim R}
     (h : c.verdictR env = true) :
-    ∃ hs g, c.cbHyps = some hs ∧ c.goal = some g ∧ Derivable (presOf env c.frame) hs g :=
+    ∃ hs g, c.citedHypotheses = some hs ∧ c.goal = some g ∧ Derivable (presOf env c.frame) hs g :=
   verdict_sound (wf := wf) (by rw [← Claim.verdictR_eq_verdict env wf]; exact h)
 
 /-- **Completeness of the kernel on thinned terms.** -/
 theorem verdictR_complete {env : Env R} (wf : EnvDetermined env) {c : Claim R}
-    (ok : c.stmtOk = true) {hs : List Tm} {g : Tm} (hh : c.cbHyps = some hs) (hg : c.goal = some g)
+    (ok : c.stmtOk = true) {hs : List Tm} {g : Tm} (hh : c.citedHypotheses = some hs) (hg : c.goal = some g)
     (d : Derivable (presOf env c.frame) hs g) :
     ∃ (proof : List (CProofNode R)) (root : CKid),
       ({ c with proof := proof, root := root } : Claim R).verdictR env = true := by

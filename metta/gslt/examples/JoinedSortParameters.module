@@ -1,0 +1,21 @@
+import "SortParameters.module" as fam
+
+Module JoinedSortParameters {
+  Theory Left(f:fam.Families) {
+    f
+    Terms { TakeL. p:Pair(Expr,Exprs) |- "left" p : Expr; }
+    Rewrites { Extract. x:Expr, y:Exprs |- (TakeL "pr.mk"(x,y)) ~> x; }
+    Exports { Expr => Value; }
+  }
+  Theory Right(f:fam.Families) {
+    f
+    Terms { TakeR. p:Pair(Expr,Exprs) |- "right" p : Exprs; }
+    Rewrites { Extract. x:Expr, y:Exprs |- (TakeR "pr.mk"(x,y)) ~> y; }
+    Exports { Expr => Value; }
+  }
+  Theory Both() {
+    (let x = fam.Families() in (Left(x) \/ Right(x)))
+    Terms { Choice. |- "combo" : Pair(Value,Exprs); }
+  }
+  theory Both()
+}

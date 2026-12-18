@@ -54,7 +54,7 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (SortedEquationInstance SortedEquationInstanceAt
-  SortedEquationGenerator SortedEquationContextStep SortedDerivedInstance AlgebraRule readsRaw)
+  SortedEquationGenerator SortedEquationContextStep SortedDerivedInstance AlgebraRule readsRaw collectionValue_bare algebra_bare_of_check)
 open Mettapedia.GSLT.LanguageDef.EquationSortInference (orientationScope)
 open Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck (declaredTyping_of_check)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep (Expr)
@@ -819,14 +819,19 @@ theorem derived_inOrder {holeBound : List TypeExpr} {holeType : TypeExpr} {redex
   | bagPerm _ _ permutation => exact ⟨by simp only [inOrder]; exact inOrderList_perm permutation, rfl, rfl⟩
   | setPerm _ _ permutation => exact ⟨by simp only [inOrder]; exact inOrderList_perm permutation, rfl, rfl⟩
   | setDedup _ _ => exact ⟨by simp only [inOrder, inOrderList, ← Bool.and_assoc, Bool.and_self], rfl, rfl⟩
-  | flatten _ _ _ _ => exact ⟨by simp only [inOrder, inOrderList_append, inOrderList, Bool.and_assoc], rfl, rfl⟩
-  | singleton algebraRule _ _ typed =>
+  | flatten a _ _ =>
+      simp only [collectionValue_bare (algebra_bare_of_check (by decide +kernel) a)]
+      exact ⟨by simp only [inOrder, inOrderList_append, inOrderList, Bool.and_assoc], rfl, rfl⟩
+  | singleton algebraRule _ typed =>
+      simp only [collectionValue_bare (algebra_bare_of_check (by decide +kernel) algebraRule)]
       exact ⟨by simp only [inOrder, inOrderList, Bool.and_true], rfl,
         not_bvar_of_typed names (capture_grammar.2 _ algebraRule.authored (by simp [algebraRule.declared])) typed⟩
-  | unitElim algebraRule declared _ _ =>
+  | unitElim algebraRule declared _ =>
+      simp only [collectionValue_bare (algebra_bare_of_check (by decide +kernel) algebraRule)]
       exact ⟨by simp only [inOrder, inOrderList_append, inOrderList, unit_inOrder algebraRule declared,
         Bool.and_true, Bool.true_and], rfl, rfl⟩
-  | emptyUnit algebraRule declared _ =>
+  | emptyUnit algebraRule declared =>
+      simp only [collectionValue_bare (algebra_bare_of_check (by decide +kernel) algebraRule)]
       exact ⟨by simp only [inOrder, inOrderList, Bool.and_true, unit_inOrder algebraRule declared], rfl, rfl⟩
 
 /-- **A generator of the capture convention keeps a term in order**, in a context of names. -/

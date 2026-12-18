@@ -52,7 +52,7 @@ theorem unconditional_sorted_instance (base : BasePremiseEvaluator) (prepared : 
   refine ⟨0, OpenSortedEquationInstanceAt.forward (initialBindings := bindings) (finalBindings := bindings)
     declared (readsRaw_of_none raw) ?_ ?_ ?_ ?_
     (keepsPlace_of_binderFree (by rw [left]; exact (encode_firstOrder row.left).binderFree)
-      (by rw [right]; exact (encode_firstOrder row.right).binderFree))⟩
+      (by rw [right]; exact (encode_firstOrder row.right).binderFree) (nullary_of_none raw))⟩
   · rw [left]
     exact matched
   · rw [premises]
