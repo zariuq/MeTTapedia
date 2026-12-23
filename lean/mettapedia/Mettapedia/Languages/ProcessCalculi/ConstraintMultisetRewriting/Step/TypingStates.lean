@@ -28,7 +28,7 @@ frame nor the knowledge.
 * `compute_preserves`: in particular, given the rule-level certificates of subject reduction
   (`RootPreservation` for the declared root rules, with universe regularity, the head and the Π and Σ
   conversion boundaries).
-Concrete certified-program instances consume these generic contracts in their
+Concrete certified-program instances consume these generic laws in their
 respective language adapters.
 
 ## Controls

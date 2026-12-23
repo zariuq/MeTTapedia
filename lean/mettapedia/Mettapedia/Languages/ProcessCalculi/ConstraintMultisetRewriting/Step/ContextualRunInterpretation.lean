@@ -4,13 +4,13 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.St
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunTransport
 
 /-!
-# A shared one-step contract for contextual execution
+# A shared one-step interface for contextual execution
 
 An interpretation constructs a candidate, its updated placement and an exact
 admission test for an already admitted local candidate. Its framing domain is
 separate from permission. A result isomorphism in the profile's transport
 carries the remaining native control. Whole executions are constructed from
-these local data; a complete target run is never an assumption of the contract.
+these local data. The interface does not assume a complete target run.
 -/
 
 @[expose] public section

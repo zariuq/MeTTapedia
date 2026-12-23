@@ -54,12 +54,22 @@ def chart (src : String) : Decode (List (Files Atom)) := do
   if results.isEmpty then throw "no accepted syntax tree"
   return results.map Prod.snd
 
+/-- Change just the root theory application inside the entry. -/
+def replaceRoot (tree app : Atom) : Decode Atom := do
+  match ← LbnfDecode.subterms tree with
+  | ("MFamilyEntry",[keyword,name,rows,rest]) =>
+    Judgments.Decode.setItems tree [keyword,name,rows,← replaceRoot rest app]
+  | ("MEntry",_) => return app
+  | _ => throw "missing root application"
+termination_by sizeOf tree
+
 /-- Retain the predecessors of the chosen closed application. Reuse
 the identifier token of its declaration. All declarations and their
 source positions are unchanged. -/
 def selectEntry (tree : Atom) (original target : String) : Decode Atom := do
   let selected ← TheorySelection.retain tree [target]
-  let ("MFile",[im,name,ts,entry]) ← LbnfDecode.node selected | throw "expected a module"
+  let (_,_,ts,_,root) ← LbnfDecode.checkedFields selected
+  let (_,entry) ← FamilySyntax.splitEntry root
   let ("MEntry",[path,args]) ← LbnfDecode.node entry | throw "missing root application"
   let ("MPathOne",[_]) ← LbnfDecode.node path | throw "expected a local entry"
   unless (← LbnfDecode.path path) = [original] && (← LbnfDecode.list args).isEmpty do
@@ -73,7 +83,8 @@ def selectEntry (tree : Atom) (original target : String) : Decode Atom := do
   if original == target then return selected
   let p ← Judgments.Decode.setItems path [token]
   let app ← Judgments.Decode.setItems entry [p,args]
-  Judgments.Decode.setItems selected [im,name,ts,app]
+  let (_,fields) ← LbnfDecode.node selected
+  Judgments.Decode.setItems selected (fields.dropLast ++ [← replaceRoot root app])
 
 variable (r : Reading files)
 

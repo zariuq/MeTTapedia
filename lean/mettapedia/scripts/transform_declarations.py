@@ -95,7 +95,7 @@ class Inventory:
             kind = r[0]
             if kind not in ("result-sort", "congruence", "telescope", "collection"):
                 continue
-            head = r[1]
+            head = key(label(r[1])) if r[1].startswith('"') else r[1]
             if kind == "congruence":
                 _, _, index, ty, *option = r
                 body = None
@@ -239,6 +239,13 @@ class IndexedCodes:
             (kind, tuple(map(self.sort, scope)), self.sort(a), self.sort(b), self.term(u), self.term(v))
             for kind, scope, a, b, u, v in tests)
 
+    def judgments(self, declared):
+        for name, observation, inputs, fields, locals_ in declared:
+            count = sum(ty == "Type" for _, ty in fields)
+            columns = tuple((x or f"index{i - count}", self.kind if ty == "Type" else self.sort(ty))
+                            for i, (x, ty) in enumerate(fields))
+            yield name, observation, inputs, columns, locals_
+
     def layout(self, rows):
         families = {p[1]: p for p in self.profiles if p[0] == "family"}
         actual = Inventory(rows)
@@ -272,18 +279,114 @@ class IndexedCodes:
         return expected
 
 
+def sort_codes(header):
+    """Return the codes for sorts, if a declaration ranges over them.
+
+    An indexed record lists its sort parameters. A dependent record writes
+    them as leading fields of its judgments, and its inductive families
+    have the two roles described above.
+    """
+    if "sortParameters" in header:
+        return IndexedCodes(header)
+    if not any(ty == "Type" for _, _, _, fields, _ in header.get("judgments", ()) for _, ty in fields):
+        return None
+    sorts = {}
+    for role, name, *_ in header["profiles"]:
+        if role == "family":
+            sorts[name] = ()
+            if name in header["inductives"]:
+                sorts["Type"] = ()
+    return IndexedCodes({**header, "operationParameters": (), "sortParameters": tuple(sorts.items()),
+                         "indexedFamilies": header["inductives"]})
+
+
+def assign(declared, ty, found):
+    """Read the sort parameters of a judgment from the sorts of its operands."""
+    if isinstance(declared, str) and declared.startswith("$"):
+        exact(f"sort {declared}", found.setdefault(declared[1:], ty), ty)
+    elif isinstance(declared, tuple) and isinstance(ty, tuple) and len(declared) == len(ty):
+        for a, b in zip(declared, ty):
+            assign(a, b, found)
+    else:
+        exact("operand sort", declared, ty)
+
+
+class Schemes:
+    """Write sort parameters as operands.
+
+    If any declaration of a theory has sort parameters, its program names
+    every sort. A judgment then takes its parameters before its own fields,
+    and an inference binds them at the start of its telescope.
+    """
+
+    def __init__(self, header):
+        operators = {x[0] for x in header["operators"]}
+        taken = operators | {x[0] for x in header["sorts"]}
+        self.kind = fresh("Sort", taken)
+        self.active = any(x[1] for part in ("sorts", "operators", "judgments", "rules") for x in header[part])
+        self.codes = {name: fresh(name, taken) if name in operators else name
+                      for name, _, _ in header["sorts"]} if self.active else {}
+        self.rules = [params for _, params, _ in header["rules"]]
+        self.judgments = {name: (params, tuple(map(argument, (*ins, *outs))))
+                          for name, params, _, ins, outs, _ in header["judgments"]}
+
+    def sort(self, ty, names):
+        if isinstance(ty, tuple):
+            op, *xs = ty
+            return self.codes.get(op, op), *(self.sort(x, names) for x in xs)
+        if ty.startswith("$"):
+            return "$" + names[ty[1:]]
+        return self.codes.get(ty, ty)
+
+    def operand(self, ty, names):
+        if isinstance(ty, str) and ty.startswith("$"):
+            return "var", names[ty[1:]]
+        op, *xs = ty if isinstance(ty, tuple) else (ty,)
+        return "op", self.codes.get(op, op), *(self.operand(x, names) for x in xs)
+
+    def judgment(self, goal, names):
+        tag, *args = goal
+        if tag != "relation":
+            *sorts, x, y = args
+            return tag, *(self.sort(t, names) for t in sorts), x, y
+        name, types, values = args
+        params, columns = self.judgments[name]
+        found = {}
+        assign(columns, types, found)
+        return (tag, name, (self.kind,) * len(params) + tuple(self.sort(t, names) for t in types),
+                (*(self.operand(found[x], names) for x in params), *values))
+
+    def reading(self, clause, parts):
+        names = {x: fresh(x, {y for y, _ in clause.fields}) for x in self.rules[clause.index]}
+        if clause.kind != "inference":
+            *ends, premises = parts
+            return *ends, tuple(self.condition(p, names) for p in premises)
+        fields, premises, result = parts
+
+        def port(tag, scope, hypotheses, goal):
+            return (tag, tuple(self.sort(t, names) for t in scope),
+                    tuple(self.judgment(q, names) for q in hypotheses), self.judgment(goal, names))
+
+        return (tuple((x, self.kind) for x in names.values()) +
+                tuple((x, self.sort(t, names)) for x, t in fields),
+                tuple(port(*p) for p in premises), self.judgment(result, names))
+
+    def condition(self, premise, names):
+        """Only a judgment receives sort arguments. The sorts of a
+        movement are written at its ends."""
+        if premise[0] == "each":
+            *carrier, child = premise
+            return *carrier, self.condition(child, names)
+        return self.judgment(premise, names) if premise[0] == "relation" else premise
+
+
 def parametric(header, rows, clauses):
     inventory = Inventory(rows)
-    names = {x[0] for x in header["operators"]}
-    taken = names | {x[0] for x in header["sorts"]}
-    kind = fresh("Sort", taken)
-    codes = {}
+    schemes = Schemes(header)
+    kind = schemes.kind
     reserved = []
-    if any(params for _, params, _ in header["sorts"]) or any(r[1] for r in header["operators"]):
-        for name, params, _ in header["sorts"]:
-            code = fresh(name, taken) if name in names else name
-            codes[name] = code
-            reserved.append((key(code), len(params)))
+    if schemes.active:
+        reserved = [(key(schemes.codes[name]), len(params)) for name, params, _ in header["sorts"]]
         reserved.extend(BUILTIN_SORTS)
     expected = [x for x, _ in reserved] + [key(op[0]) for op in header["operators"]]
     exact("operator order", expected, list(inventory.items))
@@ -304,16 +407,8 @@ def parametric(header, rows, clauses):
         seen = {x for x, _, _ in operands}
         names = {x: fresh(x, seen) for x in params}
 
-        def code(ty):
-            if isinstance(ty, tuple):
-                op, *xs = ty
-                return codes.get(op, op), *map(code, xs)
-            if ty.startswith("$"):
-                return "$" + names[ty[1:]]
-            return codes.get(ty, ty)
-
         sorts = tuple((x, kind) for x in names.values())
-        values = tuple((f[0], code(argument(f))) for f in operands)
+        values = tuple((f[0], schemes.sort(argument(f), names)) for f in operands)
         positions = {}
         collection = None
         use = "telescope" if params or isinstance(result, tuple) else "result-sort"
@@ -323,7 +418,7 @@ def parametric(header, rows, clauses):
         elif use == "result-sort":
             for j, (field, (_, ty)) in enumerate(zip(operands, values, strict=True)):
                 positions[j] = (ty, ty[1] if field[1] else None)
-        inventory.operator(head, code(result), sorts + values, positions, collection, use=use)
+        inventory.operator(head, schemes.sort(result, names), sorts + values, positions, collection, use=use)
 
     source_modes = []
     for name, params, obs, ins, outs, external in header["judgments"]:

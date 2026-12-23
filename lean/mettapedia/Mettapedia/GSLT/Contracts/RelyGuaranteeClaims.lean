@@ -30,7 +30,7 @@ at rely–guarantee claims.
 
 So interference is not a separate kind of structure from ownership: both are
 authority in a separation algebra, reified to states, with frame-preserving
-actions.  They remain different *components* of a contract.  Ownership says
+actions.  They remain different *components* of a specification.  Ownership says
 what a party holds; the rely says what it tolerates from others; the guarantee
 says what it may do to them.  The product of two separation algebras
 (`SeparationAlgebra.instProd`) carries both at once.

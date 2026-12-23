@@ -33,7 +33,7 @@ delivered answers are always a prefix of the source denotation, and
 `mixed_completed` gives the whole denotation once the frontier is exhausted.
 No schedule of switches can drop, replay or invent an answer.
 
-This is the model-level contract the native prepared/search transfer realizes.
+This law specifies what the native transfer between execution modes must preserve.
 Transfer by ownership corresponds to moving a first-order frame unchanged
 between tiers (`inl` frames keep their identity under `deopt` only after
 decoding; a native runtime may keep them first-order and resume them in the

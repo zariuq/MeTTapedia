@@ -9,7 +9,7 @@ An answer introducing a fresh helper factors solutions on the variables and
 terms already in the problem's interface, including its surviving frame.
 It need not factor a separately prescribed value of that new helper.
 
-The stronger all-terms principality contract implies this one. Sequential
+The stronger all-terms principality condition implies this one. Sequential
 solving retains the terms of new equations in the first interface, and guard
 transport requires a proved invariance law for every retained observation.
 -/

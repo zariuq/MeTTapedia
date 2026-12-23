@@ -15,7 +15,7 @@ predicates, including closed type facts, therefore survive on those frames.
 Supports are measured after applying the current substitution. Distinct
 source names can point to the same logical variable, so source-name disjointness
 alone is not an admission rule. These are model-level support laws; no claim is
-made that a native contract scanner already records these dependencies.
+made that a native static analysis already records these dependencies.
 
 The encoded first-order support treats grounded values as leaves. A native
 closure, seal or resource may carry additional captured ports, even when its

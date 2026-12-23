@@ -56,9 +56,9 @@ def replies (x : Question) : Enumeration (Reply x) :=
 def origins : Enumeration MovementTelescopes.Origin :=
   let number := Enumeration.encodable Nat
   let files := (strings.product number).lists
-  (files.product (number.product (strings.product (number.product number)))).image
-    (fun p => ⟨p.1,p.2.1,p.2.2.1,p.2.2.2.1,p.2.2.2.2⟩)
-    (fun o => ⟨(o.imports,o.instanceIndex,o.owner,o.block,o.position),rfl⟩)
+  (files.product (number.product (strings.product (number.product (number.product number))))).image
+    (fun p => ⟨p.1,p.2.1,p.2.2.1,p.2.2.2.1,p.2.2.2.2.1,p.2.2.2.2.2⟩)
+    (fun o => ⟨(o.imports,o.instanceIndex,o.owner,o.block,o.position,o.reading),rfl⟩)
 
 def tables : Enumeration Tables :=
   (origins.product (questions.sigma replies).lists).lists

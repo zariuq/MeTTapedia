@@ -74,7 +74,7 @@ def proofSupport : Pf → Support
 theorem termSupport_instantiateAt_subset (depth : Nat) (replacement body : Tm) :
     termSupport (Tm.instantiateAt depth replacement body) ⊆
       termSupport replacement ∪ termSupport body := by
-  induction body generalizing depth with
+  induction body generalizing depth replacement with
   | db index =>
       simp only [Tm.instantiateAt]
       split
@@ -84,10 +84,13 @@ theorem termSupport_instantiateAt_subset (depth : Nat) (replacement body : Tm) :
   | app function argument ihf iha | imp function argument ihf iha =>
       simp only [Tm.instantiateAt, termSupport]
       exact Finset.union_subset
-        (ihf depth |>.trans (Finset.union_subset_union_right Finset.subset_union_left))
-        (iha depth |>.trans (Finset.union_subset_union_right Finset.subset_union_right))
-  | lam type body ih | all type body ih => exact ih (depth + 1)
-  | typeApp function type ih | typeLam function ih | typeAll function ih => exact ih depth
+        (ihf depth replacement |>.trans (Finset.union_subset_union_right Finset.subset_union_left))
+        (iha depth replacement |>.trans (Finset.union_subset_union_right Finset.subset_union_right))
+  | lam type body ih | all type body ih => exact ih (depth + 1) replacement
+  | typeApp function type ih => exact ih depth replacement
+  | typeLam function ih | typeAll function ih =>
+      simpa only [Tm.instantiateAt, termSupport, termSupport_typeShift] using
+        ih depth (Tm.typeShift 0 1 replacement)
 
 theorem termSupport_instantiate_subset (replacement body : Tm) :
     termSupport (Tm.instantiate replacement body) ⊆

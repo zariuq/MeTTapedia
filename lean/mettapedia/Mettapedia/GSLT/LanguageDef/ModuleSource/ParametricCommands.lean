@@ -18,6 +18,9 @@ Ordinary presentations keep the usual module elaboration. A presentation
 with sort parameters uses the family of signatures indexed by its local
 sort declarations. The resulting data retain constructor applications in
 result positions, where the ordinary grammar's category is a single name.
+A presentation that declares judgments is read the same way, also when none
+of its sorts has a parameter: its judgments and inferences are part of the
+result, and the ordinary grammar has no place for them.
 -/
 
 set_option autoImplicit false
@@ -675,6 +678,12 @@ partial def hasParameters (s : Syntax) : Bool :=
    ``polyStep,``polyEquationJudgment,``polyInference].contains s.getKind ||
     s.getArgs.any hasParameters
 
+/-- Whether a file declares judgments. Only this reading keeps them. -/
+partial def hasJudgments (s : Syntax) : Bool :=
+  (match s with
+    | `(moduleBlock| Judgments { $_* }) | `(moduleBlock| Inferences { $_* }) => true
+    | _ => false) || s.getArgs.any hasJudgments
+
 def readSyntax (text source : String) : CommandElabM (TSyntax `moduleFile) := do
   activateScoped `Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments
   activateScoped `Mettapedia.GSLT.LanguageDef.ModuleSource.ParametricCommands
@@ -744,7 +753,7 @@ def elabFile : CommandElab := fun stx => do
   let `(#module_file $file:str) := stx | throwUnsupportedSyntax
   let path := ((System.FilePath.mk (← getFileName)).parent.getD ".") / file.getString
   let parsed ← readSyntax (← IO.FS.readFile path) path.toString
-  if hasParameters parsed || (← importsFamilies parsed) then
+  if hasParameters parsed || hasJudgments parsed || (← importsFamilies parsed) then
     let (m,body,library,parts) ← projectSource parsed true
     let src := mkIdent (m.getId ++ `source)
     let id := mkIdent (m.getId ++ `module)

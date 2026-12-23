@@ -33,6 +33,7 @@ open Mettapedia.Languages.MM0.LeanLogic.StrLitSpecTables
 open Mettapedia.Languages.MM0.LeanLogic.NatOpsSpecTables
 open Mettapedia.Languages.MM0.LeanLogic.ProjApartEncoding
 open Mettapedia.Languages.MM0.LeanLogic.ProjStatement
+open Mettapedia.Tools.Formats.Lean.ArenaProjNDJSON (LitMode)
 
 def hashPretermKey : Preterm → UInt64
   | .var i => mixHash 1 (hash i)
@@ -216,6 +217,141 @@ inductive ProjDeriv where
   | natLorEq (opN : Lean.Name) (a b : Nat)
   | natXorEq (opN : Lean.Name) (a b : Nat)
   | natShrEq (shrN : Lean.Name) (a b : Nat)
+  /-- Weakening: `d` holds in the context without its `k` innermost entries. -/
+  | weak (k : Nat) (d : ProjDeriv)
+  /-- `d` is the derivation of the step at `address` in the graph it was read from. -/
+  | step (address : Nat) (d : ProjDeriv)
+
+namespace ProjDeriv
+
+/-- The premises of the last step, each with the number of variables it binds there. The premise
+of `weak k` binds none; it lives in the smaller context. -/
+def premises : ProjDeriv → List (Nat × ProjDeriv)
+  | .symm _ _ _ d | .eta _ _ _ d | .strLitExpandDirect _ _ _ d | .weak _ d | .step _ d => [(0, d)]
+  | .trans _ _ _ _ d e | .appDF _ _ _ _ _ _ d e | .defeqDF _ _ _ _ _ d e
+  | .structEta _ _ _ _ d e => [(0, d), (0, e)]
+  | .lamDF _ _ _ _ _ _ dA db | .forallEDF _ _ _ _ _ _ dA db => [(0, dA), (1, db)]
+  | .beta _ _ _ _ db da => [(1, db), (0, da)]
+  | .proofIrrel _ _ _ dp d e => [(0, dp), (0, d), (0, e)]
+  | .projEq _ _ _ _ _ _ _ _ _ _ dT dS dF _ => [(0, dT), (0, dS), (0, dF)]
+  | .projEqProp _ _ _ _ _ _ _ _ _ _ dT dS props dF =>
+      (0, dT) :: (0, dS) :: (0, dF) :: (props.filterMap id).map (0, ·)
+  | .projBeta _ _ _ _ _ _ _ dParams dFields dP dV =>
+      (0, dP) :: (0, dV) :: (dParams ++ dFields).map (0, ·)
+  | .bvar _ _ | .sortDF _ _ | .constDF _ _ _ _ _ | .equation _ _ _ _ _
+  | .natLitRefl _ | .natLitZero | .natLitSucc _
+  | .natAddEq _ _ _ | .natPred0 _ | .natPredSucc _ _ | .natSubEq _ _ _ | .natMulEq _ _ _
+  | .natPowEq _ _ _ | .natShlEq _ _ _ | .natBeqEq _ _ _ _ _ _ | .natBleEq _ _ _ _ _ _
+  | .strLitRefl _ | .strLitExpand _
+  | .natDivEq _ _ _ | .natModEq _ _ _ | .natGcdEq _ _ _ | .natLog2Eq _ _
+  | .natLandEq _ _ _ | .natLorEq _ _ _ | .natXorEq _ _ _ | .natShrEq _ _ _ => []
+
+/-- The family whose certificate the last step cites, if it is a literal operation. -/
+def certKey? : ProjDeriv → Option NatOpCertKey
+  | .natAddEq c _ _ => some (.add c)
+  | .natPred0 c | .natPredSucc c _ => some (.pred c)
+  | .natSubEq c _ _ => some (.sub c)
+  | .natMulEq c _ _ => some (.mul c)
+  | .natPowEq c _ _ => some (.pow c)
+  | .natShlEq c _ _ => some (.shl c)
+  | .natBeqEq c b t f _ _ => some (.beq c b t f)
+  | .natBleEq c b t f _ _ => some (.ble c b t f)
+  | .natDivEq c _ _ => some (.div c)
+  | .natModEq c _ _ => some (.mod c)
+  | .natGcdEq c _ _ => some (.gcd c)
+  | .natLog2Eq c _ => some (.log2 c)
+  | .natLandEq c _ _ => some (.land c)
+  | .natLorEq c _ _ => some (.lor c)
+  | .natXorEq c _ _ => some (.xor c)
+  | .natShrEq c _ _ => some (.shr c)
+  | _ => none
+
+/-- Whether the last step cites the string-literal certificate. -/
+def citesStrCert : ProjDeriv → Bool
+  | .strLitRefl _ | .strLitExpand _ => true
+  | _ => false
+
+/-- The world facts the last step cites: those its own rule needs, not those of its premises.
+`cert` gives the facts needed to cite a family's certificate, `strCert` those of the
+string-literal certificate. -/
+def ownWorldFacts (mode : LitMode) (cert : NatOpCertKey → List Preterm) (strCert : List Preterm)
+    (d : ProjDeriv) : List Preterm :=
+  let natE : Spec.Expr := .const Spec.natName []
+  match d with
+  | .constDF c k ty _ _ => (projHasApartWith mode c k ty).toList
+  | .equation k lhs rhs ty _ => (projEquationApartWith mode k lhs rhs ty).toList
+  | .projEq r _ _ _ _ _ _ _ _ _ _ _ _ _ | .projEqProp r _ _ _ _ _ _ _ _ _ _ _ _ _
+  | .projBeta r _ _ _ _ _ _ _ _ _ _ => (r.structInfoFactWith? mode).toList
+  | .structEta r _ _ _ _ _ => r.structEtaInfoFact?.toList
+  | .natLitRefl _ | .natLitZero | .natLitSucc _ =>
+      natLitNatInductApart :: (projHasApartWith mode Spec.natZeroName 0 natE).toList ++
+        (projHasApartWith mode Spec.natSuccName 0 (.forallE natE natE)).toList
+  | .strLitExpandDirect strU strTy _ _ => (projHasApartWith mode Spec.stringName strU strTy).toList
+  | .strLitRefl _ | .strLitExpand _ => strCert
+  | d => (d.certKey?.map cert).getD []
+
+theorem sizeOf_premises {d : ProjDeriv} {p : Nat × ProjDeriv} (h : p ∈ d.premises) :
+    sizeOf p.2 < sizeOf d := by
+  have inList {ds : List ProjDeriv} {e : ProjDeriv} (he : e ∈ ds) : sizeOf e < sizeOf ds :=
+    List.sizeOf_lt_of_mem he
+  have inOptions {ds : List (Option ProjDeriv)} {e : ProjDeriv} (he : some e ∈ ds) :
+      sizeOf e < sizeOf ds := by
+    have := List.sizeOf_lt_of_mem he
+    simp only [Option.some.sizeOf_spec] at this
+    omega
+  cases d <;> simp only [premises, List.mem_cons, List.mem_map, List.mem_append, List.mem_filterMap,
+    id_eq, List.not_mem_nil, or_false, exists_eq_right] at h
+  case projEqProp =>
+    rcases h with rfl | rfl | rfl | ⟨e, he, rfl⟩
+    all_goals simp only [projEqProp.sizeOf_spec]
+    · omega
+    · omega
+    · omega
+    · have := inOptions he
+      omega
+  case projBeta =>
+    rcases h with rfl | rfl | ⟨e, he | he, rfl⟩
+    all_goals simp only [projBeta.sizeOf_spec]
+    · omega
+    · omega
+    · have := inList he
+      omega
+    · have := inList he
+      omega
+  all_goals rcases h with rfl | rfl | rfl <;> simp <;> omega
+
+/-- A derivation cites a fact if its last step does, or one of its premises. `own` gives the facts
+that a single step cites. -/
+inductive Cites (own : ProjDeriv → List Preterm) : ProjDeriv → Preterm → Prop where
+  | last {d : ProjDeriv} {f : Preterm} : f ∈ own d → Cites own d f
+  | premise {d : ProjDeriv} {p : Nat × ProjDeriv} {f : Preterm} :
+      p ∈ d.premises → Cites own p.2 f → Cites own d f
+
+/-- The facts that the steps of a derivation cite. -/
+def worldFacts (own : ProjDeriv → List Preterm) (d : ProjDeriv) : List Preterm :=
+  own d ++ d.premises.attach.flatMap fun p => worldFacts own p.1.2
+termination_by d
+decreasing_by exact sizeOf_premises p.2
+
+theorem mem_worldFacts {own : ProjDeriv → List Preterm} {d : ProjDeriv} {f : Preterm} :
+    f ∈ d.worldFacts own ↔ Cites own d f := by
+  constructor
+  · induction d using worldFacts.induct with
+    | case1 d ih =>
+      rw [worldFacts]
+      intro h
+      rcases List.mem_append.mp h with h | h
+      · exact .last h
+      · obtain ⟨p, -, hp⟩ := List.mem_flatMap.mp h
+        exact .premise p.2 (ih p hp)
+  · intro h
+    induction h with
+    | last h => rw [worldFacts]; exact List.mem_append_left _ h
+    | premise hp _ ih =>
+      rw [worldFacts]
+      exact List.mem_append_right _ (List.mem_flatMap.mpr ⟨⟨_, hp⟩, List.mem_attach _ _, ih⟩)
+
+end ProjDeriv
 
 /-- Open-equation certificate witness for proving an `isNat*` / `isBool*` local MM0 theorem (`0x0E`)
 once per file via `mkNatAdd` .. `mkNatBle` / `mkBoolCond` .. `mkNatShr` (never licensed as a world axiom). -/

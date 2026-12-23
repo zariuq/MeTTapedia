@@ -98,7 +98,7 @@ abbrev typesTheory : LambdaTheory.{1, 0} := LambdaTheory.ofCategory Type
 theorem power_is_lex : PreservesFiniteLimits
     (Mettapedia.CategoryTheory.CartesianClosedPowerFunctor.power Bool) := inferInstance
 
-/-- The actual lex functor is excluded by the closed-map contract. -/
+/-- The actual lex functor is excluded by the closed-map condition. -/
 theorem power_is_not_theory_map :
     ¬ ∃ route : LambdaTheoryMap typesTheory typesTheory,
       route.functor = Mettapedia.CategoryTheory.CartesianClosedPowerFunctor.power Bool := by

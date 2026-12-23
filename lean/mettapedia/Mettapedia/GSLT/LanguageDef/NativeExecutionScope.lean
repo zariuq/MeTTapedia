@@ -9,7 +9,7 @@ interface traverses the scope's node sequence before inspecting any payload.
 Request comparison covers code and both inputs. Output length is stored in
 the completed request and is checked separately by a guest.
 
-The physical call is an explicit contract. Only its successful completion
+The physical call has an explicit specification. Only its successful completion
 extends the registry. Release removes a live observation, and an address may
 be reused after release. These interfaces describe the external scope API;
 pointer realization and the generated caller's body are separate bridges.

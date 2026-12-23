@@ -3,7 +3,7 @@ module
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedInventory
 
 /-!
-# Real selected firings compose under the original resource contract
+# Real selected firings compose under the original resource condition
 
 The ordered condition says that the first event does not destroy an input
 of the second or claim its fresh output. It permits a read followed by a

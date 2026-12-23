@@ -94,6 +94,18 @@ def enter (target : Path) (body : Build Plan) : Build Plan := do
   let base ← body
   return ⟨base.parts ++ [⟨i,target,base.roots⟩],target :: base.interfaces,[i],base.checks⟩
 
+/-- Call one theory after resolving its parameter requirements in the
+scope of the declaration. Its actual arguments already have instance
+numbers from the caller. The file owning the body determines the key. -/
+def invoke (key : Path) (theory : Theory) (required : List Param)
+    (earlier : Calls) (args : List Plan) : Build Plan := do
+  unless args.length = required.length do
+    throw s!"wrong number of arguments for {theory.name}"
+  for a in args, p in required do
+    unless p.theory ∈ a.interfaces do
+      throw s!"{theory.name} expects an instance of {p.theory} at {p.name}"
+  enter key (resolve earlier ((required.map Param.name).zip args) theory.body)
+
 /-- Compile a sequence of nominal declarations into its lookup function.
 Each definition can refer only to prior theories and imported signatures. -/
 def environment (imports : List Import) (prior : List Theory) : Calls :=
@@ -105,13 +117,9 @@ def environment (imports : List Import) (prior : List Theory) : Calls :=
     enter path (pure {})
   | t :: ts =>
     let earlier := environment imports ts
-    fun path args => do
-      if path ≠ [t.name] then return ← earlier path args
-      unless args.length = t.params.length do throw s!"wrong number of arguments for {t.name}"
-      for a in args, p in t.params do
-        unless p.theory ∈ a.interfaces do
-          throw s!"{t.name} expects an instance of {p.theory} at {p.name}"
-      enter path (resolve earlier ((t.params.map Param.name).zip args) t.body)
+    fun path args =>
+      if path = [t.name] then invoke [t.name] t t.params earlier args
+      else earlier path args
 
 /-- A common reading of module syntax. The ordinary expressions in the
 spine refer to the full declaration blocks by the theory that owns them. -/
@@ -286,15 +294,13 @@ def theory (tree : Atom) : Decode (Theory × List Atom) := do
   return (⟨id,params,spine⟩,bs)
 
 def decompose (tree : Atom) : Decode (Source Atom) := do
-  let ("MFile",[im,n,ts,entry]) ← node tree | throw "expected a module"
+  let (im,n,ts,_,entry) ← LbnfDecode.checkedFields tree
   let imports ← (← list im).mapM fun item => do
     let ("MImport",[file,q]) ← node item | throw "expected an import"
     return Import.mk (← token file) (← token q)
   let rows ← (← list ts).mapM theory
-  let ("MEntry",[path,args]) ← node entry | throw "expected an entry"
-  let values ← ((← list args).mapM LbnfDecode.expr).run' ("entry",0)
-  let target := (← LbnfDecode.path path, values)
-  return ⟨⟨imports,← token n,rows.map Prod.fst,some target⟩,rows.map (fun p => (p.1.name,p.2))⟩
+  let target ← LbnfDecode.entryTarget entry
+  return ⟨⟨imports,← token n,rows.map Prod.fst,target⟩,rows.map (fun p => (p.1.name,p.2))⟩
 
 abbrev Library := String → Option (Decode Dependency)
 

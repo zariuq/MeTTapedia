@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.Languages.MeTTa.FreshFrameOccursCheck
+public import Mettapedia.Machines.MarkedUndoLog
 public import Mathlib.Logic.Relation
 public import Mathlib.Logic.Function.Basic
 
@@ -20,6 +21,8 @@ frame in constant time (`unreachable_of_unescaped`); neither acyclicity nor the 
 being unbound is needed.  Binding such a variable keeps the bindings acyclic and the
 frame's flag clear (`bind_unescaped`).
 
+Each flag is a scoped summary of its frame (`FreshFrameOccursCheck.ScopedCovers`) that
+holds all of the frame or none, so the laws of the flags are the laws of scoped summaries.
 Each binding sets the flags of the frames its value mentions (`EscapeSound.bind`);
 removing a binding keeps the flags (`EscapeSound.unbind`); a frame opens with a clear flag
 when no bound value mentions it (`EscapeSound.openFrame`), which holds for an epoch not
@@ -30,7 +33,10 @@ A binding logs, beside the variable's previous binding, the previous value of ev
 it sets.  Rolling back pops the records made since the checkpoint and gives back the
 bindings and the flags at the checkpoint (`Logged.rollback_restores`), so the flags are
 sound again (`Logged.escapeSound_rollback`), and a frame whose flag was set after the
-checkpoint regains the constant-time check.
+checkpoint regains the constant-time check.  The log is a logged store of `MarkedUndoLog`
+whose records are `Undo`, keyed by a variable or an epoch (`EscapeStore.undo_keyed`): rolling
+back is that rollback, and the restoring law is that law, since every operation pushes the
+records that undo it (`Logged.Step.undoes`); it holds across inner rollbacks and early resets.
 
 The controls: an outer binding `q := (h x)` lets a value that avoids the frame of `x`
 reach `x`, so the frame's flag must be set; a value that mentions the frame reaches its
@@ -47,6 +53,8 @@ namespace Mettapedia.Languages.MeTTa.FrameEscapeOccursCheck
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.SubstitutionAlgebra (Var Subst vars)
 open Mettapedia.Languages.MeTTa.FreshFrameOccursCheck
+open Mettapedia.Logic.Relation.StoreDependencies (expand expand_spec)
+open Mettapedia.Machines.MarkedUndoLog.Logged (NestedStep)
 
 /-! ## Frames and escape flags -/
 
@@ -76,10 +84,11 @@ structure EscapeStore where
   σ : Subst
   escaped : ℕ → Bool
 
-/-- **Escape soundness.** A clear flag promises that no bound value, inside or outside
-the frame, mentions a variable of the frame. -/
+/-- **Escape soundness.** Each frame's flag is a scoped summary of the frame that holds all
+of it or none: a clear flag promises that no bound value, inside or outside the frame,
+mentions a variable of the frame. -/
 def EscapeSound (S : EscapeStore) : Prop :=
-  ∀ e, S.escaped e = false → FrameFresh (frameAt epochOf e) S.σ
+  ∀ e, ScopedCovers (frameAt epochOf e) (fun _ => S.escaped e = true) S.σ
 
 /-- **The occurs check in constant time.** A variable of a frame whose flag is clear is not
 reachable from a value that avoids the frame.  Neither acyclicity nor the variable being
@@ -87,7 +96,9 @@ unbound is needed. -/
 theorem unreachable_of_unescaped {S : EscapeStore} (sound : EscapeSound epochOf S) {e : ℕ}
     (clear : S.escaped e = false) {target : Var} (owned : epochOf target = some e)
     {t : Atom} (avoids : mentions epochOf t e = false) : ¬ Reaches S.σ t target :=
-  occurs_check_vacuous (sound e clear) (avoids_of_mentions_false epochOf avoids) owned
+  (sound e).not_reaches owned (by simp [clear]) fun member => by
+    rw [mentions_of_mem epochOf member owned] at avoids
+    cases avoids
 
 namespace EscapeStore
 
@@ -109,38 +120,39 @@ namespace EscapeSound
 
 variable {epochOf} {S : EscapeStore}
 
+/-- A clear flag makes its frame fresh. -/
+theorem frameFresh (sound : EscapeSound epochOf S) {e : ℕ} (clear : S.escaped e = false) :
+    FrameFresh (frameAt epochOf e) S.σ :=
+  (sound e).mono fun _ set => by simp [clear] at set
+
 theorem bind (sound : EscapeSound epochOf S) (x : Var) (t : Atom) :
-    EscapeSound epochOf (S.bind epochOf x t) := by
-  intro e clear
-  simp only [EscapeStore.bind, Bool.or_eq_false_iff] at clear
-  exact bind_preserves_frameFresh (sound e clear.1) x (avoids_of_mentions_false epochOf clear.2)
+    EscapeSound epochOf (S.bind epochOf x t) := fun e =>
+  (scopedCovers_bind_iff ((sound e).mono fun _ set => by simp [EscapeStore.bind, set]) x t).mpr
+    fun v member inFrame => by simp [EscapeStore.bind, mentions_of_mem epochOf member inFrame]
 
 theorem unbind (sound : EscapeSound epochOf S) (x : Var) :
-    EscapeSound epochOf (S.unbind x) := by
-  intro e clear y u hy
-  simp only [EscapeStore.unbind] at hy
-  split at hy
-  · cases hy
-  · exact sound e clear y u hy
+    EscapeSound epochOf (S.unbind x) := fun e =>
+  (sound e).of_sub fun y u hy => by
+    simp only [EscapeStore.unbind] at hy
+    split at hy
+    · cases hy
+    · exact hy
 
 /-- Opening a frame no bound value mentions keeps the flags sound. -/
 theorem openFrame (sound : EscapeSound epochOf S) {e : ℕ}
     (fresh : FrameFresh (frameAt epochOf e) S.σ) : EscapeSound epochOf (S.openFrame e) := by
-  intro e' clear
+  intro e'
   by_cases h : e' = e
-  · subst h; exact fresh
-  · simp only [EscapeStore.openFrame, Function.update_of_ne h] at clear
-    exact sound e' clear
+  · subst h
+    exact fresh.mono fun _ impossible => False.elim impossible
+  · exact (sound e').mono fun _ set => by
+      simpa [EscapeStore.openFrame, Function.update_of_ne h] using set
 
 /-- Flags may be set needlessly: setting more flags keeps them sound. -/
 theorem mono (sound : EscapeSound epochOf S) {escaped : ℕ → Bool}
     (more : ∀ e, S.escaped e = true → escaped e = true) :
-    EscapeSound epochOf ⟨S.σ, escaped⟩ := by
-  intro e clear
-  have clear' : escaped e = false := clear
-  cases h : S.escaped e
-  · exact sound e h
-  · rw [more e h] at clear'; cases clear'
+    EscapeSound epochOf ⟨S.σ, escaped⟩ :=
+  fun e => (sound e).mono fun _ => more e
 
 end EscapeSound
 
@@ -154,6 +166,49 @@ theorem bind_unescaped {S : EscapeStore} (acyclic : Acyclic S.σ)
       (S.bind epochOf target t).escaped e = false :=
   ⟨bind_acyclic_of_not_reaches acyclic (unreachable_of_unescaped epochOf sound clear owned avoids),
     sound.bind target t, by simp [EscapeStore.bind, clear, avoids]⟩
+
+/-! ## A joint test for cycles and escape flags
+
+When the short expansion finishes, its visited variables answer two separate
+questions. Encountering the target prevents the binding. Encountering a frame
+with a clear flag may require publication of a new escape, even when the
+binding itself is legal. -/
+
+theorem mem_expand_iff {σ : Subst} {t : Atom} {fuel : ℕ} {seen : List Var}
+    (done : expand (Image := fun _ => Atom) vars σ fuel (vars t) = some seen) (x : Var) :
+    x ∈ seen ↔ Reaches σ t x := by
+  obtain ⟨_, contains, closed, least⟩ := expand_spec done
+  exact ⟨least _ (outClosed_reaches σ t) (fun _ h => .here h) x,
+    reaches_mem_of_outClosed closed (fun _ h => contains h)⟩
+
+/-- On an acyclic store with sound flags a completed expansion decides exactly
+when the binding is acyclic and every escape flag can stay as it was.
+An indirect visit to a frame already witnesses an earlier escape. -/
+theorem expand_bind_iff {S : EscapeStore} (acyclic : Acyclic S.σ)
+    (sound : EscapeSound epochOf S) (x : Var) {t : Atom} {fuel : ℕ} {seen : List Var}
+    (done : expand (Image := fun _ => Atom) vars S.σ fuel (vars t) = some seen) :
+    Acyclic (S.bind epochOf x t).σ ∧ (S.bind epochOf x t).escaped = S.escaped ↔
+      x ∉ seen ∧ ∀ v ∈ seen, ∀ e, epochOf v = some e → S.escaped e = true := by
+  change Acyclic (FreshFrameOccursCheck.bind S.σ x t) ∧ _ ↔ _
+  rw [bind_acyclic_iff acyclic, ← mem_expand_iff done]
+  refine and_congr_right fun _ => ⟨?_, ?_⟩
+  · intro same v visit e owned
+    cases flag : S.escaped e with
+    | true => rfl
+    | false =>
+      have absent : mentions epochOf t e = false := by
+        simpa [EscapeStore.bind, flag] using congrFun same e
+      exact False.elim (unreachable_of_unescaped epochOf sound flag owned absent
+        ((mem_expand_iff done v).mp visit))
+  · intro covered
+    funext e
+    change (S.escaped e || mentions epochOf t e) = S.escaped e
+    cases mention : mentions epochOf t e with
+    | false => simp
+    | true =>
+      obtain ⟨v, hv, he⟩ := List.any_eq_true.mp mention
+      have flag := covered v ((mem_expand_iff done v).mpr (.here hv)) e (by simpa using he)
+      simp [flag]
 
 /-- Every variable a bound value mentions belongs to an epoch below `next`, or to none. -/
 def EpochsBelow (σ : Subst) (next : ℕ) : Prop :=
@@ -178,40 +233,35 @@ inductive Undo
   | binding (x : Var) (previous : Option Atom)
   | flag (e : ℕ) (previous : Bool)
 
+/-- The key a record restores: its variable, or the epoch of its frame. -/
+def Undo.key : Undo → Var ⊕ ℕ
+  | .binding x _ => .inl x
+  | .flag e _ => .inr e
+
 namespace EscapeStore
 
-def undo (S : EscapeStore) : Undo → EscapeStore
-  | .binding x o => ⟨fun y => if y = x then o else S.σ y, S.escaped⟩
-  | .flag e b => ⟨S.σ, Function.update S.escaped e b⟩
+/-- The store at a key: the binding of a variable, or the flag of an epoch. -/
+def get (S : EscapeStore) : (k : Var ⊕ ℕ) → Sum.elim (fun _ => Option Atom) (fun _ => Bool) k
+  | .inl x => S.σ x
+  | .inr e => S.escaped e
 
-/-- Undo records, newest first. -/
-def undoAll (S : EscapeStore) (log : List Undo) : EscapeStore := log.foldl undo S
+theorem get_injective : Function.Injective get := fun ⟨_, _⟩ ⟨_, _⟩ same => by
+  rw [mk.injEq]
+  exact ⟨funext fun x => congrFun same (.inl x), funext fun e => congrFun same (.inr e)⟩
 
-theorem undoAll_append (S : EscapeStore) (rs rs' : List Undo) :
-    S.undoAll (rs ++ rs') = (S.undoAll rs).undoAll rs' := by
-  simp [undoAll, List.foldl_append]
+def undo : Undo → EscapeStore → EscapeStore
+  | .binding x o, S => ⟨fun y => if y = x then o else S.σ y, S.escaped⟩
+  | .flag e b, S => ⟨S.σ, Function.update S.escaped e b⟩
 
-/-- Restoring a list of flags to clear. -/
-theorem undoAll_clear (S : EscapeStore) (es : List ℕ) :
-    S.undoAll (es.map fun e => Undo.flag e false) =
-      ⟨S.σ, fun e => if e ∈ es then false else S.escaped e⟩ := by
-  induction es generalizing S with
-  | nil => simp [undoAll]
-  | cons e es ih =>
-    simp only [List.map_cons, undoAll, List.foldl_cons] at ih ⊢
-    rw [ih]
-    simp only [undo, mk.injEq, true_and]
-    funext e'
-    by_cases h : e' = e
-    · subst h; simp
-    · simp [List.mem_cons, h]
+/-- Undoing a record gives its key the saved value and leaves the other keys alone. -/
+theorem undo_keyed : Machines.MarkedUndoLog.KeyedUndo get Undo.key undo where
+  of_ne r _ k ne := by cases r <;> cases k <;> simp_all [undo, get, Undo.key]
+  at_key r _ _ := by cases r <;> simp [undo, get, Undo.key]
 
 end EscapeStore
 
-/-- A store with its undo log, newest record first. -/
-structure Logged where
-  store : EscapeStore
-  log : List Undo
+/-- A store with its undo log, oldest record first: a logged store of `MarkedUndoLog`. -/
+abbrev Logged := Machines.MarkedUndoLog.Logged EscapeStore Undo
 
 namespace Logged
 
@@ -223,18 +273,18 @@ def flips (S : EscapeStore) (t : Atom) : List ℕ :=
 
 def bind (L : Logged) (x : Var) (t : Atom) : Logged :=
   ⟨L.store.bind epochOf x t,
-    (flips epochOf L.store t).map (fun e => Undo.flag e false) ++
-      Undo.binding x (L.store.σ x) :: L.log⟩
+    L.log ++ Undo.binding x (L.store.σ x) ::
+      (flips epochOf L.store t).map (fun e => Undo.flag e false)⟩
 
 def unbind (L : Logged) (x : Var) : Logged :=
-  ⟨L.store.unbind x, Undo.binding x (L.store.σ x) :: L.log⟩
+  ⟨L.store.unbind x, L.log ++ [Undo.binding x (L.store.σ x)]⟩
 
 def openFrame (L : Logged) (e : ℕ) : Logged :=
-  ⟨L.store.openFrame e, Undo.flag e (L.store.escaped e) :: L.log⟩
+  ⟨L.store.openFrame e, L.log ++ [Undo.flag e (L.store.escaped e)]⟩
 
 /-- Roll back to the checkpoint taken when the log had `n` records. -/
-def rollback (L : Logged) (n : ℕ) : Logged :=
-  ⟨L.store.undoAll (L.log.take (L.log.length - n)), L.log.drop (L.log.length - n)⟩
+abbrev rollback (L : Logged) (n : ℕ) : Logged :=
+  Machines.MarkedUndoLog.Logged.rollback EscapeStore.undo L n
 
 /-- One logged operation. -/
 inductive Step : Logged → Logged → Prop
@@ -242,84 +292,40 @@ inductive Step : Logged → Logged → Prop
   | unbind (L : Logged) (x : Var) : Step L (L.unbind x)
   | openFrame (L : Logged) (e : ℕ) : Step L (L.openFrame e)
 
-theorem undo_binding (S : EscapeStore) (x : Var) (t : Atom) :
-    (S.bind epochOf x t).undoAll
-        ((flips epochOf S t).map (fun e => Undo.flag e false) ++ [Undo.binding x (S.σ x)]) =
-      S := by
-  rw [EscapeStore.undoAll_append, EscapeStore.undoAll_clear]
-  obtain ⟨σ, escaped⟩ := S
-  simp only [EscapeStore.undoAll, List.foldl_cons, List.foldl_nil, EscapeStore.undo,
-    EscapeStore.bind, EscapeStore.mk.injEq]
-  constructor
-  · funext y
-    by_cases h : y = x
-    · subst h; simp
-    · simp [h, FreshFrameOccursCheck.bind]
-  · funext e
-    by_cases hf : e ∈ flips epochOf ⟨σ, escaped⟩ t
-    · simp only [hf, ite_true]
-      simp only [flips, List.mem_filter] at hf
-      simpa using hf.2.symm
-    · simp only [hf, ite_false]
-      cases he : escaped e
-      · simp only [Bool.false_or]
-        cases hm : mentions epochOf t e
-        · rfl
-        · exfalso
-          obtain ⟨v, hv, hve⟩ := List.any_eq_true.mp hm
-          refine hf (List.mem_filter.mpr ⟨List.mem_filterMap.mpr ⟨v, hv, ?_⟩, by simp [he]⟩)
-          simpa using hve
-      · rfl
-
-/-- A logged operation pushes records that undo it. -/
+/-- A logged operation pushes records that undo it: each saves the value it replaces. -/
 theorem Step.undoes {L L' : Logged} (hs : Step epochOf L L') :
-    ∃ rs, L'.log = rs ++ L.log ∧ L'.store.undoAll rs = L.store := by
+    Machines.MarkedUndoLog.Logged.Undoes EscapeStore.undo L L' := by
   cases hs with
   | bind x t =>
-    refine ⟨_ ++ [Undo.binding x (L.store.σ x)], by simp [Logged.bind], undo_binding epochOf _ x t⟩
-  | unbind x =>
-    refine ⟨[Undo.binding x (L.store.σ x)], rfl, ?_⟩
-    obtain ⟨⟨σ, escaped⟩, log⟩ := L
-    simp only [Logged.unbind, EscapeStore.undoAll, List.foldl_cons, List.foldl_nil,
-      EscapeStore.undo, EscapeStore.unbind, EscapeStore.mk.injEq, and_true]
-    funext y
-    by_cases h : y = x
-    · subst h; simp
-    · simp [h]
-  | openFrame e =>
-    refine ⟨[Undo.flag e (L.store.escaped e)], rfl, ?_⟩
-    obtain ⟨⟨σ, escaped⟩, log⟩ := L
-    simp only [Logged.openFrame, EscapeStore.undoAll, List.foldl_cons, List.foldl_nil,
-      EscapeStore.undo, EscapeStore.openFrame, EscapeStore.mk.injEq, true_and]
-    rw [Function.update_idem, Function.update_eq_self]
+      refine EscapeStore.undo_keyed.undoes_write EscapeStore.get_injective ?_ fun k others => ?_
+      · refine List.forall_mem_cons.2 ⟨by simp [EscapeStore.undo, EscapeStore.get, Undo.key],
+          List.forall_mem_map.2 fun e flip => ?_⟩
+        simpa [EscapeStore.undo, EscapeStore.get, Undo.key, flips] using (List.mem_filter.1 flip).2
+      · rcases k with y | e
+        · have other : y ≠ x := fun same => others _ List.mem_cons_self (by subst same; rfl)
+          simp [EscapeStore.get, EscapeStore.bind, FreshFrameOccursCheck.bind, other]
+        · have notFlip : e ∉ flips epochOf L.store t := fun flip =>
+            others _ (List.mem_cons_of_mem _ (List.mem_map_of_mem flip)) rfl
+          simpa [EscapeStore.get, EscapeStore.bind, flips, mentions] using notFlip
+  | unbind x | openFrame e =>
+      refine EscapeStore.undo_keyed.undoes_write EscapeStore.get_injective (by
+        simp [EscapeStore.undo, EscapeStore.get, Undo.key]) fun k others => ?_
+      rcases k with y | e <;> simp_all [EscapeStore.get, EscapeStore.unbind, EscapeStore.openFrame,
+        Undo.key, eq_comm]
 
-/-- **Rollback restores the bindings and the flags.** After any history of logged
-operations, rolling back to a checkpoint gives back the store and the log at the
-checkpoint. -/
-theorem rollback_restores {L L' : Logged} (hist : Relation.ReflTransGen (Step epochOf) L L') :
-    L'.rollback L.log.length = L := by
-  have claim : ∃ rs, L'.log = rs ++ L.log ∧ L'.store.undoAll rs = L.store := by
-    induction hist with
-    | refl => exact ⟨[], rfl, rfl⟩
-    | tail _ step ih =>
-      obtain ⟨rs, hlog, hundo⟩ := ih
-      obtain ⟨rs', hlog', hundo'⟩ := step.undoes
-      exact ⟨rs' ++ rs, by rw [hlog', hlog, List.append_assoc], by
-        rw [EscapeStore.undoAll_append, hundo', hundo]⟩
-  obtain ⟨rs, hlog, hundo⟩ := claim
-  have hlen : L'.log.length - L.log.length = rs.length := by
-    rw [hlog, List.length_append, Nat.add_sub_cancel]
-  obtain ⟨store, log⟩ := L
-  simp only [rollback, hlen, Logged.mk.injEq]
-  simp only at hlog hundo
-  rw [hlog, List.take_left' rfl, List.drop_left' rfl]
-  exact ⟨hundo, rfl⟩
+/-- **Rollback restores the bindings and the flags.** After any history since a checkpoint of
+logged operations, inner rollbacks and early resets above it, rolling back to the checkpoint
+gives back the store and the log there. -/
+theorem rollback_restores {L L' : Logged}
+    (hist : Relation.ReflTransGen (NestedStep Undo.key EscapeStore.undo L.log.length) L L') :
+    L'.rollback L.log.length = L :=
+  NestedStep.rollback_restores EscapeStore.undo_keyed.toLocalUndo EscapeStore.get_injective hist
 
 /-- Escape soundness holds again after rolling back to a checkpoint at which it held. -/
 theorem escapeSound_rollback {L L' : Logged} (sound : EscapeSound epochOf L.store)
-    (hist : Relation.ReflTransGen (Step epochOf) L L') :
+    (hist : Relation.ReflTransGen (NestedStep Undo.key EscapeStore.undo L.log.length) L L') :
     EscapeSound epochOf (L'.rollback L.log.length).store := by
-  rw [rollback_restores epochOf hist]
+  rw [rollback_restores hist]
   exact sound
 
 end Logged
@@ -338,7 +344,7 @@ theorem mentions_cycleValue : mentions epochX cycleValue 0 = true := by decide
 /-- The empty store with the frame at epoch `0` open. -/
 def start : EscapeStore := ⟨fun _ => none, fun _ => false⟩
 
-theorem start_sound : EscapeSound epochX start := fun _ _ _ _ h => by cases h
+theorem start_sound : EscapeSound epochX start := fun _ _ _ bound => by cases bound
 
 /-- **An escaped frame.** After the outer write `q := (h x)` the frame's flag is set, as it
 must be: `x` is reachable from `q`, which avoids the frame.  A store that made the write
@@ -374,7 +380,7 @@ theorem clearing_rollback_control :
       ¬ EscapeSound epochX
         ⟨(afterCheckpoint.rollback escapedBefore.log.length).store.σ, fun _ => false⟩ := by
   have back : afterCheckpoint.rollback escapedBefore.log.length = escapedBefore :=
-    Logged.rollback_restores epochX (.single (.bind escapedBefore "y" _))
+    Logged.rollback_restores (.single (.push (Logged.Step.undoes epochX (.bind _ "y" _))))
   rw [back]
   refine ⟨by decide, fun sound => ?_⟩
   exact unreachable_of_unescaped epochX sound rfl epochX_x (t := .var "q") (by decide)
@@ -392,9 +398,18 @@ theorem restoring_rollback_control :
       EscapeSound epochX (escapedAfter.rollback 0).store ∧
       EscapeSound epochX ⟨(escapedAfter.rollback 0).store.σ, fun _ => true⟩ := by
   have back : escapedAfter.rollback 0 = ⟨start, []⟩ :=
-    Logged.rollback_restores epochX (L := ⟨start, []⟩) (.single (.bind _ "q" _))
+    Logged.rollback_restores (L := ⟨start, []⟩)
+      (.single (.push (Logged.Step.undoes epochX (.bind _ "q" _))))
   rw [back]
   exact ⟨by decide, rfl, start_sound, start_sound.mono fun _ _ => rfl⟩
+
+/-- **Inner backtracking.**  After the checkpoint, `q := (h x)`, a mark, `y := leaf` and a
+rollback to that mark: rolling back to the checkpoint still gives back the start state. -/
+theorem nested_rollback_control :
+    ((escapedAfter.bind epochX "y" (.symbol "leaf")).rollback 2).rollback 0 = ⟨start, []⟩ :=
+  Logged.rollback_restores (L := ⟨start, []⟩) (.tail (.tail
+    (.single (.push (Logged.Step.undoes epochX (.bind _ "q" _))))
+    (.push (Logged.Step.undoes epochX (.bind _ "y" _)))) (.rollback _ 2 (by decide)))
 
 /-- **Positive control.** In the start state the frame at epoch `0` is unescaped, so
 binding `x := (k q)`, a value avoiding the frame, keeps the bindings acyclic with no
@@ -406,6 +421,54 @@ theorem unescaped_bind_control :
     epochX_x (t := .expression [.symbol "k", .var "q"]) (by decide)
   ⟨r.1, r.2.2⟩
 
+/-- With one step left the occurrence of x behind q is still pending.
+A complete walk finds it. A different target can use the same expansion
+and needs no new escape flag. -/
+theorem expansion_control :
+    let S := start.bind epochX "q" cycleValue
+    expand (Image := fun _ => Atom) vars S.σ 1 ["q"] = none ∧
+    expand (Image := fun _ => Atom) vars S.σ 2 ["q"] = some ["q", "x"] ∧
+    ¬ Acyclic (S.bind epochX "x" (.var "q")).σ ∧
+    Acyclic (S.bind epochX "z" (.var "q")).σ ∧
+    (S.bind epochX "z" (.var "q")).escaped = S.escaped := by
+  let S := start.bind epochX "q" cycleValue
+  have safe : Acyclic S.σ := bind_acyclic_of_not_reaches empty_acyclic
+    (not_reaches_empty (by decide))
+  have done : expand (Image := fun _ => Atom) vars S.σ 2 (vars (.var "q")) =
+      some ["q", "x"] := by decide
+  refine ⟨by decide, done, not_acyclic_bind_of_reaches
+    ((mem_expand_iff done "x").mp (by decide)), ?_⟩
+  apply (expand_bind_iff epochX safe (start_sound.bind _ _) "z" done).mpr
+  refine ⟨by decide, ?_⟩
+  intro v hv e he
+  simp at hv
+  rcases hv with rfl | rfl
+  · simp [epochX] at he
+  · simp [epochX] at he
+    subst e
+    decide
+
+/-- Reaching only unbound variables proves acyclicity but need not leave
+the flags unchanged. -/
+theorem expansion_new_escape :
+    expand (Image := fun _ => Atom) vars start.σ 1 (vars cycleValue) = some ["x"] ∧
+    "q" ∉ ["x"] ∧ (start.bind epochX "q" cycleValue).escaped ≠ start.escaped :=
+  ⟨by decide, by decide, fun h =>
+    (by decide : (start.bind epochX "q" cycleValue).escaped 0 ≠ start.escaped 0) (congrFun h 0)⟩
+
 end Controls
+
+#print axioms expand_spec
+#print axioms mem_expand_iff
+#print axioms expand_bind_iff
+#print axioms Controls.expansion_control
+#print axioms Controls.expansion_new_escape
+#print axioms unreachable_of_unescaped
+#print axioms EscapeSound.frameFresh
+#print axioms EscapeSound.bind
+#print axioms EscapeSound.unbind
+#print axioms EscapeSound.openFrame
+#print axioms EscapeSound.mono
+#print axioms Logged.rollback_restores
 
 end Mettapedia.Languages.MeTTa.FrameEscapeOccursCheck

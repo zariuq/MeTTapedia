@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RecognizedFolds
 /-!
 # Sealed sorts: the type relation of PeTTa's `ai` profile, and the cell tests it drops
 
-In PeTTa a function's declaration is read twice: as the contract of its calls
+In PeTTa a function's declaration is read twice: as the typing rule for its calls
 and as the type of an unevaluated application of the function held as data.
 The second reading makes every typed producer of a sort a second constructor
 of it (`TypedFoldBound.typed_producer_opens`), so no type is a representation.
@@ -47,10 +47,10 @@ equations' answers, multiplicities included (`trustedMachine_eq_equations`).
 So on an argument typed once at a sealed list or Peano sort, dropping the cell
 test changes no answer (`sealed_list_drop`, `sealed_nat_drop`).
 
-**The producer's contract** (`sealed_version_results`). CeTTa lets a fold skip its
+**The producer's guarantee** (`sealed_version_results`). CeTTa lets a fold skip its
 argument's check when the argument is the answer of a typed producer whose version
 proves its range (`petta_range`). In the profile's relation that proof stands:
-when the contract analysis (`Accepted`) types data through constructors only
+when the type analysis (`Accepted`) types data through constructors only
 (`ExprSafe`, `PatSafe`: CeTTa plans an application of a function as a call, and
 reads patterns of data), the version's answers on arguments meeting the entry
 facts meet its range's fact, at every fuel. Its pieces are the relation's
@@ -1172,7 +1172,7 @@ theorem sealed_ctor_construction (hΓ : Functional Γ) {C : String} (hc : ¬ fun
 
 end SealedConstructors
 
-/-! ## The producer's contract: versions prove their ranges in the profile's relation -/
+/-! ## Producers prove their output ranges in the profile's relation -/
 
 section SealedVersions
 

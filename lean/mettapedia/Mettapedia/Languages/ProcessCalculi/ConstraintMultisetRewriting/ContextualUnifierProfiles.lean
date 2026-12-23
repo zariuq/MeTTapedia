@@ -6,11 +6,11 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Co
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPair
 
 /-!
-# Proved contextual solver cases share one frame contract
+# Proved contextual solver cases share one frame specification
 
 Binding, distinct-variable spine binding, different-hole pairs and same-hole
 pairs supply actual principal frame answers. Their proofs have independent
-scope, occurrence and factorization laws. The common contract supports
+scope, occurrence and factorization laws. The common interface supports
 composition and fresh-frame execution without supplying an assumed solver.
 -/
 

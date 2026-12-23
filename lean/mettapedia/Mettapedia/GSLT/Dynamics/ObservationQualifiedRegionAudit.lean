@@ -23,6 +23,7 @@ public import Mettapedia.GSLT.Dynamics.IndexedJoinDelivery
 public import Mettapedia.Machines.Cursor.PreparedKeyRuns
 public import Mettapedia.Machines.StoredIdCandidateRetrieval
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AggregationPortfolio
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TemplateApplicability
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryRegionControls
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQueryControls
@@ -102,6 +103,24 @@ public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AccountedFoldControls
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldControls
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldPortfolio
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IntegerSortEntry
+public import Mettapedia.GSLT.Dynamics.RegionSliceReuse
+public import Mettapedia.Machines.IntegerLeafReuse
+public import Mettapedia.Languages.MeTTa.HE.ImmediateEquationReturn
+public import Mettapedia.Languages.MeTTa.HE.BooleanComparisonDelivery
+public import Mettapedia.Languages.MeTTa.HE.StructuralAdmission
+public import Mettapedia.Languages.MeTTa.HE.TupleTypingAdmission
+public import Mettapedia.GSLT.Dynamics.OrderedCandidateRead
+public import Mettapedia.GSLT.Dynamics.CorrelatedRead
+public import Mettapedia.Validation.Lean.PeTTa.DeferredApplicability
+public import Mettapedia.Validation.Lean.PeTTa.GraphObservations
+public import Mettapedia.Validation.Lean.PeTTa.DeferredPublication
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PartialCallAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AppendQueryReuse
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Bindings.ReuseApplicability
+public import Mettapedia.Languages.Lean.Spec.Versions.HeadSupportControls
+public import Mettapedia.Languages.Lean.Spec.Versions.ConversionApplicability
+public import Mettapedia.Languages.Lean.Spec.Versions.ProductAdmission
+public import Mettapedia.Languages.HOLLight.RequestedReplayControls
 public import Mettapedia.Logic.KernelFoundationManifest
 
 /-!
@@ -110,7 +129,7 @@ public import Mettapedia.Logic.KernelFoundationManifest
 Layer ownership is explicit: language adapters establish source/profile
 meaning; execution realizes query, aggregation and term-machine plans;
 storage providers supply representation, occurrence, snapshot and cursor
-contracts. Lifetime, publication and resource accounting compose across
+guarantees. Lifetime, publication and resource accounting compose across
 those boundaries. Storage choice does not determine language semantics,
 and an execution regime does not require one particular physical store.
 Optional pushdown kernels retain the same declared relation and observer.
@@ -266,7 +285,7 @@ and unsupported effects or raw-argument declarations refuse. Both read-query
 and region-composition extractors share one checked fallback executor. Missing
 or stale preparation keeps the source entrance, and completed results preserve
 and reflect actual source runs. This does not supply native preparation-work
-bounds or change the separate effectful-operand continuation contract.
+bounds or change the separate effectful-operand continuation semantics.
 
 Source-level guarded insertion has a separate effectful certificate. It
 preserves captured complete-read absence, the actual success answer, the
@@ -686,6 +705,33 @@ speedups and current C qualification are not consequences of this audit.
 #foundation_manifest_module Mettapedia.GSLT.Dynamics.RegionInformationTransport
 #foundation_manifest_module Mettapedia.GSLT.Dynamics.RegionDescriptionFloors
 #foundation_manifest_module Mettapedia.GSLT.Dynamics.RegionPortfolio
+#foundation_manifest_module Mettapedia.GSLT.Dynamics.RegionReuse
+#foundation_manifest_module Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Bindings.ReuseApplicability
+#foundation_manifest_module Mettapedia.Machines.SliceRepair
+#foundation_manifest_module Mettapedia.Machines.ProducerBitmapLayout
+#foundation_manifest_module Mettapedia.Machines.OccupancyWord
+#foundation_manifest_module Mettapedia.Machines.SupportWord
+#foundation_manifest_module Mettapedia.Machines.SliceSupport
+#foundation_manifest_module Mettapedia.Languages.Lean.Spec.Versions.HeadSupport
+#foundation_manifest_module Mettapedia.Languages.Lean.Spec.Versions.HeadSupportControls
+#foundation_manifest_module Mettapedia.GSLT.Dynamics.RegionSliceReuse
+#foundation_manifest_module Mettapedia.Languages.Lean.Spec.ResReuse
+#foundation_manifest_module Mettapedia.Languages.Lean.Spec.Versions.HeadRepair
+#foundation_manifest_module Mettapedia.Languages.Lean.Spec.Versions.HeadRepairControls
+#foundation_manifest_module Mettapedia.Languages.Lean.Spec.Versions.ConversionApplicability
+#foundation_manifest_module Mettapedia.Languages.Lean.Spec.Versions.ProductAdmission
+#foundation_manifest_module Mettapedia.Machines.IntegerLeafReuse
+#foundation_manifest_module Mettapedia.Languages.MeTTa.HE.ImmediateEquationReturn
+#foundation_manifest_module Mettapedia.Languages.MeTTa.HE.BooleanComparisonDelivery
+#foundation_manifest_module Mettapedia.Languages.MeTTa.HE.StructuralAdmission
+#foundation_manifest_module Mettapedia.Languages.MeTTa.HE.TupleTypingAdmission
+#foundation_manifest_module Mettapedia.GSLT.Dynamics.OrderedCandidateRead
+#foundation_manifest_module Mettapedia.GSLT.Dynamics.CorrelatedRead
+#foundation_manifest_module Mettapedia.Validation.Lean.PeTTa.DeferredApplicability
+#foundation_manifest_module Mettapedia.Validation.Lean.PeTTa.GraphObservations
+#foundation_manifest_module Mettapedia.Validation.Lean.PeTTa.DeferredPublication
+#foundation_manifest_module Mettapedia.Languages.HOLLight.RequestedReplay
+#foundation_manifest_module Mettapedia.Languages.HOLLight.RequestedReplayControls
 #foundation_manifest_module Mettapedia.GSLT.Dynamics.PreparedRegion
 #foundation_manifest_module Mettapedia.GSLT.Dynamics.RegionCountInstances
 #foundation_manifest_module Mettapedia.GSLT.Dynamics.RegionModeInformation
@@ -726,10 +772,13 @@ speedups and current C qualification are not consequences of this audit.
 #foundation_manifest_module Mettapedia.GSLT.Dynamics.IndexedJoinRegions
 #foundation_manifest_module Mettapedia.GSLT.Dynamics.IndexedTriangleCost
 #foundation_manifest_module Mettapedia.Languages.MeTTa.PeTTa.Bridges.AggregationPortfolio
+#foundation_manifest_module Mettapedia.Languages.MeTTa.PeTTa.Bridges.TemplateApplicability
 #foundation_manifest_module Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtraction
 #foundation_manifest_module Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtractionControls
 #foundation_manifest_module Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
 #foundation_manifest_module Mettapedia.Languages.MeTTa.PeTTa.Bridges.OptionalCallExtraction
+#foundation_manifest_module Mettapedia.Languages.MeTTa.PeTTa.Bridges.PartialCallAdmission
+#foundation_manifest_module Mettapedia.Languages.MeTTa.PeTTa.Bridges.AppendQueryReuse
 #foundation_manifest_module Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryRegionExtraction
 #foundation_manifest_module Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryRegionControls
 #foundation_manifest_module Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQuerySource

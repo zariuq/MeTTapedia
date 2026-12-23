@@ -6,12 +6,12 @@ public import Mettapedia.GSLT.Core.ResourceAwareControl
 # Resource-certified finite backpressure admission
 
 Finite worker capacity must not turn unadmitted work into semantic failure.
-This module gives the generic one-round contract.  An admission partitions the
+The one-round admission rule partitions the
 exact input occurrence bag into admitted and pending lists, bounds admitted
 work by physical capacity, and funds precisely the admitted occurrences from
 one additive resource source.
 
-The contract chooses neither a priority policy nor an execution order.  A
+The admission rule chooses neither a priority policy nor an execution order.  A
 canonical prefix policy is supplied as a worked implementation for unit-cost
 queue slots.  It preserves duplicate occurrence multiplicity and leaves every
 overflow occurrence pending.
@@ -75,7 +75,7 @@ theorem pending_count_le [DecidableEq Item]
   omega
 
 /-- If offered work exceeds finite capacity, some occurrence must remain
-pending.  The contract cannot silently drop the overflow. -/
+pending.  The admission rule cannot silently drop the overflow. -/
 theorem pending_nonempty_of_over_capacity
     (admission : Admission Account demand source capacity batch)
     (overloaded : capacity < batch.length) :

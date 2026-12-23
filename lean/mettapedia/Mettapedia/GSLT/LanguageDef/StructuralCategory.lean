@@ -179,7 +179,7 @@ def mapMetavariableOccurrence (symbols : LanguageDefSymbolMap)
     (occurrence : MetavariableOccurrence) : MetavariableOccurrence :=
   { occurrence with arguments := occurrence.arguments.map (mapPattern symbols) }
 
-/-- Structural action on the authored dependency and occurrence contract. -/
+/-- Structural action on the declared dependencies and metavariable occurrences. -/
 def mapRuleBindingSpec (symbols : LanguageDefSymbolMap)
     (spec : RuleBindingSpec) : RuleBindingSpec :=
   { dependencies := spec.dependencies.map fun entry =>

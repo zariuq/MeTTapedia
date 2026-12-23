@@ -9,7 +9,7 @@ public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredConstructorReco
 The original source predicate remains restrictive. The solved field is its
 actual represented true value, and its retained field proof introduces the
 source witness explicitly. Constructor membership retains the complete child
-contract as a hypothesis, independently realizable in the existing model.
+condition as a hypothesis, independently realizable in the existing model.
 No primitive FieldImages interface or source-family equivalence is asserted.
 -/
 

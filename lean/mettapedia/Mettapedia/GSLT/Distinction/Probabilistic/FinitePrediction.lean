@@ -196,7 +196,7 @@ theorem interpretedPrediction_eq_bind (enumeration : Fin n ≃ S) (prior : Prob 
   exact predictionRow_eq_bind enumeration prior kernel outcome
 
 /-- Observing the constructed distribution commutes with prediction by the
-supplied coarse kernel exactly under the row compatibility contract. -/
+supplied coarse kernel exactly under the row compatibility condition. -/
 theorem observed_prediction [Fintype C] [Fintype D] [DecidableEq C] [DecidableEq D]
     (enumeration : Fin n ≃ S) (sourceView : S → C) (targetView : T → D)
     (fine : S → Prob T) (coarse : C → Prob D)

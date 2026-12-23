@@ -136,7 +136,7 @@ def certificateEquivalence [DecidableEq Judgment]
         rfl }
 
 /-- The qualified rule system therefore supplies both an ordinary exact
-scope contract and the stronger native proof-fibre boundary. -/
+scope criterion and the stronger native proof-fibre boundary. -/
 def proofCarryingAuthority [DecidableEq Judgment]
     (ruleSystem : QualifiedRuleSystem.{u, v} Judgment) :
     ProofCarryingAuthority (evidenceDiscipline ruleSystem) where

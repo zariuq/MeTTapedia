@@ -14,7 +14,7 @@ updates. The freshness counter counts query executions, not validation work.
 
 The parser algorithm and guard meanings are fixed by this module. Native
 artifacts, changing lexer profiles, interpretation changes and imported cache
-bytes require their own authority and representation contracts.
+bytes require their own authority and representation guarantees.
 -/
 
 

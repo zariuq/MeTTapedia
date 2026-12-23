@@ -8,7 +8,7 @@ public import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipeComposition
 
 One explicitly named stage installs the original equation-saturated authored
 rewrite relation. Local evidence is an original rewrite recipe; direct replay
-earns the dispatcher's checking and source-coverage contracts. No successor
+earns the dispatcher's checking and source-coverage guarantees. No successor
 catalog or enumeration is required. No transport routes are installed.
 
 The public authored boundary compiles the retained snapshot and permissions.

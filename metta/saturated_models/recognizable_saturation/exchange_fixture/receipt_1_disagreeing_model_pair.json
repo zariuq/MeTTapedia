@@ -1,0 +1,96 @@
+{
+  "schema": "saturation_receipt_v1",
+  "receipt_kind": "disagreeing_model_pair",
+  "revision": 1,
+  "input_task_hash": "e3894a24c77cdadd0448b9ec5f41e6835c77abc2218e471133ec258a0187e211",
+  "signature": {
+    "constants": [
+      "c"
+    ],
+    "functions": {
+      "a": 1,
+      "b": 1,
+      "f": 1,
+      "g": 1
+    }
+  },
+  "presentation_order": {
+    "kind": "LPO",
+    "precedence": [
+      "g",
+      "a",
+      "b",
+      "f",
+      "c"
+    ],
+    "selection": "none"
+  },
+  "quantifier_label": "named_models_comparison",
+  "agreed_query": {
+    "kind": "ground_diseq",
+    "lhs": [
+      "F",
+      "b",
+      [
+        [
+          "C",
+          "c"
+        ]
+      ]
+    ],
+    "rhs": [
+      "C",
+      "c"
+    ],
+    "both_value": true
+  },
+  "diagnostic_followup_query": {
+    "kind": "ground_diseq",
+    "lhs": [
+      "F",
+      "b",
+      [
+        [
+          "F",
+          "a",
+          [
+            [
+              "C",
+              "c"
+            ]
+          ]
+        ]
+      ]
+    ],
+    "rhs": [
+      "C",
+      "c"
+    ]
+  },
+  "model_A": {
+    "name": "nat_positive_control",
+    "carrier": "Nat (infinite)",
+    "interp": {
+      "c": 0,
+      "f": "id",
+      "g": "id",
+      "a": "pred",
+      "b": "succ"
+    },
+    "diagnostic_value": true,
+    "eval_lhs": 1,
+    "eval_rhs": 0,
+    "lean_ref": "ExchangeCase.natPositiveControl_obsBAC"
+  },
+  "model_B": {
+    "name": "two_point_swap",
+    "carrier": "Fin 2 (finite)",
+    "cert_ref": "cert_exchange_swap_bc.json",
+    "diagnostic_value": false,
+    "eval_lhs": 0,
+    "eval_rhs": 0,
+    "lean_ref": "ExchangeCase.twoPointSwapModel_collapses_obsBAC"
+  },
+  "expected_reader_verdict": "ACCEPT_DISAGREEING_PAIR",
+  "receipt_sha256": "f08ffaa6bc6d15b2319552e852005ec0946f3ad75f28b72d2748333c5d9a29e8"
+}

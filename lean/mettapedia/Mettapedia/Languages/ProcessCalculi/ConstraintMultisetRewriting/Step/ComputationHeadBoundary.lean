@@ -41,12 +41,12 @@ StepCore includes semantic universe-head equalities, including a reflexive
 one. Its ConstructorSystem.Normal therefore excludes a universe head. The
 existing executable evaluator instead uses directed reductions, excluding
 head equality, and returns that head unchanged. These are two different
-normality contracts, not two contradictory normalization theorems.
+notions of normality. The corresponding theorems are consistent.
 
 The broad descriptor program represents conversion-path steps as declared.
 It has a head-equality firing even at this evaluator normal form. A runtime
-must use its evaluator's directed stopping contract, rather than equating
-it with quiescence of this broader program.
+must apply its evaluator's directed stopping criterion. That criterion
+differs from quiescence of this broader program.
 -/
 
 set_option autoImplicit false

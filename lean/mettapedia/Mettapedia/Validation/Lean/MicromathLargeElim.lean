@@ -516,8 +516,7 @@ def largeIotaBody (typings : Typings L) (types : Lean.Name → Option VExpr) (P 
       if hrec : recT = liftN L.K.V (n + 2) (.node pc.term.val Xp Xp) ∧ v' = val ∧ pc.term.val = val then
         let e0 : TDeriv base (eqn (.node val Xp Xp) val) := by
           have := (TDeriv.appToEqn pv).symm; rw [hrec.2.1, hrec.2.2] at this; exact this
-        let ⟨vd, hvd, e2⟩ ← need (liftRoot L T PT C d (n + 2) (P.largeValue c n) val hval (n + 2) (Nat.le_refl _))
-          s!"{P.recursor}: its value below the rule's binders"
+        let ⟨vd, hvd, e2⟩ ← weakenRoot L T PT C (n + 2) (P.largeValue c n) val hval
         let recEq : TDeriv base (eqn recT vd) := by
           rw [hrec.1, hrec.2.2]; exact (L.liftNCongr e0 (n + 2)).trans e2
         -- the value is three abstractions

@@ -433,8 +433,8 @@ theorem compile_iff {library : ModuleProgram.Library} {module_ : LanguageDef.Mod
           obtain rfl := Except.ok.inj (f.symm.trans compiled)
           simp [compile,d,e,f,Except.mapError,bind,Except.bind,pure,Except.pure]
 
-/-- The generated machine presentation is run by the public compiler's actual
-output at its control-state sort, under that compiler's provider contract. -/
+/-- At the control-state sort the compiled program implements the generated
+machine when external rows are well sorted and data queries receive data. -/
 theorem emitted_correct {c : Code} {supply : List String} {out : ModuleProgram.Output (.base c.sort)}
     (compiled : c.compile supply = .ok out) (env : RelationEnv) (sorted : out.entry.SortedRows env)
     (data : Uniform.QueryPremises.DataRows env out.entry.language) :

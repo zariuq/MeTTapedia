@@ -48,9 +48,9 @@ private def exchangeFires : Option (List Bool) := do
 
 #guard exchangeFires == some (List.replicate 12 true)
 
-/-- The extra capture outcome becomes a real competitor when a second
-source clause at the same head authorizes it. Its position follows the
-source order, including when both contracts share a continuation. -/
+/-- A second source clause at the same head authorizes an additional
+capture outcome. Both results appear in source order even when
+they share a continuation. -/
 private def competing (exchangeFirst : Bool) : Option (List Bool) := do
   let m ← (Control.AuthoredEvaluation.deriveModule [] DeclaredRewriteRuleControls.PermutingRule.module
     "(evaluation (values \"Result\" \"Nu\"))").toOption

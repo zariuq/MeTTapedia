@@ -17,6 +17,10 @@ the consequence relation. We retain the proof transformation separately.
 Every consequence of an arbitrary set of assumptions over the diagram
 has an open proof in one finite context at one later stage. Every closed
 answer there has an actual source proof and an actual program answer.
+
+The projected rule relation is exactly the authored inference theory
+(`public_eq`). Permission, history and cost may be observed at the
+witness stage (`annotated_later`). Only the claim needs to travel.
 -/
 
 @[expose] public section
@@ -90,6 +94,16 @@ theorem authored (X : Object) :
   simp [LanguageDef.CalculusExtension.admit?, X.authoredSource_recovers,
     LanguageDef.CalculusLanguageDef.validate?, X.definition.property]
 
+/-- Compilation preserves the entire public rule relation, before taking
+its closure. This also handles new hypotheses arriving at a later stage. -/
+theorem public_rules (D : ValidatedCalculusLanguageDef) :
+    Application (compile D) = (Extensions.theory D.val.rules).rule :=
+  funext fun x => funext fun ps => propext (AuthoredExtensions.application_iff_rule D x ps)
+
+theorem public_eq (D : ValidatedCalculusLanguageDef) :
+    publicInferences D = Extensions.theory D.val.rules :=
+  congrArg (InferenceTheory.mk Pattern) (public_rules D)
+
 theorem open_iff (D : ValidatedCalculusLanguageDef) (Γ : List Pattern) (x : Pattern) :
     (publicInferences D).Derives (· ∈ Γ) x ↔ Nonempty (OpenDerivation D Γ x) := by
   constructor
@@ -110,13 +124,9 @@ theorem open_iff (D : ValidatedCalculusLanguageDef) (Γ : List Pattern) (x : Pat
 
 theorem closed_iff (D : ValidatedCalculusLanguageDef) (x : Pattern) :
     (publicInferences D).Holds x ↔ Answer (compile D) x := by
-  have empty : ((· ∈ ([] : List Pattern)) : Pattern → Prop) = fun _ => False := by
-    funext p
-    simp
-  rw [answers_iff]
-  have h := open_iff D [] x
-  erw [empty] at h
-  exact h.trans ⟨fun ⟨p⟩ => ⟨p.close⟩, fun ⟨d⟩ => ⟨.ofClosed d⟩⟩
+  unfold publicInferences
+  rw [public_rules]
+  exact IdentityPremises.specialization (IdentityPremises.readable_of_validated D) x
 
 section Selection
 
@@ -304,6 +314,24 @@ theorem source_proof (i : D.I) (x : Pattern) :
   rw [accepted_iff]
   exact exists_congr fun j => exists_congr fun f => replay_iff _ _
 
+/-- A stage-local observation may drop evidence. If it always reports
+licensed answers and becomes complete at a cofinal set of stages, it
+recovers precisely the colimit answers. Only the conclusion is carried. -/
+theorem observed_later (observe : D.I → Pattern → Prop)
+    (sound : ∀ j x, observe j x → Answer (compile (checked D j)) x)
+    (enough : ∀ i, ∃ j, Nonempty (i ⟶ j) ∧ ∀ x, Answer (compile (checked D j)) x → observe j x)
+    (i : D.I) (x : Pattern) :
+    Accepted D i x ↔ ∃ (j : D.I) (f : i ⟶ j), observe j ((D.F.map f).mapClaim x) := by
+  constructor
+  · intro yes
+    obtain ⟨j,f,hit⟩ := (accepted_iff D i x).mp yes
+    obtain ⟨k,⟨g⟩,sufficient⟩ := enough j
+    refine ⟨k,f ≫ g,sufficient _ ?_⟩
+    rw [Functor.map_comp]
+    exact (closed_iff (checked D k) _).mp ((program.map (D.F.map g)).holds ((closed_iff _ _).mpr hit))
+  · rintro ⟨j,f,yes⟩
+    exact (accepted_iff D i x).mpr ⟨j,f,sound j _ yes⟩
+
 /-- Even incomplete choices at many stages suffice, provided every
 stage can reach one where the selected answers are closed under the
 public rules. This imposes no ordering on the earlier choices. -/
@@ -313,16 +341,63 @@ theorem selected_later (keep : ∀ i, Selection (checked D i))
         (∀ p ∈ ps, Selected (keep j) p) → Selected (keep j) x)
     (i : D.I) (x : Pattern) :
     Accepted D i x ↔ ∃ (j : D.I) (f : i ⟶ j), Selected (keep j) ((D.F.map f).mapClaim x) := by
-  constructor
-  · intro yes
-    obtain ⟨j,f,proof⟩ := (accepted_iff D i x).mp yes
-    obtain ⟨k,⟨g⟩,sufficient⟩ := enough j
-    obtain ⟨d⟩ := (answers_iff _ _).mp proof
-    refine ⟨k, f ≫ g, ((selection_iff (keep k)).mpr sufficient _).mpr ?_⟩
-    rw [Functor.map_comp]
-    exact ⟨_,checkRaw_erase ((D.F.map g).mapDerivation d)⟩
-  · rintro ⟨j, f, yes⟩
-    exact (accepted_iff D i x).mpr ⟨j,f,selected_sound (keep j) yes⟩
+  refine observed_later D (fun j => Selected (keep j)) (fun j _ => selected_sound (keep j)) ?_ i x
+  intro j
+  obtain ⟨k,g,closed⟩ := enough j
+  exact ⟨k,g,fun x hit => ((selection_iff (keep k)).mpr closed x).mpr ((replay_iff _ _).mp hit)⟩
+
+section Annotations
+
+open Hosting.Premises.CallReturn
+open Extensions.CallPruning (annotate Issuance answers_annotated annotate_total)
+open IdentityPremises (label lift)
+open RawPatterns (objectJudgment?)
+open Mettapedia.GSLT.Dynamics.IndexedEventValuation (Valuation)
+
+open AuthoredExtensions (CompiledJudgment)
+
+/-- A measurement witnesses a legal walk with a defined account. -/
+def Measured {A : ValidatedCalculusLanguageDef} {T : Type}
+    (issue : Issuance CompiledJudgment Unit (compile A).Site T)
+    (price : Valuation (Event CompiledJudgment Unit PEmpty ((compile A).Site × T))) (x : Pattern) : Prop :=
+  ∃ q path cost, objectJudgment? x = some q ∧
+    Walk (annotate ((compile A).firings label) issue).calls
+      ⟨.call (lift q), []⟩ path ⟨.returned (), []⟩ ∧ price.historyGrade path = some cost
+
+/-- A positive answer can be observed through a complete annotated walk
+at one stage. Earlier stages may withhold permission or fail to price a
+trace. Only a cofinal set of stages must admit every source instance and
+assign a total account. No map of histories between stages is required. -/
+theorem annotated_later {Tag : D.I → Type}
+    (issue : ∀ i, Issuance CompiledJudgment Unit (compile (checked D i)).Site (Tag i))
+    (price : ∀ i, Valuation (Event CompiledJudgment Unit PEmpty ((compile (checked D i)).Site × Tag i)))
+    (enough : ∀ i, ∃ j, Nonempty (i ⟶ j) ∧ (price j).IsTotal ∧
+      ∀ q v (r : (compile (checked D j)).Instance label q v),
+        ∃ tag, issue j (q,v) r.site r.premises tag)
+    (i : D.I) (x : Pattern) :
+    Accepted D i x ↔ ∃ (j : D.I) (f : i ⟶ j),
+      Measured (A := checked D j) (issue j) (price j) ((D.F.map f).mapClaim x) := by
+  refine observed_later D (fun j => Measured (A := checked D j) (issue j) (price j)) ?_ ?_ i x
+  · rintro j x ⟨q,path,_,read,walk,_⟩
+    have run := (walk_iff _).mp walk
+    have yes := (Program.leastModel_iff_derivable _ _ _).mpr ⟨path,run⟩
+    rw [answers_annotated] at yes
+    exact selected_sound _ ⟨q,read,yes⟩
+  · intro j
+    obtain ⟨k,g,total,available⟩ := enough j
+    refine ⟨k,g,?_⟩
+    rintro x ⟨q,read,done⟩
+    rw [Presentation.leastModel_eq, ← annotate_total _ _ (issue k) available,
+      Program.leastModel_iff_derivable] at done
+    obtain ⟨path,run⟩ := done
+    obtain ⟨cost,charged⟩ := total.historyGrade_some path
+    exact ⟨q,path,cost,read,(walk_iff _).mpr run,charged⟩
+
+#print axioms public_eq
+#print axioms observed_later
+#print axioms annotated_later
+
+end Annotations
 
 variable {X Y : IndDiagram EmbeddingObject}
 

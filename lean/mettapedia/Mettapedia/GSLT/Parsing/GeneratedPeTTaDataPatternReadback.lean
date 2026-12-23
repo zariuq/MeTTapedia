@@ -17,7 +17,7 @@ exactly `atomCode` of the read template. Scalar spelling, value kinds and
 variable identity are retained by the shared leaf reader.
 
 This is raw-term readback. Anonymous-source admission and clause activation
-have their own scoping contracts.
+have their own scoping rules.
 -/
 
 

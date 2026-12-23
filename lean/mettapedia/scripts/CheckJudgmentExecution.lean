@@ -1,4 +1,4 @@
-import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Tools.Formats.GSLT.ModuleTree
 import Mettapedia.Logic.TierZero.Adequacy.LeanLogicSearch
 
 /-!

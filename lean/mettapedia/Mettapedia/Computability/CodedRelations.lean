@@ -190,3 +190,132 @@ end Mettapedia.Computability
 #print axioms Mettapedia.Computability.decidableOnCodes_iff
 #print axioms Mettapedia.Computability.enumerableOnCodes_iff
 #print axioms Mettapedia.Computability.CodeComputable.computable
+
+/-! ## Closure properties
+
+Both notions pass to equivalent relations (`EnumerableOnCodes.of_iff`, `DecidableOnCodes.of_iff`). Relations
+enumerable on codes pull back along maps computable on codes (`EnumerableOnCodes.comap`), a computable choice between
+two of them is enumerable (`EnumerableOnCodes.select`), and so is a relation that holds exactly when a test computable
+on codes succeeds at some bound (`enumerable_of_test`). When values can be read back from their codes, a relation is
+decidable on codes exactly when it and its complement are enumerable on codes (`decidable_iff_enumerable_compl`,
+Post's theorem). -/
+
+namespace Mettapedia.Computability
+
+section Closure
+
+variable {α β γ δ : Type} [Coded α] [Coded β] [Coded γ] [Coded δ]
+
+/-- Enumerability on codes passes to an equivalent relation. -/
+theorem EnumerableOnCodes.of_iff {R S : α → β → Prop} (enumerable : EnumerableOnCodes R)
+    (same : ∀ a b, R a b ↔ S a b) : EnumerableOnCodes S := by
+  obtain ⟨listed, re, agrees⟩ := enumerable
+  exact ⟨listed, re, fun a b => (agrees a b).trans (same a b)⟩
+
+/-- Decidability on codes passes to an equivalent relation. -/
+theorem DecidableOnCodes.of_iff {R S : α → β → Prop} (decidable : DecidableOnCodes R)
+    (same : ∀ a b, R a b ↔ S a b) : DecidableOnCodes S := by
+  obtain ⟨test, computable, agrees⟩ := decidable
+  exact ⟨test, computable, fun a b => (agrees a b).trans (same a b)⟩
+
+/-- **Post's theorem on codes**: when values can be read back from their codes by maps computable on codes, a
+relation is decidable on codes exactly when both the relation and its complement are enumerable on codes. This is
+`ComputablePred.computable_iff_re_compl_re` of Mathlib, read on codes (E. L. Post, *Recursively enumerable sets of
+positive integers and their decision problems*, Bull. Amer. Math. Soc. 50 (1944) 284–316). -/
+theorem decidable_iff_enumerable_compl {R : α → β → Prop}
+    (readLeft : ℕ → α) (leftRead : CodeComputable readLeft) (leftBack : ∀ a, readLeft (code a) = a)
+    (readRight : ℕ → β) (rightRead : CodeComputable readRight) (rightBack : ∀ b, readRight (code b) = b) :
+    DecidableOnCodes R ↔ EnumerableOnCodes R ∧ EnumerableOnCodes fun a b => ¬ R a b := by
+  constructor
+  · intro decidable
+    refine ⟨decidable.enumerable, ?_⟩
+    obtain ⟨test, computable, agrees⟩ := decidable
+    refine DecidableOnCodes.enumerable ⟨fun p => !test p, Primrec.not.to_comp.comp computable, fun a b => ?_⟩
+    show (!test (code a, code b)) = true ↔ ¬ R a b
+    rw [← agrees a b]
+    cases test (code a, code b) <;> decide
+  · rintro ⟨⟨yes, yesRe, yesAgrees⟩, ⟨no, noRe, noAgrees⟩⟩
+    obtain ⟨left, leftComputable, leftTracks⟩ := leftRead
+    obtain ⟨right, rightComputable, rightTracks⟩ := rightRead
+    have normal : Computable fun p : ℕ × ℕ => (left p.1, right p.2) :=
+      (leftComputable.comp Computable.fst).pair (rightComputable.comp Computable.snd)
+    have read (p : ℕ × ℕ) : (left p.1, right p.2) = (code (readLeft p.1), code (readRight p.2)) := by
+      have first := leftTracks p.1
+      have second := rightTracks p.2
+      simp only [code_nat] at first second
+      rw [first, second]
+    have positive : REPred fun p : ℕ × ℕ => R (readLeft p.1) (readRight p.2) :=
+      (show REPred fun p : ℕ × ℕ => yes (left p.1, right p.2) from Partrec.comp yesRe normal).of_eq fun p => by
+        rw [read]
+        exact yesAgrees _ _
+    have negative : REPred fun p : ℕ × ℕ => ¬ R (readLeft p.1) (readRight p.2) :=
+      (show REPred fun p : ℕ × ℕ => no (left p.1, right p.2) from Partrec.comp noRe normal).of_eq fun p => by
+        rw [read]
+        exact noAgrees _ _
+    obtain ⟨test, computable, spec⟩ :=
+      ComputablePred.computable_iff.mp (ComputablePred.computable_iff_re_compl_re'.mpr ⟨positive, negative⟩)
+    refine ⟨test, computable, fun a b => ?_⟩
+    have same := congrFun spec (code a, code b)
+    simp only [leftBack, rightBack] at same
+    rw [same]
+
+/-- **Enumerable relations pull back along maps computable on codes.** -/
+theorem EnumerableOnCodes.comap {R : γ → δ → Prop} (enumerable : EnumerableOnCodes R) {f : α → γ}
+    {g : α → β → δ} (left : CodeComputable f) (right : CodeComputable₂ g) :
+    EnumerableOnCodes fun a b => R (f a) (g a b) := by
+  obtain ⟨listed, re, agrees⟩ := enumerable
+  obtain ⟨tf, computesF, tracksF⟩ := left
+  obtain ⟨tg, computesG, tracksG⟩ := right
+  refine ⟨fun p => listed (tf p.1, tg (Nat.pair p.1 p.2)), Partrec.comp re ((computesF.comp Computable.fst).pair
+    (computesG.comp (Primrec₂.natPair.to_comp.comp Computable.fst Computable.snd))), fun a b => ?_⟩
+  change listed (tf (code a), tg (code (a, b))) ↔ R (f a) (g a b)
+  rw [tracksF a, tracksG (a, b)]
+  exact agrees (f a) (g a b)
+
+/-- **A choice computable on codes between two enumerable relations is enumerable.** -/
+theorem EnumerableOnCodes.select {R S : α → β → Prop} {test : α → Bool} (computes : CodeComputable test)
+    (first : EnumerableOnCodes R) (second : EnumerableOnCodes S) :
+    EnumerableOnCodes fun a b => if test a = true then S a b else R a b := by
+  obtain ⟨listedR, reR, agreesR⟩ := first
+  obtain ⟨listedS, reS, agreesS⟩ := second
+  obtain ⟨track, computable, tracks⟩ := computes
+  have runs : Partrec fun p : ℕ × ℕ => cond (track p.1 == 1) (Part.assert (listedS p) fun _ => Part.some ())
+      (Part.assert (listedR p) fun _ => Part.some ()) :=
+    Partrec.cond ((Primrec.beq.to_comp).comp (computable.comp Computable.fst) (Computable.const 1)) reS reR
+  refine ⟨_, Partrec.dom_re runs, fun a b => ?_⟩
+  change (cond (track (code a) == 1) (Part.assert (listedS (code a, code b)) fun _ => Part.some ())
+    (Part.assert (listedR (code a, code b)) fun _ => Part.some ())).Dom ↔ _
+  rw [tracks a]
+  show _ ↔ (if test a = true then S a b else R a b)
+  cases test a with
+  | false => exact (assert_unit_dom _).trans (agreesR a b)
+  | true => exact (assert_unit_dom _).trans (agreesS a b)
+
+/-- **A relation that holds exactly when a test computable on codes succeeds at some bound is enumerable on
+codes.** -/
+theorem enumerable_of_test {R : α → β → Prop} {test : ℕ → α × β → Bool} (computes : CodeComputable₂ test)
+    (exact : ∀ a b, R a b ↔ ∃ n, test n (a, b) = true) : EnumerableOnCodes R := by
+  obtain ⟨track, computable, tracks⟩ := computes
+  have check : Computable fun x : (ℕ × ℕ) × ℕ => track (Nat.pair x.2 (Nat.pair x.1.1 x.1.2)) == 1 :=
+    (Primrec.beq.to_comp).comp (computable.comp (Primrec₂.natPair.to_comp.comp Computable.snd
+      (Primrec₂.natPair.to_comp.comp (Computable.fst.comp Computable.fst) (Computable.snd.comp Computable.fst))))
+      (Computable.const 1)
+  have search : Partrec fun p : ℕ × ℕ => Nat.rfind fun n => (track (Nat.pair n (Nat.pair p.1 p.2)) == 1 : Part Bool) :=
+    Partrec.rfind check.partrec
+  refine ⟨fun p => ∃ n, (track (Nat.pair n (Nat.pair p.1 p.2)) == 1) = true,
+    (Partrec.dom_re search).of_eq fun p => Nat.rfind_dom.trans (by simp), fun a b => ?_⟩
+  rw [exact]
+  refine exists_congr fun n => ?_
+  change (track (code (n, (a, b))) == 1) = true ↔ _
+  rw [tracks (n, (a, b))]
+  show (code (test n (a, b)) == 1) = true ↔ test n (a, b) = true
+  cases test n (a, b) <;> exact Iff.rfl
+
+end Closure
+
+#print axioms EnumerableOnCodes.comap
+#print axioms EnumerableOnCodes.select
+#print axioms enumerable_of_test
+#print axioms decidable_iff_enumerable_compl
+
+end Mettapedia.Computability

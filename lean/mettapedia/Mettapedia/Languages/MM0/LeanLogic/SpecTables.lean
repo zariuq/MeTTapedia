@@ -1,33 +1,15 @@
 module
 
 meta import Lean
+public meta import Mathlib.Tactic.Eval
+public meta import Mathlib.Data.Finset.Sort
 public import Mettapedia.Languages.MM0.SpecParserSoundness.Composition
 public import Mettapedia.Languages.MM0.GSLTCompleteness
 public meta import Mettapedia.Languages.MM0.Kernel.ProofChecking
 public meta import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
--- `import all` is required so kernel `rfl`/`decide` can reduce hidden stdlib & spec-parser bodies during byte-level verification.
+-- The kernel reduces the byte parser, so the bodies of its functions must be visible here.
 import all Mettapedia.Languages.MM0.SpecParserSoundness.Composition
 import all Mettapedia.Languages.MM0.SpecParserSoundness.Statements
-import all Init.Data.String.Basic
-import all Init.Data.String.Defs
-import all Init.Data.String.Slice
-import all Init.Data.String.Substring
-import all Init.Data.String.TakeDrop
-import all Init.Data.String.Search
-import all Init.Data.String.Modify
-import all Init.Data.String.Legacy
-import all Init.Data.String.Pattern.Basic
-import all Init.Data.String.Pattern.String
-import all Init.Data.String.Pattern.Char
-import all Init.Data.Char.Basic
-import all Init.Data.ByteArray.Basic
-import all Init.Data.ByteArray.Lex
-import all Init.Data.Array.Lex.Basic
-import all Init.Data.UInt.Basic
-import all Init.Data.String.Compare
-import all Init.Data.String.OrderInstances
-import all Init.Data.Repr
-import all Init.Control.Except
 
 /-!
 # Certified MM0 specification tables decoded from exact `core.mm0` and `mm0-rs join alpha.mm0` bytes
@@ -70,123 +52,19 @@ open Mettapedia.Languages.MM0.GSLTCompleteness
 def applyDecls (thy : Theory) (decls : List ProofDeclaration) : Theory :=
   decls.foldl (fun t d => d.admission.insert t) thy
 
-theorem specStepDeclBytes?_theory_eq {st st' : SpecByteState} {thy thy' : Theory}
-    {d : ProofDeclaration}
-    (h : specStepDeclBytes? st thy d = some (st', thy')) :
-    thy' = d.admission.insert thy := by
-  unfold specStepDeclBytes? at h
-  have hstep : ∀ {a : Admission} {t : Theory},
-      Theory.step? thy a = some t → t = a.insert thy := by
-    intro a t ht
-    unfold Theory.step? at ht
-    split at ht
-    · exact (Option.some.inj ht).symm
-    · cases ht
-  split at h
-  · split at h
-    · cases hs : Theory.step? thy d.admission with
-      | none => simp [hs] at h
-      | some t =>
-          simp only [hs, Option.map_some, Option.some.injEq, Prod.mk.injEq] at h
-          exact h.2.symm.trans (hstep hs)
-    · cases h
-  · cases hd : d.admission with
-    | sort idx info =>
-        simp only [hd, bind, Option.bind] at h
-        cases h1 : stepSortBytes st idx info with
-        | none => simp [h1] at h
-        | some s1 =>
-            simp only [h1] at h
-            cases h2 : Theory.step? thy (.sort idx info) with
-            | none => simp [h2] at h
-            | some t2 =>
-                simp only [h2, Option.some.injEq, Prod.mk.injEq] at h
-                exact h.2.symm.trans (hstep h2)
-    | term idx tdecl =>
-        simp only [hd, bind, Option.bind] at h
-        cases h1 : stepTermBytes st idx tdecl with
-        | none => simp [h1] at h
-        | some s1 =>
-            simp only [h1] at h
-            cases h2 : Theory.step? thy (.term idx tdecl) with
-            | none => simp [h2] at h
-            | some t2 =>
-                simp only [h2, Option.some.injEq, Prod.mk.injEq] at h
-                exact h.2.symm.trans (hstep h2)
-    | definition idx tdecl body =>
-        simp only [hd, bind, Option.bind] at h
-        cases h1 : stepDefBytes st idx tdecl body with
-        | none => simp [h1] at h
-        | some s1 =>
-            simp only [h1] at h
-            cases h2 : Theory.step? thy (.definition idx tdecl body) with
-            | none => simp [h2] at h
-            | some t2 =>
-                simp only [h2, Option.some.injEq, Prod.mk.injEq] at h
-                exact h.2.symm.trans (hstep h2)
-    | axiomDecl idx thdecl =>
-        simp only [hd, bind, Option.bind] at h
-        cases h1 : stepThmBytes st idx true thdecl with
-        | none => simp [h1] at h
-        | some s1 =>
-            simp only [h1] at h
-            cases h2 : Theory.step? thy (.axiomDecl idx thdecl) with
-            | none => simp [h2] at h
-            | some t2 =>
-                simp only [h2, Option.some.injEq, Prod.mk.injEq] at h
-                exact h.2.symm.trans (hstep h2)
-    | theoremDecl idx thdecl dummies proof =>
-        simp only [hd, bind, Option.bind] at h
-        cases h1 : stepThmBytes st idx false thdecl with
-        | none => simp [h1] at h
-        | some s1 =>
-            simp only [h1] at h
-            cases h2 : Theory.step? thy (.theoremDecl idx thdecl dummies proof) with
-            | none => simp [h2] at h
-            | some t2 =>
-                simp only [h2, Option.some.injEq, Prod.mk.injEq] at h
-                exact h.2.symm.trans (hstep h2)
-
-theorem specRunDeclsBytes?_theory_eq {st st' : SpecByteState} {thy thy' : Theory}
-    {decls : List ProofDeclaration}
-    (h : specRunDeclsBytes? st thy decls = some (st', thy')) :
-    thy' = applyDecls thy decls := by
-  induction decls generalizing st thy with
-  | nil =>
-      simp only [specRunDeclsBytes?, Option.some.injEq, Prod.mk.injEq] at h
-      exact h.2.symm
-  | cons d rest ih =>
-      simp only [specRunDeclsBytes?, bind, Option.bind] at h
-      cases hs : specStepDeclBytes? st thy d with
-      | none => simp [hs] at h
-      | some p =>
-          rcases p with ⟨st1, thy1⟩
-          simp only [hs] at h
-          have h1 := specStepDeclBytes?_theory_eq hs
-          subst thy1
-          exact ih h
-
 theorem specVerifyBytes?_eq_applyDecls {bs : List UInt8} {decls : List ProofDeclaration}
     (hok : (specVerifyBytes? bs decls).isSome = true) :
     specVerifyBytes? bs decls = some (applyDecls {} decls) := by
-  cases hv : specVerifyBytes? bs decls with
-  | none => simp [hv] at hok
-  | some thy =>
-      have hthy : thy = applyDecls {} decls := by
-        unfold specVerifyBytes? at hv
-        simp only [bind, Option.bind] at hv
-        cases hr : specRunDeclsBytes? (SpecByteState.init bs) {} decls with
-        | none => simp [hr] at hv
-        | some p =>
-            rcases p with ⟨stEnd, thyEnd⟩
-            simp only [hr] at hv
-            cases hf : stepFinishBytes stEnd with
-            | none => simp [hf] at hv
-            | some _ =>
-                simp only [hf, Option.some.injEq] at hv
-                subst hv
-                exact specRunDeclsBytes?_theory_eq hr
-      rw [hthy]
+  have insert_of_runs {thy thy' : Theory} {as : List Admission} (h : Theory.Runs thy as thy') :
+      thy' = as.foldl (fun t a => a.insert t) thy := by
+    induction h with
+    | nil => rfl
+    | cons step _ ih => cases step; exact ih
+  obtain ⟨thy, h⟩ := Option.isSome_iff_exists.mp hok
+  have hrun := h
+  simp only [specVerifyBytes?_eq, Option.bind_eq_bind, Option.bind_eq_some_iff] at hrun
+  obtain ⟨_, _, _, _, hrun⟩ := hrun
+  rw [h, insert_of_runs ((Theory.run_eq_some_iff _ _ _).mp hrun), applyDecls, List.foldl_map]
 
 end
 
@@ -319,16 +197,6 @@ def parseMathFormula (vars terms : List (String × Nat)) (m : String) : Option P
   | [] => some (Preterm.applyArgs head args)
   | _ :: _ => none
 
-structure RawBinderSpec where
-  isBound : Bool
-  sort : Nat
-  deps : List Nat
-
-inductive RawDeclSpec where
-  | sort (idx : Nat) (info : SortInfo)
-  | term (idx : Nat) (args : List RawBinderSpec) (retSort : Nat) (retDeps : List Nat)
-  | axiomDecl (idx : Nat) (args : List RawBinderSpec) (hyps : List Preterm) (concl : Preterm)
-
 structure ParseEnv where
   sorts : List (String × Nat) := []
   terms : List (String × Nat) := []
@@ -345,16 +213,16 @@ def takeIdents (acc : List String) : List OuterTok → List String × List Outer
   | .ident s :: rest => takeIdents (s :: acc) rest
   | rest => (acc.reverse, rest)
 
-def lookupDepsList (vars : List (String × Nat)) : List String → Option (List Nat)
-  | [] => some []
+def lookupDeps (vars : List (String × Nat)) : List String → Option (Finset Nat)
+  | [] => some ∅
   | d :: ds => do
       let idx ← vars.lookup d
-      let rest ← lookupDepsList vars ds
-      some (idx :: rest)
+      let rest ← lookupDeps vars ds
+      some (insert idx rest)
 
 def parseBinderGroups (sorts : List (String × Nat)) (terms : List (String × Nat)) :
-    Nat → List OuterTok → List RawBinderSpec → List (String × Nat) → List Preterm →
-    Option (List RawBinderSpec × List (String × Nat) × List Preterm × List OuterTok)
+    Nat → List OuterTok → List Binder → List (String × Nat) → List Preterm →
+    Option (List Binder × List (String × Nat) × List Preterm × List OuterTok)
   | 0, _, _, _, _ => none
   | fuel + 1, .sym '{' :: rest, binders, vars, hyps => do
       let (names, rest1) := takeIdents [] rest
@@ -362,9 +230,9 @@ def parseBinderGroups (sorts : List (String × Nat)) (terms : List (String × Na
       | .sym ':' :: .ident sortName :: .sym '}' :: rest2 =>
           let sid ← sorts.lookup sortName
           let (binders', vars') := names.foldl
-            (fun (acc : List RawBinderSpec × List (String × Nat)) nm =>
+            (fun (acc : List Binder × List (String × Nat)) nm =>
               let idx := acc.1.length
-              (acc.1 ++ [⟨true, sid, []⟩], acc.2 ++ [(nm, idx)]))
+              (acc.1 ++ [.bound sid], acc.2 ++ [(nm, idx)]))
             (binders, vars)
           parseBinderGroups sorts terms fuel rest2 binders' vars' hyps
       | _ => none
@@ -381,11 +249,11 @@ def parseBinderGroups (sorts : List (String × Nat)) (terms : List (String × Na
           let (depNames, rest3) := takeIdents [] rest2
           match rest3 with
           | .sym ')' :: rest4 =>
-              let deps ← lookupDepsList vars depNames
+              let deps ← lookupDeps vars depNames
               let (binders', vars') := names.foldl
-                (fun (acc : List RawBinderSpec × List (String × Nat)) nm =>
+                (fun (acc : List Binder × List (String × Nat)) nm =>
                   let idx := acc.1.length
-                  (acc.1 ++ [⟨false, sid, deps⟩], acc.2 ++ [(nm, idx)]))
+                  (acc.1 ++ [.regular sid deps], acc.2 ++ [(nm, idx)]))
                 (binders, vars)
               parseBinderGroups sorts terms fuel rest4 binders' vars' hyps
           | _ => none
@@ -393,15 +261,15 @@ def parseBinderGroups (sorts : List (String × Nat)) (terms : List (String × Na
   | _, rest, binders, vars, hyps => some (binders, vars, hyps, rest)
 
 def parseTermArrows (sorts : List (String × Nat)) (vars : List (String × Nat)) :
-    Nat → List OuterTok → List RawBinderSpec → Option (List RawBinderSpec × Nat × List Nat × List OuterTok)
+    Nat → List OuterTok → List Binder → Option (List Binder × Nat × Finset Nat × List OuterTok)
   | 0, _, _ => none
   | fuel + 1, .ident sortName :: rest, acc => do
       let sid ← sorts.lookup sortName
       let (depNames, rest1) := takeIdents [] rest
-      let deps ← lookupDepsList vars depNames
+      let deps ← lookupDeps vars depNames
       match rest1 with
       | .sym '>' :: rest2 =>
-          parseTermArrows sorts vars fuel rest2 (acc ++ [⟨false, sid, deps⟩])
+          parseTermArrows sorts vars fuel rest2 (acc ++ [.regular sid deps])
       | .sym ';' :: rest2 =>
           some (acc, sid, deps, rest2)
       | _ => none
@@ -429,7 +297,7 @@ def parseSortMods : List OuterTok → SortInfo → Option (SortInfo × List Oute
   | _, _ => none
 
 def parseDeclsLoop :
-    Nat → ParseEnv → List OuterTok → List RawDeclSpec → Option (List RawDeclSpec)
+    Nat → ParseEnv → List OuterTok → List ProofDeclaration → Option (List ProofDeclaration)
   | 0, _, [], acc => some acc.reverse
   | 0, _, _ :: _, _ => none
   | _, _, [], acc => some acc.reverse
@@ -450,7 +318,8 @@ def parseDeclsLoop :
                 let env' := { env with
                   terms := env.terms ++ [(name, env.nextTerm)]
                   nextTerm := env.nextTerm + 1 }
-                parseDeclsLoop fuel env' rest3 (.term env.nextTerm fullBinders retSort retDeps :: acc)
+                parseDeclsLoop fuel env' rest3
+                  (⟨.term env.nextTerm ⟨fullBinders, retSort, retDeps⟩, false⟩ :: acc)
             | _ => none
       | .ident "axiom" :: .ident _name :: rest => do
           let (binders, vars, hyps0, rest1) ←
@@ -460,7 +329,8 @@ def parseDeclsLoop :
               let (hyps, concl, rest3) ←
                 parseFormulaArrows vars env.terms (rest2.length + 1) rest2 hyps0
               let env' := { env with nextThm := env.nextThm + 1 }
-              parseDeclsLoop fuel env' rest3 (.axiomDecl env.nextThm binders hyps concl :: acc)
+              parseDeclsLoop fuel env' rest3
+                (⟨.axiomDecl env.nextThm ⟨binders, hyps, concl⟩, false⟩ :: acc)
           | _ => none
       | _ => do
           let (info, rest) ← parseSortMods toks {}
@@ -469,20 +339,13 @@ def parseDeclsLoop :
               let env' := { env with
                 sorts := env.sorts ++ [(name, env.nextSort)]
                 nextSort := env.nextSort + 1 }
-              parseDeclsLoop fuel env' rest' (.sort env.nextSort info :: acc)
+              parseDeclsLoop fuel env' rest' (⟨.sort env.nextSort info, false⟩ :: acc)
           | _ => none
 
 /-- Untrusted declaration extractor for definition-free prefix `.mm0` files. -/
-def parseSimpleMM0 (text : String) : Option (List RawDeclSpec) := do
+def parseSimpleMM0 (text : String) : Option (List ProofDeclaration) := do
   let toks ← lexOuter text
   parseDeclsLoop (toks.length + 1) {} toks []
-
-def quoteUInt8 (b : UInt8) : Term :=
-  Syntax.mkNumLit (toString b.toNat)
-
-def quoteBytes (bs : List UInt8) : MacroM Term := do
-  let ts := bs.toArray.map quoteUInt8
-  `(([$ts,*] : List UInt8))
 
 def splitChunks (n : Nat) (bs : List UInt8) : List (List UInt8) :=
   let rec go (fuel : Nat) (xs : List UInt8) (acc : List (List UInt8)) : List (List UInt8) :=
@@ -492,78 +355,41 @@ def splitChunks (n : Nat) (bs : List UInt8) : List (List UInt8) :=
     | fuel + 1, _ => go fuel (xs.drop n) (xs.take n :: acc)
   go (bs.length / n + 2) bs []
 
-def quoteFinsetNat : List Nat → MacroM Term
-  | [] => `((∅ : Finset Nat))
-  | x :: xs => do
-      let rest ← quoteFinsetNat xs
-      let lit := Syntax.mkNumLit (toString x)
-      `(insert ($lit : Nat) $rest)
+open Qq in
+/-- A set of indices as the literal `insert a (insert b ∅)`, in increasing order. -/
+instance : ToExpr (Finset Nat) where
+  toTypeExpr := q(Finset Nat)
+  toExpr s := s.sort.foldr (init := q((∅ : Finset Nat))) fun n e =>
+    have n : Q(Nat) := toExpr n
+    have e : Q(Finset Nat) := e
+    q(insert $n $e)
 
-def quoteRawBinder (b : RawBinderSpec) : MacroM Term := do
-  let lit := Syntax.mkNumLit (toString b.sort)
-  if b.isBound then
-    `(Binder.bound $lit)
-  else
-    let qds ← quoteFinsetNat b.deps
-    `(Binder.regular $lit $qds)
+deriving instance ToExpr for SortInfo
+deriving instance ToExpr for Preterm
+deriving instance ToExpr for Binder
+deriving instance ToExpr for TermDecl
+deriving instance ToExpr for TheoremDecl
+deriving instance ToExpr for Definition.Body
+deriving instance ToExpr for ConvWitness
+deriving instance ToExpr for ProofWitness
+deriving instance ToExpr for Admission
+deriving instance ToExpr for ProofDeclaration
 
-def quotePreterm : Preterm → MacroM Term
-  | .var i =>
-      let lit := Syntax.mkNumLit (toString i)
-      `(Preterm.var $lit)
-  | .term i =>
-      let lit := Syntax.mkNumLit (toString i)
-      `(Preterm.term $lit)
-  | .app f a => do
-      let qf ← quotePreterm f
-      let qa ← quotePreterm a
-      `(Preterm.app $qf $qa)
-
-def quoteBool (b : Bool) : MacroM Term :=
-  if b then `(true) else `(false)
-
-def quoteSortInfo (info : SortInfo) : MacroM Term := do
-  let p ← quoteBool info.pure
-  let s ← quoteBool info.strict
-  let pr ← quoteBool info.provable
-  let f ← quoteBool info.free
-  `({ pure := $p, strict := $s, provable := $pr, free := $f : SortInfo })
-
-def quoteRawDecl : RawDeclSpec → MacroM Term
-  | .sort idx info => do
-      let qi := Syntax.mkNumLit (toString idx)
-      let qinfo ← quoteSortInfo info
-      `(ProofDeclaration.mk (Admission.sort $qi $qinfo) false)
-  | .term idx args retSort retDeps => do
-      let qi := Syntax.mkNumLit (toString idx)
-      let qbs ← args.toArray.mapM quoteRawBinder
-      let qret := Syntax.mkNumLit (toString retSort)
-      let qrds ← quoteFinsetNat retDeps
-      `(ProofDeclaration.mk (Admission.term $qi ⟨[$qbs,*], $qret, $qrds⟩) false)
-  | .axiomDecl idx args hyps concl => do
-      let qi := Syntax.mkNumLit (toString idx)
-      let qbs ← args.toArray.mapM quoteRawBinder
-      let qhs ← hyps.toArray.mapM quotePreterm
-      let qc ← quotePreterm concl
-      `(ProofDeclaration.mk (Admission.axiomDecl $qi ⟨[$qbs,*], [$qhs,*], $qc⟩) false)
-
-/-- Elaborate a raw `.mm0` string into kernel definitions `<name>Chunks`, `<name>Bytes`,
+/-- Elaborate a raw `.mm0` string into kernel definitions `<name>ByteChunks`, `<name>Bytes`,
 `<name>Decls`, and `<name>Theory`. The kernel subsequently certifies `<name>Theory` directly
 against `<name>Bytes` via `specVerifyBytes?` and `specVerifyBytes?_sound`. -/
 def elabMM0SpecDefs (baseName : Name) (text : String) : CommandElabM Unit := do
-  let bs := text.toUTF8.toList
-  let chunks := splitChunks 64 bs
-  let some decls := parseSimpleMM0 text
-    | throwError s!"parseSimpleMM0 failed while elaborating {baseName}"
-  let qchunks ← liftMacroM (chunks.toArray.mapM quoteBytes)
-  let qdecls ← liftMacroM (decls.toArray.mapM quoteRawDecl)
+  if (parseSimpleMM0 text).isNone then
+    throwError s!"parseSimpleMM0 failed while elaborating {baseName}"
+  let qtext : Term := quote text
   let idChunks := mkIdent (baseName.appendAfter "ByteChunks")
   let idBytes := mkIdent (baseName.appendAfter "Bytes")
   let idDecls := mkIdent (baseName.appendAfter "Decls")
   let idTheory := mkIdent (baseName.appendAfter "Theory")
-  elabCommand (← `(def $idChunks : List (List UInt8) := [$qchunks,*]))
+  elabCommand (← `(def $idChunks : List (List UInt8) :=
+    eval% splitChunks 64 ($qtext).toUTF8.toList))
   elabCommand (← `(def $idBytes : List UInt8 := List.flatten $idChunks))
-  elabCommand (← `(def $idDecls : List ProofDeclaration := [$qdecls,*]))
+  elabCommand (← `(def $idDecls : List ProofDeclaration := eval% (parseSimpleMM0 $qtext).getD []))
   elabCommand (← `(def $idTheory : Theory := applyDecls {} $idDecls))
 
 /-- Construct exact `mm0-rs join alpha.mm0` text from on-disk `core.mm0` and `alpha.mm0` texts. -/

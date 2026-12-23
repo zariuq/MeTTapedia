@@ -17,7 +17,7 @@ The publication profile copies answers as schematic data. It does not bind
 the caller to all alternatives. Explicit shared captures are the distinct
 constructed-template production mode. Candidate order is not specified by
 the finite answer set; ordered collection retains its separate scanner
-contract.
+specification.
 -/
 
 

@@ -110,7 +110,7 @@ structure EndpointCompilation
     compilerChecker.observe artifact = observeMachine artifactMachine
   compilation : AcceptedTrace compilerChecker source artifact
 
-/-- The endpoint-minimal compiler contract with an explicit interpretation of
+/-- The endpoint-minimal compiler specification with an explicit interpretation of
 the exact source and artifact states.  This is the appropriate boundary for a
 serialized descriptor or generated pack: identity evidence and machine
 meaning are both retained, but remain different obligations. -/
@@ -328,7 +328,7 @@ end AuthoredMachine
 
 /-! ## Proof-producing compilation from an authored endpoint -/
 
-/-- The implementation-facing staged contract.
+/-- The staged specification for implementations.
 
 The ordinary compiler function chooses the artifact.  Certificate mode adds a
 trace for that same function; it does not choose another artifact.  The source

@@ -1,10 +1,23 @@
 """Read the scope of each field in a dependent Transform declaration."""
 
-import json
-
-
 def label(s):
-    return json.loads(s) if s.startswith('"') else s
+    """Transform text permits literal newlines and has its own escapes."""
+    if not s.startswith('"'):
+        return s
+    if len(s) < 2 or not s.endswith('"'):
+        raise ValueError("unterminated quoted name")
+    chars = iter(s[1:-1])
+    out = []
+    for c in chars:
+        if c == '\\':
+            escaped = next(chars, None)
+            if escaped is None:
+                raise ValueError("trailing escape in quoted name")
+            c = {'n': '\n', 't': '\t'}.get(escaped, escaped)
+        elif c == '"':
+            raise ValueError("unescaped quote in name")
+        out.append(c)
+    return ''.join(out)
 
 
 def as_sort(term):
@@ -73,6 +86,9 @@ def expression(expr, fields, scope=()):
         return "pi", ty(domain), as_sort(expression(body, fields, (x, *scope)))
     if head == "Arrow":
         a, b = args
+        if isinstance(a, tuple) and a and a[0] == "Multi":
+            domain, = a[1:]
+            return "arrow", ("multiple", ty(domain)), ty(b)
         return "arrow", ty(a), ty(b)
     if head == "@apply":
         return "apply", *map(term, args)
@@ -113,6 +129,13 @@ def telescope(node, arguments=None):
     if arguments is not None and len(arguments) != len(ports):
         raise ValueError(f"wrong argument count, expected {len(ports)}")
     return tuple(ports), as_sort(expression(node[1], fields)), tuple(locals_)
+
+
+def positions(header, rows):
+    """Name the sort below the binders of each position that a congruence grants."""
+    bodies = {(label(r[1]), int(r[2])): r[4:] for r in rows if r[0] == "congruence"}
+    for head, slot, width in header.get("positions", ()):
+        yield (head, str(slot), *(bodies[head, slot] if width else ()))
 
 
 def declarations(header, rows, clauses, codes=None):
@@ -182,6 +205,8 @@ def declarations(header, rows, clauses, codes=None):
 
     expected = []
     visible = []
+    described = {name for _, name, *_ in profiles}
+    results = set(ordinary.values())
     layout = codes.layout(rows) if codes else header["profiles"]
     for profile in layout:
         role, name, fields, result, locals_ = profile
@@ -198,7 +223,8 @@ def declarations(header, rows, clauses, codes=None):
                 given[i] = (ty, ty[1] if bound else None)
             if positions != given:
                 raise ValueError(f"different arguments or binding at {name}")
-        elif role == "family" and not fields and not profiles and result == "Type":
+        elif role == "family" and not fields and result == "Type" and (
+                not profiles or name in results and name not in described and name not in header["inductives"]):
             # Ordinary data sorts are referenced at their uses.
             continue
         else:
@@ -215,8 +241,9 @@ def declarations(header, rows, clauses, codes=None):
             if a != b:
                 raise ValueError(f"constructor {i} Lean {a}, CeTTa {b}")
         raise ValueError(f"unaccounted result sorts {tuple(ordinary)}")
-    if tuple(modes) != header["judgments"]:
-        raise ValueError(f"judgment profiles differ: Lean {header['judgments']}, CeTTa {modes}")
+    judgments = tuple(codes.judgments(header["judgments"])) if codes else header["judgments"]
+    if tuple(modes) != judgments:
+        raise ValueError(f"judgment profiles differ: Lean {judgments}, CeTTa {modes}")
     start = len(header["profiles"]) + len(modes)
     if len(clauses) != len(header["sites"]):
         raise ValueError("the typed declarations and formation ledger have different lengths")

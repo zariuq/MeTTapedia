@@ -241,8 +241,8 @@ theorem widen_wellFormed {H : Heap Cell Owner} (hw : H.WellFormed)
       ownerRoots := fun hl h => target (hw.ownerRoots hl h)
       ownedBounded := fun h ho => target (hw.ownedBounded h ho) }
 
-/-- An owner's collection, stated as its contract: storage that is not the
-owner's keeps its region, edges and roots; other owners keep their sets; and
+/-- Collecting one owner's storage preserves the regions, edges and roots of
+storage outside that owner. Other owners keep their sets, and
 every root and edge of the owner then targets static storage, the owner's own
 storage, or an epoch of the owner's new set.  The new set may be smaller: a
 collection that copies an epoch's cells into the owner's storage drops it,

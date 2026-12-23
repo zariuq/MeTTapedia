@@ -16,7 +16,7 @@ under `tagged v`, and every candidate whose pattern leaves `p` unconstrained liv
 under `free`. Traversing with an observation that knows `p` visits exactly two
 subtrees, `tagged (o p)` and `free`; one that does not know `p` visits all of them.
 Leaves hold occurrence ids. Selection filters the source by id membership, so source
-order and multiplicity are definitional, as in the contract.
+order and multiplicity are preserved by construction.
 
 Laws proved here:
 * `mem_traverse_build_iff` — an occurrence id reaches a leaf of the traversal iff the
@@ -32,8 +32,8 @@ Laws proved here:
   removes exactly it. This is what a revision-qualified tree owes when equations are
   added or removed.
 
-Scope. This is the flat layer of the contract (two-valued observations). Repeated
-pattern variables and the shaped `absent` observation are the contract's `eqRefutes`
+This proof covers the flat layer, where observations are two-valued. Repeated
+pattern variables and the shaped `absent` observation belong to the `eqRefutes`
 and `Shaped` layers and are not re-derived here. Nothing here claims conformance of a C
 implementation; that is differential testing against `candidates`.
 -/
@@ -372,7 +372,7 @@ theorem mem_traverse_build_iff {ps : List Path} {cs : List (Candidate V)} {o : S
         · intro h
           exact Or.inl ⟨v, v_tag, (in_tag hcp).mpr h⟩
 
-/-- **The compiled decision is the contract's decision.** -/
+/-- The compiled decision selects exactly `candidates`. -/
 theorem select_build_eq_candidates {ps : List Path} {o : Skeleton V}
     {source : List (Candidate V)} (distinct : DistinctIds source) :
     select (build ps source) o source = candidates ps o source := by

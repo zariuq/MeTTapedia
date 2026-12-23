@@ -4,7 +4,7 @@ public import Mettapedia.GSLT.Core.ObservationDemandControl
 public import Mettapedia.GSLT.Core.ObservationIndexedPruning
 
 /-!
-# Observation contracts for evaluator control
+# Observation requirements for evaluator control
 
 An evaluator may choose a control strategy only after two independent pieces
 of meaning have been fixed:
@@ -22,7 +22,7 @@ Bulk activation additionally consumes proof that the authored batch is
 serializable at the declared observer.  Thus a complete bag may use a fused
 implementation, while an ordered stream or an uncertified bag remains under
 controlled activation.  The strategy name and physical continuation layout
-remain outside the contract.
+remain outside the specification.
 -/
 
 @[expose] public section
@@ -95,7 +95,7 @@ def addAxis (contract : Contract Item Guard View)
   rfl
 
 /-- A proposed control transformation is licensed exactly at the observer
-declared by this contract. -/
+declared for the evaluator. -/
 def Preserves {Receipt : Type uReceipt} (contract : Contract Item Guard View)
     (change : Change Item Receipt) : Prop :=
   LawfulAt contract.observer change
@@ -115,8 +115,8 @@ theorem preserves_addAxis_iff {Receipt : Type uReceipt}
   · rintro ⟨preservesContract, preservesAxis⟩
     exact Prod.ext preservesContract preservesAxis
 
-/-- A partial, receipt-carrying optimization checker indexed by this exact
-contract observer. -/
+/-- A partial optimization checker uses receipts and the specific observer
+declared for this evaluator. -/
 abbrev OptimizationGuard (contract : Contract Item Guard View)
     (Receipt : Type uReceipt) :=
   ObservationIndexedPruning.Guard contract.observer Receipt
@@ -194,7 +194,7 @@ def dispatchCertified (contract : Contract Item Guard View)
   dispatch contract.demand branchAuthority evidence.authority
 
 /-- Certified dispatch remains within the exact authority supplied by the
-contract and evidence. -/
+policy and evidence. -/
 theorem dispatchCertified_lawful (contract : Contract Item Guard View)
     (branchAuthority : BranchAuthority)
     {step : List Item -> Item -> List Item} {initial batch : List Item}
@@ -321,7 +321,7 @@ theorem complete_bag_uses_bulk (initial batch : List Nat) :
     (append_is_serializable_for_bag initial batch)
 
 /-- The same two authored activations cannot provide serializability evidence
-to the ordered-stream contract. -/
+for the ordered-stream observer. -/
 theorem ordered_stream_refuses_swapped_append :
     Not (SerializableAt orderedNatStream.observer.observe
       appendStep [] [1, 2]) :=
@@ -445,7 +445,7 @@ theorem identity_erasure_not_lawful_at_valueAndOccurrence :
   exact identity_erasure_not_lawful_at_occurrenceBag
 
 /-- Explicit projection to the value-only coordinate recovers the coarser
-contract and its lawful identity erasure. -/
+observer and its lawful identity erasure. -/
 theorem value_projection_unlocks_identity_erasure :
     (valueAndOccurrence.postcompose Prod.fst).Preserves forgetIdentity := by
   exact identity_erasure_lawful_at_valueBag

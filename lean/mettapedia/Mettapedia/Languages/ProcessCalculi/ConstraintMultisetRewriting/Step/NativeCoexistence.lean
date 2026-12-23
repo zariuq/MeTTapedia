@@ -9,7 +9,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.St
 A native interpretation retains the complete chosen state and separate maps
 for the two source roles. Its resource and knowledge laws describe the shared
 configuration. They do not assert transition closure: that is an additional
-contract about candidates and their actual admission.
+condition about candidates and their actual admission.
 -/
 
 @[expose] public section

@@ -239,17 +239,9 @@ def Avoids (log : List (Slot × Value)) (live : Set Slot) : Prop :=
 theorem rollback_unwritten (log : List (Slot × Value)) (live : Set Slot)
     (disjoint : Avoids log live) (bindings : Store Slot Value) (slot : Slot)
     (used : slot ∈ live) :
-    MarkedUndoLog.rollback log bindings slot = bindings slot := by
-  induction log with
-  | nil => rfl
-  | cons entry rest ih =>
-      have different : slot ≠ entry.1 := by
-        intro same
-        exact disjoint entry (List.mem_cons_self ..) (same ▸ used)
-      have tail : Avoids rest live :=
-        fun e member => disjoint e (List.mem_cons_of_mem _ member)
-      simpa only [MarkedUndoLog.rollback, List.foldr_cons, MarkedUndoLog.restore,
-        different, ↓reduceIte] using ih tail
+    MarkedUndoLog.rollback log bindings slot = bindings slot :=
+  MarkedUndoLog.restore_keyed.foldr_of_ne log bindings fun entry member same =>
+    disjoint entry member (same ▸ used)
 
 /-- The observation after removing a boundary includes pending work and world,
 not just the current answer. -/

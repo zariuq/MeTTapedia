@@ -39,7 +39,7 @@ import all Init.Control.Except
 
 The original three-premise `I`/`BTM` directive is admitted from its actual
 source position. Its structural cursor pauses, then resumes and publishes
-the completed two-row result. These are steps of the shared-space contract,
+the completed two-row result. These are steps of the shared-space semantics,
 with an admitted execution history and the exact cursor poll account.
 
 The observation retains current facts, the selected source literal and its

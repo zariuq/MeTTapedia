@@ -1,5 +1,58 @@
 import Lean
 import Mettapedia.Tools.AuditStandardAxioms
+import Mettapedia.SetTheory.Hyperuniverse.Projection
+import Mettapedia.SetTheory.Hyperuniverse.Observation
+import Mettapedia.SetTheory.Hyperuniverse.QueryTransport
+import Mettapedia.SetTheory.Hyperuniverse.PairedObservations
+import Mettapedia.SetTheory.Hyperuniverse.Continuation
+import Mettapedia.SetTheory.Hyperuniverse.Revision
+import Mettapedia.SetTheory.Hyperuniverse.ComprehensionTerms
+import Mettapedia.SetTheory.Hyperuniverse.ComprehensionDecision
+import Mettapedia.SetTheory.Hyperuniverse.FactorDecision
+import Mettapedia.Logic.WorldModel.StockInterpretation
+import Mettapedia.Logic.ModalMuCalculusDiagnosis
+import Mettapedia.Logic.CompactTraceDiagnosis
+import Mettapedia.Logic.PreparedTraceDiagnosis
+import Mettapedia.SetTheory.Hyperuniverse.PositiveInclusion
+import Mettapedia.SetTheory.Hyperuniverse.FiniteScreens
+import Mettapedia.SetTheory.Hyperuniverse.BoundedRefinement
+import Mettapedia.SetTheory.Hyperuniverse.Partition
+import Mettapedia.GSLT.Logic.MaterialPerspectives
+import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedIndexedW
+import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedIndexedWControls
+import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedIndexedWLift
+import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTags
+import Mettapedia.TypeTheory.MaterialSets.Hypersets.BooleanVectors
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyMaterial
+import Mettapedia.Languages.MeTTa.Relay.MaterialInquiry
+import Mettapedia.Languages.MeTTa.Relay.MaterialReadout
+import Mettapedia.Languages.MeTTa.Relay.MaterialStream
+import Mettapedia.Languages.MeTTa.Relay.MaterialOccurrence
+import Mettapedia.Languages.MeTTa.Relay.OccurrenceWords
+import Mettapedia.Languages.MeTTa.Relay.OccurrenceSketch
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProductRecursionMaterial
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProductRecursion
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProductRecursionReduction
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProductRecursionBudget
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyReduction
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyGround
+import Mettapedia.Computability.FirstStop
+import Mettapedia.Languages.MeTTa.Relay.MaterialDepth
+import Mettapedia.Languages.MeTTa.Relay.MaterialRoute
+import Mettapedia.Languages.MeTTa.Relay.ConstructorTyping
+import Mettapedia.Languages.MeTTa.Relay.ConstructorLayer
+import Mettapedia.Languages.MeTTa.Relay.MethodDemand
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.WrittenSupport
+import Mettapedia.Languages.MeTTa.Relay.IndexExpansion
+import Mettapedia.Languages.MeTTa.Relay.HalvingMeaning
+import Mettapedia.Coalgebra.MaterialPages
+import Mettapedia.Coalgebra.MaterialStream
+import Mettapedia.Coalgebra.StreamResolution
+import Mettapedia.SetTheory.Profiles.OrderedRows
+import Mettapedia.SetTheory.Profiles.InitialSegmentGraph
+import Mettapedia.SetTheory.Profiles.StreamWindow
+import Mettapedia.Logic.HOL.Embedding.ZFSetBinaryDepth
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyAssembly
 import Mettapedia.Languages.MeTTa.Relay.Publication
 import Mettapedia.Languages.MeTTa.Relay.StudyRepair
 import Mettapedia.Languages.MeTTa.Relay.Report
@@ -19,6 +72,11 @@ import Mettapedia.Algebra.NaturalPolynomialComparison
 import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaIndexedConjunction
 import Mettapedia.Languages.MeTTa.Relay.AutomaticMethod
 import Mettapedia.Languages.MeTTa.Relay.AllResults
+import Mettapedia.Languages.MeTTa.Relay.RequestPublication
+import Mettapedia.Languages.MeTTa.Relay.RequestOutcomes
+import Mettapedia.Languages.MeTTa.Relay.RequestPrefixes
+import Mettapedia.Languages.MeTTa.Relay.RequestRanks
+import Mettapedia.Languages.MeTTa.Relay.RequestCoverage
 import Mettapedia.Languages.MeTTa.Relay.LivePolicy
 import Mettapedia.Languages.MeTTa.Relay.PolicyObjection
 import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.PathAction
@@ -85,6 +143,7 @@ import Mettapedia.PLN.Comparisons.BinaryScreening
 import Mettapedia.ProbabilityTheory.BayesianInference.BinaryCharts
 import Mettapedia.ProbabilityTheory.QuantumProbability.CoherentRecords
 import Mettapedia.Coalgebra.StreamCycle
+import Mettapedia.Coalgebra.StreamTail
 import Mettapedia.Languages.MeTTa.Relay.UnitProofControls
 import Mettapedia.Languages.MeTTa.Relay.Handler
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundResources
@@ -100,6 +159,80 @@ run_cmd do
       throwError "Unexpected import in Relay theory: {n}"
 
 #audit_standard_axioms [
+  Mettapedia.SetTheory.Hyperuniverse.Projection,
+  Mettapedia.SetTheory.Hyperuniverse.Observation,
+  Mettapedia.SetTheory.Hyperuniverse.QueryTransport,
+  Mettapedia.SetTheory.Hyperuniverse.PairedObservations,
+  Mettapedia.SetTheory.Hyperuniverse.Continuation,
+  Mettapedia.SetTheory.Hyperuniverse.Frontier,
+  Mettapedia.SetTheory.Hyperuniverse.FrontierRepresentation,
+  Mettapedia.SetTheory.Hyperuniverse.ObservableQuestions,
+  Mettapedia.SetTheory.Hyperuniverse.Revision,
+  Mettapedia.SetTheory.Hyperuniverse.PositiveTests,
+  Mettapedia.SetTheory.Hyperuniverse.ComprehensionTerms,
+  Mettapedia.SetTheory.Hyperuniverse.PointTests,
+  Mettapedia.SetTheory.Hyperuniverse.PositivePlans,
+  Mettapedia.SetTheory.Hyperuniverse.PlanTower,
+  Mettapedia.SetTheory.Hyperuniverse.PlanOperations,
+  Mettapedia.SetTheory.Hyperuniverse.ComprehensionDecision,
+  Mettapedia.Data.PositiveTest,
+  Mettapedia.GSLT.Dynamics.PositiveWitnesses,
+  Mettapedia.SetTheory.Hyperuniverse.PositiveFactors,
+  Mettapedia.SetTheory.Hyperuniverse.FactorDecision,
+  Mettapedia.SetTheory.Hyperuniverse.PositiveStocks,
+  Mettapedia.Logic.WorldModel.StockInterpretation,
+  Mettapedia.Logic.ModalMuCalculusDiagnosis,
+  Mettapedia.Logic.CompactTraceDiagnosis,
+  Mettapedia.Logic.PreparedTraceDiagnosis,
+  Mettapedia.SetTheory.Hyperuniverse.DiagonalClass,
+  Mettapedia.SetTheory.Hyperuniverse.AdjoinSelf,
+  Mettapedia.SetTheory.Hyperuniverse.FiniteParameters,
+  Mettapedia.SetTheory.Hyperuniverse.ClassDecision,
+  Mettapedia.SetTheory.Hyperuniverse.FiniteSeparation,
+  Mettapedia.SetTheory.Hyperuniverse.PositiveInclusion,
+  Mettapedia.SetTheory.Hyperuniverse.FiniteScreens,
+  Mettapedia.Data.SupportRevision,
+  Mettapedia.SetTheory.Profiles.FiniteIncidencePresentation,
+  Mettapedia.SetTheory.Profiles.OrderedRows,
+  Mettapedia.SetTheory.Profiles.LabelledEntries,
+  Mettapedia.SetTheory.Profiles.InitialSegmentGraph,
+  Mettapedia.SetTheory.Profiles.StreamWindow,
+  Mettapedia.SetTheory.Hyperuniverse.StreamResolution,
+  Mettapedia.Logic.HOL.Embedding.ZFSetBinaryDepth,
+  Mettapedia.SetTheory.Hyperuniverse.RefinementChoices,
+  Mettapedia.SetTheory.Hyperuniverse.BoundedRefinement,
+  Mettapedia.SetTheory.Hyperuniverse.Partition,
+  Mettapedia.GSLT.Logic.MaterialPerspectives,
+  Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedIndexedW,
+  Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedIndexedWControls,
+  Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedIndexedWLift,
+  Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTags,
+  Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLists,
+  Mettapedia.TypeTheory.MaterialSets.Hypersets.BooleanVectors,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyMaterial,
+  Mettapedia.TypeTheory.IndexedPolynomialRecoding,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilySource,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyCoordinates,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyIndexValues,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyFields,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyHeader,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyParameters,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDomains,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyMeaning,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyAssembly,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProductRecursion,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProductRecursionReduction,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProductRecursionMaterial,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.RecoverArguments,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProductRecursionInterpretation,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProductRecursionBudget,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyReduction,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyGround,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyGroundTyping,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.WrittenSupport,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyRevision,
+  Mettapedia.Computability.FirstStop,
+  Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyComparison,
   Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyPolynomial,
   Mettapedia.Logic.HOL.Embedding.ZFSetTraceDescent,
   Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.NumbersWithIdentity,
@@ -151,12 +284,21 @@ run_cmd do
   Mettapedia.OSLF.Syntax.ScopedGeneralization,
   Mettapedia.OSLF.Syntax.DisagreementScope,
   Mettapedia.GSLT.Causality.OccurrencePast,
+  Mettapedia.GSLT.Causality.ResourceSequence,
+  Mettapedia.GSLT.Causality.ResourceBasis,
+  Mettapedia.GSLT.Causality.ObservedDemands,
+  Mettapedia.GSLT.Causality.ObservedWaves,
+  Mettapedia.GSLT.Causality.OrderedRequests,
   Mettapedia.ProbabilityTheory.IntervalSelection,
   Mettapedia.PLN.Comparisons.BinaryScreening,
   Mettapedia.ProbabilityTheory.BayesianInference.BinaryCharts,
   Mettapedia.Algebra.IntegralQuadraticTest,
   Mettapedia.ProbabilityTheory.QuantumProbability.CoherentRecords,
   Mettapedia.Coalgebra.StreamCycle,
+  Mettapedia.Coalgebra.MaterialPages,
+  Mettapedia.Coalgebra.MaterialStream,
+  Mettapedia.Coalgebra.StreamResolution,
+  Mettapedia.Coalgebra.StreamTail,
   Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionAddresses,
   Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundTables,
   Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FamilyVectorComputations,

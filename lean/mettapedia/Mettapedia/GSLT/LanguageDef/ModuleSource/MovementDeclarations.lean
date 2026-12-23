@@ -221,14 +221,13 @@ def layers (item : Atom) : Decode (Theory × List (Owned.Placement Section)) := 
 
 def read (tree : Atom) (path : Path) (args : List Expr := []) : Decode (Owned.Source Section) := do
   let nodeTree ← TheorySelection.retain tree path args
-  let (tag,im :: name :: items :: _) ← node nodeTree | throw "missing module"
-  unless tag == "MFile" do throw "the movement declarations require a module"
+  let (im,name,items,strategies,_) ← LbnfDecode.checkedFields nodeTree
   let imports ← (← list im).mapM fun i => do
     let ("MImport",[f,q]) ← node i | throw "missing import"
     return Import.mk (← token f) (← token q)
   let parts ← (← list items).mapM layers
   let m := Module.mk imports (← token name) (parts.map Prod.fst) (some (path,args))
-  return ⟨⟨m,[]⟩,parts.map fun p => (p.1.name,p.2)⟩
+  return ⟨⟨m,strategies⟩,parts.map fun p => (p.1.name,p.2)⟩
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.Movements
 

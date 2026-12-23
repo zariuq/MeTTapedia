@@ -1,0 +1,168 @@
+-- MM0's proofs, as its binary files hold them: a stream of commands for a
+-- machine with a stack, a heap and a list of hypotheses. Each command is read
+-- as an action, a composition of small effects on the machine. An effect that
+-- does not apply refuses, and then the whole proof is refused.
+--
+-- A read takes an entry from the stack and binds what it holds in what follows:
+-- one expression, or the two sides of an equality. A goal is an equality still
+-- to be proved. Expressions are compared by identity: two copies of one
+-- expression are different.
+--
+-- A theorem's statement and a definition's body are patterns. A pattern is
+-- matched against targets, at the arguments of the theorem or of the defined
+-- term; a theorem's hypotheses become targets as their proofs are read.
+--
+-- The format writes ConvRef as Ref and UProof as UHyp. The heap entry tells
+-- ConvRef from Ref; what the pattern is matched for tells UProof from UHyp.
+Module MM0Proofs {
+  Theory Proofs() {
+    Empty
+    Types { TermId; ThmId; SortId; HeapId; Expr; Command; Proof; Part; Pattern; Action; }
+    Terms {
+      -- The commands of a proof
+      Term . c:TermId |- "Term" c : Command;
+      TermSave . c:TermId |- "TermSave" c : Command;
+      Dummy . s:SortId |- "Dummy" s : Command;
+      Thm . t:ThmId |- "Thm" t : Command;
+      ThmSave . t:ThmId |- "ThmSave" t : Command;
+      Hyp . |- "Hyp" : Command;
+      Ref . i:HeapId |- "Ref" i : Command;
+      ConvRef . i:HeapId |- "ConvRef" i : Command;
+      Save . |- "Save" : Command;
+      Sorry . |- "Sorry" : Command;
+      Conv . |- "Conv" : Command;
+      Refl . |- "Refl" : Command;
+      Symm . |- "Symm" : Command;
+      Cong . |- "Cong" : Command;
+      Unfold . |- "Unfold" : Command;
+      ConvCut . |- "ConvCut" : Command;
+      ConvSave . |- "ConvSave" : Command;
+      End . |- "End" : Proof;
+      Next . c:Command, p:Proof |- "Next" c p : Proof;
+
+      -- The commands of a pattern
+      UTerm . c:TermId |- "UTerm" c : Part;
+      UTermSave . c:TermId |- "UTermSave" c : Part;
+      URef . i:HeapId |- "URef" i : Part;
+      UDummy . s:SortId |- "UDummy" s : Part;
+      UProof . |- "UProof" : Part;
+      UHyp . |- "UHyp" : Part;
+      UEnd . |- "UEnd" : Pattern;
+      UNext . u:Part, q:Pattern |- "UNext" u q : Pattern;
+
+      -- What they do
+      run . p:Proof |- "run" p : Action;
+      prove . c:Command |- "prove" c : Action;
+      match . q:Pattern |- "match" q : Action;
+      unify . u:Part |- "unify" u : Action;
+      Skip . |- "Skip" : Action;
+      Refuse . |- "Refuse" : Action;
+      Then . a:Action, b:Action |- "Then" a b : Action;
+
+      -- Actions allowed only in a proof, not in the body of a definition, or only
+      -- while a pattern is matched for one purpose: to apply a theorem, to check
+      -- a theorem's own statement, to unfold or check a definition
+      InTheorem . a:Action |- "InTheorem" a : Action;
+      InApplication . a:Action |- "InApplication" a : Action;
+      InStatement . a:Action |- "InStatement" a : Action;
+      InDefinition . a:Action |- "InDefinition" a : Action;
+
+      -- Reading and making expressions
+      ReadExpr . ^x.a:[Expr -> Action] |- "ReadExpr" a : Action;
+      ReadProof . ^x.a:[Expr -> Action] |- "ReadProof" a : Action;
+      ReadGoal . ^x.a:[Expr -> Expr -> Action] |- "ReadGoal" a : Action;
+      ReadEquality . ^x.a:[Expr -> Expr -> Action] |- "ReadEquality" a : Action;
+      ReadTarget . ^x.a:[Expr -> Action] |- "ReadTarget" a : Action;
+      ReadHyp . ^x.a:[Expr -> Action] |- "ReadHyp" a : Action;
+      MakeTerm . c:TermId, ^x.a:[Expr -> Action] |- "MakeTerm" c a : Action;
+      Fresh . s:SortId, ^x.a:[Expr -> Action] |- "Fresh" s a : Action;
+
+      -- Matching at the arguments of theorem t, or at those of the term x
+      Instantiate . t:ThmId, m:Action, ^x.a:[Expr -> Action] |- "Instantiate" t m a : Action;
+      MatchBody . x:Expr, y:Expr, m:Action |- "MatchBody" x y m : Action;
+      Statement . t:ThmId |- "Statement" t : Pattern;
+      Body . x:Expr |- "Body" x : Pattern;
+
+      -- The stack, the heap and the hypotheses
+      PushExpr . x:Expr |- "PushExpr" x : Action;
+      PushProof . x:Expr |- "PushProof" x : Action;
+      PushGoal . x:Expr, y:Expr |- "PushGoal" x y : Action;
+      PushEquality . x:Expr, y:Expr |- "PushEquality" x y : Action;
+      KeepExpr . x:Expr |- "KeepExpr" x : Action;
+      KeepProof . x:Expr |- "KeepProof" x : Action;
+      KeepEquality . x:Expr, y:Expr |- "KeepEquality" x y : Action;
+      Recall . i:HeapId |- "Recall" i : Action;
+      Remember . |- "Remember" : Action;
+      Assume . x:Expr |- "Assume" x : Action;
+      Provable . x:Expr |- "Provable" x : Action;
+      Stored . i:HeapId, x:Expr, y:Expr |- "Stored" i x y : Action;
+      Identical . x:Expr, y:Expr |- "Identical" x y : Action;
+      SameHead . x:Expr, y:Expr |- "SameHead" x y : Action;
+      CompareFields . x:Expr, y:Expr |- "CompareFields" x y : Action;
+
+      -- The targets, and the parts already matched
+      Target . x:Expr |- "Target" x : Action;
+      Fields . x:Expr |- "Fields" x : Action;
+      HasHead . c:TermId, x:Expr |- "HasHead" c x : Action;
+      SameReference . i:HeapId, x:Expr |- "SameReference" i x : Action;
+      SavePart . x:Expr |- "SavePart" x : Action;
+      BoundSort . s:SortId, x:Expr |- "BoundSort" s x : Action;
+      Apart . x:Expr |- "Apart" x : Action;
+      BindDummy . x:Expr |- "BindDummy" x : Action;
+      Exhausted . |- "Exhausted" : Action;
+      Discharged . |- "Discharged" : Action;
+    }
+    Rewrites {
+      Finish . |- (run (End)) ~> (Skip);
+      Continue . c:Command, p:Proof |- (run (Next c p)) ~> (Then (prove c) (run p));
+
+      Build . c:TermId |- (prove (Term c)) ~> (MakeTerm c ^x.(PushExpr x));
+      BuildShared . c:TermId |- (prove (TermSave c)) ~>
+        (MakeTerm c ^x.(Then (PushExpr x) (KeepExpr x)));
+      Introduce . s:SortId |- (prove (Dummy s)) ~>
+        (Fresh s ^x.(Then (PushExpr x) (KeepExpr x)));
+      Apply . t:ThmId |- (prove (Thm t)) ~>
+        (InTheorem (Instantiate t (match (Statement t)) ^x.(PushProof x)));
+      ApplyShared . t:ThmId |- (prove (ThmSave t)) ~>
+        (InTheorem
+          (Instantiate t (match (Statement t)) ^x.(Then (PushProof x) (KeepProof x))));
+      Hypothesis . |- (prove (Hyp)) ~>
+        (InTheorem (ReadExpr ^x.(Then (Provable x) (Then (Assume x) (KeepProof x)))));
+      Reuse . i:HeapId |- (prove (Ref i)) ~> (Recall i);
+      Cite . i:HeapId |- (prove (ConvRef i)) ~> (ReadGoal ^x.^y.(Stored i x y));
+      Share . |- (prove (Save)) ~> (Remember);
+      NoHoles . |- (prove (Sorry)) ~> (Refuse);
+
+      Conversion . |- (prove (Conv)) ~>
+        (ReadProof ^y.(ReadExpr ^x.(Then (PushProof x) (PushGoal x y))));
+      Reflexivity . |- (prove (Refl)) ~> (ReadGoal ^x.^y.(Identical x y));
+      Symmetry . |- (prove (Symm)) ~> (ReadGoal ^x.^y.(PushGoal y x));
+      Congruence . |- (prove (Cong)) ~>
+        (ReadGoal ^x.^y.(Then (SameHead x y) (CompareFields x y)));
+      Definition . |- (prove (Unfold)) ~>
+        (ReadExpr ^z.
+          (ReadGoal ^x.^y.(Then (MatchBody x z (match (Body x))) (PushGoal z y))));
+      Cut . |- (prove (ConvCut)) ~>
+        (ReadGoal ^x.^y.(Then (PushEquality x y) (PushGoal x y)));
+      StoreEquality . |- (prove (ConvSave)) ~> (ReadEquality ^x.^y.(KeepEquality x y));
+
+      MatchEnd . |- (match (UEnd)) ~> (Then (Exhausted) (Discharged));
+      MatchNext . u:Part, q:Pattern |- (match (UNext u q)) ~>
+        (Then (unify u) (match q));
+
+      MatchReference . i:HeapId |- (unify (URef i)) ~>
+        (ReadTarget ^x.(SameReference i x));
+      MatchTerm . c:TermId |- (unify (UTerm c)) ~>
+        (ReadTarget ^x.(Then (HasHead c x) (Fields x)));
+      MatchShared . c:TermId |- (unify (UTermSave c)) ~>
+        (ReadTarget ^x.(Then (HasHead c x) (Then (Fields x) (SavePart x))));
+      MatchDummy . s:SortId |- (unify (UDummy s)) ~>
+        (InDefinition
+          (ReadTarget ^x.(Then (BoundSort s x) (Then (Apart x) (BindDummy x)))));
+      Premise . |- (unify (UProof)) ~> (InApplication (ReadProof ^x.(Target x)));
+      Assumption . |- (unify (UHyp)) ~>
+        (InStatement (Then (Exhausted) (ReadHyp ^x.(Target x))));
+    }
+  }
+  theory Proofs()
+}

@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnReadout
 
-/-! Exact structural return contracts are attached to the authored module
+/-! Exact structural return conditions are attached to the authored module
 rows. Their witness substitutions also determine any actual scoped firing.
 -/
 

@@ -9,7 +9,7 @@ public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
 A presentation of a calculus's replay rules checks claims about the lower
 calculus at the next level. The checker preserves the exact submitted
 certificate and accepts precisely the source-soundness claims it presents.
-Different contract kinds and incorrect goals are refused.
+Different claim kinds and incorrect goals are refused.
 -/
 
 
@@ -49,7 +49,7 @@ namespace ReflexiveCell
 variable {lower : ValidatedCalculusLanguageDef} (cell : ReflexiveCell lower)
 
 /-- The level-one checker: replay the certificate against the acceptance
-judgment of the claimed fact; every other contract kind is rejected. -/
+judgment of the claimed fact; every other claim kind is rejected. -/
 def checker : Checker (LowerContract CheckingClaim 1) RawProof where
   check claim certificate :=
     match claim.kind with

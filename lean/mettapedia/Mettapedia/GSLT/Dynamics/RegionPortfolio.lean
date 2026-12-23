@@ -3,7 +3,8 @@ module
 public import Mettapedia.GSLT.Dynamics.RegionObservations
 public import Mettapedia.GSLT.Dynamics.PartialRegionPlan
 public import Mathlib.Data.List.MinMax
-public import Mathlib.Data.Prod.Lex
+public import Mathlib.Order.Concept
+public import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # Observer-qualified portfolios of independently certified regions
@@ -28,7 +29,7 @@ namespace Mettapedia.GSLT.Dynamics.ObservationQualified
 open PartialRegionPlan
 open RegionObservations
 
-universe u v
+universe u v w
 
 /-- The result may include stores, faults, traces and suspended computation.
 Only the separately proved sufficient summary may cross this boundary. -/
@@ -137,6 +138,174 @@ theorem restrict_refusal (region : CertifiedRegion boundary Regime) (enabled : I
   simp [restrict, rejected]
 
 end CertifiedRegion
+
+/-! ## Applicability before selection
+
+The possible cases include the environment and authority of each call.
+A plan is tested on its common input interface, before adding a fallback.
+Computing the full concept lattice is unnecessary for execution.
+-/
+
+namespace Applicability
+
+variable {Input Plan Behavior : Type u}
+variable (run : Plan → Input → Behavior) (spec : Input → Behavior)
+variable (obs : Family.{u, v, w} Behavior)
+
+def valid (i : Input) (p : Plan) : Prop :=
+  obs.Equivalent (run p i) (spec i)
+
+def available (possible : Set Input) : Set Plan :=
+  upperPolar (valid run spec obs) possible
+
+abbrev Regions := Concept Input Plan (valid run spec obs)
+
+example : CompleteLattice (Regions run spec obs) := inferInstance
+
+theorem applicable_iff {possible : Set Input} {p : Plan} :
+    p ∈ available run spec obs possible ↔
+      Concept.ofObjects (valid run spec obs) possible ≤
+      Concept.ofAttribute (valid run spec obs) p := by
+  rw [Concept.le_ofAttributes_iff]
+  exact Set.singleton_subset_iff.symm
+
+theorem evidence_and_demand {coarse fine : Family.{u, v, w} Behavior}
+    (weaken : Refinement coarse fine) {known uncertain : Set Input}
+    (narrow : known ⊆ uncertain) :
+    available run spec fine uncertain ⊆ available run spec coarse known := by
+  intro p accepted i hi
+  exact weaken.equivalent (accepted (narrow hi))
+
+theorem common_plans (left right : Set Input) :
+    available run spec obs (left ∪ right) =
+    available run spec obs left ∩ available run spec obs right :=
+  upperPolar_union _ _ _
+
+theorem helper_transfer (helper : Input → Behavior) (possible : Set Input)
+    (same : ∀ i ∈ possible, obs.Equivalent (spec i) (helper i)) :
+    available run spec obs possible = available run helper obs possible := by
+  ext p
+  constructor
+  · intro h i hi q
+    exact (h hi q).trans (same i hi q)
+  · intro h i hi q
+    exact (h hi q).trans (same i hi q).symm
+
+/-- Only the observation made by the reference consumer must cross the
+producer boundary. The chosen consumer must accept the actual intermediate
+values, including any representations newly introduced by specialization. -/
+theorem compose {Mid Consumer : Type u}
+    (produce : Plan → Input → Mid) (original : Input → Mid)
+    (consume : Consumer → Mid → Behavior) (read : Mid → Behavior)
+    (middle : Family.{u, v, w} Mid)
+    {possible : Set Input} {accepted : Set Mid} {p : Plan} {c : Consumer}
+    (producer : p ∈ available produce original middle possible)
+    (covers : Set.MapsTo (produce p) possible accepted)
+    (consumer : c ∈ available consume read obs accepted)
+    (respects : ∀ x y, middle.Equivalent x y → obs.Equivalent (read x) (read y)) :
+    (p, c) ∈ available (fun (pc : Plan × Consumer) i => consume pc.2 (produce pc.1 i))
+      (read ∘ original) obs possible := by
+  intro i hi q
+  exact (consumer (covers hi) q).trans (respects _ _ (producer hi) q)
+
+/-- A successful classification exposes a proof independent of the fallback. -/
+theorem certified {Summary : Type u} {Regime : Type v}
+    {boundary : Boundary Input Behavior Summary}
+    (region : CertifiedRegion boundary Regime) (artifact : region.Artifact)
+    (decode : Summary → Behavior)
+    (faithful : ∀ x, boundary.summarize (decode (boundary.summarize x)) =
+                            boundary.summarize x) :
+    artifact ∈ available (fun a _ => decode (region.decode a))
+      boundary.source boundary.future {i | region.attempt i = .committed artifact} := by
+  intro i hi
+  apply boundary.sufficient
+  change boundary.summarize (decode (region.decode artifact)) = _
+  rw [region.exact i artifact hi]
+  exact faithful _
+
+namespace Controls
+
+/-- Two possible binding exports for the same returned value. -/
+def values : Family (Nat × Bool) where
+  Question := Unit
+  Answer _ := Nat
+  read _ result := result.1
+
+def rich : Family (Nat × Bool) where
+  Question := Unit
+  Answer _ := Nat × Bool
+  read _ result := result
+
+def project : Refinement values rich where
+  question _ := ()
+  answer _ result := result.1
+  preserves _ _ := rfl
+
+def publish (input : Bool) : Nat × Bool := (1, input)
+def skipExport (_ : Unit) (_ : Bool) : Nat × Bool := (1, false)
+
+theorem export_boundary :
+    () ∈ available skipExport publish values Set.univ ∧
+    () ∉ available skipExport publish rich Set.univ ∧
+    () ∈ available skipExport publish rich {false} := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro _ _ _
+    rfl
+  · intro h
+    have same : (1, false) = ((1 : Nat), true) := h (show true ∈ Set.univ from trivial) ()
+    exact Bool.false_ne_true (congrArg Prod.snd same)
+  · intro i hi _
+    obtain rfl : i = false := hi
+    rfl
+
+/-- Two changes can each preserve the result while their combination fails.
+The producer currently supplies a correct value, and the consumer recomputes
+it. Either may stop doing the work, provided the other still does it. -/
+def pipeline (produce recompute : Bool) (x : Nat) : Nat :=
+  let cached := if produce then x + 1 else x
+  if recompute then x + 1 else cached
+
+theorem separate_permissions_do_not_compose :
+    (∀ x, pipeline false true x = pipeline true true x) ∧
+    (∀ x, pipeline true false x = pipeline true true x) ∧
+    pipeline false false 0 ≠ pipeline true true 0 := by
+  exact ⟨fun _ => rfl, fun _ => rfl, by decide⟩
+
+/-- The same possible Boolean value need not mean the same number of answers. -/
+def possibleValues : Family (List Bool) where
+  Question := Bool
+  Answer _ := Prop
+  read b answers := b ∈ answers
+
+def counts : Family (List Bool) where
+  Question := Unit
+  Answer _ := Nat
+  read _ answers := answers.length
+
+theorem repeated_success :
+    possibleValues.Equivalent [true] [true, true] ∧
+    ¬counts.Equivalent [true] [true, true] := by
+  constructor
+  · intro b
+    change (b ∈ [true]) = (b ∈ [true, true])
+    change Bool at b
+    cases b <;> decide
+  · intro same
+    exact (by decide : (1 : Nat) ≠ 2) (same ())
+
+end Controls
+
+#print axioms Controls.repeated_success
+#print axioms applicable_iff
+#print axioms evidence_and_demand
+#print axioms common_plans
+#print axioms helper_transfer
+#print axioms compose
+#print axioms certified
+#print axioms Controls.export_boundary
+#print axioms Controls.separate_permissions_do_not_compose
+
+end Applicability
 
 /-- Work estimates include preparation and conversion when instantiated.
 Nothing in this record asserts that an estimate equals physical work. -/

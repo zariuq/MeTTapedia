@@ -318,7 +318,7 @@ def Result.retain {before later : Registered.State} {ops : Operations} (result :
   closed := result.second.closed
   translated := result.second.translated
 
-/-- **The number-pair operations of a record contract**: its product operator with its pair and
+/-- **The number-pair operations of a record specification**: its product operator with its pair and
 projection constants, at the source number type `number`. -/
 def ofRecord {Field : Type} [NativeFieldSchema.FieldIndex Field] (R : NativeFieldSchema.RecordSignature Field)
     (number : TypeOp) : Operations :=

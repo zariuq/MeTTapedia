@@ -100,7 +100,7 @@ def run (sig : Signature σ) : List PyToken → MaskState → Option MaskState
 def OperatorStream (tokens : List PyToken) : Prop :=
   ∀ token, token ∈ tokens → 0 ≤ token
 
-/-- Exact logical contract of `recognizes_postfix`, excluding the external EOS token. -/
+/-- Exact logical specification of `recognizes_postfix`, excluding the external EOS token. -/
 def AcceptsProgram (sig : Signature σ) (tokens : List PyToken) (maxLen : Nat) : Prop :=
   OperatorStream tokens ∧
     tokens ≠ [] ∧

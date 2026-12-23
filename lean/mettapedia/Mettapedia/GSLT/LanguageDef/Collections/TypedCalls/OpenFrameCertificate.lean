@@ -14,8 +14,8 @@ The source fragment is explicit: uninterpreted construction, unary active
 recursion, two-way let binding, conditionals and failure. Case, match,
 external calls and other existing Expr forms remain declined here, even
 where the separate return-position scan can recognize their tail syntax.
-The native contract analyzer uses a different fact representation; its
-correspondence and hidden resource support remain separate obligations.
+The native static analysis represents facts differently. Proving agreement
+and accounting for hidden resources remain separate obligations.
 -/
 
 

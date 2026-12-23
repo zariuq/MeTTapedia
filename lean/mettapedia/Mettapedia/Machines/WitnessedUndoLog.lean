@@ -32,39 +32,16 @@ open MarkedUndoLog
 universe u v
 variable {Slot : Type u} {Payload : Type v} [DecidableEq Slot]
 
-theorem rollback_absent (log : List (Slot × Payload)) (slot : Slot)
-    (absent : slot ∉ log.map Prod.fst) (store : Slot → Payload) :
-    rollback log store slot = store slot := by
-  induction log with
-  | nil => rfl
-  | cons entry rest ih =>
-      simp only [List.map_cons, List.mem_cons, not_or] at absent
-      simpa [rollback, restore, absent.1] using ih absent.2
-
-theorem rollback_present (log : List (Slot × Payload)) (slot : Slot)
-    (present : slot ∈ log.map Prod.fst) :
-    ∃ old, ∀ store : Slot → Payload, rollback log store slot = old := by
-  induction log with
-  | nil => simp at present
-  | cons entry rest ih =>
-      by_cases same : slot = entry.1
-      · exact ⟨entry.2, fun _ => by simp [rollback, restore, same]⟩
-      · have inRest : slot ∈ rest.map Prod.fst := by simpa [same] using present
-        obtain ⟨old, value⟩ := ih inRest
-        exact ⟨old, fun store => by simpa [rollback, restore, same] using value store⟩
-
 /-- A first saved value already determines rollback at this slot. -/
 theorem rollback_append_duplicate (log : List (Slot × Payload)) (slot : Slot)
     (old : Payload) (present : slot ∈ log.map Prod.fst) (store : Slot → Payload) :
     rollback (log ++ [(slot, old)]) store = rollback log store := by
   rw [rollback_append]
   funext observed
+  refine restore_keyed.foldr_congr_at log ?_
   by_cases same : observed = slot
-  · subst observed
-    obtain ⟨value, fixed⟩ := rollback_present log slot present
-    exact (fixed _).trans (fixed _).symm
-  · apply rollback_congr_at
-    simp [rollback, restore, same]
+  · exact .inr (same ▸ List.mem_map.mp present)
+  · exact .inl (by simp [rollback, restore, same])
 
 /-- A position before the floor, outside the log, or naming another slot
 cannot justify omission of a new complete payload. -/
@@ -121,7 +98,7 @@ theorem rollbackAt_append_duplicate (log : List (Slot × Payload))
   have validMark := witness_older_floor log floor position mark slot older valid
   obtain ⟨after, bound, present⟩ := witness_sound log mark position slot validMark
   have markBound : mark ≤ log.length := by omega
-  simp only [rollbackAt, List.drop_append_of_le_length markBound]
+  simp only [rollbackAt, Logged.rollback, List.drop_append_of_le_length markBound]
   exact rollback_append_duplicate _ slot old present store
 
 def record (log : List (Slot × Payload)) (floor position : Nat) (entry : Slot × Payload) :
@@ -176,11 +153,15 @@ theorem equivalent_support [Nontrivial Payload]
   have present : slot ∈ reference.map Prod.fst := by simpa using member
   by_contra missing
   have absent : slot ∉ candidate.map Prod.fst := by simpa using missing
-  obtain ⟨old, fixed⟩ := rollback_present reference slot present
-  obtain ⟨different, notOld⟩ := exists_ne old
-  have same := congrFun (equivalent (fun _ => different)) slot
-  rw [rollback_absent candidate slot absent, fixed] at same
-  exact notOld same
+  obtain ⟨entry, logged, saved⟩ := List.mem_map.mp present
+  obtain ⟨different, notOld⟩ := exists_ne (rollback reference (fun _ => entry.2) slot)
+  have unlogged : rollback candidate (fun _ => different) slot = different :=
+    restore_keyed.foldr_of_ne candidate _ fun r mem same =>
+      absent (List.mem_map.mpr ⟨r, mem, same⟩)
+  have fixed : rollback reference (fun _ => different) slot =
+      rollback reference (fun _ => entry.2) slot :=
+    restore_keyed.foldr_congr_at reference (.inr ⟨entry, logged, saved⟩)
+  exact notOld (unlogged.symm.trans ((congrFun (equivalent _) slot).trans fixed))
 
 /-- One saved complete payload per distinct slot is entry-minimal for one
 interval under the stated all-store rollback observer. -/

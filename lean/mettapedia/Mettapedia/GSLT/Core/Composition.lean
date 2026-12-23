@@ -157,7 +157,7 @@ explicitly named observation and a proof that compilation preserves it.
 The source, artifact, and observation may all vary over an index; a coGSLT
 layer later instantiates the source family with its elaborated fibres. -/
 
-/-- A family of certified realizations sharing one observation contract. -/
+/-- A family of certified realizations sharing one observation rule. -/
 structure Realization {Base : Type uBase}
     (Source : Base → Type uSource)
     (Artifact : Base → Type uArtifact)
@@ -240,7 +240,7 @@ def trans {Base : Type uBase}
     rw [second.adequate, middleAgreement])
 
 /-- Choose between two certified backends source by source.  Selection changes
-the artifact and performance, never the observation contract. -/
+the artifact and performance, never the observation rule. -/
 def select {Base : Type uBase}
     {Source : Base → Type uSource}
     {Left : Base → Type uArtifact}
@@ -557,7 +557,7 @@ def Observed.comp {first second third : GSLT} {Observation : Type*}
 /-- Every observation-carrying structural embedding is also a certified
 realization of source terms as target terms.  The embedding still carries the
 stronger equation-and-step reflection laws; the realization exposes its
-staging contract. -/
+staging requirements. -/
 def Observed.toRealization {source target : GSLT} {Observation : Type*}
     (embedding : Observed source target Observation) :
     Mettapedia.GSLT.SimpleRealization source.Term target.Term Observation where

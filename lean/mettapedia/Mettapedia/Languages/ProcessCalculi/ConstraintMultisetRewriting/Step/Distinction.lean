@@ -23,7 +23,7 @@ Import surface for behavioural observers of arbitrary transform programs,
 certified finite refinement, behaviour-preserving revision, exact machine lowering, and serial interpretation
 of the distinction-history grammar. Scoped predicate tests, independently
 failing witness axes, client interactions, choice ownership, consumer
-sensitivity and probabilistic mass preservation have explicit contracts.
+sensitivity and probabilistic mass preservation have explicit requirements.
 Independence-preserving distributed lowering remains a separate obligation;
 it is not implied by set-valued successor matching.
 -/

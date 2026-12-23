@@ -2,6 +2,8 @@ module
 
 public import Mettapedia.Languages.Lean.Spec.Expr
 public import Mettapedia.Languages.Lean.Spec.LevelControls
+public import Mettapedia.Languages.Lean.Spec.LevelEquality
+public import Mettapedia.Languages.Lean.Spec.LevelInferences
 public import Mettapedia.Languages.Lean.Spec.KernelLevelControls
 public import Mettapedia.Languages.Lean.Spec.Telescope
 public import Mettapedia.Languages.Lean.Spec.Env
@@ -11,6 +13,8 @@ public import Mettapedia.Languages.Lean.Spec.TypedDefEq
 public import Mettapedia.Languages.Lean.Spec.Metatheory
 public import Mettapedia.Languages.Lean.Spec.Correspondence
 public import Mettapedia.Languages.Lean.Spec.Invariants
+public import Mettapedia.Languages.Lean.Spec.TelescopeBeta
+public import Mettapedia.Languages.Lean.Spec.LevelScope
 public import Mettapedia.Languages.Lean.Spec.ProjectionControls
 public import Mettapedia.Languages.Lean.Spec.Literals
 public import Mettapedia.Languages.Lean.Spec.NatLitArith
@@ -32,6 +36,7 @@ public import Mettapedia.Languages.Lean.Spec.CheckControls
 public import Mettapedia.Languages.Lean.Spec.CheckDecl
 public import Mettapedia.Languages.Lean.Spec.CheckDeclControls
 public import Mettapedia.Languages.Lean.Spec.SafeFragment
+public import Mettapedia.Languages.Lean.Spec.EnvironmentViews
 public import Mettapedia.Languages.Lean.Spec.SafetyControls
 public import Mettapedia.Languages.Lean.Spec.AdmissionTransport
 public import Mettapedia.Languages.Lean.Spec.ContainersControls
@@ -59,6 +64,10 @@ two representations of the extension.
   `VLevel`, Lean's `Name` and `Literal`; `let`, literals and projections beside lean4lean's core
   `VExpr`, which embeds as `ofV`), their operations and the laws of those operations.
 * `Spec.LevelControls`: universe-level order and equivalence, decided (the `imax` cases).
+* `Spec.LevelEquality`: the equivalence decided by splitting on the parameters under an `imax` only, so
+  that one maximum of many parameters is compared at once.
+* `Spec.LevelInferences`: the same equality derived by fifteen inferences and the declared parameters. They
+  derive exactly the equations that hold for all values of the parameters.
 * `Spec.KernelLevel`: universe instantiation as Lean's kernel performs it (`mk_max`/`mk_imax` on
   changed nodes, unchanged sub-levels kept), level-equivalent to the structural one; used where
   generated declarations are compared exactly with the kernel's. `Spec.KernelLevelControls`: its
@@ -66,6 +75,9 @@ two representations of the extension.
 * `Spec.Telescope`: telescopes and application spines over `Spec.Expr` (iterated binders, the
   variables they bind, lifting, instantiation and substitution along them, the constants a term
   mentions), their readers, closedness, and their commutation with `ofV`.
+* `Spec.TelescopeBeta`: substitution of several terms at once, and a function applied to all of its
+  arguments, each typed below the earlier ones. `Spec.LevelScope`: a judgment at more universe
+  parameters, and at fewer if it mentions no other.
 * `Spec.Env`: constants, environments, local contexts, the safety, axiom and projection
   policies, `Eq` as the kernel checks it, the quotient's declaration and computation rule, the
   canonical types of the standard axioms, and the reading of environments in lean4lean.
@@ -127,6 +139,9 @@ two representations of the extension.
   declarations change no safe derivation; a derivation at `safe` is one at every safety, also
   once a block is declared; `Spec.SafetyControls`: the recursive core of a definition, `partial`,
   admitted as a block of one, refused received alone, and refused in a safe declaration.
+* `Spec.EnvironmentViews`: environments with hidden values. A judgment depends only on what it was
+  shown; hiding the proofs of checked theorems changes no judgment, and theorems can be checked in
+  any order.
 * `Spec.AdmissionTransport` carries a theorem or safe definition to a new environment
   that preserves its dependencies and has a fresh destination name.
 * `Spec.LiteralAdmission` checks the defining equations of a natural number operation

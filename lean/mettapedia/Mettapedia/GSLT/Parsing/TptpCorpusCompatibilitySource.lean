@@ -413,7 +413,7 @@ theorem extendRule_injective (additions : List Alternative) :
   have reflected := congrArg (unextendRule additions) equal
   simpa using reflected
 
-/-! ## Exact authored-source qualification contract -/
+/-! ## Exact authored-source qualification criterion -/
 
 def sourceString (value : String) : SExpr :=
   .atom ("\"" ++ value ++ "\"")

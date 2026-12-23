@@ -260,10 +260,10 @@ end Family
 
 /-! ## Multi-stage implementation refinement
 
-The atomic machine is the semantic contract, not a required implementation
-shape.  A decoder, chronological-DAG replay engine, global-condition checker,
+The atomic machine specifies the externally visible behaviour.
+A decoder, chronological-DAG replay engine, global-condition checker,
 or guest kernel may expose arbitrarily many internal configurations.  It
-realizes the SemanticService contract exactly when acceptance and rejection reachability
+realizes the SemanticService specification exactly when acceptance and rejection reachability
 agree with the declared Boolean checker at the public boundary.
 
 This is deliberately two-sided.  A forward-only simulation would permit an
@@ -290,7 +290,7 @@ structure Machine {Claim : Type uClaim}
     theory.MultiStep (submit claim certificate) (rejected claim) <->
       checker.check claim certificate = false
 
-/-- The atomic checker GSLT realizes its own public contract. -/
+/-- The atomic checker GSLT realizes its own public specification. -/
 def atomic {Claim : Type uClaim} {Certificate : Type uCertificate}
     (checker : Checker Claim Certificate) : Machine checker where
   theory := Atomic.theory checker
@@ -312,7 +312,7 @@ theorem acceptance_sound
   sound claim certificate ((machine.accepts_iff claim certificate).mp path)
 
 /-- Certificate completeness becomes accepting execution completeness for
-every implementation satisfying the exact public refinement contract. -/
+every implementation satisfying the exact public refinement criterion. -/
 theorem meaningful_has_accepting_execution
     {Claim : Type uClaim} {Certificate : Type uCertificate}
     {checker : Checker Claim Certificate} {Meaning : Claim -> Prop}

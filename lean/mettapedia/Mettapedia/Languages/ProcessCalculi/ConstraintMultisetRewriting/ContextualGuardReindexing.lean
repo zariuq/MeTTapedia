@@ -7,7 +7,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Co
 # All-future contextual asks reflect invertible declaration reindexing
 
 The inverse changes identities without adding equations. Schema locals and
-physical regions retain their original matching contract, including count
+physical regions retain their original matching semantics, including count
 and absence checks. The result quantifies over arbitrary later families.
 -/
 

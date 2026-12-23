@@ -3,6 +3,7 @@ module
 public import Mettapedia.Languages.MM0.LeanLogic.ProjDerive
 public import Mettapedia.Languages.MM0.LeanLogic.UniverseSoundness
 public import Mettapedia.Languages.MM0.LeanLogic.ReconBudget
+public import Lean.Util.PtrSet
 
 /-!
 # Bidirectional Derivation Reconstructor for `core + alpha + proj` (`Spec.Expr`)
@@ -431,139 +432,46 @@ instance : Hashable HashedWF where
 def mkHashedWF (t : Preterm) : HashedWF :=
   ⟨(hashPretermWFAux t 512 17).2, t⟩
 
-structure WFVisitKey where
-  h : UInt64
-  depth : Nat
-  lhs : Spec.Expr
-  rhs : Spec.Expr
-  ty : Spec.Expr
+private unsafe def citedWorldFactsImpl (own : ProjDeriv → List Preterm) (ds : List ProjDeriv)
+    (among : List Preterm) : List Preterm := Id.run do
+  let mut seen := Lean.mkPtrSet (α := ProjDeriv)
+  let mut facts : Std.HashSet HashedWF := {}
+  let mut todo := ds
+  repeat
+    let d :: rest := todo | break
+    todo := rest
+    unless seen.contains d do
+      seen := seen.insert d
+      todo := d.premises.map (·.2) ++ todo
+      facts := facts.insertMany ((own d).map mkHashedWF)
+  return among.filter fun f => facts.contains (mkHashedWF f)
 
-instance : BEq WFVisitKey where
-  beq a b := a.h == b.h && a.depth == b.depth && a.lhs.eqB b.lhs && a.rhs.eqB b.rhs && a.ty.eqB b.ty
+/-- Those of the facts `among` that a step of the derivations `ds` cites (`own` gives the facts of
+a single step).
 
-instance : Hashable WFVisitKey where
-  hash k := k.h
+The compiled version visits each object of a derivation once, since a derivation is a graph. Nothing
+less than the object identifies a step. Two derivations of one conclusion may cite different facts,
+and one can even be a premise of the other: `trans` of a reflexivity and `p` concludes what `p`
+concludes. Whoever writes the proof may use any of them, so the facts of all of them count. -/
+@[implemented_by citedWorldFactsImpl]
+def citedWorldFacts (own : ProjDeriv → List Preterm) (ds : List ProjDeriv)
+    (among : List Preterm) : List Preterm :=
+  among.filter fun f => ds.any fun d => (d.worldFacts own).contains f
 
-def mkWFVisitKey (depth : Nat) (a b T : Spec.Expr) : WFVisitKey :=
-  let h := mixHash (hash depth) (mixHash (hashSpecExpr a) (mixHash (hashSpecExpr b) (hashSpecExpr T)))
-  ⟨h, depth, a, b, T⟩
+theorem mem_citedWorldFacts {own : ProjDeriv → List Preterm} {ds : List ProjDeriv}
+    {among : List Preterm} {f : Preterm} :
+    f ∈ citedWorldFacts own ds among ↔ f ∈ among ∧ ∃ d ∈ ds, d.Cites own f := by
+  simp [citedWorldFacts, ProjDeriv.mem_worldFacts]
 
-structure WFCollectState where
-  visited : Std.HashSet WFVisitKey := {}
-  facts : Std.HashSet HashedWF := {}
-  factsOrder : Array Preterm := #[]
-
-abbrev WFCollectM := StateM WFCollectState
-
-def recordWF (t : Preterm) : WFCollectM Unit :=
-  modify fun st =>
-    let ht := mkHashedWF t
-    if st.facts.contains ht then st
-    else { st with facts := st.facts.insert ht, factsOrder := st.factsOrder.push t }
-
-def recordWFOpt (t? : Option Preterm) : WFCollectM Unit :=
-  match t? with
-  | some t => recordWF t
-  | none => pure ()
-
-def compoundDerivConcl? : ProjDeriv → Option (Spec.Expr × Spec.Expr × Spec.Expr)
-  | .symm a b A _ => some (b, a, A)
-  | .trans a _ c A _ _ => some (a, c, A)
-  | .appDF f1 f2 a1 a2 _ B _ _ => some (.app f1 a1, .app f2 a2, B.inst a1)
-  | .lamDF A1 A2 b1 b2 B _ _ _ => some (.lam A1 b1, .lam A2 b2, .forallE A1 B)
-  | .forallEDF A1 A2 B1 B2 u1 u2 _ _ => some (.forallE A1 B1, .forallE A2 B2, .sort (.imax u1 u2))
-  | .defeqDF _ B a b _ _ _ => some (a, b, B)
-  | .beta A b a B _ _ => some (.app (.lam A b) a, b.inst a, B.inst a)
-  | .eta A f B _ => some (.lam A (.app (f.liftN 1 0) (.bvar 0)), f, .forallE A B)
-  | .proofIrrel P p1 p2 _ _ _ => some (p1, p2, P)
-  | .projEq r i _ _ _ s1 s2 _ fieldTy _ _ _ _ _ => some (.proj r.tn i s1, .proj r.tn i s2, fieldTy)
-  | .projEqProp r i _ _ _ s1 s2 _ fieldTy _ _ _ _ _ =>
-      some (.proj r.tn i s1, .proj r.tn i s2, fieldTy)
-  | .projBeta r i ls params fields val fieldTy _ _ _ _ =>
-      some (.proj r.tn i ((Spec.Expr.const r.ctor ls).appN (params ++ fields)), val, fieldTy)
-  | .structEta r _ _ e _ _ => some (e, e, .const r.tn [])
-  | .strLitExpandDirect _ strTy s _ => some (.lit (.strVal s), .lit (.strVal s), strTy)
-  | _ => none
-
-mutual
-partial def collectDerivWorldFactsDAG (mode : LitMode) (depth : Nat) (d : ProjDeriv) : WFCollectM Unit := do
-  match d with
-  | .bvar _ _ | .sortDF _ _ | .strLitRefl _ | .strLitExpand _ => pure ()
-  | .constDF c k ty _ _ => recordWFOpt (projHasApartWith mode c k ty)
-  | .equation k lhs rhs ty _ => recordWFOpt (projEquationApartWith mode k lhs rhs ty)
-  | .natLitRefl _ | .natLitZero | .natLitSucc _ =>
-      recordWF natLitNatInductApart
-      recordWFOpt (projHasApartWith mode Spec.natZeroName 0 natExpr)
-      recordWFOpt (projHasApartWith mode Spec.natSuccName 0 (.forallE natExpr natExpr))
-  | .natAddEq _ _ _ | .natPred0 _ | .natPredSucc _ _
-  | .natSubEq _ _ _ | .natMulEq _ _ _ | .natPowEq _ _ _ | .natShlEq _ _ _
-  | .natBeqEq _ _ _ _ _ _ | .natBleEq _ _ _ _ _ _
-  | .natDivEq _ _ _ | .natModEq _ _ _ | .natGcdEq _ _ _ | .natLog2Eq _ _
-  | .natLandEq _ _ _ | .natLorEq _ _ _ | .natXorEq _ _ _ | .natShrEq _ _ _ =>
-      recordWF natLitNatInductApart
-  | _ =>
-      if let some (a, b, T) := compoundDerivConcl? d then
-        let vkey := mkWFVisitKey depth a b T
-        let st ← get
-        if st.visited.contains vkey then return ()
-        set { st with visited := st.visited.insert vkey }
-      match d with
-      | .symm _ _ _ d1 => collectDerivWorldFactsDAG mode depth d1
-      | .eta _ _ _ d1 => collectDerivWorldFactsDAG mode (depth + 1) d1
-      | .trans _ _ _ _ d1 d2 | .appDF _ _ _ _ _ _ d1 d2 | .defeqDF _ _ _ _ _ d1 d2 =>
-          collectDerivWorldFactsDAG mode depth d1
-          collectDerivWorldFactsDAG mode depth d2
-      | .lamDF _ _ _ _ _ _ d1 d2 | .forallEDF _ _ _ _ _ _ d1 d2 | .beta _ _ _ _ d1 d2 =>
-          collectDerivWorldFactsDAG mode depth d1
-          collectDerivWorldFactsDAG mode (depth + 1) d2
-      | .proofIrrel _ _ _ d1 d2 d3 =>
-          collectDerivWorldFactsDAG mode depth d1
-          collectDerivWorldFactsDAG mode depth d2
-          collectDerivWorldFactsDAG mode depth d3
-      | .projEq r _ _ _ _ _ _ _ _ _ d1 d2 d3 _ =>
-          recordWFOpt (r.structInfoFactWith? mode)
-          collectDerivWorldFactsDAG mode depth d1
-          collectDerivWorldFactsDAG mode depth d2
-          collectDerivWorldFactsDAG mode depth d3
-      | .projEqProp r _ _ _ _ _ _ _ _ _ d1 d2 props d3 =>
-          recordWFOpt (r.structInfoFactWith? mode)
-          collectDerivWorldFactsDAG mode depth d1
-          collectDerivWorldFactsDAG mode depth d2
-          collectOptListWorldFactsDAG mode depth props
-          collectDerivWorldFactsDAG mode depth d3
-      | .projBeta r _ _ _ _ _ _ dParams dFields d1 d2 =>
-          recordWFOpt (r.structInfoFactWith? mode)
-          collectListWorldFactsDAG mode depth dParams
-          collectListWorldFactsDAG mode depth dFields
-          collectDerivWorldFactsDAG mode depth d1
-          collectDerivWorldFactsDAG mode depth d2
-      | .structEta r _ _ _ d1 d2 =>
-          recordWFOpt r.structEtaInfoFact?
-          collectDerivWorldFactsDAG mode depth d1
-          collectDerivWorldFactsDAG mode depth d2
-      | .strLitExpandDirect strU strTy _ dExp =>
-          recordWFOpt (projHasApartWith mode Spec.stringName strU strTy)
-          collectDerivWorldFactsDAG mode depth dExp
-      | _ => pure ()
-
-partial def collectListWorldFactsDAG (mode : LitMode) (depth : Nat) (ds : List ProjDeriv) :
-    WFCollectM Unit := do
-  for d in ds do
-    collectDerivWorldFactsDAG mode depth d
-
-partial def collectOptListWorldFactsDAG (mode : LitMode) (depth : Nat)
-    (ods : List (Option ProjDeriv)) : WFCollectM Unit := do
-  for od in ods do
-    if let some d0 := od then
-      collectDerivWorldFactsDAG mode depth d0
-end
-
-def collectDerivWorldFactsList (mode : LitMode) (derivs : List ProjDeriv)
-    (seed : List Preterm := []) : List Preterm :=
-  let runM : WFCollectM Unit := do
-    for f in seed do recordWF f
-    for d in derivs do collectDerivWorldFactsDAG mode 0 d
-  (runM.run {}).2.factsOrder.toList
+/-- The world facts needed to cite the certificate `key` where the claims of `assumed` are
+hypotheses: its own, and those of the certificates it rests on. `certs` gives a certificate's
+dependencies and facts. -/
+partial def certWorldFacts (certs : NatOpCertKey → Option (List NatOpCertKey × List Preterm))
+    (assumed : List NatOpCertKey) (key : NatOpCertKey) : List Preterm :=
+  if assumed.contains key then []
+  else match certs key with
+    | some (deps, facts) => facts ++ deps.flatMap (certWorldFacts certs assumed)
+    | none => []
 
 def dedupPreterms (xs : List Preterm) : List Preterm :=
   let (_, out) := xs.foldl (fun (seen, acc) t =>
@@ -572,24 +480,22 @@ def dedupPreterms (xs : List Preterm) : List Preterm :=
     (({} : Std.HashSet HashedWF), #[])
   out.toList
 
-/-- Filter `wfList` to only world facts directly referenced by `derivs` and (when
+/-- The dependencies and world facts of a stored certificate. -/
+def NatOpCertStore.hypotheses (st : NatOpCertStore) (key : NatOpCertKey) :
+    Option (List NatOpCertKey × List Preterm) :=
+  st.certMap[key]?.map fun cert => (cert.depKey?.toList ++ cert.depKeys, cert.worldFacts)
+
+/-- Filter `wfList` to the world facts that the steps of `derivs` cite and (when
 `needsNatInduct = true`) `natInduct`/`Nat.zero`/`Nat.succ`. Dependency certificates
 (`depKeys`) are passed as single `isNat*`/`isBool*` hypotheses of the dependent `0x0E`
 local theorem rather than duplicating their transitive world-fact lists, keeping every
 certificate well below `maxDirectWorldHyps = 200`. -/
 def pruneCertWorldFacts (mode : LitMode) (wfList : List Preterm)
-    (_certStore : NatOpCertStore) (_depKeys : List NatOpCertKey)
+    (certs : NatOpCertKey → Option (List NatOpCertKey × List Preterm)) (depKeys : List NatOpCertKey)
     (derivs : List ProjDeriv) (needsNatInduct : Bool := true) : List Preterm :=
-  let runM : WFCollectM Unit := do
-    if needsNatInduct then
-      recordWF natLitNatInductApart
-      recordWFOpt (projHasApartWith mode Spec.natZeroName 0 natExpr)
-      recordWFOpt (projHasApartWith mode Spec.natSuccName 0 (.forallE natExpr natExpr))
-    for d in derivs do
-      collectDerivWorldFactsDAG mode 0 d
-  let (_, st) := runM.run {}
-  let kept := wfList.filter (fun f => st.facts.contains (mkHashedWF f))
-  dedupPreterms kept
+  let own := ProjDeriv.ownWorldFacts mode (certWorldFacts certs depKeys) []
+  let derivs := if needsNatInduct then .natLitRefl 0 :: derivs else derivs
+  dedupPreterms (citedWorldFacts own derivs wfList)
 
 /-- Extended Euclidean Bézout witness `(g, u, v, isLeft)` for `a > 0, b > 0`
 (for checking the 4096-bit Bézout product bound before emitting `bGcdBezoutL/R`). -/
@@ -1281,7 +1187,7 @@ def certifyBoolCond (ops : ExtCertOps) (subCtx : ProjEnvCtx) (fuel : Nat)
   | some (dT, dF, dTy, dTEq, dFEq) =>
       let ch1 ← getReconCache
       let wfs := pruneCertWorldFacts subCtx.litMode (allHistoryWorldFacts subCtx)
-        ch1.certStore [] [dT, dF, dTy, dTEq, dFEq] false
+        ch1.certStore.hypotheses [] [dT, dF, dTy, dTEq, dFEq] false
       if wfs.length > maxDirectWorldHyps then return none
       let cert : NatOpCert := {
         key := key
@@ -1333,7 +1239,7 @@ def certifyBoolBranch (ops : ExtCertOps) (subCtx : ProjEnvCtx) (fuel : Nat)
   | some (dT, dF, dRTy, dBrTy, dTEq, dFEq) =>
       let ch1 ← getReconCache
       let wfs := pruneCertWorldFacts subCtx.litMode (allHistoryWorldFacts subCtx)
-        ch1.certStore [] [dT, dF, dRTy, dBrTy, dTEq, dFEq] false
+        ch1.certStore.hypotheses [] [dT, dF, dRTy, dBrTy, dTEq, dFEq] false
       if wfs.length > maxDirectWorldHyps then return none
       let cert : NatOpCert := {
         key := key
@@ -1364,7 +1270,7 @@ def certifyNatEager (ops : ExtCertOps) (subCtx : ProjEnvCtx) (fuel : Nat) (eager
   | some (dTy, dEq) =>
       let ch1 ← getReconCache
       let wfs := pruneCertWorldFacts subCtx.litMode (allHistoryWorldFacts subCtx)
-        ch1.certStore [] [dTy, dEq] true
+        ch1.certStore.hypotheses [] [dTy, dEq] true
       if wfs.length > maxDirectWorldHyps then return none
       let cert : NatOpCert := {
         key := key
@@ -1403,7 +1309,7 @@ def certifyNatEager (ops : ExtCertOps) (subCtx : ProjEnvCtx) (fuel : Nat) (eager
       | some (dTy, dEq) =>
           let ch1 ← getReconCache
           let wfs := pruneCertWorldFacts subCtx.litMode (allHistoryWorldFacts subCtx)
-            ch1.certStore [kBeq, kCond] [dTy, dEq] false
+            ch1.certStore.hypotheses [kBeq, kCond] [dTy, dEq] false
           if 2 + wfs.length > maxDirectWorldHyps then return none
           let cert : NatOpCert := {
             key := key
@@ -1445,7 +1351,7 @@ def tryCertifyNatShr (ops : ExtCertOps) (subCtx : ProjEnvCtx) (fuel : Nat) (c : 
           | some dS =>
               let ch1 ← getReconCache
               let wfs := pruneCertWorldFacts subCtx.litMode (allHistoryWorldFacts subCtx)
-                ch1.certStore [kDiv] [dOpTy, d0X, dS] true
+                ch1.certStore.hypotheses [kDiv] [dOpTy, d0X, dS] true
               if 1 + wfs.length > maxDirectWorldHyps then return none
               recordNatOpCert {
                 key := .shr c
@@ -1524,7 +1430,7 @@ def tryCertifyNatLog2 (ops : ExtCertOps) (subCtx : ProjEnvCtx) (fuel : Nat) (c :
   | some (dLogTy, dGo, dLogEq, dGo0, dGoS) =>
       let ch1 ← getReconCache
       let wfs := pruneCertWorldFacts subCtx.litMode (allHistoryWorldFacts subCtx)
-        ch1.certStore [kDiv, kBle, kCond] [dLogTy, dGo, dLogEq, dGo0, dGoS] true
+        ch1.certStore.hypotheses [kDiv, kBle, kCond] [dLogTy, dGo, dLogEq, dGo0, dGoS] true
       if 3 + wfs.length > maxDirectWorldHyps then return none
       recordNatOpCert {
         key := .log2 c
@@ -1686,7 +1592,7 @@ def tryCertifyNatDivOrModCore (ops : ExtCertOps) (isDiv : Bool) (subCtx : ProjEn
       let eqDerivs := [dLt, dLe, dDLt, dDLe, dLS, dFS, dGo, dTopEq, dGoEq]
       let ch1 ← getReconCache
       let wfs := pruneCertWorldFacts subCtx.litMode (allHistoryWorldFacts subCtx)
-        ch1.certStore depKeys (dOpTy :: eqDerivs) true
+        ch1.certStore.hypotheses depKeys (dOpTy :: eqDerivs) true
       if depKeys.length + wfs.length > maxDirectWorldHyps then return none
       recordNatOpCert {
         key := if isDiv then .div c else .mod c
@@ -1766,7 +1672,7 @@ def tryCertifyNatModWrap (ops : ExtCertOps) (subCtx : ProjEnvCtx) (fuel : Nat)
       let eqDerivs := [dLe, dDLe, dMod0, dModS]
       let ch1 ← getReconCache
       let wfs := pruneCertWorldFacts subCtx.litMode (allHistoryWorldFacts subCtx)
-        ch1.certStore depKeys (dOpTy :: eqDerivs) true
+        ch1.certStore.hypotheses depKeys (dOpTy :: eqDerivs) true
       if depKeys.length + wfs.length > maxDirectWorldHyps then return none
       recordNatOpCert {
         key := .mod c
@@ -1918,7 +1824,7 @@ def tryCertifyNatGcd (ops : ExtCertOps) (subCtx : ProjEnvCtx) (fuel : Nat)
       let eqDerivs := [dLt, dEqP, dDEq, dLS, dFS, dGo, dGcdEq, dGoEq]
       let ch1 ← getReconCache
       let wfs := pruneCertWorldFacts subCtx.litMode (allHistoryWorldFacts subCtx)
-        ch1.certStore depKeys (dOpTy :: eqDerivs) true
+        ch1.certStore.hypotheses depKeys (dOpTy :: eqDerivs) true
       if depKeys.length + wfs.length > maxDirectWorldHyps then return none
       recordNatOpCert {
         key := .gcd c
@@ -2280,7 +2186,7 @@ def tryCertifyNatBitwise (ops : ExtCertOps) (subCtx : ProjEnvCtx) (fuel : Nat) (
       let eqDerivs := [dLt, dEqP, dDEq, dLS, dFS, dGo, dBwEq, dGoEq]
       let ch1 ← getReconCache
       let wfs := pruneCertWorldFacts subCtx2.litMode (allHistoryWorldFacts subCtx2)
-        ch1.certStore depKeys (dBwTy :: eqDerivs) true
+        ch1.certStore.hypotheses depKeys (dBwTy :: eqDerivs) true
       if depKeys.length + wfs.length > maxDirectWorldHyps then return ← recordNatOpReject bwN
       recordNatOpCert {
         key := .bitwise bwN boolN trueN falseN
@@ -2344,7 +2250,7 @@ def tryCertifyNatBitwiseWrapper (ops : ExtCertOps) (subCtx : ProjEnvCtx) (fuel :
       let eqDerivs := [dGTy, dFF, dFT, dTF, dTT, dOpEq]
       let ch1 ← getReconCache
       let wfs := pruneCertWorldFacts subCtx.litMode (allHistoryWorldFacts subCtx)
-        ch1.certStore [kBw] (dOpTy :: eqDerivs) false
+        ch1.certStore.hypotheses [kBw] (dOpTy :: eqDerivs) false
       if 1 + wfs.length > maxDirectWorldHyps then return none
       recordNatOpCert {
         key := key
@@ -2716,9 +2622,9 @@ def tryCertifyStrLit (ctx : ProjEnvCtx) (fuel : Nat) : ProjReconM (Option StrLit
       match res? with
       | none => markFail
       | some (dZero, dSucc, dChar, dCharOfNat, dNil, dCons, dOfList) =>
-          let wfList := collectDerivWorldFactsList ctx.litMode
-            [dZero, dSucc, dChar, dCharOfNat, dNil, dCons, dOfList]
-            [natLitNatInductApart, hasStrFact]
+          let wfList := dedupPreterms ([natLitNatInductApart, hasStrFact] ++
+            citedWorldFacts (ProjDeriv.ownWorldFacts ctx.litMode (fun _ => []) [])
+              [dZero, dSucc, dChar, dCharOfNat, dNil, dCons, dOfList] (allHistoryWorldFacts ctx))
           let citedRev := collectCitedProjRevWith ctx.litMode
             (Spec.stringName :: Spec.natName :: reqNames) ctx.hist.reverse
           let allowedFacts := citedRev.reverse.flatMap (ProjAdmittedEntry.factsWith ctx.litMode)

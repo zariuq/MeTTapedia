@@ -143,7 +143,7 @@ theorem pop_inner {User : Type} {program : SpaceSemantics.Program} {saved : Call
   exact ⟨above, outside, length, stack, returning.resume_top⟩
 
 /-- Every actual selected equation receives its own occurrence, with no
-contract on the inherited suffix or the other frontier entries. -/
+condition on the inherited suffix or the other frontier entries. -/
 theorem selected_equations {User : Type} (program : SpaceSemantics.Program) (control : DControl)
     (boundary : Finset String) (context : Context User) (origins : List Nat)
     (saved : CallFrame) (outside : List CallFrame) (environment : Environment)

@@ -15,7 +15,7 @@ passed to the eta-licensed case rule. The conclusion is not a premise.
 The displayed context retains all four tabulation-route premises and the
 seventeen source-input premises, including their three explicit previously
 checked child/vector cuts. All hold in the same genuine Native4 model. This
-finite application neither discharges an arbitrary induction contract nor
+finite application neither discharges an arbitrary induction hypothesis nor
 asserts an arbitrary executable inverse or eta-free parent transport.
 -/
 

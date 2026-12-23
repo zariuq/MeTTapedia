@@ -307,7 +307,7 @@ theorem result_readout
 open NativeClauseReadback ProofExecution TypeFamilySemantics in
 /-- A received native step has exactly a prepared field firing with the
 same pre-state, record and post-state. Preparing a subsequent certificate
-and composing the resulting extended states require a separate run contract. -/
+and composing the resulting extended states require a separate run specification. -/
 theorem received_prepared_firing (logical : NativeFieldMeaning.LogicalOperations R)
     (commands : List Registered.Command) (state : Registered.State)
     (accepted : Registered.replayFrom SourceProfileModels.policy

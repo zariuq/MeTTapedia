@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.GSLTILFibreExecution
 public import Mettapedia.OSLF.Framework.SuccessorFrontier
 
 /-!
-# Execution and observation contracts for authored GSLT commands
+# Execution and observation specifications for authored GSLT commands
 
 The existing command LanguageDef generates a GSLT under its chosen relation
 environment. Its root executor is already proved adequate for that authored
@@ -18,9 +18,9 @@ own step relation through its encoding. The encoding and query remain
 explicit; choosing a relation environment supplies no independent guest or
 native implementation correctness proof.
 
-The imported completed-block comparison supplies the categorical contract for
+The imported completed-block comparison supplies the categorical correspondence for
 the functional indexed fragment. Relational routes, contexts and occurrence
-observations retain their existing separate contracts.
+observations retain their existing separate laws.
 -/
 
 

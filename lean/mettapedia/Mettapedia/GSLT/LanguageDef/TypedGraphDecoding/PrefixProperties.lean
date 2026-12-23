@@ -6,8 +6,8 @@ public import Mettapedia.GSLT.LanguageDef.RefinementInterface
 /-!
 # Prefix properties for typed and semantic decoding
 
-An output-validity percentage conflates several different contracts.  This
-module names the contracts at the generic refinement waist and proves only the
+An output-validity percentage conflates several distinct properties. This
+module states them at the common refinement boundary and proves only the
 implications that are valid for every decoder.  Small finite countermodels
 separate the invalid implications.
 
@@ -140,7 +140,7 @@ theorem stateProductive_and_terminalDecodeTotal_imply_acceptedProductive
     ⟨program, decoded⟩
   exact ⟨suffix, program, finalState, fullRun, terminal, decoded⟩
 
-/-! ## Existing refinement laws imply the correctly scoped contracts -/
+/-! ## Existing refinement laws imply the correctly scoped properties -/
 
 variable (laws : RefinementLaws root)
 include laws

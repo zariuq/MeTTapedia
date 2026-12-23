@@ -3,7 +3,7 @@ module
 public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStatefulSelectedComposition
 
 /-!
-# Closed binary arithmetic source contracts
+# Closed binary arithmetic source specifications
 
 Addition and comparison used by the authored range program share the same
 source selection and operand-delivery structure. Only the local primitive

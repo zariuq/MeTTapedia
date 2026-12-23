@@ -26,8 +26,8 @@ import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
 The source machine is `PeTTa.Unifying`: every answer carries its branch's
 finite substitution, and an enclosing `let` resumes under that substitution.
 These laws expose the observation and dependency transport at that boundary.
-They neither replace the machine with a value-only oracle nor assert native
-contract-scanner adequacy. Type claims are relative to the stated declaration
+They neither replace the machine with a value-only oracle nor establish soundness
+of the native static analysis. Type claims are relative to the stated declaration
 space; preserving declaration currentness across effects is a separate check.
 -/
 

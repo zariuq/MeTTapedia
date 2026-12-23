@@ -40,7 +40,7 @@ when its trace of source moves is empty.
 
 The cost theorem is uniform when every admitted algebra supplies the
 same per-service rate. The result prices control and service calls
-under that contract. It does not identify an unbounded symbolic term
+under that cost model. It does not identify an unbounded symbolic term
 operation with one word instruction.
 -/
 

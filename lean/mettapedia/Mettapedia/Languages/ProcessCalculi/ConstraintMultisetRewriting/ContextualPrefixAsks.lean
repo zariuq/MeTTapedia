@@ -6,7 +6,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Co
 /-!
 # Original all-future asks reflect names-only prefix extension
 
-Both directions use the actual local-schema matching contract. The common
+Both directions use the actual local-schema matching relation. The common
 extension supplies fresh unused names without their future constraints.
 Physical regions and counts are unchanged, and the result retains universal
 quantification over arbitrary later declaration families.

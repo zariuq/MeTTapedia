@@ -72,13 +72,13 @@ theorem shift_eq {body : Tm} {bound : Nat} (scope : Scoped bound body)
 
 theorem instantiate_eq {body : Tm} {bound : Nat} (scope : Scoped bound body)
     (depth : Nat) (replacement : Tm) (below : bound ≤ depth) : Tm.instantiateAt depth replacement body = body := by
-  induction body generalizing bound depth with
+  induction body generalizing bound depth replacement with
   | db index => simp [Tm.instantiateAt, show index < depth from Nat.lt_of_lt_of_le scope below]
   | named | prim => rfl
   | app _ _ ihf iha | imp _ _ ihf iha =>
-      simp [Tm.instantiateAt, ihf scope.1 depth below, iha scope.2 depth below]
-  | lam _ _ ih | all _ _ ih => simp [Tm.instantiateAt, ih scope (depth + 1) (by omega)]
-  | typeApp _ _ ih | typeLam _ ih | typeAll _ ih => simp [Tm.instantiateAt, ih scope depth below]
+      simp [Tm.instantiateAt, ihf scope.1 depth replacement below, iha scope.2 depth replacement below]
+  | lam _ _ ih | all _ _ ih => simp [Tm.instantiateAt, ih scope (depth + 1) replacement (by omega)]
+  | typeApp _ _ ih | typeLam _ ih | typeAll _ ih => simp [Tm.instantiateAt, ih scope depth _ below]
 
 theorem drop_eq {body : Tm} {bound : Nat} (scope : Scoped bound body)
     (cutoff : Nat) (below : bound ≤ cutoff) : Tm.dropAt? cutoff body = some body := by
@@ -100,6 +100,10 @@ theorem scoped_shift {body : Tm} {bound : Nat} (scope : Scoped bound body) (cuto
   | lam _ _ ih | all _ _ ih => simpa [Tm.shift, Scoped, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using ih scope (cutoff + 1)
   | typeApp _ _ ih | typeLam _ ih | typeAll _ ih => exact ih scope cutoff
 
+theorem scoped_typeShift (body : Tm) (bound cutoff amount : Nat) :
+    Scoped bound (Tm.typeShift cutoff amount body) = Scoped bound body := by
+  induction body generalizing bound cutoff <;> simp_all [Tm.typeShift, Scoped]
+
 theorem scoped_typeInstantiate (body : Tm) (bound depth : Nat) (replacement : Tp) :
     Scoped bound (Tm.typeInstantiateAt depth replacement body) = Scoped bound body := by
   induction body generalizing bound depth <;> simp_all [Tm.typeInstantiateAt, Scoped]
@@ -107,7 +111,7 @@ theorem scoped_typeInstantiate (body : Tm) (bound depth : Nat) (replacement : Tp
 theorem scoped_instantiate {body replacement : Tm} {bound : Nat} (argument : Scoped bound replacement)
     (depth : Nat) (scope : Scoped (bound + depth + 1) body) :
     Scoped (bound + depth) (Tm.instantiateAt depth replacement body) := by
-  induction body generalizing depth with
+  induction body generalizing depth replacement with
   | db index =>
       change index < bound + depth + 1 at scope
       simp only [Tm.instantiateAt]
@@ -117,10 +121,12 @@ theorem scoped_instantiate {body replacement : Tm} {bound : Nat} (argument : Sco
         · exact scoped_shift argument 0 depth
         · simp only [Scoped]; omega
   | named | prim => trivial
-  | app _ _ ihf iha | imp _ _ ihf iha => exact ⟨ihf depth scope.1, iha depth scope.2⟩
+  | app _ _ ihf iha | imp _ _ ihf iha => exact ⟨ihf argument depth scope.1, iha argument depth scope.2⟩
   | lam _ _ ih | all _ _ ih =>
-      simpa only [Tm.instantiateAt, Scoped, Nat.add_assoc] using ih (depth + 1) (by simpa only [Scoped, Nat.add_assoc] using scope)
-  | typeApp _ _ ih | typeLam _ ih | typeAll _ ih => exact ih depth scope
+      simpa only [Tm.instantiateAt, Scoped, Nat.add_assoc] using
+        ih argument (depth + 1) (by simpa only [Scoped, Nat.add_assoc] using scope)
+  | typeApp _ _ ih => exact ih argument depth scope
+  | typeLam _ ih | typeAll _ ih => exact ih ((scoped_typeShift replacement bound 0 1).mpr argument) depth scope
 
 theorem protected_shift {body : Tm} (safe : Protected body) (cutoff amount : Nat) :
     Protected (Tm.shift cutoff amount body) := by
@@ -131,6 +137,16 @@ theorem protected_shift {body : Tm} (safe : Protected body) (cutoff amount : Nat
   | lam _ _ ih | all _ _ ih => exact ih safe (cutoff + 1)
   | typeApp _ _ _ | typeLam _ _ | typeAll _ _ =>
       simpa only [Tm.shift, shift_eq safe.1 cutoff amount (Nat.zero_le cutoff)] using safe
+
+theorem protected_typeShift {body : Tm} (safe : Protected body) (cutoff amount : Nat) :
+    Protected (Tm.typeShift cutoff amount body) := by
+  induction body generalizing cutoff with
+  | db | named | prim => trivial
+  | app _ _ ihf iha | imp _ _ ihf iha => exact ⟨ihf safe.1 cutoff, iha safe.2 cutoff⟩
+  | lam _ _ ih | all _ _ ih => exact ih safe cutoff
+  | typeApp body type ih => exact ⟨(scoped_typeShift body 0 cutoff amount).mpr safe.1, ih safe.2 cutoff⟩
+  | typeLam body ih | typeAll body ih =>
+      exact ⟨(scoped_typeShift body 0 (cutoff + 1) amount).mpr safe.1, ih safe.2 (cutoff + 1)⟩
 
 theorem protected_instantiate {body replacement : Tm} (safe : Protected body) (argument : Protected replacement)
     (depth : Nat) : Protected (Tm.instantiateAt depth replacement body) := by
@@ -146,7 +162,7 @@ theorem protected_instantiate {body replacement : Tm} (safe : Protected body) (a
   | app _ _ ihf iha | imp _ _ ihf iha => exact ⟨ihf safe.1 depth, iha safe.2 depth⟩
   | lam _ _ ih | all _ _ ih => exact ih safe (depth + 1)
   | typeApp _ _ _ | typeLam _ _ | typeAll _ _ =>
-      simpa only [Tm.instantiateAt, instantiate_eq safe.1 depth replacement (Nat.zero_le depth)] using safe
+      simpa only [Tm.instantiateAt, instantiate_eq safe.1 depth _ (Nat.zero_le depth)] using safe
 
 theorem protected_typeInstantiate {body : Tm} (safe : Protected body) (depth : Nat) (replacement : Tp) :
     Protected (Tm.typeInstantiateAt depth replacement body) := by
@@ -169,7 +185,7 @@ theorem publication_substitution_agrees {body : Tm} (safe : Protected body) (dep
   | lam _ _ ih | all _ _ ih => simp [SourceTermFragment.publicationSubstitute, Tm.instantiateAt, ih safe]
   | typeApp _ _ _ | typeLam _ _ | typeAll _ _ =>
       simp [SourceTermFragment.publicationSubstitute, Tm.instantiateAt,
-        instantiate_eq safe.1 depth replacement (Nat.zero_le depth)]
+        instantiate_eq safe.1 depth _ (Nat.zero_le depth)]
 
 theorem source_head_closed {head : Tm} (admitted : SourceTermFragment.Head head) : Scoped 0 head ∧ Protected head := by
   induction admitted with

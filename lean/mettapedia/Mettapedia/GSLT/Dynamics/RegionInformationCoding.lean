@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Dynamics.RegionObservations
 public import Mettapedia.GSLT.Dynamics.RegionModeInformation
+public import Mettapedia.GSLT.Memo.ConditionalInformation
 public import Mettapedia.InformationTheory.FiniteInterfaceCoding
 public import Mettapedia.Logic.CTLContextualInformation
 
@@ -11,6 +12,12 @@ public import Mettapedia.Logic.CTLContextualInformation
 The generic future-observation quotient determines the least fixed binary
 width whenever its semantic classes are finite. Syntax and concrete source
 states need not be finite. Refining observers can only increase this budget.
+
+On a finite set of reachable states the same number is the least alphabet of
+an encoder and a decoder that reproduce every allowed observation
+(`encodable_iff`, `least_codes`): the number of distinct profiles. A public
+input that the decoder has for free is compared within each of its values
+(`encodable_beside_iff`).
 
 This is an abstract interface-code result. It does not select a native layout
 or compute a shortest program. A finite-label mode counterexample shows that
@@ -57,6 +64,138 @@ theorem refinement_increases_budget {State : Type u} {coarse fine : Family.{u, v
     requiredBits coarse ≤ requiredBits fine := by
   apply Nat.clog_mono_right 2
   exact Nat.card_le_card_of_surjective _ refinement.classes_surjective
+
+/-! ## Encoders and decoders for the allowed clients -/
+
+section Profiles
+
+open Mettapedia.GSLT.Memo
+open Mettapedia.GSLT.Core.NonFactorization (Factors)
+
+variable {State : Type u} (family : Family.{u, v, w} State)
+
+/-- The profile of a state: what every allowed client observes of it. The
+questions of the family are the clients, and each has its own type of
+observation, such as a bag for a completed query or a set of legal outcomes
+for a choice. -/
+def profile (state : State) (client : family.Question) : family.Answer client :=
+  family.read client state
+
+theorem profile_eq_iff (left right : State) :
+    profile family left = profile family right ↔ family.Equivalent left right := funext_iff
+
+/-- The classes of the observation quotient are the distinct profiles. -/
+theorem card_classes : Nat.card family.Classes = (Set.range (profile family)).ncard :=
+  (Nat.card_congr (family.exactEquiv (profile family) (profile_eq_iff family))).symm
+
+variable (reachable : Set State) [Finite reachable]
+
+/-- **Codes beside a public input.** The decoder also has `input state`, for
+free, and the encoder sees the whole state. They can reproduce every allowed
+observation with the codes of `Code` exactly when, for each value of the input,
+the reachable states with that value have no more distinct profiles than there
+are codes. States with different inputs may share a code. -/
+theorem encodable_beside_iff {Input : Type*} (input : State → Input) (Code : Type*)
+    [Finite Code] :
+    (∃ (encode : reachable → Code)
+        (decode : Input → Code → Option ((client : family.Question) → family.Answer client)),
+        ∀ state : reachable, decode (input state) (encode state) = some (profile family state)) ↔
+      ∀ value, (profile family '' {state ∈ reachable | input state = value}).ncard ≤
+        Nat.card Code := by
+  classical
+  let := Fintype.ofFinite reachable
+  let := Fintype.ofFinite Code
+  refine (ConditionalInformation.alphabet (fun state : reachable => input state)
+    (fun state : reachable => profile family state) Code).trans (forall_congr' fun value => ?_)
+  rw [Nat.card_eq_fintype_card, ← Set.ncard_coe_finset]
+  refine Iff.of_eq (congrArg (Set.ncard · ≤ _) (Set.ext fun answers => ?_))
+  simp only [Finset.coe_image, Finset.coe_univ, Set.image_univ, Set.mem_range, Subtype.exists,
+    exists_prop, Set.mem_image, Set.mem_ofPred_eq]
+  exact exists_congr fun state => by tauto
+
+/-- **Codes for the allowed clients.** An encoder of the reachable states and a
+decoder that reproduce every allowed observation with the codes of `Code` exist
+exactly when the reachable states have no more distinct profiles than there are
+codes. Without a reachable state no code is needed; a code that no reachable
+state has may be refused. `listed_codes` gives such a pair explicitly. -/
+theorem encodable_iff (Code : Type*) [Finite Code] :
+    (∃ (encode : reachable → Code)
+        (decode : Code → Option ((client : family.Question) → family.Answer client)),
+        ∀ state : reachable, decode (encode state) = some (profile family state)) ↔
+      (profile family '' reachable).ncard ≤ Nat.card Code := by
+  have beside := encodable_beside_iff family reachable (fun _ => ()) Code
+  simp only [and_true, Set.ofPred_mem_eq, forall_const] at beside
+  rw [← beside]
+  exact exists_congr fun encode => ⟨fun ⟨decode, reads⟩ => ⟨fun _ => decode, reads⟩,
+    fun ⟨decode, reads⟩ => ⟨decode (), reads⟩⟩
+
+/-- **The bound**, for a decoder that answers one client at a time and may
+refuse some of them on codes that are not used. -/
+theorem card_profiles_le {Code : Type*} [Finite Code] {encode : reachable → Code}
+    {decode : Code → (client : family.Question) → Option (family.Answer client)}
+    (reproduces : ∀ (state : reachable) client,
+      decode (encode state) client = some (family.read client state)) :
+    (profile family '' reachable).ncard ≤ Nat.card Code := by
+  have separates : ∀ x y : reachable, () = () → encode x = encode y →
+      profile family x = profile family y := fun x y _ same => funext fun client =>
+    Option.some.inj ((reproduces x client).symm.trans
+      ((congrArg (decode · client) same).trans (reproduces y client)))
+  obtain ⟨whole, reads⟩ := (ConditionalInformation.readable_iff (fun _ : reachable => ())
+    (fun state : reachable => profile family state) encode).mpr separates
+  exact (encodable_iff family reachable Code).mp ⟨encode, whole (), reads⟩
+
+/-- The number of distinct profiles is attained: it is the least number of
+codes. -/
+theorem least_codes :
+    IsLeast {n | ∃ (encode : reachable → Fin n)
+        (decode : Fin n → Option ((client : family.Question) → family.Answer client)),
+        ∀ state : reachable, decode (encode state) = some (profile family state)}
+      (profile family '' reachable).ncard :=
+  ⟨(encodable_iff family reachable (Fin _)).mpr (by simp), fun n enough => by
+    simpa using (encodable_iff family reachable (Fin n)).mp enough⟩
+
+/-- **An explicit index.** Where the states are listed and their profiles can
+be compared, the code of a state is the position of its profile among the
+distinct profiles, and the decoder looks the position up. There are as many
+positions as distinct profiles, and any further code is refused. -/
+theorem listed_codes [DecidableEq ((client : family.Question) → family.Answer client)]
+    (states : List State) :
+    let encode := ConditionalInformation.labelOf (fun _ => ()) (profile family) states
+    let decode := ConditionalInformation.resultAt (fun _ => ()) (profile family) states ()
+    let count := (profile family '' {state | state ∈ states}).ncard
+    (∀ state ∈ states, encode state < count ∧ decode (encode state) = some (profile family state)) ∧
+      ∀ code, count ≤ code → decode code = none := by
+  have length := ConditionalInformation.length_codebook (fun _ => ()) (profile family) states ()
+  simp only [and_true] at length
+  exact ⟨fun state listed =>
+      ⟨(ConditionalInformation.labelOf_lt (fun _ => ()) (profile family) listed).trans_eq length,
+        ConditionalInformation.resultAt_labelOf (fun _ => ()) (profile family) listed⟩,
+    fun code beyond => (ConditionalInformation.resultAt_eq_none_iff _ _).mpr
+      (length.trans_le beyond)⟩
+
+/-- Codes of a fixed width. -/
+theorem encodable_words_iff (bits : Nat) :
+    (∃ (encode : reachable → Word bits)
+        (decode : Word bits → Option ((client : family.Question) → family.Answer client)),
+        ∀ state : reachable, decode (encode state) = some (profile family state)) ↔
+      Nat.clog 2 (profile family '' reachable).ncard ≤ bits := by
+  rw [encodable_iff, Nat.clog_le_iff_le_pow (by decide)]
+  simp
+
+/-- With a reachable state the decoder may return an observation for every
+code: the profile then factors through the encoder. -/
+theorem exists_factors_iff [Nonempty reachable] (Code : Type*) [Finite Code] :
+    (∃ encode : reachable → Code, Factors encode (fun state : reachable => profile family state)) ↔
+      (profile family '' reachable).ncard ≤ Nat.card Code := by
+  rw [← encodable_iff family reachable Code]
+  refine Iff.trans ?_ ((ConditionalInformation.supplements_iff_factors (fun _ : reachable => ())
+    (fun state : reachable => profile family state) Code).symm.trans ?_)
+  · exact exists_congr fun encode => ⟨fun ⟨read, reads⟩ => ⟨fun pair => read pair.2, reads⟩,
+      fun ⟨read, reads⟩ => ⟨fun code => read ((), code), reads⟩⟩
+  · exact exists_congr fun encode => ⟨fun ⟨decode, reads⟩ => ⟨decode (), reads⟩,
+      fun ⟨decode, reads⟩ => ⟨fun _ => decode, reads⟩⟩
+
+end Profiles
 
 namespace Existence
 

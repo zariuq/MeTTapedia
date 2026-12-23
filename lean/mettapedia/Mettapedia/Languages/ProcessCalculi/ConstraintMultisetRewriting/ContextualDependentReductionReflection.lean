@@ -9,7 +9,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Co
 The existing directed-reduction reflection theorem excludes universe-head
 steps. Conversion also uses those steps. Here the same syntax inversion
 covers the complete conversion reduction, while reusing the existing shape
-inversion lemmas and the explicit root-renaming reflection contract.
+inversion lemmas and the explicit root-renaming reflection hypothesis.
 -/
 
 @[expose] public section

@@ -4,7 +4,7 @@
 `leanprover/lean4:v4.36.0` (Mathlib `v4.36.0`, commit
 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`) upgrade profile.
 
-The ordinary Lake manifest uses thirteen external repositories. Five use
+The ordinary Lake manifest uses twelve external path dependencies. Five use
 the pinned sources directly.
 
 - `externals/TauCeti` (`v4.36.0`)
@@ -13,24 +13,8 @@ the pinned sources directly.
 - `externals/certifyingDatalog`
 - `externals/provenance`
 
-Two are already on Lean 4.36 at their pinned revisions and need additional
-sources for Mettapedia's module imports.
+One needs additional sources for MeTTapedia's module imports.
 
-- `externals/lean4lean` provides the typing judgment and environment.
-  At `23fd034`, upstream leaves `VInductDecl.WF` and `VEnv.addInduct`
-  unspecified. The first overlay,
-  `patches/externals--lean4lean-mettapedia-inductive-blocks.patch`,
-  is MeTTapedia's inductive extension. It applies directly to the pinned
-  revision and includes the proof of `VEnv.addInduct_WF`. The remaining
-  overlays adapt the modules and add further theory. Apply them in the
-  manifest's order to reproduce the library dependency.
-
-  The extension uses the `Lean4Lean` namespace to fit the environment
-  interface. The block specification over MeTTapedia expressions and
-  the embedding theorem `Spec.Block.wf_ofV_iff` live in
-  `Mettapedia.Languages.Lean.Spec`. The theorem relates two representations
-  of the extension. Checking block acceptance against Lean's kernel
-  requires separate evidence.
 - `externals/spectral-books` supplies the modular OAI import closure used
   by the asymptotic spectrum development.
 
@@ -59,7 +43,10 @@ python3 replay.py externals/LeaTTa --verify
 
 `--verify` checks the effective source fingerprints read-only.
 `--verify-required` checks every external path dependency in the ordinary
-manifest. For an existing editable checkout, inspect any differences before
+manifest and checks the [local Lean model](../../lean4lean-model/README.md)
+against its own pin. The `externals/lean4lean` entry and its patches record
+the earlier migration at `23fd034`. Bootstrap no longer applies them.
+For an existing editable checkout, inspect any differences before
 replaying patches.
 
 `--apply` starts at the migration base. `--prepare` starts at the published

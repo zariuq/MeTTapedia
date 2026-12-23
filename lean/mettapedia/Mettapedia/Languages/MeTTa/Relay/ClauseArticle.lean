@@ -51,6 +51,9 @@ abbrev Inputs := List (ℕ × List (Bool × Expr))
 def vector {α : Type} (k : ℕ) (xs : List α) : Option (Fin k → α) :=
   if h : k = xs.length then some (fun i => xs.get (Fin.cast h i)) else none
 
+-- Structural descent through the argument telescope also supports
+-- kernel replay. The child list and the expression decrease together.
+mutual
 def term (d : Alphabet) (width : ℕ) : Expr → Option (Term (sig d))
   | .slot i => if i < width then some (.var i) else none
   | .node f [] => do
@@ -58,8 +61,13 @@ def term (d : Alphabet) (width : ℕ) : Expr → Option (Term (sig d))
     return .const i
   | .node f args => do
     let i ← d.functions.findFinIdx? fun p => p.1 == f
-    let ts ← args.mapM (term d width)
+    let ts ← terms d width args
     return .app i (← vector _ ts)
+
+def terms (d : Alphabet) (width : ℕ) : List Expr → Option (List (Term (sig d)))
+  | [] => some []
+  | x :: xs => do return (← term d width x) :: (← terms d width xs)
+end
 
 def test (d : Alphabet) (width : ℕ) : Expr → Option (Test (sig d))
   | .slot _ => none

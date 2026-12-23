@@ -331,3 +331,54 @@ theorem place_cases {γ : Type} [Coded γ] {place : α → BindingPlace} {onOccu
 #print axioms site_cases
 
 end Mettapedia.OSLF.MeTTaIL.EngineCoded.Schematic.Uniform
+
+/-! ## Codes for equations and for signatures of grammar rules
+
+An equation is coded by its fields, as a rule is. A grammar rule takes part in typing and in the collection laws
+through its signature: its label, category, parameters, collection algebra and representation. -/
+
+namespace Mettapedia.OSLF.MeTTaIL.EngineCoded.Schematic.Uniform
+
+open Mettapedia.Computability
+open Mettapedia.OSLF.MeTTaIL.Syntax
+
+instance : Coded Equation := ⟨fun e => code (e.name, e.typeContext, e.premises, e.left, e.right, e.bindings)⟩
+
+/-- The code of a constructor parameter: a tag and the code of its fields. -/
+def termParamCode : TermParam → ℕ
+  | .simple name type => Nat.pair 0 (code (name, type))
+  | .abstractionNamed binder name type => Nat.pair 1 (code (binder, name, type))
+  | .multiAbstractionNamed binders name type => Nat.pair 2 (code (binders, name, type))
+
+instance : Coded TermParam := ⟨termParamCode⟩
+
+theorem code_termParam (parameter : TermParam) : code parameter = termParamCode parameter := rfl
+
+/-- What a grammar rule contributes to typing and to the collection laws. Its concrete syntax and its evaluation
+policy take part in neither. -/
+structure Signature where
+  label : String
+  category : String
+  params : List TermParam
+  algebra : Option CollectionAlgebra
+  representation : CollectionRepresentation
+
+/-- The signature of a grammar rule. -/
+def signature (rule : GrammarRule) : Signature :=
+  ⟨rule.label, rule.category, rule.params, rule.algebra?, rule.collectionRepresentation⟩
+
+instance : Coded CollectionAlgebra := ⟨fun algebra => code (algebra.flatten, algebra.unit)⟩
+
+/-- The code of a collection representation. -/
+def representationCode : CollectionRepresentation → ℕ
+  | .bare => 0
+  | .wrapped => 1
+
+instance : Coded CollectionRepresentation := ⟨representationCode⟩
+
+theorem code_representation (representation : CollectionRepresentation) :
+    code representation = representationCode representation := rfl
+
+instance : Coded Signature := ⟨fun s => code (s.label, s.category, s.params, s.algebra, s.representation)⟩
+
+end Mettapedia.OSLF.MeTTaIL.EngineCoded.Schematic.Uniform

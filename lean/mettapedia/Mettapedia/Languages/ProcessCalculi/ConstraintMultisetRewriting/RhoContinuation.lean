@@ -12,7 +12,7 @@ This structural interpretation makes those choices from the authored term;
 it does not ask a unifier to infer them from `K[x,drop(x)]`.
 
 The source remains the existing intrinsic rho binding syntax. Quotation
-sealing requires the source's separate quotation-safety contract; this
+sealing requires the source's separate quotation-safety condition; this
 traversal alone does not select a global quotation policy for Prime.
 -/
 

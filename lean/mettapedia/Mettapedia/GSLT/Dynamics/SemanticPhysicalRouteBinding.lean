@@ -40,7 +40,7 @@ open Mettapedia.GSLT.LanguageDef.KernelAuthority
 universe uWorld uRevision uQuery uObservation uRoute uOccurrence uClaim
 universe uCertificate uAdmissionCertificate
 
-/-! ## Semantic route and physical decoding contract -/
+/-! ## Semantic route and physical decoding requirements -/
 
 /-- One chronological execution of the article's named events.  `routeId` is
 operational identity data; the two relation witnesses are semantic evidence. -/

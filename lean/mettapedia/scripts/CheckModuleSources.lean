@@ -1,4 +1,4 @@
-import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Tools.Formats.GSLT.ModuleTree
 import Mettapedia.Validation.GSLT.TelescopeRecord
 import Mettapedia.Validation.GSLT.IndexedRecord
 import Mettapedia.Validation.GSLT.FamilyDeclarations
@@ -857,6 +857,15 @@ def importsOf (roots : List System.FilePath) (path : System.FilePath) (tree : At
     let key ← IO.ofExcept (LbnfDecode.token f)
     return (key,← Loader.Resolution.importPath (path.parent.getD ".") key roots)
 
+/-- The names of the families declared under `Inductives`. -/
+private partial def inductives : Atom → LbnfDecode.Decode (List String)
+  | .expression [.symbol "LbnfAstNodeV1",_,.grounded (.string "IFamily"),_,xs] => do
+    match ← LbnfDecode.items xs with
+    | name :: _ => return [← LbnfDecode.token name]
+    | [] => throw "an inductive family needs a name"
+  | .expression xs => return (← xs.mapM inductives).flatten
+  | _ => return []
+
 def checkTelescope (audit : IO.Ref Audit) (cetta : System.FilePath) (name : String) (which : Option String)
     (path : System.FilePath) (tree : Atom) (edges : List (String × System.FilePath)) : IO Unit := do
   let some reader := ModuleGrammar.Notation.moduleReader | throw (IO.userError "no module grammar")
@@ -865,16 +874,18 @@ def checkTelescope (audit : IO.Ref Audit) (cetta : System.FilePath) (name : Stri
   let raw : ModuleGrammar.Files Atom := ⟨library,tree⟩
   let input : ModuleGrammar.Files String := ⟨sources,← IO.FS.readFile path⟩
   let alternatives ← IO.ofExcept (ModuleTelescope.compare reader input raw 32768)
-  let original ← IO.ofExcept (ModuleTelescope.issue raw which)
+  let original ← IO.ofExcept (TelescopeRecord.issue raw which)
   let header ← IO.ofExcept (TelescopeRecord.signature name original)
   let calls ← IO.ofExcept (TelescopeRecord.rows name original)
-  record audit (pure header)
+  let families ← IO.ofExcept ((tree :: library.map (·.2)).mapM inductives)
+  let hdr ← IO.ofExcept (Lean.Json.parse header)
+  record audit (pure (hdr.setObjValAs! "inductives" families.flatten).compress)
   for line in calls do record audit (pure line)
-  let sites := original.theory.source.sites
+  let sites := original.program.source.sites
   let origins := sites.map (·.origin)
   for (_,p) in alternatives do
-    let c ← IO.ofExcept (ModuleTelescope.issue p which)
-    unless c.theory.source.sites.map (·.origin) == origins do
+    let c ← IO.ofExcept (TelescopeRecord.issue p which)
+    unless c.program.source.sites.map (·.origin) == origins do
       throw (IO.userError s!"{name} moved a dependent declaration")
     let checked ← IO.ofExcept (TelescopeRecord.signature name c)
     let rows ← IO.ofExcept (TelescopeRecord.rows name c)
@@ -882,10 +893,59 @@ def checkTelescope (audit : IO.Ref Audit) (cetta : System.FilePath) (name : Stri
       throw (IO.userError s!"{name} changed a dependent telescope or one of its typed applications")
   log s!"telescopes\t{name}\t{original.theory.judgments.length}\t{sites.length}\t{alternatives.length}"
 
+private partial def declares (block : String) : Atom → Bool
+  | .expression [.symbol "LbnfAstNodeV1",_,.grounded (.string label),_,xs] =>
+    label == block || declares block xs
+  | .expression xs => xs.any (declares block)
+  | _ => false
+
+/-- Neither ordinary nor indexed sections can hold a judgment beside an
+inductive family. The dependent reader decides these sources, even when
+no declaration writes its telescope. -/
+private def isDependent (tree : Atom) : Bool :=
+  ModuleTelescope.telescopeSyntax tree || declares "BInductives" tree &&
+    (declares "BJudgments" tree || declares "BInferences" tree)
+
+section
+open scoped Commands
+
+/-- A module can declare several theories without an entry. The reader
+of sort parameters needs one, so make the requested theory the entry.
+Keep the theories that it mentions, as written. -/
+private def requested (text name : String) : CommandElabM (Option String) := do
+  let parsed ← ParametricCommands.readSyntax text name
+  unless ParametricCommands.hasParameters parsed do return none
+  let `(moduleFile| $imports:moduleImport* Module $m:ident {
+      $ts:moduleTheory* $_:moduleStrategy* }) := parsed | return none
+  let written := fun (x : Lean.Syntax) => match x.getRange? with
+    | some r => String.Pos.Raw.extract text r.start r.stop
+    | none => ""
+  let rows := ts.toList.map fun t => Id.run do
+    let mut names : List String := []
+    for x in t.topDown do
+      if x.isIdent then names := x.getId.toString (escape := false) :: names
+    return (names.reverse,written t)
+  let mut kept := [name]
+  for _ in rows do
+    for (names,_) in rows do
+      if names.head?.any kept.contains then kept := (names ++ kept).eraseDups
+  let body := rows.filterMap fun (names,source) =>
+    if names.head?.any kept.contains then some source else none
+  return "\n".intercalate (imports.toList.map written ++
+    [s!"Module {m.getId} \{"] ++ body ++ [s!"theory {name}()","}"])
+end
+
 unsafe def checkTrial (cetta : System.FilePath) (roots : List System.FilePath)
     (cache : IO.Ref Loaded) (interfaces : ModuleData) (a : IO.Ref Audit)
     (path : System.FilePath) (file selector : String) : CommandElabM Bool := do
   let name := if selector.isEmpty then file else file ++ "/" ++ selector
+  unless selector.isEmpty do
+    let text := Commands.stripBlockComments (← IO.FS.readFile path)
+    if let some source ← requested text selector then
+      return ← IO.FS.withTempDir fun dir => do
+        let only := dir / (path.fileName.getD "source.module")
+        IO.FS.writeFile only source
+        checkTrial cetta (path.parent.getD "." :: roots) cache interfaces a only name ""
   let tree ← readTree cetta path
   let edges ← importsOf roots path tree
   for (key,dependency) in edges do
@@ -894,7 +954,7 @@ unsafe def checkTrial (cetta : System.FilePath) (roots : List System.FilePath)
       log s!"{name}\tmissing-import\t{key}"
       return false
   let which := if selector.isEmpty then none else some selector
-  if ModuleTelescope.telescopeSyntax tree then
+  if isDependent tree then
     checkTelescope a cetta name which path tree edges
     return true
   match ← load cetta roots cache path [] (some tree) with

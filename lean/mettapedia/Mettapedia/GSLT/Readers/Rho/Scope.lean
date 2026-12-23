@@ -233,7 +233,7 @@ mutual
   theorem RName.resolve_safe : ∀ (env : List String) (m : RName),
       binderSafeAt "NQuote" env.length (m.resolve env) = true
     | env, .quote p => by
-      simp only [RName.resolve, binderSafeAt, beq_self_eq_true, if_true]
+      simp only [RName.resolve, binderSafeAt, beq_self_eq_true, ite_true]
       exact RProc.resolve_safe [] p
     | env, .var x => by
       simp only [RName.resolve]
@@ -257,7 +257,7 @@ mutual
     | env, .drop m => by
       simp only [RProc.resolve, binderSafeAt]
       have hne : ("PDrop" == "NQuote") = false := by decide
-      simp only [hne, Bool.false_eq_true, if_false, binderSafeListAt, Bool.and_true]
+      simp only [hne, Bool.false_eq_true, ite_false, binderSafeListAt, Bool.and_true]
       exact RName.resolve_safe env m
   theorem RProcs.resolve_safe : ∀ (env : List String) (ps : RProcs),
       binderSafeListAt "NQuote" env.length (ps.resolve env) = true

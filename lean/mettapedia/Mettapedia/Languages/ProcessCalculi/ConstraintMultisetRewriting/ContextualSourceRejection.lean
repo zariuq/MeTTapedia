@@ -15,8 +15,8 @@ and per-use stored conditions. An unfinished solver result is no rejection.
 Output names are allocated fresh before this comparison. Replacing a
 selection's output names preserves its information and guards, so the
 rejection covers source enablement rather than one accidental allocation.
-The candidate product is a finite reference contract, not a native join
-strategy. Guard countermodels are proof certificates; no decision procedure
+The candidate product gives a finite reference semantics. The native join
+strategy is separate. Guard countermodels are proof certificates; no decision procedure
 for arbitrary higher-order guards is asserted.
 -/
 

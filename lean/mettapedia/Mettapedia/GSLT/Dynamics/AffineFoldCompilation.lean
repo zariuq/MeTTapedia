@@ -72,7 +72,7 @@ The checked recognizer is `Mettapedia.GSLT.AffineExpression.compile`, over
 exact integer literals, input coordinates, one accumulator, and binary
 `+ - *`. `affineStep_of_compile` makes every accepted body an affine step
 whose coefficients are the compiled accumulator-free coefficient syntax.
-`compile_coeffs_sound` states the contract in coefficient form. All fold
+`compile_coeffs_sound` states the soundness theorem in coefficient form. All fold
 laws above then apply to `sourceFold`. `reorderable` is a decidable,
 syntactic reordering admission for compiled bodies, and `reorder_sound`
 proves it sound.
@@ -430,7 +430,7 @@ theorem sourceFold_eq_foldall (body : Expr n) (rows : List (Fin n → ℤ)) (ini
     sourceFold body rows init = foldall (sourceStep body) rows init :=
   rfl
 
-/-- **Recognizer contract, coefficient form.** An accepted body is affine in
+/-- **Soundness of coefficient extraction.** An accepted body is affine in
 the accumulator. Its coefficients are the compiled coefficient expressions,
 which cannot mention the accumulator. -/
 theorem compile_coeffs_sound {body : Expr n} {out : Form n} (h : compile body = some out)

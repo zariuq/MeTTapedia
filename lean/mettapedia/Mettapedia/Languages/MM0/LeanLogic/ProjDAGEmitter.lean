@@ -305,35 +305,39 @@ structure DerivCacheKey where
   tScope : Preterm
   tag : UInt8
   es : List Spec.Expr
-  idx : Nat := 0
+  idx : Nat
+  /-- The entries of `tScope` that the indices in `es` skip (`Scope.hidden`). -/
+  hidden : Nat
 
 instance : BEq DerivCacheKey where
-  beq a b := a.tag == b.tag && a.idx == b.idx && a.tScope == b.tScope &&
+  beq a b := a.tag == b.tag && a.idx == b.idx && a.hidden == b.hidden && a.tScope == b.tScope &&
     eqSpecExprListEmitter a.es b.es
 
 instance : Hashable DerivCacheKey where
   hash k := mixHash (hashPreterm k.tScope)
-    (mixHash (hash k.tag) (mixHash (hash k.idx) (hashSpecExprListEmitter k.es)))
+    (mixHash (hash k.tag) (mixHash (hash k.idx) (mixHash (hash k.hidden)
+      (hashSpecExprListEmitter k.es))))
 
-def derivCacheKey? (tScope : Preterm) : ProjDeriv → Option DerivCacheKey
-  | .symm a b T _ => some ⟨tScope, 0, [b, a, T], 0⟩
-  | .trans a _ c T _ _ => some ⟨tScope, 0, [a, c, T], 0⟩
-  | .defeqDF _ B a b _ _ _ => some ⟨tScope, 0, [a, b, B], 0⟩
-  | .proofIrrel p h1 h2 _ _ _ => some ⟨tScope, 0, [h1, h2, p], 0⟩
-  | .lamDF A A' b1 b2 B _ _ _ => some ⟨tScope, 0, [.lam A b1, .lam A' b2, .forallE A B], 0⟩
+def derivCacheKey? (tScope : Preterm) (hidden : Nat) : ProjDeriv → Option DerivCacheKey
+  | .symm a b T _ => some ⟨tScope, 0, [b, a, T], 0, hidden⟩
+  | .trans a _ c T _ _ => some ⟨tScope, 0, [a, c, T], 0, hidden⟩
+  | .defeqDF _ B a b _ _ _ => some ⟨tScope, 0, [a, b, B], 0, hidden⟩
+  | .proofIrrel p h1 h2 _ _ _ => some ⟨tScope, 0, [h1, h2, p], 0, hidden⟩
+  | .lamDF A A' b1 b2 B _ _ _ =>
+      some ⟨tScope, 0, [.lam A b1, .lam A' b2, .forallE A B], 0, hidden⟩
   | .forallEDF A A' b1 b2 u v _ _ =>
-      some ⟨tScope, 0, [.forallE A b1, .forallE A' b2, .sort (.imax u v)], 0⟩
+      some ⟨tScope, 0, [.forallE A b1, .forallE A' b2, .sort (.imax u v)], 0, hidden⟩
   | .projEq r i _ _ _ s1 s2 _ fieldTy _ _ _ _ _ =>
-      some ⟨tScope, 0, [.proj r.tn i s1, .proj r.tn i s2, fieldTy], 0⟩
+      some ⟨tScope, 0, [.proj r.tn i s1, .proj r.tn i s2, fieldTy], 0, hidden⟩
   | .projEqProp r i _ _ _ s1 s2 _ fieldTy _ _ _ _ _ =>
-      some ⟨tScope, 0, [.proj r.tn i s1, .proj r.tn i s2, fieldTy], 0⟩
-  | .appDF f g a b A B _ _ => some ⟨tScope, 1, [f, g, a, b, A, B], 0⟩
-  | .beta A b a B _ _ => some ⟨tScope, 2, [A, b, a, B], 0⟩
-  | .eta A B f _ => some ⟨tScope, 3, [A, B, f], 0⟩
+      some ⟨tScope, 0, [.proj r.tn i s1, .proj r.tn i s2, fieldTy], 0, hidden⟩
+  | .appDF f g a b A B _ _ => some ⟨tScope, 1, [f, g, a, b, A, B], 0, hidden⟩
+  | .beta A b a B _ _ => some ⟨tScope, 2, [A, b, a, B], 0, hidden⟩
+  | .eta A B f _ => some ⟨tScope, 3, [A, B, f], 0, hidden⟩
   | .projBeta r i ls params fields val fieldTy _ _ _ _ =>
-      some ⟨tScope, 4, .const r.tn ls :: val :: fieldTy :: (params ++ fields), i⟩
+      some ⟨tScope, 4, .const r.tn ls :: val :: fieldTy :: (params ++ fields), i, hidden⟩
   | .structEta r ls params e _ _ =>
-      some ⟨tScope, 5, .const r.tn ls :: e :: params, 0⟩
+      some ⟨tScope, 5, .const r.tn ls :: e :: params, 0, hidden⟩
   | .bvar _ _ | .sortDF _ _ | .constDF _ _ _ _ _ | .equation _ _ _ _ _
   | .natLitRefl _ | .natLitZero | .natLitSucc _
   | .natAddEq _ _ _ | .natPred0 _ | .natPredSucc _ _
@@ -341,9 +345,25 @@ def derivCacheKey? (tScope : Preterm) : ProjDeriv → Option DerivCacheKey
   | .natBeqEq _ _ _ _ _ _ | .natBleEq _ _ _ _ _ _
   | .strLitRefl _ | .strLitExpand _ | .strLitExpandDirect _ _ _ _
   | .natDivEq _ _ _ | .natModEq _ _ _ | .natGcdEq _ _ _ | .natLog2Eq _ _
-  | .natLandEq _ _ _ | .natLorEq _ _ _ | .natXorEq _ _ _ | .natShrEq _ _ _ => none
+  | .natLandEq _ _ _ | .natLorEq _ _ _ | .natXorEq _ _ _ | .natShrEq _ _ _
+  | .weak _ _ | .step _ _ => none
 
 /-! ## Mutable-style DAG builder state -/
+
+/-- A step of the derivation's graph that an earlier local theorem states, for every scope that
+has the variables it reads: their indices in the step's own scope, and the theorem. -/
+structure StepTheorem where
+  kept : Array Nat
+  stated : EmittedLemma
+
+/-- The stated steps by address. A derivation's `step` with an address in the table is written as
+one citation, any other is derived where it stands. -/
+abbrev StepTheorems := Std.HashMap Nat StepTheorem
+
+/-- The largest world-fact binder of the theorems that speak about variables: a variable of the
+scope must come after it. -/
+def StepTheorems.openWorldBound (steps : StepTheorems) : Nat :=
+  steps.fold (fun acc _ s => if s.stated.k > 0 then max acc s.stated.worldBound else acc) 0
 
 structure ProjDAGState where
   U : Nat
@@ -366,6 +386,7 @@ structure ProjDAGState where
   baseScopeTerm : Preterm := op .empty []
   lemmaTable : Std.HashMap CanonFactKey EmittedLemma := ∅
   callTable : Std.HashMap LocalVisitKey (Array Nat × CanonFactKey) := ∅
+  steps : StepTheorems := ∅
   citeCounts : Std.HashMap Nat Nat := ∅
   natMode : LitMode := .unary natLitUnaryBound
   natCertTable : Std.HashMap NatOpCertKey EmittedNatCert := ∅
@@ -435,12 +456,12 @@ def initProjDAGState (U base : Nat) (facts : List Preterm)
     (callTable : Std.HashMap LocalVisitKey (Array Nat × CanonFactKey) := ∅)
     (natMode : LitMode := .unary natLitUnaryBound)
     (natCertTable : Std.HashMap NatOpCertKey EmittedNatCert := ∅)
-    (emittedStrCert? : Option EmittedStrCert := none) : ProjDAGState :=
+    (emittedStrCert? : Option EmittedStrCert := none) (steps : StepTheorems := ∅) : ProjDAGState :=
   let hyps := facts.toArray
   let rec buildMap (i : Nat) (m : Std.HashMap Preterm Nat) : List Preterm → Std.HashMap Preterm Nat
     | [] => m
     | f :: rest => buildMap (i + 1) (m.insert f i) rest
-  let wb := maxReferencedOpenLemmaWorldBound lemmaTable callTable
+  let wb := max (maxReferencedOpenLemmaWorldBound lemmaTable callTable) steps.openWorldBound
   { U := U
     hyps := hyps
     hypMap := buildMap 0 ∅ facts
@@ -453,6 +474,7 @@ def initProjDAGState (U base : Nat) (facts : List Preterm)
     minFresh := 0
     lemmaTable := lemmaTable
     callTable := callTable
+    steps := steps
     natMode := natMode
     natCertTable := natCertTable
     emittedStrCert? := emittedStrCert?
@@ -463,7 +485,7 @@ def initLocalLemmaState (spec : LocalLemmaSpec)
     (callTable : Std.HashMap LocalVisitKey (Array Nat × CanonFactKey))
     (natMode : LitMode := .unary natLitUnaryBound)
     (natCertTable : Std.HashMap NatOpCertKey EmittedNatCert := ∅)
-    (emittedStrCert? : Option EmittedStrCert := none) : ProjDAGState :=
+    (emittedStrCert? : Option EmittedStrCert := none) (steps : StepTheorems := ∅) : ProjDAGState :=
   let facts := spec.decl.hypotheses
   let hyps := facts.toArray
   let rec buildMap (i : Nat) (m : Std.HashMap Preterm Nat) : List Preterm → Std.HashMap Preterm Nat
@@ -486,6 +508,7 @@ def initLocalLemmaState (spec : LocalLemmaSpec)
     baseScopeTerm := .var spec.gIdx
     lemmaTable := lemmaTable
     callTable := callTable
+    steps := steps
     natMode := natMode
     natCertTable := natCertTable
     emittedStrCert? := emittedStrCert?
@@ -568,6 +591,42 @@ def unpackWConjPath (hypIdx : Nat) (path : List Bool) : EmitM Nat := do
     curId := nextId
   return curId
 
+/-- The number a `word` encodes. -/
+def wordNat? : Preterm → Option Nat
+  | .term s => if s == Symbol.endBits.ctorIdx then some 0 else none
+  | .app (.term s) t =>
+    if s == Symbol.bitZero.ctorIdx then (wordNat? t).map (2 * ·)
+    else if s == Symbol.bitOne.ctorIdx then (wordNat? t).map (2 * · + 1)
+    else none
+  | _ => none
+
+/-- The text of a `textCode`: its bytes, under a leading one. -/
+def codeText (code : Nat) : String :=
+  let rec bytes : Nat → Nat → List UInt8 → List UInt8
+    | 0, _, acc => acc
+    | fuel + 1, n, acc => if n < 256 then acc else bytes fuel (n / 256) (n.toUInt8 :: acc)
+  (String.fromUTF8? ⟨(bytes (code.log2 + 1) code []).toArray⟩).getD "?"
+
+/-- The constant names a fact mentions, in order, for error messages. -/
+def namesIn : Preterm → List Lean.Name
+  | t@(.app (.app (.term s) p) w) =>
+    if s == Symbol.strName.ctorIdx || s == Symbol.numName.ctorIdx then
+      match nameOf? t with
+      | some n => [n]
+      | none => []
+    else namesIn p ++ namesIn w
+  | .app f a => namesIn f ++ namesIn a
+  | _ => []
+where
+  nameOf? : Preterm → Option Lean.Name
+    | .term s => if s == Symbol.anon.ctorIdx then some .anonymous else none
+    | .app (.app (.term s) p) w => do
+      let n ← nameOf? p
+      let code ← wordNat? w
+      if s == Symbol.strName.ctorIdx then some (.str n (codeText code))
+      else if s == Symbol.numName.ctorIdx then some (.num n code) else none
+    | _ => none
+
 def emitHyp (fact : Preterm) : EmitM Nat := do
   let st ← get
   match st.hypMap[fact]? with
@@ -575,7 +634,10 @@ def emitHyp (fact : Preterm) : EmitM Nat := do
   | none =>
       match st.wconjPaths[fact]? with
       | some (hypIdx, path) => unpackWConjPath hypIdx path
-      | none => throw s!"missing world hypothesis in ProjDAGEmitter"
+      | none =>
+        let rec head : Preterm → Preterm | .app f _ => head f | t => t
+        let kind := (renderProjTermWith st.natMode [] (head fact)).toOption.getD "a fact"
+        throw s!"missing world hypothesis: {kind} about {(namesIn fact).eraseDups.take 12}"
 
 def emitRule (rule : Nat) (args : List Preterm) (children : List Nat) (concl : Preterm) :
     EmitM Nat :=
@@ -620,7 +682,13 @@ def emitBelow (i n : Nat) : EmitM Nat := do
   let (_, id) ← internProofWitness pf
   return id
 
+/-- The theory proves two different levels equal by cases, one for each choice of the parameters that
+are zero. So a proof over more parameters than this is not attempted. -/
+def maxLevelCaseParams : Nat := 12
+
 def emitLevelEquiv (U : Nat) (a b : VLevel) : EmitM Nat := do
+  unless a = b || U ≤ maxLevelCaseParams do
+    throw s!"an equation between universe levels needs 2 ^ {U} cases"
   let some pf := Universe.prove U a b
     | throw "emitLevelEquiv: levels are not equivalent"
   let (_, id) ← internProofWitness pf
@@ -2226,6 +2294,41 @@ def preparePiForProjStep (avoid : List Preterm) (subVal? : Option Preterm)
       let idF ← emitAlphaRule .alphaTrans [tPi, tMid, tPi'] [idCong, idRen] (alphaOp tPi tPi')
       return (floor, tA0, tB', some idF)
 
+/-! ## Scopes -/
+
+/-- The variables a derivation is written under, innermost first: each with its type and the scope
+outside it. The entries of the state's base scope follow them. Under a weakening a derivation does
+not see every entry: `hidden` marks, by level (0 is the outermost entry), those it does not. -/
+structure Scope where
+  entries : List (Nat × Preterm × Preterm) := []
+  hidden : Nat := 0
+
+namespace Scope
+
+def push (s : Scope) (x : Nat) (tA tScope : Preterm) : Scope :=
+  { s with entries := (x, tA, tScope) :: s.entries }
+
+/-- The position, counted from the innermost entry, of the `i`-th entry that is seen. `base` is the
+length of the base scope. -/
+def position (base : Nat) (s : Scope) (i : Nat) : Nat :=
+  if s.hidden == 0 then i else go (base + s.entries.length) 0 i
+where
+  go : Nat → Nat → Nat → Nat
+    | 0, p, i => p + i
+    | level + 1, p, i =>
+      if s.hidden.testBit level then go level (p + 1) i
+      else match i with
+        | 0 => p
+        | i + 1 => go level (p + 1) i
+
+/-- The scope without the `k` innermost entries that are seen. -/
+def hide (base : Nat) (s : Scope) (k : Nat) : Scope :=
+  let top := base + s.entries.length - 1
+  { s with
+    hidden := (List.range k).foldl (fun h i => h ||| 1 <<< (top - s.position base i)) s.hidden }
+
+end Scope
+
 /-! ## Scope lookup, spine helpers (`appList`, `nthExpr`, `appProjs`) -/
 
 /-- Pure lookup of a de Bruijn variable's `(varIdx, lookupTy, canonTy, alphaHyp?)` in
@@ -2466,27 +2569,13 @@ def emitStrCertCite : EmitM Nat := do
   let args : List Preterm := world :: (List.range ec.worldBound).map fun i => .var (i + 1)
   emitRule ec.ruleIdx args childIds.toList concl
 
-/-- Attempt to emit a single-node citation of an already-emitted local MM0 theorem (`0x0E`)
-for `(scope, tScope, Γ, d)`. Performs every DV, world-hypothesis, and type-compatibility check
-purely BEFORE emitting any DAG nodes, returning `none` to fall back cleanly on any mismatch. -/
-def tryEmitLemmaCall (scope : List (Nat × Preterm × Preterm)) (tScope : Preterm)
-    (Γ : List Spec.Expr) (d : ProjDeriv) :
+/-- Attempt to cite the already-emitted local MM0 theorem (`0x0E`) `lem` in one node, its variables
+being the entries `kept` of `scope`. Performs every DV, world-hypothesis, and type-compatibility
+check purely BEFORE emitting any DAG nodes, returning `none` to fall back cleanly on any mismatch. -/
+def emitLemmaCall (scope : Scope) (tScope : Preterm) (kept : Array Nat) (lem : EmittedLemma) :
     EmitM (Option (Preterm × Preterm × Preterm × Nat)) := do
   let st ← get
-  if st.lemmaTable.isEmpty || isTinyLeaf d then
-    return none
-  let (a, b, T) := derivConclusion d
-  let vkey := mkLocalVisitKey Γ a b T
-  let pair? : Option (Array Nat × CanonFactKey) :=
-    match st.callTable[vkey]? with
-    | some pair => some pair
-    | none =>
-        if (freeBVarsMask a ||| freeBVarsMask b ||| freeBVarsMask T) == 0 then
-          let ckey0 := mkCanonFactKey st.U [] a b T
-          if st.lemmaTable.contains ckey0 then some (#[], ckey0) else none
-        else none
-  let some (kept, ckey) := pair? | return none
-  let some lem := st.lemmaTable[ckey]? | return none
+  let kept := kept.map (scope.position st.baseScope.size)
   if lem.U != st.U || kept.size != lem.k then
     return none
   if !lem.worldFacts.all (fun wf => st.hypMap.contains wf || st.wconjPaths.contains wf) then
@@ -2497,7 +2586,7 @@ def tryEmitLemmaCall (scope : List (Nat × Preterm × Preterm)) (tScope : Preter
   let mut seenVars : Array Nat := Array.mkEmpty k
   for r in [:k] do
     let idx := kept[r]!
-    let some entry := peekScopeEntry st.baseScope scope idx | return none
+    let some entry := peekScopeEntry st.baseScope scope.entries idx | return none
     let sVar := entry.1
     if sVar ≤ lem.worldBound || seenVars.contains sVar then
       return none
@@ -2543,7 +2632,7 @@ def tryEmitLemmaCall (scope : List (Nat × Preterm × Preterm)) (tScope : Preter
     let wid ← emitHyp wf
     children := children.push wid
   for r in [:k] do
-    let (_, tLk, tCanon, hAlpha?, idLk) ← emitLookup scope (kept[r]!)
+    let (_, tLk, tCanon, hAlpha?, idLk) ← emitLookup scope.entries (kept[r]!)
     children := children.push idLk
     if lem.hasBinders.getD r false then
       let some tCanonInst := canonInsts[r]? | return none
@@ -2566,6 +2655,26 @@ def tryEmitLemmaCall (scope : List (Nat × Preterm × Preterm)) (tScope : Preter
     let cur := s.citeCounts.getD lem.ruleIdx 0
     { s with citeCounts := s.citeCounts.insert lem.ruleIdx (cur + 1) }
   return some (tLInst, tRInst, tTInst, id)
+
+/-- Cite the local theorem of the canonical fact that `d` proves in `Γ`, if there is one. -/
+def tryEmitLemmaCall (scope : Scope) (tScope : Preterm) (Γ : List Spec.Expr) (d : ProjDeriv) :
+    EmitM (Option (Preterm × Preterm × Preterm × Nat)) := do
+  let st ← get
+  if st.lemmaTable.isEmpty || isTinyLeaf d then
+    return none
+  let (a, b, T) := derivConclusion d
+  let vkey := mkLocalVisitKey Γ a b T
+  let pair? : Option (Array Nat × CanonFactKey) :=
+    match st.callTable[vkey]? with
+    | some pair => some pair
+    | none =>
+        if (freeBVarsMask a ||| freeBVarsMask b ||| freeBVarsMask T) == 0 then
+          let ckey0 := mkCanonFactKey st.U [] a b T
+          if st.lemmaTable.contains ckey0 then some (#[], ckey0) else none
+        else none
+  let some (kept, ckey) := pair? | return none
+  let some lem := st.lemmaTable[ckey]? | return none
+  emitLemmaCall scope tScope kept lem
 
 /-! ## Main `ProjDeriv` → `WitnessDAG` compiler -/
 
@@ -2711,7 +2820,7 @@ mutual
 /-- Walk the fields `j .. i-1` literally from `cur` for a structure that may be a proposition
 (`walkFieldsGNil` / `walkFieldsGStep`): each step is `fstepFree` (its body does not depend on the
 field) or `fstepProp` with the proof in `props` that the field's type is a proposition. -/
-def emitWalkFieldsG (scope : List (Nat × Preterm × Preterm)) (tScope : Preterm)
+def emitWalkFieldsG (scope : Scope) (tScope : Preterm)
     (Γ : List Spec.Expr) (tn : Lean.Name) (ts1 : Preterm) (j i : Nat) (cur : Preterm)
     (props : List (Option ProjDeriv)) : EmitM (Preterm × Nat) :=
   match props with
@@ -2753,7 +2862,7 @@ termination_by (sizeOf props, 0)
 
 /-- Walk a constructor's arguments literally from `cur` (`walkArgsNil` / `walkArgsCons`), each
 argument typed at its step's domain by its derivation in `dArgs`. -/
-def emitWalkArgs (scope : List (Nat × Preterm × Preterm)) (tScope : Preterm)
+def emitWalkArgs (scope : Scope) (tScope : Preterm)
     (Γ : List Spec.Expr) (cur : Preterm) (aTerms : List Preterm) (dArgs : List ProjDeriv) :
     EmitM (Preterm × Nat) :=
   match aTerms, dArgs with
@@ -2781,9 +2890,9 @@ termination_by (sizeOf dArgs, 0)
 /-- Memoized entry point for compiling a `ProjDeriv` in scope `(scope, tScope, Γ)`: checks
 `derivCache` first (O(1) intra-scope sharing), then `lemmaTable` (O(1) cross-scope/cross-decl
 shared local MM0 theorem citation), and otherwise recurses into `emitDerivCore`. -/
-def emitDeriv (scope : List (Nat × Preterm × Preterm)) (tScope : Preterm)
+def emitDeriv (scope : Scope) (tScope : Preterm)
     (Γ : List Spec.Expr) (d : ProjDeriv) : EmitM (Preterm × Preterm × Preterm × Nat) := do
-  match derivCacheKey? tScope d with
+  match derivCacheKey? tScope scope.hidden d with
   | none =>
       if let some hit ← tryEmitLemmaCall scope tScope Γ d then
         return hit
@@ -2801,12 +2910,13 @@ termination_by (sizeOf d, 1)
 
 /-- Compile a `ProjDeriv` in scope `(scope, tScope, Γ)`, returning `(tl, tr, tT, nodeId)` where
 `nodeId` concludes `eq E (num U) tScope tl tr tT`. -/
-def emitDerivCore (scope : List (Nat × Preterm × Preterm)) (tScope : Preterm)
+def emitDerivCore (scope : Scope) (tScope : Preterm)
     (Γ : List Spec.Expr) (d : ProjDeriv) : EmitM (Preterm × Preterm × Preterm × Nat) :=
   match d with
   | .bvar i _ => do
       let st ← get
-      let (x, tLkA, tCanonA, hAlpha?, idLk) ← emitLookup scope i
+      let (x, tLkA, tCanonA, hAlpha?, idLk) ←
+        emitLookup scope.entries (scope.position st.baseScope.size i)
       let idVar ← emitCoreRule .var [.var x, world, num st.U, tScope, tLkA] [idLk]
         (op .eq [world, num st.U, tScope, .var x, .var x, tLkA])
       match hAlpha? with
@@ -2920,7 +3030,7 @@ def emitDerivCore (scope : List (Nat × Preterm × Preterm)) (tScope : Preterm)
       let idA ← emitAlignEq tScope tA0 tC0 tSortA tA tC (op .univ [level u]) idA0
       let x := if occursB x0 tA || occursB x0 tC then smallestFreeVarAvoid start [tScope, tA, tC] else x0
       let tScope' := op .push [tScope, .var x, tA]
-      let (tb, td, tB, idB) ← emitDeriv ((x, tA, tScope) :: scope) tScope' (A :: Γ) db
+      let (tb, td, tB, idB) ← emitDeriv (scope.push x tA tScope) tScope' (A :: Γ) db
       let tl := op .lam [.var x, tA, tb]
       let tr := op .lam [.var x, tC, td]
       let tT := op .pi [.var x, tA, tB]
@@ -2942,7 +3052,7 @@ def emitDerivCore (scope : List (Nat × Preterm × Preterm)) (tScope : Preterm)
       let idA ← emitAlignEq tScope tA0 tC0 tSortA tA tC (op .univ [level u]) idA0
       let x := if occursB x0 tA || occursB x0 tC then smallestFreeVarAvoid start [tScope, tA, tC] else x0
       let tScope' := op .push [tScope, .var x, tA]
-      let (tb, td, tSortB, idB0) ← emitDeriv ((x, tA, tScope) :: scope) tScope' (A :: Γ) db
+      let (tb, td, tSortB, idB0) ← emitDeriv (scope.push x tA tScope) tScope' (A :: Γ) db
       let idB ← emitAlignEq tScope' tb td tSortB tb td (op .univ [level v]) idB0
       let tl := op .pi [.var x, tA, tb]
       let tr := op .pi [.var x, tC, td]
@@ -2984,7 +3094,7 @@ def emitDerivCore (scope : List (Nat × Preterm × Preterm)) (tScope : Preterm)
       let start := max st.depFloor (max st.worldBound st.minFresh) + 1
       let x := smallestFreeVarAvoid start [tScope, tA, ta]
       let tScope' := op .push [tScope, .var x, tA]
-      let (tb0, tb0', tB0, idb0) ← emitDeriv ((x, tA, tScope) :: scope) tScope' (A :: Γ) db
+      let (tb0, tb0', tB0, idb0) ← emitDeriv (scope.push x tA tScope) tScope' (A :: Γ) db
       let expCap := if !st.isLocalLemma then 22 else 14
       let (tb0, tb0', tB0, idb0) ←
         if countDummyVars st.dummyFloor [tScope', tA, ta, tb0, tB0] > expCap then
@@ -3550,6 +3660,14 @@ def emitDerivCore (scope : List (Nat × Preterm × Preterm)) (tScope : Preterm)
         [idCert, idSh]
         (op .eq [world, num st.U, tScope, tl, tr, tNat])
       return (tl, tr, tNat, id)
+  -- Variables are named, so a weakened judgment is the same terms in a larger scope.
+  | .weak k d => do
+      emitDeriv (scope.hide (← get).baseScope.size k) tScope (Γ.drop k) d
+  | .step address d => do
+      if let some s := (← get).steps[address]? then
+        if let some hit ← emitLemmaCall scope tScope s.kept s.stated then
+          return hit
+      emitDeriv scope tScope Γ d
 termination_by (sizeOf d, 0)
 
 end
@@ -3902,7 +4020,7 @@ citing earlier local lemmas from `lemmaTable` whenever applicable. -/
 def compileNatOpCertDAG (cert : NatOpCert)
     (natCertTable : Std.HashMap NatOpCertKey EmittedNatCert)
     (lemmaTable : Std.HashMap CanonFactKey EmittedLemma := ∅)
-    (natMode : LitMode := .compactNat maxNatLitInputDigits) :
+    (natMode : LitMode := .compactNat maxNatLitInputDigits) (steps : StepTheorems := ∅) :
     Except String (Kernel.TheoremDecl × Nat × CompiledProjDAG × Std.HashMap Nat Nat) := do
   let depKeys := cert.depKey?.toList ++ cert.depKeys
   let depClaims := depKeys.map NatOpCertKey.claimTerm
@@ -3957,7 +4075,7 @@ def compileNatOpCertDAG (cert : NatOpCert)
   let run : EmitM Nat := do
     let emitAndAlign (scope : List (Nat × Preterm × Preterm)) (tScope : Preterm)
         (Γ : List Spec.Expr) (d : ProjDeriv) (tL tR tA : Preterm) : EmitM Nat := do
-      let (tl0, tr0, tA0, id0) ← emitDeriv scope tScope Γ d
+      let (tl0, tr0, tA0, id0) ← emitDeriv { entries := scope } tScope Γ d
       emitAlignEq tScope tl0 tr0 tA0 tL tR tA id0
     let mkApp2 (f a b : Preterm) := op .app [op .app [f, a], b]
     let mkApp3 (f a b c : Preterm) := op .app [mkApp2 f a b, c]
@@ -4673,7 +4791,7 @@ def compileNatOpCertDAG (cert : NatOpCert)
       else (natOpCertDerivScopes cert).foldl (fun acc (Γ, d) =>
         (buildCallTable 0 Γ d tab).entries.fold (fun m k v => m.insert k v) acc) ∅
     let st0 := {
-      initProjDAGState 0 H_c allHyps tab tabCall natMode natCertTable with
+      initProjDAGState 0 H_c allHyps tab tabCall natMode natCertTable (steps := steps) with
       freshHint := H_c + 1
       minFresh := H_c
     }
@@ -4742,7 +4860,7 @@ def compileStrLitCertDAG (cert : StrLitCert)
     let idInd ← emitHyp natLitNatInductApart
     let idHasStr ← emitHyp (op .has [world, encodeName Spec.stringName, num cert.strU, tStrTy])
     let emitAndAlign (d : ProjDeriv) (tL tR tA : Preterm) : EmitM Nat := do
-      let (tl0, tr0, tA0, id0) ← emitDeriv [] tEmpty [] d
+      let (tl0, tr0, tA0, id0) ← emitDeriv {} tEmpty [] d
       emitAlignEq tEmpty tl0 tr0 tA0 tL tR tA id0
     let idZero ← emitAndAlign cert.dZero tZero tZero tNat
     let idSucc ← emitAndAlign cert.dSucc tSucc tSucc (op .pi [.var x, tNat, tNat])
@@ -4801,13 +4919,13 @@ def compileLocalLemmaDAG (spec : LocalLemmaSpec)
     (lemmaTable : Std.HashMap CanonFactKey EmittedLemma)
     (natMode : LitMode := .unary natLitUnaryBound)
     (natCertTable : Std.HashMap NatOpCertKey EmittedNatCert := ∅)
-    (emittedStrCert? : Option EmittedStrCert := none) :
+    (emittedStrCert? : Option EmittedStrCert := none) (steps : StepTheorems := ∅) :
     Except String (CompiledProjDAG × Std.HashMap Nat Nat) := do
   let callTab := if lemmaTable.isEmpty then ∅ else (buildCallTable spec.key.U spec.origCtx spec.deriv lemmaTable).entries
-  let st0 := initLocalLemmaState spec lemmaTable callTab natMode natCertTable emittedStrCert?
+  let st0 := initLocalLemmaState spec lemmaTable callTab natMode natCertTable emittedStrCert? steps
   let tG := Preterm.var spec.gIdx
   let run : EmitM Nat := do
-    let (tl0, tr0, tA0, id0) ← emitDeriv [] tG spec.origCtx spec.deriv
+    let (tl0, tr0, tA0, id0) ← emitDeriv {} tG spec.origCtx spec.deriv
     emitAlignEq tG tl0 tr0 tA0 spec.tL spec.tR spec.tT id0
   let (root, stFinal) ← run.run st0
   let maxSlot := ProofEncoding.maxBoundVars + (spec.base - spec.boundArgCount)
@@ -4824,7 +4942,7 @@ def compileProjDerivDAGWithLemmas (U base : Nat) (facts : List Preterm) (l r A :
     (d : ProjDeriv) (lemmaTable : Std.HashMap CanonFactKey EmittedLemma)
     (natMode : LitMode := .unary natLitUnaryBound)
     (natCertTable : Std.HashMap NatOpCertKey EmittedNatCert := ∅)
-    (emittedStrCert? : Option EmittedStrCert := none) :
+    (emittedStrCert? : Option EmittedStrCert := none) (steps : StepTheorems := ∅) :
     Except String (CompiledProjDAG × Std.HashMap Nat Nat) := do
   let some tL := projExprApartWith natMode l | throw "compileProjDerivDAG: failed to encode LHS"
   let some tR := projExprApartWith natMode r | throw "compileProjDerivDAG: failed to encode RHS"
@@ -4833,9 +4951,9 @@ def compileProjDerivDAGWithLemmas (U base : Nat) (facts : List Preterm) (l r A :
   let callTab := if lemmaTable.isEmpty then ∅ else (buildCallTable U [] d lemmaTable).entries
   let attempt (tab : Std.HashMap CanonFactKey EmittedLemma) :
       Except String (CompiledProjDAG × Std.HashMap Nat Nat) := do
-    let st0 := initProjDAGState U base facts tab callTab natMode natCertTable emittedStrCert?
+    let st0 := initProjDAGState U base facts tab callTab natMode natCertTable emittedStrCert? steps
     let run : EmitM Nat := do
-      let (tl0, tr0, tA0, id0) ← emitDeriv [] tEmpty [] d
+      let (tl0, tr0, tA0, id0) ← emitDeriv {} tEmpty [] d
       emitAlignEq tEmpty tl0 tr0 tA0 tL tR tA id0
     let (root, nodes, concls, citeCounts) ← do
       let (r, stFinal) ← run.run st0
@@ -4883,7 +5001,7 @@ def compileProjDerivDAGInScopeWithLemmas (U H base : Nat) (facts : List Preterm)
     (lemmaTable : Std.HashMap CanonFactKey EmittedLemma)
     (natMode : LitMode := .unary natLitUnaryBound)
     (natCertTable : Std.HashMap NatOpCertKey EmittedNatCert := ∅)
-    (emittedStrCert? : Option EmittedStrCert := none) :
+    (emittedStrCert? : Option EmittedStrCert := none) (steps : StepTheorems := ∅) :
     Except String (CompiledProjDAG × Std.HashMap Nat Nat) := do
   let some (scopeEntries, tScope) := buildProjScopeEntriesAux H (H + Γ.length + 1) natMode Γ
     | throw "compileProjDerivDAGInScope: failed to encode scope"
@@ -4896,9 +5014,9 @@ def compileProjDerivDAGInScopeWithLemmas (U H base : Nat) (facts : List Preterm)
   let callTab := if lemmaTable.isEmpty then ∅ else (buildCallTable U Γ d lemmaTable).entries
   let attempt (tab : Std.HashMap CanonFactKey EmittedLemma) :
       Except String (CompiledProjDAG × Std.HashMap Nat Nat) := do
-    let st0 := initProjDAGState U base facts tab callTab natMode natCertTable emittedStrCert?
+    let st0 := initProjDAGState U base facts tab callTab natMode natCertTable emittedStrCert? steps
     let run : EmitM Nat := do
-      let (tl0, tr0, tA0, id0) ← emitDeriv scopeEntries tScope Γ d
+      let (tl0, tr0, tA0, id0) ← emitDeriv { entries := scopeEntries } tScope Γ d
       emitAlignEq tScope tl0 tr0 tA0 tL tR tA id0
     let (root, nodes, concls, citeCounts) ← do
       let (r, stFinal) ← run.run st0

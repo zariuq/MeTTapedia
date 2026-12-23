@@ -1,0 +1,212 @@
+% Running in auto input_syntax mode. Trying TPTP
+% type constructor precedences, smallest symbols first (line format: `<name> <arity>`) 
+% ===== begin of type constructor precedences ===== 
+% $i 0
+% $o 0
+% $int 0
+% $real 0
+% $rat 0
+% ===== end of type constructor precedences ===== 
+%
+% function precedences, smallest symbols first (line format: `<name> <arity>`) 
+% ===== begin of function precedences ===== 
+% p 2
+% l 0
+% step 1
+% run 2
+% h0 0
+% h1 0
+% z 0
+% s 1
+% ===== end of function precedences ===== 
+%
+% predicate precedences, smallest symbols first (line format: `<name> <arity>`) 
+% ===== begin of predicate precedences ===== 
+% sep 1
+% = 2
+% ===== end of predicate precedences ===== 
+%
+% Predicate levels (line format: `<name> <arity> <level>`)
+% ===== begin of predicate levels ===== 
+% = 2 0
+% sep 1 4097
+% ===== end of predicate levels ===== 
+%
+[SA] active: 39. h0 != h1 [input(axiom)] {a:0,w:3,wCS:30,nSel:1}
+[SA] active: 1. ![X0:$i]: run(z,X0) = X0 [input(axiom)] {a:0,w:5,wCS:50,nSel:1}
+[SA] active: 36. h0 = step(p(l,l)) [reorient equations 35] {a:0,w:6,wCS:60,nSel:1}
+[SA] active: 41. ![X0:$i, X1:$i]: sep(X1) | h0 != run(X0,X1) [reorient equations 40] {a:0,w:7,wCS:70,nSel:1}
+[SA] active: 43. ![X0:$i, X1:$i]: h1 != run(X0,X1) | ~sep(X1) [reorient equations 42] {a:0,w:7,wCS:70,nSel:1}
+[SA] active: 38. h1 = step(p(p(l,l),l)) [reorient equations 37] {a:0,w:8,wCS:80,nSel:1}
+[SA] active: 2. ![X0:$i, X1:$i]: run(s(X0),X1) = run(X0,step(X1)) [input(axiom)] {a:0,w:9,wCS:90,nSel:1}
+[SA] active: 45. step(p(l,l)) = step(step(p(l,l))) [forward demodulation 8,36,lhs=h0,target=h0] {a:0,w:10,wCS:100,nSel:1}
+[SA] active: 49. ![X0:$i]: ~sep(X0) | step(p(p(l,l),l)) != X0 [forward demodulation 48,38,lhs=h1,target=h1] {a:1,w:10,wCS:100,nSel:1}
+[SA] active: 47. ![X0:$i]: step(p(l,l)) = run(X0,step(p(l,l))) [forward demodulation 4,36,lhs=h0,target=h0] {a:0,w:11,wCS:110,nSel:1}
+[SA] active: 52. step(p(l,l)) != step(p(p(l,l),l)) [forward demodulation 51,36,lhs=h0,target=h0] {a:1,w:11,wCS:110,nSel:1}
+[SA] active: 44. step(p(p(l,l),l)) = step(step(p(p(l,l),l))) [forward demodulation 10,38,lhs=h1,target=h1] {a:0,w:14,wCS:140,nSel:1}
+[SA] active: 50. ![X0:$i, X1:$i]: ~sep(X1) | step(p(p(l,l),l)) != run(X0,X1) [superposition 43,38,selected=(h1 != run(X0,X1)),other=(h1 = step(p(p(l,l),l))),lhs=h1,target=h1] {a:1,w:12,wCS:120,nSel:1}
+[SA] active: 46. ![X0:$i]: step(p(p(l,l),l)) = run(X0,step(p(p(l,l),l))) [forward demodulation 6,38,lhs=h1,target=h1] {a:0,w:15,wCS:150,nSel:1}
+[SA] active: 69. ~sep(step(p(p(l,l),l))) [forward subsumption resolution 66,38,selected=(h1 != step(p(p(l,l),l)))] {a:1,w:7,wCS:70,nSel:1}
+[SA] active: 32. ![X0:$i, X1:$i, X2:$i]: p(l,l) = step(p(p(p(l,l),p(l,p(l,l))),p(p(X0,X1),X2))) [reorient equations 31] {a:0,w:20,wCS:200,nSel:1}
+[SA] active: 54. ![X0:$i, X1:$i]: ~sep(X1) | run(X0,step(X1)) != step(p(p(l,l),l)) [forward demodulation 53,38,lhs=h1,target=h1] {a:1,w:13,wCS:130,nSel:1}
+[SA] active: 34. ![X0:$i, X1:$i, X2:$i]: p(p(l,l),l) = step(p(p(p(l,l),p(l,p(p(l,l),l))),p(p(X0,X1),X2))) [reorient equations 33] {a:0,w:24,wCS:240,nSel:1}
+[SA] active: 56. ![X0:$i, X1:$i]: step(p(p(l,l),l)) != X0 | step(p(l,l)) != run(X1,X0) [forward demodulation 55,36,lhs=h0,target=h0] {a:2,w:16,wCS:160,nSel:1}
+[SA] active: 11. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i]: step(p(p(l,p(p(l,l),p(X0,X1))),p(p(X2,X3),X4))) = p(p(p(l,l),p(X0,p(l,X1))),p(X3,X4)) [input(axiom)] {a:0,w:30,wCS:300,nSel:1}
+[SA] active: 64. ![X0:$i, X1:$i, X2:$i]: step(p(p(l,l),l)) != run(X0,X1) | step(p(l,l)) != run(X2,X1) [forward demodulation 63,36,lhs=h0,target=h0] {a:2,w:18,wCS:180,nSel:1}
+[SA] active: 14. ![X0:$i, X1:$i, X2:$i, X3:$i]: step(p(p(l,p(p(l,p(l,p(l,l))),p(X0,l))),p(p(X1,X2),X3))) = p(p(p(l,l),p(X0,l)),p(X2,X3)) [input(axiom)] {a:0,w:32,wCS:320,nSel:1}
+[SA] active: 75. ![X0:$i, X1:$i, X2:$i]: step(p(l,l)) != run(X2,X1) | run(X0,step(X1)) != step(p(p(l,l),l)) [forward demodulation 74,36,lhs=h0,target=h0] {a:2,w:19,wCS:190,nSel:1}
+[SA] active: 12. ![X0:$i, X1:$i, X2:$i, X3:$i]: step(p(p(l,p(p(l,p(l,l)),p(X0,l))),p(p(X1,X2),X3))) = p(p(p(l,l),p(X0,p(p(l,l),l))),p(X2,X3)) [input(axiom)] {a:0,w:34,wCS:340,nSel:1}
+[SA] active: 84. ![X0:$i, X1:$i]: step(p(l,l)) != X0 | step(p(p(l,l),l)) != run(X1,step(X0)) [superposition 75,1,selected=(step(p(l,l)) != run(X2,X1)),other=(run(z,X0) = X0),lhs=run(z,X0),target=run(X2,X1)] {a:3,w:17,wCS:170,nSel:1}
+[SA] active: 15. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i, X5:$i]: step(p(p(l,p(p(l,p(l,p(l,l))),p(X0,p(X1,X2)))),p(p(X3,X4),X5))) = p(p(p(l,l),p(X0,X2)),p(X4,X5)) [input(axiom)] {a:0,w:34,wCS:340,nSel:1}
+[SA] active: 18. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i, X5:$i]: step(p(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,l))),p(p(X3,X4),X5))) = p(p(l,p(X0,p(X2,l))),p(X4,X5)) [input(axiom)] {a:0,w:34,wCS:340,nSel:1}
+[SA] active: 26. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i, X5:$i]: step(p(p(p(l,l),p(p(p(p(l,l),l),p(X0,X1)),X2)),p(p(X3,X4),X5))) = p(p(l,p(X0,p(X1,X2))),p(X4,X5)) [input(axiom)] {a:0,w:34,wCS:340,nSel:1}
+[SA] active: 13. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i, X5:$i]: step(p(p(l,p(p(l,p(l,l)),p(X0,p(X1,X2)))),p(p(X3,X4),X5))) = p(p(p(l,l),p(X0,p(p(l,X1),l))),p(X4,X5)) [input(axiom)] {a:0,w:36,wCS:360,nSel:1}
+[SA] active: 19. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i, X5:$i, X6:$i]: step(p(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(l,X3)))),p(p(X4,X5),X6))) = p(p(l,p(X0,p(X2,X3))),p(X5,X6)) [input(axiom)] {a:0,w:36,wCS:360,nSel:1}
+[SA] active: 24. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i]: p(p(p(l,l),p(X0,p(l,X1))),p(X3,X4)) = step(p(p(p(l,l),p(p(p(l,p(l,l)),p(l,X0)),X1)),p(p(X2,X3),X4))) [reorient equations 23] {a:0,w:36,wCS:360,nSel:1}
+[SA] active: 27. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i]: step(p(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),l)),p(p(X2,X3),X4))) = p(p(p(l,l),p(X1,l)),p(X3,X4)) [input(axiom)] {a:0,w:36,wCS:360,nSel:1}
+[SA] active: 30. ![X0:$i, X1:$i]: step(p(X0,p(l,X1))) = p(p(l,p(p(p(l,l),p(p(l,l),p(l,p(l,p(l,l))))),p(l,l))),p(p(l,X1),p(l,X1))) [input(axiom)] {a:0,w:36,wCS:360,nSel:1}
+[SA] active: 25. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i, X5:$i, X6:$i]: step(p(p(p(l,l),p(p(p(l,p(l,l)),p(p(X0,X1),X2)),X3)),p(p(X4,X5),X6))) = p(p(p(l,l),p(X2,p(X0,X3))),p(X5,X6)) [input(axiom)] {a:0,w:38,wCS:380,nSel:1}
+[SA] active: 28. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i, X5:$i]: step(p(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(l,X2))),p(p(X3,X4),X5))) = p(p(p(l,l),p(X1,X2)),p(X4,X5)) [input(axiom)] {a:0,w:38,wCS:380,nSel:1}
+[SA] active: 16. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i, X5:$i, X6:$i]: step(p(p(l,p(p(p(l,l),p(X0,X1)),p(X2,X3))),p(p(X4,X5),X6))) = p(p(l,p(X0,p(p(p(l,l),p(X1,p(X3,X2))),X3))),p(X5,X6)) [input(axiom)] {a:0,w:40,wCS:400,nSel:1}
+[SA] active: 20. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i, X5:$i, X6:$i, X7:$i]: step(p(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(p(l,X3),X4)))),p(p(X5,X6),X7))) = p(p(l,p(X1,p(X2,p(X3,X4)))),p(X6,X7)) [input(axiom)] {a:0,w:40,wCS:400,nSel:1}
+[SA] active: 17. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i, X5:$i, X6:$i]: step(p(p(l,p(p(p(l,p(l,l)),p(X0,X1)),p(X2,X3))),p(p(X4,X5),X6))) = p(p(l,p(X1,p(p(p(p(l,l),l),p(X0,X2)),X3))),p(X5,X6)) [input(axiom)] {a:0,w:42,wCS:420,nSel:1}
+[SA] active: 22. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i, X5:$i, X6:$i]: step(p(p(p(l,l),p(p(p(l,l),p(X0,p(X1,X2))),X3)),p(p(X4,X5),X6))) = p(p(l,p(X0,p(p(p(l,p(l,l)),p(X3,X2)),X1))),p(X5,X6)) [input(axiom)] {a:0,w:42,wCS:420,nSel:1}
+[SA] active: 21. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i, X5:$i]: step(p(p(l,p(p(p(p(l,l),p(l,l)),X0),p(X1,X2))),p(p(X3,X4),X5))) = p(p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X2))),p(X4,X5)) [input(axiom)] {a:0,w:44,wCS:440,nSel:1}
+[SA] active: 29. ![X0:$i, X1:$i, X2:$i, X3:$i, X4:$i, X5:$i, X6:$i]: step(p(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(p(l,X2),X3))),p(p(X4,X5),X6))) = p(p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X3))),p(X5,X6)) [input(axiom)] {a:0,w:50,wCS:500,nSel:1}
+% SZS status Satisfiable for restart-machine-plpppllppllplplpllpll
+% SZS output start Saturation.
+cnf(u17,axiom,
+    step(p(p(l,p(p(p(l,p(l,l)),p(X0,X1)),p(X2,X3))),p(p(X4,X5),X6))) = p(p(l,p(X1,p(p(p(p(l,l),l),p(X0,X2)),X3))),p(X5,X6))).
+
+cnf(u46,axiom,
+    step(p(p(l,l),l)) = run(X0,step(p(p(l,l),l)))).
+
+cnf(u22,axiom,
+    step(p(p(p(l,l),p(p(p(l,l),p(X0,p(X1,X2))),X3)),p(p(X4,X5),X6))) = p(p(l,p(X0,p(p(p(l,p(l,l)),p(X3,X2)),X1))),p(X5,X6))).
+
+cnf(u29,axiom,
+    step(p(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(p(l,X2),X3))),p(p(X4,X5),X6))) = p(p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X3))),p(X5,X6))).
+
+cnf(u25,axiom,
+    step(p(p(p(l,l),p(p(p(l,p(l,l)),p(p(X0,X1),X2)),X3)),p(p(X4,X5),X6))) = p(p(p(l,l),p(X2,p(X0,X3))),p(X5,X6))).
+
+cnf(u24,axiom,
+    p(p(p(l,l),p(X0,p(l,X1))),p(X3,X4)) = step(p(p(p(l,l),p(p(p(l,p(l,l)),p(l,X0)),X1)),p(p(X2,X3),X4)))).
+
+cnf(u39,axiom,
+    h0 != h1).
+
+cnf(u15,axiom,
+    step(p(p(l,p(p(l,p(l,p(l,l))),p(X0,p(X1,X2)))),p(p(X3,X4),X5))) = p(p(p(l,l),p(X0,X2)),p(X4,X5))).
+
+cnf(u84,axiom,
+    step(p(l,l)) != X0 | step(p(p(l,l),l)) != run(X1,step(X0))).
+
+cnf(u34,axiom,
+    p(p(l,l),l) = step(p(p(p(l,l),p(l,p(p(l,l),l))),p(p(X0,X1),X2)))).
+
+cnf(u41,axiom,
+    sep(X1) | h0 != run(X0,X1)).
+
+cnf(u52,axiom,
+    step(p(l,l)) != step(p(p(l,l),l))).
+
+cnf(u28,axiom,
+    step(p(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(l,X2))),p(p(X3,X4),X5))) = p(p(p(l,l),p(X1,X2)),p(X4,X5))).
+
+cnf(u27,axiom,
+    step(p(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),l)),p(p(X2,X3),X4))) = p(p(p(l,l),p(X1,l)),p(X3,X4))).
+
+cnf(u14,axiom,
+    step(p(p(l,p(p(l,p(l,p(l,l))),p(X0,l))),p(p(X1,X2),X3))) = p(p(p(l,l),p(X0,l)),p(X2,X3))).
+
+cnf(u75,axiom,
+    step(p(l,l)) != run(X2,X1) | run(X0,step(X1)) != step(p(p(l,l),l))).
+
+cnf(u38,axiom,
+    h1 = step(p(p(l,l),l))).
+
+cnf(u45,axiom,
+    step(p(l,l)) = step(step(p(l,l)))).
+
+cnf(u21,axiom,
+    step(p(p(l,p(p(p(p(l,l),p(l,l)),X0),p(X1,X2))),p(p(X3,X4),X5))) = p(p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X2))),p(X4,X5))).
+
+cnf(u16,axiom,
+    step(p(p(l,p(p(p(l,l),p(X0,X1)),p(X2,X3))),p(p(X4,X5),X6))) = p(p(l,p(X0,p(p(p(l,l),p(X1,p(X3,X2))),X3))),p(X5,X6))).
+
+cnf(u13,axiom,
+    step(p(p(l,p(p(l,p(l,l)),p(X0,p(X1,X2)))),p(p(X3,X4),X5))) = p(p(p(l,l),p(X0,p(p(l,X1),l))),p(X4,X5))).
+
+cnf(u26,axiom,
+    step(p(p(p(l,l),p(p(p(p(l,l),l),p(X0,X1)),X2)),p(p(X3,X4),X5))) = p(p(l,p(X0,p(X1,X2))),p(X4,X5))).
+
+cnf(u2,axiom,
+    run(s(X0),X1) = run(X0,step(X1))).
+
+cnf(u50,axiom,
+    ~sep(X1) | step(p(p(l,l),l)) != run(X0,X1)).
+
+cnf(u18,axiom,
+    step(p(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,l))),p(p(X3,X4),X5))) = p(p(l,p(X0,p(X2,l))),p(X4,X5))).
+
+cnf(u20,axiom,
+    step(p(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(p(l,X3),X4)))),p(p(X5,X6),X7))) = p(p(l,p(X1,p(X2,p(X3,X4)))),p(X6,X7))).
+
+cnf(u44,axiom,
+    step(p(p(l,l),l)) = step(step(p(p(l,l),l)))).
+
+cnf(u43,axiom,
+    h1 != run(X0,X1) | ~sep(X1)).
+
+cnf(u19,axiom,
+    step(p(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(l,X3)))),p(p(X4,X5),X6))) = p(p(l,p(X0,p(X2,X3))),p(X5,X6))).
+
+cnf(u30,axiom,
+    step(p(X0,p(l,X1))) = p(p(l,p(p(p(l,l),p(p(l,l),p(l,p(l,p(l,l))))),p(l,l))),p(p(l,X1),p(l,X1)))).
+
+cnf(u69,axiom,
+    ~sep(step(p(p(l,l),l)))).
+
+cnf(u64,axiom,
+    step(p(p(l,l),l)) != run(X0,X1) | step(p(l,l)) != run(X2,X1)).
+
+cnf(u54,axiom,
+    ~sep(X1) | run(X0,step(X1)) != step(p(p(l,l),l))).
+
+cnf(u32,axiom,
+    p(l,l) = step(p(p(p(l,l),p(l,p(l,l))),p(p(X0,X1),X2)))).
+
+cnf(u56,axiom,
+    step(p(p(l,l),l)) != X0 | step(p(l,l)) != run(X1,X0)).
+
+cnf(u47,axiom,
+    step(p(l,l)) = run(X0,step(p(l,l)))).
+
+cnf(u49,axiom,
+    ~sep(X0) | step(p(p(l,l),l)) != X0).
+
+cnf(u1,axiom,
+    run(z,X0) = X0).
+
+cnf(u36,axiom,
+    h0 = step(p(l,l))).
+
+cnf(u12,axiom,
+    step(p(p(l,p(p(l,p(l,l)),p(X0,l))),p(p(X1,X2),X3))) = p(p(p(l,l),p(X0,p(p(l,l),l))),p(X2,X3))).
+
+cnf(u11,axiom,
+    step(p(p(l,p(p(l,l),p(X0,X1))),p(p(X2,X3),X4))) = p(p(p(l,l),p(X0,p(l,X1))),p(X3,X4))).
+
+% SZS output end Saturation.
+% SZS output start Definitions and Model Updates.
+% SZS output end Definitions and Model Updates.
+% ------------------------------
+% Version: Vampire 5.0.1 (Release build, commit 72927f3a4 on 2026-05-26 21:03:11 +0200)
+% CaDiCaL version: 2.1.3
+% Termination reason: Satisfiable
+% Time elapsed: 0.014 s
+% Peak memory usage: 18 MB
+% Instructions burned: 20 (million)
+% ------------------------------
+% ------------------------------

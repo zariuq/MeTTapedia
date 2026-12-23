@@ -8,7 +8,7 @@ public import Mettapedia.Machines.ResourceOwnership
 A collector renames live objects and removes garbage; a copy transports a
 residual into independent storage.  Neither is a total bijection of heaps:
 renaming is an injection on reachable objects, and removing garbage sends
-heaps that differ only in garbage to one heap.  The common contract is a
+heaps that differ only in garbage to one heap.  The common condition is a
 relation, derived here from four premises on the finite resource heaps of
 `ResourceOwnership`.
 

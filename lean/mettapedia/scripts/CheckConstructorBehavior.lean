@@ -1,4 +1,4 @@
-import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Tools.Formats.GSLT.ModuleTree
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 import Mettapedia.GSLT.Compilation.Correctness.BehavioralFamilies
 import Mettapedia.GSLT.Compilation.Correctness.ConstructorInvariants

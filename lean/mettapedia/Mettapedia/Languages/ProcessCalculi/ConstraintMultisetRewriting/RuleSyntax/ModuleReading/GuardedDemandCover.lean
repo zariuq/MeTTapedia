@@ -79,7 +79,7 @@ variable {σ : LPSignature.{u, u, u, u}} {L : Type u}
 
 /-- One coalesced table for a guarded symbolic family serves any
 covered client exactly as that concrete variant would be evaluated.
-The finite universe is an input contract, not implicitly all terms. -/
+The caller supplies the finite universe explicitly. -/
 theorem tagged_symbolic_cover_serves_client
     {M : L → ModuleRule (readingSignature σ L)} {Rel : Finset (Atom (readingSignature σ L))}
     (rr : ∀ l, RangeRestricted (M l)) (relGround : ∀ atom ∈ Rel, atom.isGround)

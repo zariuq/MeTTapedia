@@ -356,9 +356,9 @@ def ListSpineContract (row : ProductionRow) : Prop :=
       | _ => False
   | _ => True
 
-/-- Independent row contract: all references name actual declarations; argument
-sorts are related in order; transparent and list projections have their exact
-signatures. It does not identify structural sorting with grammar derivability. -/
+/-- A valid row refers only to declarations, relates argument sorts in order
+and gives transparent and list projections their exact signatures. Structural
+sorting remains distinct from grammar derivability. -/
 def ProductionContract (metadata : Metadata) (profile : Notation) (row : ProductionRow) : Prop :=
   (∀ slot ∈ row.rhs, SlotContract metadata slot) ∧ ListSpineContract row ∧
     ∃ category ∈ metadata.categories, category.name = row.resultCategory ∧
@@ -525,7 +525,7 @@ theorem productionCheck_iff (metadata : Metadata) (profile : Notation)
                       simp only [exactSorts, exists_eq_left']
                       exact projectionCheck_iff profile result sorts declaration.shape row.projection
 
-/-- Soundness and completeness are relative to the concrete finite contract,
+/-- Soundness and completeness are relative to the concrete finite specification,
 not to a dialect name or a digest of exported rows. -/
 theorem check_iff (metadata : Metadata) (profile : Notation) :
     check metadata profile = true ↔ Valid metadata profile := by

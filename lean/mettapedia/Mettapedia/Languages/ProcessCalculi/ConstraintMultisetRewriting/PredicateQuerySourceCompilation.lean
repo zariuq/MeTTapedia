@@ -17,7 +17,7 @@ construction, rather than supplied as a certificate from an unspecified
 provider. Every returned linear row has an admitted commit, with exactly its
 produced bag, assuming a fresh occurrence supply and joint consistency.
 
-The source's finite matching and pure computed-value contracts are retained.
+The source's finite matching and pure computed-value assumptions are retained.
 Its multiset `every` rejects repeated consumption. The set-based MM2 profile
 has a different removal rule and is compared separately. This bridge does
 not assert that either source's raw labels are already a decoded higher-order

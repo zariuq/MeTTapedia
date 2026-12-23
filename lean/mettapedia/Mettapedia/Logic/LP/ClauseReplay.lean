@@ -30,7 +30,7 @@ def select {α : Type*} (i : ℕ) (xs : List α) :
 def focus (t : Term σ) (path : List ℕ) :
     Option {p : Context σ × Term σ // p.1.fill p.2 = t} :=
   match t, path with
-  | .var _, _ => none
+  | .var v, [] => some ⟨(.hole,.var v),rfl⟩
   | .const c, [] => some ⟨(.hole,.const c),rfl⟩
   | .app f as', [] => some ⟨(.hole,.app f as'),rfl⟩
   | .app f as', (j+1) :: rest => do
@@ -42,7 +42,7 @@ def focus (t : Term σ) (path : List ℕ) :
         rw [p.property, Function.update_eq_self]⟩
     else none
   | _,_ => none
-termination_by path
+termination_by structural path
 
 def locate (p : Test σ) (path : List ℕ) :
     Option {q : Position σ × Term σ // q.1.plug q.2 = p} :=
@@ -117,11 +117,21 @@ abbrev Child (stock : Problem σ) := {c : Row σ // Line stock c}
 
 variable [DecidableEq σ.relationSymbols]
 
+/-- Use the same proved size bound for predicate and equality premises.
+This form computes in the kernel without unfolding well-founded recursion. -/
+def atomSolution (a b : Atom σ) : Option (Subst σ) :=
+  if h : a.symbol = b.symbol then
+    unifyTotalStructural (finPairsToList a.args (h ▸ b.args))
+  else none
+
+theorem atomSolution_eq (a b : Atom σ) : atomSolution a b = unifyAtomsTotal a b := by
+  simp only [atomSolution, unifyAtomsTotal, unifyTotalStructural_eq_unifyTotal]
+
 def agree : (p q : Test σ) → Option {θ : Subst σ // instTest θ p = instTest θ q}
   | .inl a, .inl b =>
-    match h : unifyAtomsTotal a b with
+    match h : atomSolution a b with
     | none => none
-    | some θ => some ⟨θ, congrArg Sum.inl (unifyAtomsTotal_sound a b θ h)⟩
+    | some θ => some ⟨θ, congrArg Sum.inl (unifyAtomsTotal_sound a b θ ((atomSolution_eq a b).symm.trans h))⟩
   | .inr (s,t), .inr (u,v) =>
     match h : unifyTotalStructural [(s,u),(t,v)] with
     | none => none
@@ -141,6 +151,15 @@ def resolve {stock : Problem σ} : Premise stock → Premise stock → Option (C
       rcases mem with rfl | rfl
       · exact .instantiate θ left
       · rw [unified]; exact .instantiate θ right) (.resolve _ _ _)⟩
+  | ⟨(.neg p,c),left⟩, ⟨(.pos q,d),right⟩ => do
+    let ⟨θ, unified⟩ ← agree p q
+    return ⟨_, .infer (ps := [.neg (instTest θ p) :: c.map (inst θ),
+                              .pos (instTest θ p) :: d.map (inst θ)]) (by
+      intro row mem
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+      rcases mem with rfl | rfl
+      · exact .instantiate θ left
+      · rw [unified]; exact .instantiate θ right) (.resolveNeg _ _ _)⟩
   | _,_ => none
 
 omit [DecidableEq σ.relationSymbols] in
@@ -196,7 +215,6 @@ def superposeAt {stock : Problem σ} {s t : Term σ} {c d : Row σ} {q : Test σ
 
 def superpose {stock : Problem σ} (path : List ℕ) :
     Premise stock → Premise stock → Option (Child stock)
-  | ⟨(.pos (.inr (.var _,_)), _),_⟩,_ => none
   | ⟨(.pos (.inr (_,_)),_),side⟩,⟨(.pos q,_),main⟩ =>
     superposeAt (q := q) path true side main
   | ⟨(.pos (.inr (_,_)),_),side⟩,⟨(.neg q,_),main⟩ =>

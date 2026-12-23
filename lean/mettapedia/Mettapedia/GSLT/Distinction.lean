@@ -157,7 +157,7 @@ directions.
   interleaving theorem gives the account of every legal interleaving of two
   blocks whose coefficients commute across them.
 * `RunOutcomes`: a fuel-indexed run never revises a final outcome, read into the
-  cache contract's runs, the machines of `ProductiveBlocks` and the equation
+  cache model's runs, the machines of `ProductiveBlocks` and the equation
   evaluator; machine outcomes as cache outcomes, recorded exactly when
   finished, and recording exhaustion as refusal is unsound for machines too.
 * `StatusObservers`: one builder of a crisp observer from a reading

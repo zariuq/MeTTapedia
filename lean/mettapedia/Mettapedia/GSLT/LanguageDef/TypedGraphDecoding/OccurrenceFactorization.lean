@@ -17,7 +17,7 @@ normalizer factors, and independent side sampling has exactly the original
 pair law. A second result admits factorizable multiplicities without erasing
 them: their factors must be included in the side weights.
 
-This is a finite sampling contract. It does not establish independence from
+This is a finite sampling law. It does not establish independence from
 clause syntax, eventual acceptance probabilities, or executable RNG refinement.
 When several occurrences share a pair, pair sampling additionally needs a
 conditional occurrence selection; choosing the first occurrence is not that

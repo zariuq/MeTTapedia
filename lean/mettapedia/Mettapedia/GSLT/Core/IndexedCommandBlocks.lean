@@ -161,7 +161,7 @@ theorem executionPath_nonempty_iff_multiStep (system : GSLT.{uTerm})
         exact ⟨.cons ⟨step⟩ tail⟩
 
 /-- Local target-step coverage descends to the equation-quotiented theories,
-so passing to semantic states preserves the operational reflection contract. -/
+so passing to semantic states preserves reflection of operational steps. -/
 def CoveredTranslation.onSemanticTheories {source target : GSLT.{uTerm}}
     (translation : CoveredTranslation source target) :
     CoveredTranslation (semanticTheory source) (semanticTheory target) where

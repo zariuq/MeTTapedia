@@ -2,8 +2,10 @@
 
 For the Lean core, **one judgment carries both typing and equality**. Write
 `Γ ⊢ a ≡ b : A` for typed definitional equality. Typing is the diagonal
-`Γ ⊢ a ≡ a : A`. This is the judgment shared by [lean4lean](https://github.com/digama0/lean4lean/blob/23fd0341e823a332ce5df21a1897c8afcbf34471/Lean4Lean/Theory/Typing/Basic.lean)
+`Γ ⊢ a ≡ a : A`. This is the judgment shared by [lean4lean](https://github.com/digama0/lean4lean/blob/d0d21c1f65677ea6b6cbf302e3c5f4b5d55c1436/Lean4Lean/Theory/Typing/Basic.lean)
 and the core theory in [LeanLogic.module](../../../../../metta/gslt/module/LeanLogic.module).
+The [Lean model package](../../../../lean4lean-model/README.md) separates
+the upstream typing judgment from MeTTapedia's inductive extension.
 
 ## Where the thirteen rules went
 

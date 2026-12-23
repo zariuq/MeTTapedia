@@ -408,7 +408,7 @@ def gslt
 
 /-- Logical obligations for one specialized service catalog.  The persistent
 state supports incremental freshness, assumption, and status checks without a
-second derivation pass.  These theorems are the compile-time contract that
+second derivation pass.  These theorems are the compile-time guarantee that
 turns an accepted stream into an objective of the supplied calculus/problem. -/
 structure SoundServices
     (services :

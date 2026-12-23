@@ -13,9 +13,9 @@ under the first interpretation and separates them under the second one.
 
 Consequently no complete natural transformation between those interpretations
 can have the identity fresh-proposition reading. The base natural
-transformation itself exists. This separates an isomorphism-based coherent
-extension contract from a proposed extension of every noninvertible base cell;
-it does not restrict the ambient category of ordinary natural transformations.
+transformation itself exists. Coherent extension along isomorphisms
+is weaker than extension along every noninvertible base cell. The ambient
+category of ordinary natural transformations stays unchanged.
 -/
 
 

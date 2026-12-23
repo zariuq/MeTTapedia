@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.LanguageDef.CheckedBytePlans
 Execution permits either branch and any finite number of loop iterations.
 Admission covers all such executions, not one sampled path or a loop-unroll
 bound. Native calls are interpreted by their declared permission transitions.
-This does not claim that arbitrary native implementations meet those contracts.
+This does not claim that arbitrary native implementations meet those requirements.
 -/
 
 @[expose] public section

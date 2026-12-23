@@ -11,8 +11,8 @@ import all Mettapedia.Validation.GSLT.ScopedEvaluation.Execution.ClauseWork
 
 Registrations and reply reads keep a table's publication count. The
 clock charges a reply scan separately, even if its answer cannot match.
-A semantic publication bound and a bound for guest probes then supply
-the other two contracts needed by the body analysis.
+The body analysis also needs bounds on the number of publications
+and on the work of guest probes.
 -/
 
 @[expose] public section

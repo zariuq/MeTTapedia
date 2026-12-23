@@ -9,7 +9,7 @@ An authored premise's type action is an obligation on its actual executable
 results. These obligations compose along the executor's ordered list without
 discarding event histories. For a scoped-step target on a sorted partial
 variable spine, the obligation follows from the typed capture theorem and a
-typed output contract for the step oracle. Other premise forms require their
+typed output condition for the step oracle. Other premise forms require their
 own actions before this theorem applies to a mixed rule.
 -/
 
@@ -28,7 +28,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 open Mettapedia.OSLF.MeTTaIL.Engine
 
 /-- Every returned event of this authored premise preserves assignment typing.
-The index is part of the contract because occurrence sites are indexed by
+The index is part of the requirement because occurrence sites are indexed by
 premise position. -/
 def PremiseTypeAction {Evidence : Type}
     (language : LanguageDef) (free : FreeTypeContext)
@@ -41,7 +41,7 @@ def PremiseTypeAction {Evidence : Type}
       ambient.length index premise initial →
     AssignmentHasTypes language free spec ambient final
 
-/-- One action contract for each premise in source order. -/
+/-- One action specification for each premise in source order. -/
 def OrderedPremiseTypeActions {Evidence : Type}
     (language : LanguageDef) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)
@@ -88,7 +88,7 @@ theorem runPremises_preserves_assignment_types {Evidence : Type}
       exact (Prod.mk.inj finalEq).1 ▸ last
 
 /-- A scoped step premise with a metavariable target on a sorted partial
-spine has the required action. The oracle's output-typing contract is stated
+spine has the required action. The oracle's output-typing requirement is stated
 at the premise's own declared result sort. -/
 theorem scopedStep_fvar_partialSpine_typeAction {Evidence : Type}
     (language : LanguageDef) (free : FreeTypeContext)

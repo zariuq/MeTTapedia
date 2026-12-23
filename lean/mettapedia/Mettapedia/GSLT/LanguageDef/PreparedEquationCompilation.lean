@@ -233,9 +233,9 @@ theorem runPrepared_eq_instantiate_of_compileEquation?
           σ source.parameters arguments source.body body models bodyEq
   · contradiction
 
-/-! ## Generated admission contract and canonical fallback -/
+/-! ## Generated admission criterion and canonical fallback -/
 
-/-- Evidence carried by the generated CeTTa admission contract.  The first
+/-- Evidence carried by the generated CeTTa admission test.  The first
 three fields describe the equation fragment; the latter three describe the
 current store and call boundary. -/
 structure AdmissionEvidence where
@@ -247,7 +247,7 @@ structure AdmissionEvidence where
   callPolicySupported : Bool
 deriving DecidableEq, Repr
 
-/-- Plan admission mirrors the generated rule-machine contract.  Groundness
+/-- Plan admission mirrors the generated rule-machine conditions.  Groundness
 is intentionally absent: it is evidence about a particular call, not the
 prepared equation. -/
 def planAdmitted (evidence : AdmissionEvidence) : Bool :=
@@ -261,7 +261,7 @@ def planAdmitted (evidence : AdmissionEvidence) : Bool :=
 def callAdmitted (evidence : AdmissionEvidence) : Bool :=
   planAdmitted evidence && evidence.groundCall
 
-/-- Execute the positional plan only when the generated contract admits this
+/-- Execute the positional plan only when the generated check admits this
 call.  Otherwise retain the canonical substitution semantics. -/
 def runAdmittedOrSource
     (evidence : AdmissionEvidence)

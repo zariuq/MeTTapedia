@@ -1247,7 +1247,7 @@ theorem MatchesStuck.refl {State Event Verdict Request : Type}
   rintro state _ rfl blocked
   exact ⟨1, Nat.le_refl _, state, machine.run_succ_stuck (fuel := 0) blocked, rfl⟩
 
-/-- Relabeling observations retains the absent-transition contract at the
+/-- Relabeling observations retains the absent-transition condition at the
 same cost, even when labels are mapped noninjectively. -/
 theorem MatchesStuck.relabel {Source Target Event Event' Verdict Verdict' Request Request' : Type}
     {source : Machine Source Event Verdict Request} {target : Machine Target Event Verdict Request}

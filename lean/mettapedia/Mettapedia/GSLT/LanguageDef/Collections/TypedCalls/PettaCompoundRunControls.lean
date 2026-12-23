@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundRe
 public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSourceControls
 
 /-!
-# Source-produced compound contracts through actual retained host runs
+# Compound return guarantees in retained host runs
 
 The named-call fixture starts without frames. Its real three-step prefix
 produces the body entry; checked source syntax earns the marks for every

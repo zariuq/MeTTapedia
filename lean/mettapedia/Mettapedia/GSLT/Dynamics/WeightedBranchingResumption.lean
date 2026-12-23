@@ -1223,7 +1223,7 @@ def nestedSelected {Answer Parked Pending Selected : Type*}
   (nestedAnswers leaves).filterMap fun leaf =>
     (select leaf.1).map fun selected => (selected, leaf.2)
 
-/-- Use the common three-outcome contract. The closure bit includes parked
+/-- Use the common three-outcome classification. The closure bit includes parked
 results, whereas the requested count uses the declared completed readout. -/
 def nestedSelectionOutcome {Answer Parked Pending Selected : Type*}
     (select : Answer → Option Selected) (requested : Nat)

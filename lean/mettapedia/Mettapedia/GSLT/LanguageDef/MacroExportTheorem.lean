@@ -12,7 +12,7 @@ fault, the same memory, trace and consumption of external replies, and the
 same private frame.
 
 The proof composes three parts. The exported block's acquisition items
-capture the evaluated arguments exactly as the source contract does
+capture the evaluated arguments exactly in the source order
 (`acquire_runs`); the exported template corresponds to the source template
 under those captures (`MacroExportCorrect.lower_sim`), and corresponding
 terms behave the same (`MacroExportCorrect.sim_agrees`); the items the

@@ -14,7 +14,7 @@ occurrences, not a claim that a host's physical cost has been measured.
 Token handoff is an explicit interface over the intermediate host world.
 Concrete token identity may include owner and generation information; equal
 resource-role spellings are not a handoff proof. Host conformance to the two
-boundary contracts remains explicit. Symbolic continuation admission carries
+boundary specifications remains explicit. Symbolic continuation admission carries
 the first stage's irreversible bit instead of restarting it.
 -/
 
@@ -228,7 +228,7 @@ def TokenBoundary.Conforms {World Token : Type} (boundary : TokenBoundary World 
     (evalC host target world replies).status = .returned outcome →
       boundary.Delivered outcome (evalC host target world replies).world
 
-/-- Component token contracts compose along the actual intermediate state.
+/-- Component token guarantees compose along the actual intermediate state.
 The same theorem retains the exact first trace and every second-stage call. -/
 theorem sequence_token_handoff {World Token : Type} (host : Host World)
     (first second : CStmt) (on : Outcome → Bool)

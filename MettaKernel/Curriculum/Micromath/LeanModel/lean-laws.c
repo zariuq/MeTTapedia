@@ -106,6 +106,16 @@ static Symbol weaken_guard(DefinitionState *s) { /* H, G, P */
   L l=start(s,3); Symbol h=l.p[0],g=l.p[1],p=l.p[2];
   return IMP(IMP(g,p),IMP(AND(h,g),p));
 }
+/* Weakening of a reading by one binder, whose domain H states: the context
+ * predicate is and(H, lift G), as below a binder, and every term is weakened. */
+static Symbol weak_r(DefinitionState *s) { /* G, e, e', T, H */
+  L l=start(s,5); Symbol g=l.p[0],a=l.p[1],b=l.p[2],t=l.p[3],h=l.p[4];
+  return IMP(LIFT(FULL(g,a,b,t)),FULL(AND(h,LIFT(g)),LIFT(a),LIFT(b),LIFT(t)));
+}
+static Symbol weak_e(DefinitionState *s) { /* G, e, e', H */
+  L l=start(s,4); Symbol g=l.p[0],a=l.p[1],b=l.p[2],h=l.p[3];
+  return IMP(LIFT(EQN(g,a,b)),EQN(AND(h,LIFT(g)),LIFT(a),LIFT(b)));
+}
 static Symbol lam_refl(DefinitionState *s) { /* G, A, b, B */
   L l=start(s,4); Symbol g=l.p[0],a=l.p[1],b=l.p[2],bt=l.p[3];
   Symbol body=ALL(IMP(UNDER(g,a),AND(EQ(b,b),IN(b,bt))));
@@ -141,6 +151,12 @@ static Symbol root(DefinitionState *s) { /* a, T: the empty context */
 static Symbol beta_e(DefinitionState *s) { /* G, A, e, a */
   L l=start(s,4); Symbol g=l.p[0],a=l.p[1],e=l.p[2],x=l.p[3];
   return IMP(FULL(g,x,x,a),EQN(g,APP(LAM(a,e),x),LET(x,e)));
+}
+/* A function that equals an abstraction under the substitution S, applied to a:
+ * the argument joins the substitution of the body. */
+static Symbol beta_step(DefinitionState *s) { /* G, f, A, e, S, a */
+  L l=start(s,6); Symbol g=l.p[0],f=l.p[1],a=l.p[2],e=l.p[3],m=l.p[4],x=l.p[5];
+  return IMP(EQN(g,f,COMP(LAM(a,e),m)),IMP(FULL(g,x,x,COMP(a,m)),EQN(g,APP(f,x),COMP(e,PAIR(x,m)))));
 }
 static Symbol beta_r(DefinitionState *s) { /* G, A, e, B, a */
   L l=start(s,5); Symbol g=l.p[0],a=l.p[1],e=l.p[2],bt=l.p[3],x=l.p[4];
@@ -327,15 +343,10 @@ static Symbol lift_true(DefinitionState *s) {
   L l=start(s,1); (void)l.p[0];
   return EQ(LIFT(TRUTH),TRUTH);
 }
-#define LIFT_LAW(name,OP) \
-  static Symbol name(DefinitionState *s) { \
-    L l=start(s,2); Symbol a=l.p[0],b=l.p[1]; \
-    return EQ(LIFT(OP(a,b)),OP(LIFT(a),LIFT(b))); \
-  }
-LIFT_LAW(lift_imp,IMP)
-LIFT_LAW(lift_and,AND)
-LIFT_LAW(lift_eq,EQ)
-LIFT_LAW(lift_in,IN)
+static Symbol lift_imp(DefinitionState *s) { /* a, b */
+  L l=start(s,2); Symbol a=l.p[0],b=l.p[1];
+  return EQ(LIFT(IMP(a,b)),IMP(LIFT(a),LIFT(b)));
+}
 /* Rounding: every context predicate is a proposition. */
 static Symbol round_true(DefinitionState *s) {
   L l=start(s,1); (void)l.p[0];
@@ -617,12 +628,22 @@ static Symbol comp_lift(DefinitionState *s) { /* t, S */
   L l=start(s,2); Symbol t=l.p[0],e=l.p[1];
   return EQ(COMP(t,LIFT(e)),LIFT(COMP(t,e)));
 }
+static Symbol comp_forget(DefinitionState *s) { /* t, S: under the constant false a term does not depend on the context */
+  L l=start(s,2); Symbol t=l.p[0],e=l.p[1],u=COMP(t,FALSE_);
+  return EQ(COMP(u,e),u);
+}
+static Symbol comp_up(DefinitionState *s) { /* t, S: a weakened term below one more binder */
+  L l=start(s,2); Symbol t=l.p[0],e=l.p[1];
+  return EQ(COMP(LIFT(t),PAIR(BV,LIFT(e))),LIFT(COMP(t,e)));
+}
 
 #define LAW(name,desc,build) {name,desc,{"lean.law." name ".v1",NULL,0,0,build,NULL}}
 static const DefinitionChallenge laws[]={
   LAW("eq-refl","Equation reading of a reflexive judgment",eq_refl),
   LAW("var-zero","The newest variable has the newest type",var_zero),
   LAW("weaken-guard","A stronger context predicate keeps a consequence",weaken_guard),
+  LAW("weak-r","Weakening of a reading",weak_r),
+  LAW("weak-e","Weakening of an equation reading",weak_e),
   LAW("lam-refl","Abstraction typing from its body",lam_refl),
   LAW("pi-refl-prop","A product into Prop is a proposition",pi_refl_prop),
   LAW("conv-full","Conversion along an equal type",conv_full),
@@ -630,6 +651,7 @@ static const DefinitionChallenge laws[]={
   LAW("cited","A closed typing holds under any context",cited),
   LAW("root","The empty-context reading gives the typing",root),
   LAW("beta-e","Beta reduction",beta_e),
+  LAW("beta-step","Beta under a substitution, which takes the argument in",beta_step),
   LAW("beta-r","Beta reduction and the type of the reduct",beta_r),
   LAW("eta-e","Eta for functions",eta_e),
   LAW("eta-r","Eta for functions, with the type",eta_r),
@@ -648,9 +670,6 @@ static const DefinitionChallenge laws[]={
   LAW("all-true","Every extension satisfies true",all_true),
   LAW("lift-true","Weakening keeps true",lift_true),
   LAW("lift-imp","Weakening distributes over implication",lift_imp),
-  LAW("lift-and","Weakening distributes over conjunction",lift_and),
-  LAW("lift-eq","Weakening distributes over equality",lift_eq),
-  LAW("lift-in","Weakening distributes over membership",lift_in),
   LAW("round-true","true is rounded",round_true),
   LAW("round-and","Rounding distributes over conjunction",round_and),
   LAW("round-in","Membership is rounded",round_in),
@@ -662,6 +681,8 @@ static const DefinitionChallenge laws[]={
   LAW("comp-head","The head of a cons substitution",comp_head),
   LAW("comp-lift-cons","A weakened term skips the head",comp_lift_cons),
   LAW("comp-lift","Substitution commutes with weakening",comp_lift),
+  LAW("comp-forget","A term under a constant substitution does not depend on the context",comp_forget),
+  LAW("comp-up","Substitution in a weakened term below one more binder",comp_up),
   /* The menagerie: proved only on a dump that defines it. */
   LAW("trunc-form","A truncation is a proposition",trunc_form),
   LAW("trunc-intro","A truncation of an inhabited type holds",trunc_intro),

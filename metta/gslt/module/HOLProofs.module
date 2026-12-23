@@ -1,0 +1,101 @@
+-- HOL Light's language of proofs. Each primitive inference is read as an
+-- operation on theorems already proved, and answers with a sequent or
+-- refuses. Only the host turns an answer into a theorem.
+--
+-- A context is a set of formulas up to renaming of bound variables, together
+-- with the axioms that its theorems rest on. Formulas are compared up to
+-- renaming (Alpha), except where a proof must name the very same variable
+-- (Identical). An operation that has no value refuses the inference.
+Module HOLProofs {
+  Theory Proofs() {
+    Empty
+    Types { Term; Theorem; Context; Test; Subst; Inference; Result; }
+    Terms {
+      -- The proof formers
+      Refl . t:Term |- "Refl" t : Inference;
+      Trans . p:Theorem, q:Theorem |- "Trans" p q : Inference;
+      MkComb . f:Theorem, x:Theorem |- "MkComb" f x : Inference;
+      Abs . v:Term, p:Theorem |- "Abs" v p : Inference;
+      Beta . t:Term |- "Beta" t : Inference;
+      Assume . t:Term |- "Assume" t : Inference;
+      EqMp . p:Theorem, q:Theorem |- "EqMp" p q : Inference;
+      Deduct . p:Theorem, q:Theorem |- "Deduct" p q : Inference;
+      Inst . s:Subst, p:Theorem |- "Inst" s p : Inference;
+      InstType . s:Subst, p:Theorem |- "InstType" s p : Inference;
+
+      -- What an inference establishes
+      derive . i:Inference |- "derive" i : Result;
+      Sequent . h:Context, t:Term |- "Sequent" h t : Result;
+      Require . test:Test, r:Result |- "Require" test r : Result;
+
+      -- The parts of a theorem; Left and Right are the sides of an equation
+      Hypotheses . p:Theorem |- "Hypotheses" p : Context;
+      Conclusion . p:Theorem |- "Conclusion" p : Term;
+      Left . p:Theorem |- "Left" p : Term;
+      Right . p:Theorem |- "Right" p : Term;
+
+      NoHyps . |- "NoHyps" : Context;
+      Singleton . t:Term |- "Singleton" t : Context;
+      Union . h:Context, k:Context |- "Union" h k : Context;
+      Remove . t:Term, h:Context |- "Remove" t h : Context;
+      Image . h:Context, ^x.f:[Term -> Term] |- "Image" h f : Context;
+
+      Equal . t:Term, u:Term |- "Equal" t u : Term;
+      App . t:Term, u:Term |- "App" t u : Term;
+      Lambda . v:Term, t:Term |- "Lambda" v t : Term;
+      Function . t:Term |- "Function" t : Term;
+      Argument . t:Term |- "Argument" t : Term;
+      Binder . t:Term |- "Binder" t : Term;
+      Body . t:Term |- "Body" t : Term;
+      Substitute . s:Subst, t:Term |- "Substitute" s t : Term;
+      SubstituteType . s:Subst, t:Term |- "SubstituteType" s t : Term;
+
+      -- Side conditions
+      Boolean . t:Term |- "Boolean" t : Test;
+      Variable . t:Term |- "Variable" t : Test;
+      Equation . p:Theorem |- "Equation" p : Test;
+      Alpha . t:Term, u:Term |- "Alpha" t u : Test;
+      Identical . t:Term, u:Term |- "Identical" t u : Test;
+      Applicable . t:Term, u:Term |- "Applicable" t u : Test;
+      Fresh . v:Term, h:Context |- "Fresh" v h : Test;
+      Typed . s:Subst |- "Typed" s : Test;
+    }
+    Rewrites {
+      Reflexivity . t:Term |- (derive (Refl t)) ~> (Sequent (NoHyps) (Equal t t));
+      Assumption . t:Term |- (derive (Assume t)) ~>
+        (Require (Boolean t) (Sequent (Singleton t) t));
+      Transitivity . p:Theorem, q:Theorem |- (derive (Trans p q)) ~>
+        (Require (Alpha (Right p) (Left q))
+          (Sequent (Union (Hypotheses p) (Hypotheses q)) (Equal (Left p) (Right q))));
+      Combination . f:Theorem, x:Theorem |- (derive (MkComb f x)) ~>
+        (Require (Applicable (Right f) (Right x))
+          (Sequent (Union (Hypotheses f) (Hypotheses x))
+            (Equal (App (Left f) (Left x)) (App (Right f) (Right x)))));
+      Abstraction . v:Term, p:Theorem |- (derive (Abs v p)) ~>
+        (Require (Variable v)
+          (Require (Equation p)
+            (Require (Fresh v (Hypotheses p))
+              (Sequent (Hypotheses p)
+                (Equal (Lambda v (Left p)) (Lambda v (Right p)))))));
+      Contraction . t:Term |- (derive (Beta t)) ~>
+        (Require (Identical (Binder (Function t)) (Argument t))
+          (Sequent (NoHyps) (Equal t (Body (Function t)))));
+      ModusPonens . p:Theorem, q:Theorem |- (derive (EqMp p q)) ~>
+        (Require (Alpha (Left p) (Conclusion q))
+          (Sequent (Union (Hypotheses p) (Hypotheses q)) (Right p)));
+      Antisymmetry . p:Theorem, q:Theorem |- (derive (Deduct p q)) ~>
+        (Sequent
+          (Union (Remove (Conclusion q) (Hypotheses p))
+            (Remove (Conclusion p) (Hypotheses q)))
+          (Equal (Conclusion p) (Conclusion q)));
+      Instantiation . s:Subst, p:Theorem |- (derive (Inst s p)) ~>
+        (Require (Typed s)
+          (Sequent (Image (Hypotheses p) ^t.(Substitute s t))
+            (Substitute s (Conclusion p))));
+      TypeInstantiation . s:Subst, p:Theorem |- (derive (InstType s p)) ~>
+        (Sequent (Image (Hypotheses p) ^t.(SubstituteType s t))
+          (SubstituteType s (Conclusion p)));
+    }
+  }
+  theory Proofs()
+}

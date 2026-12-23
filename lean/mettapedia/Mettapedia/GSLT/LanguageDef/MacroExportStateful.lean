@@ -10,7 +10,7 @@ A use of a typed macro evaluates each evaluated argument once, in declared
 order, threading the caller's state from one argument to the next; a value
 argument yields its value and a place argument yields the location it
 designates, captured once. The template then runs with those values and
-locations in place of its arguments. `invoke` states this source contract
+locations in place of its arguments. `invoke` states this source semantics
 directly.
 
 The readable export is a block of C. `run` executes such a block with an

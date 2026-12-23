@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaContextFac
 /-!
 # Argument progress in active work and saved collection callers
 
-The existing binding-contract transport carries the argument predicate on the
+The existing transport of binding invariants carries the argument predicate on the
 complete context. It is independent of logical bindings, so the actual source
 owner preserves it through every source handler. Typed operations still have
 to prove their own updates to that context.

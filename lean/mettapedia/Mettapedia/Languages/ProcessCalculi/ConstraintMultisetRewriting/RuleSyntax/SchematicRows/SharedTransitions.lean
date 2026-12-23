@@ -7,7 +7,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Lo
 # Conservative executions from the shared-row image
 
 The exact firing correspondence induces the existing functional-bisimulation
-contract. Consequently every finite path starting at an embedded shared state
+property. Consequently every finite path starting at an embedded shared state
 lifts back to the original construction. No transition escapes that image.
 This is not a predecessor-observation theorem for arbitrary schematic states
 outside the image, nor an identification of schematic and shared variables.

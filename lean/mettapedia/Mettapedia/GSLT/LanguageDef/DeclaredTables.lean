@@ -17,7 +17,7 @@ otherwise supported.
 
 Admission checks finite schemas, exact row types and arities, key uniqueness,
 dense policies and reference witnesses. It does not establish a counter's
-cost law, an operation's effect contract, C emission or a byte-level reader.
+cost law, an operation's effect specification, C emission or a byte-level reader.
 -/
 
 @[expose] public section

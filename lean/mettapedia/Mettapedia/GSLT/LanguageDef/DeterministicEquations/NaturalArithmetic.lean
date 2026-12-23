@@ -93,7 +93,7 @@ theorem naturalArithmeticHost_eq (left right : Nat) :
       .value (boolean (decide (left = right))) :=
   naturalArithmeticHost_binary (head := "nik:nat-eq") (operation := .equal) rfl left right
 
-/-- New scalar operations do not alter the prior zero/predecessor primitive contracts. -/
+/-- New scalar operations do not alter the prior zero/predecessor primitive laws. -/
 theorem naturalArithmeticHost_prior (head : String) (arguments : List Term)
     (notNew : naturalBinary? head = none) :
     naturalArithmeticHost.primitive head arguments = naturalHost.primitive head arguments := by

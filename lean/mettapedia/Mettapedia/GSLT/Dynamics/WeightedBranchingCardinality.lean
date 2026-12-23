@@ -11,7 +11,7 @@ returned occurrence and no pending state. The consumer never executes a source
 instruction, probes for another answer, or deletes a zero-weight occurrence.
 
 These are representation and resumption laws for an already computed cut. They
-do not infer a call-mode contract, prove termination, license early pruning or
+do not infer a call mode, prove termination, license early pruning or
 reordering, or turn a user annotation into an optimization certificate. Whole
 worlds, effects, faults and rights must inhabit the source's retained state and
 answer types, with their actual operational correspondence proved separately.

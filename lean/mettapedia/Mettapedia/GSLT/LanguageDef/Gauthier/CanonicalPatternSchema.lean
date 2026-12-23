@@ -636,7 +636,7 @@ theorem lgg_alphaEquivalent_comm (sig : Signature σ) (role : HoleRole)
 
 mutual
 
-/-- The existing role contract transported to name-independent schemas. -/
+/-- The existing role condition transported to name-independent schemas. -/
 inductive SchemaRolesCorrect (sig : Signature σ) :
     HoleRole → SchemaPattern → Prop where
   | hole {role actualRole : HoleRole} {index : Nat} :

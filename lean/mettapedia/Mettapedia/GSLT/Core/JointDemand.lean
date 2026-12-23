@@ -116,7 +116,7 @@ theorem bestInPrefix_correct (goal : List Answer → Bool) (requested : Nat)
   exact maximal other ((mem_candidates_iff goal requested seen other).mpr witness)
 
 /-- The finite witness goal treats a collection independently of enumeration
-order.  Order-sensitive stream goals use their own stronger contract. -/
+order.  Order-sensitive stream goals use a stronger stopping condition. -/
 def OrderIndependent (goal : List Answer → Bool) : Prop :=
   ∀ first second : List Answer, first.Perm second → goal first = goal second
 

@@ -28,7 +28,6 @@ open DependentJudgments
 open FamilyRecord (array tag kind)
 open LbnfDecode (Decode)
 open ModuleGrammar (Files)
-open ModuleTelescope (Checked)
 
 namespace Evidence
 
@@ -106,7 +105,7 @@ def record : (q : Check) → q.Proof → Json
   | .field Γ t a,h =>
     tag "field" [array (context Γ h.context),syntaxOf t,syntaxOf a,typing h.term]
 
-variable {raw : Files Atom} {pick : Option String} (c : Checked raw pick)
+variable (c : Checked)
 
 def entries : List Json :=
   List.ofFn fun i : Fin c.theory.declarations.length =>

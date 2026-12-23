@@ -9,7 +9,7 @@ public import Mathlib.CategoryTheory.Types.Basic
 # Canonical-class observations of continued theories
 
 The existing continued-theory key carrier is the exact key of a setoid
-section.  These comparisons make its equation and observation contracts
+section.  These comparisons make its equation and observation laws
 explicit, before any optional digest is applied.
 -/
 
@@ -123,7 +123,7 @@ theorem canonicalMultiplication_surjective
 
 /-- Every monad on the existing strict category has bijective multiplication
 on canonical keys.  A proposed multiplication that merges distinct such keys
-therefore needs a different arrow contract.  This does not claim that all
+therefore needs a different arrow condition.  This does not claim that all
 other observations, or the whole monad, are idempotent. -/
 theorem canonicalMultiplication_bijective
     (transformer : CategoryTheory.Monad CIGSLT) (theory : CIGSLT) :

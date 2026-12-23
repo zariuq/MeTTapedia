@@ -19,7 +19,7 @@ representation, with decidable equality on its elements. Neither construction
 decides arbitrary sets or propositions, extends trusted conversion, or proves
 textual-language/backend hosting.
 
-This is the native-operation/decision route to a representation contract.
+This is the native-operation/decision route to a representation theorem.
 `BiformTheory` separately requires meanings of retained algorithmic events to
 be theorems of a supplied declarative theory; no such theory or event syntax is
 manufactured here.
@@ -41,7 +41,7 @@ universe u
 
 variable {α : Type u}
 
-/-- An external extensional contract. Order and duplicates remain in `code`. -/
+/-- Membership characterizes the set. Order and duplicates remain in `code`. -/
 def Represents (code : List α) (set : Set α) : Prop :=
   ∀ value, value ∈ code ↔ value ∈ set
 
@@ -257,7 +257,7 @@ theorem accepted_union_branch_worlds [DecidableEq α] (first second : Set α)
 
 end Branching
 
-/-- A deficient executable operation cannot acquire the same union contract.
+/-- A deficient executable operation cannot acquire the same union guarantee.
 The witness input is independently admitted, so this is not an empty-fibre
 argument. A right-only element refutes the result of dropping the right list. -/
 theorem no_left_only_union_admission (first second : Set α)

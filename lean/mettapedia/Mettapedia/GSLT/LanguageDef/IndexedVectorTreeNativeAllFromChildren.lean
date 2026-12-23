@@ -10,7 +10,7 @@ public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVector
 
 Every requested source lookup is connected to the same value in the actual
 ordered child array. Its derived-family root and the retained guarded
-induction contract supply motive evidence at that value. The original All
+induction hypothesis supply motive evidence at that value. The original All
 producer consumes these positional proofs with its own explicit computation
 laws. Evidence remains existential; no global witness is selected.
 -/

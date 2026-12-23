@@ -1,0 +1,62 @@
+tables
+  64 of 64 instances hold; six fail after the change: 000 001 002 003 020 022
+  table: model
+  table, one entry changed: excluded
+labels
+  squares, 2 elements, plain: excluded
+  squares, 2 elements, guarded: excluded
+  squares, 2 elements, unguarded: excluded
+  squares, 3 elements, plain: excluded
+  squares, 3 elements, guarded: excluded
+  squares, 3 elements, unguarded: excluded
+  squares, 4 elements, plain: model
+  squares, 4 elements, guarded: model
+  squares, 4 elements, unguarded: excluded
+  squares-mirror, 2 elements, plain: excluded
+  squares-mirror, 2 elements, guarded: excluded
+  squares-mirror, 2 elements, unguarded: excluded
+  squares-mirror, 3 elements, plain: excluded
+  squares-mirror, 3 elements, guarded: excluded
+  squares-mirror, 3 elements, unguarded: excluded
+  squares-mirror, 4 elements, plain: model
+  squares-mirror, 4 elements, guarded: model
+  squares-mirror, 4 elements, unguarded: excluded
+  nonsquare, 2 elements, plain: excluded
+  nonsquare, 2 elements, guarded: excluded
+  nonsquare, 2 elements, unguarded: excluded
+  nonsquare, 3 elements, plain: excluded
+  nonsquare, 3 elements, guarded: excluded
+  nonsquare, 3 elements, unguarded: excluded
+  nonsquare, 4 elements, plain: excluded
+  nonsquare, 4 elements, guarded: excluded
+  nonsquare, 4 elements, unguarded: excluded
+  nonsquare-mirror, 2 elements, plain: excluded
+  nonsquare-mirror, 2 elements, guarded: excluded
+  nonsquare-mirror, 2 elements, unguarded: excluded
+  nonsquare-mirror, 3 elements, plain: excluded
+  nonsquare-mirror, 3 elements, guarded: excluded
+  nonsquare-mirror, 3 elements, unguarded: excluded
+  nonsquare-mirror, 4 elements, plain: excluded
+  nonsquare-mirror, 4 elements, guarded: excluded
+  nonsquare-mirror, 4 elements, unguarded: excluded
+clock
+  211 instances of 28 clauses hold in the two-element model
+  with h1 = 1: halt1, runh1, st1 fail
+  with z = 1: run0 fail
+  with l = 0: two fail
+  with p(0, 0) = 1: m0, m1, m12, m13, m15, m16, m2, m3, m4 fail
+counts
+  squares.json, 2 elements: 0 models, 0 answers
+  nonsquare.json, 2 elements: 0 models, 0 answers
+  exchange-bc.p, 2 elements: 4 models, 4 answers
+  exchange-bac.p, 2 elements: 0 models, 0 answers
+  exchange-bac.p, 3 elements: 0 models, 0 answers
+  exchange-bac-without-gf.p, 2 elements: 12 models, 12 answers
+  aliases.p, 2 elements: 6 models, 6 answers
+  both-signs.p, 2 elements: 2 models, 2 answers
+  both-signs.p, 3 elements: 18 models, 18 answers
+  both-signs.p, 4 elements: 240 models, 240 answers
+cycle
+  the same three clauses: no answer as rules (loop step checked), the model {a,b} with choices
+  four pigeons in three holes: refuted, Hall step checked
+52 controls as expected

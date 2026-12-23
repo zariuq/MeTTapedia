@@ -6,7 +6,7 @@ public import Mettapedia.Logic.HOL.TermInterpretationLaws
 /-!
 # Coherent arithmetic source readings under closed-term interpretation
 
-Variable images are the primitive context contract. Zero, successor and
+Variable images are the primitive context data. Zero, successor and
 addition are supplied by actual closed target terms; the complete expression
 comparison is derived structurally, under arbitrary caller substitutions.
 -/

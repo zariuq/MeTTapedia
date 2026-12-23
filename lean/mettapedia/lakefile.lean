@@ -62,8 +62,8 @@ require certifyingDatalog from "../externals/certifyingDatalog"
 
 require «mm-lean4» from "../standalone/mm-lean4"
 
--- Editable declarative Lean-core source used by the GSLT environment-growth bridge.
-require lean4lean from "../externals/lean4lean"
+-- The declarative core and MeTTapedia's inductive extension share one model.
+require lean4lean_model from "../lean4lean-model"
 
 -- Standalone Knuth–Skilling external (canonical home; namespace `KnuthSkilling.*`).
 -- Replaces the previously embedded copy at `Mettapedia/ProbabilityTheory/KnuthSkilling/`.
@@ -357,6 +357,7 @@ meta if conlecheIntegrationEnabled then
     `Mettapedia.Languages.Lean.ConLecheModel.SourceSoundness,
     `Mettapedia.Languages.Lean.ConLecheModel.TraceProducts,
     `Mettapedia.Languages.Lean.ConLecheModel.Upstream.SpecTransferControls,
+    `Mettapedia.Languages.Lean.ConLecheModel.EnvironmentViewsControls,
     `Mettapedia.Languages.Lean.ConLecheModel.EqKernelControls,
     `Mettapedia.Languages.Lean.ConLecheModel.SpecSemanticsControls,
     `Mettapedia.Languages.Lean.ConLecheModel.SpecBlocksControls,
@@ -1051,6 +1052,13 @@ private def gsltModuleInputs (pkg : Package) (paths : Array FilePath) : FetchM (
 private def gsltObjectCorpus := #["Aliased", "AmbientComm", "AmbientNu", "CCS", "CCSRec",
   "CCSRep", "FullLambda", "Pi", "Rho"]
 
+input_file gsltAuthoredGrammar where
+  path := "../../metta/gslt/module/module_v1.cf"
+
+lean_lib GSLTGrammarQuotation where
+  roots := #[`Mettapedia.GSLT.Compilation.Correctness.ModuleNotation]
+  needs := #[`@/gsltAuthoredGrammar]
+
 input_dir gsltObjectCorpusSources where
   path := "artifacts/oslf-languages"
   filter := .fileName (.mem ((gsltObjectCorpus.push "Coins").map (· ++ ".module")))
@@ -1120,6 +1128,103 @@ target gsltLeanKernelInputs pkg : Array FilePath :=
 lean_lib GSLTLeanKernelQuotation where
   roots := #[`Mettapedia.Languages.Lean.KernelModule.Source]
   needs := #[`@/gsltLeanKernelInputs]
+
+-- An import of a module file is resolved to the Lean module that read it, so each of these
+-- reads one file.
+target gsltLeanLogicInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["LeanLogic.module"]
+
+target gsltLeanLogicFixtureInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["LeanLogicFixtures.module"]
+
+lean_lib GSLTLeanLogicQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.LeanLogicSource]
+  needs := #[`@/gsltLeanLogicInputs]
+
+lean_lib GSLTLeanLogicFixtureQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.LeanLogicSearchControls]
+  needs := #[`@/gsltLeanLogicFixtureInputs]
+
+target gsltLeanStructuresInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["LeanStructures.module"]
+
+lean_lib GSLTLeanStructuresQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.LeanExtendedLogicSource.StructuresSource]
+  needs := #[`@/gsltLeanStructuresInputs]
+
+-- The logic of each system, and its definition of proof checking. Every file has a target of its own, so that
+-- a change in one of them rebuilds only the proofs about it.
+target gsltHOLLogicInputs pkg : Array FilePath := gsltModuleInputs pkg #["HOLLogic.module"]
+lean_lib GSLTHOLLogicQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.HOLLogicSource.Page]
+  needs := #[`@/gsltHOLLogicInputs]
+
+target gsltDeduktiLogicInputs pkg : Array FilePath := gsltModuleInputs pkg #["DeduktiLogic.module"]
+lean_lib GSLTDeduktiLogicQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.Page]
+  needs := #[`@/gsltDeduktiLogicInputs]
+
+target gsltMegalodonLogicInputs pkg : Array FilePath := gsltModuleInputs pkg #["MegalodonLogic.module"]
+lean_lib GSLTMegalodonLogicQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.MegalodonLogicSource.Page]
+  needs := #[`@/gsltMegalodonLogicInputs]
+
+target gsltMM0LogicInputs pkg : Array FilePath := gsltModuleInputs pkg #["MM0Logic.module"]
+lean_lib GSLTMM0LogicQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.MM0LogicSource.Page]
+  needs := #[`@/gsltMM0LogicInputs]
+
+-- Lean's definitions, read with their sorts. The checkers are computed from this reading.
+lean_lib GSLTLeanPagesQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.LeanPages]
+  needs := #[`@/gsltLeanLogicInputs, `@/gsltLeanStructuresInputs]
+
+-- Two small theories which show what the theorem on computed checkers does not allow.
+input_file gsltPremiseShapesSource where
+  path := "Mettapedia/GSLT/Compilation/Correctness/JudgmentsWithProofs/PremiseShapes.module"
+  text := false
+
+lean_lib GSLTPremiseShapesQuotation where
+  roots := #[`Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.ConditionOnVariables,
+    `Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.ProofsOfAnOldSort]
+  needs := #[`@/gsltPremiseShapesSource]
+
+target gsltHOLProofsInputs pkg : Array FilePath := gsltModuleInputs pkg #["HOLProofs.module"]
+lean_lib GSLTHOLProofsQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Certification.Systems.HOLProofs]
+  needs := #[`@/gsltHOLProofsInputs]
+
+target gsltMegalodonProofsInputs pkg : Array FilePath := gsltModuleInputs pkg #["MegalodonProofs.module"]
+lean_lib GSLTMegalodonProofsQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Certification.Systems.MegalodonProofs]
+  needs := #[`@/gsltMegalodonProofsInputs]
+
+target gsltMM0ProofsInputs pkg : Array FilePath := gsltModuleInputs pkg #["MM0Proofs.module"]
+lean_lib GSLTMM0ProofsQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Certification.Systems.MM0Proofs]
+  needs := #[`@/gsltMM0ProofsInputs]
+
+target gsltLeanLevelsInputs pkg : Array FilePath := gsltModuleInputs pkg #["LeanLevels.module", "LeanLogic.module"]
+lean_lib GSLTLeanLevelsQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Certification.Systems.LeanLevels]
+  needs := #[`@/gsltLeanLevelsInputs]
+
+target gsltLeanProofsInputs pkg : Array FilePath := gsltModuleInputs pkg #["LeanProofs.module", "LeanLogic.module"]
+lean_lib GSLTLeanProofsQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Certification.Systems.LeanProofs.Host]
+  needs := #[`@/gsltLeanProofsInputs]
+
+target gsltLeanConversionInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["LeanConversion.module", "LeanLogic.module"]
+lean_lib GSLTLeanConversionQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Certification.Systems.LeanConversion.Source]
+  needs := #[`@/gsltLeanConversionInputs]
+
+target gsltDeduktiProofsInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["DeduktiProofs.module", "DeduktiLogic.module"]
+lean_lib GSLTDeduktiProofsQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Certification.Systems.DeduktiProofs.Host]
+  needs := #[`@/gsltDeduktiProofsInputs]
 
 input_file gsltCheckedCallsSource where
   path := "../../metta/gslt/examples/CheckedCalls.module"
@@ -1377,6 +1482,54 @@ lean_lib MM0MMBQuotation where
   roots := #[`Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBExecution]
   needs := #[`@/mm0MeTTaMMBSource]
 
+-- The specification tables prove theorems about the exact bytes of the files they join, so their
+-- inputs are traced as binary files. Each module names the files that it reads itself.
+private def mm0SpecInputs (pkg : Package) (stems : Array String) : FetchM (Job (Array FilePath)) := do
+  let dir := pkg.dir / "../../metta/mm0/lean"
+  let files ← stems.mapM fun stem => inputFile (dir / (stem ++ ".mm0")) false
+  return Job.collectArray files
+
+target mm0AlphaSpecInputs pkg : Array FilePath :=
+  mm0SpecInputs pkg #["core", "alpha"]
+
+target mm0ProjSpecInputs pkg : Array FilePath :=
+  mm0SpecInputs pkg #["core", "alpha", "proj"]
+
+target mm0NatLitSpecInputs pkg : Array FilePath :=
+  mm0SpecInputs pkg #["core", "alpha", "proj", "natlit"]
+
+target mm0StrLitSpecInputs pkg : Array FilePath :=
+  mm0SpecInputs pkg #["core", "alpha", "proj", "natlit", "conj", "strlit"]
+
+target mm0NatOpsSpecInputs pkg : Array FilePath :=
+  mm0SpecInputs pkg #["core", "alpha", "proj", "natlit", "conj", "strlit", "natops"]
+
+lean_lib MM0AlphaSpecQuotation where
+  roots := #[`Mettapedia.Languages.MM0.LeanLogic.SpecTables,
+    `Mettapedia.Languages.MM0.LeanLogic.LeanAlphaConservativity]
+  needs := #[`@/mm0AlphaSpecInputs]
+
+-- The controls mutate the theory's text and the module of Lean's logic.
+lean_lib MM0AlphaControlQuotation where
+  roots := #[`Mettapedia.Languages.MM0.LeanLogic.GSLTControls]
+  needs := #[`@/mm0AlphaSpecInputs, `@/gsltLeanLogicInputs]
+
+lean_lib MM0ProjSpecQuotation where
+  roots := #[`Mettapedia.Languages.MM0.LeanLogic.ProjSpecTables]
+  needs := #[`@/mm0ProjSpecInputs]
+
+lean_lib MM0NatLitSpecQuotation where
+  roots := #[`Mettapedia.Languages.MM0.LeanLogic.NatLitSpecTables]
+  needs := #[`@/mm0NatLitSpecInputs]
+
+lean_lib MM0StrLitSpecQuotation where
+  roots := #[`Mettapedia.Languages.MM0.LeanLogic.StrLitSpecTables]
+  needs := #[`@/mm0StrLitSpecInputs]
+
+lean_lib MM0NatOpsSpecQuotation where
+  roots := #[`Mettapedia.Languages.MM0.LeanLogic.NatOpsSpecTables]
+  needs := #[`@/mm0NatOpsSpecInputs]
+
 lean_exe mettapedia where root := `Main
 
 lean_exe metamathCheckerAudit where
@@ -1409,11 +1562,17 @@ lean_exe rhoNativeCheck where
 lean_exe gsltNativeCheck where
   root := `Mettapedia.GSLT.LanguageDef.CheckGSLTILNative
 
+lean_exe gsltReadCoverage where
+  root := `scripts.gslt_read_coverage
+
 lean_exe gsltRewriteCheck where
   root := `Mettapedia.Validation.GSLT.CheckRewriteRecipe
 
 lean_exe gsltResourceHistoryCheck where
   root := `scripts.check_resource_history
+
+lean_exe relayTheoryCheck where
+  root := `scripts.CheckRelayTheories
 
 lean_exe nativeInferenceCheck where
   root := `Mettapedia.Validation.Logic.CheckNativeInference

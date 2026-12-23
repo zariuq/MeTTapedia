@@ -10,12 +10,12 @@ A runtime cache stores answers under keys, not under authored queries. A key
 names its query only in an environment: a live table handle denotes the rows
 it currently holds. Reading every cached key in an environment gives a memo of
 authored queries, and the cache is **authorized** there when that memo
-satisfies the contract of reused computed evidence (`Contract.Holds`). The
+satisfies the conditions for reusing computed evidence (`Contract.Holds`). The
 authorized-result predicate stays the authored relation; the cache's own
 bookkeeping never replaces it.
 
 * Recording a successful run and replaying a related answer keep the cache
-  authorized, through the contract's own step preservation
+  authorized, through preservation of the invariant at each step
   (`authorized_record`, `authorized_replay`).
 * A transition that keeps the readings every cached key consults keeps the
   cache authorized (`authorized_of_readings`); clearing is always authorized
@@ -59,8 +59,8 @@ def resolve (scope : RevisionEnvironment Dep Reading → Key → Query)
     List (Entry Query Answer) :=
   cache.map fun entry => ⟨scope live entry.key, entry.answer, entry.provenance⟩
 
-/-- **The cache is authorized** in an environment when the contract of reused
-computed evidence holds for its reading there. -/
+/-- **The cache is authorized** when its reading in the given environment
+satisfies the conditions for reusing computed evidence. -/
 def Authorized (C : AuthoredComputation Query Answer)
     (scope : RevisionEnvironment Dep Reading → Key → Query)
     (live : RevisionEnvironment Dep Reading) (cache : List (KeyedEntry Key Answer)) : Prop :=
@@ -118,8 +118,8 @@ theorem authorized_of_readings [DecidableEq Dep]
   authorized_of_scope_eq C (fun entry member => determines before after entry.key
     (keeps entry member)) holds
 
-/-- The steps of a contract cache with epochs: clear; move to a state that
-keeps the consulted readings of every key; record a successful run; replay a
+/-- An epoch cache can clear its entries, move to a state preserving the
+readings consulted for every key, record a successful run or replay a
 related answer. -/
 inductive EpochStep [DecidableEq Dep] {State : Type}
     (environment : State → RevisionEnvironment Dep Reading)

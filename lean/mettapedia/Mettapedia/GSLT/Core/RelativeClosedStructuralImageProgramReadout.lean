@@ -13,7 +13,7 @@ equations are earned by the existing program factor construction.
 
 The complete restricted event map and every original program and firing
 arrow are recovered. No entire extended interpretation or runtime execution
-contract is supplied as a local-model field.
+specification is supplied as a local-model field.
 -/
 
 

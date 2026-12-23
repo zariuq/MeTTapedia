@@ -3,6 +3,7 @@ module
 public import Mettapedia.Machines.SourceSnapshot
 public import Mettapedia.Machines.LevinSearch
 public import Mettapedia.Machines.ReadCertifiedQueryReuse
+public import Mettapedia.Machines.ReadOnlyQuery.RecursiveQuestions
 public import Mettapedia.Machines.ValidatedCommit
 public import Mettapedia.Machines.Cursor.ReadOnlyQuery
 public import Mettapedia.Machines.Cursor.ProducerOccurrenceLog
@@ -16,9 +17,16 @@ public import Mettapedia.Machines.Cursor.SharedFactor
 public import Mettapedia.Machines.ConeDuality
 public import Mettapedia.Machines.BranchLocalNeed
 public import Mettapedia.Machines.DepthFirstStack
+public import Mettapedia.Machines.OrderedAliasPartition
+public import Mettapedia.Machines.ObservedUndoLog
+public import Mettapedia.Machines.MarkedCycles
+public import Mettapedia.Machines.AssignableArguments
+public import Mettapedia.Machines.AssignableArgumentsControls
+public import Mettapedia.Machines.MarkedCyclesControls
 public import Mettapedia.Machines.RevisionedOccurrenceStore
 public import Mettapedia.Machines.RevisionDependencySet
 public import Mettapedia.Machines.NestedQuerySchedule
+public import Mettapedia.Machines.NestedQueryObservation
 public import Mettapedia.Machines.FunctionalCorrespondence
 public import Mettapedia.Machines.MachineSubstrate
 public import Mettapedia.Machines.MachineRefinement
@@ -95,6 +103,12 @@ cancellation keeps the committed world and history. Writes computed from reads
 of a shared store commit only after their read certificate is validated against
 the current store; accepted commitments are serializable, refused ones change
 nothing, and the owned host publishes each accepted write list once.
+
+A question that asks further questions, such as the type of an expression, may keep
+the answers it gets. From a right store the answers and the reads are those of a run
+without a store, and with everything kept the number of questions run is the number
+of different questions asked. An answer stays right as far as its reads go, those of
+the further questions included.
 
 A nested query whose bodies may write the store it reads has a source schedule:
 each level is read once when its branch is reached, and branches run in the

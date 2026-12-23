@@ -288,8 +288,8 @@ theorem AllOutcomeCoexecutible.symm {theory : Theory}
     theory.AllOutcomeCoexecutible second first source :=
   ⟨coexecutible.2.1, coexecutible.1, AllInitialOutcomesJoin.symm coexecutible.2.2⟩
 
-/-- An all-outcome contract constructs a square for the chosen actual
-successors; neither initial successor is replaced by a convenient witness. -/
+/-- If all initial outcomes join, the square uses the two successors already
+chosen. The construction preserves each of them. -/
 theorem AllInitialOutcomesJoin.square {theory : Theory}
     {first second : theory.Revision} {source afterFirst afterSecond : theory.World}
     (joins : theory.AllInitialOutcomesJoin first second source)

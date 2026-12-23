@@ -22,7 +22,7 @@ intermediate boxes.
 The cost result is deliberately conditional.  For a successful route with at
 least one operation, eager intermediate materialization performs one crossing
 per operation, while boundary-only materialization performs one.  The latter
-is minimal only among realizations whose boundary contract requires a fresh
+is minimal only among realizations that must produce a fresh
 represented result.  No claim is made about allocation, cache, or wall-clock
 optimality outside that cost observation.
 
@@ -419,7 +419,7 @@ theorem successful_materialization_saving
     omega
   · simp [boundaryMaterializations, succeeds, Nat.ne_of_gt hasOperation]
 
-/-- A cost assignment satisfies the fresh-boundary contract when every
+/-- A cost assignment charges for a fresh result when every
 successful operation route spends at least one representation crossing. -/
 def FreshBoundaryCost
     (realization : PartialRealization.{
@@ -457,7 +457,7 @@ theorem boundaryCrossingCost_fresh
   simp [boundaryCrossingCost, succeeds, Nat.ne_of_gt hasOperation]
 
 /-- The boundary-only strategy is pointwise least among all costs satisfying
-the explicit fresh-boundary contract.  This is not a claim about realizations
+the fresh-result requirement. This comparison excludes realizations
 which may reuse an existing represented result or expose no represented
 boundary at all. -/
 theorem boundaryCrossingCost_pointwise_minimal

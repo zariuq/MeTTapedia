@@ -7,7 +7,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.St
 
 A program selects and compiles candidates of an existing step. This change
 of candidate presentation retains its states, frame action, resource update
-and knowledge contracts. Additional permission is independent of preparation.
+and knowledge laws. Additional permission is independent of preparation.
 Candidate identities remain in the new event/run type even when compilation
 maps two of them to the same underlying effect.
 -/

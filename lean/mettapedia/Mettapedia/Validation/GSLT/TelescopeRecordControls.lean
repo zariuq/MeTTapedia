@@ -21,6 +21,7 @@ namespace Mettapedia.Validation.GSLT.TelescopeRecord.Controls
 open Lean (Json)
 open Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode (Decode)
 open FamilyRecord (tag)
+open Mettapedia.GSLT.Compilation.Correctness
 
 def source (index : String) : String := r#"Module BetaTelescope {
   Theory Data() {
@@ -68,7 +69,7 @@ def atTicket (entry : Json) : Bool :=
 
 def check : Decode Nat := do
   let [raw] ← AuthoredMotion.chart (source "i") | throw "ambiguous telescope chart"
-  let c ← ModuleTelescope.issue raw none
+  let c ← issue raw none
   let [first,second] ← rows "BetaTelescope" c | throw "missing telescope occurrence"
   let identity ← Json.parse r#"["BetaTelescope",0,"Identity",[["i","Index"]],
     ["relation","audit",[["arrow","Index","Index"],"Index",
@@ -82,7 +83,7 @@ def check : Decode Nat := do
   let checks ← (← metadata.getObjVal? "checks").getArr?
   unless (checks.filter atTicket).size == 1 do throw "missing or repeated conversion at Ticket"
   let wrong ← AuthoredMotion.chart (source "\"Next\"(i)")
-  if wrong.any (fun p => (ModuleTelescope.issue p none).isOk) then throw "off-index argument"
+  if wrong.any (fun p => (issue p none).isOk) then throw "off-index argument"
   return 4
 
 end Mettapedia.Validation.GSLT.TelescopeRecord.Controls

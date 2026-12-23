@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.Languages.Lean.KernelModule.Read
-public import Mettapedia.Languages.Lean.Spec.OuterContext
+public import Mettapedia.Languages.Lean.Spec.ComparisonReuse
 
 /-!
 # Comparing the prefixes of two telescopes
@@ -93,7 +93,7 @@ theorem ContextPrefix.transport {h : Host} {small large : KVal} {Γ Δ : List Lo
     (checked : TypedDefEq ext pg E eqs U s Γ x y A) : TypedDefEq ext pg E eqs U s Δ x y A := by
   obtain ⟨before, after, earlier, rfl⟩ := initial.decode target
   obtain rfl := Option.some.inj (source.symm.trans earlier)
-  exact checked.append after
+  exact checked.along_prefix ⟨after, rfl⟩
 
 /-- An unrelated outer declaration is allowed. Replacing the nearest
 declaration is refused even when the tail of the context is identical. -/

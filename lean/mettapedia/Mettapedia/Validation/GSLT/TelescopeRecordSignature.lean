@@ -27,7 +27,6 @@ open DependentJudgments
 open FamilyRecord (array tag kind)
 open LbnfDecode (Decode)
 open ModuleGrammar (Files)
-open ModuleTelescope (Checked)
 
 open Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarations (Argument)
 open Mettapedia.GSLT.LanguageDef.DependentSignatures (Profile)
@@ -53,7 +52,7 @@ def profile (key : DeclName) (p : Profile Tower.Head) : Decode Json := do
       (fun s => ConstructorNames.key e.symbols s == key) with
     | some s =>
       let args := s.active.operation.arguments
-      let role := match s.kind with
+      let role := if (Motion.nominalName? s.label).isSome then "reserved" else match s.kind with
         | .family => "family"
         | .operation => "operation"
       pure (role,s.label,args.map (·.name),locals args)
@@ -68,7 +67,7 @@ def mode (j : Declaration) : Decode Json := do
   return array [.str j.header.name,.str (observation j.header.observation),
     toJson j.header.inputs.length,columns,locals args]
 
-variable {raw : Files Atom} {pick : Option String} (c : Checked raw pick)
+variable (c : Checked)
 
 def role : MovementTelescopes.Statement → String
   | .inference _ => "inference"
@@ -87,11 +86,17 @@ def locations (t : Motion.Theory) : Json :=
       row :: ranges (start+count) tail
   array (ranges first (t.source.sites.zip t.sites))
 
+/-- The head, the field and the number of binders above each position. -/
+def positions : Json :=
+  array ((IndCompiler.Contextual.positions c.program.source).map fun (_,p) =>
+    array [.str p.head,toJson p.slot,toJson p.width])
+
 def header (owner : String) : Decode (List (String × Json)) := do
   let t := c.theory
   let profiles ← (program t.entry).profiles.mapM fun (key,p) => profile t.entry key p
   let modes ← t.judgments.mapM (mode t.entry)
   return [("owner",.str owner),("target",toJson t.source.target),
-    ("profiles",array profiles),("judgments",array modes),("sites",locations t)]
+    ("profiles",array profiles),("judgments",array modes),("sites",locations t),
+    ("positions",positions c)]
 
 end Mettapedia.Validation.GSLT.TelescopeRecord

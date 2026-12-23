@@ -1,5 +1,7 @@
 module
 
+public import Mettapedia.Machines.CertifiedMemo
+
 public import Mettapedia.Tools.Formats.Lean.ArenaNDJSON
 public import Mettapedia.Languages.Lean.Spec.Expr
 
@@ -478,6 +480,77 @@ def specZetaEnv (Δ : SpecZetaCtx) : Spec.Expr → Spec.Expr
       let val' := specZetaEnv Δ val
       specZetaEnv (.vlet ty' val' :: Δ) body
   | .proj tn i s => .proj tn i (specZetaEnv Δ s)
+
+namespace SharedExpansion
+
+/-! The zeta expansion of a shared subterm can change with the surrounding
+binders. Use the subterm address as a hint and check the whole context.
+The equality theorem below lets the compiler choose this implementation. -/
+
+open Mettapedia.Machines.CertifiedMemo
+open Mettapedia.Languages.Lean.Spec (Expr)
+
+deriving instance DecidableEq for SpecZetaEntry
+
+def sameTerm (a b : Expr) : Decidable (a = b) :=
+  withPtrEqDecEq withPtrEq (fun _ _ _ _ => rfl) a b fun _ => inferInstance
+
+def sameScope (a b : SpecZetaCtx) : Decidable (a = b) :=
+  withPtrEqDecEq withPtrEq (fun _ _ _ _ => rfl) a b fun _ => inferInstance
+
+abbrev Query := SpecZetaCtx × Expr
+
+def same (a b : Query) : Decidable (a = b) :=
+  match sameTerm a.2 b.2 with
+  | .isFalse diff => .isFalse (fun eq => diff (congrArg Prod.snd eq))
+  | .isTrue term =>
+    match sameScope a.1 b.1 with
+    | .isFalse diff => .isFalse (fun eq => diff (congrArg Prod.fst eq))
+    | .isTrue scope => .isTrue (Prod.ext scope term)
+
+abbrev evaluate (q : Query) := specZetaEnv q.1 q.2
+
+def visit (ctx : SpecZetaCtx) (e : Expr) : Run evaluate (specZetaEnv ctx e) :=
+  Run.visit (f := evaluate) same e (ctx,e) fun _ =>
+    match e with
+    | .app f x => (visit ctx f).pair Expr.app (fun _ => visit ctx x)
+    | .lam A b =>
+      (visit ctx A).bind fun dom agree =>
+        ((visit (.vlam dom :: ctx) b).map (Expr.lam dom)).cast (by rw [agree]; rfl)
+    | .forallE A b =>
+      (visit ctx A).bind fun dom agree =>
+        ((visit (.vlam dom :: ctx) b).map (Expr.forallE dom)).cast (by rw [agree]; rfl)
+    | .letE A v b =>
+      (visit ctx A).bind fun ty domain =>
+        (visit ctx v).bind fun result val =>
+          (visit (.vlet ty result :: ctx) b).cast (by rw [domain,val]; rfl)
+    | .proj tn i x => (visit ctx x).map (Expr.proj tn i)
+    | other => .pure (specZetaEnv ctx other)
+termination_by structural e
+
+def expand (ctx : SpecZetaCtx) (e : Expr) : Expr :=
+  ((visit ctx e).result).val
+
+theorem expand_eq (ctx : SpecZetaCtx) (e : Expr) :
+    expand ctx e = specZetaEnv ctx e :=
+  ((visit ctx e).result).property
+
+theorem distinct_values (ty a b : Expr) (diff : a ≠ b) :
+    expand [.vlet ty a] (.bvar 0) ≠ expand [.vlet ty b] (.bvar 0) := by
+  rw [expand_eq,expand_eq]
+  exact diff
+
+theorem shifted (ty a : Expr) :
+    expand [.vlet ty a] (.lam ty (.bvar 1)) =
+      .lam (specZetaEnv [.vlet ty a] ty) (a.liftN 1 0) := by
+  rw [expand_eq]
+  rfl
+
+@[csimp] theorem env_eq : @specZetaEnv = @expand := by
+  funext ctx term
+  exact (expand_eq ctx term).symm
+
+end SharedExpansion
 
 abbrev specZeta (e : Spec.Expr) : Spec.Expr := specZetaEnv [] e
 
@@ -1084,6 +1157,72 @@ def resolveProjExprAsWrittenWith (mode : LitMode) (hasNatLits : Bool) (params : 
           else
             .ok (.lit (.strVal s))
   | .unsupported k => .declined s!"unsupported expression constructor '{k}'"
+
+namespace SharedSource
+
+/-! The literal policy and universe parameter names are fixed for the
+lifetime of a resolution table. Preserve both the first failing operand
+and the distinction between refusal and an unsupported form. -/
+
+open Mettapedia.Machines.CertifiedMemo
+open Mettapedia.Tools.Formats.Lean.ArenaNDJSON (DecodeOutcome RawLevel)
+open Mettapedia.Languages.Lean.Spec (Expr)
+
+deriving instance DecidableEq for RawLevel
+deriving instance DecidableEq for RawProjExpr
+
+def same (a b : RawProjExpr) : Decidable (a = b) :=
+  withPtrEqDecEq withPtrEq (fun _ _ _ _ => rfl) a b fun _ => inferInstance
+
+abbrev Resolver := RawProjExpr → DecodeOutcome Expr
+
+def feed {f : Resolver} {x : DecodeOutcome Expr} {g : Expr → DecodeOutcome Expr}
+    (first : Run f x) (next : ∀ a, Run f (g a)) : Run f (x >>= g) :=
+  first.bind fun result h => by
+    subst x
+    cases result with
+    | ok expr => exact next expr
+    | declined msg => exact .pure (DecodeOutcome.declined (α := Expr) msg)
+    | rejected msg => exact .pure (DecodeOutcome.rejected (α := Expr) msg)
+
+variable (mode : LitMode) (lit : Bool) (ns : List Lean.Name)
+
+/-- The reference resolver's one-node computation is used unchanged
+at the leaves. On all other nodes only the recursion is replaced. -/
+def visit (x : RawProjExpr) :
+    Run (resolveProjExprAsWrittenWith mode lit ns) (resolveProjExprAsWrittenWith mode lit ns x) :=
+  Run.visit same x x fun _ =>
+    match x with
+    | .app f a =>
+      feed (visit f) fun fn =>
+        (visit a).map (fun r => do return Expr.app fn (← r))
+    | .lam A b =>
+      feed (visit A) fun dom =>
+        (visit b).map (fun r => do return Expr.lam dom (← r))
+    | .forallE A b =>
+      feed (visit A) fun dom =>
+        (visit b).map (fun r => do return Expr.forallE dom (← r))
+    | .letE A v b =>
+      feed (visit A) fun dom =>
+        feed (visit v) fun arg =>
+          (visit b).map (fun r => do return Expr.letE dom arg (← r))
+    | .proj tn i s =>
+      (visit s).map (fun r => do return Expr.proj tn i (← r))
+    | other => .pure (resolveProjExprAsWrittenWith mode lit ns other)
+termination_by structural x
+
+def resolve (x : RawProjExpr) : DecodeOutcome Expr :=
+  ((visit mode lit ns x).result).val
+
+theorem resolve_eq (x : RawProjExpr) :
+    resolve mode lit ns x = resolveProjExprAsWrittenWith mode lit ns x :=
+  ((visit mode lit ns x).result).property
+
+@[csimp] theorem raw_eq : @resolveProjExprAsWrittenWith = @resolve := by
+  funext mode lit ns term
+  exact (resolve_eq mode lit ns term).symm
+
+end SharedSource
 
 abbrev resolveProjExprAsWritten (hasNatLits : Bool) (params : List Lean.Name) :
     RawProjExpr → DecodeOutcome Spec.Expr :=
@@ -1782,6 +1921,10 @@ structure ProjDecodeState where
   hasMeta : Bool := false
   metaInfo : MetaInfo := {}
   lineNo : Nat := 0
+  /-- A declaration is declined if its type or its value has more nodes than this, written out as a tree
+  or with its `let` values put in. Types, constructors and recursors of a block have the fixed limit
+  `maxDecodedTreeNodes`. -/
+  limit : Nat := maxDecodedTreeNodes
   deriving Inhabited
 
 def pLookupName (st : ProjDecodeState) (idx : Nat) : Except String Lean.Name :=
@@ -1978,6 +2121,9 @@ def pDecodeRecClaim (mode : LitMode) (st : ProjDecodeState) (v : JVal) :
           .ok { name, levelParams, type := ty, typeClosed := hcl, typeLevelWF := hlw,
                 all, numParams, numIndices, numMotives, numMinors, rules, k, isUnsafe }
 
+/-- Decode one record. A safe definition and an opaque constant are declarations of their own, whatever
+their `all` list says: the kernel checks each alone, and the list only tells which were written
+together. A block that is really mutual is `partial` or `unsafe`, and is declined. -/
 def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
     DecodeOutcome (ProjDecodeState × Option (ArenaProjDeclM mode)) :=
   match expectObj val with
@@ -2087,7 +2233,7 @@ def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
             checkExactKeys afs 2
             let (fn, sFn) ← pLookupExprWithSize st (← expectNat (← reqField afs "fn"))
             let (arg, sArg) ← pLookupExprWithSize st (← expectNat (← reqField afs "arg"))
-            pure (RawProjExpr.app fn arg, capDecodedTreeSize (sFn + sArg + 1))
+            pure (RawProjExpr.app fn arg, min (st.limit + 1) (sFn + sArg + 1))
           else if let some lv := JVal.getField? fs "lam" then
             let lfs ← expectObj lv
             checkExactKeys lfs 4
@@ -2095,7 +2241,7 @@ def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
             let (ty, sTy) ← pLookupExprWithSize st (← expectNat (← reqField lfs "type"))
             let (body, sBody) ← pLookupExprWithSize st (← expectNat (← reqField lfs "body"))
             checkBinderInfo (← reqField lfs "binderInfo")
-            pure (RawProjExpr.lam ty body, capDecodedTreeSize (sTy + sBody + 1))
+            pure (RawProjExpr.lam ty body, min (st.limit + 1) (sTy + sBody + 1))
           else if let some fv := JVal.getField? fs "forallE" then
             let ffs ← expectObj fv
             checkExactKeys ffs 4
@@ -2103,7 +2249,7 @@ def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
             let (ty, sTy) ← pLookupExprWithSize st (← expectNat (← reqField ffs "type"))
             let (body, sBody) ← pLookupExprWithSize st (← expectNat (← reqField ffs "body"))
             checkBinderInfo (← reqField ffs "binderInfo")
-            pure (RawProjExpr.forallE ty body, capDecodedTreeSize (sTy + sBody + 1))
+            pure (RawProjExpr.forallE ty body, min (st.limit + 1) (sTy + sBody + 1))
           else if let some mdV := JVal.getField? fs "mdata" then
             let mfs ← expectObj mdV
             checkExactKeys mfs 2
@@ -2115,7 +2261,7 @@ def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
             let tn ← pLookupName st (← expectNat (← reqField pfs "typeName"))
             let pidx ← expectNat (← reqField pfs "idx")
             let (s, sSz) ← pLookupExprWithSize st (← expectNat (← reqField pfs "struct"))
-            pure (RawProjExpr.proj tn pidx s, capDecodedTreeSize (sSz + 1))
+            pure (RawProjExpr.proj tn pidx s, min (st.limit + 1) (sSz + 1))
           else if let some ltV := JVal.getField? fs "letE" then
             let ltfs ← expectObj ltV
             checkExactKeys ltfs 5
@@ -2124,14 +2270,14 @@ def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
             let (val, sVal) ← pLookupExprWithSize st (← expectNat (← reqField ltfs "value"))
             let (body, sBody) ← pLookupExprWithSize st (← expectNat (← reqField ltfs "body"))
             let _ ← expectBool (← reqField ltfs "nondep")
-            pure (RawProjExpr.letE ty val body, capDecodedTreeSize (sTy + sVal + sBody + 1))
+            pure (RawProjExpr.letE ty val body, min (st.limit + 1) (sTy + sVal + sBody + 1))
           else if let some nv := JVal.getField? fs "natVal" then
             let s ← expectStr nv
             match mode with
             | .unary bound =>
                 match parseNatValDecimal bound s with
                 | none => .error s!"invalid natVal literal '{s}'"
-                | some (some n) => pure (RawProjExpr.natVal (some n), capDecodedTreeSize (2 * n + 1))
+                | some (some n) => pure (RawProjExpr.natVal (some n), min (st.limit + 1) (2 * n + 1))
                 | some none => pure (RawProjExpr.natVal none, 1)
             | .compactNat maxDigits | .compact maxDigits _ =>
                 match parseNatValUnbounded maxDigits s with
@@ -2169,10 +2315,10 @@ def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
       | .ok (name, levelParams, rawType, tySz, rawValue, valSz) =>
         if st.quotBuf.isPending then
           .declined "partial or interleaved quotient records"
-        else if tySz > maxDecodedTreeNodes then
-          .declined s!"expression tree size exceeds limit ({maxDecodedTreeNodes} nodes) in theorem '{name}' type"
-        else if valSz > maxDecodedTreeNodes then
-          .declined s!"expression tree size exceeds limit ({maxDecodedTreeNodes} nodes) in theorem '{name}' value"
+        else if tySz > st.limit then
+          .declined s!"expression tree size exceeds limit ({st.limit} nodes) in theorem '{name}' type"
+        else if valSz > st.limit then
+          .declined s!"expression tree size exceeds limit ({st.limit} nodes) in theorem '{name}' value"
         else
           match hTyRes : resolveProjExprAsWrittenWith mode st.hasNatLits levelParams rawType,
                 hValRes : resolveProjExprAsWrittenWith mode st.hasNatLits levelParams rawValue with
@@ -2187,10 +2333,10 @@ def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
                   if hvalL : specLevelWF levelParams.length awVal = true then
                     let rawTy := mode.lowerLits awTy
                     let rawVal := mode.lowerLits awVal
-                    if specZetaSizeCapped maxDecodedTreeNodes [] rawTy > maxDecodedTreeNodes then
-                      .declined s!"zeta-expanded expression exceeds limit ({maxDecodedTreeNodes} nodes) in theorem '{name}' type"
-                    else if specZetaSizeCapped maxDecodedTreeNodes [] rawVal > maxDecodedTreeNodes then
-                      .declined s!"zeta-expanded expression exceeds limit ({maxDecodedTreeNodes} nodes) in theorem '{name}' value"
+                    if specZetaSizeCapped st.limit [] rawTy > st.limit then
+                      .declined s!"zeta-expanded expression exceeds limit ({st.limit} nodes) in theorem '{name}' type"
+                    else if specZetaSizeCapped st.limit [] rawVal > st.limit then
+                      .declined s!"zeta-expanded expression exceeds limit ({st.limit} nodes) in theorem '{name}' value"
                     else
                       have hAwTyCl : awTy.ClosedN 0 := (specClosedN_iff 0 awTy).mp hty
                       have hAwValCl : awVal.ClosedN 0 := (specClosedN_iff 0 awVal).mp hval
@@ -2246,19 +2392,17 @@ def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
           .error s!"duplicate universe parameter in definition '{name}'"
         if st.seenDecls.contains name then
           .error s!"duplicate declaration name '{name}'"
-        pure (name, levelParams, rawType, tySz, rawValue, valSz, hints, safety, allNames)) with
+        pure (name, levelParams, rawType, tySz, rawValue, valSz, hints, safety)) with
       | .error e => .rejected e
-      | .ok (name, levelParams, rawType, tySz, rawValue, valSz, hints, safety, allNames) =>
+      | .ok (name, levelParams, rawType, tySz, rawValue, valSz, hints, safety) =>
         if st.quotBuf.isPending then
           .declined "partial or interleaved quotient records"
         else if safety != "safe" then
           .declined s!"unsupported definition safety '{safety}' for '{name}'"
-        else if allNames != [name] then
-          .declined s!"unsupported mutual definition '{name}'"
-        else if tySz > maxDecodedTreeNodes then
-          .declined s!"expression tree size exceeds limit ({maxDecodedTreeNodes} nodes) in definition '{name}' type"
-        else if valSz > maxDecodedTreeNodes then
-          .declined s!"expression tree size exceeds limit ({maxDecodedTreeNodes} nodes) in definition '{name}' value"
+        else if tySz > st.limit then
+          .declined s!"expression tree size exceeds limit ({st.limit} nodes) in definition '{name}' type"
+        else if valSz > st.limit then
+          .declined s!"expression tree size exceeds limit ({st.limit} nodes) in definition '{name}' value"
         else
           match hTyRes : resolveProjExprAsWrittenWith mode st.hasNatLits levelParams rawType,
                 hValRes : resolveProjExprAsWrittenWith mode st.hasNatLits levelParams rawValue with
@@ -2273,10 +2417,10 @@ def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
                   if hvalL : specLevelWF levelParams.length awVal = true then
                     let rawTy := mode.lowerLits awTy
                     let rawVal := mode.lowerLits awVal
-                    if specZetaSizeCapped maxDecodedTreeNodes [] rawTy > maxDecodedTreeNodes then
-                      .declined s!"zeta-expanded expression exceeds limit ({maxDecodedTreeNodes} nodes) in definition '{name}' type"
-                    else if specZetaSizeCapped maxDecodedTreeNodes [] rawVal > maxDecodedTreeNodes then
-                      .declined s!"zeta-expanded expression exceeds limit ({maxDecodedTreeNodes} nodes) in definition '{name}' value"
+                    if specZetaSizeCapped st.limit [] rawTy > st.limit then
+                      .declined s!"zeta-expanded expression exceeds limit ({st.limit} nodes) in definition '{name}' type"
+                    else if specZetaSizeCapped st.limit [] rawVal > st.limit then
+                      .declined s!"zeta-expanded expression exceeds limit ({st.limit} nodes) in definition '{name}' value"
                     else
                       have hAwTyCl : awTy.ClosedN 0 := (specClosedN_iff 0 awTy).mp hty
                       have hAwValCl : awVal.ClosedN 0 := (specClosedN_iff 0 awVal).mp hval
@@ -2332,8 +2476,8 @@ def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
         if st.quotBuf.isPending then
           .declined "partial or interleaved quotient records"
         else if isUnsafe then .declined s!"unsupported unsafe axiom '{name}'"
-        else if tySz > maxDecodedTreeNodes then
-          .declined s!"expression tree size exceeds limit ({maxDecodedTreeNodes} nodes) in axiom '{name}' type"
+        else if tySz > st.limit then
+          .declined s!"expression tree size exceeds limit ({st.limit} nodes) in axiom '{name}' type"
         else
           match hTyRes : resolveProjExprAsWrittenWith mode st.hasNatLits levelParams rawType with
           | .declined r => .declined r
@@ -2342,8 +2486,8 @@ def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
             if hty : specClosedN 0 awTy = true then
               if htyL : specLevelWF levelParams.length awTy = true then
                 let rawTy := mode.lowerLits awTy
-                if specZetaSizeCapped maxDecodedTreeNodes [] rawTy > maxDecodedTreeNodes then
-                  .declined s!"zeta-expanded expression exceeds limit ({maxDecodedTreeNodes} nodes) in axiom '{name}' type"
+                if specZetaSizeCapped st.limit [] rawTy > st.limit then
+                  .declined s!"zeta-expanded expression exceeds limit ({st.limit} nodes) in axiom '{name}' type"
                 else
                   have hAwTyCl : awTy.ClosedN 0 := (specClosedN_iff 0 awTy).mp hty
                   have hAwTyLw : awTy.LevelWF levelParams.length := (specLevelWF_iff levelParams.length awTy).mp htyL
@@ -2381,19 +2525,17 @@ def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
           .error s!"duplicate universe parameter in opaque '{name}'"
         if st.seenDecls.contains name then
           .error s!"duplicate declaration name '{name}'"
-        pure (name, levelParams, rawType, tySz, rawValue, valSz, isUnsafe, allNames)) with
+        pure (name, levelParams, rawType, tySz, rawValue, valSz, isUnsafe)) with
       | .error e => .rejected e
-      | .ok (name, levelParams, rawType, tySz, rawValue, valSz, isUnsafe, allNames) =>
+      | .ok (name, levelParams, rawType, tySz, rawValue, valSz, isUnsafe) =>
         if st.quotBuf.isPending then
           .declined "partial or interleaved quotient records"
         else if isUnsafe then
           .declined s!"unsupported unsafe opaque '{name}'"
-        else if allNames != [name] then
-          .declined s!"unsupported mutual opaque '{name}'"
-        else if tySz > maxDecodedTreeNodes then
-          .declined s!"expression tree size exceeds limit ({maxDecodedTreeNodes} nodes) in opaque '{name}' type"
-        else if valSz > maxDecodedTreeNodes then
-          .declined s!"expression tree size exceeds limit ({maxDecodedTreeNodes} nodes) in opaque '{name}' value"
+        else if tySz > st.limit then
+          .declined s!"expression tree size exceeds limit ({st.limit} nodes) in opaque '{name}' type"
+        else if valSz > st.limit then
+          .declined s!"expression tree size exceeds limit ({st.limit} nodes) in opaque '{name}' value"
         else
           match hTyRes : resolveProjExprAsWrittenWith mode st.hasNatLits levelParams rawType,
                 hValRes : resolveProjExprAsWrittenWith mode st.hasNatLits levelParams rawValue with
@@ -2408,10 +2550,10 @@ def decodeProjRecordWith (mode : LitMode) (st : ProjDecodeState) (val : JVal) :
                   if hvalL : specLevelWF levelParams.length awVal = true then
                     let rawTy := mode.lowerLits awTy
                     let rawVal := mode.lowerLits awVal
-                    if specZetaSizeCapped maxDecodedTreeNodes [] rawTy > maxDecodedTreeNodes then
-                      .declined s!"zeta-expanded expression exceeds limit ({maxDecodedTreeNodes} nodes) in opaque '{name}' type"
-                    else if specZetaSizeCapped maxDecodedTreeNodes [] rawVal > maxDecodedTreeNodes then
-                      .declined s!"zeta-expanded expression exceeds limit ({maxDecodedTreeNodes} nodes) in opaque '{name}' value"
+                    if specZetaSizeCapped st.limit [] rawTy > st.limit then
+                      .declined s!"zeta-expanded expression exceeds limit ({st.limit} nodes) in opaque '{name}' type"
+                    else if specZetaSizeCapped st.limit [] rawVal > st.limit then
+                      .declined s!"zeta-expanded expression exceeds limit ({st.limit} nodes) in opaque '{name}' value"
                     else
                       have hAwTyCl : awTy.ClosedN 0 := (specClosedN_iff 0 awTy).mp hty
                       have hAwValCl : awVal.ClosedN 0 := (specClosedN_iff 0 awVal).mp hval

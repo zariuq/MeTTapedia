@@ -97,8 +97,8 @@ theorem entails_absent_iff_apart (A : SubstitutionAction T S) (equations : Equat
     exact same
 
 /-- A scan retains every potentially matching physical occurrence, in every
-solution of the current store. This is a coverage contract, not a claim that
-an unfinished search has found all answers. -/
+solution of the current store. The condition concerns the scan's coverage.
+An unfinished search may still miss answers. -/
 def CoversMatches (A : SubstitutionAction T S) (equations : EquationStore T)
     (label : O → T) (visible world : Finset O) (pattern : T) : Prop :=
   ∀ σ, A.Models σ equations → ∀ o ∈ world,

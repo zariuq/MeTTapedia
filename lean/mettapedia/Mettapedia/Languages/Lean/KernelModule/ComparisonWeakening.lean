@@ -1,8 +1,7 @@
 module
 
 public import Mettapedia.Languages.Lean.KernelModule.CheckedCallRules
-public import Mettapedia.Languages.Lean.Spec.Metatheory
-public import Mettapedia.Languages.Lean.Spec.OuterContext
+public import Mettapedia.Languages.Lean.Spec.ComparisonReuse
 
 /-!
 # Using an earlier typed comparison under binders
@@ -78,7 +77,7 @@ theorem application {f g : Expr}
     (fn : ObservedComparison facts h K [] f g (.forallE A B))
     (arg : ObservedComparison facts h K Γ x y A) :
     TypedDefEq K.ext K.pg K.E eqs K.U K.safety Γ (.app f x) (.app g y) (B.inst x) :=
-  .appDF (under host rules ops fn Γ) (arg.sound host rules ops)
+  TypedDefEq.apply_closed (fn.sound host rules ops) (arg.sound host rules ops)
 
 /-- Only the domain comparison is shared. The body still needs its proof
 under the actual local declaration. -/
@@ -86,7 +85,7 @@ theorem abstraction {A' : Expr} {u : Lean4Lean.VLevel}
     (domain : ObservedComparison facts h K [] A A' (.sort u))
     (body : ObservedComparison facts h K (.cdecl A :: Γ) x y B) :
     TypedDefEq K.ext K.pg K.E eqs K.U K.safety Γ (.lam A x) (.lam A' y) (.forallE A B) :=
-  .lamDF (under host rules ops domain Γ) (body.sound host rules ops)
+  TypedDefEq.abstract_closed (domain.sound host rules ops) (body.sound host rules ops)
 
 end
 
@@ -104,13 +103,8 @@ Removing its sole binder would leave an untypable term. -/
 theorem shadow (closed : EnvClosed K.E eqs) :
     TypedDefEq K.ext K.pg K.E eqs K.U K.safety
       [.cdecl (.sort (.succ .zero)), .cdecl (.sort .zero)] (.bvar 1) (.bvar 1) (.sort .zero) ∧
-    ¬ TypedDefEq K.ext K.pg K.E eqs K.U K.safety [] (.bvar 0) (.bvar 0) (.sort .zero) := by
-  have here : TypedDefEq K.ext K.pg K.E eqs K.U K.safety
-      [.cdecl (.sort .zero)] (.bvar 0) (.bvar 0) (.sort .zero) :=
-    .bvar (.zeroC (ty := .sort .zero))
-  refine ⟨TypedDefEq.weak closed (.cdecl (.sort (.succ .zero))) here, ?_⟩
-  intro erased
-  exact Nat.lt_irrefl 0 (TypedDefEq.closedN closed erased trivial).1
+    ¬ TypedDefEq K.ext K.pg K.E eqs K.U K.safety [] (.bvar 0) (.bvar 0) (.sort .zero) :=
+  TypedDefEq.shadow closed
 
 #print axioms insert
 #print axioms insert_synthesis

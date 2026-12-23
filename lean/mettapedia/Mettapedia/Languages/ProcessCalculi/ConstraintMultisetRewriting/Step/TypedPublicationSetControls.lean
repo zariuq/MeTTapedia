@@ -45,7 +45,7 @@ theorem view_at_agreement {source target : Type} (output : View model target)
   cases substitutions_eq_of_agree agree
   rfl
 
-/-- The same principal-answer contract as the syntactic publication route,
+/-- The same principal-answer property as the syntactic publication route,
 with the model-specific observation law actually discharged. -/
 theorem view_at_principal_iff {source target : Type} (output : View model source)
     {problem : EquationStore (NativeUniverse.Judged model source)} {answer : target → source}

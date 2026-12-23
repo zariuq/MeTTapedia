@@ -85,7 +85,7 @@ theorem row_work {User : Type} {saved : CallFrame} {argument : Atom} {index : Na
     rw [calls]
 
 /-- Every newly selected body earns a mark at the current frame, without a
-contract on older work or frames below it. -/
+condition on older work or frames below it. -/
 theorem selected_equations {User : Type} (program : SpaceSemantics.Program) (control : DControl)
     (boundary : Finset String) (context : Context User) (origins : List Nat)
     (saved : CallFrame) (outside : List CallFrame) (environment : Environment)

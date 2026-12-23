@@ -7,7 +7,7 @@ public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionS
 
 /-! Concrete admission facts for the existing compiler class profile.
 Language validation, rule obligations and runtime-name support are proved
-separately and combined through the unchanged emitter contract. -/
+separately and combined through the unchanged emitter specification. -/
 
 
 @[expose] public section
@@ -74,7 +74,7 @@ theorem emission_admitted : CompleteEmission.Emitted tupleSpec "datalog-projecti
   · rfl
   · exact name_supported
 
-/-- The existing class contract is independent of the selected result sort.
+/-- The existing class specification is independent of the selected result sort.
 Each emitted name still discharges its actual fixed-runtime entry checks. -/
 theorem emission_expected (expected : TypeExpr) (name : String)
     (names : CompleteEmissionSupport.entryChecks name = true) :

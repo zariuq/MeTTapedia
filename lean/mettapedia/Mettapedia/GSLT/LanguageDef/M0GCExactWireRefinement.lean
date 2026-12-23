@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.LanguageDef.M0GCLogicalReplayCanary
 # Exact M0GC byte-checker refinement
 
 This module connects the existing M0GC byte decoder and logical replay
-checker to the representation-independent exact-wire refinement contract.
+checker to the representation-independent exact-wire refinement criterion.
 The key physical fact is that every successfully decoded certificate obeys
 the bounds required by the canonical encoder.
 -/

@@ -162,7 +162,7 @@ theorem normalization_iff {n : Nat} {before : Tm Head n} {state : State S.R Nat}
   Progress.normalization_iff (correspondence program qualified n) (progress program qualified n)
     (positive_forward program qualified) represented
 
-/-- The executable profile's stopping contract is exactly directed normality. -/
+/-- The executable profile's stopping condition is exactly directed normality. -/
 theorem normal_iff_no_firing {n : Nat} {before : Tm Head n} {state : State S.R Nat}
     (represented : Represents (S := S) before state) :
     ContextualDependentExecutableJoin.Normal S.R before ↔

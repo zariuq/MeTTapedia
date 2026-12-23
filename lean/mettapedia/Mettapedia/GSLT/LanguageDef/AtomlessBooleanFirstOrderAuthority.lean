@@ -48,7 +48,7 @@ universe u
 private noncomputable instance cantorInfinite : Infinite CantorAlgebra :=
   infinite_of_isGunky isGunky_clopens_cantor
 
-/-! ## Independently interpreted theory and exact finite contract -/
+/-! ## Independently interpreted theory and exact finite specification -/
 
 abbrev Kind := Unit
 
@@ -74,7 +74,7 @@ def decisionKernel : Checker.DecisionKernel (Formula 0) ColdMeaning where
     intro formula
     exact decideClosed_eq_true_iff_satisfies isGunky_clopens_cantor formula
 
-/-- Exact SemanticService contract with intentionally erased boundary evidence. -/
+/-- Exact SemanticService specification with intentionally erased boundary evidence. -/
 def contract : AuthorityContract theory where
   Certificate := fun _kind => Unit
   checker := fun _kind => decisionKernel.toChecker

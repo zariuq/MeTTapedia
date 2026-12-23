@@ -8,7 +8,7 @@ public import Mettapedia.Machines.VersionedValidation.Versions
 /-!
 # Recipes for a versioned region
 
-The candidate and its refusal contract are the existing regional portfolio.
+The candidate and its refusal condition are the existing regional portfolio.
 A recipe additionally checks the requested observation, the shape and side
 conditions, any needed occurrence grade, and the stamp of the reads that
 produced its input. Effects and retained state are part of the report at

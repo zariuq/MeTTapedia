@@ -112,16 +112,21 @@ theorem eraseDupsLoop_eq {β : Type} [BEq β] (r : β → β → Bool) : ∀ (me
       · simp only [↓reduceIte]
         exact eraseDupsLoop_eq r members kept
 
-/-- **Removing repeated names is computable on codes.** -/
-theorem eraseDups_computable : CodeComputable fun names : List String => names.eraseDups :=
-  (list_reverse (list_foldl (start := fun _ => ([] : List String))
-    (step := fun (_ : List String) (kept : List String) (member : String) =>
+/-- **Removing repeated members is computable on codes** when comparing two members is. -/
+theorem eraseDups_computable_of {β : Type} [Coded β] [BEq β] (same : CodeComputable₂ fun left right : β => left == right) :
+    CodeComputable fun members : List β => members.eraseDups :=
+  (list_reverse (list_foldl (start := fun _ => ([] : List β))
+    (step := fun (_ : List β) (kept : List β) (member : β) =>
       if kept.any (fun other => member == other) then kept else member :: kept)
     CodeComputable.id (const [])
-    (CodeComputable.ite (list_any (fst.comp snd) (stringBEq.comp (pair (snd.comp (snd.comp fst)) snd)))
-      (fst.comp snd) (list_cons (snd.comp snd) (fst.comp snd))))).of_eq fun names => by
+    (CodeComputable.ite (list_any (fst.comp snd) (same.comp (pair (snd.comp (snd.comp fst)) snd)))
+      (fst.comp snd) (list_cons (snd.comp snd) (fst.comp snd))))).of_eq fun members => by
     simp only [List.eraseDups, List.eraseDupsBy]
     rw [eraseDupsLoop_eq]
+
+/-- **Removing repeated names is computable on codes.** -/
+theorem eraseDups_computable : CodeComputable fun names : List String => names.eraseDups :=
+  eraseDups_computable_of stringBEq
 
 theorem missing_computable' : CodeComputable₂ Inputs.missing :=
   (eraseDups_computable.comp (list_filter (freeFvarNames_computable.comp snd)

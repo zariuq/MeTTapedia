@@ -245,7 +245,7 @@ theorem history_mono_next (state : State T O) (event : Label T O) :
   | sleep installation => exact fun _ member => member
   | idle => exact fun _ member => member
 
-/-- Once-per-selection is a history contract, independent of whether a
+/-- Once-per-selection is a history property, independent of whether a
 guard has become false and true again in the current physical world. -/
 theorem seen_readonly_key_cannot_rearm {state : State T O} {installation : O} {picked : Selection O}
     {definition : StandingRuleRows.Definition T} (decoded : decode (label installation) = some definition)

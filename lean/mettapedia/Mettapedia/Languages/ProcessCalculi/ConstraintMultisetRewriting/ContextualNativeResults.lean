@@ -13,7 +13,7 @@ declarations, with the current caller fixed. Shared outputs follow that
 caller, and retained entry rows keep their original conditional meaning.
 The physical result is the source occurrence set under the authored
 allocation names. Given the row meaning of a clause kind's publication
-contract, the decoded visible world is source-equivalent.
+rule, the decoded visible world is source-equivalent.
 -/
 
 @[expose] public section

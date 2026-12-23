@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run a Lean export checker on 987 hostile or malformed exports.
+"""Run a Lean export checker on 1204 hostile or malformed exports.
 
     check_hostile_exports.py [--jobs N] [--timeout S] -- CHECKER [ARG ...]
 
@@ -15,8 +15,8 @@ hostile-exports.tsv gives one row per file.
                   the standard axioms on trust.
           accept: an ordinary export.
           either: Lean accepts it, and a stricter reader may refuse it, for a missing
-                  version, an unknown field, an unsafe declaration or an altered
-                  prelude. Two files that Lean refuses are also here, with a note.
+                  version, an unknown field, an unsafe declaration, an altered
+                  prelude or an unusual name. Two files that Lean refuses are also here, with a note.
 
 `leanchecker --from-export` itself therefore fails this test on exactly 24 files.
 """

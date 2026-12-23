@@ -243,12 +243,19 @@ def eqnAt {s : Shape} {l r : Tmpl s}
     .sub1 law (.proj1 x Y) (.proj2 x Y) (K.evalAt A l) ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
   .sub2 (K.evalAt A r) (.refl x) (.refl Y) s1 ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
-/-- Modus ponens: `T = imp(p,q)` and `T = p` give `T = q`, using
-`imp(T,q) = q`. -/
+/-- `q = imp(T,q)` at any `q`, from the law `imp(T,X) = X`. -/
+def trueImp (law : TDeriv base (eqn (K.V.bin .imp K.V.T X) X)) (q : Term) :
+    TDeriv base ⟨q, .sym (K.V.op .imp), K.V.T, q⟩ :=
+  let atX : TDeriv base ⟨X, .sym (K.V.op .imp), K.V.T, X⟩ := TDeriv.eqnToApp law.symm
+  .sub1 atX (K.const .truth q Y) (.proj1 q Y) (.proj1 q Y) ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+
+/-- Modus ponens: `T = imp(p,q)` and `T = p` give `T = q`, using `q = imp(T,q)`. -/
 def detach {p q : Term} (pi : TDeriv base (eqn K.V.T (K.V.bin .imp p q)))
-    (pp : TDeriv base (eqn K.V.T p)) (unit : TDeriv base (eqn (K.V.bin .imp K.V.T q) q)) :
+    (pp : TDeriv base (eqn K.V.T p)) (unit : TDeriv base ⟨q, .sym (K.V.op .imp), K.V.T, q⟩) :
     TDeriv base (eqn K.V.T q) :=
-  (pi.trans (TDeriv.congr (.sym (K.V.op .imp)) pp.symm (.refl q))).trans unit
+  .sub2 unit (.refl K.V.T) (.refl q)
+    (.sub1 (.define (.sym (K.V.op .imp)) p q) pp (.refl q) pi ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩)
+    ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
 end Kit
 

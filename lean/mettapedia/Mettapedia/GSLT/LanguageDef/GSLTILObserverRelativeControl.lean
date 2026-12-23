@@ -11,7 +11,7 @@ paths and pulls target observation disciplines back to the source.  This
 module transports the remaining control boundary without adding authority:
 
 * target occurrence identity is reindexed along the mapped source event;
-* the target client contract is pulled back to mapped event histories;
+* the target client policy is pulled back to mapped event histories;
 * the scheduler reads the same semantic value as before.
 
 The action is contravariant on observers and occurrence names.  Exact source

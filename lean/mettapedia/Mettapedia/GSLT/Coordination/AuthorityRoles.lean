@@ -6,8 +6,8 @@ public import Mettapedia.GSLT.Coordination.FencedLeases
 /-!
 # Coordination roles as authority
 
-Who may take, spend, or arbitrate is an authority question, and the contract layer's separation
-algebras answer it.
+The separation algebras for authority describe who may take, spend,
+or arbitrate.
 
 ## An escrow share is a delegated linear right
 

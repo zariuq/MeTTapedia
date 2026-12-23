@@ -105,7 +105,7 @@ theorem preserves_supply {s : FiniteOpeningObservation.World σ O} {caller old s
     exact reorder _ (by simpa [List.map_map,Function.comp_def] using perm.map (sourceBlock events))
   · cases ok
 
-/-- For clients whose whole-run contract forbids reissuing any observed
+/-- For clients that prohibit reuse of any previously observed
 opening name, charge the source schedule once. The target's corresponding
 check is a theorem. Never install this stricter observer as a space law. -/
 def verifyReserved (s : FiniteOpeningObservation.World σ O) (caller : Finset σ.vars) (old : History σ)

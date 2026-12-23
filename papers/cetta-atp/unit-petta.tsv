@@ -1,0 +1,43 @@
+problem	dialect	rounds	result	proof_steps	elapsed_ms
+ALG006-1	petta	3	Limited		58.502
+ALG007-1	petta	3	Fixed		65.301
+ALG005-1	petta	3	Limited		73.910
+HEN001-5	petta	3	checked	1	67.431
+BOO021-1	petta	3	Fixed		68.820
+BOO022-1	petta	3	Fixed		71.341
+GRP001-1	petta	3	Fixed		67.191
+LDA001-1	petta	3	Limited		76.740
+SWV514-1.030	petta	3	Fixed		105.103
+SWV555-1.007	petta	3	Fixed		76.860
+ALG212-10	petta	3	Limited		90.473
+BOO001-1	petta	3	Fixed		64.520
+BOO002-1	petta	3	Fixed		72.462
+BOO003-2	petta	3	Fixed		74.093
+CAT010-10	petta	3	Fixed		75.201
+COL002-4	petta	3	checked	17	78.102
+COL003-10	petta	3	Fixed		66.753
+GRP001-2	petta	3	Fixed		66.841
+GRP001-4	petta	3	Fixed		65.718
+GRP002-10	petta	3	Fixed		81.842
+GRP002-2	petta	3	Limited		95.285
+KLE169-10	petta	3	Limited		112.487
+LAT005-10	petta	3	Limited		135.918
+LAT006-1	petta	3	Fixed		78.712
+LCL024-10	petta	3	Fixed		61.238
+LCL026-10	petta	3	Fixed		65.328
+LDA002-1	petta	3	Limited		89.823
+LDA007-3	petta	3	checked	31	72.694
+MSC015-10.027	petta	3	Fixed		231.639
+MVA001-1	petta	3	Fixed		92.360
+NUN133-1	petta	3	Limited		91.102
+PUZ131-10	petta	3	Fixed		81.865
+REL001-1	petta	3	Fixed		98.887
+REL002-1	petta	3	Fixed		92.231
+RNG001-10	petta	3	Fixed		116.112
+RNG004-10	petta	3	Fixed		136.595
+RNG007-4	petta	3	Fixed		89.764
+ROB001-1	petta	3	Fixed		81.288
+SWV234-10	petta	3	Limited		222.567
+SYN080-1	petta	3	checked	4	77.946
+SYN083-1	petta	3	checked	3	74.789
+TOP049-1	petta	3	checked	463	190.512

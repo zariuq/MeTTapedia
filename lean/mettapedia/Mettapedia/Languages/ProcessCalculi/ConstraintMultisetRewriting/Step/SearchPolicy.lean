@@ -30,7 +30,7 @@ exactly once, by a recorded answer, an expanded state, or a pending entry above 
 * `within P k x`: the outcome after `k` steps, with its status (`within_le_approx`,
   `within_eq_approx_of_finished`).
 * `take P n k x`: stop as soon as `n` answers are recorded. It is the machine stopped at an
-  earlier budget (`take_eq_search`); it is **finished for its own contract** when it has `n`
+  earlier budget (`take_eq_search`); the request is **finished** when it has `n`
   answers or nothing is pending, and in the first case that says nothing about the rest of the
   search (`take_finished_contract`, controls in `SearchControls`).
 * `first P k x` is `take` with `n = 1`: a found answer is an answer (`first_sound`); no answer with
@@ -96,7 +96,7 @@ theorem status_eq_finished_iff (c : Config σ α) : c.status = .finished ↔ c.p
   unfold status
   split <;> simp_all
 
-/-- Finished for the contract of `take n`: `n` answers recorded, or nothing pending. -/
+/-- `take n` finishes when it records `n` answers or nothing remains pending. -/
 def takeStatus (c : Config σ α) (n : ℕ) : Status :=
   if n ≤ c.found.length then .finished else c.status
 
@@ -546,7 +546,7 @@ theorem take_found_length_le (n : ℕ) (x : α ⊕ σ) :
                 omega
             | inr s => exact ih
 
-/-- **The contract of `take n`**: when finished for it, either `n` answers were recorded, or the
+/-- **Stopping rule for `take n`.** At completion either `n` answers were recorded or the
 whole search finished and every answer was recorded. -/
 theorem take_finished_contract {n k : ℕ} {x : α ⊕ σ}
     (finished : (S.take P n k x).takeStatus n = .finished) :

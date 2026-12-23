@@ -42,7 +42,7 @@ Every source information model extends to an actual returned model, and
 every present row keeps its conditional instances in all fresh futures.
 The physical, model and world laws are the common ones of
 `ContextualNativeResults`; this file supplies the captured publication
-contract, then joins it with the common query-admitted firing.
+specification, then joins it with the common query-admitted firing.
 -/
 
 set_option autoImplicit false

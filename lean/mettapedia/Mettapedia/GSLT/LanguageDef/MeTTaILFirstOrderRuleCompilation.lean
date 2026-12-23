@@ -1580,7 +1580,7 @@ def FirstOrderBindings (bindings : Bindings) : Prop :=
 
 /-- A relation table preserves the admitted syntax when queried with admitted
 arguments. Concrete finite providers can earn this closure from compilation of
-their literal rows; this is not an execution or authority contract. -/
+their literal rows. Execution and authority require further evidence. -/
 def FirstOrderRelations (relations : RelationEnv) : Prop :=
   ∀ relation arguments, isMatchCorrectListAux arguments = true →
     ∀ tuple ∈ relations.tuples relation arguments, isMatchCorrectListAux tuple = true

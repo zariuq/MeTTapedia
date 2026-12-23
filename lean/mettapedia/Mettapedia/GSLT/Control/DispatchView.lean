@@ -49,8 +49,8 @@ structure Agrees (arm : Arm N W A) : Prop where
   trial : ∀ saved, reply mode (view saved) ((translate arm).attempt mode.isolation (view saved)) =
     Prod.map id view (reply mode saved (arm.attempt mode.isolation saved))
 
-/-- The existing stricter service contract commutes with both stores
-individually and hence with the store selected after an attempt. -/
+/-- Agreement on the saved and trial stores separately implies agreement
+on the store the machine selects after an attempt. -/
 theorem of_agrees {a : Arm N W A} (h : GuardedResolution.Agrees view mode.isolation a (translate a)) :
     Agrees mode view translate a := by
   refine ⟨h.name.symm,fun w => (h.guard w).symm,?_⟩

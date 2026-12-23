@@ -79,7 +79,7 @@ variable
   {theory : BiformTheory.{uSignature, uHom, uSentence, uTerm} institution}
   {calculus : PiInstitution.ProofCalculus institution}
 
-/-- Forget native proof identity only after deriving the exact replay contract. -/
+/-- Forget native proof identity only after deriving the exact replay equivalence. -/
 def toAuthorityContract
     (realization :
       CertificateBoundary.{uSignature, uHom, uSentence, uTerm,
@@ -174,7 +174,7 @@ namespace Object
 variable {calculus : PiInstitution.ProofCalculus institution}
 
 /-- The certified theory carried by one certified biform theory: its closed
-theory with the replay contract of its certificate boundary. -/
+theory with the replay equivalence of its certificate boundary. -/
 def toCertifiedTheory
     (object : Object.{uSignature, uHom, uSentence, uTerm, uCertificate}
       calculus) :

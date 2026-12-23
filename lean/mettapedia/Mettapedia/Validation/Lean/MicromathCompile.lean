@@ -5,15 +5,16 @@ public import Mettapedia.Languages.Micromath.LeanModel.Instances
 public import Mettapedia.Validation.Micromath.StreamReplay
 
 /-!
-# Compiling checked LeanLogic proof graphs to Micromath proofs
+# Compiling proof graphs to Micromath proofs
 
-`readNodes` reads the proof graph of one judgment, node by node, exactly as
-`DerivationReplay.readProof` does: each node gets its LeanLogic derivation,
-built with the same public constructors, so an accepted graph derives its
-judgment in LeanLogic. Each node also gets its Micromath side: the terms of
-the judgment and, on demand, proofs of its two readings by one law instance
-per inference (`LeanModel.Library`). Proofs are thunks, so a reading is
-compiled only if a consumer asks for it, and at most once.
+`readNodes` reads the proof graph of one judgment, node by node. Each node gets
+its judgment, with the proof that it holds in lean4lean's typed equality, and its
+Micromath side: the terms of the judgment and, on demand, proofs of its two
+readings by one law instance per inference (`LeanModel.Library`). Proofs are
+thunks, so a reading is compiled only if a consumer asks for it, and at most once.
+A node that other scopes use is compiled in its own scope, and weakened into each
+of them. A function at all of its arguments takes one law instance for each
+argument, and one push of the substitution of all of them through its body.
 
 A declaration with level parameters is compiled under its guard (`LevelCtx`):
 its readings are implications from the context predicate over the guard, its
@@ -34,7 +35,6 @@ open Lean4Lean
 open Mettapedia.Logic.TierZero.Adequacy
 open Mettapedia.Logic.TierZero.Adequacy.LeanHypothetical
 open Mettapedia.Languages.MM0.LeanLogic.ArenaReconstruct
-open Mettapedia.Languages.MM0.LeanLogic.ApartEncoding
 open Mettapedia.Validation.Lean.DerivationReplay
 open Mettapedia.Languages.Micromath
 open Mettapedia.Languages.Micromath.Terms
@@ -129,36 +129,82 @@ theorem trCtx_length : {Γ : List VExpr} → {g : List MTerm} → trCtxAt L T PT
 theorem same {α : Type} {x : Option α} {a b : α} (ha : x = some a) (hb : x = some b) : a = b :=
   Option.some.inj (ha.symm.trans hb)
 
-/-- Weakening a context type by one binder, as a substitution. -/
-def shiftType (Γ : List VExpr) (A : VExpr) (aT : MTerm) (hA : trAt L T PT C Γ.length A = some aT) :
-    Except String ((t : MTerm) × (trAt L T PT C (Γ.length + 1) A.lift = some t) ×' TDeriv base (eqn (lift L.K.V aT) t)) := do
-  let p ← need (L.shiftPush T PT (LevelEnv.at C.ρ0 Γ.length) A 0) "weakening outside the fragment"
-  have he : trAt L T PT C Γ.length A = some p.eT := by simpa [trAt, LevelEnv.at_zero] using p.he
-  have hp : p.eT = aT := same he hA
-  have ht : trAt L T PT C (Γ.length + 1) A.lift = some p.t := by
-    have := p.ht; simp only [LevelEnv.at_at] at this; simpa [trAt, VExpr.lift] using this
-  return ⟨p.t, ht, (L.compTail aT).trans (hp ▸ p.ev)⟩
+/-! ## Weakening -/
+
+/-- The inner part of a translated context is dropped with the entries. -/
+theorem trCtx_drop : {Γ : List VExpr} → {g : List MTerm} → trCtxAt L T PT C Γ = some g → (k : Nat) →
+    trCtxAt L T PT C (Γ.drop k) = some (g.drop k)
+  | _, _, h, 0 => by simpa using h
+  | [], g, h, k+1 => by simp [trCtxAt, trCtx] at h; subst h; rfl
+  | A :: Γ, g, h, k+1 => by
+    have hs := h
+    simp only [trCtxAt, trCtx] at hs
+    cases hA : tr L.K.V (cs L T PT) (LevelEnv.at C.ρ0 Γ.length) A with
+    | none => simp [hA] at hs
+    | some aT =>
+      cases hg : trCtx L.K.V (cs L T PT) C.ρ0 Γ with
+      | none => simp [hA, hg] at hs
+      | some g' =>
+        simp [hA, hg] at hs; subst hs
+        simpa using trCtx_drop (Γ := Γ) (g := g') hg k
+
+/-- The term of an expression of depth `d` weakened past `k` binders, with the equation from the
+weakened term of the expression. -/
+def weakenTerm (d : Nat) (e : VExpr) (eT : MTerm) (he : trAt L T PT C d e = some eT) (k : Nat) :
+    Except String ((t : MTerm) × (trAt L T PT C (d + k) (e.liftN k) = some t) ×'
+      TDeriv base (eqn (liftN L.K.V k eT) t)) :=
+  (need (L.weakenTerm T PT (LevelEnv.at C.ρ0 d) e eT he k) "weakening outside the fragment").map fun w =>
+    ⟨w.1, by simpa only [trAt, LevelEnv.at_at] using w.2.1, w.2.2⟩
+
+/-- The term at depth `d` of an expression without free variables, from its term at the root. -/
+def weakenRoot (d : Nat) (e : VExpr) (t0 : MTerm) (h0 : trAt L T PT C 0 e = some t0) :
+    Except String ((t : MTerm) × (trAt L T PT C d e = some t) ×' TDeriv base (eqn (liftN L.K.V d t0) t)) := do
+  let ⟨t, ht, ev⟩ ← weakenTerm L T PT C 0 e t0 h0 d
+  if hc : e.liftN d = e then return ⟨t, by rw [Nat.zero_add, hc] at ht; exact ht, ev⟩
+  else .error "a root term with a free variable"
+
+/-- The predicate of a context is that of its `k` innermost entries over that of the others. -/
+theorem sat_split (g : List MTerm) (k : Nat) :
+    sat L.K.V C.R.G g = sat L.K.V (sat L.K.V C.R.G (g.drop k)) (g.take k) := by
+  rw [← sat_append, List.take_append_drop]
+
+/-- A full reading at the context without its `k` innermost entries, weakened to the whole context. The
+equations give its terms there. -/
+def weakenedR {g : List MTerm} {k : Nat} (fits : k ≤ g.length) {a b t a' b' t' : MTerm}
+    (p : L.Truth (readR L.K.V (sat L.K.V C.R.G (g.drop k)) a b t)) (ha : TDeriv base (eqn (liftN L.K.V k a) a'))
+    (hb : TDeriv base (eqn (liftN L.K.V k b) b')) (ht : TDeriv base (eqn (liftN L.K.V k t) t')) :
+    L.Truth (readR L.K.V (sat L.K.V C.R.G g) a' b' t') :=
+  have len : (g.take k).length = k := List.length_take_of_le fits
+  sat_split L C g k ▸ L.reR (by have q := L.weakenR p (g.take k); rw [len] at q; exact q) ha hb ht
+
+/-- The same for an equation reading. -/
+def weakenedE {g : List MTerm} {k : Nat} (fits : k ≤ g.length) {a b a' b' : MTerm}
+    (p : L.Truth (readE L.K.V (sat L.K.V C.R.G (g.drop k)) a b)) (ha : TDeriv base (eqn (liftN L.K.V k a) a'))
+    (hb : TDeriv base (eqn (liftN L.K.V k b) b')) : L.Truth (readE L.K.V (sat L.K.V C.R.G g) a' b') :=
+  have len : (g.take k).length = k := List.length_take_of_le fits
+  sat_split L C g k ▸ L.reE (by have q := L.weakenE p (g.take k); rw [len] at q; exact q) ha hb
 
 /-! ## Variables -/
 
-/-- The full reading of variable `i`, with the term of its type. -/
-def varFull : (Γ : List VExpr) → (g : List MTerm) → trCtxAt L T PT C Γ = some g → (i : Nat) →
+/-- The full reading of variable `i`, with the term of its type: the newest variable of its context,
+weakened past the entries inside. -/
+def varFull (Γ : List VExpr) (g : List MTerm) (hg : trCtxAt L T PT C Γ = some g) (i : Nat) :
     Except String ((A : VExpr) × (t : MTerm) × (trAt L T PT C Γ.length A = some t) ×'
-      L.Truth (readR L.K.V (sat L.K.V C.R.G g) (lifts L.K.V i) (lifts L.K.V i) t))
-  | [], _, _, _ => .error "variable outside its context"
-  | A :: Γ, _, hg', 0 => do
-    let ⟨aT, hA⟩ ← trEq L T PT C Γ.length A "context type outside the fragment"
-    let ⟨g, hg⟩ ← trCtxEq L T PT C Γ "context outside the fragment"
-    have e := trCtx_cons L T PT C hA hg hg'
-    let ⟨t, ht, w⟩ ← shiftType L T PT C Γ A aT hA
-    return ⟨A.lift, t, by simpa using ht, e ▸ L.retype (L.varHead C.R aT g) w⟩
-  | A :: Γ, _, hg', i+1 => do
-    let ⟨aT, hA⟩ ← trEq L T PT C Γ.length A "context type outside the fragment"
-    let ⟨g, hg⟩ ← trCtxEq L T PT C Γ "context outside the fragment"
-    have e := trCtx_cons L T PT C hA hg hg'
-    let ⟨B, t, hB, ev⟩ ← varFull Γ g hg i
-    let ⟨t', ht', w⟩ ← shiftType L T PT C Γ B t hB
-    return ⟨B.lift, t', by simpa using ht', e ▸ L.retype (L.varSucc C.R aT g ev) w⟩
+      L.Truth (readR L.K.V (sat L.K.V C.R.G g) (lifts L.K.V i) (lifts L.K.V i) t)) :=
+  match hΓ : Γ.drop i with
+  | [] => .error "variable outside its context"
+  | A :: Δ => do
+    have length : Γ.length - i = Δ.length + 1 := by simpa using congrArg List.length hΓ
+    let ⟨aT, hA⟩ ← trEq L T PT C Δ.length A "context type outside the fragment"
+    let ⟨d, hd⟩ ← trCtxEq L T PT C Δ "context outside the fragment"
+    let ⟨t, ht, et⟩ ← weakenTerm L T PT C Δ.length A aT hA (i + 1)
+    have gd : g.drop i = aT :: d := trCtx_cons L T PT C hA hd (hΓ ▸ trCtx_drop L T PT C hg i)
+    let head : L.Truth (readR L.K.V (sat L.K.V C.R.G (g.drop i)) (bv L.K.V) (bv L.K.V) (lift L.K.V aT)) :=
+      gd ▸ L.varHead C.R aT d
+    let x : TDeriv base (eqn (liftN L.K.V i (bv L.K.V)) (lifts L.K.V i)) := lifts_eq L.K.V i ▸ .refl _
+    have type : liftN L.K.V i (lift L.K.V aT) = liftN L.K.V (i + 1) aT := liftN_add L.K.V aT i 1
+    return ⟨A.liftN (i + 1), t, by rw [show Γ.length = Δ.length + (i + 1) by omega]; exact ht,
+      weakenedR L C (by rw [trCtx_length L T PT C hg]; omega) head x x (type ▸ et)⟩
 
 /-! ## Nodes -/
 
@@ -214,23 +260,8 @@ def levelLaws (rule : String) : Except String (LevelLaws base L.K × SortLaws ba
   let Sr ← need L.srt s!"{rule}: the dump does not define the sorts at a level"
   return (Lv, Sr)
 
-/-- The equation reading of two terms that the same weakened root term gives. -/
-def liftRoot (g : List MTerm) (d : Nat) (e : VExpr) (t0 : MTerm) (h0 : trAt L T PT C 0 e = some t0) :
-    (k : Nat) → k ≤ d → Option ((t : MTerm) × (trAt L T PT C k e = some t) ×' TDeriv base (eqn (liftN L.K.V k t0) t))
-  | 0, _ => some ⟨t0, h0, .refl _⟩
-  | k+1, h => do
-    let ⟨t, ht, ev⟩ ← liftRoot g d e t0 h0 k (by omega)
-    let p ← L.shiftPush T PT (LevelEnv.at C.ρ0 k) e 0
-    have he : trAt L T PT C k e = some p.eT := by simpa [trAt, LevelEnv.at_zero] using p.he
-    have hp : p.eT = t := same he ht
-    if hc : e.liftN 1 0 = e then
-      have ht' : trAt L T PT C (k+1) e = some p.t := by
-        have := p.ht; simp only [LevelEnv.at_at, hc] at this; simpa [trAt] using this
-      return ⟨p.t, ht', (L.congrUn .lift ev).trans ((L.compTail t).trans (hp ▸ p.ev))⟩
-    else none
-
 variable (env : VEnv) (hc : LeanCore.EnvClosed env) (eqs : EquationLookup env) (U : Nat)
-  (hs : List Mettapedia.Languages.MM0.LeanLogic.Term) (typings : Typings L) (ptypings : PolyTypings L)
+  (typings : Typings L) (ptypings : PolyTypings L)
 
 /-! ## Closing levels
 
@@ -347,29 +378,24 @@ abbrev unfoldFuel : Nat := 4096
 
 end Close
 
-/-- A node: its judgment, its LeanLogic derivation and its Micromath side. -/
+/-- A node: its judgment, which holds in lean4lean's typed equality, and its Micromath side. -/
 structure Node (Γ : List VExpr) where
   a : VExpr
   b : VExpr
   ty : VExpr
-  cited : Cited env U hs Γ a b ty
+  valid : env.IsDefEq U Γ a b ty
   side : Except String (Side L T PT C Γ a b ty)
 
-/-- The node, if it states exactly this judgment. -/
-def Node.expect {Γ : List VExpr} (n : Node L T PT C env U hs Γ) (a b ty : VExpr) :
-    Option (Node L T PT C env U hs Γ) :=
-  if n.a = a ∧ n.b = b ∧ n.ty = ty then some n else none
-
-/-- The judgment of a node, as a dependent triple. -/
-def Node.as {Γ : List VExpr} (n : Node L T PT C env U hs Γ) (a b ty : VExpr) :
-    Option (Cited env U hs Γ a b ty × Except String (Side L T PT C Γ a b ty)) :=
+/-- The side of a node, if the node states exactly this judgment. -/
+def Node.as {Γ : List VExpr} (n : Node L T PT C env U Γ) (a b ty : VExpr) :
+    Option { _side : Except String (Side L T PT C Γ a b ty) // env.IsDefEq U Γ a b ty } :=
   if h : n.a = a ∧ n.b = b ∧ n.ty = ty then
     match n, h with
-    | ⟨_, _, _, c, s⟩, ⟨rfl, rfl, rfl⟩ => some (c, s)
+    | ⟨_, _, _, v, s⟩, ⟨rfl, rfl, rfl⟩ => some ⟨s, v⟩
   else none
 
 /-- The graph reader of nodes. -/
-abbrev Read := ReadGraph (Node L T PT C env U hs)
+abbrev Read := ReadGraph (Node L T PT C env U)
 
 /-- The invariance of a constant's closed value under any substitution. -/
 def valueClosed (c : Lean.Name) (ls : List VLevel) (v : MTerm) :
@@ -426,7 +452,7 @@ def citedFull (c : Lean.Name) (ls : List VLevel) (g : List MTerm) (d : Nat) (hd 
     let full0' : L.Truth (readR L.K.V C.R.G v0 v0 t0) ← if h0 : ty0 = t0 then pure (h0 ▸ full0) else do
       let e ← need (closeEq L PT ptypings Lv Sr unfoldFuel ls pt.type ty0 t0) s!"{c}: the cited type is another term"
       pure (L.retype full0 e)
-    let ⟨t', ht', et⟩ ← need (liftRoot L T PT C g d ty t0 ht0 d (Nat.le_refl d)) s!"{c}: its type at this depth"
+    let ⟨t', ht', et⟩ ← weakenRoot L T PT C d ty t0 ht0
     have htt : t = t' := same ht ht'
     -- the value at this depth: the weakened atom, or a closed term
     let ev0 : TDeriv base (eqn (liftN L.K.V d v0) aT) ←
@@ -443,7 +469,7 @@ def citedFull (c : Lean.Name) (ls : List VLevel) (g : List MTerm) (d : Nat) (hd 
         let el ← need (L.liftNClosedOpt cl d) s!"{c}: the value at this depth"
         pure ((L.liftNCongr e d).trans el)
     if hab : aT = bT then
-      let ev := C.atDepthR g full0' (hd ▸ ev0) (hd ▸ hab ▸ ev0) (hd ▸ htt ▸ et)
+      let ev := L.reR (L.weakenR full0' g) (hd ▸ ev0) (hd ▸ hab ▸ ev0) (hd ▸ htt ▸ et)
       return ⟨t, ht, ev⟩
     else .error s!"{c}: a constant at two different level lists"
 
@@ -465,20 +491,20 @@ def unfoldEqn (c : Lean.Name) (ls : List VLevel) (g : List MTerm) (d : Nat) (_hd
     let ev : TDeriv base (eqn v' r0) ← if hv : v' = r0 then pure (hv ▸ .refl _) else do
       let (Lv, Sr) ← levelLaws L s!"{c}"
       need (closeEq L PT ptypings Lv Sr unfoldFuel ls pt.value v' r0) s!"{c}: the value at these levels is another term"
-    let ⟨r, hr, er⟩ ← need (liftRoot L T PT C g d rhs r0 hr0 d (Nat.le_refl d)) s!"{c}: its value at this depth"
+    let ⟨r, hr, er⟩ ← weakenRoot L T PT C d rhs r0 hr0
     have hrb : r = bT := same hr hb
     let e0 : TDeriv base (eqn (Term.node pt.val A A) r0) := (TDeriv.appToEqn pv).symm.trans ev
     let e : TDeriv base (eqn aT bT) := ha ▸ hrb ▸ ((L.liftNCongr e0 d).trans er)
     return L.reE (L.reflE _ aT) (.refl aT) e
   else .error s!"{c}: an unfolding outside the fragment"
 
-/-- One proof step: its LeanLogic derivation as in `DerivationReplay`, and its
-Micromath side. -/
-def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C env U hs (Node L T PT C env U hs Δ))
-    (s : Step) : Read L T PT C env U hs (Node L T PT C env U hs Γ) := do
+/-- A single proof step: its judgment, with the proof that it holds, and its Micromath side. -/
+def single (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C env U (Node L T PT C env U Δ))
+    (s : Step) : Read L T PT C env U (Node L T PT C env U Γ) := do
   match s with
   | .var i =>
-    let some ⟨A, x⟩ := lookupVar Γ i | failure
+    if inside : i < Γ.length then
+    let ⟨A, x⟩ := Lookup.ofLt inside
     let side := sideOf L T PT C Γ (.bvar i) (.bvar i) A
       (fun g hg aT ha bT hb => do
         let ⟨A', t, ht, ev⟩ ← varFull L T PT C Γ g hg i
@@ -488,10 +514,10 @@ def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C 
           return ⟨t, hA ▸ ht, e1 ▸ e2 ▸ ev⟩
         else .error "variable type disagrees with the context")
       (fun g _ aT _ bT _ => reflEqn L C g aT bT "Var")
-    return ⟨.bvar i, .bvar i, A, ⟨varD x, allCited_varD x⟩, side⟩
+    return ⟨.bvar i, .bvar i, A, .bvar x, side⟩
+    else failure
   | .sortEq l m =>
     let some ⟨w⟩ := proveLevelEquiv U l m | failure
-    let d := levelD (env := env) (n := Γ.length) (H := hyps Γ) w.1 w.2.1 w.2.2
     let side := sideOf L T PT C Γ (.sort l) (.sort m) (.sort (.succ l))
       (fun g hg aT _ bT _ => do
         let (Lv, Sr) ← levelLaws L "SortEq"
@@ -502,39 +528,33 @@ def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C 
       (fun g _ aT _ bT _ => eqnOr L C g aT bT fun _ => do
         let (Lv, Sr) ← levelLaws L "SortEq"
         need (C.convSort Lv Sr g l m aT bT) "SortEq: the levels are not equal by the level calculus")
-    return ⟨.sort l, .sort m, .sort (.succ l), ⟨sortEqD d, allCited_sortEqD (allCited_levelD w.1 w.2.1 w.2.2)⟩, side⟩
+    return ⟨.sort l, .sort m, .sort (.succ l), .sortDF w.1 w.2.1 w.2.2, side⟩
   | .const c ls ms =>
     let some ⟨ci, ⟨found⟩⟩ := lookupConst env c | failure
     let some ⟨⟨wf, wf', equiv⟩⟩ := proveLevelsEquiv U ls ms | failure
     if len : ls.length = ci.uvars then
-      if lic : declarationApart c ci ∈ hs then
-        let side := sideOf L T PT C Γ (.const c ls) (.const c ms) (ci.type.instL ls)
-          (fun g hg aT _ bT _ => citedFull L T PT C typings ptypings c ls g Γ.length (trCtx_length L T PT C hg)
-            aT bT (ci.type.instL ls))
-          (fun g _ aT _ bT _ => reflEqn L C g aT bT "Const")
-        return ⟨.const c ls, .const c ms, ci.type.instL ls,
-          ⟨constD hc found wf wf' len equiv, allCited_constD hc found wf wf' len equiv lic⟩, side⟩
-      else failure
+      let side := sideOf L T PT C Γ (.const c ls) (.const c ms) (ci.type.instL ls)
+        (fun g hg aT _ bT _ => citedFull L T PT C typings ptypings c ls g Γ.length (trCtx_length L T PT C hg)
+          aT bT (ci.type.instL ls))
+        (fun g _ aT _ bT _ => reflEqn L C g aT bT "Const")
+      return ⟨.const c ls, .const c ms, ci.type.instL ls, .constDF found wf wf' len equiv, side⟩
     else failure
   | .defeq i j ls =>
     let some ⟨df, found⟩ := eqs i j | failure
     let some ⟨wf⟩ := proveLevelsWF U ls | failure
     if len : ls.length = df.uvars then
-      if lic : equationApart df ∈ hs then
-        let side := sideOf L T PT C Γ (df.lhs.instL ls) (df.rhs.instL ls) (df.type.instL ls)
-          (fun g hg aT _ bT _ =>
-            match df.lhs.instL ls with
-            | .const c cls => citedFull L T PT C typings ptypings c cls g Γ.length (trCtx_length L T PT C hg)
-                aT bT (df.type.instL ls)
-            | _ => .error "DefEq: only the definition of a constant has a full reading")
-          (fun g hg aT _ bT hb =>
-            match df.lhs.instL ls with
-            | .const c cls => unfoldEqn L T PT C ptypings c cls g Γ.length (trCtx_length L T PT C hg)
-                (df.rhs.instL ls) aT bT hb
-            | _ => reflEqn L C g aT bT "DefEq")
-        return ⟨df.lhs.instL ls, df.rhs.instL ls, df.type.instL ls,
-          ⟨extraD hc found wf len, allCited_extraD hc found wf len lic⟩, side⟩
-      else failure
+      let side := sideOf L T PT C Γ (df.lhs.instL ls) (df.rhs.instL ls) (df.type.instL ls)
+        (fun g hg aT _ bT _ =>
+          match df.lhs.instL ls with
+          | .const c cls => citedFull L T PT C typings ptypings c cls g Γ.length (trCtx_length L T PT C hg)
+              aT bT (df.type.instL ls)
+          | _ => .error "DefEq: only the definition of a constant has a full reading")
+        (fun g hg aT _ bT hb =>
+          match df.lhs.instL ls with
+          | .const c cls => unfoldEqn L T PT C ptypings c cls g Γ.length (trCtx_length L T PT C hg)
+              (df.rhs.instL ls) aT bT hb
+          | _ => reflEqn L C g aT bT "DefEq")
+      return ⟨df.lhs.instL ls, df.rhs.instL ls, df.type.instL ls, .extra found wf len, side⟩
     else failure
   | .symm i =>
     let p ← child Γ i
@@ -552,11 +572,11 @@ def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C 
         let sp ← p.side
         let e ← sp.eqn.get
         return castE L C (L.symmEq e) (same sp.hg hg) (same sp.hb ha) (same sp.ha hb))
-    return ⟨p.b, p.a, p.ty, ⟨symmD p.cited.val, allCited_symmD p.cited.property⟩, side⟩
+    return ⟨p.b, p.a, p.ty, .symm p.valid, side⟩
   | .trans i j =>
     let p ← child Γ i
     let q ← child Γ j
-    let some (qc, qs) := q.as L T PT C env U hs p.b q.b p.ty | failure
+    let some ⟨qs, qv⟩ := q.as L T PT C env U p.b q.b p.ty | failure
     let side := sideOf L T PT C Γ p.a q.b p.ty
       (fun g hg aT ha bT hb => do
         let sp ← p.side
@@ -582,13 +602,13 @@ def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C 
         let q' : L.Truth (readE L.K.V (sat L.K.V C.R.G g) sp.bT bT) :=
           castE L C eq (same sq.hg hg) (same sq.ha sp.hb) (same sq.hb hb)
         return L.transEq p' q')
-    return ⟨p.a, q.b, p.ty, ⟨transD p.cited.val qc.val, allCited_transD p.cited.property qc.property⟩, side⟩
+    return ⟨p.a, q.b, p.ty, .trans p.valid qv, side⟩
   | .app i j =>
     let f ← child Γ i
     let .forallE A B := f.ty | failure
-    let some (fc, fs) := f.as L T PT C env U hs f.a f.b (.forallE A B) | failure
+    let some ⟨fs, fv⟩ := f.as L T PT C env U f.a f.b (.forallE A B) | failure
     let x ← child Γ j
-    let some (xc, xs) := x.as L T PT C env U hs x.a x.b A | failure
+    let some ⟨xs, xv⟩ := x.as L T PT C env U x.a x.b A | failure
     let side := sideOf L T PT C Γ (.app f.a x.a) (.app f.b x.b) (B.inst x.a)
       (fun g hg aT ha bT hb => do
         let sf ← fs
@@ -622,11 +642,11 @@ def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C 
           have h1 := sf.hb; have h2 := sx.hb; simp only [trAt, tr] at h1 h2 ⊢; simp [h1, h2]) hb
         return castE L C (L.appEq (castE L C ef (same sf.hg hg) rfl rfl) (castE L C ex (same sx.hg hg) rfl rfl))
           rfl e1 e2)
-    return ⟨.app f.a x.a, .app f.b x.b, B.inst x.a, ⟨appD fc.val xc.val, allCited_appD fc.property xc.property⟩, side⟩
+    return ⟨.app f.a x.a, .app f.b x.b, B.inst x.a, .appDF fv xv, side⟩
   | .lam i j =>
     let a ← child Γ i
     let .sort u := a.ty | failure
-    let some (ac, asd) := a.as L T PT C env U hs a.a a.b (.sort u) | failure
+    let some ⟨asd, av⟩ := a.as L T PT C env U a.a a.b (.sort u) | failure
     let b ← child (a.a :: Γ) j
     let side := sideOf L T PT C Γ (.lam a.a b.a) (.lam a.b b.b) (.forallE a.a b.ty)
       (fun g hg aT ha bT hb => do
@@ -662,15 +682,14 @@ def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C 
         have e2 : lam L.K.V sa.bT sb.bT = bT := same (by
           have h1 := sa.hb; have h2 := sb.hb; simp only [trAt, tr, LevelEnv.under_at, List.length_cons] at h1 h2 ⊢; simp [h1, h2]) hb
         return castE L C (L.lamEq C.R g ea' eb') rfl e1 e2)
-    return ⟨.lam a.a b.a, .lam a.b b.b, .forallE a.a b.ty,
-      ⟨lamD ac.val b.cited.val, allCited_lamD ac.property b.cited.property⟩, side⟩
+    return ⟨.lam a.a b.a, .lam a.b b.b, .forallE a.a b.ty, .lamDF av b.valid, side⟩
   | .pi i j =>
     let a ← child Γ i
     let .sort u := a.ty | failure
-    let some (ac, asd) := a.as L T PT C env U hs a.a a.b (.sort u) | failure
+    let some ⟨asd, av⟩ := a.as L T PT C env U a.a a.b (.sort u) | failure
     let b ← child (a.a :: Γ) j
     let .sort v := b.ty | failure
-    let some (bc, bs) := b.as L T PT C env U hs b.a b.b (.sort v) | failure
+    let some ⟨bs, bv⟩ := b.as L T PT C env U b.a b.b (.sort v) | failure
     let side := sideOf L T PT C Γ (.forallE a.a b.a) (.forallE a.b b.b) (.sort (.imax u v))
       (fun g hg aT ha bT hb => do
         let sb ← bs
@@ -731,14 +750,13 @@ def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C 
         have e2 : pi L.K.V sa.bT sb.bT = bT := same (by
           have h1 := sa.hb; have h2 := sb.hb; simp only [trAt, tr, LevelEnv.under_at, List.length_cons] at h1 h2 ⊢; simp [h1, h2]) hb
         return castE L C (L.piEq C.R g ea' eb') rfl e1 e2)
-    return ⟨.forallE a.a b.a, .forallE a.b b.b, .sort (.imax u v),
-      ⟨piD ac.val bc.val, allCited_piD ac.property bc.property⟩, side⟩
+    return ⟨.forallE a.a b.a, .forallE a.b b.b, .sort (.imax u v), .forallEDF av bv, side⟩
   | .conv i j =>
     let a ← child Γ i
     let .sort u := a.ty | failure
-    let some (ac, asd) := a.as L T PT C env U hs a.a a.b (.sort u) | failure
+    let some ⟨asd, av⟩ := a.as L T PT C env U a.a a.b (.sort u) | failure
     let b ← child Γ j
-    let some (bc, bs) := b.as L T PT C env U hs b.a b.b a.a | failure
+    let some ⟨bs, bv⟩ := b.as L T PT C env U b.a b.b a.a | failure
     let side := sideOf L T PT C Γ b.a b.b a.b
       (fun g hg aT ha bT hb => do
         let sa ← asd
@@ -759,12 +777,12 @@ def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C 
         have e1 : aT = sb.aT := same ha sb.ha
         have e2 : bT = sb.bT := same hb sb.hb
         return e1 ▸ e2 ▸ gb ▸ eb)
-    return ⟨b.a, b.b, a.b, ⟨convD ac.val bc.val, allCited_convD ac.property bc.property⟩, side⟩
+    return ⟨b.a, b.b, a.b, .defeqDF av bv, side⟩
   | .beta i j =>
     let x ← child Γ j
-    let some (xc, xs) := x.as L T PT C env U hs x.a x.a x.ty | failure
+    let some ⟨xs, xv⟩ := x.as L T PT C env U x.a x.a x.ty | failure
     let b ← child (x.ty :: Γ) i
-    let some (bc, bs) := b.as L T PT C env U hs b.a b.a b.ty | failure
+    let some ⟨bs, bv⟩ := b.as L T PT C env U b.a b.a b.ty | failure
     let side := sideOf L T PT C Γ (.app (.lam x.ty b.a) x.a) (b.a.inst x.a) (b.ty.inst x.a)
       (fun g hg aT ha bT hb => do
         let sx ← xs
@@ -804,12 +822,11 @@ def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C 
           simp only [trAt, tr, LevelEnv.under_at, List.length_cons] at h1 h2 h3 ⊢; simp [h1, h2, h3]) ha
         have e2 : pe.t = bT := same (by simpa [trAt, LevelEnv.at_zero] using pe.ht) hb
         return castE L C (L.reE (L.betaEq (e := sb.aT) hx) (.refl _) we) rfl e1 e2)
-    return ⟨.app (.lam x.ty b.a) x.a, b.a.inst x.a, b.ty.inst x.a,
-      ⟨betaD bc.val xc.val, allCited_betaD bc.property xc.property⟩, side⟩
+    return ⟨.app (.lam x.ty b.a) x.a, b.a.inst x.a, b.ty.inst x.a, .beta bv xv, side⟩
   | .eta i =>
     let f ← child Γ i
     let .forallE A B := f.ty | failure
-    let some (fc, fs) := f.as L T PT C env U hs f.a f.a (.forallE A B) | failure
+    let some ⟨fs, fv⟩ := f.as L T PT C env U f.a f.a (.forallE A B) | failure
     let side := sideOf L T PT C Γ (.lam A (.app f.a.lift (.bvar 0))) f.a (.forallE A B)
       (fun g hg aT ha bT hb => do
         let sf ← fs
@@ -817,13 +834,10 @@ def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C 
         let ⟨⟨AT, BT⟩, hA, _, hpi⟩ := splitPi L T PT C ff.ht
         let hf : L.Truth (readR L.K.V (sat L.K.V C.R.G g) sf.aT sf.aT (pi L.K.V AT BT)) :=
           castR L C ff.ev (same sf.hg hg) rfl (same sf.hb sf.ha) hpi
-        let p ← need (L.shiftPush T PT (LevelEnv.at C.ρ0 Γ.length) f.a 0) "weakening outside the fragment"
-        have hp0 : trAt L T PT C Γ.length f.a = some p.eT := by simpa [trAt, LevelEnv.at_zero] using p.he
-        have hp : p.eT = sf.aT := same hp0 sf.ha
-        let w : TDeriv base (eqn (lift L.K.V sf.aT) p.t) := (L.compTail sf.aT).trans (hp ▸ p.ev)
-        have e1 : lam L.K.V AT (app L.K.V p.t (bv L.K.V)) = aT := same (by
-          have h1 := p.ht; simp only [trAt, tr, LevelEnv.under_at, LevelEnv.at_at] at hA h1 ⊢
-          simp [hA, h1, lifts]) ha
+        let ⟨tw, hw, w⟩ ← weakenTerm L T PT C Γ.length f.a sf.aT sf.ha 1
+        have e1 : lam L.K.V AT (app L.K.V tw (bv L.K.V)) = aT := same (by
+          simp only [trAt, tr, LevelEnv.under_at] at hA hw ⊢
+          simp [hA, hw, lifts]) ha
         have e2 : sf.aT = bT := same sf.ha hb
         have ht : trAt L T PT C Γ.length (.forallE A B) = some (pi L.K.V AT BT) := hpi ▸ ff.ht
         let body := L.congrBin .lam (.refl AT) (L.congrBin .app w (.refl (bv L.K.V)))
@@ -834,24 +848,21 @@ def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C 
         let ⟨⟨AT, BT⟩, hA, _, hpi⟩ := splitPi L T PT C ff.ht
         let hf : L.Truth (readR L.K.V (sat L.K.V C.R.G g) sf.aT sf.aT (pi L.K.V AT BT)) :=
           castR L C ff.ev (same sf.hg hg) rfl (same sf.hb sf.ha) hpi
-        let p ← need (L.shiftPush T PT (LevelEnv.at C.ρ0 Γ.length) f.a 0) "weakening outside the fragment"
-        have hp0 : trAt L T PT C Γ.length f.a = some p.eT := by simpa [trAt, LevelEnv.at_zero] using p.he
-        have hp : p.eT = sf.aT := same hp0 sf.ha
-        let w : TDeriv base (eqn (lift L.K.V sf.aT) p.t) := (L.compTail sf.aT).trans (hp ▸ p.ev)
-        have e1 : lam L.K.V AT (app L.K.V p.t (bv L.K.V)) = aT := same (by
-          have h1 := p.ht; simp only [trAt, tr, LevelEnv.under_at, LevelEnv.at_at] at hA h1 ⊢
-          simp [hA, h1, lifts]) ha
+        let ⟨tw, hw, w⟩ ← weakenTerm L T PT C Γ.length f.a sf.aT sf.ha 1
+        have e1 : lam L.K.V AT (app L.K.V tw (bv L.K.V)) = aT := same (by
+          simp only [trAt, tr, LevelEnv.under_at] at hA hw ⊢
+          simp [hA, hw, lifts]) ha
         have e2 : sf.aT = bT := same sf.ha hb
         let body := L.congrBin .lam (.refl AT) (L.congrBin .app w (.refl (bv L.K.V)))
         return castE L C (L.reE (L.etaEq hf) body (.refl _)) rfl e1 e2)
-    return ⟨.lam A (.app f.a.lift (.bvar 0)), f.a, .forallE A B, ⟨etaD fc.val, allCited_etaD fc.property⟩, side⟩
+    return ⟨.lam A (.app f.a.lift (.bvar 0)), f.a, .forallE A B, .eta fv, side⟩
   | .proofIrrel i j k =>
     let prop ← child Γ i
-    let some (pc, ps) := prop.as L T PT C env U hs prop.a prop.a (.sort .zero) | failure
+    let some ⟨ps, pv⟩ := prop.as L T PT C env U prop.a prop.a (.sort .zero) | failure
     let x ← child Γ j
-    let some (xc, xs) := x.as L T PT C env U hs x.a x.a prop.a | failure
+    let some ⟨xs, xv⟩ := x.as L T PT C env U x.a x.a prop.a | failure
     let y ← child Γ k
-    let some (yc, ys) := y.as L T PT C env U hs y.a y.a prop.a | failure
+    let some ⟨ys, yv⟩ := y.as L T PT C env U y.a y.a prop.a | failure
     let premises (g : List MTerm) (hg : trCtxAt L T PT C Γ = some g) :
         Except String ((sp : Side L T PT C Γ prop.a prop.a (.sort .zero)) × (sx : Side L T PT C Γ x.a x.a prop.a) ×
           (sy : Side L T PT C Γ y.a y.a prop.a) × L.Truth (readR L.K.V (sat L.K.V C.R.G g) sp.aT sp.aT (two L.K.V)) ×
@@ -875,18 +886,210 @@ def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C 
       (fun g hg aT ha bT hb => eqnOr L C g aT bT fun _ => do
         let ⟨_, sx, sy, hp, hx, hy⟩ ← premises g hg
         return castE L C (L.irrelEq hp hx hy) rfl (same sx.ha ha) (same sy.ha hb))
-    return ⟨x.a, y.a, prop.a, ⟨proofIrrelD pc.val xc.val yc.val,
-      allCited_proofIrrelD pc.property xc.property yc.property⟩, side⟩
+    return ⟨x.a, y.a, prop.a, .proofIrrel pv xv yv, side⟩
+  | .weak k i =>
+    if fits : 0 < k ∧ k ≤ Γ.length then
+      let p ← child (Γ.drop k) i
+      have depth : (Γ.drop k).length + k = Γ.length := by rw [List.length_drop]; omega
+      let term (e : VExpr) (eT : MTerm) (he : trAt L T PT C (Γ.drop k).length e = some eT) :
+          Except String ((t : MTerm) × (trAt L T PT C Γ.length (e.liftN k) = some t) ×'
+            TDeriv base (eqn (liftN L.K.V k eT) t)) := do
+        let ⟨t, ht, ev⟩ ← weakenTerm L T PT C (Γ.drop k).length e eT he k
+        return ⟨t, depth ▸ ht, ev⟩
+      let side := sideOf L T PT C Γ (p.a.liftN k) (p.b.liftN k) (p.ty.liftN k)
+        (fun g hg aT ha bT hb => do
+          let sp ← p.side
+          let f ← sp.full.get
+          let ⟨_, ha', ea⟩ ← term p.a sp.aT sp.ha
+          let ⟨_, hb', eb⟩ ← term p.b sp.bT sp.hb
+          let ⟨t, ht, et⟩ ← term p.ty f.t f.ht
+          have gp : sp.g = g.drop k := same sp.hg (trCtx_drop L T PT C hg k)
+          let r := weakenedR L C (trCtx_length L T PT C hg ▸ fits.2) (castR L C f.ev gp rfl rfl rfl) ea eb et
+          return ⟨t, ht, castR L C r rfl (same ha' ha) (same hb' hb) rfl⟩)
+        (fun g hg aT ha bT hb => eqnOr L C g aT bT fun _ => do
+          let sp ← p.side
+          let e ← sp.eqn.get
+          let ⟨_, ha', ea⟩ ← term p.a sp.aT sp.ha
+          let ⟨_, hb', eb⟩ ← term p.b sp.bT sp.hb
+          have gp : sp.g = g.drop k := same sp.hg (trCtx_drop L T PT C hg k)
+          let r := weakenedE L C (trCtx_length L T PT C hg ▸ fits.2) (castE L C e gp rfl rfl) ea eb
+          return castE L C r rfl (same ha' ha) (same hb' hb))
+      return ⟨p.a.liftN k, p.b.liftN k, p.ty.liftN k, ClosedTelescopes.weakened hc fits.2 p.valid, side⟩
+    else failure
+  | .betas .. => failure   -- see `betas`
 
-/-- The judgment of a node is derivable in LeanLogic, hence lean4lean's typed
-equality: the graph reader builds the derivation with the producer's own
-constructors. -/
-theorem Node.derivable (hc : LeanCore.EnvClosed env) {Γ : List VExpr} (n : Node L T PT C env U hs Γ) :
-    LeanLogicSource.derives env U LeanLogicSource.source (leanSeq Γ (eqJ n.a n.b n.ty)) ∧
-      env.IsDefEq U Γ n.a n.b n.ty := by
-  have src : LeanLogicSource.derives env U LeanLogicSource.source (leanSeq Γ (eqJ n.a n.b n.ty)) :=
-    ⟨leanRows, LeanLogicSource.rules_read, ⟨n.cited.val⟩⟩
-  exact ⟨src, (LeanLogicSource.derivable_iff env U hc Γ n.a n.b n.ty).mp src⟩
+/-! ## Functions of several arguments
+
+`(fun x₁ .. xₙ => b) a₁ .. aₙ` is compiled without its partial applications: each argument joins a substitution
+(`Library.betaStepEq`), and the whole substitution is pushed through the body once. -/
+
+/-- The parts of a translated abstraction. -/
+def splitLam {d : Nat} {A b : VExpr} {t : MTerm} (h : trAt L T PT C d (.lam A b) = some t) :
+    {p : MTerm × MTerm // trAt L T PT C d A = some p.1 ∧ trAt L T PT C (d + 1) b = some p.2 ∧
+      t = lam L.K.V p.1 p.2} :=
+  match hA : trAt L T PT C d A, hb : trAt L T PT C (d + 1) b with
+  | some a, some b => ⟨(a, b), rfl, rfl, by
+      simp only [trAt, tr, LevelEnv.under_at] at h hA hb; simp [hA, hb] at h; exact h.symm⟩
+  | none, _ => absurd h (by simp only [trAt, tr] at hA ⊢; simp [hA])
+  | some _, none => absurd h (by simp only [trAt, tr, LevelEnv.under_at] at hA hb ⊢; simp [hA, hb])
+
+/-- An equation of two translated expressions of depth `d`, at the context with the terms `g`. -/
+structure Equation (g : List MTerm) (d : Nat) (a b : VExpr) where
+  aT : MTerm
+  ha : trAt L T PT C d a = some aT
+  bT : MTerm
+  hb : trAt L T PT C d b = some bT
+  ev : L.Truth (readE L.K.V (sat L.K.V C.R.G g) aT bT)
+
+/-- An argument: its expression and its type, with its side. -/
+structure Given (Γ : List VExpr) where
+  x : VExpr
+  type : VExpr
+  side : Except String (Side L T PT C Γ x x type)
+
+/-- `f` equals `rest` under the arguments that were taken in, `rest` lives `h` binders below the root and below
+those arguments, and `f` lives `k` binders further in. Applied to the arguments `xs`, `f` equals what is left
+of `rest` with all of them put in. -/
+def applyAll {Γ : List VExpr} {g : List MTerm} (hg : trCtxAt L T PT C Γ = some g) {h k : Nat}
+    (depth : h + k = Γ.length) : (xs : List (Given L T PT C Γ)) →
+    (args : List (Library.Argument L T PT (LevelEnv.at (LevelEnv.at C.ρ0 h) k))) →
+    (f : VExpr) → (fT : MTerm) → trAt L T PT C Γ.length f = some fT →
+    (rest : VExpr) → (restT : MTerm) → trAt L T PT C (h + args.length) rest = some restT →
+    L.Truth (readE L.K.V (sat L.K.V C.R.G g) fT (comp L.K.V restT (L.several T PT _ k args).term)) →
+    Except String ((r : VExpr) × Equation L T PT C g Γ.length (VExpr.appN f (xs.map (·.x))) r)
+  | [], args, f, fT, hf, rest, restT, hr, p => do
+    let S := L.several T PT (LevelEnv.at C.ρ0 h) k args
+    let q ← need (L.push T PT S rest 0) "substitution outside the fragment"
+    have hq : q.eT = restT := same (by simpa [LevelEnv.at_at, S, Library.several] using q.he) hr
+    have ht : trAt L T PT C Γ.length (S.act rest 0) = some q.t := by
+      rw [← depth]; simpa [LevelEnv.at_at, S, Library.several] using q.ht
+    return ⟨S.act rest 0, fT, hf, q.t, ht, L.reE p (.refl _) (hq ▸ q.ev)⟩
+  | x :: xs, args, f, fT, hf, .lam D body, restT, hr, p => do
+    let S := L.several T PT (LevelEnv.at C.ρ0 h) k args
+    let ⟨⟨DT, bT⟩, hD, hb, hl⟩ := splitLam L T PT C hr
+    let q ← need (L.push T PT S D 0) "substitution outside the fragment"
+    have hq : q.eT = DT := same (by simpa [LevelEnv.at_at, S, Library.several] using q.he) hD
+    have ht : trAt L T PT C Γ.length (S.act D 0) = some q.t := by
+      rw [← depth]; simpa [LevelEnv.at_at, S, Library.several] using q.ht
+    let sx ← x.side
+    let fx ← sx.full.get
+    if typed : x.type = S.act D 0 then
+      let hx : L.Truth (readR L.K.V (sat L.K.V C.R.G g) sx.aT sx.aT q.t) :=
+        castR L C fx.ev (same sx.hg hg) rfl (same sx.hb sx.ha) (same fx.ht (by rw [typed]; exact ht))
+      let p' := L.betaStepEq (castE L C p rfl rfl (congrArg (comp L.K.V · S.term) hl))
+        (L.reR hx (.refl _) (.refl _) (hq ▸ q.ev.symm))
+      have ha : tr L.K.V (cs L T PT) (LevelEnv.at (LevelEnv.at C.ρ0 h) k) x.x = some sx.aT := by
+        rw [LevelEnv.at_at, depth]; exact sx.ha
+      applyAll hg depth xs (L.argument T PT _ x.x sx.aT ha :: args) (.app f x.x) (app L.K.V fT sx.aT)
+        (by have h1 := sx.ha; simp only [trAt, tr] at hf h1 ⊢; simp [hf, h1]) body bT hb p'
+    else .error "an argument of another type"
+  | _ :: _, _, _, _, _, _, _, _, _ => .error "more arguments than binders"
+
+/-- A function that was read in the context `Γ`: its domains and its body, and their nodes. -/
+structure Function (Γ : List VExpr) where
+  domains : List VExpr
+  body : VExpr
+  type : VExpr
+  typed : env.TelWF U Γ domains
+  valid : env.HasType U (domains.reverse ++ Γ) body type
+  nodes : List (Σ Δ : List VExpr, Node L T PT C env U Δ)
+
+def readFunction (child : (Δ : List VExpr) → Nat → Read L T PT C env U (Node L T PT C env U Δ)) (body : Nat) :
+    (Γ : List VExpr) → List Nat → Read L T PT C env U (Function L T PT C env U Γ)
+  | Γ, [] => do
+    let b ← child Γ body
+    let some ⟨_, v⟩ := b.as L T PT C env U b.a b.a b.ty | failure
+    return ⟨[], b.a, b.ty, trivial, v, [⟨Γ, b⟩]⟩
+  | Γ, line :: lines => do
+    let d ← child Γ line
+    let .sort u := d.ty | failure
+    let some ⟨_, v⟩ := d.as L T PT C env U d.a d.a (.sort u) | failure
+    let f ← readFunction child body (d.a :: Γ) lines
+    return ⟨d.a :: f.domains, f.body, f.type, ⟨⟨u, v⟩, f.typed⟩, by simpa using f.valid, ⟨Γ, d⟩ :: f.nodes⟩
+
+/-- Arguments for a telescope. -/
+structure Arguments (Γ : List VExpr) (Δ : List VExpr) where
+  given : List (Given L T PT C Γ)
+  valid : env.ArgsWF U Γ (given.map (·.x)) Δ
+  nodes : List (Node L T PT C env U Γ)
+
+def readArguments {Γ : List VExpr} (child : Nat → Read L T PT C env U (Node L T PT C env U Γ)) :
+    (Δ : List VExpr) → List Nat → Read L T PT C env U (Arguments L T PT C env U Γ Δ)
+  | [], [] => return ⟨[], trivial, []⟩
+  | A :: Δ, line :: lines => do
+    let x ← child line
+    let some ⟨side, v⟩ := x.as L T PT C env U x.a x.a A | failure
+    let rest ← readArguments child (VExpr.instTel x.a 0 Δ) lines
+    return ⟨⟨x.a, A, side⟩ :: rest.given, ⟨v, rest.valid⟩, x :: rest.nodes⟩
+  | _, _ => failure
+
+/-- Nodes in the place of the lines of a graph. -/
+def giving (nodes : List (Σ Γ : List VExpr, Node L T PT C env U Γ)) (Δ : List VExpr) (i : Nat) :
+    Read L T PT C env U (Node L T PT C env U Δ) :=
+  match nodes[i]? with
+  | some ⟨Γ, n⟩ => if h : Γ = Δ then return h ▸ n else failure
+  | none => failure
+
+/-- The function applied to the arguments, typed in single steps. -/
+def applied (Γ : List VExpr) (k : Nat) (function : List (Σ Δ : List VExpr, Node L T PT C env U Δ))
+    (args : List (Node L T PT C env U Γ)) : Read L T PT C env U (Node L T PT C env U Γ) := do
+  let some body := function.getLast? | failure
+  let mut f := body
+  for d in function.dropLast.reverse do
+    f := ⟨d.1, ← single L T PT C env hc eqs U typings ptypings d.1 (giving L T PT C env U [d, f]) (.lam 0 1)⟩
+  let given := giving L T PT C env U [f]
+  let mut n ← if k = 0 then given Γ 0 else single L T PT C env hc eqs U typings ptypings Γ given (.weak k 0)
+  for x in args do
+    n ← single L T PT C env hc eqs U typings ptypings Γ (giving L T PT C env U [⟨Γ, n⟩, ⟨Γ, x⟩]) (.app 0 1)
+  return n
+
+/-- A function at all of its arguments. -/
+def betas (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C env U (Node L T PT C env U Δ))
+    (k : Nat) (domains : List Nat) (body : Nat) (args : List Nat) :
+    Read L T PT C env U (Node L T PT C env U Γ) := do
+  if fits : k ≤ Γ.length then
+    let f ← readFunction L T PT C env U child body (Γ.drop k) domains
+    let xs ← readArguments L T PT C env U (child Γ) (VExpr.liftTel k 0 f.domains) args
+    let function := VExpr.lamTel f.domains f.body
+    let left := VExpr.appN (function.liftN k) (xs.given.map (·.x))
+    let right := VExpr.substArgs (f.body.liftN k f.domains.length) (xs.given.map (·.x))
+    let type := VExpr.substArgs (f.type.liftN k f.domains.length) (xs.given.map (·.x))
+    have depth : (Γ.drop k).length + k = Γ.length := by rw [List.length_drop]; omega
+    let equation (g : List MTerm) (hg : trCtxAt L T PT C Γ = some g) :
+        Except String (Equation L T PT C g Γ.length left right) := do
+      let ⟨fT, hf⟩ ← trEq L T PT C (Γ.drop k).length function "function outside the fragment"
+      let ⟨t, ht, et⟩ ← weakenTerm L T PT C (Γ.drop k).length function fT hf k
+      let S := L.several T PT (LevelEnv.at C.ρ0 (Γ.drop k).length) k []
+      let start := L.reE (L.reflE (sat L.K.V C.R.G g) t) (.refl t) (et.symm.trans (S.outside fT).symm)
+      let ⟨r, e⟩ ← applyAll L T PT C hg depth xs.given [] (function.liftN k) t (depth ▸ ht) function fT hf start
+      if h : r = right then return h ▸ e else .error "the reduct is another term"
+    let side := sideOf L T PT C Γ left right type
+      (fun g hg aT ha bT hb => do
+        let some ((n, _), _) := ((applied L T PT C env hc eqs U typings ptypings Γ k f.nodes xs.nodes).run #[]).run ()
+          | .error "the typing of a function at its arguments"
+        let some ⟨typed, _⟩ := n.as L T PT C env U left left type | .error "the type of a function at its arguments"
+        let s ← typed
+        let t ← s.full.get
+        let e ← equation g hg
+        let p := castR L C t.ev (same s.hg hg) (same s.ha ha) (same s.hb e.ha) rfl
+        return ⟨t.t, t.ht, castR L C (L.transFull p e.ev) rfl rfl (same e.hb hb) rfl⟩)
+      (fun g hg aT ha bT hb => eqnOr L C g aT bT fun _ => do
+        let e ← equation g hg
+        return castE L C e.ev rfl (same e.ha ha) (same e.hb hb))
+    have valid := ClosedTelescopes.betas hc fits f.typed f.valid xs.valid
+    return ⟨left, right, type, valid, side⟩
+  else failure
+
+/-- One proof step: its judgment, with the proof that it holds, and its Micromath side. -/
+def step (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read L T PT C env U (Node L T PT C env U Δ)) :
+    Step → Read L T PT C env U (Node L T PT C env U Γ)
+  | .betas k domains body args => betas L T PT C env hc eqs U typings ptypings Γ child k domains body args
+  | s => single L T PT C env hc eqs U typings ptypings Γ child s
+
+/-- The judgment of a node is derivable in LeanLogic. -/
+theorem Node.derivable (hc : LeanCore.EnvClosed env) {Γ : List VExpr} (n : Node L T PT C env U Γ) :
+    LeanLogicSource.derives env U LeanLogicSource.source (leanSeq Γ (eqJ n.a n.b n.ty)) :=
+  (LeanLogicSource.derivable_iff env U hc Γ n.a n.b n.ty).mpr n.valid
 
 /-- A compiled full reading holds in every interpretation of the symbols that
 satisfies the starting facts and interprets `X` and `Y` as the projections. -/
@@ -896,8 +1099,8 @@ theorem Full.holds {g : List MTerm} {d : Nat} {aT bT : MTerm} {ty : VExpr} (f : 
   (tholds_eqn_iff proj _ _).mp (TDeriv.sound proj valid f.ev)
 
 /-- Read the proof graph of one judgment and compile its nodes. -/
-def readNodes (Γ : List VExpr) (dag : Array Step) : Option (Node L T PT C env U hs Γ) :=
-  readGraph (Node L T PT C env U hs) (step L T PT C env hc eqs U hs typings ptypings) Γ dag
+def readNodes (Γ : List VExpr) (dag : Array Step) : Option (Node L T PT C env U Γ) :=
+  readGraph (Node L T PT C env U) (step L T PT C env hc eqs U typings ptypings) Γ dag
 
 end Mettapedia.Validation.Lean.MicromathCompile
 
@@ -1066,18 +1269,20 @@ def library (V : Vocab) (S : Mettapedia.Languages.Micromath.Setup.Base.KernelSym
   return {
     K := K
     eqRefl := ← r Laws.eqRefl, varZero := ← r Laws.varZero, weakenGuard := ← r Laws.weakenGuard
+    weakR := ← r Laws.weakR, weakE := ← r Laws.weakE
     lamRefl := ← r Laws.lamRefl, piReflProp := ← r Laws.piReflProp, convFull := ← r Laws.convFull
     appFull := ← r Laws.appFull, cited := ← r Laws.cited, root := ← r Laws.root
-    betaE := ← r Laws.betaE, betaR := ← r Laws.betaR, etaE := ← r Laws.etaE, etaR := ← r Laws.etaR
+    betaE := ← r Laws.betaE, betaStep := ← r Laws.betaStep, betaR := ← r Laws.betaR
+    etaE := ← r Laws.etaE, etaR := ← r Laws.etaR
     irrelE := ← r Laws.irrelE, irrelR := ← r Laws.irrelR, symmE := ← r Laws.symmE, symmR := ← r Laws.symmR
     transE := ← r Laws.transE, transR := ← r Laws.transR, appE := ← r Laws.appE
     lamE := ← r Laws.lamE, lamR := ← r Laws.lamR, piE := ← r Laws.piE, piRProp := ← r Laws.piRProp
     impTrue := ← e Laws.impTrue, allTrue := ← e Laws.allTrue, liftTrue := ← e Laws.liftTrue
-    liftImp := ← e Laws.liftImp, liftAnd := ← e Laws.liftAnd, liftEq := ← e Laws.liftEq
-    liftIn := ← e Laws.liftIn, roundTrue := ← e Laws.roundTrue, roundAnd := ← e Laws.roundAnd
+    liftImp := ← e Laws.liftImp, roundTrue := ← e Laws.roundTrue, roundAnd := ← e Laws.roundAnd
     roundIn := ← e Laws.roundIn, roundLift := ← e Laws.roundLift, compTwo := ← e Laws.compTwo
     compApp := ← e Laws.compApp, compLam := ← e Laws.compLam, compPi := ← e Laws.compPi
-    compHead := ← e Laws.compHead, compLiftCons := ← e Laws.compLiftCons, compLift := ← e Laws.compLift
+    compHead := ← e Laws.compHead, compLiftCons := ← e Laws.compLiftCons
+    compLift := ← e Laws.compLift, compForget := ← e Laws.compForget, compUp := ← e Laws.compUp
     compTail := ← compTail B K, compId := ← compId B K, letDef := ← letDef B K
     eqElim := fun h => B.eqElim K S h
     lvl := ← if V.levels then some <$> levelLaws B K S cands else pure none

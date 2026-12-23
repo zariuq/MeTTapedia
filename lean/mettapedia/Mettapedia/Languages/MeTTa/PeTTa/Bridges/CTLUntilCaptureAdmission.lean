@@ -92,7 +92,8 @@ private theorem temporary_in_template (query : Query) :
   refine ⟨ScopedInsertionSequence.source query.template.body.temporary query.template.satisfactionHandle
     query.template.body.secondHandle query.template.body.firstCode query.template.body.secondCode, by simp, ?_⟩
   rw [ScopedInsertionSequence.source, CapturedPatternSupport.mem_expression_names]
-  exact ⟨.var query.names.temporary, by simp [Query.template], by simp [encode, Mettapedia.Logic.LP.Term.freeVars]⟩
+  exact ⟨.var query.names.temporary, List.mem_cons_of_mem _ (List.mem_cons_self ..),
+    by simp [encode, Mettapedia.Logic.LP.Term.freeVars]⟩
 
 omit [DecidableEq Label] in
 private theorem temporary_retained (query : Query) (caller : Control) (handle : NamedSpaces.Handle)

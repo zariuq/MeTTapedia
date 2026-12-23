@@ -209,7 +209,7 @@ theorem renameTm_instantiateAt (rename : Name -> Name) (depth : Nat)
     renameTm rename (Tm.instantiateAt depth replacement body) =
       Tm.instantiateAt depth (renameTm rename replacement)
         (renameTm rename body) := by
-  induction body generalizing depth with
+  induction body generalizing depth replacement with
   | db index =>
       by_cases below : index < depth
       · simp [Tm.instantiateAt, renameTm, below]
@@ -229,9 +229,9 @@ theorem renameTm_instantiateAt (rename : Name -> Name) (depth : Nat)
   | typeApp function type functionIH =>
       simp [Tm.instantiateAt, renameTm, functionIH]
   | typeLam body bodyIH =>
-      simp [Tm.instantiateAt, renameTm, bodyIH]
+      simp [Tm.instantiateAt, renameTm, bodyIH, renameTm_typeShift]
   | typeAll body bodyIH =>
-      simp [Tm.instantiateAt, renameTm, bodyIH]
+      simp [Tm.instantiateAt, renameTm, bodyIH, renameTm_typeShift]
 
 @[simp] theorem renameTm_instantiate (rename : Name -> Name)
     (replacement body : Tm) :

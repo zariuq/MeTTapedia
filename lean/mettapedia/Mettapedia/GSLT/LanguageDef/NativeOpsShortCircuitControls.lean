@@ -552,7 +552,7 @@ theorem c_scalar_probe_pointer_text_admitted (continueValue : Bool) :
   cases continueValue <;> rfl
 
 /-- The skipped action can have arbitrary semantics: its entire pre-state is
-retained, and no action contract is needed to justify skipping it. -/
+retained, and no action specification is needed to justify skipping it. -/
 theorem c_probe_skipped_exact {World : Type} {interface : Interface}
     {heap : TargetHeapSemantics World} {calls : TargetCalls World}
     {frame : TargetFrame} {state : TargetState World} (identity : Nat) (continueValue : Bool)

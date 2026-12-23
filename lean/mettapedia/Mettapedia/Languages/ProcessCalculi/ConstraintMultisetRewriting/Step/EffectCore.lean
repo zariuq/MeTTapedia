@@ -3,7 +3,7 @@ module
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
 
 /-!
-# Prepared effects and semantic knowledge contracts
+# Prepared effects and semantic knowledge requirements
 
 Effects describe candidate state changes independently of admission. Both
 knowledge obligations are semantic: information refines the source along the

@@ -1,0 +1,77 @@
+-- A declaration is a closed request. The current theory and axiom policy
+-- interpret the premises. Each premise concerns exactly the same request.
+-- A successful inference publishes the declaration as one extension.
+Module LeanDeclarations {
+  Theory Declarations() {
+    Empty
+    Types { Declaration; }
+    Judgments {
+      admit(Declaration);
+      axiomPolicy(Declaration); namesFree(Declaration); unreserved(Declaration);
+      canonical(Declaration); typeLevels(Declaration); typeFormed(Declaration);
+      definitionPolicy(Declaration); valueLevels(Declaration);
+      valueTyped(Declaration); proofLevels(Declaration); proposition(Declaration);
+      opaquePolicy(Declaration); opaqueScope(Declaration);
+      recursionPolicy(Declaration); nonempty(Declaration); distinct(Declaration);
+      memberScope(Declaration); domains(Declaration);
+      bodiesUnderHeaders(Declaration); quotientRequest(Declaration);
+      uninitialized(Declaration); equalityInstalled(Declaration);
+      quotientLaw(Declaration); familyPolicy(Declaration); layout(Declaration);
+      inherited(Declaration); indexed(Declaration); formation(Declaration);
+      recursorsBeforeUse(Declaration); lawsBeforeUse(Declaration);
+      builtInQuotient(Declaration); generatedFamily(Declaration);
+    }
+    Inferences {
+      Axiom . d:Declaration |
+        axiomPolicy(d), namesFree(d), unreserved(d), canonical(d), typeLevels(d),
+        typeFormed(d)
+        |- admit(d);
+
+      Definition . d:Declaration |
+        definitionPolicy(d), namesFree(d), unreserved(d), typeLevels(d), valueLevels(d),
+        typeFormed(d), valueTyped(d)
+        |- admit(d);
+
+      Theorem . d:Declaration |
+        proofLevels(d), namesFree(d), unreserved(d), typeLevels(d),
+        proposition(d), valueTyped(d)
+        |- admit(d);
+
+      Opaque . d:Declaration |
+        opaquePolicy(d), namesFree(d), unreserved(d), opaqueScope(d),
+        typeFormed(d), valueTyped(d)
+        |- admit(d);
+
+      -- The domains see the old theory. The bodies see all the headers.
+      Mutual . d:Declaration |
+        recursionPolicy(d), nonempty(d), namesFree(d), unreserved(d), distinct(d),
+        memberScope(d), domains(d), bodiesUnderHeaders(d)
+        |- admit(d);
+
+      -- Only the canonical quotient family can occupy its reserved names.
+      Quotient . d:Declaration |
+        quotientRequest(d), uninitialized(d), equalityInstalled(d), namesFree(d),
+        quotientLaw(d)
+        |- admit(d);
+
+      -- Formation includes the nested containers. Check each recursor type
+      -- before inserting recursors, then both ends of each equation before
+      -- enabling any new equation.
+      Inductive . d:Declaration |
+        familyPolicy(d), namesFree(d), unreserved(d), distinct(d), layout(d), inherited(d),
+        indexed(d), formation(d), recursorsBeforeUse(d), lawsBeforeUse(d)
+        |- admit(d);
+
+      -- Earlier theories supply their own quotient law and generate
+      -- recursors and equations from the checked inductive family.
+      BuiltInQuotient . d:Declaration |
+        builtInQuotient(d), uninitialized(d), equalityInstalled(d), namesFree(d)
+        |- admit(d);
+
+      Generated . d:Declaration |
+        generatedFamily(d), namesFree(d), unreserved(d), distinct(d), formation(d)
+        |- admit(d);
+    }
+  }
+  theory Declarations()
+}

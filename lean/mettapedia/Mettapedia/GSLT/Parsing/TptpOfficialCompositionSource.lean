@@ -209,7 +209,7 @@ theorem lexical_target_reflects_to_official_source
     ∃ row ∈ source.rows, LexicallyDerived lowerRegex row target := by
   exact (mem_lexicalRules_iff lowerRegex source.rows target).mp member
 
-/-! ## Exact authored-source qualification contract -/
+/-! ## Exact authored-source qualification criterion -/
 
 def AuthoredCompositionSourceExact
     (lexicalSyntax syntaxSyntax : SExpr) : Prop :=

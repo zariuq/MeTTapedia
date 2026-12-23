@@ -43,6 +43,26 @@ def requestBoundary (reference : Provider P) {base : Base} {index : Index base}
     read continuation result := continuation result }
   sufficient _ _ same continuation := congrArg continuation same
 
+/-- The code named by a ticket works on every current state validating
+its actual observations. This conclusion concerns execution of that code,
+including the next state, before considering the replanning fallback. -/
+theorem validated_code {Key Value Code : Type u} [DecidableEq Value]
+    {reference : Provider P} (planner : Planner reference Key Value Code)
+    {base : Base} {index : Index base} (request : P.Shape base index)
+    (ticket : planner.Ticket request) (code : Code)
+    (planned : ticket.observed.answer = some code) :
+    code ∈ Applicability.available (fun c state => planner.execute state request c)
+      (requestBoundary reference request).source (requestBoundary reference request).future
+      {state | Mettapedia.Machines.ReadOnlyQuery.checkReads (planner.view state)
+        ticket.observed.reads = true} := by
+  intro state agree continuation
+  have replay := planner.replay_exact state request ticket
+  change Mettapedia.Machines.ReadOnlyQuery.checkReads (planner.view state) ticket.observed.reads = true at agree
+  simp only [Planner.replay, agree, ↓reduceIte, planned] at replay
+  exact congrArg continuation (planner.correct state request code replay.symm)
+
+#print axioms validated_code
+
 /-- A proved existing worker is usable by the new catalogue without changing
 its algorithm or inventing a fresh adequacy premise. -/
 def ofWorker {Regime : Type u} {reference : Provider P}

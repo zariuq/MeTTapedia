@@ -35,7 +35,7 @@ theorem encoded_addition_iff_peanoAdd
         (numeral first) (numeral second) (numeral result) := by
   rw [encoded_addition_graph, peanoAdd_iff]
 
-/-- Closed radix rewriting and the explicit exact-integer primitive contract
+/-- Closed radix rewriting and the explicit exact-integer primitive specification
 define the same complete natural-number addition graph. -/
 theorem encoded_addition_iff_nativeNatAdd
     (schema : Schema) (first second result : Nat) :

@@ -8,9 +8,9 @@ public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyConstruct
 
 The branch retains its source length, a separate canonical shape field and
 the ordered child array generated from the original Vector. Its complete
-child contract follows from guarded Vector membership and the declared
-recursor/arithmetic laws. No branch-membership or complete child-contract
-premise is supplied.
+child condition follows from guarded Vector membership and the declared
+recursor/arithmetic laws. There is no need to assume branch membership or
+the entire child condition.
 -/
 
 

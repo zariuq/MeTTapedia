@@ -93,6 +93,8 @@ def equation (left right : Term σ) : Test σ := .inr (left,right)
 inductive Inference (σ : LPSignature) : Problem σ → Row σ → Prop where
   | resolve (p : Test σ) (c d : Row σ) :
     Inference σ [.pos p :: c,.neg p :: d] (c ++ d)
+  | resolveNeg (p : Test σ) (c d : Row σ) :
+    Inference σ [.neg p :: c,.pos p :: d] (c ++ d)
   | factor (l : Signed σ) (c : Row σ) : Inference σ [l :: l :: c] (l :: c)
   | remove (s : Term σ) (c : Row σ) :
     Inference σ [.neg (equation s s) :: c] c
@@ -107,7 +109,7 @@ theorem Inference.sound {parents : Problem σ} {child : Row σ}
     (step : Inference σ parents child) (ρ : σ.vars → D)
     (premises : ∀ c ∈ parents, AnyAt ρ c) : AnyAt ρ child := by
   cases step with
-  | resolve =>
+  | resolve | resolveNeg =>
     simp [cons_iff, append_iff, TrueAt] at premises ⊢
     tauto
   | factor =>

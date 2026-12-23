@@ -315,8 +315,8 @@ private theorem issue_iff (l : LanguageDef) (d : Declaration) (f : Interface) :
     simp [issue,missingOperation,Supports,separate,List.find?_eq_none,declared_iff]
 
 /-- Admission is relative to signatures in the independent guest grammar.
-Both written field orders describe the same program, including empty arm
-lists. The subsequent Transform qualification has its own contract. -/
+Both field orders describe the same program, even with no arms.
+The Transform compiler checks its own requirements separately. -/
 theorem derive_coverage (lib : ModuleProgram.Library) (m : Module) (text : String) (f : Interface)
     (policy : ApplicationPolicy) :
     (∃ d, derive lib m text f policy = .ok d) ↔

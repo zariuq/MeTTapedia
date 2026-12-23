@@ -122,7 +122,7 @@ def evaluateLeaf? (expression environment receipt : Pattern) :
   | _ => none
 
 /-- Evaluate a flat argument row from left to right.  Leaves are pure, but the
-state threading remains explicit so the ordering contract is visible. -/
+state threading remains explicit so the ordering rule is visible. -/
 def evaluateLeaves? : List Pattern → Pattern → Pattern →
     Option (List Pattern × Pattern × Pattern)
   | [], environment, receipt => some ([], environment, receipt)

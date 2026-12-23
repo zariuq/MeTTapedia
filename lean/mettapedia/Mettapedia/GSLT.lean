@@ -110,6 +110,7 @@ public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedAuthority
 public import Mettapedia.GSLT.Dynamics.IndexedQueryRevision
 public import Mettapedia.GSLT.Dynamics.IndexedQueryRevisionCanary
 public import Mettapedia.GSLT.Dynamics.IndexedQueryRevisionOSLF
+public import Mettapedia.GSLT.Dynamics.PinnedInterpretation
 public import Mettapedia.GSLT.Dynamics.ObservationDisciplineCrown
 public import Mettapedia.GSLT.Dynamics.WitnessCollectionProduct
 public import Mettapedia.GSLT.Dynamics.ObserverSemanticTransport

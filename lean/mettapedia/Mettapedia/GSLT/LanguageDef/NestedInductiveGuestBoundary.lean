@@ -104,7 +104,7 @@ theorem direct_surrogate_fieldCount :
     IndexedInductive.Guest.fieldCount directSurrogate = 1 := by
   rfl
 
-/-- Positive replacement contract: the registered list bundle is equivalent
+/-- The registered list bundle is equivalent
 to one dependent induction hypothesis for every actual list position. -/
 noncomputable def listPositionBundle (motive : Bool → Type) (values : List Bool) :
     (IndexedContainer.listInductionBundle motive).Bundle

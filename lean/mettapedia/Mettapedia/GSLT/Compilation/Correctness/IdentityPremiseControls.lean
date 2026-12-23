@@ -86,8 +86,8 @@ theorem agreed_on_the_step :
 /-- **The disagreeing instance is refused**: its second substitution gives `Z`. -/
 theorem disagreed_refused : ¬ Derives [agreementRule] disagreed := by
   intro derived
-  cases derived with
-  | rule index arguments premises conclusion valid sides _ instantiated _ =>
+  match derived.last with
+  | ⟨index, arguments, premises, ⟨valid, sides, _, instantiated⟩, _⟩ =>
       fin_cases index
       change InstantiatesAt agreementRule.metavariables arguments 0 agreementRule.conclusion disagreed
         at instantiated

@@ -13,7 +13,7 @@ search procedure, computed-let continuation, or unification algorithm.
 
 The accompanying laws compare this graph with reading and instantiating the
 unencoded template. Open variables retain their supplied interpretation.
-Admission and operational realization of this graph remain separate contracts.
+Admission and operational realization of this graph remain separate obligations.
 -/
 
 @[expose] public section

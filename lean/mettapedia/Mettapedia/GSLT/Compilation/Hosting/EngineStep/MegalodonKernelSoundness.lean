@@ -1079,7 +1079,7 @@ private theorem tmsNormTT_exists_of_norm {env : TermEnv} (hnorm : NormalizingGen
       obtain ⟨r_nf, hr⟩ := tmsNormTT_exists_of_norm hnorm rest hbc.2 hgp.2
       exact ⟨.cons p_nf r_nf, .cons hp hr⟩
 
-/-! ## Store contract, the theory, and the inductive motive `M` -/
+/-! ## Store invariant, the theory, and the inductive motive `M` -/
 
 /-- Every fact sealed in the theory `store` faithfully reflects `(env, kt)`; the store holds no
     derived judgment. -/

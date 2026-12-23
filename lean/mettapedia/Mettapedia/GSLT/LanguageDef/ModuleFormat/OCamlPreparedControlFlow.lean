@@ -25,7 +25,7 @@ public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSettledPatternFailur
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSearchEvent
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlNormalizedTermination
 
-/-! Composed prepared O0 call, let, build and ordered-match contracts. Successful
+/-! Composed prepared O0 call, let, build and ordered-match laws. Successful
 source steps have concrete administrative GSLT paths; positive pattern
 publications reflect to source bindings, and settled normalized searches
 authorize source faults. Cached failure rows support ordered fallthrough

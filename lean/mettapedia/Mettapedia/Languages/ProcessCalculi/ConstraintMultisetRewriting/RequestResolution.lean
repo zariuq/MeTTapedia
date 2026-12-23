@@ -11,7 +11,7 @@ physical selections give a matching receipt for the source recipe. Its data
 condition is recovered from the activated equality check, rather than trusted
 from a supplied true code.
 
-The finite input-binding contract remains explicit. This is a resolved
+The finite input-binding assumption remains explicit. This is a resolved
 observation theorem; it does not identify an unbound raw store with its
 resolved observation or certify publication of a derived schema.
 -/

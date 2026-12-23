@@ -96,7 +96,7 @@ PINNED_SHAS = {
     "strlit_base.mmb": (HERE / "strlit_base.mmb", "a08ea1845a62918187124342b54e1e95c76dca9dbec349547a845305795cd382"),
     "natops.mm0": (HERE / "natops.mm0", "e635c182453a9a14352693c30197eebf56d7b3ecfe26e4b213b13ba8a67b9ae7"),
     "natops_base.mmb": (HERE / "natops_base.mmb", "6b04c0f209101c6cf9e1e9dfe97026b13056934ef4d62cf128eab8f1aa0d95b8"),
-    "LeanLogic.module": (GSLT_MODULE, "02deb21b44b9e2288e95a8f2d7b3dfbf7ac91f83f6edf2470ec8dc6dd1999acc"),
+    "LeanLogic.module": (GSLT_MODULE, "b924680cb98c07adc7118f09527a430234f2509c828c5744ff775b23eacf7158"),
 }
 PINNED_013_SHA = "4368d1189e8d4b9f1d26aec79856d3700d74b73d67d4693ee4454d87a1289688"
 

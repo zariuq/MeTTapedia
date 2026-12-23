@@ -639,7 +639,7 @@ def canaryRawWitnessNode : RawNode := {
 }
 
 /-- The decoder preserves an opaque witness identity, while the separate
-class-aware semantic contract still refuses to interpret it as a JSON scalar. -/
+class-aware semantics still rejects that witness as a JSON scalar. -/
 theorem witness_identity_preserved :
     canaryRawWitnessNode.toNode? = some canaryWitnessNode := by rfl
 

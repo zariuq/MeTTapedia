@@ -312,7 +312,7 @@ theorem graph?_truncated [DecidableEq Event] (boundary roots : List Event)
   simp [graph?, complete?, lost]
 
 /-- A complete graph readout requires both occurrence coverage and the
-structural graph contract. Neither is inferred from the returned answer. -/
+graph invariants. Neither is inferred from the returned answer. -/
 theorem initial_graph_iff [DecidableEq Event] (boundary roots : List Event)
     (capacity : Nat) (events : List (Mettapedia.Machines.CausalEvent Event)) :
     graph? boundary roots ((initial capacity).append events) = some ⟨roots, events⟩ ↔
@@ -330,7 +330,7 @@ theorem initial_graph_iff [DecidableEq Event] (boundary roots : List Event)
 end Prefix
 
 /-- `none` is genuinely disabled; `some 0` records omissions from the first
-selected occurrence. The two states have different observation contracts. -/
+selected occurrence. An observer can distinguish the two states. -/
 def initial (capacity : Option Nat) : Option (Prefix Event) :=
   capacity.map Prefix.initial
 

@@ -475,25 +475,30 @@ theorem builtinRelationTuples_computable' {α : Type} [Coded α] (language : α 
 
 variable {ι : Type} [Coded ι] {env : ι → RelationEnv}
 
+/-- **The tuples offered to a relation query at a frame are computable on codes** in the index of the environment,
+the frame, the bindings, the relation and its arguments. -/
+theorem provided_computable' (relations : TuplesComputable env) (language : ι → LanguageDef) :
+    CodeComputable fun x : ι × Frame × Bindings × String × List Pattern =>
+      ReferenceStep.Guard.provided (some x.2.1) (env x.1) (language x.1) x.2.2.1 x.2.2.2.1 x.2.2.2.2 :=
+  (option_casesOn (onNone := fun _ => ([] : List (List Pattern)))
+    (onSome := fun (x : ι × Frame × Bindings × String × List Pattern) (request : List Pattern) =>
+      Engine.builtinRelationTuples (language x.1) x.2.2.2.1 request ++ (env x.1).tuples x.2.2.2.1 request)
+    (offer_computable'.comp (pair (fst.comp snd) (pair (fst.comp (snd.comp snd)) (pair (const 0)
+      (snd.comp (snd.comp (snd.comp snd))))))) (const [])
+    (list_append ((builtinRelationTuples_computable'
+        (fun y : (ι × Frame × Bindings × String × List Pattern) × List Pattern => language y.1.1)).comp
+        (pair CodeComputable.id (pair (fst.comp (snd.comp (snd.comp (snd.comp fst)))) snd)))
+      (relations.comp (pair (fst.comp fst) (pair (fst.comp (snd.comp (snd.comp (snd.comp fst)))) snd))))).of_eq
+    fun x => by
+    simp only [ReferenceStep.Guard.provided, ReferenceStep.Guard.offer]
+    cases x.2.1.offer x.2.2.1 0 x.2.2.2.2 <;> rfl
+
 /-- **A relation query at a frame is computable on codes** in the index of the environment, the frame, the bindings,
 the relation and its arguments. -/
 theorem query_computable' (relations : TuplesComputable env) (language : ι → LanguageDef) :
     CodeComputable fun x : ι × Frame × Bindings × String × List Pattern =>
       ReferenceStep.Guard.query (some x.2.1) (env x.1) (language x.1) x.2.2.1 x.2.2.2.1 x.2.2.2.2 := by
-  have provided : CodeComputable fun x : ι × Frame × Bindings × String × List Pattern =>
-      ReferenceStep.Guard.provided (some x.2.1) (env x.1) (language x.1) x.2.2.1 x.2.2.2.1 x.2.2.2.2 :=
-    (option_casesOn (onNone := fun _ => ([] : List (List Pattern)))
-      (onSome := fun (x : ι × Frame × Bindings × String × List Pattern) (request : List Pattern) =>
-        Engine.builtinRelationTuples (language x.1) x.2.2.2.1 request ++ (env x.1).tuples x.2.2.2.1 request)
-      (offer_computable'.comp (pair (fst.comp snd) (pair (fst.comp (snd.comp snd)) (pair (const 0)
-        (snd.comp (snd.comp (snd.comp snd))))))) (const [])
-      (list_append ((builtinRelationTuples_computable'
-          (fun y : (ι × Frame × Bindings × String × List Pattern) × List Pattern => language y.1.1)).comp
-          (pair CodeComputable.id (pair (fst.comp (snd.comp (snd.comp (snd.comp fst)))) snd)))
-        (relations.comp (pair (fst.comp fst) (pair (fst.comp (snd.comp (snd.comp (snd.comp fst)))) snd))))).of_eq
-      fun x => by
-      simp only [ReferenceStep.Guard.provided, ReferenceStep.Guard.offer]
-      cases x.2.1.offer x.2.2.1 0 x.2.2.2.2 <;> rfl
+  have provided := provided_computable' relations language
   exact (list_flatMap (image := fun (x : ι × Frame × Bindings × String × List Pattern) (tuple : List Pattern) =>
       (ReferenceStep.Guard.accept (some x.2.1) x.2.2.1 x.2.2.2.2 tuple).filterMap (mergeBindings x.2.2.1)) provided
     (list_filterMap (image := fun (y : (ι × Frame × Bindings × String × List Pattern) × List Pattern) result =>
@@ -524,6 +529,7 @@ theorem observe_computable' (relations : TuplesComputable env) (language : ι �
 #print axioms freeFvarNames_computable
 #print axioms places_computable
 #print axioms fresh_computable'
+#print axioms provided_computable'
 #print axioms observe_computable'
 
 end Mettapedia.OSLF.MeTTaIL.EngineCoded.Schematic.Uniform

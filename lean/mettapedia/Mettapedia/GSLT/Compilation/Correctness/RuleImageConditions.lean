@@ -48,9 +48,24 @@ private theorem result_kind {e : Entry} {guess : Suggestions} {s : Scope n}
 
 theorem Theory.not_structural (T : Theory) (i : T.Index) :
     structural (T.atIndex i).conclusion = false := by
-  obtain ⟨_,_,_,_,_,_,_,_,_,read,eq⟩ := written _ _ _ (T.occurred i)
-  rw [eq]
-  exact result_kind read
+  obtain ⟨e,_,_,p,_,_,ps,g,_,read,eq⟩ := written _ _ _ (T.occurred i)
+  have old := result_kind read
+  generalize T.atIndex i = value at eq ⊢
+  generalize (T.original i).statement = decl at eq
+  cases h : LocalReplies.column decl with
+  | none =>
+    simp [LocalReplies.adapt,h] at eq
+    cases eq
+    exact old
+  | some c =>
+    cases a : LocalReplies.domains e c with
+    | none => simp [LocalReplies.adapt,h,a] at eq
+    | some xs =>
+      by_cases good : c.source < p.size
+      · simp [LocalReplies.adapt,h,a,good] at eq
+        cases eq
+        exact old
+      · simp [LocalReplies.adapt,h,a,good] at eq
 
 /-- Inversion uses the actual range of the declaration reader.
 Hypotheses have judgment heads and cannot discharge structural tests. -/
@@ -82,12 +97,19 @@ theorem absence_substitution_iff (T : Theory) (Γ : Context m) (hs : List (Call 
     (σ : Assignment n m) (name t : Endpoint n) :
     let q : Query T := ⟨m,Γ,hs,(Goal.absent name t).atSub σ⟩
     Derives T q ↔
-      (∃ i, subst σ name.value = .var i ∧ i ∉ (subst σ t.value).freeVariables) ∧
+      ((∃ i, subst σ name.value = .var i ∧ i ∉ (subst σ t.value).freeVariables) ∨
+       (∃ label x, subst σ name.value = .const (.str .anonymous label) ∧
+        nominalName? label = some x ∧ x ∉ words (subst σ t.value))) ∧
         Valid T.entry q.requirements := by
   dsimp only
   rw [structural_iff T rfl]
   refine and_congr ?_ Iff.rfl
   cases h : subst σ name.value <;> simp [Goal.atSub,Endpoint.atSub,separated,h,absent_iff]
+  case const name =>
+    cases name with
+    | anonymous | num => simp
+    | str head label =>
+      cases head <;> simp [Option.any_eq_true]
 
 namespace RuleImage
 
@@ -98,7 +120,7 @@ open ContextualOperationDeclarations (Argument)
 
 def point : TypeExpr := .base "Point"
 def parameters : List Argument := [⟨"x",[],.name "Point"⟩,⟨"y",[],.name "Point"⟩]
-def header : Header := ⟨"rel",parameters,[],.ordinary,some 2⟩
+def header : Header := ⟨"rel",parameters,[],.ordinary,some 2,false⟩
 def test : Judgments.Premise := .proving .apart point point (.fvar "x") (.fvar "y")
 def rule (guarded : Bool) : Rule :=
   ⟨if guarded then "OnlyDiff" else "Always",parameters,if guarded then [test] else [],
@@ -114,7 +136,7 @@ def parts : List JudgmentTelescopes.Section :=
 def owner (b : Bool) := if b then "ApartTgt" else "UncondSrc"
 
 def site (b : Bool) : MovementTelescopes.Site :=
-  ⟨⟨[],0,owner b,3,0⟩,.inference (rule b),2⟩
+  ⟨⟨[],0,owner b,3,0,0⟩,.inference (rule b),2⟩
 
 def selection (b : Bool) : Selection :=
   Selection.mk (.mk parts [site b]) [owner b] (by simp)
@@ -131,7 +153,7 @@ def readRule (b : Bool) : Scheme sig :=
   let x : Term 2 := Tm.var (1 : Fin 2)
   let y : Term 2 := Tm.var (0 : Fin 2)
   let ask : Goal sig 2 := .apart (.const `Point) x y
-  Scheme.mk 2 telescope (if b then together [one ask,together []] else together []) (.judgment (rel x y))
+  Scheme.mk 2 telescope (if b then together [Guard.ask ask,together []] else together []) (.judgment (rel x y))
 
 /-- The guarded row is lowered by the authored inference reader, with
 no inferred operand types required. -/

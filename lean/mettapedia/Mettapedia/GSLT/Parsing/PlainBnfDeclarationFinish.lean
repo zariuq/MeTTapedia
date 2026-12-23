@@ -78,7 +78,7 @@ theorem diagnostic_codecs (values : List (PlainBnfIndexedCollectorSourceExecutio
       simp [PlainBnfCollectorSourceExecution.diagnostics, diagnostics,
         PlainBnfValidationFinishSourceExecution.cons, ih]
 
-/-- Exact declaration-side acceptance contract after an executed source
+/-- Exact declaration-side acceptance criterion after an executed source
 collector. Other checks contribute ordinary ordered diagnostic occurrences;
 none can cancel a duplicate-definition diagnostic. -/
 theorem collector_append_finish_iff

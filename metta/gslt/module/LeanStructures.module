@@ -1,0 +1,70 @@
+import "LeanLogic.module" as lean
+
+-- What a structure adds to Lean's logic, shown for two of them:
+--
+--   structure And (a b : Prop) : Prop                with the fields left : a and right : b
+--   structure Sigma {A : Type u} (B : A → Type v)    with the fields fst : A and snd : B fst
+--
+-- An admitted declaration adds these inferences for every structure and every field of it:
+--
+--   AndLeft, SigmaSnd   Equal elements have equal fields. The type of a field is its declared
+--                       type, in which the fields before it are projections: p.snd : B p.fst.
+--   AndLeftIntro        A field of a constructor application is the argument given for it.
+--   AndEta              An element is the constructor applied to its fields, unless the type is
+--                       recursive.
+--
+-- A field of a proof must itself be a proof, as the premise `a ≡ a : Prop` of AndLeft asks, and
+-- so must each earlier field that a later one mentions. Hence `And a b` has both of its fields,
+-- and `∃ x : A, p x` with A : Type has none: its witness cannot be taken out of the proof.
+--
+-- P is any type equal to `And a b` or to `Sigma A B`, and m any term equal to the constructor
+-- application. So the inferences apply up to ≡, and each long term is written once.
+--
+-- A pattern cannot write a string or a number, so the names of the two structures and the
+-- positions 0 and 1 of their fields are constructors here.
+
+Module LeanStructures {
+  Theory Structures(base: lean.LeanExt) {
+    base
+    Terms {
+      "And". |- "And" : Name;
+      "And.intro". |- "And.intro" : Name;
+      "Sigma". |- "Sigma" : Name;
+      "0". |- "0" : Index;
+      "1". |- "1" : Index;
+    }
+    Inferences {
+      eq ::= _ ≡ _ : _;
+      level ::= _ ≈ _;
+
+      AndLeft . a:Expr, b:Expr, P:Expr, h:Expr, k:Expr |
+        h ≡ k : P,
+        a ≡ a : "lean:sort"("lean:zero"),
+        "lean:app"("lean:app"("lean:const"("And", []), a), b) ≡ P : "lean:sort"("lean:zero")
+        |- "lean:proj"("And", "0", h) ≡ "lean:proj"("And", "0", k) : a;
+      AndLeftIntro . a:Expr, b:Expr, P:Expr, h:Expr, k:Expr, m:Expr |
+        h ≡ h : a, k ≡ k : b,
+        a ≡ a : "lean:sort"("lean:zero"), b ≡ b : "lean:sort"("lean:zero"),
+        "lean:app"("lean:app"("lean:const"("And", []), a), b) ≡ P : "lean:sort"("lean:zero"),
+        "lean:app"("lean:app"("lean:app"("lean:app"("lean:const"("And.intro", []), a), b), h), k)
+          ≡ m : P
+        |- "lean:proj"("And", "0", m) ≡ h : a;
+      AndEta . a:Expr, b:Expr, P:Expr, h:Expr, m:Expr |
+        h ≡ h : P,
+        "lean:app"("lean:app"("lean:const"("And", []), a), b) ≡ P : "lean:sort"("lean:zero"),
+        "lean:app"("lean:app"("lean:app"("lean:app"("lean:const"("And.intro", []), a), b),
+          "lean:proj"("And", "0", h)), "lean:proj"("And", "1", h)) ≡ m : P
+        |- h ≡ m : P;
+      SigmaSnd . u:Level, v:Level, w:Level, A:Expr, B:Expr, P:Expr, p:Expr, q:Expr |
+        u ≈ u, v ≈ v, p ≡ q : P,
+        "lean:app"("lean:app"("lean:const"("Sigma", [u, v]), A), B) ≡ P
+          : "lean:sort"("lean:succ"("lean:max"(u, v))),
+        "lean:app"(B, "lean:proj"("Sigma", "0", p)) ≡ "lean:app"(B, "lean:proj"("Sigma", "0", p))
+          : "lean:sort"(w)
+        |- "lean:proj"("Sigma", "1", p) ≡ "lean:proj"("Sigma", "1", q)
+          : "lean:app"(B, "lean:proj"("Sigma", "0", p));
+    }
+  }
+  Theory LeanWithStructures() { Structures(lean.LeanExt(lean.Lean())) }
+  theory LeanWithStructures()
+}

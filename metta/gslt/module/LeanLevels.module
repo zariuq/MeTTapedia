@@ -1,0 +1,90 @@
+import "LeanLogic.module" as logic
+
+-- The order of Lean's universe levels, which LeanLogic leaves to its user.
+--
+-- A level is read as the maximum of finitely many summands. A summand is a
+-- parameter or the constant one, raised some number of times. It has a guard, a
+-- set of parameters, and counts only while all of them are positive. The empty
+-- maximum is zero.
+--
+-- One level is at most another when each of its summands is covered by a
+-- summand of the other, one that counts whenever it does and is then at least
+-- as large. A constant needs only a lower bound. A parameter has no bound, so
+-- only the same parameter covers it.
+Module LeanLevels {
+  Theory Levels() {
+    logic.Lean()
+    Types { Maximum; Summand; Guard; Amount; Test; Comparison; Product; }
+    Terms {
+      -- The questions: the summands of a level, the order of two levels, and
+      -- the level of a function type
+      "level:form" . u:Level |- "level:form" u : Maximum;
+      "level:order" . c:Comparison |- "level:order" c : Test;
+      "level:product" . p:Product |- "level:product" p : Level;
+      Below . u:Level, v:Level |- "Below" u v : Comparison;
+      Same . u:Level, v:Level |- "Same" u v : Comparison;
+      Family . u:Level, v:Level |- "Family" u v : Product;
+
+      -- Maxima
+      EmptyMax . |- "EmptyMax" : Maximum;
+      OneTerm . a:Summand |- "OneTerm" a : Maximum;
+      JoinMax . m:Maximum, n:Maximum |- "JoinMax" m n : Maximum;
+      Collect . m:Maximum, ^a.f:[Summand -> Maximum] |- "Collect" m f : Maximum;
+      Every . m:Maximum, ^a.p:[Summand -> Test] |- "Every" m p : Test;
+      SomeOf . m:Maximum, ^a.p:[Summand -> Test] |- "SomeOf" m p : Test;
+
+      -- Summands
+      Parameter . i:Index |- "Parameter" i : Summand;
+      ConstantOne . |- "ConstantOne" : Summand;
+      Raise . a:Summand |- "Raise" a : Summand;
+      Restrict . a:Summand, g:Guard |- "Restrict" a g : Summand;
+      Guard . a:Summand |- "Guard" a : Guard;
+      Offset . a:Summand |- "Offset" a : Amount;
+      Minimum . a:Summand |- "Minimum" a : Amount;
+
+      -- Comparisons
+      Subset . g:Guard, h:Guard |- "Subset" g h : Test;
+      AtMost . m:Amount, n:Amount |- "AtMost" m n : Test;
+      SameBase . a:Summand, b:Summand |- "SameBase" a b : Test;
+      Both . p:Test, q:Test |- "Both" p q : Test;
+      IfConstant . a:Summand, p:Test, q:Test |- "IfConstant" a p q : Test;
+      ChooseLevel . p:Test, u:Level, v:Level |- "ChooseLevel" p u v : Level;
+    }
+    Rewrites {
+      Zero . |- («level:form» («lean:zero»)) ~> (EmptyMax);
+      Param . i:Index |- («level:form» («lean:param» i)) ~> (OneTerm (Parameter i));
+      Succ . u:Level |- («level:form» («lean:succ» u)) ~>
+        (JoinMax (OneTerm (ConstantOne))
+          (Collect («level:form» u) ^a.(OneTerm (Raise a))));
+      Max . u:Level, v:Level |- («level:form» («lean:max» u v)) ~>
+        (JoinMax («level:form» u) («level:form» v));
+      -- imax is zero with its second level. So a summand of the first counts
+      -- only while some summand of the second does.
+      IMax . u:Level, v:Level |- («level:form» («lean:imax» u v)) ~>
+        (JoinMax («level:form» v)
+          (Collect («level:form» v) ^b.
+            (Collect («level:form» u) ^a.(OneTerm (Restrict a (Guard b))))));
+
+      Order . u:Level, v:Level |- («level:order» (Below u v)) ~>
+        (Every («level:form» u) ^a.
+          (SomeOf («level:form» v) ^b.
+            (Both (Subset (Guard b) (Guard a))
+              (IfConstant a (AtMost (Offset a) (Minimum b))
+                (Both (SameBase a b) (AtMost (Offset a) (Offset b)))))));
+
+      -- LeanLogic's judgment level(u, v).
+      Equality . u:Level, v:Level |- («level:order» (Same u v)) ~>
+        (Both («level:order» (Below u v)) («level:order» (Below v u)));
+
+      -- A level equal to imax u v that avoids imax where it can.
+      ProductLevel . u:Level, v:Level |- («level:product» (Family u v)) ~>
+        (ChooseLevel («level:order» (Below v («lean:zero»))) v
+          (ChooseLevel («level:order» (Below u («lean:succ» («lean:zero»)))) v
+            (ChooseLevel («level:order» (Below u v)) v
+              (ChooseLevel («level:order» (Below («lean:succ» («lean:zero»)) v))
+                (ChooseLevel («level:order» (Below v u)) u («lean:max» u v))
+                («lean:imax» u v)))));
+    }
+  }
+  theory Levels()
+}

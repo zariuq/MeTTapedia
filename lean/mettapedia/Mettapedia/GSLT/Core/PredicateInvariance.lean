@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.Core.NonFactorization
 # Predicate invariance and observation sufficiency
 
 Predicate-valued factorization uses the existing `NonFactorization.Factors`
-contract. Invariance under an equivalence is weaker than invariance under a
+definition. Invariance under an equivalence is weaker than invariance under a
 coarser equivalence. The exact condition for transporting *every* invariant
 predicate is inclusion of the equivalence relations.
 -/

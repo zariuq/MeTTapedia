@@ -775,7 +775,7 @@ theorem boundary_simulation {source : OrderedFirstOrderAdmission.Source}
     exact (attach_related paired).imp fun raw emission same =>
       ⟨same.target, List.rel_append histories (.cons same .nil)⟩
 
-/-- The selected workers satisfy the general occurrence contract; their
+/-- The selected workers satisfy the general occurrence law. Their
 stronger traversal agreement is a refinement of this observation. -/
 theorem boundary_occurrence_simulation {source : OrderedFirstOrderAdmission.Source}
     {provider : GeneralPremise.ProviderSnapshot}

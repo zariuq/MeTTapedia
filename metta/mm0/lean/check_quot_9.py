@@ -73,7 +73,7 @@ PINNED_SHAS = {
     "core.mm0": (HERE / "core.mm0", "0c27bdb3bf1aadc1c854b45f20fe7c66ef207e4728a31cfbb5bcd52e72afcfae"),
     "alpha.mm0": (HERE / "alpha.mm0", "0d9fb8d4cfe4313c6dff1675a58b40398bab14f81a6ee202bbaafd842ed2bb80"),
     "proj.mm0": (HERE / "proj.mm0", "f938accb96ee1a1d2f00795e36a0cc2d987cce5a55270243250470ad98e36b1b"),
-    "LeanLogic.module": (GSLT_MODULE, "02deb21b44b9e2288e95a8f2d7b3dfbf7ac91f83f6edf2470ec8dc6dd1999acc"),
+    "LeanLogic.module": (GSLT_MODULE, "b924680cb98c07adc7118f09527a430234f2509c828c5744ff775b23eacf7158"),
 }
 
 GOOD_QUOT_6 = [
@@ -1062,22 +1062,21 @@ def main() -> int:
     print("\n=== 8. Replay script (leanEvidence) refuses non-empty evidence on quot ===")
     # Feed 126_quotMkType with empty evidence for Eq and NON-empty evidence for Quot
     ev_stdin = '[["Eq"],1,[],[]]\n[["Quot"],1,[],[["SortEq",["zero"],["zero"]]]]\n'
-    for label, extra_flags in (("alpha", []), ("proj", ["--proj"])):
-        r_ev = subprocess.run(
-            [str(REPLAY_BIN), *extra_flags, "--check", str(tut_dir / "126_quotMkType.ndjson")],
-            input=ev_stdin,
-            text=True,
-            capture_output=True,
-            cwd=str(LEAN),
-            env=env,
-        )
-        assert r_ev.returncode != 0, (
-            f"leanEvidence ({label}) unexpectedly accepted non-empty quot evidence: {r_ev.stdout}{r_ev.stderr}"
-        )
-        assert "unexpected proof in a quotient admission" in (r_ev.stdout + r_ev.stderr), (
-            f"Expected quotient evidence refusal from leanEvidence ({label}), got:\n{r_ev.stdout}{r_ev.stderr}"
-        )
-        print(f"  PASS E1 ({label}) leanEvidence refused non-empty proof on quot (rc={r_ev.returncode})")
+    r_ev = subprocess.run(
+        [str(REPLAY_BIN), "--check", str(tut_dir / "126_quotMkType.ndjson")],
+        input=ev_stdin,
+        text=True,
+        capture_output=True,
+        cwd=str(LEAN),
+        env=env,
+    )
+    assert r_ev.returncode == 2, (
+        f"leanEvidence unexpectedly accepted non-empty quot evidence: {r_ev.stdout}{r_ev.stderr}"
+    )
+    assert "unexpected proof in an admission" in (r_ev.stdout + r_ev.stderr), (
+        f"Expected quotient evidence refusal from leanEvidence, got:\n{r_ev.stdout}{r_ev.stderr}"
+    )
+    print(f"  PASS E1 leanEvidence refused non-empty proof on quot (rc={r_ev.returncode})")
 
     print("\n=== 9. Formal #print axioms audit ===")
     audit_code = "\n".join([

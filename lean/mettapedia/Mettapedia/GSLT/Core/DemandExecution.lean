@@ -257,7 +257,7 @@ def atLeast (requested : Nat) (values : List Answer) : Bool :=
     atLeast requested values = true ↔ requested ≤ values.length := by
   simp [atLeast]
 
-/-- The new executable counter has exactly the existing scope contract. -/
+/-- The executable counter recognizes exactly `ObservationScopeCompletion.CountSatisfied`. -/
 theorem atLeast_scope (requested : Nat) (state : State Node Answer Memory) :
     satisfied (atLeast requested) state = true ↔
       ObservationScopeCompletion.CountSatisfied

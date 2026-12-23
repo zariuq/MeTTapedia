@@ -13,7 +13,7 @@ Every existing single conditional firing from the original state must
 retain the old row meaning at 0 whenever that identity is observed.
 
 Thus atomic assembly with exact numeric identities needs either a lifetime
-representation or an explicit stronger allocation contract. The finite
+representation or an explicit stronger allocation rule. The finite
 resource-set summary alone does not identify these two row histories.
 -/
 

@@ -108,9 +108,9 @@ open LanguageDef.SortedRewriting (collectionFreeContexts)
 open Uniform.DemandTransformation (current)
 open Uniform.EquationRules (placeRow moves)
 
-/-- The observer on the demand program sees maximal visible commits. The
-observer on the shared graph runs every root. The additional condition for
-the second contract concerns only the scheduling of other roots. -/
+/-- The demand program exposes maximal visible commits. On the shared graph
+all roots can run. Before the selected root reaches its goal, the extra
+hypothesis excludes infinite sequences involving only other roots. -/
 theorem StrictExecution.Realization.interleaved_commits {m : Machine} (out : DerivedEvaluator.Output) {root : String}
     {env host : RelationEnv} {rendering : StrictExecution.Rendering m out.code.layout root}
     (sys : StrictExecution.Realization m out.code.layout out.entry.language.eraseBinderMetadata root env host rendering)

@@ -48,6 +48,9 @@ scoped syntax "∈" : judgmentSign
 scoped syntax str : judgmentSign
 scoped syntax langDefPattern judgmentSign langDefPattern : judgmentCall
 scoped syntax langDefPattern judgmentSign langDefPattern ":" langDefPattern : judgmentCall
+-- A pattern can also start as x "sign" y, an application of x to two arguments.
+scoped syntax ident str langDefPattern : judgmentCall
+scoped syntax ident str langDefPattern ":" langDefPattern : judgmentCall
 scoped syntax judgmentCall : judgmentPremise
 scoped syntax "[" langDefTypeExpr "]" langDefPattern "==" langDefPattern : judgmentPremise
 scoped syntax "[" langDefTypeExpr "]" langDefPattern "/=" langDefPattern : judgmentPremise
@@ -95,6 +98,10 @@ private def callTerm (forms : Notation.Table String) : TSyntax `judgmentCall →
     expandInfix forms op l r (some ty)
   | `(judgmentCall| $l:langDefPattern $op:judgmentSign $r:langDefPattern) =>
     expandInfix forms op l r none
+  | `(judgmentCall| $x:ident $s:str $r:langDefPattern : $ty:langDefPattern) => do
+    expandInfix forms (← `(judgmentSign| $s:str)) (← `(langDefPattern| $x:ident)) r (some ty)
+  | `(judgmentCall| $x:ident $s:str $r:langDefPattern) => do
+    expandInfix forms (← `(judgmentSign| $s:str)) (← `(langDefPattern| $x:ident)) r none
   | other => Macro.throwErrorAt other "expected a judgment call"
 
 private def comparison (kind : Term) (a b : TSyntax `langDefTypeExpr)

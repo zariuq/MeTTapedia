@@ -155,7 +155,7 @@ theorem observe_materialize_eq_streamCountFrom
       (streamCountFrom_exact producer patterns environment).symm
 
 /-- The same frontend certificate factors through the shared collapse count
-algebra.  This is the contract transported by an evaluator adapter. -/
+algebra.  This is the equality transported by an evaluator adapter. -/
 theorem observe_materialize_eq_countAlg
     {Pattern : Type uPattern} {Environment : Type uEnvironment}
     (producer : PureConjunctionProducer Pattern Environment)
@@ -352,7 +352,7 @@ example :
       [1, 2].head? ≠ [2, 1].head? := by
   decide
 
-/-- A concrete recursive frontend consumer earns the generic count contract
+/-- A concrete recursive frontend consumer earns the generic count law
 solely from its empty and constructor equations. -/
 def recursiveCount : List Nat → Nat
   | [] => 0

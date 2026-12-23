@@ -1,6 +1,7 @@
 module
 
-public import Mettapedia.Validation.GSLT.ModuleTelescope
+public import Mettapedia.GSLT.Compilation.Correctness.ContextualSources
+public import Mettapedia.GSLT.Compilation.Correctness.Presentations.ModuleTelescope
 public import Mettapedia.GSLT.Compilation.Correctness.DependentGrammar
 public import Mettapedia.Validation.GSLT.FamilyRecord
 
@@ -12,6 +13,8 @@ object term and retains its arguments. The ordinary arrow notation is
 available exactly when the body of the product is independent of the
 newest slot. A variable bound by a member traversal counts only other
 member binders. Lambda and hypothetical variables count ordinary binders.
+
+A pure congruence grants a position. It is recorded apart from the rules.
 -/
 
 @[expose] public section
@@ -30,10 +33,41 @@ open DependentJudgments
 open FamilyRecord (array tag kind)
 open LbnfDecode (Decode)
 open ModuleGrammar (Files)
-open ModuleTelescope (Checked)
+open IndCompiler.Contextual (Program Selection)
 
 open Mettapedia.TypeTheory.UniverseLevel (LevelExpr)
 open ConstructorNames (collOf? collTyName collNilName collConsName)
+
+/-- The selected declarations with a replayed formation of their rules
+and a checked field for each position. -/
+structure Checked where
+  program : Program
+  certificate : Receipts program.root.declarations
+  accepted : program.accepts certificate
+
+namespace Checked
+
+variable (c : Checked)
+
+abbrev theory := c.program.root
+
+theorem registered : replay c.theory.entry c.theory.declarations c.certificate := by
+  have both := c.accepted
+  simp only [Program.accepts,Bool.and_eq_true] at both
+  exact both.2
+
+theorem formed : c.theory.Formed := c.theory.verified.mp ⟨c.certificate,c.registered⟩
+
+end Checked
+
+def issue (raw : Files Atom) (pick : Option String) : Decode Checked := do
+  let choice : Selection := ⟨pick,Motion.Binders.advise,fun _ => return [],none⟩
+  let p ← choice.read raw
+  let t := p.root
+  let some h := propose t.entry (Motion.allowanceFor t.entry t.declarations) t.declarations
+    | throw "incomplete dependent formation search"
+  if ok : p.accepts h then return ⟨p,h,ok⟩
+  else throw "dependent formation did not replay"
 
 def level : LevelExpr Nat → Json
   | .const n => toJson n
@@ -125,7 +159,11 @@ def nextField {n : Nat} (f : Term n) : Bool :=
 chosen by the interpretation of a replaced constructor. -/
 def term : {n : Nat} → Scope → Term n → Decode Json
   | _,scope,.var i => index scope i.val
-  | _,_,.const c => return tag "op" [.str (label e c)]
+  | _,_,.const c =>
+    let name := label e c
+    return match Motion.nominalName? name with
+      | some word => tag "literal" [.str word]
+      | none => tag "op" [.str name]
   | _,_,.head u => return universeName e u
   | _,scope,.app f x => do
     let value ← term scope x

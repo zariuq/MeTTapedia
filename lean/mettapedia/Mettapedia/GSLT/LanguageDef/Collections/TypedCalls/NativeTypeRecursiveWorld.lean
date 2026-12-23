@@ -138,7 +138,7 @@ theorem expanded_world (source : NativeTypeSourcePorts.Source) (safe : NativeTyp
       exact congrArg₂ Observation.mk answerEq readsEq
 
 /-- Concrete source normalization discharges the reached normalizer
-assumptions. Only the individual primitive result-closure contract remains;
+assumptions. Only the individual primitive result-closure condition remains;
 the whole recursive inference service is not assumed stable. -/
 theorem source_world (source : NativeTypeSourcePorts.Source) (safe : NativeTypeSourcePorts.Safe source)
     (first second : ExternalView) (active : String → Bool) (primitive : TypeNormalizationScope.Primitive)

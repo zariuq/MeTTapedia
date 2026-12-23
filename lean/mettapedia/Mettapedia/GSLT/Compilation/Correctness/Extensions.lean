@@ -3,6 +3,7 @@ module
 public import Mettapedia.GSLT.Compilation.Correctness.Presentation
 public import Mettapedia.GSLT.Compilation.Correctness.SideConditions
 public import Mettapedia.GSLT.Core.ConservativeExtension
+public import Mettapedia.GSLT.Core.InferenceColimits
 
 /-!
 # Specialization: an authored extension stage compiles to the transform step, correctly
@@ -12,8 +13,8 @@ A language is a five-field core together with conservative extension stages
 raw patterns: each schema declares its formals, names at exact binder depths, and its premises and
 conclusion are patterns that use those formals, binders and explicit substitution nodes.
 
-**The source relation** (`Derives`): the least set of ground patterns closed under the applications of the
-stage's rules. An application of the rule at a position takes arguments valid at the formals' depths,
+The source relation `Derives` is the closed consequence relation of the finitary inference theory
+of the stage's rules. The same theory admits arbitrary external hypotheses. An application of the rule at a position takes arguments valid at the formals' depths,
 satisfies the rule's side conditions, and instantiates the premises and the conclusion at those
 arguments, exactly as the authored rule checker reads one rule application. For a validated calculus
 definition this is the checker's own derivability (`derivation_iff_derives`).
@@ -66,16 +67,42 @@ open RawPatterns
 
 /-! ## The source: authored derivations of a stage -/
 
-/-- **What a stage's rules derive**: the least set of patterns closed under the application of a rule at
-a position, with arguments valid at the formals' depths, its side conditions satisfied, and its premises
-and conclusion instantiated at those arguments. -/
-inductive Derives (rules : List RuleSchema) : Pattern → Prop
-  | rule (index : Fin rules.length) (arguments premises : List Pattern) (conclusion : Pattern) :
-      argumentsValidAt rules[index].metavariables arguments = true →
-      RuleSchema.sideConditionsHold rules[index] arguments = true →
-      InstantiatesList rules[index].metavariables arguments rules[index].premises premises →
-      Instantiates rules[index].metavariables arguments rules[index].conclusion conclusion →
-      (∀ premise ∈ premises, Derives rules premise) → Derives rules conclusion
+/-- An authored instance records the side conditions at the very
+arguments used in all ordinary premises and in the conclusion. -/
+structure Applies (rule : RuleSchema) (arguments premises : List Pattern) (conclusion : Pattern) : Prop where
+  valid : argumentsValidAt rule.metavariables arguments = true
+  sides : RuleSchema.sideConditionsHold rule arguments = true
+  premises : InstantiatesList rule.metavariables arguments rule.premises premises
+  conclusion : Instantiates rule.metavariables arguments rule.conclusion conclusion
+
+/-- The finitary inference theory of a list of schemas. Its premises are
+ordered and may repeat. The site and arguments witness the selected rule. -/
+def theory (rules : List RuleSchema) : InferenceTheory where
+  Judgment := Pattern
+  rule x ps := ∃ i : Fin rules.length, ∃ args, Applies rules[i] args ps x
+
+/-- Closed consequences of the stage, with no external hypotheses. -/
+def Derives (rules : List RuleSchema) (x : Pattern) : Prop := (theory rules).Holds x
+
+/-- Introduce a rule at its chosen list position. -/
+theorem Derives.rule {rules : List RuleSchema} (index : Fin rules.length)
+    (arguments premises : List Pattern) (conclusion : Pattern)
+    (valid : argumentsValidAt rules[index].metavariables arguments = true)
+    (sides : RuleSchema.sideConditionsHold rules[index] arguments = true)
+    (inputs : InstantiatesList rules[index].metavariables arguments rules[index].premises premises)
+    (output : Instantiates rules[index].metavariables arguments rules[index].conclusion conclusion)
+    (children : ∀ premise ∈ premises, Derives rules premise) : Derives rules conclusion :=
+  InferenceTheory.Derives.infer (S := theory rules) (ps := premises)
+    ⟨index, arguments, valid, sides, inputs, output⟩ children
+
+/-- Invert a closed proof at its selected rule occurrence. -/
+theorem Derives.last {rules : List RuleSchema} {x : Pattern} (proof : Derives rules x) :
+    ∃ i : Fin rules.length, ∃ args ps, Applies rules[i] args ps x ∧ ∀ p ∈ ps, Derives rules p := by
+  refine InferenceTheory.Derives.casesOn (S := theory rules) (Γ := fun _ => False)
+    (motive := fun x _ => ∃ i : Fin rules.length, ∃ args ps, Applies rules[i] args ps x ∧
+      ∀ p ∈ ps, Derives rules p) proof (fun h => h.elim) ?_
+  rintro _ _ ⟨i, args, yes⟩ children
+  exact ⟨i, args, _, yes, children⟩
 
 /-! ## The class, and the compilation -/
 
@@ -95,23 +122,27 @@ def elaborate (rule : RuleSchema) : Option (ContextualInference judgmentArity) :
       ⟨formalFrame rule.metavariables, premises.map (solveJudgment rule.metavariables rule.sideConditions),
         solveJudgment rule.metavariables rule.sideConditions (asJudgment conclusion)⟩
 
+/-- The same open judgment and ordered premises occur in both compilation
+strategies, before solving side conditions or emitting tests for them. -/
+abbrev headOf (r : RuleSchema)
+    (h : (translate (schemaFree r.metavariables) [] r.conclusion).isSome) :=
+  asJudgment (F := formalFrame r.metavariables)
+    ((translate (schemaFree r.metavariables) [] r.conclusion).get h)
+
+abbrev bodyOf (r : RuleSchema) (h : (readPremises r.metavariables r.premises).isSome) :=
+  (readPremises r.metavariables r.premises).get h
+
 /-- The elaboration of a supported rule. -/
 def inference (rule : RuleSchema) (supported : Supported rule) : ContextualInference judgmentArity :=
   ⟨formalFrame rule.metavariables,
-    ((readPremises rule.metavariables rule.premises).get supported.premises).map
-      (solveJudgment rule.metavariables rule.sideConditions),
-    solveJudgment rule.metavariables rule.sideConditions
-      (asJudgment ((translate (schemaFree rule.metavariables) [] rule.conclusion).get supported.conclusion))⟩
+    (bodyOf rule supported.premises).map (solveJudgment rule.metavariables rule.sideConditions),
+    solveJudgment rule.metavariables rule.sideConditions (headOf rule supported.conclusion)⟩
 
 /-- A supported rule elaborates. -/
 theorem elaborate_eq (rule : RuleSchema) (supported : Supported rule) :
     elaborate rule = some (inference rule supported) := by
-  obtain ⟨conclusion, conclusionRead⟩ := Option.isSome_iff_exists.mp supported.conclusion
-  obtain ⟨premises, premisesRead⟩ := Option.isSome_iff_exists.mp supported.premises
-  have conclusionIs := Option.get_of_eq_some supported.conclusion conclusionRead
-  have premisesAre := Option.get_of_eq_some supported.premises premisesRead
-  unfold elaborate inference
-  rw [conclusionIs, premisesAre, conclusionRead, premisesRead]
+  unfold elaborate
+  rw [← Option.some_get supported.conclusion, ← Option.some_get supported.premises]
   rfl
 
 /-- **The presentation of a stage**: one site per authored rule, at its position. -/
@@ -155,132 +186,129 @@ theorem objectJudgment?_write (term : Term (Sig objects) [] .pattern) :
   rw [readBack]
   rfl
 
-variable {rules : List RuleSchema} (supported : ∀ rule ∈ rules, Supported rule)
+/-- Reading and writing a ground object are inverse on the reader's domain. -/
+theorem write_of_read {x : Pattern} {j : Judgment judgmentArity objectFrame}
+    (read : objectJudgment? x = some j) : writeJudgment noWritten j = x := by
+  obtain ⟨term, found, rfl⟩ := Option.map_eq_some_iff.mp read
+  exact untranslate_translate noFree noWritten (fun _ _ _ none => by cases none) found
 
-/-- **The compiled stage derives only authored derivations**: a judgment its presentation derives is
-written back to a pattern the stage's rules derive. The arguments of the authored application are the ones
-the assignment writes back after the solution of the side conditions, on which the side conditions hold. -/
+/-- Compare an entire instance before closing the rules. Even repeated
+premises and unsupported hypotheses are compared in order. -/
+theorem instance_iff (r : RuleSchema)
+    (head : (translate (schemaFree r.metavariables) [] r.conclusion).isSome)
+    (body : (readPremises r.metavariables r.premises).isSome)
+    (σ : Assignment (formalArity r.metavariables) objects) {args ps : List Pattern} {x : Pattern}
+    (agree : ∀ n k, lookupArgumentAt? r.metavariables (argumentsOf _ σ) n k =
+      lookupArgumentAt? r.metavariables args n k) :
+    InstantiatesList r.metavariables args r.premises ps ∧
+        Instantiates r.metavariables args r.conclusion x ↔
+      (bodyOf r body).map (fun p => writeJudgment noWritten (p.instantiate (G := objectFrame) σ)) = ps ∧
+        objectJudgment? x = some ((headOf r head).instantiate (G := objectFrame) σ) := by
+  have found := (Option.some_get head).symm
+  have inputs := (Option.some_get body).symm
+  constructor
+  · rintro ⟨children, conclusion⟩
+    refine ⟨writtenPremises_eq_of_instantiatesList _ σ agree children inputs, ?_⟩
+    rw [← written_eq_of_instantiates _ σ agree conclusion found]
+    exact objectJudgment?_write (Mettapedia.OSLF.Binding.ContextualFamily.instantiate σ
+      ((translate (schemaFree r.metavariables) [] r.conclusion).get head))
+  · rintro ⟨rfl, read⟩
+    rw [← write_of_read read]
+    exact ⟨instantiatesListAt_congr agree (instantiatesList_writtenPremises _ σ inputs),
+      instantiatesAt_congr agree
+        (instantiatesAt_written _ σ (Γ := []) (fun _ m => by cases m) found)⟩
+
+variable {rules : List RuleSchema}
+
+/-- A realization of one listed rule closes the source at the written
+instance. The side-condition checks remain the caller's responsibility. -/
+theorem Derives.of_assignment (i : Fin rules.length)
+    (head : (translate (schemaFree rules[i].metavariables) [] rules[i].conclusion).isSome)
+    (body : (readPremises rules[i].metavariables rules[i].premises).isSome)
+    (σ : Assignment (formalArity rules[i].metavariables) objects)
+    (sides : RuleSchema.sideConditionsHold rules[i] (argumentsOf _ σ) = true)
+    (children : ∀ p : Judgment judgmentArity (formalFrame rules[i].metavariables),
+      p ∈ bodyOf rules[i] body → Derives rules (writeJudgment noWritten (p.instantiate (G := objectFrame) σ))) :
+    Derives rules (writeJudgment noWritten ((headOf rules[i] head).instantiate (G := objectFrame) σ)) := by
+  have applied := (instance_iff rules[i] head body σ (args := argumentsOf _ σ)
+    (fun _ _ => rfl)).mpr ⟨rfl, objectJudgment?_write (Mettapedia.OSLF.Binding.ContextualFamily.instantiate σ
+      ((translate (schemaFree rules[i].metavariables) [] rules[i].conclusion).get head))⟩
+  refine .rule i _ _ _ (argumentsValidAt_argumentsOf _ σ) sides applied.1 applied.2 ?_
+  simpa only [List.forall_mem_map] using children
+
+/-- Interpret the source in any predicate on object judgments. The local
+rule chooses a contextual assignment agreeing at every declared depth.
+Such a choice can incorporate a solved substitution. -/
+theorem Derives.interpret (P : Judgment judgmentArity objectFrame → Prop)
+    (head : ∀ i : Fin rules.length,
+      (translate (schemaFree rules[i].metavariables) [] rules[i].conclusion).isSome)
+    (body : ∀ i : Fin rules.length, (readPremises rules[i].metavariables rules[i].premises).isSome)
+    (apply : ∀ (i : Fin rules.length) args,
+      argumentsValidAt rules[i].metavariables args = true → RuleSchema.sideConditionsHold rules[i] args = true →
+      ∃ σ : Assignment (formalArity rules[i].metavariables) objects,
+        (∀ n k, lookupArgumentAt? rules[i].metavariables (argumentsOf _ σ) n k =
+          lookupArgumentAt? rules[i].metavariables args n k) ∧
+        ((∀ p : Judgment judgmentArity (formalFrame rules[i].metavariables),
+            p ∈ bodyOf rules[i] (body i) → P (p.instantiate σ)) →
+          P ((headOf rules[i] (head i)).instantiate σ)))
+    {x : Pattern} (proof : Derives rules x) : ∃ j, objectJudgment? x = some j ∧ P j := by
+  refine InferenceTheory.Derives.rec (S := theory rules) (Γ := fun _ => False)
+    (motive := fun x _ => ∃ j, objectJudgment? x = some j ∧ P j) (fun h => h.elim) ?_ proof
+  · intro x ps app _ ih
+    obtain ⟨i, args, ok, tests, children, conclusion⟩ := app
+    obtain ⟨σ, agree, close⟩ := apply i args ok tests
+    obtain ⟨written, read⟩ := (instance_iff _ (head i) (body i) σ agree).mp ⟨children, conclusion⟩
+    refine ⟨_, read, close ?_⟩
+    intro p mem
+    obtain ⟨term, rfl⟩ := asJudgment_of_readPremises (Option.some_get (body i)).symm p mem
+    obtain ⟨j, same, pj⟩ := ih _ (written ▸ List.mem_map_of_mem mem)
+    have eq := Option.some.inj ((objectJudgment?_write
+      (Mettapedia.OSLF.Binding.ContextualFamily.instantiate σ term)).symm.trans same)
+    exact (congrArg P eq).mpr pj
+
+variable (supported : ∀ rule ∈ rules, Supported rule)
+
+/-- Each compiled instance writes the assignment after its solution,
+at which every side condition holds. -/
 theorem derives_of_holds {judgment : Judgment judgmentArity objectFrame}
     (holds : (presentation rules supported).Holds judgment) : Derives rules (writeJudgment noWritten judgment) := by
   induction holds with
   | rule site τ _ ih =>
-      change Assignment (formalArity rules[site].metavariables) objects at τ
-      have inRule : Supported rules[site] := supported _ (List.getElem_mem site.isLt)
-      obtain ⟨conclusionTerm, conclusionRead⟩ := Option.isSome_iff_exists.mp inRule.conclusion
-      obtain ⟨premiseJudgments, premisesRead⟩ := Option.isSome_iff_exists.mp inRule.premises
-      have conclusionIs := Option.get_of_eq_some inRule.conclusion conclusionRead
-      have premisesAre := Option.get_of_eq_some inRule.premises premisesRead
-      change Derives rules (writeJudgment noWritten (Judgment.instantiate (F := formalFrame rules[site].metavariables)
-        (G := objectFrame) τ (solveJudgment rules[site].metavariables rules[site].sideConditions
-          (asJudgment (F := formalFrame rules[site].metavariables)
-            ((translate (schemaFree rules[site].metavariables) [] rules[site].conclusion).get inRule.conclusion)))))
-      rw [conclusionIs, instantiate_solveJudgment]
-      change Derives rules (untranslate noWritten (Mettapedia.OSLF.Binding.ContextualFamily.instantiate
-        (solved rules[site].metavariables rules[site].sideConditions τ) conclusionTerm))
-      have premisesHold : ∀ premise ∈ premiseJudgments,
-          Derives rules (writeJudgment noWritten (Judgment.instantiate (G := objectFrame)
-            (solved rules[site].metavariables rules[site].sideConditions τ) premise)) := by
-        intro premise member
-        have member' : solveJudgment rules[site].metavariables rules[site].sideConditions premise ∈
-            ((presentation rules supported).rule site).premises := by
-          change _ ∈ ((readPremises rules[site].metavariables rules[site].premises).get inRule.premises).map
-            (solveJudgment rules[site].metavariables rules[site].sideConditions)
-          rw [premisesAre]
-          exact List.mem_map_of_mem member
-        have derived : Derives rules (writeJudgment noWritten (Judgment.instantiate
-            (F := formalFrame rules[site].metavariables) (G := objectFrame) τ
-            (solveJudgment rules[site].metavariables rules[site].sideConditions premise))) := ih _ member'
-        rw [instantiate_solveJudgment] at derived
-        exact derived
-      have instantiatedPremises := instantiatesList_writtenPremises rules[site].metavariables
-        (solved rules[site].metavariables rules[site].sideConditions τ) premisesRead
-      have instantiated := instantiatesAt_written rules[site].metavariables
-        (solved rules[site].metavariables rules[site].sideConditions τ) (Γ := [])
-        (fun _ member => by cases member) conclusionRead
-      refine Derives.rule site _ _ _ (argumentsValidAt_argumentsOf _ _)
-        (sideConditions_hold_solved inRule.sideConditions τ) instantiatedPremises instantiated ?_
-      intro premise member
-      obtain ⟨original, inside, rfl⟩ := List.mem_map.mp member
-      exact premisesHold original inside
+    have h := supported rules[site] (List.getElem_mem site.isLt)
+    change Assignment (formalArity rules[site].metavariables) objects at τ
+    change Derives rules (writeJudgment noWritten (Judgment.instantiate (G := objectFrame) τ
+      (solveJudgment _ rules[site].sideConditions (headOf rules[site] h.conclusion))))
+    rw [instantiate_solveJudgment]
+    refine Derives.of_assignment site h.conclusion h.premises _ (sideConditions_hold_solved h.sideConditions τ) ?_
+    intro p mem
+    rw [← instantiate_solveJudgment]
+    exact ih _ (List.mem_map_of_mem mem)
 
-/-- **Every authored derivation is derived by the compiled stage**: a pattern the stage's rules derive
-reads as an object judgment that the presentation derives, at the assignment the application's arguments
-give. -/
+/-- A source application chooses the solution of its argument assignment. -/
 theorem holds_of_derives {pattern : Pattern} (derived : Derives rules pattern) :
     ∃ judgment, objectJudgment? pattern = some judgment ∧ (presentation rules supported).Holds judgment := by
-  induction derived with
-  | rule index arguments premises conclusion valid sides instantiatedPremises instantiated _ ih =>
-      have inRule : Supported rules[index] := supported _ (List.getElem_mem index.isLt)
-      obtain ⟨conclusionTerm, conclusionRead⟩ := Option.isSome_iff_exists.mp inRule.conclusion
-      obtain ⟨premiseJudgments, premisesRead⟩ := Option.isSome_iff_exists.mp inRule.premises
-      have conclusionIs : (translate (schemaFree rules[index].metavariables) [] rules[index].conclusion).get
-          inRule.conclusion = conclusionTerm := Option.get_of_eq_some _ conclusionRead
-      have premisesAre : (readPremises rules[index].metavariables rules[index].premises).get inRule.premises =
-          premiseJudgments := Option.get_of_eq_some _ premisesRead
-      have agree := lookup_solved_assignmentOf inRule.sideConditions valid sides
-      have writtenConclusion := written_eq_of_instantiates _ _ agree instantiated conclusionRead
-      have writtenPremises := writtenPremises_eq_of_instantiatesList _ _ agree instantiatedPremises premisesRead
-      refine ⟨asJudgment (Mettapedia.OSLF.Binding.ContextualFamily.instantiate
-        (solved rules[index].metavariables rules[index].sideConditions
-          (assignmentOf rules[index].metavariables arguments)) conclusionTerm), ?_, ?_⟩
-      · rw [← writtenConclusion]
-        exact objectJudgment?_write (Mettapedia.OSLF.Binding.ContextualFamily.instantiate
-          (solved rules[index].metavariables rules[index].sideConditions
-            (assignmentOf rules[index].metavariables arguments)) conclusionTerm)
-      · have holds := Presentation.Holds.rule (G := presentation rules supported) (B := objectFrame)
-          (index : (presentation rules supported).Site) (assignmentOf rules[index].metavariables arguments) (by
-          intro premise member
-          change premise ∈ ((readPremises rules[index].metavariables rules[index].premises).get
-            inRule.premises).map (solveJudgment rules[index].metavariables rules[index].sideConditions) at member
-          rw [premisesAre] at member
-          obtain ⟨original, inside, rfl⟩ := List.mem_map.mp member
-          obtain ⟨term, rfl⟩ := asJudgment_of_readPremises premisesRead original inside
-          show (presentation rules supported).Holds (Judgment.instantiate
-            (F := formalFrame rules[index].metavariables) (G := objectFrame)
-            (assignmentOf rules[index].metavariables arguments)
-            (solveJudgment rules[index].metavariables rules[index].sideConditions (asJudgment term)))
-          rw [instantiate_solveJudgment]
-          have cited : writeJudgment noWritten (Judgment.instantiate (G := objectFrame)
-              (solved rules[index].metavariables rules[index].sideConditions
-                (assignmentOf rules[index].metavariables arguments)) (asJudgment term)) ∈ premises := by
-            rw [← writtenPremises]
-            exact List.mem_map.mpr ⟨_, inside, rfl⟩
-          obtain ⟨judgment, read, holds⟩ := ih _ cited
-          have same : objectJudgment? (writeJudgment noWritten (Judgment.instantiate (G := objectFrame)
-              (solved rules[index].metavariables rules[index].sideConditions
-                (assignmentOf rules[index].metavariables arguments)) (asJudgment term))) =
-              some (Judgment.instantiate (G := objectFrame)
-                (solved rules[index].metavariables rules[index].sideConditions
-                  (assignmentOf rules[index].metavariables arguments)) (asJudgment term)) :=
-            objectJudgment?_write (Mettapedia.OSLF.Binding.ContextualFamily.instantiate
-              (solved rules[index].metavariables rules[index].sideConditions
-                (assignmentOf rules[index].metavariables arguments)) term)
-          rw [same, Option.some.injEq] at read
-          subst read
-          exact holds)
-        change (presentation rules supported).Holds (Judgment.instantiate
-          (F := formalFrame rules[index].metavariables) (G := objectFrame)
-          (assignmentOf rules[index].metavariables arguments)
-          (solveJudgment rules[index].metavariables rules[index].sideConditions
-            (asJudgment (F := formalFrame rules[index].metavariables)
-              ((translate (schemaFree rules[index].metavariables) [] rules[index].conclusion).get
-                inRule.conclusion)))) at holds
-        rw [conclusionIs, instantiate_solveJudgment] at holds
-        exact holds
+  refine derived.interpret (presentation rules supported).Holds
+    (fun i => (supported _ (List.getElem_mem i.isLt)).conclusion)
+    (fun i => (supported _ (List.getElem_mem i.isLt)).premises) ?_
+  intro i args valid sides
+  have h := supported rules[i] (List.getElem_mem i.isLt)
+  let σ := assignmentOf rules[i].metavariables args
+  refine ⟨_, lookup_solved_assignmentOf h.sideConditions valid sides, fun children => ?_⟩
+  rw [← instantiate_solveJudgment]
+  refine Presentation.Holds.rule (G := presentation rules supported) (B := objectFrame) i σ ?_
+  intro p mem
+  change p ∈ (bodyOf rules[i] h.premises).map (solveJudgment _ rules[i].sideConditions) at mem
+  obtain ⟨q, hq, rfl⟩ := List.mem_map.mp mem
+  exact (instantiate_solveJudgment (conditions := rules[i].sideConditions) σ q).symm ▸ children q hq
 
-/-- **Adequacy of the reading**: the stage's rules derive a pattern exactly when it reads as an object
-judgment that the presentation derives. -/
+/-- Adequacy on object judgments at the caller's ground frame. -/
 theorem derives_iff_holds (pattern : Pattern) :
     Derives rules pattern ↔
       ∃ judgment, objectJudgment? pattern = some judgment ∧ (presentation rules supported).Holds judgment := by
   refine ⟨holds_of_derives supported, ?_⟩
   rintro ⟨judgment, read, holds⟩
-  have derived := derives_of_holds supported holds
-  obtain ⟨term, found, rfl⟩ := Option.map_eq_some_iff.mp read
-  have written : writeJudgment noWritten (asJudgment (F := objectFrame) term) = pattern :=
-    untranslate_translate noFree noWritten (fun _ _ _ none => by cases none) found
-  rw [← written]
-  exact derived
+  rw [← write_of_read read]
+  exact derives_of_holds supported holds
 
 /-! ## The specialization theorem -/
 
@@ -316,20 +344,23 @@ theorem specialization_traces (judgment : Judgment judgmentArity objectFrame)
 
 open Mettapedia.GSLT.LanguageDef (ValidatedCalculusLanguageDef)
 
-/-- **A rule application, as the authored checker reads it, is an application at a position**: the rule
-it looks up is stored in the definition. -/
+/-- Validation gives unique rule names, so looking up a name and choosing
+a list position admit exactly the same ordered applications. -/
+theorem checker_rule_iff (D : ValidatedCalculusLanguageDef) (x : Pattern) (ps : List Pattern) :
+    (theory D.val.rules).rule x ps ↔ ∃ z, RuleApplication D z ps x := by
+  constructor
+  · rintro ⟨i, args, h⟩
+    exact ⟨⟨D.val.rules[i].id, args⟩, .intro _ (lookupRule?_eq_some_of_mem D (List.getElem_mem i.isLt))
+      h.valid h.sides h.premises h.conclusion⟩
+  · rintro ⟨z, r, lookup, ok, sides, inputs, output⟩
+    have mem : r ∈ D.val.rules := List.mem_of_find?_eq_some lookup
+    obtain ⟨i, inside, rfl⟩ := List.getElem_of_mem mem
+    exact ⟨⟨i, inside⟩, z.arguments, ok, sides, inputs, output⟩
+
 theorem derives_of_derivation (definition : ValidatedCalculusLanguageDef) {pattern : Pattern}
     (derivation : Derivation definition pattern) : Derives definition.1.rules pattern := by
-  refine Derivation.sound_of_ruleApplications (Derives definition.1.rules) ?_ derivation
-  intro ruleInstance premises conclusion application derived
-  obtain ⟨rule, lookup, valid, sides, instantiatedPremises, instantiated⟩ := application
-  have member : rule ∈ definition.1.rules := by
-    unfold Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.lookupRule? at lookup
-    exact List.mem_of_find?_eq_some lookup
-  obtain ⟨index, inside, stored⟩ := List.getElem_of_mem member
-  subst stored
-  exact Derives.rule ⟨index, inside⟩ ruleInstance.arguments premises conclusion valid sides instantiatedPremises
-    instantiated derived
+  refine Derivation.sound_of_ruleApplications (theory definition.val.rules).Holds ?_ derivation
+  exact fun z ps x h => .infer ((checker_rule_iff definition x ps).mpr ⟨z,h⟩)
 
 theorem derivationList_of_forall (definition : ValidatedCalculusLanguageDef) :
     ∀ {premises : List Pattern}, (∀ premise ∈ premises, Nonempty (Derivation definition premise)) →
@@ -345,12 +376,12 @@ theorem derivationList_of_forall (definition : ValidatedCalculusLanguageDef) :
 definition, the stored rule is the one its identifier looks up. -/
 theorem derivation_of_derives (definition : ValidatedCalculusLanguageDef) {pattern : Pattern}
     (derived : Derives definition.1.rules pattern) : Nonempty (Derivation definition pattern) := by
-  induction derived with
-  | rule index arguments premises conclusion valid sides instantiatedPremises instantiated _ ih =>
-      have lookup := lookupRule?_eq_some_of_mem definition (List.getElem_mem index.isLt)
-      obtain ⟨children⟩ := derivationList_of_forall definition ih
-      exact ⟨.byRule ⟨definition.1.rules[index].id, arguments⟩
-        (.intro definition.1.rules[index] lookup valid sides instantiatedPremises instantiated) children⟩
+  refine InferenceTheory.Derives.rec (S := theory definition.val.rules) (Γ := fun _ => False)
+    (motive := fun p _ => Nonempty (Derivation definition p)) (fun h => h.elim) ?_ derived
+  · intro x ps app _ ih
+    obtain ⟨z, applied⟩ := (checker_rule_iff definition x ps).mp app
+    obtain ⟨children⟩ := derivationList_of_forall definition ih
+    exact ⟨.byRule z applied children⟩
 
 /-- The authored checker derives exactly what the rules derive at their positions. -/
 theorem derivation_iff_derives (definition : ValidatedCalculusLanguageDef) (pattern : Pattern) :
@@ -452,39 +483,29 @@ theorem language_specialization (language : Mettapedia.OSLF.MeTTaIL.Syntax.Langu
 
 /-! ## Stages -/
 
-/-- Derivation grows with the rules: a stage's derivations survive appending further rules. -/
+/-- Inclusion suffices, even if positions change or the larger stage adds
+several copies. It transports open proofs as well as closed judgments. -/
+def inclusion {xs ys : List RuleSchema} (sub : xs ⊆ ys) :
+    InferenceTheory.Translation (theory xs) (theory ys) where
+  map x := x
+  realize := by
+    rintro x ps ⟨i,args,applied⟩ Γ children
+    obtain ⟨j, inside, eq⟩ := List.getElem_of_mem (sub (List.getElem_mem i.isLt))
+    refine .infer (ps := ps) ⟨⟨j, inside⟩, args, ?_⟩ children
+    rw [Fin.getElem_fin, eq]
+    exact applied
+
 theorem Derives.append_right {rules : List RuleSchema} (more : List RuleSchema) {pattern : Pattern}
-    (derived : Derives rules pattern) : Derives (rules ++ more) pattern := by
-  induction derived with
-  | rule index arguments premises conclusion valid sides instantiatedPremises instantiated _ ih =>
-      let position : Fin (rules ++ more).length :=
-        ⟨index.1, by rw [List.length_append]; exact Nat.lt_of_lt_of_le index.2 (Nat.le_add_right _ _)⟩
-      have same : (rules ++ more)[position] = rules[index] := by
-        simp only [Fin.getElem_fin, position]
-        exact List.getElem_append_left index.2
-      refine Derives.rule position arguments premises conclusion ?_ ?_ ?_ ?_ ih
-      · rw [same]; exact valid
-      · rw [same]; exact sides
-      · rw [same]; exact instantiatedPremises
-      · rw [same]; exact instantiated
+    (derived : Derives rules pattern) : Derives (rules ++ more) pattern :=
+  (inclusion (ys := rules ++ more) (xs := rules) fun _ h => List.mem_append_left _ h).holds derived
 
-/-- Derivation grows with the rules on the other side. -/
 theorem Derives.append_left {rules : List RuleSchema} (before : List RuleSchema) {pattern : Pattern}
-    (derived : Derives rules pattern) : Derives (before ++ rules) pattern := by
-  induction derived with
-  | rule index arguments premises conclusion valid sides instantiatedPremises instantiated _ ih =>
-      let position : Fin (before ++ rules).length :=
-        ⟨before.length + index.1, by rw [List.length_append]; omega⟩
-      have same : (before ++ rules)[position] = rules[index] := by
-        simp only [Fin.getElem_fin, position]
-        rw [List.getElem_append_right (by omega)]
-        simp
-      refine Derives.rule position arguments premises conclusion ?_ ?_ ?_ ?_ ih
-      · rw [same]; exact valid
-      · rw [same]; exact sides
-      · rw [same]; exact instantiatedPremises
-      · rw [same]; exact instantiated
+    (derived : Derives rules pattern) : Derives (before ++ rules) pattern :=
+  (inclusion (ys := before ++ rules) (xs := rules) fun _ h => List.mem_append_right _ h).holds derived
 
+#print axioms inclusion
+#print axioms instance_iff
+#print axioms checker_rule_iff
 #print axioms derives_iff_holds
 #print axioms specialization
 #print axioms specialization_one_to_one

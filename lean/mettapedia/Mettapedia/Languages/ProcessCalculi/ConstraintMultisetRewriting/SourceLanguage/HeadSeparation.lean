@@ -7,7 +7,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.So
 
 A literal tuple head survives metavariable instantiation. This is a syntactic
 property of the selected fixed program; it is not an authority or sealing
-contract for arbitrary surrounding equations.
+guarantee for arbitrary surrounding equations.
 -/
 
 @[expose] public section

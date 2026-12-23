@@ -22,6 +22,13 @@ space as a list of rows and any decidable unification relation `u`:
 * `removeFirst_leaves_unifier`: removing only the first unifying row, over
   flat rows, leaves a row the pattern still unifies with, where the scan
   leaves none.
+
+Removing only the first unifying row, ISO `retract/1`'s first solution, takes
+the first row the pattern unifies with, and nothing when none does
+(`removeFirst_middle`, `removeFirst_of_forall_false`). It commutes with keeping
+a class of rows that holds every row the pattern unifies with, such as the
+clauses of the pattern's own predicate, and leaves a class holding none of them
+alone (`removeFirst_filter_of_holds`, `removeFirst_filter_of_fails`).
 -/
 
 @[expose] public section
@@ -92,6 +99,49 @@ def unifies : List Field → List Field → Bool
 def removeFirst (u : Pat → Row → Bool) (p : Pat) : List Row → List Row
   | [] => []
   | r :: rs => if u p r then rs else r :: removeFirst u p rs
+
+/-- Without a unifying row, removing the first one leaves the rows as they are. -/
+theorem removeFirst_of_forall_false (u : Pat → Row → Bool) (p : Pat) {rows : List Row}
+    (none : ∀ r ∈ rows, u p r = false) : removeFirst u p rows = rows := by
+  induction rows with
+  | nil => rfl
+  | cons r rs ih =>
+      simp [removeFirst, none r List.mem_cons_self,
+        ih fun s mem => none s (List.mem_cons_of_mem r mem)]
+
+/-- Removing the first unifying row takes the first row the pattern unifies with. -/
+theorem removeFirst_middle (u : Pat → Row → Bool) (p : Pat) {before : List Row} {r : Row}
+    (after : List Row) (skipped : ∀ s ∈ before, u p s = false) (hit : u p r = true) :
+    removeFirst u p (before ++ r :: after) = before ++ after := by
+  induction before with
+  | nil => simp [removeFirst, hit]
+  | cons s ss ih =>
+      simp [removeFirst, skipped s List.mem_cons_self,
+        ih fun t mem => skipped t (List.mem_cons_of_mem s mem)]
+
+/-- Keeping a class of rows that holds every row the pattern unifies with commutes with
+removing the first unifying row. -/
+theorem removeFirst_filter_of_holds (u : Pat → Row → Bool) (p : Pat) (keep : Row → Bool)
+    (holds : ∀ r, u p r = true → keep r = true) (rows : List Row) :
+    (removeFirst u p rows).filter keep = removeFirst u p (rows.filter keep) := by
+  induction rows with
+  | nil => rfl
+  | cons r rs ih =>
+      by_cases hit : u p r = true
+      · simp [removeFirst, hit, holds r hit]
+      · by_cases kept : keep r = true <;> simp [removeFirst, hit, kept, ih]
+
+/-- Removing the first unifying row leaves alone a class of rows that holds none of the rows
+the pattern unifies with. -/
+theorem removeFirst_filter_of_fails (u : Pat → Row → Bool) (p : Pat) (keep : Row → Bool)
+    (fails : ∀ r, u p r = true → keep r = false) (rows : List Row) :
+    (removeFirst u p rows).filter keep = rows.filter keep := by
+  induction rows with
+  | nil => rfl
+  | cons r rs ih =>
+      by_cases hit : u p r = true
+      · simp [removeFirst, hit, fails r hit]
+      · simp [removeFirst, hit, List.filter_cons, ih]
 
 /-- `(p $x)` and `(p a)` stored, `(p a)` removed: removing the first
 unifying row leaves `(p a)`, which the pattern still unifies with; the scan

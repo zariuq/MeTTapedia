@@ -870,7 +870,7 @@ theorem rootDecode_eq_some_iff {goal : Expr} {trace : List AtomicAction}
         subst term
         cases hbool : elaboratesTerm [] decoded goal <;> simp_all
 
-/-- The root decoder returns exactly programs satisfying its executable contract. -/
+/-- The root decoder returns exactly programs satisfying its executable criterion. -/
 theorem rootDecode_sound {goal : Expr} {trace : List AtomicAction} {term : Nf}
     (hdecode : rootDecode goal trace = some term) :
     RootWellFormed goal term := by

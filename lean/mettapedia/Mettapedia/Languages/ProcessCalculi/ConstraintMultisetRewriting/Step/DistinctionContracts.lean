@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.Logic.ObserverRefinement
 public import Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruence
 
 /-!
-# Scoped, context-indexed observation contracts
+# Scoped, context-indexed observation criteria
 
 Protected readings expose predicate tests. This lets a coarse test translate
 to a predicate of a finer reading even when it merges several fine values.
@@ -44,7 +44,7 @@ def tests (read : State → V) : System (Race.Generic.gslt P offers) where
   act_resp_left := (Race.Generic.system P offers).act_resp_left
   act_resp_right := (Race.Generic.system P offers).act_resp_right
 
-/-- Predicate tests and literal value readings induce the same bisimulation contract. -/
+/-- Predicate tests and literal value readings induce the same bisimulation relation. -/
 theorem tests_bisimulation_iff (read : State → V) (R : State → State → Prop) :
     (tests P offers read).IsBisimulation R ↔ (observed P offers read).IsBisimulation R := by
   constructor

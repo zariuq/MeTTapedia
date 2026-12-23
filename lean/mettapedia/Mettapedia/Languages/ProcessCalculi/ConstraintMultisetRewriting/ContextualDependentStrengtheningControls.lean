@@ -12,7 +12,7 @@ public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.Type
 The actual selector drops an unused declaration while retaining A and x:A.
 A checking certificate in the original context supplies the recovered
 body's typing. A nonlinear root rule reflects injections but not arbitrary
-renamings, showing why the weaker root contract is useful.
+renamings, showing why the weaker root hypothesis is useful.
 -/
 
 

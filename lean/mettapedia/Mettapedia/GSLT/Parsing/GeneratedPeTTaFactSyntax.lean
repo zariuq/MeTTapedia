@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPattern
 This boundary starts with an already rendered unconditional rule head.
 The clause includes a fresh input slot, its complete structural pattern and
 the quoted result. The actual emitted equation is checked as a whole tree.
-Source rendering, mode analysis and execution have separate contracts.
+Source rendering, mode analysis and execution have separate specifications.
 -/
 
 @[expose] public section

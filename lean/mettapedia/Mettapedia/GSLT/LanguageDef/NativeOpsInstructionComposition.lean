@@ -61,7 +61,7 @@ theorem target_temporary_next_local (frame : TargetFrame) (identity : Nat) (valu
 
 /-- A declared external action supplies its actual value and whole post-state.
 The call stores that value in one fresh private temporary. This law does not
-grant the action's contract merely from its declared name or signature. -/
+infer the action's semantics from its declared name or signature. -/
 theorem target_call_temporary_instruction_exact {World : Type} {interface : Interface}
     {heap : TargetHeapSemantics World} {calls : TargetCalls World} {result type : NativeType}
     {target : NativeIR.CallTarget} {arguments : List Atom} {values : List TargetValue}
@@ -515,7 +515,7 @@ theorem target_inactive_call_guard_of_call {World : Type} {interface : Interface
   rw [closed] at branch
   exact .next (.call .nil query (.fresh unused)) (.return branch)
 
-/-- A false query skips an arbitrary observed arm. No contract for that
+/-- A false query skips an arbitrary observed arm. No assumption for that
 arm's services is used: its instructions are never executed. The query's
 whole post-state is retained; inactivity alone cannot make it state-free. -/
 theorem target_inactive_call_guard_exact {World : Type} {interface : Interface}

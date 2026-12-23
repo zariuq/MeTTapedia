@@ -4,13 +4,13 @@ public import Mettapedia.GSLT.Core.ObservationControlContract
 public import Mettapedia.GSLT.Dynamics.ObservationDiscipline
 
 /-!
-# Observation-control contracts as GSLT observation disciplines
+# Observation policies for GSLT executions
 
-An observation-control contract over transition occurrences induces the
+An observation-control policy over transition occurrences induces the
 standard observation discipline which retains one complete occurrence history
-and applies the contract's declared observer to it.  This is the semantic
+and applies the policy's declared observer to it.  This is the semantic
 attachment point to a GSLT: the transition system remains the sole source of
-steps, while the contract determines the client view and completion demand.
+steps, while the policy determines the client view and completion demand.
 
 Multiple observation axes share the same retained history.  They are not run
 as independent computations and then paired.  This matters for values,
@@ -46,8 +46,8 @@ theorem fullHistoryCollector_total (Event : Type uEvent) :
   intro events
   exact ⟨events, rfl⟩
 
-/-- Interpret a contract as the canonical one-history observation discipline.
-The completion demand remains in the contract and is not confused with event
+/-- Interpret an observation policy as the canonical one-history observation discipline.
+The completion demand remains in the policy and is not confused with event
 collection. -/
 def ofContract {Event : Type uEvent} {Guard : Type uGuard}
     {View : Type uView} (contract : Contract Event Guard View) :
@@ -82,13 +82,13 @@ history. -/
       some (contract.observer.observe events, axis.observe events) :=
   rfl
 
-/-- An observation-control contract whose items are the proof-relevant
+/-- An observation-control policy whose items are the proof-relevant
 one-step occurrences of a GSLT. -/
 abbrev GSLTContract (system : GSLT.{uTerm})
     (Guard : Type uGuard) (View : Type uView) :=
   Contract system.LabeledStep Guard View
 
-/-- The canonical GSLT observation supplied by a contract. -/
+/-- The canonical GSLT observation determined by the policy. -/
 def ofGSLTContract {system : GSLT.{uTerm}} {Guard : Type uGuard}
     {View : Type uView} (contract : GSLTContract system Guard View) :
     GSLTObservation system :=

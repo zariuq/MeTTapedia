@@ -49,7 +49,7 @@ implicitly are not among them.
   clause-level reading of HE and PeTTa.
 * `correlated_intro` — a `correlated` pattern introduces exactly the pattern
   names that no enclosing binder introduced, the binder rule of the PeTTa scope
-  contract (`boundNamesFromPattern bound pattern` in
+  policy (`boundNamesFromPattern bound pattern` in
   `Languages/MeTTa/PeTTa/ScopeContract.lean`).
 -/
 
@@ -297,7 +297,7 @@ theorem elabForm_toSrc_ofSrc {r : QRule} (hr : r.lam ≠ .clause) (o : Ownership
 
 end QSrc
 
-/-! ## The correlated mode is the scope contract's binder rule -/
+/-! ## The correlated mode is the scope policy's binder rule -/
 
 /-- The names a written or computed crossing set leaves new to a pattern:
 `lfIntro` with a crossing set written. -/
@@ -338,11 +338,11 @@ theorem patNames_toSrc (r : QRule) (B : List X) :
       | none =>
           cases h : r.case <;> simp [QSrc.toSrc, patConstruct, h, QSrc.patNames, Src.patNames]
 
-/-- **The correlated mode introduces exactly the contract's binder names.**  A
+/-- **The correlated mode introduces exactly the prescribed binder names.**  A
 query without a crossing set, under a `correlated` rule, elaborates to a `let`
 whose new names (`lfIntro`, in every context `cr`) are its pattern's names that
 no enclosing binder introduced: the rule `boundNamesFromPattern bound binder`
-of the PeTTa scope contract, where `bound` lists the names enclosing binders
+of the PeTTa scope policy, where `bound` lists the names enclosing binders
 introduced. -/
 theorem correlated_intro (r : QRule) (hq : r.query = .correlated) (B : List X)
     (p s t : QSrc S X) (cr : List X) :

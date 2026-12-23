@@ -37,8 +37,6 @@ theorem method_reads {d f : Article} (hn : d.name = f.name) (hp : d.params = f.p
   unfold method
   simp only [branch_reads hn hp]
 
-deriving instance DecidableEq for Entry
-
 structure Input (n : Nat) where
   name : DeclName
   params : Nat

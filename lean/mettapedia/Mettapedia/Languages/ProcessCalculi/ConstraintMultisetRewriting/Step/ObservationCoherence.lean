@@ -4,7 +4,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.St
 public import Mettapedia.Algebra.RationalComplexAmplitude
 
 /-!
-# The coherence contract: discarding a record is not merging it
+# Discarding and merging records have different effects on coherence
 
 A family of branches carries amplitudes, a system end and an environment record for each branch.
 The joint amplitude at a system end and a record adds the amplitudes of the branches that leave

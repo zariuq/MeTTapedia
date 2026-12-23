@@ -9,9 +9,9 @@ public import Mettapedia.Logic.HOL.ContextualChildPredicateMonotonicity
 /-!
 # Applying an original source case to an admitted stored branch
 
-The original strengthened induction contract supplies the children. Its least
+The original strengthened induction hypothesis supplies the children. Its least
 projection constructs an actual native Vector, while pointwise reconstruction
-transports the complete induction contract to that Vector's child function.
+transports the complete induction hypothesis to that Vector's child function.
 The original All producer then builds the case argument. The final parent
 transport retains its explicit eta license. Neither a chosen Vector image nor
 All evidence nor the parent conclusion is an input.

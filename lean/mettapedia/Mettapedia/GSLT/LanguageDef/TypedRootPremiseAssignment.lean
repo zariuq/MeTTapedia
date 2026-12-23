@@ -78,7 +78,7 @@ theorem recoverValue?_root_exact (dependencies : List TypeExpr)
       exact False.elim (hne recovered.1.symm)
   · simp [recoverValue?, hscoped] at recovered
 
-/-- The raw premise machine's output contract. It may produce repeated names,
+/-- The raw premise machine's output typing condition. It may produce repeated names,
 but every supplied pattern must have the declared sort in the caller context. -/
 def RootOutputsHaveTypes (language : LanguageDef) (free : FreeTypeContext)
     (ambient : List TypeExpr)
@@ -133,7 +133,7 @@ private theorem rootStep_preserves_types
 
 /-- The executable ordered root-premise reconciler preserves every stored
 value's sort and both contexts when its raw outputs satisfy their typing
-contract. Repeated outputs are checked by the runtime and retain the existing
+requirements. Repeated outputs are checked by the runtime and retain the existing
 typed value. -/
 theorem extendRoot?_preserves_types
     (language : LanguageDef) (free : FreeTypeContext)

@@ -335,7 +335,7 @@ theorem follows_twin (word : List (Action ⊕ Proposal)) {s t : State}
           obtain ⟨unchanged, remainsSafe⟩ := M.safe_attempt safe p
           exact ih remainsSafe (M.dynamic_equivalence.trans (M.dynamic_equivalence.symm unchanged) same)
 
-/-! ## Lifetime contracts -/
+/-! ## Lifetime invariants -/
 
 /-- An ordinary event moves both configurations. A legacy admission moves
 only the active one. -/

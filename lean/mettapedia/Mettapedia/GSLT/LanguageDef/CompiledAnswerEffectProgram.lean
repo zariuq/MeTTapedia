@@ -426,7 +426,7 @@ theorem decline_is_not_zero :
   constructor <;> rfl
 
 /-- Mapping source empty to a datum invents behavior, demonstrating why a
-one-way source simulation is not a sufficient compilation contract. -/
+one-way source simulation is not a sufficient compilation criterion. -/
 theorem datum_for_zero_invents_answer :
     Program.denote listEffect probeSemantics (Program.pure (5 : Nat)) = [5] ∧
       Source.denote listEffect probeSemantics (Source.empty : Source Probe Nat) = [] ∧

@@ -180,7 +180,7 @@ theorem readback_fill_strict_op {tgt : List (String × Nat)}
       opReadback op (readbackArgs xs) :=
   (readback_fill_strictTemplate op xs).trans (readback_op_unit op (mapArities_id_eq _) xs)
 
-/-- Core-form preservation contract for an identity-sort `DerivedSigMor` on `aritySignature`s:
+/-- Core-form preservation condition for an identity-sort `DerivedSigMor` on `aritySignature`s:
 preserves `.lambda`, `.multiLambda`, `.subst`, and `.collection` (satisfied by every
 `ArityCatamorphism` and every binder-introducing derived morphism preserving core forms). -/
 structure PreservesCoreForms {src tgt : List (String × Nat)}
@@ -211,7 +211,7 @@ structure PreservesCoreForms {src tgt : List (String × Nat)}
         (DerivedSigMor.relabel (F.mapDeclaration (fvarDecl src)) (F.template (sort := ()) (.collection k count rest)))) =
         .collection k (readbackArgs xs) rest
 
-/-- Readback contract for any identity-sort `DerivedSigMor` on `aritySignature`s:
+/-- Readback condition for any identity-sort `DerivedSigMor` on `aritySignature`s:
 extends `PreservesCoreForms` with an `.apply` action `opAction`. -/
 structure ArityCatamorphism {src tgt : List (String × Nat)}
     (F : DerivedSigMor (aritySignature src) (aritySignature tgt))

@@ -11,7 +11,7 @@ its returned templates. It keeps the ordered read transcript and the complete
 predicate query. The role theorem is applied to this concrete observation,
 not to a separate hand-written answer list.
 
-Pointwise dependency contracts for the match region and emitted values imply
+Pointwise dependency conditions for the match region and emitted values imply
 the whole packet reads only the declared shared names. Once those names are
 determined, refinement preserves the packet. Observing after the frame's
 constraints has the same declarative meaning in every order of those

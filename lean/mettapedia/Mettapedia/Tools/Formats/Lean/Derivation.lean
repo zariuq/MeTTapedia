@@ -1,15 +1,18 @@
 module
 
-public import Mettapedia.Validation.Lean.DerivationReplay
-public import Mettapedia.Validation.Lean.ProjectionReplay
+public import Mettapedia.Validation.Lean.ProjectionGraph
+public import Mettapedia.Tools.Formats.Lean.ArenaNDJSON
 
 /-!
-# Ordered equality applications from a LeanLogic proof
+# Packets of proof steps
 
-One record per declaration. CitedConstant numbers the monomorphic
-part of the prefix starting at one. ConstEq uses a name and two explicit
-universe instantiations. DefEq identifies a declaration and its local
-equation, both numbered from zero. Premise indices are local to one graph.
+The evidence for one declaration of an export is one line of JSON: the name of the declaration, its number
+of universe parameters, and the graphs of its proofs. A step is an array that starts with the name of its
+rule. Premises are addresses in the same graph, numbered from zero.
+
+`CitedConstant` numbers the declarations without universe parameters, starting at one; inductive blocks and
+quotients do not count. `ConstEq` uses a name and two explicit universe instantiations. `DefEq` identifies a
+declaration and its local equation, both numbered from zero.
 -/
 
 public section
@@ -19,8 +22,8 @@ set_option autoImplicit false
 namespace Mettapedia.Tools.Formats.Lean.Derivation
 
 open Lean4Lean
-open Mettapedia.Validation.Lean
-open Mettapedia.Validation.Lean.DerivationReplay
+open Mettapedia.Validation.Lean.DerivationReplay (Evidence)
+open Mettapedia.Validation.Lean.ProjectionReplay (Step)
 open Mettapedia.Tools.Formats.Lean.ArenaNDJSON
 
 private def nameOf (parts : Array JVal) : Except String Lean.Name :=
@@ -41,92 +44,6 @@ private def levelOf : Nat → JVal → Except String VLevel
     | [.str "imax", a, b] => return .imax (← levelOf n a) (← levelOf n b)
     | _ => throw "invalid universe constructor"
   | _, _ => .error "expected a universe expression"
-
-def stepOf (constants : Array Lean.Name) (size : Nat) (item : JVal) : Except String Step := do
-  match (← expectArr item).toList with
-  | [.str "Var", .nat i] => return .var i
-  | [.str "SortEq", a, b] => return .sortEq (← levelOf size a) (← levelOf size b)
-  | [.str "CitedConstant", .nat (i+1)] =>
-    let some name := constants[i]? | throw "constant outside admitted prefix"
-    return .const name [] []
-  | [.str "ConstEq", .arr parts, .arr ls, .arr ms] =>
-    return .const (← nameOf parts) (← ls.toList.mapM (levelOf size)) (← ms.toList.mapM (levelOf size))
-  | [.str "DefEq", .nat i, .nat j, .arr ls] =>
-    return .defeq i j (← ls.toList.mapM (levelOf size))
-  | [.str "Symm", .nat i] => return .symm i
-  | [.str "Trans", .nat i, .nat j] => return .trans i j
-  | [.str "App", .nat i, .nat j] => return .app i j
-  | [.str "Lam", .nat i, .nat j] => return .lam i j
-  | [.str "Pi", .nat i, .nat j] => return .pi i j
-  | [.str "Conv", .nat i, .nat j] => return .conv i j
-  | [.str "Beta", .nat i, .nat j] => return .beta i j
-  | [.str "Eta", .nat i] => return .eta i
-  | [.str "ProofIrrel", .nat i, .nat j, .nat k] => return .proofIrrel i j k
-  | _ => throw "unknown application or wrong number of operands"
-
-/-- A theorem has a Prop-formation proof as well as a typing proof.
-Definitions use only the typing proof. Local annotation proofs come
-in the order of the independent let traversal. -/
-structure Evidence (Node : Type) where
-  formation : Array Node
-  value : Array Node
-  lets : Array (Array Node)
-  axiomLevel? : Option VLevel
-
-def readPacket {Node : Type} (readNode : Nat → JVal → Except String Node)
-    (name : Lean.Name) (levels : Nat) (isAxiom : Bool) (line : String) :
-    Except String (Evidence Node) := do
-  let bytes := line.toUTF8
-  let value ← parseLineJSON bytes 0 bytes.size
-  let fields := (← expectArr value).toList
-  if let [.str "decline",.nat _,.nat n,.str why] := fields then
-    match why with
-    | "work-limit" => throw s!"line {n}: work allowance exhausted"
-    | "formation" => throw s!"line {n}: no typing evidence that the theorem type is in Prop"
-    | "annotation" => throw s!"line {n}: no typing evidence for a let annotation"
-    | _ => throw s!"line {n}: no typing evidence for the declared value"
-  let .arr parts :: .nat u :: .arr formation :: .arr proof :: rest := fields
-    | throw "expected a declaration and its proof graphs"
-  unless (← nameOf parts) == name && u == levels do
-    throw "declaration name or universe arity disagrees with export"
-  let read := readNode bytes.size
-  let lets ← match rest with
-    | [] => pure #[]
-    | [.arr obs] => obs.mapM fun item => do (← expectArr item).mapM read
-    | _ => throw "unexpected evidence after declaration"
-  match isAxiom, formation.toList with
-  | true, [.str "axiom",l] =>
-    return ⟨#[],← proof.mapM read,lets,some (← levelOf bytes.size l)⟩
-  | true, _ => throw "expected a universe level for axiom formation"
-  | _, _ => return ⟨← formation.mapM read,← proof.mapM read,lets,none⟩
-
-def decode (constants : Array Lean.Name) (expected : ArenaDecl) (line : String) :
-    Except String (Evidence Step) :=
-  readPacket (stepOf constants) expected.name expected.levelParams.length
-    (expected matches .axm _) line
-
-/-- A field step lists the formation of its structure at the type former's
-declared sort and its receiver, then, when the structure may be a proposition,
-a proof of propositionality for each field the rest of the constructor's type
-depends on, in walk order, then the sort of the field's type. The constructor's
-type is walked literally, so the earlier proofs determine how many addresses
-are consumed. A projection of a constructor application lists the
-projection's typing and the field's typing, then one typing per constructor
-argument, parameters first. -/
-private def projectedStep (constants : Array Lean.Name) (size : Nat) (item : JVal) :
-    Except String ProjectionReplay.Step := do
-  match (← expectArr item).toList with
-  | .str "ProjEq" :: .nat idx :: .nat t :: .nat e :: refs =>
-    return .field idx t e (← refs.mapM expectNat)
-  | .str "ProjBeta" :: .nat p :: .nat v :: args => return .project p v (← args.mapM expectNat)
-  | [.str "StructEta", .nat a, .nat b] => return .expand a b
-  | _ => return .core (← stepOf constants size item)
-
-def decodeProjected {mode : ArenaProjNDJSON.LitMode} (constants : Array Lean.Name)
-    (expected : ArenaProjNDJSON.ArenaProjDeclM mode)
-    (line : String) : Except String (Evidence ProjectionReplay.Step) :=
-  readPacket (projectedStep constants) expected.name expected.levelParams.length
-    (expected matches .axm _) line
 
 /-- The decimal digits `bytes` after the value `acc` (ASCII `0`-`9` only). -/
 private def decimalDigits : List UInt8 → Nat → Except String Nat
@@ -149,13 +66,64 @@ private def rolesOf (fields : Array (String × JVal)) : Except String (List (Str
   unless keys.eraseDups.length == keys.length do throw "a family names a role twice"
   return roles
 
-/-- The compact vocabulary adds closed literal steps: a literal's typing, its
-one-constructor expansion, and an operation of the kernel's literal arithmetic on
-literal operands, whose value the replay computes. Naturals are decimal strings and
-strings are JSON strings. -/
-private def compactStep (constants : Array Lean.Name) (size : Nat) (item : JVal) :
-    Except String ProjectionReplay.Step := do
+/-- The largest value of a power or a shift that the replay computes, in bits. Lean's kernel computes
+no power with an exponent above `2 ^ 24`. The other operations need no bound: their values are no
+longer than their operands together, and those are written out. -/
+def maxValueBits : Nat := 2 ^ 30
+
+/-- May the value of the operation have more than `maxValueBits` bits? -/
+def tooLarge (op : String) (operands : List Nat) : Bool :=
+  match op, operands with
+  | "pow", [m, n] => m > 1 && (m.log2 + 1) * n > maxValueBits
+  | "shiftLeft", [m, n] => m > 0 && m.log2 + 1 + n > maxValueBits
+  | _, _ => false
+
+/-- A step. Beside the rules of the core calculus there are
+
+* weakenings, lines of earlier graphs, and functions at all of their arguments. Their first number counts
+  the innermost entries that are removed from the scope before the step, the line or the function is read.
+  An earlier line is named by its graph and its place there; a function at `n` arguments lists its `n`
+  domains, its body and the arguments;
+* projections. A field lists the formation of its structure at the type former's declared sort and its
+  receiver, then, when the structure may be a proposition, a proof of propositionality for each field the
+  rest of the constructor's type depends on, in walk order, then the sort of the field's type. The
+  constructor's type is walked literally, so the earlier proofs determine how many addresses are consumed.
+  A projection of a constructor application lists its own typing and the field's, then one typing for each
+  argument of the constructor, parameters first;
+* literals: their typing, their expansion by one constructor, and the operations of the kernel's arithmetic
+  on them, whose values the replay computes. Natural numbers are decimal strings and texts JSON strings. -/
+private def stepOf (constants : Array Lean.Name) (size : Nat) (item : JVal) : Except String Step := do
   match (← expectArr item).toList with
+  | [.str "Var", .nat i] => return .core (.var i)
+  | [.str "SortEq", a, b] => return .core (.sortEq (← levelOf size a) (← levelOf size b))
+  | [.str "CitedConstant", .nat (i+1)] =>
+    let some name := constants[i]? | throw "constant outside admitted prefix"
+    return .core (.const name [] [])
+  | [.str "ConstEq", .arr parts, .arr ls, .arr ms] =>
+    return .core (.const (← nameOf parts) (← ls.toList.mapM (levelOf size)) (← ms.toList.mapM (levelOf size)))
+  | [.str "DefEq", .nat i, .nat j, .arr ls] =>
+    return .core (.defeq i j (← ls.toList.mapM (levelOf size)))
+  | [.str "Symm", .nat i] => return .core (.symm i)
+  | [.str "Trans", .nat i, .nat j] => return .core (.trans i j)
+  | [.str "App", .nat i, .nat j] => return .core (.app i j)
+  | [.str "Lam", .nat i, .nat j] => return .core (.lam i j)
+  | [.str "Pi", .nat i, .nat j] => return .core (.pi i j)
+  | [.str "Conv", .nat i, .nat j] => return .core (.conv i j)
+  | [.str "Beta", .nat i, .nat j] => return .core (.beta i j)
+  | [.str "Eta", .nat i] => return .core (.eta i)
+  | [.str "ProofIrrel", .nat i, .nat j, .nat k] => return .core (.proofIrrel i j k)
+  | [.str "Weak", .nat k, .nat j] => return .core (.weak k j)
+  | [.str "Earlier", .nat k, .nat g, .nat j] => return .earlier k g j
+  | .str "Betas" :: .nat k :: refs =>
+    let refs ← refs.mapM expectNat
+    let n := refs.length / 2
+    let body :: args := refs.drop n | throw "a function without a body"
+    unless args.length == n && n > 0 do throw "a function needs one argument for each domain"
+    return .core (.betas k (refs.take n) body args)
+  | .str "ProjEq" :: .nat idx :: .nat t :: .nat e :: refs =>
+    return .field idx t e (← refs.mapM expectNat)
+  | .str "ProjBeta" :: .nat p :: .nat v :: args => return .project p v (← args.mapM expectNat)
+  | [.str "StructEta", .nat a, .nat b] => return .expand a b
   | [.str "NatLit", .str n] => return .natLit (← natOfDecimal n)
   | [.str "StrLit", .str s] => return .strLit s
   | [.str "NatExpand", .str n] => return .natExpand (← natOfDecimal n)
@@ -164,29 +132,56 @@ private def compactStep (constants : Array Lean.Name) (size : Nat) (item : JVal)
     let (operands, family) := match args.reverse with
       | .nat f :: rest => (rest.reverse, some f)
       | _ => (args, none)
-    return .natOp op (← operands.mapM fun a => do
-      match a with
+    let operands ← operands.mapM fun
       | .str d => natOfDecimal d
-      | _ => throw "expected a decimal natural number") family
+      | _ => throw "expected a decimal natural number"
+    if tooLarge op operands then throw s!"the value of {op} may have more than {maxValueBits} bits"
+    return .natOp op operands family
   | [.str "Family", .str kind, .obj roles] => return .family kind none (← rolesOf roles)
   | [.str "Family", .str kind, .arr parts, .obj roles] =>
     return .family kind (some (← nameOf parts)) (← rolesOf roles)
-  | _ => projectedStep constants size item
+  | _ => throw "unknown application or wrong number of operands"
 
-def decodeCompact {mode : ArenaProjNDJSON.LitMode} (constants : Array Lean.Name)
-    (expected : ArenaProjNDJSON.ArenaProjDeclM mode)
-    (line : String) : Except String (Evidence ProjectionReplay.Step) :=
-  readPacket (compactStep constants) expected.name expected.levelParams.length
-    (expected matches .axm _) line
+/-- Read the packet of the declaration `name` with `levels` universe parameters. `constants` are the earlier
+declarations without any. A theorem has a Prop-formation proof as well as a typing proof. Definitions use
+only the typing proof. The proofs of its `let`s come last. -/
+def decode (constants : Array Lean.Name) (name : Lean.Name) (levels : Nat) (isAxiom : Bool) (line : String) :
+    Except String (Evidence Step) := do
+  let bytes := line.toUTF8
+  let value ← parseLineJSON bytes 0 bytes.size
+  let fields := (← expectArr value).toList
+  if let [.str "decline",.nat _,.nat n,.str why] := fields then
+    match why with
+    | "work-limit" => throw s!"line {n}: work allowance exhausted"
+    | "formation" => throw s!"line {n}: no typing evidence that the theorem type is in Prop"
+    | "annotation" => throw s!"line {n}: no typing evidence for a let annotation"
+    | _ => throw s!"line {n}: no typing evidence for the declared value"
+  let .arr parts :: .nat u :: .arr formation :: .arr proof :: rest := fields
+    | throw "expected a declaration and its proof graphs"
+  unless (← nameOf parts) == name && u == levels do
+    throw "declaration name or universe arity disagrees with export"
+  let read := stepOf constants bytes.size
+  let lets ← match rest with
+    | [] => pure #[]
+    | [.arr obs] => obs.mapM fun item => do (← expectArr item).mapM read
+    | _ => throw "unexpected evidence after declaration"
+  match isAxiom, formation.toList with
+  | true, [.str "axiom",l] =>
+    return ⟨#[],← proof.mapM read,lets,some (← levelOf bytes.size l)⟩
+  | true, _ => throw "expected a universe level for axiom formation"
+  | _, _ => return ⟨← formation.mapM read,← proof.mapM read,lets,none⟩
 
 namespace Controls
 
 /-- The operation and references a packet item decodes to (`none`: refused). -/
 def readBack (item : JVal) : Option (String × List Nat) :=
-  match projectedStep #[] 0 item with
+  match stepOf #[] 0 item with
   | .ok (.field idx t e refs) => some ("ProjEq", idx :: t :: e :: refs)
   | .ok (.project p v args) => some ("ProjBeta", p :: v :: args)
   | .ok (.expand a b) => some ("StructEta", [a, b])
+  | .ok (.core (.weak k j)) => some ("Weak", [k, j])
+  | .ok (.earlier k g j) => some ("Earlier", [k, g, j])
+  | .ok (.core (.betas k ds b as)) => some ("Betas", k :: ds ++ [b] ++ as)
   | .ok (.core _) => some ("core", [])
   | .ok _ => none
   | .error _ => none
@@ -217,10 +212,32 @@ theorem structEta_refs :
 theorem structEta_extra_refused :
     readBack (.arr #[.str "StructEta", .nat 3, .nat 4, .nat 5]) = none := by decide +kernel
 
-/-- The literal step a compact packet item decodes to, as its operation, numbers and
+/-- A weakening keeps the number of entries and its step, in this order. -/
+theorem weak_refs :
+    readBack (.arr #[.str "Weak", .nat 2, .nat 7]) = some ("Weak", [2, 7]) := by decide +kernel
+
+theorem weak_truncated_refused : readBack (.arr #[.str "Weak", .nat 7]) = none := by decide +kernel
+
+theorem weak_extra_refused :
+    readBack (.arr #[.str "Weak", .nat 2, .nat 7, .nat 8]) = none := by decide +kernel
+
+/-- A function at two arguments keeps the order of its parts. The number of references must be odd,
+and at least three. -/
+theorem betas_refs :
+    let read (refs : List Nat) := readBack (.arr (#[.str "Betas", .nat 9] ++ (refs.map .nat).toArray))
+    read [1, 2, 3, 4, 5] = some ("Betas", [9, 1, 2, 3, 4, 5]) ∧
+    read [1, 2, 3] = some ("Betas", [9, 1, 2, 3]) ∧
+    read [1, 2, 3, 4] = none ∧ read [1] = none ∧ read [] = none := by decide +kernel
+
+/-- An earlier line is named by three numbers. -/
+theorem earlier_refs :
+    readBack (.arr #[.str "Earlier", .nat 2, .nat 7, .nat 8]) = some ("Earlier", [2, 7, 8]) ∧
+    readBack (.arr #[.str "Earlier", .nat 7, .nat 8]) = none := by decide +kernel
+
+/-- The literal step a packet item decodes to, as its operation, numbers and
 string (`none`: refused or not a literal step). -/
 def readLiteral (item : JVal) : Option (String × List Nat × String) :=
-  match compactStep #[] 0 item with
+  match stepOf #[] 0 item with
   | .ok (.natLit n) => some ("NatLit", [n], "")
   | .ok (.strLit s) => some ("StrLit", [], s)
   | .ok (.natExpand n) => some ("NatExpand", [n], "")
@@ -230,7 +247,7 @@ def readLiteral (item : JVal) : Option (String × List Nat × String) :=
 
 /-- An operation as decoded: its name, operands and family node. -/
 def readOperation (item : JVal) : Option (String × List Nat × Option Nat) :=
-  match compactStep #[] 0 item with
+  match stepOf #[] 0 item with
   | .ok (.natOp op args family) => some (op, args, family)
   | _ => none
 
@@ -244,7 +261,7 @@ def nameParts : Lean.Name → List (String ⊕ Nat)
 its roles. -/
 def readFamilyNode (item : JVal) :
     Option (String × Option (List (String ⊕ Nat)) × List (String × Nat)) :=
-  match compactStep #[] 0 item with
+  match stepOf #[] 0 item with
   | .ok (.family kind name roles) => some (kind, name.map nameParts, roles)
   | _ => none
 
@@ -288,6 +305,17 @@ theorem family_role_string_refused : readFamilyNode (.arr #[.str "Family", .str 
 /-- A string literal keeps its characters, outside ASCII too. -/
 theorem strLit_unicode : readLiteral (.arr #[.str "StrLit", .str "λ"]) =
     some ("StrLit", [], "λ") := by decide +kernel
+
+/-- A power or a shift whose value is too large is refused before it is computed. The size counts, not
+the exponent. -/
+theorem natOp_large :
+    let op (name base exponent : String) :=
+      (readOperation (.arr #[.str "NatOp", .str name, .str base, .str exponent])).isSome
+    op "pow" "2" "16777216" = true ∧ op "pow" "2" "100000000000" = false ∧
+    op "pow" "1" "100000000000" = true ∧ op "pow" "100000000000" "1" = true ∧
+    op "shiftLeft" "1" "16777216" = true ∧ op "shiftLeft" "1" "100000000000" = false ∧
+    op "shiftLeft" "0" "100000000000" = true ∧ op "shiftRight" "1" "100000000000" = true := by
+  decide +kernel
 
 /-- An operation without operands is refused. -/
 theorem natOp_bare_refused : readLiteral (.arr #[.str "NatOp", .str "add"]) = none := by

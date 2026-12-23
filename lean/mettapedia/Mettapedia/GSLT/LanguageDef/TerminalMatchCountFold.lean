@@ -29,7 +29,7 @@ otherwise one witness answer whose multiplicity is the number of unifying rows.
   stream agree, for every snapshot, every decidable unification predicate,
   every witness and every template instance.  `countFold` packages the count as
   a `DirectFold` of the per-row producer, the admission interface of the
-  collapse observation contract.
+  collapse observation policy.
 * `folded_eq_nil_iff_perRow_eq_nil`: the fold publishes nothing exactly when
   the per-row execution publishes nothing, and `folded_multiplicity_pos`: a
   published fold never carries weight zero.
@@ -162,8 +162,8 @@ theorem count_folded_eq_perRow (unifies : Row → Bool) (witness : Answer)
         (perRow unifies (terminal answer receipt) rows) := by
   rw [count_folded, count_perRow_terminal]
 
-/-- The fold is the collapse observation contract's single weighted witness of
-the per-row stream, whenever it publishes. -/
+/-- Whenever the fold publishes, it gives one weighted witness for the
+per-row stream under the collapse observation. -/
 theorem folded_eq_weighted_witness (unifies : Row → Bool) (witness : Answer)
     (answer : Row → Answer) (receipt : Receipt) (rows : List Row)
     (some_row : rows.countP unifies ≠ 0) :
@@ -260,9 +260,9 @@ def terminalProducer (unifies : Row → Bool) (answer : Row → Answer)
     (receipt : Receipt) : Producer (List Row) (Obs Answer Receipt) where
   materialize := perRow unifies (terminal answer receipt)
 
-/-- The row count is a direct implementation of the count algebra over the
-per-row producer: the admission obligation of the observation contract,
-discharged. -/
+/-- The row count implements the count algebra directly on the per-row
+producer. The construction proves that the fold is admissible for this
+observation. -/
 def countFold (unifies : Row → Bool) (answer : Row → Answer)
     (receipt : Receipt) :
     DirectFold (terminalProducer unifies answer receipt)

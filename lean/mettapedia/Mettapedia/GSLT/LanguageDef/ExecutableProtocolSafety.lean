@@ -335,7 +335,7 @@ theorem lower_target_safe {World : Type} {p : Protocol} {c : Context} {body : Bo
   exact wf.source_safe host world replies
 
 /-- Every admitted return carries its declared exit certificates, including
-the wake registration required by a suspension contract. -/
+the wake registration required on suspension. -/
 theorem lower_return_requires_facts {World : Type} {p : Protocol} {c : Context}
     {body : Body} (wf : WellFormed p c body) (target : CStmt)
     (compiled : lower p body = some target) (host : Host World)

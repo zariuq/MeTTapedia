@@ -10,7 +10,7 @@ with actual local mutations. A concrete factory instantiates the guarded and
 short-circuit children. The source execution invariant covers the structured
 local family, including switch selection, finite while iterations and abrupt exits. It preserves
 the actual frame, cell tags, fault state and normally reached checked scope.
-These laws do not supply arbitrary call/heap contracts or replace
+These laws do not supply arbitrary call/heap specifications or replace
 continuation-aware reflection for label-bearing whole blocks.
 -/
 

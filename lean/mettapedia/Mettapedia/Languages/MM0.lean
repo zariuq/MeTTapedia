@@ -6,6 +6,8 @@ public import Mettapedia.Languages.MM0.CheckingDiscipline
 public import Mettapedia.Languages.MM0.ArtifactBundle
 public import Mettapedia.Languages.MM0.MeTTa
 public import Mettapedia.Languages.MM0.Kernel.DefinitionFreeConversion
+public import Mettapedia.Languages.MM0.Kernel.ConversionSteps
+public import Mettapedia.Languages.MM0.Kernel.VariableValues
 public import Mettapedia.Languages.MM0.Kernel.VacuousDummies
 public import Mettapedia.Languages.MM0.Kernel.SubstitutionStability
 public import Mettapedia.Languages.MM0.RelationalControls
@@ -28,6 +30,7 @@ public import Mettapedia.Languages.MM0.Translation.PublicQuestions
 public import Mettapedia.Languages.MM0.Translation.PublicBounds
 public import Mettapedia.Languages.MM0.Kernel.ProofComplexity
 public import Mettapedia.Languages.MM0.Formats.MMB.MachineCost
+public import Mettapedia.Languages.MM0.Formats.MMB.StreamCompleteness
 public import Mettapedia.Languages.MM0.Translation.CertificateSimulation
 public import Mettapedia.Languages.MM0.Translation.CertificateEquivalence
 public import Mettapedia.Languages.MM0.Translation.UniversalTraceBound

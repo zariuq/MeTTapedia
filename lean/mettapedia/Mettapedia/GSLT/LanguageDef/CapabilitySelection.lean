@@ -173,7 +173,7 @@ the proved finite candidate set matter to generic selection.
 
 The exactness field prevents a dispatcher from quietly omitting a stronger
 licensed candidate.  All candidates still have the common source and target
-of the surrounding family: modes with different semantic contracts belong in
+of the surrounding family: modes with different semantic requirements belong in
 different request fibres and are not compared by an arbitrary global rank. -/
 structure CapabilityRequest
     (family : RecognizedFamily Index source target) where

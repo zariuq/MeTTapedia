@@ -99,7 +99,7 @@ theorem install_selected {User : Type} (saved : CallFrame) (argument : Atom)
 
 /-- The actual source prefix installs the marked full-host state. Both the
 ready recipe and every selected-body obligation are earned before the scope
-annotations are assembled; unrelated host work is not an input contract. -/
+annotations are assembled. Unrelated host work carries no such obligation. -/
 theorem source_produced_entry {User : Type} (operations : Services User)
     (program : SpaceSemantics.Program) (fuel : Nat) (source final : State User)
     (good : PettaArgumentProgress.Safe source)

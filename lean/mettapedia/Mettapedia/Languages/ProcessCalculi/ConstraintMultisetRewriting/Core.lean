@@ -96,8 +96,8 @@ rows, the physical update and global information use the existing execution.
 `ContextualConditionalExecution.Published` is the common pinned execution
 record for resolved clauses, direct templates and compiled native bodies.
 Each instance fixes its authored rule, selection and output expressions.
-Reuse intent explicitly distinguishes a produced-port contract from an
-exact flag-function contract. `CompiledTemplate` pairs authored template
+Reuse intent can constrain the flags at output ports alone or require
+agreement on the entire flag function. `CompiledTemplate` pairs authored template
 data with that same record. Row overlays use `State.withRows`; result-frame
 transport and every-model extension are proved once for the base firing.
 The publication descriptor remains semantically necessary: the boundary
@@ -440,7 +440,7 @@ absence and a strict drop of the pending indicator. Any next admission
 requiring that control is impossible, including after arbitrary data steps
 that do not produce a control. New control production is an explicit
 boundary; global installation, cancellation and retries remain separate
-contracts. The actual empty-body control completes at every finite budget
+obligations. The actual empty-body control completes at every finite budget
 without an administrative replay. A read-gate counterexample permits
 arbitrarily many resource executions with unchanged state. Standing-rule
 installation policies and the core occurrence identity model are unchanged.
@@ -448,7 +448,7 @@ installation policies and the core occurrence identity model are unchanged.
 `StandingRuleMachine` joins physical rule installations, ordinary candidate
 firings, propagation history, sleeping/waking and scheduler tasks in the
 prepared common-interface profile. `StandingRuleRows.valid_iff` compares
-the installed body contract with one actual firing that reads its rule.
+the installed body specification with one actual firing that reads its rule.
 Installation is an ordinary production; sleeping preserves the world and
 the installation. Repeat and once-per-read-selection remain distinct
 profiles. A proved reference wake index covers physical and equation-only
@@ -518,7 +518,7 @@ are not deduplicated. Later matching has exactly the original problem and
 template instances. A new matching tuple invalidates the old collect query. This
 table-materialization profile does not by itself compile arbitrary folds
 or consuming compound sources. Ordered collections need an ordered scanner
-contract; the finite collect query alone fixes no order.
+specification. The finite collect query alone fixes no order.
 
 `StagedSourceEffects` compiles finite source sub-runs over a common prepared
 interface, retaining each guard and collect query at its actual private prefix cut.

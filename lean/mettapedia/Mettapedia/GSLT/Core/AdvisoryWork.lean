@@ -13,7 +13,7 @@ is unfinished.
 The semantic frontier is an observation of the whole frontier. Its closure
 can certify that all source answers have been observed even when a pure
 advisory computation is still running. Whole-work closure remains a different
-judgment. Effectful computations cannot use this erasure contract.
+judgment. Effectful computations cannot use this erasure law.
 -/
 
 @[expose] public section

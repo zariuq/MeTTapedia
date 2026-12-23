@@ -45,7 +45,7 @@ principle's signature answers them exactly as clause units do
   firing is one run of a frame, so its ports, which are relations, join
   (`RolesLawsNecessity.sibling_relations_join`), and two firings share nothing
   private (`RolesLaws.private_inside`).  Which firings happen, and what a
-  history key remembers, is a scheduling contract the binding roles do not
+  history key remembers, is a scheduling decision the binding roles do not
   decide (`firing_ports_join`).
 -/
 

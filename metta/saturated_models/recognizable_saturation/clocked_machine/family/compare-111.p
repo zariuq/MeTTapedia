@@ -1,0 +1,15 @@
+cnf(run0,axiom, run(z,C) = C).
+cnf(runs,axiom, run(s(T),C) = run(T,step(C))).
+cnf(runh0,axiom, run(T,h0) = h0).
+cnf(runh1,axiom, run(T,h1) = h1).
+cnf(st0,axiom, step(h0) = h0).
+cnf(st1,axiom, step(h1) = h1).
+cnf(m0,axiom, step(p(p(l,l),p(l,l))) = p(l,l)).
+cnf(m1,axiom, step(p(p(l,l),p(p(l,X0),p(l,X1)))) = p(p(l,l),p(X0,X1))).
+cnf(m2,axiom, step(p(p(l,l),p(l,p(X0,X1)))) = p(l,p(l,l))).
+cnf(m3,axiom, step(p(p(l,l),p(p(X0,X1),l))) = p(l,p(l,l))).
+cnf(halt0,axiom, step(p(l,l)) = h0).
+cnf(halt1,axiom, step(p(l,p(l,l))) = h1).
+cnf(dist,axiom, h0 != h1).
+cnf(c1,axiom, run(T,C) != h0 | sep(C)).
+cnf(c2,axiom, run(T,C) != h1 | ~sep(C)).

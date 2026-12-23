@@ -35,7 +35,7 @@ import all Init.Control.Except
 @[expose] public section
 
 /-!
-# Original source All evidence from the actual child-array contract
+# Original source All evidence from the actual child-array condition
 
 The child predicate retains element membership and existential motive
 evidence. Reflecting it through the actual mixed array recovers the vector

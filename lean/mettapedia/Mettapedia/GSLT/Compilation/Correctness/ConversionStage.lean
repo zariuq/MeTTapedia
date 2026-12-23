@@ -126,13 +126,7 @@ theorem instantiates_mem {formals : List (String × Nat)} {arguments : List Patt
 
 /-! ## Rule applications -/
 
-/-- **An application of a rule**: arguments valid at the formals' depths, the side conditions holding, and the
-premises and the conclusion instantiated at the arguments, as the authored rule checker reads one application. -/
-structure Applies (rule : RuleSchema) (arguments premises : List Pattern) (conclusion : Pattern) : Prop where
-  valid : argumentsValidAt rule.metavariables arguments = true
-  sides : RuleSchema.sideConditionsHold rule arguments = true
-  premises : InstantiatesList rule.metavariables arguments rule.premises premises
-  conclusion : Instantiates rule.metavariables arguments rule.conclusion conclusion
+export Extensions (Applies)
 
 /-- An application of a member rule whose premises are derived is a derivation. -/
 theorem derives_of_mem {rules : List RuleSchema} {rule : RuleSchema} (member : rule ∈ rules)
@@ -742,8 +736,8 @@ theorem derived_admissible
     (ground : ∀ frame ∈ declared, frame.Ground)
     {sort left right : Pattern} (derived : Derives (stage head laws declared) (conv head sort left right)) :
     Admissible sort ∧ Admissible left ∧ Admissible right := by
-  cases derived with
-  | rule index arguments premises conclusion valid _ _ instantiated _ =>
+  match derived.last with
+  | ⟨index, arguments, premises, ⟨valid, _, _, instantiated⟩, _⟩ =>
       have inRule := stage_closed head laws declared closed ground _ (List.getElem_mem index.isLt)
       obtain ⟨groundness, _, canonical⟩ := instantiation_safety_contract valid instantiated inRule.1 inRule.2
       simp only [conv, Pattern.isGroundAt, Pattern.isGroundListAt, Pattern.hasCanonicalBinderMetadata,
@@ -915,10 +909,12 @@ theorem guardedConversion_of_derives
     (derived : Derives (stage head laws declared) pattern) :
     ∃ sort left right, pattern = conv head sort left right ∧
       GuardedConversion (declaration head laws declared) (sort, left) (sort, right) := by
-  induction derived with
-  | rule index arguments premises conclusion valid sides instantiatedPremises instantiated _ ih =>
-      exact guardedConversion_of_applies head laws declared concludes ground (List.getElem_mem index.isLt)
-        ⟨valid, sides, instantiatedPremises, instantiated⟩ ih
+  refine InferenceTheory.Derives.rec (S := Extensions.theory (stage head laws declared))
+    (Γ := fun _ => False) (motive := fun p _ => ∃ sort left right,
+      p = conv head sort left right ∧ GuardedConversion (declaration head laws declared)
+        (sort, left) (sort, right)) (fun h => h.elim) ?_ derived
+  rintro _ _ ⟨i, _, applies⟩ _ ih
+  exact guardedConversion_of_applies head laws declared concludes ground (List.getElem_mem i.isLt) applies ih
 
 /-- **Declared equations through guarded conversion.** For conversion laws and ground frames, the authored
 conversion stage derives `left ≡ right : sort` exactly when the guarded conversion of its declaration relates
@@ -1689,11 +1685,9 @@ theorem derived_by_law {head : String} {laws : List RuleSchema} {declared : List
     (bare : ∀ label arguments, target ≠ .apply label arguments)
     (derived : Derives (stage head laws declared) (conv head sort source target)) :
     ∃ law ∈ laws, ∃ arguments premises, Applies law arguments premises (conv head sort source target) := by
-  cases derived with
-  | rule index arguments premises conclusion valid sides instantiatedPremises instantiated _ =>
-      exact ⟨_, law_of_inadmissible ground inadmissible bare (List.getElem_mem index.isLt)
-        ⟨valid, sides, instantiatedPremises, instantiated⟩, arguments, premises,
-        ⟨valid, sides, instantiatedPremises, instantiated⟩⟩
+  obtain ⟨i, args, ps, applied, _⟩ := derived.last
+  exact ⟨_, law_of_inadmissible ground inadmissible bare (List.getElem_mem i.isLt) applied,
+    args, ps, applied⟩
 
 theorem no_frames : ∀ frame ∈ ([] : List FrameDecl), frame.Ground := fun _ member => by cases member
 

@@ -13,7 +13,7 @@ and completed closures. The proof uses a bijection on fact classes;
 it does not move set difference through a map that identifies facts.
 
 Generating all correct ground instances is a separate matching
-obligation. This contract does not license reusing these keys after a
+obligation. The result does not justify reusing these keys after a
 tell has changed the quotient.
 -/
 

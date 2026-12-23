@@ -9,8 +9,8 @@ public import Mettapedia.Languages.HOLLight.SourceProducts
 # Source product packing of the fields
 
 The state nests its fields by source products: one product per field before the last, each using the
-contract's pair and projection symbols at the field's type and at the type of the nesting of the fields
-after it. Their interpretation is obtained from exact source projection and reconstruction readings in
+declared pair and projection symbols at the field's type and at the type of the product of the
+remaining fields. Their interpretation is obtained from exact source projection and reconstruction readings in
 one accepted history. No representation of a source product as Lean pairs, or atomicity of an arbitrary
 source operator, is assumed.
 

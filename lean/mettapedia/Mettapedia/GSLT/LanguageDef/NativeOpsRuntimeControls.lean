@@ -1191,7 +1191,7 @@ theorem effect_short_circuit_retained_effects_differ :
 theorem effect_short_circuit_private_result_supply (continueValue ready : Bool) :
     (effectShortCircuitOutput ⟨0⟩ continueValue ready).supply.next = 7 := rfl
 
-/-- The service contract is inspected at actual success prefixes; inferred
+/-- The service specification is inspected at actual success prefixes; inferred
 signatures alone do not supply the value tag. -/
 theorem effect_word_nullary_success_tag (heap : SourceHeapSemantics (Bool × Nat))
     (frame : SourceFrame) (name : String) (named : name = "touch" ∨ name = "overwrite")

@@ -14,7 +14,7 @@ cuts of that commit must represent the two source cuts.
 
 This strengthens operational completeness for an observer that can count
 new physical publications. A finite one-match program cannot implement
-the all-token transition under that contract. A generated ground tensor
+the all-token transition under that requirement. A generated ground tensor
 does realize the transition for each concrete bag.
 -/
 

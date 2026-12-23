@@ -62,11 +62,11 @@ theorem initialized_words_bound (height ranks : Nat) :
       by_cases empty : ranks = 0
       · simp [counts, empty]
       · by_cases root : wordsFor ranks = 1
-        · simp only [counts, if_neg empty, if_pos root, List.sum_cons, List.sum_nil, add_zero]
+        · simp only [counts, ite_eq_right empty, ite_eq_left root, List.sum_cons, List.sum_nil, add_zero]
           omega
         · have child := ih (wordsFor ranks)
           have padding := wordsFor_padding ranks
-          simp only [counts, if_neg empty, if_neg root, List.sum_cons]
+          simp only [counts, ite_eq_right empty, ite_eq_right root, List.sum_cons]
           omega
 
 theorem both_pass_payload_bound (height ranks : Nat) :

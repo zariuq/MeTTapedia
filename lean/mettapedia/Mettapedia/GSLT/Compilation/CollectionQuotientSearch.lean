@@ -5,10 +5,10 @@ public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerRho
 
 /-! # Search from a certified enumeration of equation classes
 
-The modal semantics already packages executable normalizers and enumerators
-of one-step successor classes. These data supply the representative-search
-contract. For closed ρ processes this uses the depth-one COMM enumerator
-and the canonical form including quote/drop and the parallel laws.
+The modal semantics supplies an executable normalizer and an enumeration
+covering every one-step successor class. These suffice for representative
+search. For closed ρ processes we use the depth-one COMM enumerator and
+the canonical form including quote/drop and the parallel laws.
 -/
 
 

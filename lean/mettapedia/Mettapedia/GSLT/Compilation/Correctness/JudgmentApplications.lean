@@ -29,9 +29,10 @@ open Mettapedia.GSLT.LanguageDef (ValidatedCalculusLanguageDef)
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open RawPatterns
 open IdentityPremises (Head arity lift lift_injective label label_surjective conditionPremise
-  conditionPremise_holds_iff Readable inference readable_of_validated argumentsOf_assignmentOf)
+  Readable inference readable_of_validated argumentsOf_assignmentOf)
 
-abbrev Citation := Judgment arity objectFrame × Unit
+abbrev CompiledJudgment := Judgment arity objectFrame
+abbrev Citation := CompiledJudgment × Unit
 
 def visible : Citation → Option Pattern
   | (⟨.judgment, Γ, a⟩, _) => some (writeJudgment noWritten ⟨(), Γ, a⟩)
@@ -112,26 +113,15 @@ theorem reads_iff (r : RuleSchema) (h : Readable r)
     exact hidden found σ
   unfold inference
   dsimp only
-  rw [List.map_append, ordinary _ _ _ _ _ hiddenTests, RuleSchema.sideConditionsHold, List.all_eq_true]
-  apply and_congr_right
-  intro _
-  constructor
-  · intro tested c mem
-    obtain ⟨p, found⟩ := Option.isSome_iff_exists.mp (h.conditions c mem)
-    have inside : p ∈ tests := List.mem_filterMap.mpr ⟨c, mem, found⟩
-    let q := cite (F := formalFrame r.metavariables) σ p
-    have answer := tested q (List.mem_map_of_mem inside)
-    have holds := ((compile D).transform_iff_holds label label_surjective q.1 q.2).mp answer
-    exact (conditionPremise_holds_iff (readable_of_validated D) h.distinct found σ).mp holds
-  · intro checks q m
-    obtain ⟨p, hm, rfl⟩ := List.mem_map.mp m
-    obtain ⟨c, mem, found⟩ := List.mem_filterMap.mp hm
-    exact ((compile D).transform_iff_holds _ label_surjective _ _).mpr
-      ((conditionPremise_holds_iff (readable_of_validated D) h.distinct found σ).mpr (checks c mem))
+  rw [List.map_append, ordinary _ _ _ _ _ hiddenTests, List.forall_mem_map,
+    ← IdentityPremises.tests_iff (readable_of_validated D) r h σ]
+  exact and_congr_right (fun _ => forall_congr' fun p => forall_congr' fun _ =>
+    (compile D).transform_iff_holds label label_surjective _ _)
 
-/-- A concrete call is the instance of a single source rule. -/
-theorem application_iff (x : Pattern) (ps : List Pattern) :
-    Application (compile D) x ps ↔ ∃ z, RuleApplication D z ps x := by
+/-- Projected calls and authored rules agree on the whole open inference,
+even when some of its premises have no proof. -/
+theorem application_iff_rule (x : Pattern) (ps : List Pattern) :
+    Application (compile D) x ps ↔ (Extensions.theory D.val.rules).rule x ps := by
   constructor
   · rintro ⟨j, read, c, selected⟩
     obtain ⟨i, _, same⟩ := Presentation.instance_of_call c
@@ -140,65 +130,37 @@ theorem application_iff (x : Pattern) (ps : List Pattern) :
     obtain ⟨site, σ, _, _, _⟩ := i
     cases site with
     | inr d =>
-      have bad := congrArg Judgment.head conclusion
-      change Head.identity = Head.judgment at bad
-      cases bad
+      exact absurd (congrArg Judgment.head conclusion) (show Head.identity ≠ Head.judgment by decide)
     | inl k =>
       let r := D.val.rules[k]
       have h : Readable r := readable_of_validated D _ (List.getElem_mem k.isLt)
       change Assignment (formalArity r.metavariables) objects at σ
       obtain ⟨order, sides⟩ := (reads_iff D r h σ ps).mp selected
-      obtain ⟨term, found⟩ := Option.isSome_iff_exists.mp h.conclusion
-      change lift (Judgment.instantiate (F := formalFrame r.metavariables) (G := objectFrame) σ
-          (asJudgment ((translate (schemaFree r.metavariables) [] r.conclusion).get h.conclusion))) =
-        lift j at conclusion
-      rw [Option.get_of_eq_some h.conclusion found] at conclusion
+      change lift ((Extensions.headOf r h.conclusion).instantiate (G := objectFrame) σ) = lift j at conclusion
       rw [← lift_injective conclusion] at read
-      obtain ⟨value, read, equal⟩ := Option.map_eq_some_iff.mp read
-      have value_eq : value = Mettapedia.OSLF.Binding.ContextualFamily.instantiate σ term := by
-        change asJudgment value = asJudgment
-          (Mettapedia.OSLF.Binding.ContextualFamily.instantiate σ term) at equal
-        cases equal
-        rfl
-      have written := untranslate_translate noFree noWritten (fun _ _ _ none => by cases none) read
-      rw [value_eq] at written
-      have instantiated := instantiatesAt_written r.metavariables σ (Γ := [])
-        (fun _ m => by cases m) found
-      rw [written] at instantiated
-      have premises := instantiatesList_writtenPremises r.metavariables σ
-        (Option.some_get h.premises).symm
-      rw [order] at premises
-      exact ⟨⟨r.id,argumentsOf _ σ⟩, .intro r
-        (lookupRule?_eq_some_of_mem D (List.getElem_mem k.isLt))
-        (argumentsValidAt_argumentsOf _ σ) sides premises instantiated⟩
-  · rintro ⟨z,r,lookup,valid,sides,premises,conclusion⟩
-    have mem : r ∈ D.val.rules := List.mem_of_find?_eq_some lookup
-    obtain ⟨n,inside,rfl⟩ := List.getElem_of_mem mem
-    let k : Fin D.val.rules.length := ⟨n,inside⟩
+      obtain ⟨pre, post⟩ := (Extensions.instance_iff r h.conclusion h.premises σ
+        (args := argumentsOf _ σ) (fun _ _ => rfl)).mpr ⟨order, read⟩
+      exact ⟨k, argumentsOf _ σ, argumentsValidAt_argumentsOf _ σ, sides, pre, post⟩
+  · rintro ⟨k, args, valid, sides, premises, conclusion⟩
     let r := D.val.rules[k]
-    let σ := assignmentOf r.metavariables z.arguments
+    let σ := assignmentOf r.metavariables args
     have h : Readable r := readable_of_validated D _ (List.getElem_mem k.isLt)
-    let term := (translate (schemaFree r.metavariables) [] r.conclusion).get h.conclusion
-    let j := asJudgment (F := objectFrame)
-      (Mettapedia.OSLF.Binding.ContextualFamily.instantiate σ term)
-    have agree := lookup_argumentsOf_assignmentOf _ valid
-    have written := written_eq_of_instantiates r.metavariables σ agree conclusion
-      (Option.some_get h.conclusion).symm
+    let j := (Extensions.headOf r h.conclusion).instantiate (G := objectFrame) σ
+    obtain ⟨order, read⟩ := (Extensions.instance_iff r h.conclusion h.premises σ
+      (lookup_argumentsOf_assignmentOf _ valid)).mp ⟨premises, conclusion⟩
     let i : (compile D).Instance label (lift j) () :=
       { site := .inl k
         assignment := σ
         premises := (inference r h).premises.map (cite σ)
         concludes := rfl
-        cites := by
-          apply List.forall₂_map_right_iff.mpr
-          exact List.forall₂_iff_get.mpr ⟨rfl, fun _ _ _ => rfl⟩ }
+        cites := List.forall₂_map_right_iff.mpr (List.forall₂_iff_get.mpr ⟨rfl, fun _ _ _ => rfl⟩) }
     obtain ⟨c, _, citations⟩ := Presentation.call_of_instance i
-    refine ⟨j, ?_, c, ?_⟩
-    · rw [← written]
-      exact Extensions.objectJudgment?_write (Mettapedia.OSLF.Binding.ContextualFamily.instantiate σ term)
-    · rw [citations]
-      apply (reads_iff D r h σ ps).mpr
-      exact ⟨writtenPremises_eq_of_instantiatesList _ σ agree premises (Option.some_get h.premises).symm,
-        by rw [argumentsOf_assignmentOf h.distinct valid]; exact sides⟩
+    refine ⟨j, read, c, ?_⟩
+    rw [citations]
+    exact (reads_iff D r h σ ps).mpr ⟨order, by rw [argumentsOf_assignmentOf h.distinct valid]; exact sides⟩
+
+theorem application_iff (x : Pattern) (ps : List Pattern) :
+    Application (compile D) x ps ↔ ∃ z, RuleApplication D z ps x :=
+  (application_iff_rule D x ps).trans (Extensions.checker_rule_iff D x ps)
 
 end Mettapedia.GSLT.Compilation.Correctness.AuthoredExtensions

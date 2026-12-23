@@ -4,7 +4,7 @@ public import Mettapedia.Tools.Formats.Lean.ArenaNDJSON
 public import Mettapedia.Tools.Formats.Lean.ArenaProjNDJSON
 public import Mettapedia.Tools.Formats.Lean.KernelRead
 public import Mettapedia.Languages.Lean.Spec.CheckDecl
-public import Mettapedia.Languages.Lean.Spec.NestedAdmission
+public import Mettapedia.Languages.Lean.Spec.NestedBudget
 public import Mettapedia.Languages.Lean.Spec.NestedRefusals
 public import Mettapedia.Languages.Lean.Spec.NestedScan
 public import Mettapedia.Languages.MM0.LeanLogic.InductiveAdmission
@@ -264,27 +264,27 @@ end AdmittedSpecInduct
 2. Source-only elaboration (`elaborateSpecInductSource`, never reading exported `recs`/`numNested`).
 3. Syntactic pre-WHNF uniformity check (`Spec.Nested.uniform`, `allCtorsUniformB`).
 4. Scan for nested occurrences (`Spec.Nested.scan`):
-   - If none: admit via `Spec.Check.verdict ext pg arenaAxiomPolicy E eqL [] fuel (.inductDecl false src)`.
-   - If nested: admit via `Spec.Nested.check E eqL prior src fuel ext pg` and restore `Spec.Nested.restore p`.
+   - If none: admit via `Spec.Check.verdict ext pg arenaAxiomPolicy E eqL [] limit.replay (.inductDecl false src)`.
+   - If nested: admit via `limit.run E eqL prior src ext pg` and restore `Spec.Nested.restore p`.
 5. Compare the exported records against `Spec.Block.blockInfos d false` (`exportMatchesSpecInduct`);
    any disagreement after successful admission emits `.rejected`. -/
-def admitSingleSpecInduct (ext : Bool) (pg : Spec.ProjGuardPolicy) (fuel : Nat)
+def admitInductWithBudget (ext : Bool) (pg : Spec.ProjGuardPolicy) (limit : Spec.Nested.Budget)
     (E : Spec.Env) (eqL : List Spec.Equation) (prior : List Spec.InductDecl)
     (b : SpecInductBlock) : Except InductAdmitError AdmittedSpecInduct :=
   match declaredInductSource b with
   | .error e => .error e
   | .ok src0 =>
-      match elaborateSpecInductSource ext pg E eqL fuel src0 with
+      match elaborateSpecInductSource ext pg E eqL limit.fields src0 with
       | .error msg => .error (.declined msg)
       | .ok src =>
           if !allCtorsUniformB src then
             .error (.declined s!"non-uniform inductive occurrence in '{b.primaryName}' (Spec.Nested.uniform)")
           else
-            match scanNestedOccurrences E src fuel with
+            match scanNestedOccurrences E src limit.probes with
             | .error e =>
                 .error (.declined s!"nested inductive scan refused '{b.primaryName}' ({repr e})")
             | .ok false =>
-                match Spec.Check.verdict ext pg arenaAxiomPolicy E eqL [] fuel (.inductDecl false src) with
+                match Spec.Check.verdict ext pg arenaAxiomPolicy E eqL [] limit.replay (.inductDecl false src) with
                 | .out =>
                     .error (.declined s!"inductive admission fuel exhausted on '{b.primaryName}'")
                 | .no =>
@@ -295,7 +295,7 @@ def admitSingleSpecInduct (ext : Bool) (pg : Spec.ProjGuardPolicy) (fuel : Nat)
                     else
                       .ok (.ordinary src)
             | .ok true =>
-                match Spec.Nested.check E eqL prior src fuel ext pg with
+                match limit.run E eqL prior src ext pg with
                 | .error e =>
                     .error (.declined s!"nested inductive expansion refused '{b.primaryName}' ({repr e})")
                 | .ok .out =>
@@ -308,6 +308,12 @@ def admitSingleSpecInduct (ext : Bool) (pg : Spec.ProjGuardPolicy) (fuel : Nat)
                       .error (.rejected (specExportMismatchReason b d))
                     else
                       .ok (.nested src p)
+
+/-- Historical admission with a single allowance for every phase. -/
+def admitSingleSpecInduct (ext : Bool) (pg : Spec.ProjGuardPolicy) (fuel : Nat)
+    (E : Spec.Env) (eqL : List Spec.Equation) (prior : List Spec.InductDecl)
+    (b : SpecInductBlock) : Except InductAdmitError AdmittedSpecInduct :=
+  admitInductWithBudget ext pg (.shared fuel) E eqL prior b
 
 /-! ## Soundness of single-block admission (directly via `Spec.Check` and `Spec.Nested`) -/
 
@@ -338,23 +344,36 @@ private theorem verdict_ok_implies_checkDecl_true_gen
     Spec.Check.checkDecl ext pg arenaAxiomPolicy E eqL [] fuel d = true := by
   exact Spec.Check.verdict_ok_iff.mp h
 
-/-- **Soundness of `admitSingleSpecInduct`**:
-Every block accepted by `admitSingleSpecInduct` is backed either by `Spec.Check.checkDecl_sound`
-(for ordinary single/mutual blocks) or by `Spec.Nested.check_sound` + `Checked.admission` +
-`Checked.projection` (for nested single/mutual blocks), satisfies `Spec.Nested.uniform` on every
-source constructor, and agrees with the exported records up to permutation. -/
-theorem admitSingleSpecInduct_sound {ext : Bool} {pg : Spec.ProjGuardPolicy} {fuel : Nat}
+/-- Once a block is licensed, a larger allowance preserves that very
+block, including its generated names, typing derivation and equations. -/
+theorem SpecInductAdmitted.more {ext : Bool} {pg : Spec.ProjGuardPolicy} {f g : Nat}
+    {E : Spec.Env} {eqs : Spec.Equation → Prop}
+    {b : SpecInductBlock} {d : Spec.InductDecl} (le : f ≤ g)
+    (ready : SpecInductAdmitted ext pg f E eqs b d) :
+    SpecInductAdmitted ext pg g E eqs b d := by
+  obtain ⟨same,perm,proof⟩ := ready
+  refine ⟨same,perm,?_⟩
+  rcases proof with ordinary | ⟨src,p,printed,uniform,checked,rest⟩
+  · exact .inl ordinary
+  · obtain ⟨eqL,allowed,generated⟩ := checked.generated
+    exact .inr ⟨src,p,printed,uniform,
+      { checked with generated := ⟨eqL,allowed,Spec.Nested.expand_mono le generated⟩ },rest⟩
+
+/-- Every success supplies the scanned source and a typed admission,
+with a permutation of precisely the exported records. For nested blocks
+the single bound is the maximum of the independent allowances. -/
+theorem admitInductWithBudget_sound {ext : Bool} {pg : Spec.ProjGuardPolicy} {limit : Spec.Nested.Budget}
     {E : Spec.Env} {eqs : Spec.Equation → Prop} {eqL : List Spec.Equation}
     {prior : List Spec.InductDecl} {b : SpecInductBlock} {adm : AdmittedSpecInduct}
     (hL : ∀ df ∈ eqL, eqs df)
-    (hok : admitSingleSpecInduct ext pg fuel E eqL prior b = .ok adm) :
-    SpecInductAdmitted ext pg fuel E eqs b adm.publicDecl := by
-  unfold admitSingleSpecInduct at hok
+    (hok : admitInductWithBudget ext pg limit E eqL prior b = .ok adm) :
+    SpecInductAdmitted ext pg limit.maximum E eqs b adm.publicDecl := by
+  unfold admitInductWithBudget at hok
   cases hdecl : declaredInductSource b with
   | error e => simp [hdecl] at hok
   | ok src0 =>
       simp only [hdecl] at hok
-      cases helab : elaborateSpecInductSource ext pg E eqL fuel src0 with
+      cases helab : elaborateSpecInductSource ext pg E eqL limit.fields src0 with
       | error msg => simp [helab] at hok
       | ok src =>
           simp only [helab] at hok
@@ -364,13 +383,13 @@ theorem admitSingleSpecInduct_sound {ext : Bool} {pg : Spec.ProjGuardPolicy} {fu
               simp only [hunif, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at hok
               have hUnifAll : ∀ p ∈ src.ctors, Spec.Nested.uniform src 0 (src.ctorType p.1 p.2) = true :=
                 (allCtorsUniformB_iff src).mp hunif
-              cases hscan : scanNestedOccurrences E src fuel with
+              cases hscan : scanNestedOccurrences E src limit.probes with
               | error e => simp [hscan] at hok
               | ok isNested =>
                   cases isNested with
                   | false =>
                       simp only [hscan] at hok
-                      cases hv : Spec.Check.verdict ext pg arenaAxiomPolicy E eqL [] fuel
+                      cases hv : Spec.Check.verdict ext pg arenaAxiomPolicy E eqL [] limit.replay
                           (.inductDecl false src) with
                       | out => simp [hv] at hok
                       | no => simp [hv] at hok
@@ -396,7 +415,7 @@ theorem admitSingleSpecInduct_sound {ext : Bool} {pg : Spec.ProjGuardPolicy} {fu
                                 Or.inl ⟨hUnifAll, hstep⟩⟩
                   | true =>
                       simp only [hscan] at hok
-                      cases hnc : Spec.Nested.check E eqL prior src fuel ext pg with
+                      cases hnc : limit.run E eqL prior src ext pg with
                       | error e => simp [hnc] at hok
                       | ok res =>
                           cases res with
@@ -410,11 +429,20 @@ theorem admitSingleSpecInduct_sound {ext : Bool} {pg : Spec.ProjGuardPolicy} {fu
                                   simp only [hmatch, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
                                     Except.ok.injEq] at hok
                                   subst hok
-                                  have hchk := Spec.Nested.check_sound hL hnc
+                                  have hchk := Spec.Nested.Budget.sound hL hnc
                                   have hadm := hchk.admission arenaAxiomPolicy
                                   have hproj := hchk.projection
                                   exact ⟨hmatch, exportMatchesSpecInduct_perm hmatch,
                                     Or.inr ⟨src, p, rfl, hUnifAll, hchk, hadm, hproj.1, hproj.2⟩⟩
+
+theorem admitSingleSpecInduct_sound {ext : Bool} {pg : Spec.ProjGuardPolicy} {fuel : Nat}
+    {E : Spec.Env} {eqs : Spec.Equation → Prop} {eqL : List Spec.Equation}
+    {prior : List Spec.InductDecl} {b : SpecInductBlock} {adm : AdmittedSpecInduct}
+    (hL : ∀ df ∈ eqL, eqs df)
+    (hok : admitSingleSpecInduct ext pg fuel E eqL prior b = .ok adm) :
+    SpecInductAdmitted ext pg fuel E eqs b adm.publicDecl := by
+  have result := admitInductWithBudget_sound (limit := .shared fuel) hL hok
+  simpa only [Spec.Nested.Budget.maximum, Spec.Nested.Budget.shared, max_self] using result
 
 /-! ## Formal negative controls for uniformity, non-positivity, and forged auxiliaries -/
 
@@ -431,7 +459,9 @@ theorem nonuniform_induct_refused {ext : Bool} {pg : Spec.ProjGuardPolicy} {fuel
     (hbad : Spec.Nested.uniform src 0 (src.ctorType p.1 p.2) = false) :
     ∀ adm, admitSingleSpecInduct ext pg fuel E eqL prior b ≠ .ok adm := by
   intro adm hok
-  unfold admitSingleSpecInduct at hok
+  unfold admitSingleSpecInduct admitInductWithBudget at hok
+  simp only [Spec.Nested.Budget.original] at hok
+  dsimp only [Spec.Nested.Budget.shared] at hok
   simp only [hdecl, helab] at hok
   have hf : allCtorsUniformB src = false := by
     rw [allCtorsUniformB, List.all_eq_false]
@@ -452,7 +482,9 @@ theorem nested_check_refusal_not_admitted {ext : Bool} {pg : Spec.ProjGuardPolic
             Spec.Nested.check E eqL prior src fuel ext pg = .ok .no) :
     ∀ adm, admitSingleSpecInduct ext pg fuel E eqL prior b ≠ .ok adm := by
   intro adm hok
-  unfold admitSingleSpecInduct at hok
+  unfold admitSingleSpecInduct admitInductWithBudget at hok
+  simp only [Spec.Nested.Budget.original] at hok
+  dsimp only [Spec.Nested.Budget.shared] at hok
   simp only [hdecl, helab] at hok
   cases hunif : allCtorsUniformB src with
   | false => simp [hunif] at hok
@@ -478,7 +510,9 @@ theorem forged_nested_auxiliary_rejected {ext : Bool} {pg : Spec.ProjGuardPolicy
     (hforged : exportMatchesSpecInduct b (Spec.Nested.restore p) = false) :
     admitSingleSpecInduct ext pg fuel E eqL prior b =
       .error (.rejected (specExportMismatchReason b (Spec.Nested.restore p))) := by
-  unfold admitSingleSpecInduct
+  unfold admitSingleSpecInduct admitInductWithBudget
+  simp only [Spec.Nested.Budget.original]
+  dsimp only [Spec.Nested.Budget.shared]
   simp [hdecl, helab, hunif, hscan, hnc, hforged]
 
 /-! ## File-level admission over `ArenaProjDeclM mode` -/

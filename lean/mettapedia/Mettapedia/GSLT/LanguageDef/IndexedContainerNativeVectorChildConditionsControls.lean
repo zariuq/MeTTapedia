@@ -36,8 +36,8 @@ import all Init.Control.Except
 # Full child-array controls and the constructor-installation boundary
 
 A deliberately field-erasing operation witnesses the local child-array
-contract but fails constructor injectivity. It is a counterexample to
-inferring datatype installation from this contract. The child predicate
+condition but fails constructor injectivity. It is a counterexample to
+inferring datatype installation from this condition. The child predicate
 distinguishes the selected value from padding in the independent Boolean
 model, for every vector length.
 -/

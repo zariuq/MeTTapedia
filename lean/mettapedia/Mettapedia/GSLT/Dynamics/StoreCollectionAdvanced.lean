@@ -31,7 +31,7 @@ the store-model level.
 
 The concurrent/parallel halves of these problems (racing publication,
 parallel ephemeron phases, concurrent thunk transitions) remain open and are
-NOT claimed here; these theorems are the sequential contracts those designs
+beyond the scope of these sequential results, which concurrent designs
 must refine.
 -/
 

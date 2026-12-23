@@ -4,6 +4,7 @@ public import Mettapedia.OSLF.MeTTaIL.Comparisons.EnumeratingPremiseReplayContro
 public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseRecipeChecking
 public import Mettapedia.OSLF.Syntax.BindingEqualityWire
 public import Mettapedia.OSLF.Syntax.BindingEqualityCertificates
+public import Mettapedia.OSLF.Syntax.ContextualSubstitutionStabilization
 public import Mettapedia.OSLF.Main
 public import Mettapedia.OSLF.CoreMain
 public import Mettapedia.OSLF.Bridges
@@ -20,6 +21,7 @@ public import Mettapedia.OSLF.Framework.FiniteModelContexts
 public import Mettapedia.OSLF.Framework.FiniteModelSearch
 public import Mettapedia.OSLF.Framework.BackwardBinders
 public import Mettapedia.OSLF.Framework.FiniteModelContextual
+public import Mettapedia.OSLF.Framework.FiniteModelDeclared
 public import Mettapedia.OSLF.MeTTaIL.ReferenceStepControls
 public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic

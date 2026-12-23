@@ -732,7 +732,7 @@ example (id : String) :
     elaborateDeclaration, layer, ruleCountRealization]
 
 /-- A compiler that inflates every rule count cannot satisfy the same
-observation contract.  The adequacy field therefore excludes a real wrong
+observation criterion.  The adequacy field therefore excludes a real wrong
 backend rather than merely recording a compilation function. -/
 theorem inflated_rule_count_not_adequate :
     ¬ ∀ calculus : ProofCalculus,

@@ -1,7 +1,6 @@
 module
 
 public import Mettapedia.Validation.Lean.LawCompile
-public import Mettapedia.Languages.MM0.LeanLogic.ArenaInductAdmit
 public import Mettapedia.Languages.MM0.LeanLogic.NameLabel
 public import Std.Data.HashMap
 
@@ -39,8 +38,7 @@ open Mettapedia.Validation.Lean.DerivationReplay
 open Mettapedia.Validation.Lean.LawCompile
 open Mettapedia.Tools.Formats.Lean.ArenaNDJSON
 open Mettapedia.Languages.MM0.LeanLogic.ArenaStatement
-open Mettapedia.Languages.MM0.LeanLogic.InductiveAdmission
-open Mettapedia.Languages.MM0.LeanLogic.ArenaInductAdmit
+open Mettapedia.Languages.MM0.LeanLogic.InductiveAdmission (BlockMap)
 open Mettapedia.Languages.MM0.LeanLogic.NameLabel
 
 /-! ## Egal terms -/
@@ -295,9 +293,10 @@ def conv (defs : String → Option ETerm) (x y : ETerm) : Bool :=
 
 def L (n : String) (args : List Arg) : Arg := .law n args
 
-/-- The Egal images of the thirteen kinds of nodes. Each law is a theorem of the
+/-- The Egal images of the fourteen kinds of nodes. Each law is a theorem of the
 checked library or of the Egal preamble; its arguments are its binders and
-hypotheses in order. -/
+hypotheses in order. A weakening needs no law: a local is named by the depth of
+its binder, so a fact reads the same in every context inside its own. -/
 def lawMap : LawMap where
   refl := L "Lean_eq_refl" [.read .left]
   images
@@ -339,6 +338,7 @@ def lawMap : LawMap where
         L "LeanProp_proof_irrelevant" [.read .type,
           L "In_eq_r" [.read .type, .read (.premType 0), .const "LeanProp", L "LeanSort_0" [], .mem 0],
           .read .left, .mem 1, .read .right, .mem 2]⟩
+    | .weak => ⟨.mem 0, .eqn 0⟩
 
 /-- The Egal printer, given the definitions of the Lean constants so far. -/
 def printer (defs : String → Option ETerm) : Printer where
@@ -512,37 +512,29 @@ def prove (ds : List ArenaDecl) (gs : List Graphs) : Except String (List (Option
   for (d, g) in ds.zip gs do
     let label := d.name.toString
     let blocks : BlockMap := fun _ => none
-    let s ← match prior.build blocks [d] with
-      | .ok [s] => pure s
-      | _ => throw s!"{label}: public statement or reserved name conflict"
-    unless s.letClaims.isEmpty do throw s!"{label}: let annotations are outside this fragment"
-    let some v := s.decl.value? | throw s!"{label}: only definitions and theorems are in this fragment"
-    let u := s.decl.levelParams.length
-    unless u = 0 do throw s!"{label}: a declaration with level parameters is outside this fragment"
+    unless d.letObligations.isEmpty do throw s!"{label}: let annotations are outside this fragment"
+    let some v := d.value? | throw s!"{label}: only definitions and theorems are in this fragment"
+    unless d.levelParams.isEmpty do throw s!"{label}: a declaration with level parameters is outside this fragment"
     let n := constName d.name
     let env := prior.environment
     let table := defs
     let X := target fun c => table[c]?
     out := out.push none
-    if let some fc := s.formation? then
-      let some node := compile X env u fc.facts prior.envClosed prior.lookup [] g.formation
+    if d matches .thm _ then
+      let some node := compile X env 0 prior.envClosed prior.lookup [] g.formation
         | throw s!"{label}: the compiler's graph walk refuses the formation proof"
-      let some (_, side) := node.as X env u fc.facts s.decl.type s.decl.type (.sort .zero)
+      let some ⟨side, _⟩ := node.as X env 0 d.type d.type (.sort .zero)
         | throw s!"{label}: the formation graph concludes another judgment"
       let sd : PSide ETerm ← side
       out := out.push (some (← sd.mem.get))
-    let some node := compile X env u s.facts prior.envClosed prior.lookup [] g.value
+    let some node := compile X env 0 prior.envClosed prior.lookup [] g.value
       | throw s!"{label}: the compiler's graph walk refuses the proof"
-    let some (_, side) := node.as X env u s.facts v v s.decl.type
+    let some ⟨side, _⟩ := node.as X env 0 v v d.type
       | throw s!"{label}: the proof graph concludes another judgment"
     let sd : PSide ETerm ← side
     out := out.push (some (← sd.mem.get))
     defs := defs.insert n (← read 0 v)
-    let some entry := AdmittedEntry.ofDeclWithBlocks blocks d
-      | throw s!"{label}: missing installed record"
-    if ok : checkAdmittedEntryClosed entry then
-      prior := prior.next s entry (checkAdmittedEntryClosed_sound ok)
-    else throw s!"{label}: unclosed declaration"
+    prior ← (prior.extend blocks d).mapError (s!"{label}: " ++ ·)
   return out.toList
 
 /-- A compiled document: the questions of an export and their proofs. -/

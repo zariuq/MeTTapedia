@@ -117,7 +117,7 @@ theorem declarationSufficient_iff
       sameDeclaration
 
 /-- Exact proof-fibre equivalence preserves the complete declared-view
-reproducibility contract in both directions. -/
+reproducibility property in both directions. -/
 theorem declaredViewReproducible_iff
     (equivalent : FibrewiseEquivalent left right)
     (view : InputView.{u, uDeclared} Source)

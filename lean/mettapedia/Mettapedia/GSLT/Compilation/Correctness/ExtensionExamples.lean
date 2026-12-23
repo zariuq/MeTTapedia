@@ -494,6 +494,51 @@ theorem coalesced :
 #print axioms found_later
 #print axioms coalesced
 
+section Measured
+
+open IndJudgments (Measured Accepted)
+open AuthoredExtensions (CompiledJudgment)
+open Extensions.CallPruning (Issuance answers_annotated one_inference)
+open Hosting.Premises.CallReturn (Event Program walk_iff)
+open Mettapedia.GSLT.Dynamics.IndexedEventValuation (additive additive_isTotal)
+
+/-- At the second stage, permit each instance and count one for entry
+and one for each citation. The first stage issues no permission. -/
+def permit (i : Fin 2) : Issuance CompiledJudgment Unit (compile both).Site ℕ :=
+  fun _ _ ps n => i = 1 ∧ n = ps.length + 1
+
+def cost : Event CompiledJudgment Unit PEmpty ((compile both).Site × ℕ) → ℕ
+  | .enter (_,n) => n
+  | _ => 0
+
+/-- Reusing the unerased first-stage answer to authorize work would
+admit a forbidden event. The later observation is genuinely reachable. -/
+theorem later_charge :
+    Accepted growth 0 goal ∧ ¬ Measured (A := both) (permit 0) (additive cost) goal ∧
+      Measured (A := both) (permit 1) (additive cost) goal := by
+  have accepted : Accepted growth 0 goal := by
+    refine (IndJudgments.source_proof growth 0 goal).mpr ⟨0,𝟙 _,proof,?_⟩
+    rw [growth.F.map_id]
+    exact new_proof.1
+  have blocked (x : Pattern) : ¬ Measured (A := both) (permit 0) (additive cost) x := by
+    rintro ⟨_,path,_,_,walk,_⟩
+    have run := (Program.leastModel_iff_derivable _ _ _).mpr ⟨path,(walk_iff _).mp walk⟩
+    rw [answers_annotated, Extensions.CallPruning.answers, ← Program.consequence_leastModel, one_inference] at run
+    obtain ⟨⟨_,_,wrong,_⟩,_⟩ := run
+    exact absurd wrong (by decide)
+  refine ⟨accepted, blocked _, ?_⟩
+  obtain ⟨j,f,observed⟩ := (IndJudgments.annotated_later growth (Tag := fun _ => ℕ)
+    permit (fun _ => additive cost) (fun i =>
+      ⟨1,⟨homOfLE (show (i : Fin 2) ≤ 1 from Fin.le_last i)⟩, additive_isTotal cost,
+        fun _ _ r => ⟨r.premises.length + 1,rfl,rfl⟩⟩) 0 goal).mp accepted
+  fin_cases j
+  · exact (blocked _ observed).elim
+  · exact observed
+
+#print axioms later_charge
+
+end Measured
+
 end Collapse
 
 end Shared

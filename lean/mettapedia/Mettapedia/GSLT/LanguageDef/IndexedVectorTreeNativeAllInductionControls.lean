@@ -5,12 +5,12 @@ public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeReflexiveAllMotive
 public import Mettapedia.Logic.HOL.ContextualChildPredicateMonotonicity
 
 /-!
-# Actual nonempty induction contracts for value-dependent All evidence
+# Induction hypotheses for value-dependent All evidence on a nonempty vector
 
 The original length-two Vector contains distinct members of the same derived
-family. Its independently proved child contract is strengthened for the
+family. Its independently proved child condition is strengthened for the
 motive e = w, using the actual element as witness. A false motive cannot
-supply the induction contract for that Vector. Distinct evidence values
+supply the induction hypothesis for that Vector. Distinct evidence values
 cannot be substituted merely because their source indices agree.
 -/
 

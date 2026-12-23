@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.Dynamics.CacheCoherenceContract
 /-!
 # Final outcomes are never revised, and exhaustion is not refusal
 
-Three models read fuel-bounded runs: the abstract runs of the cache contract
+Three models read fuel-bounded runs: the abstract runs of the cache model
 (`CacheCoherence.RunOutcome`: answered, refused, exhausted), the machines of
 `ProductiveBlocks` (`Outcome`: finished, faulted, suspended, stuck, exhausted),
 and the equation evaluator behind authored computations
@@ -37,9 +37,9 @@ once and reads the three models into it.
   recording is exact only on fault-free outcomes.
 
 The authored-computation control `ServiceInferenceCache.Controls.exhaustion_is_not_refusal`
-excludes refusal through the contract's refusal law, not through fuel: with the
+excludes refusal by the cache model's refusal law. With the
 core alone, a refusal at one fuel and an answer at another would only make the
-two encoded results equal, and the contract does not ask encodings to be
+two encoded results equal, and the model does not ask encodings to be
 injective.
 -/
 
@@ -251,7 +251,7 @@ namespace Mettapedia.GSLT.Distinction.RunOutcomes.Controls
 open Mettapedia.GSLT.Dynamics.CacheCoherence
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 
-/-- Positive: the countdown of the cache contract never revises a final outcome,
+/-- Positive: the countdown of the cache model never revises a final outcome,
 so query `1` is refused at no fuel. -/
 theorem countdown_never_refused (fuel : ℕ) : Controls.countdown 1 fuel ≠ .refused := by
   have never : NeverRevised (· = RunOutcome.exhausted) (Controls.countdown 1) := by

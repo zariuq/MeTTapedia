@@ -875,7 +875,7 @@ private theorem nestedF_templatePattern_other (probe : Nat → String)
   simp only [hA, ↓reduceDIte]
   exact templatePattern_strictTemplate probe op m _
 
-/-- Structural contract: `nestedF` satisfies `ChildPathOnTemplate`, proved cleanly via
+/-- The proof that `nestedF` satisfies `ChildPathOnTemplate` uses
 `templatePattern_strictTemplate`, `compChildPath_eq_of_declared`, and `compChildPath_eq_of_strict`. -/
 theorem control5_nestedF_childPathOnTemplate : nestedF.ChildPathOnTemplate := by
   have hReaches : ∀ (op : String) (n : Nat) (ok : ∀ k, (op, k) ∈ nestedSrcArities → n = k)

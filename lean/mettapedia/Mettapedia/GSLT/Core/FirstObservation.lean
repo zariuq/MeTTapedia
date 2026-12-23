@@ -5,8 +5,8 @@ public import Mathlib.Data.Nat.Find
 /-! # First certified reply within a window
 
 Time zero is observable. The fuel counts additional transitions. A reply is
-retained with the first time at which it was issued. The semantic contract
-associated with a reply is supplied by the observer.
+retained with the first time at which it was issued. The observer specifies
+what each reply means.
 -/
 
 @[expose] public section

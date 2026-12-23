@@ -6,7 +6,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 Success means that each input was accepted. Refusal identifies a completed
 prefix and stops before the suffix. It need not restore previous inputs
 or even leave the private physical representation readable. Grouping a
-sequence for transport must not weaken that contract. -/
+sequence for transport must not weaken that requirement. -/
 
 @[expose] public section
 

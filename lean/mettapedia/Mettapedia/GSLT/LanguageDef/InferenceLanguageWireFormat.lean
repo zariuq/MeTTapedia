@@ -408,7 +408,7 @@ end
   rfl
 
 /-- The closed-payload runtime profile may reject additional articles, but
-every argument it admits satisfies the generic checker's binder contract. -/
+every argument it admits satisfies the generic checker's binder requirements. -/
 theorem RuntimeInferenceLanguage.argumentsValidAt_sound
     (definition : RuntimeInferenceLanguage) :
     ∀ (formals : List (String × Nat)) (arguments : List Pattern),

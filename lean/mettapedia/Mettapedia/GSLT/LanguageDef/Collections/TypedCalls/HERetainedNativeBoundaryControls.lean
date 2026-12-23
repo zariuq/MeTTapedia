@@ -8,7 +8,7 @@ public import Mettapedia.Languages.MeTTa.HE.NativeDispatchFocusControls
 
 Cursor observation checks the protocol handoff. The independent host-model
 source proof then supplies its complete world-machine continuation. Neither
-the cursor observation nor the local host contract is a C execution theorem.
+the cursor observation nor the local host specification is a C execution theorem.
 -/
 
 

@@ -203,7 +203,7 @@ variable (indices : IndexSyntax I Head) (types : Types.TypeSyntax I Head n)
     (root : RootComputation Head)
 
 /-- Each guest method implements one dependent constructor method. This
-contract quantifies over arbitrary dependent child results; it does not
+condition ranges over every dependent child result. It does not
 assume correctness of recursive elimination. -/
 def MethodsRealize
     {family : ∀ environment index, admitted.Family environment index → Sort v}

@@ -1,0 +1,224 @@
+{
+  "schema": "saturation_exchange_fixture_v1",
+  "revision": 2,
+  "signature": {
+    "constants": [
+      "c"
+    ],
+    "functions": {
+      "a": 1,
+      "b": 1,
+      "f": 1,
+      "g": 1
+    }
+  },
+  "presentation": {
+    "source_obligations": [
+      [
+        [
+          "F",
+          "g",
+          [
+            [
+              "F",
+              "f",
+              [
+                [
+                  "V",
+                  "X"
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "V",
+          "X"
+        ]
+      ],
+      [
+        [
+          "F",
+          "a",
+          [
+            [
+              "F",
+              "b",
+              [
+                [
+                  "F",
+                  "f",
+                  [
+                    [
+                      "V",
+                      "X"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "F",
+          "f",
+          [
+            [
+              "V",
+              "X"
+            ]
+          ]
+        ]
+      ]
+    ],
+    "final_equations": [
+      [
+        [
+          "F",
+          "g",
+          [
+            [
+              "F",
+              "f",
+              [
+                [
+                  "V",
+                  "X"
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "V",
+          "X"
+        ]
+      ],
+      [
+        [
+          "F",
+          "a",
+          [
+            [
+              "F",
+              "b",
+              [
+                [
+                  "F",
+                  "f",
+                  [
+                    [
+                      "V",
+                      "X"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "F",
+          "f",
+          [
+            [
+              "V",
+              "X"
+            ]
+          ]
+        ]
+      ]
+    ],
+    "order": {
+      "kind": "LPO",
+      "precedence": [
+        "g",
+        "a",
+        "b",
+        "f",
+        "c"
+      ],
+      "selection": "none"
+    },
+    "task_hash_bc": "e3894a24c77cdadd0448b9ec5f41e6835c77abc2218e471133ec258a0187e211",
+    "task_hash_bac": "7120320e2cb56ed3c84ff89a1f3e0a68a205d937b6492d4683bae53cf428d8f5"
+  },
+  "reserved_labels": [
+    "source_consequence",
+    "named_normal_form_model",
+    "named_finite_image",
+    "exists_some_finite_separator",
+    "impossible_for_every_finite_model"
+  ],
+  "observations": {
+    "b(c) != c": {
+      "query": {
+        "kind": "ground_diseq",
+        "lhs": [
+          "F",
+          "b",
+          [
+            [
+              "C",
+              "c"
+            ]
+          ]
+        ],
+        "rhs": [
+          "C",
+          "c"
+        ]
+      },
+      "source_consequence": false,
+      "source_consequence_countermodel": "unit_collapse (D={0}, a=b=f=g=const 0, c=0)",
+      "named_normal_form_model": true,
+      "named_normal_form_witness": "Word quotient at the empty word: equality there would force equality in nat_positive_control by preservation of each rule in every context.",
+      "named_finite_image_two_point_swap": true,
+      "exists_some_finite_separator": true,
+      "impossible_for_every_finite_model": false,
+      "evidence_ref": "cert_exchange_swap_bc.json",
+      "lean_ref": "ExchangeCase.twoPointSwapModel_obsBC"
+    },
+    "b(a(c)) != c": {
+      "query": {
+        "kind": "ground_diseq",
+        "lhs": [
+          "F",
+          "b",
+          [
+            [
+              "F",
+              "a",
+              [
+                [
+                  "C",
+                  "c"
+                ]
+              ]
+            ]
+          ]
+        ],
+        "rhs": [
+          "C",
+          "c"
+        ]
+      },
+      "source_consequence": false,
+      "source_consequence_countermodel": "unit_collapse (D={0}, a=b=f=g=const 0, c=0)",
+      "named_normal_form_model": true,
+      "named_normal_form_witness": "Word quotient at the empty word: equality there would force equality in nat_positive_control by preservation of each rule in every context.",
+      "named_finite_image_two_point_swap": false,
+      "exists_some_finite_separator": false,
+      "impossible_for_every_finite_model": true,
+      "evidence_ref": "receipt_6_unbounded_obstruction.json",
+      "lean_ref": "ExchangeCase.exchange_no_finite_model_obsBAC"
+    }
+  },
+  "adjacent_negative_case": {
+    "description": "Drop g(f(x))=x while keeping a(b(f(x)))=f(x); b(a(c))!=c becomes finitely satisfiable at size 2",
+    "task_hash": "b5fc9b5f1d2c9f56384021241a50d97c617bd97080a5c75ccb0debfdd5c1a9af",
+    "cert_ref": "cert_adjacent_weak_bac.json",
+    "lean_ref": "ExchangeCase.adjacentWeakModel_obsBAC"
+  },
+  "receipt_sha256": "623073b41647c79b93a66bb3bb776ea294569cbd03581df012361d900f69c825"
+}

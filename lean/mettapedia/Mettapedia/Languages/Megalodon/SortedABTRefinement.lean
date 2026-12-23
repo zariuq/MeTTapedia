@@ -2,8 +2,9 @@ module
 
 meta import MeTTailCore.Tools.ReprMatchers
 meta import MeTTailCore.Tools.EnumIndex
-public import Mettapedia.GSLT.LanguageDef.SortedSignatureIndexedABT
+public import Mettapedia.GSLT.LanguageDef.SortedABTSubstitution
 public import Mettapedia.Languages.Megalodon.MathdataKernel
+public import Mathlib.Tactic.SplitIfs
 
 /-!
 # Megalodon two-sorted ABT refinement
@@ -15,11 +16,12 @@ variable axes remain distinct in the physical encoding.
 
 The lowering has a partial inverse, exact signature conformance, and
 commuting theorems for lift, substitution, unused-binder removal, and scope
-checking on both axes. These equalities concern the current Lean Mathdata
-operations, not unrestricted cross-sort capture avoidance or equivalence to
-the external source checker. A term replacement carrying free type variables
-requires all-sort lifting under type binders; the separate Henkin semantic
-results retain their supported-syntax and typed-erasure premises.
+checking on both axes. A term that is put for a term variable can have free
+type variables, so term substitution is the simultaneous substitution of the
+generic carrier, which weakens a replacement along every axis that a binder
+binds (`encode_instantiateAt`). A type has no free term variables, and for type
+substitution the operation on one axis suffices. These equalities concern the
+Lean Mathdata operations, not the external source checker.
 -/
 
 @[expose] public section
@@ -392,46 +394,165 @@ theorem encodeType_instantiateAt (depth : Nat) (replacement body : Tp) :
       simp [Tp.instantiateAt, encodeType, one, Term.instantiateAt,
         Term.Fields.instantiateAt, Term.binderCount, bodyHypothesis]
 
+/-! A shift on one axis is a simultaneous renaming, and weakening below a binder is the shift on its axis. -/
+
+private def shiftMap (axis : VarSort) (cutoff amount : Nat) : Term.Renaming VarSort :=
+  fun sort index => if sort = axis then if index < cutoff then index else index + amount else index
+
+private theorem lift_shiftMap (axis : VarSort) (binders : List VarSort) (cutoff amount : Nat) :
+    Term.liftRenaming binders (shiftMap axis cutoff amount) =
+      shiftMap axis (cutoff + Term.binderCount axis binders) amount := by
+  funext sort index
+  by_cases same : sort = axis
+  · subst same
+    simp only [Term.liftRenaming, Term.liftIndex, shiftMap, ↓reduceIte]
+    split_ifs <;> omega
+  · simp only [Term.liftRenaming, Term.liftIndex, shiftMap, same, ↓reduceIte]
+    split_ifs <;> omega
+
+mutual
+private theorem rename_shift (axis : VarSort) (term : ABT) (cutoff amount : Nat) :
+    Term.parallelRename (shiftMap axis cutoff amount) term = Term.lift axis cutoff amount term := by
+  cases term with
+  | idx sort index =>
+      simp only [Term.parallelRename, shiftMap, Term.lift]
+      split_ifs <;> rfl
+  | node head fields =>
+      exact congrArg (Term.node head) (fields_rename_shift axis fields cutoff amount)
+
+private theorem fields_rename_shift (axis : VarSort) (fields : ABTFields) (cutoff amount : Nat) :
+    Term.Fields.parallelRename (shiftMap axis cutoff amount) fields =
+      Term.Fields.lift axis cutoff amount fields := by
+  cases fields with
+  | nil => rfl
+  | cons binders term rest =>
+      simp only [Term.Fields.parallelRename, Term.Fields.lift, lift_shiftMap,
+        rename_shift axis, fields_rename_shift axis rest]
+end
+
+private theorem weaken_eq (axis : VarSort) : Term.weakenRenaming [axis] = shiftMap axis 0 1 := by
+  funext sort index
+  by_cases same : sort = axis
+  · simp [Term.weakenRenaming, Term.binderCount, shiftMap, same, Nat.add_comm]
+  · simp [Term.weakenRenaming, Term.binderCount, shiftMap, same, Ne.symm same]
+
+theorem weaken_term (term : Tm) :
+    Term.parallelRename (Term.weakenRenaming [VarSort.term]) (encode term) = encode (Tm.shift 0 1 term) := by
+  rw [weaken_eq, rename_shift, ← encode_shift]
+
+theorem weaken_type (term : Tm) :
+    Term.parallelRename (Term.weakenRenaming [VarSort.type]) (encode term) = encode (Tm.typeShift 0 1 term) := by
+  rw [weaken_eq, rename_shift, ← encode_typeShift]
+
+private theorem shift_add (term : Tm) (cutoff first second : Nat) :
+    Tm.shift cutoff first (Tm.shift cutoff second term) = Tm.shift cutoff (second + first) term := by
+  induction term generalizing cutoff with
+  | db index =>
+      by_cases below : index < cutoff
+      · simp [Tm.shift, below]
+      · simp [Tm.shift, below, show ¬ index + second < cutoff by omega, Nat.add_assoc]
+  | named | prim => rfl
+  | app _ _ one two | imp _ _ one two => simp [Tm.shift, one, two]
+  | lam _ _ ih | all _ _ ih | typeApp _ _ ih | typeLam _ ih | typeAll _ ih => simp [Tm.shift, ih]
+
+private theorem shift_zero (term : Tm) (cutoff : Nat) : Tm.shift cutoff 0 term = term := by
+  induction term generalizing cutoff <;> simp_all [Tm.shift]
+
+/-- The simultaneous substitution that puts a term for the term variable `depth` and removes the variable. -/
+def substitution (depth : Nat) (replacement : Tm) : Term.Substitution VarSort Head
+  | .type, index => .idx .type index
+  | .term, index => if index < depth then .idx .term index else
+      if index = depth then encode (Tm.shift 0 depth replacement) else .idx .term (index - 1)
+
+@[simp] private theorem lift_nil (σ : Term.Substitution VarSort Head) : Term.liftSubstitution [] σ = σ := by
+  funext sort index
+  simp [Term.liftSubstitution, Term.binderCount]
+
+/-- Below a term binder the substitution is the one for the next term variable, -/
+theorem lift_substitution_term (depth : Nat) (replacement : Tm) :
+    Term.liftSubstitution [VarSort.term] (substitution depth replacement) =
+      substitution (depth + 1) replacement := by
+  funext sort index
+  cases sort with
+  | type => simp [Term.liftSubstitution, Term.binderCount, substitution, Term.parallelRename, Term.weakenRenaming]
+  | term =>
+      cases index with
+      | zero => simp [Term.liftSubstitution, Term.binderCount, substitution]
+      | succ index =>
+          by_cases below : index < depth
+          · simp [Term.liftSubstitution, Term.binderCount, substitution, below,
+              show index + 1 < depth + 1 by omega, Term.parallelRename, Term.weakenRenaming, Nat.add_comm]
+          · by_cases same : index = depth
+            · subst index
+              simp [Term.liftSubstitution, Term.binderCount, substitution, weaken_term, shift_add]
+            · have above : ¬ index + 1 < depth + 1 := by omega
+              simp [Term.liftSubstitution, Term.binderCount, substitution, below, same, above,
+                Term.parallelRename, Term.weakenRenaming, show 1 + (index - 1) = index by omega]
+
+/-- and below a type binder it is the one for the replacement with its type variables shifted. -/
+theorem lift_substitution_type (depth : Nat) (replacement : Tm) :
+    Term.liftSubstitution [VarSort.type] (substitution depth replacement) =
+      substitution depth (Tm.typeShift 0 1 replacement) := by
+  funext sort index
+  cases sort with
+  | type =>
+      cases index <;>
+        simp [Term.liftSubstitution, Term.binderCount, substitution, Term.parallelRename, Term.weakenRenaming,
+          Nat.add_comm]
+  | term =>
+      by_cases below : index < depth
+      · simp [Term.liftSubstitution, Term.binderCount, substitution, below, Term.parallelRename,
+          Term.weakenRenaming]
+      · by_cases same : index = depth
+        · subst index
+          simp [Term.liftSubstitution, Term.binderCount, substitution, weaken_type, Tm.typeShift_shift]
+        · simp [Term.liftSubstitution, Term.binderCount, substitution, below, same, Term.parallelRename,
+            Term.weakenRenaming]
+
+private theorem lift_keeps_types (binders : List VarSort) (σ : Term.Substitution VarSort Head)
+    (same : ∀ index, σ .type index = .idx .type index) (index : Nat) :
+    Term.liftSubstitution binders σ .type index = .idx .type index := by
+  by_cases below : index < Term.binderCount .type binders
+  · simp [Term.liftSubstitution, below]
+  · simp [Term.liftSubstitution, below, same, Term.parallelRename, Term.weakenRenaming,
+      Nat.add_sub_of_le (Nat.le_of_not_gt below)]
+
+/-- A substitution that keeps the type variables keeps every type. -/
+theorem substitute_encodeType (σ : Term.Substitution VarSort Head)
+    (same : ∀ index, σ .type index = .idx .type index) (type : Tp) :
+    Term.parallelSubstitute σ (encodeType type) = encodeType type := by
+  induction type generalizing σ with
+  | var index => exact same index
+  | prop | base => rfl
+  | arr domain codomain one two =>
+      simp only [encodeType, Term.parallelSubstitute, Term.Fields.parallelSubstitute, lift_nil, one σ same,
+        two σ same]
+  | all body ih =>
+      simp only [encodeType, Term.parallelSubstitute, Term.Fields.parallelSubstitute,
+        ih _ (lift_keeps_types [.type] σ same)]
+
+/-- **Term substitution is the simultaneous substitution of the generic carrier**, for every replacement and
+every body. -/
 theorem encode_instantiateAt (depth : Nat) (replacement body : Tm) :
     encode (Tm.instantiateAt depth replacement body) =
-      Term.instantiateAt .term depth (encode replacement) (encode body) := by
-  induction body generalizing depth with
+      Term.parallelSubstitute (substitution depth replacement) (encode body) := by
+  induction body generalizing depth replacement with
   | db index =>
-      by_cases below : index < depth
-      · simp [Tm.instantiateAt, encode, Term.instantiateAt, below]
-      · by_cases equal : index = depth <;>
-          simp [Tm.instantiateAt, encode, Term.instantiateAt, below, equal,
-            ← encode_shift]
-  | named name =>
-      simp [Tm.instantiateAt, encode, one, Term.instantiateAt,
-        Term.Fields.instantiateAt]
-  | prim index =>
-      simp [Tm.instantiateAt, encode, one, Term.instantiateAt,
-        Term.Fields.instantiateAt]
-  | app function argument functionHypothesis argumentHypothesis =>
-      simp [Tm.instantiateAt, encode, two, Term.instantiateAt,
-        Term.Fields.instantiateAt, functionHypothesis, argumentHypothesis]
-  | lam type body bodyHypothesis =>
-      simp [Tm.instantiateAt, encode, two, Term.instantiateAt,
-        Term.Fields.instantiateAt, Term.binderCount, bodyHypothesis,
-        termInstantiateAt_encodeType]
-  | imp domain codomain domainHypothesis codomainHypothesis =>
-      simp [Tm.instantiateAt, encode, two, Term.instantiateAt,
-        Term.Fields.instantiateAt, domainHypothesis, codomainHypothesis]
-  | all type body bodyHypothesis =>
-      simp [Tm.instantiateAt, encode, two, Term.instantiateAt,
-        Term.Fields.instantiateAt, Term.binderCount, bodyHypothesis,
-        termInstantiateAt_encodeType]
-  | typeApp function type functionHypothesis =>
-      simp [Tm.instantiateAt, encode, two, Term.instantiateAt,
-        Term.Fields.instantiateAt, functionHypothesis,
-        termInstantiateAt_encodeType]
-  | typeLam body bodyHypothesis =>
-      simp [Tm.instantiateAt, encode, one, Term.instantiateAt,
-        Term.Fields.instantiateAt, Term.binderCount, bodyHypothesis]
-  | typeAll body bodyHypothesis =>
-      simp [Tm.instantiateAt, encode, one, Term.instantiateAt,
-        Term.Fields.instantiateAt, Term.binderCount, bodyHypothesis]
+      simp only [Tm.instantiateAt, encode, Term.parallelSubstitute, substitution]
+      split_ifs <;> rfl
+  | named | prim => rfl
+  | app _ _ one two | imp _ _ one two =>
+      simp only [Tm.instantiateAt, encode, Term.parallelSubstitute,
+        Term.Fields.parallelSubstitute, lift_nil, one, two]
+  | lam type _ ih | all type _ ih =>
+      simp only [Tm.instantiateAt, encode, Term.parallelSubstitute, Term.Fields.parallelSubstitute, lift_nil,
+        lift_substitution_term, ih, substitute_encodeType (substitution depth replacement) (fun _ => rfl) type]
+  | typeApp _ type ih =>
+      simp only [Tm.instantiateAt, encode, Term.parallelSubstitute, Term.Fields.parallelSubstitute, lift_nil,
+        ih, substitute_encodeType (substitution depth replacement) (fun _ => rfl) type]
+  | typeLam _ ih | typeAll _ ih =>
+      simp only [Tm.instantiateAt, encode, Term.parallelSubstitute, Term.Fields.parallelSubstitute,
+        lift_substitution_type, ih]
 
 theorem encode_typeInstantiateAt (depth : Nat) (replacement : Tp)
     (body : Tm) :
@@ -472,8 +593,11 @@ theorem encode_typeInstantiateAt (depth : Nat) (replacement : Tp)
 
 theorem encode_instantiate (replacement body : Tm) :
     encode (Tm.instantiate replacement body) =
-      Term.instantiate .term (encode replacement) (encode body) :=
-  encode_instantiateAt 0 replacement body
+      Term.substituteTop .term (encode replacement) (encode body) := by
+  have same : Term.topSubstitution .term (encode replacement) = substitution 0 replacement := by
+    funext sort index
+    cases sort <;> cases index <;> simp [Term.topSubstitution, substitution, shift_zero]
+  rw [Tm.instantiate, encode_instantiateAt, Term.substituteTop, same]
 
 theorem encode_typeInstantiate (replacement : Tp) (body : Tm) :
     encode (Tm.typeInstantiate replacement body) =

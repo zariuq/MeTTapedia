@@ -7,7 +7,7 @@ A per-value tariff is charged once per actual occurrence write, while the
 ledger itself visits just the aligned keys. If each intermediate bag is
 observable, optimizing one transition at a time is also optimal for the
 whole itinerary. Coalescing across an unobserved intermediate state is a
-different contract. -/
+different policy. -/
 
 @[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionVisitCost

@@ -173,7 +173,7 @@ ordinals. The compiler validates constructor paths and substitutions before
 whole-row matching; this is not a compiler to ordinary rule-syntax patterns
 or a native higher-order context matcher.
 
-The two normality contracts are separate. The broad package relation has
+The two normality criteria are separate. The broad package relation has
 semantic head-equality steps. The executable normalizer has directed steps;
 its successful results are realized with their directed normality and types.
 The all-closed-terms full-answer premise is refuted by a typed universe head.

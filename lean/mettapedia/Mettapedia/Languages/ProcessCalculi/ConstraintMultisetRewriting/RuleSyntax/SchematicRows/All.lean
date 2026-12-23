@@ -114,7 +114,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 
 The direct row-labelled step conservatively embeds the shared-row construction.
 Schematic payload identity, occurrence regions, local activation soundness and
-derivation uniformity are separate contracts. Ground propagation supplies exact
+derivation uniformity are separate properties. Ground propagation supplies exact
 stages, finite closure depth and round lower bounds under both named ask timings.
 
 The existing completed-outcome/support theorems below are reused, not reproved.
@@ -131,7 +131,7 @@ representation is available. Generic scope reassociation derives both directions
 of the freshness and admission correspondence without global assignment
 inhabitance. A protected two-stage protocol has an explicit bijection of
 trace witnesses; its pending phase excludes unrelated public actions. Fresh
-names alone do not provide that private capability contract, and primitive
+names alone do not provide that private capability guarantee, and primitive
 chronological observations still distinguish the expansion.
 -/
 

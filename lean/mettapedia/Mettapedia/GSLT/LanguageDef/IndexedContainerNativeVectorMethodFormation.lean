@@ -13,7 +13,7 @@ import all Init.Prelude
 The registered field is the actual native Vec type. Its complete bundle is
 the existing universe-valued All program with an explicit result level.
 Native declaration typing and the formed All program discharge the primitive
-contracts. The original mixed description then forms all five fields and
+obligations. The original mixed description then forms all five fields and
 three queued IHs. Predicate reading and actual case-method construction remain
 separate from this open source-interface formation result.
 -/

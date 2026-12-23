@@ -452,7 +452,7 @@ theorem semanticStep_iff_exists_implementationStep
   · rintro ⟨next, step, equivalent⟩
     exact theory.rewrites_resp_right (implementation.sound step) equivalent
 
-/-! ## Observation contracts on an independently justified implementation -/
+/-! ## Observation requirements on an independently justified implementation -/
 
 /-- Observe a small host machine through its encoding. Its transitions are
 the supplied host transitions, not a transition relation fabricated from the
@@ -498,8 +498,8 @@ def observedCover {theory : GSLT}
   liftAct := implementation.complete
 
 /-- Every formula about the declared host observations and interactions has
-the same truth value at its encoded abstract state. This is a software-level
-realization contract, not evidence that an arbitrary material implements it. -/
+the same truth value at its encoded abstract state. A physical implementation
+would need an additional realization proof. -/
 theorem observedSystem_sat_iff {theory : GSLT}
     (implementation : OperationalImplementation.{0, 0} theory)
     (observed : ObservedGSLT.{uAtom} theory)

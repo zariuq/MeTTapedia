@@ -82,16 +82,17 @@ def readOptions (value : J) : Except Verdict ReviewOptions := do
 constructor in the source must have its entire spine. Check that
 distinction before lowering, including partial applications of a
 higher-order argument. -/
-def surfaceUsing (hasUnit : Bool) (eliminate : Elimination) (s : Sizes) : Nat → J → Except Verdict Unit
+def surfaceUsing (ground : Bool) (eliminate : Elimination) (s : Sizes) : Nat → J → Except Verdict Unit
   | 0,_ => .error .outside
+  | _,.bool _ => if ground then .ok () else .error .outside
   | _,.str x =>
-    if hasUnit && x == "Unit" then .ok () else if reserved x then .error .outside else
+    if ground && (x == "Unit" || x == "Bool") then .ok () else if reserved x then .error .outside else
     match s x with
     | some (.operator 0) => .ok ()
     | some _ => .error .malformed
     | none => .error .unknown
   | fuel+1,input => do
-    if hasUnit && input == .arr #[] then return ()
+    if ground && input == .arr #[] then return ()
     let .str tag :: args ← requireSome .outside (items input) | throw .outside
     match tag,args with
     | "idx",[i] => discard (requireSome .outside i.getNat?.toOption)
@@ -100,20 +101,20 @@ def surfaceUsing (hasUnit : Bool) (eliminate : Elimination) (s : Sizes) : Nat �
       if level >= 2^63-1 then throw .outside
     | "IndG",_ =>
       let (_,ordered) ← requireSome .outside (primitive eliminate args)
-      ordered.forM (surfaceUsing hasUnit eliminate s fuel)
+      ordered.forM (surfaceUsing ground eliminate s fuel)
     | "Ref", .str name :: operands =>
       match s name with
-      | some .reference => operands.forM (surfaceUsing hasUnit eliminate s fuel)
+      | some .reference => operands.forM (surfaceUsing ground eliminate s fuel)
       | some (.operator _) => throw .malformed
       | none => throw .unknown
     | "Pi",[_,_] | "Sigma",[_,_] | "App",[_,_] | "Ann",[_,_] | "Pair",[_,_] | "Id",[_,_,_]
     | "J",[_,_,_,_,_,_] | "Fst",[_] | "Snd",[_] | "Refl",[_] | "Lam",[_] | "Lam",[_,_] =>
-      args.forM (surfaceUsing hasUnit eliminate s fuel)
+      args.forM (surfaceUsing ground eliminate s fuel)
     | _,_ => do
       if reserved tag || args.isEmpty then throw .outside
       let .operator k ← requireSome .unknown (s tag) | throw .malformed
       if k != args.length then throw .malformed
-      args.forM (surfaceUsing hasUnit eliminate s fuel)
+      args.forM (surfaceUsing ground eliminate s fuel)
 
 def surfaceWith := surfaceUsing false
 
@@ -131,19 +132,23 @@ def familyRow (fuel : Nat) (s : Sizes) (family : DeclName)
   let plan ← requireSome .malformed (fields family arity params T)
   return (label,⟨Lean.Name.mkSimple label,T,plan.drop params⟩)
 
-def report (fuel : Nat) (x : String) (params kind : J) (rows : List J)
-    (j : J) : Except Verdict (List Entry) := do
+/-- Compare scoped telescopes, not the spelling of an application
+spine. Both surfaces are checked in the same context. In particular
+a bare name is not allowed in place of a reference. No definition
+is unfolded and no two merely convertible terms are identified. -/
+def report (fuel : Nat) (s withType : Sizes) (x : String) (params : J)
+    (kind : Term 0) (rows : List (String × Entry)) (j : J) : Except Verdict (List Entry) := do
   let [.str "Induction",.str name,value] ← requireSome .outside (items j) | throw .outside
   let [.str "Inductive",p,K,c] ← requireSome .outside (items value) | throw .outside
   let .str "Constructors" :: entries ← requireSome .outside (items c) | throw .outside
-  if name != x || params != p || kind != K || entries.length != rows.length then throw .conflict
-  (rows.zip entries).mapM fun (a,b) => do
-    let [label,T,printed] ← requireSome .outside (items b) | throw .outside
-    if a != .arr #[label,T] then throw .conflict
-    let .str x := label | throw .outside
+  if name != x || params != p || entries.length != rows.length then throw .conflict
+  if !(surface s fuel K).isOk || telescopeTerm fuel K != some kind then throw .conflict
+  (rows.zip entries).mapM fun ((label,row),b) => do
+    let [.str n,T,printed] ← requireSome .outside (items b) | throw .outside
+    if label != n then throw .conflict
+    if !(surface withType fuel T).isOk || telescopeTerm fuel T != some row.body then throw .conflict
     let .str "Fields" :: qs ← requireSome .outside (items printed) | throw .outside
-    return ⟨Lean.Name.mkSimple x,← requireSome .outside (telescopeTerm fuel T),
-      ← requireSome .outside (qs.mapM (position fuel))⟩
+    return {row with printed := ← requireSome .outside (qs.mapM (position fuel))}
 
 def declaration (fuel : Nat) (s : Sizes) (entry : J) : Except Verdict (Sizes × Article) := do
   let (source,attached) := match items entry with
@@ -166,7 +171,7 @@ def declaration (fuel : Nat) (s : Sizes) (entry : J) : Except Verdict (Sizes × 
     return extend prior x (.operator (width e.body))) withType
   let claims ← match attached with
     | none => pure (entries.map Prod.snd)
-    | some r => report fuel name k kind rows r
+    | some r => report fuel s withType name k K entries r
   return (visible,⟨label,params,K,claims⟩)
 
 def written (fuel : Nat) (s : Sizes) (a : J) : Except Verdict (ATm Nat 0) := do

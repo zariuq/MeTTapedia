@@ -257,7 +257,7 @@ def relationEnv (catalog : Catalog) : RelationEnv :=
   queryEnv (fibreTargets catalog) (transportTargets catalog)
 
 /-- The same authored command language interpreted by a relation environment.
-Supplying an environment does not establish its external semantic contract. -/
+An environment still needs proof that it implements the declared semantics. -/
 def executionTheory (relations : RelationEnv) : GSLT :=
   languageGSLTUsing relations language
     (ReductionRespectsEquationsUsing.of_equation_free _ rfl)

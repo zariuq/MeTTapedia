@@ -179,9 +179,9 @@ theorem commit_add_frame {picked current remaining : Multiset R}
 
 /-! ## Revalidating a complete match observation
 
-An available selected bag and a current complete match set are different
-contracts. The latter also detects newly inserted matches, including changes
-to a previously empty result. Unrelated resources need not invalidate it.
+Checking that a selected bag remains available differs from checking that
+it still contains every match. The latter detects new matches even when the
+original result was empty. Unrelated resources need not invalidate it.
 -/
 
 /-- Revalidate a complete read, then consume an independently selected bag.

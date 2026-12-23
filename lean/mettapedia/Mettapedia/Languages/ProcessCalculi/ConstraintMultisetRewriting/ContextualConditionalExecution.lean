@@ -705,8 +705,8 @@ theorem withReuse_rows (firing : Firing locals before) (reuse : O → Bool)
 
 end Firing
 
-/-- Publication contracts either specify every reuse flag or only those
-at made ports. Flags outside made ports are unobserved by a port contract. -/
+/-- Publication may specify all reuse flags or just those at output ports.
+The latter policy ignores flags at all other ports. -/
 inductive ReuseIntent (Occurrence : Type) where
   | all : (Occurrence → Bool) → ReuseIntent Occurrence
   | made : List Bool → ReuseIntent Occurrence
@@ -717,7 +717,7 @@ abbrev ReuseIntent.Holds (intent : ReuseIntent O) (made : List O) (flags : O →
   | .made expected => made.map flags = expected
 
 /-- One actual execution with its constructed rule, selection, output code
-and reuse contract pinned. Source-specific publication decoders use this
+and reuse policy pinned. Source-specific publication decoders use this
 record; they do not introduce another execution witness. -/
 structure Published (before : State locals O Γ sort)
     (rule : RuleInstance (Term (signature S (ContextualActivatedStep.source locals before.declarations)) Γ sort))

@@ -128,7 +128,7 @@ theorem cellWork_rest (values : List α) : cellWork .rest values = 1 := by
 theorem arrayWork_eq_one (operation : SequenceOp) (values : List α) :
     arrayWork operation values = 1 := rfl
 
-/-- No extra execution stage is required merely to share a source contract. -/
+/-- No extra execution stage is required merely to share a source specification. -/
 theorem direct_first_and_rest (values : List α) :
     cellWork .first values = arrayWork .first values ∧
       cellWork .rest values = arrayWork .rest values := by

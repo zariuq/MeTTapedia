@@ -164,6 +164,25 @@ def slotTypeAt : {k : Nat} → Context k → (j : Nat) → Option (Term j)
     if h : j = m then some (h ▸ A)
     else slotTypeAt Γ j
 
+/-- The first item of a captured splice is its applied tail. The
+marker keeps the tail separate from the members, even for an empty
+collection. A quoted user head has the literal spelling instead. -/
+def remainderHead : String := "$$remainder"
+
+theorem remainder_private (label : String) : remainderHead ≠ Pattern.literalHead label := by
+  intro eq
+  have chars := congrArg String.toList eq
+  unfold Pattern.literalHead at chars
+  split at chars
+  · simp [remainderHead] at chars
+  · rename_i h
+    simp [remainderHead] at chars
+    exact h _ chars.symm
+
+/-- Source binders are identifiers. Synthetic slots cannot be
+written as identifiers in the source grammar. -/
+def scopeSlot (i : Nat) : String := "$$slot" ++ toString i
+
 mutual
 /-- A name used as a value is looked up in the local telescope first.
 A written constructor head retains its declaration identity. When a
@@ -197,6 +216,12 @@ def expressionAt (e : Entry) : {n : Nat} → Option (Term n) → Names n → Pat
   | _,expected,scope,.collection k elems rest => do
     let (k', elemTy) ← expected.bind collElement?
     guard (k' == k)
+    if let .apply head [body] :: members := elems then
+      if head == remainderHead then
+        guard rest.isNone
+        let tail ← expressionAt e expected scope body
+        let xs ← collectionElements e elemTy scope members
+        return ConstructorNames.collSplice k elemTy xs tail
     let xs ← collectionElements e elemTy scope elems
     match rest with
     | none => return ConstructorNames.collLit k elemTy xs

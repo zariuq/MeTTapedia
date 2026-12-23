@@ -13,8 +13,8 @@ checks the word boundary before using the native word addition operation.
 The existing guarded-transfer and partial-realization interfaces assemble this
 with an exact `Nat` fallback. Overflow therefore changes the chosen physical
 representation, not the unbounded natural result. These proofs concern Lean's
-word operations and the backend contract; they do not verify a CeTTa C backend
-or establish a performance advantage.
+word operations and the backend specification. Verification of a CeTTa C
+backend and performance comparisons remain separate.
 -/
 
 @[expose] public section

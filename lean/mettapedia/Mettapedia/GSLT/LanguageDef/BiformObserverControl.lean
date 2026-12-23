@@ -13,7 +13,7 @@ open Mettapedia.Logic.Consequence
 
 A biform route transports both native meaning and proof-relevant operational
 events.  The event action is therefore sufficient to reindex a target
-observer, occurrence index, client contract, and scheduler readout.  This
+observer, occurrence index, client requirements, and scheduler readout.  This
 module specializes the generic event-map construction; it adds no authority
 to the biform route.
 

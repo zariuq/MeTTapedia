@@ -86,6 +86,17 @@ def varZero : Law :=
 def weakenGuard : Law :=
   ⟨"weaken-guard", 3, imp (imp (P 3 1) (P 3 2)) (imp (and' (P 3 0) (P 3 1)) (P 3 2))⟩
 
+/-- Weakening of a full reading by one binder. `h` states the domain of the new variable, so that the
+predicate is that of the context below the binder. Every term is weakened. -/
+def weakR : Law :=
+  let g := P 5 0; let a := P 5 1; let b := P 5 2; let t := P 5 3; let h := P 5 4
+  ⟨"weak-r", 5, imp (lift (full g a b t)) (full (and' h (lift g)) (lift a) (lift b) (lift t))⟩
+
+/-- Weakening of an equation reading by one binder. -/
+def weakE : Law :=
+  let g := P 4 0; let a := P 4 1; let b := P 4 2; let h := P 4 3
+  ⟨"weak-e", 4, imp (lift (eqn' g a b)) (eqn' (and' h (lift g)) (lift a) (lift b))⟩
+
 def lamRefl : Law :=
   let g := P 4 0; let a := P 4 1; let b := P 4 2; let bt := P 4 3
   ⟨"lam-refl", 4, imp (all (imp (under g a) (and' (eq' b b) (mem b bt))))
@@ -119,6 +130,13 @@ def root : Law :=
 def betaE : Law :=
   let g := P 4 0; let a := P 4 1; let e := P 4 2; let x := P 4 3
   ⟨"beta-e", 4, imp (full g x x a) (eqn' g (app (lam a e) x) (lett x e))⟩
+
+/-- Beta under a substitution. A function that equals an abstraction under `s`, applied to `x`: the argument
+joins the substitution of the body. -/
+def betaStep : Law :=
+  let g := P 6 0; let f := P 6 1; let a := P 6 2; let e := P 6 3; let s := P 6 4; let x := P 6 5
+  ⟨"beta-step", 6, imp (eqn' g f (comp (lam a e) s)) (imp (full g x x (comp a s))
+    (eqn' g (app f x) (comp e (pair x s))))⟩
 
 def betaR : Law :=
   let g := P 5 0; let a := P 5 1; let e := P 5 2; let bt := P 5 3; let x := P 5 4
@@ -394,14 +412,8 @@ def impTrue : EqLaw := ⟨"imp-true", 1, imp tru (P 1 0), P 1 0⟩
 def allTrue : EqLaw := ⟨"all-true", 1, all tru, tru⟩
 def liftTrue : EqLaw := ⟨"lift-true", 1, lift tru, tru⟩
 
-/-- Weakening distributes over a binary operation. -/
-abbrev liftLaw (name : String) (op : KOp) : EqLaw :=
-  ⟨name, 2, lift (.op op (P 2 0) (P 2 1)), .op op (lift (P 2 0)) (lift (P 2 1))⟩
-
-def liftImp : EqLaw := liftLaw "lift-imp" .imp
-def liftAnd : EqLaw := liftLaw "lift-and" .and
-def liftEq : EqLaw := liftLaw "lift-eq" .eq
-def liftIn : EqLaw := liftLaw "lift-in" .mem
+/-- Weakening distributes over an implication. -/
+def liftImp : EqLaw := ⟨"lift-imp", 2, lift (imp (P 2 0) (P 2 1)), imp (lift (P 2 0)) (lift (P 2 1))⟩
 
 def roundTrue : EqLaw := ⟨"round-true", 1, round tru, tru⟩
 def roundAnd : EqLaw :=
@@ -425,6 +437,10 @@ def compHead : EqLaw := ⟨"comp-head", 2, comp bv (pair (P 2 0) (P 2 1)), P 2 0
 def compLiftCons : EqLaw :=
   ⟨"comp-lift-cons", 3, comp (lift (P 3 0)) (pair (P 3 1) (P 3 2)), comp (P 3 0) (P 3 2)⟩
 def compLift : EqLaw := ⟨"comp-lift", 2, comp (P 2 0) (lift (P 2 1)), lift (comp (P 2 0) (P 2 1))⟩
+/-- What the constant `false` in the place of the context makes of a term does not depend on the context. -/
+def compForget : EqLaw := ⟨"comp-forget", 2, comp (comp (P 2 0) fls) (P 2 1), comp (P 2 0) fls⟩
+/-- Substitution in a weakened term below one more binder. -/
+def compUp : EqLaw := ⟨"comp-up", 2, comp (lift (P 2 0)) (pair bv (lift (P 2 1))), lift (comp (P 2 0) (P 2 1))⟩
 
 /-- A proof applied to anything is the proof. -/
 def appFalse : EqLaw := ⟨"app-false", 1, app fls (P 1 0), fls⟩
@@ -452,8 +468,8 @@ def compChain : EqLaw := compLaw1 "comp-chain" .chain
 
 /-- The rule laws, in the order of the C catalog. -/
 def rules : List Law :=
-  [eqRefl, varZero, weakenGuard, lamRefl, piReflProp, convFull, appFull, cited, root,
-   betaE, betaR, etaE, etaR, irrelE, irrelR, symmE, symmR, transE, transR, appE, lamE, lamR, piE, piRProp]
+  [eqRefl, varZero, weakenGuard, weakR, weakE, lamRefl, piReflProp, convFull, appFull, cited, root,
+   betaE, betaStep, betaR, etaE, etaR, irrelE, irrelR, symmE, symmR, transE, transR, appE, lamE, lamR, piE, piRProp]
 
 /-- The rule laws of the menagerie, in the order of the C catalog. -/
 def menagerieRules : List Law :=
@@ -481,8 +497,8 @@ def sortEquations : List EqLaw := [roundChain, compSort, compChain]
 
 /-- The equational laws, in the order of the C catalog. -/
 def equations : List EqLaw :=
-  [impTrue, allTrue, liftTrue, liftImp, liftAnd, liftEq, liftIn, roundTrue, roundAnd, roundIn, roundLift,
-   compTwo, compApp, compLam, compPi, compHead, compLiftCons, compLift]
+  [impTrue, allTrue, liftTrue, liftImp, roundTrue, roundAnd, roundIn, roundLift,
+   compTwo, compApp, compLam, compPi, compHead, compLiftCons, compLift, compForget, compUp]
 
 end Laws
 

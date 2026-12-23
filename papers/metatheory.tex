@@ -623,6 +623,41 @@ computation receipts.  Neither global uniqueness of identity proofs nor equality
 reflection follows from the contract; those remain separately licensed profile
 properties.
 
+\paragraph{A line between programs is not a change of source.}
+Consider two tariffs for $n$ records. One starts with one tick and adds
+two per record. The other starts at zero, adds two per record and charges
+the opening tick last. These two recursively defined programs
+$f,g:\mathbb{N}\to\mathbb{N}$ are not definitionally convertible in the
+intensional reading. Induction and $J$ give
+$h:\prod_n\mathsf{Id}_{\mathbb{N}}(f(n),g(n))$.
+Consider also the genuinely dependent family of receipts
+\[
+  B(n)=\sum_{k:\mathbb{N}}\mathsf{Id}_{\mathbb{N}}(f(n),k).
+\]
+The two sections send $n$ to $(f(n),\mathsf{refl})$ and $(g(n),h(n))$.
+Path induction on the second component gives their pointwise identity;
+one does not need to identify all proofs of a proposition.
+
+The Relay presentations \leanname{SimpleFunctions} and
+\leanname{Dependent} share a binding signature, not typing rules.
+The former has numbers, Booleans, arrows and primitive recursion at
+a fixed result type. It accepts both tariffs. The latter can additionally
+ask for $h$ and the two sections of $B$ above. The presentation
+\leanname{CubicalPaths} adds an independent
+judgment of lines over the dependent core, not a new conversion rule.
+It maps inductive identity to a line by path induction, sending
+reflexivity to a constant line. Given pointwise identities $e(x)$ of sections of a
+family $B$, it forms the path $i\mapsto(x\mapsto
+\mathsf{fromId}(e(x))(i))$; simple functions use constant $B$.
+It also admits reversal, evaluation and both faces
+\cite{CCHMPaths,AgdaCubical}. In the night-watch example, independent
+replay checks the presented derivations for both tariffs and receipts.
+A separate translation of these closed terms into safe Cubical Agda
+checks the target paths, including their specified endpoints. The
+translation is tested, not proved faithful for all source terms. This
+fragment provides neither general cubical composition nor univalence;
+no source program is replaced and no permission is transferred by it.
+
 \subsection{Kernel selection and generation requirements}
 \label{sec:kernel-generation-requirements}
 
@@ -8644,8 +8679,48 @@ original client's specification. This is replay in the same
 native checker, with a separate enumeration of the expected
 answer bags, not independent validation of the checker.
 
+\paragraph{A path can carry more evidence than a reply.}
+Let $E(q,r)$ be a type of admissibility witnesses for reply $r$
+to question $q$. A trail through a request program ends at a return.
+It selects a side at each choice, and at a question with continuation
+$k$ it has type
+\[
+  \sum_{r:B_q} E(q,r)\times\mathsf{Trail}_E(k(r)).
+\]
+There are no trails through failure. For a finite menu the witness
+can be a position occupied by $r$. Then the trails correspond
+bijectively to the positions of the full transcript table, including
+duplicate rows. Binding a continuation appends its transcripts
+to each original transcript. Computing the decorated program
+pairs each result with the reason at its original position
+(\leanname{Relay.RequestPaths.positions}, \leanname{bind},
+\leanname{certified}, \leanname{at_index}).
+
+An inhabitant of $W_P(p)$ gives a reason at every trail. When does
+a proposed assignment of reasons to trails arise in this way?
+Suppose we are given $e(q,r):E(q,r)$ for every typed reply. Replace
+each witness on a trail by $e(q,r)$, keeping both choices and replies.
+The assignment descends exactly when its values agree on each fibre
+of this replacement, with heterogeneous equality for the dependent
+results (\leanname{RequestPaths.respects_fibres}). The reverse map
+asks for reasons only on the chosen representatives. There is no
+assumption that any two proofs coincide. With two occurrences of
+the same affirmative reply, reporting the original position violates
+the condition (\leanname{TwoGrounds.no_reply_only_reason},
+\nolinkurl{two_grounds.metta}). A sparse menu need not even supply
+$e$; in particular, checking all its rows cannot license an
+all-replies assertion.
+
+The check in \nolinkurl{open_measurement.metta} instead requests
+one trail. A positive measured size $n$ determines the type of the
+second measurement, which carries a derivation of the binary depth
+at $n$. Depth two works for both six and seven, but a derivation
+indexed by six is rejected at seven. No table of naturals is needed.
+The separate kernel accepted the chosen trail and did not accept
+an otherwise typed row missing the first measurement.
+
 \paragraph{A separate dependent interpretation.}
-A second experiment submitted all 81 terms, with the original
+A second experiment submitted the 81 policy terms, with the original
 declarations and independently constructed questions, to Lean's
 kernel. The receiver starts with an empty environment. It constructs
 a unit type, dependent pairs and a universe-polymorphic path family
@@ -8755,6 +8830,80 @@ ordinary evaluation needs depth three. This is a distinction between
 observers, not a way to discharge a user's step budget. The model
 covers register lowering, not the native emitter or its admission
 test.
+
+\paragraph{Review without running the compiler again.}
+Take an integer program $D$ and a proposed region $Q$ containing
+arithmetic assignments, calls, conditional branches and returns.
+Initially slot $i$ denotes parameter $i$ when that parameter exists.
+At a write, read the operands in the old environment and extend the
+environment by the expression they compute.  At a branch both arms
+inherit the same incoming environment.  A call denotes an application
+of the named body, not its expansion.  In each block the resulting
+expression must be the one specified by $D$.  In particular the
+checker has no preferred names for temporary registers.
+
+Write $Q_n(h,v)\preceq D_n(h,v)$ when any result of the region on
+arguments $v$ at call depth $n$ is also the source result.
+The invariant at a program point is that each read of a slot with an
+assigned expression gives that expression's value on the original input.
+Induction on the region proves the invariant, assuming the refinement
+for calls.  Induction on call depth discharges that assumption, including
+for mutually recursive definitions.  Retrying the source on a decline
+therefore gives exactly $D_n(h,v)$.  Agreement on the bodies in the
+region suffices after revision
+(\leanname{Validation.MeTTa.Relay.IntegerRegion.refines},
+\leanname{deliver_exact} and \leanname{reuse}).
+This is a numerical observation, not an equality of traces.
+The native structural reader instead follows uses backwards to fresh
+producers.  The two acceptance tests need not be complete for each
+other.  Neither mathematical result verifies the implementation of
+the reader.
+
+For a signed index $i$ and length $n$ represented in 64 bits, the
+two tests $0\le i<n$ agree for every $i$ with one unsigned comparison
+exactly when the signed interpretation of $n$ is nonnegative.
+If $n$ is negative, take $i=0$.
+The checker reads both the proposed register region and a supplied
+t-ISA comparison and return.  Acceptance identifies the completed
+Boolean payload with the reviewed decision on every input word
+(\leanname{BoundedEntry.all_indices_iff}, \leanname{IndexLowering.exact_result}).
+For a specific comparison and branch with distinct exits,
+\leanname{BoundedEntry.exit_readout} identifies the same decision at
+the instruction pointer.  This last result is about that layout, not
+every output of an emitter.  No array access is assumed or proved.
+
+\paragraph{Discovering an infinite model of a program.}
+Suppose an agent's pending work has size $x$ and one round of its
+program maps $x$ to $F(x)$.  A witness consists of a finite path from
+the seed to $a$ and positive integers $d,m$.  With $p(k)=a+dk$,
+the obligation is
+\[
+           F(p(k))=p(1+mk) \qquad(k\in\mathbb N).
+\]
+The finder tries the observed positive increment for $d$.  An increment
+alone proves nothing.  The reader checks the stated path and interprets
+the program on affine forms in $k$.  A branch is chosen only if its
+condition is settled on the whole progression.  For example, a counter
+taking even values can never hit a reset at five.  A reset at six
+defeats this argument regardless of how many other cases agree.
+
+The range of $p$ is an inductive set of states, and the step on it
+is injective and misses $p(0)$. These are two universal clauses which
+have no finite model. Relabelling the index model by $p$ gives an
+interpretation on the actual states
+(\leanname{ClauseModels.Successor.no_table}, \leanname{InfiniteOrbit.models}).
+The orbit after the path is the range of $t\mapsto p(k_t)$ for
+$k_0=0$ and $k_{t+1}=1+mk_t$. It fills the carrier exactly for $m=1$:
+otherwise index two has no predecessor. For $m>1$ a positive index $j$
+is visited exactly when $m$ divides $j-1$ and the smaller index
+$(j-1)/m$ is visited. This gives a terminating membership test, or a
+partial test if the observer sets a budget
+(\leanname{DiscreteRay.full_iff}, \leanname{contains_sound},
+\leanname{contains_total}).  The combined certificate checks the
+register region and the orbit against the same source
+(\leanname{InfiniteOrbit.certificate}).  This is a sufficient search
+method for a restricted arithmetic language.  It does not decide
+general nontermination or guarantee physical resources.
 
 \paragraph{What a binary proof determines.}
 Fix an MM0 theory and the boundary of its library. A binary file
@@ -9037,6 +9186,651 @@ opaquely; its type, not a purported mask supplied by an editor, is
 what licenses a later application. The executable open term leaves six
 of sixteen entries free in the four-candidate example. These positions
 can vary independently, not merely receive six copies of one value.
+
+\paragraph{Reading an indexed family as a set.}
+For a polynomial $P$ at a base $b$, label an ordinary well-founded
+tree by the pairs $(i,s)$ of an output index and a shape over that
+index. Keep the positions of $s$ as addresses. Cut out of this carrier
+the trees rooted at $i$ whose children recursively have the prescribed
+indices. Checking the root alone would admit a length-two vector with
+an empty tail. Recursion on the underlying tree decodes each sorted
+member. The two maps are inverse and commute with constructors; hence
+every displayed method has a unique section satisfying its computation
+equations. The encoding commutes with base substitution and the
+explicit universe lift (\leanname{PresentedType.IndexedW.value_mem_iff},
+\leanname{unique_elimination}, \leanname{value_reindex},
+\leanname{carrier_up}).
+
+This requires material presentations of the indices, shapes and
+positions. For a field description the latter two are derived from
+the tags and the ordinary data and binder domains. The result index
+still depends on the interpretation of the original telescope.
+In the two-reply inquiry the two addresses remain different even
+when their horizons agree. Editing a reply can change membership
+without changing the reported dependent result
+(\leanname{Relay.MaterialInquiry.same_answer_changed_member}).
+This is not yet a semantics inferred from every source signature,
+nor a consistency proof for the complete reflective checker.
+
+\paragraph{From a written telescope to its carrier.}
+On a class of single-family declarations there is now a source
+construction. Recover a header containing the roles of the parameters,
+the list of index sorts and the family level. Read each constructor in
+the resulting context. An ordinary field supplies data; a recursive
+field specifies an address at an index computed from the preceding
+bindings; a product supplies a family of addresses; a dependent pair
+can use data from its first component in the second. A recursive
+child is not an ordinary numerical parameter. A field that stores a
+small type requires a raised sort. Reprinting the scoped rows gives
+the submitted types and the independently supplied position plans
+(\leanname{MaterialFormation.Compiled.source}).
+
+The base supplies interpretations of the parameters and a catalogue
+of small types. For a fixed base and index, the members of the
+derived carrier correspond bijectively to constructor labels with
+their semantic arguments. In one direction read a telescope as
+a sequence of arguments. In the other, decompose the root into its
+shape and the function of recursive positions. Induction on fields
+interchanges the two descriptions, including a recursive function
+under a binder. Initiality supplies the conversion of subtrees. Thus
+each member has exactly one such tuple, and a member at index $i$
+belongs to the carrier at $j$ exactly when $i=j$
+(\leanname{IndexedSource.Rows.unique_arguments},
+\leanname{member_index}). This is not uniqueness of proof syntax.
+
+A joint receipt requires both formation and this reading of the
+same block. At a later typed substitution it recovers the constructor
+type and its size judgment; at a material base it supplies the
+membership equivalence (\leanname{MaterialSignature.typed_row},
+\leanname{represented}). In the two-reply example the derived and
+independently specified polynomial trees are equivalent, preserving
+both constructors and the dependent observation
+(\leanname{MaterialReadout.transfer}, \leanname{inspection}).
+For a stream the stored state and transition are recoverable even
+though the emitted sequence can forget the state type.
+The construction is not an interpretation of every well-typed
+term of the signature.
+
+\paragraph{One occurrence, several mathematical questions.}
+Indices may name elements and lists of a parameter, as well as
+natural numbers. List formation in a later family requires the
+agreed declaration in the earlier signature. The constructor trees
+are equivalent to lists, preserving the empty and nonempty cases.
+An independent reading uses the graph of positions. For a presented
+type with injective value map, the members interpreting
+$\mathsf{Occurs}(A,x,l)$ correspond bijectively to the positions
+at which the graph for $l$ has the value of $x$
+(\leanname{MaterialList.position},
+\leanname{MaterialOccurrence.graphPositions}). In particular the
+carrier is inhabited exactly when $x\in l$. For $x::x::l$, the first
+two members are distinct. After dropping the first cell, membership
+still holds, but the old second witness does not belong to the
+new carrier (\leanname{duplicate}). The loss is visible without
+assigning distinct meanings to the two copies of $x$.
+
+\paragraph{What can be left out of a constructor application?}
+Take the result $B$ of a constructor telescope with $n$ slots.
+In a target scope of size $m$, let $I_B$ be the set of raw
+instances of $B$ under simultaneous substitution. There is a
+computable bijection, for decidable equality of heads,
+\[
+  \mathrm{Sub}(n,m)\ \simeq\
+  I_B \times \prod_{i\notin\operatorname{supp}(B)} \mathrm{Tm}(m).
+\]
+The two coordinates are the written goal and the arguments not seen
+in it. Inverting the map does not use a choice of preimage. Pick a
+candidate at an occurrence of each visible slot, removing intervening
+binders by partial substitution. Reinstantiate the whole result to
+check all repetitions. A local variable cannot escape, and two
+different values cannot fill one slot. Substitution in the target
+scope preserves a successful reconstruction, but can change failure
+into success by identifying two values
+(\leanname{RecoverArguments.split}, \leanname{restore_iff},
+\leanname{natural}, \leanname{disagreement}). For a function at
+the closed telescope type, a reconstructed substitution that is a
+typed context morphism gives an application at the requested type
+(\leanname{restored_typed}). This does not make the two coordinates
+independently specifiable in a \emph{typed} context.
+
+For the actual \texttt{Occurs} constructors the first result sees
+all three slots. The second sees four out of five, omitting only
+the recursive proof. With an injective spelling of the elements,
+a sketch with $i$ skips expands to $t$ precisely when a member of
+the interpreted fibre has address $i$ and spells $t$
+(\leanname{OccurrenceSketch.occurrence_iff}). A proof at the last
+position of a nonempty list of length $n$ has at least
+$3n^2+9n-3$ raw syntax nodes, with equality for the unary zeros
+(\leanname{last_bound}, \leanname{zeros_sharp}). One constructor
+choice per cell suffices given the goal. The bound counts repeated
+syntax, not distinct objects in memory.
+
+\paragraph{Computing an index can change the proposition.}
+A natural index may apply a closed unary program to an earlier
+index expression. The programs use natural numbers, products,
+projections, local bindings and primitive recursion at these types.
+Reading a transparent definition uses its actual body. Expansion
+agrees with typed substitution under the family binder
+(\leanname{MaterialSignature.interpreted_row}). If the requested
+numerical argument reduces to its interpretation, the index reduces
+to the numeral at the interpreted value
+(\leanname{IndexedSource.computed_index}). This uses ordinary
+reduction, including the two rules of the natural eliminator; there
+is no rule for halving. Opaque names do not supply implementations.
+One budget limits expansion, a second charges executed arithmetic
+nodes, including every invocation of a fold body
+(\leanname{IndexExpansion.estimate}, \leanname{ProductRecursion.run_exact}).
+
+For parameter-free families with natural indices the independent
+reader also admits ground expressions built with natural fields
+and direct recursive children. It reconstructs a member for the
+specified expression at the specified indices. At those indices
+any ground witness for that same material member reads back to the
+same constructor expression (\leanname{MaterialWitness.At},
+\leanname{review}). It does not decide inhabitation by proof search.
+A wrong child, an exhausted budget and an unsupported argument
+give three different outcomes. In fact, after admission, the
+ground-word relation holds if and only if there is a threshold
+above which (including equality) the independent reader accepts
+the word and below which it runs out of arithmetic visits
+(\leanname{MaterialWitness.exact_threshold}). The syntactic
+depth bound comes from the word. At a recursive field the reader
+charges for the child, the requested index, and the remaining
+fields in succession. This theorem concerns the scoped reader,
+not the time to find the proof or to parse or admit a signature.
+
+A positive receipt also gives a typing derivation in the context
+of the expanded signature. First, substitution carries all
+constructor types to one formed context, preserving freshness
+when extending it (\leanname{IndexExpansion.formation}).
+Next, a numerical projection is read from the field substitution;
+recursive proof slots do not project to numbers. Interpretation
+carries arithmetic reduction to the natural eliminator of the
+receiving calculus (\leanname{ProductRecursion.steps}). At a child
+the declared domain is a type, hence preservation identifies it
+by typed conversion with the calculated fibre. Use conversion in
+the reverse direction to supply the child. At the root, use it in
+the forward direction to conclude the named type
+(\leanname{Ground.Witness.typed},
+\leanname{ConstructorTyping.in_signature},
+\leanname{MaterialWitness.accepted}). The constructor variables
+are those of the declared context. This is not a construction
+of a closed interpretation of all declarations, nor a claim that
+every typable term has a ground constructor expression.
+
+\paragraph{A smaller question than normalization.}
+Given a dependent elimination $e$, what is the expression obtained
+by opening just its outer constructor? In \texttt{one\_layer.metta}
+a fork at level $n+1$ has arguments $n,l,v,r$. Only $l,r$ are
+recursive. The corresponding arm $b$ receives
+\[
+                  b\, n\, l\, v\, r\, (E_n\, l)\, (E_n\, r).
+\]
+Here $E$ denotes the same elimination. Contract the leading method
+binders; do not evaluate either recursive call. In one example the
+calls move under a fresh lambda; in another the method proves
+$\mathsf{Id}_{\mathbb N}(n+1,n+1)$ without using either result.
+
+For a ground witness in the preceding fragment, coverage by name
+and enough initial lambdas in each arm give an instance of the
+constructor equation. Its left side reduces to the requested call
+and its right side to the opened term
+(\leanname{ConstructorLayer.contracts}). The independent reader
+finds the instance from the witness, without relying on the supplied
+position (\leanname{LayerReplay.execute_sound}). It checks the source
+and result at the requested type relative to the generated principle,
+compares the raw residual, and replays the inference for the same
+translated question (\leanname{LayerReview.sound}). Wrapping the
+residual in the identity function gives a convertible answer, but
+not the requested opening. Success here does not require, or prove,
+normalization of the entire signature.
+
+\paragraph{What a proof can survive.}
+Consider an edit to the indices required by direct recursive fields
+and those returned by constructors. Keep parameter and field
+contexts, constructor names and their interpretation as positions
+fixed. Take a ground expression in the preceding fragment. At each
+use of a child, record the two index expressions (produced and
+requested) in their respective environments. Recompute them under
+the edit. There is a material witness spelling the same expression at
+$j$ if and only if the new root produces $j$ and the two ends of
+\emph{each} internal edge agree. To preserve, in addition, all the
+old intermediate judgments at the old root, both ends of each edge
+must retain their old values. The proof is simultaneous induction on
+constructor trees and supplied fields. Distinct names recover the
+same constructor; a natural field recovers the same numeral. The
+child case joins two new calculations, rather than imposing either
+old answer (\leanname{Ground.Witness.recheck_iff},
+\leanname{boundary_eq}, \leanname{all_judgments}).
+
+For example let the two constructor types be
+\[
+  \mathsf{entry}:\Pi n.\,R(f(n)),\qquad
+  \mathsf{finish}:\Pi n.\,R(g(n))\to R(n).
+\]
+The word $\mathsf{finish}\ n\ (\mathsf{entry}\ n)$ is valid at
+$R(n)$ precisely when $f(n)=g(n)$. Validity at every input
+thus tests extensional agreement of the methods
+(\leanname{MaterialRoute.valid_iff}, \leanname{every_input}).
+Moving either method alone from $n+1$ to $n+2$ invalidates the
+word. Moving both restores it while changing the intermediate
+judgment (\leanname{two_scales}).
+The executable example is \nolinkurl{measurement_revision.metta}.
+This is not a rule identifying the source programs or preserving
+authority to act.
+
+A smaller executable representation illustrates a second coding
+of the same mathematical family. Encode $v:\mathrm{Vec}(\mathrm{Bool},n)$
+as $\{n\}\cup\{i<n\mid v_i\}$. The marker distinguishes trailing
+false bits. The carrier is precisely
+$\{X\in\mathcal P(n+1)\mid n\in X\}$, using finite ordinals.
+The maps are inverse (\leanname{BooleanVectors.vectorModel},
+\leanname{vector_index}). In \nolinkurl{ambient_scientist.metta}
+two measured bits make a checked vector; membership recovers a term
+checked again at the receiver. This is a translation, not a new
+definitional equality.
+
+\paragraph{One diagram, two possible sources.}
+The finite-depth projections of the compact hyperuniverse form
+a limiting cone in types. Giving the same diagram the apex of all
+hypersets still supplies a cone, but not a limit: two distinct
+constant maps, the finite singleton chains with and without a Quine
+atom added, have identical composites with every projection.
+The comparison to the limit has a section
+(\leanname{Material.compact_reconstructs},
+\leanname{material_not_reconstructed}, \leanname{section_law}).
+This uses the GSLT perspective interface in the category of types;
+it is not a presentation of every material theory as a GSLT.
+
+The same finite pictures admit independent verification. A positive
+certificate relates the two presentations by shared colours. The
+receiver checks matching successors in both directions and, for
+membership, the positions of matching children. A negative certificate
+names a depth; the receiver recomputes surviving pairs by deletion
+and checks the proposed cross-graph relation at that depth.
+Soundness concerns the original decorated roots
+(\leanname{Material.positive_sound}, \leanname{negative_sound}).
+In a separate replay, the receiver established 160 emitted certificates,
+rejected 162 altered or false certificates and declined 320 malformed
+or unfinished inputs. This tests the exchange format; soundness of the
+receiver does not prove that the sender always succeeds.
+
+\paragraph{When a program can move between readings.}
+There is no choice of an outermost set theory in the preceding
+diagram. The following comparison specifies the observation instead.
+Write $s:H\to N$ for the shadow of a hyperset in the compact
+hyperuniverse, and $R(x)=\{s(y)\mid y\in x\}$. The members of
+$s(x)$ form $\overline{R(x)}$, not necessarily $R(x)$ itself.
+In particular, the image of the family of all finite singleton chains
+acquires a limit member without a corresponding source witness.
+
+Let $P$ be a predicate on hypersets and $Q\subseteq N$. Then
+\[
+  \forall x,\quad
+  (\exists y\in x,\ P(y))\ \longleftrightarrow\
+  (\exists z\in s(x),\ z\in Q)
+\]
+holds precisely when $P(y)\leftrightarrow s(y)\in Q$ at every point
+and $Q$ is open. The universal query requires closedness instead.
+Singletons force pointwise agreement. Every subset of $N$ occurs as
+$R(x)$, by separating the corresponding members of the hosted
+universal point. Taking the complement of $Q$ as this subset forces
+openness for existential search. Conversely an open set meeting a
+closure meets the original set. For a Boolean test both directions
+of search therefore agree exactly when a common finite stage suffices
+for both tests (\leanname{QueryTransport.preservesSome_iff},
+\leanname{preservesAll_iff}, \leanname{both_iff_finite}).
+
+For functional image, let $f:H\to H$ and $g:N\to N$. Observing the
+image of every hyperset under $f$ yields the direct image under $g$
+of its observed members precisely when $s\circ f=g\circ s$ and $g$
+is continuous. Indeed this reduces to commuting direct image with
+closure on every subset; continuity gives one inclusion and compactness
+of the Hausdorff space gives the other. Filling a finite frontier by
+each member in turn satisfies the criterion; jumping at the full
+thread need not (\leanname{QueryTransport.preservesMap_iff},
+\leanname{fill_preservesMap}, \leanname{pointwise_not_enough}).
+
+In \nolinkurl{transport_queries.metta} the finite observer sees two
+distinct child reports where the generator can cite three ports.
+Two equal edges produce distinct insertion proofs of the same
+membership, and replay checks the requested proof term as well as its
+conclusion. These computations use finite presentations. They do not
+extract a continuity bound from arbitrary code, nor do the extensional
+laws identify proofs or transport execution rights.
+
+\paragraph{Two budgets for diagnosing an agent.}
+A worker might have delivered a job or lost it. What detail should
+a record expose, and how many records must one collect? Use two
+state-labelled transition systems with a specified initial state each.
+Emit before moving, one record per tick, with no silent moves and no
+fairness assumption. A finite record sequence is possible when a path
+spells it, including its initial report.
+
+\begin{theorem}[Uniform observation and delay]
+Suppose both systems are finitely branching and their reports belong to
+the compact hyperuniverse $N$. The following are equivalent:
+\begin{enumerate}[label=(\roman*)]
+\item No two infinite runs from the specified roots have equal reports
+at every tick.
+\item Some finite depth $d$ and length $n$ make the two languages of
+length-$n$ records, projected to depth $d$, disjoint.
+\item The same separation holds for some $d=n$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+A common run survives every finite experiment. Conversely, suppose
+every finite experiment admits a common word. At fixed length the
+finitely many pairs of paths agreeing at each depth form a decreasing
+family of nonempty finite sets. Some pair agrees at every depth, hence
+on the reports themselves. The tree of such matching prefixes has
+unbounded height and finite branching, hence an infinite branch.
+Increasing both budgets to their maximum preserves any separation.
+See \leanname{CompactTraceDiagnosis.finite_experiment} and
+\leanname{diagonal}.
+\end{proof}
+
+For a fixed resolution, form the reachable pairs of states with equal
+reports, following both transitions simultaneously. This is the
+state-labelled special case of the twin-plant method \cite{YinDiagnosis}.
+For each side, interpreting a word means restricting the current states
+to the given report and advancing. This last-step convention requires
+total transitions: a deadlock can still emit its last report. A compact
+code need only have the same equality classes as the requested reports.
+Necessity for all machines follows by testing one reported letter against
+one expected letter. For sufficiency, substitute the comparison at
+each step. On a finite alphabet of membership graphs, interning sets
+of successor classes preserves exactly the next observation by induction
+on depth (\leanname{Diagnosis.faithful_iff}, \leanname{refine_iff},
+\leanname{finite_read_iff}).
+
+The two coordinates must remain recoverable when an observer asks for
+their origins. Write $K(x,y)=\{\{x\},\{x,y\}\}$. Depth $d+2$ of this
+pair determines exactly the two depth-$d$ reports. A relation $R$
+on $N$ admits an exact test $K(x,y)\in c$ for some $c\in N$ iff
+$R$ is closed: take the compact image under the continuous injection
+$K$, or pull membership back along $K$. In particular the graph of a
+continuous family of member types admits a dependent-sum code retaining
+both coordinates. Closedness is weaker than continuity of the indexing
+map (\leanname{PairedObservations.proj_pack},
+\leanname{representable_iff_closed}, \leanname{jump_graph}).
+
+On finite systems a common infinite run has a finite lasso witness.
+A recurring visit condition gives the existential B\"uchi formula
+$\nu Z.\,\mu Y.\,((F\land\Diamond Z)\lor\Diamond Y)$ on the paired
+machine. Without extra recurrence demands, a separating certificate
+ranks each reachable matching pair one plus the maximum of its
+matching successors' ranks, with empty maximum zero. A matching root
+of rank $h$ admits a common word of length $h$ but none of length
+$h+1$; unequal initial records give separation at one. See
+\leanname{Diagnosis.commonRun_iff_lasso}, \leanname{first_separation}
+and \leanname{diagnostic_iff}. An unbounded initial choice of a finite
+countdown defeats finite branching. Even on a finite machine, discarding
+runs that retry forever need not impose a uniform deadline.
+
+In \leanname{night_watch.metta}, one level of detail leaves a cycle.
+Two levels separate the hypotheses at four records and three levels at
+two. If neither language contains the observed word, both hypotheses
+fail this test; the result is not delivery or loss. The system can
+replay an investigation without renewing the participant's authority.
+The example simulates consent and scheduling. It does not certify the
+agents, the translation from a real log, or the implementation.
+
+\paragraph{What a finite observer can publish.}
+A report at depth zero has no distinguishable children. At
+positive depth, assign local numbers to just the distinct child
+observations that occur. Each parent row is the strictly increasing
+list of its child numbers. Sort distinct rows by length and then
+lexicographically. Do not retain unused rows. These conditions
+make the table a function of the reported observation alone.
+
+Indeed, the union of the child sets determines the next frontier.
+By induction it determines the lower tables. Their distinct names
+denote distinct observations, so each parent's set determines
+its sorted row, and the set of parent rows determines their order.
+An extra row or a repeated reference could otherwise carry information
+about the source which the observation should not reveal
+(\leanname{Frontier.read_eq_iff}, \leanname{duplicate_and_spare}).
+The independent reader accepts just canonical tables matching the
+picture at the requested depth, by matching successors in both
+directions. Two accepted messages at the same depth are equal
+exactly when the finite readings are equal
+(\leanname{FiniteObservation.accept_iff}, \leanname{report_eq_iff}).
+
+This is a property of the message, not of all possible side
+channels. A client given the original picture can ask a stronger
+question. A loop and a chain of one edge publish the same report
+at depth one and different reports at depth two. In the separate
+exchange test the latter transfer is refused. Across finite views
+and material comparisons, including finite-parameter classes and
+separators, the receiver accepted 2,305 inputs, rejected 2,468 and
+classified 385 as outside its domain.
+
+Conversely, every observation at this depth has a canonical
+table. At each frontier take the union of the children once,
+represent them recursively, and sort the rows of references into
+that common dictionary. Every table is realized by some finite
+picture, even one whose paths all terminate. For this last step
+number the vertices of the finite stage graph. Numbering preserves
+the entire list of ports; it is the subsequent interpretation that
+forgets their order and repetitions
+(\leanname{Frontier.representation}, \leanname{Numbering.port_list},
+\leanname{finite_bounded_source}, \leanname{FiniteObservation.unique_report}).
+
+It follows that a question on complete finite pictures has a
+\emph{unique} continuous extension to the space of coherent
+observations with values in a discrete space exactly when some
+fixed depth suffices for every finite input
+(\leanname{Frontier.continuous_extension}). For instance, whether
+a root has children needs only depth one. Self-membership is
+determined for finite presentations by the entire coherent thread,
+but has no such continuous extension: each finite prefix of the
+singleton loop can be realized without self-membership. Port count
+cannot even be recovered from the complete thread
+(\leanname{whole_self_test}, \leanname{no_self_test},
+\leanname{no_port_count}).
+
+\paragraph{Six programs in one signature.}
+The notebook \nolinkurl{trinity_readings.metta} asks for three
+readings of the same inputs. Append and reversal compute on lists;
+the corresponding graph operations shift and reflect addresses.
+A finite relation presents a list precisely when it contains exactly
+one pair over each position below the cardinality of its support
+(\leanname{InitialSegmentGraph.decode_iff}, \leanname{same_iff}).
+Reversing by append and reversing onto an accumulator give the
+same result by a path at every input, but neither conversion of the
+functions nor equal execution cost follows. Conversely two edges to
+one destination remain two possible answers. Deleting the first
+can preserve the relation while changing even the type of the proof
+citing the second.
+
+For a nonstructural call consider the binary logarithm, with value
+zero at zero. In Relay the history before $n$ has type
+$B_P(0)=1$, $B_P(n+1)=P(n)\times B_P(n)$. An inequality $i\le j$
+selects a $P(i)$ from $B_P(j+1)$. Take $P(i)$ to be a number $k$
+together with a derivation that $i$ has halving depth $k$. The
+program constructs this pair by complete induction. A second
+function uses a simple clock. Checked terms convert a derivation
+to a path identifying its answer with the second function's result,
+and conversely. Independently, the clock fold with budget $t$
+computes $\min(t,\lfloor\log_2 n\rfloor)$ for positive $n$. Taking
+$t=n$ agrees at every numeral with the graph obtained by
+well-founded recursion in sets (\leanname{ZFSetBinaryDepth.trace},
+\leanname{derives_material}).
+
+Reading the constructor of $\mathsf{Depth}$ itself supplies a
+stronger test. Keep its three cases fixed, but let $f$ be any
+admitted numerical program for the recursive index. The derived
+carrier at $(n,k)$ has a member exactly when $k$ is the first
+$j$ with $f^j(n)\leq 1$, and has at most one member. Totality is
+equivalent to well-foundedness of the dependency
+$y\prec x\iff x>1\ \land\ y=f(x)$
+(\leanname{MaterialDepth.material_iff}, \leanname{one_member},
+\leanname{total_iff}). The identity function gives a well-formed
+family with no finite proof at input two. In
+\nolinkurl{halving_revision.metta} the two projections of a pair
+of adjacent halves yield floor and ceiling logarithms respectively
+for positive inputs; both return zero at zero. At three, the former
+requires one step and the latter two. For the former the carrier
+is inhabited exactly on the graph of the independent set recursion
+(\leanname{HalvingMeaning.projection_case},
+\leanname{stopping_time}, \leanname{graph}).
+
+A stream can be read as a total position graph or as a labelled
+decoration. For injectively read labels they induce the same
+equality of signals (\leanname{MaterialStream.graph_exact},
+\leanname{circular_exact}). Finite pages need not be exhaustive.
+The last comparison asks whether the powerset belongs to the
+enclosing universe. An article supplies the proof under named laws;
+no program enumerates that powerset. One fresh kernel interpretation
+accepts the collected declarations and claims. Replacing the
+executable logarithm by a constant while retaining its supposed laws
+fails this check. These tests are separate from the mathematical
+proofs; they do not prove faithfulness of the native evaluator.
+
+\paragraph{A common reader, different mathematical commitments.}
+In \nolinkurl{langdef/relay/Material.module} a shared natural
+deduction presentation introduces membership, equality with
+substitution, the empty set, pairs, union and extensionality.
+One extension adds infinity and bounded separation. Above it
+membership induction and graph decoration are separate choices.
+A compact interpretation branches earlier and admits a restricted
+grammar of positive unary predicates. The universe fragment adds
+named closure laws above membership induction. In the independent
+\nolinkurl{Dependent.module} a staged hypothetical typing judgment
+admits dependent products, sums, identity elimination and closed
+code. These are executable fragments, not a consistency theorem
+for their union.
+
+For example, assuming $x\in x$, a step of membership induction
+may apply its hypothesis at $x$ and obtain a contradiction. This
+proves $\forall x\, (x\in x\to\bot)$ in the founded fragment.
+In the decoration fragment, vertex and edge witnesses for a
+one-vertex loop give $d\in d$. Sharing the rule for implication
+does not license transporting the induction step. In a separate
+experiment a receiver replays a dependent computation whose
+motive is $(y,p)\mapsto \mathrm{Id}_{\mathrm{Id}_A(x,y)}(p,p)$.
+Confusing the endpoint with the path invalidates the article.
+
+The receiver checks the ordered premises and the question read
+separately from the source term. Across seven selected rule tables
+137 requests including inherited cases exercised every inference.
+The replay theorem concerns derivability in the selected system
+(\leanname{InferenceReceipt.Keyed.replay_sound}). It does not derive
+the truth of its axioms or identify syntax-directed synthesis with
+general conversion in the dependent checker.
+
+\paragraph{Deciding closed descriptions without a depth cutoff.}
+Write $N$ for the compact membership model and $U$ for its
+universal point. The closed syntax consists of the empty set,
+pairing, union and $\{x\mid P(x)\}$. Its tests are $x=x$, $x\in x$,
+$x=a$, $x\in a$, $a\in x$, conjunction and disjunction. A parameter
+$a$ may itself be any closed expression; it cannot depend on $x$.
+This last restriction matters. The result below does not decide
+the first-order theory of $N$.
+
+Every description compiles to a finite union of singletons and cones
+\[
+  C_b(A)=\{x\mid A\subseteq\{y\mid y\in x\}
+                  \ \land\ (b=1\Rightarrow x\in x)\},
+\]
+where $A$ is a finite list read by its support. Here $A$ and the
+list of singletons name points from a lower layer of description,
+not necessarily lower in membership. Each cone is closed.
+Intersection filters named alternatives and combines requirements
+on the remaining cones. Every cone contains $U$. Thus union of the
+members of a description with a cone is $U$; otherwise one joins
+the descriptions of the named members. The test $x\in a$ simply
+reuses the description of $a$.
+
+\emph{Inclusion.} Test each named alternative on the left. For each
+left cone $C_b(A)$ some right cone $C_d(B)$ must satisfy $d\le b$
+and $B\subseteq A$ in material equality. Sufficiency is immediate.
+For necessity make a point with the prescribed self bit, the required
+children and one fresh terminating marker. Avoid the finitely many
+named points on both sides, and the children of those named points
+which have only finitely many children. Such a marker exists by
+density of terminating pictures in the infinite Hausdorff space.
+The new point cannot equal a named point: it has finitely many
+children and contains the marker. It cannot equal the marker either,
+which is not a self-member. Hence a right alternative accepting this
+point must be a cone with the stated properties
+(\leanname{PointTests.generic}, \leanname{PositivePlans.covers_some_iff}).
+Test inclusion both ways for equality.
+
+\emph{Membership.} A cone with $b=1$ seems to require a circular
+test if we ask whether the description $X$ contains itself. In
+fact it suffices that $X$ have the required children. Solve
+$Y=X\cup\{Y\}$ by inserting its previous approximation at each
+stage. Then $Y$ has the required children and contains itself.
+It lies in the cone, so $Y\in X$, whence $Y=X$. A named alternative
+is checked by equality. In particular
+\[
+ C_b(A)\in C_b(A)\quad\Longleftrightarrow\quad
+ \forall a,a'\in A,\ a'\in a.
+\]
+Testing only the diagonal fails. Both $D=\{x\mid x\in x\}$ and
+$E=\{x\mid x=\varnothing\lor\varnothing\in x\}$ contain themselves,
+but $D\notin E$. The cone requiring both is not a self-member
+(\leanname{cone_diagonal}, \leanname{missing_cross_edge}).
+
+Iterating the comparison tables gives total Boolean membership,
+equality and inclusion tests. For every closed expression, the
+compiled description at any sufficient syntactic height denotes
+its unique interpretation (\leanname{Interprets.unique},
+\leanname{PositivePlans.compile_correct}, \leanname{mem_iff},
+\leanname{same_iff}, \leanname{subset_iff}). A Relay receipt carries
+a derivation of formation, not a purported proof by enumeration.
+For an accepted comparison the original ordered operands occur in
+a supported article and the proposed bit agrees with every reading
+satisfying the four formation laws
+(\leanname{Comparison.review_sound}, \leanname{review_at}).
+These theorems do not assert that every operational search finishes
+within its budget.
+
+\emph{How much of a class is unique?}
+Let $H_x$ consist of a self bit and the membership bits
+$a\in x$ of the named parameters. Rewrite a description as a
+finite list of names together with a monotone test $t(H_x)$.
+Discard the names already covered by $t$ and call the residual
+set of names $E$. Two descriptions denote the same set exactly when
+their $E$'s coincide as material points and their tests agree on
+all assignments to the distinct parameters and the self bit.
+Indeed, a differing assignment on these finitely many parameters is
+realized by a point outside both lists, by the marker construction.
+Once the tests agree, the exceptional points are determined by
+subtraction (\leanname{PositiveFactors.realizes},
+\leanname{canonical}). No choice of a particular formula or order
+of names is asserted to be unique. For instance, setting the self
+bit to true \emph{before} filtering singleton alternatives would
+falsely make $\{x\mid x=\varnothing\land x\in x\}$ a self-member.
+
+On positive evidence trees the same distinction has a computational
+meaning. Give each resource a distinct label and replace a leaf by the
+class of all sets containing its label. An alternative becomes a union
+of classes, a joint requirement an intersection. Inclusion is precisely
+preservation of the last surviving proof under every finite withdrawal;
+equality is equality of the families of minimal supports
+(\leanname{StockInterpretation.replacement}, \leanname{preserves}).
+This translates a question about future edits to a closed expression
+of the compact grammar. The receiver can also start from the original
+two families rather than trusting a proposed translation
+(\leanname{StockReview.review_sound}).
+
+\paragraph{A statement about the program being run.}
+In \nolinkurl{checked_count.metta}, $c$ is the quoted natural
+eliminator with zero case $0$ and step $(k,r)\mapsto S(r)$.
+The claim is $\prod_{n:\mathbb N}\mathrm{Id}_{\mathbb N}(c(n),n)$,
+with that very term put in the function position. The induction
+step uses $J$ to carry $c(k)=k$ through the successor constructor;
+computation identifies $c(S(k))$ with $S(c(k))$. Exact synthesis
+and checking at a permitted larger type are separate judgments.
+The same input received a derivation by the authored rules, passed
+checking in a frozen Relay module, and translated to a term
+admitted by a fresh Lean kernel environment. Changing the step to
+$(k,r)\mapsto k$ preserves the program type. It invalidates the
+old article, and at $n=2$ the modified program returns $1$.
+This last experiment, not the failed proof attempt, refutes the
+modified claim. No claim follows about arbitrary live equations.
 
 \paragraph{A strategy may have a residual too.}
 Give each occurrence a nonnegative weight $w_i$, with total $W>0$.
@@ -24164,6 +24958,17 @@ The Agda Team.
 The Agda Team.
 \newblock Two-level type theory, Agda language reference.
 \newblock \url{https://agda.readthedocs.io/en/latest/language/two-level.html}.
+
+\bibitem{YinDiagnosis}
+X. Yin.
+\newblock Estimation and Verification of Partially Observed Discrete-Event Systems.
+\newblock Wiley Encyclopedia of Electrical and Electronics Engineering, 2019,
+Algorithms 9 and 11. \url{https://xiangyin.sjtu.edu.cn/Paper/19book.pdf}.
+
+\bibitem{CCHMPaths}
+C. Cohen, T. Coquand, S. Huber, and A. M\"ortberg.
+\newblock Cubical Type Theory: a constructive interpretation of the univalence axiom.
+\newblock \url{https://arxiv.org/abs/1611.02108}.
 
 \bibitem{AgdaCubical}
 The Agda Team.

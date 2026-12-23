@@ -1,0 +1,504 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,newtxtext,newtxmath,microtype}
+\usepackage{booktabs,tabularx,array,xcolor,fancyhdr,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{162D44}
+\definecolor{sea}{HTML}{006C65}
+\definecolor{sand}{HTML}{EAF4F2}
+\definecolor{rust}{HTML}{924623}
+\usepackage[colorlinks,urlcolor=sea,linkcolor=sea,citecolor=sea,
+ pdftitle={Finite images of infinite saturation models},pdfauthor={}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea} AUTOMATED REASONING \quad / \quad RESEARCH NOTE}
+\fancyhead[R]{\sffamily\small\color{ink}22 December 2026}
+\fancyfoot[L]{\small\color{ink}Finite images of infinite saturation models}
+\fancyfoot[R]{\sffamily\small\thepage\quad/\quad 9}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=1.6em}
+\newcommand{\topic}[1]{\par\medskip{\large\sffamily\bfseries\color{sea}#1\par}\nobreak}
+\newcommand{\titleline}[1]{{\LARGE\bfseries\color{ink}#1\par}\smallskip}
+\newcommand{\note}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}%
+\noindent\colorbox{sand}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup}
+\newcommand{\id}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\T}{\mathcal T}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\NF}{\operatorname{nf}}
+\begin{document}
+{\fontsize{31}{34}\selectfont\bfseries\color{ink}Finite images of infinite\\saturation models\par}
+{\large\itshape What can be checked, what can be compressed, and what can be asked?\par}
+\medskip
+A theorem prover returns a finite list of equations. Normalizing ground terms
+can turn that list into an infinite countermodel. A finite model finder,
+given the same input, might return a small multiplication table. Is this table
+a compression of \emph{that very model}, or just another solution?
+
+\note{\textbf{Result.} On 94 paired STAMP instances the answer is yes.
+For each supplied finite witness, evaluation respects every equation of
+the corresponding fresh ordered presentation, reaches every table element
+and keeps the two goal terms apart. This checks a given quotient. It does
+not discover the tables from the equations.}
+
+\topic{A case study with two different denominators}
+Janota, Rawson and Schulz~\cite{jrs} explain how a unit-equational saturation
+can present a model. Their verification procedure covered 261 systems; 43
+others contained equations not oriented in advance. Their further questions
+concern richer clauses and extracting finite models from rewriting.
+The experiments below use 304 selected input problems from STAMP~\cite{stamp}.
+They concern \emph{fresh} presentations, not the authors' archived runs.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small,>=Latex,
+ n/.style={draw=sea,rounded corners=3pt,align=center,inner sep=6pt},
+ b/.style={->,thick,draw=ink}]
+\node[n,fill=sand] (top) at (0,0) {\textbf{304 inputs}\\one identity and a ground disequality};
+\node[n] (inf) at (-3.7,-1.7) {\textbf{304 infinite models}\\checked ordered presentations};
+\node[n] (fin) at (3.4,-1.7) {\textbf{Finite countermodels?}\\210 impossible \quad 94 witnessed};
+\draw[b] (top) -- (inf);
+\draw[b] (top) -- (fin);
+\draw[b,sea] (inf.south) -- ++(0,-.55) -| (fin.south);
+\node[below,text=sea] at (-.15,-2.85) {94 surjective maps preserving the required separation};
+\end{tikzpicture}
+\end{center}
+
+The 94 are a subset of the 304, not additional problems.
+No assertion of minimal cardinality or priority for the classifications is
+intended. In particular, 78 interpretations use tables from the Equational
+Theories Project (ETP) or their opposites~\cite{etp}.
+
+\topic{How to read the evidence}
+Pages 2--3 give a worked example and the factorization criterion. Page 4
+separates computation in a designated model from finding some model.
+Page 5 records the evidence. Pages 6--7 examine unaided search. Pages 8--9 give limits on extraction and symmetry. A generic theorem,
+a kernel-checked instance and an execution of a checker are distinguished
+throughout.
+\newpage
+\titleline{One counterexample, two answers}
+Consider the STAMP input \id{1279_203}. Write $xy$ for $m(x,y)$;
+parentheses matter. The premise and the negated conclusion are
+\[
+  x=y(((xx)y)y) \quad\text{for all }x,y,\qquad
+  a\ne (a(aa))a .
+\]
+The right-hand condition names a single counterexample to the proposed
+identity. A model must satisfy \emph{both} conditions.
+
+\topic{The finite calculation}
+Take $D=\mathbb Z/11\mathbb Z$, $a=1$, and $xy=x+7y$. Then
+\[
+  y(((xx)y)y)= y+7(8x+14y)=56x+99y\equiv x \pmod {11}.
+\]
+The right-hand goal term evaluates to $9$, so the disequality holds. Each
+application of $t\mapsto ta$ adds $7$. Starting at $1$ therefore visits every
+element of $D$. This proves generation, not merely closure.
+
+\topic{The infinite calculation}
+In the saved three-rule presentation the premise runs from right to left.
+With $z=((xx)(yy))(yy)$, the other reductions are
+\[
+ z(xz)\longrightarrow y,\qquad
+ ((((xx)(xx))(xx))(xx))(xx)\longrightarrow x .
+\]
+These too are valid in the table: $z=8x+112y$, whence $z(xz)=50z+7x
+\equiv y$, and the second left side evaluates to $232x\equiv x$.
+So any rewrite, inside any context, preserves the residue.
+
+The ordered checker separately establishes ground confluence. Terms
+$u_0=aa$, $u_{i+1}=a u_i$ are irreducible: a left side either requires
+a compound left child or a right child whose left child is itself
+compound. Neither occurs anywhere on this chain. Their strictly increasing
+sizes thus witness an infinite carrier.
+
+\topic{Which questions does compression preserve?}
+Let $s=(aa)(aa)$ and $t=(a(aa))a$. The three relevant terms can be
+checked by inspection against the three left sides.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Observation & Ordered model & Finite image\\
+\midrule
+$a=t$ & false: distinct normal forms & false: $1\ne9$\\
+$s=t$ & false: distinct normal forms & true: $9=9$\\
+$y(((xx)y)y)=x$ & true for every assignment & true for every assignment\\
+\bottomrule
+\end{tabular}
+\end{center}
+\note{The table is a valid countermodel for the requested goal.
+It is not a drop-in replacement for the original equality oracle.
+A follow-up question has to identify its model.}
+
+In Lean, \id{FiniteImageExample.finite_image} proves infinitude of the
+quotient, surjectivity of the map onto eleven elements, separation of
+$a,t$, and the loss of the distinction between $s$ and $t$.
+The accompanying control checks that the same presentation cannot
+certify the impossible goal $a\ne a$.
+\newpage
+\titleline{When is a table really a quotient?}
+Let $\Sigma$ be a finitary signature with a ground term, $E$ the final set
+of equations, and $\T_\Sigma$ the ground term algebra. Let $\equiv_E$ be
+the least congruence containing every ground instance of $E$. Define
+$\A_E=\T_\Sigma/{\equiv_E}$, and write $\pi(t)=[t]$. The original input
+may use only a subsignature $\Sigma_0$.
+
+\topic{Factor test}
+For a $\Sigma$-algebra $D$ generated by ground terms, the following are
+equivalent:
+\begin{enumerate}
+\item $D$ satisfies every equation of $E$ under every valuation.
+\item Ground evaluation $\ev_D$ factors through $\pi$.
+\end{enumerate}
+The factor $q$ is a unique surjective homomorphism. It preserves any
+specified list $P$ of required ground disequalities (assumed true in $\A_E$) exactly when
+$\ev_D(s)\ne\ev_D(t)$ for every $(s,t)\in P$.
+\[
+\begin{tikzpicture}[baseline=-.5ex,>=Latex]
+\node (T) at (0,0) {$\T_\Sigma$};
+\node (Q) at (5,0) {$\A_E$};
+\node (D) at (2.5,-1.2) {$D$};
+\draw[->] (T) -- node[above] {$\pi$} (Q);
+\draw[->] (T) -- node[below left] {$\ev_D$} (D);
+\draw[->,sea,thick] (Q) -- node[below right] {$q$} (D);
+\end{tikzpicture}
+\]
+\textit{Proof.} If $D\models E$, the kernel of evaluation is a congruence
+containing every ground instance. Thus $q([t])=\ev_D(t)$ is well defined.
+It preserves each operation by evaluating representatives, is forced by
+surjectivity of $\pi$, and is onto by generation. Conversely, choose ground
+representatives for the values of the variables in any valuation. The two
+ground instances of an equation have the same class, hence equal evaluations.
+The last assertion follows by evaluating each named pair. \hfill$\square$
+
+Neither confluence nor termination is needed for this argument. Those
+properties enter when normal forms are used to \emph{distinguish} classes.
+Without generation the codomain of the surjection is the generated
+subalgebra, not necessarily the entire table.
+
+\topic{A check on every paired instance}
+The checker starts from the original constants and the supplied multiplication
+table. In four cases it recovers fresh constants or binary functions from
+explicit defining equations in dependency order. A definition is accepted
+only with distinct variable arguments and no escaping variable. All equations,
+including the definitions, are then tested exhaustively. Closing just the
+original constants under the original operation already reaches the full
+carrier in every case.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Table size & Pairs & Expanded signature & Onto and goal separated\\
+\midrule
+11 & 14 & 4 & 14\\
+21 & 78 & 0 & 78\\
+25 & 2 & 0 & 2\\
+\midrule
+Total & 94 & 4 & 94\\
+\bottomrule
+\end{tabular}
+\end{center}
+The 398 final equations and 94 source identities reduce to 104 distinct
+checks after sharing identical laws with the same relevant interpretation.
+There is no inference from the input identity alone to validity of the
+additional equations.
+\newpage
+\titleline{What a finite presentation can answer}
+A finite description is not necessarily a decision procedure. Three
+different questions occur: whether the input has a model, whether an atom
+holds in a selected model, and whether a whole class of queries about that
+model can be decided effectively.
+
+\topic{A finite computation for a ground equality}
+For a finite list of equational clauses, not necessarily units, suppose the
+signature is finitely listed, has a ground inhabitant and carries an admissible
+Knuth--Bendix order with positive unary weights. The formalized reader
+constructs the ground portion needed to decide candidate equality on a pair of
+ground terms. It is not given a sorted list of ground instances by an oracle.
+
+The key is a size bound. Nullary and unary nodes cost at least one unit of
+weight. In a finite term tree there are fewer branching nodes than leaves.
+Consequently $|u|\leq 2w(u)$, so an effective finite enumeration covers the
+required weight bound. Sorting and replaying the relevant instances computes
+the candidate. To infer that this candidate models the source additionally
+requires saturation of the grounding and absence of the empty clause.
+A zero-weight unary symbol can put an infinite tower below a fixed term:
+the enumeration argument would then fail.
+
+\topic{A single quantified clock}
+In a separate construction, 30 fixed Horn clauses with a concrete
+lexicographic path ordering describe bounded computations. Their grounding
+is saturated under the specified ordered resolution calculus. Every ground
+atom of the designated least interpretation is decidable. Yet the query
+\[
+  \exists t\;\mathsf{evalAt}(t,\mathit{program},\mathit{input},0)
+\]
+is computably enumerable complete as a predicate of program and input.
+Enumerating clocks gives the upper bound. For the lower bound encode a
+partial program that returns zero exactly on the given computably enumerable
+set. The output is fixed; only the clock is quantified.
+
+Adding a single projection clause for halting gives a 31-clause saturated
+example where the \emph{positive ground diagram itself} is computably
+enumerable complete. An algorithm deciding every ground query in every such
+designated model would decide halting. This sharp example belongs with the
+earlier minimal-model results of Horbach and Weidenbach~\cite{hw}; it does
+not assert a new general undecidability phenomenon.
+
+\note{\textbf{The quantifier over models matters too.} A definite Horn theory
+can admit a simple all-true interpretation even when its least model is hard
+to query. But in the presence of equality even a choice of model
+need not help: page 8 gives a different, semantically saturated example
+where every model has a noncomputable predicate on numerals.}
+
+This is why a bounded derivation that has not found an answer reports
+\emph{pending}. Symbolic model constructions for restricted constrained Horn
+clauses~\cite{blw} address a related but distinct fragment.
+\newpage
+\titleline{Evidence and the remaining experiment}
+\topic{How the measurements were obtained}
+The ordered checker examines the final system rather than the ATP trace.
+It checks admissible order data, joins of active extended critical pairs,
+the original open identities, and separation of the ground goal. A separate
+pumping check supplies infinitely many distinct normal forms. The 304
+executions used 228 KBO and 76 LPO presentations, with 16,741 active
+critical pairs in total. In 42 presentations at least one equation was active
+in both directions. These counts are not a matching of systems to the 43
+historical outputs.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.28\linewidth}X@{}}
+\toprule
+Evidence & Scope and limit\\
+\midrule
+Lean, general proofs & Soundness of the typed ordered criterion, model
+factorization, ground evaluation and the query boundaries. Not a verified parser.\\
+Lean, instances & 210 finite obstructions and 94 finite table witnesses
+on represented inputs. The association to external files is checked separately.\\
+Lean, ordered instances & 304 individual kernel proofs of modelhood and
+infinitude for the decoded inputs. These supplement the earlier executable
+replay. Neither step verifies the external text translation.\\
+Finite factor replay & 94 individual Lean factorization proofs and a separate
+Python check of presentation laws, generation and goal separation.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+For the factor experiment run \id{python3 -B stamp_factor.py data} with the
+accompanying paired inputs. The map can be reconstructed by bottom-up table
+evaluation. The finite check does not re-establish infinitude. For the
+separate kernel run, the generator emits one theorem per system. On large
+systems a list-splitting lemma partitions the outer overlap checks, with
+all inner orientations and the final remainder retained. The kernel checks
+both the parts and their composition.
+
+\topic{Search without a target table}
+When all reachable normal forms form a finite closed set, normalizing the
+operations on those representatives gives the exact canonical table. The
+harder experiment, reported below, was to withhold the 94 tables and search for a finite-index
+congruence on an \emph{infinite} algebra avoiding the designated pairs.
+Compare against direct finite model search on identical inputs and budgets.
+A useful result could be a smaller quotient, a reusable obstruction, or a
+negative comparison. Failure below a size bound excludes nothing above it.
+An obstruction for a strengthened presentation need not apply to the input.
+
+\begingroup\small
+\renewcommand{\refname}{\large\sffamily\color{sea}Sources and data}
+\begin{thebibliography}{6}\setlength{\itemsep}{1pt}
+\bibitem{jrs} M. Janota, M. Rawson and S. Schulz.
+\href{https://arxiv.org/abs/2602.16324}{Case Study: Saturations as Explicit Models in Equational Theories}. 2026, esp.\ \S\S5--7.
+\bibitem{stamp} M. Janota et al. \href{https://people.ciirc.cvut.cz/~janotmik/stamp/}{STAMP experimental data}.
+The selected inputs are identified by the saved manifest, not by live row color.
+\bibitem{etp} Equational Theories Project.
+\href{https://github.com/teorth/equational_theories/tree/c680a76783d26778c910823416cc40a48df7518d/equational_theories/Generated/All4x4Tables}{Generated refutations 924 and 929}, revision \id{c680a76783}.
+\bibitem{hw} M. Horbach and C. Weidenbach.
+Decidability Results for Saturation-based Model Building.
+MPI-I-2009-RG1-004, 2009.
+\bibitem{blw} M. Bromberger, L. Leutgeb and C. Weidenbach.
+\href{https://arxiv.org/abs/2305.05064}{Symbolic Model Construction for Saturated Constrained Horn Clauses}. 2023.
+\bibitem{nv} G. P. Nagy and P. Vojt\v{e}chovsk\'y.
+\href{https://cs.du.edu/~petr/data/papers/the_moufang_loops_of_order_64_and_81.pdf}{The Moufang Loops of Order 64 and 81}.
+\end{thebibliography}
+\endgroup
+\newpage
+\titleline{Finding a table without being given one}
+A supplied map can be checked by evaluation. To find one, a searcher must
+choose which terms to identify without collapsing the requested pairs.
+For these data a useful search space consists of two small linear operations
+coupled by a function that need not itself be linear.
+
+\topic{A linear problem inside a nonlinear search}
+Over $\mathbb F_p$, consider
+\[
+ (x,u)\star(y,v)=(ax+by,\;cu+dv+\phi(x,y)).
+\]
+Fix a system of identities and coefficients such that the two untwisted
+coordinate operations satisfy the identities separately, with the chosen
+constants. For each term $t$ write $b_t$ for its first coordinate and $d_t$
+for its untwisted second coordinate. The actual second coordinate is
+$d_t+L_t(\phi)$. Variables and constants have $L_t=0$, and
+\[
+ L_{r\star s}(\phi)=cL_r(\phi)+dL_s(\phi)+\phi(b_r,b_s).
+\]
+Since $b_r,b_s$ are independent of $\phi$, each $L_t$ is linear in the
+$p^2$ table entries. For each first-coordinate assignment an identity gives
+one homogeneous constraint. Solve the resulting system; then test the
+required ground separations on candidate solutions. These inequalities are
+additional conditions, not consequences of the homogeneous system.
+
+This is the conditional criterion formalized by
+\id{fiberCocycle_valid_iff_linear} and the shift linearity lemmas.
+It is not a classification of all finite magmas or a claim that every
+twist satisfies a conventional cocycle law. Linear methods for loop
+extensions have precedents~\cite{nv}. Here the search found two 25-element
+images, \id{1110_1629} and \id{2497_1832}, using $p=5$.
+
+\topic{A structural reason to change the search space}
+Each of the four supplied 21-element operation tables (two operations and
+their opposites) has twelve distinct squares. For every unordered pair,
+merge it and close the equivalence under left and right translations. All
+$4\binom{21}{2}=840$ trials give the universal congruence. Thus these
+particular tables are congruence-simple: a nonconstant projection to a
+smaller algebra is impossible. A nontrivial fiber construction would
+provide just such a projection.
+
+\note{This eliminates a construction for four particular witnesses.
+It does not prove that the 78 associated problems have no other finite
+witnesses, no smaller ones, or none obtainable by a different extension.}
+\newpage
+\titleline{What did the search use?}
+The target tables were withheld during the discovery runs. The 304 STAMP
+problems were familiar regression cases. A second collection comprises 24
+non-magma TPTP inputs and 24 further ETP inputs. In the latter collection,
+when a prepared final system was unavailable the source equations served
+as the presentation. Those successes test model finding, not recovery of a
+particular prover model.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Inputs & Targets found & From a prepared system & Source fallback\\
+\midrule
+STAMP, finite cases & 16/94 & 16 & 0\\
+Other ETP & 24/24 & 8 & 16\\
+TPTP & 11/24 & 4 & 7\\
+\midrule
+Total & 51/142 & 28 & 23\\
+\bottomrule
+\end{tabular}
+\end{center}
+The figures count saved positive witnesses checked against the supplied
+presentation and source, not a reconstruction of every original trace.
+For transfer inputs the origin is a preparation label, not a new
+saturation proof. The table excludes the 210 separately established
+impossibilities and all synthetic and renaming controls.
+
+\topic{Ablation}
+The 16 STAMP successes span five of six finite premise families grouped
+with their duals. Fourteen were found by one-coordinate affine search and
+two by the twisted construction. Removing derived equations still gave
+the same sixteen successes. Thus this experiment does not demonstrate a
+discovery advantage from saturation. On the non-magma inputs the recorded
+direct finite-model search found 16 of 24 source models; this is a
+different objective from factoring a fixed presentation.
+
+The study was exploratory. The recorded limits (1.5 seconds on STAMP,
+2 seconds on transfer, bounded search through size six) differ from the
+planned limits, and some total run times exceeded those budgets. These
+figures are not evidence of a controlled speed advantage.
+
+\topic{What can be replayed?}
+The separate finite-image archive binds 61 certificates (51 plus ten
+controls), 94 supplied maps and 989 fixed-size propositional refutations
+to their inputs. Replaying a refutation checks the regenerated encoding;
+it does not formally verify the translator or imply impossibility at
+larger sizes. The 51 individual Lean witnesses concern the equations
+encoded in their declarations. Parsing the original text remains external.
+
+\newpage
+\titleline{Two limits on extraction}
+\topic{A choice of model cannot always help}
+Consider the natural numbers with a primitive recursive bounded evaluator
+$e(t,i)$. It gives $1$ or $2$ when program $i$ on input $i$ has halted by
+time $t$ with output zero or one respectively, and $0$ otherwise. Present
+the evaluator by finitely many constructor equations, distinguish the
+three numerals, and add two Horn clauses:
+\[
+ e(t,i)\ne 1\ \lor\ S(i),\qquad e(t,i)\ne 2\ \lor\ \neg S(i).
+\]
+There is a model: interpret $S$ as halting with output zero. In every
+model its restriction to numerals separates two recursively inseparable
+sets. No choice of a computable successor and a decidable predicate on a
+computably coded carrier can accomplish this.
+
+Why is the ground set saturated? Give $S$ highest LPO precedence and
+use no selection. In the critical resolvent the two computation tests
+have different time variables, but both refer to the same program input.
+Normalize the ground arguments to numerals. Determinism forbids the two
+different outputs at any two specified bounds. Only smaller predicate-free
+equations and disequalities are needed. This is semantic redundancy in
+the stated ground calculus, not an experiment showing a particular
+prover can recognize saturation. The equality-free question is separate.
+
+\topic{A computable infinite model may resist finite separation}
+A different construction fixes one finite convergent system $R$ with 38
+rules and a computable family of ground pairs $(s_i,\mathit{acc})$.
+Both terms are normal and distinct. The question is whether some finite
+algebra satisfying $R$ distinguishes them.
+
+The system encodes a reversible computation with a history. Guard maps
+have left inverses, so in finite algebras the guards are surjective.
+The unguarded machine identities must then hold. Output zero forces
+identification. For output one, subterms of the finite run together with
+an overflow value give a finite separating algebra. A total decision
+procedure would separate the two recursively inseparable sets. This
+argument does not assign a prescribed outcome to every divergent run.
+
+\note{The Mathlib proof \id{fixed_system_undecidable} establishes
+convergence and undecidability for one fixed system. It does not require
+the group-theoretic reduction. It is not a proof for a single magma law,
+a formal identification with every prover's saturation criterion, or a
+negative answer to the problem of finding useful finite images in practice.}
+\newpage
+\titleline{What structure can a witness have?}
+The 78 undetected STAMP witnesses in this study share two dual premises.
+One is Law 1486,
+\[
+              (y\star x)\star(x\star(z\star z))=x.
+\]
+There are known finite witnesses. The challenge is to reconstruct witnesses
+from the equations without supplying the tables. Two constraints on such a
+search are now available.
+
+\topic{Affine operations cannot refute the selected goals}
+For an abelian group and endomorphisms $\alpha,\beta$, put
+$x\star y=\alpha x+\beta y+\gamma$. Comparing coefficients in 1486 gives
+$\alpha^2=0$, $\alpha\beta+\beta\alpha=1$ and
+$\beta^2(\alpha+\beta)=0$. These force $\beta^2=0$.
+In suitable coordinates the carrier is $V\times V$, the two maps are
+$E_{12}, E_{21}$, and the shift has the form $(t,-t)$.
+Every corresponding conclusion in the 78 pairs holds in these models
+(with arguments reversed for the dual). Each input pair is checked,
+not extrapolated from a scalar search.
+
+\topic{Transitive symmetry is impossible}
+Suppose every element could be sent to every other by some endomorphism.
+Then every element is a square, since endomorphisms preserve squares.
+The law becomes $(y\star x)\star(x\star z)=x$.
+Draw the edge $u\to v$ if $v=u\star w$ for some $w$.
+From $u$ to $v$ there is exactly one two-step walk, via $u\star v$:
+if $s=u\star w$ and $v=s\star t$, then
+$u=(u\star u)\star s$ and hence $u\star v=s$.
+
+The adjacency matrix thus satisfies $A^2=J$, the all-ones matrix.
+Since $AJ=JA$, both equal $kJ$ for a common sum $k$, and $J^2=k^2J$.
+Therefore $(kA-J)^2=0$, giving $k\operatorname{tr}(A)=|V_{\rm graph}|$.
+Transitivity forces the diagonal to be constant. The zero case is
+impossible, and the all-one case forces $k=1$ and a singleton.
+This uses the classical central-digraph correspondence; see
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC3688338/}{Boykett}.
+
+\note{In particular no nontrivial finite group has a subset $F$ for
+which multiplication $F\times F\to G$ is bijective: its Cayley graph
+would be transitive and satisfy the same matrix identity. This does
+not exclude intransitive symmetries, nor does it prove minimality of 21.}
+\end{document}

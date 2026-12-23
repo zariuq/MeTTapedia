@@ -33,14 +33,14 @@ def ImageFiniteUpTo
       ∀ {target}, ActIPO rules label agent target →
         ∃ representative ∈ representatives, relation last target representative
 
-/-- The original finite-successor contract, on the actual result-agent set. -/
+/-- The original finite-successor condition, on the actual result-agent set. -/
 def ImageFinite : Prop :=
   ∀ {first last : C} (label : first ⟶ last) (agent : origin ⟶ first),
     Set.Finite {target | ActIPO rules label agent target}
 
 def ImageFiniteBisimilar : Prop := ImageFiniteUpTo rules (fun _ => IPOBisimilar rules)
 
-/-- The independently formed equality-cover condition recovers the original contract. -/
+/-- The independently formed equality-cover condition recovers the original criterion. -/
 theorem imageFinite_iff_equality_cover :
     ImageFinite rules ↔ ImageFiniteUpTo rules (fun _ first second => first = second) := by
   constructor

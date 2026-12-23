@@ -5,6 +5,13 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.AnswerCounts
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.GradedAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.GradedAdmissionControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.GradedGuards
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.GradedRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ScoreBounds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.GradedChoice
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.GradedRunControls
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ObservationChanges
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ObservationEvidence
@@ -15,6 +22,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleInstanceSets
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ContextualCoupling
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Bindings.All
 
 /-!
 # The step as rule syntax
@@ -35,6 +43,21 @@ occurrences and the collect query's claimed rows; how its answers count per occu
 `AnswerCounts`. Information,
 freshness of the opening, shapes, the guard predicate and admission are computed from these, and
 `step X O E P` is an `Interface.Step.Standard` whose admission is that computation (`admits_iff`).
+
+**The step over a quantale** (`GradedAdmission`, `GradedAdmissionControls`). Solvability is a supremum
+over solutions, entailment an infimum of residuals and a guard any function of the solution, all valued
+in one commutative quantale; no law is assumed of the degree to which two terms are the same. A resolver
+decides from the degrees which firings are admitted, so a weight alone can decide a firing
+(`weight_decides`) and a near match can fire (`near_match_fires`), leaving its equation in the knowledge
+with its degree (`storeDegree_result`). At the indicators of the frame's equality and of the guard this is
+the step above, firing for firing and state for state (`threshold_crisp`, `best_crisp`,
+`transition_crisp`).
+
+**Checks and choice.** `GradedGuards` evaluates sums, counts and joins over row occurrences and
+separates mandatory checks from preferences. `ScoreBounds` gives the evidence needed to decide
+with bounds or a finite dominating list. `GradedRuns` compares assessments across arbitrary
+sequences of admitted effects and gives the ordinary step an execution with the same firing word.
+`GradedRunControls` exercises both exact checks and a run with no exact terminal solution.
 
 **The existing steps, restricted, are this step.**
 * One frame (`FirstOrderEq`): the first-order step restricted to the fresh openings of a program is the

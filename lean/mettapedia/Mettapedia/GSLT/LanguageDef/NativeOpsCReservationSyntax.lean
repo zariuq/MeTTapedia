@@ -11,7 +11,7 @@ import all Batteries.Data.Except
 
 Nonzero aggregate initializers, compound assignments, expression sizeof and
 unbraced loops retain their own syntax. Recognition does not supply a record
-layout, operand evaluation schedule, integer promotion or allocator contract.
+layout, operand evaluation schedule, integer promotion or allocator specification.
 The emitted-operation lowering remains deliberately narrower.
 -/
 

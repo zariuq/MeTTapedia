@@ -1,0 +1,144 @@
+% Running in auto input_syntax mode. Trying TPTP
+% type constructor precedences, smallest symbols first (line format: `<name> <arity>`) 
+% ===== begin of type constructor precedences ===== 
+% $i 0
+% $o 0
+% $int 0
+% $real 0
+% $rat 0
+% ===== end of type constructor precedences ===== 
+%
+% function precedences, smallest symbols first (line format: `<name> <arity>`) 
+% ===== begin of function precedences ===== 
+% p 2
+% l 0
+% step 1
+% run 2
+% h0 0
+% h1 0
+% z 0
+% s 1
+% ===== end of function precedences ===== 
+%
+% predicate precedences, smallest symbols first (line format: `<name> <arity>`) 
+% ===== begin of predicate precedences ===== 
+% sep 1
+% = 2
+% ===== end of predicate precedences ===== 
+%
+% Predicate levels (line format: `<name> <arity> <level>`)
+% ===== begin of predicate levels ===== 
+% = 2 0
+% sep 1 4097
+% ===== end of predicate levels ===== 
+%
+[SA] active: 21. h0 != h1 [input(axiom)] {a:0,w:3,wCS:30,nSel:1}
+[SA] active: 1. ![X0:$i]: run(z,X0) = X0 [input(axiom)] {a:0,w:5,wCS:50,nSel:1}
+[SA] active: 18. h0 = step(p(l,l)) [reorient equations 17] {a:0,w:6,wCS:60,nSel:1}
+[SA] active: 23. ![X0:$i, X1:$i]: sep(X1) | h0 != run(X0,X1) [reorient equations 22] {a:0,w:7,wCS:70,nSel:1}
+[SA] active: 25. ![X0:$i, X1:$i]: h1 != run(X0,X1) | ~sep(X1) [reorient equations 24] {a:0,w:7,wCS:70,nSel:1}
+[SA] active: 20. h1 = step(p(l,p(l,l))) [reorient equations 19] {a:0,w:8,wCS:80,nSel:1}
+[SA] active: 2. ![X0:$i, X1:$i]: run(s(X0),X1) = run(X0,step(X1)) [input(axiom)] {a:0,w:9,wCS:90,nSel:1}
+[SA] active: 27. step(p(l,l)) = step(step(p(l,l))) [forward demodulation 8,18,lhs=h0,target=h0] {a:0,w:10,wCS:100,nSel:1}
+[SA] active: 31. ![X0:$i]: ~sep(X0) | step(p(l,p(l,l))) != X0 [forward demodulation 30,20,lhs=h1,target=h1] {a:1,w:10,wCS:100,nSel:1}
+[SA] active: 29. ![X0:$i]: step(p(l,l)) = run(X0,step(p(l,l))) [forward demodulation 4,18,lhs=h0,target=h0] {a:0,w:11,wCS:110,nSel:1}
+[SA] active: 34. step(p(l,l)) != step(p(l,p(l,l))) [forward demodulation 33,18,lhs=h0,target=h0] {a:1,w:11,wCS:110,nSel:1}
+[SA] active: 12. p(l,l) = step(p(p(l,l),p(l,l))) [reorient equations 11] {a:0,w:12,wCS:120,nSel:1}
+[SA] active: 32. ![X0:$i, X1:$i]: ~sep(X1) | step(p(l,p(l,l))) != run(X0,X1) [superposition 25,20,selected=(h1 != run(X0,X1)),other=(h1 = step(p(l,p(l,l)))),lhs=h1,target=h1] {a:1,w:12,wCS:120,nSel:1}
+[SA] active: 26. step(p(l,p(l,l))) = step(step(p(l,p(l,l)))) [forward demodulation 10,20,lhs=h1,target=h1] {a:0,w:14,wCS:140,nSel:1}
+[SA] active: 36. ![X0:$i, X1:$i]: ~sep(X1) | run(X0,step(X1)) != step(p(l,p(l,l))) [forward demodulation 35,20,lhs=h1,target=h1] {a:1,w:13,wCS:130,nSel:1}
+[SA] active: 28. ![X0:$i]: step(p(l,p(l,l))) = run(X0,step(p(l,p(l,l)))) [forward demodulation 6,20,lhs=h1,target=h1] {a:0,w:15,wCS:150,nSel:1}
+[SA] active: 53. ~sep(step(p(l,p(l,l)))) [forward subsumption resolution 50,20,selected=(h1 != step(p(l,p(l,l))))] {a:1,w:7,wCS:70,nSel:1}
+[SA] active: 14. ![X0:$i, X1:$i]: step(p(p(l,l),p(l,p(X0,X1)))) = p(l,p(l,l)) [input(axiom)] {a:0,w:16,wCS:160,nSel:1}
+[SA] active: 16. ![X0:$i, X1:$i]: p(l,p(l,l)) = step(p(p(l,l),p(p(X0,X1),l))) [reorient equations 15] {a:0,w:16,wCS:160,nSel:1}
+[SA] active: 13. ![X0:$i, X1:$i]: step(p(p(l,l),p(p(l,X0),p(l,X1)))) = p(p(l,l),p(X0,X1)) [input(axiom)] {a:0,w:20,wCS:200,nSel:1}
+[SA] active: 38. ![X0:$i, X1:$i]: step(p(l,p(l,l))) != X0 | step(p(l,l)) != run(X1,X0) [forward demodulation 37,18,lhs=h0,target=h0] {a:2,w:16,wCS:160,nSel:1}
+[SA] active: 46. ![X0:$i, X1:$i, X2:$i]: step(p(l,p(l,l))) != run(X0,X1) | step(p(l,l)) != run(X2,X1) [forward demodulation 45,18,lhs=h0,target=h0] {a:2,w:18,wCS:180,nSel:1}
+[SA] active: 48. ![X0:$i, X1:$i, X2:$i]: step(p(l,l)) != run(X2,X1) | run(X0,step(X1)) != step(p(l,p(l,l))) [forward demodulation 47,18,lhs=h0,target=h0] {a:2,w:19,wCS:190,nSel:1}
+[SA] active: 66. ![X0:$i, X1:$i]: step(p(l,l)) != X0 | step(p(l,p(l,l))) != run(X1,step(X0)) [superposition 48,1,selected=(step(p(l,l)) != run(X2,X1)),other=(run(z,X0) = X0),lhs=run(z,X0),target=run(X2,X1)] {a:3,w:17,wCS:170,nSel:1}
+% SZS status Satisfiable for compare-111
+% SZS output start Saturation.
+cnf(u46,axiom,
+    step(p(l,p(l,l))) != run(X0,X1) | step(p(l,l)) != run(X2,X1)).
+
+cnf(u29,axiom,
+    step(p(l,l)) = run(X0,step(p(l,l)))).
+
+cnf(u53,axiom,
+    ~sep(step(p(l,p(l,l))))).
+
+cnf(u48,axiom,
+    step(p(l,l)) != run(X2,X1) | run(X0,step(X1)) != step(p(l,p(l,l)))).
+
+cnf(u66,axiom,
+    step(p(l,l)) != X0 | step(p(l,p(l,l))) != run(X1,step(X0))).
+
+cnf(u34,axiom,
+    step(p(l,l)) != step(p(l,p(l,l)))).
+
+cnf(u28,axiom,
+    step(p(l,p(l,l))) = run(X0,step(p(l,p(l,l))))).
+
+cnf(u27,axiom,
+    step(p(l,l)) = step(step(p(l,l)))).
+
+cnf(u14,axiom,
+    step(p(p(l,l),p(l,p(X0,X1)))) = p(l,p(l,l))).
+
+cnf(u38,axiom,
+    step(p(l,p(l,l))) != X0 | step(p(l,l)) != run(X1,X0)).
+
+cnf(u21,axiom,
+    h0 != h1).
+
+cnf(u16,axiom,
+    p(l,p(l,l)) = step(p(p(l,l),p(p(X0,X1),l)))).
+
+cnf(u25,axiom,
+    h1 != run(X0,X1) | ~sep(X1)).
+
+cnf(u31,axiom,
+    ~sep(X0) | step(p(l,p(l,l))) != X0).
+
+cnf(u26,axiom,
+    step(p(l,p(l,l))) = step(step(p(l,p(l,l))))).
+
+cnf(u2,axiom,
+    run(s(X0),X1) = run(X0,step(X1))).
+
+cnf(u20,axiom,
+    h1 = step(p(l,p(l,l)))).
+
+cnf(u13,axiom,
+    step(p(p(l,l),p(p(l,X0),p(l,X1)))) = p(p(l,l),p(X0,X1))).
+
+cnf(u32,axiom,
+    ~sep(X1) | step(p(l,p(l,l))) != run(X0,X1)).
+
+cnf(u23,axiom,
+    sep(X1) | h0 != run(X0,X1)).
+
+cnf(u18,axiom,
+    h0 = step(p(l,l))).
+
+cnf(u1,axiom,
+    run(z,X0) = X0).
+
+cnf(u36,axiom,
+    ~sep(X1) | run(X0,step(X1)) != step(p(l,p(l,l)))).
+
+cnf(u12,axiom,
+    p(l,l) = step(p(p(l,l),p(l,l)))).
+
+% SZS output end Saturation.
+% SZS output start Definitions and Model Updates.
+% SZS output end Definitions and Model Updates.
+% ------------------------------
+% Version: Vampire 5.0.1 (Release build, commit 72927f3a4 on 2026-05-26 21:03:11 +0200)
+% CaDiCaL version: 2.1.3
+% Termination reason: Satisfiable
+% Time elapsed: 0.001 s
+% Peak memory usage: 18 MB
+% Instructions burned: 6 (million)
+% ------------------------------
+% ------------------------------

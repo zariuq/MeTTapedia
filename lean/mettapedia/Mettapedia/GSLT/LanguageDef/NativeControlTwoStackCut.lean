@@ -23,7 +23,7 @@ no-invention direction.
 Interval bounds alone do not establish faithful decoding. `WellFormed` also
 requires one base-zero owner below all borrowers, with no cursor segment below
 that owner. It proves complete frame-index coverage, host order, and occurrence
-multiplicity. `faithful_cut_refines_once` combines this representation contract
+multiplicity. `faithful_cut_refines_once` combines this representation invariant
 with the cut step. This is a model of one open cursor and the host choices
 interleaved with it, not all C cursor heaps.
 Other host work is an opaque alternative. It does not verify C pointers, arena
@@ -608,7 +608,7 @@ abbrev OnceTask (C K F A : Type) :=
 /-- The two physical indices implement the single logical `once` scope. The
 selected context is the current witness's context; there is no rollback to the
 entry context in this cut step. This is the decoder-level equation. Use
-`faithful_cut_refines_once` for the contract that also rules out omitted or
+`faithful_cut_refines_once` for the theorem that also rules out omitted or
 multiply decoded physical frames. -/
 theorem cut_refines_once (P : CProgram C K Call F A) (answer : C × A)
     (returns : List (NativeControlOnce.Frame F × Option Nat))
@@ -645,7 +645,7 @@ theorem cut_reflects_once (P : CProgram C K Call F A) (answer : C × A)
   rw [cut_refines_once P answer returns emitted tier floor base inside outside ownership
     floor_fits base_le inner outer]
 
-/-- The implementation-facing local-cut contract includes physical faithfulness.
+/-- Local cut refinement requires faithful physical decoding.
 The source layout covers every frame exactly once; the retained owner and
 interval bounds establish the same invariant for the target layout. Thus the
 step equality concerns the actual occurrence frontier, not an arbitrary decoder

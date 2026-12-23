@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.SharedStage
+public import Mettapedia.GSLT.Compilation.Correctness.DependentConstructorEquality
 
 /-!
 # Checking a dependent stage map
@@ -30,53 +31,11 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource
 
 /-! ## Decidable entry-view prefix & judgment shift preservation -/
 
-def decEqProfile (p q : DependentSignatures.Profile Tower.Head) : Decidable (p = q) := by
-  rcases p with ⟨a1, g1, r1⟩
-  rcases q with ⟨a2, g2, r2⟩
-  by_cases ha : a1 = a2
-  · subst ha
-    by_cases hg : g1 = g2
-    · subst hg
-      by_cases hr : r1 = r2
-      · subst hr; exact isTrue rfl
-      · exact isFalse (by intro h; cases h; exact hr rfl)
-    · exact isFalse (by intro h; cases h; exact hg rfl)
-  · exact isFalse (by intro h; cases h; exact ha rfl)
-
-def decEqPerm {p q : DependentSignatures.Profile Tower.Head}
-    (f g : DependentSignatures.TelescopePermutation p q) : Decidable (f = g) := by
-  rcases f with ⟨s1, _⟩
-  rcases g with ⟨s2, _⟩
-  by_cases hs : s1 = s2
-  · subst hs; exact isTrue rfl
-  · exact isFalse (by intro h; cases h; exact hs rfl)
-
-def decEqInterp (x y : DependentJudgments.ConstructorNames.Interpretation) : Decidable (x = y) := by
-  rcases x with ⟨s1, n1, b1, a1, c1⟩
-  rcases y with ⟨s2, n2, b2, a2, c2⟩
-  by_cases hs : s1 = s2
-  · subst hs
-    by_cases hn : n1 = n2
-    · subst hn
-      cases decEqProfile b1 b2 with
-      | isFalse hb => exact isFalse (by intro h; cases h; exact hb rfl)
-      | isTrue hb =>
-        subst hb
-        cases decEqProfile a1 a2 with
-        | isFalse ha => exact isFalse (by intro h; cases h; exact ha rfl)
-        | isTrue ha =>
-          subst ha
-          cases decEqPerm c1 c2 with
-          | isFalse hc => exact isFalse (by intro h; cases h; exact hc rfl)
-          | isTrue hc => subst hc; exact isTrue rfl
-    · exact isFalse (by intro h; cases h; exact hn rfl)
-  · exact isFalse (by intro h; cases h; exact hs rfl)
-
 local instance instDecEqInterp : DecidableEq DependentJudgments.ConstructorNames.Interpretation :=
   decEqInterp
 
 /-- Computable check that `e1.view` prepends a disjoint prefix before `e0.view`
-whose labels collide with neither `e0.view`, `collectionGlobal`, nor `defaults.globals`. -/
+whose labels are fresh for visible declarations, collections, primitives and universe parameters. -/
 def viewExtends (e0 e1 : DependentJudgments.Entry) : Bool :=
   e0.view.length ≤ e1.view.length &&
   let pref := e1.view.take (e1.view.length - e0.view.length)
@@ -84,7 +43,8 @@ def viewExtends (e0 e1 : DependentJudgments.Entry) : Bool :=
   pref.all fun x =>
     e0.view.all (fun y => x.source.label != y.source.label && x.name != y.name) &&
     (DependentJudgments.ConstructorNames.collectionGlobal x.source.label).isNone &&
-    (DependentFormation.Standard.defaults.globals x.source.label).isNone
+    (DependentFormation.Standard.defaults.globals x.source.label).isNone &&
+    (DependentJudgments.ConstructorNames.universe? x.source.label).isNone
 
 private theorem list_find?_append_of_prefix_false {α : Type} {p : α → Bool}
     {pref tail : List α} {x : α}
@@ -112,14 +72,15 @@ private theorem viewExtends_spec {e0 e1 : DependentJudgments.Entry}
       ∀ x ∈ pref,
         (∀ y ∈ e0.view, x.source.label ≠ y.source.label ∧ x.name ≠ y.name) ∧
         DependentJudgments.ConstructorNames.collectionGlobal x.source.label = none ∧
-        DependentFormation.Standard.defaults.globals x.source.label = none := by
+        DependentFormation.Standard.defaults.globals x.source.label = none ∧
+        DependentJudgments.ConstructorNames.universe? x.source.label = none := by
   unfold viewExtends at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, bne_iff_ne,
     Option.isNone_iff_eq_none] at h
   obtain ⟨_, hEq, hAll⟩ := h
   refine ⟨e1.view.take (e1.view.length - e0.view.length), hEq, fun x hx => ?_⟩
   have hx' := hAll x hx
-  exact ⟨fun y hy => hx'.1.1 y hy, hx'.1.2, hx'.2⟩
+  exact ⟨fun y hy => hx'.1.1.1 y hy, hx'.1.1.2, hx'.1.2, hx'.2⟩
 
 theorem viewExtends_family {e0 e1 : DependentJudgments.Entry}
     (hExt : viewExtends e0 e1 = true) (c : DeclName) (k : Nat) {u : TypeExpr}
@@ -233,15 +194,14 @@ private theorem viewExtends_types {e0 e1 : DependentJudgments.Entry}
         have hO1 := viewExtends_lookup_none_of_not_pref hExt .operation name hNotP hO
         simpa [hF, hO, hC, hF1, hO1, HOrElse.hOrElse, OrElse.orElse] using h
       | none =>
-        have hD : DependentFormation.Standard.defaults.globals name = some t := by
-          simpa [hF, hO, hC, HOrElse.hOrElse, OrElse.orElse] using h
         have hNotP : ∀ x ∈ e1.view.take (e1.view.length - e0.view.length), x.source.label ≠ name := by
           intro x hx hEq
-          have hd := (hDisj x (hPrefEq ▸ hx)).2.2
-          rw [hEq, hD] at hd; cases hd
+          obtain ⟨hd,hu⟩ := (hDisj x (hPrefEq ▸ hx)).2.2
+          rw [hEq] at hd hu
+          simp [hF,hO,hC,hd,hu,HOrElse.hOrElse,OrElse.orElse] at h
         have hF1 := viewExtends_lookup_none_of_not_pref hExt .family name hNotP hF
         have hO1 := viewExtends_lookup_none_of_not_pref hExt .operation name hNotP hO
-        simp [hD, hF1, hO1, HOrElse.hOrElse, OrElse.orElse]
+        simpa [hF,hO,hC,hF1,hO1,HOrElse.hOrElse,OrElse.orElse] using h
 
 private theorem dependentSignatures_read_mono {Head : Type} {n : Nat}
     (proj : DependentSignatures.Projections Head)
@@ -328,7 +288,7 @@ private theorem viewExtends_constructor_none_of_default {e0 e1 : DependentJudgme
     rw [hLen, Nat.add_sub_cancel, hView, List.take_left]
   have hNotP : ∀ x ∈ e1.view.take (e1.view.length - e0.view.length), x.source.label ≠ f := by
     intro x hx hEq
-    have hNone := (hDisj x (hPrefEq ▸ hx)).2.2
+    have hNone := (hDisj x (hPrefEq ▸ hx)).2.2.1
     rw [hEq, hDef] at hNone; cases hNone
   unfold DependentJudgments.constructor at h ⊢
   cases hO : DependentJudgments.ConstructorNames.lookup e0.view .operation f with
@@ -430,10 +390,31 @@ theorem viewExtends_expressionAt {e0 e1 : DependentJudgments.Entry}
       scope k names h
   | collection k elems rest =>
     unfold DependentJudgments.expressionAt at h ⊢
-    simp only [bind, pure, Option.bind_eq_some_iff] at h ⊢
-    obtain ⟨pair, hPair, _, hGuard, xs, hXs, hRest⟩ := h
-    exact ⟨pair, hPair, (), hGuard, xs,
-      viewExtends_collectionElements hExt pair.2 scope elems hXs, hRest⟩
+    simp only [bind,pure,Option.bind_eq_some_iff] at h ⊢
+    obtain ⟨pair,hPair,u,hGuard,h⟩ := h
+    refine ⟨pair,hPair,u,hGuard,?_⟩
+    split
+    · rename_i head body members
+      dsimp only at h
+      split
+      · rename_i useTail
+        simp only [useTail,↓reduceIte] at h
+        obtain ⟨a,empty,h⟩ := Option.bind_eq_some_iff.mp h
+        obtain ⟨tail,read,h⟩ := Option.bind_eq_some_iff.mp h
+        obtain ⟨xs,values,done⟩ := Option.bind_eq_some_iff.mp h
+        refine Option.bind_eq_some_iff.mpr ⟨a,empty,Option.bind_eq_some_iff.mpr ⟨tail,?_,?_⟩⟩
+        · exact viewExtends_expressionAt hExt exp scope body read
+        · exact Option.bind_eq_some_iff.mpr ⟨xs,
+            viewExtends_collectionElements hExt pair.2 scope members values,done⟩
+      · rename_i plain
+        simp only [plain] at h
+        obtain ⟨xs,read,done⟩ := Option.bind_eq_some_iff.mp h
+        exact Option.bind_eq_some_iff.mpr ⟨xs,viewExtends_collectionElements hExt pair.2 scope _ read,done⟩
+    · rename_i other
+      split at h
+      · exact False.elim (other _ _ _ rfl)
+      obtain ⟨xs,read,done⟩ := Option.bind_eq_some_iff.mp h
+      exact Option.bind_eq_some_iff.mpr ⟨xs,viewExtends_collectionElements hExt pair.2 scope _ read,done⟩
 termination_by sizeOf p
 
 theorem viewExtends_expressionsAt {e0 e1 : DependentJudgments.Entry}

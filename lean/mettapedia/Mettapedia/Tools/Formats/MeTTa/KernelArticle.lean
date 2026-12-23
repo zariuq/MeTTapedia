@@ -23,7 +23,7 @@ open InductionArticle SignatureFormation InductionClient
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 open Mettapedia.Tools.Formats.MeTTa.Induction
 open Mettapedia.Tools.Formats.MeTTa.SignatureFormation
-open Mettapedia.Validation.MeTTa.Relay.KernelReplay (unitValue)
+open Mettapedia.Validation.MeTTa.Relay.KernelReplay (unitValue booleanValue)
 
 structure Catalog where
   names : Sizes := fun _ => none
@@ -32,7 +32,7 @@ structure Catalog where
 def term (s : Catalog) (fuel : Nat) (t : J) : Except Verdict (ATm Nat 0) := do
   let ops := Mettapedia.Tools.Formats.MeTTa.InductionPrinciple.lower s.uses
   surfaceUsing true ops s.names fuel t
-  requireSome .outside (readUsing (some unitValue) ops true true fuel 0 t)
+  requireSome .outside (readUsing (some ⟨unitValue,booleanValue⟩) ops true true fuel 0 t)
 
 def item (s : Catalog) (fuel : Nat) (j : J) : Except Verdict (Catalog × Item) := do
   if let some [.str ":",.str name,value] := items j then

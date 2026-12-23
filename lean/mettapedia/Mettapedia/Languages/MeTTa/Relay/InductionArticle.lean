@@ -36,12 +36,14 @@ structure Entry where
   label : DeclName
   body : Term 0
   printed : List Shape
+  deriving DecidableEq
 
 structure Article where
   name : DeclName
   params : ℕ
   kind : Term 0
   constructors : List Entry
+  deriving DecidableEq
 
 def checkRow (d : Article) (width : ℕ) (e : Entry) : Bool :=
   if agrees d.params d.kind e.body then

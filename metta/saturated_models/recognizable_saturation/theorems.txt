@@ -1,0 +1,464 @@
+@ClockedMachine.Theory.no_computable_answers : ∀ {S : ClockedMachine.System} {I : ClockedMachine.Structure} {d : Bool}
+  {q : ℕ → Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree},
+  ClockedMachine.InseparableAlong S q →
+    ClockedMachine.Theory S { dist := d, c1 := true, c2 := true } I →
+      ¬ComputablePred fun e => I.sep (ClockedMachine.term I (q e))
+'ClockedMachine.Theory.no_computable_answers' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.computable_model_iff : ∀ {S : ClockedMachine.System},
+  S.Deterministic →
+    ∀ (d : Bool),
+      (∃ I x, ClockedMachine.Theory S { dist := d, c1 := true, c2 := true } I ∧ ClockedMachine.ComputableModel I) ↔
+        ClockedMachine.Separable S
+'ClockedMachine.computable_model_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.weak_computable_model : ∀ {S : ClockedMachine.System},
+  S.Deterministic →
+    ∀ {d c1 c2 : Bool},
+      ¬(c1 = true ∧ c2 = true) →
+        ∃ I x, ClockedMachine.Theory S { dist := d, c1 := c1, c2 := c2 } I ∧ ClockedMachine.ComputableModel I
+'ClockedMachine.weak_computable_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.theory_dist_redundant : ∀ {S : ClockedMachine.System} {I : ClockedMachine.Structure} (d : Bool),
+  ClockedMachine.Theory S { dist := d, c1 := true, c2 := true } I ↔
+    ClockedMachine.Theory S { dist := true, c1 := true, c2 := true } I
+'ClockedMachine.theory_dist_redundant' does not depend on any axioms
+@ClockedMachine.finite_model_iff : ∀ {S : ClockedMachine.System},
+  S.RhsBuilt →
+    ∀ (c1 c2 : Bool),
+      (∃ I, Finite I.D ∧ ClockedMachine.Theory S { dist := true, c1 := c1, c2 := c2 } I) ↔
+        ∃ I, Finite I.D ∧ ClockedMachine.Core S I ∧ I.h0 ≠ I.h1
+'ClockedMachine.finite_model_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.Core.separable_of_finite : ∀ {S : ClockedMachine.System} {I : ClockedMachine.Structure},
+  ClockedMachine.Core S I → I.h0 ≠ I.h1 → ∀ [Finite I.D], ClockedMachine.Separable S
+'ClockedMachine.Core.separable_of_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.data_theory_iff : ∀ {S : ClockedMachine.System},
+  S.Deterministic →
+    ∀ (k : ClockedMachine.Switches) (sep : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree → Prop),
+      ClockedMachine.Theory S k (ClockedMachine.data S sep) ↔
+        (k.c1 = true →
+            ∀ (x : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree), S.Reach x S.out0 → sep x) ∧
+          (k.c2 = true →
+            ∀ (x : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree), S.Reach x S.out1 → ¬sep x)
+'ClockedMachine.data_theory_iff' depends on axioms: [propext, Quot.sound]
+@ClockedMachine.entails_sep_iff : ∀ {S : ClockedMachine.System},
+  S.Deterministic →
+    ∀ {d c2 : Bool} (x : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree),
+      (∀ (I : ClockedMachine.Structure),
+          ClockedMachine.Theory S { dist := d, c1 := true, c2 := c2 } I → I.sep (ClockedMachine.term I x)) ↔
+        S.Reach x S.out0
+'ClockedMachine.entails_sep_iff' depends on axioms: [propext, Quot.sound]
+@ClockedMachine.entails_not_sep_iff : ∀ {S : ClockedMachine.System},
+  S.Deterministic →
+    ∀ {d c1 : Bool} (x : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree),
+      (∀ (I : ClockedMachine.Structure),
+          ClockedMachine.Theory S { dist := d, c1 := c1, c2 := true } I → ¬I.sep (ClockedMachine.term I x)) ↔
+        S.Reach x S.out1
+'ClockedMachine.entails_not_sep_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.independent_of_silent : ∀ {S : ClockedMachine.System},
+  S.Deterministic →
+    ∀ (k : ClockedMachine.Switches) {x : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree},
+      ¬S.Reach x S.out0 →
+        ¬S.Reach x S.out1 →
+          ∃ sep sep',
+            ClockedMachine.Theory S k (ClockedMachine.data S sep) ∧
+              ClockedMachine.Theory S k (ClockedMachine.data S sep') ∧ ¬sep x ∧ sep' x
+'ClockedMachine.independent_of_silent' depends on axioms: [propext, Quot.sound]
+@ClockedMachine.readout_iff_forced : ∀ {S : ClockedMachine.System},
+  S.Deterministic →
+    ∀ (x : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree) (b : Bool),
+      (∃ n, ClockedMachine.readout S n x = some b) ↔ ClockedMachine.Forced S x b
+'ClockedMachine.readout_iff_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.service_silent_infinitely_often : ∀ {S : ClockedMachine.System},
+  S.Deterministic →
+    ∀ {q : ℕ → Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree},
+      ClockedMachine.InseparableAlong S q →
+        ∀ {f : ℕ → Option Bool},
+          Computable f →
+            (∀ (e : ℕ) (b : Bool), f e = some b → ClockedMachine.Forced S (q e) b) → {e | f e = none}.Infinite
+'ClockedMachine.service_silent_infinitely_often' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.least_sep_not_computable : ∀ {S : ClockedMachine.System},
+  S.Deterministic →
+    ∀ {q : ℕ → Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree},
+      ClockedMachine.InseparableAlong S q → ¬ComputablePred fun e => S.Reach (q e) S.out0
+'ClockedMachine.least_sep_not_computable' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.models_iff : ∀ (I : ClockedMachine.Structure),
+  ClockedMachine.Models I ↔ ClockedMachine.Theory ClockedMachine.machine { dist := true, c1 := true, c2 := true } I
+'ClockedMachine.models_iff' depends on axioms: [propext, Quot.sound]
+ClockedMachine.machine_no_computable_answers : ∃ q,
+  Primrec q ∧
+    ∀ (I : ClockedMachine.Structure),
+      ClockedMachine.Models I → ¬ComputablePred fun e => I.sep (ClockedMachine.term I (q e))
+'ClockedMachine.machine_no_computable_answers' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.machine_ladder : (∀ (d : Bool),
+    (∃ I, ClockedMachine.Theory ClockedMachine.machine { dist := d, c1 := true, c2 := true } I) ∧
+      ¬∃ I x,
+          ClockedMachine.Theory ClockedMachine.machine { dist := d, c1 := true, c2 := true } I ∧
+            ClockedMachine.ComputableModel I) ∧
+  (∀ (I : ClockedMachine.Structure),
+      ClockedMachine.Theory ClockedMachine.machine { dist := false, c1 := true, c2 := true } I ↔
+        ClockedMachine.Theory ClockedMachine.machine { dist := true, c1 := true, c2 := true } I) ∧
+    ∀ (c1 c2 : Bool),
+      ¬(c1 = true ∧ c2 = true) →
+        (∃ I x,
+            ClockedMachine.Theory ClockedMachine.machine { dist := true, c1 := c1, c2 := c2 } I ∧
+              ClockedMachine.ComputableModel I) ∧
+          (¬∃ I, Finite I.D ∧ ClockedMachine.Theory ClockedMachine.machine { dist := true, c1 := c1, c2 := c2 } I) ∧
+            ∃ I,
+              Finite I.D ∧
+                ClockedMachine.Theory ClockedMachine.machine { dist := false, c1 := c1, c2 := c2 } I ∧ I.l ≠ I.p I.l I.l
+'ClockedMachine.machine_ladder' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.machine_no_finite_core : ∀ (I : ClockedMachine.Structure) [Finite I.D],
+  ClockedMachine.Core ClockedMachine.machine I → I.h0 = I.h1
+'ClockedMachine.machine_no_finite_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.compare_computable : (∃ I x,
+    ClockedMachine.Theory ClockedMachine.compare { dist := true, c1 := true, c2 := true } I ∧
+      ClockedMachine.ComputableModel I) ∧
+  ¬∃ I, Finite I.D ∧ ClockedMachine.Theory ClockedMachine.compare { dist := true, c1 := true, c2 := true } I
+'ClockedMachine.compare_computable' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.compare_no_finite_core : ∀ (I : ClockedMachine.Structure) [Finite I.D],
+  ClockedMachine.Core ClockedMachine.compare I → I.h0 = I.h1
+'ClockedMachine.compare_no_finite_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.parity_finite : ∃ I,
+  Finite I.D ∧ ClockedMachine.Theory ClockedMachine.parity { dist := true, c1 := true, c2 := true } I
+'ClockedMachine.parity_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.machine_two_models : ∃ x sep sep',
+  ClockedMachine.Theory ClockedMachine.machine { dist := true, c1 := true, c2 := true }
+      (ClockedMachine.data ClockedMachine.machine sep) ∧
+    ClockedMachine.Theory ClockedMachine.machine { dist := true, c1 := true, c2 := true }
+        (ClockedMachine.data ClockedMachine.machine sep') ∧
+      (∀ (t y : (ClockedMachine.data ClockedMachine.machine sep).D),
+          (ClockedMachine.data ClockedMachine.machine sep).run t y =
+            (ClockedMachine.data ClockedMachine.machine sep').run t y) ∧
+        ¬sep x ∧
+          sep' x ∧
+            ∀ (y : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree), y ≠ x → (sep y ↔ sep' y)
+'ClockedMachine.machine_two_models' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.no_exhaustion_test : ∀ {S : ClockedMachine.System} (hS : S.Deterministic)
+  {q : ℕ → Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree},
+  Computable q →
+    ClockedMachine.InseparableAlong S q →
+      ¬ComputablePred fun e =>
+          Mettapedia.GSLT.Control.ResumableSearch.Cursor.start.Exhausts (ClockedMachine.Forced S (q e))
+'ClockedMachine.no_exhaustion_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.published_iff_forced : ∀ {S : ClockedMachine.System} (hS : S.Deterministic)
+  (x : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree) (b : Bool)
+  (c :
+    Mettapedia.GSLT.Control.ResumableSearch.Cursor
+      (Mettapedia.GSLT.Control.ResumableSearch.batchOf (ClockedMachine.answers hS x) ClockedMachine.steps)),
+  (∃ k, b ∈ (c.resume k).published) ↔ ClockedMachine.Forced S x b
+'ClockedMachine.published_iff_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.restart_separable : ∀ {S : ClockedMachine.System}
+  {t : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree},
+  S.Deterministic → (ClockedMachine.restart S t).Deterministic → ClockedMachine.Separable (ClockedMachine.restart S t)
+'ClockedMachine.restart_separable' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.restart_computable_model : ∀ {S : ClockedMachine.System} {M : ℕ},
+  S.check M = true →
+    ∀ (t : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree) (d : Bool),
+      ∃ I x,
+        ClockedMachine.Theory (ClockedMachine.restart S t) { dist := d, c1 := true, c2 := true } I ∧
+          ClockedMachine.ComputableModel I
+'ClockedMachine.restart_computable_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.no_uniform_answer : ∀ {S : ClockedMachine.System} {M : ℕ},
+  S.check M = true →
+    ∀ {q : ℕ → Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree},
+      ClockedMachine.InseparableAlong S q →
+        ∀ {f : ℕ → Bool},
+          Computable f →
+            ∃ e,
+              ∀ (d : Bool) (I : ClockedMachine.Structure),
+                ClockedMachine.Theory (ClockedMachine.restart S (q e)) { dist := d, c1 := true, c2 := true } I →
+                  ¬(f e = true ↔ I.sep (ClockedMachine.term I (ClockedMachine.start (q e))))
+'ClockedMachine.no_uniform_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.no_complete_format : ∀ {S : ClockedMachine.System} {M : ℕ},
+  S.check M = true →
+    ∀ {q : ℕ → Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree},
+      ClockedMachine.InseparableAlong S q →
+        ∀ {accepts value : ℕ → ℕ → Bool},
+          Computable₂ accepts →
+            Computable₂ value →
+              (∀ (e r : ℕ),
+                  accepts e r = true →
+                    ∃ d I,
+                      ClockedMachine.Theory (ClockedMachine.restart S (q e)) { dist := d, c1 := true, c2 := true } I ∧
+                        (value e r = true ↔ I.sep (ClockedMachine.term I (ClockedMachine.start (q e))))) →
+                ∃ e, ∀ (r : ℕ), accepts e r = false
+'ClockedMachine.no_complete_format' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.machine_family : ∃ q,
+  Primrec q ∧
+    (∀ (t : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree),
+        Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.SelSaturated
+          (ClockedMachine.Clauses.selection (ClockedMachine.restart ClockedMachine.machine t))
+          (ClockedMachine.Clauses.final (ClockedMachine.restart ClockedMachine.machine t))) ∧
+      (∀ (t : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree) (d : Bool),
+          ∃ I x,
+            ClockedMachine.Theory (ClockedMachine.restart ClockedMachine.machine t)
+                { dist := d, c1 := true, c2 := true } I ∧
+              ClockedMachine.ComputableModel I) ∧
+        (∀ (f : ℕ → Bool),
+            Computable f →
+              ∃ e,
+                ∀ (d : Bool) (I : ClockedMachine.Structure),
+                  ClockedMachine.Theory (ClockedMachine.restart ClockedMachine.machine (q e))
+                      { dist := d, c1 := true, c2 := true } I →
+                    ¬(f e = true ↔ I.sep (ClockedMachine.term I (ClockedMachine.start (q e))))) ∧
+          ∀ (accepts value : ℕ → ℕ → Bool),
+            Computable₂ accepts →
+              Computable₂ value →
+                (∀ (e r : ℕ),
+                    accepts e r = true →
+                      ∃ d I,
+                        ClockedMachine.Theory (ClockedMachine.restart ClockedMachine.machine (q e))
+                            { dist := d, c1 := true, c2 := true } I ∧
+                          (value e r = true ↔ I.sep (ClockedMachine.term I (ClockedMachine.start (q e))))) →
+                  ∃ e, ∀ (r : ℕ), accepts e r = false
+'ClockedMachine.machine_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.Equations.theory : ∀ {S : ClockedMachine.System} {k : ClockedMachine.Switches}
+  {A : ClockedMachine.Algebra}, ClockedMachine.Equations S k A → A.ff ≠ A.tt → ClockedMachine.Theory S k A.horn
+'ClockedMachine.Equations.theory' does not depend on any axioms
+@ClockedMachine.encode_equations : ∀ {S : ClockedMachine.System} {k : ClockedMachine.Switches}
+  {I : ClockedMachine.Structure}, ClockedMachine.Theory S k I → ClockedMachine.Equations S k (ClockedMachine.encode I)
+'ClockedMachine.encode_equations' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.valid_sep_iff : ∀ {S : ClockedMachine.System} {k : ClockedMachine.Switches},
+  S.Deterministic →
+    k.c1 = true →
+      ∀ (x : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree),
+        ClockedMachine.Valid S k (ClockedMachine.Closed.ofTree x).sep ClockedMachine.Closed.tt ↔ S.Reach x S.out0
+'ClockedMachine.valid_sep_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.valid_isFalse_iff : ∀ {S : ClockedMachine.System} {k : ClockedMachine.Switches},
+  S.Deterministic →
+    k.c2 = true →
+      ∀ (x : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree.BTree),
+        ClockedMachine.Valid S k (ClockedMachine.Closed.ofTree x).sep.isFalse ClockedMachine.Closed.tt ↔
+          S.Reach x S.out1
+'ClockedMachine.valid_isFalse_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.machine_equations : (∀ (k : ClockedMachine.Switches),
+    ∃ A, ClockedMachine.Equations ClockedMachine.machine k A ∧ A.ff ≠ A.tt) ∧
+  (∀ (d : Bool) (A : ClockedMachine.Algebra) (x : Primcodable A.D),
+      ClockedMachine.Equations ClockedMachine.machine { dist := d, c1 := true, c2 := true } A →
+        Computable₂ A.p → Computable A.sep → A.ff = A.tt) ∧
+    ∀ (k : ClockedMachine.Switches),
+      k.c1 = true ∨ k.c2 = true →
+        ¬∃ nf,
+            Computable nf ∧
+              ∀ (a b : ClockedMachine.Closed), nf a = nf b ↔ ClockedMachine.Valid ClockedMachine.machine k a b
+'ClockedMachine.machine_equations' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.Clauses.saturated : ∀ {S : ClockedMachine.System},
+  ClockedMachine.Clauses.Orthogonal S →
+    Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.SelSaturated
+      (ClockedMachine.Clauses.selection S) (ClockedMachine.Clauses.final S)
+'ClockedMachine.Clauses.saturated' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.Clauses.theory_of_saturation : ∀ {S : ClockedMachine.System},
+  ClockedMachine.Clauses.Orthogonal S → ∃ J, ClockedMachine.Theory S { dist := true, c1 := true, c2 := true } J
+'ClockedMachine.Clauses.theory_of_saturation' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.Clauses.same_saturation_different_models : (Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.SelSaturated
+      (ClockedMachine.Clauses.selection ClockedMachine.parity) (ClockedMachine.Clauses.final ClockedMachine.parity) ∧
+    ∃ I, Finite I.D ∧ ClockedMachine.Theory ClockedMachine.parity { dist := true, c1 := true, c2 := true } I) ∧
+  (Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.SelSaturated
+        (ClockedMachine.Clauses.selection ClockedMachine.compare)
+        (ClockedMachine.Clauses.final ClockedMachine.compare) ∧
+      (∃ I x,
+          ClockedMachine.Theory ClockedMachine.compare { dist := true, c1 := true, c2 := true } I ∧
+            ClockedMachine.ComputableModel I) ∧
+        ¬∃ I, Finite I.D ∧ ClockedMachine.Theory ClockedMachine.compare { dist := true, c1 := true, c2 := true } I) ∧
+    Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.SelSaturated
+        (ClockedMachine.Clauses.selection ClockedMachine.machine)
+        (ClockedMachine.Clauses.final ClockedMachine.machine) ∧
+      (∃ I, ClockedMachine.Theory ClockedMachine.machine { dist := true, c1 := true, c2 := true } I) ∧
+        ¬∃ I x,
+            ClockedMachine.Theory ClockedMachine.machine { dist := true, c1 := true, c2 := true } I ∧
+              ClockedMachine.ComputableModel I
+'ClockedMachine.Clauses.same_saturation_different_models' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.Reading.satisfies_input_iff : ∀ (M : ClockedMachine.Reading.Interp) (S : ClockedMachine.System)
+  (k : ClockedMachine.Switches),
+  M.satisfies (ClockedMachine.Reading.inputEntries S k) ↔ ClockedMachine.Theory S k M.clocked
+'ClockedMachine.Reading.satisfies_input_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.Reading.valid_out_iff : ∀ (M : ClockedMachine.Reading.Interp) (S : ClockedMachine.System),
+  (∀ C ∈ ClockedMachine.Reading.outBodies S, ClockedMachine.Reading.valid M C) ↔
+    ClockedMachine.Theory S { dist := true, c1 := true, c2 := true } M.clocked
+'ClockedMachine.Reading.valid_out_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.Reading.run_sound : ∀ {S : ClockedMachine.System} {bound : ℕ},
+  S.check bound = true →
+    ∀ (d : Bool) {problemText reportText activeText : List Char},
+      ClockedMachine.Reading.problemCheck S { dist := d, c1 := true, c2 := true } problemText = true →
+        Option.any (ClockedMachine.Reading.reportCheck S d)
+              (Mettapedia.Tools.Formats.SaturatedModels.ClauseText.readReport reportText) =
+            true →
+          Option.any (ClockedMachine.Reading.activeCheck S d)
+                (Mettapedia.Tools.Formats.SaturatedModels.ClauseText.readActives activeText) =
+              true →
+            ∃ P R A,
+              Mettapedia.Tools.Formats.SaturatedModels.ClauseText.parse problemText = some P ∧
+                Mettapedia.Tools.Formats.SaturatedModels.ClauseText.readReport reportText = some R ∧
+                  Mettapedia.Tools.Formats.SaturatedModels.ClauseText.readActives activeText = some A ∧
+                    (∀ (M : ClockedMachine.Reading.Interp),
+                        M.satisfies P ↔ ClockedMachine.Theory S { dist := d, c1 := true, c2 := true } M.clocked) ∧
+                      R.status = ClockedMachine.Reading.satisfiableName ∧
+                        R.updates = [] ∧
+                          R.clauses.length = (if d = true then 20 else 19) + S.rules.length ∧
+                            (∀ (M : ClockedMachine.Reading.Interp), M.satisfies R.clauses ↔ M.satisfies P) ∧
+                              (∀ (M : ClockedMachine.Reading.Interp),
+                                  M.satisfies R.clauses ↔
+                                    ClockedMachine.Theory S { dist := true, c1 := true, c2 := true } M.clocked) ∧
+                                ClockedMachine.Reading.groundSet (List.map Prod.fst A) =
+                                    ClockedMachine.Reading.groundSet (ClockedMachine.Reading.bodies R.clauses) ∧
+                                  (∀ a ∈ A,
+                                      a.2 = 1 ∧
+                                        ∀
+                                          (θ :
+                                            Mettapedia.Tools.Formats.SaturatedModels.ClauseText.Name →
+                                              ClockedMachine.Clauses.T),
+                                          (∀ (x : Mettapedia.Tools.Formats.SaturatedModels.ClauseText.Name),
+                                              ClockedMachine.Clauses.Data (θ x)) →
+                                            ClockedMachine.Clauses.Out S (ClockedMachine.Reading.groundBody θ a.1)
+                                              (ClockedMachine.Reading.selectedFirst θ a.1)) ∧
+                                    Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.SelSaturated
+                                        (ClockedMachine.Clauses.selection S)
+                                        (ClockedMachine.Reading.groundSet (ClockedMachine.Reading.bodies R.clauses)) ∧
+                                      0 ∉ ClockedMachine.Reading.groundSet (ClockedMachine.Reading.bodies R.clauses) ∧
+                                        (∃ M, M.satisfies R.clauses) ∧
+                                          ((∃ I x,
+                                              (ClockedMachine.Reading.ofClocked I).satisfies R.clauses ∧
+                                                ClockedMachine.ComputableModel I) ↔
+                                            ClockedMachine.Separable S)
+'ClockedMachine.Reading.run_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.Reading.satisfies_equations_iff : ∀ (M : ClockedMachine.Reading.Interp) (S : ClockedMachine.System)
+  (k : ClockedMachine.Switches),
+  M.satisfies (ClockedMachine.Reading.equationEntries S k) ↔
+    ClockedMachine.Equations S k M.algebra ∧ M.algebra.ff ≠ M.algebra.tt
+'ClockedMachine.Reading.satisfies_equations_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.Reading.equations_read_of_check : ∀ {S : ClockedMachine.System} {k : ClockedMachine.Switches}
+  {text : List Char},
+  ClockedMachine.Reading.equationCheck S k text = true →
+    Mettapedia.Tools.Formats.SaturatedModels.ClauseText.parse text = some (ClockedMachine.Reading.equationEntries S k)
+'ClockedMachine.Reading.equations_read_of_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.Reading.encode_iff : ∀ {n : ℕ} (d : Fin n) {sig : ClockedMachine.Reading.Signature}
+  {P : List Mettapedia.Tools.Formats.SaturatedModels.ClauseText.Entry},
+  sig.ok P = true →
+    ((∃ σ, Mettapedia.Logic.ASP.CNF.Formula.eval σ (ClockedMachine.Reading.encode d sig P) = true) ↔
+      ∃ M, Nonempty (M.D ≃ Fin n) ∧ M.satisfies P)
+'ClockedMachine.Reading.encode_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.Reading.no_model_of_lrat : ∀ {n : ℕ} (d : Fin n) {sig : ClockedMachine.Reading.Signature}
+  {P : List Mettapedia.Tools.Formats.SaturatedModels.ClauseText.Entry},
+  sig.ok P = true →
+    ∀ {num : ClockedMachine.Reading.Atom n → ℕ} {back : ℕ → ClockedMachine.Reading.Atom n},
+      ClockedMachine.Reading.recovers num back (ClockedMachine.Reading.encode d sig P) = true →
+        ∀ {proof : ByteArray},
+          Mettapedia.GSLT.Logic.PropositionalLRAT.checkText
+                (Mettapedia.Logic.ASP.CNF.Formula.rename num (ClockedMachine.Reading.encode d sig P)).toLRAT proof =
+              true →
+            ∀ (M : ClockedMachine.Reading.Interp) (e : M.D ≃ Fin n), ¬M.satisfies P
+'ClockedMachine.Reading.no_model_of_lrat' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.Reading.satisfies_of_checkTables : ∀ {n : ℕ} {T : ClockedMachine.Reading.Tables n} (d : Fin n)
+  {P : List Mettapedia.Tools.Formats.SaturatedModels.ClauseText.Entry},
+  ClockedMachine.Reading.checkTables T d P = true → T.interp.satisfies P
+'ClockedMachine.Reading.satisfies_of_checkTables' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ClockedMachine.Reading.stable_iff_eval : ∀ {A : Type} (atoms : List A) (F : Mettapedia.Logic.ASP.CNF.Formula A)
+  (S : Set A),
+  (ClockedMachine.Reading.aspProgram atoms F).Stable S ↔
+    (∀ a ∈ S, a ∈ atoms) ∧ Mettapedia.Logic.ASP.CNF.Formula.eval (ClockedMachine.Reading.asAssignment S) F = true
+'ClockedMachine.Reading.stable_iff_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+ClockedMachine.Reading.cycle_satisfied_not_stable : Mettapedia.Logic.ASP.CNF.Formula.eval (fun x => true)
+      [[{ var := 0, sign := true }, { var := 1, sign := false }],
+        [{ var := 1, sign := true }, { var := 0, sign := false }]] =
+    true ∧
+  ¬Mettapedia.Logic.ASP.Program.Stable [{ head := 0, pos := [1], neg := [] }, { head := 1, pos := [0], neg := [] }]
+      Set.univ
+'ClockedMachine.Reading.cycle_satisfied_not_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.selected_models : ∀
+  {sig : Mettapedia.Logic.LP.LPSignature} [inst : LinearOrder (Mettapedia.Logic.LP.GroundTerm sig)]
+  [Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.GroundSimplification sig]
+  [inst_2 : WellFoundedLT (Mettapedia.Logic.LP.GroundTerm sig)]
+  {S :
+    Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.Selection
+      (Mettapedia.Logic.LP.GroundTerm sig)}
+  {N :
+    Set
+      (Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.Clause
+        (Mettapedia.Logic.LP.GroundTerm sig))},
+  Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.SelSaturated S N →
+    0 ∉ N →
+      ∀ C ∈ N,
+        Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.Models
+          (Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.Joins
+            (Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.candidate
+              (Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.free S N)))
+          C
+'Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.selected_models' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.conservative : ∀
+  (v w : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.Word),
+  (∀ (M : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.ExchangeModel),
+      M.SatisfiesRules → M.reduct.eval v = M.reduct.eval w) ↔
+    ∀ (M : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.Reduct), M.Law → M.eval v = M.eval w
+'Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.conservative' depends on axioms: [propext]
+Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.separation_lost : (∃ M,
+    M.Law ∧ M.D = Fin 2 ∧ M.eval Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.bac ≠ M.eval []) ∧
+  (∃ M,
+      M.SatisfiesRules ∧
+        M.reduct.eval Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.bac ≠ M.reduct.eval []) ∧
+    ∀ (M : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.ExchangeModel),
+      Finite M.D →
+        M.SatisfiesRules →
+          M.reduct.eval Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.bac = M.reduct.eval []
+'Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.separation_lost' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.no_extension : ∀ (g : Fin 2 → Fin 2),
+  ¬∀ (x : Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.adjacentWeakModel.D),
+      g (Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.adjacentWeakModel.f x) = x
+'Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase.no_extension' depends on axioms: [propext]
+@Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.net_of_law : ∀ {M : Type u_1} {m : M → M → M},
+  Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.SatisfiesLaw1486 m →
+    Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.Net
+      (fun u v => Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.Arrow m ↑u ↑v) fun v =>
+      ↑v ∈ Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.Squares m
+'Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.net_of_law' does not depend on any axioms
+@Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.source_of_failure : ∀ {M : Type u_1} {m : M → M → M},
+  Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.SatisfiesLaw1486 m →
+    ∀ {x y z : M}, m x z ≠ m (m y (m x z)) z → ¬Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.Entered m z
+'Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.source_of_failure' does not depend on any axioms
+Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.table18_law : Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.SatisfiesLaw1486
+  (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.ofTable 18
+    Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.table18)
+'Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.table18_law' depends on axioms: [propext]
+Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.minimum1486 : (∀ n ≤ 16,
+    ∀ bs ∈ Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.coverCases n,
+      (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.coverCnf n bs).Unsat) →
+  (∀ n ≤ 10,
+      ∀ (k : ℕ), 0 < k → k < n → (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.plainCnf n k).Unsat) →
+    ∀ g ∈ Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.goals1486,
+      IsLeast
+        (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.sizes
+          (fun {M} => Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.SatisfiesLaw1486) g.2)
+        (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.bound g.2)
+'Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.minimum1486' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.minimum2126 : (∀ n ≤ 16,
+    ∀ bs ∈ Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.coverCases n,
+      (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.coverCnf n bs).Unsat) →
+  (∀ n ≤ 10,
+      ∀ (k : ℕ), 0 < k → k < n → (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.plainCnf n k).Unsat) →
+    ∀ g ∈ Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.goals2126,
+      IsLeast
+        (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.sizes
+          (fun {M} => Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.SatisfiesLaw2126) g.2)
+        (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.bound
+          (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.mirrored g.2))
+'Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.minimum2126' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.minimum_of_proofs : Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.AllRefuted →
+  (∀ g ∈ Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.goals1486,
+      IsLeast
+        (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.sizes
+          (fun {M} => Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.SatisfiesLaw1486) g.2)
+        (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.bound g.2)) ∧
+    ∀ g ∈ Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.goals2126,
+      IsLeast
+        (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.sizes
+          (fun {M} => Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.SatisfiesLaw2126) g.2)
+        (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.bound
+          (Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.mirrored g.2))
+'Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486.minimum_of_proofs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -12,7 +12,7 @@ is read through its real present occurrences, knowledge and conditional rows;
 the same observer is then read from an actual hosted execution endpoint.
 
 Every permitted order has an actual execution. Rigid source origins and
-complete answer bags retain their separate history contracts. An atomic own
+complete answer bags retain their separate history requirements. An atomic own
 bag without the round licence is not assigned a serial hosted execution.
 -/
 

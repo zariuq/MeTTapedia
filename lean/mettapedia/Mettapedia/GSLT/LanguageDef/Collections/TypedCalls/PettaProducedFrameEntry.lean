@@ -8,11 +8,11 @@ public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnReadRecipe
 
 Argument alignment supplies the selected frame's operand recipe. The actual
 source equation operation then supplies its freshened body alternatives and
-their return-alias contracts. Other frontier work, inherited calls and
+their return-alias requirements. Other frontier work, inherited calls and
 collection parents remain in place; none is required to return this operand.
 
 This is the equation-entry boundary, not yet preservation of the selective
-contract through an optimized body or a native compiler realization.
+invariant through an optimized body or a native compiler realization.
 -/
 
 

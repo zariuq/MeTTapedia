@@ -86,23 +86,38 @@ def varHead (a : Term) (g : List Term) :
     L.Truth (readR L.K.V (sat L.K.V R.G (a :: g)) (bv L.K.V) (bv L.K.V) (lift L.K.V a)) :=
   L.K.truthAt L.varZero (Args.ofList 2 [a, lift L.K.V (sat L.K.V R.G g)])
 
-/-- A judgment about an older variable, weakened past one more binder, before
-weakening its type. -/
-def varSucc (a : Term) (g : List Term) {x t : Term}
-    (p : L.Truth (readR L.K.V (sat L.K.V R.G g) x x t)) :
-    L.Truth (readR L.K.V (sat L.K.V R.G (a :: g)) (lift L.K.V x) (lift L.K.V x) (lift L.K.V t)) :=
-  let V := L.K.V
-  let G := sat V R.G g
-  let w : L.Truth (lift V (readR V G x x t)) := L.weaken p
-  let pushed : TDeriv base (eqn (lift V (readR V G x x t))
-      (imp V (lift V G) (conj V (equ V (lift V x) (lift V x)) (mem V (lift V x) (lift V t))))) :=
-    (L.liftImpAt G _).trans (L.congrBin .imp (.refl _)
-      ((L.liftAndAt _ _).trans (L.congrBin .and (L.liftEqAt x x) (L.liftInAt x t))))
-  let lifted := w.trans pushed
-  let law := L.K.truthAt L.weakenGuard
-    (Args.ofList 3 [mem V (bv V) (lift V a), lift V G,
-      conj V (equ V (lift V x) (lift V x)) (mem V (lift V x) (lift V t))])
-  L.mp law lifted
+/-! ### Weakening
+
+What holds in a context holds below more binders, with its terms weakened. Three uses have one proof: a step
+of a proof graph is used in a scope inside its own, a variable is used below later binders, and a constant,
+whose typing was proved at the root, is cited at a depth. -/
+
+/-- A consequence of a guard is a consequence of a stronger guard. -/
+def weakenAt {g φ : Term} (h : Term) (p : L.Truth (imp L.K.V g φ)) : L.Truth (imp L.K.V (conj L.K.V h g) φ) :=
+  L.mp (L.K.truthAt L.weakenGuard (Args.ofList 3 [h, g, φ])) p
+
+/-- What follows from the predicate `G` holds below the binders `d`, weakened. -/
+def liftFact {G φ : Term} (p : L.Truth (imp L.K.V G φ)) :
+    (d : List Term) → L.Truth (imp L.K.V (sat L.K.V G d) (liftN L.K.V d.length φ))
+  | [] => p
+  | a :: d =>
+    L.weakenAt (mem L.K.V (bv L.K.V) (lift L.K.V a)) ((L.weaken (liftFact p d)).trans (L.liftImpAt _ _))
+
+/-- **Weakening** of a full reading past the binders `d`, one law instance for each. -/
+def weakenR {G a b t : Term} (p : L.Truth (readR L.K.V G a b t)) : (d : List Term) →
+    L.Truth (readR L.K.V (sat L.K.V G d) (liftN L.K.V d.length a) (liftN L.K.V d.length b) (liftN L.K.V d.length t))
+  | [] => p
+  | c :: d =>
+    L.mp (L.K.truthAt L.weakR (Args.ofList 5 [sat L.K.V G d, liftN L.K.V d.length a, liftN L.K.V d.length b,
+      liftN L.K.V d.length t, mem L.K.V (bv L.K.V) (lift L.K.V c)])) (L.weaken (weakenR p d))
+
+/-- Weakening of an equation reading past the binders `d`. -/
+def weakenE {G a b : Term} (p : L.Truth (readE L.K.V G a b)) : (d : List Term) →
+    L.Truth (readE L.K.V (sat L.K.V G d) (liftN L.K.V d.length a) (liftN L.K.V d.length b))
+  | [] => p
+  | c :: d =>
+    L.mp (L.K.truthAt L.weakE (Args.ofList 4 [sat L.K.V G d, liftN L.K.V d.length a, liftN L.K.V d.length b,
+      mem L.K.V (bv L.K.V) (lift L.K.V c)])) (L.weaken (weakenE p d))
 
 /-! ### Rewriting the terms of a reading -/
 
@@ -193,6 +208,13 @@ def piPropFull (g : List Term) {a a' b b' : Term} (ha : L.Truth (readE L.K.V (sa
 def betaEq {g A e x : Term} (hx : L.Truth (readR L.K.V g x x A)) :
     L.Truth (readE L.K.V g (app L.K.V (lam L.K.V A e) x) (lett L.K.V x e)) :=
   L.mp (L.K.truthAt L.betaE (Args.ofList 4 [g, A, e, x])) hx
+
+/-- One argument more: `f` equals the abstraction `fun A => e` under the substitution `s`, and `x` has the type
+`A` under it. -/
+def betaStepEq {g f A e s x : Term} (hf : L.Truth (readE L.K.V g f (comp L.K.V (lam L.K.V A e) s)))
+    (hx : L.Truth (readR L.K.V g x x (comp L.K.V A s))) :
+    L.Truth (readE L.K.V g (app L.K.V f x) (comp L.K.V e (pair L.K.V x s))) :=
+  L.mp (L.mp (L.K.truthAt L.betaStep (Args.ofList 6 [g, f, A, e, s, x])) hf) hx
 
 /-- Beta with the type of the reduct, before the substitutions are carried out. -/
 def betaFull (g : List Term) {A e B x : Term}

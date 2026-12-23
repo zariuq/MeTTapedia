@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFol
 public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionClosedAppend
 
 /-! One read-only program context with a separate snapshot world for the
-collection path. The local native contracts cover arithmetic, superpose,
+collection path. The local native specifications cover arithmetic, superpose,
 one fold emission and one saved-pair append; language execution remains in
 the existing stateful source family. No physical snapshot layout is imposed. -/
 

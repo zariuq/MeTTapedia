@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.Core.PrefixTopology
 /-! # Infinite runs generated solely by finite-prefix vetoes
 
 Over a discrete stream alphabet, a run survives when its every finite word
-passes. Such contracts represent exactly the closed sets of infinite runs.
+passes. Such finite-prefix tests represent exactly the closed sets of infinite runs.
 The empty word can veto all runs. Eventual truth exhibits the loss from
 trying to enforce arbitrary infinite-run acceptance by finite vetoes.
 -/
@@ -18,7 +18,7 @@ variable {A : Type*} [TopologicalSpace A] [DiscreteTopology A]
 
 def survives (keep : List A → Prop) (x : Nat → A) : Prop := ∀ n, keep (word x n)
 
-/-- An infinite stream contract is enforceable by finite-prefix vetoes
+/-- A property of infinite streams is enforceable by finite-prefix vetoes
 if and only if every violating stream eventually has a bad prefix. -/
 theorem finite_veto_iff_closed (P : Set (Nat → A)) :
     (∃ keep : List A → Prop, ∀ x, survives keep x ↔ x ∈ P) ↔ IsClosed P := by

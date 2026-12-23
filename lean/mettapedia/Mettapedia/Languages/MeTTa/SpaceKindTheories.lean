@@ -95,7 +95,12 @@ a persistent model keeps states that its view identifies
 (`Persistent.run_ne`). Every model has a persistent version that keeps every
 earlier state, satisfies exactly the same theories, and recovers its
 predecessor (`persistent_persistent`, `models_persistent_iff`,
-`versions_persistent`): persistence is consistent with every kind.
+`versions_persistent`): persistence is consistent with every kind. Persistence
+and the persistent version are stated for a machine over any commands, so they
+also cover the updates of a kind's own interface. The read at generation `g` of
+a history is its read after its first `g` commands (`readAt`); the persistent
+version's versions are the reads at every earlier generation (`versions_run`),
+and a later command leaves them as they were (`readAt_append`).
 -/
 
 
@@ -1480,8 +1485,12 @@ end ViewLaws
 
 section Persistence
 
+universe uc uo
+
+variable {Cmd : Type uc} {Obs : Type uo}
+
 /-- **Persistence**: every state's predecessor can be recovered from it. -/
-def Persistent (M : Machine.{u, u, w} (Command α) (List α)) : Prop :=
+def Persistent (M : Machine.{uc, uo, w} Cmd Obs) : Prop :=
   ∃ previous : M.State → M.State, ∀ state command, previous (M.step state command) = state
 
 variable [DecidableEq α] {K : Type*}
@@ -1532,28 +1541,24 @@ theorem Persistent.run_ne [Inhabited α] {M : Machine.{u, u, w} (Command α) (Li
 
 /-- **The persistent version** of a machine: it keeps every earlier state,
 newest first. -/
-def persistent (M : Machine.{u, u, w} (Command α) (List α)) :
-    Machine.{u, u, w} (Command α) (List α) where
+def persistent (M : Machine.{uc, uo, w} Cmd Obs) : Machine.{uc, uo, w} Cmd Obs where
   State := M.State × List M.State
   init := (M.init, [])
   step state command := (M.step state.1 command, state.1 :: state.2)
   observe state := M.observe state.1
 
 /-- Step back to the previous version. -/
-def previousVersion (M : Machine.{u, u, w} (Command α) (List α)) :
+def previousVersion (M : Machine.{uc, uo, w} Cmd Obs) :
     (persistent M).State → (persistent M).State
   | (current, []) => (current, [])
   | (_, before :: earlier) => (before, earlier)
 
-omit [DecidableEq α] in
-theorem persistent_persistent (M : Machine.{u, u, w} (Command α) (List α)) :
-    Persistent (persistent M) :=
+theorem persistent_persistent (M : Machine.{uc, uo, w} Cmd Obs) : Persistent (persistent M) :=
   ⟨previousVersion M, fun _ _ => rfl⟩
 
 /-- The persistent version refines the machine: forgetting the earlier
 states. -/
-def persistentRefines (M : Machine.{u, u, w} (Command α) (List α)) :
-    Refinement (persistent M) M where
+def persistentRefines (M : Machine.{uc, uo, w} Cmd Obs) : Refinement (persistent M) M where
   abs := Prod.fst
   abs_init := rfl
   abs_step _ _ := rfl
@@ -1567,19 +1572,51 @@ theorem models_persistent_iff (M : Machine.{u, u, w} (Command α) (List α)) (T 
   models_iff_of_refinement (persistentRefines M) T
 
 /-- The reads of the earlier versions, newest first. -/
-def versions (M : Machine.{u, u, w} (Command α) (List α)) (state : (persistent M).State) :
-    List (List α) :=
+def versions (M : Machine.{uc, uo, w} Cmd Obs) (state : (persistent M).State) : List Obs :=
   state.2.map M.observe
 
-omit [DecidableEq α] in
 /-- Each step records the read before it. -/
-theorem versions_persistent (M : Machine.{u, u, w} (Command α) (List α))
-    (history : List (Command α)) (command : Command α) :
+theorem versions_persistent (M : Machine.{uc, uo, w} Cmd Obs) (history : List Cmd)
+    (command : Cmd) :
     versions M ((persistent M).run (history ++ [command])) =
       M.behaviour history :: versions M ((persistent M).run history) := by
   rw [run_append_singleton]
   exact congrArg (· :: versions M ((persistent M).run history))
     (congrArg M.observe ((persistentRefines M).abs_run history))
+
+/-- **The read at generation `g`** of a history: each command makes a generation, and the read
+at `g` is the read after the first `g` commands. -/
+def readAt (M : Machine.{uc, uo, w} Cmd Obs) (history : List Cmd) (g : ℕ) : Obs :=
+  M.behaviour (history.take g)
+
+/-- The read at the current generation, the history's length, is the read of the current
+state. -/
+theorem readAt_length (M : Machine.{uc, uo, w} Cmd Obs) (history : List Cmd) :
+    readAt M history history.length = M.behaviour history := by
+  rw [readAt, List.take_length]
+
+/-- **A later command leaves an earlier generation's read as it was.** -/
+theorem readAt_append (M : Machine.{uc, uo, w} Cmd Obs) {history : List Cmd} {g : ℕ}
+    (le : g ≤ history.length) (later : List Cmd) :
+    readAt M (history ++ later) g = readAt M history g := by
+  rw [readAt, readAt, List.take_append_of_le_length le]
+
+/-- **The persistent version keeps the read at every earlier generation**: after a history, its
+versions are the reads after each proper prefix, newest first. -/
+theorem versions_run (M : Machine.{uc, uo, w} Cmd Obs) (history : List Cmd) :
+    versions M ((persistent M).run history) =
+      ((List.range history.length).map fun g => M.behaviour (history.take g)).reverse := by
+  induction history using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton history command ih =>
+      have earlier : ((List.range history.length).map fun g =>
+          M.behaviour ((history ++ [command]).take g)) =
+          (List.range history.length).map fun g => M.behaviour (history.take g) :=
+        List.map_congr_left fun g member => by
+          rw [List.take_append_of_le_length (List.mem_range.mp member).le]
+      rw [versions_persistent, ih, List.length_append, List.length_singleton, List.range_succ,
+        List.map_append, earlier, List.reverse_append, List.map_singleton, List.take_left]
+      rfl
 
 end Persistence
 

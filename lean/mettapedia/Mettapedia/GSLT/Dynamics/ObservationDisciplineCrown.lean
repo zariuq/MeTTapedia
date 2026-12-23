@@ -278,7 +278,7 @@ theorem supportsReachablePolicy :
   cases equation
   rfl
 
-/-- The stronger global contract rejects the same policy because it also
+/-- The stronger global condition rejects the same policy because it also
 asks the constant readout to distinguish the unreachable `true` state. -/
 theorem not_supportsGlobalPolicy :
     ¬ discipline.SupportsPolicy policy := by

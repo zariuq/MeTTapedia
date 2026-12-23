@@ -123,7 +123,7 @@ import all Init.Control.Except
 /-!
 # Programmable spaces and material observations
 
-This entry point joins the generic execution contract, actual authored and
+This entry point joins the generic execution specification, actual authored and
 MM2 source adapters, fair positive inference, exact material readouts, typed
 retained derivations and compatible dependent consumers. The concrete shared
 instance retains a paused matcher across an authored rewrite, then resumes

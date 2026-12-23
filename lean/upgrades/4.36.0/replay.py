@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 
@@ -68,7 +69,7 @@ def required_repositories(lean):
             continue
         path = (lean / "mettapedia" / package["dir"]).resolve()
         relative = path.relative_to(lean.resolve())
-        if relative.parts[0] in {"externals", "standalone"}:
+        if relative.parts[0] in {"externals", "standalone", "lean4lean-model"}:
             required.add(relative.as_posix())
     return sorted(required)
 
@@ -108,6 +109,12 @@ def main():
         required = required_repositories(lean)
         for repository in required:
             try:
+                if repository == "lean4lean-model":
+                    model = contained(lean, repository)
+                    result = subprocess.run([sys.executable, model / "prepare.py", "--check"])
+                    if result.returncode:
+                        raise ValueError("lean4lean module preparation differs from the pinned sources")
+                    continue
                 if repository not in manifest["repositories"]:
                     raise ValueError("required local dependency has no recorded source profile")
                 entry = manifest["repositories"][repository]

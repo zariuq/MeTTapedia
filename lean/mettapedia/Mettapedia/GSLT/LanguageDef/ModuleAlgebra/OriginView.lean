@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Authoring
 # Composition of distinct structural views at shared origins
 
 The existing `ModuleAlgebra.Presentation` is origin-coherent: a shared origin
-must expose the same full declaration. This module gives a second contract.
+must expose the same full declaration. Here we consider a second admission criterion.
 An origin view is identified by its origin and full structural declaration,
 including its exposed label. Different views of one origin remain distinct;
 unequal declarations exposing one label still conflict.
@@ -74,7 +74,7 @@ def check (entries : Fragment (Origin := Origin) (Label := Label) (Body := Body)
 def join (first second : Presentation Origin Label Body) :
     Option (Presentation Origin Label Body) := check (first.val ∪ second.val)
 
-/-- Pairwise form of the existing structural-view admission contract. -/
+/-- Pairwise form of the existing structural-view admission criterion. -/
 def entryCompatible (first second : Entry Origin Label Body) : Bool :=
   decide (first.label = second.label → first = second)
 

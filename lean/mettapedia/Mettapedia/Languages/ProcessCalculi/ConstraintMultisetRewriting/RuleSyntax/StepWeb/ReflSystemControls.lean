@@ -52,7 +52,7 @@ runtime-binder-packing boundary theorems without touching any core module:
   and **refuses at every opening** `rootCommAt` against the as-written (`predot`) partner
   `for(@(for(w <- @0)w) <- @0)0 @ Root`.
 
-## 2. Premise-contract runtime vs single-firing `located` showcase
+## 2. Premise-based execution and the single-firing `located` example
 * **`nested_reflection_premise_vs_hosted`**: pairs `Adequacy.nested_reflection_missed`
   (`stepViaPremiseContract` returns `[]` on `nestedOpenSource`) with `Corrected.Controls.corrected_nested`
   and `instance_nested_open_refl_N` (`located` at `QN` hosts the nested reflection to `CleanRepresents`
@@ -587,7 +587,7 @@ theorem binder_reduct_partner_control_QN :
   have bad := congrArg psize canonSz
   simp [psize, MeTTaCalculus.Corrected.psizeList] at bad
 
-/-! ## 2. Showcase bridge: premise-contract runtime vs hosted `located` program -/
+/-! ## 2. Premise-based execution and the hosted `located` program -/
 
 /-- **Nested reflection showcase bridge**: both `Corrected.Controls.nestedSource` and its
 alpha-renamed counterpart `nestedOpenSource` (`@0?(@0?(for(a1 <- @0)a1 | for(0 <- @0)a))`) are

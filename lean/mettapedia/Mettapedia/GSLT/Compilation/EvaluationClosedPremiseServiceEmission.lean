@@ -130,8 +130,8 @@ protected theorem compile_again {l : LanguageDef} (program : Program l) : Closed
 open Mettapedia.GSLT.Compilation.ClosedPremises.Wire (compile_again)
 
 /-- Source data suffice to build a service that the public qualifier accepts.
-The supplied CEK table contributes its public theory name here. The table's
-own continuation, guard and query contracts are checked at installation. -/
+Only the public theory name comes from the CEK table here. Installation
+checks the table's continuations, guards and queries. -/
 theorem withClosedService_coverage (p : EvaluationLocalWords.Program) (mode : String)
     (program : Program p.presentation) (table : Table) (usesService : linkedHeaders p mode ≠ []) :
     ∃ packet, withClosedService p mode program table = some packet ∧

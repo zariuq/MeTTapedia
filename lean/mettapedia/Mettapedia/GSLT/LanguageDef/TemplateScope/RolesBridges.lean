@@ -7,19 +7,19 @@ public import Mettapedia.Languages.MeTTa.HE.ScopeContract
 /-!
 # Binding by role: bridges and divergences
 
-## The MeTTa scope contracts
+## The MeTTa scope policies
 
 `Languages/MeTTa/{HE,PeTTa}/ScopeContract.lean` classify each binding head by a
 `ScopeKind` and list its binder, value and body positions.
 
 * `contract_positions` — **bridge**: for `let`, `chain`, `match`, HE's `unify`
-  and PeTTa's `|->`, the contract's binder, value and body positions are the
+  and PeTTa's `|->`, the declared binder, value and body positions are the
   pattern, value and body positions of the head's construct in `sigMeTTa`
   (`surface`).
-* `contract_kind_role` — **bridge**: the contract's kinds determine the roles of
+* `contract_kind_role` — **bridge**: the declared kinds determine the roles of
   `sigMeTTa`: `matchLike` heads are relations, `letLike` and `chainLike` heads
   shadowing arrows, `caseLike` heads testing arrows.
-* **Divergence, relations.**  The contract's free-variable analysis
+* **Divergence, relations.**  The scope policy's free-variable analysis
   (`orderedScopedFreeVars`) binds a `matchLike` binder's names in its body:
   `(match &self (p $x) $x)` has no free name, the two `$x` of sibling queries
   are two names, and in `(let $v (match &self (p $x) ok) ($v $x))` the second
@@ -27,10 +27,10 @@ public import Mettapedia.Languages.MeTTa.HE.ScopeContract
   defined by well-founded recursion and does not reduce in the kernel).  The
   role model makes them one frame unknown (`sibling_relations_join`).  HE and
   PeTTa answer `((2 2))` and `((ok 1) (ok 2))` on these programs: their
-  behaviour follows the role model, not their contract's reading.  The
-  principle prefers the role model: the contract's reading is H1's, which needs
-  an explicit `new` for every intended join.
-* **Divergence, `let`.**  The contract binds only the pattern names not
+  behaviour follows the role model. The scope policy instead gives H1's
+  reading, which needs an explicit `new` for every intended join. The
+  principle therefore favours the role model.
+* **Divergence, `let`.**  The scope policy binds only the pattern names not
   already bound (`boundNamesFromPattern`), the testing arrow's rule; so do HE
   and PeTTa (`(let $x 1 (let $x 2 $x))` has no answer).  The query model and the
   CeTTa draft's default make `let` a shadowing arrow (answer 2).  A
@@ -75,11 +75,11 @@ def surface : MC → List ℕ × List ℕ × List ℕ
   | .unifyR => ([1], [0], [2])
   | _ => ([], [], [])
 
-/-- The positions an entry of a contract declares. -/
+/-- The positions declared by one scope entry. -/
 def entryPositions (e : ScopeContractEntry) : List ℕ × List ℕ × List ℕ :=
   (e.binderPositions, e.valuePositions, e.bodyPositions)
 
-/-- **Bridge: the contracts' positions are the constructs' positions.** -/
+/-- The declared scope positions coincide with the construct positions. -/
 theorem contract_positions :
     entryPositions Mettapedia.Languages.MeTTa.HE.ScopeContract.letScopeEntry = surface .letA ∧
       entryPositions Mettapedia.Languages.MeTTa.HE.ScopeContract.chainScopeEntry = surface .chainA ∧
@@ -94,7 +94,7 @@ theorem contract_positions :
       Mettapedia.Languages.MeTTa.PeTTa.ScopeContract.lambdaArrowScopeEntry.bodyPositions = [1] := by
   decide
 
-/-- The role a contract kind gives the pattern of its heads. -/
+/-- The role of the pattern for each scope classification. -/
 def kindRole : ScopeKind → Option PatRole
   | .matchLike => some .rel
   | .letLike => some (.arrow .shadow)
@@ -102,7 +102,7 @@ def kindRole : ScopeKind → Option PatRole
   | .caseLike => some (.arrow .test)
   | _ => none
 
-/-- **Bridge: the contracts' kinds determine `sigMeTTa`'s roles.** -/
+/-- The scope classifications determine `sigMeTTa`'s roles. -/
 theorem contract_kind_role :
     kindRole Mettapedia.Languages.MeTTa.HE.ScopeContract.matchScopeEntry.scopeKind =
         some (sigMeTTa.role .matchQ) ∧
@@ -150,7 +150,7 @@ theorem arity_reading_separates :
 /-! ## `let` as a testing arrow -/
 
 /-- MeTTa's signature with `let` and `chain` as testing arrows: the reading of
-the principle's text, of the contracts' binder rule, and of HE and PeTTa. -/
+the principle's text, of the declared binder rule, and of HE and PeTTa. -/
 def sigLetTest : Signature MC :=
   { sigMeTTa with
     role := fun c =>

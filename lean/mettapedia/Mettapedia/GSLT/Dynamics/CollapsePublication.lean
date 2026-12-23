@@ -63,7 +63,7 @@ theorem reorder_negative :
       collapseWith (Collect Nat Nat) [⟨3, 1, 99⟩, ⟨7, 2, 31⟩] := by
   decide
 
-/-- A consumer that exposes receipts has a stronger observation contract. -/
+/-- Exposing receipts lets the consumer distinguish more executions. -/
 def CollectWithReceipts (Ans Receipt : Type) :
     CollapseAlgebra (Obs Ans Receipt) (List (Ans × Receipt))
       (List (Ans × Receipt)) where

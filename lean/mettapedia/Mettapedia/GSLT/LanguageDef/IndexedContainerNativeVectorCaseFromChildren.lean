@@ -36,7 +36,7 @@ import all Init.Control.Except
 # Applying the original supplied case to evidence recovered from its children
 
 The original field context supplies the payload and vector guards. The
-actual child-array contract produces both scalar IHs and the original All
+actual child-array condition produces both scalar IHs and the original All
 bundle, which discharge the already-checked logical source row. The source
 case function remains an input. Equality between its source constructor and
 the recursive-space constructor is a separate representation obligation.

@@ -96,7 +96,7 @@ variable {Node Answer Memory : Type*}
 
 /-- Transfer controller memory at a captured boundary without rebuilding any
 search state. A different controller may interpret the transferred memory;
-its scheduler still owes the ordinary occurrence-preservation contract. -/
+its scheduler must still preserve occurrences. -/
 def mapMemory {NextMemory : Type*} (transfer : Memory → NextMemory)
     (snapshot : Snapshot Node Answer Memory) : Snapshot Node Answer NextMemory where
   search := snapshot.search
@@ -819,7 +819,7 @@ theorem fair_emits_reachable
       (initial controller roots))).search.events
   exact event_mem_tick_of_selected system controller _ selection emits
 
-/-- Embedding a stateless scheduler preserves its fairness contract exactly.
+/-- Embedding a stateless scheduler preserves its fairness condition exactly.
 This transports the existing breadth/depth-first witnesses into the open
 controller interface without re-proving their traversal behavior. -/
 theorem fixed_fair_iff (system : BranchingSystem Node Answer)

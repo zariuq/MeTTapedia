@@ -10,7 +10,7 @@ public import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
 Each function node executes its independently admitted target IR body. Its
 children are consumed at exact preorder cursors, including nested calls. Entry
 parameter cells and lexical teardown retain aliases and exact post-state.
-External leaves are checked against their individual admitted ABI contract.
+External leaves are checked against their individual admitted ABI specification.
 No source evaluator defines target validation, and no numerical execution
 bound is introduced by these finite witnesses.
 -/

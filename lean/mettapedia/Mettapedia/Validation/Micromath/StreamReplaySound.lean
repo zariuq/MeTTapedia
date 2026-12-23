@@ -134,8 +134,9 @@ theorem replayStep_sound {n : Nat} {r r' : RState} {ins : Instr} (w : r.Wf n)
           have w' := RState.push_wf w d ⟨s, f, x, y⟩ (.define s f x y r.slots.size)
           refine ⟨⟨w'.1, w'.2⟩, ?_, .op (.define s f x y r.slots.size), rfl, ?_⟩
           · have fp := RState.fact_push w d ⟨s, f, x, y⟩ (.define s f x y r.slots.size)
-            have hv : RState.view n { r.push d ⟨s, f, x, y⟩ (.define s f x y r.slots.size) with
-                frontier := s, defs := r.defs.insert s r.slots.size } =
+            have hv : RState.view n ({ r with
+                frontier := s, defs := r.defs.insert s r.slots.size }.push d ⟨s, f, x, y⟩
+                  (.define s f x y r.slots.size)) =
                 ⟨s, Function.update (r.fact n) d ⟨s, f, x, y⟩⟩ := by
               simp only [RState.view]
               rw [← fp]

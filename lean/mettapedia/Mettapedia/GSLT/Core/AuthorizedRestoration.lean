@@ -20,7 +20,7 @@ claim is made by these semantic definitions.
 This replay trail is not PathMap.  PathMap may accelerate the forward
 branching system and its indices; restoration returns to an authorized branch
 state.  The two mechanisms may share occurrence-path identities without
-sharing an implementation contract.
+sharing the same implementation requirements.
 -/
 
 @[expose] public section

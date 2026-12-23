@@ -11,7 +11,7 @@ public import Mettapedia.GSLT.LanguageDef.NativeOpsLoweringComposition
 
 An external call returns a raw typed value and its exact post-state. Its own
 reader or execution state can change while the operational context remains
-clear. The emitted context check follows the call. These contracts describe
+clear. The emitted context check follows the call. These relations describe
 only calls, values and storage effects; they grant no logical theorem authority.
 The source and target call relations are supplied independently.
 -/
@@ -157,7 +157,7 @@ theorem checked_discard_call_observation {World : Type} (interface : Interface)
         Option.isNone_some, Bool.false_eq_true, ite_false]
 
 /-- The actual call-and-check suffix implements the independent external
-contract. All raw call alternatives and post-states remain visible; the
+specification. All raw call alternatives and post-states remain visible; the
 comparison introduces neither service totality nor determinism. -/
 theorem external_checked_call_preservation {SourceWorld TargetWorld : Type}
     {worldRelated : SourceWorld → TargetWorld → Prop} {interface : Interface}
@@ -310,7 +310,7 @@ theorem external_checked_unit_call_reflection {SourceWorld TargetWorld : Type}
     ⟨.unit, sourcePost, sourceCalled, rfl⟩
 
 /-- A complete nullary external expression uses the actual admitted emitter.
-The service contract remains a separate primitive obligation. -/
+The service specification remains a separate primitive obligation. -/
 theorem actual_nullary_external_call_preservation {SourceWorld TargetWorld : Type}
     {worldRelated : SourceWorld → TargetWorld → Prop} {interface : Interface}
     (sourceHeap : SourceHeapSemantics SourceWorld) (sourceCalls : SourceCalls SourceWorld)

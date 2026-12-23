@@ -64,6 +64,23 @@ theorem mapped {read : Suggestions → A} (valid : Supported read) (f : A → B)
   obtain ⟨qs,yes⟩ := valid h
   exact ⟨qs,fun g same => congrArg f (yes g same)⟩
 
+/-- First determine whether there is an answer. Only a successful
+answer can introduce further questions, and those can depend on it. -/
+theorem followed {u : Suggestions → Option A} (hu : Supported u)
+    (k : A → Suggestions → Option B) (hk : ∀ a, Supported (k a)) :
+    Supported (fun h => (u h).bind fun a => k a h) := by
+  intro f
+  obtain ⟨xs,first⟩ := hu f
+  cases found : u f with
+  | none =>
+    refine ⟨xs,fun g agree => ?_⟩
+    simp [first g agree,found]
+  | some a =>
+    obtain ⟨ys,next⟩ := hk a f
+    refine ⟨xs ++ ys,fun g agree => ?_⟩
+    simp only [first g (fun q mem => agree q (List.mem_append_left _ mem)),found,Option.bind_some]
+    exact next g (fun q mem => agree q (List.mem_append_right _ mem))
+
 theorem pair (Γ : Context n) (x y : Term n) (f g : Suggestions)
     (same : Agrees f g [⟨n,Γ,x⟩,⟨n,Γ,y⟩]) :
     g Γ x = f Γ x ∧ g Γ y = f Γ y :=
@@ -156,19 +173,51 @@ theorem branch (p : Hypothesis TypeExpr) : Local e ds p := by
       refine ⟨qs,fun g same => ?_⟩
       simp only [premise,value,bind,Option.bind_some,h g same]
 
+theorem collection_support (s : Scope n) (x : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern) :
+    Supported (fun h => collectionHint e h s x) := by
+  cases x <;> try exact fixed _
+  rename_i kind fields rest
+  intro f
+  let xs := fields.findSome? (expression e s.names)
+  refine ⟨xs.toList.map (fun x => ⟨n,s.context,x⟩), fun g agree => ?_⟩
+  have same : ∀ t, xs = some t → f s.context t = g s.context t := by
+    intro t ht
+    apply agree ⟨n,s.context,t⟩
+    simp [ht]
+  unfold collectionHint
+  cases h : fields.findSome? (expression e s.names) with
+  | none => simp [bind,Option.bind,h]
+  | some t => simp [bind,Option.bind,h,same t h]
+
+theorem operand_support (s : Scope n) (x y) :
+    Supported (fun h => operands e h s x y) := by
+  cases l : expression e s.names x <;> cases r : expression e s.names y <;>
+    simp only [operands,l,r]
+  · exact combine (collection_support e s x) (collection_support e s y) fun a b => do
+      let ty ← a <|> b
+      return (← expressionAt e (some ty) s.names x, ← expressionAt e (some ty) s.names y)
+  · rename_i b
+    intro f
+    refine ⟨[⟨n,s.context,b⟩],fun g same => ?_⟩
+    have eq : f s.context b = g s.context b := same _ List.mem_cons_self
+    simp only [eq]
+  · rename_i a
+    intro f
+    refine ⟨[⟨n,s.context,a⟩],fun g same => ?_⟩
+    have eq : f s.context a = g s.context a := same _ List.mem_cons_self
+    simp only [eq]
+  · exact fixed _
+
 theorem boundary (s : Scope n) (goal : ParametricDecode.Goal) :
     Supported (fun h => result e ds h s goal) := by
   cases goal with
   | judgment => exact fixed _
-  | rewriting x y | equation x y =>
-    cases l : expression e s.names x with
-    | none => simpa [result,l] using fixed (none : Option (Goal ds n))
-    | some a =>
-      cases r : expression e s.names y with
-      | none => simpa [result,l,r] using fixed (none : Option (Goal ds n))
-      | some b =>
-        simp only [result,l,r,bind,Option.bind_some]
-        exact compared s _ _ a b
+  | rewriting x y =>
+    exact followed (operand_support e s x y)
+      (fun p h => comparison ds h s (.holds .step) none p.1 p.2) (fun p => compared s _ _ p.1 p.2)
+  | equation x y =>
+    exact followed (operand_support e s x y)
+      (fun p h => comparison ds h s (.holds .equation) none p.1 p.2) (fun p => compared s _ _ p.1 p.2)
 
 private theorem finite_clause (r : Site) : Supported (fun h => openClause e ds h r) := by
   cases item : clause r.statement with
@@ -181,7 +230,8 @@ private theorem finite_clause (r : Site) : Supported (fun h => openClause e ds h
       have first := series (ds := ds) (ps := c.premises) e (fun q _ => branch e q) s
       have last := boundary (ds := ds) e s c.outcome
       simp only [openClause,item,scope,bind,Option.bind_some]
-      exact combine (C := Option (Scheme ds)) first last (fun ps g => do return ⟨p.size,p.context,← ps,← g⟩)
+      exact combine (C := Option (Scheme ds)) first last (fun ps g => do
+        LocalReplies.adapt e r.statement ⟨p.size,p.context,← ps,← g⟩)
 
 theorem finite (r : Site) : Supported (fun h => lower e ds h r) := by
   cases located : e.atPosition (some r.afterObjects) with

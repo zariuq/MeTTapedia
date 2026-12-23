@@ -92,7 +92,7 @@ context-enabled guards, occupied outputs and equal-shaped fresh scopes.
 Native coexistence interpretations retain both source maps, including their
 scoped family realization when the original frame values coincide. Their
 fibres can be empty even though formal coexistence is total. The shared
-contextual execution contract constructs whole native runs from candidates,
+contextual execution interface constructs whole native runs from candidates,
 admission checks and result transport. Its framing domain is separate from
 permission. Both the contextual-helper and first-order profiles consume this
 implementation, including the two-run constructor. The helper-specific

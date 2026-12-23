@@ -41,7 +41,7 @@ open Mettapedia.GSLT.LanguageDef.Extension
 open Mettapedia.GSLT.LanguageDef.ExtensionComposition
 open CalculusLanguageExtension
 
-/-- The two established shared-import contracts. Their declaration identities
+/-- The two established shared-import policies. Their declaration identities
 are independent of the ordered rule occurrences in each body. -/
 inductive ImportContract where
   | coherentOrigin
@@ -108,7 +108,7 @@ theorem join_toFinset (contract : ImportContract)
   simpa only [List.toFinset_nil, Finset.empty_union, List.toFinset_append] using
     List.unionCompatible?_toFinset contract.entryCompatible [] (first ++ second) result joined
 
-/-- The physical import selector names its contract explicitly. -/
+/-- The physical import selector names its policy explicitly. -/
 def wireTerm : ImportContract → CettaWire.Term
   | .coherentOrigin => .symbol "CoherentOriginV1"
   | .structuralView => .symbol "StructuralOriginViewV1"

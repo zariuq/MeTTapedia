@@ -733,7 +733,7 @@ end Canary
 
 /-! ## A counter-carrying alternating monitor
 
-The two-phase message contract keeps its counter in the concrete state.
+The two-phase message protocol keeps its counter in the concrete state.
 Only the declared phase observation has a finite carrier. Native printing,
 arithmetic and evaluator-yield fidelity are separate service obligations;
 these semantic transitions do not count native evaluator quanta.

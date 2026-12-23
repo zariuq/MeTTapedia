@@ -9,7 +9,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Co
 
 The port bijection transports every occupied tuple, including repeated rows
 and the empty tuple. Query-local images stay shared and row locals remain
-private per use. All quantifiers are the existing all-future ask contract.
+private per use. The ask still quantifies over all future extensions.
 -/
 
 @[expose] public section

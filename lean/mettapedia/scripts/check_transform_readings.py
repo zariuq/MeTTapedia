@@ -29,10 +29,7 @@ def tree(value):
     return tuple(map(tree, value)) if isinstance(value, (list, tuple)) else value
 
 
-def text(s):
-    if s.startswith('"'):
-        return json.loads(s)
-    return s
+text = telescope.label
 
 
 def sort(expr):
@@ -55,6 +52,13 @@ def use(name, depth, width):
     if width > depth:
         raise ValueError(f"{name} needs {width} slots at depth {depth}")
     return apply(("var", name), tuple(("bound", i) for i in range(depth - width, depth)))
+
+
+def group(width, body):
+    """A binding group keeps its width, also when it binds nothing."""
+    for _ in range(width):
+        body = "lam", body
+    return "bind", width, body
 
 
 def collection(kind, xs, tail):
@@ -117,7 +121,7 @@ class Clause:
                 return "lam", value(args[1], place, path + (0,), depth + 1, members, replies)
             if head == "block":
                 n, _, body = args
-                return "block", n, value(body, place, path + (0,), depth + n, members, replies)
+                return group(n, value(body, place, path + (0,), depth + n, members, replies))
             if head == "open":
                 body = value(args[0], place, path + (0,), depth + 1, members, replies)
                 return "apply", ("lam", body), child(1)
@@ -191,6 +195,15 @@ class Clause:
         return self.source_sort, self.result_sort, lhs, rhs, goals
 
 
+def groups(node):
+    """Write the binding groups of a typed family term as in a program."""
+    if not isinstance(node, tuple):
+        return node
+    if len(node) == 3 and node[0] == "block":
+        return group(node[1], groups(node[2]))
+    return tuple(map(groups, node))
+
+
 def movement(port):
     """Project a typed family port to the corresponding Transform condition."""
     match port:
@@ -219,9 +232,10 @@ class Family:
         return {"relation": "inference", "step": "rewrite", "equation": "equation"}[self.head[0]]
 
     def normalized(self):
+        head, premises = groups(self.head), groups(self.premises)
         if self.kind == "inference":
-            return self.fields, self.premises, self.head
-        return (*self.head[1:], tuple(map(movement, self.premises)))
+            return self.fields, premises, head
+        return (*head[1:], tuple(map(movement, premises)))
 
 
 class Native:
@@ -268,6 +282,17 @@ class Native:
         head, *args = node
         if head == "@apply":
             return "apply", *map(arg, args)
+        if head == "@bind":
+            width, term = args
+            if not isinstance(width, str) or not width.isascii() or not width.isdecimal():
+                raise ValueError(f"invalid binding group width {width}")
+            body = term
+            for _ in range(int(width)):
+                if not (isinstance(body, tuple) and len(body) == 2 and
+                        isinstance(body[0], str) and body[0].endswith(".")):
+                    raise ValueError("the block is wider than its sequence of binders")
+                body = body[1]
+            return "bind", int(width), arg(term)
         if head == "literal-name":
             return "literal", text(args[0])
         if isinstance(head, tuple) and head[0] == "Free":
@@ -300,13 +325,16 @@ class Native:
                 binder, sub = sub
                 if not binder.endswith("."):
                     raise ValueError(f"expected a binder at {binder}")
-                scope, bound = (sort(ty),) + scope, (binder[:-1],) + bound
+                scope, bound = (self.sort(ty, bound),) + scope, (binder[:-1],) + bound
             return self.goal(sub, scope, bound, members, replies)
         if h in ("step", "path", "equation"):
             return h, scope, *self.endpoints(args[0], bound), arg(args[1]), arg(args[2])
         if h == "relation":
             name, sorts, *fields = args
-            return "relation", text(name), tuple(map(sort, sorts[1:])), tuple(map(arg, fields))
+            if not sorts or sorts[0] != "sorts":
+                raise ValueError(f"expected relation argument sorts at {name}")
+            types = tuple(self.sort(ty, bound) for ty in sorts[1:])
+            return "relation", text(name), types, tuple(map(arg, fields))
         if h == "fresh":
             return "fresh", arg(args[1]), arg(args[2])
         if h == "each":
@@ -362,7 +390,7 @@ class Native:
                 fields, result, _ = telescope.telescope(self.products[name], values)
                 if result != name:
                     raise ValueError(f"{name} has a different result")
-                types = tuple(ty for _, ty in fields)
+                types = tuple(ty if self.header else declarations.simple(ty) for _, ty in fields)
             else:
                 types = self.modes[name]
             return "relation", name, types, values
@@ -559,8 +587,16 @@ def compare(owner, entries, rows, headers=None):
         expected[r.kind, r.index].append(r)
     headers = headers or {}
     dependent = headers.get("dependent", {})
-    codes = declarations.IndexedCodes(dependent) if "sortParameters" in dependent else None
+    codes = declarations.sort_codes(dependent)
     yield from signatures(headers, rows, entries, codes)
+    schemes = declarations.Schemes(headers["parametric"]) if "parametric" in headers else None
+
+    def reading(clause):
+        parts = clause.normalized()
+        if schemes:
+            return schemes.reading(clause, parts)
+        return codes.endpoints(parts) if codes else parts
+
     native = Native(rows, headers.get("dependent"))
     data = defaultdict(list)
     for row in rows:
@@ -584,6 +620,10 @@ def compare(owner, entries, rows, headers=None):
                 fields = (("at", *roots, *fields),)
             data[row[0]].append((text(row[1]), fields))
     actual = Counter(tuple(map(sort, r[1:])) for r in rows if r[0] == "context")
+    granted = Counter(tuple(map(sort, p)) for p in telescope.positions(dependent, rows))
+    if absent := granted - actual:
+        yield f"missing contexts {absent}"
+    actual -= granted
     seen = Counter()
     upcoming = Counter((k, rs[0].name) for (k, _), rs in expected.items())
     for (kind, i), readings in sorted(expected.items()):
@@ -594,8 +634,7 @@ def compare(owner, entries, rows, headers=None):
             raise ValueError(f"{owner} {i} has multiple names")
         current = data[kind][pos] if pos < len(data[kind]) else None
         try:
-            values = Counter(codes.endpoints(r.normalized()) if codes else r.normalized()
-                             for r in readings)
+            values = Counter(map(reading, readings))
             given = Counter()
             if current is not None and current[0] == name:
                 seen[kind] += 1
@@ -718,7 +757,7 @@ def main():
             print(f"{name} has no successful lowering")
             failed += 1
             continue
-        rows = forms(path.read_text())
+        rows = forms(path.read_bytes().decode("utf-8"))
         gaps = list(compare(name, items, rows, data))
         if args.require_complete:
             if set(data) not in ({"dependent"}, {"parametric"}, {"ordinary-constructors"},

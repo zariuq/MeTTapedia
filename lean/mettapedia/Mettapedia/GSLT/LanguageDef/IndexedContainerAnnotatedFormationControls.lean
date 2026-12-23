@@ -34,7 +34,7 @@ import all Init.Data.List.Sort.Basic
 The actual mixed source has five fields and three induction arguments.
 Its parametric declaration context has independently scoped answer and family
 types. Constructor formation and its complete guarded field context are
-generated from primitive source contracts. Erasure compares the original
+generated from primitive source assumptions. Erasure compares the original
 closed-name constructor/method interfaces independently. Method formation and
 complete case realization remain separate obligations.
 -/

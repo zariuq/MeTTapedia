@@ -7,8 +7,8 @@ public import Mettapedia.GSLT.Core.ProgrammableSpace
 
 The source carrier is the exact list of stored occurrences. A physical
 representation supplies a read operation and a writer with a proved reading
-law. Lists and arrays instantiate the contract. A support-only representation
-cannot implement this occurrence contract, since it identifies duplicates.
+law. Lists and arrays instantiate the interface. A support-only representation
+cannot implement this occurrence requirement, since it identifies duplicates.
 
 The lifting below concerns this mathematical representation boundary. It is
 not a correctness theorem about a runtime allocator or its publication code.

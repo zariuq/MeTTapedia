@@ -121,8 +121,8 @@ theorem instantiates_constant {formals : List (String × Nat)} {arguments : List
 /-- The base stage concludes only its three shapes, and none of them is the flipped judgment. -/
 theorem flipped_not_base : ¬ Derives base flipped := by
   intro derived
-  cases derived with
-  | rule index arguments premises conclusion _ _ _ instantiated _ =>
+  match derived.last with
+  | ⟨index, arguments, premises, ⟨_, _, _, instantiated⟩, _⟩ =>
       fin_cases index
       · change InstantiatesAt [] arguments 0 (ty star box) flipped at instantiated
         cases instantiated with
@@ -279,8 +279,8 @@ theorem typing_middle {first term type first' term' type' : Pattern}
 /-- Nothing has a type at `False` in the stage: no rule concludes a typing of `False`. -/
 theorem false_untyped (ctx type : Pattern) : ¬ Derives dependentStage (typing ctx falseTerm type) := by
   intro derived
-  cases derived with
-  | rule index arguments premises conclusion _ _ _ instantiated _ =>
+  match derived.last with
+  | ⟨index, arguments, premises, ⟨_, _, _, instantiated⟩, _⟩ =>
       fin_cases index
       · exact absurd (typing_middle (instantiates_ground (by decide) instantiated)) (by decide)
       · exact absurd (typing_middle (instantiates_ground (by decide) instantiated)) (by decide)
@@ -298,8 +298,8 @@ typing of `False`. -/
 theorem falseApplication_refused (type : Pattern) :
     ¬ Derives dependentStage (typing context (app refl falseTerm) type) := by
   intro derived
-  cases derived with
-  | rule index arguments premises conclusion _ _ instantiatedPremises instantiated derivedPremises =>
+  match derived.last with
+  | ⟨index, arguments, premises, ⟨_, _, instantiatedPremises, instantiated⟩, derivedPremises⟩ =>
       fin_cases index
       · exact absurd (typing_middle (instantiates_ground (by decide) instantiated)) (by decide)
       · exact absurd (typing_middle (instantiates_ground (by decide) instantiated)) (by decide)
@@ -421,8 +421,8 @@ theorem etaStage_supported : ∀ rule ∈ [etaRule], Supported rule := by
 argument, here `Type`, not `Kind`. -/
 theorem wrongBeta_refused : ¬ Derives [betaRule] (converts betaSource kindTerm) := by
   intro derived
-  cases derived with
-  | rule index arguments premises conclusion valid sides _ instantiated _ =>
+  match derived.last with
+  | ⟨index, arguments, premises, ⟨valid, sides, _, instantiated⟩, _⟩ =>
       fin_cases index
       change InstantiatesAt betaRule.metavariables arguments 0 betaRule.conclusion
         (converts betaSource kindTerm) at instantiated
@@ -477,8 +477,8 @@ function `#0` is no weakening. -/
 theorem usedBinderEta_refused (result : Pattern) :
     ¬ Derives [etaRule] (converts (lam typeTerm (app (.bvar 0) (.bvar 0))) result) := by
   intro derived
-  cases derived with
-  | rule index arguments premises conclusion valid sides _ instantiated _ =>
+  match derived.last with
+  | ⟨index, arguments, premises, ⟨valid, sides, _, instantiated⟩, _⟩ =>
       fin_cases index
       change InstantiatesAt etaRule.metavariables arguments 0 etaRule.conclusion
         (converts (lam typeTerm (app (.bvar 0) (.bvar 0))) result) at instantiated

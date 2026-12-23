@@ -24,15 +24,18 @@ external/
 - The Mathlib revision is recorded in `lake-manifest.json`.
 - The default local developer configuration is `lakefile.lean`. It uses local
   repos in `../externals/` (TauCeti, ordered_semigroups, Foundation, cslib, PolyFun,
-  exchangeability, provenance, Metatheory, certifyingDatalog, lean4lean and
+  exchangeability, provenance, Metatheory, certifyingDatalog and
   spectral-books), in `../standalone/` (`mm-lean4` and the Knuth-Skilling
-  foundations), and the sibling packages `../algorithms`,
+  foundations), and the sibling packages [lean4lean-model](../lean4lean-model/README.md), `../algorithms`,
   `../batteries/mettail-core` and `../batteries/gf-core`.
 - `../bootstrap_local_repos.sh` records published dependency revisions;
   `../upgrades/4.36.0/externals.json` records migration source fingerprints
   and the migration patches applied to fresh checkouts.
   Existing editable dependency checkouts can differ from those revisions and
   must be checked when reproducing a build.
+- The Lean model reads the upstream commit in `../lean4lean-model/REVISION`.
+  After a pin change or on a machine that already has the other dependencies,
+  run `python3 ../lean4lean-model/prepare.py --fetch` from this directory.
 
 ## Build
 

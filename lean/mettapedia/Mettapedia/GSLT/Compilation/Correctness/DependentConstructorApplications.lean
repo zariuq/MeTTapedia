@@ -20,11 +20,11 @@ namespace Mettapedia.GSLT.Compilation.Correctness.DependentJudgments
 
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
-open ConstructorNames (Interpretation Registry)
+open ConstructorNames (Registry)
 open FormationSensitive (ContextFormation DeclarationSpine)
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 
-variable {e current : Entry} {f : String} {i : Interpretation} {n : Nat}
+variable {e current : Entry} {f : String} {i : ConstructorNames.Interpretation} {n : Nat}
 
 private theorem resolved_pairs {xs ys : Registry} {ps : DependentFormation.Table Tower.Head}
     (seen : ys.mapM (ConstructorNames.resolve xs) = .ok ps) :
@@ -71,6 +71,21 @@ theorem Entry.registered (e : Entry) (j : Fin e.view.length) :
     rw [← hProf]
     exact List.mem_append_left e.collections (List.getElem_mem present)
 
+theorem registered_head {position : Option Nat}
+    (formed : ∀ p ∈ (program e).profiles,
+      ContextFormation (rules e) (.snoc .nil p.2.type))
+    (seen : e.atPosition position = some current) (member : i ∈ current.view)
+    (Γ : Context n) :
+    DeclarationSpine (rules e) Γ (.const i.name) (liftClosed i.after.type) := by
+  obtain ⟨j,rfl⟩ := List.mem_iff_get.mp member
+  have installed := current.registered j
+  rw [Entry.same_program seen] at installed
+  obtain ⟨idx,actual⟩ := List.mem_iff_get.mp installed
+  have source := (program e).registered idx
+  rw [actual] at source
+  cases formed _ installed with
+  | snoc _ typed univ => exact .constant source typed univ
+
 theorem declared_head {position : Option Nat}
     (formed : ∀ p ∈ (program e).profiles,
       ContextFormation (rules e) (.snoc .nil p.2.type))
@@ -87,14 +102,7 @@ theorem declared_head {position : Option Nat}
       rw [h] at found
       obtain rfl := Option.some.inj (show some k = some i from found)
       exact List.mem_of_find?_eq_some h
-  obtain ⟨j,rfl⟩ := List.mem_iff_get.mp member
-  have installed := current.registered j
-  rw [Entry.same_program seen] at installed
-  obtain ⟨idx,actual⟩ := List.mem_iff_get.mp installed
-  have source := (program e).registered idx
-  rw [actual] at source
-  cases formed _ installed with
-  | snoc _ typed univ => exact .constant source typed univ
+  exact registered_head formed seen member Γ
 
 /-- An authored application and an accepted argument substitution
 suffice for a checked typed occurrence in the final theory. -/

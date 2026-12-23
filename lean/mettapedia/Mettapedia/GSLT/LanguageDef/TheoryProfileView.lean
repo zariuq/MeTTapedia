@@ -128,7 +128,7 @@ end TheoryView
 
 /-! ## Proof-carrying realizations of views -/
 
-/-- A proof-carrying realization of a theory view for one authority contract.
+/-- A proof-carrying realization of a theory view for one authority specification.
 
 Exact replay is stronger than theorem preservation: it says that translating
 one submitted source certificate changes neither its accept/reject decision
@@ -151,7 +151,7 @@ variable {Kind : Type uKind} {theory : TheoryFamily Kind}
     {contract : AuthorityContract theory} {first middle last : Kind}
 
 /-- Exact replay derives theorem-scope preservation from the source and target
-authority contracts. -/
+authority specifications. -/
 theorem scope_preserved (view : AuthorityView contract first middle)
     (claim : theory.Claim first) (inScope : theory.Scope first claim) :
     theory.Scope middle (view.mapClaim claim) := by

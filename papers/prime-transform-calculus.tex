@@ -187,9 +187,10 @@ Every fixed continuation schedule therefore has the same admission result.
 The proof transfers resource admission by the existing occurrence
 independence theorem. Each later equation problem still satisfies the
 earlier event's equations. Excluded matching writes preserve its queried
-occurrences. The final equation lists differ only by order. The Lean entry
-is \code{ConstraintMultisetRewriting.OneFrameDiamond}; its substantive witness, in
-\code{ConstraintMultisetRewriting.OneFrameDiamondControls}, consumes
+occurrences. The final equation lists differ only by order.
+The Lean development in \code{ConstraintMultisetRewriting} contains
+the proof in \code{OneFrameDiamond}. The example in
+\code{OneFrameDiamondControls} consumes
 two distinct requests imposing $X=f(Y)$ and $Y=1$, shares a persistent read
 (including repeated read ports), and retains equality and absence checks.
 The final solution fixes $X=f(1)$ and $Y=1$.
@@ -314,15 +315,15 @@ occurrence counts. The existing complete first-order unifier constructs
 such a candidate subset; an unfinished scan supplies no such certificate.
 Full witness coverage is stronger than preserving absence alone: retaining
 one of two matching occurrences preserves whether a witness exists, but
-changes both the count and the retained provenance. These are different
-observation contracts, even when they use the same matching relation.
+changes both the count and the retained provenance. The same matching
+relation therefore supports several distinct observations.
 
 The control Space contains $\operatorname{cancel}(0)$ and an open shared
 variable $u$. Initially, absence of $\operatorname{cancel}(u)$ is unresolved.
 Adding $u=1$ enables the selected guarded interaction; adding $u=0$ refuses
 it. Inserting $\operatorname{cancel}(1)$ invalidates the first negative
 observation, whereas an incompatible insertion does not. An empty partial
-scan would incorrectly accept the guard and fails the coverage contract.
+scan would incorrectly accept the guard because it misses a possible witness.
 
 The Hyperseed d-calculus companion's~\cite{hyperseed} distinction between exhaustive
 candidate coverage and an empty observation list is directly applicable
@@ -390,7 +391,7 @@ Its displayed REFL rule takes a derivation of the same reduction relation
 as its premise, so reflection can be nested. The local executor instead
 uses a COMM-only lookahead with fixed unification and context bounds.
 \code{MeTTaCalculus.ReflectionClosure} states the displayed four-rule
-closure with explicit unification and equivalence contracts. With the same
+closure with explicit assumptions on unification and equivalence. With the same
 executable unifier, a two-level reflected COMM example has a derivation in
 that closure while the current executor returns no result. This does not
 supply complete alpha-equivalence or unifier semantics; it isolates why
@@ -521,7 +522,7 @@ Object substitution still traverses quotation to preserve its lexical
 captures. A quotation can therefore be inert under reduction while changing
 when an enclosing lambda supplies one of its captured variables. This is
 not the substitution-sealed convention of the separate paper-faithful rho
-profile. A concrete substitution distinguishes those contracts.
+profile. A concrete substitution distinguishes the two conventions.
 
 For each active context, beta and activation are ordinary transform schemas.
 The activation hole has the entire ambient object context as its declared
@@ -879,7 +880,7 @@ unification, the quoted-lambda binding profile, changing definitions,
 queries and external authority still requires explicit comparison. Nor
 does the reference's retained snapshot prefix prescribe physical storage.
 Representation refinements must preserve their declared source observations;
-raw private heap and allocation-history observations are different contracts.
+observing the private heap or the allocation history requires separate preservation proofs.
 
 \subsection{A concrete connection to native behavioral logic}
 
@@ -923,8 +924,8 @@ incoming predecessors, while a universal future box reads successors.
 At the concrete initial copy state, the former applied to false is true
 because there is no incoming copy; the latter is false because preparation
 can fire. Neither one-step operator alone means temporal ``always'' or
-``eventually''. Fair eventual service additionally requires a scheduling
-and progress contract.
+``eventually''. Fair eventual service additionally requires assumptions
+about scheduling and progress.
 
 The source-name reuse corollary is deliberately narrower than physical
 implementation equivalence. If the requested source name does not occur
@@ -1580,11 +1581,11 @@ Resolved clauses, direct templates and compiled native bodies now share
 one pinned execution record:
 \code{ContextualConditionalExecution.Published}.
 It fixes the authored rule, physical selection and actual output code.
-The reuse contract explicitly specifies either all flags or the flags at
-produced ports. The latter forgets off-output metadata, as the preceding
-resolved-clause contract already did. An actual four-output control changes
-an off-output flag: every returned row is unchanged, while the exact
-flag-function contract rejects the change. Source-specific row decoders
+Reuse can require agreement on all flags or only at produced ports.
+The latter ignores metadata outside the output, as in the preceding
+resolved-clause test. In a four-output example, changing a flag outside
+the output preserves every returned row. Comparing the complete flag
+functions still detects the change. Source-specific row decoders
 still establish conditional meaning; the common record does not assume it.
 Result-frame transport and extension of every given information model are
 proved once on the underlying solver-backed firing.
@@ -1604,7 +1605,7 @@ These results are in
 and \code{ContextualConditionalTemplateReuse}.
 
 The raw native-step result and the interpreted conditional publication
-therefore remain distinct contracts. The constructed publication theorems
+therefore have different meanings. The constructed publication theorems
 retain their stated meaning, but composing the raw native result as though
 it already contained the schema conditions is invalid. A canonical program
 execution must retain the publication descriptor as execution data, or
@@ -1914,7 +1915,7 @@ Appending the control preserves every data opening ordinal and the
 control's own former read ordinal. This is ordinary resource consumption,
 not a new identity or occurrence-lifetime model. A fresh control production
 is an explicit boundary; standing installation, cancellation and retry
-contracts remain separate.
+policies remain separate.
 
 The concrete empty source body has an actual native firing at every finite
 solver budget. Its public result is empty, its private control is consumed,

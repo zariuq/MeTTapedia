@@ -8,6 +8,7 @@ public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaContinuationCo
 public import Mettapedia.Languages.MeTTa.ContextualTransform.HEArgumentContexts
 public import Mettapedia.Languages.MeTTa.ContextualTransform.HEPriorityControls
 public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaTransformDemand
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaVisits
 public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaDynamicContexts
 public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaLambdaControls
 public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaScopeControls

@@ -3,29 +3,11 @@ module
 meta import Lean
 public import Mettapedia.Languages.MM0.LeanLogic.NatLitSpecTables
 public meta import Mettapedia.Languages.MM0.LeanLogic.NatLitSpecTables
--- `import all` enables kernel `decide +kernel` over `specVerifyBytes?` on the joined `strlit.mm0` byte stream.
+import Mettapedia.Languages.MM0.LeanLogic.SpecByteChunks
+meta import Mettapedia.Languages.MM0.LeanLogic.SpecByteChunks
+-- The kernel reduces the byte parser, so the bodies of its functions must be visible here.
 import all Mettapedia.Languages.MM0.SpecParserSoundness.Composition
 import all Mettapedia.Languages.MM0.SpecParserSoundness.Statements
-import all Init.Data.String.Basic
-import all Init.Data.String.Defs
-import all Init.Data.String.Slice
-import all Init.Data.String.Substring
-import all Init.Data.String.TakeDrop
-import all Init.Data.String.Search
-import all Init.Data.String.Modify
-import all Init.Data.String.Legacy
-import all Init.Data.String.Pattern.Basic
-import all Init.Data.String.Pattern.String
-import all Init.Data.String.Pattern.Char
-import all Init.Data.Char.Basic
-import all Init.Data.ByteArray.Basic
-import all Init.Data.ByteArray.Lex
-import all Init.Data.Array.Lex.Basic
-import all Init.Data.UInt.Basic
-import all Init.Data.String.Compare
-import all Init.Data.String.OrderInstances
-import all Init.Data.Repr
-import all Init.Control.Except
 
 /-!
 # Certified MM0 Specification Tables for `mm0-rs join strlit.mm0`
@@ -38,6 +20,8 @@ and 172 axioms of `NatLitSpecTables.leanNatLitTheory`.
 -/
 
 set_option autoImplicit false
+-- One kernel check at a time: the memory needed is that of the largest check, not of several.
+set_option Elab.async false
 
 namespace Mettapedia.Languages.MM0.LeanLogic.StrLitSpecTables
 
@@ -140,11 +124,9 @@ set_option maxHeartbeats 1600000 in
 set_option maxRecDepth 800000 in
 #mm0_core_alpha_proj_natlit_conj_strlit_bundle "../../../../../../metta/mm0/lean/core.mm0" "../../../../../../metta/mm0/lean/alpha.mm0" "../../../../../../metta/mm0/lean/proj.mm0" "../../../../../../metta/mm0/lean/natlit.mm0" "../../../../../../metta/mm0/lean/conj.mm0" "../../../../../../metta/mm0/lean/strlit.mm0"
 
-set_option maxHeartbeats 1600000 in
-set_option maxRecDepth 800000 in
 theorem leanStrLitTheory_verified_isSome :
     (specVerifyBytes? leanStrLitBytes leanStrLitDecls).isSome = true := by
-  decide +kernel
+  verify_in_chunks
 
 theorem leanStrLitTheory_verified :
     specVerifyBytes? leanStrLitBytes leanStrLitDecls = some leanStrLitTheory :=

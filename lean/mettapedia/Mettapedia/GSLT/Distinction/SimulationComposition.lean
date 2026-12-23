@@ -15,7 +15,7 @@ preserves, and which premises reflect completion through it.
 
 `Machine.run_one_related_comp` composes local finite implementations without
 a uniform cost bound, through their actual middle state and existing
-`OutcomeRel`. The costed stages below retain their stronger resource contract.
+`OutcomeRel`. The costed stages below retain their stronger resource bound.
 
 * **The composite** (`CostSimulation.comp`).  Simulations with relations `R`
   and `S` and costs `cost` and `cost'` compose to a simulation along the
@@ -81,7 +81,7 @@ a uniform cost bound, through their actual middle state and existing
   interface; morphisms are the existing stages. The category uses their proved
   identity and composition laws. `ObservedMachine.relabelFunctor` carries a
   common observation-label map through both machines and stages. This
-  contract reflects completion; distinguishing stuckness from silent
+  simulation reflects completion. Distinguishing stuckness from silent
   divergence additionally needs the stated endpoint obligations.
 * **Span transport** (`segmentComposite`, `comp_segment_sourceForthOcc`,
   `comp_segment_sourceBackOcc`, `comp_future_related`).  The event-relation
@@ -844,7 +844,7 @@ variable {Source Middle Target Event Verdict Request : Type}
   {target : Machine Target Event Verdict Request}
 
 /-- Stage equality retains the state relation and the numeric cost. The
-simulation and completion-reflection fields are proofs of those contracts. -/
+simulation and completion-reflection fields are proofs of those conditions. -/
 @[ext] theorem ext {first second : Stage source target}
     (related : first.related = second.related) (cost : first.cost = second.cost) :
     first = second := by
@@ -947,7 +947,7 @@ def comp (first : Stage source middle) (second : Stage middle target) : Stage so
   · exact SpanTransport.compose_eq_right stage.related
   · exact Nat.one_mul stage.cost
 
-/-- A chain's endpoint contract and multiplicative cost are independent of
+/-- A chain's endpoint condition and multiplicative cost are independent of
 parenthesization. This does not assert that a stage is invertible. -/
 theorem comp_assoc {Final : Type} {last : Machine Final Event Verdict Request}
     (first : Stage source middle) (second : Stage middle target) (third : Stage target last) :

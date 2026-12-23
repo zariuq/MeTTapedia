@@ -159,7 +159,7 @@ def producerPresentation
 /-! ## Observer/index composition -/
 
 /-- A storage realization of Boolean existence.  Its physical representation
-may be a hash table, trie, relation, or another index; the sole contract is
+may be a hash table, trie, relation, or another index; the only requirement is
 agreement with the positive-row `Any` fold of its semantic observations. -/
 structure ExistenceIndex (Term : Type uTerm) (Answer Receipt : Type) where
   observations : Term → List (Obs Answer Receipt)

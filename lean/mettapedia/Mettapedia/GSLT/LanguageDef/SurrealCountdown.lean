@@ -4,7 +4,7 @@ public import Mettapedia.GSLT.Causality.SurrealProgramContracts
 public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
 
 /-!
-# An authored recursive program with rank and exact cost contracts
+# An authored recursive program with rank and exact cost bounds
 
 The equation program is `countdown Z = Done` and
 `countdown (S n) = countdown n`. Root-call receipts are constructed from its
@@ -270,8 +270,8 @@ theorem input_zero_budget :
   decide +kernel
 
 /-- The actual authored evaluator returns the same answer for different
-amounts of work. A result-only predicate cannot recover this budget contract;
-the input or retained execution must remain available to its consumer. -/
+amounts of work. The budget bound depends on the input or the recorded
+execution. The result alone does not determine it. -/
 theorem budget_does_not_descend_to_result :
     ¬ ∃ classify : Term → Prop, ∀ n value,
       Applies program host "countdown" [number n] value →

@@ -13,8 +13,8 @@ Expressions evaluate operands from left to right. Locations are evaluated
 before assignment values. Missing live cells and ill-typed dynamic operands
 have no transition. Context faults preserve the exact post-state. Allocation
 and release are separate raw shared-runtime relations: their concrete guards,
-table effects and physical allocator contracts must be instantiated, rather
-than assumed to provide a compiler or a guest-kernel theorem.
+table effects and allocator specifications must be supplied. A compiler or
+guest-kernel theorem still requires a proof for those choices.
 -/
 
 @[expose] public section

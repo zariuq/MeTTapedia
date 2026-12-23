@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.Languages.Lean.Spec.ComparisonReuse
 public import Mettapedia.Languages.Lean.KernelModule.Verdict
 
 /-!
@@ -46,7 +47,7 @@ theorem SettledCall.reuse (host : HostOK (hostRelations h) facts)
   rw [Conv.Heads.chkRun (S := specs h) (h := h) (F := formers h)] at spec
   have at_f : Conv.runK K f t = r :=
     Option.some.inj ((spec K f t setting fuel task).symm.trans value)
-  exact (run_mono more (fun out => settled (at_f.symm.trans out))).trans at_f
+  exact Check.reuse at_f settled more
 
 /-- Even calls made at unrelated budgets must agree once both have settled. -/
 theorem SettledCall.unique (host : HostOK (hostRelations h) facts)
@@ -85,29 +86,31 @@ inductive CheckedComparison (facts : Facts) (h : Host) (K : Setting)
 
 variable {Γ : List LocalDecl} {A x y : Expr} {eqs : Equation → Prop}
 
-theorem CheckedComparison.sound (host : HostOK (hostRelations h) facts)
-    (rules : ∀ df ∈ K.eqL, eqs df)
-    (ops : ∀ op ∈ K.arithL, op.Family K.ext K.pg K.E eqs K.U K.safety)
+theorem CheckedComparison.decode (host : HostOK (hostRelations h) facts)
     (evidence : CheckedComparison facts h K Γ A x y) :
-    TypedDefEq K.ext K.pg K.E eqs K.U K.safety Γ x y A := by
+    Check.Compared K.ext K.pg K.E K.eqL K.arithL K.U K.safety Γ x y A := by
   induction evidence with
   | @synth n x y call =>
-    exact run_sound rules ops n (.synth Γ x y) A (call.reuse host le_rfl)
+    exact .synth (n := n) (call.reuse host le_rfl)
   | @check _ _ _ _ _ _ _ n x y call hk hf hg ha hb ht hw =>
     have spec := call.sound host
     rw [Step.Heads.chkCheckRes (S := specs h) (h := h) (F := formers h)] at spec
     have result := Option.some.inj ((spec K n Γ x y A hk hf hg ha hb ht).symm.trans hw)
-    apply check_sound rules ops (fuel := n)
-    unfold Check.check
-    rw [result]
-    rfl
+    exact .check (n := n) result
   | @reduce _ _ _ _ _ _ _ n δ ν x y call hk hf hg hd hu ha hw =>
     have spec := call.sound host
     rw [Step.Heads.chkStepJ (S := specs h) (h := h) (F := formers h)] at spec
     have result := Option.some.inj ((spec K n Γ δ ν x hk hf hg hd hu ha).symm.trans hw)
-    exact stepJ_sound (run_sound rules ops n) rules ops result
+    exact .head (n := n) (δ := δ) (ν := ν) result
   | symm _ ih => exact .symm ih
   | trans _ _ left right => exact .trans left right
+
+theorem CheckedComparison.sound (host : HostOK (hostRelations h) facts)
+    (rules : ∀ df ∈ K.eqL, eqs df)
+    (ops : ∀ op ∈ K.arithL, op.Family K.ext K.pg K.E eqs K.U K.safety)
+    (evidence : CheckedComparison facts h K Γ A x y) :
+    TypedDefEq K.ext K.pg K.E eqs K.U K.safety Γ x y A :=
+  (evidence.decode host).sound rules ops
 
 /-- A finite family of checked comparisons licenses arithmetic on all
 literals. No arithmetic operation may be assumed when checking this family. -/
@@ -123,6 +126,7 @@ theorem CheckedComparison.literal_family (host : HostOK (hostRelations h) facts)
 
 #print axioms SettledCall.reuse
 #print axioms SettledCall.unique
+#print axioms CheckedComparison.decode
 #print axioms CheckedComparison.sound
 #print axioms CheckedComparison.literal_family
 

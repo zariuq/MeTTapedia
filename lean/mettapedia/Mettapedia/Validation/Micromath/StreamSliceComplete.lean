@@ -1427,18 +1427,20 @@ theorem follows_needed (hbd : DumpBounded dump) (hext : Extends (dump.theorems.p
       have hf := hops f (by simp [instrUses]) st.2.1
       have hx := hops x (by simp [instrUses]) st.2.2.1
       have hy := hops y (by simp [instrUses]) st.2.2.2.1
-      refine ⟨{ rK.push d ⟨renamed ops need dump.lastConst s, renamed ops need dump.lastConst f,
-                  renamed ops need dump.lastConst x, renamed ops need dump.lastConst y⟩
-                  (.define (renamed ops need dump.lastConst s) (renamed ops need dump.lastConst f)
-                    (renamed ops need dump.lastConst x) (renamed ops need dump.lastConst y) rK.slots.size) with
+      refine ⟨{ rK with
                 frontier := renamed ops need dump.lastConst s
-                defs := rK.defs.insert (renamed ops need dump.lastConst s) rK.slots.size }, ?_, ?_⟩
+                defs := rK.defs.insert (renamed ops need dump.lastConst s) rK.slots.size }.push d
+                  ⟨renamed ops need dump.lastConst s, renamed ops need dump.lastConst f,
+                    renamed ops need dump.lastConst x, renamed ops need dump.lastConst y⟩
+                  (.define (renamed ops need dump.lastConst s) (renamed ops need dump.lastConst f)
+                    (renamed ops need dump.lastConst x) (renamed ops need dump.lastConst y) rK.slots.size),
+                ?_, ?_⟩
       · simp only [Instr.rename, replayStep]
         rw [ite_eq_left (by rw [hfront]; exact hs1),
           ite_eq_left (by rw [hfront]; exact ⟨hf, hx, hy⟩)]
       · exact push rfl st.2.2.2.2.2 rfl (.define (renamed ops need dump.lastConst s) (renamed ops need dump.lastConst f)
           (renamed ops need dump.lastConst x) (renamed ops need dump.lastConst y) rK.slots.size) rfl rfl rfl
-          (by rw [hsucc]; simp [instrAlloc, hn, hs1])
+          (by rw [hsucc]; simp [instrAlloc, hn, hs1, RState.push])
     | proj1 x y d =>
       simp only [SsaStep] at st
       refine ⟨rK.push d ⟨renamed ops need dump.lastConst x, 0, renamed ops need dump.lastConst x,

@@ -416,7 +416,7 @@ theorem matched_header_materialization (head fuelName argumentName : String)
         beq_eq_false_iff_ne.mpr isArgument, Bool.false_eq_true, ↓reduceIte, Option.getD_none]
 
 /-- The actual emitted equation and the actual query freshener satisfy the
-header/body materialization contract together. Only a successful runtime
+header/body materialization law together. Only a successful runtime
 match and merge are supplied; the compiled body, private names and input
 substitution are all obtained from those implementations. -/
 theorem dispatcher_query_materialization (program : Program) (head : String)

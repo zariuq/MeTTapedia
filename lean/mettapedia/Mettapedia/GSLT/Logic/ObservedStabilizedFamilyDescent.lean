@@ -9,7 +9,7 @@ A positive discount and an actual finite-depth stabilization proof identify
 the exact readout kernel with graded behavioural bisimilarity. The original
 authored occurrences form a fixed-depth reduction span. Outgoing endpoint
 lifting and arbitrary successor-modal preservation are derived from that
-proof. Incoming and exact-occurrence lifting keep their separate contracts.
+proof. Incoming and exact-occurrence lifting keep their separate requirements.
 
 This route uses a stabilization proof; it does not infer such a proof from
 finite branching, or reflect all finite approximants constructively in every

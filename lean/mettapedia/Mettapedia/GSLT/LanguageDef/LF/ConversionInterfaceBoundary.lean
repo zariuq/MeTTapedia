@@ -8,7 +8,7 @@ contains both binder-eliminating
 substitution and unused-binder elimination.  This module establishes two
 executable facts:
 
-* the two generic side conditions have distinct depth contracts;
+* the two generic side conditions have distinct depth requirements;
 * the diagnostic eta normalizer is intentionally untyped and erases the lambda
   domain, so a typing client must independently check the well-formedness of
   both endpoints selected by a rooted structural eta certificate.

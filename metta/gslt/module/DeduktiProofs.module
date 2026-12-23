@@ -1,0 +1,67 @@
+import "DeduktiLogic.module" as logic
+
+-- How Dedukti's terms are read as proofs.
+--
+-- A term proves its types. The question derive(t) asks for them, and each term
+-- former answers by the typing of its parts. A term t proves a proposition A
+-- when A is among the types of t.
+--
+-- With a type, a term has every type equal to it. Types are equal when β and
+-- the rewrite rules of the signature compute them to the same type. All the
+-- computing that a proof needs is done here: Check compares two types up to
+-- computation, and AsPi computes a type until it is a product.
+--
+-- The operations on typings end in what follows them. AsPi(p, ^A.^B. q)
+-- continues with q when p gives a product, whose domain is A and whose codomain
+-- is the family B. Under(A, ^x. p, ^C. q) reads p with a new local variable x
+-- of type A, and continues with q for the family C of its types.
+Module DeduktiProofs {
+  Theory Proofs() {
+    logic.LambdaPi()
+    Types { Typing; Family; Name = String; Index = Int; }
+    Terms {
+      derive . t:Expr |- "derive" t : Typing;
+
+      -- A local variable, by its position in the context, and a constant of the
+      -- signature, by its name
+      Local . x:Index |- "Local" x : Expr;
+      Constant . c:Name |- "Constant" c : Expr;
+
+      -- A given type and the types equal to it
+      Equal . A:Expr |- "Equal" A : Typing;
+
+      -- Declared types
+      LocalType . x:Index |- "LocalType" x : Expr;
+      ConstantType . c:Name |- "ConstantType" c : Expr;
+      Instantiate . B:Family, a:Expr |- "Instantiate" B a : Expr;
+
+      -- Opening a product, and comparing a type with a given one
+      AsPi . p:Typing, ^A.q:[Expr -> Family -> Typing] |- "AsPi" p q : Typing;
+      Check . p:Typing, A:Expr, q:Typing |- "Check" p A q : Typing;
+
+      -- Typing the body of a binder
+      Under . A:Expr, ^x.p:[Index -> Typing], ^C.q:[Family -> Typing] |- "Under" A p q : Typing;
+      UnderUniverse . A:Expr, ^x.p:[Index -> Typing], ^s.q:[Universe -> Typing]
+        |- "UnderUniverse" A p q : Typing;
+
+      -- The types that have a type themselves: all but Kind
+      Typed . p:Typing |- "Typed" p : Typing;
+    }
+    Rewrites {
+      Variable . x:Index |- (derive (Local x)) ~> (Equal (LocalType x));
+      Declared . c:Name |- (derive (Constant c)) ~> (Equal (ConstantType c));
+      TypeInKind . |- (derive (Sort (Type))) ~> (Equal (Sort (Kind)));
+      Apply . f:Expr, a:Expr |- (derive (App f a)) ~>
+        (AsPi (derive f) ^A.^B.(Check (derive a) A (Equal (Instantiate B a))));
+      Abstract . A:Expr, t:Expr -> Expr |- (derive (Lam A ^x.?t[x])) ~>
+        (Check (derive A) (Sort (Type))
+          (Under A ^x.(Typed (derive ?t[(Local x)])) ^B.
+            (Equal (Pi A ^x.(Instantiate B x)))));
+      Quantify . A:Expr, B:Expr -> Expr |- (derive (Pi A ^x.?B[x])) ~>
+        (Check (derive A) (Sort (Type))
+          (UnderUniverse A ^x.(derive ?B[(Local x)]) ^s.
+            (Equal (Sort s))));
+    }
+  }
+  theory Proofs()
+}

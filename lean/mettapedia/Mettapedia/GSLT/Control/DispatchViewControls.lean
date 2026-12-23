@@ -68,8 +68,8 @@ theorem recorded_histories :
 def failed : Arm Unit Bool Unit := ⟨(),fun _ => .yes,fun _ w => (none,!w)⟩
 def silent : Arm Unit Bool Unit := ⟨(),fun _ => .yes,fun _ w => (none,w)⟩
 
-/-- The store of a failed private trial may differ even at its visible bit.
-The stronger individual-store contract would reject this rollback. -/
+/-- The visible bit can differ after a failed private trial. Requiring agreement
+on the discarded store would rule out this rollback. -/
 theorem discarded_write :
     Agrees .speculative id (fun _ => silent) failed ∧
     ¬ GuardedResolution.Agrees id .speculative failed silent ∧

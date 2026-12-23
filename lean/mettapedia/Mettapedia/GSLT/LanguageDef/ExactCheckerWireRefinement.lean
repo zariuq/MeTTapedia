@@ -77,7 +77,7 @@ variable
     {target : Checker ClaimWire CertificateWire}
 
 /-- The reference decoded checker satisfies its own exact implementation
-contract. -/
+specification. -/
 def reference : ExactWireRefinement source claimCodec certificateCodec
     (decodedChecker source claimCodec certificateCodec) where
   check_eq_decoded _ _ := rfl

@@ -1,6 +1,6 @@
 import Mettapedia.Validation.GSLT.DependentMaps
 import Mettapedia.Validation.GSLT.CallerImages
-import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Tools.Formats.GSLT.ModuleTree
 import Mettapedia.GSLT.Compilation.Correctness.ModuleNotation
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Equality
 

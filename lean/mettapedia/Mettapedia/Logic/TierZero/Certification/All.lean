@@ -14,15 +14,24 @@ public import Mettapedia.Logic.TierZero.Certification.Models
 public import Mettapedia.Logic.TierZero.Certification.IntrinsicExtrinsic
 public import Mettapedia.Logic.TierZero.Certification.Hosted
 public import Mettapedia.Logic.TierZero.Certification.Criterion
+public import Mettapedia.Logic.TierZero.Certification.ProofLanguage
 public import Mettapedia.Logic.TierZero.Certification.Systems.MM0
 public import Mettapedia.Logic.TierZero.Certification.Systems.MM0Streams
 public import Mettapedia.Logic.TierZero.Certification.Systems.MM0ReadBack
 public import Mettapedia.Logic.TierZero.Certification.Systems.MM0Theory
+public import Mettapedia.Logic.TierZero.Certification.Systems.MM0Proofs
+public import Mettapedia.Logic.TierZero.Certification.Systems.MM0Files
 public import Mettapedia.Logic.TierZero.Certification.Systems.Metamath
 public import Mettapedia.Logic.TierZero.Certification.Systems.GSLTCalculus
 public import Mettapedia.Logic.TierZero.Certification.Systems.Lean
+public import Mettapedia.Logic.TierZero.Certification.Systems.LeanLevels
+public import Mettapedia.Logic.TierZero.Certification.Systems.LeanProofs
+public import Mettapedia.Logic.TierZero.Certification.Systems.LeanConversion.Agreement
 public import Mettapedia.Logic.TierZero.Certification.Systems.HOLLight
+public import Mettapedia.Logic.TierZero.Certification.Systems.HOLProofs
 public import Mettapedia.Logic.TierZero.Certification.Systems.Megalodon
+public import Mettapedia.Logic.TierZero.Certification.Systems.MegalodonProofs
+public import Mettapedia.Logic.TierZero.Certification.Systems.DeduktiProofs
 public import Mettapedia.Logic.TierZero.Certification.Systems.TransformKernel
 
 /-!
@@ -89,6 +98,13 @@ ways.
   by recording its inferences (`DeBruijn.record_elaborates`). Hosting and bridges derive checkers
   along translations; the derived checker has exact authority exactly when the translation
   reflects provability.
+* **Languages of proofs** (`ProofLanguage`): a definition gives each proof former one clause, which
+  answers a question about it by an expression over named operations. It checks a logic when the
+  judgments its questions obtain are the provable ones. A runtime whose operations correspond to those
+  of a verified host is then a kernel for the logic, whether it runs the clauses or has steps of its
+  own that satisfy them. HOL Light, Megalodon, MM0, Dedukti and the terms of lean4lean's theory are defined
+  in this way, and so is the order of Lean's universe levels (`Systems.LeanLevels.host_satisfies`,
+  `order_iff`).
 * **Systems on their own terms** (`Systems`): the criterion applied to each system's own logic,
   certificates and checker; the table below lines up every system we have.
 * **Hosted logics** (`Hosted`): HOL Light, the rho calculus and Lean's typing, hosted on the tier-0
@@ -108,23 +124,30 @@ machine-checked theorem, in Lean unless the cell names HOL4.
 | Lean 4, the C++ kernel | not stated | not stated | not stated | 1 | read |
 | Lean 4, lean4lean | — | upstream leaves the block check unspecified. `Spec.Block.wf_ofV_iff` relates two representations of MeTTapedia's extension | not stated | 1 | read |
 | Lean 4, the specification's checker (`Spec.Check`) | — | sound: `Systems.Lean.termChecker_sound`, `defEqChecker_sound`, `declChecker_sound`, `declsChecker_sound`; completeness and read-back not stated | replays the C++ kernel's first forty `Init.Prelude` declaration groups: `Validation.Lean.PreludeReplay.prelude_prefix_admitted` | 1 | verified-sound |
+| Lean, the definition of its typing as a language of proofs (module `LeanProofs`), for the terms of lean4lean's theory: no `let`, literals or projections | — | the types it gives a term are exactly those that the term has: `Systems.LeanProofs.typing_iff`, and by `asked_iff_derives` those of the page `LeanLogic` | — | 1 | verified-exact (the definition); a checker that satisfies its clauses, and takes only convertible types for equal, is sound: `Systems.LeanProofs.TypeTheory.Within.sound` |
+| Lean, typed conversion (`LeanConversion`) | `Context.assembled_on_page` combines computed comparisons and derivations of the extended logic | `Context.every_run` and `Context.every_check` justify answers at a common or requested type. `Permissions.sound` preserves release permissions. | — | 1 | verified soundness of the mathematical operations. Search completeness and the executable lowering are separate questions. |
 | Metamath, metamath.exe | — | not stated | — | 0 | read |
 | Metamath, mm-lean4 (normal proofs) | — | exact in the active frame: `Systems.Metamath.ParsedDatabase.checker_authority`; sound for the semantics with every variable typed, not complete at a fixed frame (`checker_sound_declarative`, `Controls.refuses_without_dummy`); read-back not stated | not stated | 0 | verified-exact (active frame) |
 | MM0, mm0-c | — | not stated | — | 0 | read |
-| MM0, the MMB stream machine | — | sound per assertion: `Systems.MM0.streamChecker_sound`; in an accepted file, given the meaning of the declarations before it: `MeTTa.ExecutedSoundness.verified_theorem_derives`; completeness not stated | — | 0 | verified-sound |
+| MM0, the MMB stream machine | — | exact over the tables of an admitted theory: `Systems.MM0.streamChecker_authority`; sound per assertion over all tables that agree with the kernel's declarations: `streamChecker_sound`; in an accepted file, given the meaning of the declarations before it: `MeTTa.ExecutedSoundness.verified_theorem_derives` | — | 0 | verified-exact |
 | MM0, proof witnesses (`ProofWitness.check`) | — | exact: `Systems.MM0.checker_authority`; read-back `Systems.MM0.readBack`, many to one in conversion witnesses (`read_conversion_irrelevant`) | — | 0 | verified-exact |
 | MM0, proof files against a specification (`verify?`) | — | sound: `Systems.MM0.ProofFile.checker_sound`; every theorem the specification states is derivable from its axioms alone (`theorem_derivable_of_accepted`); completeness and read-back not stated | — | 0 | verified-sound |
 | MM0, the MeTTa kernel module | — | sound for whole files, read from the module's source: `RuleModuleSourceMmbRefine.mmbSourceVerify_strict_theorem_derives` | — | 0 | verified-sound (the module); its engine read |
+| MM0, its definition as a language of proofs (module `MM0Proofs`) | — | its clauses accept the assertions that the stream machine accepts: `Systems.MM0Proofs.assertion_iff`, so they accept some proof of a theorem exactly if the kernel derives its statement: `accepts_iff_derivable`; and the whole files that the machine accepts: `Systems.MM0.BinaryFile.verify_iff_clauses`; the page `MM0Logic` derives what they accept: `Adequacy.MM0LogicSource.derives_of_stream`; sound for every runtime that represents its operations: `running_sound` | — | 0 | verified-exact (the definition) |
+| MM0, binary proof files | — | exact: some proof streams are accepted for a file exactly if each of its declarations is justified by the ones before it: `Systems.MM0.BinaryFile.checker_authority`; an accepted file has the tables of a well-formed theory, and its theorems are provable from its axioms alone: `checker_sound`; read-back not stated | — | 0 | verified-exact |
 | Megalodon, the OCaml checker | — | not stated | — | 1 | read |
 | Megalodon, the Lean checker (`checkProof`) | — | exact, relative to rules whose conversion condition is its normalizer: `Systems.Megalodon.checker_authority`; Henkin-sound on the monomorphic fragment (`HenkinTermInterpretation.NativeProof.checkProof_sound`); read-back not stated | — | 1 | verified-exact |
 | Megalodon, the MeTTa kernel module | — | sound, read from the module's source: `Megalodon.RuleModuleSourceSoundness.mg_derives_sound`, `mg_derives_thmCheckLazy` | — | 1 | verified-sound (the module); its engine read |
+| Megalodon, its definition as a language of proofs (module `MegalodonProofs`) | the theorems its nineteen questions obtain are the derivable ones of its rules, which ask two side conditions that the Lean checker leaves out: `Systems.MegalodonProofs.obtained_iff`, `obtained_provable`; those without type variables are what the page `MegalodonLogic` derives: `Adequacy.MegalodonLogicSource.agreement_obtained` | — | — | 1 | verified-exact (the definition); a runtime, once its operations correspond: `Systems.MegalodonProofs.runtime_kernel` |
 | HOL Light, the OCaml kernel | its abstract theorem type; not stated | its proof recorders write proofs, and nothing here checks them: not stated | not stated | 0 | read |
 | HOL Light, its rules in Lean (`HOLLight.ProofSystem`) | `Systems.HOLLight.lcf_iff_provable` | exact on proof graphs: `Systems.HOLLight.checker_authority`; read-back not stated | `HOLLight.ProofSystem.node_replay_iff`, with `DeBruijn.replay_eq` and `DeBruijn.record_elaborates` | 0 | verified-exact |
+| HOL Light, its definition as a language of proofs (module `HOLProofs`) | the theorems its ten questions obtain are the provable ones: `Systems.HOLProofs.obtained_iff`, and those of the page `HOLLogic`: `Adequacy.HOLLogicSource.agreement_obtained` | — | — | 0 | verified-exact (the definition); a runtime, once its operations correspond: `Systems.HOLProofs.running_iff`, `runtime_checks` |
 | OpenTheory articles | — | checked only on the tier-0 kernel (hosting), sound: `Adequacy.HOL.owner_walk_sound`; no article machine against OpenTheory's own rules: not stated | — | 0 | verified-sound (hosted) |
 | HOL4 | its kernel; not stated | — | articles written by its logging kernel, read by its article reader; not stated | 1 (kernel computation) | read |
 | Candle | its kernel, sound in HOL4 (`semantics_thm`); not stated here | — | — | 1 (verified computation) | verified-sound (HOL4) |
 | CakeML's OpenTheory article checker | — | sound in HOL4 (`reader_sound`); not stated here | — | 0 | verified-sound (HOL4) |
 | Dedukti, dkcheck | — | not stated; the tree has typing modulo rules (`GSLT.Dedukti.HasType`), confluence of orthogonal rules (`GSLT.Dedukti.confluent_of_orthogonal`) and a sound checker for pure type systems without rules (`GSLT.Dedukti.Checker.inferTerm_sound`) | — | 1 | read |
+| Dedukti, its definition as a language of proofs (module `DeduktiProofs`) | — | the types it gives a term are exactly those that the term has modulo the signature: `Systems.DeduktiProofs.typing_iff`, and by `asked_iff_derives` those of the page `DeduktiLogic` | — | 1 | verified-exact (the definition) |
 | The tier-0 kernel, its presentation in Lean | `Certification.store_theorem_iff`, `store_complete` | exact: `Systems.TransformKernel.tableChecker_authority`, `Certification.presentationChecker_authority`; read-back not stated | `Certification.store_iff_check` | 0 | verified-exact |
 | The tier-0 kernel, the running engine | not stated | its firing history is kept without side conditions, and nothing checks it: not stated | not stated | 0 | read |
 | A validated GSLT calculus | — | exact: `Systems.GSLTCalculus.checker_authority`; read-back one to one: `Systems.GSLTCalculus.readBack`, `certificate_bijective` | — | 0 | verified-exact |

@@ -47,7 +47,7 @@ theorem root_success_is_not_full_observation :
   intro equality
   cases equality
 
-/-- Beta equality is a semantic contract, not equality of budget diagnostics. -/
+/-- Beta-equivalent terms may have different budget diagnostics. -/
 theorem same_budget_beta_can_differ :
     let argument := LambdaTerm.app LambdaTerm.I (.app LambdaTerm.I LambdaTerm.I)
     BohmObservation.Equivalent (.app LambdaTerm.I argument) argument ∧

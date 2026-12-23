@@ -83,22 +83,24 @@ def unfoldTo : (fuel : Nat) → (s : Symbol) → (t : Term) → Option (TDeriv B
 
 /-! ## Constancy -/
 
-/-- From `c = c(X,X)` and `c = c(Y,Y)`, `c = c(x,y)` at any `x`, `y`. -/
+/-- From `c = c(X,X)` and `c = c(Y,Y)`, `c = c(x,y)` at any `x`, `y`. A law instance evaluates the
+constants of its law at `y = Y`, where one step is enough. -/
 def constOfLaws {c : Term} (a : TDeriv B.facts ⟨c, c, X, X⟩) (b : TDeriv B.facts ⟨c, c, Y, Y⟩)
     (x y : Term) : TDeriv B.facts ⟨c, c, x, y⟩ :=
-  let atA (P Q : Term) : TDeriv B.facts (eqn (.node c P Q) (.node c P P)) :=
-    (TDeriv.sub1 a (.proj1 P Q) (.proj1 P Q) (.define c P Q) ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩).appToEqn
-  let atB (P Q : Term) : TDeriv B.facts (eqn (.node c P Q) (.node c Q Q)) :=
-    (TDeriv.sub1 b (.proj2 P Q) (.proj2 P Q) (.define c P Q) ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩).appToEqn
-  let chain : TDeriv B.facts (eqn c (.node c x y)) :=
-    ((((TDeriv.appToEqn b).trans (atB y Y).symm).trans (atA y Y)).trans (atB x y).symm)
-  chain.eqnToApp
+  let atY (x : Term) : TDeriv B.facts ⟨c, c, x, Y⟩ :=
+    .sub2 b (.proj2 x Y) (.proj2 x Y) b ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+  if h : y = Y then h ▸ atY x
+  else
+    let atBoth : TDeriv B.facts ⟨c, c, y, y⟩ :=
+      .sub1 a (.proj1 y Y) (.proj1 y Y) (atY y) ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+    .sub2 b (.proj2 x y) (.proj2 x y) atBoth ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
 /-- A constant defined as `f(u,v)` from constants `u` and `v`. -/
 def constOfDef {c f u v : Term} (d : TDeriv B.facts ⟨c, f, u, v⟩)
-    (cu : ∀ x y, TDeriv B.facts ⟨u, u, x, y⟩) (cv : ∀ x y, TDeriv B.facts ⟨v, v, x, y⟩)
-    (x y : Term) : TDeriv B.facts ⟨c, c, x, y⟩ :=
-  .sub2 d (cu x y) (cv x y) d ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+    (cu : ∀ x y, TDeriv B.facts ⟨u, u, x, y⟩) (cv : ∀ x y, TDeriv B.facts ⟨v, v, x, y⟩) :
+    (x y : Term) → TDeriv B.facts ⟨c, c, x, y⟩ :=
+  let at_ (x y : Term) : TDeriv B.facts ⟨c, c, x, y⟩ := .sub2 d (cu x y) (cv x y) d ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+  B.constOfLaws (at_ X X) (at_ Y Y)
 
 /-- The symbols of the dump that the constancy facts mention. -/
 structure KernelSyms where

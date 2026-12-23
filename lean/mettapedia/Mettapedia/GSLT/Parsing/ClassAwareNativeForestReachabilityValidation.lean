@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestIdentityInventory
 /-!
 # Executable reachability validation for a native packed forest
 
-The neutral C forest contract rejects nodes which are not reachable from an
+The neutral C forest check rejects nodes which are not reachable from an
 exported root.  This module mirrors that finite check independently in Lean.
 Membership in the computed closure constructs the existing semantic
 `Reachable` judgment; it is not inferred from node or choice counts.

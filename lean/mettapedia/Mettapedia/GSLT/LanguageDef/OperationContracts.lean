@@ -7,9 +7,9 @@ public import Mettapedia.GSLT.Core.ResourceAwareControl
 public import Mettapedia.GSLT.LanguageDef.ExportCounterTables
 
 /-!
-# Operation contracts
+# Operation specifications
 
-A native operation's contract declares, once, the facts a runtime otherwise
+A native operation's specification collects the facts a runtime otherwise
 writes in many places: its call forms and the demand and ownership of each
 argument, the footprint of its head (the resources it reads and writes), the
 context it needs (blocking, branching, progress, cost charges), the columns a
@@ -24,7 +24,7 @@ resource, a read reads it. Two results connect the existing models:
   every resource, the two operations' `Access` rights
   (`GSLT.Contracts.AuthorityControls`) are separate.
 
-**Conformance.** That a C handler touches only what its contract declares is
+**Conformance.** That a C handler touches only what its specification declares is
 not proved here. `Conforms` states it for a concrete footprint through an
 abstraction of concrete resources to declared ones. Under that hypothesis,
 `concrete_independent` and `receipt_view_swap_of_declared` give the concrete
@@ -238,7 +238,7 @@ theorem contested_not_independent :
 
 end Canary
 
-/-! ## Declared contracts, as Cesta prints them
+/-! ## Operation declarations as printed by Cesta
 
 The vocabulary record names the resources (each a `"store"` a query observes,
 or `"scratch"`), the cost charges and the profiles a table may use:
@@ -445,7 +445,7 @@ def queryEffect (v : Vocabulary) (op : Operation) : Option Nat :=
 
 This is the contribution of the declared store footprint to worker placement,
 not full admission. `local` still requires current authority, a suitable
-progress/yield contract and permission to reorder any ordered observations.
+progress or yield guarantee and permission to reorder any ordered observations.
 `coordinator` says only that the store effect crosses this worker boundary.
 `unresolved` preserves an unknown footprint as unknown. Handler conformance to
 the declaration remains the separate `Conforms` obligation above. -/

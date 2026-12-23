@@ -2800,7 +2800,7 @@ private theorem short_spine_increasing {arguments : List Pattern} {depth : Nat} 
       | nil => simp
       | cons second later => simp only [List.length_cons] at length; omega
 
-/-- The actual lookup contract supplies increasing spines at every site
+/-- The actual lookup rule supplies increasing spines at every site
 and every usable depth, rather than only at the two displayed occurrences. -/
 theorem all_spines_increasing : CanonicalBags.IncreasingSpines rule specification := by
   intro identifier site path arguments found depth indices spine

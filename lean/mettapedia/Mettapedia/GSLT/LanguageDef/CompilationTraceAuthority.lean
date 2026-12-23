@@ -349,7 +349,7 @@ def family {State : Type uState} {Observation : Type uObservation}
   projection := fun _ => authorityProjection compilerChecker
 
 /-- The semantic no-serialization frontend used to establish the default-SemanticService
-contract before choosing a concrete Prime request codec. -/
+specification before choosing a concrete Prime request codec. -/
 def typedFrontend
     {State : Type uState} {Observation : Type uObservation}
     (compilerChecker : CompilationTraceChecker State Observation)
@@ -578,7 +578,7 @@ abbrev BootstrapCompilation
   SubmissionCompilationCorrectness.CertifiedCompilation
     (combinedTypedFrontend guest compilerChecker) compilerChecker
 
-/-- The same bootstrap contract over a concrete, faithfully decoded request
+/-- The same bootstrap specification over a concrete, faithfully decoded request
 carrier. -/
 abbrev EncodedBootstrapCompilation
     {Kind : Type uKind}

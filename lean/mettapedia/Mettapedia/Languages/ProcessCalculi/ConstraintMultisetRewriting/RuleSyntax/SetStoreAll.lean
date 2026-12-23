@@ -13,7 +13,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 /-!
 # Ask timing, normalized set steps and least completed outcomes
 
-The contracts are separate from the existing occurrence calculus. Positive
+These definitions keep set semantics separate from the occurrence calculus. Positive
 propagation requires ground input and range restriction; finite termination
 requires a finite closed carrier. Unique admission additionally requires
 determinate match classes. Counterexamples retain the omitted distinctions.

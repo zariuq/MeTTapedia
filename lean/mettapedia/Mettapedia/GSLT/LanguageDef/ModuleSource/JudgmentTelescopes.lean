@@ -36,6 +36,9 @@ structure Header where
   outputs : List Argument
   observation : Judgments.Observation := .ordinary
   afterObjects : Option Nat := none
+  /-- A signature inferred from external premises has typed calls but
+  takes no slot in the native list of authored modes. -/
+  externalRelation : Bool := false
 
 def Header.fields (h : Header) := h.inputs ++ h.outputs
 
@@ -60,10 +63,40 @@ def simple : TypeExpr → Decode Term
 def ordinary (name : String) (s : TypeExpr) : Decode Argument := do
   return ⟨name,[],← simple s⟩
 
+/-- Each named slot consumes one domain. The type remaining after
+the last slot may itself be a function. -/
+def binders : List String → TypeExpr → Decode (List InductiveSyntax.Binder × Term)
+  | [], t => return ([], ← simple t)
+  | x :: xs, .arrow dom body => do
+    let (tail,result) ← binders xs body
+    return (⟨x, ← simple dom⟩ :: tail, result)
+  | _ :: _, _ => throw "a binding field has fewer domains than binders"
+
+theorem binder_names {xs ty bs result} (ok : binders xs ty = .ok (bs,result)) :
+    bs.map InductiveSyntax.Binder.name = xs := by
+  induction xs generalizing ty bs with
+  | nil =>
+    simp only [binders,bind,Except.bind] at ok
+    split at ok <;> first | contradiction | cases ok; rfl
+  | cons x xs ih =>
+    cases ty <;> simp only [binders,bind,Except.bind] at ok <;> try contradiction
+    split at ok
+    · contradiction
+    · rename_i h
+      split at ok
+      · contradiction
+      · cases ok
+        exact congrArg (List.cons x) (ih h)
+
 def argument : TermParam → Decode Argument
   | .simple name t => ordinary name t
   | .abstractionNamed binder name (.arrow a b) =>
     return ⟨name,[⟨binder.getD "",← simple a⟩],← simple b⟩
+  | .abstractionNamed binder name (.base category) =>
+    return ⟨name,[⟨binder.getD "",.name category⟩],.name category⟩
+  | .multiAbstractionNamed (x::xs) name t => do
+    let (locals,body) ← binders (x::xs) t
+    return ⟨name,locals,body⟩
   | _ => throw "a contextual field needs a domain and body sort"
 
 def constructor (r : GrammarRule) : Decode Operation := do
@@ -72,14 +105,39 @@ def constructor (r : GrammarRule) : Decode Operation := do
 def params (xs : Atom) : Decode (List Argument) := do
   (← list xs).mapM operationParam
 
+/-- Turn the scoped sort expression into a dependent argument type.
+The parameters will be bound by the initial fields of the telescope. -/
+def schemeSort {xs : List String} : ParametricDecode.Scoped xs → Decode Term
+  | .param x => return .name x.val
+  | .con c args => return (← args.mapM schemeSort).foldl Term.app (.name c)
+  | .arrow a b => return .arrow (← schemeSort a) (← schemeSort b)
+  | .collection k a => return .app (.name (collTypeName k)) (← schemeSort a)
+  | .multiBinder _ => throw "a variadic dependency needs its declared length"
+
+/-- Check the object operands before adding the sort arguments. Two
+distinct formal sorts cannot become an equality by specializing a call. -/
+def observed (name : String) (op : Judgments.Observation) (vars : List String)
+    (inputs outputs : List Argument) : Decode Header := do
+  if op != .ordinary then
+    let ([x],[y]) := (inputs,outputs) | throw "a computation needs one input and one output"
+    if op == .equation && x.result != y.result then throw "an equation needs a common sort"
+  let indices := vars.map fun x => Argument.mk x [] (.name "Type")
+  return ⟨name,indices ++ inputs,outputs,op,none,false⟩
+
 def header (raw : Atom) : Decode Header := do
   match ← node raw with
-  | ("JTelescope",[name,xs]) => return ⟨← token name,← params xs,[],.ordinary,none⟩
+  | ("JTelescope",[name,xs]) => return ⟨← token name,← params xs,[],.ordinary,none,false⟩
   | ("JTelescopeOutputs",[name,xs,ys]) =>
-    return ⟨← token name,← params xs,← params ys,.ordinary,none⟩
+    return ⟨← token name,← params xs,← params ys,.ordinary,none,false⟩
+  | ("JInputsPoly",_) | ("JOutputsPoly",_) | ("JStepPoly",_) | ("JEquationPoly",_) =>
+    let j ← ParametricDecode.judgment raw
+    let fields := fun (args : List (Parametric.Field (ParametricDecode.Scoped j.names))) =>
+      args.mapM fun a => return Argument.mk "" [] (← schemeSort a.body)
+    observed j.body.form.label j.body.observation j.names
+      (← fields j.body.form.inputs) (← fields j.body.form.outputs)
   | _ =>
     let j ← Judgments.Decode.declaration raw
-    return ⟨j.name,← j.inputs.mapM (ordinary ""),← j.outputs.mapM (ordinary ""),j.observation,none⟩
+    observed j.name j.observation [] (← j.inputs.mapM (ordinary "")) (← j.outputs.mapM (ordinary ""))
 
 def rule (raw : Atom) : Decode Rule := do
   match ← node raw with

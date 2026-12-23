@@ -1,0 +1,65 @@
+{
+  "schema": "saturation_receipt_v1",
+  "receipt_kind": "inapplicable_recognizer",
+  "revision": 1,
+  "input_task_hash": "104d01212e2b343cc4c584b9d0916405b707715ed669fede5995f562c295b46e",
+  "signature": {
+    "constants": [
+      "z"
+    ],
+    "functions": {
+      "s": 1
+    },
+    "predicates": {
+      "ev": 2,
+      "sep": 1
+    }
+  },
+  "presentation_order": {
+    "kind": "LPO",
+    "precedence": [
+      "sep",
+      "ev",
+      "s",
+      "z"
+    ],
+    "selection": "none"
+  },
+  "recognizer_id": "syntactic_covering_ordres_v1",
+  "quantifier_label": "named_normal_form_model",
+  "clauses": [
+    {
+      "name": "c1_noncovering",
+      "literals": [
+        {
+          "pred": "ev",
+          "args": [
+            [
+              "V",
+              "T"
+            ],
+            [
+              "V",
+              "E"
+            ]
+          ],
+          "pos": false
+        },
+        {
+          "pred": "sep",
+          "args": [
+            [
+              "V",
+              "E"
+            ]
+          ],
+          "pos": true
+        }
+      ]
+    }
+  ],
+  "violating_variable": "T",
+  "lean_ref": "Covering.ctrl_q1_fails_syntacticCovers",
+  "expected_reader_verdict": "REFUSE_INAPPLICABLE_RECOGNIZER",
+  "receipt_sha256": "5601c24a5a459ab5c53b21929f4d43edc5455589d19b3fada034242ff50f60f7"
+}

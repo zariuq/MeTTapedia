@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.GSLT.Compilation.Correctness.Interpretations.FiniteTables
 public import Mettapedia.GSLT.Compilation.Correctness.DependentDirectMaps
 public import Mettapedia.GSLT.Compilation.Correctness.DependentRecords
 
@@ -58,12 +59,6 @@ def instanceAt (L K : Language) (data : Data) (i : Index L) : Option (Image L K 
     let pos : Index K := ⟨j,available⟩
     let values ← expressions K.entry (ports K.entry (atIndex L i).size) args
     return ⟨pos,← vector (atIndex K pos).size values⟩
-  else none
-
-def collect {k : Nat} {A : Fin k → Type} (f : (i : Fin k) → Option (A i)) :
-    Option ((i : Fin k) → A i) :=
-  if all : (List.finRange k).all (fun i => (f i).isSome) then
-    some fun i => (f i).get (List.all_eq_true.mp all i (List.mem_finRange _))
   else none
 
 def read (L K : Language) (data : Data) (names : DeclName → DeclName := fun x => x) :

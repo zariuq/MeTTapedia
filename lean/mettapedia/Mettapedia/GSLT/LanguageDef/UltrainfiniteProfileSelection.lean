@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.Core.UltrainfiniteDoctrineFactorization
 # Request-local selection of ultrainfinite ground profiles
 
 The two ultrainfinite doctrines are capabilities, not interchangeable proofs
-of a SemanticService bootstrap contract.  This module records three concrete, nontrivial
+of a SemanticService bootstrap claim.  This module records three concrete, nontrivial
 profiles:
 
 * finite-stage generative unboundedness;
@@ -20,7 +20,7 @@ sets make all three requests uniquely determined.
 
 This catalog deliberately stops before `BootstrapLayer`.  A generative ground
 still needs a theorem connecting its stable observations to the requested
-operational contract, while a perspective ground still needs a theorem
+operational property, while a perspective ground still needs a theorem
 connecting its ultrafilter meaning to the requested `modelSound` claim.
 
 Formerly `Mettapedia.GSLT.LanguageDef.NIKUltrainfiniteGroundProfileSelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.

@@ -24,7 +24,7 @@ structure Receipt (library : AdmittedLibrary language) where
 
 variable {W : Type*}
 
-/-- A mathematical contract may have several possible replies. -/
+/-- A request relation may allow several possible replies. -/
 abbrev Behavior (library : AdmittedLibrary language) (W : Type*) := W → Receipt library → W → Prop
 
 def pureBehavior (meaning : Meaning library) : Behavior library Unit :=

@@ -1,8 +1,11 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.AuthoredMotionNative
+public import Mettapedia.GSLT.Compilation.Correctness.LiteralHeads
 public import Mettapedia.Validation.GSLT.DependentMovement
-public import Mettapedia.Validation.GSLT.ModuleTree
+public import Mettapedia.Validation.GSLT.ReceiptAssignment
+public import Mettapedia.GSLT.Compilation.Correctness.Binding.SourceOperands
+public import Mettapedia.Tools.Formats.GSLT.SourceFiles
 
 /-!
 # Typed operands of an emitted movement receipt
@@ -33,113 +36,142 @@ open Motion (Theory Query Record Ticket)
 
 variable (T : Motion.Theory)
 
-def parse (text : String) : Decode (List Atom) := do
-  let forms ← Mettapedia.Languages.MeTTa.PLeaTTa.Source.Runtime.parseProgram text
-  forms.mapM CheckJudgmentSources.importAtom
+export Mettapedia.Tools.Formats.GSLT.SourceFiles (parse)
+export SourceOperands (natural kind binder group carrier boundName freeText nominal scalar
+  universeLevel sortName wireKind Wire wire wireOrder wireFields sortedMembers sorted_perm
+  orderedWire Member membersAt bag_positions value values typeOf ends specialize endsAt endpoint form)
 
-def natural : Atom → Decode Nat
-  | .grounded (.int i) => if i < 0 then throw "negative position" else return i.toNat
-  | _ => throw "expected a position"
+open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation (Tm liftClosed rename wk)
 
-def kind : String → Decode CollType
-  | "Vec" => return .vec
-  | "HashSet" => return .hashSet
-  | "HashBag" => return .hashBag
-  | _ => throw "unknown collection family"
+/-- Use the same slot order as the scoped collection reader. Each
+application consumes one binder of the recovered argument. -/
+def openedMembers {n : Nat} (actual : List (String × Term n)) (v : Term n) :
+    Option (CollType × Term n × List (Term n)) := do
+  let mut term := v
+  for i in [:n] do
+    let .lam b := term | break
+    let x ← actual.lookup (scopeSlot i)
+    term := Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.inst0 x b
+  ConstructorNames.unfoldCollLit term
 
-def typeOf : Atom → Decode (Term 0)
-  | .grounded (.string name) => do
-    let some a := types T.entry name | throw s!"unknown sort {name}"
-    return a
-  | .expression [.symbol k,a] => return ConstructorNames.collTy (← kind k) (← typeOf a)
-  | _ => throw "expected a closed sort"
-termination_by structural a => a
-
-def ends : Atom → Decode (Term 0 × Term 0)
-  | .expression [.symbol "sorts",a,b] => return (← typeOf T a,← typeOf T b)
-  | a => do
-    let t ← typeOf T a
-    return (t,t)
-
-mutual
-def value : Atom → Decode (Pattern × Term 0)
-  | .expression (.grounded (.string label) :: args) => do
-    let fields ← values args
-    let some v := readHead T.entry label (fields.map Prod.snd)
-      | throw s!"invalid constructor application {label}"
-    return (.apply label (fields.map Prod.fst),v)
-  | .expression (.expression [.symbol label,elem] :: args) => do
-    let k ← kind label
-    let a ← typeOf T elem
-    let fields ← values args
-    return (.collection k (fields.map Prod.fst) none,ConstructorNames.collLit k a (fields.map Prod.snd))
-  | _ => throw "expected a closed object"
-termination_by structural t => t
-
-def values : List Atom → Decode (List (Pattern × Term 0))
-  | [] => return []
-  | x :: xs => return (← value x) :: (← values xs)
-termination_by structural ts => ts
-end
-
-def endpoint (a : Term 0) (v : Atom) : Decode (Pattern × Motion.Endpoint 0) := do
-  let (p,x) ← value T v
-  let some formed := Objects.admitWith T.entry .nil p a (propose T.entry (Motion.allowance T.entry))
-    | throw "ill-typed displayed endpoint"
-  unless formed.value = x do throw "displayed annotation disagrees with its receiving telescope"
-  return (p,⟨a,x⟩)
+/-- The displayed operand can close over binders of the caller.
+Reconstruct each domain before trusting any occurrence address. -/
+def scopedValue {n : Nat} (Γ : Context n) : Atom → Decode (Term n)
+  | .expression [.symbol "scope",.expression (.symbol "sorts" :: sorts),body] => do
+    if sorts.isEmpty then throw "empty citation scope"
+    let mut names := []
+    let mut term := body
+    for (t,k) in sorts.zipIdx do
+      let j := sorts.length - 1 - k
+      if h : j < n then
+        unless Γ.lookup ⟨j,h⟩ = (← typeOf T n [] t) do throw "changed citation domain"
+      else throw "citation escapes the surrounding telescope"
+      let .expression [.symbol tag,w] := term | throw "missing citation binder"
+      names := (← binder tag) :: names
+      term := w
+    return (← value T n names term).2
+  | v => return (← value T n [] v).2
 
 /-- The indicated membership groups must be present in their own
 positions. Native calls will also compare every typed child in order. -/
-def port (actual : List (String × Term 0)) :
+def port {n : Nat} (Γ : Context n) (actual : List (String × Term n)) :
     ParametricDecode.Hypothesis TypeExpr → Atom → Decode (List Atom)
+  | .call _,proof@(.expression [.symbol "judgment",_]) => return [proof]
+  | .call _,proof@(.expression [.symbol "fact",_,_,_]) => return [proof]
+  | .call _,proof@(.expression [.symbol "member-proof",_]) => return [proof]
+  | .call _,proof@(.expression [.symbol "member-at",_,_]) => return [proof]
+  | .call _,proof@(.expression (.symbol "presented-fact" :: _)) => return [proof]
+  | .call _,proof@(.expression [.symbol "scope",_,_]) => return [proof]
+  | .call _,proof@(.expression [.symbol "step",_,_,_,_]) => return [proof]
+  | .proving ..,proof@(.expression [.symbol "hypothesis",_]) => return [proof]
+  | .proving ..,proof@(.expression [.symbol "scope",_,_]) =>
+    return [proof]
+  | .proving (.holds .step) [] _ _ _,.expression [.symbol "step",sort,x,y,witness] =>
+    -- An inline step uses the same witness as a top-level step.
+    -- The caller still checks the opened sequent at this exact position.
+    return [.expression [.symbol "prove",sort,x,.symbol "~>",y,witness]]
   | .proving k [] _ _ _,proof@(.expression [.symbol "prove",_,_,.symbol op,_,_]) => do
     unless (k == .path && op == "~>*") || (k == .holds .step && op == "~>") do
       throw "wrong computation at a premise"
     return [proof]
-  | .each c name body,.expression (.symbol "each-proof" :: ps) => do
+  | .fresh x a [body],proof => do
+    let sorts := fun y => actual.lookup y <|> (types T.entry y).map liftClosed
+    let here : Motion.Scope n := ⟨Γ,fun y => actual.lookup y,sorts⟩
+    let some ty := here.sort a | throw "unknown local collection scope"
+    let xs := actual.map fun (name,v) => (name,rename wk v)
+    port (Γ.snoc ty) ((x,.var 0) :: xs) body proof
+  | .absent ..,p@(.expression [.symbol "fresh-proof"]) => return [p]
+  | .each c name body,.expression (.symbol tag :: args) => do
     let some v := actual.lookup c | throw "unbound collection"
-    let some (k,_,xs) := ConstructorNames.unfoldCollLit v | throw "unresolved collection"
+    let some (k,a,xs) := openedMembers actual v | throw "unresolved collection"
+    let ps ← match tag,args with
+      | "each-proof",ps => pure ps
+      | "each-at",shown :: ps => do
+        unless (← scopedValue T Γ shown) = ConstructorNames.collLit k a xs do
+          throw "the displayed collection differs from the premise"
+        pure ps
+      | _,_ => throw "missing membership group"
     let visits := PremiseValues.Classes.equality.visits k xs
     unless visits.length = ps.length do throw "wrong number of member proofs"
-    let chunks ← (visits.zip ps).mapM fun (x,p) => port ((name,x) :: actual) body p
+    let chunks ← (visits.zip ps).mapM fun (x,p) => port Γ ((name,x) :: actual) body p
     return chunks.flatten
   | _,_ => throw "unsupported or misplaced premise evidence"
 termination_by structural p _ => p
 
-def ports (actual : List (String × Term 0)) (ps : List (ParametricDecode.Hypothesis TypeExpr))
+def ports {n : Nat} (Γ : Context n) (actual : List (String × Term n)) (ps : List (ParametricDecode.Hypothesis TypeExpr))
     (rows : List Atom) : Decode (List Atom) := do
   unless ps.length = rows.length do throw "wrong number of premise records"
-  return (← (ps.zip rows).mapM fun (p,row) => port actual p row).flatten
+  return (← (ps.zip rows).mapM fun (p,row) => port T Γ actual p row).flatten
 
-def candidates (q : Query T) (label : String) (s t : Pattern) :
-    List (Ticket T × List (String × Term 0) × List (ParametricDecode.Hypothesis TypeExpr)) :=
-  (List.finRange T.source.sites.length).flatMap fun i =>
-    match (T.original i).statement with
+/-- The extra citations after the last premise supply the remaining
+domains of the rule. A scoped citation records the types and abstracts
+over its local binders. Opening never introduces a new free object. -/
+def inhabitant {n : Nat} (Γ : Context n) : Atom → Decode (Term n)
+  | .expression [.symbol "inhabitant",v] => scopedValue T Γ v
+  | _ => throw "expected an inhabitant citation"
+
+def omitted {n : Nat} (Γ : Context n) (row : MovementTelescopes.Movement)
+    (rows : List Atom) (hints : ReceiptAssignment.Clues n) : Option (List (Term n)) := do
+  let values ← (rows.drop row.premises.length).mapM fun a => (inhabitant T Γ a).toOption
+  ReceiptAssignment.complete T row hints values
+
+def candidates {n : Nat} (Γ : Context n) (q : Query T) (equation : Bool) (label : String)
+    (s t : Pattern) (rows : List Atom) :
+    List (Ticket T × List (String × Term n) × List (ParametricDecode.Hypothesis TypeExpr)) :=
+  ((List.finRange T.source.sites.length).zip T.source.sites).flatMap fun (i,site) =>
+    match site.statement with
     | .movement m =>
-      if m.producesEquation || m.label != label then [] else
-      (Match.matchArgs [m.left,m.right] [s,t]).filterMap fun bs => do
-        let names := m.context.map Prod.fst
-        let args ← names.mapM (Match.Bindings.lookup bs)
-        let xs ← readTelescope T.entry (n := 0) (fun _ => none)
-          (T.atIndex i).telescope Fin.elim0 args
-        let ticket ← Motion.issue T (Motion.allowance T.entry) i .nil [] xs
+      if m.producesEquation != equation || m.label != label then [] else
+      let names := m.context.map Prod.fst
+      let assignments := if ReceiptAssignment.hasOmissions m then
+          if h : q.depth = n then
+            (omitted T Γ m rows (ReceiptAssignment.inputs (T.atIndex i) (h ▸ q.goal) [])).toList
+          else []
+        else if rows.length != m.premises.length then []
+        else (Match.matchArgs [m.left,m.right] [s,t]).filterMap fun bs => do
+          let args ← names.mapM (Match.Bindings.lookup bs)
+          readTelescope T.entry (n := n) (fun _ => none)
+            (T.atIndex i).telescope Fin.elim0 args
+      assignments.filterMap fun xs => do
+        let ticket ← ReceiptAssignment.ticket T i Γ [] xs
         guard ((Motion.activate T ticket.citation).result = q)
         return (ticket,names.zip xs,m.premises)
     | .inference _ => []
 
-def rewrite (q : Query T) (s t : Pattern) (target proof : Atom) :
+def rewrite {n : Nat} (Γ : Context n) (q : Query T) (s t : Pattern) (target proof : Atom)
+    (direction : String := "rewrite") :
     Decode (Ticket T × List Atom) := do
   let .expression [.symbol "witness",.expression
-    (.symbol "rewrite" :: .grounded (.string label) :: .expression [.symbol "at"] :: out :: rest)] :=
+    (.symbol op :: .grounded (.string label) :: .expression [.symbol "at"] :: out :: rest)] :=
       proof | throw "expected one root rewrite"
+  unless op == direction do throw "wrong orientation or kind of rule"
   unless out = target do throw "witness changes the displayed result"
-  let [(ticket,assignment,premises)] := candidates T q label s t
-    | throw s!"no unique issued occurrence of {label}"
   let rows ← match rest with
     | [] => pure []
     | [.expression (.symbol "premises" :: rows)] => pure rows
     | _ => throw "invalid premise list"
-  return (ticket,← ports assignment premises rows)
+  let [(ticket,assignment,premises)] := candidates T Γ q (direction != "rewrite") label s t rows
+    | throw s!"no unique issued occurrence of {label}"
+  return (ticket,← ports T Γ assignment premises (rows.take premises.length))
 
 end Mettapedia.Validation.GSLT.MovementReceipt

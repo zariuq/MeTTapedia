@@ -1174,7 +1174,7 @@ theorem InstantiatesListAt.results_haveCanonicalBinderMetadata
 
 end
 
-/-- Complete V1 instantiation safety contract. -/
+/-- V1 instantiation preserves groundness, scope and canonical binder metadata. -/
 theorem instantiation_safety_contract
     {formals : List (String × Nat)} {arguments : List Pattern}
     {depth : Nat} {schema result : Pattern}

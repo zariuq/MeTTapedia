@@ -24,7 +24,7 @@ check and no predicate query is asked for it, and nothing is chosen.
 An admitted firing pins its execution in the one published-execution record,
 `ContextualConditionalExecution.Published` (`NativeFiring.pinned`): the firing's own rule, selection,
 outputs, publication flags and budget, its admission, and that same solver return. The record pins
-the authored rule, selection, output expressions and reuse contract; it has no row decoder. The
+the authored rule, selection, output expressions and reuse policy; it has no row decoder. The
 published rows come from the structured recipes (`ContextualConditionalPublication.Recipe`): a
 produced port with a recipe publishes the actual emitted output through it, and every other row is
 the execution's own (`publishRows`). **The step's result is the published state** of the pinned

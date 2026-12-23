@@ -131,10 +131,6 @@ def impReflAt (g : Term) : L.Truth (imp L.K.V g g) := L.K.truthAt Lv.impRefl (Ar
 /-- The first part of a conjunction of guards. -/
 def andHeadAt (h g : Term) : L.Truth (imp L.K.V (conj L.K.V h g) h) := L.K.truthAt Lv.andHead (Args.ofList 2 [h, g])
 
-/-- A consequence of a guard is a consequence of a stronger guard. -/
-def weakenAt {g φ : Term} (h : Term) (p : L.Truth (imp L.K.V g φ)) : L.Truth (imp L.K.V (conj L.K.V h g) φ) :=
-  L.mp (L.K.truthAt L.weakenGuard (Args.ofList 3 [h, g, φ])) p
-
 def natZeroAt (g : Term) : L.Truth (imp L.K.V g (natT L.K.V (falsity L.K.V))) :=
   L.K.truthAt Lv.natZero (Args.ofList 1 [g])
 

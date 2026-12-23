@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.LanguageDef.NativeOpsCScalarRead
 The retained loop tests its UInt32 position and current Boolean before each
 read. Its actual assignment evaluates the supplied array and identity operand.
 The specification is membership in the remaining initialized list. Operand
-contracts supply only immutable typed reads, not the scan's conclusion.
+assumptions guarantee immutable typed reads. The proof derives the scan result.
 -/
 
 

@@ -150,7 +150,7 @@ theorem checkedBuild_ready {space : Space} {dispatch : GroundedDispatch}
     (by simpa using both.1.1.1.1) (by simpa using both.1.1.1.2) both.1.1.2 caller⟩
 
 /-- The actual ordered stamp driver can supply the build-admission test.
-Its native matcher adequacy is a separate service contract. -/
+Its native matcher adequacy is a separate proof obligation. -/
 def stampAccepts {State : Type} (matcher : StampInference.Matcher State) (decls : Decls)
     (value : Atom) : Bool := !(StampInference.infer matcher decls value).types.isEmpty
 

@@ -9,7 +9,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.St
 
 The target side states only a restricted run and its actual final readout;
 it does not request a source profile. Every target run obtains its profile
-by the no-junk theorem. The one-live-row contract is explicit. Normality is
+by the no-junk theorem. The one-live-row invariant is explicit. Normality is
 the package's normality; existence is not inferred from confluence.
 -/
 

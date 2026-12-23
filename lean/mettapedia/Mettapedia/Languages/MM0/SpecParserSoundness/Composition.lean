@@ -112,6 +112,47 @@ def specVerifyBytes? (bs : List UInt8) (decls : List ProofDeclaration) : Option 
   let _ ← stepFinishBytes stEnd
   some thyEnd
 
+/-- The byte parser's half of `specStepDeclBytes?`: a public declaration is read from `st`; a local
+auxiliary one consumes no bytes. -/
+def parseDecl? (st : SpecByteState) (decl : ProofDeclaration) : Option SpecByteState :=
+  if decl.isLocal then
+    if ProofDeclaration.auxiliary decl.admission then some st else none
+  else
+    match decl.admission with
+    | .sort idx info => stepSortBytes st idx info
+    | .term idx tdecl => stepTermBytes st idx tdecl
+    | .definition idx tdecl body => stepDefBytes st idx tdecl body
+    | .axiomDecl idx thdecl => stepThmBytes st idx true thdecl
+    | .theoremDecl idx thdecl _ _ => stepThmBytes st idx false thdecl
+
+/-- The parser and the kernel never read each other's state, so a lockstep run is the parser's run
+over the declarations, paired with their admission. -/
+theorem specVerifyBytes?_eq (bs : List UInt8) (decls : List ProofDeclaration) :
+    specVerifyBytes? bs decls = (do
+      let st ← decls.foldlM parseDecl? (SpecByteState.init bs)
+      let _ ← stepFinishBytes st
+      Theory.run? {} (decls.map ProofDeclaration.admission)) := by
+  have hstep (st thy) (d : ProofDeclaration) : specStepDeclBytes? st thy d = (do
+      let st' ← parseDecl? st d
+      let thy' ← Theory.step? thy d.admission
+      some (st', thy')) := by
+    rcases d with ⟨adm, _ | _⟩
+    · cases adm <;> rfl
+    · simp only [specStepDeclBytes?, parseDecl?, ite_eq_left]
+      split <;> simp [Option.map_eq_bind]
+  have hrun (ds : List ProofDeclaration) (st thy) : specRunDeclsBytes? st thy ds = (do
+      let st' ← ds.foldlM parseDecl? st
+      let thy' ← Theory.run? thy (ds.map ProofDeclaration.admission)
+      some (st', thy')) := by
+    induction ds generalizing st thy with
+    | nil => rfl
+    | cons d ds ih =>
+      simp only [specRunDeclsBytes?, List.foldlM_cons, List.map_cons, Theory.run?, hstep, ih]
+      cases parseDecl? st d <;> cases Theory.step? thy d.admission <;> simp
+  simp only [specVerifyBytes?, hrun, Option.bind_eq_bind, Option.bind_assoc, Option.bind_some]
+  congr 1; funext st
+  cases stepFinishBytes st <;> simp
+
 private theorem specRunDeclsBytes?_sound :
     ∀ (decls : List ProofDeclaration) (senv : SpecDeclEnv) (st stEnd stFin : SpecByteState)
       (thy thyEnd : Theory),

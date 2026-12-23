@@ -42,7 +42,7 @@ covers every datatype of a program, including chains that mix constructors.
   (`Family.spine_map_build`). On HE terms the end extends when it is a
   variable bound to a cell, and also when it is an expression whose head is a
   variable (`Controls.variable_head_becomes_cell`).
-* **One contract for every family.** A family whose cells hold one term, with
+* **One set of list laws for every family.** A family whose cells hold one term, with
   an end that is not a cell, manifests the core list
   (`Family.manifestation`, `Family.contract`), so it agrees with every other
   manifestation, HE's expressions among them, on length, indexing and head
@@ -58,12 +58,12 @@ covers every datatype of a program, including chains that mix constructors.
   (`fingerprintOf_drop`), since each of its steps is a bijection.
 
 Controls: a user's own `Cons`/`Nil` list and the grammar's entries list
-satisfy the contract by instantiation (`Controls.cons_nil_contract`,
+satisfy these laws by instantiation (`Controls.cons_nil_contract`,
 `Controls.entries_contract`) and agree with HE's expression of the same
 elements (`Controls.user_list_agrees_with_expression`). Erasing the family
 identifies distinct terms (`Controls.family_erasure_identifies`); spines that
 are not maximal denote one term twice (`Controls.noncanonical_spines`); an
-end that is a cell breaks the contract (`Controls.cell_end_breaks_contract`);
+end that is a cell breaks these laws (`Controls.cell_end_breaks_contract`);
 a bounded count identifies distinct numerals
 (`Controls.bounded_numerals_collide`); a chain mixing two constructors is one
 spine of their sum (`Controls.mixed_chain`); a binary tree's spine follows one
@@ -354,7 +354,7 @@ theorem read_build (nil : T) (nil_end : P.uncell nil = none) (xs : List T) :
     P.read nil (P.build ⟨xs, nil⟩) = some xs := by
   simp [read, P.spine_build_of_canonical (s := ⟨xs, nil⟩) nil_end]
 
-/-- **One contract for every family.** -/
+/-- The same list laws hold for every family. -/
 theorem contract (nil : T) (nil_end : P.uncell nil = none) :
     CoreList.Contract (P.manifestation nil) where
   read_write xs := P.read_build nil nil_end xs
@@ -765,7 +765,7 @@ theorem variable_head_becomes_cell :
   · decide
   · decide
 
-/-- **An end that is a cell breaks the contract**: with `(Cons a Nil)` as the
+/-- **An end that is a cell breaks the list laws**: with `(Cons a Nil)` as the
 end, the empty list does not read back. -/
 theorem cell_end_breaks_contract :
     ¬ CoreList.Contract ((binary "Cons").manifestation

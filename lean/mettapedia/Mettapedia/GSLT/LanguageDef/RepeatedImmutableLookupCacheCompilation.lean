@@ -238,7 +238,7 @@ theorem run_refines_preserved_source
 
 The C store exposes a finite ordered inventory of declaration tables.  A live
 snapshot records the store identity, table-presence mask, and exact row length
-of every table in that inventory.  The store contract says that rows are only
+of every table in that inventory.  The store invariant says that rows are only
 appended during a proof call.  Therefore equal snapshots imply equal table
 contents: an append-only prefix with the same length is the same list.
 

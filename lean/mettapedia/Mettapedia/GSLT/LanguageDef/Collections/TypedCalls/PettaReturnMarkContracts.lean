@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedRe
 public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTransitions
 
 /-!
-# Contracts for the deterministic annotation update
+# Laws for the deterministic annotation update
 
 Preservation uses the marks returned by `advance`, not an existential choice
 of an untracked layout. Local installation exposes the obligation each real

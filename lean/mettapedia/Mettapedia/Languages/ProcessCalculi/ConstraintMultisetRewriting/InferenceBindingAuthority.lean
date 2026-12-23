@@ -13,7 +13,7 @@ Fresh names and an accepted proof do not establish that permission.
 
 Protected values are an external parameter of the adapter, not a policy chosen
 by the execution being authorized. They denote current resolved observations;
-raw triangular binding tables require their separate dereferencing contract.
+raw triangular binding tables require their separate dereferencing rule.
 The underlying firing, solver receipt and source proof projection are unchanged.
 The native publication path has a separate obligation to enforce this check.
 -/

@@ -1,6 +1,7 @@
 module
 
-public import Mettapedia.GSLT.Compilation.Correctness.DependentBranches
+public import Mettapedia.GSLT.Compilation.Correctness.LocalReplies
+public import Mettapedia.GSLT.Compilation.Correctness.GuardOperands
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentFormation
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.MovementTelescopes
 
@@ -52,13 +53,25 @@ def Scope.sort (s : Scope n) (a : TypeExpr) : Option (Term n) := do
   let term ← (JudgmentTelescopes.simple a).toOption
   DependentSignatures.read DependentFormation.Standard.defaults.projections s.types term
 
+/-- A captured collection is applied to the slots of its own
+premise. Other variables of the same type do not supply a slot.
+For a dependent body the remaining sort is instantiated at each visit. -/
+def Scope.atCollection (s : Scope n) : Nat → Nat → Term n → Term n →
+    Option (Term n × Mettapedia.OSLF.MeTTaIL.Syntax.CollType × Term n)
+  | fuel+1,j,x,.pi domain body => do
+    let some (.var i) := s.names (scopeSlot j) | none
+    guard (s.context.lookup i = domain)
+    s.atCollection fuel (j+1) (.app x (.var i)) (inst0 (.var i) body)
+  | _,_,x,t => do
+    let (k,a) ← collElement? t
+    return (x,k,a)
+
 /-- A quantified collection is a scoped parameter of the clause. Its
 element type is fixed by that slot, including any earlier indices. -/
 def Scope.collection (s : Scope n) (x : String) :
     Option (Term n × Mettapedia.OSLF.MeTTaIL.Syntax.CollType × Term n) := do
   let some (.var i) := s.names x | none
-  let (k,a) ← collElement? (s.context.lookup i)
-  return (.var i,k,a)
+  s.atCollection n 0 (.var i) (s.context.lookup i)
 
 variable (e : Entry) (sig : Signature) (guess : Suggestions)
 
@@ -86,7 +99,7 @@ def below (k : Judgments.Claim) (ends : Option (TypeExpr × TypeExpr))
     (x y : Pattern) : List TypeExpr → {n : Nat} → Scope n → Option (Branch sig n)
   | [],_,s => do
     let a ← comparison sig guess s k ends (← expression e s.names x) (← expression e s.names y)
-    return one a
+    return Guard.ask a
   | a :: rest,_,s => do
     let domain ← s.sort a
     return fresh domain (← below k ends x y rest (s.bind none domain))
@@ -104,10 +117,10 @@ def premise {n : Nat} (s : Scope n) : Hypothesis TypeExpr → Option (Branch sig
   | .absent x term => do
     let v ← s.names x
     let t ← expression e s.names term
-    return one (.absent ⟨← guess s.context v,v⟩ ⟨← guess s.context t,t⟩)
+    return Guard.ask (.absent ⟨← guess s.context v,v⟩ ⟨← guess s.context t,t⟩)
   | .each c x p => do
     let (xs,k,a) ← s.collection c
-    return each k a xs (← premise (s.bind (some x) a) p)
+    return eachApplied k a xs (← premise (s.bind (some x) a) p)
 termination_by structural p => p
 
 def premises {n : Nat} (s : Scope n) : List (Hypothesis TypeExpr) → Option (Branch sig n)
@@ -125,23 +138,57 @@ def clause : Statement → Option Clause
   | .inference r =>
     some ⟨r.arguments,r.premises.map JudgmentFormation.premise,.judgment r.conclusion⟩
   | .movement m => do
-    let args ← m.context.mapM fun (x,t) => (JudgmentTelescopes.ordinary x t).toOption
-    return ⟨args,m.premises,m.rule.goal⟩
+    let args ← m.context.mapM fun (x,t) =>
+      match t with
+      | .inl a => (JudgmentTelescopes.ordinary x a).toOption
+      | .inr a => some (ContextualOperationDeclarations.Argument.mk x [] a)
+    let goal := if m.producesEquation then ParametricDecode.Goal.equation else .rewriting
+    return ⟨args,m.premises,goal m.left m.right⟩
+
+/-- When both endpoints are literal collections there is no enclosing
+constructor to supply the element type. A typed rest or a member of
+either side can supply it. Formation still checks every member. -/
+def collectionHint (s : Scope n) : Pattern → Option (Term n)
+  | .collection k xs rest => do
+    if let some tail := rest then
+      if let some (_,j,a) := s.collection tail then
+        if k == j then return ConstructorNames.collTy k a
+    let x ← xs.findSome? (expression e s.names)
+    return ConstructorNames.collTy k (← guess s.context x)
+  | _ => none
+
+/-- A collection literal at a root has no enclosing field to supply
+its element type. Prefer each endpoint's own reading, then try the
+other endpoint's type as a hint. Formation still checks both terms. -/
+def operands (s : Scope n) (x y : Pattern) : Option (Term n × Term n) :=
+  match expression e s.names x, expression e s.names y with
+  | some l,some r => some (l,r)
+  | some l,none => return (l,← expressionAt e (guess s.context l) s.names y)
+  | none,some r => return (← expressionAt e (guess s.context r) s.names x,r)
+  | none,none => do
+    let ty ← collectionHint e guess s x <|> collectionHint e guess s y
+    return (← expressionAt e (some ty) s.names x, ← expressionAt e (some ty) s.names y)
+
+theorem operands_preserved (s : Scope n) {x y : Pattern} {l r : Term n}
+    (left : expression e s.names x = some l) (right : expression e s.names y = some r) :
+    operands e guess s x y = some (l,r) := by
+  rw [operands,left,right]
 
 def result (s : Scope n) : ParametricDecode.Goal → Option (Goal sig n)
   | .judgment c => return .judgment (← readCall e sig s.names c)
   | .rewriting x y => do
-    comparison sig guess s (.holds .step) none
-      (← expression e s.names x) (← expression e s.names y)
+    let (a,b) ← operands e guess s x y
+    comparison sig guess s (.holds .step) none a b
   | .equation x y => do
-    comparison sig guess s (.holds .equation) none
-      (← expression e s.names x) (← expression e s.names y)
+    let (a,b) ← operands e guess s x y
+    comparison sig guess s (.holds .equation) none a b
 
 def openClause (r : Site) : Option (Scheme sig) := do
   let c ← clause r.statement
   let p ← parameters e c.arguments
   let s : Scope p.size := ⟨p.context,p.names,p.sorts⟩
-  return ⟨p.size,p.context,← premises e sig guess s c.premises,← result e sig guess s c.outcome⟩
+  LocalReplies.adapt e r.statement
+    ⟨p.size,p.context,← premises e sig guess s c.premises,← result e sig guess s c.outcome⟩
 
 def lower (r : Site) : Option (Scheme sig) := do
   let current ← e.atPosition (some r.afterObjects)
@@ -152,10 +199,10 @@ theorem written {site : Site} {r : Scheme sig} (ok : lower e sig guess site = so
     ∃ c p, clause site.statement = some c ∧ parameters current c.arguments = some p ∧
       ∃ ps g, premises current sig guess ⟨p.context,p.names,p.sorts⟩ c.premises = some ps ∧
         result current sig guess ⟨p.context,p.names,p.sorts⟩ c.outcome = some g ∧
-        r = ⟨p.size,p.context,ps,g⟩ := by
-  simp only [lower,openClause,bind,pure,Option.bind_eq_some_iff,Option.some.injEq] at ok
-  obtain ⟨current,active,c,src,p,scope,ps,hps,g,hg,rfl⟩ := ok
-  exact ⟨current,active,c,p,src,scope,ps,g,hps,hg,rfl⟩
+        LocalReplies.adapt current site.statement ⟨p.size,p.context,ps,g⟩ = some r := by
+  simp only [lower,openClause,bind,Option.bind_eq_some_iff] at ok
+  obtain ⟨current,active,c,src,p,scope,ps,hps,g,hg,adapted⟩ := ok
+  exact ⟨current,active,c,p,src,scope,ps,g,hps,hg,adapted⟩
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion
 

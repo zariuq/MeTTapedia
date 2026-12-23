@@ -90,7 +90,7 @@ theorem beta_at_two : betaOracle 2 openRedex = [((), .bvar 0)] := by
   decide +kernel
 
 /-- A filtered form of the actual authored beta oracle limits the premise
-contract to the selected open redex. -/
+check to the selected open redex. -/
 def localBetaOracle : StepOracle Unit := fun depth source =>
   if depth == 2 && source == openRedex then betaOracle depth source else []
 

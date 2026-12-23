@@ -10,7 +10,7 @@ Scalar computations are erased. Every possible branch is checked, and every
 loop backedge, break and continue must restore the entry permissions. A return
 discharges local obligations after recording an owned or borrowed result.
 
-Native signatures are conditional contracts. This checker does not establish
+Native signatures state conditional guarantees. This checker does not establish
 their implementations, scalar typing, the source-to-plan projection or C
 printing fidelity. Those are separate boundaries.
 -/

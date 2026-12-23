@@ -15,7 +15,7 @@ nodes with one child.
 
 The independent relation `Adapts` records both representations. Successful
 conversions are exact in both directions. Source grammar derivability remains
-a separate contract; byte readers and native parser implementation are outside
+a separate obligation; byte readers and native parser implementation are outside
 this structural boundary.
 -/
 

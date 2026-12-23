@@ -469,7 +469,7 @@ the source mathematical semantics.
 
 This reference environment models only the admitted successful exact-integer
 external.  Language, engine, resource, and finite-fuel outcomes remain part of
-the authored ExternalCall GSLT and require their own realization contracts.
+the authored ExternalCall GSLT and require their own realization proofs.
 -/
 
 def targetOperation (operation : CoreOp) :
@@ -595,7 +595,7 @@ theorem targetValue_eq
   exact congrFun
     (congrFun (ArithmeticExternalCallPilot.compileSyntax_fn operation) first) second
 
-/-- ExternalCall's target-side value and definedness contracts agree with the shared
+/-- ExternalCall's target-side value and definedness specifications agree with the shared
 mathematical exact-integer semantics.  The ExternalCall relation environment above does
 not use this theorem in its definition. -/
 theorem compiledExternalCallOutcome_commutes

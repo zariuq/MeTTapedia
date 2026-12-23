@@ -1004,7 +1004,7 @@ theorem demandBag_first_failure (values : List Data) (diagnostic : Diagnostic) (
   | cons value values ih => simp [demandBag, ih, Except.map]
 
 /-- A control aggregate demands its complete producer before interpreting
-its values. An explicit data observer such as collect has a different contract. -/
+its values. An explicit data observer such as collect interprets its input differently. -/
 def aggregate (source : Program) (consume : List Data → Program) : Program :=
   .inspect source fun answers =>
     match demandBag answers with
@@ -1151,8 +1151,8 @@ theorem native_data_may_continue_even_when_its_shape_is_error
       later diagnostic.surface := by
   simp [nativeVisibility, thenEach]
 
-/-- A value contract runs after demand. Returning data does not waive the
-contract; a prior raised occurrence is already the branch's result. -/
+/-- The value check runs after demand and applies to returned data.
+An earlier raised occurrence is already the branch's result. -/
 def enforceContract (source : Program) (accept : Data → Bool)
     (reject : Data → Diagnostic) : Program :=
   .bind source fun value => if accept value then .value value else .raise (reject value)
@@ -1175,7 +1175,7 @@ theorem accepted_error_data_remains_a_value
       [.ok datum.surface] := by
   simp [enforceContract, evaluate, thenEach, valid]
 
-/-- An Error-spelling exemption admits a value the actual contract rejects.
+/-- An Error-spelling exemption admits a value the actual test rejects.
 This error is separate from incorrectly re-raising the datum's own fields. -/
 theorem error_spelling_cannot_waive_a_value_contract
     (datum : Diagnostic) (reject : Data → Diagnostic) :
@@ -1499,7 +1499,7 @@ theorem quotation_opening_preserves_the_captured_syntax
 
 /-! A memo captures both the interpretation of its inputs and its outcome
 channels. The atom-only cache is declined by the current experiment. The
-following finite-map contract describes what a future cache must preserve;
+following finite-map specification describes what a future cache must preserve;
 it is not a refinement proof of a native table implementation. -/
 structure MemoScope where
   sourceVersion : Nat

@@ -1,0 +1,32 @@
+-- Two small theories about when the judgments of a definition can be given proofs. The condition is that all premises
+-- are judgments, and that no equation or rewrite has a premise with hypotheses.
+Module PremiseShapes {
+  -- Used in ConditionOnVariables.lean. x # t says that the variable x does not occur in the term t. It is a condition
+  -- on terms and not a judgment. A pair of a variable and a term without this variable steps to the term.
+  Theory Apart() {
+    Types { Term; }
+    Terms {
+      pair . a:Term, b:Term |- "pair" a b : Term;
+    }
+    Rewrites {
+      Drop . x:Term, t:Term | x # t |- (pair x t) ~> t;
+    }
+  }
+
+  -- Used in HypotheticalEquations.lean. shown() holds wherever there is a term of the sort Proof. No operation makes
+  -- one, so there is one only among the variables of a context. The file adds an equation with a hypothesis in its
+  -- premise, which the syntax of a module cannot write.
+  Theory Inhabited() {
+    Types { Term; Proof; }
+    Terms {
+      left . |- "left" : Term;
+      right . |- "right" : Term;
+    }
+    Judgments { supposed(); shown(); }
+    Inferences {
+      Use . t:Proof |- shown();
+    }
+  }
+
+  theory Inhabited()
+}

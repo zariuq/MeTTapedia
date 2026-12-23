@@ -1,0 +1,62 @@
+import "LeanLogic.module" as logic
+
+-- How Lean's terms are read as proofs.
+--
+-- A term proves its types. The question derive(t) asks for them, and each term
+-- former answers by the typing of its parts. An answer is an expression over
+-- operations on types and levels. A typing may give a term many types, all the
+-- types convertible with one another; an operation that opens a type takes it
+-- in the form it needs.
+--
+-- The operations on typings end in what follows them. AsPi(p, ^a.^b. q)
+-- continues with q when p gives a function type, whose domain is a and whose
+-- codomain is the family b. Under(a, ^x. p, ^c. q) reads p with a new local
+-- variable x of type a, and continues with q for the family c of its types.
+Module LeanProofs {
+  Theory Proofs() {
+    logic.Lean()
+    Types { Typing; Family; Scheme; }
+    Terms {
+      derive . t:Expr |- "derive" t : Typing;
+
+      -- A local variable, by its position in the context
+      Local . x:Index |- "Local" x : Expr;
+
+      -- The types convertible with a given one
+      Type . a:Expr |- "Type" a : Typing;
+
+      -- Declared types
+      LocalType . x:Index |- "LocalType" x : Expr;
+      TypeScheme . c:Name |- "TypeScheme" c : Scheme;
+      AtLevels . s:Scheme, ls:Vec(Level) |- "AtLevels" s ls : Expr;
+      Instantiate . b:Family, x:Expr |- "Instantiate" b x : Expr;
+
+      -- Opening a type, and comparing one with a given type
+      AsSort . p:Typing, ^u.q:[Level -> Typing] |- "AsSort" p q : Typing;
+      AsPi . p:Typing, ^a.q:[Expr -> Family -> Typing] |- "AsPi" p q : Typing;
+      Check . p:Typing, a:Expr, q:Typing |- "Check" p a q : Typing;
+
+      -- Typing the body of a binder
+      Under . a:Expr, ^x.p:[Index -> Typing], ^c.q:[Family -> Typing] |- "Under" a p q : Typing;
+      UnderSort . a:Expr, ^x.p:[Index -> Typing], ^v.q:[Level -> Typing] |- "UnderSort" a p q : Typing;
+    }
+    Rewrites {
+      Variable . x:Index |- (derive (Local x)) ~> (Type (LocalType x));
+      Universe . u:Level |- (derive («lean:sort» u)) ~>
+        (Type («lean:sort» («lean:succ» u)));
+      Constant . c:Name, ls:Vec(Level) |- (derive («lean:const» c ls)) ~>
+        (Type (AtLevels (TypeScheme c) ls));
+      Application . f:Expr, x:Expr |- (derive («lean:app» f x)) ~>
+        (AsPi (derive f) ^a.^b.(Check (derive x) a (Type (Instantiate b x))));
+      Abstraction . a:Expr, b:Expr -> Expr |- (derive («lean:lam» a ^x.?b[x])) ~>
+        (AsSort (derive a) ^u.
+          (Under a ^x.(derive ?b[(Local x)]) ^c.
+            (Type («lean:pi» a ^x.(Instantiate c x)))));
+      Product . a:Expr, b:Expr -> Expr |- (derive («lean:pi» a ^x.?b[x])) ~>
+        (AsSort (derive a) ^u.
+          (UnderSort a ^x.(derive ?b[(Local x)]) ^v.
+            (Type («lean:sort» («lean:imax» u v)))));
+    }
+  }
+  theory Proofs()
+}

@@ -1,4 +1,4 @@
-import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Tools.Formats.GSLT.ModuleTree
 import Mettapedia.GSLT.Compilation.Correctness.SortEvidence
 import Mettapedia.GSLT.Compilation.Correctness.TypedOccurrenceReader
 import Mettapedia.GSLT.LanguageDef.ModuleSource.ParametricCommands
@@ -286,6 +286,12 @@ def imported : IO Unit := do
     let _ ← IO.ofExcept (SortEvidence.ruleGroups shared site)
     let .ok _ := ParametricSource.site shared site
       | throw (IO.userError s!"could not reconstruct the joined {site.body.label}")
+  let text ← IO.FS.readFile "../../metta/gslt/examples/JoinedSortParameters.module"
+  let separate := text.replace "Right(x)" "Right(fam.Families())"
+  unless separate != text do throw (IO.userError "the shared import fixture changed")
+  let other ← CheckJudgmentSources.readText root separate
+  let .error _ := ParametricAssembly.read deps other
+    | throw (IO.userError "independent imports were merged after exporting the same name")
   IO.println "One shared import, two independent projections, seven typed rule occurrences"
   let target ← IO.ofExcept (ParametricAssembly.read deps tree)
   unless target.declarations = (← IO.ofExcept Examples.ImportedSortParameters.language) do

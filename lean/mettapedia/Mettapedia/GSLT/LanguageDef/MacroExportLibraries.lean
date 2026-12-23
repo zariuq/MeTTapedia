@@ -817,7 +817,7 @@ theorem tryNarrow_runs (call : NarrowCall profile T operands st n fS fT pub1 pub
     simp [e0, e1, h1']
 
 /-- The readable export of any `try-narrow` use implements the narrowing
-contract: on success the destination holds the value and the result is 1; on
+rule: on success the destination holds the value and the result is 1; on
 failure the destination keeps its value and the result is 0. -/
 theorem tryNarrow_export (call : NarrowCall profile T operands st n fS fT pub1 pub2 l before)
     (supply : List String) (block : Marked)
@@ -1438,7 +1438,7 @@ theorem push_bytes_overflow (call : PushCall profile E C operands st g lB lL lC 
 
 /-- A resize the world refuses with a null pointer: exactly one call, recorded
 with the old buffer and the grown size in bytes, and the use is refused. Under
-a realloc-like contract (`r.effect = id` for a refusal) the caller's memory is
+a realloc-like policy (`r.effect = id` for a refusal) the caller's memory is
 unchanged. -/
 theorem push_resize_refused (call : PushCall profile E C operands st g lB lL lC bufp w len cap fC tE k
       pub1 pub2 pub3 pub4 pub5)
@@ -1515,8 +1515,8 @@ def regrown (H : Memory) (lB lL lC q : Loc) (len : Int) (old : Cell) (w' : Val) 
     (slot q len) { old with value := some w' }) lL (stored fC (len + 1))
 
 /-- A resize the world grants: exactly one call, then the new buffer and
-capacity are installed and the value is appended. The contract on the reply is
-realloc-like: it leaves the caller's buffer, length and capacity objects alone
+capacity are installed and the value is appended. The reply has a
+realloc-like guarantee. It leaves the caller's buffer, length and capacity objects alone
 and provides the element after the last. -/
 theorem push_resized (call : PushCall profile E C operands st g lB lL lC bufp w len cap fC tE k
       pub1 pub2 pub3 pub4 pub5)

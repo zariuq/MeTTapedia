@@ -582,7 +582,7 @@ def codeValueRoleConflict : Pattern :=
   .node 9 [.hole repeatedKey, .hole repeatedKey, .hole repeatedKey]
 
 /-- Operator 9 has one higher-order child.  Reusing a value-role hole there is
-rejected by the role contract. -/
+rejected by the role condition. -/
 theorem role_blind_reuse_rejected :
     ¬ RolesCorrect orgMemoSignature .root codeValueRoleConflict := by
   intro hroles

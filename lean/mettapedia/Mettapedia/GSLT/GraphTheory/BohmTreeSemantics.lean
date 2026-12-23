@@ -127,8 +127,8 @@ theorem etaExpandedIdentity_contracts :
     BetaEta.EtaStep etaExpandedIdentity LambdaTerm.I :=
   BetaEta.EtaStep.lam (BetaEta.EtaStep.eta (.var 0))
 
-/-- Exact trees retain the extra binder and argument; eta conversion is a
-different observation contract, even on closed normal forms. -/
+/-- Exact trees retain the extra binder and argument. Eta conversion changes
+the observer's equivalence even on closed normal forms. -/
 theorem identity_not_equivalent_etaExpandedIdentity :
     ¬BohmObservation.Equivalent LambdaTerm.I etaExpandedIdentity := by
   intro same

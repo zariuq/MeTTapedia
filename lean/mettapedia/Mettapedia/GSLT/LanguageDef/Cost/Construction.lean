@@ -526,7 +526,7 @@ theorem costClosure_typingProfile_mem_generated
 /-- Repeated Cost has a declaration-derived typing map into the next layer.
 It transports sorts and constructor parameter profiles, which suffice for
 redex, contractum and reflective retyping.  Equational transport is a
-separate contract. -/
+separate obligation. -/
 def costClosureTyping (source : WrappableIGSLT) :
     TypingMorphism source.costWholePresentation
       source.costContinuationRetyping.generatedPresentation where

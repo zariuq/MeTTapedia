@@ -413,7 +413,7 @@ theorem mapTm_instantiateAt (map : SignatureMap) (depth : Nat)
     (replacement body : Tm) :
     mapTm map (Tm.instantiateAt depth replacement body) =
       Tm.instantiateAt depth (mapTm map replacement) (mapTm map body) := by
-  induction body generalizing depth with
+  induction body generalizing depth replacement with
   | db index =>
       by_cases below : index < depth
       · simp [Tm.instantiateAt, mapTm, below]
@@ -433,9 +433,9 @@ theorem mapTm_instantiateAt (map : SignatureMap) (depth : Nat)
   | typeApp function type functionIH =>
       simp [Tm.instantiateAt, mapTm, functionIH]
   | typeLam body bodyIH =>
-      simp [Tm.instantiateAt, mapTm, bodyIH]
+      simp [Tm.instantiateAt, mapTm, bodyIH, mapTm_typeShift]
   | typeAll body bodyIH =>
-      simp [Tm.instantiateAt, mapTm, bodyIH]
+      simp [Tm.instantiateAt, mapTm, bodyIH, mapTm_typeShift]
 
 @[simp] theorem mapTm_instantiate (map : SignatureMap)
     (replacement body : Tm) :

@@ -1,4 +1,4 @@
-import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Tools.Formats.GSLT.ModuleTree
 import Mettapedia.Logic.TierZero.Certification.ReconstructionSource
 import Mettapedia.Logic.TierZero.Adequacy.LeanLogicSource
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
@@ -34,8 +34,8 @@ def inspect : IO Unit := do
       let some base := theory "Lean" | throw (IO.userError "missing Lean")
       unless base.formation = [("Expr","eq")] do throw (IO.userError "unexpected formation judgment")
       let some ext := theory "LeanExt" | throw (IO.userError "missing LeanExt")
-      unless ext.declarations.map (·.name) == ["vlookup","fstep","levelZero","neverProp"] &&
-          ext.inferences.map (·.name) == ["VarZeta","Let","Zeta","FstepFree","FstepProp"] do
+      unless ext.declarations.map (·.name) == ["vlookup"] &&
+          ext.inferences.map (·.name) == ["VarZeta","Let","Zeta"] do
         throw (IO.userError "unexpected extension signature")
     if name == "LeanLogicFixtures" then
       let some fixtures := theory "Environment" | throw (IO.userError "missing environment")
@@ -84,8 +84,8 @@ unsafe def inspectEdits : Lean.Elab.Command.CommandElabM Unit := do
      ("binding", "^x.b:[Expr -> Expr]", "b:Expr"),
      ("formal argument", "?B[a]", "?B[f]"),
      ("formation", "Formation { Expr : eq; }", "Formation { Expr : lookup; }"),
-     ("premise order", "eq(a, b, T), eq(b, c, T)", "eq(b, c, T), eq(a, b, T)"),
-     ("assumption", "with lookup(x, A)", "with lookup(x, C)")]
+     ("premise order", "a ≡ b : T, b ≡ c : T", "b ≡ c : T, a ≡ b : T"),
+     ("assumption", "with x ∈ A", "with x ∈ C")]
   for (label,before,after) in edits do
     let variant := text.replace before after
     if variant == text then throwError "no source change for {label}"

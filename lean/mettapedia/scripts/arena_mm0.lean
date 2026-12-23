@@ -1989,72 +1989,11 @@ private def ProjEmitTask.label : ProjEmitTask → String
 private def mergeCiteCounts (dst src : Std.HashMap Nat Nat) : Std.HashMap Nat Nat :=
   src.fold (fun m k v => m.insert k (m.getD k 0 + v)) dst
 
-mutual
-private def derivListUsesNatCertM (depth : Nat) :
-    List ProjDeriv → StateM (Std.HashMap RemapMemoKey Bool) Bool
-  | [] => pure false
-  | d :: rest => do
-      if ← derivUsesNatCertM depth d then pure true
-      else derivListUsesNatCertM depth rest
-termination_by xs => sizeOf xs
-
-private def derivOptListUsesNatCertM (depth : Nat) :
-    List (Option ProjDeriv) → StateM (Std.HashMap RemapMemoKey Bool) Bool
-  | [] => pure false
-  | od :: rest => do
-      if let some d2 := od then
-        if ← derivUsesNatCertM depth d2 then return true
-      derivOptListUsesNatCertM depth rest
-termination_by xs => sizeOf xs
-
-private def derivUsesNatCertM (depth : Nat) (d : ProjDeriv) :
-    StateM (Std.HashMap RemapMemoKey Bool) Bool := do
-  let rkey := mkRemapMemoKey depth d
-  let m0 ← get
-  if let some hit := m0[rkey]? then return hit
-  let res ← match d with
-    | .natAddEq _ _ _ | .natPred0 _ | .natPredSucc _ _
-    | .natSubEq _ _ _ | .natMulEq _ _ _ | .natPowEq _ _ _ | .natShlEq _ _ _
-    | .natBeqEq _ _ _ _ _ _ | .natBleEq _ _ _ _ _ _
-    | .natDivEq _ _ _ | .natModEq _ _ _ | .natGcdEq _ _ _ | .natLog2Eq _ _
-    | .natLandEq _ _ _ | .natLorEq _ _ _ | .natXorEq _ _ _ | .natShrEq _ _ _
-    | .strLitRefl _ | .strLitExpand _ => pure true
-    | .bvar _ _ | .sortDF _ _ | .constDF _ _ _ _ _ | .equation _ _ _ _ _
-    | .natLitRefl _ | .natLitZero | .natLitSucc _ => pure false
-    | .strLitExpandDirect _ _ _ d1 => derivUsesNatCertM depth d1
-    | .symm _ _ _ d1 | .eta _ _ _ d1 => derivUsesNatCertM depth d1
-    | .trans _ _ _ _ d1 d2 | .appDF _ _ _ _ _ _ d1 d2
-    | .defeqDF _ _ _ _ _ d1 d2 | .structEta _ _ _ _ d1 d2 => do
-        if ← derivUsesNatCertM depth d1 then pure true else derivUsesNatCertM depth d2
-    | .projBeta _ _ _ _ _ _ _ dParams dFields d1 d2 => do
-        if ← derivUsesNatCertM depth d1 then pure true
-        else if ← derivUsesNatCertM depth d2 then pure true
-        else if ← derivListUsesNatCertM depth dParams then pure true
-        else derivListUsesNatCertM depth dFields
-    | .lamDF _ _ _ _ _ _ d1 d2 | .forallEDF _ _ _ _ _ _ d1 d2 => do
-        if ← derivUsesNatCertM depth d1 then pure true else derivUsesNatCertM (depth + 1) d2
-    | .beta _ _ _ _ db da => do
-        if ← derivUsesNatCertM depth da then pure true else derivUsesNatCertM (depth + 1) db
-    | .proofIrrel _ _ _ d1 d2 d3 => do
-        if ← derivUsesNatCertM depth d1 then pure true
-        else if ← derivUsesNatCertM depth d2 then pure true
-        else derivUsesNatCertM depth d3
-    | .projEq _ _ _ _ _ _ _ _ _ _ d1 d2 d3 _ => do
-        if ← derivUsesNatCertM depth d1 then pure true
-        else if ← derivUsesNatCertM depth d2 then pure true
-        else derivUsesNatCertM depth d3
-    | .projEqProp _ _ _ _ _ _ _ _ _ _ d1 d2 props d3 => do
-        if ← derivUsesNatCertM depth d1 then pure true
-        else if ← derivUsesNatCertM depth d2 then pure true
-        else if ← derivUsesNatCertM depth d3 then pure true
-        else derivOptListUsesNatCertM depth props
-  modify fun m => m.insert rkey res
-  return res
-termination_by sizeOf d
-end
-
+/-- Does a step of the derivation cite a certificate? -/
 private def derivUsesNatCert (d : ProjDeriv) : Bool :=
-  ((derivUsesNatCertM 0 d).run ∅).1
+  let cites (step : ProjDeriv) := step.certKey?.isSome || step.citesStrCert
+  let mark : Kernel.Preterm := .term 0
+  !(citedWorldFacts (fun step => if cites step then [mark] else []) [d] [mark]).isEmpty
 
 /-- Direct MMB proof producer for `proj.mm0` (`.unary`) and `natlit.mm0` (`.compact`) exports.
 Reconstructs all declarations (threading `NatOpCertStore` for self-certifying literal arithmetic),

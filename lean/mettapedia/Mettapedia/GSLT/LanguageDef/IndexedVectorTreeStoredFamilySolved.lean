@@ -9,8 +9,8 @@ public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyTransport
 
 Its actual parsed position plan is empty. Encoded activity therefore implies
 an empty existential. Constant-bottom children discharge the complete child
-contract, including inactive padding. The original answer predicate supplies
-the only field premise; no child-contract or whole-membership premise is used.
+condition, including inactive padding. The original answer predicate supplies
+the only field premise. Neither the child condition nor whole membership is assumed.
 -/
 
 

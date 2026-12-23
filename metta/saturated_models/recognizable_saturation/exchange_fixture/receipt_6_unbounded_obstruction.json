@@ -1,0 +1,64 @@
+{
+  "schema": "saturation_receipt_v1",
+  "receipt_kind": "unbounded_obstruction",
+  "revision": 1,
+  "input_task_hash": "7120320e2cb56ed3c84ff89a1f3e0a68a205d937b6492d4683bae53cf428d8f5",
+  "signature": {
+    "constants": [
+      "c"
+    ],
+    "functions": {
+      "a": 1,
+      "b": 1,
+      "f": 1,
+      "g": 1
+    }
+  },
+  "presentation_order": {
+    "kind": "LPO",
+    "precedence": [
+      "g",
+      "a",
+      "b",
+      "f",
+      "c"
+    ],
+    "selection": "none"
+  },
+  "quantifier_label": "impossible_for_every_finite_model",
+  "signed_query": {
+    "kind": "ground_diseq",
+    "lhs": [
+      "F",
+      "b",
+      [
+        [
+          "F",
+          "a",
+          [
+            [
+              "C",
+              "c"
+            ]
+          ]
+        ]
+      ]
+    ],
+    "rhs": [
+      "C",
+      "c"
+    ]
+  },
+  "evidence_kind": "lean_kernel_theorem",
+  "proof_chain": [
+    "g(f(x)) = x => f injective => f surjective on every finite carrier",
+    "f surjective + a(b(f(x))) = f(x) => a(b(y)) = y for all y",
+    "a(b(y)) = y => b injective => b surjective on every finite carrier",
+    "b surjective + a(b(z)) = z => b(a(y)) = y for all y, contradicting b(a(c)) != c"
+  ],
+  "lean_module": "Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ExchangeCase",
+  "lean_theorem": "exchange_no_finite_model_obsBAC",
+  "implies_source_unsat": false,
+  "expected_reader_verdict": "ACCEPT_UNBOUNDED_FINITE_OBSTRUCTION",
+  "receipt_sha256": "895fa94b1ff60a4fde3eef422334eb5d0813ccd5332137ab53e58d52c5fa8450"
+}

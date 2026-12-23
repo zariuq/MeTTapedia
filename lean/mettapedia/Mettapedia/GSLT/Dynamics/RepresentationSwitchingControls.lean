@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.Dynamics.CertifiedRepresentationPlanning
 # Controls for scoped switching and supported work plans
 
 These controls do not use rho, MeTTa, a benchmark name, or a search heuristic.
-They exercise the generic contract with two-slot contexts. A separate rho
+They exercise the generic laws with two-slot contexts. A separate rho
 instance certifies a recursive syntax compiler.
 -/
 

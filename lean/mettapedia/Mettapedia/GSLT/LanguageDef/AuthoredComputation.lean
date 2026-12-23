@@ -9,10 +9,10 @@ public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
 # Authored computations as computed leaves
 
 A guest authors a computation as an equation program, run by the shared engine.
-Its meaning is an authored relation between queries and answers. The exact
-contract says the program returns an answer exactly when the relation relates
-the query to it, and returns the refusal exactly when the relation relates the
-query to nothing.
+An authored relation specifies which answers belong to each query.
+The program must return every answer related to the query and only those
+answers. It must return a refusal exactly when the relation supplies no
+answer for that query.
 
 A qualification places the relation in a calculus: every related pair is a
 derivable judgment. Together they give a computed leaf of the shared checker
@@ -133,8 +133,8 @@ theorem termPattern_argumentValid (depth : Nat) (term : Term) :
   obtain ⟨ground, canonical⟩ := termPattern_valid depth term
   simp [argumentValidAt, ground, canonical]
 
-/-- **An authored computation**: an equation program with an exact contract
-against an authored relation. -/
+/-- An authored computation consists of an equation program and its proof
+of exact agreement with an authored relation. -/
 structure AuthoredComputation (Query Answer : Type) where
   relation : Query → Answer → Prop
   program : Program
@@ -218,8 +218,8 @@ theorem relation_functional (injective : Function.Injective C.encodeAnswer)
   Option.some.inj (injective (((C.accepts query first).mpr left).deterministic
     ((C.accepts query second).mpr right)))
 
-/-- **A program that returns a wrong answer has no exact contract** for that
-relation. -/
+/-- One wrong answer suffices to refute exact agreement between the
+program and the relation. -/
 theorem no_contract_of_wrong_result {relation : Query → Answer → Prop} {program : Program}
     {host : Host} {head : String} {encodeQuery : Query → List Term}
     {encodeAnswer : Option Answer → Term} {query : Query} {answer : Answer}

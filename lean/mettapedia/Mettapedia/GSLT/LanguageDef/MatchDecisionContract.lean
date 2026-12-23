@@ -5,10 +5,10 @@ public import Mathlib.Data.List.Infix
 public import Mathlib.Data.Finset.Card
 
 /-!
-# The candidate-selection (match-decision) contract, as an algebra
+# An algebra for candidate selection in pattern matching
 
 A rule-dispatch index answers: *given what is currently known about a query,
-which stored equations could still apply?*  This module states that contract
+which stored equations could still apply?*  This module describes the selection rule
 algebraically and proves its laws.
 
 The single organizing object is the **partial skeleton**: an assignment of
@@ -256,7 +256,7 @@ theorem mem_candidates_of_realizes {ps : List Path} {o : Skeleton V}
 
 /-- **Availability monotonicity**: growing the observation only shrinks the
 decision.  With `conflictsOn_mono_obs` (refutations never retract), this is
-the oracle-free property test for any backend claiming this contract. -/
+an oracle-free property test for any backend implementing this rule. -/
 theorem candidates_antitone_obs {ps : List Path} {o o' : Skeleton V}
     (hle : o ⊑ o') (source : List (Candidate V)) :
     (candidates ps o' source).Sublist (candidates ps o source) := by
@@ -297,8 +297,8 @@ theorem candidates_bot (ps : List Path) (source : List (Candidate V)) :
   simp [candidates, hfalse]
 
 /-- Backend stacking: deciding twice equals deciding once on the combined
-samples.  Refutation-only backends compose without renegotiating the
-contract. -/
+samples.  Refutation-only backends compose while preserving this
+selection rule. -/
 theorem candidates_candidates (ps ps' : List Path) (o : Skeleton V)
     (source : List (Candidate V)) :
     candidates ps' o (candidates ps o source) =

@@ -9,8 +9,9 @@ public import Mettapedia.GSLT.Core.IndexedOperational
 A space kind is a GSLT (`kindGSLT`). A term is a configuration: a state of the
 kind with the commands still to run. A step runs the first command (`Runs`),
 and the equations are equality. A configuration reaches exactly the states
-after the prefixes of its program (`multiStep_iff`); `match` at a configuration
-reads its state's view (`matchAt`).
+after the prefixes of its program (`multiStep_iff`), from the empty space the
+states after its first `g` commands (`multiStep_empty_iff`); `match` at a
+configuration reads its state's view (`matchAt`).
 
 The canonical kinds are the free objects of `SpaceKindFreeness`: lists for the
 log (`historyKind`), multisets for the bag (`atomKind`), finite sets for the set
@@ -136,6 +137,20 @@ theorem multiStep_iff (state : κ.State) (program : List (Command α))
         exact ⟨command :: pre, post, split.trans (congrArg (List.cons command) later), rfl⟩
   · rintro ⟨pre, post, rfl, rfl⟩
     exact multiStep_prefix state pre post
+
+/-- **From the empty space** a program reaches the state after its first `g` commands, for each
+`g` up to its length, with the rest of the program, and nothing else. -/
+theorem multiStep_empty_iff (program : List (Command α)) (target : κ.State × List (Command α)) :
+    (kindGSLT κ).MultiStep (κ.empty, program) target ↔
+      ∃ g ≤ program.length, target = ((kindMachine κ).run (program.take g), program.drop g) := by
+  rw [multiStep_iff]
+  constructor
+  · rintro ⟨pre, post, rfl, rfl⟩
+    refine ⟨pre.length, by simp, ?_⟩
+    rw [List.take_left, List.drop_left]
+    rfl
+  · rintro ⟨g, -, rfl⟩
+    exact ⟨program.take g, program.drop g, (List.take_append_drop g program).symm, rfl⟩
 
 theorem multiStep_cons {state : κ.State} {command : Command α} {rest : List (Command α)}
     {target : κ.State × List (Command α)}

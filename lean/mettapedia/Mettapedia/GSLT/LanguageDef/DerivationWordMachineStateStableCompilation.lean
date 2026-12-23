@@ -241,7 +241,7 @@ omit [DecidableEq Formula] [DecidableEq Rule] [DecidableEq Evidence]
   [DecidableEq Provenance] [DecidableEq Obligation]
   [DecidableEq ServiceState] in
 /-- A running semantic transition cannot move the service state when its
-instruction is covered by the program-local stability contract. -/
+instruction is covered by the program-local stability condition. -/
 theorem advance_running_preservesServiceState
     (services : Services Formula Rule Evidence Provenance Obligation ServiceState)
     (fixed : ServiceState)

@@ -167,7 +167,7 @@ theorem checked_seed_checkpoint {User : Type} (saved : CallFrame) (original : Se
     (seed_frames_bounded program control head arguments destination user origins allocator world) captured
 
 /-- The source-ready activation, its actual first equation-entry step and
-all following body-region steps earn the checkpoint contract together.
+all following body-region steps earn the checkpoint invariant together.
 Neither the body result nor successful execution is supplied as a premise. -/
 theorem ready_checkpoint_contract {User : Type} (operations : Services User)
     (program : SpaceSemantics.Program) (allocator : Allocator) (world : EagerDFS.World)

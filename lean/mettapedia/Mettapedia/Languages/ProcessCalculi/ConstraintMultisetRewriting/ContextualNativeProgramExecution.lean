@@ -13,7 +13,7 @@ checked by the compiled queries. The native firing includes an actual
 worklist return at the declared finite budget.
 
 This is admission equivalence for the constructed entry/control context.
-Result observations depend on each clause kind's publication contract;
+Result observations depend on each clause kind's publication semantics;
 arbitrary program contexts have their separate obligations, and the
 control occurrence is explicit program data.
 -/

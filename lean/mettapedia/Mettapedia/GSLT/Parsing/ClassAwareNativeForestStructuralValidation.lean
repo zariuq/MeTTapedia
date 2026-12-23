@@ -8,7 +8,7 @@ public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestWire
 The C neutral-forest validator is independently mirrored here as a small
 finite checker over the decoded `ForestView`.  Its soundness theorem produces
 the structural `ForestArraysCoherent` premise required by the semantic
-`Represents` contract.  Semantic identity tables, finite family derivations,
+`Represents` relation.  Semantic identity tables, finite family derivations,
 and reachability remain separate obligations.
 -/
 

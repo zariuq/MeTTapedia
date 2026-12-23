@@ -7,9 +7,9 @@ public import Mettapedia.GSLT.Core.NonFactorization
 # What a stamped read permits one to observe
 
 Fix a monotone stamp history and the regions supporting each key.
-The contract permits exactly the readers of the key and its local stamps.
+The allowed readers see exactly the key and its local stamps.
 A Boolean reader separates any two distinct such records. An observer
-testing only agreement of two replies has a coarser contract.
+testing only whether two replies agree distinguishes fewer records.
 
 These are uniform laws over readers satisfying the frame condition.
 A particular reader can ignore some or all of its declared support.

@@ -598,7 +598,7 @@ Progress metadata contributes an admission requirement.  It does not prove
 that a handler meets a bound, yields with an exact residual, or executes behind
 an isolation boundary; those are separate realization obligations.  Effect
 declaration, current authority and ordered-output permission also remain
-separate contracts.
+separate requirements.
 -/
 
 inductive HandlerBoundary where
@@ -868,7 +868,7 @@ def receiptServiceMeter (meter : SlotReceiptMeter) : ReadyQueue.ServiceMeter Nat
   slotCharge_total_eq_work _
 
 /-- An explicit bound on every complete receipt discharges the existing
-whole-slot service admission contract.  No dispatch-count premise appears. -/
+whole-slot service admission criterion.  No dispatch-count premise appears. -/
 theorem serviceCostBound_of_receipts (meter : SlotReceiptMeter) (bound slots : Nat)
     (keep : Nat → Bool) (offered : Nat → List Nat) (state : ReadyQueue.State)
     (bounded : ∀ n, n < slots →

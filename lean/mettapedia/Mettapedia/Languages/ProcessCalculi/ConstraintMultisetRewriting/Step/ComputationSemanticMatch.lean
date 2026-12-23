@@ -47,7 +47,7 @@ The latter firing is a semantic stutter on a syntactically normal source
 term. Thus this ordinary rule-syntax program is not an exact implementation
 of syntactic source reduction through the identity representation. Quoted
 code or a separately justified intensional execution discipline is needed
-when that stronger contract is intended. This is a positive typed-program
+when that stronger guarantee is intended. This is a positive typed-program
 control and a separating example, not a general compiler.
 -/
 

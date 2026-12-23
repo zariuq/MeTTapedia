@@ -18,7 +18,7 @@ semantic target. Each constructor requires its own correctness evidence:
 
 The capability-selection construction accepts an already qualified family
 and a witness of maximality within that family. It preserves the selected
-operation and its semantic contract. Neither this interface nor that selection
+operation and its semantic specification. Neither this interface nor that selection
 construction establishes that every inference system has such a realization.
 
 Formerly `Mettapedia.GSLT.LanguageDef.NIK`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.

@@ -4,7 +4,7 @@ public import Mettapedia.GSLT.Core.ObservationControlContract
 public import Mettapedia.GSLT.Dynamics.CollapseAlgebra
 
 /-!
-# Collapse algebras as observation-control contracts
+# Collapse algebras as observation-control policies
 
 `CollapseAlgebra` says which distinctions a consumer retains.  An
 `ObservationDemand` independently says how much of the producer must be
@@ -36,7 +36,7 @@ open Mettapedia.GSLT.Dynamics.Collapse
 
 universe uEvent uGuard uSource uOtherSource uReceipt
 
-/-! ## From an algebra to an observation contract -/
+/-! ## From an algebra to an observation policy -/
 
 /-- Project execution events to the observations consumed by an algebra. -/
 def collapseObserver {Event : Type uEvent} {O R Result : Type}

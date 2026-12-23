@@ -46,13 +46,20 @@ def natCases : List J → Option (DeclName × List J)
 def primitive (more : Elimination) (parts : List J) : Option (DeclName × List J) :=
   natCases parts <|> more parts
 
-def readUsing (unitName : Option DeclName) (eliminate : Elimination) (written references : Bool) : ℕ → (n : ℕ) → J → Option (ATm Nat n)
+/-- Ground values have their own channels. Neither the name of a
+Boolean nor a nonnegative integer encodes a Boolean literal. -/
+structure Literals where
+  unit : DeclName
+  boolean : Bool → DeclName
+
+def readUsing (literals : Option Literals) (eliminate : Elimination) (written references : Bool) : ℕ → (n : ℕ) → J → Option (ATm Nat n)
   | 0, _, _ => none
+  | _, _, .bool b => literals.map fun g => .const (g.boolean b)
   | _, _, .str s => some (.const (Lean.Name.mkSimple s))
   | size+1, n, node => do
-    let recAt := readUsing unitName eliminate written references size
+    let recAt := readUsing literals eliminate written references size
     match ← items node with
-    | [] => return .const (← unitName)
+    | [] => return .const (← literals).unit
     | [.str "idx",i] =>
       let k ← i.getNat?.toOption
       if h : k < n then some (.var ⟨k,h⟩) else none

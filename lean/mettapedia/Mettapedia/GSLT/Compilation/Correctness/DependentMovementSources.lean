@@ -1,6 +1,10 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.DependentMovementReplay
+public import Mettapedia.GSLT.Compilation.Correctness.ProfileMessages
+public import Mettapedia.GSLT.Compilation.Correctness.ContextualLinks
+public import Mettapedia.GSLT.Compilation.Correctness.ContextualFormation
+public import Mettapedia.GSLT.Compilation.Correctness.ContextualParametric
 public import Mettapedia.GSLT.Compilation.Correctness.ModuleTrees
 public import Mettapedia.GSLT.Compilation.Correctness.DependentData
 public import Mettapedia.GSLT.Compilation.Correctness.DependentRefusal
@@ -30,10 +34,67 @@ variable {ds : Signature} {n m : Nat}
 open ModuleGrammar (Reader Files)
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-def allowance (e : Entry) : Nat :=
-  1 + 4 * (e.registration.profiles.map fun p => DependentFormation.depth p.2.type).sum
-
 def infer : Advice := fun e _ => synthesize e (allowance e)
+
+open LbnfDecode (Decode)
+open MovementTelescopes (Selection)
+
+/-- Bare collection syntax can admit several distinct instantiations
+at the same position. Preserve all of them when reading both movement
+and judgment clauses. Structural module actions resolve names first. -/
+def resolveSelection (library : JudgmentTelescopes.Library) (root : Atom) (name : Option String)
+    (src : Selection) (advice : Advice) : Decode Selection := do
+  if let some profile := ProfileMessages.expand src then return profile
+  let structural := src.parts.any fun
+    | .objects (.presentation _) | .objects (.replacements _) | .objects (.exports _) => true
+    | _ => false
+  if !structural && !(collections src).isEmpty then
+    let l := IndCompiler.Contextual.Ordinary.grammar src src.parts.length
+    if l.terms.any (fun op => (CollectionViews.kind op).isSome) then
+      return ← IndCompiler.Contextual.Formation.assembleSites src [] advice
+  IndCompiler.Contextual.Links.ordinary library root name src advice
+
+/-- Both root execution and contextual permissions refer to the same
+elaboration of each file, before any choice of query or proof search. -/
+def selectSites (library : JudgmentTelescopes.Library) (root : Atom) (name : Option String) :
+    Decode Selection := do
+  match writtenSites library root name with
+  | .ok src => resolveSelection library root name src infer
+  | .error first =>
+    if let .ok selected := TheoryArguments.closed library root name then
+      if let some formed ← IndCompiler.Contextual.Formation.annotated selected infer then
+        return formed
+    else if let .ok applied := TheoryArguments.select library root name then
+      if let some formed ← IndCompiler.Contextual.Formation.annotated applied infer then
+        return formed
+      if let .ok src := applied.read MovementTelescopes.sectionAt then
+        if let .ok linked := resolveSelection library root name src infer then return linked
+    match IndCompiler.Contextual.Joined.select library root name with
+    | .ok src => pure src
+    | .error next =>
+      match IndCompiler.Contextual.Links.select library root name infer with
+      | .ok src => pure src
+      | .error err => throw s!"{first} (joined reading: {next}) (application: {err})"
+
+theorem selectSites_before {library root name s}
+    (selected : MovementTelescopes.select library root name = .ok s) :
+    selectSites library root name = resolveSelection library root name s infer := by
+  simp [selectSites,writtenSites,selected]
+  rfl
+
+def read (library : JudgmentTelescopes.Library) (root : Atom) (name : Option String)
+    (advice : Advice) : Decode Theory := do
+  compile (← selectSites library root name) advice
+
+/-- If the telescope reader selected the declarations, the only
+remaining elaboration before compilation is ordinary resolution. -/
+theorem read_before {library root name s} (advice : Advice)
+    (selected : MovementTelescopes.select library root name = .ok s) :
+    read library root name advice =
+      (do compile (← resolveSelection library root name s infer) advice) := by
+  rw [read,selectSites_before selected]
+
+#print axioms read_before
 
 def refuted (T : Theory) := T.declarations.any (incompatible T.entry)
 
@@ -57,7 +118,7 @@ def load (docs : Files Atom) :=
   (read docs.library docs.main selection advice).toOption
 
 def Provides (docs : Files Atom) (T : Theory) :=
-  MovementTelescopes.select docs.library docs.main selection = .ok T.source ∧
+  selectSites docs.library docs.main selection = .ok T.source ∧
   compile T.source advice = .ok T
 
 theorem same_source {s T} (selected : compile s advice = .ok T) : T.source = s := by
@@ -74,7 +135,7 @@ theorem same_source {s T} (selected : compile s advice = .ok T) : T.source = s :
 theorem load_iff (docs : Files Atom) (T : Theory) :
     load selection advice docs = some T ↔ Provides selection advice docs T := by
   unfold load read Provides
-  cases h : MovementTelescopes.select docs.library docs.main selection with
+  cases h : selectSites docs.library docs.main selection with
   | error msg => simp [bind,Except.bind,Except.toOption]
   | ok s =>
     have ok : (compile s advice).toOption = some T ↔ compile s advice = .ok T := by

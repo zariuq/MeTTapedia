@@ -16,8 +16,8 @@ A commit operator (`first`, `once`) resolves a race among firings. What can such
   deterministic equivariant commits only: a commit with extra state or an asymmetry may select, and a
   randomized commit may be equivariant as a distribution while each of its outcomes breaks the
   symmetry.
-* **The record-carrying commit** (`CommitsWithRecord`) is a contract, not a consequence of the
-  theorem above: the commit is a relation between a record and its outcomes, each outcome a winning
+* **The record-carrying commit** (`CommitsWithRecord`) is specified separately from the preceding
+  theorem. The commit relates a record to its outcomes. Each outcome is a winning
   firing together with the record extended by the occurrences the winner took, which is what the
   escape `AnnotatedRuns.choiceEscape` records for a firing without predicate queries
   (`choiceEscape_records`). The relation is equivariant (`commitsWithRecord_equivariant`): renaming the

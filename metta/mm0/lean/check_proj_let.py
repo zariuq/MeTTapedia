@@ -11,7 +11,9 @@ Verifies:
              identical file with `def c : Nat := 1` -> ACCEPT (0);
              `opaque c : Nat := 1` with `def ok : Nat := c` -> ACCEPT (0).
        - O2: ill-typed `opaque bad : Nat := Prop` -> DECLINE (2).
-       - O3: unsafe `opaque` (`isUnsafe: true`) and mutual `opaque` -> DECLINE (2).
+       - O3: unsafe `opaque` (`isUnsafe: true`) -> DECLINE (2). An `opaque` written together with
+             others (`all` with two names) stands alone, as in Lean: `proj.mm0` ACCEPTs (0) it when
+             used, and DECLINEs (2) an ill-typed value or its unfolding; `alpha.mm0` DECLINEs (2).
        - O4: forged `equation` world hypothesis for an `opaque` constant (accepted by stock
              `mm0-c` relative to forged spec) -> REFUSED by independent stock `mm0-c`,
              `--check-license` (1), and `--replay-claims` (1) on BOTH `alpha.mm0` and `proj.mm0`.
@@ -84,7 +86,7 @@ PINNED_SHAS = {
     "core.mm0": (HERE / "core.mm0", "0c27bdb3bf1aadc1c854b45f20fe7c66ef207e4728a31cfbb5bcd52e72afcfae"),
     "alpha.mm0": (HERE / "alpha.mm0", "0d9fb8d4cfe4313c6dff1675a58b40398bab14f81a6ee202bbaafd842ed2bb80"),
     "proj.mm0": (HERE / "proj.mm0", "f938accb96ee1a1d2f00795e36a0cc2d987cce5a55270243250470ad98e36b1b"),
-    "LeanLogic.module": (GSLT_MODULE, "02deb21b44b9e2288e95a8f2d7b3dfbf7ac91f83f6edf2470ec8dc6dd1999acc"),
+    "LeanLogic.module": (GSLT_MODULE, "b924680cb98c07adc7118f09527a430234f2509c828c5744ff775b23eacf7158"),
 }
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
@@ -651,15 +653,23 @@ def main():
     run(ARENA_BIN, "--verify-mmb", proj_base, o2_proj_bad, opq_dir / "o2_proj", expect_code=2, expect_text="DECLINE:", env=env)
     print("  O2 PASS  ill-typed opaque value DECLINEs (2) on both alpha.mm0 and proj.mm0")
 
-    # O3: unsafe and mutual opaque -> DECLINE (2) on both alpha & proj (real `.proj` route)
+    # O3: unsafe opaque -> DECLINE (2) on both alpha & proj (real `.proj` route)
     o3_unsafe = make_nat_eq_case("o3_opaque_unsafe.ndjson", is_opaque=True, use_rfl=False, is_unsafe=True)
-    o3_mutual = make_nat_eq_case("o3_opaque_mutual.ndjson", is_opaque=True, use_rfl=False, mutual=True)
     o3_proj_unsafe = make_proj_opaque_case("o3_proj_opaque_unsafe.ndjson", is_opaque=True, use_rfl=False, is_unsafe=True)
+    run(ARENA_BIN, "--verify-mmb", alpha_base, o3_unsafe, opq_dir / "o3_unsafe_alpha", expect_code=2, expect_text="DECLINE:", env=env)
+    run(ARENA_BIN, "--verify-mmb", proj_base, o3_proj_unsafe, opq_dir / "o3_unsafe_proj", expect_code=2, expect_text="DECLINE:", env=env)
+    # The `all` list of an opaque only says which declarations were written together: Lean checks each
+    # alone, and so does the proj route. The alpha route takes no list of more than one name.
+    o3_mutual = make_nat_eq_case("o3_opaque_mutual.ndjson", is_opaque=True, use_rfl=False, mutual=True)
+    run(ARENA_BIN, "--verify-mmb", alpha_base, o3_mutual, opq_dir / "o3_mutual_alpha", expect_code=2, expect_text="DECLINE:", env=env)
     o3_proj_mutual = make_proj_opaque_case("o3_proj_opaque_mutual.ndjson", is_opaque=True, use_rfl=False, mutual=True)
-    for tag, fp_a, fp_p in [("unsafe", o3_unsafe, o3_proj_unsafe), ("mutual", o3_mutual, o3_proj_mutual)]:
-        run(ARENA_BIN, "--verify-mmb", alpha_base, fp_a, opq_dir / f"o3_{tag}_alpha", expect_code=2, expect_text="DECLINE:", env=env)
-        run(ARENA_BIN, "--verify-mmb", proj_base, fp_p, opq_dir / f"o3_{tag}_proj", expect_code=2, expect_text="DECLINE:", env=env)
-    print("  O3 PASS  unsafe and mutual opaques DECLINE (2) on both alpha.mm0 and proj.mm0")
+    o3_mutual_mmb, o3_mutual_spec = verify_positive_proj("o3_proj_opaque_mutual", o3_proj_mutual, 2, False, proj_base, joined_proj, work, mm0_c, env)
+    assert o3_mutual_mmb.read_bytes() == o1_proj_mmb.read_bytes(), "the `all` list of an opaque changed its proof"
+    assert o3_mutual_spec.read_text() == o1_proj_spec.read_text(), "the `all` list of an opaque changed its statements"
+    for tag, bad_val, use_rfl in [("bad_val", True, False), ("rfl", False, True)]:
+        refused = make_proj_opaque_case(f"o3_proj_opaque_mutual_{tag}.ndjson", is_opaque=True, use_rfl=use_rfl, bad_val=bad_val, mutual=True)
+        run(ARENA_BIN, "--verify-mmb", proj_base, refused, opq_dir / f"o3_mutual_{tag}_proj", expect_code=2, expect_text="DECLINE:", env=env)
+    print("  O3 PASS  unsafe opaque DECLINEs (2) on both; the `all` list changes nothing on proj.mm0 and DECLINEs (2) on alpha.mm0")
 
     # O4: forged `equation` world hypothesis for an opaque constant (`opaque c : Nat := 0`)
     b_o4 = NDJSONBuilder(eq_nat_prefix)

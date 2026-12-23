@@ -245,7 +245,7 @@ example :
 /-- Retired history is genuinely unobservable only under the declared
 observation.  An observer that asks for allocation history would distinguish
 configurations erased to the same region state and is therefore outside the
-optimization's admitted contract. -/
+scope of the optimization. -/
 example :
     let first : RetainedConfiguration Nat Nat := {
       pending := [1], retired := [], observations := [7] }

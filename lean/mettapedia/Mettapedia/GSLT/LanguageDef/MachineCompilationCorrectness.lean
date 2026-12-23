@@ -16,7 +16,7 @@ Bootstrapping therefore has two independent evidence channels:
 Only the second channel, combined with checker soundness, authorizes guest
 meaning.  The first channel proves that the artifact came through the admitted
 compilation boundary.  Their conjunction is the non-circular source-to-result
-contract needed by a staged SemanticService implementation.
+guarantee needed by a staged SemanticService implementation.
 
 Formerly `Mettapedia.GSLT.LanguageDef.NIKCertifiedCompilation`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKCertifiedCompilation`; it is now `Mettapedia.GSLT.LanguageDef.MachineCompilationCorrectness`.

@@ -70,7 +70,7 @@ ordered additive monoid, a square commutes up to `ε` when
   grow to `2 ^ n - 1` (`Doubling.error_iterate`), beyond the additive bound
   (`Doubling.exceeds_additive`).
 
-**Optimisation promises.**  Three contracts, over an answer readout and a
+**Optimisation promises.**  Three guarantees, over an answer readout and a
 cost model:
 * exact preservation of a readout (`PreservesExactly`);
 * **improvement**: the same answers with cost no larger (`Improves`), a lax

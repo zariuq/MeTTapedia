@@ -86,7 +86,7 @@
 \title{The Transform Calculus\\[2pt]
 \large One step for communication, constraints and resources}
 \author{}
-\date{November 2026}
+\date{November 2026 \quad (revised 20 December 2026)}
 
 \begin{document}
 \maketitle
@@ -98,16 +98,18 @@ calculi specialize: the $\pi$- and $\rho$-calculi model communication, concurren
 programming models partial knowledge, and Petri nets and multiset rewriting model resources.
 The transform calculus gives all three one operational step. A state holds a frame of unknowns,
 a store of equations called its \emph{knowledge}, and a finite set of labelled occurrences called
-its \emph{space}. A rule takes, reads and makes occurrences, tells equations and asks guards. A
-\emph{firing} opens a rule with fresh unknowns and selects occurrences for its patterns. It is
-admitted when its information, which is the knowledge together with the matching and told
-equations, has a solution and the guards hold at every solution. An admitted firing publishes
-the new knowledge and the edits of the space together.
-We present the calculus and its basic theory: knowledge only refines along runs, admission is
+its \emph{space}. A rule asks for data and binds the answers. A reply can be a
+collected bag, a private world or a proof, and can select the next question.
+A firing publishes the resulting equations and edits together. We derive the
+exact single-match step by expanding each admitted firing into a unique record
+of elementary requests at a fixed address order. Its information, consisting of
+the knowledge and the matching and told equations, must have a solution, and
+its guards must hold at every solution.
+We establish the basic theory of this instance. Knowledge only refines along runs, admission is
 local in the space, and equivalence of states modulo the knowledge is exactly bisimilarity of the
 step that offers every rule.
 We describe a tower of frames from first-order unification to dependent types with $\eta$, the
-compilation of MeTTa equations to rules, queries over the space and the contracts under which
+compilation of MeTTa equations to rules, queries over the space and the conditions under which
 a result computed on a snapshot may be used later, and grades on runs. We compare the step with
 the $\rho$-calculus, constraint handling rules and concurrent constraint programming, and show
 that a predicate query asking that \emph{no} occurrence match separates the step from every
@@ -146,7 +148,7 @@ is recorded is a \emph{predicate read} in the sense of database
 isolation~\cite{eswaran-predicate-locks}: its answer depends on occurrences that do not yet
 exist.
 
-\paragraph{The step, stated once.} The transform calculus has one rule. A rule of a program
+\paragraph{The exact single-match step.} A rule of a program
 lists the occurrences it \emph{takes}, \emph{reads} and \emph{makes}, the equations it
 \emph{tells}, and the guards it \emph{asks}. A firing opens the rule with fresh unknowns, selects
 occurrences of the space for its patterns, and collects its \emph{information}: the current
@@ -155,8 +157,8 @@ equations. The firing is admitted when its information has a solution and its gu
 every solution. An admitted firing replaces the knowledge by its information and edits the space,
 removing what it took and adding what it made, in one step.
 
-Everything else in this paper is a consequence of that rule, a restriction of it, or an
-observation of its runs. Communication is a firing that takes a message and a receiver.
+This choice gives a starting point for comparing other admission and observation laws.
+Communication is a firing that takes a message and a receiver.
 Constraint solving is the knowledge growing by tells. Resource use is the edit of the space.
 Matching a call against an equation is the equation between a pattern and an occurrence.
 
@@ -173,19 +175,19 @@ do not claim that any implementation realizes the step exactly.
 
 \paragraph{Contributions.}
 \begin{itemize}
-\item The calculus: states, rules and one rule of inference for the step
+\item Adaptive requests and publication, with a bijection on enabled events for the exact rule
   (Sections~\ref{sec:background}--\ref{sec:step}).
-\item Its basic theory: knowledge refines along runs, guard answers persist, admission is local
+\item In that instance knowledge refines along runs, guard answers persist, admission is local
   in the space, and the identities of states agree with bisimilarity where expected
   (Section~\ref{sec:theory}).
 \item A tower of frames, from one substitution action to dependent types with $\eta$, with the
   theorem that relates the second-order frames to the dependent ones (Section~\ref{sec:frames}).
 \item MeTTa programs as rules on the step, with exact correspondences for the fragments named,
   and models of HE and PeTTa compared on every run (Section~\ref{sec:metta}).
-\item Queries, the certain-check calculus that decides them at first order, and the contracts
+\item Queries, the certain-check calculus that decides them at first order, and the conditions
   under which a result computed on a snapshot may be used by a later firing
   (Section~\ref{sec:queries}).
-\item Grades on runs, laws of choice for races, and the limits of interchange
+\item Grades on runs and in admission, laws of choice for races, and the limits of interchange
   (Section~\ref{sec:runs}).
 \item Comparisons with the $\rho$-calculus, constraint handling rules and concurrent constraint
   programming, including a strict separation (Section~\ref{sec:compare}).
@@ -230,7 +232,8 @@ general case.\footnote{\lean{Interface.Frames}; the three instances are
 \lean{Interface.Frames.ofSubstitution}, \lean{Interface.Frames.contextual} and the typed frames
 of \lean{Interface.DependentFull}. Lean names in footnotes are relative to
 \lean{Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting} unless they begin with
-\lean{Mettapedia}.}
+\lean{Mettapedia}. The abbreviation \lean{Bindings} refers to
+\lean{RuleSyntax.Bindings}. Within a group of results the common namespace is often omitted.}
 
 \begin{definition}[Solutions and entailment]\label{def:solutions}
 An \emph{equation} at $\Gamma$ is a pair $s\keq t$ of terms, and a \emph{store} is a finite list
@@ -269,12 +272,225 @@ $W\setminus T$ for removal of identities and $W\uplus M$ for disjoint addition.
 \section{States and rules}\label{sec:states}
 %======================================================================
 
-Figure~\ref{fig:syntax} gives the syntax. A state has three parts, and a rule has six.
+\subsection{Binding and publication}\label{sec:binding}
+
+Suppose two measurements have the same value. A rule should be able to collect
+both, compute their sum, ask whether the sum is large enough, and leave the sum
+and its sources in the store. A second rule should be able to do the same with a
+private computation in place of the sum. The important operation is to \emph{bind
+the answer}. Fixing a different rule for each answer would turn even integer
+addition into an infinite program.
+
+\begin{definition}[A local program]\label{def:local-program}
+Fix a frame $\Gamma$. A site $i$ has an input type $A_\Gamma$ and a
+stored annotation $w_i$. Its body, given an argument $a$, is a request
+program. A request $q$ determines its own type of replies $B_q$.
+For a result type $Z$, take the well-founded trees
+\[
+  p \in \mathcal T Z \quad::=\quad
+  \mathsf{return}(z) \quad\mid\quad \mathsf{ask}(q,k),
+  \qquad z\in Z,\qquad k:B_q\longrightarrow\mathcal T Z .
+\]
+Thus a reply can determine the next question. The set $B_q$ can be infinite.
+Each successful run has a finite record, even when there is no uniform
+bound on its length. Recursive control can be unfolded to a finite budget
+with the residual state retained at every open leaf.
+
+Let $I_s(q,v)$ authorize reply $v$ at $s=\st{\Gamma}{K}{W}$.
+A transcript $\ell$ is a list of dependent pairs $(q,v)$ with $v\in B_q$.
+\begin{mathpar}
+\inferrule*[right=Return]{ }{s\vdash\mathsf{return}(z)\Downarrow_{\epsilon}z}
+\and
+\inferrule*[right=Ask]
+  {I_s(q,v) \\ s\vdash k(v)\Downarrow_{\ell}z}
+  {s\vdash\mathsf{ask}(q,k)\Downarrow_{(q,v)\ell}z}
+\end{mathpar}
+The second premise uses the actual reply. For example, an operation
+solving for an unknown can return the extension of the frame, its
+equations and a value together. Distinct proofs of the same visible value
+must be included in the reply when that distinction is observable.
+
+The local signature exposes three observations of the enclosing state.
+\begin{enumerate}
+\item $\mathsf{slot}(o)$ returns its live label or absence.
+\item $\mathsf{region}(r)$ returns the complete set of live identities
+whose labels satisfy $r$.
+\item $\mathsf{knowledge}$ returns the annotated equations in their frame.
+\end{enumerate}
+Every other service acts on supplied arguments. Its interpretation is
+fixed during this comparison. The service may have several replies, or
+none. An external resource on which its answers depend must itself be
+accounted for when carrying a computation across a change of environment.
+A rule held in the space is obtained by a read. Its code, environment and
+annotation can then be passed on as values.
+\end{definition}
+
+\begin{definition}[Publication]\label{def:local-publication}
+A successful top-level reply is an edit $d=(w_\Gamma,T,R,N,D,B,H)$.
+Here $w_\Gamma:\Gamma\to\Gamma'$ is a map of frames, $T,R,N$ are lists
+of identities to take, read and make, and $D,B$ are annotated equations
+and product labels at $\Gamma'$. Each $(r,U)\in H$ asserts that the live
+identities satisfying $r$ are exactly $U$. The empty set is an answer.
+Write $\mathsf{legal}_s(d)$ if all these regional assertions hold,
+$|N|=|B|$, $T$ and $N$ each have distinct entries, $T$ and $R$ use
+disjoint sets of live identities, and $N$ uses only fresh ones.
+
+Let $\mathcal P_{\Gamma'}$ be the declared condition for publishing a
+knowledge store. For exact knowledge it requires a solution. Write
+$K'=(w_\Gamma)_*K\,{+\!\!+}\,D$, transporting both terms of each old
+equation and retaining its annotation. The rule is
+\begin{mathpar}
+\inferrule*[right=Publish]
+  {s\vdash p_i(a)\Downarrow_{\ell}d
+    \\ \mathsf{legal}_s(d) \\ \mathcal P_{\Gamma'}(K')}
+  {s\xrightarrow{i,a,\ell,d}
+    \st{\Gamma'}{K'}{(w_\Gamma)_*(W\setminus T)\uplus[N\mapsto B]}} .
+\end{mathpar}
+All the premises refer to one cut of the enclosing state. Private changes
+can be passed between them as values. For example, an edit telling
+$1\keq 2$ may have every required resource. In a theory distinguishing
+those constants the exact publication condition still refuses it.
+\footnote{The short names here refer to \lean{RuleSyntax.Bindings}.
+See \lean{Access.meaning}, \lean{LocalProgram.execute}, \lean{produces},
+\lean{policy\_after}, \lean{solvable} and
+\lean{Preparation.Controls.accepts\_iff}. The trees and their records
+are \lean{GSLT.Dynamics.ResumptionAlgebra.Computation} and \lean{Records}.}
+\end{definition}
+
+\paragraph{Finite rule text.}
+For a typed signature of operations $p:A\leadsto B$ write expressions
+$e$ using the current environment, the empty tuple, pairing, projections
+and the two injections of a sum. The following syntax is an inspectable
+region of the tree semantics.
+\[
+\begin{aligned}
+ b ::= {}& \mathsf{return}\ e
+      \mid \mathsf{let}\ x\leftarrow p(e)\ \mathsf{in}\ b\\
+      &\mid \mathsf{case}\ e\ \mathsf{of}\
+       \mathsf{inl}(x)\Rightarrow b_1
+       \mid \mathsf{inr}(y)\Rightarrow b_2 .
+\end{aligned}
+\]
+A closure $(\gamma,b,w)$ starts in $(\gamma,a)$. At a binding the reply
+extends the current environment $\delta$ to $(\delta,v)$. A case extends
+it by the payload of the selected injection and enters that arm alone.
+For example, the first expert may return a recommendation or the address
+of a second expert. Only a referral causes a read of the second address.
+The two runs of a single written rule make four and six requests,
+respectively. The local environment of bindings is distinct from the
+logical frame of unknowns.
+
+Compilation evaluates an expression at its point of use, translates a
+binding to $\mathsf{ask}$, and selects the indicated continuation at a
+case. The program and its incoming environment recover the case decisions
+from the transcript. Induction on the text gives both directions of
+agreement. The request record even determines the original derivation
+among derivations with the same input and output.\footnote{
+\lean{Bindings.Adaptive.exact}, \lean{faithful}, \lean{proof\_retained},
+\lean{LocalProgram.compiled}, \lean{Consult.Decisions.lengths} and
+\lean{probes}.}
+
+The more general operation interface permits an arbitrary relation
+$I_s(p)$ at each snapshot. That interface is useful for describing a
+service before implementing it. It also permits a service that consults
+a deleted row's old label, so no general locality theorem follows from
+that interface alone. In Definition~\ref{def:local-program}, two states
+differing only on such labels have the same possible replies. Publication
+assigns each new slot its supplied product. Induction therefore gives a
+bisimulation with a bijection of enabled events and preservation of the
+entire label $(i,a,\ell,d)$.\footnote{\lean{Bindings.Access.erased},
+\lean{Locality.choices}, \lean{after} and \lean{bisimulation}.}
+The separation of a common metalanguage from the logics expressed in it
+is useful also in embeddings into higher-order logic~\cite{fuenmayor-benzmueller}.
+
+\paragraph{Searching a body.}
+Fix the finite text, source, site and arguments. Suppose each primitive offers finite lists
+of sound answers indexed by a natural-number description and a work index,
+and every answer occurs on some list. A transcript records each bound value
+as well as the final result. At a binding, enumerate a first description,
+its work index and a description for the continuation. For each offered
+answer run the continuation in the extended environment. At a case,
+the tag selects an arm and its payload extends the environment. The composite
+work index supplies the work for the continuation. Induction on the body
+gives coverage. Dovetailing the descriptions with their work indices
+therefore finds every successful transcript. With decidable equality of
+transcripts, a resumable cursor can publish each once, even when two
+different transcripts end in the same value. Every finite family of valid
+transcripts appears by some common round. The resource check selects
+the structurally legal edits. Applying the same knowledge policy to these
+and to their compiled histories gives exactly the same transitions.
+The construction is effective when its input operations
+and presentations are effective. An empty page by itself gives no proof
+of failure.\footnote{In \lean{RuleSyntax.Bindings.Search}, \lean{present},
+\lean{resumed}, \lean{together}, \lean{occurrence} and \lean{Example.distinct}.}
+
+\begin{proposition}[The exact instance]\label{prop:exact-body}
+Fix any exact program of Section~\ref{sec:exact-syntax}, a family of frame
+extensions and an order listing the live addresses once each. One local
+request program per rule site has the following property. At any source
+with annotated knowledge, the enabled event fibre is in bijection with
+the admitted firings of Figure~\ref{fig:step} after erasing annotations.
+Corresponding events use the same site, give the same edit with unit
+annotations on new equations, and lead to states related by erasure.
+For $n$ live addresses, $c$ written checks and $m$ collect patterns, the
+successful record has length
+\[
+                          n+6+c+m .
+\]
+This counts replies. It places no time bound on solving for one of them.
+\end{proposition}
+\begin{proof}
+The caller supplies an extension of the input frame. Ranging over callers
+therefore ranges over precisely the original choices of extension. The
+extension can be a context of higher-order declarations. Ask for the
+knowledge and for the region with constantly true predicate. Read each
+of its $n$ addresses. This finite board represents exactly the terms
+mentioned by the state. No value need be supplied for an erased slot.
+
+Ask for an opening into the specified extension that is jointly fresh
+on the mentioned terms and the terms of this rule. Next ask for the
+ordered lists of takes, reads and fresh identities, with their lengths
+given by the rule. The takes and outputs have no repetitions, the reads
+can repeat, and no take is read. These four replies complete the constant
+part of the count. Pair the opened patterns with the actual terms at
+the selected addresses. This gives exactly the matching equations.
+Transport the old knowledge and append the matching and told equations
+in their original order.
+
+For each check ask for entailment in this store. For each collect bind
+the set of identities that the pattern sees at every solution. Publication
+requires solvability. Thus a vacuous entailment at an inconsistent store
+cannot yield a firing. Conversely each admitted firing supplies every
+reply, including the opening and the ordered selections. The prescribed
+address order and the declarations reconstruct a unique record. Reading
+the record back recovers the firing. The equation calculation and the
+update of each live and newly written address prove the claim on successors.
+\footnote{In \lean{Bindings.OpenRule}, see \lean{fresh\_iff},
+\lean{equations\_match}, \lean{guard\_iff}, \lean{collects\_iff},
+\lean{admitted\_iff}, \lean{canonical}, \lean{count}, \lean{events} and
+\lean{bisimulation}. The construction uses arbitrary universes of frames,
+extensions and sites, with small terms, frame morphisms, addresses and
+annotations. The supplied address listing matters to the record.
+\lean{ContextualTests.eleven}, \lean{wrong\_set}, \lean{kept\_capture}
+and \lean{refused\_capture} exercise declaration frames.}
+\end{proof}
+
+The reference construction reads the entire live board. It gives a
+comparison for implementations that read less. For instance, a sample
+collector needs only the matching region and the values it actually uses.
+A source with two terms at different addresses can give the same guard
+count on two selections. The record distinguishes which address was
+collected. In a separate example a read carries an ambient value under two
+object binders. After specialization the captured value must still be 7,
+while a local value remains free to vary.
+
+\subsection{The exact single-match syntax}\label{sec:exact-syntax}
+Figure~\ref{fig:syntax} gives this instance. A state has three parts, and a rule has six.
 
 \begin{rulefigure}[!htb]{fig:syntax}{Syntax. A state is a frame, its knowledge and its space of
 labelled occurrences. A rule, at its own frame $\rho$ of schematic unknowns, says what a firing
 takes, reads and makes, which equations it tells, which guards it asks, and which queries it
-collects. A program is a set of rules.}
+collects. Program entries have distinct sites even when their rules agree.}
 \begin{grammar}
   \grin{o,n}{\mathcal O}{occurrence identities} \\
   \grin{s,t,p,q,m,u}{T_\Gamma}{terms and patterns at a frame $\Gamma$} \\
@@ -348,6 +564,18 @@ is exactly bisimilarity on the steps that offer every rule.
 %======================================================================
 \section{The step}\label{sec:step}
 %======================================================================
+
+\paragraph{Which choices matter?}
+The following rule uses a bag of occurrences, one match per firing, guards after the firing's
+own tells, a program beside the state and a single knowledge store. Each choice matters.
+Replacing a bag by a set can identify two witnesses. A joint firing can reserve several
+matches at once. A guard may become entailed only after the firing's own tell. Using a rule
+held in the state can consume that rule. A fact confined to one world may be invisible in
+another. The developments \lean{RuleSyntax.JointFirings}, \lean{TellDependentGuards},
+\lean{RuleSyntax.RuleOccurrences} and \lean{RuleSyntax.Worlds} study these variations.
+Theorems below use the displayed choices unless they explicitly vary them. Combining
+choices requires checking their interaction. We do so for a world with held rules and a
+modal guard in Section~\ref{sec:mobile-worlds}.
 
 Fix a program $P$ and a state $s=\st{\Gamma}{K}{W}$. Each frame $\Gamma$ has a set of
 \emph{extensions} $x$, each reaching a frame $\Gamma_x$ along a weakening $w_x:\Gamma\to\Gamma_x$:
@@ -705,8 +933,8 @@ source's unification. One firing simulates each source move, every firing is a s
 the same holds for whole runs; the answers are the source's answers as a
 bag.\footnote{\lean{Hosting.schema\_admitted\_iff}, \lean{Hosting.simulation},
 \lean{Hosting.reflection}, \lean{Hosting.runs\_forward}, \lean{Hosting.runs\_reflected},
-\lean{Hosting.frontier\_answers}.} Because a program is a set of rules, two copies of one closed
-rule are one rule; a translation can then have two source bags, and the bag is computed from the
+\lean{Hosting.frontier\_answers}.} The set-of-rules observation here identifies two copies
+of a closed rule. A translation can then have two source bags, and the bag is computed from the
 step alone exactly when the rules are pairwise distinct.\footnote{\lean{Hosting.Alternatives.bag\_of\_rule\_classes}.}
 
 \paragraph{Binders.} Over a binding signature, an equation is a pair of terms with holes, each
@@ -829,13 +1057,196 @@ without queries stays admitted exactly when one solution of its equations also s
 knowledge.\footnote{\lean{NullsOnTheStep.Composition.guarded\_union\_iff},
 \lean{NullsOnTheStep.Composition.positive\_admission\_iff}.}
 
-\subsection{Snapshots and the contract at publication}
+\paragraph{A region with a measured evaluation rule.}
+Consider a space containing requests, samples and completed reports.
+Fix a cutoff $h$, a weight and an annotation for matching the request. The
+body below is written once, for every number of samples and every cutoff.
+\[
+\begin{aligned}
+  I &\leftarrow \mathsf{collectSamples}(i) &
+  z &\leftarrow \mathsf{sum}(I)\\
+  () &\leftarrow \mathsf{check}(h,z) &
+  d &\leftarrow \mathsf{makeReport}(i,j,I,z).
+\end{aligned}
+\]
+The first operation requires a request label at $i$. Publication consumes
+that request and places $\mathsf{report}(I,z)$ at a fresh $j$. $I$ is the
+set of \emph{identities} of all live samples. The sum is a commutative
+monoid fold. A maximum in a linear order can return an optional
+value, with no value on an empty bag. In particular two distinct samples
+of $-3$ have total $-6$ and maximum $-3$. A cutoff of $-6$ passes, and one
+of $-5$ fails.
+
+There are four separate checks on this example.
+\begin{enumerate}
+\item \emph{Membership.} Traverse the text and recognize the four operations.
+An unrestricted call is outside the region, even if it happens to terminate
+on this input. The implementation reports this case separately from refusal.
+\item \emph{Agreement.} For every accepted body the recursive evaluator
+returns a value exactly when the relational premises derive that value.
+This follows by induction on the body using the four primitive computations.
+For the displayed program, successful calls over addresses give precisely its
+transitions, including the occurrence and output checks.
+\item \emph{Closure.} A successful firing removes one live identity and adds
+one fresh identity. The same code applies to the resulting space and the
+number of live identities is invariant.
+\item \emph{Cost.} Every accepted straight-line body invokes at most one
+primitive per binder. For the displayed collection and sum together, traverse
+any list presenting the $n$ live identities once each. Keep an identity and
+add its value just when it is a sample. Induction on the list gives exactly
+$n$ inspections and $m$ additions for $m$ retained samples. Its result,
+including the identities up to permutation, agrees with the separate
+premises. Thus this part costs at most $2n$ such operations. Address lookup,
+bit costs of arithmetic, materializing a new state, and finding all eligible
+addresses are outside that count.
+\end{enumerate}
+These checks use \lean{Bindings.Collect.region}, \lean{publishes},
+\lean{preserved}, \lean{Scan.loop}, \lean{Scan.fused}, \lean{Scan.bound},
+\lean{Atomic.Aggregate.on\_program} and \lean{Controls.Readings.signed}.
+The sample test here is a constructor test on a stored label. Evaluating a
+predicate at every solution of an open store is a different cost problem.
+
+\subsection{Which observations must still hold?}\label{sec:prepared}
+
+A long calculation can run entirely inside one unchanged state. Conversely,
+one thread can suspend a search after its first answer, insert a row, and
+then ask for the next answer. The boundary that matters is when the
+observations can change.
+
+\begin{theorem}[Carrying one prepared event]\label{thm:carrying}
+Fix the frame, program and local services of Definition~\ref{def:local-program}.
+Suppose a site with a given input is admitted at $s$ with record $\ell$
+and edit $d$. It can publish the same record and edit at $t$ if and only if
+\begin{enumerate}
+\item the replies to the slot, region and knowledge requests on $\ell$
+are unchanged,
+\item the takes and reads are still present, the outputs are fresh,
+and each regional assertion in $d$ holds at $t$,
+\item the updated knowledge at $t$ satisfies the publication condition.
+\end{enumerate}
+When these tests pass the event with these data is unique. Its execution
+coefficient is unchanged for a fixed assignment of coefficients to replies.
+\end{theorem}
+\begin{proof}
+A request and its recorded answer determine the continuation. At a local
+service the original authorization still applies. At an observation the
+recorded answer is authorized precisely when the current read gives that
+answer. Induct on the requests. Only the chosen arms are visited. The
+shape conditions on the edit were already established. The remaining
+resource conditions are exactly item 2. Applying the publication rule
+gives item 3 and the result. In the converse direction each step of the
+argument is forced by the prescribed record. With unchanged knowledge
+the original proof of item 3 suffices. With no intervening change the
+original derivation and publication proof suffice throughout.
+\footnote{\lean{Bindings.Access.retained}, \lean{body\_iff},
+\lean{Preparation.uninterrupted}, \lean{publishable}, \lean{unique},
+\lean{survives}, \lean{fixed\_store} and \lean{check\_iff}. The executable
+test at fixed knowledge requires decidable equality of terms and annotations.}
+\end{proof}
+
+This theorem concerns the identity of a successful execution. A different
+proof of the same result can use different observations. Maximum priority
+also concerns what \emph{other} executions are now possible. The theorem
+does not authorize caching a maximum on the basis of its winner alone.
+
+\paragraph{The cost of detecting change.}
+Suppose a projection $\pi_\Gamma$ either ignores a label or returns a
+value, and satisfies
+$\pi_{\Gamma'}(u_*x)=\pi_\Gamma(x)$ for every permitted change of frame $u$.
+Make a table of the nonignored live addresses and their projected values.
+One legal publication changes this table exactly when it takes or makes a
+visible row. Indeed a surviving old row retains its projection, a consumed
+row is gone, and a new row has a fresh identity. To maintain one version
+counter it suffices to inspect at most $|T|+|B|$ projections per edit.
+Only old labels of consumed rows and new product labels are needed.
+Equal versions at two cuts certify equality throughout the intervening
+path. Different versions can record an excursion that returned to the
+same visible table.
+\footnote{\lean{Bindings.RegionStamp.exact}, \lean{meter\_spec},
+\lean{Edits.clean\_iff} and \lean{Edits.retained}. This cost excludes
+projection and lookup costs. A test of newly solved equalities need not
+satisfy the projection law.}
+
+For the measured program above, the single traversal followed by the
+remaining local checks returns exactly the same refusal or the same
+complete publication as the reference operation. The prepared change
+records the sample region. Removing one of two $-3$ samples invalidates
+the old total $-6$. Adding a zero to an empty collection leaves the
+numerical sum unchanged but changes the source addresses. Removing and
+restoring the same address with value $9$ can restore the addresses while
+changing the sum. A version for the sample projection catches all three
+changes. A new report outside the sample region leaves it untouched.
+\footnote{\lean{Bindings.CollectionCut.serves}, \lean{accepted\_iff},
+\lean{SampleStamp.one\_edit}, \lean{across},
+\lean{SampleControls.removed}, \lean{changed\_payload}, \lean{returned},
+\lean{absence} and \lean{after\_unrelated}.}
+
+\paragraph{When two successes mean different things.}
+A call $\mathsf{grade}(x)$ may return true at both $x=7$ and $x=8$.
+Choosing by truth value alone can use the solution $7$ twice. A guard
+$x>7$ rejects that solution. If a new solution $9$ later passes the same
+guard, this still gives no evidence that the earlier $8$ survived.
+
+In the finite menu model, let $k$ classify the returned value and
+instantiated call together, with shared variables renamed consistently.
+Index each answer by $(k,r)$ where $r$ counts preceding answers of that
+class in this invocation. Assign the index before testing the pattern or
+remaining premises. Retrieve precisely position $r$ of the current
+$k$-sublist, if present. On an unchanged menu this recovers every actual
+answer in order. With old and new counts $m_k,n_k$ the surviving answers
+in class $k$ are the first $\min(m_k,n_k)$ current ones.
+
+There is an exact composition test. Passing through several intermediate
+menus and then retrieving from the final one gives the direct result,
+including its order, exactly when every intermediate menu has at least
+$\min(m_k,n_k)$ copies of every endpoint class $k$. Each cut removes a
+suffix of the requests in a class. Surviving positions keep their ranks,
+so this is intersection of initial segments. This conclusion requires a
+common menu per cut. Live branches can instead see different cuts.
+\footnote{\lean{Machines.Cursor.RankedReplies.unchanged},
+\lean{exact\_prefix}, \lean{multiplicity}, \lean{reissue},
+\lean{through\_iff} and \lean{cuts\_commute}.}
+
+Two equal replies can arise at different proof sites. If one disappears,
+the remaining value alone cannot identify its origin. Include a proof
+receipt in the class for that observation. A closed calculation such as
+the size of a bag can also receive \emph{different arguments}. The
+execution convention studied here permits a new result on a changed
+closed input when both calls have a single answer. This is a new
+calculation. If either call had alternatives, it requires the selected
+result and its position at the new input.
+\footnote{\lean{Machines.Cursor.LetSelectedReplay.retained\_iff},
+\lean{new\_value}, \lean{Controls.site\_unrecoverable} and
+\lean{Controls.single\_input}. The convention is tested in both
+\texttt{transform\_let\_selection} fixtures in CeTTa.}
+
+\paragraph{A producer with effects.}
+Let an answer $a$ enable $b$ when its consumer records a visit. If the
+producer resumes in the resulting state it can supply $b$ in the same
+invocation. If the producer was first drained into a list, its list
+contained only $a$. These are the respective proposal observations of
+the PeTTa and HE examples. Re-evaluating an incrementing counter can
+also leave two increments and no publishable reply.
+
+For finite state-threading search there is a precise distinction.
+Exhausting the producer alone and reissuing its collected values preserves
+the final answers and store. It preserves the entire trace for every
+consumer exactly when, after the first answer, the residual at \emph{every}
+state a consumer might supply is the same list of remaining values,
+offered without changing that state. Necessity follows by using the return
+operation as the consumer and comparing the residual functions.
+\footnote{\lean{Languages.MeTTa.ContextualTransform.PeTTaVisits.end\_only},
+\lean{buffer\_iff}, \lean{all\_clients}, \lean{Example.two\_cuts} and
+\lean{Example.double\_effect}. The underlying observation is the shared
+search trace. These examples do not assert adequacy of the full evaluators.}
+
+\subsection{Using a snapshot at publication}
 
 A simulation may copy the state, explore private alternatives, and return a recommendation,
-proof or ranking. Its result means something at that snapshot. A later firing may use it under
-one of three contracts.
+proof or ranking. What must still hold when a later firing uses that result
+depends on the claim the firing makes.
 
-\begin{definition}[Contracts for a snapshot result]\label{def:contracts}
+\begin{definition}[Three uses of a snapshot result]\label{def:snapshot-uses}
 Let a firing $f$ use a result $R$ computed at a snapshot.
 \begin{enumerate}
 \item \emph{Advice.} $R$ is data for $f$, and $f$ must be admitted by \rn{Adm} on its own.
@@ -880,6 +1291,194 @@ with its read certificate.\footnote{\lean{Mettapedia.Machines.ReadOnlyQuery.run\
 a reader's output is itself a snapshot: a reader that reports $X=\mathit{false}$ before a teller
 of $X=\mathit{true}$ cannot report it after.\footnote{\lean{Interface.NativeSnapshot.snapshot\_obstruction}.}
 
+\paragraph{Comparing only the changes.}
+Suppose an eligible choice remains justified by its original record
+and had maximal priority at the earlier cut. Give each admitted rival
+a key $k$ from which its priority $v(k)$ can be recovered. Write $B$
+and $B'$ for the sets of rival keys at the two cuts, relative to this
+choice. A finite list $\Delta$ is sufficient if
+\[
+             B'\setminus B\ \subseteq\ \operatorname{supp}(\Delta)\ \subseteq\ B',
+\]
+where support forgets order and multiplicity. The choice is still maximal
+exactly when no entry of $\Delta$ has a strictly higher priority.
+Indeed any current rival outside the list has an old key and hence
+an old bound. Conversely every entry has a current witness. An old
+answer newly placed in competition counts as a new rival if its key
+was absent from $B$. A tie keeps the incumbent eligible as a maximum.\footnote{In
+\lean{Preparation.Competition}, see \lean{maximal},
+\lean{changes} and \lean{check\_changes}.}
+
+For instance, take two experts offering workers for the same job.
+The first supplied the winner. Leave its roster unchanged. The second
+may reorder or withdraw offers and insert a batch. The installed rule
+returns exactly the eligible offers of the consulted roster. Therefore
+the eligible additions, keyed by desk and priority, suffice. The scan
+visits at most the batch length and stops at the first qualifying
+improvement. This counts inspections, excluding the cost of obtaining
+the batch. Editing the first roster instead changes the recorded read.
+A new decision can then make the same edit with a different record.\footnote{See
+\lean{Consult.Markets.exact\_replies}, \lean{added},
+\lean{review}, \lean{stop}, \lean{same\_record} and \lean{renewed}.}
+
+\subsection{Arrival, completion and reservation}\label{sec:dispatch}
+
+Order determines which attempt receives a publication opportunity.
+Validation determines whether that attempt is still legal. To separate
+these decisions fix arrival times, optional completion delays and
+success or refusal on completion. Give every ticket a distinct serial
+number for time ties. On arrival order the earliest active ticket holds
+up the queue until it answers. Completion order takes the least
+completion time among ready successes. Reservation order lets a later
+ready ticket pass an earlier active one precisely when the earlier one
+holds no conflicting claim. Among the unblocked successes it uses
+arrival order. An unsuccessful evaluation releases its claim. A stale
+attempt retires without publishing. A retry gets a new ticket.
+
+\begin{example}[Two clients and an independent job]
+At time zero $A$ requests token $0$ and will be ready at time four.
+$B$ arrives ready at time one, requesting token $0$ as well. $C$ arrives
+ready at time two and wants token $2$. Each consumes its input and creates
+its own fresh output. Give one opportunity per tick. The last column
+lists the successful publications in order.
+\begin{center}\small
+\begin{tabular}{@{}lcccccccl@{}}
+\toprule
+Order & 0 & 1 & 2 & 3 & 4 & 5 & 6 & History\\
+\midrule
+Arrival     & -- & -- & -- & -- & $A$ & $B^*$ & $C$ & $AC$\\
+Completion  & -- & $B$ & $C$ & -- & $A^*$ & -- & -- & $BC$\\
+Reservation & -- & -- & $C$ & -- & $A$ & $B^*$ & -- & $CA$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A star marks a stale ticket. The three histories are legal. The first
+and last reach the same live set but present the actions in different
+orders. If $A$ never answers, the arrival queue never moves. Reservation
+allows $C$ through but can still block $B$ forever. A reservation must
+cover every earlier claim it promises to protect. Reserving just the
+takes gives no protection against a new fact in a region read for absence.
+\footnote{\lean{OccurrenceCommits.Dispatch.correct}, \lean{all\_iff},
+\lean{two\_orders}, \lean{bypass}, \lean{safe\_gap},
+\lean{Controls.contested}, \lean{distinct\_histories}, \lean{blocked}
+and \lean{passes}. The formal comparison here uses fixed occurrence
+labels. Theorem~\ref{thm:carrying} gives the additional obligations for
+local programs.}
+\end{example}
+
+A ready, unblocked ticket in a finite queue at a cut is served after at
+most as many intervening opportunities as there are smaller keys then
+present. Indeed every such ticket has already arrived. Each service of
+another ticket removes one smaller key. The claim assumes one service
+opportunity per tick and arrivals at the stated time. It bounds service
+of a ticket. One \emph{client} can still lose every retry. Start epoch $n$
+with token $n$. The first client becomes ready at tick two. A second
+client arrives ready at tick one, consumes $n$ and makes $n+1$. The first
+ticket is served at tick two and is stale. The resulting state is exactly
+the input of the next epoch.
+\footnote{\lean{GSLT.Coordination.Dispatch.Stream.bounded},
+\lean{first\_ready} and \lean{OccurrenceCommits.Dispatch.Retry.starvation}.}
+
+\paragraph{A latency calculation.}
+Give the two evaluations separate workers, let their costs be $a,b$
+and the second arrival time be $\delta$. Assume unit work per tick and
+instantaneous validation and publication. If both succeed and conflict,
+arrival and reservation allow the first at $a$. Completion allows a
+winner at $\min(a,\delta+b)$. If the second wins and the first is cancelled
+immediately, their combined work is $b+(\delta+b)$. Finishing both instead
+costs $a+b$. Reserving before evaluating a rival can save all of the
+rival's work on a first success. If the first refuses, waiting to start
+the second costs $\min((a-\delta)^+,b)$ additional ticks compared with
+letting it work under a reservation on publication alone.
+\footnote{\lean{GSLT.Coordination.Dispatch.Timing.arrived},
+\lean{first\_ready}, \lean{reservation}, \lean{release\_after\_failure},
+\lean{cancellation}, \lean{finish\_both} and \lean{rejection\_penalty}.
+These are work units in the two-worker model.}
+
+\subsection{Where a computation can be interrupted}\label{sec:dialog}
+
+A request tree admits two uses. A rule can consult a service privately
+while preparing a single publication. It can also store its continuation
+and let each exchange with a changing object be one publication. The
+second use gives other tasks an opportunity to intervene. Nothing in
+the type of a continuation decides which use is intended.
+
+Fix a set of clients $J$, a set of object states $E$ and the request
+signature of Definition~\ref{def:local-program}. A handler is a family
+\[
+  H_{j,q}\ \subseteq\ E\times B_q\times E .
+\]
+An object can refuse a question, return several possible replies, or
+change even when the visible answer is the same. The handler sees the
+client, the current question and the object state. It has no argument
+for the continuation or any other live occurrence.
+A task $[j,p,h]$ carries its program and a journal in reverse order.
+For $(e,v,f)\in H_{j,q}$ the rule replaces two occurrences together,
+\[
+  [j,\mathsf{ask}(q,k),h]\,,\,e
+  \quad\longrightarrow\quad
+  [j,k(v),(q,v)h]\,,\,f .
+\]
+Both results occupy fresh addresses. A returning task asks nothing.
+A question can carry a function. The program opens the request node
+and consults the corresponding service, without testing two such
+functions for equality.
+
+\begin{proposition}[Interleaved replies]\label{prop:dialog}
+Let the initial knowledge be solvable and the supply of addresses
+infinite. Project a store to the bag of its tasks and responding objects,
+retaining names, journals and multiplicities. The finite paths of the
+Transform program project to the paths of the rule above, and every
+such path lifts from the given store.
+
+In particular, start with one task $[j,p,\epsilon]$ and one object $e$.
+The task can return $z$ with journal $\ell^{\rm rev}$ and final object
+$f$ precisely when both of the following hold.
+\begin{enumerate}
+\item Reading the replies in $\ell$ takes the program $p$ to
+  $\mathsf{return}(z)$, with the indicated question at each position.
+\item Starting at $e$, the handler for $j$ can serve the same list
+  in order, passing the resulting object state from each entry to the
+  next, and finish at $f$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The program asks for the task slot, then the object slot, then the
+typed reply. Inverting these three premises leaves exactly the two
+selected values and the handler transition. The two forms of label
+force the input addresses to differ. Legality now says precisely that
+the two proposed output addresses are distinct and fresh. The frame
+action is the identity and the facts are unchanged. Removing the two
+input occurrences from the bag leaves the same residual bag after
+publication. Conversely, find representatives of both selected values
+in the live store and pick two fresh addresses. This constructs the
+next firing. Induction lifts paths. On the two-element bag the residual
+bag is empty at each step. Induction on the journal gives the two
+conditions and their converse.
+\footnote{\lean{Bindings.Dialog.issued\_iff}, \lean{step\_iff},
+\lean{run\_iff}, \lean{pair\_path} and \lean{complete\_iff}.}
+\end{proof}
+
+If a service lists its replies, the evaluator at two supplied addresses
+uses at most two slot lookups, one service call and precisely one
+continuation application per returned row. It preserves the list order
+and duplicates. Address selection, operations inside the service, the
+cost of applying a continuation and publication are separate.
+\footnote{\lean{Bindings.Dialog.ordered}, \lean{work} and \lean{executes}.}
+
+\begin{example}
+Let sampling return the current number unchanged. A second client can
+write $7$. Starting at $8$, a single observer can sample $8$, let the
+writer act, then sample $7$. With just the observer the complete pair
+starting at $e$ and ending at $f$ is $(n,m)$ exactly when
+$n=m=f=e$. Grouping the samples into a single private consultation
+therefore removes an observable result. A sequential scheduler suffices
+for the distinction.
+\footnote{\lean{Bindings.Dialog.Trials.live\_run} and
+\lean{Bindings.Dialog.Trials.uninterrupted}.}
+\end{example}
+
 %======================================================================
 \section{Runs, grades and choice}\label{sec:runs}
 %======================================================================
@@ -887,8 +1486,9 @@ of $X=\mathit{true}$ cannot report it after.\footnote{\lean{Interface.NativeSnap
 \subsection{Graded runs}
 
 A grade assigns to each firing an element of a monoid $(A,\cdot,1)$: a cost, a weight, a
-provenance tag. Grades are a layer over the step and never change admission
-(Figure~\ref{fig:runs}).
+provenance tag. The product over a run is an account of the run, and keeping that account leaves
+the step as it is (Figure~\ref{fig:runs}). A grade can also decide: a guard may test the weight of
+its own firing, and a choice may compare that weight with the weights of its competitors.
 
 \begin{rulefigure}[!htb]{fig:runs}{Graded runs. A run's grade is the product of its firings' grades.
 The step is unchanged.}
@@ -905,12 +1505,468 @@ The step is unchanged.}
 The grade of a run is a functor out of runs. A grade in a commutative monoid descends through
 interchanges of independent firings, and a meter that refuses to exceed a purse removes exactly
 the runs whose grade is over it.\footnote{\lean{Interface.Step.Run.account\_append},
-\lean{AnnotatedRuns.siteAccount\_factors\_static}, \lean{AnnotatedRuns.meteredRun\_iff}.} What a
-grade \emph{means} is a separate choice. A threshold on a firing's own grade is a local admission
+\lean{AnnotatedRuns.siteAccount\_factors\_static}, \lean{AnnotatedRuns.meteredRun\_iff}.} A grade
+that decides is read at the firing's cut. A threshold on a firing's own grade is a local admission
 test. A maximum, a quantile or a normalized share depends on a family of competitors, and a
 firing that uses one needs a query over that family, as in Example~\ref{ex:best}.
 
-\subsection{Races}
+Admission itself has a graded form over every commutative quantale with a unit. The equality of two
+terms has a degree, of which no law is assumed, not even transitivity. Solvability is the supremum,
+over the solutions, of the product of the degrees of the equations; entailment is the infimum of the
+residuals of the guard by that product; the guard may be any function of the solution; and a resolver
+decides from the degrees of the candidate firings. A weight alone can then admit or refuse a firing,
+and a near match can fire, leaving its equation in the knowledge with its
+degree at the chosen reading. The store records the equation. A later reading of the same
+equation can give it a different degree.\footnote{In \lean{RuleSyntax}, \lean{GradedAdmission.weight\_decides},
+\lean{GradedAdmissionControls.near\_match\_fires} and
+\lean{GradedAdmission.storeDegree\_result}.} To recover Figure~\ref{fig:step}, use indicators
+of the frame equality and the entire written guard, and a threshold above bottom and at most
+the unit. This recovers each firing and exactly the same finite reachability relation.
+Using two values with an arbitrary resolver would be insufficient.\footnote{In
+\lean{RuleSyntax.GradedAdmission}, \lean{threshold\_crisp}, \lean{transition\_crisp}
+and \lean{paths\_crisp}.}
+
+\paragraph{Which candidates compete?}
+An unsuccessful premise has no continuation. Priority compares successful
+derivations. Suppose the knowledge entails $x=5$. A rule requiring $x=6$
+has priority 9 and a rule requiring $x=5$ has priority 2. The first cannot
+block the second. Dropping the test and using the scalar as the entire
+guard changes the program. A scalar-only guard is expressible directly
+when that is the intended test. In the exact, positive-weight convention
+a firing wins precisely if it is admitted by the original rule, has
+nonbottom weight and no admitted competitor has strictly greater weight.
+Ties and incomparable maxima remain choices.\footnote{In
+\lean{RuleSyntax.GradedAdmission}, \lean{priority\_iff}, and in
+\lean{RuleSyntax.GradedRunControls}, \lean{valid\_wins} and
+\lean{replacing\_changes\_admission}.}
+
+Specify the competitors by a relation $C_s(f,g)$. Maximality among
+competitors is $\neg\exists g.\ \mathsf{admitted}_s(g)\land C_s(f,g)
+\land w_f<w_g$. Taking $C$ universal gives global priority. Taking it
+to mean that both candidates consume a common occurrence lets unrelated
+jobs progress. Suppose one job has priorities 2 and 5, another 9. Local
+comparison keeps 5 and 9. Global comparison keeps only 9. A local winner
+is a global winner exactly when no admitted outsider beats it. Shared
+consumption alone is too weak to express every interference, since one
+firing can invalidate another's absence test.\footnote{
+\lean{Bindings.Admission.local\_iff}, \lean{Bindings.Controls.Choice.winners}
+and \lean{Contention.Controls.inhibition\_control}.}
+
+\paragraph{A grade for an execution.}
+Let $\lambda(q,v)$ annotate one authorized reply and let $w_i$ be the
+initial annotation of its rule site. A run with record
+$\ell=[(q_1,v_1),\ldots,(q_n,v_n)]$ has coefficient
+\[
+        w_i\,\lambda(q_1,v_1)\cdots\lambda(q_n,v_n).
+\]
+The product is ordered. Two executions at one site can therefore compete
+at different priorities. In the expert example one rule receives any
+finite list of offers. Only eligible offers have derivations. The
+maximal ones for that caller are precisely those whose priority is at
+least that of every other eligible offer in the list. An ineligible
+offer of 99 cannot defeat an eligible 4. A 9 offered at a second
+address can defeat it if the comparison includes both addresses.
+For a direct reply the second address was never read. Its change leaves
+the old transcript valid.\footnote{\lean{Bindings.LocalProgram.best\_iff},
+\lean{Consult.Decisions.direct\_iff}, \lean{referral\_iff},
+\lean{strength}, \lean{winner\_iff}, \lean{Consult.Trials.excluded}
+and \lean{Preparation.Controls.still\_valid}.}
+
+For a unital quantale let $D_p(z)$ be the join of the products along
+authorized records returning $z$ from $p$, before any site factor.
+Writing $p\mathbin{\gg\!=}k$ for substitution of $k$ at return leaves,
+\[
+                 D_{p\mathbin{\gg\!=}k}(z)
+                   = \bigvee_a D_p(a)\,D_{k(a)}(z).
+\]
+Indeed, a record for the composite splits at the return into a record for
+$p$ and one for the indicated continuation. Concatenation is the converse
+construction. Products concatenate in order and distribute over joins.
+If $1\ne\bot$ and a product of two nonbottom coefficients is nonbottom,
+the support consists exactly of the answers reached by authorized
+nonbottom replies. For finite exact provider lists the same join is
+obtained by evaluating the lists and aggregating afterwards. Prior to
+aggregation, projecting out the record preserves the complete list,
+including positions and repeated replies.
+\footnote{In \lean{GSLT.Dynamics.ResumptionAlgebra}, see
+\lean{authorized\_bind}, \lean{journal\_bind}, \lean{erasure},
+\lean{finite\_exact}, \lean{degree\_bind}, \lean{degree\_support}
+and \lean{degree\_finite}.}
+
+\paragraph{Which interpretations have a veto?}
+In a soft store every assignment may have positive degree. Asking a
+mandatory check at every such assignment then discards the information
+carried by differences in degree. Choose a cut
+$S_\theta=\{\sigma\mid\theta\leq d_K(\sigma)\}$, require it to be
+nonempty, and require each mandatory test throughout that cut. A narrower
+cut preserves an accepted obligation provided it retains a witness.
+At unit threshold in an integral commutative quantale, if a pair has
+degree one exactly at frame equality, the cut is precisely the exact
+solution set. Indeed a finite product equals the top unit exactly when
+all factors do. This restores the mandatory $x=5$ test and still rejects
+$x=6$ when unequal terms have degree $1/2$. This example keeps the
+mandatory predicate exact. A graded predicate needs a declared readout
+of its own.\footnote{\lean{Bindings.Admission.faithful},
+\lean{narrow} and \lean{Bindings.Reuse.five\_restored}.}
+
+\paragraph{Aggregation inside a guard.}
+Fix an instantiation of the firing's information. A predicate on instantiated rows
+selects a finite set of occurrence identities. The guard can use its cardinality, the
+sum of a measurement over it, or the join of the measurements. Two occurrences of
+weight 3 contribute 6 to a sum and 3 to a maximum. An empty join is bottom. In a partial
+order the join need not be attained. The appropriate comparison is then maximality of
+actual candidates. A declared readout converts the aggregate to a
+degree. With decidable row tests and effective measurements these operations on one
+finite set are computable. Deciding a universal condition on all solutions remains a
+separate problem. For an added positive threshold with exact matching in a nontrivial
+quantale, the original firing must be admitted
+and the threshold must hold at \emph{every} solution. The witnesses contributing to the
+aggregate may vary with the solution.\footnote{\lean{GradedAdmission.aggregateGuard},
+\lean{GradedAdmission.addThreshold\_iff}, \lean{GradedRunControls.two\_equal\_labels}
+and \lean{GradedRunControls.total\_at\_cut}.}
+
+\paragraph{When is a degree read?}
+The policy is chosen at the source state of each firing. Private computation can propose
+a score on an earlier state. To decide the firing, it needs evidence valid at the current
+cut. A lower bound at least the threshold certifies success. An upper bound below it
+certifies failure. When the bounds straddle the threshold the available information
+leaves both answers possible. For a best choice, one better rival suffices for refusal.
+A finite comparison suffices when every possible candidate score is bounded above by
+some score on the list. This permits comparison by representatives while keeping the
+actual winning occurrences distinct.\footnote{\lean{GradedAdmission.Bounds.test\_sound},
+\lean{GradedAdmission.Bounds.ambiguous}, \lean{GradedAdmission.Bounds.refutes\_best}
+and \lean{GradedAdmission.decides\_priority}.}
+
+A fixed kernel with multiplicative unit equal to top gives a backwards bound along a
+whole run. At any instantiation of the final frame the degree of the final knowledge
+is at most that of the initial knowledge at the pulled-back instantiation.
+A changing kernel also has this property if reassessing the resulting store after
+each firing cannot raise its degree. These statements compare readings along a run.
+They make no convergence assumption about a feedback process. An observer defined by
+a simultaneous fixed point separately owes existence and an approximation argument.
+For example, consider the stored equation $1=3$ with degree $1/2$. Consuming an
+exactly matching token can switch the next observer to one that gives every pair
+degree one. The equation persists, but the backwards bound fails.
+A discontinuous eligibility threshold needs its own analysis even when the underlying
+score varies continuously.\footnote{\lean{Interface.Execution.Path.read\_le},
+\lean{RuleSyntax.GradedAdmission.fixed\_refines} and
+\lean{RuleSyntax.GradedAdmission.refines\_of\_reassessment} and
+\lean{RuleSyntax.GradedRunControls.feedback\_can\_raise}.}
+
+\paragraph{A precise test for reusing a failure.}
+Let $a$ be a reading on an old state at a pulled-back assignment, and $b$
+the reading on the new state. Skipping the computation on an old miss and
+rechecking on a hit is correct for a threshold $\theta$ precisely when
+$\theta\leq b$ implies $\theta\leq a$. For every threshold together this
+is exactly $b\leq a$, by choosing $\theta=b$. The condition for a single
+threshold composes along paths. In a partial order, reusing both verdicts
+unchanged for all thresholds requires equality. An observer change can
+invalidate these tests even with unchanged equations. Transitivity of the
+order on degrees remains intact.\footnote{\lean{Bindings.Reuse.for\_all},
+\lean{one\_threshold}, \lean{reuse\_both} and \lean{cannot\_prune}.}
+
+\paragraph{Two readings of simultaneous feedback.}
+At one cut let $F:A\times B\to A$ and $G:A\times B\to B$ describe two
+coupled observers. For monotone maps of complete lattices choose the least
+fixed point. Beki\'c elimination gives
+\[
+ b(x)=\mu y.\,G(x,y),\qquad a=\mu x.\,F(x,b(x)),\qquad
+ \mu(F,G)=(a,b(a)).
+\]
+The displayed pair is fixed. For any pre-fixed pair $(u,v)$ we have
+$b(u)\leq v$, hence $a\leq u$ and $b(a)\leq v$. For example, an alarm
+sensor signals if stimulated or if its neighbour signals. Its neighbour
+echoes it. Without a stimulus the least solution is quiet and the greatest
+solution is a self-sustaining alarm. Negating the echo in the first
+equation gives a Boolean system with no fixed point.
+
+Alternatively suppose the simultaneous update $H$ is a contraction of
+factor $k<1$ on a nonempty complete metric space. For its unique fixed
+point $z$ and any nonexpansive real readout $g$,
+\[
+ |g(x)-g(z)|\leq d(x,Hx)/(1-k).
+\]
+Use this interval for the comparison at publication. If it straddles the
+threshold the verdict remains pending. Monotonicity and contraction are
+separate sufficient hypotheses. No such law follows from the syntax of
+a guard.\footnote{\lean{Bindings.Feedback.eliminate}, \lean{grounded},
+\lean{self\_support}, \lean{no\_solution} and \lean{enclose}.}
+
+\subsection{Receiving a world and testing it privately}\label{sec:mobile-worlds}
+
+Consider a private system with state type $D$. Extend the terms in frame $\Gamma$
+by the disjoint sum $T(\Gamma)+D$. An outer substitution acts on the left summand and
+fixes the right. Thus a received value can carry a private frame, knowledge, labelled
+rows and held rule occurrences, including arguments referring to the private frame.
+Private names cannot be captured by opening an outer rule. The code interpretation and
+ambient rules belong to the declared private execution.
+
+An experiment comprises a private run $d\longrightarrow^{*}d'$ and permission to use
+its result. An inspection reads $d$ at occurrence $i$. An installation takes $d$ at
+$i$ and makes $d'$ at a fresh occurrence $j$. For either mode, admission requires
+solvable outer knowledge and the live package $d$ at $i$. Installation additionally
+requires $j$ fresh. The ground specification has one site per witnessed
+experiment. It can be infinite.\footnote{In \lean{RuleSyntax.Worlds.Packages},
+\lean{sealed}, \lean{admits\_iff} and \lean{realizes}.}
+
+The ordered program uses one site. Its caller supplies $i,j$. Its capture
+specifies the mode and the annotation on the matching equation.
+\[
+ d\leftarrow\mathsf{fetch}(i),\quad
+ p\leftarrow\mathsf{run}(d),\quad
+ v\leftarrow\mathsf{output}(p),\quad
+ \mathsf{send}(i,j,p,v).
+\]
+Here $p$ includes its path, endpoints and evidence of permission for that mode.
+The first binding reads a live world. The second requires that very world
+as the start, and the third extracts the endpoint. The last premise checks
+outer solvability and forms the change, including the matching equation.
+Conversely every ground experiment that passes those tests supplies all
+three bindings. After erasing annotations the ordered and ground transitions
+agree for each mode, including the resulting knowledge. In one instance the
+installed world has used its own linear rule, changed a fact and retained
+the equations from that firing. The program has fixed size. Its private
+run judgment still needs an implementation for each private language.
+\footnote{\lean{Bindings.Receive.binds}, \lean{Receive.moves\_iff},
+\lean{WorldStep.correspondence} and \lean{Observatory.received\_by\_variable}.}
+
+\paragraph{Can the receiver itself be received?}
+For a fixed body, the types of its intermediate answers are already
+determined by the signature. Store those answers in a dependent tuple.
+The derivation can be recovered from a valid tuple, and encoding the
+recovered derivation gives the same tuple. Suppose the sites at each
+state are indexed bijectively by a small type. The typed tuples then
+present the same moves within the universe of the state. In particular
+we may use the resulting execution as the private system in a new
+receiver. This construction iterates to every finite depth. Each new
+layer has one site. For an inbox containing just $x$ at address 0 with
+empty outer knowledge, a single move leaving just $y$ at address 1
+is possible exactly when there is a permitted finite private path from
+$x$ to $y$. This includes an empty path if the policy allows it.
+The depth of nesting and the length of the private path are independent.
+\footnote{\lean{Bindings.Nesting.recover}, \lean{preserve},
+\lean{exact\_moves}, \lean{Tower.tower}, \lean{single\_site} and
+\lean{enter\_iff}.}
+
+\paragraph{One receiver at every depth.}
+There is a different construction in which a world may contain a world
+of its own type. Let $U$ be the type of private world values. Each exposes
+a snapshot. Add one request $\mathsf{inside}(x)$ with replies $y\in U$.
+For a provisional relation $R\subseteq U^2$, authorize that reply exactly
+when $R(x,y)$. All other services are fixed. Let $F(R)(u,v)$ mean that
+one admitted publication at the exposure of $u$ gives the exposure of $v$
+up to labels on unoccupied slots.
+
+\begin{proposition}[Positive private computation]
+The least solution of $R=F(R)$ is
+$\bigcup_{n<\omega}F^n(\emptyset)$, even with infinitely many possible
+replies to a request.
+\end{proposition}
+\begin{proof}
+A successful transcript uses only positive instances of $R$. Enlarging
+$R$ therefore preserves it. A transcript authorized at the union of
+the approximations has a finite list of private calls. Take a common
+stage large enough for each of their witnesses. The same transcript then
+works at that stage, so the resulting publication occurs at its successor.
+The converse follows by monotonicity. Every pre-fixed relation contains
+the approximations by induction.
+\footnote{\lean{Bindings.Recursive.layer\_mono}, \lean{finite\_support},
+\lean{unfold}, \lean{least} and \lean{least\_fixed\_point}.}
+\end{proof}
+
+The proof does not cover rejecting a private world because no step has
+yet been found. For a useful executable case let a payload be either a
+lab holding a program, local knowledge and input, or a room with a policy
+and an inner world. A lab produces a finite list of replies, each capable
+of installing a new program, changing its knowledge and enclosing the
+result in another room. In a room first ask for permission, then request
+a step of its current inner world and reinstall the result. A new room is
+visited only on a subsequent firing. Each world has its own address.
+The receiver consumes the addressed payload and publishes at the next
+address.
+
+Here the recursion descends through a proper subterm of the input.
+Induction on that subterm gives uniqueness of the solution and equality
+with the list evaluator. Empty output from this evaluator certifies
+refusal. For any successful step the first approving approximation has
+index equal to the depth of the source, counting a lab as one.
+\footnote{\lean{Bindings.Capsule.layer\_iff}, \lean{unique}, \lean{correct},
+\lean{stage\_iff} and \lean{exhausted}. Finiteness of the leaf response
+list and availability of its evaluator are assumptions of this case.}
+
+\begin{example}[The growing atlas]
+Start with the closed map $\mathsf{home}$. The lab carries a contextual
+value with one dependency. Applied to a map $m$, it constructs
+$\lambda x.\mathsf{view}(x,m)$, records the application and asks for a
+new room around the updated lab. Existing rooms grant continuing permission.
+After $n$ firings there are $n$ rooms, $n$ recorded applications and $n$
+object binders in the map. The next firing is accepted at depth $n+1$
+and missed at depth $n$. Thus every fixed depth bound loses a reachable
+transition of this \emph{one} program. A second lab installs a different
+rule after its first answer. A two-use permission admits both visits
+and refuses a third.
+\footnote{\lean{Bindings.Atlas.application}, \lean{closed}, \lean{grows},
+\lean{record\_count}, \lean{reachable}, \lean{no\_fixed\_tower},
+\lean{Controls.permissions}, \lean{wrong\_law} and \lean{escape}.
+The named CeTTa example \texttt{examples/atlas.metta} additionally inserts
+a free name under a binder of the same spelling. Its freshening tests
+are executable observations.}
+\end{example}
+
+Testing a world and substituting one world for another have different
+obligations. A live view retains the frame, knowledge and pairs of present
+identities and labels. For a world with held rules it retains their live
+pairs too. Changing an erased label cannot alter this test. The actual
+received world stays in the proof. A coarser view, for example a behaviour
+class, licenses replacement only with a suitable congruence theorem.
+\footnote{\lean{Bindings.Live.rows\_equal}, \lean{hidden},
+\lean{inspect\_iff} and \lean{Example.erased\_label}.}
+
+One can carry several sealed values in a single container. Let $B$ be the
+multiset gathered from distinct selected containers. Permit output containers
+with total contents $B+E$ where $E\leq B$ and every element of $E$ has
+copy permission. With no copy rights this conserves all cargo. Putting in,
+taking out, merging and splitting redistribute sealed values. Opening or
+modifying the private contents requires separate authority. A single rule
+can now take any finite list of distinct live containers and put their
+contents together at one fresh address. This removes the fixed-arity
+obstruction for this operation. It does not construct an interpreter
+for every stored rule. In particular a transferred rule closure retains
+its code, capture and weight, while the receiving interpreter supplies
+the meaning of its symbols.\footnote{\lean{Bindings.Repack.linear},
+\lean{merge\_split}, \lean{copy\_iff}, \lean{gather} and
+\lean{Bindings.Mobile.move}.}
+
+Take the generated modal logic whose edges are the private execution's admitted
+firings. A guard may ask a formula of $d'$ and retain a signed receipt. A positive
+possibility cites a firing. A negative possibility covers the whole frontier and
+refutes the continuation at every represented successor. These receipts are sound
+even at infinite branching. Finite branching and supplied evidence give completeness
+for this logic. Effective search needs an effective presentation as well. A
+programmable guard can run out of work without supplying either sign. In particular,
+a single private run reaching a state without successors establishes no universal
+safety property of the original nondeterministic world.\footnote{In the same namespace,
+\lean{native}, \lean{admits\_test\_iff} and \lean{Example.no\_false\_terminal}.}
+
+The order of guard and choice can itself be observed. Put two linear rules in a
+world. The rule that installs another rule has priority 9. The rule
+that transforms a fact has priority 2.
+Forbid rule installation. Ranking first selects only forbidden firings and leaves
+the world stuck. Applying the guard first leaves the lower priority firing. A positive
+possibility receipt in the second world and a negative one in the first distinguish
+them at the outer rule. In general the two orders agree on a winner precisely when
+no excluded candidate beats it.\footnote{\lean{Interface.Execution.late\_filter\_iff}
+and \lean{RuleSyntax.Worlds.Packages.Example.guard\_separates}.}
+
+Here is the interference law. An inspection preserves the admission of another
+experiment even at $i$. An installation invalidates a second use of $i$, including
+when $d'=d$. Installations on disjoint pairs of slots can run in either order and
+agree on identities, labels and all solutions of the outer knowledge. Their logs can
+differ in order. Thus replacing a read by a take and a new write requires a restriction
+on what the observer may see. The outer rule supplies atomic publication. Deriving
+that rule from a smaller synchronization primitive is a separate encoding question.
+\footnote{\lean{after\_read}, \lean{after\_move\_same}, \lean{interchange},
+\lean{Example.read\_vs\_reemit} and \lean{Example.received} in
+\lean{RuleSyntax.Worlds.Packages}.}
+
+\paragraph{Seeing every finite depth.}
+Let $B$ denote the bad states of the private execution. To ask that no
+continuation reaches $B$, use the generated transition relation in
+$\nu Z.\,(\neg B\wedge\Box Z)$. Its meaning is the intersection of the
+depth tests $C_0=\neg B$, $C_{n+1}=\neg B\wedge\Box C_n$. Indeed a
+successor of a state passing every test passes each test $n$ by the
+parent's test $n+1$. Thus the intersection is itself invariant.
+Conversely each invariant avoiding $B$ passes every test. No branching
+bound is needed. A finite state set of size $N$ suffices for convergence
+in at most $N$ iterations from the universal set. Effectively finding
+each successor set is a separate requirement. A path to a violation and
+a closed invariant avoiding $B$ are useful witnesses of opposite signs.
+\footnote{\lean{Bindings.Safety.always\_iff}, \lean{all\_depths},
+\lean{finite}, \lean{invariant} and \lean{receive\_iff}.}
+
+A graded version uses the transition strengths of Section~\ref{sec:weighted-race}.
+Given a reachable output $y$, let permission mean that the quantale
+interpretation of a closed modal formula at $y$ reaches the declared
+threshold. There is a permitted move experiment to $y$ exactly under
+that condition. Here the formula is interpreted on the private execution
+before the outer publication. Feedback in which that very formula also
+defines the private transition strengths needs a fixed-point argument of
+its own.\footnote{\lean{Bindings.Nesting.asks} and \lean{carries}.}
+
+\begin{example}[The nested observatory]
+An explorer's cabin contains a law, a location and a map. Applying the law
+privately reveals two gates. Taking one stores the other address and the
+entire parent as a return ticket. The address grows by one letter per
+descent. For every $n$ there is a destination the first-branch search misses
+at depth $n$ and reaches at $n+1$. Its earlier answer is pending. This
+explorer can spend forever making a richer map without visiting a single
+second branch. In the executable example a second explorer receives a
+copy using one permission. The first returns home and the second stays
+inside. The depth theorem concerns the first branch. It makes no claim
+about completeness of this travel strategy for the whole tree.
+\footnote{\lean{Bindings.Observatory.undo}, \lean{depth}, \lean{one\_more}.
+The executable illustration is \texttt{examples/nested\_observatory.metta}.}
+\end{example}
+
+\paragraph{Where does atomicity come from?}
+For a deterministic executable region, fix a site and arguments per
+call. A call either reports that the operation lies outside the region,
+refuses it, or returns the precise committed change. In the first two
+cases the state is unchanged. For recognized bodies, agreement of each
+primitive with its partial evaluator gives agreement for the call.
+If the site selector covers the program and all bodies are recognized,
+successful calls recover exactly its transitions.
+
+Linearizability requires a legal sequential account of completed operations
+respecting real-time order, with the usual treatment of pending calls~\cite{herlihy-wing}.
+The universal construction~\cite{herlihy-universal}
+gives a linearizable, wait-free implementation of this deterministic object
+for any finite number of processes using consensus slots and announcement
+registers. Another base uses matching and insertions, including an atomic
+absence test with insertion. The construction assumes total object
+operations and enough log locations. It provides no running-time bound
+for evaluating an arbitrary guard. Nor does an ordered log preserve all
+observations of concurrency. A compositional encoding between process
+calculi has different obligations, including the coordination-degree
+obstruction under the criteria of Given-Wilson and Legay~\cite{joining}.
+\footnote{\lean{Bindings.Atomic.exact\_call}, \lean{complete},
+\lean{implementations}, \lean{Aggregate.on\_program} and
+\lean{Mettapedia.GSLT.Coordination.ConsensusNumbers.Universal.consensus\_universal},
+\lean{noTakeSteps\_universal}.}
+
+\subsection{Races}\label{sec:weighted-race}
+
+The weight travels with the closure. A priority order, a truth degree
+and a nonnegative rate are different readings. For example, on a
+commutative multiplicative scale one may read an annotated equation
+$(t=u,q)$ as $q\cdot\kappa(t,u)$. The product over the store factors
+as the product of the annotations times the degree of the unannotated
+store. This choice counts repetitions. A modal reading can instead
+assign a transition the join of the degrees of its admitted derivations.
+With nonbottom degrees its support recovers precisely the underlying
+transitions. The modal join can forget multiplicity, so a race uses the
+occurrences themselves.\footnote{\lean{Bindings.Weights.separate},
+\lean{extends\_store}, \lean{support}, \lean{race} and \lean{race\_agrees}.}
+
+A labelled modal observer can refer to the contents of a world.
+Take live states modulo changes of erased labels and let $a(e)$ project
+an event to an action. Use the same execution coefficient $v(e)$ for
+a declared strength map $d$ and for a rate map $\rho$. For a commutative
+quantale the diamond becomes
+\[
+   \sem{\langle a\rangle\varphi}(s)
+     =\bigvee_{\substack{e\ \mathrm{admitted\ at}\ s\\a(e)=a}}
+       d(v(e))\cdot\sem{\varphi}(\mathsf{next}(e)).
+\]
+An environment supplies the free atoms of the modal fixed-point formula
+as predicates on live states. They may inspect terms and knowledge.
+The event bijection preserves the action, live successor and coefficient
+simultaneously. Hence the transition strengths are independent of the
+representative, as are all formula readings on this quotient. The
+bijection also carries every finite race with all its copies. The join
+and the race can still give different answers to a duplication.
+\footnote{\lean{Bindings.Readouts.read}, \lean{match\_events},
+\lean{support}, \lean{diamond}, \lean{insensitive} and \lean{races}.}
 
 A stochastic execution declares a law of choice. For a finite set of admitted firings with
 positive weights $w_f$, the probability that the next firing is $f$ is
@@ -918,7 +1974,31 @@ positive weights $w_f$, the probability that the next firing is $f$ is
 \Pr(f)\;=\;\frac{w_f}{\sum_{g\ \text{admitted}}w_g}.
 \]
 In a continuous-time reading the weights are rates of exponential clocks.\footnote{\lean{Race.prob}
-defines the finite normalization.} Inhibition changes what contexts can do.
+defines the finite normalization.} In the binding semantics a finite
+menu with a negative rate or zero total supplies no probability law.
+The menu requires its own completeness argument for a claim about all
+firings. Inhibition changes what contexts can do.
+
+\begin{example}[A change to the rule collection]
+Two observatories initially carry the same four expert rules.
+Each rule contains an input pattern, a prediction, a signed priority and
+an instrument price. For a labelled training case the observatory tries
+each affordable rule in a private space, keeping those that give exactly
+one answer. The earliest maximal priority wins. Only then is the
+reference label used. A correct answer gains one point and an incorrect
+answer loses two. The transaction consumes the case and the local record
+and publishes the updated rules, remaining instrument credits and a
+record of the prediction together.
+
+On the first northern case priority 99 needs a different input and
+priority 98 costs 12 when only 6 credits are available. Priority 4
+wins, costs 3 and predicts incorrectly. It falls to 2. On the next
+case the rule at 3 wins and costs 2. With one credit left, the next
+case remains pending. In the south the rule at 98 is affordable.
+These are observable outcomes of \texttt{examples/observatory\_experts.metta}.
+The update is a deliberately simple scoring rule. It has no assumed
+statistical calibration.
+\end{example}
 
 \begin{example}[A predicate query forces a race]\label{ex:inhibition}
 The space holds one occurrence $a$, and two rules race for it:
@@ -1184,6 +2264,94 @@ This is a test of a pure calculation, not a license to discard an
 effect, duplicate an input occurrence, or remove a premise of a
 Transform rule.
 
+\paragraph{A constructor table as a question.}
+For a parameter-free family with numerical indices, natural fields
+and direct recursive children, Relay can supply the ordinary
+dependent function types of the constructors to an authored
+judgment, \texttt{realizes}. Its inputs are a method table, an
+ordered constructor table and one constructor expression. Its
+output is a vector of indices. Selection is by position in a table
+derived from the named signature. A number instantiates the rest
+of the telescope; at a child, inferred and requested vectors must
+match. Both use the same local arguments. A method sees only its
+predecessors. Natural iteration binds the predecessor and the
+previous result separately. None of these rules admits the
+declarations that supplied the tables.
+
+In \texttt{halving\_revision.metta}, changing the projected component
+of an adjacent pair of halves changes the proof of depth at three.
+At two, both projections give one. The constructor expression still
+checks, whereas replay of a derivation citing the previous method
+table fails. A new derivation succeeds. In
+\texttt{measurement\_revision.metta} a child and parent can instead
+change in concert: the internal types change while their agreement
+survives. For a fixed constructor expression, comparison of both new
+ends of each visited edge and the requested root is necessary and
+sufficient in the material reading
+(\lean{Ground.Witness.recheck\_iff}). Checking a Transform article
+for the exact translated question is a distinct obligation. Neither
+check licenses an external effect.
+
+\paragraph{A parameter can come from a later declaration.}
+The \texttt{formedBy} judgment takes a catalogue of family headers
+and constructor tables. It looks up the issuing family and a
+constructor in that family. Each field is checked at the current
+domain before substitution into the codomain. A parameter counts
+as an argument here. A declaration of vectors need not mention
+lists at all. The term constructing a vector of lists needs both
+declarations, even when the list family came later. A receiver
+reconstructs both addresses from the actual signature, checks the
+client in the context formed from that signature and replays the
+translated question (\lean{CatalogueReview.sound}).
+The rule does not admit a signature of its own accord. This
+fragment includes fully applied constructors with matching
+indices, not general conversion.
+
+\paragraph{Sharing terms in an explanation.}
+A shared derivation and the displayed assignments for its rules
+have separate tables. A reference can point only to an earlier
+term in the same table. A lambda binds locally; an open hypothesis
+instead has a name in its sequent. Sharing two argument terms
+does not identify their premise positions. Each table entry
+carries the exact size of its exposed syntax, obtained by adding
+child sizes with multiplicity. For a proof, conclusion and
+assignment table with matching roots, exposure succeeds exactly
+at or above their total node count
+(\lean{SharedArticles.Packet.exactCost}, \lean{expose\_iff}).
+
+In the paired test of seven presentations, all 143 pairs
+(including inherited questions) agreed on the exposed derivations
+and assignments; independent replay covered 1,359 steps.
+In \texttt{benchmarks/relay/occurrences.py}, reaching the last
+of 32 equal entries took 104.2 versus 58.9 billion user
+instructions, with peak resident sizes 1,246,940 versus 970,736
+KiB (ordinary versus shared explanation; three-run medians,
+including imports, checking and reading the position).
+On the small judgment that zero is a natural the respective
+counts were 45.1 and 45.3 million. A smaller article does not
+remove the cost of discovering its proof.
+
+\paragraph{Selecting a recursive equation.}
+The authored judgment \texttt{unfoldAt} takes the index methods,
+constructor types, ordered arms and a constructor expression.
+The enclosing elimination retains the motive. The rule puts a
+recursive call at each direct child and supplies the calls
+\emph{after} the ordinary fields. For example, two children separated
+by a natural weight supply two calls, not three. A method returning
+a function may place both calls under its binder. This makes the
+substitution in such a firing observable before either child runs.
+
+There is an asymmetry relevant to retaining matches. Given an
+opened constructor shape, generation of the constructor equation
+commutes with substitution. Successful specialization of a product
+telescope also commutes with substitution
+(\lean{InductionEquations.constructor\_subst},
+\lean{specialize\_subst}). Failure on a variable head, however,
+cannot be cached as a definitive mismatch. Replacing that variable
+by $\mathbb N\to\mathbb N$ permits syntactic specialization
+(\lean{hidden\_product}). A negative answer about the present
+syntax is not a negative answer about all its instances.
+
 \paragraph{When a field changes type, does it become a recursive input?}
 Consider a constructor taking an ordinary payload of type $A$, and
 instantiate $A$ by a tree family. Traversing the instantiated types
@@ -1252,6 +2420,72 @@ startup and checking). All three peak resident sizes were about
 cost about 60 million instructions. The comparison fixes the
 declarations and the caller; after a revision these designs need not
 offer the same authority.
+
+\paragraph{Publishing a whole path without spending a prefix.}
+An observer who declines may trigger a second request. Until the
+second reply exists, the first is still available. For a finite
+reply menu the compiler of \nolinkurl{second_opinion.metta} emits
+one rule at each successful path position. The rule takes a start
+token and the replies spent, reads the replies still needed, and
+publishes the return. The resource model realizes every successful
+path and no other firing, with the original residual bag and an
+inhabitant of the specified result family when the program has
+all-results evidence (\lean{RequestPaths.realizes},
+\lean{no\_invention}). Alternatively a supplied trail determines
+one rule. The two presentations have the same possible steps on
+forgetting the slot index (\lean{finite\_firing}). This compares
+atomic publications, not conversations that can publish between
+requests.
+
+Write $(a,b)$ for the least input and its corresponding output.
+An extra frame is passed on unchanged. Composition is
+\[
+  (a,b);(c,d)=(a+(c-b),\,d+(b-c)),
+\]
+using truncated multiset subtraction. This is the resource algebra
+of the bicyclic monoid description of Petri nets
+(\href{https://doi.org/10.7936/K7SN07B9}{Kimura, WUCS-79-8, 1979};
+\lean{Boundary.seq\_iff}, \lean{System.boundary\_iff}). A path of
+inspections and consumptions needs one persistent copy of an item
+exactly when it inspects the item with no later consumption of it.
+Thus inspection followed by consumption can use one copy; the
+reverse order needs two (\lean{Request.read\_iff}, \lean{one\_copy}).
+
+\paragraph{One simultaneous reader as a separating experiment.}
+Let an instance be $(\ell,c,r,g)$: label, consumption, read demand
+and production. A finite wave adds consumptions and productions
+and takes the pointwise maximum of reads. Observe the labels at the
+requested positions and the final bag, but not the identities of
+the chosen rules. Require inclusion from the first catalogue into
+the second, in every initial bag and with every extra participant
+of the same resource form. It suffices, and is necessary, to test
+each source instance on $c+r$, with one other participant reading
+$r$ and making no change. Require a matching label and output $g+r$.
+
+Indeed a target $(\ell,c',r',g')$ passes this test exactly when
+there is a bag $d$ with
+\[
+   c=c'+d,\qquad g=g'+d,\qquad r'\leq r+d .
+\]
+The shared observer reserves $r$; cancellation in the final bag
+then forces the second equality. For a whole wave the saved bags
+add, while the maximum of the new read demands is bounded by the
+old maximum plus their sum. The same inequalities hold beside any
+companion (\lean{System.shadows\_of\_probes},
+\lean{Shadows.batch}, \lean{System.context\_iff\_probes}).
+If labels already determine production, testing single actions in
+isolation suffices. Otherwise taking a sample and returning it
+passes the isolated tests for a shared read but fails beside a
+second reader (\lean{parallel\_iff\_single},
+\lean{hidden\_republication}). Even agreement of all serial orders
+is not simultaneous availability.
+
+The Relay program \nolinkurl{shared_read.metta} searches by counts
+and checks its proposed witnesses by actually firing in private
+Spaces. It handles closed actions; repeated identical reads share
+one copy. A second implementation allocated occurrences directly
+in 414 comparisons. This is not a decision procedure for arbitrary
+open patterns, negative premises or permission changes.
 
 \paragraph{Sharing preparatory checking, not outcomes.}
 Each of 81 request programs sent 55 declarations and an individual
@@ -1542,8 +2776,8 @@ per mode, \texttt{kernel\_replay.py --contracts}).
 The Relay linker installs executable clauses and checked declarations
 in the same immutable module. Ordinary calls outside lambdas use
 live dispatch. Inside a lambda a call to a linked function becomes a
-checked reference, since the contract sees the lambda before any
-application. In the induction method a recursive occurrence instead
+checked reference. The linker checks the lambda before the function
+is applied. In the induction method a recursive occurrence instead
 uses the hypothesis. The reader recovers the source, preserving the
 argument slots and checking each helper's calling convention. A changed
 binder or a missing reference is not excused by the type of the declaration.
@@ -1642,6 +2876,165 @@ PeTTa. On a 16-term sum automatic Relay remained in source evaluation
 separate (\texttt{benchmarks/relay/methods.py}). The long sum used
 roughly 10\,MiB of peak resident memory in both source and automatic
 Relay; the instruction reduction is not a corresponding storage gain.
+
+\paragraph{The support of a membership question.}
+Turn the occurrences of a selected role into successor rows. A round
+classifies a node by the set of previous classes of its children.
+The numbers are private to the comparison. Equal classes in any
+partition stable under matching successor supports witness a
+bisimulation. A prefix starting at the indiscrete partition instead
+computes equality at a particular depth
+(\lean{Partition.Stable.sound}, \lean{Partition.Refinement.stage}).
+A repeated edge is redundant for this reading but remains a separate
+port that can carry a note.
+
+In Relay, asking whether $X\in\mathcal P(Y)$ can bypass construction
+of the powerset. For $Y=6$ and the two queries $X=6,7$ (finite
+ordinals), explicit construction took 9,427 million user instructions
+and 176,652 KiB peak resident memory; the symbolic question took
+407 million and 22,344 KiB. Direct inclusion took 406 million and
+22,408 KiB. For $Y=0$ all three used approximately 12 MiB.
+These are three-run medians including startup, input and both answers
+(\texttt{benchmarks/relay/ambient.py}). This saves enumeration, not
+work relative to direct inclusion. It does not answer a request for
+the actual members of the powerset.
+
+The cost of sharing depends on the graph. In
+\texttt{benchmarks/relay/observation.py} the terminal rows of a
+depth-13 graph change from empty to self-loops. Every nonterminal
+node has two distinct children shared by the next path. Both methods
+report agreement at depth 13 and separation at 14. Direct unfolding
+took 24,713 million user instructions and 351,832 KiB; shared
+refinement took 1,679 million and 51,844 KiB. On a unary chain the
+checked route walks the common prefix (\lean{Partition.unary}) but
+still costs 129 million against 94 million for direct unfolding.
+These three-run medians include construction from the two input
+tables. They compare depth queries, not incremental graph maintenance
+or a fully optimized partition-refinement implementation.
+
+The HOTG notebook constructs a quantified proof of power enclosure
+using the checked declarations of the supplied theory. For graph
+decoration it specializes the accessibility criterion to the graph
+predicate and proves the distinguished root belongs to the node set.
+A live Transform citation recovers the statement and its support in
+that theory. Neither operation turns interpreted membership into the
+native membership of the host.
+
+\paragraph{A hypothetical judgment across two context orders.}
+The authored deduction and typing rules in
+\texttt{langdef/relay/Material.module} and
+\texttt{langdef/relay/Dependent.module} ask for proofs under local
+assumptions. A set of facts does not directly say which assumption
+was introduced at which binder. In the fragment used here, each
+assumption's last input identifies the immediately bound variable.
+The receiver traverses the proof from its requested conclusion,
+reconstructing scope order at each premise. A shared node must
+receive the same order along every incoming citation. The exchange
+preserves the fields and carries a hypothesis citation to the
+same field (\lean{Exchange.preserves}, \lean{Exchange.follow\_same}).
+A repeated or ambiguous key is refused; this is not a general
+solution for unrestricted hypothetical rules.
+
+The source reader checks the profile's ordered inference table and
+uses the actual assignments exported by Transform to replay the
+article (\lean{Keyed.replay\_sound}). The independent request and
+the receiver's rules matter. An edit occupying the original slot
+but changing its conclusion invalidates a proof using that slot
+and leaves an unrelated reflexivity proof intact. The source
+reader and the compiler share a grammar parser; this does not
+verify the parser.
+
+\paragraph{A common proof body with different interpretations.}
+Consider the three hypotheses
+\[
+  \forall x.\ x\in U(x),\qquad \forall x.\ C(U(x)),\qquad
+  \forall u.\ C(u)\to\forall y.\ y\in u\to F(y)\in u .
+\]
+They give $F(n)\in U(n)$ by two applications and specialization.
+For $F$ equal to powerset and to union, the set-level arguments
+cite different closure laws. The two closed dependent readings have
+the same body and type after abstracting the operations and witnesses.
+Their labelled telescopes differ. Submitting one original article
+at the other conclusion fails. Thus caching the common function is
+not the same operation as caching a citation.
+
+In \nolinkurl{relay_set_reading.metta} a translated implication
+inserts a binder even where the source formula does not. Ranges skip
+this new argument when looking up their earlier variables. A further
+example, membership induction against self-membership, requires
+the motive to compute inside the type of the induction hypothesis.
+The dependent rules allow contraction in type comparison, leaving
+argument domains invariant up to the admitted conversion.
+For these two enclosure cases, membership induction, and a mixed
+local context, independent replay at the respective questions
+checked 34 source and 920 dependent proof steps. The latter count
+includes explicit formation. A second check in an empty Lean
+environment uses independently stated target types. These are
+four comparisons, not a proof of a general translation functor.
+
+\paragraph{Interpreting the same article a second way.}
+The judgment \texttt{denotes(PairSet(a,b))} binds two descriptions
+to one ordered article. Relay folds the replayed article in citation
+order. It resolves rule names in the installed inference table and
+uses the earlier results cited by the parents. A comprehension thus
+receives the meaning of its bound test without parsing the binder
+a second time. Intersecting two such tests combines their required
+members; a union of tests retains alternatives. The material value
+of a pair forgets its order, but the article must not: the first
+operand of $a\in b$ is not the container.
+
+The independent reader instead recovers the expressions from the
+requested syntax. It checks the formation proof and decides the
+comparison in the compact interpretation
+(\lean{Comparison.review\_sound}, \lean{review\_at}).
+On 33 equality, inclusion and membership requests it accepted the
+reported bits and refused every opposite bit. An exchange of operands
+preserved the article precisely for identical scoped operands.
+A failed formation search is not a negative membership answer.
+
+\paragraph{When an expansion is unnecessary.}
+For a positive membership test, Relay keeps a list of explicit
+alternatives and a tree of remaining requirements. It first filters
+the names of each conjunct through the other. The remaining tree
+uses conjunction and disjunction of the self bit and tests for
+named members. For one candidate it can stop at the first deciding
+branch. For implication it carries the rest of the conjunction into
+each branch of the disjunction. An uncovered branch supplies a
+checkable challenge; testing all branches can still be exponential
+(\lean{PositiveTest.difference}, \lean{PositiveFactors.verify\_sound}
+in the file \nolinkurl{FactorDecision.lean}).
+
+The two-choices-per-group workload in
+\nolinkurl{benchmarks/relay/compact.py} checks the descriptions
+on all routes. At eight groups the empty candidate took 1,427
+million instructions and 38,612 KiB, versus 11,992 million and
+47,920 KiB for products of choices and 1,501 million and 40,484 KiB
+for a table of atomic answers. With seven repeated tests the table
+won, 2,243 million against 2,518 million. In the seven-group
+overlap case absorbing redundant supports during expansion took
+1,688 million versus 1,614 million directly.
+
+For the positive evidence tree the counting observer instead
+multiplies at a conjunction and adds at a disjunction, preserving
+repeated derivations (\lean{PositiveWitnesses.counts}). The
+eight-site panel with both reports present at every site in
+\nolinkurl{benchmarks/relay/evidence.py} has 256 such derivations.
+Listing and counting used 20,491 million instructions and 286,656 KiB.
+The general counter used 23.3 million and 11,176 KiB; the counter
+specialized to this panel grammar used 22.2 million and 11,304 KiB.
+With only the calibration leaf all three used about 11 MiB.
+These comparisons are three-run medians including process startup
+and input, not a fourfold gain over the best specialized route.
+
+For 25 universe-fragment questions, separate discovery and pinned
+replay used 2,195 million user instructions and 86,848 KiB peak
+resident memory. Preparing the question once for the two operations
+used 1,333 million and 55,172 KiB. Parsing the whole rulebook for
+the port check alone instead of projecting its declarations brought
+that last cost to 3,295 million and 83,356 KiB. A single shared-logic
+example used about 19 MiB on every route. These are five-run medians
+including startup, search and replay, not measurements of the
+independent reader (\texttt{benchmarks/relay/theories.py}).
 
 \paragraph{Crossing the proof-service boundary.}
 A successful check of a source export and a separate proof against
@@ -1895,6 +3288,1211 @@ configuration.\footnote{The lowering is \lean{QueryRulesOnTheStep.compile}, with
 \lean{Mettapedia.Languages.MeTTa.PeTTa.EvalOnTheStep}: \lean{evaluator\_compiles},
 \lean{evalOnTheStep}, \lean{returns\_on\_the\_step}.} The
 matching is a query here, not the knowledge.
+
+\paragraph{Transporting a proof through a change of language.}
+A change of presentation can act on proofs as well as on terms. For
+rule trees with ordinary and scoped step premises, choose the action
+on terms and a map of rule sites. Reconstruct the ordered requests
+on each side and check that the receiving rule asks for exactly the
+translated children at their required depths. Repeated premises keep
+their separate positions. The identity plan accepts precisely valid
+trees of this form. This statement places no bound on the number of
+children or on depth. The plan acts by one event at each accepted root.
+Section~\ref{sec:alternatives} treats paths, queries and quantified
+premises with an additional choice of proof interpretation.\footnote{In
+\lean{Mettapedia.GSLT.Compilation.Correctness},
+\lean{AuthoredStages.Derived.Ordered.identity\_iff},
+\lean{Plan.proof\_comp}, \lean{ReceivingOrigins.EntryFirings.Images.from\_text}
+and \lean{repeated\_from\_text}.}
+
+In the executable \texttt{PeerReview.module} example an input policy
+under a paper binder and a reviewer binder becomes two local trials.
+Each trial first obtains evidence and then returns a decision. A
+single source expansion can require four receiving commitments.
+Interleaving two ordered pairs gives six schedules. A particular
+carried witness chooses one. Accepting one endpoint therefore cannot
+recover the order or the provenance. In the typed variant the intermediate
+evidence has a different sort from a decision. A slot accepting a path
+can accommodate that intermediate type when the individual declarations
+permit it. Demanding a single step between decisions can fail.
+
+\subsection{Running a received program}\label{sec:liveprogram}
+
+A compiler can describe each call correctly but leave a question about
+successive calls. Does the second call start in the store that the first
+one produced? We give a second hosting result at an observation that
+retains the selected proofs. Its input is an installed schematic program.
+This section uses ordered bodies from Section~\ref{sec:binding}.
+
+\paragraph{A book and a task.}
+Let $Q$ be the type of questions, $Y$ the type of replies, $P$ the type
+of entry parameters and $S$ the type of task states. The two forms of
+stored data relevant to a call are
+\[
+  \mathsf{book}(b),\quad b:P\longrightarrow Q\times Y,
+  \qquad
+  \mathsf{task}(j,x),\quad j\in O,\ x\in S .
+\]
+The book is code carried as a value. Its address $j$ is read from the
+task. The parameter can pair a declaration number with an argument
+in that declaration's own domain. The task inspection is a partial
+function
+\[
+  u:S\rightharpoonup (Q\times (Y\longrightarrow S))+S.
+\]
+Write $D(j)$ for the book currently at $j$, if any. The induced local
+relation has two rules.
+\[
+ \inferrule{u(x)=\mathsf{inr}(z)}
+   {x\longrightarrow_{D,j} z}
+ \qquad
+ \inferrule{u(x)=\mathsf{inl}(q,k)\\ D(j)=b\\ b(p)=(q,y)}
+   {x\longrightarrow_{D,j} k(y)}
+\]
+One ordered body implements both rules. It reads a proposed task
+address and binds its control. On the first branch it takes no entry
+parameter and consults no book. On the second it reads the book,
+specializes it at the proposed $p$, checks the question, then applies
+the saved continuation. Both branches take the task occurrence and
+publish its successor at a fresh address. A consulted book is kept.
+No comparison of continuation functions is required.
+
+\begin{proposition}[A population of tasks]\label{prop:tasks}
+Project a store to $D$ and the multiset of pairs $(j,x)$ carried by
+its live task occurrences. Every execution of this body leaves $D$
+unchanged and makes one local transition in that multiset. With
+consistent initial knowledge and an infinite supply of addresses,
+every finite path of the multiset lifts from that very store.
+\end{proposition}
+
+\begin{proof}
+Invert the two reads on the selected branch. A library value cannot
+match the task pattern. Removing the selected occurrence leaves a
+multiset $M$ and publishing adds $(j,z)$ to $M$. The frame map is the
+identity, and neither the knowledge nor any other live label changes.
+Conversely, membership of $(j,x)$ supplies an original live occurrence.
+Use that occurrence, the parameter of the local move when required,
+and a fresh output address. The remaining multiset is determined by
+cancellation. Knowledge stays consistent, so this construction iterates
+on the result of the previous publication.\footnote{In
+\lean{RuleSyntax.Bindings.LiveCalls}, \lean{eval\_iff},
+\lean{step\_iff}, \lean{project}, \lean{lift\_to}, \lean{run\_iff} and
+\lean{one\_iff}.}
+\end{proof}
+
+With decidable question equality, the body uses at most eight primitive
+operations and branch tests on a supplied input. Local progress takes
+three. A missing book costs five, a mismatched question seven, and a
+successful invocation eight. This count excludes finding a parameter,
+work within primitives, and publication. In particular it gives no
+uniform time bound for a higher-order entry.\footnote{In the same
+namespace, \lean{correct}, \lean{bound}, \lean{local\_step},
+\lean{lost\_book} and \lean{asked}.}
+
+\paragraph{An ordered sequence.}
+For a compiled call, $x$ contains the control, the stack of functions
+waiting for an answer, and the log. A library entry supplies the
+declaration label and its body. Pushing a call saves its actual
+continuation. Popping applies that function to the returned value.
+The log records entry, push, yield and pop. A queue advances to the
+next command only when a final value has been returned with an empty
+stack. A blocked request cannot satisfy this test.
+
+An indexed book serves different languages and different finite levels
+of conversion. A question and its parameter carry the same index.
+Specialization returns a reply in that fibre. Induction on the run
+excludes a reply at a different index. The index comparison here
+requires decidable equality of indices. For the mathematical
+correspondence one may use classical equality.\footnote{In
+\lean{Bindings.LiveCalls}, \lean{Family.isolated}, \lean{Family.run}
+and \lean{Queue.run}. Here and in Section~\ref{sec:alternatives},
+\lean{Live} abbreviates \lean{Mettapedia.GSLT.Compilation.Correctness.AuthoredStages.Live}.
+See also \lean{CallFirings.Live.jump\_iff} and
+\lean{CallFirings.Live.history\_iff} in the correctness library.}
+
+\begin{theorem}[A submitted history]\label{thm:submitted-history}
+Fix the installed language, its primitive supply, its policy on internal
+conversions and its permissions for contextual steps. Consider a
+nonempty word of events with proposed initial and final terms. At
+each event retain both outside conversions, the address, the actual
+binder openings, and the command $(x,w,y)$ at the focus. The following
+conditions are necessary and sufficient for a unique compiled history
+with exactly this event word.
+\begin{enumerate}
+\item The events connect at their stated boundaries.
+\item The placement and outer conversions check with the focused
+command left as an assumption.
+\item One queue run returns the specified witnesses and results in
+order at permitted conversion levels.
+\end{enumerate}
+Uniqueness is at the observation of the event word. It allows
+different private logs.
+\end{theorem}
+
+\begin{proof}
+At a root, a return reads back as a rule at its chosen declaration
+with its ordered premises. In the converse direction each such proof
+builds the call stack transitions. Proposition~\ref{prop:tasks} lifts
+the transitions to publications and projects every publication back.
+An induction on the queue gives the same equivalence for all commands.
+A returned proof discharges the assumption at its focus. Other
+openings required by the contextual rule retain their freshness
+conditions, including any universal condition on names. Inverting
+one checked event recovers its start and finish. Induction on the
+word reconstructs the path, with each intermediate boundary forced
+by the preceding event.\footnote{\lean{Live.layer\_iff},
+\lean{Live.source}, \lean{Live.discharge}, \lean{Live.submit},
+\lean{Live.injective} and \lean{Live.issued\_iff}.}
+\end{proof}
+
+\paragraph{What can be listed.}
+For a family indexed by codes, assume uniform access to the rules,
+equations and signature data, a computable choice of internal reading,
+and uniformly enumerable provider tuples. One program lists the
+public histories of root calls, retaining their witnesses and targets
+and a separate entry for each change of representative. Every positive
+word eventually appears and remains available. This statement does
+not enumerate arbitrary contextual policies or exhaust the private
+logs for a word. The absence of a word on one finite page gives no
+negative certificate.\footnote{\lean{Live.uniform} combines
+\lean{SchematicConversion.family\_declared},
+\lean{SchematicConversion.family\_presentation},
+\lean{SchematicConversion.family\_conversion} and
+\lean{CodedWalks.logs\_exact}.}
+
+\paragraph{A comparison at machine level.}
+In the invocation branch a suspended caller offers a question $q$ and
+an entry supplies the question $q'$ it answers. The test is $q=q'$.
+Suppose the caller uses a word assignment $u$ and the book an assignment
+$v$. On a domain $D$ of pairs that can actually meet, one word comparison
+suffices exactly when
+\[
+  (q,q)\in D\ \Longrightarrow\ u(q)=v(q),
+  \qquad
+  (q,q')\in D,\ q\ne q'\ \Longrightarrow\ u(q)\ne v(q').
+\]
+The first condition alone permits early rejection on unequal words.
+A common list of at most $2^{64}$ entries containing both questions
+suffices for both conditions if each code is its first position,
+starting at zero. Separate tables $[7,8]$ and $[8,7]$ are individually
+injective on this domain but allow both a false match and a false
+refusal. The comparison is on the requested values, never the two
+stored functions.
+
+With the two codes already in registers, the prepared comparison and
+conditional jump implement this test in two fetched instructions. The
+final instruction pointer determines the outcome if the exits differ.
+When the displacement is zero it always reports the fall-through
+address. This last distinction concerns observation of the result.
+The cost of constructing a table, loading an entry and resuming its
+caller remains outside the instruction count.
+\footnote{\lean{Mettapedia.Machines.TIsa.LiveQuestionComparison.compares\_on},
+\lean{index\_iff}, \lean{confirm\_iff}, \lean{substitution\_iff},
+\lean{live\_branch}, \lean{Trials.exits} and \lean{Trials.invocation}.
+The two-instruction witnesses use the Sail-derived semantics of the
+prepared fragment.}
+
+\subsection{Which translations preserve answers?}\label{sec:answer-maps}
+
+Suppose a language introduces an operation in two phases. A client
+asks whether the operation can take $p$ to $q$. The declaration of
+a new language may implement that operation by taking $f(p)$ to an
+intermediate state and then to $f(q)$. To translate the client's
+question we can map the endpoints and ask for a path. To translate
+a claim about a \emph{single step} we need a judgment that recognizes
+that step in the target. An arbitrary path need not qualify.
+
+\paragraph{One interface for rules.}
+Keep the concrete syntax for operations on names, binders, equations
+and occurrences. For the common proof of execution, read a presentation
+as a set $J$ of judgments with rules $R\subseteq J\times J^*$.
+A judgment can itself be a typed sequent with a local telescope,
+hypotheses and two endpoints of different types. In particular a
+premise under a binder refers to a larger context. The list of
+premises of a rule instance is finite and ordered. Write
+$\Gamma\vdash_R x$ for the least consequence relation containing the
+hypotheses and closed under the rules. Facts can be used repeatedly
+in this relation. A claim about spending an occurrence must therefore
+expose the change of state in its judgment.
+
+Compile a call for $x$ by choosing a hypothesis or a local rule
+$(x,[p_1,\ldots,p_n])$. In the second case, issue the calls for the
+$p_i$ with the same caller hypotheses. Save the remaining calls as
+the continuation and return success when all have returned. A rule
+without premises returns immediately. The step that opens a call
+inspects a rule instance, without asking whether its premises are
+derivable. A value-returning call uses a partial decoding of the pair
+of a question and a reply into a judgment. Both the conclusion and
+the premises must decode.
+
+\begin{theorem}[Translation by open calls]\label{thm:open-call-translation}
+For two such presentations $S,T$ and a function $f:J_S\to J_T$,
+the following conditions are equivalent.
+\begin{enumerate}
+\item Every call that can return in $S$ under $\Gamma$ can return at
+  the translated judgment in $T$ under $f\Gamma$.
+\item For every rule instance $(x,L)$ of $S$, the target call for
+  $f(x)$ can return under the hypotheses $fL$.
+\end{enumerate}
+Here each judgment can be passed as a whole. For a split into
+questions and replies, completeness requires that every judgment be
+representable.
+\end{theorem}
+\begin{proof}
+A finite successful call yields a derivation by induction on the
+completed subcalls. Conversely a derivation supplies the choices for
+a successful call, including an encoding for each premise. Apply the
+first condition to $L\vdash_S x$ for the forward implication. For
+the converse, induct on the source derivation. At a rule use, replace
+each use of a hypothesis in the open target derivation by the
+translated derivation of the corresponding premise. Hypotheses already
+in $\Gamma$ are available in $f\Gamma$.
+\end{proof}
+
+This is the generator method for theory morphisms~\cite{rabe-kohlhase-mmt}
+with relative derivability made explicit. Checking only closed answers
+would miss the map from a theory with just $a\vdash b$ to a theory with
+the same two judgments and no rules. Neither has a closed answer,
+yet the latter cannot answer $b$ when given $a$. The conditions compose
+by applying the first condition twice. They allow several receiving
+derivations and do not select an image of an earlier proof.
+
+When a label determines the exact list of calls of one instance, the
+second condition amounts to a finite certificate for each instance.
+A line cites a hypothesis or gives a label whose calls all occur
+earlier. Check every line, including lines after the requested result.
+Reading each accepted line yields a derivation. Listing the children
+before their parent gives the converse. An infinite supply of rule
+instances may require infinitely many such tests. A uniform theorem
+about a schema can discharge them together.\footnote{In
+\lean{Mettapedia.GSLT.Compilation.Correctness},
+see \lean{RuleExecution.correct}, \lean{carries}, \lean{translates},
+\lean{certificate}, \lean{images} and \lean{IndCompiler.Movement.interpretation}.}
+
+\paragraph{One receiver for finitely many questions.}
+Let the stages form a filtered diagram. A finite list of positive
+judgments holds in its colimit precisely when there is a common stage
+where all the transported calls can return in one installed program.
+Indeed each finite derivation uses only finitely many declarations.
+Move these and the requested representatives to a common stage and
+equalize the finitely many required comparisons. The preceding theorem
+transports each conclusion. Run the calls there in list order.
+Conversely the inclusion of that stage transports the results into
+the colimit. Identifications are allowed along a route. A different
+question at the same origin cannot silently choose a different route.
+
+For the effective version, present the index by free paths on listed
+generators modulo specified equations. Assume that the stages respect
+the equations, that each requested finite fragment admits a common
+stage with finite certificates for its squares, and that the local
+readers enumerate the required evidence. Search over stages, words,
+square proofs and local evidence together. A first choice of routes
+may meet at a stage lacking a needed inference. Enumerating later
+choices is essential. A finite unsuccessful search leaves the question
+open.\footnote{\lean{RuleExecution.batch\_iff}, \lean{together} and
+\lean{carry}, \lean{IndCompiler.Movement.at\_receiver} and
+\lean{compile\_iff}, and \lean{IndCompiler.Channels.compile\_iff}.
+The mixed version includes comparisons of maps. Its observers use
+the stated support hypotheses.}
+
+\begin{example}[A change in the second field]
+Consider $\mathsf{Under}(\lambda x.\,\mathsf{Pair}(x,\mathsf{Job}))$.
+The presentation permits a step inside the binder and in the second
+field of the pair. Replacing $\mathsf{Job}$ by $\mathsf{Done}$ asks
+for a judgment on $0$ and $\mathsf{Tag}(0)$. A declared service
+reduces this request to a step from $0:\mathsf{Nat}$ to
+$\mathsf{Tag}(0):\mathsf{TagValue}(0)$. A later stage supplies that
+step. The checker opens the binder, weakens the surrounding hypotheses,
+and verifies that the first field still holds the bound variable.
+Changing the address to the first field fails even if the whole term
+is well typed. A single conditional rewrite thus gives five local
+inferences, including the two permissions and the service application.
+\end{example}
+
+The checked example reads the actual source and a positive reply from
+the native evaluator. Its evidence establishes the selected judgment
+for the reconstructed rules. Certifying every native search strategy
+would additionally require completeness of its choices and a proof
+of its resource accounting.\footnote{\lean{IndCompiler.Contextual.Program.extends\_iff}
+and \lean{executes}, and
+\lean{Mettapedia.Validation.GSLT.ContextualMovement.executes}.
+The example is \texttt{IndexedGate.module}.}
+
+\subsection{Alternatives through a change of language}\label{sec:alternatives}
+
+\paragraph{A command can have several receiving phases.}
+A typed interpretation records which premise occurrences each phase
+uses, including repeats. Its proofs can include quantified premises,
+relation queries and changes of representative. There are two separate
+questions. Does the receiving program perform the requested commands?
+Do those commands constitute the stipulated interpretation of this
+source proof?
+
+For the typed path checker with direct declaration numbering, existence
+of a complete submission is equivalent to three checks. First, the
+structural pass verifies the typing and the ordered requests with the
+equality decisions deferred. Second, certificates connect the phases at
+the root and at the boundaries of copied subcomputations. Third, one
+live run serves the original command and every receiving command with
+the specified witnesses, ordered query replies and equality requests.
+One finite conversion depth bound suffices for all of them. A reading
+at the written representatives uses depth zero. For the equational
+reading, take the maximum of the finite depths witnessing the requested
+comparisons. Availability of these comparisons suffices to replay the
+call logs. Conversely, each successful log supplies its own requests
+and their availability. This argument leaves the proof of a particular
+equality visible in its separate ledger.\footnote{In
+\lean{AuthoredStages.Derived.Ordered.Native.Copying.Converting},
+\lean{live\_iff}, \lean{one\_run} and \lean{confirm\_iff}.
+See \lean{Live.eventual} and \lean{TypedConversion.Recorded.trace\_iff}.}
+
+\begin{example}[A hidden origin]
+In \texttt{ConvertedJobs} the source asks the same question at positions
+$0$ and $1$. One interpretation uses $0,0$ in the first phase and $1$
+in the second. Another uses $1,1$ and then $0$. The exact same queue
+log, typed proof trees and verified conversion ledger can serve either
+interpretation. Their origin lists differ. Thus even the full log at
+this interface cannot recover the selected interpretation.
+In \texttt{ConvertedPhases} a second change gives three receiving
+commitments. An equation inside a copied child and an equation at the
+root have distinct jobs. A literal join of the child endpoints fails.
+Depth zero fails for the batch, whereas every sufficiently high common
+depth succeeds.\footnote{In \lean{AuthoredStages.Derived.Ordered},
+\lean{ConvertedJobs.same\_run}, \lean{shared\_ledger},
+\lean{equal\_typed\_trees}, \lean{origins\_lost},
+\lean{ConvertedPhases.descent}, \lean{LiveTrials.refused\_zero},
+\lean{refused\_literal} and \lean{exact\_replay}.}
+\end{example}
+
+\begin{proposition}[Depth of a comparison]\label{prop:certificate-depth}
+Let $E_0$ be literal equality and $E_{n+1}$ the equivalence generated
+by the collection laws and the contextual equation instances whose
+conditions hold at $E_n$. Evaluate a claim at $E_n$ by using this
+relation for every comparison in the claim. Give a proof tree $\pi$
+the following depth, taking the maximum of the empty family to be zero.
+\[
+ d(\pi)=\max_j d(\pi_j)+
+ \begin{cases}
+  1&\text{for an equation instance or a generating collection law},\\
+  0&\text{otherwise}.
+ \end{cases}
+\]
+A claim holds at $E_n$ exactly when its checker accepts some proof
+of depth at most $n$. This includes the claims for a conditional step,
+an ordered list of premises, the members of a quantified premise and
+a step modulo equations.
+\end{proposition}
+
+\begin{proof}
+For soundness, if the final inference costs one level, check all its
+children one level earlier. Such an inference cannot fit at zero.
+Otherwise all children fit at the original level. This proves the
+claim simultaneously with the assertion about lists of children.
+For completeness, at zero use reflexivity. At the next level, each
+generating edge has a position and a law with its actual instantiation.
+Use the induction hypothesis for the comparisons inside its conditions.
+Symmetry and transitivity assemble the equivalence closure without
+increasing depth. Structural induction through step witnesses now
+handles the ordered premises and their quantified members. Each
+boundary of a step modulo equations uses the same level.
+This measures nesting of equation generation. Even at level one a
+transitivity chain can have arbitrary length.\footnote{In
+\lean{EngineCoded.Schematic.Uniform.Conversion}, see \lean{rules\_at}
+and \lean{generator\_within}. In \lean{Ordered.Native.Copying.Converting.Proof},
+see \lean{within\_iff}, \lean{checkAt\_iff} and \lean{TwoLevels.sharp}.}
+\end{proof}
+
+\begin{example}[A seed changes what can be proved]
+Allow $P=\mathsf{Base}$ if $Q\to\mathsf{End}$, and
+$Q=\mathsf{Base}$ if $P\to\mathsf{End}$. Initially only
+$\mathsf{Base}$ among these three terms steps to $\mathsf{End}$.
+Neither condition can start the cycle. Add a rule
+$P\to\mathsf{End}$. At level one $Q=\mathsf{Base}$ becomes available.
+It lets $Q$ use the step out of $\mathsf{Base}$, establishing
+$P=\mathsf{Base}$ at level two. Inverting the possible level-one
+generators proves the lower bound. None can relate the nullary term
+$P$ to any other term, even in a chain.
+\end{example}
+
+\paragraph{The complete receiving history can still lose evidence.}
+In the installed server of \texttt{ConvertedJobs}, the first firing
+ends in \texttt{Pending} and the second expects \texttt{Resume}.
+A proof of \texttt{Join} connects the two. The path reader records the
+conversion as the entry to the second event, with the depth calculated
+above. A second proof precedes the same equation by reflexivity.
+Both have depth one. The two event histories agree even in their
+recorded levels. An instruction to use the first proof still refuses
+the second.
+
+Store the caller's event, the chosen typed packet and the resulting
+block. A locator for this record can change. In the first catalogue
+positions $0$ and $2$ return the required history. Only $0$ gives the
+requested packet. In a revised catalogue the positions returning the
+history are $0$ and $1$, and the requested packet has moved to $1$.
+After withdrawal, $0$ still returns the history but no position returns
+the packet. Equality of these records across installations asserts
+agreement on these observations. It need not identify the two
+languages.\footnote{In \lean{AuthoredStages.Derived.Frames}, see
+\lean{Route.emitted}, \lean{Shop.same\_client}, \lean{Shop.same\_server},
+\lean{Shop.complete}, \lean{Shop.live}, \lean{Shop.invisible},
+\lean{Shop.moved} and \lean{Shop.disappeared}. For a stream of such
+records, see \lean{Independent.Reader.continued}.}
+
+\paragraph{A field whose sort changes.}
+Suppose a provider returns a pair $(n,f)$ where the declared sort
+of $f$ is $\prod_{i:N}T(n)$. A table at the fixed signature
+$(N,\prod_{i:N}T(0))$ can contain $(s(0),\lambda i.\,\mathsf{tag}(0))$.
+The fields are well formed at that signature. As a literal instance of
+the dependent declaration the pair would require $T(s(0))$ instead.
+A conversion on the first field can justify a particular read without
+authorizing a change of the whole table.
+
+The extra structure matters. A given typed section $t$ supplies $t(x)$
+and $t(y)$ at two indices. Transport of \emph{arbitrary} elements along
+a path requires an interpretation of the path in the type theory of
+the family. In the example a guest equation witnesses a change of
+index. The based identity eliminator computes transport if supplied a
+typed identity proof. In the checked identity package there is no
+closed such proof of this equation or its image under successor.
+Swapping the two types by a silent change of annotation would be
+unsound.\footnote{\lean{CertifiedStages.Inference.Primitive.FixedHeader.no\_common\_target}.
+In \lean{DependentJudgments.Headers.Transport}, see
+\lean{Identity.no\_closed\_down}, \lean{no\_closed\_shift},
+\lean{distinct\_fibres}, \lean{Indexed.with\_input} and
+\lean{without\_input}.}
+
+\paragraph{Inferring a binder domain.}
+A movement can have different source and target sorts. In the
+\texttt{IndexedTransitions} example the source
+$\lambda i.\,\mathsf{Tag}(i)$ has type
+$\prod_{i:N}\mathsf{TagValue}(i)$ and the target $\mathsf{Zero}$
+has type $N$. An unannotated lambda alone supplies no domain.
+An occurrence of the bound name as an argument of a declared operator
+can supply one. Specialize that operator's telescope by all preceding
+actual arguments. Carry the proposed domain out one binder only if
+weakening it again recovers the same type. Check the entire term at
+the proposed type, including every argument that supplied no hint.
+
+A simultaneous group of $k$ names has its own boundary. In a grouped
+arrow, the domains must be copies of one domain and the result must
+be independent of the group. Inverting $k$ products with these tests
+succeeds exactly on the image of the corresponding product formation.
+The result may still mention an enclosing name. For instance, under
+$i$, a group binding $u,v$ with body $\mathsf{Keep}(i,u)$ can have
+result $\mathsf{OuterOnly}(i)$. A group with body
+$\mathsf{Both}(u,v)$ and result $\mathsf{IndexedPair}(u,v)$ would
+require the individual dependent products. The comparison record
+retains the declared width and the actual use of the two names.
+\footnote{In \lean{DependentJudgments.Motion.Binders}, see
+\lean{lower\_iff}, \lean{peel\_iff}, \lean{group\_type} and
+\lean{conservative}. Formation uses
+\lean{Validation.GSLT.ModuleTelescope.Checked.formed} and the
+displayed block uses \lean{TelescopeRecord.block\_type}.}
+This proposal procedure can leave a well-typed term unresolved,
+for example when the grammar supplies no use that determines its domain.
+
+\paragraph{Adding another client.}
+A single field $N^*\to N\to N$ admits a simultaneous group of any
+positive width followed by one ordinary binder. A finite reading
+uses just the widths requested by the program and its clients.
+There is one position per judgment name and vector of field shapes.
+The rules themselves keep their original positions. Checking the
+operands is a further obligation. For instance, a request for
+$\lambda[u,v].\,\lambda z.\,u$ cannot be discharged by
+$\lambda[u,v].\,\lambda z.\,v$ even though both select the same
+field position.
+
+The integer denoting that position is local to the reading. In
+\texttt{IndexedTransitions}, adding a client of width one can give
+it the old number of a client of width three. To carry a request,
+recover its key from the old list and find the key in the new list.
+For two successful readings of the same selected source with an
+inclusion of client sets, every old key is present. This follows by
+characterizing the keys of each variable-width declaration as the
+image of the matching calls under shape extraction. The change of
+positions therefore preserves all ordered calls, reflects equality
+of the displayed requests and composes through intermediate readings.
+It leaves the argument terms, including their binder names, intact.
+New formation obligations still have to be checked.
+\footnote{See \lean{ModuleSource.Variadic.every\_width},
+\lean{support\_exact}, \lean{Reading.grow} and, in
+\lean{DependentJudgments.Motion.Variadic}, \lean{sites},
+\lean{square}, \lean{composition}, \lean{no\_merging} and
+\lean{replay\_iff}.}
+
+\paragraph{Reading a word.}
+Fix a map $f$ on terms. A controller reads an admitted event $e:x\to y$
+and its current state $m$. It can refuse, or return a new state $m'$
+and a nonempty checked block $f(x)\to^+ f(y)$. It starts in its
+designated state. The same controller processes the entire word.
+In composition the second controller sees every event of every block
+that the first emits. The pair of their states is sufficient memory.
+
+For example, the \texttt{RetryProcess} presentation permits a retry
+returning to the same state. A controller can double a loop at input
+position zero and then copy the remaining events. It sends $n$ copies
+of the very same retry to $n+1$ for every $n\geq1$. A fixed replacement
+of that event would give a multiple of $n$. Even choosing among a
+family of fixed replacements, once per word, cannot do this for
+$n\geq2$.\footnote{In \lean{AuthoredStages.Derived},
+\lean{Controller.walk\_comp}, \lean{Controller.image\_fixed},
+\lean{Retry.genuine}, \lean{Retry.interpreted} and \lean{Retry.composed}.}
+
+\subsubsection*{Independent choices and their receipts}
+
+A reader for $f$ consumes an event $e:x\to y$ and a key $k$.
+It either refuses or returns a checked nonempty block
+$B(e,k):f(x)\to^+ f(y)$. The key can itself contain a proof, a
+premise assignment and a schedule. Replay takes one key per event
+and rejects both short lists and unused keys. The reader can inspect
+the entire proof of $e$. Its choice at the next event is independent
+of past choices.
+
+\begin{theorem}[Independent reading]\label{thm:independent-reading}
+An interpretation on checked nonempty histories is given by such
+local choices exactly when for each cut $p=p_1p_2$ into nonempty
+histories,
+\[
+ R(p,q) \ \Longleftrightarrow\
+ \exists q_1,q_2,\quad q=q_1q_2\ \land\
+ R(p_1,q_1)\ \land\ R(p_2,q_2).
+\]
+Here equality of histories includes every event. The term map
+prescribes the two boundary terms of each image. The assertion
+about existence of a reader is set-theoretic.
+\end{theorem}
+
+\begin{proof}
+Cut the key list at the same input position, or paste the two lists.
+Conversely take as keys proposed pairs of an input firing and a
+receiving block. Check that the input is the one supplied and that
+the pair belongs to $R$ on single firings. Repeated cutting proves
+necessity and repeated pasting proves sufficiency. A decidable local
+test makes verification effective. Listing the possible keys requires
+a presentation of the key space.\footnote{In
+\lean{AuthoredStages.Derived.Prefixes.Independent}, see \lean{recognized},
+\lean{represented}, \lean{Reader.played} and \lean{Reader.exact}.}
+\end{proof}
+
+For two successive readers, a key for one firing consists of a key
+of the first reader and a list of keys of the second. Suppose the
+first reader returns blocks $b_1,\ldots,b_n$. Then the only possible
+cuts of the second list are at
+$|b_1|,\ |b_1|+|b_2|,\ldots,\sum_i|b_i|$. They depend on the
+particular first execution. If both runs succeed in sequence, this
+grouping succeeds. Conversely a successful composite splits into
+exactly these two runs. For three readers, regrouping acts by
+\[
+  \bigl(k,[(\ell_i,M_i)]_i\bigr)
+  \longmapsto
+  \bigl((k,[\ell_i]_i),M_1\cdots M_j\bigr).
+\]
+Here $j$ is the number of intermediate keys. On successful receipts at fixed input and output this map is a
+bijection. For four readers both routes through the pentagon keep
+the same entries and concatenate their lists in the same order.
+The unit reader consumes one trivial key at each event, so the
+right unit after expansion needs exactly $|b_i|$ such keys for that
+block.\footnote{In \lean{Independent.Reader}, see
+\lean{serial\_iff}, \lean{assoc\_iff}, \lean{associator},
+\lean{pentagon}, \lean{triangle}, \lean{left\_unit} and
+\lean{right\_unit}.}
+
+\paragraph{One proof copied into several places.}
+A local reader can generate its choices from the registered phases of
+a rule. The input specifies a particular occurrence. Expose that
+position in the enclosing syntax as an ambient parameter. Under $d$
+binders the marker for ambient position zero is index $d$. Separate
+the ambient occurrences by address before applying the interpretation.
+A receiving occurrence belongs to the required copies precisely when
+its source address is the selected one. Chasing the address back
+through two interpretations gives the same answer as chasing it
+through their composite. The resulting finite lists agree up to
+permutation.
+
+Suppose a phase allocation gives a block of length $n$ and the
+marked position has $m$ descendants. A schedule is a word of
+positions. For a position $p$, its $i$th visit requests phase $i$,
+numbering from zero. The orders considered are exactly those whose
+projection to every descendant gives $0,\ldots,n-1$ and whose
+projection elsewhere is empty. Enumerate them by choosing among
+the distinct positions with visits remaining. Each valid schedule
+has a unique first choice and a unique remaining schedule. Replaying
+one supplied order requires no enumeration of the others.
+
+At every visit, read the surrounding term in the \emph{current}
+state. Check the declared position, the binder openings and any
+conversion proofs against the enclosing terms, then check adjacency
+and both endpoints of the whole path. The checks can rule out an otherwise
+valid order. An accepted path has $mn$ commitments. This construction
+covers ordinary arguments, consumed collection members and binder
+bodies with the recorded opening tuples. A retaining set step, a
+group cut or an image with no surviving position requires its own
+rule. At a binder the selected opening and the universal freshness
+obligation are distinct. Two admissible tuples may overlap. Renaming
+through a third tuple disjoint from both proves the universal part
+while leaving the selected opening in the record.\footnote{See
+\lean{Control.SelectedOpening.reopen}. In \lean{Frames}, see
+\lean{evidence\_iff}, \lean{Origin.reorder}, \lean{Origin.lineage},
+\lean{Origin.once}, \lean{Origin.faithful}, \lean{Origin.reads},
+\lean{Origin.count} and \lean{Origin.executions}.}
+
+\begin{example}[Two editors]\label{ex:two-editors}
+The source of \texttt{SplitPanels} has a policy inside a file. An
+editor is bound outside the policy's own argument. Replace the file
+constructor by a pair of copies of its argument. Both copies execute
+$\mathsf{Start}\to\mathsf{Pending}\to\mathsf{End}$. Write $L$ and $R$
+for the two sites. The receiving orders are
+\[
+ LLRR,\quad LRLR,\quad LRRL,\quad RLLR,\quad RLRL,\quad RRLL.
+\]
+At either site the two arguments of the open rule are still the
+editor at index one and the local argument at zero. There are also
+two assignments of the two repeated approvals to the phases.
+Consequently the reader issues twelve receipts for six distinct
+event histories with a single endpoint pair. The imported module
+alone permits opening the body but does not permit the step in
+the file. The extension adds exactly the file and pair permissions
+used here.
+
+Lean checks the declarations, templates, typed visits and event
+words. A separate test emits the paths and replays them in CeTTa.
+The native interpreter also enumerates the six proof readings
+independently. The schedule checker compares the allocations on
+the open policy. The test driver links these records to the closed
+paths. This comparison tests the two readers on this application.
+A refinement proof for the native evaluator remains open.
+\footnote{In \lean{Frames.Panel} see \lean{answers}, \lean{four},
+\lean{identical} and \lean{controls}. In \lean{Frames.Editorial}
+see \lean{parsed}, \lean{permissions}, \lean{declarations},
+\lean{refused} and \lean{identical}. The two clients are
+\texttt{CheckProofSchedules.lean} and
+\texttt{check\_proof\_schedules.py}.}
+\end{example}
+
+\paragraph{When is a controller possible?}
+Consider a proposed relation $R$ on pairs of checked nonempty histories.
+It may distinguish histories with the same endpoints. Fix the term map $f$.
+A \emph{segmentation} of $(p,q)$, with $p=e_1\cdots e_k$, is a division
+$q=b_1\cdots b_k$ into nonempty blocks. If $e_i:x\to y$ then $b_i$ runs
+from $f(x)$ to $f(y)$. The segmentation is \emph{licensed} when
+\[
+  (e_1\cdots e_i,\ b_1\cdots b_i)\in R \qquad(1\leq i\leq k).
+\]
+The same cuts must work for all prefixes. Checking each prefix against an
+unrelated segmentation would leave open whether the earlier choices can
+be retained.
+
+\begin{theorem}[Synthesis on checked histories]\label{thm:prefix-synthesis}
+The following are equivalent.
+\begin{enumerate}
+\item Some family of controllers realizes exactly $R$. Each pair must
+  be produced by one controller running from its own initial state.
+\item Every pair in $R$ has a licensed segmentation.
+\item Each pair $(p,q)\in R$ has the required outer endpoints, and either
+  $p$ has length one, or a pair in $R$ can be obtained from it by
+  deleting the last source event and one nonempty final receiving
+  block with the corresponding endpoints.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Stop a controller after each input. Its previous outputs are exactly
+the required prefixes. Conversely, for a licensed segmentation make
+a controller whose memory is the list of remaining rows $(e_i,b_i)$.
+It refuses a different event, including a different proof of the same
+move. At the expected event it emits the indicated block and drops
+that row. Its entire graph consists of the nonempty prefixes of this
+segmentation. Taking the family over licensed segmentations gives
+exactly $R$.
+
+Deleting the last row gives the predecessor in the third condition.
+Conversely apply the predecessor condition recursively. Each call
+shortens the source by one. The predecessor supplies the earlier cuts
+and the last block extends them, since its endpoints are prescribed.
+\footnote{In \lean{AuthoredStages.Derived.Prefixes}, see
+\lean{realizes}, \lean{plays}, \lean{realizable\_iff},
+\lean{front}, \lean{necessary} and \lean{sufficient}.}
+\end{proof}
+
+Even for an arbitrary proposal, the pairs with a licensed segmentation
+form the largest realizable subrelation $I_f(R)$. Any such pair with
+$k$ source events therefore has its own realizable table of at most
+$k$ pairs, one per nonempty prefix. This also proves
+\[
+ I_f\left(\bigcup_i R_i\right)=\bigcup_i I_f(R_i)
+\]
+for a directed family under inclusion, at fixed languages and fixed $f$.
+Every finite table on the left fits together in some $R_i$. For
+increasing permission lists the same segmentation remains available
+thereafter. A refusal at a finite stage need not persist.
+\footnote{\lean{Prefixes.greatest}, \lean{compact},
+\lean{Growth.continuous}, \lean{Growth.eventual} and \lean{Growth.at\_limit}.}
+
+\paragraph{Decision and enumeration.}
+On a table of $m$ pairs the predecessor test uses at most $m(m+1)$
+attempts. For each pair try the empty prefix and each table row.
+A proposed predecessor fixes the last source event and the entire
+receiving suffix. Each attempt can involve substantial comparisons of
+proof words. The bound excludes the work of checking the submitted
+individual histories.
+
+The output of enumeration can be much larger. For fixed words of
+lengths $k+1$ and $n+1$ there are at most $\binom{n}{k}$ segmentations.
+Choose $k$ out of $n$ internal gaps. The lengths and the two words
+determine each row, and the algorithm lists no length vector twice.
+On the retry loop every choice works for the unrestricted policy.
+In particular, when $n=2k$ there are at least $2^k$ distinct ways to
+assign receiving positions to source events. The table with two
+retries mapped to three, alone, fails. Adding one retry mapped to
+two permits the split $(2,1)$. Also allowing one mapped to one permits
+$(1,2)$ as well.
+\footnote{\lean{Prefixes.Cost.decision}, \lean{Count.max\_plans},
+\lean{Count.recover\_cuts}, \lean{Count.plans\_distinct},
+\lean{Count.maximum}, \lean{Count.retry}, \lean{Trials.alternatives}
+and \lean{Trials.tables}.}
+
+Checking only the composite can hide a missing permission. A first
+table maps one retry to two. A second contains only the pair of two
+retries mapped to three. The proposed composite maps one to three,
+which is realizable. The stages cannot perform that translation one
+after the other. When both tables pass, the compiled comparison on
+live scripts agrees exactly with relational composition.
+\footnote{\lean{Prefixes.composable}, \lean{Trials.stage\_required},
+\lean{live\_full}, \lean{via} and \lean{Binders.named}.}
+The input to this synthesis problem is an explicit relation on checked
+proofs. Discovering the intended relation from an interpretation of
+declarations remains a separate problem.
+
+\subsubsection*{Choosing before seeing the next firing}\label{sec:online-proof}
+
+An interpreter can translate a recorded computation after inspecting
+the whole word. Online translation may require the image of the first
+firing while the caller can still choose the second. An emitted proof
+cannot be recalled.
+
+\begin{definition}[Online selection]
+An online selector for $R$ is a controller whose graph is contained in
+$R$ and whose domain is exactly the domain of $R$. Write $A_f(R)$ for
+the union of the graphs of all such selectors.
+\end{definition}
+
+Every selector can answer every required input. Different selectors
+may give different answers. Thus $A_f(R)=R$ is the condition for
+retaining all the permitted nondeterminism with online selection.
+Theorem~\ref{thm:prefix-synthesis} permits a family in which a different
+controller may be needed for each continuation of the same prefix.
+
+Write $\epsilon$ for the empty word. A challenge at $p$ is an event $e$
+for which $pe$ is a prefix of some input in the domain of $R$. At
+$(p,q)$, a response is a nonempty receiving block $b$ with the
+interpreted endpoints of $e$. For $W\subseteq R$ define
+\[
+  C_R(W;p,q)
+  \quad\Longleftrightarrow\quad
+  \forall\,e\text{ challenging }p,\ \exists\,b\text{ responding to }e,
+      \quad (pe,qb)\in W .
+\]
+In particular $C_R(W;\epsilon,\epsilon)$ tests the first publication.
+The challenges are always those of $R$, even after some answers have
+been discarded. Call $W$ \emph{closed under challenges} if $C_R(W;p,q)$
+holds at every pair in $W$. The union $V$ of all such sets is again closed under
+challenges. Equivalently, $V$ is the greatest fixed point of
+\[
+ W\longmapsto\{(p,q)\in R\mid C_R(W;p,q)\}.
+\]
+
+\begin{theorem}[Online choices]\label{thm:online}
+A selector exists exactly when $C_R(V;\epsilon,\epsilon)$ holds.
+If it does, $A_f(R)=I_f(V)$. Otherwise $A_f(R)$ is empty. In particular,
+\[
+   A_f(R)=R
+   \quad\Longleftrightarrow\quad
+   I_f(R)=R\ \text{ and }\ R\text{ is closed under challenges}.
+\]
+A single controller has graph exactly $R$ if and only if $I_f(R)=R$
+and $R$ is single-valued.
+\end{theorem}
+
+\begin{proof}
+A selector's graph is closed under challenges. Present the same input
+prefix and continue it with the chosen challenge and any promised
+completion. The controller must answer and its output so far cannot
+have changed. Stopping at each earlier cut gives the licensed past
+required by $I_f$.
+
+Conversely, from the empty prefix choose a response into $V$ and
+continue inside $V$. Refuse when no such response exists. To realize
+a prescribed segmentation licensed by $V$, give preference to its
+next block whenever that block is still an available response. On
+the desired word, induction reproduces every prescribed cut. On an
+unexpected continuation there is still an answer for each challenge.
+For a single-valued relation, the outputs licensed by any two
+continuations agree on every common input prefix. Thus the past
+condition alone gives closure under challenges. The empty relation
+is realized by refusing the first input.\footnote{In
+\lean{AuthoredStages.Derived.Prefixes.Online}, see \lean{selects\_iff},
+\lean{closed\_iff}, \lean{admissible\_iff}, \lean{exact\_past\_future},
+\lean{single\_iff} and \lean{Resolver.follows}.}
+\end{proof}
+
+\paragraph{Finite construction.}
+In a table of $m$ pairs, process the pairs in order of decreasing
+input length. Keep a pair if every challenge has a response among
+pairs already kept. This works because every next input has exactly
+one more event. A proposed successor fixes the entire receiving
+suffix after the previously emitted word. The algorithm checks
+that suffix, including adjacency and endpoints. Finally apply the
+same test to the empty prefix. A passing table yields an executable
+selector for all its inputs, given executable evaluation of $f$. To recover all the compatible answers
+one can run the preference construction on the licensed segmentations
+of the retained table.
+
+There are at most $m+1$ tests, counting the empty prefix. Each test
+inspects $m$ rows for challenges and at most $m$ candidate replies per
+challenge. Hence at most $m(m+1)^2$ row inspections suffice to decide
+and prepare one selector. This bound excludes sorting, the work inside
+a word comparison or block check, and later execution. It avoids
+enumerating segmentations.\footnote{\lean{Online.Backward.equivalent}, \lean{Backward.decision},
+\lean{Online.live}, \lean{honors}, \lean{all\_choices} and
+\lean{preservesAll\_iff}.}
+
+\begin{example}[Two boxes]
+Each box contains $\lambda x.\,\mathsf{Step}(x)$. To reach
+$\lambda x.\,\mathsf{Return}(x)$ the installed program can apply its
+outer \texttt{Body} rule with a proved premise, or open the binder
+and apply \texttt{Leaf} at the inner position. Denote the two proofs
+by $B$ and $L$, retaining the actual opening names. Reduce the left
+box and then the right. First permit the pairs
+\[
+        B\mapsto B,\qquad B\mapsto L,\qquad
+        BB\mapsto BB,\qquad BL\mapsto LL .
+\]
+Both complete words are translatable. At the first $B$, committing
+to $B$ loses the continuation $L$, and committing to $L$ loses $B$.
+Adding $BL\mapsto BL$ permits a selector starting with $B$. Adding
+$BB\mapsto LB$ also makes the other first choice sustainable.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Permitted pairs & Selector exists & All choices kept & Row inspections\\
+\midrule
+Original four & no & no & 28\\
+First addition & yes & no & 65\\
+Both additions & yes & yes & 114\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two proof routes have equal term endpoints. Their addresses
+and evidence differ. Changing the requested opening name can
+therefore change acceptance.\footnote{See \lean{Online.TwoBoxes.family\_only},
+\lean{three\_cases}, \lean{named} and \lean{one\_option\_lost}.}
+\end{example}
+
+\paragraph{The next language can refuse.}
+Let $u$ select from $R$ and $v$ from $S$. Their composite selects
+from $S\circ R$ exactly when, for every input in the domain of
+$S\circ R$, the intermediate word selected by $u$ is in the domain
+of $S$. This follows by feeding every intermediate firing to $v$.
+If all choices of $R$ are sustainable, this works for every $u$
+exactly when the alternatives at each input of $R$ agree about
+membership in the domain of $S$. For example, a first stage may send
+one retry to either one or two. The next might accept only one.
+Changing the order used to break the tie can then defeat the composite.\footnote{See \lean{Online.composition\_iff}, \lean{every\_composition},
+\lean{compatible\_iff}, \lean{full\_composite}, \lean{Transfer.accepted}
+and \lean{Transfer.rejected}.}
+
+\subsubsection*{Finite horizons and growing demands}
+
+\begin{theorem}[Finite replies]\label{thm:online-limit}
+Suppose each fixed nonempty input word has finitely many replies
+in $R$. There need be no bound on the number of next inputs.
+\begin{enumerate}
+\item If a response can be sustained for every finite horizon from
+the empty prefix, a selector exists.
+\item Let $R$ be a directed union of relations $R_i$ at fixed languages
+and fixed term map. If arbitrarily late stages have selectors, then
+$R$ has a selector. A pair realized by selectors arbitrarily late
+can be realized at the union with one segmentation that itself
+occurs arbitrarily late.
+\end{enumerate}
+If instead $A_f(R_i)=R_i$ at every stage, then $A_f(R)=R$ even
+without the finite reply hypothesis.
+\end{theorem}
+
+\begin{proof}
+For the first part, begin with $R$ and iterate the displayed fixed
+point operator. The stages decrease. For any one challenge, the
+extended input has only finitely many permitted replies. A reply
+available at arbitrarily large finite depths is available at every
+finite depth. Hence the intersection is closed under challenges and
+passes the empty-prefix test.
+
+For the second part take the pairs realized by selectors arbitrarily
+late. A new demand and such a pair can be considered together
+arbitrarily late by directedness. Again some one answer must recur.
+This proves closure under challenges, and the same argument works
+at the empty prefix. A pair has finitely many cuts, so one whole
+segmentation recurs. Its prefixes belong to the same relation of
+recurring pairs. The preference construction now applies.
+For the last assertion every particular pair and every particular
+challenge already occur together at a stage retaining all choices.
+That stage supplies an answer. Its licensed past also persists.\footnote{See \lean{Online.compact}, \lean{viable\_iff},
+\lean{Directed.exists\_at\_limit}, \lean{Directed.transport} and
+\lean{Directed.all\_choices}.}
+\end{proof}
+
+\begin{example}[How long to wait]
+The input arrives and then holds for $n$ further firings. The receiver
+first retries $k$ times, arrives and holds $n$ times. Permit the pair
+when $n\leq k$. At finite stage $m$ also require $k\leq m$.
+The table grows with $m$. Every selector for this stage must commit
+to $k=m$ at the first firing. It has to cover $n=m$ and the receiver
+cannot insert more retries \emph{before} an arrival it has already
+published.
+
+Every pair at the union has a licensed past. Every finite horizon
+can be met. After $n$ holds, a choice of $k$ can cover $d$ more
+exactly when $n+d\leq k$. No finite first choice works for every
+continuation. Thus the directed union can lose online service even
+when every finite stage has an executable selector.
+
+There is also a converse pitfall with just two replies. Allow immediate
+arrival for $n\leq m$ and a single retry for $n+1\leq m$. At every
+stage the last input forces immediate arrival. Only at the union
+can a selector begin with the retry. Consequently the recurring
+pairs in Theorem~\ref{thm:online-limit} can form a proper subset of
+the sustainable pairs at the limit.\footnote{In \lean{Online.Wait},
+see \lean{horizon}, \lean{executable}, \lean{exact\_at\_stage},
+\lean{failure\_at\_union}, \lean{Lag.bounded\_replies} and
+\lean{Lag.strict}.}
+\end{example}
+
+\subsubsection*{Proof alternatives across changing languages}
+Use the category whose objects are installed stages and whose arrows
+give a term map and a relation on nonempty histories realized by
+a family of such controllers. A pair belongs to the relation if some
+controller in the family produces that entire target history.
+One controller need not serve all pairs. Equality of arrows compares
+the term map and that relation.
+
+Write $H_i$ for the histories at a stage $i$ and $R_u$ for the relation
+on a leg $u$. Put $u_*S=\{q\mid\exists p\in S,\ p\,R_u\,q\}$.
+For a filtered presentation $D$, take
+\[
+              \mathcal H(D)=\mathop{\mathrm{colim}}_{i\in D}
+                     \bigl(\mathcal P(H_i),u_*\bigr).
+\]
+An element is represented by a set of alternatives at one stage.
+Equality requires the \emph{whole} sets to agree after transport to
+some common stage. The class of a set can become empty when every
+one of its alternatives is lost together. These sets keep distinct
+histories. They forget how many routes led to the very same history.
+
+\begin{theorem}[Transport of alternatives]\label{thm:alternatives}
+Replace histories in this construction by event scripts checked as
+in Theorem~\ref{thm:submitted-history}. Relate two scripts when their
+endpoints agree under the term map and a permitted controller
+substitutes its output blocks for the submitted occurrences in order.
+Encoding histories as scripts gives a bijection on supported sets of
+alternatives, natural for every ind-morphism of the category above.
+Transitions of the diagram may drop or split histories.
+\end{theorem}
+
+\begin{proof}
+For one word, induction on its events shows that the list of output
+blocks and the traversal of the checked path agree, including the
+final control state. Theorem~\ref{thm:submitted-history} gives a
+bijection at each stage. The correspondence on single pairs implies
+that direct image commutes with encoding any set. Identity and
+composition hold for direct image because the identity relation is
+equality and every composite image factors through an intermediate
+history. A leg representing an ind-morphism at the chosen stage
+therefore gives the result on that representative. Any two legs
+agree later, so the two encodings induce mutually inverse maps of
+colimits and their square commutes.\footnote{\lean{Live.substitute\_iff},
+\lean{Live.transport}, \lean{Live.composition}, \lean{Live.scripts},
+\lean{Live.square} and \lean{Live.on\_leg}. In
+\lean{Mettapedia.CategoryTheory.LaxRelFunctor.Strict},
+\lean{pack\_eq}, \lean{pack\_empty}, \lean{send\_comp} and
+\lean{cofinal}.}
+\end{proof}
+
+\begin{theorem}[Testing a family on single firings]\label{thm:single-legs}
+Suppose every transition of two filtered diagrams $D,E$ satisfies
+the cut and pasting condition of Theorem~\ref{thm:independent-reading}.
+For each $i$ choose a stage $s(i)$ of $E$ and a local proof reader
+$P_i:D_i\to E_{s(i)}$. There is a unique ind-morphism represented
+by these choices if and only if the following test succeeds.
+For each $u:i\to i'$ in $D$ there must be a stage $k$ in $E$ and
+arrows $v:s(i')\to k$, $w:s(i)\to k$ such that
+\[
+             v P_{i'} D(u) \qquad\hbox{and}\qquad w P_i
+\]
+agree on terms and on the complete sets of receiving histories for
+every single source firing. We write $v,w$ also for their actions.
+One pair $v,w$ must work for all firings.
+\end{theorem}
+
+\begin{proof}
+Binary factorization is closed under composition. Cut the intermediate
+history at a boundary supplied by the first reader, then cut the final
+history there using the second. Pasting works in reverse. Agreement
+on one firing therefore gives agreement on whole histories by
+induction on length. This proves precisely the eventual equality
+between the proposed legs required by the colimit. Conversely the
+two legs of a representing family agree after some common refinement,
+hence on all such tests. Uniqueness follows because the source
+injections determine a map out of the colimit.
+
+In particular, at each source stage the image of a supported set of
+scripts is obtained by running the supplied local program with every
+successful stream of keys and encoding its outputs. The resulting
+set forgets the multiplicity of successful streams. The theorem
+does not require or construct a functor between the two index
+categories.\footnote{In \lean{Independent}, see \lean{Plans.exact},
+\lean{Plans.follows}, \lean{compiled} and \lean{represented\_ind}.
+The last theorem concerns existence of mathematical readers. An
+implementation still needs effective programs and stage selection.}
+\end{proof}
+
+\begin{example}[Where the single-firing test fails]
+Use a source with one nonidentity transition. On a loop the transition
+may keep the event or duplicate it. On other events it makes one copy.
+Make one choice of policy for the whole word. Take a constant destination,
+an identity reader at the later stage, and at the earlier stage make
+the same choices \emph{independently} for each occurrence. The test
+on individual firings succeeds. On two equal retries the early reader
+can produce three retries. The transition followed by the identity
+can produce two or four. Thus no map realizes these proposed legs.
+Let the transition also choose independently and exactly one map
+does.\footnote{See \lean{Independent.RetryTrial.same\_one},
+\lean{false\_positive} and \lean{accepted}.}
+\end{example}
+
+\paragraph{Choosing a representative before resolving choices.}
+An ind-morphism may have a representative at each source stage on
+which every allowed alternative can be sustained online. Suppose the
+destination transitions have this property and are total. From
+\emph{any} representative there is then a later one, with the same
+source stage, on which the property holds and persists under all
+further transitions. Indeed the two representatives agree at a
+common refinement. Compose the good one with the total receiving
+transition and use the composition test above. The same refinement
+serves every input.
+
+The corresponding assertion at the first representative can fail.
+In the two-box example, an exchange on the first input's receiving
+proof adds the two missing choices at the next stage. Before this
+exchange there is no selector. Afterwards all six pairs survive.
+The two representatives give the same ind-morphism, but resolving
+choices prematurely would send a nonempty family to the empty set.
+For a fixed input, keeping just the sustainable replies is harmless
+precisely when, after one further transition, each image of any
+permitted reply can also be obtained from some sustainable reply.
+For finitely many inputs, filteredness gives a simultaneous
+comparison.\footnote{See \lean{Online.eventual\_iff},
+\lean{Online.beyond}, \lean{recovery\_iff}, \lean{common} and
+\lean{no\_independent\_value}.}
+
+\paragraph{When can one branch stand for all of them?}
+A component identifies histories linked by transitions of the diagram
+in either direction. A singleton represents a well-defined set class
+on components exactly under the following condition. For every
+$p\,R_u\,q$ some later leg $v$ out of the stage of $q$ satisfies
+\[
+                     v_*\{q\}=(v u)_*\{p\}.
+\]
+Indeed, both sides at the intermediate stage represent the same
+class exactly if they agree after one further leg. Call this condition
+\emph{absorption}. One direction of the displayed inclusion follows
+already from $p\,R_u\,q$. The other asks whether any alternative can
+still contribute an answer unavailable from $q$.
+
+Transport between individual components uses some representative
+leg and some pair on that leg. Exact composition of this relation follows from
+absorption in the middle diagram and total transitions in the
+destination. To split a composite, transport its final proof to a
+common comparison stage and factor there. To join two legs, absorption
+lets the second use the particular representative reached by the first.
+\footnote{In
+\lean{LaxRelFunctor.Strict}, \lean{single\_iff}, \lean{members\_iff},
+\lean{split} and \lean{join}. See \lean{Live.class\_composition}.}
+
+For instance, in \texttt{SplitRequests} an explicit rule on
+$\mathsf{Box}(\lambda x.\mathsf{Step}(x))$ and a contextual visit to
+the body both give $\mathsf{Box}(\lambda x.\mathsf{Return}(x))$.
+One uses a premise. The other remembers an opening name. Offer the
+identity and the exchange of these proofs at each strict refinement.
+On an unending chain another exchange is always available, giving
+absorption without uniqueness. Stop the chain after the first
+refinement. The terminal proofs are still identified in the component
+quotient, but the exchange is no longer available. Passing through
+that quotient can relate two distinct proofs across a composite whose
+map is the identity. The construction on sets preserves the identity
+in both cases.\footnote{In \lean{AuthoredStages.Derived.Exchange},
+\lean{Box.alternatives}, \lean{Box.ongoing}, \lean{linked},
+\lean{enter\_leave}, \lean{stopped\_failure} and \lean{stopped\_exact}.}
+
+\begin{example}[An invertible shift with irreversible choices]\label{ex:retry-tower}
+Repeat a local endomorphism $U$ along the natural numbers. The
+transition from $i$ to $i+n$ is $U^n$. There are two ways to move a
+representative $(i,S)$ by $n$ places,
+\[
+    (i,S)\longmapsto (i,(U^n)_*S),\qquad
+    (i,S)\longmapsto(i+n,S).
+\]
+Their composites in both orders are ordinary transitions of the
+diagram. The maps are therefore inverse on the filtered object,
+even when $U$ has many answers. Shifts compose by addition.
+
+Take $U$ to be the independent retry reader from the preceding example.
+It fixes every term. Each round at most doubles the number of events,
+and the longest reply to one retry after $n$ rounds has exactly
+$2^n$ events. Two different round counts remain different after every
+common refinement, since moving both forward $d$ stages multiplies
+both maxima by $2^d$. Thus these are infinitely many distinct
+automorphisms, already distinguishable on the compiled scripts
+from one retry.
+
+Each input, however, can always remain unchanged. Every expansion
+and its original therefore lie in one connected component, since
+both can reach the same expansion at a later stage. For this
+observation all the shifts give the same answer. The presentation
+is serial and fails absorption.\footnote{In \lean{Independent.Series}
+see \lean{shift}, \lean{shift\_add} and \lean{power\_bound}. In
+\lean{Independent.RetryTrial} see \lean{peak}, \lean{bound},
+\lean{components\_unchanged}, \lean{no\_absorption}, \lean{injective}
+and \lean{live\_distinct}.}
+\end{example}
+
+\paragraph{When two proof keys merge.}
+A different issue arises for a client that consumes an ordered list.
+Use as key the checked answer together with its complete proof record.
+Give a request its rank among earlier requests for that key. On a
+changed menu fetch only the reply at that rank in that class. After a
+map of keys, retaining the old ranks agrees with assigning ranks again
+precisely when the map identifies no two distinct keys used in the
+original list. Otherwise the first requests for two different keys
+would both claim position zero.
+
+For two routes to a common final menu, compare the surviving
+(key, rank) pairs. The returned lists agree exactly when the routes
+have the same available multiplicity at each key and the same relative
+order for every pair of surviving tickets. Indeed the final menu
+determines each requested row. Reissuing the rows that actually
+arrived reconstructs the list of surviving tickets. It has no repeats,
+so the membership and order tests determine it.
+
+In a checked example three submissions prove the same conclusion.
+The first and third cite the same path at different supply positions.
+The middle one uses a different rewrite through the same vertices.
+Delete the first submission, then identify the two supply positions.
+The final menu has one slot for each kind of proof. The two routes
+deliver exactly the same bag of final rows, in orders $[1,0]$ and
+$[0,1]$.\footnote{In \lean{Mettapedia.Machines.Cursor.RankedReplies},
+\lean{issue\_change\_iff}, \lean{compare\_iff} and \lean{transfer\_tickets}.
+In \lean{CertifiedStages.Inference.Primitive}, \lean{along\_iff},
+\lean{Carries.all\_ranks}, \lean{Crossing.Order.admissible},
+\lean{same\_rows} and \lean{positions}.}
 
 \subsection{Presentation, evaluation strategy, query and refinement}\label{sec:evaluation-strategy}
 
@@ -3518,12 +6116,41 @@ knowledge and persistence of guard answers along runs, locality, the characteriz
 general interface, the identities of states and their relation to bisimilarity, the tower of
 frames up to the fibre theorem, the correspondences for the hosted source fragment, for equations
 under binders and for call by need, the one-match costs, the HE and PeTTa models and their named
-differences, the certain-check calculus, the snapshot obstruction, graded runs, races, rounds and
+differences, the certain-check calculus, the snapshot obstruction, graded runs and graded admission, races, rounds and
 the hollow cube, the $\rho$ placements and the separation theorem, the hosting theorem with its
 corollary and instances, PeTTa's evaluator on the step, the three facts about the translation of
-$\pi$ into $\rho$, and the definitional extension of $\rho$ by the operations of $\pi$. Every
-footnoted declaration is checked by Lean's kernel with at most the standard axioms, and none relies
-on an unproved statement.
+$\pi$ into $\rho$, and the definitional extension of $\rho$ by the operations of $\pi$.
+The results on local programs include preservation of a chosen record,
+the request-by-request realization of the exact step, and the task and
+object semantics of Proposition~\ref{prop:dialog}. The correspondence
+for interpreted histories uses controllers. Given a term map and a
+finite policy on checked proof pairs, Theorems~\ref{thm:prefix-synthesis}
+and~\ref{thm:online} distinguish two forms of synthesis. A bare map
+of declarations can leave the policy undetermined.
+Theorems~\ref{thm:independent-reading} and~\ref{thm:single-legs}
+give the stronger local criterion. It applies when all receiving
+blocks can be chosen independently. The compatible choices of
+occurrences can then be checked at one firing at a time, with a
+common refinement for all the tests on each leg.
+
+\paragraph{A machine comparison.}
+An independent Lean client for the Rattle x86 model identifies its
+instruction trees with request trees whose final answer is either an
+ordinary result or an early exit. A finite sequence of ordinary and
+read-ahead answers to an instruction already in progress corresponds
+to a run of Proposition~\ref{prop:dialog} with the same processor events.
+This concerns one processor's answer rules. Memory and the platform
+must still serve their events. A separate calculation compares the
+decoding and condition tests for six pairs of instructions, each with
+distinct and coincident exits. It stops before the target checks on a
+taken branch in the Rattle model. Neither calculation is a compiler
+correctness theorem for whole executables.
+\footnote{The comparison in \texttt{artifacts/rattle-transform-20261220}
+imports the processor and instruction definitions of
+\href{https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/x86-model/x86/lean}{Rattle, revision 3237c149}.
+See \lean{Requests.requests\_iff}, \lean{Requests.processor},
+\lean{Compare.decoded\_first}, \lean{Compare.decoded\_rest}
+and \lean{Compare.observed}.}
 
 \paragraph{What the hosting theorem covers.} Presentations that pass the checks, and object terms in
 contexts with no variable of a collection type. The theorem reads the canonical form, whose binders
@@ -3536,10 +6163,10 @@ itself.\footnote{\lean{Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcess
 theorem states no congruence for programs that run beside the compiled one, and below the moves its
 correspondence is weak.
 
-\paragraph{Illustrated but not formalized.} The worker example of Section~\ref{sec:queries} and
-the contracts of Definition~\ref{def:contracts} are stated here, and the theorems that support
-them concern their parts: local filtering against maximum selection, collect patterns, and
-replay of read-only queries.
+\paragraph{Illustrated but not formalized.} Section~\ref{sec:queries} illustrates the three
+uses of a snapshot in Definition~\ref{def:snapshot-uses} with the worker example.
+The formal results cover local filtering, maximum selection, collect patterns and
+replay of read-only queries separately.
 
 \paragraph{Not claimed.} That the dependent solver decides the whole dynamic pattern fragment;
 that bisimilarity is a congruence for programs; a congruence that counts answers; a fibration of
@@ -3555,13 +6182,19 @@ Appendix~\ref{app:open} states each as an open problem.
 
 Each problem is stated as a question, with the result it would extend.
 
-\paragraph{The size of a firing.} The step selects one occurrence per pattern. The candidates
+\paragraph{The size of a firing.} The exact rule in Figure~\ref{fig:step} selects
+one occurrence per pattern. Ordered bodies can instead bind a collection
+and construct a variable-size edit. For a common admission theorem the candidates
 are one match, every match of a rule, any jointly admissible bag, and a maximal bag. Which of
 them keeps the admission characterization (Figure~\ref{fig:step}) and locality
 (Theorem~\ref{thm:local}), and which avoids the three one-match costs of
 Section~\ref{sec:metta}? An every-match firing is functional, which is a first data point.
 
-\paragraph{Rules as syntax everywhere.} The dependent step with queries of arbitrary range, the
+\paragraph{From a book to syntax.} The book of Section~\ref{sec:liveprogram}
+contains entry functions and its machine takes a proposed parameter.
+Which descriptions admit a compiler that recovers all such parameters
+effectively, with scope, proof identities and a cost for each operation?
+The dependent step with queries of arbitrary range, the
 helper step and the converting step are steps in the sense of the interface. Is each the step of
 some program, or can one be shown to be the step of no program?
 
@@ -3594,8 +6227,8 @@ on the step that uses its fresh identities or unknowns preserve barbed congruenc
 context of the step?
 
 \paragraph{Validation of queries at publication.} Lift the versioned publication result to
-queries over dependent views. Derive the sufficient validation footprint for each contract of
-Definition~\ref{def:contracts}, and check it on the worker example under late better, lower, tied
+queries over dependent views. Derive a sufficient validation footprint for each use in
+Definition~\ref{def:snapshot-uses}, and check it on the worker example under late better, lower, tied
 and unrelated arrivals, a taken occurrence, and a score changed by a shared binding.
 
 \paragraph{Profiles and their morphisms.} Give demand, effect and observation choices of a MeTTa
@@ -3641,7 +6274,8 @@ Concept & Lean declaration \\
 frame action, solutions, principal answers & \lean{Interface.Frames}, \lean{Interface.Frames.Principal} \\
 rule, firing, information & \lean{RuleSyntax.Rule}, \lean{RuleSyntax.Firing}, \lean{RuleSyntax.Firing.information} \\
 the step and its admission & \lean{RuleSyntax.step}, \lean{RuleSyntax.admits\_iff} \\
-the general interface & \lean{Interface.Step}, \lean{Interface.Step.admits\_iff} \\
+admission with exact solvability & \lean{Interface.Step}, \lean{Interface.Step.admits\_iff} \\
+admitted effects and paths & \lean{Interface.Execution}, \lean{Interface.Execution.Path.read\_le} \\
 knowledge refines along runs & \lean{Interface.Step.Run.models\_start} \\
 guard answers persist & \lean{InterfaceTable.cut\_preserved} \\
 locality & \lean{RuleSyntax.admits\_of\_outsideRegions} \\
@@ -3650,6 +6284,20 @@ congruence & \lean{RuleSyntax.Equivalence.Congruent} \\
 the fibre theorem & \lean{ContextualDependentFibre.fibre\_full} \\
 postponement & \lean{UnificationWithLevels.DependentFibre.cross\_postponed} \\
 certain-check calculus & \lean{AnnotatedRuns.CertainChecks.Derives} \\
+ordered binding & \lean{RuleSyntax.Bindings.Body}, \lean{Bindings.Exact.correspondence} \\
+adaptive requests and saved answers & \lean{Bindings.Adaptive.faithful}, \lean{Bindings.Preparation.publishable} \\
+interleaved replies & \lean{Bindings.Dialog.run\_iff}, \lean{Bindings.Dialog.complete\_iff} \\
+dispatch and latency & \lean{GSLT.Coordination.Dispatch.Stream.bounded}, \lean{Dispatch.Timing.cancellation} \\
+tasks on a changing board & \lean{Bindings.LiveCalls.run\_iff}, \lean{Bindings.LiveCalls.asked} \\
+proof histories and interpretations & \lean{Live.issued\_iff}, \lean{Live.transport}, \lean{Live.square} \\
+interpreters for histories & \lean{Derived.Prefixes.realizable\_iff}, \lean{Prefixes.Cost.decision} \\
+counting segmentations & \lean{Prefixes.Count.maximum}, \lean{Prefixes.Count.plans\_distinct} \\
+inference of grouped binder types & \lean{DependentJudgments.Motion.Binders.peel\_iff} \\
+execution regions & \lean{Bindings.Atomic.complete}, \lean{Bindings.Scan.fused} \\
+graded admission & \lean{RuleSyntax.GradedAdmission.Grading}, \lean{Bindings.Admission.faithful} \\
+live aggregate guards & \lean{RuleSyntax.GradedAdmission.aggregateGuard}, \lean{RuleSyntax.GradedAdmission.priority\_iff} \\
+worlds as values & \lean{Bindings.WorldStep.correspondence}, \lean{RuleSyntax.Worlds.Packages.interchange} \\
+generated guards & \lean{RuleSyntax.Worlds.Packages.admits\_test\_iff}, \lean{Bindings.Safety.all\_depths} \\
 races & \lean{Race.prob} \\
 rounds & \lean{AnnotatedRuns.Round.executable\_perm} \\
 $\rho$ on the step & \lean{FragmentsOfTheStep.ReflectiveCalculus.reflective\_calculus\_on\_the\_step} \\
@@ -3669,6 +6317,25 @@ $\pi$'s operations in an extension of $\rho$ &
 %======================================================================
 \begin{thebibliography}{99}
 %======================================================================
+
+\bibitem{fuenmayor-benzmueller}
+David Fuenmayor and Christoph Benzm\"uller.
+Higher-order logic as lingua franca: integrating argumentative discourse
+and deep logical analysis. \href{https://arxiv.org/abs/2007.01019}{arXiv:2007.01019}, 2020.
+
+\bibitem{herlihy-wing}
+Maurice P. Herlihy and Jeannette M. Wing.
+Linearizability: a correctness condition for concurrent objects.
+\emph{ACM Transactions on Programming Languages and Systems}, 12(3):463--492, 1990.
+
+\bibitem{herlihy-universal}
+Maurice Herlihy. Wait-free synchronization.
+\emph{ACM Transactions on Programming Languages and Systems}, 13(1):124--149, 1991.
+
+\bibitem{joining}
+Thomas Given-Wilson and Axel Legay.
+On the expressiveness of joining.
+\href{https://arxiv.org/abs/1508.04854}{arXiv:1508.04854}, 2015.
 
 \bibitem{banatre-metayer-gamma}
 Jean-Pierre Ban\^atre and Daniel Le M\'etayer.
@@ -3812,6 +6479,11 @@ In \emph{Proceedings of POPL}, pages 232--245, 1990.
 Tom Schrijvers and Martin Sulzmann.
 Transactions in constraint handling rules.
 In \emph{Proceedings of ICLP}, LNCS 5366, pages 516--530, 2008.
+
+\bibitem{rabe-kohlhase-mmt}
+Florian Rabe and Michael Kohlhase.
+\emph{A Scalable Module System}.
+\url{https://www.kwarc.info/people/frabe/Research/mmt.pdf}.
 
 \bibitem{stay-meredith-lawvere}
 Mike Stay and L. Gregory Meredith.

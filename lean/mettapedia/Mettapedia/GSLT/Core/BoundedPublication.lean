@@ -235,7 +235,7 @@ example : (InferenceControl.Snapshot.run system controller 4
     (InferenceControl.Snapshot.initial controller [.start])).search.frontier = [.later] := by decide
 
 /-- An invented bound can pass the finite check and publish a wrong minimum.
-Its failure of the structural contract is independently checked. -/
+The following example checks that it violates `LocalBounds`. -/
 def invalidBound : Work → Nat := fun _ => 10
 
 example : ¬ LocalBounds system id invalidBound := by

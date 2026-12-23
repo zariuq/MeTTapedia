@@ -1,4 +1,5 @@
 import Mettapedia.Tools.Formats.Lean.Derivation
+import Mettapedia.Validation.Lean.SingleSteps
 import Mettapedia.Validation.Lean.MicromathCompile
 import Mettapedia.Validation.Micromath.StreamReplaySound
 import Mettapedia.Validation.Lean.MicromathBlocks
@@ -30,14 +31,17 @@ Lean declarations as Micromath theorems of the Aczel model.
     over that level.
 
   compile EXPORT.ndjson EVIDENCE.ndjson QUESTION.umd LAWS.ump NAME-PART OUT.ump
-    Replays the law library proof LAWS.ump on the question dump, checks every
-    declaration's proof graph with `DerivationReplay.readProof` and compiles it
-    with one law instance per inference, then writes the whole proof of the
-    selected question and replays it. Slicing keeps the instructions the
-    conclusion depends on; on a question dump that passes `dumpBounded` it
+    EVIDENCE.ndjson has the packets that the evidence reader (leanEvidence)
+    checks, one for each declaration. Replays the law library proof LAWS.ump on
+    the question dump, reads the proof graphs of the declarations up to the
+    selected one, in steps of the core calculus (`SingleSteps`), and
+    compiles them with one law instance per inference, then writes the whole
+    proof of the selected question and replays it. Slicing keeps the instructions
+    the conclusion depends on; on a question dump that passes `dumpBounded` it
     never breaks a proof that replays (`StreamReplay.slice_complete_question`).
 
-No search is performed. A graph or rule outside the fragment is declined.
+No search is performed. A graph or rule outside the fragment is declined: a step
+about a projection or a literal, and a let annotation.
 Admission is a separate, checked precondition: every declaration and block is
 admitted by Lean's admission before it is compiled, and a certificate shows
 that the questions hold in the model.
@@ -48,6 +52,8 @@ set_option autoImplicit false
 open Lean4Lean
 open Mettapedia.Tools.Formats.Lean.ArenaNDJSON
 open Mettapedia.Tools.Formats.Micromath
+open Mettapedia.Tools.Formats.Lean
+open Mettapedia.Validation.Lean
 open Mettapedia.Validation.Lean.DerivationReplay
 open Mettapedia.Validation.Lean.MicromathCompile
 open Mettapedia.Validation.Lean.MicromathLibrary
@@ -609,6 +615,7 @@ def compile (exportPath evidencePath umdPath lawsPath target outPath : String) (
   let L ← orThrow (library B V S)
   IO.println s!"library: {laws.size} instructions replayed, {Laws.rules.length} rule laws and {Laws.equations.length} equations checked"
   let mut prior := Prefix.empty
+  let mut graphs : ProjectionReplay.Graphs := {}
   let mut constants : Array Lean.Name := #[]
   let mut table : Lean.Name → Option (Library.Const B.facts L.K.V) := fun _ => none
   let mut ptable : Lean.Name → Option (Library.PolyConst B.facts L.K.V) := fun _ => none
@@ -626,6 +633,7 @@ def compile (exportPath evidencePath umdPath lawsPath target outPath : String) (
     -- the selected question depends only on the declarations up to its own
     if goal.isSome then break
     let label := d.name.toString
+    let u := d.levelParams.length
     -- a block is recomputed by the shared admission pass
     let blocks : BlockMap ← if d matches .induct _ || d matches .quot _ then
         match admitInductBlocks5aAux 256 infos eqs quotInit [] [d] with
@@ -633,11 +641,11 @@ def compile (exportPath evidencePath umdPath lawsPath target outPath : String) (
         | .error (.declined m) => throw (IO.userError s!"{label}: {m}")
         | .error (.rejected m) => throw (IO.userError s!"{label}: the block is rejected: {m}")
       else pure fun _ => none
-    let s ← match prior.build blocks [d] with
-      | .ok [s] => pure s
-      | _ => throw (IO.userError s!"{label}: public statement or reserved name conflict")
-    unless s.letClaims.isEmpty do throw (IO.userError s!"{label}: let annotations are outside the fragment")
-    let ev ← orThrow (Mettapedia.Tools.Formats.Lean.Derivation.decode constants d line)
+    unless d.letObligations.isEmpty do throw (IO.userError s!"{label}: let annotations are outside the fragment")
+    let within {α : Type} (x : Except String α) : IO α := orThrow (x.mapError (s!"{label}: " ++ ·))
+    let packet ← within (Derivation.decode constants d.name u (d matches .axm _) line)
+    let (ev, read) ← within (SingleSteps.coreEvidence graphs u packet (single := false))
+    graphs := read
     let some is := specInfosOfDecl blocks d | throw (IO.userError s!"{label}: missing installed records")
     let some es := specEqnsOfDecl blocks d | throw (IO.userError s!"{label}: missing installed equations")
     let env := prior.environment
@@ -681,8 +689,7 @@ def compile (exportPath evidencePath umdPath lawsPath target outPath : String) (
             let inst : List VLevel → Option Terms.Term := fun ls => tr L.K.V (Library.values table pold) none (recV.instL ls)
             let closedOk : (ls : List VLevel) → (t : Terms.Term) → inst ls = some t → (S : Terms.Term) →
                 Option (TDeriv B.facts (Terms.eqn (comp L.K.V t S) t)) := fun ls t _ S =>
-              (L.closedPush table pold S (recV.instL ls) 0).bind fun p =>
-                if h : p.eT = t ∧ p.t = t then some (by have e := p.ev; rw [h.1, h.2] at e; exact e) else none
+              (L.closedTerm table pold (recV.instL ls) t).map (· S)
             ptable := fun c' => if c' = r.name then some ⟨⟨1, vT, inst⟩, closedOk⟩ else pold c'
             let ⟨vT', tT, _, _, evr⟩ ← orThrow (largeRecTypingEmpty L table ptable Crec Lg P A hA0)
             unless vT' = vT do throw (IO.userError s!"{r.name}: the value's term differs")
@@ -714,8 +721,7 @@ def compile (exportPath evidencePath umdPath lawsPath target outPath : String) (
             let inst : List VLevel → Option Terms.Term := fun ls => tr L.K.V (Library.values table pold) none (recV.instL ls)
             let closedOk : (ls : List VLevel) → (t : Terms.Term) → inst ls = some t → (S : Terms.Term) →
                 Option (TDeriv B.facts (Terms.eqn (comp L.K.V t S) t)) := fun ls t _ S =>
-              (L.closedPush table pold S (recV.instL ls) 0).bind fun p =>
-                if h : p.eT = t ∧ p.t = t then some (by have e := p.ev; rw [h.1, h.2] at e; exact e) else none
+              (L.closedTerm table pold (recV.instL ls) t).map (· S)
             ptable := fun c' => if c' = r.name then some ⟨⟨1, vT, inst⟩, closedOk⟩ else pold c'
             -- its typing, under its guard
             let ⟨vT', tT, _, _, evr⟩ ← orThrow (largeRecTyping L table ptable Crec M Lg typings types P c fields
@@ -741,17 +747,9 @@ def compile (exportPath evidencePath umdPath lawsPath target outPath : String) (
                   else goal := some ⟨_, evi⟩
               else throw (IO.userError s!"{r.name}: the value's term differs at the rule's level")
           | _ => throw (IO.userError s!"{r.name}: large elimination with several constructors")
-    let u := s.decl.levelParams.length
-    -- the producer's check
-    if let some fc := s.formation? then
-      unless (Mettapedia.Validation.Lean.DerivationReplay.readProof env prior.envClosed prior.lookup u fc.facts [] s.decl.type s.decl.type (.sort .zero)
-          ev.formation).isSome do
-        throw (IO.userError s!"{label}: formation proof does not derive its judgment")
-    if let some v := s.decl.value? then
-      unless (Mettapedia.Validation.Lean.DerivationReplay.readProof env prior.envClosed prior.lookup u s.facts [] v v s.decl.type ev.value).isSome do
-        throw (IO.userError s!"{label}: proof does not derive its judgment")
+    if let some v := d.value? then
       -- the guard of the typing question: the bound of the chain, from the export
-      let Bv ← orThrow (Questions.typingBound weak d.name u bounds declared v s.decl.type)
+      let Bv ← orThrow (Questions.typingBound weak d.name u bounds declared v d.type)
       if (u > 0 || (Questions.chainBound Bv).isSome) && (L.lvl.isNone || L.srt.isNone) then
         -- a dump without the levels has no question about this declaration, or about what cites it
         let oldB := bounds
@@ -759,9 +757,9 @@ def compile (exportPath evidencePath umdPath lawsPath target outPath : String) (
       else
       let C ← orThrow (levelCtx L u Bv)
       -- the compiler: one law instance per inference
-      let nodes := readNodes L table ptable C env prior.envClosed prior.lookup u s.facts typings ptypings [] ev.value
+      let nodes := readNodes L table ptable C env prior.envClosed prior.lookup u typings ptypings [] ev.value
       let some n := nodes | throw (IO.userError s!"{label}: the compiler's graph reader refuses the proof")
-      let some (_, side) := n.as L table ptable C env u s.facts v v s.decl.type
+      let some ⟨side, _⟩ := n.as L table ptable C env u v v d.type
         | throw (IO.userError s!"{label}: the proof graph concludes another judgment")
       let typed : Except String ((vT : Terms.Term) × (tT : Terms.Term) × L.Truth (readR L.K.V C.R.G vT vT tT)) := do
         let sd ← side
@@ -777,13 +775,12 @@ def compile (exportPath evidencePath umdPath lawsPath target outPath : String) (
         | .ok ⟨_, _, p⟩ => goal := some (← orThrow (rootQuestion L C p))
         | .error e => throw (IO.userError s!"{label}: {e}")
       if target == label ++ "-formation" then
-        let some fc := s.formation? | throw (IO.userError s!"{label}: no formation question")
-        let _ := fc
-        let Bf := Questions.formationBound u bounds declared s.decl.type
+        unless d matches .thm _ do throw (IO.userError s!"{label}: no formation question")
+        let Bf := Questions.formationBound u bounds declared d.type
         let Cf ← orThrow (levelCtx L u Bf)
-        let fnodes := readNodes L table ptable Cf env prior.envClosed prior.lookup u s.facts typings ptypings [] ev.formation
+        let fnodes := readNodes L table ptable Cf env prior.envClosed prior.lookup u typings ptypings [] ev.formation
         let some fnode := fnodes | throw (IO.userError s!"{label}: the compiler's graph reader refuses the formation proof")
-        let some (_, fside) := fnode.as L table ptable Cf env u s.facts s.decl.type s.decl.type (.sort .zero)
+        let some ⟨fside, _⟩ := fnode.as L table ptable Cf env u d.type d.type (.sort .zero)
           | throw (IO.userError s!"{label}: the formation graph concludes another judgment")
         let formed : Except String ((φ : Terms.Term) × L.Truth φ) := do
           let sd ← fside
@@ -804,7 +801,7 @@ def compile (exportPath evidencePath umdPath lawsPath target outPath : String) (
           typings := fun c => if c = d.name then some entry else typings c
         else if let some Lv := L.lvl then
           if hG : C.R.G = conjList L.K.V (guardTerms L.K.V (formalParams L.K.V u) (Questions.chainBound Bv)) then
-            let pt : Library.PolyTyping L := ⟨u, Questions.chainBound Bv, vT, tT, v, s.decl.type,
+            let pt : Library.PolyTyping L := ⟨u, Questions.chainBound Bv, vT, tT, v, d.type,
               by rw [← hG]; exact L.atRootGuard C.R Lv p⟩
             ptypings := fun c => if c = d.name then some pt else ptypings c
       -- the table entry: the value's term
@@ -813,26 +810,18 @@ def compile (exportPath evidencePath umdPath lawsPath target outPath : String) (
         let old := table
         let pold := ptable
         if u = 0 then
-          let closed := fun (S : Terms.Term) => (L.closedPush old pold S v 0).bind fun p =>
-            if h : p.eT = vT ∧ p.t = vT then
-              some (by have e := p.ev; rw [h.1, h.2] at e; exact e)
-            else none
-          table := fun c => if c = d.name then some ⟨vT, closed⟩ else old c
+          let closed := Thunk.mk fun _ => L.closedTerm old pold v vT
+          table := fun c => if c = d.name then some ⟨vT, fun S => closed.get.map (· S)⟩ else old c
         else
           let inst : List VLevel → Option Terms.Term := fun ls => tr L.K.V (Library.values old pold) none (v.instL ls)
           let closedOk : (ls : List VLevel) → (t : Terms.Term) → inst ls = some t → (S : Terms.Term) →
               Option (TDeriv B.facts (Terms.eqn (comp L.K.V t S) t)) := fun ls t _ S =>
-            (L.closedPush old pold S (v.instL ls) 0).bind fun p =>
-              if h : p.eT = t ∧ p.t = t then some (by have e := p.ev; rw [h.1, h.2] at e; exact e) else none
+            (L.closedTerm old pold (v.instL ls) t).map (· S)
           ptable := fun c => if c = d.name then some ⟨⟨u, vT, inst⟩, closedOk⟩ else pold c
       | none => pure ()
       let oldB := bounds
       bounds := fun c => if c = d.name then some Bv else oldB c
-    let some entry := AdmittedEntry.ofDeclWithBlocks blocks d
-      | throw (IO.userError s!"{label}: missing installed record")
-    if ok : checkAdmittedEntryClosed entry then
-      prior := prior.next s entry (checkAdmittedEntryClosed_sound ok)
-    else throw (IO.userError s!"{label}: unclosed declaration")
+    prior ← within (prior.extend blocks d)
     infos := is.reverse ++ infos
     eqs := eqs ++ es
     quotInit := quotInit || d matches .quot _

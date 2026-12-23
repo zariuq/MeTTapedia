@@ -3,6 +3,7 @@ module
 public import Mettapedia.Languages.MeTTa.PeTTa.Effects
 public import Mettapedia.Languages.MeTTa.OSLFCore.ByteString
 public import Mathlib.Data.List.Sort
+public import Mathlib.Data.Int.Bitwise
 
 /-!
 # PeTTa ground primitives
@@ -10,7 +11,8 @@ public import Mathlib.Data.List.Sort
 One primitive table serves the executable evaluator. Storage and opaque handles
 belong to Effects; source matching belongs to SpaceSemantics. Primitive faults,
 False and empty ordered answers remain distinct. The arithmetic profile uses
-mathematical integers. `%` takes the sign of the divisor, as Prolog's `mod`
+mathematical integers, including exact integer division and the loaded
+integer library's shifts, binary masks and magnitude length. `%` takes the sign of the divisor, as Prolog's `mod`
 does. `//` is not a PeTTa primitive: upstream PeTTa and CeTTa's PeTTa mode
 leave it as data unless the program defines it. The earlier table assigned it
 a floor quotient, borrowing an operator from a different arithmetic profile;
@@ -42,7 +44,9 @@ def known (head : String) : Bool :=
     "index-atom", "new-space", "add-atom", "remove-atom", "get-atoms", "match",
     "get-state", "change-state!", "reverse", "is-member", "get-metatype", "get-type",
     "str:byte-length", "str:byte-slice", "str:concat", "str:join", "str:from-codepoints",
-    "parse", "cons-atom", "union-atom", "sort-atom", "msort", "unique-atom", "superpose"]
+    "parse", "cons-atom", "union-atom", "sort-atom", "msort", "unique-atom", "superpose",
+    "/", "integer:and", "integer:or", "integer:xor", "integer:shift-left", "integer:shift-right",
+    "integer:bit-length"]
 
 /-- Recognize exactly the closed string-list fragment of native sorting. -/
 def strings : List Atom → Option (List String)
@@ -249,6 +253,22 @@ theorem parseAtom_no_marker {value atom : Atom} (parsed : parseAtom value = .ok 
       | int number => exact text_case (toString number) parsed
       | bool | custom => simp only [parseAtom,bind,Except.bind] at parsed; cases parsed
 
+/-- The integer part of the numeric library. A fractional result lies
+outside the exact integer profile. Counts are natural numbers and the
+right shift rounds toward negative infinity. -/
+def integerOperation (head : String) (args : List Atom) : Option Int :=
+  match head,args with
+  | "/", [.grounded (.int x),.grounded (.int y)] =>
+      if y ≠ 0 ∧ x % y = 0 then some (x / y) else none
+  | "integer:and", [.grounded (.int x),.grounded (.int y)] => some (Int.land x y)
+  | "integer:or", [.grounded (.int x),.grounded (.int y)] => some (Int.lor x y)
+  | "integer:xor", [.grounded (.int x),.grounded (.int y)] => some (Int.xor x y)
+  | "integer:shift-left", [.grounded (.int x),.grounded (.int (.ofNat k))] => some (x <<< k)
+  | "integer:shift-right", [.grounded (.int x),.grounded (.int (.ofNat k))] => some (x >>> k)
+  | "integer:bit-length", [.grounded (.int x)] =>
+      some (.ofNat (if x.natAbs = 0 then 0 else x.natAbs.log2 + 1))
+  | _,_ => none
+
 def booleanBinary (state : State) (head : String)
     (operation : Bool → Bool → Bool) (arguments : List Atom) : Result :=
   match arguments with
@@ -342,7 +362,10 @@ def apply (state : State) (head : String) (arguments : List Atom) : Result :=
         match state.cells name with
         | some value => answer value
         | none => .error (.missingCell name)
-    | _, _ => bad
+    | _, _ =>
+        match integerOperation head arguments with
+        | some value => answer (.grounded (.int value))
+        | none => bad
 
 /-! ## Positive and negative primitive controls -/
 
@@ -568,6 +591,20 @@ theorem natural_remainder (state : State) (left right : Nat) (positive : 0 < rig
   have nonzero : right ≠ 0 := positive.ne'
   simp [apply, nonzero, Int.fmod_eq_emod_of_nonneg, Int.natCast_emod]
 
+/-- A successful primitive produces at most one answer, except for row
+enumeration, ordered membership (one success per copy), and superposition.
+Out-of-bounds indexing can still give zero answers. -/
+theorem successful_apply_length {state after : State} {head : String}
+    {arguments answers : List Atom} (noGet : head ≠ "get-atoms") (noMatch : head ≠ "match")
+    (noMember : head ≠ "is-member") (noSuperpose : head ≠ "superpose")
+    (returned : apply state head arguments = .ok (after, answers)) : answers.length ≤ 1 := by
+  unfold apply booleanBinary at returned
+  repeat' first
+    | contradiction
+    | split at returned
+    | solve
+      | cases returned; first | exact Nat.zero_le _ | exact Nat.le_refl _ | exact Option.length_toList_le
+
 /-! ## Cell support of successful primitives -/
 
 open NamedSpaces.Store
@@ -602,8 +639,6 @@ theorem successful_apply_cell_update {state after : State} {head : String}
           exact Or.inl rfl
         | cases returned
           exact Or.inr ⟨_, _, rfl, rfl, rfl⟩
-        | exact Or.inl (insert_preserves_cells (by assumption))
-        | exact Or.inl (erase_preserves_cells (by assumption))
   all_goals cases returned
   · have same := congrArg (fun pair : NamedSpaces.Handle × State => pair.2.cells)
       (by assumption : state.allocate [] = (_, _))
@@ -638,8 +673,6 @@ theorem successful_apply_empty_tail {state after : State} {head : String}
     | solve
         | cases returned
           exact vacant
-        | exact insert_preserves_empty_tail vacant (by assumption)
-        | exact erase_preserves_empty_tail vacant (by assumption)
   all_goals cases returned
   · have same := congrArg (fun pair : NamedSpaces.Handle × State => pair.2)
       (by assumption : state.allocate [] = (_, _))

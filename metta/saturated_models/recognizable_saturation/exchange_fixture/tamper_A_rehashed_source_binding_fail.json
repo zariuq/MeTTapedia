@@ -1,0 +1,358 @@
+{
+  "schema": "finite_image_cert_v1",
+  "task_hash": "7120320e2cb56ed3c84ff89a1f3e0a68a205d937b6492d4683bae53cf428d8f5",
+  "alphabet": {
+    "signature": {
+      "constants": [
+        "c"
+      ],
+      "functions": {
+        "a": 1,
+        "b": 1,
+        "f": 1,
+        "g": 1
+      }
+    },
+    "original_signature": {
+      "constants": [
+        "c"
+      ],
+      "functions": {
+        "a": 1,
+        "b": 1,
+        "f": 1,
+        "g": 1
+      }
+    },
+    "inclusion": {
+      "const_map": {
+        "c": "c"
+      },
+      "func_map": {
+        "a": "a",
+        "b": "b",
+        "f": "f",
+        "g": "g"
+      }
+    }
+  },
+  "source_obligations": [
+    [
+      [
+        "F",
+        "g",
+        [
+          [
+            "F",
+            "f",
+            [
+              [
+                "V",
+                "X"
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "V",
+        "X"
+      ]
+    ],
+    [
+      [
+        "F",
+        "a",
+        [
+          [
+            "F",
+            "b",
+            [
+              [
+                "F",
+                "f",
+                [
+                  [
+                    "V",
+                    "X"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "F",
+        "f",
+        [
+          [
+            "V",
+            "X"
+          ]
+        ]
+      ]
+    ]
+  ],
+  "final_equations": [
+    [
+      [
+        "F",
+        "g",
+        [
+          [
+            "F",
+            "f",
+            [
+              [
+                "V",
+                "X"
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "V",
+        "X"
+      ]
+    ],
+    [
+      [
+        "F",
+        "a",
+        [
+          [
+            "F",
+            "b",
+            [
+              [
+                "F",
+                "f",
+                [
+                  [
+                    "V",
+                    "X"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "F",
+        "f",
+        [
+          [
+            "V",
+            "X"
+          ]
+        ]
+      ]
+    ]
+  ],
+  "goal_distinctions": [
+    [
+      [
+        "F",
+        "b",
+        [
+          [
+            "F",
+            "a",
+            [
+              [
+                "C",
+                "c"
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "C",
+        "c"
+      ]
+    ]
+  ],
+  "order": {
+    "kind": "LPO",
+    "precedence": [
+      "g",
+      "a",
+      "b",
+      "f",
+      "c"
+    ],
+    "selection": "none"
+  },
+  "carrier_size": 2,
+  "finite_image_size": 2,
+  "original_subalgebra_size": 2,
+  "const_table": {
+    "c": 0
+  },
+  "func_tables": {
+    "a": [
+      {
+        "args": [
+          0
+        ],
+        "val": 1
+      },
+      {
+        "args": [
+          1
+        ],
+        "val": 0
+      }
+    ],
+    "b": [
+      {
+        "args": [
+          0
+        ],
+        "val": 1
+      },
+      {
+        "args": [
+          1
+        ],
+        "val": 0
+      }
+    ],
+    "f": [
+      {
+        "args": [
+          0
+        ],
+        "val": 0
+      },
+      {
+        "args": [
+          1
+        ],
+        "val": 1
+      }
+    ],
+    "g": [
+      {
+        "args": [
+          0
+        ],
+        "val": 0
+      },
+      {
+        "args": [
+          1
+        ],
+        "val": 1
+      }
+    ]
+  },
+  "auxiliary_definitions": [],
+  "reachability_dag": [
+    {
+      "elem": 0,
+      "kind": "const",
+      "sym": "c",
+      "args": [],
+      "depth": 0
+    },
+    {
+      "elem": 1,
+      "kind": "app",
+      "sym": "a",
+      "args": [
+        0
+      ],
+      "depth": 1
+    }
+  ],
+  "original_reachability_dag": [
+    {
+      "elem": 0,
+      "kind": "const",
+      "sym": "c",
+      "args": [],
+      "depth": 0
+    },
+    {
+      "elem": 1,
+      "kind": "app",
+      "sym": "a",
+      "args": [
+        0
+      ],
+      "depth": 1
+    }
+  ],
+  "observations": [
+    {
+      "name": "goal_0",
+      "kind": "ground_diseq",
+      "lhs": [
+        "F",
+        "b",
+        [
+          [
+            "F",
+            "a",
+            [
+              [
+                "C",
+                "c"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "rhs": [
+        "C",
+        "c"
+      ],
+      "lhs_val": 1,
+      "rhs_val": 0,
+      "holds": true
+    },
+    {
+      "name": "followup_bac_collapses",
+      "kind": "ground_eq",
+      "lhs": [
+        "F",
+        "b",
+        [
+          [
+            "F",
+            "a",
+            [
+              [
+                "C",
+                "c"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "rhs": [
+        "C",
+        "c"
+      ],
+      "lhs_val": 0,
+      "rhs_val": 0,
+      "holds": true
+    }
+  ],
+  "proof_obligations": {
+    "all_final_equations_valid": true,
+    "all_source_obligations_valid": true,
+    "all_goals_separated": true,
+    "surjective_on_full_signature": true,
+    "surjective_on_original_signature": true
+  },
+  "dependencies": [],
+  "provenance": "exchange_case:named_two_point_swap",
+  "producer_method": "explicit_finite_image",
+  "cert_sha256": "ab5eb4d8bf278b4c0a1449e76c334bb9f38f2c3f63de4bc77fe9de6ee61fb3c7"
+}

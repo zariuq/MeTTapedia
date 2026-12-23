@@ -33,7 +33,7 @@ def SubstitutionTypedOnSupport
     source[index]? = some type →
       HasType language free target (assignment index) type
 
-/-- The same local contract for an ordered pattern spine. -/
+/-- The same local typing condition for an ordered pattern spine. -/
 def SubstitutionTypedOnListSupport
     (language : LanguageDef) (free : FreeTypeContext)
     (source target : List TypeExpr) (assignment : Nat → Pattern)

@@ -12,7 +12,7 @@ publish its whole contribution if it fits. Its effects and its place
 in the schedule come from the underlying step.
 
 This is an answer quota. Work, output-free effects and scheduling
-fairness have their own contracts.
+fairness have their own requirements.
 -/
 
 @[expose] public section

@@ -41,7 +41,7 @@ import all Init.Control.Except
 
 The nontrivial element predicate excludes padding. Tree evidence realizes
 the original All profile together with both array profiles. For every vector
-length, field proofs construct the child contract and the new route derives
+length, field proofs establish the child condition and the new route derives
 all three source IH premises. An empty motive refuses a nonempty bundle.
 The field-erasing outer operation remains a deliberate conditional fixture,
 not an installed datatype constructor.

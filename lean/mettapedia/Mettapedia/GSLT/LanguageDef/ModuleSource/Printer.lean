@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.FamilySyntax
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.StrategySyntax
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.Identifier
@@ -309,7 +310,7 @@ partial def expr (context : Nat) : Expr → List String
   | .ref name => [name]
   | .apply target args => [path target ++ "(" ++ Printer.commas (args.map fun arg => " ".intercalate (expr 0 arg)) ++ ")"]
   | .join left right =>
-      let text := expr 10 left ++ ["\\/"] ++ expr 11 right
+      let text := expr 11 left ++ ["\\/"] ++ expr 0 right
       if context > 10 then ["{"] ++ text ++ ["}"] else text
   | .extend none [] => ["Empty"]
   | .extend base blocks =>
@@ -356,15 +357,39 @@ def strategy (b : Control.AuthoredEvaluation.Named.StrategyBlock) : List String 
       return [header] ++ (if finish == .declaredValue then [valuesLine] else []) ++
         defaultRow ++ wordRows ++ ["}"]
 
-/-- **A module as `.module` text.** -/
-def printDocument (d : Document) : String :=
+def familyValue : FamilySyntax.Value → String
+  | .ref n => n
+  | .text t => stringLiteral t
+  | .nat n => toString n
+  | .port n => "@" ++ toString n
+  | .step => "~>"
+  | .path => "~>*"
+  | .equal => "="
+  | .tuple xs => "[" ++ Printer.commas (xs.map familyValue) ++ "]"
+  | .term n xs => stringLiteral n ++ "(" ++ Printer.commas (xs.map familyValue) ++ ")"
+  | .node n xs => QuotedIdentifier.render n ++ "(" ++ Printer.commas (xs.map familyValue) ++ ")"
+  | .abs n v => "^" ++ n ++ "." ++ familyValue v
+  | .each n v => "each[" ++ n ++ "] " ++ familyValue v
+
+def familyRow : FamilySyntax.Row → String
+  | .define n body => n ++ " = " ++ familyValue body ++ ";"
+  | .ask n d q => "ask " ++ n ++ " = " ++ familyValue d ++ ", " ++ familyValue q ++ ";"
+
+def family (f : FamilySyntax.Declaration) : List String :=
+  ["Family " ++ f.name ++ " {"] ++ f.rows.map (fun row => "  " ++ familyRow row) ++ ["}"]
+
+/-- Place local clients after the declarations and before the root application. -/
+def printWithFamilies (d : Document) (families : List FamilySyntax.Declaration) : String :=
   let module := d.presentation
   let imports := module.imports.map fun item => s!"import {stringLiteral item.file} as {item.qualifier}"
   let entry := match module.entry with
     | some (target, args) => [s!"theory {path target}(" ++ Printer.commas (args.map fun arg => " ".intercalate (expr 0 arg)) ++ ")"]
     | none => []
-  let body := module.theories.flatMap theory ++ d.strategies.flatMap strategy ++ entry
+  let body := module.theories.flatMap theory ++ d.strategies.flatMap strategy ++
+    families.flatMap family ++ entry
   "\n".intercalate (imports ++ ["Module " ++ module.name ++ " {"] ++ body.map ("  " ++ ·) ++ ["}"]) ++ "\n"
+
+def printDocument (d : Document) : String := printWithFamilies d []
 
 def print (source : Module) := printDocument ⟨source,[]⟩
 

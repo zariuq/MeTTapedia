@@ -205,7 +205,7 @@ open Elaboration
 /-- The same body plans serve a selected equation. Its copy-opening is
 the common environment at entry, and its lexical openings start at the
 next fresh scope. Equation selection and program validity remain the
-source-level contracts of the enclosing call. -/
+source-level requirements of the enclosing call. -/
 theorem after_prepared_entry {MD : Discipline MSig [] ()} (m : Evaluator mkeys MD Storage)
     (policy : Strategy mkeys [] () MD.Ty) (sched : Scheduler m policy)
     (surround : Surrounding mkeys [] () MD.Ty) (kept : Keeps m policy sched surround)

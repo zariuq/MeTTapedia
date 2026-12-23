@@ -181,7 +181,7 @@ theorem payload_bounded
 
 /-- Every successful callback named by the exact official canary preserves
 the proof-local metadata state.  Inputs are state-neutral by the generic
-service contract; every inference conclusion uses only the admitted initial
+service law; every inference conclusion uses only the admitted initial
 signature, so its set union is also state-neutral. -/
 theorem programServiceStateStable :
     ProgramServiceStateStable statusServices initialMetadata program := by

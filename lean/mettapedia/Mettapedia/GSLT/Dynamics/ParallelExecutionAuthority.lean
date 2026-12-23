@@ -273,7 +273,7 @@ theorem meaning_preserves_plan_observation
   simpa [observerBound] using square.observationAgrees
 
 /-- Accepted articles retain the exact authored occurrence order and
-multiplicity checked by the core realization contract. -/
+multiplicity checked by the core realization theorem. -/
 theorem meaning_preserves_authored_occurrences
     {claim : Claim theory Backend StoreRevision Payload PlanId DeltaId}
     (meaning : Meaning (backend := backend) claim) :

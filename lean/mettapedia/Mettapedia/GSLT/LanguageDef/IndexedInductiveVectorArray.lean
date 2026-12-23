@@ -128,7 +128,7 @@ theorem quoteValues_injective {A : Type} (element : Tower.Tm 0) (payload : A →
           exact congrArg₂ List.cons (faithful inner.2) (ih outer.2)
 
 /-- Faithful payload quotation preserves the whole ordered array, including
-repeated values. A separate payload contract is required for this conclusion. -/
+repeated values. This requires the payload map to be injective. -/
 theorem quoteArray_injective {A : Type} (element : Tower.Tm 0) (payload : A → Tower.Tm 0)
     (faithful : Function.Injective payload) : Function.Injective (quoteArray element payload) := by
   intro left right same

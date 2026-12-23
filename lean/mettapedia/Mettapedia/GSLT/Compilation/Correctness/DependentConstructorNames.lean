@@ -1,8 +1,10 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.DependentExecution
+public import Mettapedia.Data.ScopedString
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentTelescopes
 public import Mettapedia.GSLT.LanguageDef.DependentSignatures.ConstructorImage
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 
 /-!
 # Lexical views of dependent operations
@@ -52,7 +54,7 @@ judgment. Its telescope is closed over the initial vocabulary. Explicit
 declaration telescopes retain the vocabulary of their application. -/
 inductive TelescopeOrigin where
   | authored
-  | generatedSort
+  | generatedSort (declarations : List Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl)
   deriving DecidableEq
 
 structure Version where
@@ -134,8 +136,7 @@ def add (xs : Registry) : Section → Decode Registry
     introduce xs (fs.flatMap family)
   | .objects (.operations ds) => introduce xs (ds.map (.operation,·))
   | .objects (.types ss) => do
-    unless ss.all (·.carrier == .ast) do throw "a carrier needs its declared interpretation"
-    introduce xs (ss.map fun s => (.family,⟨s.name,[],.name "Type"⟩)) .generatedSort
+    introduce xs (ss.map fun s => (.family,⟨s.name,[],.name "Type"⟩)) (.generatedSort ss)
   | .objects (.terms rs _) => do
     introduce xs ((← rs.mapM JudgmentTelescopes.constructor).map (.operation,·))
   | .objects (.exports labels) =>
@@ -234,27 +235,119 @@ def collectionGlobal : String → Option (Tower.Tm 0)
   | "Vec"     => some (.const (collTyName .vec))
   | _         => none
 
+/-- An indexed signature may introduce universe parameters in addition
+to Type. This spelling is internal to the checked declaration reader.
+The encoded ordinal is the one in the original universe environment. -/
+def universeName (i : Nat) := ScopedString.encode i "$$universe"
+
+/-- A named family result keeps the original sort spelling as well as
+its ordinal in the universe environment. No registry position is used
+as a substitute for that ordinal. -/
+def markedUniverse (i : Nat) (name : String) := ScopedString.encode i ("$$universe/" ++ name)
+
+def universeOrdinal? (name marker : String) : Option Nat := do
+  let i ← ScopedString.scope? marker
+  guard (marker = markedUniverse i name)
+  return i
+
+theorem universe_ordinal_iff {name marker : String} {i : Nat} :
+    universeOrdinal? name marker = some i ↔ marker = markedUniverse i name := by
+  constructor
+  · intro h
+    obtain ⟨j,_,r⟩ := Option.bind_eq_some_iff.mp h
+    by_cases ok : marker = markedUniverse j name
+    · simp [ok] at r
+      exact r ▸ ok
+    · simp [ok] at r
+  · rintro rfl
+    simp [universeOrdinal?,markedUniverse]
+
+def universeMarker (x : String) : Bool :=
+  "$$universe#".toList.isPrefixOf x.toList || "$$universe/".toList.isPrefixOf x.toList
+
+private theorem universeMarker_name (i : Nat) : universeMarker (universeName i) = true := by
+  simp only [universeMarker,universeName,ScopedString.encode,String.toList_append,String.reduceToList]
+  rfl
+
+/-- Test the two marker prefixes before decoding an ordinal. Ordinary
+constructor comparisons can then reduce in the kernel without invoking
+a decimal parser on arbitrary names. -/
+def universe? (x : String) : Option (Tower.Tm 0) := do
+  guard (universeMarker x)
+  let i ← ScopedString.scope? x
+  guard (x = universeName i ∨ "$$universe/".toList.isPrefixOf x.toList)
+  return .head (.sort (.param i))
+
+theorem universe_read (x : String) :
+    universe? x = (do
+      let i ← ScopedString.scope? x
+      guard (x = universeName i ∨ "$$universe/".toList.isPrefixOf x.toList)
+      return .head (.sort (.param i))) := by
+  by_cases marked : universeMarker x
+  · simp [universe?,marked]
+  · have other : ∀ i, x ≠ universeName i := by
+      rintro i rfl
+      exact marked (universeMarker_name i)
+    have no : ¬ "$$universe/".toList.isPrefixOf x.toList := by
+      intro h
+      apply marked
+      unfold universeMarker
+      rw [h,Bool.or_true]
+    simp at no
+    cases sc : ScopedString.scope? x <;> simp [universe?,marked,sc,no,other]
+
+example : (universe? "Bump").isNone = true := by decide +kernel
+
+@[simp] theorem marked_universe_at (i : Nat) (name : String) :
+    universe? (markedUniverse i name) = some (.head (.sort (.param i))) := by
+  have starts : "$$universe/".toList.isPrefixOf (markedUniverse i name).toList := by
+    simp only [markedUniverse,ScopedString.encode,String.toList_append,String.reduceToList]
+    rfl
+  have sc : ScopedString.scope? (markedUniverse i name) = some i :=
+    ScopedString.scope?_encode i _
+  simp only [universe_read,sc,starts]
+  simp
+
+@[simp] theorem universe_at (i : Nat) :
+    universe? (universeName i) = some (.head (.sort (.param i))) := by
+  simp [universe_read,universeName]
+
 def symbols (xs : Registry) (scope : Vocabulary) (kind : Kind) : Scope Tower.Head 0 :=
-  fun name => ((select xs scope kind name).map Image.term) <|> collectionGlobal name <|> defaults.globals name
+  fun name => ((select xs scope kind name).map Image.term) <|> collectionGlobal name <|> defaults.globals name <|> universe? name
 
 def profile (xs : Registry) (v : Version) : Option (Profile Tower.Head) :=
   let scope := match v.origin with
     | .authored => symbols xs v.visible .family
-    | .generatedSort => defaults.globals
+    | .generatedSort _ => defaults.globals
   DependentSignatures.telescope defaults.projections scope .nil
     v.operation.declaration.arguments v.operation.declaration.result
+
+/-- The operation name is the one at introduction. Renaming a sort at
+export cannot change the alphabet of its permitted primitive atoms. -/
+def Version.acceptsAtom (v : Version) (a : String) : Bool :=
+  match v.origin with
+  | .authored => false
+  | .generatedSort ss => ss.any fun d =>
+    d.name == v.operation.name && CarrierWellSorted.carrierAcceptsAtom d.carrier a
+
+theorem Version.acceptsAtom_iff {v : Version} {ss} (declared : v.origin = .generatedSort ss)
+    (a : String) :
+    v.acceptsAtom a ↔ CarrierWellSorted.BuiltinAtomHasType
+      {name := "", types := ss, terms := [], equations := [], rewrites := []} a (.base v.operation.name) := by
+  rw [← CarrierWellSorted.checkBuiltinAtomHasType_eq_true_iff]
+  simp only [acceptsAtom,declared,CarrierWellSorted.checkBuiltinAtomHasType,List.any_eq_true,
+    Bool.and_eq_true,beq_iff_eq,Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base.injEq]
+  exact exists_congr fun _ => and_congr_right fun _ => and_congr_left fun _ => eq_comm
 
 /-- Every generated carrier retains its universe even when a later
 application makes additional constructor or family names visible. -/
 theorem carrier_at {xs ys : Registry} {ss}
     (added : add xs (.objects (.types ss)) = .ok ys) (i : Fin ss.length) :
     ∃ s, ys[xs.length + i.val]? = some s ∧ s.kind = .family ∧ s.label = (ss.get i).name ∧
+      s.active.origin = .generatedSort ss ∧ s.active.operation.name = (ss.get i).name ∧
       ∀ target scope, profile target {s.active with visible := scope} =
         some ⟨0,.nil,.head (.sort Tower.zero)⟩ := by
   rw [add] at added
-  split at added
-  swap
-  · contradiction
   unfold introduce at added
   dsimp only at added
   split at added
@@ -263,7 +356,7 @@ theorem carrier_at {xs ys : Registry} {ss}
   obtain rfl := Except.ok.inj added
   rw [List.getElem?_append_right (Nat.le_add_right ..),Nat.add_sub_cancel_left,
     List.getElem?_map,List.getElem?_map,List.getElem?_eq_getElem i.isLt]
-  exact ⟨_,rfl,rfl,rfl,fun _ _ => rfl⟩
+  exact ⟨_,rfl,rfl,rfl,rfl,rfl,fun _ _ => rfl⟩
 
 theorem indexed {xs : Registry} {scope : Vocabulary} {k : Kind} {name : String} {a : Image}
     (ok : image xs scope k name = some a) :

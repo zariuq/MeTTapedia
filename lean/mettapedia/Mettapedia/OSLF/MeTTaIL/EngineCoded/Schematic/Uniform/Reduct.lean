@@ -9,9 +9,10 @@ The public reduct of a rule (`ReferenceStep.ruleReduct?` read schematically) ins
 final bindings: by the capture convention when the rule declares nothing, by the finished conclusion of its output
 frame when its result must be computed from the bindings, and otherwise by the scoped instantiation at the contextual
 values of its bindings (`DeclaredInstantiation.declaredReduct?`). Contextual values are coded by their fields. With the
-rule and the bindings as inputs, the contextual value of a binding (`contextualValue_computable`), the scoped
-instantiation (`instantiateWith_computable'`), whether a declaration reads by capture (`readsSpec_computable`), and the
-reduct itself (`ruleReduct_computable'`) are computable on codes.
+rule and the bindings as inputs, the contextual value of a binding (`contextualValue_computable`), the assignment of a
+list of bindings (`assignment_computable`), the scoped instantiation at any assignment (`instantiateWith_computable'`,
+`reduct_computable`), whether a declaration reads by capture (`readsSpec_computable`), and the reduct itself
+(`ruleReduct_computable'`) are computable on codes.
 -/
 
 @[expose] public section
@@ -29,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding (dependencies? arguments? implicitCaptu
   ContextualValue)
 open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (bindingArguments? contextualValue? assignment support
   lookup_assignment declaredReduct?)
-open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching (instantiateWith? instantiateArgsWith?)
+open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching (Assignment lookup reduct? instantiateWith? instantiateArgsWith?)
 open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (spineOccurrences captureSpine)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Frame Address Inputs captureSites captureSitesOf captureOf
   readsByCapture computedResult outputFrame premiseSites)
@@ -133,51 +134,73 @@ theorem contextualValue_computable :
   by_cases within : x.2.2.2.2.2.looseBVarRange - (captureDepth x.2.2.2.2.1 0 x.2.2.1).getD 0 ≤ x.2.2.2.1 <;>
     simp [within]
 
-/-! ## The scoped instantiation at the contextual values of bindings -/
+/-! ## Assignments -/
 
-/-- What a scoped instantiation reads besides the address and the depth: the rule, the declaration, the binding
-sites, the site, the ambient context and the bindings. -/
-abbrev ReductContext := RewriteRule × RuleBindingSpec × Pattern × RulePatternSite × ℕ × Bindings
+/-- **The value an assignment gives a name is computable on codes.** -/
+theorem assignmentLookup_computable : CodeComputable₂ lookup :=
+  (option_map (image := fun (_ : Assignment × String) (entry : String × ContextualValue) => entry.2)
+    (list_find? (members := fun x : Assignment × String => x.1)
+      (test := fun (x : Assignment × String) (entry : String × ContextualValue) => entry.1 == x.2) fst
+      (stringBEq.comp (pair (fst.comp snd) (snd.comp fst)))) (snd.comp snd)).of_eq fun _ => rfl
 
-/-- The contextual value bound to a name. -/
-def boundValue (c : ReductContext) (name : String) : Option ContextualValue :=
-  (c.2.2.2.2.2.find? (·.1 == name)).bind fun entry => contextualValue? c.1 c.2.1 c.2.2.1 c.2.2.2.2.1 name entry.2
+/-- The assignment of a list of bindings, one binding at a time from the last. -/
+theorem assignment_foldr (rule : RewriteRule) (spec : RuleBindingSpec) (sites : Pattern) (ambient : ℕ) :
+    ∀ bindings : Bindings, assignment rule spec sites ambient bindings =
+      bindings.foldr (fun entry later => Option.casesOn (motive := fun _ => Assignment)
+        (contextualValue? rule spec sites ambient entry.1 entry.2) (later.filter fun kept => kept.1 != entry.1)
+        fun contextual => (entry.1, contextual) :: later.filter fun kept => kept.1 != entry.1) []
+  | [] => rfl
+  | (name, value) :: rest => by
+      simp only [assignment, List.foldr_cons, ← assignment_foldr rule spec sites ambient rest]
+      cases contextualValue? rule spec sites ambient name value <;> rfl
 
-theorem boundValue_computable : CodeComputable₂ boundValue := by
-  have c : CodeComputable fun y : (ReductContext × String) × (String × Pattern) => y.1.1 := fst.comp fst
-  have rule := fst.comp c
-  have spec := fst.comp (snd.comp c)
-  have sites := fst.comp (snd.comp (snd.comp c))
-  have ambient := fst.comp (snd.comp (snd.comp (snd.comp (snd.comp c))))
-  have bindings : CodeComputable fun x : ReductContext × String => x.1.2.2.2.2.2 :=
-    snd.comp (snd.comp (snd.comp (snd.comp (snd.comp fst))))
-  exact bindOf (fun (x : ReductContext × String) entry =>
-      contextualValue? x.1.1 x.1.2.1 x.1.2.2.1 x.1.2.2.2.2.1 x.2 entry.2)
-    (found_computable'.comp (pair bindings snd))
-    (contextualValue_computable.comp (pair rule (pair spec (pair sites (pair ambient (pair (snd.comp fst)
-      (snd.comp snd)))))))
+/-- **The assignment of the contextual values of bindings is computable on codes in all its data.** -/
+theorem assignment_computable :
+    CodeComputable fun x : RewriteRule × RuleBindingSpec × Pattern × ℕ × Bindings =>
+      assignment x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2 := by
+  have later : CodeComputable fun y : (RewriteRule × RuleBindingSpec × Pattern × ℕ × Bindings) ×
+      (String × Pattern) × Assignment => y.2.2.filter fun kept => kept.1 != y.2.1.1 :=
+    list_filter (snd.comp snd) (CodeComputable.not (stringBEq.comp (pair (fst.comp snd) (fst.comp (fst.comp (snd.comp
+      fst))))))
+  refine (list_foldr (start := fun _ => ([] : Assignment))
+    (step := fun (x : RewriteRule × RuleBindingSpec × Pattern × ℕ × Bindings) (entry : String × Pattern)
+      (rest : Assignment) => Option.casesOn (motive := fun _ => Assignment)
+        (contextualValue? x.1 x.2.1 x.2.2.1 x.2.2.2.1 entry.1 entry.2) (rest.filter fun kept => kept.1 != entry.1)
+        fun contextual => (entry.1, contextual) :: rest.filter fun kept => kept.1 != entry.1)
+    (snd.comp (snd.comp (snd.comp snd))) (const [])
+    (option_casesOn (contextualValue_computable.comp (pair (fst.comp fst) (pair (fst.comp (snd.comp fst))
+        (pair (fst.comp (snd.comp (snd.comp fst))) (pair (fst.comp (snd.comp (snd.comp (snd.comp fst))))
+          (pair (fst.comp (fst.comp snd)) (snd.comp (fst.comp snd))))))))
+      later (list_cons (pair (fst.comp (fst.comp (snd.comp fst))) snd) (later.comp fst)))).of_eq fun x =>
+    (assignment_foldr x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2).symm
 
-/-- The instance at an occurrence of the contextual value bound to a name. -/
+/-! ## The scoped instantiation at an assignment -/
+
+/-- What a scoped instantiation reads besides the address and the depth: the rule, the declaration, the site, the
+ambient context and the assignment. -/
+abbrev ReductContext := RewriteRule × RuleBindingSpec × RulePatternSite × ℕ × Assignment
+
+/-- The instance at an occurrence of the value an assignment gives a name. -/
 def boundInstance (c : ReductContext) (name : String) (path : List ℕ) (depth : ℕ) : Option Pattern :=
-  (boundValue c name).bind fun value => (arguments? c.1 c.2.1 name c.2.2.2.1 path).bind fun arguments =>
-    instantiateValue? value c.2.2.2.2.1 depth arguments
+  (lookup c.2.2.2.2 name).bind fun value => (arguments? c.1 c.2.1 name c.2.2.1 path).bind fun arguments =>
+    instantiateValue? value c.2.2.2.1 depth arguments
 
 theorem boundInstance_computable :
     CodeComputable fun x : ReductContext × String × List ℕ × ℕ => boundInstance x.1 x.2.1 x.2.2.1 x.2.2.2 := by
   have x : CodeComputable fun y : (ReductContext × String × List ℕ × ℕ) × ContextualValue => y.1 := fst
   have rule := fst.comp (fst.comp x)
   have spec := fst.comp (snd.comp (fst.comp x))
-  have site := fst.comp (snd.comp (snd.comp (snd.comp (fst.comp x))))
-  have ambient := fst.comp (snd.comp (snd.comp (snd.comp (snd.comp (fst.comp x)))))
+  have site := fst.comp (snd.comp (snd.comp (fst.comp x)))
+  have ambient := fst.comp (snd.comp (snd.comp (snd.comp (fst.comp x))))
   have name := fst.comp (snd.comp x)
   have path := fst.comp (snd.comp (snd.comp x))
   have depth := snd.comp (snd.comp (snd.comp x))
   exact bindOf (fun (x : ReductContext × String × List ℕ × ℕ) value =>
-      (arguments? x.1.1 x.1.2.1 x.2.1 x.1.2.2.2.1 x.2.2.1).bind fun arguments =>
-        instantiateValue? value x.1.2.2.2.2.1 x.2.2.2 arguments)
-    (boundValue_computable.comp (pair fst (fst.comp snd)))
+      (arguments? x.1.1 x.1.2.1 x.2.1 x.1.2.2.1 x.2.2.1).bind fun arguments =>
+        instantiateValue? value x.1.2.2.2.1 x.2.2.2 arguments)
+    (assignmentLookup_computable.comp (pair (snd.comp (snd.comp (snd.comp (snd.comp fst)))) (fst.comp snd)))
     (bindOf (fun (y : (ReductContext × String × List ℕ × ℕ) × ContextualValue) arguments =>
-        instantiateValue? y.2 y.1.1.2.2.2.2.1 y.1.2.2.2 arguments)
+        instantiateValue? y.2 y.1.1.2.2.2.1 y.1.2.2.2 arguments)
       (arguments_computable.comp (pair rule (pair spec (pair name (pair site path)))))
       (instanceOf_computable.comp (pair (snd.comp fst) (pair (ambient.comp fst) (pair (depth.comp fst) snd)))))
 
@@ -187,18 +210,16 @@ abbrev ReductParameter := ReductContext × List ℕ × ℕ
 /-- What the combination of a scoped instantiation at a node reads. -/
 abbrev ScopedNode := ReductParameter × Pattern × List (Option Pattern)
 
-/-- The scoped instantiation of a pattern at the contextual values of the bindings of a context. -/
+/-- The scoped instantiation of a pattern at the assignment of a context. -/
 def scopedAt (p : ReductParameter) (pattern : Pattern) : Option Pattern :=
-  instantiateWith? Substitution.instantiateBVar p.1.1 p.1.2.1 p.1.2.2.2.2.1 p.1.2.2.2.1 p.2.1 p.2.2
-    (assignment p.1.1 p.1.2.1 p.1.2.2.1 p.1.2.2.2.2.1 p.1.2.2.2.2.2) pattern
+  instantiateWith? Substitution.instantiateBVar p.1.1 p.1.2.1 p.1.2.2.2.1 p.1.2.2.1 p.2.1 p.2.2 p.1.2.2.2.2 pattern
 
 theorem instantiateArgsWith_eq (c : ReductContext) (path : List ℕ) (depth : ℕ) (i : ℕ) (patterns : List Pattern) :
-    instantiateArgsWith? Substitution.instantiateBVar c.1 c.2.1 c.2.2.2.2.1 c.2.2.2.1 path depth
-        (assignment c.1 c.2.1 c.2.2.1 c.2.2.2.2.1 c.2.2.2.2.2) i patterns =
+    instantiateArgsWith? Substitution.instantiateBVar c.1 c.2.1 c.2.2.2.1 c.2.2.1 path depth c.2.2.2.2 i patterns =
       allSome ((List.range patterns.length).map fun j =>
         scopedAt (c, path ++ [i + j], depth) (patterns.getD j (.bvar 0))) :=
-  indexed_eq (run := fun i patterns => instantiateArgsWith? Substitution.instantiateBVar c.1 c.2.1 c.2.2.2.2.1
-      c.2.2.2.1 path depth (assignment c.1 c.2.1 c.2.2.1 c.2.2.2.2.1 c.2.2.2.2.2) i patterns)
+  indexed_eq (run := fun i patterns => instantiateArgsWith? Substitution.instantiateBVar c.1 c.2.1 c.2.2.2.1
+      c.2.2.1 path depth c.2.2.2.2 i patterns)
     (g := fun i pattern => scopedAt (c, path ++ [i], depth) pattern) (fun _ => by simp [instantiateArgsWith?])
     (fun i t ts => by simp only [instantiateArgsWith?]; exact bind_pure_cons _ _) i patterns
 
@@ -221,8 +242,7 @@ theorem scoped_node (p : ReductParameter) (pattern : Pattern) :
   cases pattern with
   | bvar index => simp [scopedAt, instantiateWith?, scopedCombine]
   | fvar name =>
-      simp only [scopedAt, instantiateWith?, scopedCombine, boundInstance, boundValue, lookup_assignment,
-        Option.bind_eq_bind]
+      simp only [scopedAt, instantiateWith?, scopedCombine, boundInstance, Option.bind_eq_bind]
   | apply label arguments =>
       simp only [placeCalls, parts, partBinders, getD_map_const, Nat.add_zero, List.map_map, Function.comp_def]
       rw [scopedAt]
@@ -235,22 +255,22 @@ theorem scoped_node (p : ReductParameter) (pattern : Pattern) :
       simp only [scopedAt, instantiateWith?, scopedCombine, placeCalls, parts, partBinders, Option.bind_eq_bind]
       simp only [List.length_singleton, List.range_one, List.map_cons, List.map_nil, List.getD_cons_zero,
         List.headD_cons]
-      cases instantiateWith? Substitution.instantiateBVar c.1 c.2.1 c.2.2.2.2.1 c.2.2.2.1 (path ++ [0]) (depth + 1)
-        (assignment c.1 c.2.1 c.2.2.1 c.2.2.2.2.1 c.2.2.2.2.2) body <;> rfl
+      cases instantiateWith? Substitution.instantiateBVar c.1 c.2.1 c.2.2.2.1 c.2.2.1 (path ++ [0]) (depth + 1)
+        c.2.2.2.2 body <;> rfl
   | multiLambda arity binders body =>
       simp only [scopedAt, instantiateWith?, scopedCombine, placeCalls, parts, partBinders, Option.bind_eq_bind]
       simp only [List.length_singleton, List.range_one, List.map_cons, List.map_nil, List.getD_cons_zero,
         List.headD_cons]
-      cases instantiateWith? Substitution.instantiateBVar c.1 c.2.1 c.2.2.2.2.1 c.2.2.2.1 (path ++ [0]) (depth + arity)
-        (assignment c.1 c.2.1 c.2.2.1 c.2.2.2.2.1 c.2.2.2.2.2) body <;> rfl
+      cases instantiateWith? Substitution.instantiateBVar c.1 c.2.1 c.2.2.2.1 c.2.2.1 (path ++ [0]) (depth + arity)
+        c.2.2.2.2 body <;> rfl
   | subst body replacement =>
       simp only [scopedAt, instantiateWith?, scopedCombine, placeCalls, parts, partBinders, List.length_cons,
         List.length_nil, List.range_succ, List.range_zero, List.nil_append, List.map_cons, List.map_nil,
         List.getD_cons_zero, List.getD_cons_succ, Nat.add_zero, List.cons_append, Option.bind_eq_bind]
-      cases instantiateWith? Substitution.instantiateBVar c.1 c.2.1 c.2.2.2.2.1 c.2.2.2.1 (path ++ [0]) (depth + 1)
-          (assignment c.1 c.2.1 c.2.2.1 c.2.2.2.2.1 c.2.2.2.2.2) body <;>
-        cases instantiateWith? Substitution.instantiateBVar c.1 c.2.1 c.2.2.2.2.1 c.2.2.2.1 (path ++ [1]) depth
-          (assignment c.1 c.2.1 c.2.2.1 c.2.2.2.2.1 c.2.2.2.2.2) replacement <;> rfl
+      cases instantiateWith? Substitution.instantiateBVar c.1 c.2.1 c.2.2.2.1 c.2.2.1 (path ++ [0]) (depth + 1)
+          c.2.2.2.2 body <;>
+        cases instantiateWith? Substitution.instantiateBVar c.1 c.2.1 c.2.2.2.1 c.2.2.1 (path ++ [1]) depth
+          c.2.2.2.2 replacement <;> rfl
   | collection kind elements rest =>
       simp only [placeCalls, parts, partBinders, getD_map_const, Nat.add_zero, List.map_map, Function.comp_def]
       cases rest with
@@ -261,8 +281,8 @@ theorem scoped_node (p : ReductParameter) (pattern : Pattern) :
           simp only [Nat.zero_add, Option.bind_eq_bind]
       | some name =>
           rw [scopedAt]
-          rw [EngineCoded.instantiateWith?_rest, lookup_assignment, instantiateArgsWith_eq c path depth 0 elements]
-          simp only [scopedCombine, boundInstance, boundValue, Nat.zero_add]
+          rw [EngineCoded.instantiateWith?_rest, instantiateArgsWith_eq c path depth 0 elements]
+          simp only [scopedCombine, boundInstance, Nat.zero_add]
 
 /-- **A rest spliced from its instance is computable on codes** in the kind, the explicit elements and the instance. -/
 theorem spliceInstance_computable' :
@@ -356,7 +376,7 @@ theorem scopedCombine_computable :
     (bindOf (fun (y : CollectionNode) (explicit : List Pattern) => restAt y explicit) (every.comp fst) restCase)).of_eq
     fun _ => rfl
 
-/-- **The scoped instantiation at the contextual values of bindings is computable on codes in all its data.** -/
+/-- **The scoped instantiation at an assignment is computable on codes in all its data.** -/
 theorem instantiateWith_computable' : CodeComputable₂ scopedAt :=
   structural (value := scopedAt) (calls := placeCalls) (combine := scopedCombine) scoped_node placeCalls_smaller
     placeCalls_computable scopedCombine_computable
@@ -369,17 +389,24 @@ theorem support_computable' : CodeComputable₂ support :=
       (option_getD (captureDepth_computable.comp (pair (pair (fst.comp (fst.comp snd)) (const 0)) (fst.comp fst)))
         (const 0))) (snd.comp snd))
 
+/-- **The reduct of a rule at an assignment is computable on codes** in the rule, the declaration, the ambient context
+and the assignment. -/
+theorem reduct_computable :
+    CodeComputable fun x : RewriteRule × RuleBindingSpec × ℕ × Assignment => reduct? x.1 x.2.1 x.2.2.1 x.2.2.2 := by
+  have context : CodeComputable fun x : RewriteRule × RuleBindingSpec × ℕ × Assignment =>
+      ((x.1, x.2.1, RulePatternSite.right, x.2.2.1, x.2.2.2) : ReductContext) :=
+    pair fst (pair (fst.comp snd) (pair (const RulePatternSite.right) (pair (fst.comp (snd.comp snd))
+      (snd.comp (snd.comp snd)))))
+  exact (instantiateWith_computable'.comp (pair (pair context (pair (const []) (const 0)))
+    (rule_right.comp fst))).of_eq fun _ => rfl
+
 /-- **The declared reduct of a rule is computable on codes** in the rule, the declaration, the binding sites, the
 ambient context and the bindings. -/
 theorem declaredReduct_computable :
     CodeComputable fun x : RewriteRule × RuleBindingSpec × Pattern × ℕ × Bindings =>
-      declaredReduct? x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2 := by
-  have context : CodeComputable fun x : RewriteRule × RuleBindingSpec × Pattern × ℕ × Bindings =>
-      ((x.1, x.2.1, x.2.2.1, RulePatternSite.right, x.2.2.2.1, x.2.2.2.2) : ReductContext) :=
-    pair fst (pair (fst.comp snd) (pair (fst.comp (snd.comp snd)) (pair (const RulePatternSite.right)
-      (pair (fst.comp (snd.comp (snd.comp snd))) (snd.comp (snd.comp (snd.comp snd)))))))
-  exact (instantiateWith_computable'.comp (pair (pair context (pair (const []) (const 0)))
-    (rule_right.comp fst))).of_eq fun _ => rfl
+      declaredReduct? x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2 :=
+  (reduct_computable.comp (pair fst (pair (fst.comp snd) (pair (fst.comp (snd.comp (snd.comp snd)))
+    assignment_computable)))).of_eq fun _ => rfl
 
 /-! ## Whether a declaration reads by capture -/
 

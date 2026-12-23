@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.Languages.Micromath.Setup
 public import Mettapedia.Languages.Micromath.LeanModel.Laws
-public import Lean4Lean.Theory.VExpr
+public import Lean4Lean.Theory.Telescope
 
 /-!
 # The Aczel model of Lean's core in Micromath
@@ -110,6 +110,11 @@ theorem liftN_add (V : Vocab) (t : Term) : (m n : Nat) → liftN V m (liftN V n 
   | 0, n => by simp [liftN]
   | m+1, n => by rw [Nat.add_right_comm]; simp [liftN, liftN_add V t m n]
 
+/-- The predicate of a context is that of its inner part over that of its outer part. -/
+theorem sat_append (V : Vocab) (G : Term) (g : List Term) : (d : List Term) → sat V G (d ++ g) = sat V (sat V G g) d
+  | [] => rfl
+  | a :: d => by simp only [List.cons_append, sat, sat_append V G g d]
+
 /-! ## Translation -/
 
 /-- The natural number that a closed level denotes. -/
@@ -148,23 +153,13 @@ theorem LevelEnv.at_zero (ρ : Option LevelEnv) : LevelEnv.at ρ 0 = ρ := by
 theorem LevelEnv.at_at (ρ : Option LevelEnv) (m n : Nat) : LevelEnv.at (LevelEnv.at ρ m) n = LevelEnv.at ρ (m + n) := by
   cases ρ <;> simp [LevelEnv.at, Nat.add_assoc]
 
-theorem LevelEnv.at_succ_of {ρ : Option LevelEnv} {n : Nat} {e : LevelEnv} (h : LevelEnv.at ρ n = some e) :
-    LevelEnv.at ρ (n + 1) = some ⟨e.depth + 1, e.params⟩ := by
-  cases ρ with
-  | none => simp at h
-  | some r => simp [LevelEnv.at] at h ⊢; subst h; simp; omega
+theorem LevelEnv.at_of {ρ : Option LevelEnv} {r : LevelEnv} (h : LevelEnv.at ρ 0 = some r) (n : Nat) :
+    LevelEnv.at ρ n = some ⟨r.depth + n, r.params⟩ := by
+  rw [LevelEnv.at_zero] at h; subst h; rfl
 
-theorem LevelEnv.le_of_at {ρ : Option LevelEnv} {n : Nat} {e : LevelEnv} (h : LevelEnv.at ρ n = some e) :
-    n ≤ e.depth := by
-  cases ρ with
-  | none => simp at h
-  | some r => simp [LevelEnv.at] at h; subst h; simp
-
-theorem LevelEnv.at_pred_of {ρ : Option LevelEnv} {n : Nat} {e : LevelEnv} (h : LevelEnv.at ρ (n + 1) = some e) :
-    LevelEnv.at ρ n = some ⟨e.depth - 1, e.params⟩ := by
-  cases ρ with
-  | none => simp at h
-  | some r => simp [LevelEnv.at] at h ⊢; subst h; simp
+theorem LevelEnv.at_under (ρ : Option LevelEnv) (j n : Nat) :
+    LevelEnv.at ρ (j + 1 + n) = LevelEnv.under (LevelEnv.at ρ (j + n)) := by
+  rw [LevelEnv.under_at, Nat.add_right_comm]
 
 /-- The term of a level over the terms of the parameters: zero is the empty
 set, `succ` the successor, `max` the union, and `imax` the level operation. -/
@@ -325,6 +320,8 @@ structure Library (base : Facts) where
   eqRefl : TDeriv base (eqn K.V.T (Laws.eqRefl.formal K.V))
   varZero : TDeriv base (eqn K.V.T (Laws.varZero.formal K.V))
   weakenGuard : TDeriv base (eqn K.V.T (Laws.weakenGuard.formal K.V))
+  weakR : TDeriv base (eqn K.V.T (Laws.weakR.formal K.V))
+  weakE : TDeriv base (eqn K.V.T (Laws.weakE.formal K.V))
   lamRefl : TDeriv base (eqn K.V.T (Laws.lamRefl.formal K.V))
   piReflProp : TDeriv base (eqn K.V.T (Laws.piReflProp.formal K.V))
   convFull : TDeriv base (eqn K.V.T (Laws.convFull.formal K.V))
@@ -332,6 +329,7 @@ structure Library (base : Facts) where
   cited : TDeriv base (eqn K.V.T (Laws.cited.formal K.V))
   root : TDeriv base (eqn K.V.T (Laws.root.formal K.V))
   betaE : TDeriv base (eqn K.V.T (Laws.betaE.formal K.V))
+  betaStep : TDeriv base (eqn K.V.T (Laws.betaStep.formal K.V))
   betaR : TDeriv base (eqn K.V.T (Laws.betaR.formal K.V))
   etaE : TDeriv base (eqn K.V.T (Laws.etaE.formal K.V))
   etaR : TDeriv base (eqn K.V.T (Laws.etaR.formal K.V))
@@ -350,9 +348,6 @@ structure Library (base : Facts) where
   allTrue : TDeriv base (Laws.allTrue.formal K.V)
   liftTrue : TDeriv base (Laws.liftTrue.formal K.V)
   liftImp : TDeriv base (Laws.liftImp.formal K.V)
-  liftAnd : TDeriv base (Laws.liftAnd.formal K.V)
-  liftEq : TDeriv base (Laws.liftEq.formal K.V)
-  liftIn : TDeriv base (Laws.liftIn.formal K.V)
   roundTrue : TDeriv base (Laws.roundTrue.formal K.V)
   roundAnd : TDeriv base (Laws.roundAnd.formal K.V)
   roundIn : TDeriv base (Laws.roundIn.formal K.V)
@@ -364,6 +359,8 @@ structure Library (base : Facts) where
   compHead : TDeriv base (Laws.compHead.formal K.V)
   compLiftCons : TDeriv base (Laws.compLiftCons.formal K.V)
   compLift : TDeriv base (Laws.compLift.formal K.V)
+  compForget : TDeriv base (Laws.compForget.formal K.V)
+  compUp : TDeriv base (Laws.compUp.formal K.V)
   compTail : ∀ t, TDeriv base (eqn (lift K.V t) (comp K.V t (tail K.V)))
   compId : ∀ t, TDeriv base (eqn (comp K.V t (ctxId K.V)) t)
   letDef : ∀ a b, TDeriv base (eqn (lett K.V a b) (comp K.V b (pair K.V a (ctxId K.V))))
@@ -385,7 +382,7 @@ def unit (q : Term) : TDeriv base (eqn (imp L.K.V L.K.V.T q) q) :=
 /-- Modus ponens. -/
 def mp {p q : Term} (pi : TDeriv base (eqn L.K.V.T (imp L.K.V p q))) (pp : TDeriv base (eqn L.K.V.T p)) :
     TDeriv base (eqn L.K.V.T q) :=
-  L.K.detach pi pp (L.unit q)
+  L.K.detach pi pp (L.K.trueImp L.impTrue q)
 
 /-- A truth holds at every extension of the context: `T = F` gives `T = all(F)`. -/
 def generalize {F : Term} (p : TDeriv base (eqn L.K.V.T F)) : TDeriv base (eqn L.K.V.T (every L.K.V F)) :=
@@ -399,12 +396,6 @@ def weaken {F : Term} (p : TDeriv base (eqn L.K.V.T F)) : TDeriv base (eqn L.K.V
 
 def liftImpAt (a b : Term) : TDeriv base (eqn (lift L.K.V (imp L.K.V a b)) (imp L.K.V (lift L.K.V a) (lift L.K.V b))) :=
   L.K.eqnAt L.liftImp (Args.ofList 2 [a, b])
-def liftAndAt (a b : Term) : TDeriv base (eqn (lift L.K.V (conj L.K.V a b)) (conj L.K.V (lift L.K.V a) (lift L.K.V b))) :=
-  L.K.eqnAt L.liftAnd (Args.ofList 2 [a, b])
-def liftEqAt (a b : Term) : TDeriv base (eqn (lift L.K.V (equ L.K.V a b)) (equ L.K.V (lift L.K.V a) (lift L.K.V b))) :=
-  L.K.eqnAt L.liftEq (Args.ofList 2 [a, b])
-def liftInAt (a b : Term) : TDeriv base (eqn (lift L.K.V (mem L.K.V a b)) (mem L.K.V (lift L.K.V a) (lift L.K.V b))) :=
-  L.K.eqnAt L.liftIn (Args.ofList 2 [a, b])
 
 def compTwoAt (S : Term) : TDeriv base (eqn (comp L.K.V (two L.K.V) S) (two L.K.V)) :=
   L.K.eqnAt L.compTwo (Args.ofList 1 [S])
@@ -427,6 +418,12 @@ def compLiftConsAt (t a S : Term) :
 def compLiftAt (t S : Term) :
     TDeriv base (eqn (comp L.K.V t (lift L.K.V S)) (lift L.K.V (comp L.K.V t S))) :=
   L.K.eqnAt L.compLift (Args.ofList 2 [t, S])
+def compForgetAt (t S : Term) : TDeriv base (eqn (comp L.K.V (comp L.K.V t (falsity L.K.V)) S)
+    (comp L.K.V t (falsity L.K.V))) :=
+  L.K.eqnAt L.compForget (Args.ofList 2 [t, S])
+def compUpAt (t S : Term) :
+    TDeriv base (eqn (comp L.K.V (lift L.K.V t) (pair L.K.V (bv L.K.V) (lift L.K.V S))) (lift L.K.V (comp L.K.V t S))) :=
+  L.K.eqnAt L.compUp (Args.ofList 2 [t, S])
 
 /-- The congruence of a unary operation. -/
 def congrUn (f : KOp) {a b : Term} (p : TDeriv base (eqn a b)) :
@@ -469,35 +466,19 @@ def pushBelow : (i k : Nat) → i < k → (S : Term) →
     TDeriv base (eqn (comp L.K.V (lifts L.K.V i) (ups L.K.V S k)) (lifts L.K.V i))
   | 0, k+1, _, S => L.compHeadAt (bv L.K.V) (lift L.K.V (ups L.K.V S k))
   | i+1, k+1, h, S =>
-    ((L.compLiftConsAt (lifts L.K.V i) (bv L.K.V) (lift L.K.V (ups L.K.V S k))).trans
-      (L.compLiftAt (lifts L.K.V i) (ups L.K.V S k))).trans
+    (L.compUpAt (lifts L.K.V i) (ups L.K.V S k)).trans
       (L.congrUn .lift (pushBelow i k (Nat.lt_of_succ_lt_succ h) S))
 
-/-- A term weakened past at least the binders that a weakening crosses is
-weakened once more: `comp(liftN i t, ⇑^k tail) = liftN (i+1) t` for `k ≤ i`.
-Variables are the case `t = bvar0`; a term that depends on the levels of the
-root is another. -/
-def shiftAboveN (t : Term) : (i k : Nat) → k ≤ i →
-    TDeriv base (eqn (comp L.K.V (liftN L.K.V i t) (ups L.K.V (tail L.K.V) k)) (liftN L.K.V (i+1) t))
-  | i, 0, _ => (L.compTail (liftN L.K.V i t)).symm
-  | 0, _+1, h => absurd h (by omega)
-  | i+1, k+1, h =>
-    ((L.compLiftConsAt (liftN L.K.V i t) (bv L.K.V) (lift L.K.V (ups L.K.V (tail L.K.V) k))).trans
-      (L.compLiftAt (liftN L.K.V i t) (ups L.K.V (tail L.K.V) k))).trans
-      (L.congrUn .lift (shiftAboveN t i k (by omega)))
+/-- A term weakened past the binders that a substitution has crossed: the substitution acts on what is below. -/
+def pushUnder (t S : Term) : (j : Nat) →
+    TDeriv base (eqn (comp L.K.V (liftN L.K.V j t) (ups L.K.V S j)) (liftN L.K.V j (comp L.K.V t S)))
+  | 0 => .refl _
+  | j+1 => (L.compUpAt (liftN L.K.V j t) (ups L.K.V S j)).trans (L.congrUn .lift (pushUnder t S j))
 
-/-- A term weakened past more binders than an instantiation crosses loses one
-weakening: `comp(liftN i t, ⇑^k (a, ctxId)) = liftN (i-1) t` for `k < i`. -/
-def instAboveN (t aT : Term) : (i k : Nat) → k < i →
-    TDeriv base (eqn (comp L.K.V (liftN L.K.V i t) (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) k)) (liftN L.K.V (i-1) t))
-  | 0, _, h => absurd h (by omega)
-  | i+1, 0, _ => (L.compLiftConsAt (liftN L.K.V i t) aT (ctxId L.K.V)).trans (L.compId (liftN L.K.V i t))
-  | i+1, k+1, h =>
-    match i, h with
-    | j+1, h =>
-      ((L.compLiftConsAt (liftN L.K.V (j+1) t) (bv L.K.V) (lift L.K.V (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) k))).trans
-        (L.compLiftAt (liftN L.K.V (j+1) t) (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) k))).trans
-        (L.congrUn .lift (instAboveN t aT (j+1) k (by omega)))
+/-- An equation, weakened. -/
+def congrN {a b : Term} (p : TDeriv base (eqn a b)) : (j : Nat) → TDeriv base (eqn (liftN L.K.V j a) (liftN L.K.V j b))
+  | 0 => p
+  | j+1 => L.congrUn .lift (congrN p j)
 
 /-- Level `n` does not depend on the context. -/
 def numeralClosed (Lv : LevelLaws base L.K) : (n : Nat) → (S : Term) →
@@ -640,187 +621,237 @@ def closedPush (S : Term) : (e : VExpr) → (k : Nat) →
     let ⟨_, _, ev⟩ := pushBinder L T PT .pi L.compPiAt pA pb
     return ⟨_, by simp [tr, pA.he, pb.he], _, by simp [tr, pA.ht, pb.ht], ev⟩
 
-/-- A variable at or above the binders of a weakening moves up by one. -/
-def shiftAbove (i k : Nat) (h : k ≤ i) :
-    TDeriv base (eqn (comp L.K.V (lifts L.K.V i) (ups L.K.V (tail L.K.V) k)) (lifts L.K.V (i+1))) := by
-  rw [lifts_eq, lifts_eq]; exact L.shiftAboveN (bv L.K.V) i k h
+/-! ### One substitution for weakening, instantiation and functions of several arguments
+
+A substitution puts arguments in for the innermost variables of a term and weakens the other variables by a
+number of binders. Weakening has no arguments. Instantiation has one, and weakens nothing. -/
+
+/-- An argument in the level environment `ρ`: its expression, its term, and the term of the expression below any
+number of binders. -/
+structure Argument (ρ : Option LevelEnv) where
+  e : VExpr
+  term : Term
+  weakened : (j : Nat) → Option ((t : Term) × (tr L.K.V (values T PT) (LevelEnv.at ρ j) (e.liftN j) = some t) ×'
+    TDeriv base (eqn (liftN L.K.V j term) t))
+
+/-- A substitution, with `ρ` for the variables outside: `rest` weakens these by `shift`, and `args` are the
+arguments, the one for the innermost variable first. -/
+structure Substitution (ρ : Option LevelEnv) where
+  shift : Nat
+  rest : Term
+  outside : (t : Term) → TDeriv base (eqn (comp L.K.V t rest) (liftN L.K.V shift t))
+  args : List (Argument L T PT (LevelEnv.at ρ shift))
+
+namespace Substitution
+
+variable {L T PT}
+
+/-- The substitution as a term: the arguments in front of `rest`. -/
+def put {ρ : Option LevelEnv} (rest : Term) (args : List (Argument L T PT ρ)) : Term :=
+  args.foldr (fun a s => pair L.K.V a.term s) rest
+
+variable {ρ : Option LevelEnv} (S : Substitution L T PT ρ)
+
+def term : Term := put S.rest S.args
+
+/-- What the substitution makes of an expression, below `j` binders. -/
+def act (e : VExpr) (j : Nat) : VExpr :=
+  VExpr.substArgsAt j (e.liftN S.shift (j + S.args.length)) (S.args.map (·.e)).reverse
+
+theorem act_below {i j : Nat} (h : i < j) : S.act (.bvar i) j = .bvar i := by
+  rw [act, VExpr.liftN, liftVar_lt (by omega), VExpr.substArgsAt_bvar_lt h]
+
+theorem act_arg {i j : Nat} (hj : j ≤ i) (h : i - j < S.args.length) :
+    S.act (.bvar i) j = (S.args[i - j].e).liftN j := by
+  obtain ⟨p, rfl⟩ := Nat.exists_eq_add_of_le hj
+  simp only [Nat.add_sub_cancel_left] at h ⊢
+  rw [act, VExpr.liftN, liftVar_lt (by omega), VExpr.substArgsAt_bvar_mid _ p (by simpa using h)]
+  simp only [List.getElem_reverse, List.length_map, List.length_reverse, List.getElem_map]
+  congr 3; omega
+
+theorem act_outside {i j : Nat} (h : j + S.args.length ≤ i) :
+    S.act (.bvar i) j = .bvar (i - S.args.length + S.shift) := by
+  rw [act, VExpr.liftN, liftVar_le h, VExpr.substArgsAt_bvar_ge _ (by simp; omega)]
+  congr 1; simp; omega
+
+theorem act_sort (l : VLevel) (j : Nat) : S.act (.sort l) j = .sort l := VExpr.substArgsAt_sort _ _ _
+
+theorem act_const (c : Lean.Name) (ls : List VLevel) (j : Nat) : S.act (.const c ls) j = .const c ls :=
+  VExpr.substArgsAt_const _ _ _ _
+
+theorem act_app (f x : VExpr) (j : Nat) : S.act (.app f x) j = .app (S.act f j) (S.act x j) :=
+  VExpr.substArgsAt_app _ _ _ _
+
+theorem act_lam (A b : VExpr) (j : Nat) : S.act (.lam A b) j = .lam (S.act A j) (S.act b (j + 1)) := by
+  rw [act, VExpr.liftN, VExpr.substArgsAt_lam, Nat.add_right_comm]; rfl
+
+theorem act_forallE (A b : VExpr) (j : Nat) : S.act (.forallE A b) j = .forallE (S.act A j) (S.act b (j + 1)) := by
+  rw [act, VExpr.liftN, VExpr.substArgsAt_forallE, Nat.add_right_comm]; rfl
+
+/-- A term weakened past the arguments does not see them. -/
+def past {ρ : Option LevelEnv} (t rest : Term) : (args : List (Argument L T PT ρ)) →
+    TDeriv base (eqn (comp L.K.V (liftN L.K.V args.length t) (put rest args)) (comp L.K.V t rest))
+  | [] => .refl _
+  | a :: args => (L.compLiftConsAt (liftN L.K.V args.length t) a.term (put rest args)).trans (past t rest args)
+
+/-- A variable becomes its argument. -/
+def head {ρ : Option LevelEnv} (rest : Term) : (args : List (Argument L T PT ρ)) → (p : Nat) →
+    (h : p < args.length) → TDeriv base (eqn (comp L.K.V (lifts L.K.V p) (put rest args)) (args[p].term))
+  | a :: args, 0, _ => L.compHeadAt a.term (put rest args)
+  | a :: args, p+1, h =>
+    (L.compLiftConsAt (lifts L.K.V p) a.term (put rest args)).trans (head rest args p (Nat.lt_of_succ_lt_succ h))
+
+/-- What stands `d` binders below the root, outside the arguments, is weakened. -/
+def outer (t : Term) (d j : Nat) : TDeriv base (eqn
+    (comp L.K.V (liftN L.K.V (d + (j + S.args.length)) t) (ups L.K.V S.term j)) (liftN L.K.V (d + (j + S.shift)) t)) :=
+  have split (n : Nat) : liftN L.K.V (d + (j + n)) t = liftN L.K.V j (liftN L.K.V n (liftN L.K.V d t)) := by
+    rw [liftN_add, liftN_add]; congr 1; omega
+  split S.args.length ▸ split S.shift ▸ (L.pushUnder _ S.term j).trans
+    (L.congrN ((past (liftN L.K.V d t) S.rest S.args).trans (S.outside _)) j)
+
+end Substitution
+
+open Substitution in
+/-- A substitution pushed through an expression below `j` binders: the composed term equals the term of what the
+substitution makes of the expression. -/
+def push {ρ : Option LevelEnv} (S : Substitution L T PT ρ) : (e : VExpr) → (j : Nat) →
+    Option (Pushed base L.K.V (values T PT) (LevelEnv.at ρ (j + S.args.length)) e (ups L.K.V S.term j)
+      (tr L.K.V (values T PT) (LevelEnv.at ρ (j + S.shift)) (S.act e j)))
+  | .bvar i, j =>
+    if below : i < j then
+      some ⟨lifts L.K.V i, rfl, lifts L.K.V i, by rw [S.act_below below]; rfl, L.pushBelow i j below _⟩
+    else
+      have hj := Nat.le_of_not_lt below
+      if inside : i - j < S.args.length then
+        have split : lifts L.K.V i = liftN L.K.V j (lifts L.K.V (i - j)) := by
+          rw [lifts_eq, lifts_eq, liftN_add, Nat.add_sub_cancel' hj]
+        (S.args[i - j].weakened j).map fun w =>
+          ⟨lifts L.K.V i, rfl, w.1, by rw [S.act_arg hj inside, Nat.add_comm, ← LevelEnv.at_at]; exact w.2.1,
+            split ▸ ((L.pushUnder _ S.term j).trans (L.congrN (head S.rest S.args _ inside) j)).trans w.2.2⟩
+      else
+        have split (n : Nat) : lifts L.K.V (i - S.args.length + n) =
+            liftN L.K.V (i - j - S.args.length + (j + n)) (bv L.K.V) := by rw [lifts_eq]; congr 1; omega
+        have whole : lifts L.K.V i = lifts L.K.V (i - S.args.length + S.args.length) := by congr 1; omega
+        some ⟨lifts L.K.V i, rfl, lifts L.K.V (i - S.args.length + S.shift),
+          by rw [S.act_outside (by omega)]; rfl,
+          by rw [whole, split S.args.length, split S.shift]; exact S.outer (bv L.K.V) _ j⟩
+  | .sort l, j =>
+    match hl : levelNat l with
+    | some n =>
+      match pushSortClosed L T PT (LevelEnv.at ρ (j + S.args.length)) (LevelEnv.at ρ (j + S.shift)) l
+          (ups L.K.V S.term j) n hl with
+      | some p => some ⟨p.eT, p.he, p.t, by rw [S.act_sort]; simpa [tr] using p.ht, p.ev⟩
+      | none => none
+    | none =>
+      match hρ : LevelEnv.at ρ 0 with
+      | none => none
+      | some r =>
+        if hs : L.K.V.sorts = true then
+          match ht : trLevel L.K.V r.params l with
+          | none => none
+          | some t0 =>
+            some ⟨_, by simp [tr, sortTerm, hl, hs, LevelEnv.at_of hρ, ht],
+              _, by rw [S.act_sort]; simp [tr, sortTerm, hl, hs, LevelEnv.at_of hρ, ht],
+              S.outer (sortOfT L.K.V t0) r.depth j⟩
+        else none
+  | .const c [], j =>
+    match pushConst L T PT (LevelEnv.at ρ (j + S.args.length)) c (ups L.K.V S.term j) with
+    | some p => some ⟨p.eT, p.he, p.t, by rw [S.act_const]; simpa [tr] using p.ht, p.ev⟩
+    | none => none
+  | .const c (l :: ls), j =>
+    if hc : (l :: ls).all fun l => (levelNat l).isSome then
+      match pushInstClosed L T PT (LevelEnv.at ρ (j + S.args.length)) (LevelEnv.at ρ (j + S.shift)) c (l :: ls)
+          (ups L.K.V S.term j) hc with
+      | some p => some ⟨p.eT, p.he, p.t, by rw [S.act_const]; exact p.ht, p.ev⟩
+      | none => none
+    else
+      match hp : PT c, hρ : LevelEnv.at ρ 0 with
+      | some p, some r =>
+        if hn : (l :: ls).length = p.term.uvars then
+          match hts : (l :: ls).mapM (trLevel L.K.V r.params) with
+          | none => none
+          | some ts =>
+            let x := Term.node p.term.val (packLevels L.K.V p.term.uvars ts) (packLevels L.K.V p.term.uvars ts)
+            some ⟨_, by simp [tr, hp, instTerm, hn, hc, LevelEnv.at_of hρ, hts]; rfl,
+              _, by rw [S.act_const]; simp [tr, hp, instTerm, hn, hc, LevelEnv.at_of hρ, hts]; rfl,
+              S.outer x r.depth j⟩
+        else none
+      | _, _ => none
+  | .app f x, j => do
+    let pf ← push S f j
+    let px ← push S x j
+    let p := pushApp L T PT pf px
+    return ⟨p.eT, p.he, p.t, by rw [S.act_app]; exact p.ht, p.ev⟩
+  | .lam A b, j => do
+    let pA ← push S A j
+    let pb ← push S b (j + 1)
+    let ⟨_, _, ev⟩ := pushBinder L T PT .lam L.compLamAt pA pb
+    return ⟨_, by simp [tr, pA.he, ← LevelEnv.at_under, pb.he], _,
+      by rw [S.act_lam]; simp [tr, pA.ht, ← LevelEnv.at_under, pb.ht], ev⟩
+  | .forallE A b, j => do
+    let pA ← push S A j
+    let pb ← push S b (j + 1)
+    let ⟨_, _, ev⟩ := pushBinder L T PT .pi L.compPiAt pA pb
+    return ⟨_, by simp [tr, pA.he, ← LevelEnv.at_under, pb.he], _,
+      by rw [S.act_forallE]; simp [tr, pA.ht, ← LevelEnv.at_under, pb.ht], ev⟩
+
+/-- The substitution that weakens by `k` binders, and what it makes of a term. -/
+def weakening : (k : Nat) → (s : Term) × ((t : Term) → TDeriv base (eqn (comp L.K.V t s) (liftN L.K.V k t)))
+  | 0 => ⟨ctxId L.K.V, L.compId⟩
+  | 1 => ⟨tail L.K.V, fun t => (L.compTail t).symm⟩
+  | k+2 =>
+    let ⟨s, outside⟩ := weakening (k+1)
+    ⟨lift L.K.V s, fun t => (L.compLiftAt t s).trans (L.congrUn .lift (outside t))⟩
+
+/-- The substitution of the arguments `args`, the one for the innermost variable first. The variables outside are
+weakened by `k`. -/
+def several (ρ : Option LevelEnv) (k : Nat) (args : List (Argument L T PT (LevelEnv.at ρ k))) :
+    Substitution L T PT ρ := ⟨k, (L.weakening k).1, (L.weakening k).2, args⟩
 
 /-- Weakening below `k` binders of an expression in the level environment
 `LevelEnv.at ρ k`: `comp(e, ⇑^k tail)` equals the term of `e.liftN 1 k` one
 binder deeper. -/
-def shiftPush (ρ : Option LevelEnv) : (e : VExpr) → (k : Nat) →
+def shiftPush (ρ : Option LevelEnv) (e : VExpr) (k : Nat) :
     Option (Pushed base L.K.V (values T PT) (LevelEnv.at ρ k) e (ups L.K.V (tail L.K.V) k)
-      (tr L.K.V (values T PT) (LevelEnv.at ρ (k+1)) (e.liftN 1 k)))
-  | .bvar i, k =>
-    if h : i < k then
-      some ⟨lifts L.K.V i, rfl, lifts L.K.V i, by simp [VExpr.liftN, liftVar_lt h, tr],
-        L.pushBelow i k h _⟩
-    else
-      some ⟨lifts L.K.V i, rfl, lifts L.K.V (i+1),
-        by simp [VExpr.liftN, liftVar_le (Nat.le_of_not_lt h), tr, Nat.add_comm],
-        L.shiftAbove i k (Nat.le_of_not_lt h)⟩
-  | .sort l, k =>
-    match hl : levelNat l with
-    | some n =>
-      match pushSortClosed L T PT (LevelEnv.at ρ k) (LevelEnv.at ρ (k+1)) l (ups L.K.V (tail L.K.V) k) n hl with
-      | some p => some ⟨p.eT, p.he, p.t, by simpa [VExpr.liftN, tr] using p.ht, p.ev⟩
-      | none => none
-    | none =>
-      match hρ : LevelEnv.at ρ k with
-      | none => none
-      | some e =>
-        if hs : L.K.V.sorts = true then
-          match ht : trLevel L.K.V e.params l with
-          | none => none
-          | some t0 =>
-            have h1 := LevelEnv.at_succ_of hρ
-            some ⟨liftN L.K.V e.depth (sortOfT L.K.V t0), by simp [tr, sortTerm, hl, hs, ht],
-              liftN L.K.V (e.depth+1) (sortOfT L.K.V t0), by simp [VExpr.liftN, tr, sortTerm, hl, hs, ht, h1],
-              L.shiftAboveN _ e.depth k (LevelEnv.le_of_at hρ)⟩
-        else none
-  | .const c [], k =>
-    match pushConst L T PT (LevelEnv.at ρ k) c (ups L.K.V (tail L.K.V) k) with
-    | some p => some ⟨p.eT, p.he, p.t, by simpa [VExpr.liftN, tr] using p.ht, p.ev⟩
-    | none => none
-  | .const c (l :: ls), k =>
-    if hc : (l :: ls).all fun l => (levelNat l).isSome then
-      match pushInstClosed L T PT (LevelEnv.at ρ k) (LevelEnv.at ρ (k+1)) c (l :: ls) (ups L.K.V (tail L.K.V) k) hc with
-      | some p => some ⟨p.eT, p.he, p.t, by simpa [VExpr.liftN] using p.ht, p.ev⟩
-      | none => none
-    else
-      match hp : PT c, hρ : LevelEnv.at ρ k with
-      | some p, some e =>
-        if hn : (l :: ls).length = p.term.uvars then
-          match hts : (l :: ls).mapM (trLevel L.K.V e.params) with
-          | none => none
-          | some ts =>
-            have h1 := LevelEnv.at_succ_of hρ
-            let x := Term.node p.term.val (packLevels L.K.V p.term.uvars ts) (packLevels L.K.V p.term.uvars ts)
-            some ⟨liftN L.K.V e.depth x, by simp [tr, hp, instTerm, hn, hc, hts, x],
-              liftN L.K.V (e.depth+1) x, by simp [VExpr.liftN, tr, values, hp, instTerm, hn, hc, h1, hts, x],
-              L.shiftAboveN x e.depth k (LevelEnv.le_of_at hρ)⟩
-        else none
-      | _, _ => none
-  | .app f x, k => do
-    let pf ← shiftPush ρ f k
-    let px ← shiftPush ρ x k
-    return pushApp L T PT pf px
-  | .lam A b, k => do
-    let pA ← shiftPush ρ A k
-    let pb ← shiftPush ρ b (k+1)
-    let ⟨_, _, ev⟩ := pushBinder L T PT .lam L.compLamAt pA pb
-    return ⟨_, by simp [tr, pA.he, pb.he, LevelEnv.under_at], _, by simp [VExpr.liftN, tr, pA.ht, pb.ht, LevelEnv.under_at], ev⟩
-  | .forallE A b, k => do
-    let pA ← shiftPush ρ A k
-    let pb ← shiftPush ρ b (k+1)
-    let ⟨_, _, ev⟩ := pushBinder L T PT .pi L.compPiAt pA pb
-    return ⟨_, by simp [tr, pA.he, pb.he, LevelEnv.under_at], _, by simp [VExpr.liftN, tr, pA.ht, pb.ht, LevelEnv.under_at], ev⟩
+      (tr L.K.V (values T PT) (LevelEnv.at ρ (k+1)) (e.liftN 1 k))) :=
+  L.push T PT (L.several T PT ρ 1 []) e k
 
-section Inst
-
-variable (ρ : Option LevelEnv) (a : VExpr) (aT : Term) (ha : tr L.K.V (values T PT) ρ a = some aT)
-
-/-- A variable above the substituted one moves down by one. -/
-def instAbove (i k : Nat) (h : k < i) :
-    TDeriv base (eqn (comp L.K.V (lifts L.K.V i) (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) k)) (lifts L.K.V (i-1))) := by
-  rw [lifts_eq, lifts_eq]; exact L.instAboveN (bv L.K.V) aT i k h
-
-/-- The substituted variable becomes the argument, weakened past `k` binders. -/
-def instHead : (k : Nat) →
-    Option (Pushed base L.K.V (values T PT) (LevelEnv.at ρ (k+1)) (.bvar k) (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) k)
-      (tr L.K.V (values T PT) (LevelEnv.at ρ k) (a.liftN k)))
-  | 0 => some ⟨lifts L.K.V 0, rfl, aT, by simpa [LevelEnv.at_zero] using ha, L.compHeadAt aT (ctxId L.K.V)⟩
+/-- The term of an expression weakened past `k` binders, with the equation from its weakened term. The binders
+are passed one by one: a proof often needs the term at every depth between. -/
+def weakenTerm (ρ : Option LevelEnv) (e : VExpr) (eT : Term) (he : tr L.K.V (values T PT) ρ e = some eT) :
+    (k : Nat) → Option ((t : Term) × (tr L.K.V (values T PT) (LevelEnv.at ρ k) (e.liftN k) = some t) ×'
+      TDeriv base (eqn (liftN L.K.V k eT) t))
+  | 0 => some ⟨eT, by simpa [LevelEnv.at_zero] using he, .refl _⟩
   | k+1 => do
-    let p ← instHead k
-    let q ← L.shiftPush T PT (LevelEnv.at ρ k) (a.liftN k) 0
-    have hq : q.eT = p.t := Option.some.inj ((by simpa [LevelEnv.at_zero] using q.he.symm :
-      some q.eT = tr L.K.V (values T PT) (LevelEnv.at ρ k) (a.liftN k)).trans p.ht)
-    have hp : p.eT = lifts L.K.V k := Option.some.inj p.he.symm
-    let ev : TDeriv base (eqn (comp L.K.V (lifts L.K.V (k+1)) (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) (k+1))) q.t) :=
-      ((((L.compLiftConsAt (lifts L.K.V k) (bv L.K.V) (lift L.K.V (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) k))).trans
-        (L.compLiftAt (lifts L.K.V k) (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) k))).trans
-        (L.congrUn .lift (hp ▸ p.ev))).trans (L.compTail p.t)).trans (hq ▸ q.ev)
-    have ht : tr L.K.V (values T PT) (LevelEnv.at ρ (k+1)) (a.liftN (k+1)) = some q.t := by
-      rw [VExpr.liftN_succ]; simpa [LevelEnv.at_at] using q.ht
-    return ⟨lifts L.K.V (k+1), rfl, q.t, ht, ev⟩
+    let ⟨t, ht, ev⟩ ← weakenTerm ρ e eT he k
+    let p ← L.shiftPush T PT (LevelEnv.at ρ k) (e.liftN k) 0
+    have hp : p.eT = t := Option.some.inj ((by simpa [LevelEnv.at_zero] using p.he.symm :
+      some p.eT = tr L.K.V (values T PT) (LevelEnv.at ρ k) (e.liftN k)).trans ht)
+    have hs : tr L.K.V (values T PT) (LevelEnv.at ρ (k + 1)) (e.liftN (k + 1)) = some p.t := by
+      rw [VExpr.liftN_succ]; simpa only [LevelEnv.at_at] using p.ht
+    return ⟨p.t, hs, (L.congrUn .lift ev).trans ((L.compTail t).trans (hp ▸ p.ev))⟩
+
+/-- An expression with its term, as an argument. -/
+def argument (ρ : Option LevelEnv) (a : VExpr) (aT : Term) (ha : tr L.K.V (values T PT) ρ a = some aT) :
+    Argument L T PT ρ := ⟨a, aT, L.weakenTerm T PT ρ a aT ha⟩
 
 /-- Instantiation below `k` binders: `comp(e, ⇑^k (a, ctxId))` equals the term of
 `e.inst a k`, one binder shallower. -/
-def instPush : (e : VExpr) → (k : Nat) →
+def instPush (ρ : Option LevelEnv) (a : VExpr) (aT : Term) (ha : tr L.K.V (values T PT) ρ a = some aT)
+    (e : VExpr) (k : Nat) :
     Option (Pushed base L.K.V (values T PT) (LevelEnv.at ρ (k+1)) e (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) k)
-      (tr L.K.V (values T PT) (LevelEnv.at ρ k) (e.inst a k)))
-  | .bvar i, k =>
-    if h : i < k then
-      some ⟨lifts L.K.V i, rfl, lifts L.K.V i, by simp [VExpr.inst, VExpr.instVar, h, tr], L.pushBelow i k h _⟩
-    else if he : i = k then
-      match i, he, h with
-      | _, rfl, h => do
-        let p ← instHead L T PT ρ a aT ha k
-        have hp : p.eT = lifts L.K.V k := Option.some.inj p.he.symm
-        return ⟨lifts L.K.V k, rfl, p.t, by simpa [VExpr.inst, VExpr.instVar, h] using p.ht, hp ▸ p.ev⟩
-    else
-      some ⟨lifts L.K.V i, rfl, lifts L.K.V (i-1), by simp [VExpr.inst, VExpr.instVar, h, he, tr],
-        L.instAbove aT i k (by omega)⟩
-  | .sort l, k =>
-    match hl : levelNat l with
-    | some n =>
-      match pushSortClosed L T PT (LevelEnv.at ρ (k+1)) (LevelEnv.at ρ k) l (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) k) n hl with
-      | some p => some ⟨p.eT, p.he, p.t, by simpa [VExpr.inst, tr] using p.ht, p.ev⟩
-      | none => none
-    | none =>
-      match hρ : LevelEnv.at ρ (k+1) with
-      | none => none
-      | some e =>
-        if hs : L.K.V.sorts = true then
-          match ht : trLevel L.K.V e.params l with
-          | none => none
-          | some t0 =>
-            have h1 := LevelEnv.at_pred_of hρ
-            have hk : k < e.depth := Nat.lt_of_succ_le (LevelEnv.le_of_at hρ)
-            some ⟨liftN L.K.V e.depth (sortOfT L.K.V t0), by simp [tr, sortTerm, hl, hs, ht],
-              liftN L.K.V (e.depth-1) (sortOfT L.K.V t0), by simp [VExpr.inst, tr, sortTerm, hl, hs, ht, h1],
-              L.instAboveN _ aT e.depth k hk⟩
-        else none
-  | .const c [], k =>
-    match pushConst L T PT (LevelEnv.at ρ (k+1)) c (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) k) with
-    | some p => some ⟨p.eT, p.he, p.t, by simpa [VExpr.inst, tr] using p.ht, p.ev⟩
-    | none => none
-  | .const c (l :: ls), k =>
-    if hc : (l :: ls).all fun l => (levelNat l).isSome then
-      match pushInstClosed L T PT (LevelEnv.at ρ (k+1)) (LevelEnv.at ρ k) c (l :: ls) (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) k) hc with
-      | some p => some ⟨p.eT, p.he, p.t, by simpa [VExpr.inst] using p.ht, p.ev⟩
-      | none => none
-    else
-      match hp : PT c, hρ : LevelEnv.at ρ (k+1) with
-      | some p, some e =>
-        if hn : (l :: ls).length = p.term.uvars then
-          match hts : (l :: ls).mapM (trLevel L.K.V e.params) with
-          | none => none
-          | some ts =>
-            have h1 := LevelEnv.at_pred_of hρ
-            have hk : k < e.depth := Nat.lt_of_succ_le (LevelEnv.le_of_at hρ)
-            let x := Term.node p.term.val (packLevels L.K.V p.term.uvars ts) (packLevels L.K.V p.term.uvars ts)
-            some ⟨liftN L.K.V e.depth x, by simp [tr, hp, instTerm, hn, hc, hts, x],
-              liftN L.K.V (e.depth-1) x, by simp [VExpr.inst, tr, values, hp, instTerm, hn, hc, h1, hts, x],
-              L.instAboveN x aT e.depth k hk⟩
-        else none
-      | _, _ => none
-  | .app f x, k => do
-    let pf ← instPush f k
-    let px ← instPush x k
-    return pushApp L T PT pf px
-  | .lam A b, k => do
-    let pA ← instPush A k
-    let pb ← instPush b (k+1)
-    let ⟨_, _, ev⟩ := pushBinder L T PT .lam L.compLamAt pA pb
-    return ⟨_, by simp [tr, pA.he, pb.he, LevelEnv.under_at], _, by simp [VExpr.inst, tr, pA.ht, pb.ht, LevelEnv.under_at], ev⟩
-  | .forallE A b, k => do
-    let pA ← instPush A k
-    let pb ← instPush b (k+1)
-    let ⟨_, _, ev⟩ := pushBinder L T PT .pi L.compPiAt pA pb
-    return ⟨_, by simp [tr, pA.he, pb.he, LevelEnv.under_at], _, by simp [VExpr.inst, tr, pA.ht, pb.ht, LevelEnv.under_at], ev⟩
+      (tr L.K.V (values T PT) (LevelEnv.at ρ k) (e.inst a k))) :=
+  (L.push T PT (L.several T PT ρ 0 [L.argument T PT (LevelEnv.at ρ 0) a aT (by rwa [LevelEnv.at_zero])]) e k).map
+    fun p => ⟨p.eT, p.he, p.t, by simpa [several, Substitution.act, argument, VExpr.substArgsAt] using p.ht, p.ev⟩
 
-end Inst
+/-- The term of a closed expression does not depend on the context. One push is enough: what the constant
+`false` makes of the term depends on nothing, and it is the term. -/
+def closedTerm (e : VExpr) (t : Term) : Option ((S : Term) → TDeriv base (eqn (comp L.K.V t S) t)) := do
+  let p ← L.closedPush T PT (falsity L.K.V) e 0
+  if h : p.eT = t ∧ p.t = t then
+    let once : TDeriv base (eqn (comp L.K.V t (falsity L.K.V)) t) := by have ev := p.ev; rw [h.1, h.2] at ev; exact ev
+    return fun S => (L.congrBin .comp once.symm (.refl S)).trans ((L.compForgetAt t S).trans once)
+  else none
 
 end Library
 

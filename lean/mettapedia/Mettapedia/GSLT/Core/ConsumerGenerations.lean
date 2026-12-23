@@ -297,7 +297,7 @@ example : response? (Answer := Nat) (Response := Bool) 2 (.inr (1, true)) = none
 example : response? (Answer := Nat) (Response := Bool) 2 (.inr (2, false)) =
     some (.inr false) := by decide
 
-/-- A consumer-to-source edge violates the declared authority contract. -/
+/-- A consumer-to-source edge violates the declared direction of authority. -/
 example : Task.source 7 ∉
     (system (Node := Nat) (Job := Nat) (Answer := Nat) (Response := Nat)
       ⟨fun _ => none, fun _ => []⟩ (fun _ => ⟨fun _ => none, fun job => [job]⟩)).successors

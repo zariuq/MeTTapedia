@@ -12,11 +12,11 @@ the resource conditions, equations, static shapes and original check cuts.
 Complete observations are transported alongside them as inspectable prefix
 equations and store effects. No call to a whole evaluator is a premise.
 
-The source contract is atomic: a successful block publishes its final
+The source semantics is atomic. A successful block publishes its final
 configuration, and a nonadmitted block leaves the caller configuration intact.
-The compiler is compared in both directions with that contract. This is not
-an assertion that an eager host evaluator already stages its effects, nor a
-replacement of arbitrary public sequential histories by one event.
+The proof compares source and compiled execution in both directions. It does
+not assume that an eager host evaluator stages its effects or that arbitrary
+public histories can be replaced by one event.
 
 The negative branch below observes the unchanged configuration only. It does
 not classify the reason as completed refusal, unresolved information or an

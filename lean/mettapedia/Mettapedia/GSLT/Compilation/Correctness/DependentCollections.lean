@@ -1458,7 +1458,7 @@ theorem bag_zero_typed_f0 :
 
 def dummyHeader (name : String) :
     Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentTelescopes.Header :=
-  ⟨name, [], [], .ordinary, none⟩
+  ⟨name, [], [], .ordinary, none, false⟩
 
 /-- `Closed(A : Type, x : El A)` (index 0),
 `AllClosed(A : Type, xs : Bag(El A))` (index 1),

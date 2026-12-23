@@ -10,9 +10,9 @@ premise may depend on both. A two-phase operational presentation keeps that
 evidence in the pending state instead of replacing it by successful support.
 
 Complete finite routes of this presentation are equivalent to the composite
-judgment's evidence, including both selected witnesses. This is a composition
-contract for separately justified services, not an algorithm for deciding an
-arbitrary premise or a native-runtime realization.
+judgment's evidence, including both selected witnesses. This gives a composition
+law for separately justified services. Deciding premises and implementing
+the services at runtime are separate problems.
 -/
 
 @[expose] public section

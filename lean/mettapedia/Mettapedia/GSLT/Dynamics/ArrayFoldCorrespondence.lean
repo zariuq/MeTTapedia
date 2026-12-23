@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.Core.OperationalReadback
 /-!
 # Array fold lowering in the shared operational correspondence framework
 
-The same readback and forward contracts used for language implementations
+The same readback and forward laws used for language implementations
 apply to bounded array folds. Each arbitrary target step reads back to one
 source fold step, while each source step lifts from every related array slice.
 The framework's existing path theorems then cover complete and partial runs.

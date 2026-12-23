@@ -26,9 +26,9 @@ evaluation otherwise.
   Complete reads of matching rows have the same shape: appending a matching
   row invalidates them (`RevisionDependencySet.matching_append_invalidates_complete_read`).
 
-Under this contract the necessity of recording absence is not a choice of
-cache layout: the states are separated by a permitted future update, so no
-sound merge may identify them.
+A permitted future update distinguishes these two states. A sound cache
+must therefore record absence in some form, regardless of how it stores
+its entries.
 -/
 
 @[expose] public section

@@ -167,7 +167,7 @@ end BehavioralHosting
 /-- Strong proof-relevant hosting requires the actual forward execution map
 to be an equivalence on every observed fibre.  This is not a prerequisite for
 semantic fusion; it is an additional capability when proof/path identity is
-part of the hosted contract. -/
+part of the hosted observation. -/
 structure ProofRelevantHosting {Value : Type uValue}
     (source target : ObservedOperationalObject Value)
     extends BehavioralHosting source target where

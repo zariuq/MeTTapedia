@@ -25,7 +25,7 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 \title{The candidate step, higher order:\\ one step over a category of frames,\\ its transport, observers, models and calculi}
-\date{November 2026}
+\date{November 2026\\\small Superposition update, 20 December 2026}
 \author{}
 
 \begin{document}
@@ -50,7 +50,7 @@ what observers recorded: equivalence modulo the knowledge is fully abstract unde
 answer, the renamings an observer cannot see are the automorphisms of its record, no deterministic
 equivariant rule resolves a symmetric choice, and races separate the step's branching identity from
 its traces. The step has an independent set model, a sound and complete proof logic for its
-first-order guards and predicate queries, and consistency by a model. Typing contracts, SLD
+first-order guards and predicate queries, and consistency by a model. Typing rules, SLD
 resolution, ground superposition with a complete given-clause loop, bounded search with three
 outcomes, rational trees, conserved charges with symmetry-quotiented folding, and transfinite runs
 are instances or readings of the same step. Every result stated as proved names its Lean declaration
@@ -592,10 +592,10 @@ may answer unknown. Bounded searches give such checks at every budget (Section~\
 
 \section{Typing as firings}\label{sec:typing}
 
-Typing contracts of a runtime type system, the reuse of typing evidence, an exit check, typing of
-states and bidirectional checking are all firings of the step.
+The same step can check a runtime type, reuse typing evidence, check a
+result at exit, type a state or perform bidirectional checking.
 
-\paragraph{Contracts.} A typed call is a firing of the one-frame step over a constraint domain whose
+\paragraph{Typed calls.} A typed call is a firing of the one-frame step over a constraint domain whose
 terms are program values, type expressions and membership atoms, two terms being equal when they mean
 the same in every ground model. Signature parameters are renamed to fresh type helpers that may take
 only proper types, which write no reserved improper name such as \lean{Atom}; program variables stay
@@ -619,7 +619,7 @@ decide whether a pending membership can still be met, which is inhabitation of t
 pending and a contradicting later equation is refused, in one run); \lean{void\_trap} (the runtime
 accepts a requirement at an empty type, which the step refuses: the gap of
 Section~\ref{sec:dependent} again); \lean{guard\_refuses\_shared\_parameter} (reading a closed membership as
-a guard refuses a call the contract admits, so memberships at shared parameters are told).
+a guard refuses a call the typing rule admits, so memberships at shared parameters are told).
 
 \begin{theorem}[Evidence; \lean{guard\_run}, \lean{member\_inside}, \lean{reuse\_sound}, \lean{generation\_sound}, \lean{fine\_subset\_coarse} \inmod{Step.TypingEvidence}]
 For any step with local guards, a guard reads the same at the end of every run that writes nothing in
@@ -905,8 +905,8 @@ neither of two names that an automorphism of the record exchanges; lifted to fir
 equivariant rule resolves a race between two firings that such an automorphism exchanges. The scope is
 exactly this: the theorem excludes \emph{deterministic} equivariant selection only. A selection with
 extra state or an asymmetry may select. A uniform random choice can be equivariant in distribution
-while each of its outcomes breaks the symmetry. Recording the outcome is a separate contract, not a
-corollary: the record-carrying resolution, a relation from a record to outcomes each of which extends
+while each of its outcomes breaks the symmetry. Recording the outcome requires an additional
+condition. The record-carrying resolution, a relation from a record to outcomes each of which extends
 the record by what the winner took, is equivariant, and each of its outcomes breaks the symmetry.
 \end{theorem}
 
@@ -1137,10 +1137,27 @@ $s\theta>t\theta$ for every grounding $\theta$. The Knuth--Bendix ordering is su
 A further admission theorem, \lean{unifyFiring\_admits\_of\_consistent}, admits inferences on derived
 clauses, whose variables the knowledge already binds, without renaming apart.
 
-\emph{Open:} the non-ground given-clause loop on the shared store, with its generator and fairness; a
-check that a firing's literal parameters are a renamed copy of the premise it reads; the full multiset
-extension of the ordering to literals. Sharing one step proves nothing about the completeness of a
-mixture of calculi: each calculus keeps its own inferences, redundancy and fairness.
+\paragraph{From a scheduled batch to a firing.}
+For the non-ground generator, projecting the proposals to their child clauses gives precisely the
+scheduled expansion, including repeated children (\lean{Agenda.generate\_projects}
+\inmod{Step.SuperpositionFiringReplay}). The same module proves two more facts about a proposal
+\emph{in that batch}. With the stored parents present and correctly labelled, an empty local
+equation frame and a fresh output carrying the prescribed label, \lean{Agenda.generate\_realized}
+exhibits both a firing and an inference on renamed copies of the parents. Under the frame and
+input-label hypotheses, \lean{Agenda.replay\_iff} reduces replay to the presence of the actual
+reads and the freshness and label of the output.
+
+For a grounded order over a well-founded ground simplification ordering, a renaming supply and
+a witness grounding, \lean{Agenda.age\_weight} \inmod{Step.SuperpositionGivenClause} identifies
+eventual refutation with the absence of a congruence model of all ground instances. The balanced
+clock must give positive service to age. For oriented ground literals over a well-founded linear
+order, \lean{Lit.lt\_iff\_multiset} \inmod{Step.SuperpositionLiterals} identifies the literal
+order with the multiset extension, counting each side twice for a disequality.
+
+Relating a concrete prover's indexes, variant suppression and scheduling to this generator remains
+an implementation obligation. The companion note \emph{Proof search in CeTTa} examines these
+distinctions. A mixture of calculi still needs its own argument for generation, redundancy and
+fairness.
 
 \section{Search}\label{sec:search}
 
@@ -1188,7 +1205,7 @@ admits infinitely many alike firings, finitely many representatives up to aliken
 is similar to a run of representatives, and the space is sound and complete up to state classes. A
 search for independence certificates is a sound three-valued check at every budget, and it answers
 unknown exactly when the search is suspended. Reading a suspended deferred-effects block as a refusal
-contradicts the source contract of an executable block with a visible effect.
+contradicts the source semantics of an executable block with a visible effect.
 \end{theorem}
 
 \begin{center}
@@ -1429,7 +1446,7 @@ contextuality~\cite{abramskybrandenburger11} marks what the local-global gap of 
 with coverage certificates for absence and count; footprints indexed by solutions; diamonds that close up
 to isomorphism as frames grow; a sound three-valued check that keeps independence defined where
 unification is undecidable; escape of names by query sightings; publication recipes fixed before
-execution; and the combination of these in one step of which typing contracts, resolution,
+execution, and the combination of these in one step of which type checks, resolution,
 superposition and bounded search are instances.
 
 \section{What is proved and what is open}\label{sec:status}
@@ -1454,12 +1471,12 @@ superposition and bounded search are instances.
 \lean{ContextualDependentEta*}, \lean{ContextualDependentConstraints}, \lean{ContextualDependentElimination} & the canonical typed $\eta$ instance; the bridge from the dependent frames; $\eta$ controls; conversion scans and elimination preserving solutions \\
 \lean{Step.BetaEtaReadings}, \lean{OSLF.Syntax.HereditaryBetaEta*} & canonical forms by hereditary substitution; framework $\beta\eta$ unification; the admitted object theory and its boundaries \\
 \lean{Step.NativeInstance}, \lean{Step.NativePublicationControls} & native firings as firings of the step; recipe-published results; the raw target without recipes; published and raw disagree \\
-\lean{Step.Typing*} & contracts as firings and their adequacy; evidence reuse by regions; exit check against deferred effects; state typing; checking runs \\
+\lean{Step.Typing*} & adequacy of type checks as firings, regional reuse of evidence, exit checks for deferred effects, typing of states and runs \\
 \lean{Step.Observation*}, \lean{Step.Observer*}, \lean{Step.Escape*} & escape and private equivalence; rows modulo the knowledge, full abstraction and congruence; records, escape-relative transport and internal observers; supported probes; local and global matchings; no equivariant selection \\
 \lean{Step.Race*} & the race pair; determinacy; step and history-preserving bisimulation; experimenters, copying and records; resolution of races with records; probabilistic bisimulation \\
 \lean{Step.Model*} & first-order and contextual set models; the proof logic for first-order guards and predicate queries; consistency; guard formulas; cosieves, interiors and forcing; Henkin and free models; controls \\
 \lean{Step.Resolution*} & resolution as a firing; atomicity; soundness and completeness for every selection rule; independence and switching; variant and modulo tabling; the read form \\
-\lean{Step.Superposition*} (ground, firing, guarded, saturation, derivation, generator, higher order, controls) & ground inferences as firings; redundancy as takes; ground completeness; the complete given-clause loop; non-ground firings on the shared store; lifting and non-ground refutational completeness; the Knuth--Bendix ordering; $\lambda$-superposition readings \\
+\lean{Step.Superposition*} (ground, firing, guarded, saturation, derivation, generator, higher order, controls) & ground inferences as firings, redundancy as takes, ground completeness, non-ground lifting and scheduled refutational completeness, generated premise copies and replay, multiset literal order, the Knuth--Bendix ordering and $\lambda$-superposition readings \\
 \lean{Step.Search*} & the outcome algebra; budgets and policies; the search combinators; runs as a search space; representatives; the independence check from search; deferred effects; tabling \\
 \lean{Step.Rational*} & rational-tree frames; unitary unification and its computation; the finite fibre; tree model and calculus; the rational step; types keep the occurs check \\
 \lean{Step.Charge*}, \lean{Step.Canonical*}, \lean{Step.Fold*} & conserved charges; canonical interleavings; folding by record automorphisms; the affine pump; the Noether correspondence \\
@@ -1513,7 +1530,7 @@ Runtime faithfulness & a runtime must fire exactly the admitted firings, take at
 Models & a set model of the typed $\eta$ frames; a proof logic beyond first-order guards and predicate queries; completeness for an axiomatized class (Clark's equality theory~\cite{clark78}, Maher's for rational trees); higher-order logic encoded in the step, with soundness, completeness and provenance \\
 Typing & checking with metavariables and postponement; all kernel rules and completeness for fair runs; agreement of runtime acceptance with admission where pending types are inhabited; dependent signatures \\
 Resolution & run-level soundness, completeness, independence and tabling for the read form over growing frames; a metarule match that stays in the pattern fragment \\
-Superposition & the non-ground given-clause loop on the shared step; a premise-copy check in the firing; the full multiset extension of the ordering to literals; guard readings across frames \\
+Superposition & refinement of concrete indexing, variant suppression and scheduling to the proved generator and its firings, and guard readings across frames \\
 Search & a finite-classes instance of a concrete step; completion of tables in progress; counting runs per class by groupoid cardinality \\
 Rational trees & substitution on graphs and canonical minimized presentations; soundness of the visited-pair unifier; rational frames with binders \\
 Charges and folding & a computable canonical labelling; uniqueness per trace class; productive folding; the pump for the contextual instance \\

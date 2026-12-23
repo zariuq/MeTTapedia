@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedRe
 
 The source operations keep their actual controls, bindings and opaque
 contexts. Only the proof's owned prefix is used by the existing return laws.
-The inherited frame suffix is not asked to satisfy the body's contract.
+The body's requirements apply only to the owned prefix of the frame stack.
 -/
 
 

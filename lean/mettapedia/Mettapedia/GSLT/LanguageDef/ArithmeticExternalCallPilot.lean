@@ -137,7 +137,7 @@ def CompiledOp.guard : CompiledOp → Bool
   | .add | .sub | .mul => false
   | .tquot | .fquot | .trem | .frem => true
 
-/-- Independent mathematical contract of each target external symbol. -/
+/-- Independent mathematical definition of each target external symbol. -/
 def CompiledOp.fn : CompiledOp → Int → Int → Int
   | .add, a, b => a + b
   | .sub, a, b => a - b

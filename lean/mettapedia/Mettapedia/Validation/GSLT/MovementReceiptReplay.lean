@@ -109,23 +109,119 @@ theorem path_iff (q : Query T) (steps : List (Block T)) :
   by_cases ok : PathPremises.checks Motion.observe q (steps.map Prod.fst) <;>
     simp [Native.children,Native.reader,PathPremises.reader,ok,sequence]
 
-/-- One allowance is spent on each nested proof node. An empty path
-still requires the native identity test at the displayed endpoints. -/
+/-- Rebuild the actual telescope before opening the displayed proof.
+The final sequent comparison checks it against the parent's required scope. -/
+def enter : List Atom → {n : Nat} → Context n → List (Option String) → Atom →
+    Decode ((n : Nat) × Context n × List (Option String) × Atom)
+  | [],n,Γ,names,body => return ⟨n,Γ,names,body⟩
+  | t :: ts,n,Γ,names,.expression [.symbol x,p] => do
+    let a ← typeOf T n names t
+    enter ts (Γ.snoc a) ((← binder x) :: names) p
+  | _ :: _,_,_,_,_ => throw "missing binder in a scoped premise"
+
+variable {n : Nat}
+
+def equation (Γ : Context n) (x y : Motion.Endpoint n) (reverse : Bool)
+    (direct : Block T) : Decode (Block T) := do
+  if !reverse then return direct
+  let some ticket := Motion.suggest T (Motion.allowance T.entry)
+    (.conversion Γ [] x.type x.value y.value [(direct.1,true)])
+    | throw "the equation cannot be used in reverse"
+  cite T ⟨n,Γ,[],.equation x.type x.value y.value⟩ ticket [direct]
+
+/-- A component of a path is a direct instance or an oriented use of
+a law. Its endpoints retain their possibly different types. -/
+def component (recur : Atom → Decode (Block T)) (Γ : Context n)
+    (names : List (Option String)) (sorts x : Atom) (op : String) (y witness : Atom) :
+    Decode (Motion.Endpoint n × Motion.Endpoint n × Block T) := do
+  let (a,b) ← ends T n names sorts
+  let (s,left) ← endpoint T Γ names a x
+  let (t,right) ← endpoint T Γ names b y
+  match op with
+  | "~>" =>
+    let q : Query T := ⟨n,Γ,[],.step left right⟩
+    let (ticket,children) ← rewrite T Γ q s t y witness
+    return (left,right,← cite T q ticket (← children.mapM recur))
+  | "=" =>
+    unless a = b do throw "equation changes the endpoint type"
+    let .expression [.symbol "witness",.expression (.symbol direction :: _)] := witness
+      | throw "expected a directed equation"
+    unless direction == "forward" || direction == "reverse" do throw "unknown equation direction"
+    let flip := direction == "reverse"
+    let (u,v,p,r) := if flip then (right,left,t,s) else (left,right,s,t)
+    let q : Query T := ⟨n,Γ,[],.equation a u.value v.value⟩
+    let (ticket,children) ← rewrite T Γ q p r y witness direction
+    let used ← cite T q ticket (← children.mapM recur)
+    return (left,right,← equation T Γ left right flip used)
+  | _ => throw "expected a direct step or an equation"
+
+def leg (recur : Atom → Decode (Block T)) (Γ : Context n)
+    (names : List (Option String)) : Atom → Decode (Motion.Endpoint n × Motion.Endpoint n × Block T)
+  | .expression [.symbol "prove",sorts,x,.symbol op,y,witness] =>
+    component T recur Γ names sorts x op y witness
+  | _ => throw "malformed path component"
+
+def modulo (Γ : Context n) (x y : Motion.Endpoint n) (before : List (Block T))
+    (step : Block T) (after : List (Block T)) : Decode (Block T) := do
+  if before.isEmpty && after.isEmpty then return step
+  let .enter (.inl (.inl ticket)) :: body := step.2 | throw "expected a central firing"
+  let cited (ps : List (Block T)) := ps.map (fun p => (p.1,false))
+  let use : PathConversion.Use (Query T) := ⟨cited before,step.1,cited after⟩
+  let q : Query T := ⟨n,Γ,[],.step x y⟩
+  unless PathConversion.aligned Motion.observe q use do throw "equations do not meet the firing"
+  return (q,.enter (.inl (.inr (use,ticket))) :: calls T (before ++ after) ++ body)
+
+/-- Attach leading equations to the first firing and each subsequent
+comparison to the preceding firing. All intermediate types must agree. -/
+def assemble {A : Type} (x y : Motion.Endpoint n) (query : A → Query T)
+    (surround : Motion.Endpoint n → Motion.Endpoint n → List A → A → List A → Decode A)
+    (xs : List (Motion.Endpoint n × Motion.Endpoint n × A)) : Decode (List A) := do
+  let mut atPoint := x
+  let mut pending : Option (Motion.Endpoint n × List A × A) := none
+  let mut laws : List A := []
+  let mut steps := []
+  for (start,stop,item) in xs do
+    unless atPoint = start do throw "disconnected path"
+    match Motion.observe (query item) with
+    | .equation .. => laws := item :: laws
+    | .step .. =>
+      match pending with
+      | none => pending := some (x,laws.reverse,item)
+      | some (origin,first,central) =>
+        steps := (← surround origin start first central laws.reverse) :: steps
+        pending := some (start,[],item)
+      laws := []
+    | _ => throw "expected a step or a conversion"
+    atPoint := stop
+  unless atPoint = y do throw "wrong final endpoint"
+  if let some (origin,first,central) := pending then
+    steps := (← surround origin y first central laws.reverse) :: steps
+  else if !laws.isEmpty then
+    throw "a conversion alone requires an equation observation"
+  return steps.reverse
+
+def sequenceAt (Γ : Context n) (x y : Motion.Endpoint n)
+    (xs : List (Motion.Endpoint n × Motion.Endpoint n × Block T)) : Decode (Block T) := do
+  path T ⟨n,Γ,[],.path x y⟩ (← assemble T x y Prod.fst (modulo T Γ) xs)
+
+def proofAt (recur : Atom → Decode (Block T)) (Γ : Context n) (names : List (Option String)) :
+    Atom → Decode (Block T)
+  | .expression [.symbol "prove",sorts,x,.symbol "~>*",y,.expression (.symbol "witness" :: steps)] => do
+    let (a,b) ← ends T n names sorts
+    let (_,left) ← endpoint T Γ names a x
+    let (_,right) ← endpoint T Γ names b y
+    sequenceAt T Γ left right (← steps.mapM (leg T recur Γ names))
+  | .expression [.symbol "step",sorts,x,y,witness] =>
+    return (← component T recur Γ names sorts x "~>" y witness).2.2
+  | p => return (← leg T recur Γ names p).2.2
+
+/-- Decrease fuel only when descending into the premises of a firing. -/
 def descend : Nat → Atom → Decode (Block T)
   | 0,_ => throw "incomplete movement receipt"
-  | n+1,.expression [.symbol "prove",sorts,x,.symbol op,y,witness] => do
-    let (a,b) ← ends T sorts
-    let (s,left) ← endpoint T a x
-    let (t,right) ← endpoint T b y
-    match op,witness with
-    | "~>*",.expression (.symbol "witness" :: steps) =>
-      path T ⟨0,.nil,[],.path left right⟩ (← steps.mapM (descend n))
-    | "~>",_ =>
-      let q : Query T := ⟨0,.nil,[],.step left right⟩
-      let (ticket,children) ← rewrite T q s t y witness
-      cite T q ticket (← children.mapM (descend n))
-    | _,_ => throw "expected a step or finite path witness"
-  | _,_ => throw "malformed computation"
+  | fuel+1,.expression [.symbol "scope",.expression (.symbol "sorts" :: sorts),body] => do
+    let ⟨_,Γ,names,p⟩ ← enter T sorts .nil [] body
+    proofAt T (descend fuel) Γ names p
+  | fuel+1,p => proofAt T (descend fuel) .nil [] p
 
 mutual
 def height : Atom → Nat

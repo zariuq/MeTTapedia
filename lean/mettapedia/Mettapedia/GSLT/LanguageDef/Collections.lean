@@ -110,8 +110,8 @@ dialects that realize them.
   and repeated prepends onto a shared value by a linear total
   (`Collections.SkewLayout.sharedSkew_total`).
 * Each dialect's manifestation of the core list (HE expressions, PeTTa cons
-  cells, list values of extended PeTTa and Prime, the wire) satisfies one
-  contract with that dialect's own operations
+  cells, list values of extended PeTTa and Prime, the wire) satisfies the same
+  list laws with that dialect's own operations
   (`Collections.CoreList.Contract`, `Collections.CoreList.Contract.agree`).
 
 ## Matching and unification

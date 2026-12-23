@@ -17,6 +17,7 @@ public import Mettapedia.Languages.MeTTa.SpaceKindEngine
 public import Mettapedia.Languages.MeTTa.SpaceKindFreeness
 public import Mettapedia.Languages.MeTTa.SpaceKindGSLT
 public import Mettapedia.Languages.MeTTa.SpaceKindAtoms
+public import Mettapedia.Languages.MeTTa.PrologDatabaseKind
 public import Mettapedia.Languages.MeTTa.SpaceValues
 public import Mettapedia.Languages.MeTTa.SpaceContainers
 public import Mettapedia.Languages.MeTTa.TensorSpaces
@@ -119,6 +120,9 @@ public import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback
 public import Mettapedia.Languages.MeTTa.MetavariableFrameStoreGrowth
 public import Mettapedia.Languages.MeTTa.MetavariableFrameReclamation
 public import Mettapedia.Languages.MeTTa.FreshFrameOccursCheck
+public import Mettapedia.Languages.MeTTa.RankedOccursCheck
+public import Mettapedia.Languages.MeTTa.ChoicePointReclamation
+public import Mettapedia.Languages.MeTTa.CollectionsBetweenRetries
 public import Mettapedia.Languages.MeTTa.PatternSelection
 public import Mettapedia.Languages.MeTTa.AnswerProducerHandoff
 public import Mettapedia.Languages.MeTTa.SpecializerRelevance

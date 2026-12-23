@@ -120,7 +120,7 @@ theorem gap_comparison_has_no_grounded_derivation
       evaluated bindings finalBindings arguments
 
 /-- The abstract oracle layer currently permits two different result lists
-from the very same empty primitive call. Its totality contract cannot establish
+from the very same empty primitive call. Its totality condition cannot establish
 the exact zero-answer behavior required by a failing BNF provider. -/
 theorem empty_oracle_call_has_distinct_evaluations
     (oracle : GroundedOracle) (space : PeTTaSpace) (function : String)

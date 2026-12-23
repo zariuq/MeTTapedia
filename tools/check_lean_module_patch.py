@@ -168,7 +168,7 @@ def comparison_failure(output):
 def trial(package, repository, graph, name, release, output, tools, options, candidate_graph=None, releases=None,
           proposal_dir=None, commands=None, retain=None, *, proposal_source=None,
           guard_source_copy=None, stream_proposals=False,
-          relocated_private_scopes=(), artifact_observer=None,
+          relocated_private_scopes=(), artifact_observer=None, setup_store=None,
           run_command=subprocess.run):
     if proposal_dir is not None and proposal_source is not None:
         raise ValueError("provide a proposal directory or proposal bytes")
@@ -217,9 +217,16 @@ def trial(package, repository, graph, name, release, output, tools, options, can
     ]
     watched = {Path(p) for bundle in bundles
                for group in bundle for p in group}
-    setup_file = package/".lake/build/ir"/rel.with_suffix(".setup.json")
-    if not setup_file.is_file():
-        return {"status": "missing_lake_setup"}
+    build = package / ".lake/build"
+    setup_name = (Path("ir") / rel.with_suffix(".setup.json")).as_posix()
+    setup_file = build / setup_name
+    archived = not setup_file.is_file()
+    if archived:
+        if setup_store is None or setup_file.is_symlink():
+            return {"status": "missing_lake_setup"}
+        import lean_setup_store
+        watched.add(setup_store)
+        watched.update(build / p for p in lean_setup_store.markers(setup_name))
     watched.update([source, marker, setup_file])
     dep_hash = release[3] if len(release) > 3 and isinstance(release[3], str) else None
     trace = obj.with_suffix(".trace")
@@ -230,6 +237,14 @@ def trial(package, repository, graph, name, release, output, tools, options, can
         return {"status": "displaced_during_check"}
     if dep_hash is not None and recorded_dependency_hash(trace, release[2]) != dep_hash:
         return {"status": "baseline_inputs_changed"}
+    if archived:
+        try:
+            recorded = lean_setup_store.recorded_setup(setup_store, build, setup_name)
+            setup = json.loads(recorded)
+        except ValueError:
+            return {"status": "unavailable_archived_setup"}
+        if not isinstance(setup, dict) or setup.get("name") != name:
+            return {"status": "wrong_archived_module"}
     if candidate_graph is not None and releases is not None:
         for n in original_deps & candidate_deps & releases.keys():
             if original_imports[n] == imports[n]:
@@ -284,7 +299,8 @@ def trial(package, repository, graph, name, release, output, tools, options, can
         candidate_text = content.decode()
         if stream_proposals and (reads_elaboration_files(candidate_text) or observes_source_location(candidate_text)):
             return {"status": "requires_source_location"}
-        setup = json.loads(setup_file.read_bytes())
+        if not archived:
+            setup = json.loads(setup_file.read_bytes())
         setup.update(name=name, isModule=True, importArts=imports)
         setup_path = tmp/"setup.json"
         setup_path.write_text(json.dumps(setup))
@@ -376,6 +392,8 @@ def trial(package, repository, graph, name, release, output, tools, options, can
         if any(stamp(p) != old for p, old in observed.items()):
             return {"status": "displaced_during_check"}
         row = {"status": status, "source_sha256": release[1], "olean_lake_hash": release[2]}
+        if archived:
+            row["archived_setup_sha256"] = sha256(recorded).hexdigest()
         if checker_exit is not None:
             row["checker_exit"] = checker_exit
         if dep_hash is not None:
@@ -424,6 +442,8 @@ def main(argv=None, *, guard_source_copy=None, run_command=subprocess.run, strea
                         help="checked source digests and object paths for earlier proposals used by this batch")
     parser.add_argument("--names", type=Path, required=True, help="one qualified module per line")
     parser.add_argument("--output", type=Path, required=True, help="a new report directory")
+    parser.add_argument("--setup-store", type=Path,
+                        help="read missing setups from a trusted snapshot matching this build")
     parser.add_argument("--checker-snapshot", type=Path,
                         help="reuse the checked Lean tool sources from another report")
     parser.add_argument("--policy", type=Path, help="JSON object mapping module names to header and private promotion options")
@@ -559,7 +579,8 @@ def main(argv=None, *, guard_source_copy=None, run_command=subprocess.run, strea
                     row = trial(package, repository, graph, name, releases[name], args.output, inputs.resolve(),
                                 policies.get(name, ["--expose"]), batch_graph, releases, args.proposal_dir,
                                 commands, retain, guard_source_copy=guard_source_copy, run_command=run_command,
-                                proposal_source=streamed_sources.get(name), stream_proposals=args.stream_proposals)
+                                proposal_source=streamed_sources.get(name), stream_proposals=args.stream_proposals,
+                                setup_store=args.setup_store)
                 if row["status"] in allowed:
                     dependencies = {d: batch_accepted[d] for d in needs[name]}
                     if external_providers:

@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.M0GCWordAddressedMemory
 
 This module factors the complete finite-word certificate loader into an
 explicit sequence of control states.  The purpose is to give future Pancake
-and Clight realizations one shared transition contract and one terminal
+and Clight realizations one shared transition relation and one terminal
 observation, rather than letting each backend invent its own orchestration.
 
 This is a fully connected intermediate proof of concept.  The state

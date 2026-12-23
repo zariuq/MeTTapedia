@@ -830,8 +830,8 @@ inductive RawSpecEntry where
 
 namespace RawSpecEntry
 
-/-- Syntactic `.mm0` binder-distinctness contract enforced by the `.mm0` parser
-    (distinct tokens for named binders and distinct fresh tokens for blank `_` binders). -/
+/-- The `.mm0` parser requires distinct binder tokens for named binders
+    and allocates a fresh token for each blank `_` binder. -/
 def bindersNodup : RawSpecEntry → Prop
   | .sort .. => True
   | .term _ sbs _ _ => (rawCtxNames sbs).Nodup

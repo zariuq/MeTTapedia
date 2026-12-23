@@ -60,8 +60,8 @@ noncomputable def contextualFunctionPredicate
       (contextualFunctionFaceIso definition input output).inv
 
 /-- The abstract exponential predicate says exactly that every source
-proof satisfying the argument contract is taken to a proof satisfying the
-result contract, after any substitution of the program's environment. -/
+proof satisfying the argument predicate is taken to a proof satisfying the
+result predicate, after any substitution of the program's environment. -/
 theorem mem_contextualFunctionPredicate
     (context input output : ClassifyingContext definition)
     (source : Subfunctor (yoneda.obj input))
@@ -95,7 +95,7 @@ theorem mem_contextualFunctionPredicate
     simpa only [Quiver.Hom.op_unop] using result
 
 /-- Reindexing is precisely the existing extension of a proof substitution
-over the untouched input block. Function-contract evidence survives it. -/
+over the untouched input block. Evidence for the function predicate survives it. -/
 theorem contextualFunctionPredicate_substitution
     (input output : ClassifyingContext definition)
     (source : Subfunctor (yoneda.obj input))
@@ -193,7 +193,7 @@ theorem composeContextualPrograms_evaluation
   simp only [composeContextualPrograms, ← Category.assoc,
     ClassifyingContext.comp_pair, ClassifyingContext.pair_fst]
 
-/-- The semantic function contracts are closed under composition of
+/-- The semantic function predicates are closed under composition of
 actual source programs. -/
 theorem contextualFunctionPredicate_composition
     {context input middle output : ClassifyingContext definition}
@@ -291,7 +291,7 @@ theorem contextual_reify_adjunction
       (Subfunctor.image_le_iff _ _ _)
 
 /-- Reification is exactly the conjunction of the corresponding function
-contracts; no extra obligation is inserted at the source boundary. -/
+predicates. The source boundary adds no further obligation. -/
 theorem mem_reifyContextualPredicate
     (context input output : ClassifyingContext definition)
     (transformer : Subfunctor (yoneda.obj input) → Subfunctor (yoneda.obj output))
@@ -312,7 +312,7 @@ theorem mem_reifyContextualPredicate
   rfl
 
 /-- The argument program satisfies the nonconstant transformer requiring
-preservation of every predicate, not just one selected contract. -/
+preservation of every predicate, not just one selected predicate. -/
 theorem argument_program_preserves_all_predicates
     (context input : ClassifyingContext definition) :
     ClassifyingContext.sndProjection context input ∈

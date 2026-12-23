@@ -8,9 +8,9 @@ public import Mettapedia.Languages.Micromath.LeanModel.Model
 `Pushes e` says that every constant of `e` is in the table, without universe
 levels, with a closedness proof for every substitution, and that every sort of
 `e` has a closed level: `Prop`, or a sort the dump defines. On such expressions the
-translation and the three substitution pushes of `Model` (`closedPush`,
-`shiftPush`, `instPush`) always return a result, and `Pushes` is preserved by
-weakening and instantiation.
+translation and the substitution pushes of `Model` (`closedPush`, and `push`
+with its cases `shiftPush` and `instPush`) always return a result, and `Pushes`
+is preserved by weakening and instantiation.
 -/
 
 @[expose] public section
@@ -115,38 +115,46 @@ theorem closedPush_isSome (S : Term) : (e : VExpr) → (k : Nat) → L.Pushes T 
     obtain ⟨pb, eb⟩ := Option.isSome_iff_exists.mp (closedPush_isSome S b (k+1) hb cb)
     simp [closedPush, eA, eb]
 
-theorem shiftPush_isSome : (e : VExpr) → (k : Nat) → L.Pushes T e → (L.shiftPush T L.noPoly none e k).isSome
-  | .bvar i, k, _ => by unfold shiftPush; split <;> rfl
-  | .sort l, k, ⟨n, hn, hu⟩ => by
-    unfold shiftPush
+/-- A substitution is pushed through every translatable expression, if its arguments can be weakened. -/
+theorem push_isSome (S : Substitution L T L.noPoly none) (weak : ∀ a ∈ S.args, ∀ j, (a.weakened j).isSome) :
+    (e : VExpr) → (j : Nat) → L.Pushes T e → (L.push T L.noPoly S e j).isSome
+  | .bvar i, j, _ => by
+    unfold push
+    split
+    · rfl
+    · split
+      · rw [Option.isSome_map]; exact weak _ (List.getElem_mem _) j
+      · rfl
+  | .sort l, j, ⟨n, hn, hu⟩ => by
+    unfold push
     split
     · rename_i n' hn'
       rw [hn] at hn'; cases hn'
       obtain ⟨p, ep⟩ := Option.isSome_iff_exists.mp
-        (L.pushSortClosed_isSome T none none (ups L.K.V (tail L.K.V) k) hn hu)
-      simp [ep]
+        (L.pushSortClosed_isSome T (LevelEnv.at none (j + S.args.length)) (LevelEnv.at none (j + S.shift))
+          (ups L.K.V S.term j) hn hu)
+      simp only [ep]; rfl
     · rename_i hn'; rw [hn] at hn'; cases hn'
-  | .const c [], k, h => by
-    unfold shiftPush
+  | .const c [], j, h => by
+    unfold push
     obtain ⟨p, ep⟩ := Option.isSome_iff_exists.mp
-      (L.pushConst_isSome T none (ups L.K.V (tail L.K.V) k) h)
-    simp [ep]
+      (L.pushConst_isSome T (LevelEnv.at none (j + S.args.length)) (ups L.K.V S.term j) h)
+    simp only [ep]; rfl
   | .const _ (_ :: _), _, h => h.elim
-  | .app f x, k, ⟨hf, hx⟩ => by
-    obtain ⟨pf, ef⟩ := Option.isSome_iff_exists.mp (shiftPush_isSome f k hf)
-    obtain ⟨px, ex⟩ := Option.isSome_iff_exists.mp (shiftPush_isSome x k hx)
-    simp only [shiftPush, ef, ex, Option.bind_eq_bind, Option.bind_some]
+  | .app f x, j, ⟨hf, hx⟩ => by
+    obtain ⟨pf, ef⟩ := Option.isSome_iff_exists.mp (push_isSome S weak f j hf)
+    obtain ⟨px, ex⟩ := Option.isSome_iff_exists.mp (push_isSome S weak x j hx)
+    simp only [push, ef, ex, Option.bind_eq_bind, Option.bind_some]
     rfl
-  | .lam A b, k, ⟨hA, hb⟩ => by
-    obtain ⟨pA, eA⟩ := Option.isSome_iff_exists.mp (shiftPush_isSome A k hA)
-    obtain ⟨pb, eb⟩ := Option.isSome_iff_exists.mp (shiftPush_isSome b (k+1) hb)
-    simp only [shiftPush, eA, eb, Option.bind_eq_bind, Option.bind_some]
+  | .lam A b, j, ⟨hA, hb⟩ | .forallE A b, j, ⟨hA, hb⟩ => by
+    obtain ⟨pA, eA⟩ := Option.isSome_iff_exists.mp (push_isSome S weak A j hA)
+    obtain ⟨pb, eb⟩ := Option.isSome_iff_exists.mp (push_isSome S weak b (j+1) hb)
+    simp only [push, eA, eb, Option.bind_eq_bind, Option.bind_some]
     rfl
-  | .forallE A b, k, ⟨hA, hb⟩ => by
-    obtain ⟨pA, eA⟩ := Option.isSome_iff_exists.mp (shiftPush_isSome A k hA)
-    obtain ⟨pb, eb⟩ := Option.isSome_iff_exists.mp (shiftPush_isSome b (k+1) hb)
-    simp only [shiftPush, eA, eb, Option.bind_eq_bind, Option.bind_some]
-    rfl
+
+theorem shiftPush_isSome (e : VExpr) (k : Nat) (h : L.Pushes T e) : (L.shiftPush T L.noPoly none e k).isSome := by
+  unfold shiftPush
+  exact L.push_isSome T _ (fun _ h => absurd h List.not_mem_nil) e k h
 
 /-- Weakening keeps an expression translatable. -/
 theorem pushes_liftN (n : Nat) : (e : VExpr) → (k : Nat) → L.Pushes T e → L.Pushes T (e.liftN n k)
@@ -175,60 +183,22 @@ theorem pushes_inst {a : VExpr} (ha : L.Pushes T a) : (e : VExpr) → (k : Nat) 
   | .lam A b, k, ⟨hA, hb⟩ => ⟨pushes_inst ha A k hA, pushes_inst ha b (k+1) hb⟩
   | .forallE A b, k, ⟨hA, hb⟩ => ⟨pushes_inst ha A k hA, pushes_inst ha b (k+1) hb⟩
 
-variable {a : VExpr} {aT : Term} (ha : tr L.K.V (values T) none a = some aT)
-
-theorem instHead_isSome (hp : L.Pushes T a) : (k : Nat) → (L.instHead T L.noPoly none a aT ha k).isSome
+theorem weakenTerm_isSome {e : VExpr} {eT : Term} (he : tr L.K.V (values T) none e = some eT) (hp : L.Pushes T e) :
+    (k : Nat) → (L.weakenTerm T L.noPoly none e eT he k).isSome
   | 0 => rfl
   | k+1 => by
-    obtain ⟨p, ep⟩ := Option.isSome_iff_exists.mp (instHead_isSome hp k)
-    obtain ⟨q, eq⟩ := Option.isSome_iff_exists.mp (L.shiftPush_isSome T (a.liftN k) 0 (L.pushes_liftN T k a 0 hp))
-    have eq' : L.shiftPush T L.noPoly (LevelEnv.at none k) (a.liftN k) 0 = some q := eq
-    simp only [instHead, ep, eq', Option.bind_eq_bind, Option.bind_some]
+    obtain ⟨r, er⟩ := Option.isSome_iff_exists.mp (weakenTerm_isSome he hp k)
+    obtain ⟨p, ep⟩ := Option.isSome_iff_exists.mp (L.shiftPush_isSome T (e.liftN k) 0 (L.pushes_liftN T k e 0 hp))
+    have ep' : L.shiftPush T L.noPoly (LevelEnv.at none k) (e.liftN k) 0 = some p := ep
+    simp only [weakenTerm, er, ep', Option.bind_eq_bind, Option.bind_some]
     rfl
 
-theorem instPush_isSome (hp : L.Pushes T a) : (e : VExpr) → (k : Nat) → L.Pushes T e →
-    (L.instPush T L.noPoly none a aT ha e k).isSome
-  | .bvar i, k, _ => by
-    unfold instPush
-    split
-    · rfl
-    · split
-      · rename_i h1 h2
-        subst h2
-        obtain ⟨p, ep⟩ := Option.isSome_iff_exists.mp (L.instHead_isSome T ha hp i)
-        simp only [ep, Option.bind_eq_bind, Option.bind_some]
-        rfl
-      · rfl
-  | .sort l, k, ⟨n, hn, hu⟩ => by
-    unfold instPush
-    split
-    · rename_i n' hn'
-      rw [hn] at hn'; cases hn'
-      obtain ⟨p, ep⟩ := Option.isSome_iff_exists.mp
-        (L.pushSortClosed_isSome T none none (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) k) hn hu)
-      simp [ep]
-    · rename_i hn'; rw [hn] at hn'; cases hn'
-  | .const c [], k, h => by
-    unfold instPush
-    obtain ⟨p, ep⟩ := Option.isSome_iff_exists.mp
-      (L.pushConst_isSome T none (ups L.K.V (pair L.K.V aT (ctxId L.K.V)) k) h)
-    simp [ep]
-  | .const _ (_ :: _), _, h => h.elim
-  | .app f x, k, ⟨hf, hx⟩ => by
-    obtain ⟨pf, ef⟩ := Option.isSome_iff_exists.mp (instPush_isSome hp f k hf)
-    obtain ⟨px, ex⟩ := Option.isSome_iff_exists.mp (instPush_isSome hp x k hx)
-    simp only [instPush, ef, ex, Option.bind_eq_bind, Option.bind_some]
-    rfl
-  | .lam A b, k, ⟨hA, hb⟩ => by
-    obtain ⟨pA, eA⟩ := Option.isSome_iff_exists.mp (instPush_isSome hp A k hA)
-    obtain ⟨pb, eb⟩ := Option.isSome_iff_exists.mp (instPush_isSome hp b (k+1) hb)
-    simp only [instPush, eA, eb, Option.bind_eq_bind, Option.bind_some]
-    rfl
-  | .forallE A b, k, ⟨hA, hb⟩ => by
-    obtain ⟨pA, eA⟩ := Option.isSome_iff_exists.mp (instPush_isSome hp A k hA)
-    obtain ⟨pb, eb⟩ := Option.isSome_iff_exists.mp (instPush_isSome hp b (k+1) hb)
-    simp only [instPush, eA, eb, Option.bind_eq_bind, Option.bind_some]
-    rfl
+theorem instPush_isSome {a : VExpr} {aT : Term} (ha : tr L.K.V (values T) none a = some aT) (hp : L.Pushes T a)
+    (e : VExpr) (k : Nat) (h : L.Pushes T e) : (L.instPush T L.noPoly none a aT ha e k).isSome := by
+  rw [instPush, Option.isSome_map]
+  refine L.push_isSome T _ (fun x hx => ?_) e k h
+  rw [List.mem_singleton.mp hx]
+  exact L.weakenTerm_isSome T ha hp
 
 end Library
 

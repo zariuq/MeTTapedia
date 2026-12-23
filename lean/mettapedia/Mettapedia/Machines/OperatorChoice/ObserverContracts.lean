@@ -13,6 +13,11 @@ usable by every such finite client when each service operation commutes with
 the map and preserves the represented-state invariant. Merely retaining the
 current answer is insufficient: an operation can expose erased information.
 
+Such a service on representations exists exactly when the source is a
+congruence for the map, for the replies as well as for the next states
+(`Congruent`, `exists_service_iff`). This says that an update is well defined,
+not that it is cheap to compute.
+
 The service equation below concerns replies and state transitions. It is not
 `FrameMap.LicensedAt` in constraint-multiset dispatch, whose obligations concern
 solution factorization and reflection of solvability. Neither condition is a
@@ -91,6 +96,66 @@ theorem step_of_single_request
   have states := congrArg Observation.state same
   exact Prod.ext answers states
 
+/-! ## When some service on representations exists -/
+
+/-- The kernel of the representation is a congruence for the service: valid
+states with one representation get equal replies to every request, and move to
+states with one representation. -/
+def Congruent {State Key Reply Representation : Type*}
+    (source : State → Key → Reply × State) (erase : State → Representation)
+    (valid : State → Prop) : Prop :=
+  ∀ first second, valid first → valid second → erase first = erase second → ∀ key,
+    (source first key).1 = (source second key).1 ∧
+      erase (source first key).2 = erase (source second key).2
+
+/-- **When a representation can be updated from itself.** If there is a valid
+state, some service on representations agrees with the source on all valid
+states exactly when the kernel of the representation is a congruence. Equal
+next representations alone are not enough: the replies count as well.
+Representations of no valid state may be served in any way. -/
+theorem exists_service_iff {State Key Reply Representation : Type*}
+    (source : State → Key → Reply × State) (erase : State → Representation)
+    (valid : State → Prop) (some_valid : ∃ state, valid state) :
+    (∃ target : Representation → Key → Reply × Representation, ∀ state, valid state → ∀ key,
+        target (erase state) key = ((source state key).1, erase (source state key).2)) ↔
+      Congruent source erase valid := by
+  obtain ⟨start, good⟩ := some_valid
+  let next (state : {state // valid state}) (key : Key) : Reply × Representation :=
+    ((source state.val key).1, erase (source state.val key).2)
+  have : Nonempty (Key → Reply × Representation) := ⟨next ⟨start, good⟩⟩
+  have fibres := factors_iff_constantOnFibers_of_nonempty
+    (fun state : {state // valid state} => erase state.val) next
+  constructor
+  · rintro ⟨target, square⟩ first second here there same key
+    have both : next ⟨first, here⟩ key = next ⟨second, there⟩ key :=
+      (square first here key).symm.trans
+        ((congrArg (target · key) same).trans (square second there key))
+    exact Prod.ext_iff.mp both
+  · intro congruent
+    obtain ⟨target, square⟩ := fibres.mpr fun first second same => funext fun key =>
+      have halves := congruent first.val second.val first.property second.property same key
+      Prod.ext halves.1 halves.2
+    exact ⟨target, fun state here key => congrFun (square ⟨state, here⟩) key⟩
+
+/-- The same condition decides whether one service on representations can serve
+every finite adaptive client. -/
+theorem exists_service_for_clients_iff
+    (source : State → Key → Reply × State) (erase : State → Representation)
+    (valid : State → Prop) (some_valid : ∃ state, valid state)
+    (closed : ∀ state, valid state → ∀ key, valid (source state key).2) :
+    (∃ target : Representation → Key → Reply × Representation,
+        ∀ (Answer : Type) (program : Program Key Reply Answer) (state : State), valid state →
+          run target program (erase state) = eraseObservation erase (run source program state)) ↔
+      Congruent source erase valid := by
+  rw [← exists_service_iff source erase valid some_valid]
+  constructor
+  · rintro ⟨target, serves⟩
+    exact ⟨target, fun state here =>
+      step_of_single_request source target erase state fun key => serves Reply _ state here⟩
+  · rintro ⟨target, square⟩
+    exact ⟨target, fun _ program state here =>
+      run_erasure_on source target erase valid closed square program state here⟩
+
 namespace Residue
 
 /-- The source really retains an unbounded counter and independently computes
@@ -122,6 +187,11 @@ theorem adaptive_specialization (modulus : Nat) (program : Program Nat Nat Answe
       simp only [run, service_square]
       rw [ih]
       rfl
+
+theorem congruent (modulus : Nat) :
+    Congruent (source modulus) (· % modulus) (fun _ => True) :=
+  (exists_service_iff _ _ _ ⟨0, trivial⟩).mp
+    ⟨target modulus, fun counter _ increment => service_square modulus counter increment⟩
 
 /-- The representation genuinely forgets state; the positive theorem is not
 an invertible renaming of the original counter. -/
@@ -162,6 +232,9 @@ theorem no_erased_service :
   have impossible := congrArg Prod.fst (left.symm.trans right)
   change (0 : Nat) = 1 at impossible
   omega
+
+theorem not_congruent : ¬ Congruent expose Prod.fst (fun _ => True) := fun congruent =>
+  absurd (congruent (0, false) (0, true) trivial trivial rfl ()).1 (by decide)
 
 end HiddenState
 

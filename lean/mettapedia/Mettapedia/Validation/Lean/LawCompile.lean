@@ -5,16 +5,15 @@ public import Mettapedia.Validation.Lean.DerivationReplay
 /-!
 # One compiler from LeanLogic proof graphs to proofs in a target logic
 
-`compile` reads the proof graph of one judgment exactly as
-`DerivationReplay.readProof` does: each node gets its LeanLogic derivation,
-built with the same public constructors, so an accepted graph derives its
-judgment in LeanLogic (`Node.derivable`). Each node also gets its side in a
-target logic, from the sides of its premises, by the target's image of the
-node's kind. After every node the target's own conversion `Target.own` is
-applied with the node's address: there the target collapses what its own
-conversion decides and marks what may be shared.
+`compile` reads the proof graph of one judgment, node by node. Each node gets
+its judgment, with the proof that it holds in lean4lean's typed equality, and its
+side in a target logic, from the sides of its premises, by the target's image of
+the node's kind. After every node that is no weakening the target's own
+conversion `Target.own` is applied with the node's address: there the target
+collapses what its own conversion decides and marks what may be shared. A
+weakened node has the side of the node that it weakens, read in a larger context.
 
-A target is either given directly by its thirteen images (`Target`), or, for
+A target is either given directly by its fourteen images (`Target`), or, for
 a target that prints proofs, by a law map (`LawMap`: one membership image and
 one equation image per node kind, as typed data) and a printer (`Printer`:
 the reading of terms and levels, the target's conversion, its reflexivity and
@@ -35,14 +34,13 @@ open Lean4Lean
 open Mettapedia.Logic.TierZero.Adequacy
 open Mettapedia.Logic.TierZero.Adequacy.LeanHypothetical
 open Mettapedia.Languages.MM0.LeanLogic.ArenaReconstruct
-open Mettapedia.Languages.MM0.LeanLogic.ApartEncoding
 open Mettapedia.Validation.Lean.DerivationReplay
 
 /-! ## The kinds of nodes -/
 
-/-- The thirteen kinds of nodes of the evidence. -/
+/-- The fourteen kinds of nodes of the evidence. -/
 inductive Kind where
-  | var | sortEq | const | defeq | symm | trans | app | lam | pi | conv | beta | eta | proofIrrel
+  | var | sortEq | const | defeq | symm | trans | app | lam | pi | conv | beta | eta | proofIrrel | weak
   deriving DecidableEq, Repr, Inhabited
 
 /-! ## Targets -/
@@ -76,6 +74,8 @@ structure Target where
     Except String (Side Γ (.lam A (.app f.lift (.bvar 0))) f (.forallE A B))
   proofIrrel : {Γ : List VExpr} → {P x y : VExpr} → Except String (Side Γ P P (.sort .zero)) →
     Except String (Side Γ x x P) → Except String (Side Γ y y P) → Except String (Side Γ x y P)
+  weak : {Γ : List VExpr} → {a b T : VExpr} → (k : Nat) → Except String (Side (Γ.drop k) a b T) →
+    Except String (Side Γ (a.liftN k) (b.liftN k) (T.liftN k))
   own : {Γ : List VExpr} → {a b T : VExpr} → (address : Nat) → Except String (Side Γ a b T) →
     Except String (Side Γ a b T)
 
@@ -83,157 +83,134 @@ structure Target where
 
 section Walk
 
-variable (X : Target) (env : VEnv) (U : Nat) (hs : List Mettapedia.Languages.MM0.LeanLogic.Term)
+variable (X : Target) (env : VEnv) (U : Nat)
 
-/-- A node: its judgment, its LeanLogic derivation and its side in the target. -/
+/-- A node: its judgment, which holds in lean4lean's typed equality, and its side in the target. -/
 structure Node (Γ : List VExpr) where
   a : VExpr
   b : VExpr
   ty : VExpr
-  cited : Cited env U hs Γ a b ty
+  valid : env.IsDefEq U Γ a b ty
   side : Except String (X.Side Γ a b ty)
 
-/-- The derivation and the side of a node, if it states exactly this judgment. -/
-def Node.as {Γ : List VExpr} (n : Node X env U hs Γ) (a b ty : VExpr) :
-    Option (Cited env U hs Γ a b ty × Except String (X.Side Γ a b ty)) :=
+/-- The side of a node, if it states exactly this judgment. -/
+def Node.as {Γ : List VExpr} (n : Node X env U Γ) (a b ty : VExpr) :
+    Option { _side : Except String (X.Side Γ a b ty) // env.IsDefEq U Γ a b ty } :=
   if h : n.a = a ∧ n.b = b ∧ n.ty = ty then
     match n, h with
-    | ⟨_, _, _, c, s⟩, ⟨rfl, rfl, rfl⟩ => some (c, s)
+    | ⟨_, _, _, v, s⟩, ⟨rfl, rfl, rfl⟩ => some ⟨s, v⟩
   else none
 
-abbrev Read := ReadGraph (Node X env U hs)
+abbrev Read := ReadGraph (Node X env U)
 
 variable (hc : LeanCore.EnvClosed env) (eqs : EquationLookup env)
 
-/-- One node: its LeanLogic derivation as in `DerivationReplay`, and the
-target's image of its kind. -/
-def image (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read X env U hs (Node X env U hs Δ))
-    (s : Step) : Read X env U hs (Node X env U hs Γ) := do
+/-- One node: its judgment, with the proof that it holds, and the target's image of its kind. -/
+def image (Γ : List VExpr) (child : (Δ : List VExpr) → Nat → Read X env U (Node X env U Δ))
+    (s : Step) : Read X env U (Node X env U Γ) := do
   match s with
   | .var i =>
-    let some ⟨A, x⟩ := lookupVar Γ i | failure
-    return ⟨.bvar i, .bvar i, A, ⟨varD x, allCited_varD x⟩, X.var Γ i A⟩
+    if inside : i < Γ.length then
+      let ⟨A, x⟩ := Lookup.ofLt inside
+      return ⟨.bvar i, .bvar i, A, .bvar x, X.var Γ i A⟩
+    else failure
   | .sortEq l m =>
     let some ⟨w⟩ := proveLevelEquiv U l m | failure
-    let d := levelD (env := env) (n := Γ.length) (H := hyps Γ) w.1 w.2.1 w.2.2
-    return ⟨.sort l, .sort m, .sort (.succ l), ⟨sortEqD d, allCited_sortEqD (allCited_levelD w.1 w.2.1 w.2.2)⟩,
-      X.sortEq Γ l m⟩
+    return ⟨.sort l, .sort m, .sort (.succ l), .sortDF w.1 w.2.1 w.2.2, X.sortEq Γ l m⟩
   | .const c ls ms =>
     let some ⟨ci, ⟨found⟩⟩ := lookupConst env c | failure
     let some ⟨⟨wf, wf', equiv⟩⟩ := proveLevelsEquiv U ls ms | failure
     if len : ls.length = ci.uvars then
-      if lic : declarationApart c ci ∈ hs then
-        return ⟨.const c ls, .const c ms, ci.type.instL ls,
-          ⟨constD hc found wf wf' len equiv, allCited_constD hc found wf wf' len equiv lic⟩,
-          X.const Γ c ls ms (ci.type.instL ls)⟩
-      else failure
+      return ⟨.const c ls, .const c ms, ci.type.instL ls, .constDF found wf wf' len equiv,
+        X.const Γ c ls ms (ci.type.instL ls)⟩
     else failure
   | .defeq i j ls =>
     let some ⟨df, found⟩ := eqs i j | failure
     let some ⟨wf⟩ := proveLevelsWF U ls | failure
     if len : ls.length = df.uvars then
-      if lic : equationApart df ∈ hs then
-        return ⟨df.lhs.instL ls, df.rhs.instL ls, df.type.instL ls,
-          ⟨extraD hc found wf len, allCited_extraD hc found wf len lic⟩, X.defeq Γ df ls⟩
-      else failure
+      return ⟨df.lhs.instL ls, df.rhs.instL ls, df.type.instL ls, .extra found wf len, X.defeq Γ df ls⟩
     else failure
   | .symm i =>
     let p ← child Γ i
-    return ⟨p.b, p.a, p.ty, ⟨symmD p.cited.val, allCited_symmD p.cited.property⟩, X.symm p.side⟩
+    return ⟨p.b, p.a, p.ty, .symm p.valid, X.symm p.side⟩
   | .trans i j =>
     let p ← child Γ i
     let q ← child Γ j
-    let some (qc, qs) := q.as X env U hs p.b q.b p.ty | failure
-    return ⟨p.a, q.b, p.ty, ⟨transD p.cited.val qc.val, allCited_transD p.cited.property qc.property⟩,
-      X.trans p.side qs⟩
+    let some ⟨qs, qv⟩ := q.as X env U p.b q.b p.ty | failure
+    return ⟨p.a, q.b, p.ty, .trans p.valid qv, X.trans p.side qs⟩
   | .app i j =>
     let f ← child Γ i
     let .forallE A B := f.ty | failure
-    let some (fc, fs) := f.as X env U hs f.a f.b (.forallE A B) | failure
+    let some ⟨fs, fv⟩ := f.as X env U f.a f.b (.forallE A B) | failure
     let x ← child Γ j
-    let some (xc, xs) := x.as X env U hs x.a x.b A | failure
-    return ⟨.app f.a x.a, .app f.b x.b, B.inst x.a, ⟨appD fc.val xc.val, allCited_appD fc.property xc.property⟩,
-      X.app fs xs⟩
+    let some ⟨xs, xv⟩ := x.as X env U x.a x.b A | failure
+    return ⟨.app f.a x.a, .app f.b x.b, B.inst x.a, .appDF fv xv, X.app fs xs⟩
   | .lam i j =>
     let a ← child Γ i
     let .sort u := a.ty | failure
-    let some (ac, asd) := a.as X env U hs a.a a.b (.sort u) | failure
+    let some ⟨asd, av⟩ := a.as X env U a.a a.b (.sort u) | failure
     let b ← child (a.a :: Γ) j
-    return ⟨.lam a.a b.a, .lam a.b b.b, .forallE a.a b.ty,
-      ⟨lamD ac.val b.cited.val, allCited_lamD ac.property b.cited.property⟩, X.lam asd b.side⟩
+    return ⟨.lam a.a b.a, .lam a.b b.b, .forallE a.a b.ty, .lamDF av b.valid, X.lam asd b.side⟩
   | .pi i j =>
     let a ← child Γ i
     let .sort u := a.ty | failure
-    let some (ac, asd) := a.as X env U hs a.a a.b (.sort u) | failure
+    let some ⟨asd, av⟩ := a.as X env U a.a a.b (.sort u) | failure
     let b ← child (a.a :: Γ) j
     let .sort v := b.ty | failure
-    let some (bc, bs) := b.as X env U hs b.a b.b (.sort v) | failure
-    return ⟨.forallE a.a b.a, .forallE a.b b.b, .sort (.imax u v),
-      ⟨piD ac.val bc.val, allCited_piD ac.property bc.property⟩, X.pi asd bs⟩
+    let some ⟨bs, bv⟩ := b.as X env U b.a b.b (.sort v) | failure
+    return ⟨.forallE a.a b.a, .forallE a.b b.b, .sort (.imax u v), .forallEDF av bv, X.pi asd bs⟩
   | .conv i j =>
     let a ← child Γ i
     let .sort u := a.ty | failure
-    let some (ac, asd) := a.as X env U hs a.a a.b (.sort u) | failure
+    let some ⟨asd, av⟩ := a.as X env U a.a a.b (.sort u) | failure
     let b ← child Γ j
-    let some (bc, bs) := b.as X env U hs b.a b.b a.a | failure
-    return ⟨b.a, b.b, a.b, ⟨convD ac.val bc.val, allCited_convD ac.property bc.property⟩, X.conv asd bs⟩
+    let some ⟨bs, bv⟩ := b.as X env U b.a b.b a.a | failure
+    return ⟨b.a, b.b, a.b, .defeqDF av bv, X.conv asd bs⟩
   | .beta i j =>
     let x ← child Γ j
-    let some (xc, xs) := x.as X env U hs x.a x.a x.ty | failure
+    let some ⟨xs, xv⟩ := x.as X env U x.a x.a x.ty | failure
     let b ← child (x.ty :: Γ) i
-    let some (bc, bs) := b.as X env U hs b.a b.a b.ty | failure
-    return ⟨.app (.lam x.ty b.a) x.a, b.a.inst x.a, b.ty.inst x.a,
-      ⟨betaD bc.val xc.val, allCited_betaD bc.property xc.property⟩, X.beta bs xs⟩
+    let some ⟨bs, bv⟩ := b.as X env U b.a b.a b.ty | failure
+    return ⟨.app (.lam x.ty b.a) x.a, b.a.inst x.a, b.ty.inst x.a, .beta bv xv, X.beta bs xs⟩
   | .eta i =>
     let f ← child Γ i
     let .forallE A B := f.ty | failure
-    let some (fc, fs) := f.as X env U hs f.a f.a (.forallE A B) | failure
-    return ⟨.lam A (.app f.a.lift (.bvar 0)), f.a, .forallE A B, ⟨etaD fc.val, allCited_etaD fc.property⟩,
-      X.eta fs⟩
+    let some ⟨fs, fv⟩ := f.as X env U f.a f.a (.forallE A B) | failure
+    return ⟨.lam A (.app f.a.lift (.bvar 0)), f.a, .forallE A B, .eta fv, X.eta fs⟩
   | .proofIrrel i j k =>
     let prop ← child Γ i
-    let some (pc, ps) := prop.as X env U hs prop.a prop.a (.sort .zero) | failure
+    let some ⟨ps, pv⟩ := prop.as X env U prop.a prop.a (.sort .zero) | failure
     let x ← child Γ j
-    let some (xc, xs) := x.as X env U hs x.a x.a prop.a | failure
+    let some ⟨xs, xv⟩ := x.as X env U x.a x.a prop.a | failure
     let y ← child Γ k
-    let some (yc, ys) := y.as X env U hs y.a y.a prop.a | failure
-    return ⟨x.a, y.a, prop.a, ⟨proofIrrelD pc.val xc.val yc.val,
-      allCited_proofIrrelD pc.property xc.property yc.property⟩, X.proofIrrel ps xs ys⟩
+    let some ⟨ys, yv⟩ := y.as X env U y.a y.a prop.a | failure
+    return ⟨x.a, y.a, prop.a, .proofIrrel pv xv yv, X.proofIrrel ps xs ys⟩
+  | .weak k i =>
+    if fits : 0 < k ∧ k ≤ Γ.length then
+      let p ← child (Γ.drop k) i
+      return ⟨p.a.liftN k, p.b.liftN k, p.ty.liftN k, ClosedTelescopes.weakened hc fits.2 p.valid, X.weak k p.side⟩
+    else failure
+  | .betas .. => failure   -- written out before (`SingleSteps`)
 
-/-- A node at its address: its image, then the target's own conversion. -/
+/-- A node at its address: its image, then the target's own conversion. A weakening adds nothing that could be
+shared: the node that it weakens is marked with its own address. -/
 def step (Γ : List VExpr)
-    (child : (Δ : List VExpr) → Nat → Read X env U hs (Node X env U hs Δ)) :
-    Nat × Step → Read X env U hs (Node X env U hs Γ)
+    (child : (Δ : List VExpr) → Nat → Read X env U (Node X env U Δ)) :
+    Nat × Step → Read X env U (Node X env U Γ)
   | (addr, s) => do
-    let n ← image X env U hs hc eqs Γ child s
+    let n ← image X env U hc eqs Γ child s
+    if s matches .weak .. then return n
     return { n with side := X.own addr n.side }
 
 /-- Read the proof graph of one judgment and compile its nodes. -/
-def compile (Γ : List VExpr) (dag : Array Step) : Option (Node X env U hs Γ) :=
-  readGraph (Node X env U hs) (step X env U hs hc eqs) Γ (dag.mapIdx fun i s => (i, s))
+def compile (Γ : List VExpr) (dag : Array Step) : Option (Node X env U Γ) :=
+  readGraph (Node X env U) (step X env U hc eqs) Γ (dag.mapIdx fun i s => (i, s))
 
 include hc in
-/-- The judgment of a node is derivable in LeanLogic, hence lean4lean's typed
-equality: the graph walk builds the derivation with the producer's own
-constructors. -/
-theorem Node.derivable {Γ : List VExpr} (n : Node X env U hs Γ) :
-    LeanLogicSource.derives env U LeanLogicSource.source (leanSeq Γ (eqJ n.a n.b n.ty)) ∧
-      env.IsDefEq U Γ n.a n.b n.ty := by
-  have src : LeanLogicSource.derives env U LeanLogicSource.source (leanSeq Γ (eqJ n.a n.b n.ty)) :=
-    ⟨leanRows, LeanLogicSource.rules_read, ⟨n.cited.val⟩⟩
-  exact ⟨src, (LeanLogicSource.derivable_iff env U hc Γ n.a n.b n.ty).mp src⟩
-
-/-- A compiled judgment that matches the expected one is derivable. -/
-theorem compile_sound {Γ : List VExpr} {dag : Array Step} {n : Node X env U hs Γ} {a b T : VExpr}
-    {c : Cited env U hs Γ a b T} {s : Except String (X.Side Γ a b T)}
-    (_ : compile X env U hs hc eqs Γ dag = some n) (h : n.as X env U hs a b T = some (c, s)) :
-    env.IsDefEq U Γ a b T := by
-  unfold Node.as at h
-  split at h
-  · rename_i e
-    obtain ⟨rfl, rfl, rfl⟩ := e
-    exact (Node.derivable X env U hs hc n).2
-  · contradiction
+/-- The judgment of a node is derivable in LeanLogic. -/
+theorem Node.derivable {Γ : List VExpr} (n : Node X env U Γ) :
+    LeanLogicSource.derives env U LeanLogicSource.source (leanSeq Γ (eqJ n.a n.b n.ty)) :=
+  (LeanLogicSource.derivable_iff env U hc Γ n.a n.b n.ty).mpr n.valid
 
 end Walk
 
@@ -287,7 +264,7 @@ structure Image where
   eqn : Arg
   deriving Repr, Inhabited
 
-/-- A law map: the images of the thirteen kinds, and the equation of two sides
+/-- A law map: the images of the fourteen kinds, and the equation of two sides
 that the target's conversion identifies (`refl`, over the part `left`). -/
 structure LawMap where
   images : Kind → Image
@@ -512,6 +489,7 @@ def LawMap.target : Target where
     #[⟨⟨Γ, f, f, .forallE A B⟩, p⟩]
   proofIrrel := @fun Γ Q x y p q r => interpret P M .proofIrrel ⟨Γ, x, y, Q⟩
     #[⟨⟨Γ, Q, Q, .sort .zero⟩, p⟩, ⟨⟨Γ, x, x, Q⟩, q⟩, ⟨⟨Γ, y, y, Q⟩, r⟩]
+  weak := @fun Γ a b T k p => interpret P M .weak ⟨Γ, a.liftN k, b.liftN k, T.liftN k⟩ #[⟨⟨Γ.drop k, a, b, T⟩, p⟩]
   own := @fun _ _ _ _ addr s => own P addr s
 
 end Laws

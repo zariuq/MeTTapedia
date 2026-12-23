@@ -18,7 +18,7 @@ import Mettapedia.Validation.GSLT.FormationProfileApplication
 import Mettapedia.Validation.GSLT.MixedReplacements
 import Mettapedia.Validation.GSLT.OverlappingDeclarations
 import Mettapedia.GSLT.Compilation.Correctness.SortEvidence
-import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Tools.Formats.GSLT.ModuleTree
 
 /-!
 Run from the Lean package with CETTA_ROOT set to the CeTTa checkout.

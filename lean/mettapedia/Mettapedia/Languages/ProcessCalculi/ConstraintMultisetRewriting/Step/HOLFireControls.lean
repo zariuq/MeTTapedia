@@ -5,7 +5,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.St
 
 /-! # A loaded update consumes one occurrence and creates another
 
-The same constructed model also supplies the frame and knowledge contracts.
+The same constructed model also supplies the frame and knowledge laws.
 Returning the original store is rejected, and the raw sentinel remains absent.
 -/
 

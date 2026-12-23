@@ -42,7 +42,7 @@ atomless theory.  The semantic translation is conservative: no equational
 truth is gained or lost.
 
 The corresponding exact authority translation does not exist between the
-current contracts.  The source truth-table checker intentionally distinguishes
+current evidence specifications.  The source truth-table checker intentionally distinguishes
 complete from incomplete certificates, while the target direct decision
 kernel intentionally erases evidence to `Unit`.  Two source certificates for
 the same true identity therefore receive different replay results that no
@@ -179,7 +179,7 @@ theorem theoryTranslation_conservative : theoryTranslation.Conservative where
     exact (equationSentence_coldMeaning_iff_validInCantor equation).mp
       meaningful
 
-/-! ## Exact evidence transport is impossible for these two contracts -/
+/-! ## Exact evidence transport is impossible for these two evidence specifications -/
 
 /-- Certificate-sensitive truth-table replay cannot commute with a target
 checker whose evidence fibre is `Unit`. -/

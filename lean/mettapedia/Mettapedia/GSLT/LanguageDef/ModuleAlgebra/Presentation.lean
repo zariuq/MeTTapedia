@@ -11,7 +11,7 @@ The term/projection fragment of MeTTaIL's `pres.rs` identifies declarations by
 origin, checks agreement along shared paths, and rejects independently introduced
 declarations with one label. This module gives its extensional algebra. Ordered
 builders, source spans, completed cores, and the other upstream entry kinds have
-separate contracts; this is not a decoder for the complete Rust presentation.
+separate specifications. This decoder covers only part of the Rust presentation.
 
 Source: F1R3FLY-io/mettail-rust, commit
 `8c1bb3b0ef3890406e375c2c5387dc9a3cdf0439`, `mettail-elab/src/pres.rs`.
@@ -124,7 +124,7 @@ def check (entries : Fragment (Origin := Origin) (Label := Label) (Body := Body)
 def join (first second : Presentation Origin Label Body) :
     Option (Presentation Origin Label Body) := check (first.val ∪ second.val)
 
-/-- Pairwise form of the existing origin-coherent admission contract. -/
+/-- Pairwise form of the existing origin-coherent admission criterion. -/
 def entryCompatible (first second : Entry Origin Label Body) : Bool :=
   decide ((first.origin = second.origin ∨ first.label = second.label) → first = second)
 

@@ -6,9 +6,9 @@ public import Mettapedia.GSLT.LanguageDef.TypedOrderedPremiseExecution
 # Root premise actions in ordered scoped execution
 
 The existing root premise machine supplies freshness, relation-query and
-quantified-premise results. Its output typing contract is enough to make either premise an
+quantified-premise results. Its output typing condition is enough to make either premise an
 action on typed contextual assignments. This connects the root adapter to
-the same ordered fold used by binder-local step premises. The oracle contract
+the same ordered fold used by binder-local step premises. The oracle specification
 is indexed by the current assignment: later root premises may consume values
 produced by earlier scoped premises.
 -/
@@ -27,7 +27,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 open Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 open Mettapedia.OSLF.MeTTaIL.Engine
 
-/-- The typing contract for root outputs can depend on the assignment
+/-- The typing condition for root outputs can depend on the assignment
 available at this position in an ordered rule. -/
 def RootPremiseOutputAction
     (language : LanguageDef) (free : FreeTypeContext)
@@ -113,7 +113,7 @@ theorem relationQuery_then_scopedStep_preserves_types {Evidence : Type}
 /-- A quantified premise is read by the root evaluator: at each element of the
 collection its body is evaluated with the parameter bound, and its output is
 the projected root itself (`mem_forAllStep_iff`).  Under the same output
-contract as the other root premises it is an action on typed assignments. -/
+condition as the other root premises it is an action on typed assignments. -/
 theorem forAll_typeAction {Evidence : Type}
     (language : LanguageDef) (free : FreeTypeContext)
     (rule : RewriteRule) (spec : RuleBindingSpec)

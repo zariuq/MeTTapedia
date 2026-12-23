@@ -3,7 +3,7 @@ module
 public import Mettapedia.Cybernetics.DistinctionCalculus.PreservationGrade
 
 /-!
-# Consumer-sensitive approximation contracts
+# Consumer-sensitive approximation bounds
 
 Uniform error bounds transport through Lipschitz consumers and compose with
 their amplification factor. A threshold decision is protected by a margin

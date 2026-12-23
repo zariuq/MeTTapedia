@@ -25,6 +25,16 @@ class BootstrapTests(unittest.TestCase):
                 calls[name] = revision, mode
         for name, entry in repositories.items():
             with self.subTest(repository=name):
+                if name == "externals/lean4lean":
+                    # The archived migration remains reproducible. It must
+                    # never be applied to an external checkout by bootstrap.
+                    self.assertNotIn(name, calls)
+                    self.assertIn('python3 "$script_dir/lean4lean-model/prepare.py" --fetch', script)
+                    for record in [entry, *entry["overlay"]["patches"]]:
+                        path = bundle / record["patch"]
+                        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
+                                         record["patch_sha256"], record["patch"])
+                    continue
                 revision, mode = calls[name]
                 self.assertEqual(revision, entry["base"])
                 overlay = entry.get("overlay")

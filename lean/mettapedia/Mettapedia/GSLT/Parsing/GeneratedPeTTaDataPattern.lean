@@ -12,7 +12,7 @@ Leaves stay unchanged, including constructor names that also name operations.
 
 The decoder and check consume complete emitted S-expression trees. This is a
 compiler-evidence boundary; source reading and operational pattern matching
-have their own contracts. No program is evaluated by this module.
+have their own rules. No program is evaluated by this module.
 -/
 
 @[expose] public section

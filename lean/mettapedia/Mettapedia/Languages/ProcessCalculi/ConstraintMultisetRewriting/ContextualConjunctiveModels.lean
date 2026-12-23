@@ -8,7 +8,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Co
 Every model of the actual tuple equation store decomposes into its caller
 assignment, one shared query assignment and the separately scoped row
 assignments. This is the converse to witness compilation, not a supplied
-completeness predicate. It characterizes the all-future absence contract.
+completeness predicate. It characterizes the all-future absence condition.
 -/
 
 @[expose] public section

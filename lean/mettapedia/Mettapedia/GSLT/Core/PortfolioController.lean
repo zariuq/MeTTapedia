@@ -148,9 +148,9 @@ theorem selection_receipt_has_step (system : BranchingSystem Node Answer)
             exact ⟨earlier, Nat.lt_succ_of_lt before, selection⟩
           · exact ⟨fuel, Nat.lt_succ_self fuel, same ▸ selected⟩
 
-/-- Protected queue fairness now satisfies the demand executor's exact
-controller contract, for all occurrences that become live later as well as
-the initial roots. -/
+/-- Protected scheduling meets the demand executor's fairness condition
+for the initial roots and for all occurrences that become live during
+execution. -/
 theorem protected_fair (schedule : AgeProtectedSchedule.Spec Node count)
     (system : BranchingSystem Node Answer) (roots : List Node) (start : Fin count) :
     InferenceControl.Snapshot.FairFrom system

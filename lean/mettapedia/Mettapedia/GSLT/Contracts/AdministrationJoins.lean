@@ -5,13 +5,13 @@ public import Mettapedia.GSLT.Distinction.FrontierObservation
 public import Mettapedia.GSLT.Contracts.AuthorityControls
 
 /-!
-# Joins of the contract layer with ordered administration
+# Ordered administration, simulation and progress
 
 Three joins with the ordered-machine theory of `Mettapedia.GSLT.Distinction`.
 
 ## Progress is a separate obligation over the same machines
 
-A block simulation (`BlockSimulation`) is a safety contract.  It admits an
+A block simulation (`BlockSimulation`) expresses a safety property.  It admits an
 implementation that stutters forever: `stutterImpl` stands for an answer while
 its administrative state loops, a block simulation relates it to a
 specification that answers in one step (`stutter_block`), and it has an
@@ -134,7 +134,7 @@ def stutterBlock : List AnswerState → StutterState → Prop
   | occurrences, .spinning => occurrences = [.answer]
   | occurrences, .answer => occurrences = [.answer]
 
-/-- **The safety contract holds.** -/
+/-- **The stuttering implementation satisfies block simulation.** -/
 theorem stutter_block : BlockSimulation answerSpec stutterImpl stutterStable stutterBlock where
   stable_single := by
     intro occurrences target blocked isStable

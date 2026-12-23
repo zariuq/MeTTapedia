@@ -5,17 +5,17 @@ public import Mettapedia.SetTheory.Surreal.OrdinalEmbedding
 public import Mathlib.Order.WellFounded
 
 /-!
-# Numeric program contracts with distinct rank and budget obligations
+# Numeric rankings and budgets for programs
 
 A ranking certificate decreases on every admitted source step. Reading an
 ordinal rank as a surreal preserves and reflects this condition and proves
 the absence of infinite source reductions. Decreasing arbitrary nonnegative
 surreals would not suffice.
 
-A budget contract quantifies over the declared class of occurrence paths.
-Reading its dyadic costs as surreals preserves the exact contract, including
-any policy, context or provenance restriction selecting those paths. Neither
-contract identifies distinct retained paths.
+A budget bound quantifies over the declared class of occurrence paths.
+Reading dyadic costs as surreals preserves this bound for the same paths,
+including any restrictions on policy, context or provenance. Both rankings
+and budgets keep distinct retained paths separate.
 -/
 
 @[expose] public section

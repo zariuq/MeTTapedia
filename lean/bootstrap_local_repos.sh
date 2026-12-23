@@ -96,10 +96,7 @@ clone_or_sync_repo "externals/provenance" "lean-upgrade/tauceti-lean__externals_
   "e129074e768f217dda611fda43fb47741d868af1" "main-lean-4.36.0" \
   "https://github.com/zariuq/provenance-lean.git" \
   "https://github.com/PierreSenellart/provenance-lean.git" "--verify"
-clone_or_sync_repo "externals/lean4lean" "lean-upgrade/tauceti-lean__externals__lean4lean" \
-  "23fd0341e823a332ce5df21a1897c8afcbf34471" "main-lean-4.36.0" \
-  "https://github.com/zariuq/lean4lean.git" \
-  "https://github.com/digama0/lean4lean.git" "--apply"
+python3 "$script_dir/lean4lean-model/prepare.py" --fetch
 clone_or_sync_repo "standalone/mm-lean4" "master" \
   "8502f6515012dac0b60d7a0c2117d3146ae17119" "main-lean-4.36.0" \
   "https://github.com/zariuq/mm-lean4.git" \

@@ -4133,7 +4133,7 @@ def costStaticRestorationSupport (source : CIGSLT)
 boundary table used to restore its Cost image.  Static regions transport
 types and reflective supports uniformly; interaction-principal boundaries
 may instead use cut-specific retyping and therefore cannot inhabit this
-contract accidentally. -/
+interface accidentally. -/
 structure CostStaticBoundaryTransport (source : CIGSLT)
     (color : CostStaticColor)
     (targetFree sourceFree : WellSorted.FreeTypeContext)

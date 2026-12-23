@@ -6,10 +6,10 @@ public import Mettapedia.Languages.C11.IntegerConversion
 # Checked narrowing with failure-preserving destination state
 
 The executable range selector and independent store rules specify the
-Narrowing library's success/failure contract. The target uses the existing C11
+Narrowing library's success/failure semantics. The target uses the existing C11
 integer format owner, including signed representations and unsigned ranges.
 
-This is a value/store contract. It does not claim to prove GCC/Clang builtins,
+This result concerns values and stores. It does not claim to prove GCC/Clang builtins,
 argument evaluation effects, C printing, or the native macro implementation.
 Those boundaries are checked separately by actual-template admission and
 native compilation tests.

@@ -3,7 +3,7 @@ module
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingContracts
 
 /-!
-# Controls for membership contracts as firings
+# Controls for membership constraints as firings
 
 A small declaration world: numbers, strings and booleans, each with its constructor rule; a nominal
 fact that makes every value an `Atom`; and a type `Void` that nothing inhabits. `Atom` is the reserved
@@ -318,8 +318,8 @@ def guardedSame :
   ⟨⟨[], [], [], [guard () (ofTree (leaf (.number 1))) (.parameter 0),
     guard () (ofTree (leaf (.number 2))) (.parameter 0)], []⟩, [], ⟨[], [], []⟩⟩
 
-/-- **The guard reading refuses a call the contract admits** (`same_numbers_admitted`): the guard is
-asked at the solution that gives the shared helper the type `String`. -/
+/-- **The guard rejects a call that the membership constraints allow** (`same_numbers_admitted`).
+The guard is checked at the solution that gives the shared helper the type `String`. -/
 theorem guard_refuses_shared_parameter :
     ¬ (AnnotatedRuns.firstOrder (action decls isAtom) label).Admits (s := start) guardedSame := by
   rw [guardedSame, checked_admits_iff]

@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.StructuralBreadthFirst
 
-/-! # Native provider, packed-word, projection-move, and canonical-order contracts
+/-! # Native provider, packed-word, projection-move, and canonical-order specifications
 
 Formalizes three runtime-to-theory boundaries between a native term/space
 provider and budgeted structural exploration (`StructuralBreadthFirst`):

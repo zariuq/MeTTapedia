@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundRe
 
 Operand production and the complete checked equation frontier earn the
 initial marked stack. The existing owning-depth admission condition supplies
-its depth. Unrelated work and inherited callers receive no return contract,
+its depth. Unrelated work and inherited callers receive no return obligation,
 and no successful completion is assumed.
 -/
 

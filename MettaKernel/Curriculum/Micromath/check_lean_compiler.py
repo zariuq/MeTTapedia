@@ -2,9 +2,10 @@
 
 For each Lean export (lean4export NDJSON):
 
-1. CeTTa's higher-order evaluator checks the export and records its LeanLogic
-   proof graphs; the same run writes the MMB receipt (tools/lean_gslt.py
-   --evaluate --mmb). Pass --evidence DIR to reuse recorded graphs instead.
+1. CeTTa's higher-order evaluator checks the export and writes a packet of proof
+   steps for each declaration, which the evidence reader checks; the same run
+   writes the MMB receipt (tools/lean_gslt.py --evaluate --mmb). Pass
+   --evidence DIR to reuse recorded packets instead.
 2. The public questions come from the export alone
    (scripts/lean_micromath.lean questions): NAME-typing says the value belongs
    to the type, NAME-formation that a theorem's type belongs to Prop.
@@ -113,7 +114,8 @@ def last_line(*texts):
 
 
 def names_of(export):
-    """The declarations of an export in order: name components and number of universe parameters."""
+    """The declarations of an export in order: name components and number of universe parameters. The four
+    records of the quotient are one declaration, with the name of the first."""
     names, decls = {0: []}, []
     for line in export.read_bytes().splitlines():
         if not line.strip():
@@ -123,7 +125,7 @@ def names_of(export):
             part = record["str"] if "str" in record else record["num"]
             names[record["in"]] = names[part["pre"]] + [part["str"] if "str" in part else part["i"]]
         for kind in ("def", "thm", "axiom", "opaque", "quot"):
-            if kind in record:
+            if kind in record and (kind != "quot" or record["quot"]["kind"] == "type"):
                 decls.append((names[record[kind]["name"]], len(record[kind]["levelParams"])))
         if "inductive" in record:
             head = record["inductive"]["types"][0]

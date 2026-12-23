@@ -132,7 +132,7 @@ def readerExhaustive? (read : Reader α) (input : List UInt8) : Option α := do
 
 /-- A field decoder has exact bounded-width behavior when decoding its exact
 prefix agrees with decoding the same prefix inside an arbitrary suffix, and
-short inputs are rejected.  This is the reusable contract required by a
+short inputs are rejected.  This is the reusable property required by a
 bounded-memory implementation. -/
 def BoundedFieldAgreement (read : Reader α) (width : Nat) : Prop :=
   ∀ input,
@@ -214,7 +214,7 @@ def readField? (read : Reader α) (width : Nat) (region : ByteRegion)
   let field ← region.loadBytes? offset width
   readerExhaustive? read field
 
-/-- Any decoder satisfying the exact bounded-width contract has identical
+/-- Any decoder satisfying the exact bounded-width specification has identical
 behavior through compiled byte memory and through the original list-offset
 reader. -/
 theorem readField?_ofList

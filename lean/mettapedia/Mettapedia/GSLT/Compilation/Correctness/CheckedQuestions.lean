@@ -24,7 +24,8 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.AuthoredCompilation.Question
 
-open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
+open Mettapedia.OSLF.MeTTaIL Syntax
+open ReferenceStep (Witness StepValid checkStep equivalentSetoid stepValid_equational_of_presentation)
 open LanguageDef.ModuleSource (ApplicationPolicy)
 open ContextualReduction (Observation Judgment)
 open ModuleGrammar (Files Reader Entry)

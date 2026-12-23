@@ -9,7 +9,7 @@ public import Mettapedia.TypeTheory.IndexedPolynomial
 
 The shared algebraic-list carrier stores complete ordered payloads. Its
 decoder recovers a List container's shape and checks a Vector container's
-declared output length. Both directions retain the element codec contract;
+declared output length. Both directions retain the element codec laws;
 neither creates evidence that an arbitrary payload has a guest type.
 -/
 

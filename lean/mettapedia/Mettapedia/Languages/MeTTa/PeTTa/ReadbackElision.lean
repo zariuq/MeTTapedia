@@ -3,6 +3,7 @@ module
 public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 public import Mettapedia.Languages.MeTTa.FreshFrameOccursCheck
 public import Mathlib.Logic.Relation
+public import Mathlib.Order.RelClasses
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Fintype.Sets
@@ -271,13 +272,13 @@ def Dep (σ : Subst) (later earlier : Var) : Prop :=
 variables each occurring in the value bound to the one before. -/
 abbrev Acyclic (σ : Subst) : Prop := WellFounded (Dep σ)
 
-/-- A store is acyclic when a rank decreases from each bound variable to every variable of
-its value. -/
-theorem acyclic_of_rank {σ : Subst} (rank : Var → Nat)
+/-- A store is acyclic when a rank in a well-founded order decreases from each bound variable
+to every variable of its value. -/
+theorem acyclic_of_rank {σ : Subst} {α : Type*} [LT α] [WellFoundedLT α] (rank : Var → α)
     (decreases : ∀ name value later, σ name = some value → later ∈ vars value →
       rank later < rank name) : Acyclic σ :=
   Subrelation.wf (fun {later earlier} ⟨value, bound, occurs⟩ =>
-    decreases earlier value later bound occurs) (InvImage.wf rank Nat.lt_wfRel.wf)
+    decreases earlier value later bound occurs) (InvImage.wf rank wellFounded_lt)
 
 /-- A store of ground values is acyclic. -/
 theorem acyclic_of_ground {σ : Subst} (ground : ∀ name value, σ name = some value → vars value = []) :

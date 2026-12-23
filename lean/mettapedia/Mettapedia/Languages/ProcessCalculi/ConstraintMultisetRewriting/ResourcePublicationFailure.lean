@@ -12,8 +12,8 @@ not changed that region and stops publication. The report records the
 completed region prefix and the actual resource world. Previous successful
 transfers are retained, including when the report records terminal failure.
 
-This is an explicit contract for the native region transfer boundary, not a
-proof that a C transfer satisfies it. A transfer that can fail after changing
+These are the requirements for native region transfer. Proving them for
+a C transfer is a separate task. A transfer that can fail after changing
 part of its own region needs a finer failure receipt. No rollback is modeled,
 and a terminal transfer failure does not imply source-level refusal.
 -/

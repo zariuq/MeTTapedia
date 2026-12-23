@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.Parsing.DeclaredConstructorPrinter
 The printer consumes Core patterns, not retained input slices or derivations.
 Source evidence proves that this independent computation recovers the exact
 source text. Semantic ProgramData printing and packed-parse selection remain
-separate contracts. -/
+separate obligations. -/
 
 
 @[expose] public section

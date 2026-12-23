@@ -10,7 +10,7 @@ used by the authored trie, reversal and declaration collector. It computes
 actual dollar-variable templates, worker calls, result tuples, nested `let`
 and `quote` forms on the existing S-expression carrier.
 
-The selected input/output modes are explicit source contracts, not inferred
+The source declares its input and output modes separately from inferred
 NativeTypes. The finite artifact correspondence below checks this branch
 against independently generated equations. It does not prove the native mode
 analysis, arbitrary C emission, byte reading, or PeTTa execution.

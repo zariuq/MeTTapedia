@@ -45,7 +45,7 @@ different claim and certificate languages.  This module connects them at the
 strongest available boundary: an exact authority translation into the
 base checker's `modelSound` lane.
 
-A closed atomless formula becomes a tagged lower contract claim.  The staged
+A closed atomless formula becomes a tagged lower-level claim.  The staged
 unit receipt becomes the base checker's semantic-decision receipt.  Checking
 commutes exactly, and the translation is conservative because finite-stage
 meaning is equivalent to cold Cantor-clopen meaning.
@@ -176,7 +176,7 @@ theorem properPart_accepted_by_base_checker :
   exact
     Mettapedia.GSLT.LanguageDef.GenerativeCantorSemanticGrounding.Canary.properPart_replays
 
-/-- Contract kind is part of the translated claim, so a staged model claim
+/-- Claim kind is part of the translated claim, so a staged model claim
 cannot appear in the source-soundness lane. -/
 theorem sourceSound_not_in_image (formula : Formula 0) :
     Not (exists stagedFormula : Formula 0,

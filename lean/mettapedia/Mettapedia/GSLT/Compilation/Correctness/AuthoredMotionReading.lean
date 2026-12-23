@@ -104,7 +104,7 @@ def scheme (e : Entry) (ds : Signature) (r : Rule) : Option (Motion.Scheme ds) :
 theorem scheme_at (e : Entry) (ds : Signature) (r : Rule) (o : MovementTelescopes.Origin) :
     scheme e ds r = Motion.lower e ds (Motion.synthesize e (Motion.allowance e))
       ⟨o,.inference r,r.afterObjects.getD e.current.val⟩ := by
-  simp only [scheme,Motion.lower,Entry.at_or_current,Motion.openClause,Motion.clause,
+  simp only [scheme,Motion.lower,Entry.at_or_current,Motion.openClause,Motion.clause,Motion.LocalReplies.ordinary,
     bind,pure,Option.bind_some]
 
 theorem ordinary_scheme {e : Entry} {ds : Signature} {r : Rule} {i : Inference ds}

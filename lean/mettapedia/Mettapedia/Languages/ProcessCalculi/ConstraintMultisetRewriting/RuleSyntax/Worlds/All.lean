@@ -18,12 +18,23 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.TreeControls
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Spatial
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Freshness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Packages
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.ModalGuards
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.PackageControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.RankedPackages
 
 /-!
 # Knowledge located at worlds: candidate states and their laws
 
 Candidate states of the step in which knowledge is located. The original single-firing construction
 is recovered by the explicit local family `events X O E`. None replaces `RuleSyntax.State`.
+
+## Worlds communicated as terms
+
+`Packages` embeds a private state in an outer term, preserving its autonomous frame and
+its rules. An installation takes one slot. `ModalGuards` uses proof-relevant signed
+observations of private runs as permissions. `PackageControls` installs the result of a
+held linear rule and separates a retained read from a re-emission.
 
 ## A bag of worlds and a space of closed rows
 

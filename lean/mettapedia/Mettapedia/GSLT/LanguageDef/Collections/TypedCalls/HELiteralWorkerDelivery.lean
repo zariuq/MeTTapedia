@@ -26,7 +26,7 @@ open FirstSuccessScopedAdequacy.UniversalScopedCastAndHeadBoundary
 def number : Atom := .symbol "Number"
 def num (value : Int) : Atom := .grounded (.int value)
 
-/-- This is a local query contract, not a global closed-annotation condition.
+/-- The typing condition applies locally to the query.
 The raw and scoped policies both satisfy it at integer literals. -/
 def NumericPolicy (policy : TypePolicy) : Prop :=
   ∀ state bindings n, policy.types state bindings (num n) number = [number]

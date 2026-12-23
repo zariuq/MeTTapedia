@@ -4,13 +4,13 @@ public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredBranchCase
 public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredParentApplicationControls
 
 /-!
-# Deriving the original strengthened branch contract in the Native4 world
+# Deriving the original strengthened branch condition in the Native4 world
 
 The selected motive asks for the actual derived-family membership of its
 element. At each active slot the original Vector supplies that membership;
 the old complete child condition supplies the same edge and least membership.
 An explicit W witness then supplies the lifted motive. No whole induction
-contract, All query or final parent observation is introduced as a premise.
+hypothesis, All query or final parent observation is introduced as a premise.
 -/
 
 @[expose] public section

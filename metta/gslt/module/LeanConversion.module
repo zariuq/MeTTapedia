@@ -1,0 +1,48 @@
+import "LeanLogic.module" as logic
+
+-- compare(s,t) asks for the types A at which s ≡ t : A.
+-- An alternative may find fewer types than are valid. No priority is
+-- implied. Typing s is the diagonal question compare(s,s).
+Module LeanConversion {
+  Theory Conversion() {
+    logic.Extended()
+    Types { TypesFound; Steps; }
+    Terms {
+      compare . s:Expr, t:Expr |- "compare" s t : TypesFound;
+      atType . s:Expr, t:Expr, a:Expr |- "atType" s t a : TypesFound;
+
+      -- Compare the outer formers and their parts at the required types.
+      -- A body is read in its extended context. At an application the
+      -- common codomain is instantiated at the left argument.
+      Congruence . s:Expr, t:Expr |- "Congruence" s t : TypesFound;
+      FunctionEta . s:Expr, t:Expr |- "FunctionEta" s t : TypesFound;
+      StructureEta . s:Expr, t:Expr |- "StructureEta" s t : TypesFound;
+      Either . p:TypesFound, q:TypesFound |- "Either" p q : TypesFound;
+      Change . p:TypesFound, a:Expr |- "Change" p a : TypesFound;
+      Proposition . p:TypesFound, ^a.q:[Expr -> TypesFound] |- "Proposition" p q : TypesFound;
+
+      -- A head step supplies a reduct AND a common type. Compute uses
+      -- beta, zeta, local values, projections, arithmetic and admitted
+      -- equations (including recursors and quotients). Expose also
+      -- permits unfolding a definition and expanding a literal.
+      Compute . s:Expr |- "Compute" s : Steps;
+      Expose . s:Expr |- "Expose" s : Steps;
+      Left . p:Steps, ^r.q:[Expr -> TypesFound] |- "Left" p q : TypesFound;
+      Right . p:Steps, ^r.q:[Expr -> TypesFound] |- "Right" p q : TypesFound;
+    }
+    Rewrites {
+      Compare . s:Expr, t:Expr |-
+        (compare s t) ~>
+          (Either (Congruence s t)
+          (Either (Left (Compute s) ^r.(compare r t))
+          (Either (Right (Compute t) ^r.(compare s r))
+          (Either (Left (Expose s) ^r.(compare r t))
+          (Either (Right (Expose t) ^r.(compare s r))
+          (Either (Proposition (compare s s) ^p.(Change (compare t t) p))
+          (Either (FunctionEta s t) (StructureEta s t))))))));
+      AtType . s:Expr, t:Expr, a:Expr |-
+        (atType s t a) ~> (Change (compare s t) a);
+    }
+  }
+  theory Conversion()
+}

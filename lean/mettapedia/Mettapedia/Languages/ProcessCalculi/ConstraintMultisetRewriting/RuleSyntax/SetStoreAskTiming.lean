@@ -7,7 +7,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 # Selecting complete commits at the declared ask timing
 
 Filtering the bag chosen by the after-tells commit policy and quantifying
-over the matches admitted before tells are different contracts. Their bag
+over the matches admitted before tells are different policies. Their bag
 admissions are incomparable: `StepWeb.AskTimingControls.every_incomparable`,
 `maximal_incomparable` and `unique_incomparable`. The original
 `DisciplinedStep` is unchanged.
@@ -206,7 +206,7 @@ theorem quantifiedAllowed_iff_of_no_tells (silent : ∀ r ∈ P, r.body.tell = [
     | maximal => exact StepWeb.maximalBeforeTells_iff_of_no_tells silent
     | unique => exact Bag.uniqueBeforeTellsBy_iff_of_no_tells silent
 
-/-- The propagation contract is independent of the two quantifier readings. -/
+/-- The propagation rule is independent of the two quantifier readings. -/
 theorem quantified_iff_of_no_tells (silent : ∀ r ∈ P, r.body.tell = [])
     {discipline : Discipline} {timing : SetStore.AskTiming}
     {rows after : Finset (Term signature)} :

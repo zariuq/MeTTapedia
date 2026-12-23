@@ -6,7 +6,9 @@ public import Mettapedia.GSLT.ProofPlans.Fixture
 public import Mettapedia.GSLT.ProofPlans.Derivations
 public import Mettapedia.GSLT.ProofPlans.Execution
 public import Mettapedia.GSLT.ProofPlans.Search
+public import Mettapedia.GSLT.ProofPlans.ProofStrategy
 public import Mettapedia.GSLT.ProofPlans.Composition
+public import Mettapedia.GSLT.ProofPlans.Concurrent
 public import Mettapedia.GSLT.ProofPlans.Transforms
 public import Mettapedia.GSLT.ProofPlans.Generalization
 public import Mettapedia.GSLT.ProofPlans.Evidence
@@ -34,8 +36,13 @@ discharging them.  For a validated proof definition, plans are
   recorded context, purity and termination each shown necessary; costs.
 * `ProofPlans.Search`: budgeted backward-chaining plan search with authority
   outcomes; exhaustion is incomplete, never refuted.
+* `ProofPlans.ProofStrategy` checks proposals from recursive questions and
+  gives a complete reference search under eventual coverage of the scoped
+  operation vocabulary.
 * `ProofPlans.Composition`: plan networks; joint completion is a global
   section; pairwise-compatible plans that fail jointly; holonomy.
+* `ProofPlans.Concurrent`: sparse edits, shared parameter agreement and
+  order-independent substitution at distinct premise occurrences.
 * `ProofPlans.Transforms`: anti-unification, abduction, blending and bypass,
   with what each preserves and a naive variant that loses it.
 * `ProofPlans.Generalization`: least general generalization, sharing one

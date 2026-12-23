@@ -9,7 +9,7 @@ public import Mettapedia.GSLT.LanguageDef.NativeWord64
 This is the operational compiler's required source fragment: compact scalars,
 records, references and counted arrays, with explicit operations and control.
 The `bytes` spelling is normalized to an array of bytes.  External functions
-have typed declarations in a supplied interface; their physical contracts and
+have typed declarations in a supplied interface; their physical requirements and
 catalogue admission remain distinct from expression typing.
 -/
 

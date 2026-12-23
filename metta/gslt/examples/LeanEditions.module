@@ -1,0 +1,279 @@
+-- Edition-specific clauses of the streamed checker. The driver restricts
+-- the corresponding historical clauses to rev.declared() = false before
+-- compiling the assembled GSLT. The declaration history fixes that flag.
+import "LeanLiteralClaims.module" as base
+
+Module LeanEditions {
+  Theory Export() {
+    base.Operations()
+    Types { Features; Requirement; }
+    Terms {
+      "kn.iff". |- "kn.iff" : LeanKey;
+      "kn.iffIntro". |- "kn.iffIntro" : LeanKey;
+      "kn.nonempty". |- "kn.nonempty" : LeanKey;
+      "kn.nonemptyIntro". |- "kn.nonemptyIntro" : LeanKey;
+      "kn.propext". |- "kn.propext" : LeanKey;
+      "kn.choice". |- "kn.choice" : LeanKey;
+      "kn.quotSound". |- "kn.quotSound" : LeanKey;
+      "ax.extra". |- "ax.extra" : Requirement;
+      "ax.require". ready:Bool, u:Nat, ty:Expr, cs:ConstInfos |- "ax.require" ready u ty cs : Requirement;
+      "ax.statement". n:Name |- "ax.statement" n : Requirement;
+      "ax.which". p:Bool, c:Bool, q:Bool |- "ax.which" p c q : Requirement;
+      "ax.sort". declared:Bool |- "ax.sort" declared : Level;
+      "ax.prerequisites". n:Name, intro:Name, u:Nat, np:Nat, nf:Nat, ty:Expr, ctor:Expr |- "ax.prerequisites" n intro u np nf ty ctor : ConstInfos;
+      "ev.unique". f:Num, p:Evidence |- "unique pair" f p : Evidence;
+      "ev.pointwise". f:Num, l:Level, q:Evidence, p:Evidence |- "pointwise" f l q p : Evidence;
+      "rev.field". m:Bool, so:SortOracle, bk:InductDecl, g:Exprs, dom:Expr, t:Expr, l:Level |- "rev.field" m so bk g dom t l : Res(Claims);
+      "rev.absent". w:Res(Expr), bk:InductDecl, g:Exprs, dom:Expr, t:Expr, l:Level |- "rev.absent" w bk g dom t l : Res(Claims);
+      "rev.witness". m:Bool, a:Expr, u:Nat, g:Exprs, dom:Expr, t:Expr, l:Level |- "rev.witness" m a u g dom t l : Res(Claims);
+      "rev.demand". early:Bool, k:Kx, f:Num, g:Ctx, fn:Expr, a:Expr |- "rev.demand" early k f g fn a : Res(Pair(Expr,Expr));
+      "rev.inspect". ty:Res(Expr), k:Kx, f:Num, g:Ctx, a:Expr |- "rev.inspect" ty k f g a : Res(Pair(Expr,Expr));
+      "rev.sort". l:Res(Level), k:Kx, f:Num, g:Ctx, a:Expr |- "rev.sort" l k f g a : Res(Pair(Expr,Expr));
+      "rev.major". prop:Bool, k:Kx, f:Num, g:Ctx, a:Expr |- "rev.major" prop k f g a : Res(Pair(Expr,Expr));
+      "rev.policy". |- "rev.policy" : ProjPolicy;
+      "rev.declared". |- "rev.declared" : Bool;
+      "rev.flags". imp:Bool, large:Bool, k:Bool, project:Bool, eta:Bool |- "rev.flags" imp large k project eta : Features;
+      "rev.permissions". t:Name |- "rev.permissions" t : Features;
+      "rev.equal". a:Bool, b:Bool |- "rev.equal" a b : Bool;
+      "rev.uniform". a:Features, b:Features |- "rev.uniform" a b : Bool;
+      "rev.auxiliary". n:Name, c:Name |- "rev.auxiliary" n c : Features;
+      "rev.head". b:InductDecl |- "rev.head" b : Features;
+      "rev.block". b:InductDecl |- "rev.block" b : Bool;
+      "rev.families". b:InductDecl, fs:Features, ts:ITypes |- "rev.families" b fs ts : Bool;
+      "rev.shape". cs:Ctors |- "rev.shape" cs : Nat;
+      "rev.allowed". b:InductDecl, fs:Features, ix:Exprs, cs:Ctors |- "rev.allowed" b fs ix cs : Bool;
+      "rev.implies". p:Bool, q:Bool |- "rev.implies" p q : Bool;
+      "rev.project". n:Name, permit:Bool, e:Env, tn:Name, u:Nat, ty:Expr, np:Nat, ni:Nat, rec:Bool, c:Name |- "rev.project" n permit e tn u ty np ni rec c : Opt(StructRec);
+      "rev.containerLarge". c:Container |- "rev.containerLarge" c : Bool;
+      "rev.equation". allowed:Bool, b:InductDecl, m:Nat, d:Nat, x:Ctor, tail:Eqns |- "rev.equation" allowed b m d x tail : Eqns;
+      "rev.iota". l:Bool, b:InductDecl |- "rev.iota" l b : Eqns;
+      "rev.recRules". large:Bool, b:InductDecl, d:Nat |- "rev.recRules" large b d : RecRules;
+    }
+    Rewrites {
+      -- The generic pair includes the old context below both binders.
+      -- The second domain sees the first variable. The common type of
+      -- the two variables sees both. A repeated field can reuse this
+      -- comparison while retaining its own two typing premises.
+      "GENERIC-PAIR". k:Kx, g:Ctx, x:Expr, y:Expr, a:Expr, f:Num, p:Evidence, b:Expr, c:Expr |
+        "rev.declared"() ~> "bool.t"(),
+        "compare"(k,g,x,x,a,"ev.check"(f)) ~> "yes"(), "compare"(k,g,y,y,a,"ev.check"(f)) ~> "yes"(),
+        "e.lift"(a) ~> b, "e.lift"(b) ~> c,
+        "compare"(k,"lds.cons"("ld.c"(b),"lds.cons"("ld.c"(a),g)),
+          "e.bvar"("nat.s"("nat.z"())),"e.bvar"("nat.z"()),c,p) ~> "yes"()
+        |- "compare"(k,g,x,y,a,"ev.unique"(f,p)) ~> "yes"();
+
+      -- The two functions are typed before introducing a fresh argument.
+      -- Both lifted applications must agree at the dependent codomain.
+      "POINTWISE". k:Kx, g:Ctx, x:Expr, y:Expr, a:Expr, b:Expr, f:Num, l:Level, q:Evidence, p:Evidence, u:Expr, v:Expr |
+        "compare"(k,g,a,a,"e.sort"(l),"ev.check"(f)) ~> "yes"(),
+        "compare"(k,g,x,x,"e.pi"(a,b),"ev.check"(f)) ~> "yes"(),
+        "compare"(k,g,y,y,"e.pi"(a,b),q) ~> "yes"(),
+        "e.lift"(x) ~> u, "e.lift"(y) ~> v,
+        "compare"(k,"lds.cons"("ld.c"(a),g),"e.app"(u,"e.bvar"("nat.z"())),"e.app"(v,"e.bvar"("nat.z"())),b,p) ~> "yes"()
+        |- "compare"(k,g,x,y,"e.pi"(a,b),"ev.pointwise"(f,l,q,p)) ~> "yes"();
+
+      -- The declared domain and recursor binder retain their spellings.
+      -- Only the nonoccurrence witness needs to be free of the family.
+      "NONRECURSIVE". so:SortOracle, bk:InductDecl, g:Exprs, dom:Expr, t:Expr, l:Level, ns:Names, m:Bool, r:Res(Claims) |
+        "blk.typeNames"(bk) ~> ns, "e.mentions"(ns,t) ~> m, "rev.field"(m,so,bk,g,dom,t,l) ~> r
+        |- "blk.fieldClaims.k"("bool.t"(),so,bk,g,dom,t,l,"fk.nonrec"()) ~> r;
+      "ABSENT". so:SortOracle, bk:InductDecl, g:Exprs, dom:Expr, t:Expr, l:Level, r:Res(Claims) |
+        "blk.fieldClaims.nonrec"("bool.f"(),bk,g,dom,t,l) ~> r
+        |- "rev.field"("bool.f"(),so,bk,g,dom,t,l) ~> r;
+      "EXPOSE-FIELD". ext:Bool, pg:ProjPolicy, e:Env, eqs:Eqns, s:Safety, f:Num, u:Nat, ps:Exprs, ts:ITypes,
+        g:Exprs, dom:Expr, t:Expr, l:Level, c:Ctx, w:Res(Expr), r:Res(Claims) |
+        "es.toCtx"(g) ~> c,
+        "chk.run"("kx"(ext,pg,e,eqs,"ops.nil"(),u,s),f,"task.whnfTy"(c,t)) ~> w,
+        "rev.absent"(w,"ind.decl"(u,ps,ts),g,dom,t,l) ~> r
+        |- "rev.field"("bool.t"(),"so.sortOf"(ext,pg,e,eqs,s,f),"ind.decl"(u,ps,ts),g,dom,t,l) ~> r;
+      "NO-EXPOSURE". bk:InductDecl, g:Exprs, dom:Expr, t:Expr, l:Level
+        |- "rev.absent"("res.no"(),bk,g,dom,t,l) ~> "res.no"();
+      "EXPOSURE-OUT". bk:InductDecl, g:Exprs, dom:Expr, t:Expr, l:Level
+        |- "rev.absent"("res.out"(),bk,g,dom,t,l) ~> "res.out"();
+      "EXPOSED". u:Nat, ps:Exprs, ts:ITypes, g:Exprs, dom:Expr, t:Expr, l:Level, a:Expr, ns:Names, m:Bool, r:Res(Claims) |
+        "blk.typeNames"("ind.decl"(u,ps,ts)) ~> ns, "e.mentions"(ns,a) ~> m,
+        "rev.witness"(m,a,u,g,dom,t,l) ~> r
+        |- "rev.absent"("res.ok"(a),"ind.decl"(u,ps,ts),g,dom,t,l) ~> r;
+      "STILL-PRESENT". a:Expr, u:Nat, g:Exprs, dom:Expr, t:Expr, l:Level
+        |- "rev.witness"("bool.t"(),a,u,g,dom,t,l) ~> "res.no"();
+      "WITNESS-CLAIMS". a:Expr, u:Nat, g:Exprs, dom:Expr, t:Expr, l:Level
+        |- "rev.witness"("bool.f"(),a,u,g,dom,t,l) ~>
+          "res.ok"("cls.cons"("cl.mk"(u,g,t,dom,"e.sort"(l)),"cls.cons"("cl.mk"(u,g,t,a,"e.sort"(l)),"cls.nil"())));
+
+      -- Exact types and the records that give their names meaning.
+      -- A missing declaration cannot supply a prerequisite. The checked
+      -- quotient initialization entails all four canonical entries.
+      "AXIOM-STATEMENT". n:Name, a:Name, b:Name, c:Name, p:Bool, x:Bool, y:Bool, r:Requirement |
+        "lean-name"("kn.propext"(),"opt.some"(a)), "lean-name"("kn.choice"(),"opt.some"(b)),
+        "lean-name"("kn.quotSound"(),"opt.some"(c)), "name.eq"(n,a) ~> p, "name.eq"(n,b) ~> x,
+        "name.eq"(n,c) ~> y, "ax.which"(p,x,y) ~> r |- "ax.statement"(n) ~> r;
+      "EXTRA-ASSUMPTION". |- "ax.which"("bool.f"(),"bool.f"(),"bool.f"()) ~> "ax.extra"();
+      "AXIOM-PREREQUISITES". n:Name, intro:Name, u:Nat, np:Nat, nf:Nat, ty:Expr, ctor:Expr
+        |- "ax.prerequisites"(n,intro,u,np,nf,ty,ctor) ~>
+          "cis.cons"("ci.inductInfo"(n, u, ty, np, "nat.z"(), "nat.z"(), "names.cons"(n, "names.nil"()), "names.cons"(intro, "names.nil"()), "bool.f"(), "bool.f"(), "bool.f"()),
+            "cis.cons"("ci.ctorInfo"(intro, u, ctor, n, "nat.z"(), np, nf, "bool.f"()),"cis.nil"()));
+      "PROPEXT". a:Name, i:Name, eq:Name, ready:Bool, cs:ConstInfos |
+        "lean-name"("kn.iff"(),"opt.some"(a)), "lean-name"("kn.iffIntro"(),"opt.some"(i)),
+        "lean-name"("kn.eq"(),"opt.some"(eq)), "quot.eqInstalled"("env.host"(),eq) ~> ready,
+        "ax.prerequisites"(a,i,"nat.z"(),"nat.s"("nat.s"("nat.z"())),"nat.s"("nat.s"("nat.z"())),
+          "e.pi"("e.sort"("lv.zero"()), "e.pi"("e.sort"("lv.zero"()), "e.sort"("lv.zero"()))),
+          "e.pi"("e.sort"("lv.zero"()), "e.pi"("e.sort"("lv.zero"()), "e.pi"("e.pi"("e.bvar"("nat.s"("nat.z"())), "e.bvar"("nat.s"("nat.z"()))), "e.pi"("e.pi"("e.bvar"("nat.s"("nat.z"())), "e.bvar"("nat.s"("nat.s"("nat.s"("nat.z"()))))), "e.app"("e.app"("e.const"(a, "lvs.nil"()), "e.bvar"("nat.s"("nat.s"("nat.s"("nat.z"()))))), "e.bvar"("nat.s"("nat.s"("nat.z"()))))))))) ~> cs
+        |- "ax.which"("bool.t"(),"bool.f"(),"bool.f"()) ~>
+           "ax.require"(ready,"nat.z"(),"e.pi"("e.sort"("lv.zero"()), "e.pi"("e.sort"("lv.zero"()), "e.pi"("e.app"("e.app"("e.const"(a, "lvs.nil"()), "e.bvar"("nat.s"("nat.z"()))), "e.bvar"("nat.z"())), "e.app"("e.app"("e.app"("e.const"(eq, "lvs.cons"("lv.succ"("lv.zero"()), "lvs.nil"())), "e.sort"("lv.zero"())), "e.bvar"("nat.s"("nat.s"("nat.z"())))), "e.bvar"("nat.s"("nat.z"())))))),cs);
+      "CLASSICAL-CHOICE". a:Name, i:Name, cs:ConstInfos |
+        "lean-name"("kn.nonempty"(),"opt.some"(a)), "lean-name"("kn.nonemptyIntro"(),"opt.some"(i)),
+        "ax.prerequisites"(a,i,"nat.s"("nat.z"()),"nat.s"("nat.z"()),"nat.s"("nat.z"()),
+          "e.pi"("e.sort"("lv.param"("nat.z"())), "e.sort"("lv.zero"())),
+          "e.pi"("e.sort"("lv.param"("nat.z"())), "e.pi"("e.bvar"("nat.z"()), "e.app"("e.const"(a, "lvs.cons"("lv.param"("nat.z"()), "lvs.nil"())), "e.bvar"("nat.s"("nat.z"())))))) ~> cs
+        |- "ax.which"("bool.f"(),"bool.t"(),"bool.f"()) ~>
+           "ax.require"("bool.t"(),"nat.s"("nat.z"()),"e.pi"("e.sort"("lv.param"("nat.z"())), "e.pi"("e.app"("e.const"(a, "lvs.cons"("lv.param"("nat.z"()), "lvs.nil"())), "e.bvar"("nat.z"())), "e.bvar"("nat.s"("nat.z"())))),cs);
+      "QUOT-SOUND-OLD". |- "ax.sort"("bool.f"()) ~> "lv.param"("nat.z"());
+      "QUOT-SOUND-DATA". |- "ax.sort"("bool.t"()) ~> "lv.max"("lv.succ"("lv.zero"()),"lv.param"("nat.z"()));
+      "QUOT-SOUND". q:Name, m:Name, eq:Name, ready:Bool, modern:Bool, l:Level |
+        "lean-name"("kn.quot"(),"opt.some"(q)), "lean-name"("kn.quotMk"(),"opt.some"(m)),
+        "lean-name"("kn.eq"(),"opt.some"(eq)), "env.quotInit"("env.host"()) ~> ready,
+        "rev.declared"() ~> modern, "ax.sort"(modern) ~> l
+        |- "ax.which"("bool.f"(),"bool.f"(),"bool.t"()) ~>
+           "ax.require"(ready,"nat.s"("nat.z"()),"e.pi"("e.sort"("lv.param"("nat.z"())), "e.pi"("e.pi"("e.bvar"("nat.z"()), "e.pi"("e.bvar"("nat.s"("nat.z"())), "e.sort"("lv.zero"()))), "e.pi"("e.bvar"("nat.s"("nat.z"())), "e.pi"("e.bvar"("nat.s"("nat.s"("nat.z"()))), "e.pi"("e.app"("e.app"("e.bvar"("nat.s"("nat.s"("nat.z"()))), "e.bvar"("nat.s"("nat.z"()))), "e.bvar"("nat.z"())), "e.app"("e.app"("e.app"("e.const"(eq, "lvs.cons"(l, "lvs.nil"())), "e.app"("e.app"("e.const"(q, "lvs.cons"("lv.param"("nat.z"()), "lvs.nil"())), "e.bvar"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))), "e.bvar"("nat.s"("nat.s"("nat.s"("nat.z"())))))), "e.app"("e.app"("e.app"("e.const"(m, "lvs.cons"("lv.param"("nat.z"()), "lvs.nil"())), "e.bvar"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))), "e.bvar"("nat.s"("nat.s"("nat.s"("nat.z"()))))), "e.bvar"("nat.s"("nat.s"("nat.z"()))))), "e.app"("e.app"("e.app"("e.const"(m, "lvs.cons"("lv.param"("nat.z"()), "lvs.nil"())), "e.bvar"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))), "e.bvar"("nat.s"("nat.s"("nat.s"("nat.z"()))))), "e.bvar"("nat.s"("nat.z"()))))))))),"cis.nil"());
+
+      "DECLARED-PROJECTION". | "rev.declared"() ~> "bool.t"() |- "rev.policy"() ~> "pg.semEqZero"();
+      "LEGACY-PROJECTION". | "rev.declared"() ~> "bool.f"() |- "rev.policy"() ~> "pg.strictNeverZero"();
+      -- A request to unfold the major is distinct from a typed
+      -- constructor comparison. Quotients can always request a step.
+      "DEMAND-MAJOR". pat:Expr, k:Kx, f:Num, g:Ctx, fn:Expr, a:Expr, early:Bool,
+        head:Name, ls:Levels, q:Bool, direct:Bool, r1:Res(Pair(Expr,Expr)), r:Res(Pair(Expr,Expr)) |
+        "early-release"(early), "e.head"(fn) ~> "e.const"(head,ls), "name.quot"(head) ~> q,
+        "bool.or"(early,q) ~> direct, "rev.demand"(direct,k,f,g,fn,a) ~> r1,
+        "res.bindElse"(r1,"k.stepArg"(k,f,g,fn,a),"th.major.ctor"(k,f,g,pat,fn,a)) ~> r
+        |- "chk.stepJ.major"("opt.some"(pat),k,f,g,fn,a) ~> r;
+      "DIRECT-MAJOR". k:Kx, f:Num, g:Ctx, fn:Expr, a:Expr, r:Res(Pair(Expr,Expr)) |
+        "chk.stepJ"(k,f,g,"bool.t"(),"bool.f"(),a) ~> r |- "rev.demand"("bool.t"(),k,f,g,fn,a) ~> r;
+      "TYPED-MAJOR". k:Kx, f:Num, g:Ctx, fn:Expr, a:Expr, x:Res(Expr), r:Res(Pair(Expr,Expr)) |
+        "chk.run"(k,f,"task.synth"(g,a,a)) ~> x, "rev.inspect"(x,k,f,g,a) ~> r
+        |- "rev.demand"("bool.f"(),k,f,g,fn,a) ~> r;
+      "MAJOR-NO". k:Kx, f:Num, g:Ctx, a:Expr |- "rev.inspect"("res.no"(),k,f,g,a) ~> "res.no"();
+      "MAJOR-OUT". k:Kx, f:Num, g:Ctx, a:Expr |- "rev.inspect"("res.out"(),k,f,g,a) ~> "res.out"();
+      "MAJOR-TYPE". t:Expr, k:Kx, f:Num, g:Ctx, a:Expr, l:Res(Level), r:Res(Pair(Expr,Expr)) |
+        "chk.sortOf"(k,f,g,t) ~> l, "rev.sort"(l,k,f,g,a) ~> r
+        |- "rev.inspect"("res.ok"(t),k,f,g,a) ~> r;
+      "MAJOR-NO-SORT". k:Kx, f:Num, g:Ctx, a:Expr |- "rev.sort"("res.no"(),k,f,g,a) ~> "res.no"();
+      "MAJOR-SORT-OUT". k:Kx, f:Num, g:Ctx, a:Expr |- "rev.sort"("res.out"(),k,f,g,a) ~> "res.out"();
+      "MAJOR-SORT". l:Level, k:Kx, f:Num, g:Ctx, a:Expr, p:Bool, r:Res(Pair(Expr,Expr)) |
+        "lv.equiv"(l,"lv.zero"()) ~> p, "rev.major"(p,k,f,g,a) ~> r
+        |- "rev.sort"("res.ok"(l),k,f,g,a) ~> r;
+      "MAJOR-PROOF". k:Kx, f:Num, g:Ctx, a:Expr |- "rev.major"("bool.t"(),k,f,g,a) ~> "res.no"();
+      "MAJOR-DATA". k:Kx, f:Num, g:Ctx, a:Expr, r:Res(Pair(Expr,Expr)) |
+        "chk.stepJ"(k,f,g,"bool.t"(),"bool.f"(),a) ~> r |- "rev.major"("bool.f"(),k,f,g,a) ~> r;
+
+      "EDITION". b:Bool | "declared-features"(b) |- "rev.declared"() ~> b;
+      "PERMISSIONS". n:Name, fs:Features | "family-features"(n,fs) |- "rev.permissions"(n) ~> fs;
+      "FLAG-T". a:Bool |- "rev.equal"("bool.t"(),a) ~> a;
+      "FLAG-F". a:Bool, b:Bool | "bool.not"(a) ~> b |- "rev.equal"("bool.f"(),a) ~> b;
+      "UNIFORM". i:Bool, l:Bool, k:Bool, p:Bool, h:Bool, j:Bool, m:Bool, q:Bool, r:Bool, s:Bool,
+        a:Bool, b:Bool, c:Bool, d:Bool, ok:Bool |
+        "rev.equal"(i,j) ~> a, "rev.equal"(l,m) ~> b, "rev.equal"(k,q) ~> c,
+        "bool.and"(a,b) ~> d, "bool.and"(d,c) ~> ok
+        |- "rev.uniform"("rev.flags"(i,l,k,p,h),"rev.flags"(j,m,q,r,s)) ~> ok;
+      "AUXILIARY". n:Name, c:Name, i:Bool, l:Bool, k:Bool, p:Bool, h:Bool, j:Bool, m:Bool, q:Bool, r:Bool, s:Bool |
+        "rev.permissions"(n) ~> "rev.flags"(i,l,k,p,h), "rev.permissions"(c) ~> "rev.flags"(j,m,q,r,s)
+        |- "rev.auxiliary"(n,c) ~> "rev.flags"(i,l,q,r,"bool.f"());
+      "HEAD-FEATURES". b:InductDecl, n:Name, fs:Features |
+        "blk.typeName"(b,"nat.z"()) ~> n, "rev.permissions"(n) ~> fs |- "rev.head"(b) ~> fs;
+      "IMPLIES-F". q:Bool |- "rev.implies"("bool.f"(),q) ~> "bool.t"();
+      "IMPLIES-T". q:Bool |- "rev.implies"("bool.t"(),q) ~> q;
+
+      -- Count only up to two, the distinction used by the projection and
+      -- elimination rules. Fields are checked separately by blk.fieldClaims.
+      "NO-CTOR". |- "rev.shape"("ctors.nil"()) ~> "nat.z"();
+      "ONE-CTOR". c:Ctor |- "rev.shape"("ctors.cons"(c,"ctors.nil"())) ~> "nat.s"("nat.z"());
+      "MORE-CTORS". c:Ctor, d:Ctor, cs:Ctors
+        |- "rev.shape"("ctors.cons"(c,"ctors.cons"(d,cs))) ~> "nat.s"("nat.s"("nat.z"()));
+
+      "CHECK-FEATURES". u:Nat, ps:Exprs, ts:ITypes, fs:Features, ok:Bool |
+        "rev.head"("ind.decl"(u,ps,ts)) ~> fs, "rev.families"("ind.decl"(u,ps,ts),fs,ts) ~> ok
+        |- "rev.block"("ind.decl"(u,ps,ts)) ~> ok;
+      "FAMILIES-END". b:InductDecl, fs:Features |- "rev.families"(b,fs,"itys.nil"()) ~> "bool.t"();
+      "FAMILIES-CONS". b:InductDecl, i:Bool, l:Bool, k:Bool, p:Bool, h:Bool, n:Name, t:Expr, ix:Exprs, u:Level, cs:Ctors, c:Container, more:ITypes, fs:Features, x:Bool, y:Bool, z:Bool, same:Bool, both:Bool |
+        "rev.permissions"(n) ~> fs,
+        "rev.uniform"("rev.flags"(i,l,k,p,h),fs) ~> same,
+        "rev.allowed"(b,fs,ix,cs) ~> x, "bool.and"(same,x) ~> both,
+        "rev.families"(b,"rev.flags"(i,l,k,p,h),more) ~> y, "bool.and"(both,y) ~> z
+        |- "rev.families"(b,"rev.flags"(i,l,k,p,h),"itys.cons"("ity.mk"(n,t,ix,u,cs,c),more)) ~> z;
+
+      "ALLOW". b:InductDecl, i:Bool, l:Bool, k:Bool, p:Bool, h:Bool, ix:Exprs, cs:Ctors,
+        rl:Level, np:Nat, nt:Nat, nc:Nat, zero:Bool, positive:Bool, single:Bool, one:Bool, empty:Bool,
+        noIx:Bool, pred:Bool, rec:Bool, nonrec:Bool, kp:Bool, shape:Bool, data:Bool, nonrecP:Bool,
+        hk:Bool, unique:Bool, few:Bool, alone:Bool, enough:Bool, safe:Bool,
+        iok:Bool, kok:Bool, pok:Bool, hok:Bool, lok:Bool, a:Bool, d:Bool, f:Bool, ok:Bool |
+        "blk.resultLevel"(b) ~> rl, "lv.equiv"(rl,"lv.zero"()) ~> zero, "lv.neverZero"(rl) ~> positive,
+        "blk.ntypes"(b) ~> nt, "nat.eq"(nt,"nat.s"("nat.z"())) ~> single,
+        "rev.shape"(cs) ~> nc, "nat.eq"(nc,"nat.s"("nat.z"())) ~> one, "nat.eq"(nc,"nat.z"()) ~> empty,
+        "es.len"(ix) ~> np, "nat.eq"(np,"nat.z"()) ~> noIx, "bool.not"(i) ~> pred,
+        "blk.isRecB"(b) ~> rec, "bool.not"(rec) ~> nonrec, "blk.kTarget"(b) ~> kp,
+        "bool.and"(one,noIx) ~> shape, "bool.and"(shape,pred) ~> data, "bool.and"(p,nonrec) ~> nonrecP,
+        "bool.or"(h,k) ~> hk, "bool.and"(one,hk) ~> unique, "bool.or"(empty,unique) ~> few,
+        "bool.and"(single,few) ~> alone, "bool.or"(positive,alone) ~> enough, "bool.and"(pred,enough) ~> safe,
+        "rev.implies"(i,zero) ~> iok, "rev.implies"(k,kp) ~> kok, "rev.implies"(p,data) ~> pok,
+        "rev.implies"(h,nonrecP) ~> hok, "rev.implies"(l,safe) ~> lok,
+        "bool.and"(iok,kok) ~> a, "bool.and"(a,pok) ~> d, "bool.and"(d,hok) ~> f, "bool.and"(f,lok) ~> ok
+        |- "rev.allowed"(b,"rev.flags"(i,l,k,p,h),ix,cs) ~> ok;
+
+      -- Only a definition has a visible body in the revised theory.
+      "HIDDEN-THEOREM". n:Name, u:Nat, t:Expr, v:Expr | "rev.declared"() ~> "bool.t"()
+        |- "ci.deltaValue"("ci.thmInfo"(n,u,t,v)) ~> "opt.none"();
+      "QUOTIENT-SORT". | "rev.declared"() ~> "bool.t"()
+        |- "quot.type"() ~> "e.pi"("e.sort"("lv.param"("nat.z"())),
+          "e.pi"("e.pi"("e.bvar"("nat.z"()),"e.pi"("e.bvar"("nat.s"("nat.z"())),"e.sort"("lv.zero"()))),
+                 "e.sort"("lv.max"("lv.succ"("lv.zero"()),"lv.param"("nat.z"())))));
+
+      "DECLARED-LARGE". b:InductDecl, i:Bool, l:Bool, k:Bool, p:Bool, h:Bool |
+        "rev.declared"() ~> "bool.t"(), "rev.head"(b) ~> "rev.flags"(i,l,k,p,h)
+        |- "blk.largeElim"(b) ~> l;
+      "DECLARED-EQUATIONS". b:InductDecl, x:Bool, l:Bool, rules:Eqns, out:Eqns |
+        "rev.declared"() ~> "bool.t"(), "blk.largeElim"(b) ~> l, "rev.iota"(l,b) ~> rules,
+        "eqns.withUnsafe"(x,rules) ~> out |- "blk.blockEqns"(b,x) ~> out;
+      -- The record of a nested recursor can carry its computation
+      -- rules even though the major premise's family forbids firing.
+      -- Advance the minor index in either case.
+      "ORIGINAL-MAJOR". |- "rev.containerLarge"("cont.none"()) ~> "bool.t"();
+      "NESTED-MAJOR". n:Name, ls:Levels, args:Exprs, i:Bool, l:Bool, k:Bool, p:Bool, h:Bool |
+        "rev.permissions"(n) ~> "rev.flags"(i,l,k,p,h)
+        |- "rev.containerLarge"("cont.some"(n,ls,args)) ~> l;
+      "MAJOR-EQUATIONS". b:InductDecl, m:Nat, d:Nat, x:Ctor, cs:DCtors, c:Container, l:Bool, qs:Eqns, r:Eqns |
+        "rev.declared"() ~> "bool.t"(), "blk.containerOf"(b,d) ~> c,
+        "rev.containerLarge"(c) ~> l, "blk.iotaRules.go"(b,"nat.s"(m),cs) ~> qs,
+        "rev.equation"(l,b,m,d,x,qs) ~> r
+        |- "blk.iotaRules.go"(b,m,"dcs.cons"(d,x,cs)) ~> r;
+      "MAJOR-OFF". b:InductDecl, m:Nat, d:Nat, x:Ctor, qs:Eqns
+        |- "rev.equation"("bool.f"(),b,m,d,x,qs) ~> qs;
+      "MAJOR-ON". b:InductDecl, m:Nat, d:Nat, x:Ctor, qs:Eqns, q:Equation |
+        "blk.iotaRule"(b,m,d,x) ~> q
+        |- "rev.equation"("bool.t"(),b,m,d,x,qs) ~> "eqns.cons"(q,qs);
+      "COMPUTE". b:InductDecl, rules:Eqns | "blk.iotaRules"(b) ~> rules |- "rev.iota"("bool.t"(),b) ~> rules;
+      "NO-COMPUTE". b:InductDecl |- "rev.iota"("bool.f"(),b) ~> "eqns.nil"();
+      "REC-NO-RULES". b:InductDecl, d:Nat |- "rev.recRules"("bool.f"(),b,d) ~> "rules.nil"();
+      "REC-RULES". b:InductDecl, d:Nat, rs:RecRules | "blk.recRules"(b,d) ~> rs |- "rev.recRules"("bool.t"(),b,d) ~> rs;
+      "PROJECT-NONE". n:Name, e:Env, tn:Name, u:Nat, ty:Expr, np:Nat, ni:Nat, rec:Bool, c:Name
+        |- "rev.project"(n,"bool.f"(),e,tn,u,ty,np,ni,rec,c) ~> "opt.none"();
+      "PROJECT". n:Name, e:Env, tn:Name, u:Nat, ty:Expr, np:Nat, ni:Nat, rec:Bool, c:Name, o:Opt(ConstInfo), r:Opt(StructRec) |
+        "env.lookup"(e,c) ~> o, "chk.structRec.3"(o,tn,n,u,ty,np,ni,rec,c) ~> r
+        |- "rev.project"(n,"bool.t"(),e,tn,u,ty,np,ni,rec,c) ~> r;
+      "DECLARED-FIELDCLAIMS". so:SortOracle, u:Nat, ps:Exprs, ts:ITypes, g:Exprs, dom:Expr, t:Expr, l:Level, fk:FieldKind, a:Bool, rl:Level, b1:Bool, b2:Bool, b:Bool, c:Bool, r:Res(Claims), large:Bool, hasK:Bool, proj:Bool, eta:Bool |
+        "rev.declared"() ~> "bool.t"(), "lv.wf"(u, l) ~> a, "blk.resultLevel"("ind.decl"(u, ps, ts)) ~> rl, "rev.head"("ind.decl"(u,ps,ts)) ~> "rev.flags"(b1,large,hasK,proj,eta), "lv.leB"(l, rl) ~> b2, "bool.or"(b1, b2) ~> b, "bool.and"(a, b) ~> c, "blk.fieldClaims.k"(c, so, "ind.decl"(u, ps, ts), g, dom, t, l, fk) ~> r
+        |- "blk.fieldClaims"(so, "ind.decl"(u, ps, ts), g, "field.mk"(dom, t, l, fk)) ~> r;
+      "DECLARED-BLK-RECINFO". u:Nat, ps:Exprs, ts:ITypes, x:Bool, d:Nat, n:Name, ru:Nat, t:Expr, ns:Names, np:Nat, ix:Exprs, ni:Nat, nt:Nat, nm:Nat, rls:RecRules, k:Bool, imp:Bool, large:Bool, proj:Bool, eta:Bool |
+        "rev.declared"() ~> "bool.t"(), "rev.head"("ind.decl"(u,ps,ts)) ~> "rev.flags"(imp,large,k,proj,eta), "blk.recNameOf"("ind.decl"(u, ps, ts), d) ~> n, "blk.recUvars"("ind.decl"(u, ps, ts)) ~> ru, "blk.recType"("ind.decl"(u, ps, ts), d) ~> t, "blk.typeNames"("ind.decl"(u, ps, ts)) ~> ns, "blk.nparams"("ind.decl"(u, ps, ts)) ~> np, "blk.indicesOf"("ind.decl"(u, ps, ts), d) ~> ix, "es.len"(ix) ~> ni, "blk.ntypes"("ind.decl"(u, ps, ts)) ~> nt, "blk.nminors"("ind.decl"(u, ps, ts)) ~> nm, "rev.recRules"(large,"ind.decl"(u, ps, ts), d) ~> rls
+        |- "blk.recInfo"("ind.decl"(u, ps, ts), x, d) ~> "ci.recInfo"(n, ru, t, ns, np, ni, nt, nm, rls, k, x);
+      "DECLARED-STRUCTREC-2-ONE". t2:Name, indU:Nat, ty:Expr, nP:Nat, nI:Nat, nn:Nat, al:Names, c:Name, isRec:Bool, rf:Bool, x:Bool, e:Env, tn:Name, r:Opt(StructRec), imp:Bool, large:Bool, hasK:Bool, proj:Bool, eta:Bool, available:Bool |
+        "rev.declared"() ~> "bool.t"(), "rev.permissions"(tn) ~> "rev.flags"(imp,large,hasK,proj,eta), "bool.or"(hasK,proj) ~> available, "rev.project"(t2,available,e,tn,indU,ty,nP,nI,isRec,c) ~> r
+        |- "chk.structRec.2"("bool.t"(), "ci.inductInfo"(t2, indU, ty, nP, nI, nn, al, "names.cons"(c, "names.nil"()), isRec, rf, x), e, tn) ~> r;
+      "DECLARED-ETASTRUCTL-4-SOME". indU:Nat, nP:Nat, nI:Nat, isRec:Bool, cn:Name, ctorU:Nat, nF:Nat, former:Exprs, lev:Level, fields:Exprs, result:Expr, ext:Bool, pg:ProjPolicy, en:Env, eqL:Eqns, ar:NatOps, u:Nat, sf:Safety, f:Num, g:Ctx, e:Expr, c:Expr, tn:Name, cn0:Name, ls:Levels, args:Exprs, b1:Bool, b2:Bool, b3:Bool, n:Nat, b4:Bool, he:Expr, ea:Exprs, eh:Bool, same:Bool, b5:Bool, c1:Bool, c2:Bool, c3:Bool, c4:Bool, c5:Bool, count:Nat, arity:Bool, c6:Bool, r:Res(Expr), imp:Bool, large:Bool, hasK:Bool, proj:Bool, eta:Bool, notRec:Bool |
+        "rev.declared"() ~> "bool.t"(), "rev.permissions"(tn) ~> "rev.flags"(imp,large,hasK,proj,eta), "name.eq"(cn0, cn) ~> b1, "nat.eq"(nI, "nat.z"()) ~> b2, "bool.not"(isRec) ~> notRec, "bool.and"(notRec,eta) ~> b3, "es.len"(args) ~> n, "nat.le"(nP, n) ~> b4, "e.spine"(e, "es.nil"()) ~> "pr.mk"(he, ea), "e.is"("nat.s"("nat.s"("nat.z"())), he) ~> eh, "chk.ctorFor.same"(eh, he, cn0) ~> same, "bool.not"(same) ~> b5, "bool.and"(ext, b1) ~> c1, "bool.and"(c1, b2) ~> c2, "bool.and"(c2, b3) ~> c3, "bool.and"(c3, b4) ~> c4, "lvs.len"(ls) ~> count, "nat.eq"(count, indU) ~> arity, "bool.and"(c4, arity) ~> c5, "bool.and"(c5, b5) ~> c6, "chk.etaStructL.5"(c6, "kx"(ext, pg, en, eqL, ar, u, sf), f, g, e, c, tn, ls, args, "sr.mk"(indU, nP, nI, isRec, cn, ctorU, nF, former, lev, fields, result)) ~> r
+        |- "chk.etaStructL.4"("opt.some"("sr.mk"(indU, nP, nI, isRec, cn, ctorU, nF, former, lev, fields, result)), "kx"(ext, pg, en, eqL, ar, u, sf), f, g, e, c, tn, cn0, ls, args) ~> r;
+      "DECLARED-CTORFOR-5-SOME". indU:Nat, nP:Nat, nI:Nat, isRec:Bool, cn:Name, ctorU:Nat, nF:Nat, former:Exprs, lev:Level, fields:Exprs, result:Expr, k:Kx, f:Num, g:Ctx, c:Name, tn:Name, a:Expr, b1:Bool, b2:Bool, b3:Bool, b4:Bool, c1:Bool, c2:Bool, c3:Bool, r:Res(Expr), imp:Bool, large:Bool, hasK:Bool, proj:Bool, eta:Bool, permitted:Bool, usable:Bool |
+        "rev.declared"() ~> "bool.t"(), "rev.permissions"(tn) ~> "rev.flags"(imp,large,hasK,proj,eta), "name.eq"(c, cn) ~> b1, "nat.eq"(nF, "nat.z"()) ~> b2, "nat.eq"(nI, "nat.z"()) ~> b3, "bool.not"(isRec) ~> b4, "bool.and"(b3, b4) ~> c1, "bool.or"(b2, c1) ~> c2, "bool.or"(hasK,eta) ~> permitted, "bool.and"(c2,permitted) ~> usable, "bool.and"(b1,usable) ~> c3, "chk.ctorFor.6"(c3, k, f, g, c, tn, a, "sr.mk"(indU, nP, nI, isRec, cn, ctorU, nF, former, lev, fields, result)) ~> r
+        |- "chk.ctorFor.5"("opt.some"("sr.mk"(indU, nP, nI, isRec, cn, ctorU, nF, former, lev, fields, result)), k, f, g, c, tn, a) ~> r;
+    }
+  }
+  theory Export()
+}

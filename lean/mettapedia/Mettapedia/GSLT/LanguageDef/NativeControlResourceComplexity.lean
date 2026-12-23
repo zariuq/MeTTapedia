@@ -24,7 +24,7 @@ space/time tradeoff of repeated full tracing.
 These are complementary comparison classes. None states that every language
 program has an optimal executor, that minimum retained bytes minimize time,
 or that a native implementation satisfies a meter without correspondence.
-The contracts quantify over finite requested interactions without requiring
+The bounds quantify over finite requested interactions without requiring
 an eventual end to the surrounding computation. Observer-specific relations
 can retain answers, bindings, effects or richer evidence as their types require.
 -/

@@ -239,4 +239,89 @@ example : subst (fun _ => .key 7) (.key 7) =
     subst (fun _ => .key 7) (.var 0) ∧ postings [] 7 [(0, .var 0)] = [] ∧
     uncertain [] [(0, .var 0)] = [0] := by simp [subst, postings, uncertain, project]
 
+/-- Further substitution can refine an earlier binding without changing the
+meaning of the original query under the composed substitution. -/
+theorem subst_after (later earlier : Nat → Term) (term : Term) :
+    subst later (subst earlier term) = subst (fun i => subst later (earlier i)) term := by
+  cases term with
+  | key k => simp [subst]
+  | var i => simp [subst]
+  | node children =>
+    simp only [subst, List.map_map, Term.node.injEq]
+    apply List.map_congr_left
+    intro child member
+    exact subst_after later earlier child
+termination_by sizeOf term
+decreasing_by
+  have smaller := List.sizeOf_lt_of_mem member
+  simp only [Term.node.sizeOf_spec]
+  omega
+
+/-- Only the selector specializes the query. A match of the original query
+under an extension of the earlier bindings survives the specialized key.
+The stored occurrence has its own variable namespace. -/
+theorem bound_unifier_not_refuted (earlier later stored : Nat → Term)
+    (query row : Term) (path : List Nat) (key : Nat)
+    (selected : project (subst earlier query) path = .key key)
+    (matchesRow : subst (fun i => subst later (earlier i)) query = subst stored row) :
+    accepts key (project row path) = true := by
+  apply separate_unifier_not_refuted later stored (subst earlier query) row path key selected
+  exact (subst_after later earlier query).trans matchesRow
+
+/-- A sound matcher may return several answers per occurrence. Its full
+outputs, including any substitutions and alias information they carry,
+are retained in occurrence order. -/
+theorem bound_answers_exact {Answer : Type*} (earlier : Nat → Term)
+    (query : Term) (path : List Nat) (key : Nat)
+    (selected : project (subst earlier query) path = .key key)
+    (matchRow : Nat × Term → List Answer)
+    (sound : ∀ row answer, answer ∈ matchRow row → ∃ later stored : Nat → Term,
+      subst (fun i => subst later (earlier i)) query = subst stored row.2)
+    (rows : List (Nat × Term)) :
+    (rows.filter fun row => accepts key (project row.2 path)).flatMap matchRow =
+      rows.flatMap matchRow := by
+  induction rows with
+  | nil => rfl
+  | cons row rest ih =>
+    by_cases keep : accepts key (project row.2 path) = true
+    · simp [keep, ih]
+    · have empty : matchRow row = [] := by
+        apply List.eq_nil_iff_forall_not_mem.mpr
+        intro answer mem
+        obtain ⟨later, stored, witness⟩ := sound row answer mem
+        exact keep (bound_unifier_not_refuted earlier later stored query row.2 path key
+          selected witness)
+      simp [keep, empty, ih]
+
+/-- For a finite joined bag, each first occurrence contributes a count
+using its own bound key. The key may occur arbitrarily deep in the query.
+Equal first occurrences contribute independently. -/
+theorem bound_join_count {First Answer : Type*} (first : List First)
+    (earlier : First → Nat → Term) (query : Term) (path : List Nat) (key : First → Nat)
+    (selected : ∀ x ∈ first, project (subst (earlier x) query) path = .key (key x))
+    (matchRow : First → Nat × Term → List Answer)
+    (sound : ∀ x ∈ first, ∀ row answer, answer ∈ matchRow x row → ∃ later stored : Nat → Term,
+      subst (fun i => subst later (earlier x i)) query = subst stored row.2)
+    (rows : List (Nat × Term)) :
+    (first.flatMap fun x => rows.flatMap (matchRow x)).length =
+      (first.map fun x =>
+        ((rows.filter fun row => accepts (key x) (project row.2 path)).flatMap
+          (matchRow x)).length).sum := by
+  rw [List.length_flatMap]
+  congr 1
+  apply List.map_congr_left
+  intro x mem
+  rw [bound_answers_exact (earlier x) query path (key x) (selected x mem) (matchRow x)
+    (sound x mem) rows]
+
+/-- Looking only at the unbound pattern misses the selective nested key.
+An unknown stored ancestor survives, and a different rigid key is rejected. -/
+example : let q := Term.node [.key 0, .var 3]
+    let bind := fun _ : Nat => Term.node [.key 1, .key 7]
+    project q [1, 1] = .uncertain ∧
+    project (subst bind q) [1, 1] = .key 7 ∧
+    accepts 7 (project (.node [.key 0, .var 4]) [1, 1]) = true ∧
+    accepts 7 (project (.node [.key 0, .node [.key 1, .key 8]]) [1, 1]) = false := by
+  simp [subst, project, accepts]
+
 end Mettapedia.Machines.Cursor.TermPathPosting

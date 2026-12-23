@@ -69,7 +69,7 @@ variable {Obj : Type*} {Tm : Obj → Type*} {Hom : Obj → Obj → Type*} {X : I
   {O : Type*} [DecidableEq O] {S : Type*} {F : S → Type*} (P : Interface.Step X O S F)
 
 omit [LinearOrder K] in
-/-- An enumeration of actual admitted firings supplies the coverage contract. -/
+/-- An enumeration of actual admitted firings supplies the coverage guarantee. -/
 theorem enumeration_edges (e : Enumeration P) (s : S) (key : S → K) (j : K) :
     j ∈ (e.next s).map (fun h => key (P.result h.1 h.2)) ↔
       ∃ (f : F s) (adm : P.Admits f), key (P.result f adm) = j := by

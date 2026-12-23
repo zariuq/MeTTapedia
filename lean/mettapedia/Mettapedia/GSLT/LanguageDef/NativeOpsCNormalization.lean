@@ -1153,7 +1153,7 @@ def parameterStoreStatement (parameters : List CQualifiedParameter)
 /-- The mutable counterpart of the immutable-parameter profile checks every
 pointee qualification before lowering the complete body. Falling off a void
 C function returns unit; the epilogue cannot run after an explicit return.
-Caller storage validity, aliasing and service contracts remain operational
+Caller storage validity, aliasing and service requirements remain operational
 obligations of the independently defined target semantics. -/
 def qualifiedParameterStoreFunction? (representation : Representation) (header : Header)
     (aliases : RecordAliases) (qualifications : List Bool) (macros : PrimitiveBindings)

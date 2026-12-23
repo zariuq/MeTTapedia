@@ -103,8 +103,8 @@ theorem test_lessEq_iff (readLiteral : signature.constants → Option Int)
         integerOf readLiteral right = some b ∧ a ≤ b := by
   cases a : integerOf readLiteral left <;> cases b : integerOf readLiteral right <;> simp [test, a, b]
 
-/-- A reversed non-strict comparison implements the not-less provider
-on integers. Negating a failed decoding would not give this contract. -/
+/-- Reversing the non-strict comparison implements the not-less test
+on integers. Both operands must decode successfully. -/
 theorem test_not_less_iff (readLiteral : signature.constants → Option Int)
     (left right : Term signature) :
     test readLiteral .lessEq right left = some true ↔

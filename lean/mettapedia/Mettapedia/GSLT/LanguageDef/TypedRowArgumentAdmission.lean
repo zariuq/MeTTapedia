@@ -158,7 +158,7 @@ theorem admittedFor_row_sortedArguments
   subst checkedDependencies
   exact ⟨dependencies, depth, lookup, siteDepth, arity, rawScoped, typed⟩
 
-/-- Both executable address forms use the same sorted argument contract.
+/-- Both executable address forms use the same sorted argument condition.
 The typed address supplies the exact local binder-sort list and runtime
 depth; this check supplies the list theorem required by substitution. -/
 theorem TypedOccurrenceAt.instantiateChecked

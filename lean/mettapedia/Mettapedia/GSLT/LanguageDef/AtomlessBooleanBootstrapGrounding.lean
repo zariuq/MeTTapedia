@@ -31,17 +31,17 @@ import all Init.Control.Except
 @[expose] public section
 
 /-!
-# A non-vacuous atomless semantic ground for selected lower contracts
+# Atomless Boolean semantics for selected lower-level claims
 
 A direct semantic decision procedure becomes a bootstrap authority only after
-an explicit encoding says what lower-level contracts mean in its claim
+an explicit encoding says what lower-level claims mean in its claim
 language.  This file makes that extra edge proof-relevant and uses the
 atomless Boolean first-order decision procedure to ground exactly one SemanticService
-contract kind: `modelSound`.
+claim kind: `modelSound`.
 
 The resulting level-one layer is non-vacuous.  It accepts a genuine
 atomlessness claim and rejects the same statement at every unsupported
-contract kind.  Its boundary evidence is intentionally thin (`Unit`): this
+claim kind.  Its boundary evidence is intentionally thin (`Unit`): this
 is direct semantic decision, not a proof-trace replay shield.
 -/
 
@@ -63,7 +63,7 @@ universe uGround uStatement
 /-! ## The explicit grounding edge -/
 
 /-- Evidence that a direct semantic decision procedure exactly interprets a
-nonempty family of strictly-lower contracts.  `nonvacuous` rules out obtaining
+nonempty family of claims at strictly lower levels.  `nonvacuous` rules out obtaining
 a bootstrap result merely because level zero has no lower claims. -/
 structure ExactSemanticGrounding
     {GroundClaim : Type uGround} {GroundMeaning : GroundClaim -> Prop}
@@ -92,7 +92,7 @@ theorem hostLevel_ne_zero
   subst hostLevel
   exact LowerContract.levelZero_empty.false claim
 
-/-- Decide a lower contract by translating it into the semantic ground. -/
+/-- Decide a lower-level claim by translating it into the semantic ground. -/
 def lowerDecision
     (grounding : ExactSemanticGrounding ground Statement hostLevel
       TargetMeaning) :
@@ -156,8 +156,8 @@ def lowerClaim (kind : BootstrapContractKind) (formula : Formula 0) :
 def TargetMeaning (claim : LowerContract Statement 1) : Prop :=
   claim.kind = .modelSound ∧ ColdMeaning claim.statement
 
-/-- Unsupported contract kinds translate to falsity rather than being
-silently interpreted as model soundness. -/
+/-- An unsupported kind of claim translates to falsity. Only a model-soundness
+claim can use the semantic decision procedure. -/
 def encode (claim : LowerContract Statement 1) : Formula 0 :=
   if claim.kind = .modelSound then claim.statement else .falsum
 
@@ -180,7 +180,7 @@ def layer : BootstrapLayer Statement 1 := grounding.toBootstrapLayer
 theorem layer_hostLevel_positive : (1 : Nat) ≠ 0 :=
   grounding.hostLevel_ne_zero
 
-/-- Every unsupported contract kind fails closed, independently of the
+/-- Every unsupported claim kind fails closed, independently of the
 formula placed in its statement field. -/
 theorem unsupported_kind_rejected
     (kind : BootstrapContractKind) (notModelSound : kind ≠ .modelSound)
@@ -194,7 +194,7 @@ theorem unsupported_kind_rejected
   exact notModelSound meaningful.1
 
 /-- Positive canary: the decidable atomless sentence is a real accepted
-lower-level model-soundness contract. -/
+lower-level model-soundness claim. -/
 theorem gunk_modelSound_accepted :
     layer.checker.check (lowerClaim .modelSound gunkSentence) () = true := by
   apply (grounding.toBootstrapLayer_check_iff
@@ -202,7 +202,7 @@ theorem gunk_modelSound_accepted :
   refine ⟨rfl, ?_⟩
   exact (decisionKernel.correct gunkSentence).mp gunkSentence_decides_true
 
-/-- Negative canary: changing only the contract kind to source soundness is
+/-- Negative canary: changing only the claim kind to source soundness is
 rejected.  Semantic model evidence is not source-calculus evidence. -/
 theorem gunk_sourceSound_rejected :
     layer.checker.check (lowerClaim .sourceSound gunkSentence) () = false :=
@@ -220,7 +220,7 @@ theorem accepted_modelSound_has_mso_meaning
       (lowerClaim .modelSound formula)).mp accepted
   exact (satSentence_translateFormula_iff family formula).mpr meaningful.2
 
-/-- Even after packaging formulas as lower-level model contracts, the
+/-- Even after packaging formulas as lower-level model-soundness claims, the
 family-sensitive existential-ultrafilter sentence remains outside the image. -/
 theorem no_lowerClaim_represents_existsUFAx :
     ¬ (∃ claim : LowerContract Statement 1,

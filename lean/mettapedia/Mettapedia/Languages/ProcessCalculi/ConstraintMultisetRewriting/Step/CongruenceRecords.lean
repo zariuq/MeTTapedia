@@ -46,7 +46,7 @@ ends compare states with records by one renaming that carries one record to the 
   has no counterpart with equivalent joint ends, even with a fresh supply of its label. The
   automorphism relating the states moves the remembered identity to one of another label, so the
   counterpart cannot remake its image. This is the record-level form of the runtime's freshness
-  contract (`ReuseFree`).
+  condition (`ReuseFree`).
 
 For records of references the automorphisms fix every mentioned identity, and both restrictions
 disappear (`Observation.ModuloEquivalent.tensor_disjoint`, `Observation.ModuloEquivalent.client_counterpart`).

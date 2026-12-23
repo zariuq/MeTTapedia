@@ -13,7 +13,7 @@ instances of the original source problem, including its caller bindings.
 
 This is a uniform compiler for resolved clauses. Reducing arbitrary active
 expressions, textual scope resolution and compound-source collection retain
-their separate source contracts.
+their separate source semantics.
 -/
 
 @[expose] public section

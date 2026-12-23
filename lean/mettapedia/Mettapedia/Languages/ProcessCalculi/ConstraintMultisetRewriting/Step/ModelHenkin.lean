@@ -262,7 +262,7 @@ theorem model_transition [P.LiteralInformation] [P.LiteralKnowledge]
 
 /-- Semantic refinement transfers to a free Henkin model without literal
 store transport or exactness. Freeness realizes the observed point by a frame
-morphism; arbitrary Henkin interpretations need a separate transfer contract. -/
+morphism; arbitrary Henkin interpretations need a separate transfer theorem. -/
 theorem model_transition_free (free : M.Free)
     {s : State} {f : Firing s} (admitted : P.Admits f)
     (q : Pt (P.frame (P.result f admitted))) (known : M.Models q (P.knowledge (P.result f admitted))) :

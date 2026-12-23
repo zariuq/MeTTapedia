@@ -141,7 +141,8 @@ scoped syntax:max "{" moduleExpr "}" : moduleExpr
 scoped syntax:max "(" moduleExpr ")" : moduleExpr
 scoped syntax:max moduleBlock+ : moduleExpr
 scoped syntax:50 moduleExpr:50 moduleBlock+ : moduleExpr
-scoped syntax:10 moduleExpr:10 " \\/ " moduleExpr:11 : moduleExpr
+-- As in MJoin, the right operand is a full expression, including a let.
+scoped syntax:10 moduleExpr:11 " \\/ " moduleExpr:0 : moduleExpr
 scoped syntax:0 "let" ident "=" moduleExpr "in" moduleExpr : moduleExpr
 
 scoped syntax ident ":" ident : moduleParam

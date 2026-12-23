@@ -522,6 +522,162 @@ rung of continuous shadows.
 \end{reading}
 
 %% ===================================================================
+\subsection{Which material objects do finite observations determine?}
+For a hyperset $x$ let $\pi x$ be the coherent thread of its
+finite-depth membership observations. The compact space $N$ of
+threads is homeomorphic to its space of compact subsets, including
+the empty subset. Compare
+\href{https://arxiv.org/abs/1111.7148}{Abramsky, \emph{A Cook's Tour of the Finitary Non-Well-Founded Sets}, \S6}
+and \href{https://www.cs.cornell.edu/kozen/Papers/MetricCoind.pdf}{Kozen and Ruozzi,
+\emph{Applications of Metric Coinduction}, \S6.3}. Write $D$ for this decoding. Then
+\[
+  D(\pi x)=\overline{\{\pi y\mid y\in x\}}.
+\]
+At each finite level both sides have the same projection. An
+observation of a child may therefore be approached by different
+children at different depths. The family of all finite singleton
+chains from the empty set and the family with $\Om$ added have
+the same thread, although only the latter contains $\Om$.
+Reading a compact point back as a hyperset gives a section, not
+an inverse on all hypersets (\lpath{SetTheory/Hyperuniverse/Projection.lean}).
+
+The two reconstruction thresholds differ. A single depth $n$
+identifies exactly the embedded members of $V_n$. All depths
+together identify an object against arbitrary hyperset competitors
+exactly when it is hereditarily finitely branching. For membership
+in \emph{arbitrary} containers even the complete thread gives
+a uniformly exact test only for hereditarily finite query objects.
+A non-isolated query can be imitated by a different member at each
+depth (\code{tests\_membership\_iff} in \lpath{Observation.lean}).
+These are properties of a particular observation system, not an
+assertion that every mathematical whole has a finite presentation.
+
+\begin{proposition}[A labelled stream seen through membership]
+Let $s:\mathbb N\to\mathbb N$ and read each label as its finite
+von Neumann ordinal. Interpret a cell by the singleton containing
+the Kuratowski pair of its label and the next cell. Two such streams
+have the same membership observation at depth $d$ precisely when
+their windows are equal, where
+\[
+  W_d(s)_i=\min\{s_i,\max(0,d-3(i+1))\},\qquad i=0,1,\ldots .
+\]
+Only positions with $3(i+1)<d$ have to be read. Every such position
+is necessary for some pair of inputs.
+\end{proposition}
+\begin{proof}
+Fill the unexplored frontier with the empty set. This preserves and
+reflects equality of the observations, since projecting the filled
+object back recovers the observation. At depth $d$ a label $m$
+becomes $\min(m,d)$: the earlier ordinals are precisely its members.
+One singleton and the two levels in the pair cost three levels
+altogether. Below or at depth three all cells look alike. Above it,
+injectivity of the pair recovers both truncated components. Induction
+on depth now gives the formula. Varying just one visible label from
+zero to one proves necessity. Conversely a spine built from the
+visible labels alone, capped as above and ending at $\Om$, projects
+to exactly the requested observation.
+See \lpath{SetTheory/Hyperuniverse/StreamResolution.lean},
+\code{number}, \code{observation}, \code{visibility}, \code{display},
+and \lpath{SetTheory/Profiles/StreamWindow.lean}, \code{reviewed\_at}.
+\end{proof}
+
+Compare $10,0,0,\ldots$ with $11,1,1,\ldots$. Direct access detects a
+change at the first label. The first membership experiment to detect
+a change has depth seven and uses the \emph{second} label. The first
+labels alone would require depth fourteen. In general an unequal pair
+at position $i$ separates at $3(i+1)+1+\min(s_i,t_i)$. A scan can
+stop when no remaining position can improve its current bound
+(\code{first\_difference}). This dependence on the chosen representation
+does not entail a universal cost of observation.
+
+\begin{proposition}[One completion or a continuum]
+Let $S_0$ have one point, let $S_{n+1}$ be the powerset of
+$S_n$, and use direct image as the bonding map after the first
+step. A report $s\in S_n$ is live if a chain reaches the unresolved
+depth: the point of $S_0$ is live, and a set is live just when it
+has a live member. A non-live report has a unique coherent thread
+through it. A live one has continuum many, two of which already
+disagree at depth $n+1$.
+\end{proposition}
+
+\begin{proof}
+Write $F_s(x)$ for the hyperset obtained by putting the same
+hyperset $x$ at every unresolved tip. At depth zero this returns
+$x$; at a successor it returns $\{F_a(x):a\in s\}$. Observing to
+depth $n$ recovers $s$ by induction. Hence two different members
+of $s$ cannot stand in for one another at any greater resolution.
+For a live $s$, writing $\pi_i$ for the depth-$i$ reading, a second
+induction gives
+\[
+  \pi_{k+n} F_s(x)=\pi_{k+n} F_s(y)
+  \quad\Longleftrightarrow\quad
+  \pi_k x=\pi_k y .
+\]
+In the forward direction follow a live child; in the reverse
+direction match each child with itself. For full material equality
+the same argument reflects even differences invisible at all
+finite depths. For a non-live $s$ the earlier identification
+criterion applies: substitution encounters no tip.
+
+Use the section of the observation map to fill the live tips by
+an arbitrary coherent thread. This embeds the whole compact space
+as a closed subspace of the fibre. Its cardinality is the continuum;
+the opposite bound holds by inclusion. Fillings with empty and
+nonempty roots already separate at $k=1$.
+See \lpath{SetTheory/Hyperuniverse/Continuation.lean},
+\code{test}, \code{fill\_eq\_iff}, \code{act\_embedding},
+\code{unique}, \code{continuum} and \code{one\_more}.
+\end{proof}
+
+Uniform filling need not exhaust the fibre. At depth one a nonempty
+root has one visible child. One step later that child may be empty,
+nonempty, or split into both kinds. Uniform filling misses the split.
+For the number $c_n(s)$ of distinct next reports one has
+\[
+ c_0(*)=2,\qquad
+ c_{n+1}(s)=\prod_{a\in s}\bigl(2^{c_n(a)}-1\bigr).
+\]
+Indeed every old child must have a nonempty set of lifts. Different
+children have disjoint fibres. Grouping by projection and taking
+the union of the groups are inverse, and each lift extends to a
+thread (\code{choices}, \code{count\_succ}, \code{realizable}
+in \lpath{SetTheory/Hyperuniverse/RefinementChoices.lean}).
+Along the views of a singleton loop the counts begin $2,3,7,127$.
+These are counts of possibilities under this observer, not
+probabilities and not counts of the loop's edges.
+
+\paragraph{Finite probes are not finite descriptions.}
+In the compact space each point names a closed set; for the
+topological set-theory background see \cite{Fackler2012}.
+Let $U$ name the entire space. The sets $\{U\}$ and $\varnothing$
+give the same answer to every question of the form \emph{is the
+point of this finite graph a member?} Every finite graph point has
+only finitely many children and $U$ has infinitely many. Yet a
+single observation of nonemptiness tells the sets apart.
+
+More precisely, take unary tests made of equality and membership
+with fixed parameters, self-membership, conjunction and disjunction.
+For parameters presented by finite graphs, agreement on finite
+graph points implies equality of the two extensions. A point not
+named in the tests or among the named children can be replaced
+by a graph with the required named successors, a fresh terminating
+marker and the prescribed self bit. This need preserve neither
+the point nor its full sequence of observations. Permitting $U$
+as a parameter breaks the result above. A larger \emph{language
+of descriptions} can still decide the example, by comparing the
+named alternatives and the requirements for membership directly
+(\code{finite\_separation}, \code{beyond\_finite\_parameters} in
+\lpath{SetTheory/Hyperuniverse/FiniteSeparation.lean};
+\code{singleton\_universe} in
+\lpath{SetTheory/Hyperuniverse/ComprehensionDecision.lean}).
+
+A related executable test uses a different observation: two
+deterministic streams return to the same pair of states at $i<j$.
+Agreement on $[i,j)$ is equivalent to agreement from some cutoff
+onward, hence to agreement in every free ultrafilter on the natural
+numbers (\code{all\_free\_iff\_segment} in \lpath{Coalgebra/StreamTail.lean}).
+The decision on this certificate selects no ultrafilter.
+
 \section{Bridges: the indexed One}
 \label{sec:bridges}
 
@@ -1507,6 +1663,9 @@ Physics}, 36(10):1441--1473, 2006.
 
 \bibitem{RaMaterial} D.~Elkins, C.~Rueckert, and J.~McCarty. \emph{The Ra Material} (\emph{The Law of
 One}, Book~I). 1984.
+
+\bibitem{Fackler2012} A.~Fackler. \emph{Topological set theories and hyperuniverses}.
+Dissertation, LMU Munich, 2012. \url{https://edoc.ub.uni-muenchen.de/14258/}.
 
 \bibitem{Feferman1965} S.~Feferman. Some applications of the notions of forcing and generic sets.
 \emph{Fundamenta Mathematicae}, 56(3):325--345, 1965.

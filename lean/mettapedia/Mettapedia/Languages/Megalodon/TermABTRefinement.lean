@@ -16,9 +16,12 @@ field; type abstraction does not bind a term variable.
 
 The resulting carrier is signature-indexed and distinct from `Tm`.  Its
 decoder rejects an incorrect field-depth declaration, and its generic shift,
-substitution, unused-binder removal, and scope check commute with the
-Mathdata kernel operations.  A later sorted refinement must supply the
-independent type-variable axis before polymorphic proof rules are lowered.
+unused-binder removal, and scope check commute with the Mathdata kernel
+operations.  Its substitution commutes with the kernel's for a replacement
+without free type variables.  In general the kernel shifts the free type
+variables of the replacement below a type binder, and an operation on the
+term-variable axis alone cannot do this.  `SortedABTRefinement` has both axes
+and describes the substitution for every replacement.
 -/
 
 @[expose] public section
@@ -316,11 +319,11 @@ theorem encode_shift (cutoff amount : Nat) (term : Tm) :
         Term.Fields.instantiateAt,
         inductionHypothesis]
 
-/-- Generic physical substitution computes the current Lean Mathdata
-term-substitution operation exactly. This algorithmic equality is not a
-cross-sort capture-avoidance theorem for arbitrary raw type abstractions;
-the Henkin semantic consumers retain their separate fragment premises. -/
-theorem encode_instantiateAt (depth : Nat) (replacement body : Tm) :
+/-- Generic physical substitution computes the Mathdata term substitution, for
+a replacement that a shift of the type variables leaves as it is, that is,
+one without free type variables. -/
+theorem encode_instantiateAt (depth : Nat) {replacement : Tm}
+    (closed : Tm.typeShift 0 1 replacement = replacement) (body : Tm) :
     encode (Tm.instantiateAt depth replacement body) =
       Term.instantiateAt depth (encode replacement) (encode body) := by
   induction body generalizing depth with
@@ -355,16 +358,17 @@ theorem encode_instantiateAt (depth : Nat) (replacement body : Tm) :
         Term.Fields.instantiateAt, functionHypothesis,
         instantiateAt_encodeType]
   | typeLam body bodyHypothesis =>
-      simp [Tm.instantiateAt, encode, Term.instantiateAt,
+      simp [Tm.instantiateAt, closed, encode, Term.instantiateAt,
         Term.Fields.instantiateAt, bodyHypothesis]
   | typeAll body bodyHypothesis =>
-      simp [Tm.instantiateAt, encode, Term.instantiateAt,
+      simp [Tm.instantiateAt, closed, encode, Term.instantiateAt,
         Term.Fields.instantiateAt, bodyHypothesis]
 
-theorem encode_instantiate (replacement body : Tm) :
+theorem encode_instantiate {replacement : Tm}
+    (closed : Tm.typeShift 0 1 replacement = replacement) (body : Tm) :
     encode (Tm.instantiate replacement body) =
       Term.instantiate (encode replacement) (encode body) :=
-  encode_instantiateAt 0 replacement body
+  encode_instantiateAt 0 closed body
 
 /-! ## Unused-binder refinement -/
 
@@ -506,5 +510,16 @@ theorem universal_substitution_canary :
         (.all .prop (.db 1)) =
       .all .prop (.named "witness") := by
   rfl
+
+/-- For a replacement with a free type variable the two substitutions differ
+below a type binder: the kernel's shifts the type variable, and the one of this
+carrier leaves it where the binder captures it. -/
+theorem free_type_variable_separates :
+    let replacement : Tm := .lam (.var 0) (.db 0)
+    encode (Tm.instantiate replacement (.typeLam (.db 0))) =
+        encode (.typeLam (.lam (.var 1) (.db 0))) ∧
+      Term.instantiate (encode replacement) (encode (.typeLam (.db 0))) =
+        encode (.typeLam (.lam (.var 0) (.db 0))) :=
+  ⟨rfl, rfl⟩
 
 end Mettapedia.Languages.Megalodon.TermABTRefinement

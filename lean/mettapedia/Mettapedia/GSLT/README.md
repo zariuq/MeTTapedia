@@ -40,9 +40,31 @@ is "just" terms-with-equations-and-rewrites, you get, *uniformly*:
 This unification follows two lines of work: Bucciarelli & Salibra, *Graph Lambda
 Theories* (2008) for the graph-model / Böhm-tree core, and G. Meredith,
 *Computation, Causality, and Consciousness* (2026) for the causal, modal, and
-path-integral superstructure. **Within Mettapedia, GSLT is also the formal contract
-that the OSLF type-synthesis framework consumes** (see "OSLF interface" below): you
-describe a language as a GSLT, and OSLF builds its modal/Galois type theory for you.
+path-integral superstructure. **OSLF takes a GSLT as input** and builds its
+modal and Galois type theory from the presentation.
+
+## Following a question through the compiler
+
+[Follow TwoVisits from source to a common receiver](Compilation/Correctness/README.md).
+The example connects binders, dependent formation and the transition graph
+to Transform execution. Its two parallel interpretations illustrate why
+agreement on an unused constructor matters and why paths and steps have
+different transport laws.
+
+To inspect source declarations, set `CETTA_ROOT` to a CeTTa checkout and
+run the following commands from the Lean package. The reader uses the
+module grammar and checks formation, binding, imports and family diagrams.
+
+```sh
+lake build gsltReadCoverage Mettapedia.GSLT.Compilation.Correctness.Families.ObservationTransport \
+  Mettapedia.GSLT.Compilation.Correctness.Execution.ProofTransport \
+  Mettapedia.GSLT.Compilation.Correctness.Binding.SlotExamples \
+  Mettapedia.GSLT.Compilation.Correctness.IndexedSourceDiagnostics \
+  Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
+lake env lean --run scripts/CheckSourceFormation.lean
+lake env lean --run scripts/CheckFamilyModules.lean
+lake env lean scripts/audit_gslt_contextual.lean
+```
 
 ## Layout
 
@@ -70,8 +92,9 @@ claimed guarantees through the corresponding proofs.
 The [`LanguageDef/GSLTIL.lean`](LanguageDef/GSLTIL.lean) family supplies the command
 intermediate representation and its authored executor. MeTTaIL is the shared
 format for declaring this command language, guest languages and their rules.
-The indexed command theory and its observation/transport contracts belong to
-this development; matching the shape of a Rust macro is a separate matter.
+This development defines the indexed command theory, its observable
+results and what translations preserve. The spelling of Rust macros
+can vary independently.
 
 [`LanguageDef/GSLTILFibreExecution.lean`](LanguageDef/GSLTILFibreExecution.lean)
 connects an equation-free LangDef with nonrecursive premises to actual `at`
@@ -216,7 +239,7 @@ execution remain further integrations.
 proves source execution of complete-row ordered fragment assembly and its
 composition with that contextual entry. The mathematical operation is the
 existing `ModuleAlgebra.NativeAuthoring.assembleRaw`. Explicit coherent-origin
-and structural-view import contracts use the shared checked list union: the
+and structural-view import rules use the shared checked list union. The
 first identical declaration is retained, while incompatible declarations are
 refused. Declaration identity remains distinct from the ordered occurrences in
 its body. Fragment/local rule addresses relocate bijectively to physical
@@ -399,7 +422,7 @@ own checker.
 | The levelled reflexive cell | [`LanguageDef/BootstrapCell/ReflexiveLayer.lean`](LanguageDef/BootstrapCell/ReflexiveLayer.lean) | part of `CoreNIK` |
 | The generic checker over a `CalculusLanguageDef` | [`LanguageDef/InferenceChecker.lean`](LanguageDef/InferenceChecker.lean) | unchanged |
 | Checking as a GSLT: submitted, accepted, rejected | [`LanguageDef/CheckerGSLT.lean`](LanguageDef/CheckerGSLT.lean) | `NIKGSLT` |
-| Computed leaves as conservative compression; authored computations with contracts | [`LanguageDef/InferenceComputedLeaves.lean`](LanguageDef/InferenceComputedLeaves.lean), [`LanguageDef/AuthoredComputation.lean`](LanguageDef/AuthoredComputation.lean) | unchanged |
+| Computed leaves as conservative compression and specifications of authored computations | [`LanguageDef/InferenceComputedLeaves.lean`](LanguageDef/InferenceComputedLeaves.lean), [`LanguageDef/AuthoredComputation.lean`](LanguageDef/AuthoredComputation.lean) | unchanged |
 | Semantic evidence: direct kernels and exact proof fibres; consequence relations | [`LanguageDef/SemanticEvidence.lean`](LanguageDef/SemanticEvidence.lean), `Logic/Consequence/PiInstitution.lean` | `NIKMetalogic` |
 | Selection within a finite licensed family | [`LanguageDef/CapabilitySelection.lean`](LanguageDef/CapabilitySelection.lean) | `MaximalNativeCalculus` |
 | Service faces | `UniversalAlgebra/SemanticService/` | `UniversalAlgebra/NIK/` |

@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.Validation.GSLT.TelescopeRecordTerms
+public import Mettapedia.Validation.GSLT.TelescopeRecordBinders
 import Mettapedia.Data.List.ExceptMapM
 
 /-!
@@ -31,7 +31,6 @@ open DependentJudgments
 open FamilyRecord (array tag kind)
 open LbnfDecode (Decode)
 open ModuleGrammar (Files)
-open ModuleTelescope (Checked)
 
 open Mettapedia.OSLF.MeTTaIL.Syntax (TypeExpr)
 open ParametricDecode (Hypothesis)
@@ -120,7 +119,23 @@ def symbolicList : {k : Nat} → Motion.Scope k → Scope → List (Call ds k) �
 termination_by structural _ _ _ _ ps => ps
 end
 
-variable {raw : Files Atom} {pick : Option String} (owner : String) (c : Checked raw pick)
+/-- Scope groups on a movement conclusion belong to the written endpoint.
+    A judgment argument uses its declared telescope instead. -/
+def conclusion (s : Scope) (written : ParametricDecode.Goal) (g : Motion.Goal ds n) :
+    Decode Json := do
+  match written,g with
+  | .rewriting l r,.step x y =>
+    let (a,t) ← paired e s l x
+    let (b,u) ← paired e s r y
+    return tag "step" [a,b,t,u]
+  | .equation l r,.equation a x y =>
+    let (b,t) ← paired e s l ⟨a,x⟩
+    let (c,u) ← paired e s r ⟨a,y⟩
+    return tag "equation" [b,c,t,u]
+  | .judgment _,.judgment _ => goal e s g
+  | _,_ => throw "written and checked conclusions have different forms"
+
+variable (owner : String) (c : Checked)
 
 def instruction (i : c.theory.Index) : Decode String := do
   let t := c.theory
@@ -132,7 +147,7 @@ def instruction (i : c.theory.Index) : Decode String := do
   let vocabulary := symbols t.entry
   let ctx ← fields vocabulary names r.telescope
   let firing := Motion.applyAt r r.telescope [] ids
-  let head ← goal vocabulary scope firing.result.goal
+  let head ← conclusion vocabulary scope written.outcome firing.result.goal
   let calls ← if firing.obligations.waiting.isEmpty then
       firing.obligations.children.mapM (child vocabulary scope)
     else do

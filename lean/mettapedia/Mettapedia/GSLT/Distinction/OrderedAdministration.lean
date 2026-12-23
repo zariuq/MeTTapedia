@@ -47,7 +47,7 @@ It does not construct a primitive scheduler or a total-work bound.
 
 The primitive target and its saturation are different machines. Native boundary
 decoding, scheduling and total-work accounting require separate laws. The block
-contract compares halting flags; value, fault, waiting and effect observations
+simulation compares halting flags; value, fault, waiting and effect observations
 need their own agreement. In particular, assigning an unstable terminal an empty
 block can erase it: the controls construct such a halted fault. A runtime
 instance must keep observable terminals stable or justify each erased state as
@@ -69,8 +69,8 @@ variable {State : Type u} (system : OrderedSystem State)
 /-- Settle at most `fuel` administrative layers: a stable state is kept, an
 administrative state is replaced by the settled forms of its successors, in
 order. An administrative state without successors disappears. Calling it a
-failed, unobservable alternative requires an additional observation contract;
-this definition does not inspect its halting flag or effects. -/
+failed, unobservable alternative requires an additional assumption about
+observations. This definition ignores its halting flag and effects. -/
 def settle (stable : State → Bool) : ℕ → State → List State
   | 0, state => [state]
   | fuel + 1, state =>

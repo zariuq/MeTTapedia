@@ -50,7 +50,7 @@ relation only through the records it guards, so it is stated over any relation
 (`chainCallI`), and PeTTa's own protocol is its instance at `info Γ`
 (`chainCall_eq_I`). Over the profile's relation the version theorem holds as for
 PeTTa's (`sversion_eq_protocol`, `schecked_call_eq`), and for every relation the
-contract analysis accepts through constructors only
+type analysis accepts through constructors only
 (`sealed_accepted_version_eq_protocol`, `sealed_accepted_checked_call_eq`): the
 fast paths that skip guards stay sound in the profile. Positive:
 `Controls.build_version_is_protocol`. Negative: data built through a function's

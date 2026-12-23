@@ -13,7 +13,7 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 # Recursive emitted-expression execution
 
 Operational segments for the existing MeTTa interpreter compose under lexical
-binding. The contracts preserve caller bindings and distinguish source
+binding. The laws preserve caller bindings and distinguish source
 exhaustion from refusal. They quantify over sufficiently large target budgets.
 The remaining argument-list and invocation cases are established separately.
 -/
@@ -49,7 +49,7 @@ theorem observation_injective : Function.Injective observation := by
 /-- An actual body segment at sufficient target budget. It preserves the
 world, closed binding invariant, and unassigned caller names outside the
 body. The result is ready for the retained function handler, before its
-separate return step. This is a contract for the existing interpreter. -/
+separate return step. This result concerns the existing interpreter. -/
 def BodyRun (environment : MinEnv) (state : St) (incoming : Metta.Bindings)
     (code result : Metta.Atom) (parentBody : Metta.Atom) (scope : List String)
     (continuation : Stack) : Prop :=

@@ -4,7 +4,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.St
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceRunBoundaries
 
 /-!
-# Native consumers and refusal controls for the shared tensor contract
+# Native consumers and refusal controls for the shared tensor construction
 
 The original taker/reader example runs through the generic implementation.
 Inconsistent joint tells are rejected. A separate example executes a permitted

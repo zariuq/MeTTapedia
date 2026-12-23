@@ -112,17 +112,21 @@ def admitsLiteral (base : LanguageDef) (scope : Option (List String)) (k : CollT
 /-- A literal on one side checks against the sort provided by the
 other side when it admits this notation. Corresponding literals share
 the chosen operation. Explicit applications keep their own sorts. -/
-def resultFits (base : LanguageDef) (scope : Option (List String)) (source row : RewriteRule) (f : TypedOccurrences.Formation) : Bool :=
-  match source.right with
+def endpointsFit (base : LanguageDef) (scope : Option (List String))
+    (lhs rhs left right : Pattern) (input output : TypeExpr) : Bool :=
+  match rhs with
   | .collection k .. =>
-    let paired := match source.left with
+    let paired := match lhs with
       | .collection j .. => j == k
       | _ => false
-    if paired then f.input == f.output && carrierHead row.left == carrierHead row.right
-    else !admitsLiteral base scope k f.input || f.input == f.output
-  | _ => match source.left with
-    | .collection k .. => !admitsLiteral base scope k f.output || f.input == f.output
+    if paired then input == output && carrierHead left == carrierHead right
+    else !admitsLiteral base scope k input || input == output
+  | _ => match lhs with
+    | .collection k .. => !admitsLiteral base scope k output || input == output
     | _ => true
+
+def resultFits (base : LanguageDef) (scope : Option (List String)) (source row : RewriteRule) (f : TypedOccurrences.Formation) : Bool :=
+  endpointsFit base scope source.left source.right row.left row.right f.input f.output
 
 def check (o : Offer notationLanguage R) : Decode R.code := do
   unless o.annotations.collections.all (CollectionViews.visible notationLanguage (R.ruleScope o.position)) do
@@ -198,7 +202,7 @@ theorem Visit.literal_update (v : Visit notationLanguage R)
     v.result.formation.input = v.result.formation.output ∧
     carrierHead v.result.source.left = carrierHead v.result.source.right := by
   have ok := v.result_fits
-  simp only [resultFits,left,right] at ok
+  simp only [resultFits,endpointsFit,left,right] at ok
   simpa using ok
 
 theorem Visit.literal_result (v : Visit notationLanguage R)
@@ -206,7 +210,7 @@ theorem Visit.literal_result (v : Visit notationLanguage R)
     (expected : admitsLiteral notationLanguage (R.ruleScope v.offer.position) k v.result.formation.input) :
     v.result.formation.input = v.result.formation.output := by
   have ok := v.result_fits
-  simp only [resultFits,right] at ok
+  simp only [resultFits,endpointsFit,right] at ok
   split at ok
   · split at ok
     · exact beq_iff_eq.mp (Bool.and_eq_true_iff.mp ok).1
@@ -221,7 +225,7 @@ theorem Visit.literal_input (v : Visit notationLanguage R)
   have ok := v.result_fits
   cases rhs : (l.rewrites.get v.offer.position).right with
   | collection j ys b => exact (right j ys b rhs).elim
-  | _ => simp only [resultFits, rhs, left] at ok; simpa [expected] using ok
+  | _ => simp only [resultFits,endpointsFit, rhs, left] at ok; simpa [expected] using ok
 
 theorem Visit.choices (v : Visit notationLanguage R) :
     ∃ raw : R.code,

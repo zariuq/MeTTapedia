@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.Dynamics.ObserverRelativeTransformationCrown
 # Observer-relative control transport along event maps
 
 An implementation or theory route maps proof-relevant events forward.  Every
-observer and control contract on the target can therefore be pulled back to
+observer and control policy on the target can therefore be pulled back to
 source histories.  This construction needs only the event map: it is
 independent of the syntax, equational theory, or language family that produced
 the events.
@@ -46,7 +46,7 @@ def pullbackArchitecture
   CollectedEventHistory.architecture
     (ObservationDiscipline.pullback eventMap targetDiscipline)
 
-/-- Pull a target client contract back to source event histories. -/
+/-- Pull a target client policy back to source event histories. -/
 def pullbackContract
     {SourceEvent : Type uSourceEvent} {TargetEvent : Type uTargetEvent}
     (eventMap : SourceEvent -> TargetEvent)

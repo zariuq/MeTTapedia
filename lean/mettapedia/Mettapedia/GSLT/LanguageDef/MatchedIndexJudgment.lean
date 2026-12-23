@@ -15,8 +15,8 @@ patterns and subjects. Binding occurrences retain their list positions; the
 evaluator keeps duplicate answers. The first-order compiler connection is
 stated separately at its existing result-support boundary.
 
-This is a concrete judgment-integration contract, not a general DTT checker,
-an implementation of source parsing, or a CeTTa C realization.
+The result concerns this judgment alone. A general dependent type checker,
+source parser and CeTTa C implementation would need separate proofs.
 -/
 
 

@@ -116,14 +116,12 @@ def elabMutatedLeanLogic : CommandElab := fun stx => do
   let origText ← IO.FS.readFile target
   let betaNeedle :=
     "      Beta . A:Expr, e:Expr -> Expr, B:Expr -> Expr, a:Expr |\n" ++
-    "        fresh x:Expr in {with lookup(x, A) in {eq(?e[x], ?e[x], ?B[x])}},\n" ++
-    "        eq(a, a, A)\n" ++
-    "        |- eq(\"lean:app\"(\"lean:lam\"(A, ^x.?e[x]), a), ?e[a], ?B[a]);"
+    "        fresh x:Expr with x ∈ A in { ?e[x] ≡ ?e[x] : ?B[x] }, a ≡ a : A\n" ++
+    "        |- \"lean:app\"(\"lean:lam\"(A, ^x.?e[x]), a) ≡ ?e[a] : ?B[a];"
   let betaRepl :=
     "      Beta . A:Expr, e:Expr -> Expr, B:Expr -> Expr, a:Expr |\n" ++
-    "        eq(a, a, A),\n" ++
-    "        fresh x:Expr in {with lookup(x, A) in {eq(?e[x], ?e[x], ?B[x])}}\n" ++
-    "        |- eq(\"lean:app\"(\"lean:lam\"(A, ^x.?e[x]), a), ?e[a], ?B[a]);"
+    "        a ≡ a : A, fresh x:Expr with x ∈ A in { ?e[x] ≡ ?e[x] : ?B[x] }\n" ++
+    "        |- \"lean:app\"(\"lean:lam\"(A, ^x.?e[x]), a) ≡ ?e[a] : ?B[a];"
   let some betaMutText := replaceExactOnce origText betaNeedle betaRepl
     | throwError "could not locate unique `Beta` inference in LeanLogic.module"
   let formNeedle := "    Formation { Expr : eq; }\n"

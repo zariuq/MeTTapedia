@@ -1,0 +1,2 @@
+true
+(model ((cell g (0) 1) (cell g (1) 0) (cell f (0) 1) (cell f (1) 0) (cell a (0) 1) (cell a (1) 0) (cell b (0) 1) (cell b (1) 0) (cell c () 1)))

@@ -205,7 +205,7 @@ theorem rawRefusal_error_le (first second : T → ℝ) :
   exact Finset.abs_sum_le_sum_abs _ _
 
 /-- If the native provider also rounds its final enabled-mass sum, that
-additional error adds to the coordinate budget. This is the contract of its
+additional error adds to the coordinate budget. This is the bound in its
 `raw_refusal` receipt field; clamping a negative refusal is a later policy. -/
 theorem reportedRefusal_error_le (rounded exact : T → ℝ)
     (reportedEnabled sumError : ℝ)

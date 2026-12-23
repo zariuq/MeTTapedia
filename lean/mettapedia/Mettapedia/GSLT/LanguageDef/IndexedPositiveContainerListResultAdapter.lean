@@ -18,7 +18,7 @@ The registered SearchTree List bundle is the actual input of the checked
 projection. Its finite constructor readout retains one supplied result per
 child occurrence, including equal children with distinct results. The raw
 execution statement and the formation-sensitive input judgment are distinct
-contracts. No decoding of arbitrary open List variables is assumed.
+statements. No decoding of arbitrary open List variables is assumed.
 -/
 
 @[expose] public section

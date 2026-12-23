@@ -10,8 +10,8 @@ fillings. It need not determine their action on other target terms. The
 small function model below separates these two assertions even for a map
 that transports transitions and preserves every probe's bisimilarity.
 
-This is an abstract contract control, not an authored language or an
-implementation of a language encoding.
+This example tests the abstract morphism laws. It supplies neither an
+authored language nor an implementation of a language encoding.
 -/
 
 @[expose] public section
@@ -53,7 +53,7 @@ def unitToBoolMap : ContextMap (functionTheory Unit) (functionTheory Bool) where
   term_resp := fun _ => rfl
   equivariant := fun _ _ => rfl
 
-/-- The image action also meets the operational morphism contract for these
+/-- The image action also meets the operational morphism laws for these
 two reduction-free control theories. -/
 def unitToBool : ContextMorphism (functionTheory Unit) (functionTheory Bool) where
   toContextMap := unitToBoolMap

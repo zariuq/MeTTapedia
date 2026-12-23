@@ -18,7 +18,7 @@ itself first and then the answer `1`. Its tree is infinite; the answer `1` occur
   exist (`zero_budget`); a finished search with no answers reads refuted (`deadEnd_refuted`).
 * **Collect over a choice with a cut-off alternative** is unknown, although an answer was found
   (`collect_cut_choice`).
-* **`take 1` stops early**: it is finished for its own contract while the full search is cut off at
+* **`take 1` stops early**: its request is satisfied while the full search is cut off at
   every budget, for every policy (`take_stops_early`, `never_finishes`).
 * **Tabling**: a cut-off record kept as cut off is sound (`kept_record_sound`); the same record
   read as finished refutes a state that has answers and loses the answers at the root
@@ -177,8 +177,8 @@ theorem take_found (k : ℕ) : (leftRec.take .dfs 1 (k + 2) (.inr .root)).found 
         Function.iterate_succ_apply' _ _ _
       rw [unfold, Space.stepUntil, ite_eq_left (by rw [ih]; rfl), ih]
 
-/-- **`take 1` is finished for its own contract, not for the full search**: the full search is cut
-off at every budget, for every policy. -/
+/-- **`take 1` can finish while the full search remains pending.** For every policy, the
+full search is cut off at every budget. -/
 theorem take_stops_early (k : ℕ) :
     (leftRec.take .dfs 1 (k + 2) (.inr .root)).takeStatus 1 = .finished ∧
       (leftRec.first .dfs (k + 2) (.inr .root)) = some ([0], 0) ∧

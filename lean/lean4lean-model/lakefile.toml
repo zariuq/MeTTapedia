@@ -1,0 +1,52 @@
+name = "lean4lean_model"
+defaultTargets = ["Lean4LeanModel", "Lean4LeanSources"]
+
+[[require]]
+name = "batteries"
+git = "https://github.com/leanprover-community/batteries"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Lean4LeanModel"
+roots = [
+    "Lean4Lean.Theory.Inductive",
+    "Lean4Lean.Theory.VDecl",
+    "Lean4Lean.Theory.Telescope",
+    "Lean4Lean.Theory.Typing.InductiveLemmas",
+    "Lean4Lean.Theory.Typing.Eta",
+    "Lean4Lean.Theory.Typing.InductiveEnv",
+    "Lean4Lean.Theory.Typing.InductiveWF",
+    "Lean4Lean.Theory.Typing.Projection",
+    "Lean4Lean.Theory.Typing.Recursor",
+    "Lean4Lean.Theory.Typing.Rules",
+    "Lean4Lean.Theory.Typing.RuleFormat",
+    "Lean4Lean.Theory.Typing.RuleParameters",
+    "Lean4Lean.Theory.Typing.Telescope",
+]
+
+[[lean_lib]]
+name = "Lean4LeanSources"
+srcDir = "upstream"
+roots = [
+    "Lean4Lean.Expr",
+    "Lean4Lean.Std.Basic",
+    "Lean4Lean.Std.Control",
+    "Lean4Lean.Std.ToExpr",
+    "Lean4Lean.Std.VariableBang",
+    "Lean4Lean.Theory.LevelDecide",
+    "Lean4Lean.Theory.Meta",
+    "Lean4Lean.Theory.MetaCore",
+    "Lean4Lean.Theory.Quot",
+    "Lean4Lean.Theory.Typing.Basic",
+    "Lean4Lean.Theory.Typing.Env",
+    "Lean4Lean.Theory.Typing.EnvLemmas",
+    "Lean4Lean.Theory.Typing.HeadReduction",
+    "Lean4Lean.Theory.Typing.Lemmas",
+    "Lean4Lean.Theory.Typing.Meta",
+    "Lean4Lean.Theory.Typing.Pattern",
+    "Lean4Lean.Theory.Typing.QuotLemmas",
+    "Lean4Lean.Theory.Typing.Strong",
+    "Lean4Lean.Theory.VEnv",
+    "Lean4Lean.Theory.VExpr",
+    "Lean4Lean.Theory.VLevel",
+]

@@ -259,7 +259,7 @@ theorem expression_execution (program : Program) (host : Host) (environment : Mi
       exact expression_data program host environment loaded.groundings sourceBindings remaining items
         nonempty notLet notNullary notCall recursive
 
-/-- The complete application contract no longer assumes any recursive body
+/-- The complete application theorem no longer assumes any recursive body
 execution. Those runs are supplied by the source-fuel induction above. -/
 theorem invocation_execution (program : Program) (host : Host) (environment : MinEnv)
     (loaded : LoadedProgram program environment)

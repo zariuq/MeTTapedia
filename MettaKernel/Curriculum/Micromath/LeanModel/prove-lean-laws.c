@@ -162,13 +162,31 @@ static Theorem weakening(Symbol a) { return proof_expand(context.Lift,a,a); } /*
 static Theorem law_lift_true(void) {
   return eq_introduce(proof_trans(weakening(boolean.True),ctx_true(context.Tail)));
 }
-static Theorem lift_op(Symbol op) {
+/* f(a,b) * tail = f(a',b') from a * tail = a' and b * tail = b'. */
+static Theorem moved(Symbol f,Symbol a,Symbol b,Theorem left,Theorem right) {
+  return proof_trans(ctx_congruence(f,a,b,context.Tail),proof_congruence(f,left,right));
+}
+static Theorem lifted(Symbol a) { return proof_symm(weakening(a)); } /* a * tail = lift a */
+static Theorem law_lift_imp(void) {
   ScratchMark mark=theory_scratch_mark();
-  Symbol a=pp(0,2),b=pp(1,2),ab=term(op,a,b);
-  Theorem e=proof_trans(weakening(ab),ctx_congruence(op,a,b,context.Tail));
-  e=proof_trans(e,proof_congruence(op,proof_symm(weakening(a)),proof_symm(weakening(b))));
+  Symbol a=pp(0,2),b=pp(1,2);
+  Theorem e=proof_trans(weakening(imp2(a,b)),moved(boolean.Impl,a,b,lifted(a),lifted(b)));
   return theory_scratch_return(mark,eq_introduce(e));
 }
+static Theorem law_weak(bool with_type) {
+  ScratchMark mark=theory_scratch_mark();
+  unsigned n=with_type ? 5 : 4;
+  Symbol g=pp(0,n),a=pp(1,n),b=pp(2,n),t=with_type ? pp(3,n) : 0,h=pp(n-1,n);
+  Symbol same=eq_value(a,b),typed=with_type ? and2(same,set_in(a,t)) : same,reading=imp2(g,typed);
+  Symbol below=ctx_lift(reading),q=and2(below,and2(h,ctx_lift(g)));
+  Theorem body=moved(equality_axioms.Eq,a,b,lifted(a),lifted(b));
+  if (with_type) body=moved(boolean.And,same,set_in(a,t),body,moved(sets.In,a,t,lifted(a),lifted(t)));
+  Theorem push=proof_trans(weakening(reading),moved(boolean.Impl,g,typed,lifted(g),body));
+  Theorem r=logic_apply(logic_rewrite(logic_extract(q,below),push),logic_extract(q,ctx_lift(g)));
+  return theory_scratch_return(mark,logic_curry(r));
+}
+static Theorem law_weak_r(void) { return law_weak(true); }
+static Theorem law_weak_e(void) { return law_weak(false); }
 /* roundBool(c) = ite(c, (true, false)), the form the rounding lemmas use. */
 static Theorem unround(Symbol c) { return ite_round_definition(c); }
 static Theorem law_round_true(void) {
@@ -210,13 +228,25 @@ static Theorem law_comp_head(void) {
 static Theorem law_comp_lift_cons(void) {
   return eq_introduce(ctx_stack_lift(pp(0,3),pp(1,3),pp(2,3)));
 }
-static Theorem law_comp_lift(void) {
-  ScratchMark mark=theory_scratch_mark();
-  Symbol t=pp(0,2),e=pp(1,2),te=ctx_comp(t,e);
+static Theorem comp_lifted(Symbol t,Symbol e) {                            /* t*lift e = lift(t*e) */
   Theorem r=proof_congruence(context.Comp,proof_refl(t),weakening(e));      /* t*lift e = t*(e*tail) */
   r=proof_trans(r,proof_symm(ctx_associative(t,e,context.Tail)));          /* = (t*e)*tail */
-  r=proof_trans(r,proof_symm(weakening(te)));                              /* = lift(t*e) */
-  return theory_scratch_return(mark,eq_introduce(r));
+  return proof_trans(r,lifted(ctx_comp(t,e)));                             /* = lift(t*e) */
+}
+static Theorem law_comp_lift(void) {
+  ScratchMark mark=theory_scratch_mark();
+  return theory_scratch_return(mark,eq_introduce(comp_lifted(pp(0,2),pp(1,2))));
+}
+static Theorem law_comp_forget(void) {                                     /* (t*false)*e = t*(false*e) = t*false */
+  ScratchMark mark=theory_scratch_mark();
+  Symbol t=pp(0,2),e=pp(1,2),F=boolean.False;
+  return theory_scratch_return(mark,eq_introduce(proof_trans(ctx_associative(t,F,e),
+    proof_congruence(context.Comp,proof_refl(t),ctx_false(e)))));
+}
+static Theorem law_comp_up(void) {
+  ScratchMark mark=theory_scratch_mark();
+  Symbol t=pp(0,2),e=pp(1,2);                                              /* lift t*(x,lift e) = t*lift e */
+  return theory_scratch_return(mark,eq_introduce(proof_trans(ctx_stack_lift(t,B,ctx_lift(e)),comp_lifted(t,e))));
 }
 
 /* The premise of a binder law at a point x of its domain:
@@ -235,6 +265,25 @@ static Theorem law_beta_e(void) {
   Symbol g=pp(0,4),a=pp(1,4),e=pp(2,4),x=pp(3,4),h=full(g,x,x,a),q=and2(h,g);
   Theorem in=logic_and_right(logic_apply(logic_extract(q,h),logic_extract(q,g)));
   return logic_curry(logic_apply(logic_from_truth(q,proof_equation(aczel_beta(a,e,x))),in));
+}
+/* f = (fun a => e)*s and x in a*s: f x = (fun a*s => e*up) x = let x (e*up) = e*(x,s), up = (bvar0,lift s). */
+static Theorem law_beta_step(void) {
+  ScratchMark mark=theory_scratch_mark();
+  Symbol g=pp(0,6),f=pp(1,6),a=pp(2,6),e=pp(3,6),s=pp(4,6),x=pp(5,6),Id=context.Id;
+  Symbol fun=ctx_comp(lam_e(a,e),s),as=ctx_comp(a,s),up=term(boolean.Pair,B,ctx_lift(s)),es=ctx_comp(e,up);
+  Symbol h1=eqn(g,f,fun),h2=full(g,x,x,as),q=and2(and2(h1,h2),g),at=app_e(B,ctx_lift(x));
+  Theorem gq=logic_extract(q,g),in=logic_and_right(logic_apply(logic_extract(q,h2),gq));
+  Theorem r=shape(fol_object_congruence(logic_apply(logic_extract(q,h1),gq),at),eq_value(app_e(f,x),app_e(fun,x)));
+  Theorem push=logic_from_truth(q,proof_equation(eq_introduce(lam_context(a,e,s))));
+  r=logic_eq_transitive(r,shape(fol_object_congruence(push,at),eq_value(app_e(fun,x),app_e(lam_e(as,es),x))));
+  r=logic_eq_transitive(r,logic_apply(logic_from_truth(q,proof_equation(aczel_beta(as,es,x))),in));
+  Theorem tail=proof_trans(ctx_stack_lift(s,x,Id),ctx_right_identity(s));  /* lift s*(x,id) = s */
+  Theorem top=proof_trans(ctx_congruence(boolean.Pair,B,ctx_lift(s),ctx_extend(x)),
+    proof_congruence(boolean.Pair,ctx_stack_projection(x,Id,false),tail)); /* up*(x,id) = (x,s) */
+  Theorem put=proof_trans(proof_expand(context.Let,x,es),ctx_associative(e,up,ctx_extend(x)));
+  put=proof_trans(put,proof_congruence(context.Comp,proof_refl(e),top));
+  r=logic_eq_transitive(r,logic_from_truth(q,proof_equation(eq_introduce(put))));
+  return theory_scratch_return(mark,logic_curry(logic_curry(r)));
 }
 static Theorem law_beta_r(void) {
   ScratchMark mark=theory_scratch_mark();
@@ -434,27 +483,25 @@ static Theorem law_pi_r_prop(void) {
 /* A law about sorts above Prop needs the universe axioms; a law about the
  * menagerie, or about levels, is proved only on a dump that defines them. */
 typedef struct { const char *name; Theorem (*prove)(void); bool universes, menagerie, levels, ops; } LawProof;
-static Theorem law_lift_imp(void) { return lift_op(boolean.Impl); }
-static Theorem law_lift_and(void) { return lift_op(boolean.And); }
-static Theorem law_lift_eq(void) { return lift_op(equality_axioms.Eq); }
-static Theorem law_lift_in(void) { return lift_op(sets.In); }
 static Theorem law_comp_app(void) { return eq_introduce(app_context(pp(0,3),pp(1,3),pp(2,3))); }
 static Theorem law_comp_lam(void) { return eq_introduce(lam_context(pp(0,3),pp(1,3),pp(2,3))); }
 static Theorem law_comp_pi(void) { return eq_introduce(pi_context(pp(0,3),pp(1,3),pp(2,3))); }
 static const LawProof proofs[]={
-  {"beta-e",law_beta_e},{"beta-r",law_beta_r},{"eta-e",law_eta_e},{"eta-r",law_eta_r},
+  {"beta-e",law_beta_e},{"beta-step",law_beta_step},{"beta-r",law_beta_r},{"eta-e",law_eta_e},{"eta-r",law_eta_r},
   {"irrel-e",law_irrel_e},{"irrel-r",law_irrel_r},{"symm-e",law_symm_e},{"symm-r",law_symm_r},
   {"trans-e",law_trans_e},{"trans-r",law_trans_r},{"app-e",law_app_e},
   {"lam-e",law_lam_e},{"lam-r",law_lam_r},{"pi-e",law_pi_e},{"pi-r-prop",law_pi_r_prop},
   {"eq-refl",law_eq_refl},{"var-zero",law_var_zero},{"weaken-guard",law_weaken_guard},
+  {"weak-r",law_weak_r},{"weak-e",law_weak_e},
   {"lam-refl",law_lam_refl},{"pi-refl-prop",law_pi_refl_prop},{"conv-full",law_conv_full},
   {"app-full",law_app_full},{"cited",law_cited},{"root",law_root},
   {"imp-true",law_imp_true},{"all-true",law_all_true},{"lift-true",law_lift_true},
-  {"lift-imp",law_lift_imp},{"lift-and",law_lift_and},{"lift-eq",law_lift_eq},{"lift-in",law_lift_in},
+  {"lift-imp",law_lift_imp},
   {"round-true",law_round_true},{"round-and",law_round_and},{"round-in",law_round_in},
   {"round-lift",law_round_lift},
   {"comp-two",law_comp_two},{"comp-app",law_comp_app},{"comp-lam",law_comp_lam},{"comp-pi",law_comp_pi},
-  {"comp-head",law_comp_head},{"comp-lift-cons",law_comp_lift_cons},{"comp-lift",law_comp_lift},
+  {"comp-head",law_comp_head},{"comp-lift-cons",law_comp_lift_cons},
+  {"comp-lift",law_comp_lift},{"comp-forget",law_comp_forget},{"comp-up",law_comp_up},
   {"trunc-form",law_trunc_form,false,true},{"trunc-intro",law_trunc_intro,false,true},
   {"trunc-elim",law_trunc_elim,false,true},{"sum-inl",law_sum_inl,false,true},
   {"sum-inr",law_sum_inr,false,true},{"sigma-pair",law_sigma_pair,false,true},

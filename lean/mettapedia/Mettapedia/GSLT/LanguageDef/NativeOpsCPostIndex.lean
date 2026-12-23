@@ -244,7 +244,7 @@ theorem uint32_store_to_word_store
   split <;> simp [UInt32.toBitVec_add]
 
 /-- The resolver retains the supplied RHS. Pointer, layout and evaluation
-contracts remain explicit at the caller's typed operand boundary. -/
+assumptions remain explicit at the caller's typed operand boundary. -/
 def executeAppend (resolve : AppendSyntax → CExpr →
     Option (List Value × BitVec width × Value)) (statement : CStatement) :
     Option (BitVec width × List Value) :=

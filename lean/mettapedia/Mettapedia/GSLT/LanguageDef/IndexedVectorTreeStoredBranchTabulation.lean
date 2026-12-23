@@ -8,7 +8,7 @@ public import Mettapedia.Logic.HOL.OrderedPositionIndexComparisons
 public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditions
 
 /-!
-# Reifying a native Vector from the original stored branch child contract
+# Reifying a native Vector from the original stored branch child condition
 
 The source children remain an arbitrary open function. The actual parsed
 branch guard supplies bounded membership in the same derived family and

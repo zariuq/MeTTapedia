@@ -706,7 +706,7 @@ theorem list_refusal_control (program : Program) (host : Host) (environment : Mi
   simpa [eval, evalStep, evalItemsWith, Env.lookup] using run
 
 /-- The final data continuation is a return, not an embedded operation.
-The execution contract explicitly includes this separate control case. -/
+The execution specification explicitly includes this separate control case. -/
 theorem data_return_is_not_embedded (tag : String) (arguments : List Atom) (rename : String → String) :
     isEmbeddedOp (renBy rename (encodeModelAtom
       (returned (value (call tag [sequenceAtom arguments]))))) = false := by

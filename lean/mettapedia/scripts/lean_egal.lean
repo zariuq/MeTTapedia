@@ -1,5 +1,6 @@
 import Mettapedia.Tools.Formats.Lean.Derivation
 import Mettapedia.Validation.Lean.EgalCompile
+import Mettapedia.Validation.Lean.SingleSteps
 
 /-!
 Lean declarations as Egal theorems, checked by Megalodon.
@@ -11,14 +12,16 @@ Lean declarations as Egal theorems, checked by Megalodon.
     (the value is in the type). Statements only, without proofs.
 
   compile EXPORT.ndjson EVIDENCE.ndjson OUT.mg
-    Checks each declaration's proof graphs with the graph walk of
+    EVIDENCE.ndjson has the packets that the evidence reader (leanEvidence)
+    checks, one for each declaration. Reads their proof graphs, written out in
+    steps of the core calculus (`SingleSteps`), with the graph walk of
     `LawCompile.compile` and writes the same questions with their proofs: one
     law instance of the Egal library per inference, an equation that
     Megalodon's conversion decides as reflexivity, and a proof used twice as one
     claim. The document follows the Egal library (`Languages/Lean/Egal`).
 
 No search is performed. A graph or a declaration outside the fragment is
-declined with its reason.
+declined with its reason, for instance a step about a projection or a literal.
 -/
 
 set_option autoImplicit false
@@ -44,10 +47,14 @@ def graphsOf (ds : List ArenaDecl) (lines : List String) : IO (List Graphs) := d
   unless ds.length == lines.length do
     throw (IO.userError s!"{ds.length} declarations but {lines.length} evidence records")
   let mut constants : Array Lean.Name := #[]
+  let mut read : Mettapedia.Validation.Lean.ProjectionReplay.Graphs := {}
   let mut gs : Array Graphs := #[]
   for (d, line) in ds.zip lines do
-    let ev ← orThrow (Mettapedia.Tools.Formats.Lean.Derivation.decode constants d line)
-    unless ev.lets.isEmpty do throw (IO.userError s!"{d.name}: let annotations are outside this fragment")
+    let within {α : Type} (x : Except String α) : IO α := orThrow (x.mapError (s!"{d.name}: " ++ ·))
+    let u := d.levelParams.length
+    let packet ← within (Mettapedia.Tools.Formats.Lean.Derivation.decode constants d.name u (d matches .axm _) line)
+    let (ev, next) ← within (Mettapedia.Validation.Lean.SingleSteps.coreEvidence read u packet (single := true))
+    read := next
     gs := gs.push ⟨ev.formation, ev.value⟩
     if !(d matches .induct _ || d matches .quot _) && d.levelParams.isEmpty then constants := constants.push d.name
   return gs.toList

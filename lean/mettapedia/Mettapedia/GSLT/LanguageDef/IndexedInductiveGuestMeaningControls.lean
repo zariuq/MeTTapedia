@@ -86,7 +86,7 @@ def verdicts : List (String × Bool) := [
 
 theorem all_verdicts : verdicts.all Prod.snd = true := by decide +kernel
 
-/-- One extra closed output rule, intentionally outside the source contract. -/
+/-- One extra closed output rule, intentionally outside the source specification. -/
 def forgedTable : AlgebraicSchema.SchemaTable Tower.Head :=
   [⟨0, expected, swapped⟩]
 

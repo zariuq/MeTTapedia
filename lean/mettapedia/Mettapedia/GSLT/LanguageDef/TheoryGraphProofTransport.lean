@@ -21,7 +21,7 @@ theoremhood is preserved with evidence (`CertificateRoute.translated_mem`).
   along a composite with the iterated direct image
   (`directImageFunctor_comp`).
 * A route can carry certificates and still lose their distinctions.  The
-  hosting contract asks a host to preserve the guest's distinctions, so
+  hosting criterion requires the host to preserve the guest's distinctions, so
   faithfulness on certificates is recorded separately
   (`CertificateRoute.Faithful`).  Control: erasing the tags of the tagged
   calculus carries every certificate and identifies two distinct proofs of

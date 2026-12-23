@@ -5,6 +5,8 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Di
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TakesAreFirings
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.MM2ExecStep
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.PrologOnTheStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ClausesAsEquations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ClausesAsEquationsControls
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.PeTTaAndHE
 
 /-!
@@ -30,6 +32,12 @@ A language is a core step, a strategy over its runs, and an observation.
   a scoped commit; `\+` operationally without stratification, and stratification as the adequacy
   profile under which an absence below saturated strata stays true; the logical update view of one
   invocation is its pre-state.
+* `ClausesAsEquations`, with `ClausesAsEquationsControls`: definite clauses run as equations of
+  value `true` on the compiled equation machine give their caller what Prolog's depth-first search
+  gives, the same answers in the same order and the same end, for infinite and for silent runs too;
+  if the machine's unifier may decline a cyclic binding, or an unknown procedure is an error, this
+  holds of the queries that meet neither, and of every query once the machine checks each call and
+  leaves the first that fails the check to Prolog's search. A clause with a cut is outside.
 * `PeTTaAndHE`: PeTTa's and HE's strategy and observation; the narrowing from the step is open in
   the sequential evaluator and under a lock around each branch, and not open under the interleaving
   model of hyperpose; PeTTa's `with_mutex` and `transaction` commit to the first answer, so around a

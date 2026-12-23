@@ -364,7 +364,7 @@ def backwardCompactionMatch
     rawProduction.sourceRule = compactedProduction.sourceRule ∧
     rawProduction.symbols = rawSymbols)
 
-/-- Executable, finite validation of the terminal-compaction contract.  Every
+/-- Executable, finite validation of the terminal-compaction criterion.  Every
 finite-set choice is expanded and checked against a real raw production. -/
 def validateTerminalCompaction
     (raw compacted : CompiledGrammar) : Bool :=
@@ -378,7 +378,7 @@ def validateTerminalCompaction
         backwardCompactionMatch rawProduction compactedProduction rawSymbols)
 
 /-- Validator soundness: executable acceptance constructs the full relational
-compaction contract used by preservation, reflection, and certificate replay. -/
+compaction criterion used by preservation, reflection, and certificate replay. -/
 theorem validateTerminalCompaction_sound
     {raw compacted : CompiledGrammar}
     (accepted : validateTerminalCompaction raw compacted = true) :
@@ -427,7 +427,7 @@ theorem validateTerminalCompaction_complete
     exact ⟨rawProduction, rawMember, categoryEq, sourceRuleEq, symbolsEq⟩
 
 /-- Executable validation is equivalent to the relational terminal-compaction
-contract. -/
+criterion. -/
 theorem validateTerminalCompaction_iff
     {raw compacted : CompiledGrammar} :
     validateTerminalCompaction raw compacted = true ↔

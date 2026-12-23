@@ -6,8 +6,8 @@ public import Mettapedia.GSLT.LanguageDef.OraclePrograms
 
 The stateful fold reaches exactly the corresponding completed program path.
 Program acceptance and world replay can then be checked independently.
-For an underspecified effect contract a deterministic implementation may
-choose one of several admissible replies.
+When an effect permits several replies, a deterministic implementation
+may choose one of them.
 -/
 
 @[expose] public section
@@ -114,7 +114,7 @@ theorem execute_iff_replay (h : Handler lib W) (p : Program lib A) (a : A)
     exact (returned_iff d a).mp done ▸ path
 
 /-- Every successful execution obeys a sound, possibly nondeterministic
-contract. Completeness requires a handler that realizes all its permitted replies. -/
+specification. Completeness requires a handler that realizes all its permitted replies. -/
 theorem execute_sound (h : Handler lib W) {allows : Behavior lib W}
     (sound : ∀ w e next, h e.declaration e.arguments w = some (e.result,next) → allows w e next)
     (p : Program lib A) (a : A) (w v : W) (events : List (Receipt lib))

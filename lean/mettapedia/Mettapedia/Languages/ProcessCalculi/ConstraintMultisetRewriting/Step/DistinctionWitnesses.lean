@@ -90,7 +90,7 @@ theorem onRun_mapValue (discipline : ObservationDiscipline (Event (Fir := Fir)))
     onRun P (discipline.mapValue summarize) run = (onRun P discipline run).map summarize :=
   discipline.mapValue_observe summarize run.word
 
-/-- Reuse the evaluator's contract; there is no second pruning-authority mechanism. -/
+/-- The evaluator's own criterion determines when pruning is allowed. -/
 def controlContract {Guard : Type uG} (discipline : ObservationDiscipline (Event (Fir := Fir)))
     (demand : ObservationDemand Guard) :
     ObservationControlContract.Contract (Event (Fir := Fir)) Guard (Option discipline.Value) where

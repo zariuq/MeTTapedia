@@ -267,7 +267,7 @@ theorem card_le_length_add_card_run (pending : Finset Obligation) :
       omega
 
 /-- A trace that discharges every obligation needs at least one action per
-outstanding obligation under the single-discharge cursor contract. -/
+outstanding obligation under the single-discharge cursor rule. -/
 theorem card_le_length_of_run_empty (pending : Finset Obligation)
     (actions : List Obligation) (complete : run pending actions = ∅) :
     pending.card ≤ actions.length := by

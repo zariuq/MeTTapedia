@@ -722,7 +722,7 @@ theorem mixedSource_rooted :
   materialize_rooted CanaryOwner.destination id mixedSource
 
 /-- Negative: retaining a foreign resident directly violates the lifetime
-contract even though its term denotation would be unchanged. -/
+requirement even though its term denotation would be unchanged. -/
 theorem foreign_sharing_is_not_rooted :
     ¬ ((Artifact.shared CanaryOwner.foreign sampleValue).RootedAt
       CanaryOwner.destination) := by

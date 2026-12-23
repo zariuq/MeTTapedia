@@ -76,7 +76,7 @@ theorem choice_step (n : Nat) : choices.Step (numeralObject 0) (numeralObject n)
   exact number_typed n
 
 /-- Already at the one source zero, no list contains all these typed
-successors. The finite-list, one-target-step hosting contract cannot realize
+successors. Hosting by a finite list in one target step cannot realize
 this GSLT. Bounded offered values and individual checked steps remain useful. -/
 theorem no_single_round_listing :
     ¬Mettapedia.GSLT.Compilation.BlackBoxHosting.BlackBoxHosted choices := by

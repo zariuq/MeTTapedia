@@ -3,7 +3,7 @@ module
 public import Mettapedia.GSLT.Compilation.EvaluationNonlinearRootMenu
 import all Mettapedia.GSLT.Compilation.EvaluationRootFallbackExecution
 
-/-! # One observation contract for the two native terminal-root lowerings
+/-! # The two native terminal-root lowerings agree on visible outcomes
 
 A closed miss reaches the unchanged return by silent forced transfers.
 On a hit, the first visible menu retains each original occurrence in order.

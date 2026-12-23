@@ -425,7 +425,7 @@ theorem ContextTheory.traceEmbeds_trans {first second third : ContextTheory.{u}}
   exact ⟨upper.comp lower, upperTraces.comp lowerTraces, upperHosting.comp lowerHosting,
     upperExhausting.comp lowerExhausting⟩
 
-/-- With the same strong hosting contract on both sides, replacing
+/-- With the same strong hosting assumptions on both sides, replacing
 bisimilarity by traces does not change which theories embed. This concerns
 admissible maps, not equality of the two observation relations on terms. -/
 theorem ContextTheory.traceEmbeds_iff_embeds {source target : ContextTheory.{u}} :

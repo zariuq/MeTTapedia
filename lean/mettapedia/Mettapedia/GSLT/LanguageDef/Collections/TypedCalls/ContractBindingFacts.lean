@@ -18,7 +18,7 @@ allows binding the first to declared data and thereby invalidates the
 second's claim. This refutes a flag-only preservation inference; it does not
 by itself establish that every native admission path accepts that caller.
 
-The repaired sufficient contract keeps the clean-operands rule and adds a
+The sufficient condition keeps the clean-operands rule and adds a
 current-support check for inherited claims in the arbitrary-value branch.
 Ground observations are always retained. Source lowering, native fact-table
 representation and hidden resource support remain separate obligations.

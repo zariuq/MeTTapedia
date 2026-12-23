@@ -14,7 +14,7 @@ The cost model counts base work, additional channel work and boundary setup
 separately. Failure-free native transitions add no channel work or value
 metadata. Installing a dynamic observation boundary is a separate constant;
 the model does not call handler dispatch or processor instructions free.
-These are interface/algebra contracts, not a C refinement theorem.
+The interface and algebra obey these laws. A C implementation needs separate verification.
 -/
 
 @[expose] public section

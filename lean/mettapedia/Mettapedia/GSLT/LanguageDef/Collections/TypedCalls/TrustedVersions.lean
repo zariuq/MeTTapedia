@@ -10,8 +10,8 @@ included. A **trusted version** runs the equations with the calls to itself
 entering the version directly, skipping the protocol (`versionRun`); a
 checked call runs the protocol once and enters the version. This module
 proves that the version's answer bag is the protocol's, multiplicity
-included, for every relation whose equations an analysis of the kind
-CeTTa's contract analysis performs accepts.
+included, for every relation whose equations pass an analysis of the
+kind CeTTa uses to check types.
 
 * **Entry facts at metatype names.** The guard is
   `get-type(V, T) *-> true ; get-metatype(V, T)`. At a formal that

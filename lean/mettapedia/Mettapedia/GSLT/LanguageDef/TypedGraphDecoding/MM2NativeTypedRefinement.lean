@@ -1095,7 +1095,7 @@ theorem explicit_output_roles_fixture :
       (.reference 9) = some [.atom .outputSink, .atom .outputSink] := by
   decide +kernel
 
-/-- Extension-provider syntax is retained even though its semantic contract
+/-- Extension-provider syntax is retained even though its semantic specification
 is separately classified by the execution presentation. -/
 theorem count_sink_exact_arity_fixture :
     compileChildren? fixtureSymbols (.listHead .outputSink 4)

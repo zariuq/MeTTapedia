@@ -19,7 +19,7 @@ does not have the same concurrency. Firings that shared a read contend for it
 once it is taken, so their two orders, one trace before the rendering, become
 two traces. A replicated receiver rendered this way is a linear receiver that
 installs itself again. Exposing an intermediate state between the take and
-republishing is a different protocol and needs its own observation contract.
+republishing changes the protocol and requires specifying who can observe that state.
 
 A firing that reads a resource present once, and a firing that consumes it,
 are ordered: the reader may go first, and after the consumer it is disabled.

@@ -1,0 +1,143 @@
+{
+  "signature": {
+    "constants": [
+      "c"
+    ],
+    "functions": {
+      "a": 1,
+      "b": 1,
+      "f": 1,
+      "g": 1
+    }
+  },
+  "original_signature": {
+    "constants": [
+      "c"
+    ],
+    "functions": {
+      "a": 1,
+      "b": 1,
+      "f": 1,
+      "g": 1
+    }
+  },
+  "inclusion": {
+    "const_map": {
+      "c": "c"
+    },
+    "func_map": {
+      "a": "a",
+      "b": "b",
+      "f": "f",
+      "g": "g"
+    }
+  },
+  "source_obligations": [
+    [
+      [
+        "F",
+        "a",
+        [
+          [
+            "F",
+            "b",
+            [
+              [
+                "F",
+                "f",
+                [
+                  [
+                    "V",
+                    "X"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "F",
+        "f",
+        [
+          [
+            "V",
+            "X"
+          ]
+        ]
+      ]
+    ]
+  ],
+  "final_equations": [
+    [
+      [
+        "F",
+        "a",
+        [
+          [
+            "F",
+            "b",
+            [
+              [
+                "F",
+                "f",
+                [
+                  [
+                    "V",
+                    "X"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "F",
+        "f",
+        [
+          [
+            "V",
+            "X"
+          ]
+        ]
+      ]
+    ]
+  ],
+  "goal_distinctions": [
+    [
+      [
+        "F",
+        "b",
+        [
+          [
+            "F",
+            "a",
+            [
+              [
+                "C",
+                "c"
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "C",
+        "c"
+      ]
+    ]
+  ],
+  "order": {
+    "kind": "LPO",
+    "precedence": [
+      "g",
+      "a",
+      "b",
+      "f",
+      "c"
+    ],
+    "selection": "none"
+  },
+  "task_hash": "b5fc9b5f1d2c9f56384021241a50d97c617bd97080a5c75ccb0debfdd5c1a9af"
+}

@@ -242,9 +242,9 @@ theorem seenAlike_hide {K : EquationStore (Term sig)} {θ : Subst sig} (accepted
       rw [Subst.applyTerm_congr (onRange v)]
       by_cases hidden : v ∈ H
       · show Subst.applyTerm σ' (θ v) = if v ∈ H then Subst.applyTerm σ' (θ v) else σ' v
-        rw [if_pos hidden]
+        rw [ite_eq_left hidden]
       · show Subst.applyTerm σ' (θ v) = if v ∈ H then Subst.applyTerm σ' (θ v) else σ' v
-        rw [if_neg hidden]
+        rw [ite_eq_right hidden]
         by_cases inK : v ∈ eqVars K
         · have kept : (Term.var v, θ v) ∈ hideStore θ H K := mem_hideStore.mpr (Or.inl ⟨v, inK, hidden, rfl⟩)
           exact (solved' _ kept).symm
@@ -258,7 +258,7 @@ theorem seenAlike_hide {K : EquationStore (Term sig)} {θ : Subst sig} (accepted
       apply Subst.applyTerm_congr
       intro v inside
       show (if v ∈ H then Subst.applyTerm σ' (θ v) else σ' v) = σ' v
-      rw [if_neg (avoid v ⟨t, holds, inside⟩)]
+      rw [ite_eq_right (avoid v ⟨t, holds, inside⟩)]
 
 omit [DecidableEq O] [DecidableEq sig.constants] [DecidableEq sig.functionSymbols] in
 theorem unknowns_storeTerms_iff {K : EquationStore (Term sig)} (v : sig.vars) :

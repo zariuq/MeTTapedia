@@ -13,7 +13,7 @@ Ownership alone does not make that graph safe: a self-reference or a cycle can
 make semantic forcing diverge even when ordinary term-level occurs checking
 sees no cycle.
 
-This module states the missing admission contract independently of a physical
+This module states the missing admission condition independently of a physical
 carrier.  Every capture has an immutable payload, a distinct capture clock,
 and a finite set of retained capture identities.  A family is admitted only
 when every retained identity was captured strictly earlier in an independent

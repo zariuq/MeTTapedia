@@ -16,6 +16,8 @@ public import Mettapedia.GSLT.Coordination.Declarations
 public import Mettapedia.GSLT.Coordination.AtomicCommitClass
 public import Mettapedia.GSLT.Coordination.Colocation
 public import Mettapedia.GSLT.Coordination.DeterministicOrdering
+public import Mettapedia.GSLT.Coordination.DispatchEquivalence
+public import Mettapedia.GSLT.Coordination.DispatchTiming
 public import Mettapedia.GSLT.Coordination.ExactClassifier
 public import Mettapedia.GSLT.Coordination.LeaseHandover
 public import Mettapedia.GSLT.Coordination.LocatedIdentities

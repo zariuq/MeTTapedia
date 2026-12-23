@@ -62,6 +62,21 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments
 theorem binder_notation_expansion : BinderNotation.judgments = BinderExpansion.judgments := by
   decide +kernel
 
+-- A quoted sign reads like the built-in ones, also between two variables,
+-- where x "sign" y could be an application of x. An undeclared sign is refused.
+open Lean Elab Command in
+unsafe def quotedNotation : CommandElabM Unit := do
+  let folder := (System.FilePath.mk (← getFileName)).parent.getD "."
+  let source ← IO.FS.readFile (folder / "../examples/BinderNotation.module")
+  let quoted := (source.replace "≡" "\"has equal value\"").replace "∈" "\":::\""
+  let (_, blocks) ← Commands.readJudgmentText quoted
+  unless blocks = BinderExpansion.judgments do throwError "a quoted sign changed the judgments"
+  let unknown := quoted.replace "x \":::\" A |-" "x \"in\" A |-"
+  let refused ← try discard <| Commands.readJudgmentText unknown; pure false catch _ => pure true
+  unless unknown != quoted && refused do throwError "an undeclared sign was accepted"
+
+#eval quotedNotation
+
 #guard Mettapedia.GSLT.Compilation.Correctness.ModuleGrammar.Notation.source ==
   include_str "../module/module_v1.cf"
 open Mettapedia.GSLT.LanguageDef.ModuleSource

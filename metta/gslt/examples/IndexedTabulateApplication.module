@@ -1,0 +1,25 @@
+import "IndexedTabulate.module" as Tables
+
+Module IndexedTabulateApplication {
+  Theory Supply(source:Tables.Data) {
+    source
+    Inductives {
+      Nat parameters () indices () : Type {
+        Zero () : Nat;
+        Succ (n : Nat) : Nat;
+      }
+      Vec parameters (A : Type) indices (length : Nat) : Type {
+        Nil () : Vec A Zero;
+        Cons (n : Nat, a : A, xs : Vec A n) : Vec A (Succ n);
+      }
+    }
+  }
+  Theory NaturalTables() {
+    Supply(Tables.Data())
+    Operations { OneVector () : Vec Nat (Succ Zero); }
+    Rewrites {
+      Constant : (OneVector) ~> (Tabulate (Succ (Zero)) ^i.(Zero));
+    }
+  }
+  theory NaturalTables()
+}

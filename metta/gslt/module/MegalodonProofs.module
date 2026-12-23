@@ -1,0 +1,129 @@
+-- Megalodon's language of proofs. "infer" answers with the type of a term, and
+-- "prove" with the theorem that a proof establishes: a proposition, proved in
+-- the context where the proof stands. Each clause answers for one former from
+-- the answers for its parts, so running the clauses on a whole proof leaves an
+-- expression over the operations alone.
+--
+-- A context holds type variables, term variables with their types, and
+-- hypotheses. Each binder extends it by one entry of its own kind, and the bound
+-- variable stands for that entry.
+--
+-- Types are compared as they are. Propositions are compared up to computation,
+-- and computation is allowed in two places: Head brings out the outermost
+-- connective of a theorem, and CheckConversion compares a theorem with the
+-- proposition it should prove. A check answers with its last operand. An
+-- operation that has no value refuses the term or the proof.
+--
+-- A term that is applied to a type, or abstracted over one, has no free term
+-- variables (CheckClosed). So no computation puts a term under a type binder,
+-- where its type variables would have to be renamed. The condition refuses some
+-- proofs, but no theorem.
+Module MegalodonProofs {
+  Theory Proofs() {
+    Empty
+    Types {
+      TypeVariable; TermVariable; Hypothesis; Name = String; Index = Int;
+      Type; Term; Proof; Theorem;
+    }
+    Terms {
+      -- Types
+      TypeVar . a:TypeVariable |- "TypeVar" a : Type;
+      Base . i:Index |- "Base" i : Type;
+      Prop . |- "Prop" : Type;
+      Arrow . a:Type, b:Type |- "Arrow" a b : Type;
+      Polymorphic . ^a.b:[TypeVariable -> Type] |- "Polymorphic" b : Type;
+
+      -- Terms
+      Local . x:TermVariable |- "Local" x : Term;
+      Named . h:Name |- "Named" h : Term;
+      Primitive . i:Index |- "Primitive" i : Term;
+      App . f:Term, x:Term |- "App" f x : Term;
+      Lam . a:Type, ^x.b:[TermVariable -> Term] |- "Lam" a b : Term;
+      Imp . p:Term, q:Term |- "Imp" p q : Term;
+      All . a:Type, ^x.b:[TermVariable -> Term] |- "All" a b : Term;
+      TypeApp . f:Term, a:Type |- "TypeApp" f a : Term;
+      TypeLam . ^a.b:[TypeVariable -> Term] |- "TypeLam" b : Term;
+      TypeAll . ^a.b:[TypeVariable -> Term] |- "TypeAll" b : Term;
+
+      -- The proof formers
+      Hyp . x:Hypothesis |- "Hyp" x : Proof;
+      Known . h:Name |- "Known" h : Proof;
+      Hole . h:Name |- "Hole" h : Proof;
+      TermApp . p:Proof, x:Term |- "TermApp" p x : Proof;
+      ProofApp . p:Proof, q:Proof |- "ProofApp" p q : Proof;
+      ProofLam . t:Term, ^x.p:[Hypothesis -> Proof] |- "ProofLam" t p : Proof;
+      TermLam . a:Type, ^x.p:[TermVariable -> Proof] |- "TermLam" a p : Proof;
+      ProofTypeApp . p:Proof, a:Type |- "ProofTypeApp" p a : Proof;
+      ProofTypeLam . ^a.p:[TypeVariable -> Proof] |- "ProofTypeLam" p : Proof;
+
+      -- The type of a term
+      infer . t:Term |- "infer" t : Type;
+      Lookup . x:TermVariable |- "Lookup" x : Type;
+      Declared . h:Name |- "Declared" h : Type;
+      BuiltinType . i:Index |- "BuiltinType" i : Type;
+      PrefixOnly . |- "PrefixOnly" : Type;
+      Plain . a:Type |- "Plain" a : Type;
+      Domain . a:Type |- "Domain" a : Type;
+      Range . a:Type |- "Range" a : Type;
+      Specialize . a:Type, b:Type |- "Specialize" a b : Type;
+      UnderTerm . a:Type, ^x.b:[TermVariable -> Type] |- "UnderTerm" a b : Type;
+      Expect . a:Type, b:Type, r:Type |- "Expect" a b r : Type;
+      CheckClosed . t:Term, a:Type |- "CheckClosed" t a : Type;
+
+      -- The theorem of a proof
+      prove . p:Proof |- "prove" p : Theorem;
+      Assumption . x:Hypothesis |- "Assumption" x : Theorem;
+      Citation . h:Name |- "Citation" h : Theorem;
+      MissingProof . h:Name |- "MissingProof" h : Theorem;
+      Head . p:Theorem |- "Head" p : Theorem;
+      DomainOf . p:Theorem |- "DomainOf" p : Type;
+      Antecedent . p:Theorem |- "Antecedent" p : Term;
+      Consequent . p:Theorem |- "Consequent" p : Theorem;
+      OpenTerm . p:Theorem, x:Term |- "OpenTerm" p x : Theorem;
+      OpenType . a:Type, p:Theorem |- "OpenType" a p : Theorem;
+      Discharge . t:Term, ^x.p:[Hypothesis -> Theorem] |- "Discharge" t p : Theorem;
+      Generalize . a:Type, ^x.p:[TermVariable -> Theorem] |- "Generalize" a p : Theorem;
+      GeneralizeType . ^a.p:[TypeVariable -> Theorem] |- "GeneralizeType" p : Theorem;
+      CheckType . a:Type, b:Type, p:Theorem |- "CheckType" a b p : Theorem;
+      CheckConversion . p:Theorem, t:Term, q:Theorem |- "CheckConversion" p t q : Theorem;
+      ClosedContext . p:Theorem |- "ClosedContext" p : Theorem;
+    }
+    Rewrites {
+      VariableType . x:TermVariable |- (infer (Local x)) ~> (Lookup x);
+      DeclaredType . h:Name |- (infer (Named h)) ~> (Declared h);
+      PrimitiveType . i:Index |- (infer (Primitive i)) ~> (BuiltinType i);
+      Application . f:Term, x:Term |- (infer (App f x)) ~>
+        (Expect (Domain (infer f)) (infer x) (Range (infer f)));
+      Abstraction . a:Type, b:TermVariable -> Term |- (infer (Lam a ^x.?b[x])) ~>
+        (Arrow (Plain a) (UnderTerm (Plain a) ^x.(infer ?b[x])));
+      Implication . p:Term, q:Term |- (infer (Imp p q)) ~>
+        (Expect (Prop) (infer p) (Expect (Prop) (infer q) (Prop)));
+      Universal . a:Type, b:TermVariable -> Term |- (infer (All a ^x.?b[x])) ~>
+        (Expect (Prop) (UnderTerm (Plain a) ^x.(infer ?b[x])) (Prop));
+      TypeApplication . f:Term, a:Type |- (infer (TypeApp f a)) ~>
+        (Specialize (Plain a) (CheckClosed f (infer f)));
+      TypeAbstraction . b:TypeVariable -> Term |- (infer (TypeLam ^a.?b[a])) ~>
+        (Polymorphic ^a.(CheckClosed ?b[a] (infer ?b[a])));
+      TypePrefix . b:TypeVariable -> Term |- (infer (TypeAll ^a.?b[a])) ~> (PrefixOnly);
+
+      Hypothesis . x:Hypothesis |- (prove (Hyp x)) ~> (Assumption x);
+      Cite . h:Name |- (prove (Known h)) ~> (Citation h);
+      Incomplete . h:Name |- (prove (Hole h)) ~> (MissingProof h);
+      EliminateTerm . p:Proof, x:Term |- (prove (TermApp p x)) ~>
+        (CheckType (DomainOf (Head (prove p))) (infer x) (OpenTerm (Head (prove p)) x));
+      EliminateImplication . p:Proof, q:Proof |- (prove (ProofApp p q)) ~>
+        (CheckConversion (prove q) (Antecedent (Head (prove p)))
+          (Consequent (Head (prove p))));
+      IntroduceImplication . t:Term, b:Hypothesis -> Proof |-
+        (prove (ProofLam t ^x.?b[x])) ~>
+        (CheckType (Prop) (infer t) (Discharge t ^x.(prove ?b[x])));
+      IntroduceTerm . a:Type, b:TermVariable -> Proof |- (prove (TermLam a ^x.?b[x])) ~>
+        (Generalize (Plain a) ^x.(prove ?b[x]));
+      EliminateType . p:Proof, a:Type |- (prove (ProofTypeApp p a)) ~>
+        (OpenType (Plain a) (Head (prove p)));
+      IntroduceType . b:TypeVariable -> Proof |- (prove (ProofTypeLam ^a.?b[a])) ~>
+        (ClosedContext (GeneralizeType ^a.(prove ?b[a])));
+    }
+  }
+  theory Proofs()
+}

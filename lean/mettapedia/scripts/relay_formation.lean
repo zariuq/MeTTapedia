@@ -1,9 +1,9 @@
 module
 
-import Mettapedia.Tools.Formats.MeTTa.InductionPrinciple
-meta import Mettapedia.Tools.Formats.MeTTa.InductionPrinciple
+import Mettapedia.Tools.Formats.MeTTa.MaterialSignature
+meta import Mettapedia.Tools.Formats.MeTTa.MaterialSignature
 
-open Mettapedia.Tools.Formats.MeTTa.InductionPrinciple
+open Mettapedia.Tools.Formats.MeTTa.MaterialSignature
 
 public def main : IO Unit := do
   let input ← IO.getStdin
@@ -11,5 +11,6 @@ public def main : IO Unit := do
     let line ← input.getLine
     if line.isEmpty then break
     match review line with
-    | .ok v | .error v => IO.println v.print
+    | .ok v => IO.println v
+    | .error v => IO.println v.print
     (← IO.getStdout).flush

@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeAllInductionCon
 public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllInterpretation
 
 /-!
-# Actual All witnesses from the original nonempty Vector and induction contract
+# Actual All witnesses from the original nonempty Vector and induction hypothesis
 
 The evidence carrier is the same recursive space as the stored constructors.
 Pairs use its independently checked two-child constructor representation. The

@@ -24,7 +24,7 @@ terms as one of its terms, its **manifestation**:
 satisfy: reading inverts writing and accepts nothing else, writing is
 injective, and length, indexing, head and tail computed by the dialect agree
 with the core list. Each dialect's operations are defined on its own terms
-(flat expressions, cons cells, list values), so each contract is a theorem
+(flat expressions, cons cells, list values), so the laws are theorems
 about that representation: `he_contract`, `petta_contract`, `prime_contract`,
 `wire_contract`. All four therefore agree on every one of these observations
 (`Contract.agree`), and their printers emit the elements in order

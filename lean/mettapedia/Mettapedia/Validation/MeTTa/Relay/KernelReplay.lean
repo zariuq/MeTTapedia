@@ -61,6 +61,8 @@ def basis (empty : Environment) : Result Environment := do
     (arrow `y (mkApp (mkBVar 1) (mkBVar 0)) (mkApp2 pair (mkBVar 3) (mkBVar 2)))))
   let e ← install e (.inductDecl [`u,`v] 2 [⟨`SumPair,pt,[⟨`SumPair.mk,intro⟩]⟩] false)
   let e ← install e (.inductDecl [] 0 [⟨`Point,mkSort .one,[⟨`point,mkConst `Point⟩]⟩] false)
+  let e ← install e (.inductDecl [] 0 [⟨`Bit,mkSort .one,
+      [⟨`Bit.off,mkConst `Bit⟩,⟨`Bit.on,mkConst `Bit⟩]⟩] false)
   let F := arrow `i (mkConst `Point) (mkSort .one)
   install e (.inductDecl [] 0 [⟨`One,F,[⟨`star,mkApp (mkConst `One) (mkConst `point)⟩]⟩] false)
 
@@ -234,6 +236,8 @@ def source (n : Name) : Name := .str `Source (match n with | .str _ v => v | _ =
 
 def unitValue : Name := .num .anonymous 0
 
+def booleanValue (b : Bool) : Name := .num .anonymous (if b then 2 else 1)
+
 def expected (goal : Option Expr) : Result Expr :=
   match goal with
   | none => .error "a domain is required"
@@ -292,6 +296,9 @@ def call (s : Scope) (name : Name) (args : List Operand) : Result Expr := do
     return ← eliminate s `Path [← s.level A] ((fun _ _ => .ok A) :: rest)
   if name == `IndG then return ← eliminate s (source `Nat) [] args
   if name == unitValue then return ← applyArgs s (mkConst `star) args
+  if name == `Bool then return ← applyArgs s (mkConst `Bit) args
+  if name == booleanValue true then return ← applyArgs s (mkConst `Bit.on) args
+  if name == booleanValue false then return ← applyArgs s (mkConst `Bit.off) args
   if name == `Unit then return ← applyArgs s (mkApp (mkConst `One) (mkConst `point)) args
   if let .num parent _ := name then
     return ← eliminate s (source parent) [] args

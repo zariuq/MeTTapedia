@@ -25,7 +25,7 @@ query observation at the specified problem and row cut; promoting it to a
 different cut requires retaining that dependency.
 
 This is a finite reference collect query. Its exact source-match characterization
-is the refinement contract for indexed or factored enumerators; the theorem
+is the refinement criterion for indexed or factored enumerators; the theorem
 does not prescribe materializing a Cartesian product in a native runtime.
 -/
 

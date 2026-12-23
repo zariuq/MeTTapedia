@@ -218,7 +218,7 @@ theorem argumentsValidAt_map_zero
 array of `Pattern`s.  Each identifier must denote the application named by
 its symbol profile to the denotations of its ordered physical children.
 
-This contract deliberately does not require unique identifiers for equal
+This condition deliberately does not require unique identifiers for equal
 patterns.  Canonicality is a separate condition needed only for reflection. -/
 structure GroundTermTableModel (profile : RuntimeProfile)
     (certificate : Certificate) (denotations : Array Pattern) : Prop where

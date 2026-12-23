@@ -11,8 +11,8 @@ then its template with the resulting values. Readable program export writes
 that use as a block: one named local per argument, initialized in declared
 order, followed by the template with arguments replaced by those locals.
 
-The source contract and the block are evaluated by independent semantics: the
-source by call-by-value over the argument list, the block by a generic
+The source use and the block have independent semantics. The source evaluates
+its arguments by value, and the block runs through a generic
 statement evaluator that knows nothing about macros. `export_block_eval`
 proves they agree on the value and on the trace of observable effects, given
 the binding conditions the exporter checks: distinct parameters, distinct
@@ -24,8 +24,8 @@ unspecified, modelled here as any permutation. `call_trace_any_order` shows
 every order yields the source trace when at most one argument has effects;
 `call_order_observable` shows two effectful arguments can be observed in the
 other order. `prototype_converts` shows that a prototype admits a converted
-argument that the exact-type contract refuses. Library headers therefore
-state their C contract; program export keeps the ordered, exact form.
+argument rejected by exact typing. Library headers therefore specify
+their C conversion rules. Program export keeps the ordered, exact form.
 
 The model is integer values, an immutable environment and tagged effects. It
 does not model C memory, C types beyond the conversion example, or the native
@@ -95,7 +95,7 @@ theorem eval_rename (σ : String → String) (env env' : Env) (e : Exp)
       have hb := ihb (fun x hx => agree x (by simp [vars, hx]))
       simp [rename, eval, ha, hb]
 
-/-! ## The source contract -/
+/-! ## Source semantics -/
 
 /-- A macro whose template refers only to its parameters. -/
 structure Rule where
@@ -328,7 +328,7 @@ inductive Ty where
   deriving DecidableEq
 derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.MacroExportLowering.Ty
 
-/-- The exact contract admits an argument only at its declared type. -/
+/-- The exact typing rule admits an argument only at its declared type. -/
 def exactAdmits (declared actual : Ty) : Bool := declared == actual
 
 /-- A prototype converts any integer argument to the parameter type. -/
@@ -336,7 +336,7 @@ def prototypeValue : Ty → Int → Int
   | .u32, v => v % 4294967296
   | .u64, v => v % 18446744073709551616
 
-/-- A uint64_t argument to a uint32_t parameter: the exact contract refuses it,
+/-- A uint64_t argument to a uint32_t parameter: exact typing refuses it,
 while a prototype accepts it and changes its value. -/
 theorem prototype_converts :
     exactAdmits .u32 .u64 = false ∧ prototypeValue .u32 4294967296 ≠ 4294967296 := by

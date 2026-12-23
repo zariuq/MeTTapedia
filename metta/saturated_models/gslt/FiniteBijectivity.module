@@ -1,0 +1,169 @@
+Module FiniteBijectivity {
+  Theory Base() {
+    Types { Term; Proof; }
+    Terms {
+      PRefl . t:Term |- "refl" t : Proof;
+      PSymm . p:Proof |- "symm" p : Proof;
+      PTrans . p1:Proof, p2:Proof |- "trans" p1 p2 : Proof;
+      PCong . ^x.C:[Term -> Term], p:Proof |- "cong" C p : Proof;
+      PSubst . ^x.S:[Term -> Term], ^x.T:[Term -> Term], ^x.p:[Term -> Proof], u:Term |- "subst" S T p u : Proof;
+      PRotate . ^x.F:[Term -> Term], ^x.G:[Term -> Term], ^x.p:[Term -> Proof], t:Term |- "rotate" F G p t : Proof;
+      PRotateImage2 . ^x.F:[Term -> Term], ^x.G:[Term -> Term], ^H:[Term -> Term -> Term],
+                      ^x.aF1:[Term -> Term], ^x.aF2:[Term -> Term],
+                      ^x.aG1:[Term -> Term], ^x.aG2:[Term -> Term],
+                      ^p:[Term -> Term -> Proof], y1:Term, y2:Term
+                      |- "rotate-image2" F G H aF1 aF2 aG1 aG2 p y1 y2 : Proof;
+      PCancelL . ^x.F:[Term -> Term], ^x.G:[Term -> Term], u:Term, v:Term, ^x.pFG:[Term -> Proof], pEq:Proof
+                 |- "cancel-left" F G u v pFG pEq : Proof;
+      PUniqueRightInv . ^x.F:[Term -> Term], ^x.G:[Term -> Term], ^x.K:[Term -> Term],
+                        ^x.pFG:[Term -> Proof], ^x.pFK:[Term -> Proof], t:Term
+                        |- "unique-right-inv" F G K pFG pFK t : Proof;
+      PBinarySwapFiber . ^L:[Term -> Term -> Term], ^G:[Term -> Term -> Term], ^f:[Term -> Term -> Term],
+                         a:Term, y1:Term, y2:Term,
+                         ^pLG:[Term -> Term -> Proof], ^pSwap:[Term -> Term -> Proof], pColl:Proof
+                         |- "binary-swap-fiber" L G f a y1 y2 pLG pSwap pColl : Proof;
+    }
+    Judgments {
+      proves(Proof) -> (Term, Term);
+      goalNeq(Term, Term);
+      noFiniteModel(Proof);
+    }
+    Inferences {
+      Refl . t:Term |- proves("PRefl"(t), t, t);
+      Symm . p:Proof, s:Term, t:Term |
+        proves(p, s, t)
+        |- proves("PSymm"(p), t, s);
+      Trans . p1:Proof, p2:Proof, s:Term, m:Term, t:Term |
+        proves(p1, s, m), proves(p2, m, t)
+        |- proves("PTrans"(p1, p2), s, t);
+      Cong . C:Term -> Term, p:Proof, s:Term, t:Term |
+        proves(p, s, t)
+        |- proves("PCong"(^x.?C[x], p), ?C[s], ?C[t]);
+      Subst . S:Term -> Term, T:Term -> Term, p:Term -> Proof, u:Term |
+        fresh x:Term in { proves(?p[x], ?S[x], ?T[x]) }
+        |- proves("PSubst"(^x.?S[x], ^x.?T[x], ^x.?p[x], u), ?S[u], ?T[u]);
+      Rotate . F:Term -> Term, G:Term -> Term, p:Term -> Proof, t:Term |
+        fresh x:Term in { proves(?p[x], ?F[?G[x]], x) }
+        |- proves("PRotate"(^x.?F[x], ^x.?G[x], ^x.?p[x], t), ?G[?F[t]], t);
+      RotateImage2 . F:Term -> Term, G:Term -> Term, H:Term -> Term -> Term,
+                     aF1:Term -> Term, aF2:Term -> Term,
+                     aG1:Term -> Term, aG2:Term -> Term,
+                     p:Term -> Term -> Proof, y1:Term, y2:Term |
+        fresh x:Term in {
+          [Term] ?F[x] == ?H[?aF1[x], ?aF2[x]],
+          [Term] ?G[x] == ?H[?aG1[x], ?aG2[x]]
+        },
+        fresh u:Term in {
+          fresh v:Term in {
+            proves(?p[u, v], ?F[?G[?H[u, v]]], ?H[u, v])
+          }
+        }
+        |- proves("PRotateImage2"(^x.?F[x], ^x.?G[x], ^u.^v.?H[u, v],
+                                  ^x.?aF1[x], ^x.?aF2[x], ^x.?aG1[x], ^x.?aG2[x],
+                                  ^u.^v.?p[u, v], y1, y2),
+                  ?G[?F[?H[y1, y2]]], ?H[y1, y2]);
+      CancelL . F:Term -> Term, G:Term -> Term, u:Term, v:Term, pFG:Term -> Proof, pEq:Proof |
+        fresh x:Term in { proves(?pFG[x], ?F[?G[x]], x) },
+        proves(pEq, ?F[u], ?F[v])
+        |- proves("PCancelL"(^x.?F[x], ^x.?G[x], u, v, ^x.?pFG[x], pEq), u, v);
+      UniqueRightInv . F:Term -> Term, G:Term -> Term, K:Term -> Term,
+                       pFG:Term -> Proof, pFK:Term -> Proof, t:Term |
+        fresh x:Term in { proves(?pFG[x], ?F[?G[x]], x) },
+        fresh x:Term in { proves(?pFK[x], ?F[?K[x]], x) }
+        |- proves("PUniqueRightInv"(^x.?F[x], ^x.?G[x], ^x.?K[x], ^x.?pFG[x], ^x.?pFK[x], t), ?G[t], ?K[t]);
+      BinarySwapFiber . L:Term -> Term -> Term, G:Term -> Term -> Term, f:Term -> Term -> Term,
+                        a:Term, y1:Term, y2:Term,
+                        pLG:Term -> Term -> Proof, pSwap:Term -> Term -> Proof, pColl:Proof |
+        fresh y:Term in { fresh x:Term in { proves(?pLG[y, x], ?L[y, ?G[y, x]], x) } },
+        fresh y:Term in { fresh x:Term in { proves(?pSwap[y, x], ?L[y, ?f[x, ?L[y, x]]], x) } },
+        proves(pColl, ?f[a, ?L[y1, a]], ?f[a, ?L[y2, a]])
+        |- proves("PBinarySwapFiber"(^y.^x.?L[y, x], ^y.^x.?G[y, x], ^x.^z.?f[x, z],
+                                     a, y1, y2, ^y.^x.?pLG[y, x], ^y.^x.?pSwap[y, x], pColl),
+                  ?L[y1, a], ?L[y2, a]);
+      Refute . p:Proof, s:Term, t:Term |
+        proves(p, s, t), goalNeq(s, t)
+        |- noFiniteModel(p);
+    }
+  }
+
+  Theory MagmaSig(base:Base) {
+    base
+    Terms {
+      A . |- "a" : Term;
+      B . |- "b" : Term;
+      M . x:Term, y:Term |- "m" x y : Term;
+    }
+  }
+
+  Theory FiniteQuestion(base:MagmaSig) {
+    base
+    Judgments {
+      refutes(Proof, Term, Term);
+    }
+    Inferences {
+      RefuteAt . p:Proof, s:Term, t:Term |
+        with goalNeq(s, t) in { noFiniteModel(p) }
+        |- refutes(p, s, t);
+    }
+  }
+
+  Theory Stamp477(base:MagmaSig) {
+    base
+    Terms {
+      PAx477 . x:Term, y:Term |- "ax477" x y : Proof;
+    }
+    Inferences {
+      Ax477 . x:Term, y:Term |-
+        proves("PAx477"(x, y), x, "M"(y, "M"(x, "M"(y, "M"(y, y)))));
+      Goal477 . |-
+        goalNeq("M"("M"("A"(), "A"()), "M"("A"(), "M"("A"(), "A"()))), "A"());
+    }
+  }
+
+  Theory Stamp3588(base:MagmaSig) {
+    base
+    Terms {
+      PAx3588 . x:Term, y:Term, z:Term |- "ax3588" x y z : Proof;
+    }
+    Inferences {
+      Ax3588 . x:Term, y:Term, z:Term |-
+        proves("PAx3588"(x, y, z), "M"(x, y), "M"(z, "M"("M"(x, y), z)));
+      Goal3588 . |-
+        goalNeq("M"("M"("B"(), "M"("A"(), "A"())), "B"()), "M"("A"(), "A"()));
+    }
+  }
+
+  Theory CancelExample(base:MagmaSig) {
+    base
+    Terms {
+      F . x:Term |- "f" x : Term;
+      G . x:Term |- "g" x : Term;
+      PAxFG . x:Term |- "ax-fg" x : Proof;
+      PAxColl . |- "ax-coll" : Proof;
+    }
+    Inferences {
+      AxFG . x:Term |- proves("PAxFG"(x), "F"("G"(x)), x);
+      AxColl . |- proves("PAxColl"(), "F"("A"()), "F"("B"()));
+      GoalAB . |- goalNeq("A"(), "B"());
+    }
+  }
+
+  Theory Stamp906(base:MagmaSig) {
+    base
+    Terms {
+      PAx906 . x:Term, y:Term |- "ax906" x y : Proof;
+    }
+    Inferences {
+      Ax906 . x:Term, y:Term |-
+        proves("PAx906"(x, y), "M"(y, "M"("M"(y, x), "M"(x, x))), x);
+      Goal906 . |-
+        goalNeq("M"("A"(), "A"()), "M"("M"("A"(), "M"("A"(), "A"())), "A"()));
+    }
+  }
+
+  Theory Run477() { Stamp477(MagmaSig(Base())) }
+  Theory Run3588() { Stamp3588(MagmaSig(Base())) }
+  Theory Run906() { Stamp906(MagmaSig(Base())) }
+  Theory RunCancel() { CancelExample(MagmaSig(Base())) }
+  theory Run477()
+}

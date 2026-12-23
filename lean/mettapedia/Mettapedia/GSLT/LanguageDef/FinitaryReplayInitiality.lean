@@ -87,7 +87,7 @@ theorem qualifiedChecker_check_eq_initialFold
 
 /-- An exact implementation of encoded external replay inherits authority for
 least rule closure on every decodable claim wire.  Malformed inputs are
-covered by the refinement contract rather than excluded from the theorem. -/
+included in the refinement theorem. -/
 theorem exactWireRefinement_authority
     {Judgment : Type u} [DecidableEq Judgment]
     {rules : List Judgment → Judgment → Prop}

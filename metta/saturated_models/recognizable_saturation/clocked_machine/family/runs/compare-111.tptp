@@ -1,0 +1,87 @@
+% Running in auto input_syntax mode. Trying TPTP
+% SZS status Satisfiable for compare-111
+% SZS output start Saturation.
+cnf(u46,axiom,
+    step(p(l,p(l,l))) != run(X0,X1) | step(p(l,l)) != run(X2,X1)).
+
+cnf(u29,axiom,
+    step(p(l,l)) = run(X0,step(p(l,l)))).
+
+cnf(u53,axiom,
+    ~sep(step(p(l,p(l,l))))).
+
+cnf(u48,axiom,
+    step(p(l,l)) != run(X2,X1) | run(X0,step(X1)) != step(p(l,p(l,l)))).
+
+cnf(u66,axiom,
+    step(p(l,l)) != X0 | step(p(l,p(l,l))) != run(X1,step(X0))).
+
+cnf(u34,axiom,
+    step(p(l,l)) != step(p(l,p(l,l)))).
+
+cnf(u28,axiom,
+    step(p(l,p(l,l))) = run(X0,step(p(l,p(l,l))))).
+
+cnf(u27,axiom,
+    step(p(l,l)) = step(step(p(l,l)))).
+
+cnf(u14,axiom,
+    step(p(p(l,l),p(l,p(X0,X1)))) = p(l,p(l,l))).
+
+cnf(u38,axiom,
+    step(p(l,p(l,l))) != X0 | step(p(l,l)) != run(X1,X0)).
+
+cnf(u21,axiom,
+    h0 != h1).
+
+cnf(u16,axiom,
+    p(l,p(l,l)) = step(p(p(l,l),p(p(X0,X1),l)))).
+
+cnf(u25,axiom,
+    h1 != run(X0,X1) | ~sep(X1)).
+
+cnf(u31,axiom,
+    ~sep(X0) | step(p(l,p(l,l))) != X0).
+
+cnf(u26,axiom,
+    step(p(l,p(l,l))) = step(step(p(l,p(l,l))))).
+
+cnf(u2,axiom,
+    run(s(X0),X1) = run(X0,step(X1))).
+
+cnf(u20,axiom,
+    h1 = step(p(l,p(l,l)))).
+
+cnf(u13,axiom,
+    step(p(p(l,l),p(p(l,X0),p(l,X1)))) = p(p(l,l),p(X0,X1))).
+
+cnf(u32,axiom,
+    ~sep(X1) | step(p(l,p(l,l))) != run(X0,X1)).
+
+cnf(u23,axiom,
+    sep(X1) | h0 != run(X0,X1)).
+
+cnf(u18,axiom,
+    h0 = step(p(l,l))).
+
+cnf(u1,axiom,
+    run(z,X0) = X0).
+
+cnf(u36,axiom,
+    ~sep(X1) | run(X0,step(X1)) != step(p(l,p(l,l)))).
+
+cnf(u12,axiom,
+    p(l,l) = step(p(p(l,l),p(l,l)))).
+
+% SZS output end Saturation.
+% SZS output start Definitions and Model Updates.
+% SZS output end Definitions and Model Updates.
+% ------------------------------
+% Version: Vampire 5.0.1 (Release build, commit 72927f3a4 on 2026-05-26 21:03:11 +0200)
+% CaDiCaL version: 2.1.3
+% Termination reason: Satisfiable
+% Time elapsed: 0.003 s
+% Peak memory usage: 18 MB
+% Instructions burned: 4 (million)
+% ------------------------------
+% ------------------------------

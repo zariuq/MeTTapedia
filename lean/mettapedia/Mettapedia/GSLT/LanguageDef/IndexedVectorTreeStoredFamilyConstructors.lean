@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamily
 
 Both parsed occurrences retain their original fields and computed result.
 The complete active-edge, least-membership and inactive-padding child
-contract is an explicit proof input. The construction introduces the actual
+condition is an explicit proof input. The construction introduces the actual
 least/root family; it neither assumes whole membership nor selects a family
 predicate by an equality premise.
 -/

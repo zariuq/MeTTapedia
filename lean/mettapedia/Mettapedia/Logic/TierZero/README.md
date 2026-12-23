@@ -87,7 +87,241 @@ no new object-language binders. `transform_iff` concerns the mathematical
 Transform call semantics with these partial operations. A runtime needs
 the same interpretation to execute the algorithm.
 
+A page such as LeanLogic.module is short enough to read in one sitting,
+which does not make it right. A theorem compares it with an independent
+account of the system.
+
+| Page | What it is compared with | Theorem |
+| --- | --- | --- |
+| LeanLogic.module, theory `Lean` | Typed definitional equality of [lean4lean](https://github.com/digama0/lean4lean), in any environment | [derivable_iff](Adequacy/LeanLogicSource.lean) |
+| LeanLogic.module, theory `Extended` | Typed definitional equality of the [specification](../../Languages/Lean/Spec/TypedDefEq.lean) with `let`, literals and projections, in any environment | [derivable_iff](Adequacy/LeanExtendedLogicSource.lean) |
+| [HOLLogic.module](../../../../../metta/gslt/module/HOLLogic.module) | HOL Light: the ten inference operations of its kernel, its definitions of the connectives and quantifiers, and its three axioms, over any further constants | [agreement](Adequacy/HOLLogicSource.lean) |
+| [DeduktiLogic.module](../../../../../metta/gslt/module/DeduktiLogic.module), theory `LambdaPi` | The λΠ-calculus modulo rewriting, with any signature of constants, definitions and rewrite rules | [agreement](Adequacy/DeduktiLogicSource.lean) |
+| DeduktiLogic.module, theory `SimpleTypeTheory` | The same calculus with the signature of simple type theory from the [literature](https://arxiv.org/abs/2111.00543) | [agreement](Adequacy/DeduktiLogicSource/SimpleTypes.lean) |
+| [MegalodonLogic.module](../../../../../metta/gslt/module/MegalodonLogic.module), theory `HOL` | A [model](../../Languages/Megalodon/MathdataKernel.lean) of Megalodon's kernel, in any environment of constants, definitions and theorems that it builds | [agreement](Adequacy/MegalodonLogicSource.lean) |
+| MegalodonLogic.module, theories `Logic` and `SetTheory` | The same kernel in the environments that it builds from the declarations of its preamble: the connectives, and Egal's set theory with its definitions and axioms | [Logic.agreement, SetTheory.agreement](Adequacy/MegalodonLogicSource/LaterTheories.lean) |
+| [MM0Logic.module](../../../../../metta/gslt/module/MM0Logic.module), theory `MM0` | MM0's derivability, for every specification that MM0 admits and whose terms declare no result that depends on a bound argument | [agreement](Adequacy/MM0LogicSource/Agreement.lean) |
+| MM0Logic.module, theory `PeanoArithmetic` | MM0's derivability from the 26 axioms of its `peano.mm0` and the definitions that they use | [peano_agreement](Adequacy/MM0LogicSource/PeanoAgreement.lean) |
+
+The theorems speak about the declarations that the loader reads from the
+file, and each has a version for the translated program (`transform_iff`,
+`execution_agreement`). The comparison with HOL Light also shows what a page
+can get wrong unnoticed. Without the inference NONEMPTY its first theory
+would be [too weak](Adequacy/HOLLogicSource/Nonempty.lean): it could not
+remove a variable that a proof mentions and its conclusion does not. The
+theory `HOL` of the page is also compared by itself, with the ten operations
+and no axioms: it does not derive `(λx. f x) = f`, which the whole page does.
+The whole page does not derive `F`.
+
+The theory `Extended` names no constant and no structure, because the
+declarations of an environment add them. A
+[page of examples](../../../../../metta/gslt/module/LeanStructures.module)
+writes down what the declarations of `And` and `Sigma` add, and
+[page_holds](Adequacy/LeanExtendedLogicSource/StructuresSource.lean) says that
+its inferences hold wherever the two are declared.
+
+In the comparisons with Dedukti and Megalodon, `==` on the page is the
+equality that its equations [generate](../../GSLT/Compilation/Correctness/FamilyEquality.lean):
+equal expressions may replace each other anywhere, also below a binder.
+Megalodon's kernel compares normal forms instead, and the theorem includes
+that every proposition has one. This needs the conditions under which the
+kernel admits an environment. With a definition that mentions itself the page
+would derive [every proposition](Adequacy/MegalodonLogicSource/Examples.lean).
+The kernel also has to shift the type variables of a term that it takes below
+a type binder. Otherwise it would accept a proof of a closed proposition that
+is [false](Adequacy/MegalodonLogicSource/Capture.lean) in the usual
+interpretation.
+
+MM0 distinguishes two statements that differ only in the names of bound
+variables, and its page does not. So the theorem about MM0 is about provability
+up to renaming. A specification whose axioms do not give the renamed statement
+proves [less than its page](Adequacy/MM0LogicSource/SmallTable.lean). The theorem
+is exact for theorems about formulas `p` that depend on no bound variable, with
+hypotheses that have no free variables. For a theorem about
+`{x: nat} (p: wff x)` one direction is proved: the page derives what MM0 proves.
+A hypothesis with a free variable holds in MM0 for all values of the variable,
+and there the other direction is proved. Everything that MM0 proves from the
+axioms of `peano.mm0` is [true](Adequacy/MM0LogicSource/PeanoControls.lean) of
+the natural numbers, and the proof goes through the page.
+
+The example theory of Dedukti's page is simple type theory. For formulas with
+`⇒` and `∀`, some expression has the type `Prf φ` in the context of the
+hypotheses exactly when natural deduction proves `φ` from them
+([proves_iff](Adequacy/DeduktiLogicSource/SimpleTypesMeaning.lean)). The
+expression need not be normal, and the
+[proof](Adequacy/DeduktiLogicSource/SimpleTypesConservativity.lean) assumes
+nothing about normalization. It follows that no expression has the type
+`Prf (∀p. p)`.
+
+The connectives on Megalodon's page add nothing to its core: `Logic` derives a
+statement of the core exactly when the core does, and it does not derive
+`False` ([Logic.conservative](Adequacy/MegalodonLogicSource/Conservativity.lean)).
+With one letter changed in the definition of `\/` the page would derive
+[`p \/ q -> p`](Adequacy/MegalodonLogicSource/TheoryExamples.lean), which the
+kernel refuses. That the axioms of the set theory are consistent is not claimed.
+
+A second file says what checking a proof involves in the system. It has one
+clause for each form of proof and answers a question, for example which types
+a term has. Its theorem says that the answers are the right ones, all of them.
+
+| File | What its answers are | Theorem |
+| --- | --- | --- |
+| [HOLProofs.module](../../../../../metta/gslt/module/HOLProofs.module) | The theorems that the ten inferences of HOL Light's kernel prove | [obtained_iff](Certification/Systems/HOLProofs.lean) |
+| [MegalodonProofs.module](../../../../../metta/gslt/module/MegalodonProofs.module) | The propositions that a Megalodon proof term proves | [obtained_iff](Certification/Systems/MegalodonProofs.lean) |
+| [MM0Proofs.module](../../../../../metta/gslt/module/MM0Proofs.module) | The theorems that MM0's kernel proves, by the streams that the machine for its proof files accepts | [accepts_iff_derivable](Certification/Systems/MM0Proofs.lean) |
+| [DeduktiProofs.module](../../../../../metta/gslt/module/DeduktiProofs.module) | The types of a term in the λΠ-calculus modulo rewriting, in any context | [typing_iff](Certification/Systems/DeduktiProofs/Questions.lean) |
+| [LeanProofs.module](../../../../../metta/gslt/module/LeanProofs.module) | The types of a term of lean4lean's theory: Lean's terms without `let`, literals and projections | [typing_iff](Certification/Systems/LeanProofs/Questions.lean) |
+| [LeanLevels.module](../../../../../metta/gslt/module/LeanLevels.module) | The order and equality of Lean's universe levels | [order_iff](Certification/Systems/LeanLevels.lean) |
+
+For four systems it is proved that the two files agree: the page derives a
+judgment exactly when one obtains it by asking the second file. This is
+`agreement_obtained` for
+[HOL Light](Adequacy/HOLLogicSource.lean) and
+[Megalodon](Adequacy/MegalodonLogicSource.lean), and `asked_iff_derives` for
+[Dedukti](Certification/Systems/DeduktiProofs/Questions.lean) and for the
+[core of Lean](Certification/Systems/LeanProofs/Questions.lean).
+For MM0 the page derives what the second file accepts
+([derives_of_stream](Adequacy/MM0LogicSource/Checked.lean)), and the second file
+accepts some proof of a theorem exactly if MM0's kernel derives it. The page
+derives more only by renaming bound variables, as described above. For whole
+files, [MM0Files](Certification/Systems/MM0Files.lean) proves that an accepted
+file derives its theorems from its axioms, and that a file has proofs that are
+accepted exactly if each of its declarations is justified by the ones before it.
+
+The second file also says when a program checks proofs correctly. The program
+gives the names in the file a meaning, with its own representation of terms and
+contexts and its own operations on them. Suppose that these correspond to the
+mathematical ones, for which the theorem is proved. The program may then run
+the clauses, or have steps of its own that satisfy them, and in both cases it
+accepts what the system proves and nothing else (`Checks.running` and
+`Checks.runtime` in [ProofLanguage](Certification/ProofLanguage.lean)).
+
 The [Lean MM0 development](../../../../../metta/mm0/lean/README.md)
 exports native proof applications. It accepts both direct derivations and
 reconstructed core proof graphs. Stock MM0 verification needs neither the
 LCF store nor the matcher.
+
+## A checker computed from the page
+
+The second files above are written by hand. A checker can also be computed
+from the page itself. The result is a second family of inferences, with one more
+sort, for proofs. Every inference becomes an operation. It takes the proofs of
+the premises, and those values that are still unknown when the premises are read
+in their order. Every judgment gets a proof as one more argument. To check a
+proof is to derive its judgment in this second family.
+
+[JudgmentsWithProofs](../../GSLT/Compilation/Correctness/JudgmentsWithProofs.lean)
+proves this right for every definition whose inferences ask only for declared
+judgments and equations. A Boolean check finds out whether they do, and all
+pages above pass it. A judgment is derivable exactly when it has a proof, a
+proof determines its statement, and the new sort and operations change nothing
+for the old judgments. Together with the theorems of the first table this gives
+one result for each system: it proves a statement exactly when the checker
+computed from its page accepts some proof of it. The systems are meant as in the
+first table, for example the model of Megalodon's kernel, and MM0 up to the
+names of bound variables.
+
+| System | Theorem |
+| --- | --- |
+| HOL Light, with its definitions and axioms | [HOLLogicSource.proves_iff_checked](Adequacy/SystemCheckers.lean) |
+| HOL Light, with any set of theorems | [proves_library_iff_checked](Adequacy/HOLLogicSource/Developments.lean) |
+| Megalodon, with the connectives of its preamble, and with its set theory | [Logic.accepts_iff_checked, SetTheory.accepts_iff_checked](Adequacy/SystemCheckers.lean) |
+| Megalodon, with any library that its kernel admits | [accepts_iff_checked](Adequacy/MegalodonLogicSource/Developments.lean) |
+| Peano arithmetic in MM0 | [Peano.provable_iff_checked](Adequacy/SystemCheckers.lean) |
+| Simple type theory in Dedukti | [SimpleTypes.typed_iff_checked](Adequacy/SystemCheckers.lean) |
+| Dedukti, with any signature of closed terms | [typed_iff_checked](Adequacy/DeduktiLogicSource/Developments.lean) |
+| Lean without `let`, literals and projections, in any environment of closed terms | [isDefEq_iff_checked](Adequacy/LeanPages/Developments.lean) |
+
+Lean's page above covers terms and their equality. Five more files add the rest
+of Lean 4.38: [universe levels](../../../../../metta/gslt/module/LeanLevelEquality.module),
+[constants](../../../../../metta/gslt/module/LeanConstants.module),
+[inductive types](../../../../../metta/gslt/module/LeanInductive.module) with
+structures, [quotients](../../../../../metta/gslt/module/LeanQuotients.module) and
+[literals](../../../../../metta/gslt/module/LeanLiterals.module). Together they have
+260 inferences. The kernel has confirmed for each of them that a checker can be
+computed, and this checker accepts a proof of a judgment
+[exactly when the page derives it](Adequacy/LeanPages/WholePageTests.lean). That
+the larger page says what Lean's kernel does is not a theorem yet. It was
+compared with the kernel by tests, with right and wrong declarations.
+
+What a system does not prove has no accepted proof. So the checkers accept no
+proof of falsity for HOL Light, for Megalodon's connectives and for simple type
+theory in Dedukti, and no proof of `0 = 1` for Peano arithmetic
+([falsity_not_checked, zero_not_one_checked](Adequacy/SystemCheckers.lean)).
+
+A library adds closed statements: the types of constants, definitions and known
+theorems. For the checker they are hypotheses, so it does not change when a
+library grows. If each theorem of a library is proved with the help of the
+earlier ones, then the library
+[proves nothing new](../../GSLT/Compilation/Correctness/JudgmentsWithProofs/Developments.lean).
+The proofs themselves can be put together: a proof of a hypothesis
+[takes the place of its variable](../../GSLT/Compilation/Correctness/JudgmentsWithProofs/ProofSubstitution.lean).
+Whether a statement belongs to the library is looked up outside the checker, and
+so is whether the system admits a definition: a new equation is taken as it
+stands. An axiom of MM0 holds for all formulas, which a hypothesis of its page
+cannot say. It has to be written on the page.
+
+What the systems check before they admit a definition `c = t` is enough. If `c`
+is new and the check succeeds, the definition proves nothing new about the old
+constants, in the system and on its page.
+
+| System | What it checks | Theorem |
+| --- | --- | --- |
+| HOL Light | `t` is closed, and its type variables occur in the type of `c` | [definition_adds_nothing](Adequacy/HOLLogicSource/Definitions.lean) |
+| Megalodon | `t` has the given type | [definition_adds_nothing](Adequacy/MegalodonLogicSource/NewDefinitions.lean) |
+| Dedukti | `t` has the given type, perhaps because of rewrite rules | [typed_accepted_iff](Adequacy/DeduktiLogicSource/AcceptedDeclarations.lean) |
+| MM0 | `t` has the given sort and mentions no variable besides the arguments and its dummy variables | [library_adds_nothing](Adequacy/MM0LogicSource/Developments.lean), up to the names of bound variables |
+
+Without the condition on type variables HOL Light would
+[prove everything](Adequacy/HOLLogicSource/DefinitionsExample.lean). For every page,
+[Definitions](../../GSLT/Compilation/Correctness/JudgmentsWithProofs/Definitions.lean)
+proves that definitions of new names add nothing, and that a name can be replaced by
+its definition.
+
+An inference may ask for an equation `l == r`. A proof does not say why it
+holds, and whoever checks the proof has to find out. This can take a long
+computation, and there are pages for which it need not end. Proofs can also show
+their equalities. Equality is then one more judgment, with an inference for each
+equation of the page and one for each operation. This changes nothing about
+[which statements have an accepted proof](../../GSLT/Compilation/Correctness/JudgmentsWithProofs/RecordedEquality.lean).
+
+All of this is about derivability. A checker that can be run is a function of a
+statement and a proof, and it is
+[computed from the page as well](../../GSLT/Compilation/Correctness/JudgmentsWithProofs/ComputedStatements.lean).
+If no inference asks for an equation, or if the proof shows its equalities, the
+function answers yes or no. The system proves a statement exactly when the answer
+is yes for some proof of it.
+
+| System | Which proofs | Theorem |
+| --- | --- | --- |
+| HOL Light, with its definitions and axioms | All: equality is a judgment of the page | [HOLLogicSource.proves_iff_approved](Adequacy/SystemPrograms.lean) |
+| Lean without `let`, literals and projections, in any environment of closed terms | All, for the same reason | [Core.isDefEq_iff_approved](Adequacy/SystemPrograms.lean) |
+| Megalodon, with the connectives of its preamble, and with its set theory | Those that show their equalities | [Logic.accepts_iff_approved, SetTheory.accepts_iff_approved](Adequacy/SystemPrograms.lean) |
+| Peano arithmetic in MM0 | Those that show their equalities | [Peano.provable_iff_approved](Adequacy/SystemPrograms.lean) |
+| Simple type theory in Dedukti | Those that show their equalities | [SimpleTypes.typed_iff_approved](Adequacy/SystemPrograms.lean) |
+
+For a proof that leaves its equalities out, the function returns the equations
+that still have to be checked. The system proves a statement exactly when for some
+proof all of them are derivable from the page (`Logic.accepts_iff_equations` and
+its counterparts in the same file). Whether they can be decided depends on the page.
+
+For two of these systems a function decides them, too. So it answers yes or no for
+every proof, and again the system proves a statement exactly when the answer is
+yes for some proof of it.
+
+| System | How equations are decided | Theorem |
+| --- | --- | --- |
+| Megalodon, with the connectives of its preamble, and with its set theory | Both sides are taken back to the page, and their normal forms are compared, as in Megalodon's kernel | [Logic.accepts_iff_approvedByNormalForms, SetTheory.accepts_iff_approvedByNormalForms](Adequacy/MegalodonLogicSource/CheckerByNormalForms.lean) |
+| Megalodon, with every library that its kernel admits | In the same way. The definitions of the library are unfolded, and the theorems that a proof cites are looked up | [accepts_iff_approvedWithCitations](Adequacy/MegalodonLogicSource/LibrariesByNormalForms.lean) |
+| Peano arithmetic in MM0 | The definitions are unfolded on both sides | [Peano.provable_iff_approvedByUnfolding](Adequacy/SystemPrograms.lean) |
+
+Two general theorems are behind this: for definitions whose equations
+[only unfold](../../GSLT/Compilation/Correctness/JudgmentsWithProofs/EquationsByUnfolding.lean),
+and for comparisons that
+[add nothing to a definition](../../GSLT/Compilation/Correctness/JudgmentsWithProofs/ComputedTests.lean).
+
+Three files write proofs down and show what the function answers:
+[one of `T` for HOL Light](Adequacy/HOLLogicSource/WrittenProofs.lean),
+[two for Peano arithmetic](Adequacy/MM0LogicSource/WrittenProofs.lean), and
+[some for Megalodon](Adequacy/MegalodonLogicSource/WrittenProofs.lean). Among them
+are wrong ones, which are refused.

@@ -7,8 +7,8 @@ public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeInventoryControls
 # Retained constructor membership over the complete indexed Vector-tree inventory
 
 The solved constructor has a real Boolean field. Its field evidence is built
-with beta and truth introduction; its complete child contract remains an
-explicit hypothesis. The existing standard model realizes that contract
+with beta and truth introduction; its complete child condition remains an
+explicit hypothesis. The existing standard model realizes that condition
 independently: solved has no active positions and its children are bottom.
 Wrong result indices and omitted inactive padding are refused separately.
 -/

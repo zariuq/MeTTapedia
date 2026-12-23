@@ -226,7 +226,7 @@ does not factor through the answer bag.
   reuse without forcing unused child queries.
 * `NativeSymbolKeys`: symbol identity reconstructs both child observations;
   non-symbol inference needs its explicit tuple-view projection. The
-  existing `StampKeys` table law follows from those primitive read contracts,
+  existing `StampKeys` table law follows from those primitive read laws,
   rather than assuming whole inference congruence.
 * `OpenFrameEffects`, `OpenFrameSourceAdmission`, `OpenFrameCertificate`:
   current-substitution scopes and executable source/return certificates
@@ -335,7 +335,7 @@ does not factor through the answer bag.
   is two transitions per visited node, excluding primitive-internal work.
   Results of primitives are not re-entered, and short expressions stay opaque.
   Resource-free retained frames permit changing external worlds between
-  steps, under the separate primitive output-closure contract.
+  steps, under the separate primitive output-closure condition.
 * `NativeTypingScopeCapture`: the ordinary-atom fresh scan permits unrelated
   mutable data while capturing the rows that can influence type queries.
   A variable-headed subtype row refutes literal-head-only invalidation.
@@ -396,7 +396,7 @@ does not factor through the answer bag.
   checks and elimination orientation. The atom codec and first-local matcher
   preserve selected state and range readout. Two lawful ordered private
   allocations therefore admit the same call while fixing the public scope.
-  `TypeNormalizationNames` adds primitive support/equivariance contracts;
+  `TypeNormalizationNames` adds primitive support/equivariance laws;
   supported normalization cannot invent a name captured by a later read.
 * `CeTTaVariableFreshening`: full-identity ordinal normalization earns the
   stable-base condition for native epoch replacement. Mixed old epochs may
@@ -416,7 +416,7 @@ does not factor through the answer bag.
   caller restoration keeps reached bindings. Every published packet comes
   from an actual source terminal. Ordered general guard/native-reader and
   combined term-binding correspondence remain separate; a bag-only service
-  contract is not asserted to determine native answer order.
+  specification is not asserted to determine native answer order.
 * `PettaSourceTypeRows`, `PettaSourceTypeServices`, `OrderedTypeRelation`:
   the source instance now reads the reached world's declarations and
   metatypes and computes ordered guards with the existing total unifier.
@@ -483,7 +483,7 @@ does not factor through the answer bag.
   caller continuations. `HECollectionHeldTypeRead` supplies a raw held-unary
   application query without evaluating or inferring its operand.
   `HECollectionFoldNativeEntry.MarkedEmitter` extends the same local emission
-  contract to every tuple-root readiness mark without altering child marks.
+  law to every tuple-root readiness mark without altering child marks.
   Independent `HE.ContextualAlias` and `HE.ContextualUnificationFrame` earn
   frames for supported but still-unassigned variables, including variables
   mentioned inside held templates. Mere support is not a bound-variable test.
@@ -637,14 +637,14 @@ does not factor through the answer bag.
   preserves it. A body-phase operand recipe therefore exists at every formal
   index; this includes held Atom operands, not only evaluated arguments.
   `PettaArgumentReturnEntry` uses that earned operand at the reached solver to
-  enter the existing isolated source-checkpoint contract. Readiness alone is
+  enter the existing isolated source-checkpoint invariant. Readiness alone is
   not persistent typing evidence, and the mixed-host optimized-body/native
   obligations above remain open.
   `PettaProducedFrameEntry` also earns the exact equation-entry step inside an
   arbitrary complete host. Its freshened selected bodies carry the selected
-  frame's source-checked alias contract; unrelated work and inherited callers
+  frame's source-checked alias invariant; unrelated work and inherited callers
   need not share it. This extends the entry boundary, not yet the selective
-  contract's full optimized-body preservation theorem.
+  invariant's full optimized-body preservation theorem.
   `PettaSelectedReturnWork` tracks a chosen physical frame by its owned prefix
   length within a work occurrence. Local source reductions, selected frontiers,
   typed phases and inner returns preserve that mark's obligation without
@@ -660,7 +660,7 @@ does not factor through the answer bag.
   lifts those laws through every retained finite run, including requests and
   exhaustion. `PettaReturnMarkEntry` connects the freshened source-produced
   bodies to those runs, with the existing owning-depth admission test. No alias
-  contract is imposed on unrelated host work or inherited frames, and a marked
+  requirement is imposed on unrelated host work or inherited frames, and a marked
   terminal cannot bypass the typed dispatcher. The reached selected boundary
   reads the earned operand using the reached bindings. Optimized-body/native
   adequacy remains separate.
@@ -668,7 +668,7 @@ does not factor through the answer bag.
   leaves using the existing source preparer and local steps. Pending child and
   skeleton equations are not completed-value certificates. A bounded region
   delegates to the canonical machine and stops before its saved caller suffix;
-  only the actual checkpoint earns the alias contract. `DestinationDataEntry`
+  only the actual checkpoint earns the alias invariant. `DestinationDataEntry`
   connects a compound formal to its ready argument through actual fresh clause
   refinement, without replacing it by a variable-only formal or adding a ghost
   equation. The generic `Machines.Checkpoint` controller is shared with the
@@ -681,7 +681,7 @@ does not factor through the answer bag.
   local-path and terminal laws use the actual source transitions.
   `DestinationDataReturnDispatch` covers surrounding source sequence, query,
   case, equation-choice and saved-collapse-caller operations;
-  `DestinationDataReturnEntry` earns the fresh compound-body entry contract.
+  `DestinationDataReturnEntry` earns the fresh compound-body entry guarantee.
   Bounded owned-source controls retain duplicate results and effects, keep
   executable payloads held, and show that checked return syntax does not
   assume a successful body. `DestinationDataReturnOwned` covers the complete
@@ -694,7 +694,7 @@ does not factor through the answer bag.
   `DestinationDataReturnFunction` gives executable data recognition, proved
   sound and complete for the independent recipe judgment, and checks the
   named head's complete equation frontier. `PettaCompoundProducedEntry`
-  derives compound contracts from actual operand production and equation
+  derives compound guarantees from actual operand production and equation
   entry in the full host. `PettaCompoundReturnFrames` uses the existing
   physical caller view and proves capture, refinement and return laws; the
   real callable-head test prevents data construction being mistaken for a
@@ -761,7 +761,7 @@ does not factor through the answer bag.
   the shared frontier/saved-caller bookkeeping. `PettaMarkedTransitions`
   requires exactly the annotations computed by the existing `advance`;
   neither instance may choose an untracked layout afterwards.
-  The existing variable-return scope/update contracts and
+  The existing variable-return scope/update laws and
   `PettaCompoundReturnScopes` share these proofs. Actual compound capture,
   copied-answer equations and cut continuation laws discharge the semantic
   requirements. A collection child remains unmarked while its saved caller
@@ -789,7 +789,7 @@ does not factor through the answer bag.
   real guard dispatch at any reached selected terminal. Finally,
   `PettaCompoundReturnEntry.source_produced_runs` composes actual operand
   production and checked fresh equation entry with every retained continuation
-  budget, without imposing a contract on inherited or unrelated work or
+  budget, without imposing a condition on inherited or unrelated work or
   assuming successful completion. The controls start a real named call with
   no frames, earn its compound operand, and distinguish refusal, suspension,
   selected retirement and incomplete prefixes. This is the maintained

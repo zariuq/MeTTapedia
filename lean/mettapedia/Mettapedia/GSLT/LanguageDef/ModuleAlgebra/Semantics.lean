@@ -28,9 +28,9 @@ variable {Origin Label Body : Type}
 def PointwiseAdmitted (admit : Body → Prop) (p : Presentation Origin Label Body) : Prop :=
   ∀ entry ∈ p.val, admit entry.body
 
-/-- An instance of the established gluing contract for independently specified
+/-- An instance of the established gluing law for independently specified
 per-declaration admission. Global typing and dependency checks need stronger
-admission contracts. -/
+admission conditions. -/
 def pointwiseAdmission (admit : Body → Prop) :
     GSLT.ContextualAdmission (presentationSystem (Origin := Origin) (Label := Label)
       (Body := Body)) where

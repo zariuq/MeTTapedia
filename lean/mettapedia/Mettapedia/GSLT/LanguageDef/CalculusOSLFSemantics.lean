@@ -167,8 +167,8 @@ theorem nonempty_forbidden_of_counterexample
 end SoundModel
 
 /-- An exact independent model adds completeness to local rule soundness.
-This is the contract needed before the generated OSLF native type may be read
-as an adequate model judgment rather than only a sound operational one. -/
+This lets the generated OSLF native type characterize the model judgment
+in both directions. -/
 structure ExactModel (definition : ValidatedCalculusLanguageDef)
     (meaning : Pattern → Prop)
     extends SoundModel definition meaning where

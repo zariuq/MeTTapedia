@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.Gauthier.SchemaValueGate
 /-!
 # Cross-runtime fixtures for schema information and action evidence
 
-This executable emits a small, deterministic JSONL contract for Lean, Python,
+This executable emits a small, deterministic JSONL fixture for Lean, Python,
 PeTTa, and CeTTa.  The rows exercise canonical role-indexed schema identity,
 causal-root support, credal admission, three-channel action evidence, calibrated
 information value, and the work-normalized four-cell gate.  Exact quantities

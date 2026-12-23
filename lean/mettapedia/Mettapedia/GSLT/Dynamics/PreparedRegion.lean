@@ -148,6 +148,45 @@ theorem invalid_uses_reference
     prepared.execute live input = (boundary live.profile live.source).reference input := by
   simp [execute, invalid]
 
+/-- An unrelated edit preserves admission for the saved worker. The
+artifact is compared directly to the new source, without running a fallback. -/
+theorem retained_artifact [DecidableEq Reading]
+    (prepared : PreparedRegion Regime boundary Key Reading Root)
+    (before after : LiveContext Profile Source Key Reading Root)
+    (profile : after.profile = prepared.profile) (source : after.source = prepared.source)
+    (validated : prepared.requirements.valid before = true)
+    (unaffected : RegionDependencyStability.retains prepared.requirements.reads
+      before.read after.read)
+    (roots : ∀ root ∈ prepared.requirements.roots,
+      after.rootGeneration root.1 = before.rootGeneration root.1)
+    (capacity : prepared.requirements.capacity ≤ after.capacity)
+    (artifact : prepared.candidate.region.Artifact) (decode : Summary → Result)
+    (faithful : ∀ x, (boundary prepared.profile prepared.source).summarize
+      (decode ((boundary prepared.profile prepared.source).summarize x)) =
+      (boundary prepared.profile prepared.source).summarize x) :
+    prepared.requirements.valid after = true ∧
+    artifact ∈ Applicability.available
+      (fun a _ => decode (prepared.candidate.region.decode a))
+      (boundary after.profile after.source).source (boundary after.profile after.source).future
+      {i | prepared.candidate.region.attempt i = .committed artifact} := by
+  refine ⟨prepared.requirements.survives before after validated unaffected roots capacity, ?_⟩
+  rw [profile, source]
+  exact Applicability.certified _ artifact decode faithful
+
+theorem changed_read_uses_current_reference
+    [DecidableEq Profile] [DecidableEq Source] [DecidableEq Reading]
+    (prepared : PreparedRegion Regime boundary Key Reading Root)
+    (live : LiveContext Profile Source Key Reading Root) (input : Input)
+    (key : Key) (value : Reading) (recorded : (key, value) ∈ prepared.requirements.reads)
+    (changed : live.read key ≠ value) :
+    prepared.requirements.valid live = false ∧
+    prepared.execute live input = (boundary live.profile live.source).reference input := by
+  have invalid := prepared.requirements.changed_read_refuses live key value recorded changed
+  exact ⟨invalid, prepared.invalid_uses_reference live input invalid⟩
+
+#print axioms retained_artifact
+#print axioms changed_read_uses_current_reference
+
 end PreparedRegion
 
 /-- These are settlement categories, not source answers. A published prefix

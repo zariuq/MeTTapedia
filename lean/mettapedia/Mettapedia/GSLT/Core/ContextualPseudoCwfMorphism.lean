@@ -63,7 +63,7 @@ def Cwf.pullbackTypePseudofunctor {C D : Cwf.{u, v, w, w'}}
   Pseudofunctor.comp base.op.toPseudofunctor
     (TypeOver.reindexingPseudofunctor D)
 
-/-! ## The pseudo CwF morphism contract -/
+/-! ## Laws of a pseudo CwF morphism -/
 
 /-- A pseudo morphism of CwFs, presented as a strong transformation of their
 indexed categories of types together with coherent preservation of terminal

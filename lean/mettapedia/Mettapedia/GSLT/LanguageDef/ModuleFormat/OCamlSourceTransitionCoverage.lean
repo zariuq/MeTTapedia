@@ -3,7 +3,7 @@ module
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBaseCoverage
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnCons
 
-/-! Source transition contracts construct actual shared root firings, with
+/-! Source transition rules construct actual shared root firings, with
 typing and defined captures derived from encoded source/successor states.
 The reverse direction is the previously proved receipt readback.
 -/

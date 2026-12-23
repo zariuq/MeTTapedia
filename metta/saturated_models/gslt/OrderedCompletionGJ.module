@@ -1,0 +1,126 @@
+Module OrderedCompletionGJ {
+  Theory Base() {
+    Types { Term; EqCProof; OrdProof; GJProof; }
+    Terms {
+      EqBase . |- "eq-base" : EqCProof;
+      EqRefl . |- "eq-refl" : EqCProof;
+      EqSymm . p:EqCProof |- "eq-symm" p : EqCProof;
+      EqTrans . m:Term, p1:EqCProof, p2:EqCProof |- "eq-trans" m p1 p2 : EqCProof;
+      EqCong . ^z.C:[Term -> Term], s:Term, t:Term, p:EqCProof |- "eq-cong" C s t p : EqCProof;
+
+      OrdBase . |- "ord-base" : OrdProof;
+      OrdDirect . |- "ord-direct" : OrdProof;
+      OrdTrans . m:Term, p1:OrdProof, p2:OrdProof |- "ord-trans" m p1 p2 : OrdProof;
+      OrdEqL . m:Term, pe:EqCProof, po:OrdProof |- "ord-eq-l" m pe po : OrdProof;
+      OrdEqR . m:Term, po:OrdProof, pe:EqCProof |- "ord-eq-r" m po pe : OrdProof;
+
+      GJRefl . |- "gj-refl" : GJProof;
+      GJEqC . pe:EqCProof |- "gj-eqc" pe : GJProof;
+      GJInfeasible . u:Term, po:OrdProof |- "gj-infeasible" u po : GJProof;
+      GJStepL . ^z.C:[Term -> Term], l:Term, r:Term, po:OrdProof, rest:GJProof |- "gj-step-l" C l r po rest : GJProof;
+      GJStepR . ^z.C:[Term -> Term], l:Term, r:Term, po:OrdProof, rest:GJProof |- "gj-step-r" C l r po rest : GJProof;
+      GJCong . ^z.C:[Term -> Term], a:Term, b:Term, p:GJProof |- "gj-cong" C a b p : GJProof;
+      GJSplit . u:Term, v:Term, pGt:GJProof, pEq:GJProof, pLt:GJProof |- "gj-split" u v pGt pEq pLt : GJProof;
+      GJVarElim . ^z.S:[Term -> Term], ^z.T:[Term -> Term], x:Term, v:Term, pe:EqCProof, pBody:GJProof
+                  |- "gj-var-elim" S T x v pe pBody : GJProof;
+      GJUniversal . ^x.p:[Term -> GJProof] |- "gj-univ" p : GJProof;
+      GJUniversal2 . ^p:[Term -> Term -> GJProof] |- "gj-univ2" p : GJProof;
+    }
+    Judgments {
+      eqAssum(Term, Term);
+      gtAssum(Term, Term);
+      directGt(Term, Term);
+      symEq(Term, Term);
+      eqc(EqCProof, Term, Term);
+      ord(OrdProof, Term, Term);
+      gj(GJProof, Term, Term);
+      gjAll1(GJProof, Term -> Term, Term -> Term);
+      gjAll2(GJProof, Term -> Term -> Term, Term -> Term -> Term);
+    }
+    Inferences {
+      EqFromAssum . s:Term, t:Term | eqAssum(s, t) |- eqc("EqBase"(), s, t);
+      EqReflRule . t:Term |- eqc("EqRefl"(), t, t);
+      EqSymmRule . p:EqCProof, s:Term, t:Term | eqc(p, s, t) |- eqc("EqSymm"(p), t, s);
+      EqTransRule . m:Term, p1:EqCProof, p2:EqCProof, s:Term, t:Term |
+        eqc(p1, s, m), eqc(p2, m, t) |- eqc("EqTrans"(m, p1, p2), s, t);
+      EqCongRule . C:Term -> Term, s:Term, t:Term, p:EqCProof |
+        eqc(p, s, t) |- eqc("EqCong"(^z.?C[z], s, t, p), ?C[s], ?C[t]);
+
+      OrdFromAssum . s:Term, t:Term | gtAssum(s, t) |- ord("OrdBase"(), s, t);
+      OrdFromDirect . s:Term, t:Term | directGt(s, t) |- ord("OrdDirect"(), s, t);
+      OrdTransRule . m:Term, p1:OrdProof, p2:OrdProof, s:Term, t:Term |
+        ord(p1, s, m), ord(p2, m, t) |- ord("OrdTrans"(m, p1, p2), s, t);
+      OrdEqLRule . m:Term, pe:EqCProof, po:OrdProof, s:Term, t:Term |
+        eqc(pe, s, m), ord(po, m, t) |- ord("OrdEqL"(m, pe, po), s, t);
+      OrdEqRRule . m:Term, po:OrdProof, pe:EqCProof, s:Term, t:Term |
+        ord(po, s, m), eqc(pe, m, t) |- ord("OrdEqR"(m, po, pe), s, t);
+
+      GJReflRule . t:Term |- gj("GJRefl"(), t, t);
+      GJEqCRule . pe:EqCProof, s:Term, t:Term | eqc(pe, s, t) |- gj("GJEqC"(pe), s, t);
+      GJInfeasibleRule . u:Term, po:OrdProof, s:Term, t:Term |
+        ord(po, u, u) |- gj("GJInfeasible"(u, po), s, t);
+      GJStepLRule . C:Term -> Term, l:Term, r:Term, po:OrdProof, rest:GJProof, t:Term |
+        symEq(l, r), ord(po, l, r), gj(rest, ?C[r], t)
+        |- gj("GJStepL"(^z.?C[z], l, r, po, rest), ?C[l], t);
+      GJStepRRule . C:Term -> Term, l:Term, r:Term, po:OrdProof, rest:GJProof, s:Term |
+        symEq(l, r), ord(po, l, r), gj(rest, s, ?C[r])
+        |- gj("GJStepR"(^z.?C[z], l, r, po, rest), s, ?C[l]);
+      GJCongRule . C:Term -> Term, a:Term, b:Term, p:GJProof |
+        gj(p, a, b) |- gj("GJCong"(^z.?C[z], a, b, p), ?C[a], ?C[b]);
+      GJSplitRule . u:Term, v:Term, pGt:GJProof, pEq:GJProof, pLt:GJProof, s:Term, t:Term |
+        with gtAssum(u, v) in { gj(pGt, s, t) },
+        with eqAssum(u, v) in { gj(pEq, s, t) },
+        with gtAssum(v, u) in { gj(pLt, s, t) }
+        |- gj("GJSplit"(u, v, pGt, pEq, pLt), s, t);
+      GJVarElimRule . S:Term -> Term, T:Term -> Term, x:Term, v:Term, pe:EqCProof, pBody:GJProof |
+        eqc(pe, x, v), gj(pBody, ?S[v], ?T[v])
+        |- gj("GJVarElim"(^z.?S[z], ^z.?T[z], x, v, pe, pBody), ?S[x], ?T[x]);
+      GJUniversal1Rule . S:Term -> Term, T:Term -> Term, p:Term -> GJProof |
+        fresh x:Term in { gj(?p[x], ?S[x], ?T[x]) }
+        |- gjAll1("GJUniversal"(^x.?p[x]), ^x.?S[x], ^x.?T[x]);
+      GJUniversal2Rule . S:Term -> Term -> Term, T:Term -> Term -> Term, p:Term -> Term -> GJProof |
+        fresh x:Term in { fresh y:Term in { gj(?p[x, y], ?S[x, y], ?T[x, y]) } }
+        |- gjAll2("GJUniversal2"(^x.^y.?p[x, y]), ^x.^y.?S[x, y], ^x.^y.?T[x, y]);
+    }
+  }
+
+  Theory MagmaKBO(base:Base) {
+    base
+    Terms {
+      A . |- "a" : Term;
+      M . x:Term, y:Term |- "m" x y : Term;
+      OrdKBOLexSwap . p:OrdProof |- "kbo-lex-swap" p : OrdProof;
+      OrdCongML . p:OrdProof |- "ord-cong-ml" p : OrdProof;
+      OrdCongMR . p:OrdProof |- "ord-cong-mr" p : OrdProof;
+    }
+    Inferences {
+      KBOLexSwap . x:Term, y:Term, p:OrdProof |
+        ord(p, x, y) |- ord("OrdKBOLexSwap"(p), "M"(x, y), "M"(y, x));
+      OrdCongMLRule . x1:Term, x2:Term, y:Term, p:OrdProof |
+        ord(p, x1, x2) |- ord("OrdCongML"(p), "M"(x1, y), "M"(x2, y));
+      OrdCongMRRule . x:Term, y1:Term, y2:Term, p:OrdProof |
+        ord(p, y1, y2) |- ord("OrdCongMR"(p), "M"(x, y1), "M"(x, y2));
+      KBOIdemDrop . x:Term |- directGt("M"(x, x), x);
+    }
+  }
+
+  Theory Reg1CommAtA(base:MagmaKBO) {
+    base
+    Inferences {
+      EqFwd . x:Term |- symEq("M"("A"(), x), "M"(x, "A"()));
+      EqBwd . x:Term |- symEq("M"(x, "A"()), "M"("A"(), x));
+    }
+  }
+
+  Theory CommIdemMagma(base:MagmaKBO) {
+    base
+    Inferences {
+      CommFwd . x:Term, y:Term |- symEq("M"(x, y), "M"(y, x));
+      IdemFwd . x:Term |- symEq("M"(x, x), x);
+    }
+  }
+
+  Theory RunReg1() { Reg1CommAtA(MagmaKBO(Base())) }
+  Theory RunCommIdem() { CommIdemMagma(MagmaKBO(Base())) }
+  theory RunReg1()
+}

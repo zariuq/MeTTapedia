@@ -10,11 +10,11 @@ The source checker bounds local recipes and their unification effects. Open
 captured values are allowed outside that scope, and recursive answers remain
 inside it. The proof uses the existing substitution-threaded source evaluator
 and its captured-frame lowering. It does not identify this sufficient checker
-with the native contract analysis.
+with the native static analysis.
 
 Support is first-order syntactic support. A native closure, seal or opaque
 resource can retain additional dependency ports; a native adapter must expose
-those ports in its observation or exclude such values from this contract.
+those ports in its observation or exclude such values from this analysis.
 -/
 
 
@@ -401,7 +401,7 @@ theorem open_recursive_execution :
   cbv
 
 /-- The preceding ground-only gate refuses this same input. The new
-source-derived contract admits it even in an overloaded declaration space. -/
+source-derived condition admits it even in an overloaded declaration space. -/
 theorem open_recursive_protocol (grounded : String → Bool) (fuel : Nat) :
     ¬ Functional declarations ∧
       frameGate 1 [.var "open", input, known] = false ∧

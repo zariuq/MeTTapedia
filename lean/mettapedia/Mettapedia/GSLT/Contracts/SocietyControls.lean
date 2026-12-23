@@ -12,22 +12,22 @@ public import Mathlib.Data.Finset.Sort
 public import Mettapedia.TypeTheory.Authority
 
 /-!
-# Controls for contracts among several agents
+# Observations and obligations in a society of agents
 
-The six contract dimensions of `Mettapedia.GSLT.Contracts.Dimensions` are
-read by one observer, for one set of components that all keep their
-contracts.  Each dimension there is behaviour read under a declared family of
+The six dimensions of `Mettapedia.GSLT.Contracts.Dimensions` are
+read by one observer, for one set of components that all meet their
+obligations. Each dimension there is behaviour read under a declared family of
 environments: in isolation, under an inserting environment, on infinite runs.
 A society of agents needs three further families:
 
 * **observers**: which agent may learn what, and which agent can tell that a
   promise was broken;
-* **compliance**: which parties may break their contracts, and what the whole
+* **compliance**: which parties may violate their obligations, and what the whole
   still guarantees when they do;
 * **change**: who may change the world or the rules (not built here).
 
 This module gives separating controls for the first two, a positive theorem
-showing that agreement among parties who keep their contracts already follows
+showing that agreement among parties who meet their obligations already follows
 from the update order of authority, and a control for validating a trustee's
 guarantee after publication.
 
@@ -41,8 +41,8 @@ differ (`secret_pair_traces`).  Authority, as frame preservation, bounds what
 a party may do to others' holdings, not what it may learn from them: the owner
 of one cell may copy a cell another party owns into its own, preserving every
 frame (`copySecond_preserves`, `copySecond_reveals`).  The
-difference is a function of behaviour as the store varies; what the contract
-needs in addition is the index saying which items are secret from which
+difference depends on how behaviour varies with the store. A secrecy
+specification also needs an index saying which items are secret from which
 observer (noninterference, Goguen and Meseguer 1982).
 
 ## Local views and joint views
@@ -79,12 +79,12 @@ wrong leader decision implicates the first party (`leader_wrong_blames_first`),
 while for every party there is a wrong majority decision in which that party
 complied (`majority_wrong_names_nobody`).
 
-## Coalitions that keep their contracts
+## Coalitions that meet their obligations
 
 Two separate holders of authority can never update to authority that cannot be
 held side by side (`separate_holders_reach_separate`).  So two coalitions that
 reach conflicting rights must share a holding (`conflict_needs_overlap`):
-for parties that keep their contracts, quorum intersection is a consequence of
+for parties that meet their obligations, quorum intersection is a consequence of
 the update order.  What a deviating party does is use one exclusive share in
 both coalitions, and an exclusive share is not separate from itself
 (`exclusive_share_not_separate`).
@@ -321,7 +321,7 @@ theorem majority_wrong_names_nobody :
       ∀ v (i : Fin 3), ∃ r, majority r ≠ v ∧ r i = v := by
   decide
 
-/-! ## Coalitions that keep their contracts -/
+/-! ## Coalitions that meet their obligations -/
 
 section Coalitions
 

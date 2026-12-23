@@ -42,15 +42,6 @@ variable {base : Facts} (L : Library base)
 
 /-! ## Weakening to a depth -/
 
-/-- A fact of the root predicate holds at every depth, weakened: from
-`G ⇒ φ`, `sat Γ ⇒ liftN |Γ| φ`. -/
-def liftFact (R : Root base L.K.V) {φ : Term} (p : L.Truth (imp L.K.V R.G φ)) :
-    (g : List Term) → L.Truth (imp L.K.V (sat L.K.V R.G g) (liftN L.K.V g.length φ))
-  | [] => p
-  | a :: g =>
-    let w : L.Truth (lift L.K.V (imp L.K.V (sat L.K.V R.G g) (liftN L.K.V g.length φ))) := L.weaken (liftFact R p g)
-    L.weakenAt (mem L.K.V (bv L.K.V) (lift L.K.V a)) (w.trans (L.liftImpAt _ _))
-
 /-- Weakening `d` times through a binary operation with a weakening law. -/
 def liftNBin (op : KOp)
     (law : ∀ a b : Term, TDeriv base (eqn (lift L.K.V (L.K.V.bin op a b)) (L.K.V.bin op (lift L.K.V a) (lift L.K.V b)))) :
@@ -96,13 +87,6 @@ def liftNClosedOpt {t : Term} (h : (S : Term) → Option (TDeriv base (eqn (comp
 def liftNCongr {a b : Term} (e : TDeriv base (eqn a b)) : (d : Nat) → TDeriv base (eqn (liftN L.K.V d a) (liftN L.K.V d b))
   | 0 => e
   | d+1 => L.congrUn .lift (liftNCongr e d)
-
-/-- A reading weakened to a depth. -/
-def liftReadR (d : Nat) (a b t : Term) :
-    TDeriv base (eqn (liftN L.K.V d (conj L.K.V (equ L.K.V a b) (mem L.K.V a t)))
-      (conj L.K.V (equ L.K.V (liftN L.K.V d a) (liftN L.K.V d b)) (mem L.K.V (liftN L.K.V d a) (liftN L.K.V d t)))) :=
-  (L.liftNBin .and L.liftAndAt d _ _).trans
-    (L.congrBin .and (L.liftNBin .eq L.liftEqAt d a b) (L.liftNBin .mem L.liftInAt d a t))
 
 /-- A guarded truth whose formula is rewritten by an equation. -/
 def reImp {g φ ψ : Term} (p : L.Truth (imp L.K.V g φ)) (h : TDeriv base (eqn φ ψ)) : L.Truth (imp L.K.V g ψ) :=
@@ -269,21 +253,6 @@ def LevelCtx.sortEqnRoot (l m : VLevel) (tl tm : Term) : Option (L.Truth (readE 
   let s := L.mp (L.K.truthAt Sr.congSort (Args.ofList 3 [C.R.G, lvlT L.K.V C.ps l, lvlT L.K.V C.ps m])) e
   return L.transEq (L.transEq (L.symmEq el) s) em
 
-/-- A root reading weakened to the depth of a context, with its terms moved to
-that depth. -/
-def LevelCtx.atDepthR (g : List Term) {a b t a' b' t' : Term} (p : L.Truth (readR L.K.V C.R.G a b t))
-    (ha : TDeriv base (eqn (liftN L.K.V g.length a) a')) (hb : TDeriv base (eqn (liftN L.K.V g.length b) b'))
-    (ht : TDeriv base (eqn (liftN L.K.V g.length t) t')) : L.Truth (readR L.K.V (sat L.K.V C.R.G g) a' b' t') :=
-  let q := L.reImp (L.liftFact C.R p g) (L.liftReadR g.length a b t)
-  L.reR q ha hb ht
-
-/-- A root equation reading weakened to the depth of a context. -/
-def LevelCtx.atDepthE (g : List Term) {a b a' b' : Term} (p : L.Truth (readE L.K.V C.R.G a b))
-    (ha : TDeriv base (eqn (liftN L.K.V g.length a) a')) (hb : TDeriv base (eqn (liftN L.K.V g.length b) b')) :
-    L.Truth (readE L.K.V (sat L.K.V C.R.G g) a' b') :=
-  let q := L.reImp (L.liftFact C.R p g) (L.liftNBin .eq L.liftEqAt g.length a b)
-  L.reE q ha hb
-
 /-! ## Sorts at a depth -/
 
 /-- `Sort l ≡ Sort m : Sort (succ l)` at the depth of a context. -/
@@ -296,7 +265,7 @@ def LevelCtx.sortEqFull (g : List Term) (l m : VLevel) (tl tm ts : Term) :
   let el ← L.liftSortTo Lv Sr g.length l tl0 tl
   let em ← L.liftSortTo Lv Sr g.length m tm0 tm
   let es ← L.liftSortTo Lv Sr g.length (.succ l) ts0 ts
-  return C.atDepthR g p el em es
+  return L.reR (L.weakenR p g) el em es
 
 /-- The sorts of two equal levels are equal at the depth of a context. -/
 def LevelCtx.convSort (g : List Term) (l m : VLevel) (tl tm : Term) :
@@ -307,7 +276,7 @@ def LevelCtx.convSort (g : List Term) (l m : VLevel) (tl tm : Term) :
   let p ← C.sortEqnRoot Lv Sr l m tl0 tm0
   let el ← L.liftSortTo Lv Sr g.length l tl0 tl
   let em ← L.liftSortTo Lv Sr g.length m tm0 tm
-  return C.atDepthE g p el em
+  return L.reE (L.weakenE p g) el em
 
 /-! ## Products -/
 
@@ -350,7 +319,7 @@ def LevelCtx.natAt (g : List Term) (x : VLevel) :
     Option (L.Truth (imp L.K.V (sat L.K.V C.R.G g) (natT L.K.V (C.lvlAt g.length x)))) := do
   let n ← C.nat Lv (fold x)
   let e ← C.lvlAtLift Lv g.length x
-  return L.reImp (L.liftFact C.R n g) ((L.liftNat Lv g.length _).trans (L.congrUn .nat e))
+  return L.reImp (L.liftFact n g) ((L.liftNat Lv g.length _).trans (L.congrUn .nat e))
 
 /-- The sort of a level at depth `d` above zero is the sort of its level term at
 that depth (unguarded). -/
@@ -412,7 +381,7 @@ def LevelCtx.piSort (g : List Term) (u v : VLevel) {A A' B B' tu tv : Term} (t :
   let eu ← C.lvlAtLift Lv d u
   let ev ← C.lvlAtLift Lv d v
   let hc : L.Truth (imp L.K.V G (chainT L.K.V (joinT L.K.V u' v'))) :=
-    L.reImp (L.liftFact C.R c0 g) ((L.liftChain Sr d _).trans (L.congrUn .chain ((L.liftJoin Lv d _ _).trans
+    L.reImp (L.liftFact c0 g) ((L.liftChain Sr d _).trans (L.congrUn .chain ((L.liftJoin Lv d _ _).trans
       (L.congrBin .join eu ev))))
   let p := L.piSortFull C.R Sr g nu nv hc ha' hb'
   -- the sort of `imax u' v'`, as the sort of `imax u v` at depth d

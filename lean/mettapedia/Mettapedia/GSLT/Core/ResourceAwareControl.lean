@@ -334,7 +334,7 @@ def plan
   dispatch contract.demand branchAuthority .serializable
 
 /-- The joined plan never exercises authority absent from the observation
-contract or the retained certificates. -/
+policy or the retained certificates. -/
 theorem plan_lawful
     (certified : CertifiedBatch contract semantics initial referenceTarget
       Account demand source batch)

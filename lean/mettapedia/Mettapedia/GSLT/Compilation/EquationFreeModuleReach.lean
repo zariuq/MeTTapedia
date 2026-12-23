@@ -8,8 +8,8 @@ public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 At an admitted place, the compiler's redex typing certificate lifts every
 reference step from an object to a sorted step. With no equations or implicit
 collection laws, both changes of representative in an object step are
-identities. The ordinary endpoint query can therefore be used directly on
-finite reference paths, under the same row contract as its uniform backend.
+identities. The ordinary endpoint query then covers finite reference paths
+under the uniform backend's hypotheses on row sorts and data replies.
 -/
 
 @[expose] public section

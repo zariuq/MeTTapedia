@@ -7,7 +7,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 
 The incoming knowledge and all selected-port equations form the ask problem.
 Every tell must still be jointly consistent, but no tell may justify a guard.
-This is a separate admission contract; the existing admission is unchanged.
+This is a separate admission policy; the existing admission is unchanged.
 -/
 
 @[expose] public section

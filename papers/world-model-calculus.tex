@@ -575,6 +575,82 @@ See \nolinkurl{SupportProfiles.boolean_exact}, \nolinkurl{basis_update},
 \nolinkurl{witnesses_exact} and \nolinkurl{RetractionProfiles.counted}.
 \end{proof}
 
+\paragraph{A correct prediction of the wrong history.}
+Take a natural input $n$ and replace it by $\lfloor n/2\rfloor$
+while it is at least two. Write $L(n)$ for the number of replacements.
+An observer of a paused run with count $i$ and remainder $m$ can
+ask, for any additional budget $s$, for $i+\min(s,L(m))$.
+Equality for all such questions is precisely equality of the two
+numbers $i$ and $L(m)$: test zero and a sufficiently large budget.
+Yet for this to be an actual prefix starting at $n$ one needs
+\[
+             i\le L(n),\qquad m=\lfloor n/2^i\rfloor .
+\]
+The two states $(2,16)$ and $(2,17)$ give every future count alike.
+Only the former is a prefix from $65$. In \nolinkurl{relay_binary_depth.metta}
+evidence for the prefix composes with the proof of a later answer.
+A mathematical derivation of this path certifies its validity, not
+that a particular physical event happened. See
+\nolinkurl{ZFSetBinaryDepth.counts_iff}, \nolinkurl{prefix_iff},
+\nolinkurl{wrong_remainder} and \nolinkurl{Prefix.finish}.
+
+A revision can change the next transition without invalidating the
+prefix. For a state $x$, a step $f$ and a stopping predicate $P$,
+let $x_i=f^i(x)$. Suppose a prefix reaches $x_n$ with no earlier
+stop. The revised system $(g,Q)$ permits that \emph{same path}
+through the cut precisely when
+\[
+  \forall i<n,\qquad \neg Q(x_i)\quad\text{and}\quad g(x_i)=x_{i+1}.
+\]
+It need not agree at the cut $n$ itself. Determinism proves necessity
+by comparing successive states; induction gives sufficiency
+(\nolinkurl{FirstStop.reuse}). Joining a valid prefix to a first
+stop in the suffix gives a first stop in the whole run, and every
+such run splits at any earlier cut (\nolinkurl{FirstStop.split}).
+The non-strict bound $i\le n$ would wrongly freeze a future decision.
+
+\paragraph{A surviving entry can require a new proof.}
+An observer stores a selected occurrence in a list of reports.
+After removing the \emph{last} report, both the first report and
+its position may be unchanged. Its old first-position proof,
+however, names the old tail. For the \texttt{Occurs} family with
+an injective spelling of values, rereading the original proof at
+a new target succeeds exactly when the selected value and the
+whole list are unchanged. This is equivalent to membership of
+the original material witness in the new fibre
+(\nolinkurl{OccurrenceWords.reuse_iff}, \nolinkurl{reuse_material}).
+The criterion concerns this representation of evidence. A link
+identifying a persistent report is a different observation.
+In \nolinkurl{occurrences.metta} two ports have the same endpoints;
+the retained port admits a newly constructed path after the edit.
+A matching row alone does not establish historical continuity.
+
+\paragraph{Keeping a method for a different observer.}
+Suppose an observer asks for the syntax left after supplying
+arguments to a branch, together with the substituted result type.
+Write $B,T$ for its raw body and type. For arbitrary closed raw
+substitutions, knowing the arguments at positions $K$ suffices for
+this observation exactly when
+\[
+                   \mathrm{supp}(B)\cup\mathrm{supp}(T)\subseteq K .
+\]
+Sufficiency follows by substitution. For necessity, change just
+one missing position from zero to one
+(\nolinkurl{MethodDemand.least}). This last test quantifies over
+raw substitutions; the two assignments need not both inhabit a
+given dependent context.
+
+The observation matters even before taking a quotient by conversion.
+The branch $\lambda z:(n=n).\,0$ mentions $n$ in its domain only.
+Changing $n$ changes the written expression but not the unannotated
+lambda. For either observation, agreement of the substituted terms
+is equivalent to agreement on the visited variables in the
+corresponding syntax (\nolinkurl{ATm.agree},
+\nolinkurl{ATm.agree_erased}). In \nolinkurl{what_to_keep.metta}
+a second branch consults one child's result twice and ignores the
+other child. Two uses do not establish two independent sources,
+nor do they determine how many times a shared computation ran.
+
 \paragraph{A survey in progress.}
 In \texttt{retained\_readings.metta} a search asks first for the north
 station and then for the south. North has two occurrences of the same
@@ -678,6 +754,159 @@ These are measurements of \texttt{benchmarks/relay/revision.py} with
 three sources of cost included: construction, answering and startup.
 With only one group, factoring increased the instruction count from
 $55\,836\,801$ to $56\,778\,969$.
+
+\paragraph{Revising an observer.}
+One regulator stays warm; a second alternates warm and cold.
+The unlabelled successor graphs of these machines are bisimilar,
+so their material pictures agree. Reading the temperature after
+one transition separates them. Thus adding the experiment changes
+which models are distinguished even before another transition is
+taken. In \nolinkurl{ambient_scientist.metta}, withdrawing the
+spectral note invalidates the study's recorded grounds while the
+unlabelled equality survives. The review compares the whole source
+snapshot and can conservatively request further work. A separate
+live grant is needed to publish a report. A newly issued grant
+does not validate the old proposal.
+
+\paragraph{Revision by increasing the resolution.}
+Suppose the first report says only that a container is nonempty.
+At the next resolution the set of child reports can be
+$\{\mathrm{empty}\}$, $\{\mathrm{nonempty}\}$ or both. Treating the
+single old child report as the identity of a persistent child
+would rule out the third world. The correct compatibility test
+is direct image under projection. Each old class must still occur;
+it may be represented by several finer classes. Thus a refinement
+of the experiment can split a class without withdrawing any
+earlier evidence. A contradictory report and an unavailable report
+remain different outcomes. In \nolinkurl{futures.metta} the third
+case is returned after a suspended enumeration is resumed.
+The ordered rank is a navigation aid, not a probability.
+The independent reader checks the finite view against a supplied
+graph by matching successors both ways, including the case of
+shared or cyclic successors
+(\nolinkurl{FiniteObservation.accept_iff} and
+\nolinkurl{report_eq_iff}).
+
+\paragraph{The least label needed to recheck a batch.}
+Fix an item classification $c:A\to B$. An old row $r_x$ and
+its replacement $s_x$ agree if $c[r_x]=c[s_x]$. Suppose that
+only the sets $d[s_x]$ will be available for the new rows, but
+the receiver may retain the old state and apply an arbitrary
+test. Put $U=\bigcup_x c[r_x]$. The least distinctions that
+$d$ must retain are equality of
+\[
+ t(a)=
+ \begin{cases}
+   \mathrm{some}(c(a)),& c(a)\in U,\\
+   \mathrm{none},&c(a)\notin U.
+ \end{cases}
+\]
+Sufficiency follows by comparing sets of tags. For necessity,
+remove all representatives of a selected old class from one
+row. Insert just one candidate. The original observation is
+restored exactly when the candidate belongs to the selected
+class. Candidates with the same $d$-label cannot be told apart
+in any such probe. This proves necessity for arbitrary replacements,
+not for a fixed restricted menu of edits or for counting observers
+(\nolinkurl{SupportRevision.sufficient_iff},
+\nolinkurl{tag_keeps}). An unused item in a used class must retain
+that class.
+
+For graph observations, use the old depth-$n$ readings as $c$.
+Suppose each new vertex $y$ refers to an old vertex $f(y)$.
+No bijection is required. Preservation at depth $n+1$ at every
+new vertex is equivalent to
+\[
+ c[r_{f(y)}]=(c\circ f)[s_y]\qquad\text{for all }y .
+\]
+Necessity follows by projection to depth $n$; sufficiency by
+projecting the test to every earlier depth and inducting back
+up (\nolinkurl{Revision.reuse_iff}, \nolinkurl{reuse_tag},
+\nolinkurl{least_labels}). Thus a new self-edge need not be visible.
+A report at depth $n+1$ admits self-membership precisely if its
+own projection to depth $n$ already occurs as a child. There is
+always a finite alternative without self-membership
+(\nolinkurl{self_possible_iff}, \nolinkurl{self_negative}).
+
+In \nolinkurl{revise_views.metta} two different children have the
+same reading. Either edge can be removed alone. Removing both
+invalidates the observation. On 24 vertices with six replacements
+between indistinguishable leaves, reusing the classification took
+2,214 million user instructions and 117,864 KiB peak memory,
+against 5,438 million and 256,392 KiB for recomputation. Applying
+the further label quotient took 2,241 million and 119,316 KiB.
+On 12 vertices with one immediately visible deletion, an early
+exit took 166 million against 259 million for preparing and using
+the monitor. Three-run medians include construction, writes, reads
+and checks (\nolinkurl{benchmarks/relay/recheck.py}). The least
+information need not have the cheapest representation.
+
+\paragraph{When two open tests have no common witness.}
+The compact interpretation supports positive unary tests of
+membership and equality with parameters. For a fixed coherent
+candidate, failure at one finite resolution excludes every
+continuation of that observation. Passing at every resolution
+is equivalent to truth of the test on the complete candidate
+(\nolinkurl{PositiveTests.all_tests}, \nolinkurl{refutation}).
+For a disjunction, if one branch ever fails, the other must
+pass from then on, hence at all earlier resolutions too.
+For any chosen finite resolution there are nevertheless distinct
+$a,b$ agreeing to that resolution. The test $x=a\land x=b$ passes
+there for $x=a$ although its extension is empty
+(\nolinkurl{PositiveTests.incompatible}). In
+\nolinkurl{compact_questions.metta} the two parameters are a loop
+and a single edge to an empty node. A later observation separates
+them. This conclusion requires the complete descriptions or the
+later observation, not a closed-world reading of the earlier report.
+
+The distinction affects the choice of evidence for a revision.
+Among positive classes with finite graph parameters, whenever
+$A\not\subseteq B$ there is a finite graph whose point belongs to
+$A$ but not $B$ (\nolinkurl{Separation.failed_iff}).
+Allow the local universal point $U$ as a parameter and no finite
+graph supplies such a witness for $\{U\}\not\subseteq\varnothing$.
+The symbolic description still does. Retaining only answers on
+graph probes therefore changes what a later observer can recover.
+
+\paragraph{Which explanations can replace one another?}
+Use an injective label for each resource, for example
+$c_0=\varnothing$, $c_{n+1}=\{\varnothing,c_n\}$ within a given
+directory. Injectivity is necessary even for tests against singleton
+stocks. Read a leaf $a$ as the collection of worlds containing its
+label. Read joint requirements by intersection and alternatives by
+union. A correspondence required to use a result is one more leaf,
+not a new name for the result. Write $C(P)$ for
+the resulting compact set. Then
+\[
+ C(P)\subseteq C(Q)
+ \quad\Longleftrightarrow\quad
+ \forall R\text{ finite},\quad
+       N_P(R)>0\ \Longrightarrow\ N_Q(R)>0 ,
+\]
+where $N_P(R)$ counts derivations of $P$ surviving withdrawal of $R$.
+For any assignment of available resources, only the finitely many
+names in $P,Q$ matter. Its yes bits there can be realized by a finite
+set of labels. Its no bits can equally be realized by a finite
+withdrawal from the full stock. Every compact point induces such an
+assignment. Thus neither extra compact worlds nor an infinite source
+vocabulary change the test
+(\nolinkurl{PositiveStocks.included_iff}, \nolinkurl{finite_edits},
+\nolinkurl{StockInterpretation.replacement}).
+
+Equality is therefore equality of the families of minimal supports.
+It need not preserve counts. The rules $AB+CD$ and $AC+BD$ each
+have two proofs at full stock but withdrawing $A,B$ leaves one
+and zero. Duplicating the first rule instead leaves its extension
+unchanged and doubles its count. The program
+\nolinkurl{stock_experiments.metta} computes a separating withdrawal
+and tests it against the original explanations. It restores each
+unnecessary removal. By positivity, restoring a source which would
+already revive $Q$ cannot become safe later. The result is minimal
+under inclusion, not cardinality: for $A(B+C)$ the order can leave
+either $\{A\}$ or $\{B,C\}$ removed
+(\nolinkurl{minimal_withdrawal}, \nolinkurl{not_minimum}).
+The external reviewer rebuilds the two expressions in one directory
+before checking a submitted verdict (\nolinkurl{StockReview.review_sound}).
 
 \paragraph{Retaining a program is not retaining its interpretation.}
 A closed program can have no free local variables yet refer to a
@@ -1004,6 +1233,88 @@ Siblings need not agree. These tests preserve neither counts nor
 the provenance of a particular answer
 (\nolinkurl{Relay.AllResults.fixed_tests_iff}, \nolinkurl{fix_path},
 \nolinkurl{Controls.mixed}).
+
+\paragraph{Which demands must a future investigator remember?}
+A client can inspect a reply, spend a reply, choose, fail, or
+return an answer. One complete path has a label $a$, a consumed
+bag $c$ and a persistent read requirement $r$. Its possible
+observations are exactly
+\[
+             (c+r+f,\ a,\ r+f)
+\]
+for arbitrary extra stock $f$. In particular two paths which return
+the same $a$ after inspecting or spending the last sample do not
+justify the same future experiments. Start with one copy and count
+what remains.
+
+One entry can replace another for these observations exactly when
+it returns the same answer, consumes the same bag and requires a
+subbag of the persistent reads. To see necessity, test at the
+least input of the second entry, then cancel its observed residual.
+This argument works even if the replacement is a whole catalogue:
+one of its entries must pass this test. For a finite table delete
+dominated entries and duplicates. Every remaining entry must occur
+in every equivalent table of this form. Minimizing at each
+continuation rather than at the root preserves the observation
+(\nolinkurl{WaveDemand.included}, \nolinkurl{RequestPaths.Outcome.correct},
+\nolinkurl{least}). It also preserves possible simultaneous
+publications next to any fixed companion with read, take and
+produce demands, when the observer records the client and answer
+but not the route (\nolinkurl{Outcome.same_context}). This does
+not identify derivations or authorize a replacement.
+
+In \nolinkurl{benchmarks/relay/requests.py} the same client inspects
+binary replies before spending a reply that determines the answer.
+The two trail compilers share equal continuations and check evidence
+for each retained row; one minimizes at the end and one at each
+question. With eight inspections and one spend at a common key
+they used respectively 20.86 and 1.88 billion user instructions and
+55,828 and 31,696 KiB peak resident memory. Checking the full path
+table before projection cost 185.26 billion instructions. With five
+inspections and a spend at six different keys the full table was
+cheaper: 11.63 versus 27.44 billion instructions and 286,876 versus
+665,804 KiB against early minimization. These are whole-process
+medians of three runs including preparation, grant and preview.
+Independent demands can all be indispensable. The retained-row
+judgment checks its supplied witnesses, not the completeness of an
+arbitrary implementation of the compiler.
+
+\paragraph{When a menu changes after an answer.}
+There are four different questions about the saved reply in
+\nolinkurl{reply_revision.metta} and \nolinkurl{ranked_replies.metta}.
+For lists $X,Y$ of available replies to a fixed question:
+\begin{itemize}
+\item Can the very same material membership witness be used at
+the new list? The indexed model requires
+$X=Y$ (\nolinkurl{MaterialOccurrence.valid_at}).
+\item Can every ordinal be retained, rebuilding its witness? Exactly
+when $X$ is a prefix of $Y$.
+\item Can the occurrences move but remain distinct? Exactly when
+$\#_X(x)\leq\#_Y(x)$ for every reply $x$.
+\item Can each reply be found somewhere, allowing reuse of the
+same new entry? Exactly when $\operatorname{supp}(X)\subseteq
+\operatorname{supp}(Y)$.
+\end{itemize}
+For the third question, the position of $x$ is equivalent to its
+rank among copies of $x$ (\nolinkurl{RequestPaths.Rank.rank},
+using \nolinkurl{RowPartitions.lookup_iff}). Match these ranks.
+This gives an injection whenever any injection is possible. It
+does not identify the provider. Through an intermediate menu the
+direct match survives exactly if its rank exists there as well
+(\nolinkurl{Rank.through}).
+
+These are uniform tests. For a particular investigator, test only
+the entries on its recorded prefix. Given a partial replacement
+of the grounds for each unchanged question and reply, the revised
+program resumes with residual $r$ if and only if each such replacement
+succeeds and that program accepts the original choices and replies
+up to $r$. The longest accepted prefix can be kept. Its possible
+continuations are exactly the suffixes completing the corresponding
+original trail (\nolinkurl{RequestPaths.Prefix.reuse_iff},
+\nolinkurl{maximal}, \nolinkurl{suffix_iff}). The uniform conditions
+on ordinals and ranks lift to all programs, since a single request
+already tests any menu occurrence (\nolinkurl{Prefix.keep_all},
+\nolinkurl{Rank.all_prefixes}).
 
 \paragraph{An independent answer to a revised question.}
 Keep the reply type and policy vocabulary while changing the table

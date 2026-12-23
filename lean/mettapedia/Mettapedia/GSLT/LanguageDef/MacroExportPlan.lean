@@ -7,7 +7,7 @@ Cesta writes a macro use as readable C: one block that acquires each evaluated
 argument once, in declared order, into a named local, checks the local's exact
 type, and then runs the module template with those locals in place of the
 arguments. This file states that lowering as a total function of the source
-data: the rule's contract and template exactly as the module declares them,
+data: the rule's signature and template exactly as the module declares them,
 the arguments exactly as written, and the names the exporter chose.
 
 `lower` is the lowering itself, not a reconstruction of one export. An export
@@ -16,7 +16,7 @@ is admitted when the target Cesta actually handed to its printer equals
 data, so a target that differs anywhere, with every name right, is refused.
 
 The meaning of the lowered structure is given separately by the semantics in
-`MacroExportStateful`. This file is syntax: atoms, the contract decoder, the
+`MacroExportStateful`. This file is syntax: atoms, the declaration decoder, the
 lowering and the filling of written arguments.
 -/
 
@@ -71,7 +71,7 @@ inductive Marked where
   | inner (slot : Nat)
   deriving Repr, Inhabited
 
-/-! ## The contract -/
+/-! ## The macro declaration -/
 
 inductive Category where
   | value | addressable | modifiable | syntax

@@ -5,7 +5,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.St
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSolutionCoding
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedEffectEncoding
 
-/-! # Solution and guard constructors agree with the indexed contracts
+/-! # Solution and guard constructors agree with the indexed conditions
 
 The solution domain contains all raw morphisms; Models selects genuine
 solutions. Guard interpretation therefore quantifies over all future

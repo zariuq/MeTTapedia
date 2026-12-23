@@ -1,0 +1,84 @@
+% Running in auto input_syntax mode. Trying TPTP
+% SZS status Satisfiable for parity-111
+% SZS output start Saturation.
+cnf(u31,axiom,
+    ~sep(X1) | step(p(p(p(l,l),p(l,l)),l)) != run(X0,X1)).
+
+cnf(u22,axiom,
+    h1 != run(X0,X1) | ~sep(X1)).
+
+cnf(u24,axiom,
+    step(p(p(p(l,l),l),l)) = step(step(p(p(p(l,l),l),l)))).
+
+cnf(u39,axiom,
+    step(p(p(p(l,l),l),l)) != run(X2,X1) | run(X0,step(X1)) != step(p(p(p(l,l),p(l,l)),l))).
+
+cnf(u15,axiom,
+    h0 = step(p(p(p(l,l),l),l))).
+
+cnf(u63,axiom,
+    step(p(p(p(l,l),l),l)) != X0 | step(p(p(p(l,l),p(l,l)),l)) != run(X1,step(X0))).
+
+cnf(u20,axiom,
+    sep(X1) | h0 != run(X0,X1)).
+
+cnf(u17,axiom,
+    h1 = step(p(p(p(l,l),p(l,l)),l))).
+
+cnf(u28,axiom,
+    ~sep(X0) | step(p(p(p(l,l),p(l,l)),l)) != X0).
+
+cnf(u35,axiom,
+    step(p(p(p(l,l),p(l,l)),l)) != X0 | step(p(p(p(l,l),l),l)) != run(X1,X0)).
+
+cnf(u2,axiom,
+    run(s(X0),X1) = run(X0,step(X1))).
+
+cnf(u26,axiom,
+    step(p(p(p(l,l),l),l)) = run(X0,step(p(p(p(l,l),l),l)))).
+
+cnf(u33,axiom,
+    step(p(p(p(l,l),l),l)) != step(p(p(p(l,l),p(l,l)),l))).
+
+cnf(u50,axiom,
+    ~sep(step(p(p(p(l,l),p(l,l)),l)))).
+
+cnf(u30,axiom,
+    ~sep(X1) | run(X0,step(X1)) != step(p(p(p(l,l),p(l,l)),l))).
+
+cnf(u13,axiom,
+    step(p(p(l,l),p(l,p(l,X0)))) = p(p(l,l),X0)).
+
+cnf(u37,axiom,
+    step(p(p(p(l,l),p(l,l)),l)) != run(X0,X1) | step(p(p(p(l,l),l),l)) != run(X2,X1)).
+
+cnf(u23,axiom,
+    step(p(p(p(l,l),p(l,l)),l)) = step(step(p(p(p(l,l),p(l,l)),l)))).
+
+cnf(u18,axiom,
+    h0 != h1).
+
+cnf(u25,axiom,
+    step(p(p(p(l,l),p(l,l)),l)) = run(X0,step(p(p(p(l,l),p(l,l)),l)))).
+
+cnf(u1,axiom,
+    run(z,X0) = X0).
+
+cnf(u12,axiom,
+    step(p(p(l,l),p(l,l))) = p(p(p(l,l),p(l,l)),l)).
+
+cnf(u11,axiom,
+    step(p(p(l,l),l)) = p(p(p(l,l),l),l)).
+
+% SZS output end Saturation.
+% SZS output start Definitions and Model Updates.
+% SZS output end Definitions and Model Updates.
+% ------------------------------
+% Version: Vampire 5.0.1 (Release build, commit 72927f3a4 on 2026-05-26 21:03:11 +0200)
+% CaDiCaL version: 2.1.3
+% Termination reason: Satisfiable
+% Time elapsed: 0.001 s
+% Peak memory usage: 18 MB
+% Instructions burned: 5 (million)
+% ------------------------------
+% ------------------------------

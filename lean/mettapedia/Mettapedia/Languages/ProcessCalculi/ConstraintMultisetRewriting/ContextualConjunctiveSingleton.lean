@@ -6,7 +6,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Co
 /-!
 # A capture-only singleton query is exactly the existing absence ask
 
-The comparison is at the all-future guard contract. A singleton witness may
+The comparison uses guards over all future extensions. A singleton witness may
 extend its supplied model; the original ask applies to that same extended
 model. No false reflection from a larger pointwise model into a smaller
 declaration family, or globally inhabited declaration carrier, is needed.

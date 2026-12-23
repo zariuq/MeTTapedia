@@ -8,7 +8,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.St
 The query calls `(g)`. Its program answers `d`; a neighbouring `(g a)`
 equation cannot match that call, so the composite keeps the reachable bags.
 Adding the matching `(g)` equation to an empty program fails that same
-separation contract.
+separation condition.
 -/
 
 

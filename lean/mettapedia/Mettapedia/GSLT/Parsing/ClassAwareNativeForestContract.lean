@@ -3,7 +3,7 @@ module
 public import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
 
 /-!
-# Contract for a native binary packed forest
+# Representation of a native binary packed forest
 
 Native generalized parsers commonly expose a binary shared packed parse
 forest: symbol and intermediate nodes own choices, while every choice points
@@ -13,7 +13,7 @@ flattened class-aware forest.
 
 The view below is not a semantics for a parser backend.  A native backend must
 separately show that its exported arrays satisfy `Represents`.  In particular,
-matching summaries or digests do not establish this contract.
+matching summaries or digests do not establish this relation.
 -/
 
 
@@ -317,7 +317,7 @@ inductive Reachable (view : ForestView) : Nat → Prop where
       (owned : OwnedChoice view parentIndex choice) :
       Reachable view choice.childNode
 
-/-- Exact representation contract between a native binary forest view and a
+/-- Exact representation relation between a native binary forest view and a
 flattened class-aware forest. -/
 structure Represents (view : ForestView) (table : IdentityTable)
     (profile : ParserProfileLayer) (input : List Nat)
@@ -531,8 +531,8 @@ theorem canaryRootKeyAt :
   simp [NodeAt, NodeSpanCoherent, canaryView, canaryTable,
     canarySymbolNode]
 
-/-- A nontrivial symbol/choice/terminal forest inhabits the contract's central
-decoding judgment. -/
+/-- The central decoding judgment holds for a forest with symbol,
+choice and terminal nodes. -/
 def canaryFamilyDerivation :
     FamilyDerivation canaryView canaryTable canaryProfile [65]
       0 canaryChoice canaryFamily := by
@@ -591,7 +591,7 @@ theorem production_mutation_changes_family
   exact different (congrArg Family.production equal)
 
 /-- Negative control: a pivot different from the child's left boundary cannot
-satisfy the binary-choice contract. -/
+satisfy the binary-choice condition. -/
 theorem wrong_scalar_pivot_not_coherent
     {view : ForestView} {choice : Choice} {child : Node}
     (wrong : choice.scalarPivot ≠ child.scalarStart)
@@ -603,7 +603,7 @@ theorem wrong_scalar_pivot_not_coherent
   exact wrong scalarEqual
 
 /-- Negative control: a child ending before or after its parent cannot satisfy
-the binary factorization contract. -/
+the binary factorization condition. -/
 theorem wrong_child_stop_not_factorized
     {view : ForestView} {choice : Choice} {parent child : Node}
     (wrong : child.scalarStop ≠ parent.scalarStop)

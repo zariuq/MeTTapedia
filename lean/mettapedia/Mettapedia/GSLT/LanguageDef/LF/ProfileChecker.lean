@@ -133,7 +133,7 @@ def checkProof (profile : Profile) (signature : Signature)
       checkProof profile signature context argumentProof argument domain
   | _, _, _ => false
 
-/-- Soundness half of the checker contract. -/
+/-- Soundness of the proof checker. -/
 theorem checkProof_sound {profile : Profile} {signature : Signature}
     {context : Context} {proof : Proof} {term type : Term}
     (hcheck : checkProof profile signature context proof term type = true) :

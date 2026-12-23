@@ -18,7 +18,7 @@ Connecting C's notification branches and compressed owner/profile words to this
 interface is a separate realization obligation. In particular, this file does
 not infer that comparison of arbitrary maxima is sufficient, or that native
 counters can wrap. The native cache payload and heap representation retain
-their existing independent contracts.
+their existing independent requirements.
 -/
 
 

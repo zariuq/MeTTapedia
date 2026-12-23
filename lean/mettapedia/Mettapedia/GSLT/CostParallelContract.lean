@@ -12,7 +12,7 @@ public import Mettapedia.GSLT.Dynamics.ParallelFuelContractionRefund
 public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
 
 /-!
-# The cost-and-parallelism contract, as one build target
+# Cost and parallelism laws in one build target
 
 The new laws and the existing developments they connect, imported together so
 one target checks that they compose.

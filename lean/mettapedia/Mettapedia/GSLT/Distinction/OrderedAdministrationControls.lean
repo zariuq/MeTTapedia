@@ -316,7 +316,7 @@ theorem faultBoundary_raw_frontier_differs :
       (faultBoundaryTarget.saturate faultBoundaryStable (fun _ => 0)).runFrontier 1 [.root] := by
   decide
 
-/-- A nonempty block at a stable unhalted dead end is allowed by the contract. -/
+/-- A nonempty block at a stable unhalted dead end is allowed by the block simulation. -/
 theorem stable_stuck_block :
     BlockSimulation faultBoundarySource faultBoundarySource (fun _ => true)
       (fun occurrences state => occurrences = [state]) where

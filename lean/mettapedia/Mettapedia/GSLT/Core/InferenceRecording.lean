@@ -380,7 +380,7 @@ def start (snapshot : Snapshot Node Answer Memory) (capacity : Option Nat) :
 The ordinary branch uses the original controller and memory directly. The
 recorded branch passes an event thunk to `Prefix.push`, so a full prefix does
 not materialize another event. Both branches retain the existing complete
-snapshot and the same bounded-prefix contract.
+snapshot and the same bound on the recorded prefix.
 -/
 
 def boundedController (base : Controller Node Answer Memory)

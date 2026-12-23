@@ -13,7 +13,7 @@ Every native construction after source compilation reads a compiled body,
 not the clause grammar that produced it. A body records the entry-name
 frame, the information it adds, its ordered physical selections, its shape
 and guard-cut obligations with the exact admission characterization, its
-net inputs, and the information blocks its publication contract needs.
+net inputs, and the information blocks its publication rule needs.
 Each original guard cut is also represented over entry occurrences and
 authored prefix creations, with the same problem, checks and guard meaning.
 Each clause grammar supplies these from facts it already proves.

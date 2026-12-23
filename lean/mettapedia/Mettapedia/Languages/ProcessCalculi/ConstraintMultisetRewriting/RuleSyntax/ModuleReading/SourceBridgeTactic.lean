@@ -333,7 +333,7 @@ private def addLemmasToSimpTheorems (base : SimpTheorems) (lemmas : Array Name)
     match env.find? nm with
     | some info =>
       -- The public artifact can expose a proved theorem without its proof.
-      -- The proposition is the rewriting contract in either representation.
+      -- Both representations use the proposition as the rewrite rule.
       if ← isProp info.type then
         try st ← st.addConst nm catch _ => pure ()
         continue

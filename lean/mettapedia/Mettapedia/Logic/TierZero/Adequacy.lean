@@ -54,6 +54,33 @@ public import Mettapedia.Logic.TierZero.Adequacy.RhoPresAdequacy
 public import Mettapedia.Logic.TierZero.Adequacy.RhoPresControls
 public import Mettapedia.Logic.TierZero.Adequacy.LeanPresDeclCore
 public import Mettapedia.Logic.TierZero.Adequacy.LeanPresDeclControls
+public import Mettapedia.Logic.TierZero.Adequacy.LeanLogicSource
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLogicSource
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.SimpleTypesMeaning
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.SimpleTypesExamples
+public import Mettapedia.Logic.TierZero.Adequacy.MegalodonLogicSource
+public import Mettapedia.Logic.TierZero.Adequacy.LeanExtendedLogicSource
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LogicSource
+public import Mettapedia.Logic.TierZero.Adequacy.LeanPages.Developments
+public import Mettapedia.Logic.TierZero.Adequacy.LeanPages.WholePageTests
+public import Mettapedia.Logic.TierZero.Adequacy.SystemCheckers
+public import Mettapedia.Logic.TierZero.Adequacy.SystemPrograms
+public import Mettapedia.Logic.TierZero.Adequacy.SystemStrategyControls
+public import Mettapedia.Logic.TierZero.Adequacy.LeanDeclarations
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLogicSource.WrittenProofs
+public import Mettapedia.Logic.TierZero.Adequacy.MegalodonLogicSource.WrittenProofs
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LogicSource.WrittenProofs
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLogicSource.Developments
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLogicSource.DevelopmentsExample
+public import Mettapedia.Logic.TierZero.Adequacy.MegalodonLogicSource.Developments
+public import Mettapedia.Logic.TierZero.Adequacy.MegalodonLogicSource.LibrariesByNormalForms
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.Developments
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.DevelopmentsExample
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLogicSource.DefinitionsExample
+public import Mettapedia.Logic.TierZero.Adequacy.MegalodonLogicSource.NewDefinitions
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LogicSource.DevelopmentsExample
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.DefinitionsExample
 
 /-!
 # Adequacy of the tier-0 kernel for proof systems
@@ -91,6 +118,40 @@ public import Mettapedia.Logic.TierZero.Adequacy.LeanPresDeclControls
 * `Adequacy.RhoPres`: the rho calculus as rules, adequate both ways to its reference semantics
   for sealed closed processes: structural congruence, name equivalence, substitution, steps
   and runs.
+* `Adequacy.LeanLogicSource`, `Adequacy.LeanExtendedLogicSource`, `Adequacy.HOLLogicSource`,
+  `Adequacy.DeduktiLogicSource`, `Adequacy.MegalodonLogicSource` and `Adequacy.MM0LogicSource`:
+  logics that are written as language definitions, read from their files. Each derives exactly what
+  an independent account of the system has: lean4lean's typed equality, the typed equality of the
+  specification with `let`, literals and projections, the inference operations, definitions and
+  axioms of HOL Light, the λΠ-calculus modulo rewriting, the model of Megalodon's kernel, and the
+  derivability of MM0's kernel up to the names of bound variables.
+* `Adequacy.SystemCheckers`: for HOL Light, Megalodon, Peano arithmetic in MM0 and simple type theory
+  in Dedukti, the system proves a statement exactly when the checker that is computed from its
+  definition accepts a proof of it. The files called `Developments` have this for what a user adds:
+  `Adequacy.HOLLogicSource.Developments` for every set of theorems,
+  `Adequacy.MegalodonLogicSource.Developments` for every library that Megalodon's kernel admits,
+  `Adequacy.DeduktiLogicSource.Developments` for every signature of closed terms, and
+  `Adequacy.LeanPages.Developments` for Lean's typed equality in every environment of closed terms.
+* `Adequacy.LeanPages.WholePageTests`: a checker can be computed from the page for all of Lean 4.38, with declarations,
+  recursors, universe levels and literals, and it accepts a proof of a judgment exactly when the page derives it. That
+  this page says what Lean's kernel does is tested, and is not among the theorems.
+* `Adequacy.LeanDeclarations` compares the admission obligations with both declaration
+  judgments, constructs finite libraries and proves where the checker of ordinary
+  articles gets its references.
+* `Adequacy.SystemStrategies` relates fair scoped proof search to the judgments of
+  Lean's core and Dedukti's simple type theory.
+* `Adequacy.SystemPrograms`: the same with a program in the place of the checker, a function of the statement and the
+  proof. For HOL Light and Lean it answers yes or no for every proof, for the other systems if the proof shows its
+  equalities. Otherwise it returns the equations that are left. For Peano arithmetic in MM0 these are decided by
+  unfolding definitions, and for Megalodon by comparing normal forms
+  (`Adequacy.MegalodonLogicSource.CheckerByNormalForms`), also with every library that its kernel admits
+  (`Adequacy.MegalodonLogicSource.LibrariesByNormalForms`). The files called `WrittenProofs` show what the program
+  answers for proofs that are written down.
+* `Adequacy.HOLLogicSource.Definitions`, `Adequacy.MegalodonLogicSource.NewDefinitions`,
+  `Adequacy.DeduktiLogicSource.Definitions`: a definition that the system admits proves nothing new about the old
+  constants. The examples show what happens without the conditions that the systems check.
+* `Adequacy.MM0LogicSource.Developments`: the same for every library of definitions and theorems that MM0 admits. It
+  holds up to the names of bound variables, and `DevelopmentsExample` shows that it is false without renaming.
 -/
 
 @[expose] public section

@@ -22,7 +22,7 @@ The model does not discover C roots or repair a raw provider that rolls back an
 answer before exporting it. Complete strong-reference interpretation, concrete
 handle lifetimes, moving collection and effectful finalization remain runtime
 obligations. Buffer protection here promises immutable cell observations;
-clients choosing shared mutable answers need a different observation contract.
+clients choosing shared mutable answers need a different observation model.
 -/
 
 

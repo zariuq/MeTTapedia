@@ -2,6 +2,8 @@ module
 
 public import Mettapedia.Algorithms.Retrieval.BatchedQueryMerge
 public import Mettapedia.Machines.Resources.CappedAdmission
+public import Mettapedia.Machines.Resources.NestedAdmission
+public import Mettapedia.Machines.ReadOnlyQuery.RecursiveQuestions
 public import Mettapedia.Languages.GuardedAtomRule
 public import Mettapedia.Languages.MeTTa.PrimeComparisons.StudyBuild
 public import Mettapedia.Languages.FiniteChoice
@@ -801,6 +803,8 @@ public import Mettapedia.Languages.HOLLight.SourceTypeDefinitionAction
 public import Mettapedia.Languages.HOLLight.SourceProducts
 public import Mettapedia.Languages.HOLLight.SourceDisjunction
 public import Mettapedia.Languages.HOLLight.SourceQuantifierExchangeControls
+public import Mettapedia.Languages.HOLLight.DeclarationHistory
+public import Mettapedia.Languages.HOLLight.SubstitutionProcedure
 public import Mettapedia.Algorithms.Search.BinaryCost
 public import Mettapedia.Algorithms.Search.RangeOrder
 public import Mettapedia.Algorithms.Search.Enumeration
@@ -886,6 +890,11 @@ public import Mettapedia.Languages.OpenTheory.WorldModelObservationalQuotient
 public import Mettapedia.Languages.OpenTheory.WorldModelNativeEqualityBoundary
 public import Mettapedia.Languages.OpenTheory.WMFreeSemanticModelBoundary
 public import Mettapedia.Languages.OpenTheory.WMGeneratedFreeBoundary
+public import Mettapedia.Languages.OpenTheory.BinderRenaming
+public import Mettapedia.GSLT.Dedukti.DomainErasure
+public import Mettapedia.GSLT.Dedukti.Apartness
+public import Mettapedia.GSLT.Dedukti.RuleTyping
+public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs
 public import Mettapedia.GSLT.Logic.Conditions201202
 public import Mettapedia.GSLT.Core.SpendLiftInterchange
 public import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading

@@ -402,7 +402,7 @@ theorem replay_keeps_incoming_coefficient :
   exact ⟨rfl, rfl⟩
 
 /-- The same index list under a revised source need not reconstruct the
-same coefficient. A replay contract must identify the source authority. -/
+same coefficient. Replay must identify the source authority. -/
 theorem source_revision_changes_replay :
     (Scheduled.pathMachine (duplicateSource (0 : Nat) 0)).follow (0, 1) [0] = some (1, 0) ∧
       (Scheduled.pathMachine (duplicateSource (9 : Nat) 0)).follow (0, 1) [0] = some (1, 9) := by

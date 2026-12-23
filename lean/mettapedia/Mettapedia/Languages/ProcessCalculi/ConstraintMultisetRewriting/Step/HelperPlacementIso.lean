@@ -9,7 +9,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.St
 The frame isomorphism commutes with the two assignments. Joint knowledge is
 therefore transported semantically and occurrence identities are fixed. The
 relation lifts through declaration extension and satisfies the shared local
-transport contract used to construct complete contextual runs.
+transport law used to construct complete contextual runs.
 -/
 
 @[expose] public section

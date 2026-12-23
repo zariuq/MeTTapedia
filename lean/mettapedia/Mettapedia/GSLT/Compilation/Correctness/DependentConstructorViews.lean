@@ -217,7 +217,7 @@ def term (i : Interpretation) : Tower.Tm 0 := i.image.term
 
 def globals (v : View) (k : Kind) : Scope Tower.Head 0 := fun name =>
   ((lookup v k name <|> lookup v (if k = .operation then .family else .operation) name).map term)
-    <|> collectionGlobal name <|> defaults.globals name
+    <|> collectionGlobal name <|> defaults.globals name <|> universe? name
 
 variable (i : Interpretation) {n : Nat}
 

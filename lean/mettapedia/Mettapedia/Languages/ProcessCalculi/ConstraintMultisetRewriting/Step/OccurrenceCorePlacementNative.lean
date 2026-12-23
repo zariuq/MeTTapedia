@@ -20,7 +20,7 @@ with no publication recipes:
 
 So the absence, count and original-cut verdicts of the compiled clauses are verdicts of the native
 instance's `Holds` at the binding state. Result-level agreement depends on each clause kind's
-publication contract and is not claimed here.
+publication rule and is not claimed here.
 
 * `guarded_valid_iff_native`: a contextual guarded firing at an execution endpoint
   (`ContextualGuardedStep.Valid`) is admitted exactly when its query-free native firing is admitted

@@ -72,10 +72,12 @@ def RState.read (n : Nat) (r : RState) (s : Nat) : Nat := r.cur[s]?.getD (if s <
 /-- The claim the original slot `s` holds. -/
 def RState.fact (n : Nat) (r : RState) (s : Nat) : Claim := r.slots[r.read n s]?.getD dummy
 
-/-- Record a result in the next slot. -/
+/-- Record a result in the next slot. The slot number is read before the append: reading it
+afterwards would keep the old array alive, and every append would copy the whole array. -/
 def RState.push (r : RState) (d : Nat) (c : Claim) (o : Op) : RState :=
-  { r with slots := r.slots.push c, cur := r.cur.insert d r.slots.size, ops := r.ops.push (.op o),
-           last := some r.slots.size }
+  let slot := r.slots.size
+  { r with slots := r.slots.push c, cur := r.cur.insert d slot, ops := r.ops.push (.op o),
+           last := some slot }
 
 /-- One instruction, checked as the kernel checks it; `n` is the dump's size. -/
 def replayStep (n : Nat) (r : RState) : Instr → Except String RState
@@ -85,8 +87,9 @@ def replayStep (n : Nat) (r : RState) : Instr → Except String RState
   | .op (.define s f x y d) =>
     if s = r.frontier + 1 then
       if f ≤ r.frontier ∧ x ≤ r.frontier ∧ y ≤ r.frontier then
-        .ok { r.push d ⟨s, f, x, y⟩ (.define s f x y r.slots.size) with
-              frontier := s, defs := r.defs.insert s r.slots.size }
+        let slot := r.slots.size
+        .ok ({ r with frontier := s, defs := r.defs.insert s slot }.push d ⟨s, f, x, y⟩
+          (.define s f x y slot))
       else .error "DEFINE uses an unallocated symbol"
     else .error s!"DEFINE allocates {s}, expected {r.frontier + 1}"
   | .op (.proj1 x y d) => .ok (r.push d ⟨x, 0, x, y⟩ (.proj1 x y r.slots.size))

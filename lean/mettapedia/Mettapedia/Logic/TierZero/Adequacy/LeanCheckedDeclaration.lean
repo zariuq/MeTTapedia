@@ -130,6 +130,9 @@ private theorem mutual_admits (closed : Spec.EnvClosed E eqs)
     exact (accepted_iff extClosed _).mpr (Check.check_sound hL
       (fun op hop Γ a b => (hA _ _ op hop Γ a b).envMono le.lookup (fun _ h => h)) chk)
 
+/-- A proposition holds once any procedure has decided it. -/
+private theorem of_decided {p : Prop} {procedure : Decidable p} (yes : decide p = true) : p := of_decide_eq_true yes
+
 /-- Recover the specific owner declaration, not just some declaration with
 the same effect on the environment. The two claim lists in the block case
 are obtained from the very computation checked by `checkB`. -/
@@ -185,7 +188,7 @@ theorem prepare_checked (closed : Spec.EnvClosed E eqs)
     split at hs
     · next l hl =>
       exact ⟨.thmD n U t v l, by simp [prepare, hl], rfl,
-        ⟨hf, (isQuotFamily_eq n).trans hq, levelWF_of_B ht, levelWF_of_B hv, of_decide_eq_true hs⟩,
+        ⟨hf, (isQuotFamily_eq n).trans hq, levelWF_of_B ht, levelWF_of_B hv, of_decided hs⟩,
         two hl hc, fun _ h => nomatch h⟩
     · cases hs
   | opaqueDecl n U t v u =>

@@ -250,7 +250,7 @@ private theorem secondClosed_not_mem_predicate :
   exact yoneda_retains_rule_choice equal
 
 /-- Returning the actual argument proof satisfies its proof-sensitive
-function contract, under every contextual substitution. -/
+function predicate, under every contextual substitution. -/
 theorem argument_program_preserves_authored_proof :
     ClassifyingContext.sndProjection oneGoal oneGoal ∈
       (contextualFunctionPredicate oneGoal oneGoal
@@ -258,7 +258,7 @@ theorem argument_program_preserves_authored_proof :
   argument_program_preserves_predicate oneGoal oneGoal firstProofPredicate
 
 /-- A same-typed program returning its captured environment proof instead
-of its argument fails that contract. Both proofs exist; the failure is
+of its argument fails that predicate. Both proofs exist; the failure is
 which authored rule was used, not absence of a proof of the goal. -/
 theorem captured_program_fails_authored_proof_contract :
     ClassifyingContext.fstProjection oneGoal oneGoal ∉

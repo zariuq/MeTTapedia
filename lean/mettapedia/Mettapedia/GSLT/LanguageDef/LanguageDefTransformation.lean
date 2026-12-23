@@ -115,7 +115,7 @@ end Transformation
 Equality of one selected observation is the useful `Realization` floor above,
 but hosting a language requires more: every source observation must survive
 and every target observation reachable from a compiled state must come from
-the source.  The following interface packages that stronger contract while
+the source.  The following interface packages that stronger requirement while
 keeping the source and target definitions as ordinary
 function inputs.
 -/

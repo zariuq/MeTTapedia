@@ -8,7 +8,7 @@ public import Mathlib.Data.Finset.Card
 /-!
 # Relational CSP formulation, static parallel classification, and deterministic sharded merge
 
-This module provides the pure mathematical contract for parallelizing multi-pattern
+This module provides the pure mathematical specification for parallelizing multi-pattern
 transform matching and unification over an immutable pinned space snapshot (such as
 `SpacePinnedOccurrences` or a `tcalc` frozen row table):
 

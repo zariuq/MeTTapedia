@@ -1370,8 +1370,8 @@ theorem comp_childPath {r₁ r₂ r₃ : List GrammarRule} {a₁ a₂ a₃ : Lis
   simp [comp, compChildPath]
   cases f.childPath op i <;> rfl
 
-/-- Parametric accuracy contract tying `f.childPath` to `f.erased`'s operator templates:
-whenever `f.childPath op i = some first` for a well-formed arity `n > i`, `first` lands
+/-- A uniform accuracy condition ties `f.childPath` to `f.erased`'s operator templates.
+Whenever `f.childPath op i = some first` for a well-formed arity `n > i`, `first` lands
 on slot `i` for EVERY probe function `probe : Nat → String` (ruling out any literal
 collection rest-tail collision by parametricity), and probing at `probeArity a₁ op i`
 yields the same `movePathWith` result as at `n`. -/

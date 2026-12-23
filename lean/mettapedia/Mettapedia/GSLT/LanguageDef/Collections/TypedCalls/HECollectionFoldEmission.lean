@@ -10,8 +10,8 @@ The helper emits source syntax for one iteration, not a completed fold.
 Template parameters are replaced by full annotated values; other variables
 share an injective fresh map. The chain binder is fresh after that map.
 Hidden support is an explicit input from the owning world, not inferred by
-looking through an opaque snapshot token. This specifies a freshness
-contract, not a requirement that a native allocator scan these lists.
+looking through an opaque snapshot token. The freshness condition does
+not require a native allocator to scan these lists.
 -/
 
 

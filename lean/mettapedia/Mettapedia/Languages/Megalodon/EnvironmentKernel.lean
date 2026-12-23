@@ -14,11 +14,12 @@ proof-level type application to the polymorphic kernel.
 
 Type substitution is presented recursively over the complete Mathdata type
 and term syntax.  The compiler below produces its rule article and proves
-that the computed endpoint is the current Lean Mathdata operation; the sorted-ABT
+that the computed endpoint is the Lean Mathdata operation; the sorted-ABT
 refinement then identifies that endpoint with substitution on the generic
-two-axis carrier. This endpoint parity does not itself prove cross-sort
-capture avoidance, mathematical soundness on arbitrary raw syntax, or
-equivalence with every external OCaml traversal case.
+two-axis carrier.  Term substitution shifts the type variables of the
+replacement below a type binder, and its article contains the evidence of that
+shift, so no binder of either sort captures a variable of the replacement.
+These theorems say nothing about the external OCaml traversal.
 -/
 
 
@@ -88,6 +89,11 @@ def substituteType
 def substituteTypeInTerm
     (index replacement body result : Pattern) : Pattern :=
   a "MSubstituteTypeInTerm" [index, replacement, body, result]
+
+/-- The type variables of `source` at and above `cutoff`, shifted by `amount`,
+give `target`. -/
+def shiftTypeInTerm (amount cutoff source target : Pattern) : Pattern :=
+  a "MShiftTypeInTerm" [amount, cutoff, source, target]
 
 def shiftProofContext
     (amount cutoff source target : Pattern) : Pattern :=
@@ -185,6 +191,83 @@ def shiftTypeAllRule : RuleSchema :=
       (m "body") (m "bodyResult")]
     (shiftType (m "amount") (m "cutoff")
       (a "MTpAll" [m "body"]) (a "MTpAll" [m "bodyResult"]))
+
+/-! ## Type-axis shifting in terms
+
+A term that is carried below a type binder has its type variables shifted
+(`substituteTermTypeLamRule`, `substituteTermTypeAllRule`). -/
+
+def shiftTypeTermVarRule : RuleSchema :=
+  rule "megalodon-env-shift-type-term-var" ["amount", "cutoff", "variable"] []
+    (shiftTypeInTerm (m "amount") (m "cutoff")
+      (a "MTmVar" [m "variable"]) (a "MTmVar" [m "variable"]))
+
+def shiftTypeTermNamedRule : RuleSchema :=
+  rule "megalodon-env-shift-type-term-named" ["amount", "cutoff", "name"] []
+    (shiftTypeInTerm (m "amount") (m "cutoff")
+      (a "MTmNamed" [m "name"]) (a "MTmNamed" [m "name"]))
+
+def shiftTypeTermPrimRule : RuleSchema :=
+  rule "megalodon-env-shift-type-term-prim" ["amount", "cutoff", "primitive"] []
+    (shiftTypeInTerm (m "amount") (m "cutoff")
+      (a "MTmPrim" [m "primitive"]) (a "MTmPrim" [m "primitive"]))
+
+def shiftTypeTermAppRule : RuleSchema :=
+  rule "megalodon-env-shift-type-term-app"
+    ["amount", "cutoff", "function", "argument", "functionResult", "argumentResult"]
+    [ shiftTypeInTerm (m "amount") (m "cutoff") (m "function") (m "functionResult"),
+      shiftTypeInTerm (m "amount") (m "cutoff") (m "argument") (m "argumentResult") ]
+    (shiftTypeInTerm (m "amount") (m "cutoff")
+      (a "MTmApp" [m "function", m "argument"])
+      (a "MTmApp" [m "functionResult", m "argumentResult"]))
+
+def shiftTypeTermLamRule : RuleSchema :=
+  rule "megalodon-env-shift-type-term-lam"
+    ["amount", "cutoff", "type", "body", "typeResult", "bodyResult"]
+    [ shiftType (m "amount") (m "cutoff") (m "type") (m "typeResult"),
+      shiftTypeInTerm (m "amount") (m "cutoff") (m "body") (m "bodyResult") ]
+    (shiftTypeInTerm (m "amount") (m "cutoff")
+      (a "MTmLam" [m "type", m "body"])
+      (a "MTmLam" [m "typeResult", m "bodyResult"]))
+
+def shiftTypeTermImpRule : RuleSchema :=
+  rule "megalodon-env-shift-type-term-imp"
+    ["amount", "cutoff", "domain", "codomain", "domainResult", "codomainResult"]
+    [ shiftTypeInTerm (m "amount") (m "cutoff") (m "domain") (m "domainResult"),
+      shiftTypeInTerm (m "amount") (m "cutoff") (m "codomain") (m "codomainResult") ]
+    (shiftTypeInTerm (m "amount") (m "cutoff")
+      (a "MTmImp" [m "domain", m "codomain"])
+      (a "MTmImp" [m "domainResult", m "codomainResult"]))
+
+def shiftTypeTermAllRule : RuleSchema :=
+  rule "megalodon-env-shift-type-term-all"
+    ["amount", "cutoff", "type", "body", "typeResult", "bodyResult"]
+    [ shiftType (m "amount") (m "cutoff") (m "type") (m "typeResult"),
+      shiftTypeInTerm (m "amount") (m "cutoff") (m "body") (m "bodyResult") ]
+    (shiftTypeInTerm (m "amount") (m "cutoff")
+      (a "MTmAll" [m "type", m "body"])
+      (a "MTmAll" [m "typeResult", m "bodyResult"]))
+
+def shiftTypeTermTypeAppRule : RuleSchema :=
+  rule "megalodon-env-shift-type-term-type-app"
+    ["amount", "cutoff", "function", "type", "functionResult", "typeResult"]
+    [ shiftTypeInTerm (m "amount") (m "cutoff") (m "function") (m "functionResult"),
+      shiftType (m "amount") (m "cutoff") (m "type") (m "typeResult") ]
+    (shiftTypeInTerm (m "amount") (m "cutoff")
+      (a "MTmTypeApp" [m "function", m "type"])
+      (a "MTmTypeApp" [m "functionResult", m "typeResult"]))
+
+def shiftTypeTermTypeLamRule : RuleSchema :=
+  rule "megalodon-env-shift-type-term-type-lam" ["amount", "cutoff", "body", "bodyResult"]
+    [shiftTypeInTerm (m "amount") (a "MNSucc" [m "cutoff"]) (m "body") (m "bodyResult")]
+    (shiftTypeInTerm (m "amount") (m "cutoff")
+      (a "MTmTypeLam" [m "body"]) (a "MTmTypeLam" [m "bodyResult"]))
+
+def shiftTypeTermTypeAllRule : RuleSchema :=
+  rule "megalodon-env-shift-type-term-type-all" ["amount", "cutoff", "body", "bodyResult"]
+    [shiftTypeInTerm (m "amount") (a "MNSucc" [m "cutoff"]) (m "body") (m "bodyResult")]
+    (shiftTypeInTerm (m "amount") (m "cutoff")
+      (a "MTmTypeAll" [m "body"]) (a "MTmTypeAll" [m "bodyResult"]))
 
 /-! ## Type substitution in types -/
 
@@ -409,18 +492,22 @@ def substituteTermTypeAppRule : RuleSchema :=
 
 def substituteTermTypeLamRule : RuleSchema :=
   rule "megalodon-env-substitute-term-type-lam"
-    ["index", "replacement", "body", "bodyResult"]
-    [substituteTerm (m "index") (m "replacement")
-      (m "body") (m "bodyResult")]
+    ["index", "replacement", "shifted", "body", "bodyResult"]
+    [ shiftTypeInTerm (a "MNSucc" [a "MNZero"]) (a "MNZero")
+        (m "replacement") (m "shifted"),
+      substituteTerm (m "index") (m "shifted")
+        (m "body") (m "bodyResult") ]
     (substituteTerm (m "index") (m "replacement")
       (a "MTmTypeLam" [m "body"])
       (a "MTmTypeLam" [m "bodyResult"]))
 
 def substituteTermTypeAllRule : RuleSchema :=
   rule "megalodon-env-substitute-term-type-all"
-    ["index", "replacement", "body", "bodyResult"]
-    [substituteTerm (m "index") (m "replacement")
-      (m "body") (m "bodyResult")]
+    ["index", "replacement", "shifted", "body", "bodyResult"]
+    [ shiftTypeInTerm (a "MNSucc" [a "MNZero"]) (a "MNZero")
+        (m "replacement") (m "shifted"),
+      substituteTerm (m "index") (m "shifted")
+        (m "body") (m "bodyResult") ]
     (substituteTerm (m "index") (m "replacement")
       (a "MTmTypeAll" [m "body"])
       (a "MTmTypeAll" [m "bodyResult"]))
@@ -575,6 +662,7 @@ def additionalConstructors : List (String × Nat) :=
 
 def additionalJudgments : List JudgmentDecl :=
   [ { head := "MShiftType", arity := 4 },
+    { head := "MShiftTypeInTerm", arity := 4 },
     { head := "MSubstituteType", arity := 4 },
     { head := "MSubstituteTypeInTerm", arity := 4 },
     { head := "MKnownMember", arity := 3 },
@@ -584,6 +672,10 @@ def additionalJudgments : List JudgmentDecl :=
 def additionalRules : List RuleSchema :=
   [ shiftTypeVarZeroRule, shiftTypeVarBelowRule, shiftTypeVarSuccRule,
     shiftTypePropRule, shiftTypeBaseRule, shiftTypeArrRule, shiftTypeAllRule,
+    shiftTypeTermVarRule, shiftTypeTermNamedRule, shiftTypeTermPrimRule,
+    shiftTypeTermAppRule, shiftTypeTermLamRule, shiftTypeTermImpRule,
+    shiftTypeTermAllRule, shiftTypeTermTypeAppRule, shiftTypeTermTypeLamRule,
+    shiftTypeTermTypeAllRule,
     substituteTypeVarEqualRule, substituteTypeVarBelowRule,
     substituteTypeVarAboveRule, substituteTypePropRule,
     substituteTypeBaseRule, substituteTypeArrRule, substituteTypeAllRule,
@@ -647,6 +739,10 @@ theorem definition_valid : definition.isValid = true := by
     Pattern.evalHead,
     shiftTypeVarZeroRule, shiftTypeVarBelowRule, shiftTypeVarSuccRule,
     shiftTypePropRule, shiftTypeBaseRule, shiftTypeArrRule, shiftTypeAllRule,
+    shiftTypeTermVarRule, shiftTypeTermNamedRule, shiftTypeTermPrimRule,
+    shiftTypeTermAppRule, shiftTypeTermLamRule, shiftTypeTermImpRule,
+    shiftTypeTermAllRule, shiftTypeTermTypeAppRule, shiftTypeTermTypeLamRule,
+    shiftTypeTermTypeAllRule,
     substituteTypeVarEqualRule, substituteTypeVarBelowRule,
     substituteTypeVarAboveRule, substituteTypePropRule,
     substituteTypeBaseRule, substituteTypeArrRule, substituteTypeAllRule,
@@ -665,7 +761,7 @@ theorem definition_valid : definition.isValid = true := by
     proofTypeElimRule, proofAllElimRule, proofAllIntroRule,
     proofTypeIntroRule, documentNilRule, documentConsRule,
     rule, ruleId, addNat, lessThan, plainType, baseHasType, baseProves,
-    proves, knownMember, shiftType, substituteType, substituteTypeInTerm,
+    proves, knownMember, shiftType, shiftTypeInTerm, substituteType, substituteTypeInTerm,
     shiftProofContext, substituteTerm, checksDocument, a, m,
     PolymorphicKernel.definition, PolymorphicKernel.additionalJudgments,
     PolymorphicKernel.additionalRules, PolymorphicKernel.rule,
@@ -783,6 +879,56 @@ def validated : ValidatedCalculusLanguageDef := ⟨definition, definition_valid�
 @[simp] private theorem lookup_shiftTypeAllRule :
     definition.lookupRule? (ruleId "megalodon-env-shift-type-all") =
       some shiftTypeAllRule := by
+  rfl
+
+@[simp] private theorem lookup_shiftTypeTermVarRule :
+    definition.lookupRule? (ruleId "megalodon-env-shift-type-term-var") =
+      some shiftTypeTermVarRule := by
+  rfl
+
+@[simp] private theorem lookup_shiftTypeTermNamedRule :
+    definition.lookupRule? (ruleId "megalodon-env-shift-type-term-named") =
+      some shiftTypeTermNamedRule := by
+  rfl
+
+@[simp] private theorem lookup_shiftTypeTermPrimRule :
+    definition.lookupRule? (ruleId "megalodon-env-shift-type-term-prim") =
+      some shiftTypeTermPrimRule := by
+  rfl
+
+@[simp] private theorem lookup_shiftTypeTermAppRule :
+    definition.lookupRule? (ruleId "megalodon-env-shift-type-term-app") =
+      some shiftTypeTermAppRule := by
+  rfl
+
+@[simp] private theorem lookup_shiftTypeTermLamRule :
+    definition.lookupRule? (ruleId "megalodon-env-shift-type-term-lam") =
+      some shiftTypeTermLamRule := by
+  rfl
+
+@[simp] private theorem lookup_shiftTypeTermImpRule :
+    definition.lookupRule? (ruleId "megalodon-env-shift-type-term-imp") =
+      some shiftTypeTermImpRule := by
+  rfl
+
+@[simp] private theorem lookup_shiftTypeTermAllRule :
+    definition.lookupRule? (ruleId "megalodon-env-shift-type-term-all") =
+      some shiftTypeTermAllRule := by
+  rfl
+
+@[simp] private theorem lookup_shiftTypeTermTypeAppRule :
+    definition.lookupRule? (ruleId "megalodon-env-shift-type-term-type-app") =
+      some shiftTypeTermTypeAppRule := by
+  rfl
+
+@[simp] private theorem lookup_shiftTypeTermTypeLamRule :
+    definition.lookupRule? (ruleId "megalodon-env-shift-type-term-type-lam") =
+      some shiftTypeTermTypeLamRule := by
+  rfl
+
+@[simp] private theorem lookup_shiftTypeTermTypeAllRule :
+    definition.lookupRule? (ruleId "megalodon-env-shift-type-term-type-all") =
+      some shiftTypeTermTypeAllRule := by
   rfl
 
 @[simp] private theorem lookup_substituteTypeVarEqualRule :
@@ -1256,7 +1402,7 @@ theorem compileTypeShift_result (amount cutoff : Nat)
       simp [compileTypeShift, MathdataKernel.Tp.shift, inductionHypothesis]
 
 local macro "instantiate_environment_rule" schema:ident : tactic =>
-  `(tactic| simp [$schema:ident, rule, m, a, shiftType, substituteType, substituteTypeInTerm,
+  `(tactic| simp [$schema:ident, rule, m, a, shiftType, shiftTypeInTerm, substituteType, substituteTypeInTerm,
     substituteTerm, lessThan, TermQuantifiedKernel.rule, TermQuantifiedKernel.m,
     TermQuantifiedKernel.shiftTerm, TermQuantifiedKernel.substituteTerm, TermQuantifiedKernel.a,
     TermQuantifiedKernel.encodeTp, TermQuantifiedKernel.encodeTm, instantiateSchemas?,
@@ -1299,6 +1445,148 @@ theorem compileTypeShift_checked (amount cutoff : Nat)
       simp only [compileTypeShift]
       replay_environment_rule lookup_shiftTypeAllRule shiftTypeAllRule
       exact inductionHypothesis (cutoff + 1)
+
+/-- Shift the type variables of a term, with the checked evidence. -/
+def compileTypeShiftTerm (amount : Nat) :
+    (cutoff : Nat) → MathdataKernel.Tm → MathdataKernel.Tm × RawProof
+  | cutoff, .db index =>
+      (.db index,
+        node "megalodon-env-shift-type-term-var" [ENat amount, ENat cutoff, ENat index])
+  | cutoff, .named name =>
+      (.named name,
+        node "megalodon-env-shift-type-term-named" [ENat amount, ENat cutoff, a name])
+  | cutoff, .prim index =>
+      (.prim index,
+        node "megalodon-env-shift-type-term-prim" [ENat amount, ENat cutoff, ENat index])
+  | cutoff, .app function argument =>
+      let functionCompiled := compileTypeShiftTerm amount cutoff function
+      let argumentCompiled := compileTypeShiftTerm amount cutoff argument
+      (.app functionCompiled.1 argumentCompiled.1,
+        node "megalodon-env-shift-type-term-app"
+          [ENat amount, ENat cutoff, ETm function, ETm argument, ETm functionCompiled.1,
+            ETm argumentCompiled.1]
+          [functionCompiled.2, argumentCompiled.2])
+  | cutoff, .lam type body =>
+      let typeCompiled := compileTypeShift amount cutoff type
+      let bodyCompiled := compileTypeShiftTerm amount cutoff body
+      (.lam typeCompiled.1 bodyCompiled.1,
+        node "megalodon-env-shift-type-term-lam"
+          [ENat amount, ENat cutoff, ETp type, ETm body, ETp typeCompiled.1,
+            ETm bodyCompiled.1]
+          [typeCompiled.2, bodyCompiled.2])
+  | cutoff, .imp domain codomain =>
+      let domainCompiled := compileTypeShiftTerm amount cutoff domain
+      let codomainCompiled := compileTypeShiftTerm amount cutoff codomain
+      (.imp domainCompiled.1 codomainCompiled.1,
+        node "megalodon-env-shift-type-term-imp"
+          [ENat amount, ENat cutoff, ETm domain, ETm codomain, ETm domainCompiled.1,
+            ETm codomainCompiled.1]
+          [domainCompiled.2, codomainCompiled.2])
+  | cutoff, .all type body =>
+      let typeCompiled := compileTypeShift amount cutoff type
+      let bodyCompiled := compileTypeShiftTerm amount cutoff body
+      (.all typeCompiled.1 bodyCompiled.1,
+        node "megalodon-env-shift-type-term-all"
+          [ENat amount, ENat cutoff, ETp type, ETm body, ETp typeCompiled.1,
+            ETm bodyCompiled.1]
+          [typeCompiled.2, bodyCompiled.2])
+  | cutoff, .typeApp function type =>
+      let functionCompiled := compileTypeShiftTerm amount cutoff function
+      let typeCompiled := compileTypeShift amount cutoff type
+      (.typeApp functionCompiled.1 typeCompiled.1,
+        node "megalodon-env-shift-type-term-type-app"
+          [ENat amount, ENat cutoff, ETm function, ETp type, ETm functionCompiled.1,
+            ETp typeCompiled.1]
+          [functionCompiled.2, typeCompiled.2])
+  | cutoff, .typeLam body =>
+      let bodyCompiled := compileTypeShiftTerm amount (cutoff + 1) body
+      (.typeLam bodyCompiled.1,
+        node "megalodon-env-shift-type-term-type-lam"
+          [ENat amount, ENat cutoff, ETm body, ETm bodyCompiled.1] [bodyCompiled.2])
+  | cutoff, .typeAll body =>
+      let bodyCompiled := compileTypeShiftTerm amount (cutoff + 1) body
+      (.typeAll bodyCompiled.1,
+        node "megalodon-env-shift-type-term-type-all"
+          [ENat amount, ENat cutoff, ETm body, ETm bodyCompiled.1] [bodyCompiled.2])
+
+theorem compileTypeShiftTerm_result (amount : Nat) :
+    ∀ (cutoff : Nat) (term : MathdataKernel.Tm),
+      (compileTypeShiftTerm amount cutoff term).1 = MathdataKernel.Tm.typeShift cutoff amount term
+  | _, .db _ => rfl
+  | _, .named _ => rfl
+  | _, .prim _ => rfl
+  | cutoff, .app function argument => by
+      simp [compileTypeShiftTerm, MathdataKernel.Tm.typeShift,
+        compileTypeShiftTerm_result amount cutoff function,
+        compileTypeShiftTerm_result amount cutoff argument]
+  | cutoff, .lam type body => by
+      simp [compileTypeShiftTerm, MathdataKernel.Tm.typeShift,
+        compileTypeShift_result, compileTypeShiftTerm_result amount cutoff body]
+  | cutoff, .imp domain codomain => by
+      simp [compileTypeShiftTerm, MathdataKernel.Tm.typeShift,
+        compileTypeShiftTerm_result amount cutoff domain,
+        compileTypeShiftTerm_result amount cutoff codomain]
+  | cutoff, .all type body => by
+      simp [compileTypeShiftTerm, MathdataKernel.Tm.typeShift,
+        compileTypeShift_result, compileTypeShiftTerm_result amount cutoff body]
+  | cutoff, .typeApp function type => by
+      simp [compileTypeShiftTerm, MathdataKernel.Tm.typeShift,
+        compileTypeShift_result,
+        compileTypeShiftTerm_result amount cutoff function]
+  | cutoff, .typeLam body => by
+      simp [compileTypeShiftTerm, MathdataKernel.Tm.typeShift,
+        compileTypeShiftTerm_result amount (cutoff + 1) body]
+  | cutoff, .typeAll body => by
+      simp [compileTypeShiftTerm, MathdataKernel.Tm.typeShift,
+        compileTypeShiftTerm_result amount (cutoff + 1) body]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 3000000 in
+/-- The type shift compiler is sound: its evidence proves exactly the shift it computes. -/
+theorem compileTypeShiftTerm_checked (amount cutoff : Nat)
+    (term : MathdataKernel.Tm) :
+    checkRaw validated
+      (shiftTypeInTerm (ENat amount) (ENat cutoff) (ETm term)
+        (ETm (compileTypeShiftTerm amount cutoff term).1))
+      (compileTypeShiftTerm amount cutoff term).2 = true := by
+  induction term generalizing cutoff with
+  | db index =>
+      simp only [compileTypeShiftTerm]
+      replay_environment_rule lookup_shiftTypeTermVarRule shiftTypeTermVarRule
+  | named name =>
+      simp only [compileTypeShiftTerm]
+      replay_environment_rule lookup_shiftTypeTermNamedRule shiftTypeTermNamedRule
+  | prim index =>
+      simp only [compileTypeShiftTerm]
+      replay_environment_rule lookup_shiftTypeTermPrimRule shiftTypeTermPrimRule
+  | app function argument functionHypothesis argumentHypothesis =>
+      simp only [compileTypeShiftTerm]
+      replay_environment_rule lookup_shiftTypeTermAppRule shiftTypeTermAppRule
+      exact ⟨functionHypothesis cutoff, argumentHypothesis cutoff⟩
+  | lam type body bodyHypothesis =>
+      simp only [compileTypeShiftTerm]
+      replay_environment_rule lookup_shiftTypeTermLamRule shiftTypeTermLamRule
+      exact ⟨compileTypeShift_checked amount cutoff type, bodyHypothesis cutoff⟩
+  | imp domain codomain domainHypothesis codomainHypothesis =>
+      simp only [compileTypeShiftTerm]
+      replay_environment_rule lookup_shiftTypeTermImpRule shiftTypeTermImpRule
+      exact ⟨domainHypothesis cutoff, codomainHypothesis cutoff⟩
+  | all type body bodyHypothesis =>
+      simp only [compileTypeShiftTerm]
+      replay_environment_rule lookup_shiftTypeTermAllRule shiftTypeTermAllRule
+      exact ⟨compileTypeShift_checked amount cutoff type, bodyHypothesis cutoff⟩
+  | typeApp function type functionHypothesis =>
+      simp only [compileTypeShiftTerm]
+      replay_environment_rule lookup_shiftTypeTermTypeAppRule shiftTypeTermTypeAppRule
+      exact ⟨functionHypothesis cutoff, compileTypeShift_checked amount cutoff type⟩
+  | typeLam body bodyHypothesis =>
+      simp only [compileTypeShiftTerm]
+      replay_environment_rule lookup_shiftTypeTermTypeLamRule shiftTypeTermTypeLamRule
+      exact bodyHypothesis (cutoff + 1)
+  | typeAll body bodyHypothesis =>
+      simp only [compileTypeShiftTerm]
+      replay_environment_rule lookup_shiftTypeTermTypeAllRule shiftTypeTermTypeAllRule
+      exact bodyHypothesis (cutoff + 1)
 
 def compileTypeSubstituteType (index : Nat)
     (replacement : MathdataKernel.Tp) :
@@ -1848,6 +2136,8 @@ theorem compileTermShift_checked (amount cutoff : Nat)
       replay_environment_rule lookup_shiftTermTypeAllRule shiftTermTypeAllRule
       exact bodyHypothesis cutoff
 
+/-- Below a type binder the replacement is carried with its type variables
+shifted, and the article contains the evidence of that shift. -/
 def compileTermSubstitute (index : Nat) (replacement : MathdataKernel.Tm) :
     (body : MathdataKernel.Tm) → MathdataKernel.Tm × RawProof
   | .db varIndex =>
@@ -1915,23 +2205,27 @@ def compileTermSubstitute (index : Nat) (replacement : MathdataKernel.Tm) :
             ETm functionCompiled.1]
           [functionCompiled.2])
   | .typeLam body =>
-      let bodyCompiled := compileTermSubstitute index replacement body
+      let shifted := compileTypeShiftTerm 1 0 replacement
+      let bodyCompiled := compileTermSubstitute index shifted.1 body
       (.typeLam bodyCompiled.1,
         node "megalodon-env-substitute-term-type-lam"
-          [ENat index, ETm replacement, ETm body, ETm bodyCompiled.1]
-          [bodyCompiled.2])
+          [ENat index, ETm replacement, ETm shifted.1, ETm body,
+            ETm bodyCompiled.1]
+          [shifted.2, bodyCompiled.2])
   | .typeAll body =>
-      let bodyCompiled := compileTermSubstitute index replacement body
+      let shifted := compileTypeShiftTerm 1 0 replacement
+      let bodyCompiled := compileTermSubstitute index shifted.1 body
       (.typeAll bodyCompiled.1,
         node "megalodon-env-substitute-term-type-all"
-          [ENat index, ETm replacement, ETm body, ETm bodyCompiled.1]
-          [bodyCompiled.2])
+          [ENat index, ETm replacement, ETm shifted.1, ETm body,
+            ETm bodyCompiled.1]
+          [shifted.2, bodyCompiled.2])
 
 theorem compileTermSubstitute_result (index : Nat)
     (replacement body : MathdataKernel.Tm) :
     (compileTermSubstitute index replacement body).1 =
       MathdataKernel.Tm.instantiateAt index replacement body := by
-  induction body generalizing index with
+  induction body generalizing index replacement with
   | db varIndex =>
       by_cases below : varIndex < index
       · simp [compileTermSubstitute, MathdataKernel.Tm.instantiateAt, below]
@@ -1959,10 +2253,10 @@ theorem compileTermSubstitute_result (index : Nat)
         functionHypothesis]
   | typeLam body bodyHypothesis =>
       simp [compileTermSubstitute, MathdataKernel.Tm.instantiateAt,
-        bodyHypothesis]
+        bodyHypothesis, compileTypeShiftTerm_result]
   | typeAll body bodyHypothesis =>
       simp [compileTermSubstitute, MathdataKernel.Tm.instantiateAt,
-        bodyHypothesis]
+        bodyHypothesis, compileTypeShiftTerm_result]
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 3000000 in
@@ -1972,7 +2266,7 @@ theorem compileTermSubstitute_checked (index : Nat)
       (substituteTerm (ENat index) (ETm replacement) (ETm body)
         (ETm (compileTermSubstitute index replacement body).1))
       (compileTermSubstitute index replacement body).2 = true := by
-  induction body generalizing index with
+  induction body generalizing index replacement with
   | db varIndex =>
       by_cases below : varIndex < index
       · simp only [compileTermSubstitute, dite_eq_left below, node,
@@ -2041,31 +2335,31 @@ theorem compileTermSubstitute_checked (index : Nat)
   | app function argument functionHypothesis argumentHypothesis =>
       simp only [compileTermSubstitute]
       replay_environment_rule lookup_substituteTermAppRule TermQuantifiedKernel.substAppRule
-      exact ⟨functionHypothesis index, argumentHypothesis index⟩
+      exact ⟨functionHypothesis index replacement, argumentHypothesis index replacement⟩
   | lam type body bodyHypothesis =>
       simp only [compileTermSubstitute]
       replay_environment_rule lookup_substituteTermLamRule substituteTermLamRule
-      exact bodyHypothesis (index + 1)
+      exact bodyHypothesis (index + 1) replacement
   | imp domain codomain domainHypothesis codomainHypothesis =>
       simp only [compileTermSubstitute]
       replay_environment_rule lookup_substituteTermImpRule TermQuantifiedKernel.substImpRule
-      exact ⟨domainHypothesis index, codomainHypothesis index⟩
+      exact ⟨domainHypothesis index replacement, codomainHypothesis index replacement⟩
   | all type body bodyHypothesis =>
       simp only [compileTermSubstitute]
       replay_environment_rule lookup_substituteTermAllRule TermQuantifiedKernel.substAllRule
-      exact bodyHypothesis (index + 1)
+      exact bodyHypothesis (index + 1) replacement
   | typeApp function type functionHypothesis =>
       simp only [compileTermSubstitute]
       replay_environment_rule lookup_substituteTermTypeAppRule substituteTermTypeAppRule
-      exact functionHypothesis index
+      exact functionHypothesis index replacement
   | typeLam body bodyHypothesis =>
       simp only [compileTermSubstitute]
       replay_environment_rule lookup_substituteTermTypeLamRule substituteTermTypeLamRule
-      exact bodyHypothesis index
+      exact ⟨compileTypeShiftTerm_checked 1 0 replacement, bodyHypothesis index _⟩
   | typeAll body bodyHypothesis =>
       simp only [compileTermSubstitute]
       replay_environment_rule lookup_substituteTermTypeAllRule substituteTermTypeAllRule
-      exact bodyHypothesis index
+      exact ⟨compileTypeShiftTerm_checked 1 0 replacement, bodyHypothesis index _⟩
 
 theorem compiled_type_shift_is_sortedABT
     (amount cutoff : Nat) (type : MathdataKernel.Tp) :
@@ -2097,15 +2391,23 @@ theorem compiled_term_shift_is_sortedABT
   rw [compileTermShift_result]
   exact SortedABTRefinement.encode_shift cutoff amount term
 
-/-- Exact parity with the current Lean term operation. Semantic qualification
-of mixed term/type replacements remains a separate fragment obligation. -/
+theorem compiled_type_shift_in_term_is_sortedABT
+    (amount cutoff : Nat) (term : MathdataKernel.Tm) :
+    SortedABTRefinement.encode (compileTypeShiftTerm amount cutoff term).1 =
+      Mettapedia.GSLT.LanguageDef.SortedSignatureIndexedABT.Term.lift
+        SortedABTRefinement.VarSort.type cutoff amount
+        (SortedABTRefinement.encode term) := by
+  rw [compileTypeShiftTerm_result]
+  exact SortedABTRefinement.encode_typeShift cutoff amount term
+
+/-- The compiled term substitution is the simultaneous substitution of the
+generic carrier, which weakens the replacement on both axes. -/
 theorem compiled_term_substitution_is_sortedABT
     (index : Nat) (replacement body : MathdataKernel.Tm) :
     SortedABTRefinement.encode
         (compileTermSubstitute index replacement body).1 =
-      Mettapedia.GSLT.LanguageDef.SortedSignatureIndexedABT.Term.instantiateAt
-        SortedABTRefinement.VarSort.term index
-        (SortedABTRefinement.encode replacement)
+      Mettapedia.GSLT.LanguageDef.SortedSignatureIndexedABT.Term.parallelSubstitute
+        (SortedABTRefinement.substitution index replacement)
         (SortedABTRefinement.encode body) := by
   rw [compileTermSubstitute_result]
   exact SortedABTRefinement.encode_instantiateAt index replacement body
@@ -2256,7 +2558,12 @@ theorem polymorphic_reuse_document_accepted :
       additionalJudgments, additionalRules,
       shiftTypeVarZeroRule, shiftTypeVarBelowRule, shiftTypeVarSuccRule,
       shiftTypePropRule, shiftTypeBaseRule, shiftTypeArrRule,
-      shiftTypeAllRule, substituteTypeVarEqualRule,
+      shiftTypeAllRule,
+      shiftTypeTermVarRule, shiftTypeTermNamedRule, shiftTypeTermPrimRule,
+      shiftTypeTermAppRule, shiftTypeTermLamRule, shiftTypeTermImpRule,
+      shiftTypeTermAllRule, shiftTypeTermTypeAppRule, shiftTypeTermTypeLamRule,
+      shiftTypeTermTypeAllRule,
+      substituteTypeVarEqualRule,
       substituteTypeVarBelowRule, substituteTypeVarAboveRule,
       substituteTypePropRule, substituteTypeBaseRule,
       substituteTypeArrRule, substituteTypeAllRule,
@@ -2275,7 +2582,7 @@ theorem polymorphic_reuse_document_accepted :
       proofAllElimRule, proofAllIntroRule, proofTypeIntroRule,
       documentNilRule, documentConsRule, rule, ruleId,
       addNat, lessThan, plainType, baseHasType, baseProves, proves,
-      knownMember, shiftType, substituteType, substituteTypeInTerm,
+      knownMember, shiftType, shiftTypeInTerm, substituteType, substituteTypeInTerm,
       shiftProofContext, substituteTerm, checksDocument, a, m,
       PolymorphicKernel.definition, PolymorphicKernel.additionalRules,
       PolymorphicKernel.additionalJudgments, PolymorphicKernel.rule,

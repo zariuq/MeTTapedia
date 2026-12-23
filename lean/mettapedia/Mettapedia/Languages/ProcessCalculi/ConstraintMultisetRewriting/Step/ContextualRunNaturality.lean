@@ -5,9 +5,9 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.St
 /-!
 # Whole-run transport from local contextual morphisms
 
-The contract contains only placement maps, candidate covariance, the framing
+The structure contains only placement maps, candidate covariance, the framing
 domain and advancement. The complete target plan and native similarity are
-constructed by induction. No whole-run covariance law is a contract field.
+constructed by induction. No whole-run covariance law is a field of the structure.
 -/
 
 @[expose] public section

@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Dynamics.RegionInformationCoding
+public import Mettapedia.Machines.OperatorChoice.ObserverContracts
 
 /-!
 # Composing observer-sufficient information interfaces
@@ -9,6 +10,11 @@ An admitted operation translates each output question into an input question
 and a checked answer readout. It therefore descends to semantic classes and
 can run between their finite interface codes. Decoding failure remains
 failure; composition does not invent an arbitrary state for an unused code.
+
+Such a translation is sufficient. The exact condition for an operation to act
+on codes of the profiles is that equivalent states give equal outputs and have
+equivalent successors (`exists_update_iff`). Codes that are enough for the
+questions asked now may fail it.
 
 The carrier is the existing future-observation quotient. This module adds
 its operation transport, not another semantics or interpreter. Actual input
@@ -117,6 +123,44 @@ theorem onto_budget_bound (transport : Transport input output) [Finite input.Cla
 
 end Transport
 
+/-! ## The exact condition for an update -/
+
+section Update
+
+open RegionInformationCoding (profile profile_eq_iff)
+open Mettapedia.Machines.OperatorChoice.ObserverContracts (exists_service_iff)
+
+variable {State : Type u} (family : Family.{u, v, w} State)
+
+theorem profile_exact : family.Exact (profile family) := profile_eq_iff family
+
+/-- **When an operation acts on codes of the profiles.** The codes are exact:
+two states share a code when no allowed client tells them apart, as for
+`profile` itself and for `leastCode`. An update of the code that returns the
+operation's output and the code of the next state exists, on the reachable
+states, exactly when equivalent states give equal outputs and have equivalent
+successors. It is asked of every operation, and it can fail for codes that
+answer every question about the present state. -/
+theorem exists_update_iff {Code Operation Output : Type*} {encode : State → Code}
+    (exact : family.Exact encode) (step : State → Operation → Output × State)
+    {reachable : Set State} (nonempty : reachable.Nonempty) :
+    (∃ update : Code → Operation → Output × Code, ∀ state ∈ reachable, ∀ operation,
+        update (encode state) operation =
+          ((step state operation).1, encode (step state operation).2)) ↔
+      ∀ left ∈ reachable, ∀ right ∈ reachable, family.Equivalent left right → ∀ operation,
+        (step left operation).1 = (step right operation).1 ∧
+          family.Equivalent (step left operation).2 (step right operation).2 := by
+  refine (exists_service_iff step encode (· ∈ reachable) nonempty).trans ?_
+  constructor
+  · intro congruent left here right there same operation
+    have halves := congruent left right here there ((exact left right).mpr same) operation
+    exact ⟨halves.1, (exact _ _).mp halves.2⟩
+  · intro respects left right here there same operation
+    have halves := respects left here right there ((exact left right).mp same) operation
+    exact ⟨halves.1, (exact _ _).mpr halves.2⟩
+
+end Update
+
 namespace Controls
 
 open RegionObservations.Controls
@@ -141,6 +185,22 @@ theorem swapping_hidden_into_visible_is_not_admitted :
   have result := transport.equivalent same ()
   rw [swapped] at result
   exact Bool.false_ne_true result
+
+/-- The visible bit answers the only question about the present state, and
+cannot be updated when the two bits are exchanged. Complementing it can. -/
+theorem exchange_has_no_update_on_the_visible_bit :
+    stateAndHidden.Exact (Prod.fst : Bool × Bool → Bool) ∧
+      (¬ ∃ update : Bool → Unit → Unit × Bool, ∀ state ∈ (Set.univ : Set (Bool × Bool)),
+        ∀ operation, update state.1 operation = ((), state.2)) ∧
+      ∃ update : Bool → Unit → Unit × Bool, ∀ state ∈ (Set.univ : Set (Bool × Bool)),
+        ∀ operation, update state.1 operation = ((), !state.1) := by
+  have exact : stateAndHidden.Exact (Prod.fst : Bool × Bool → Bool) :=
+    fun _ _ => ⟨fun same _ => same, fun same => same ()⟩
+  refine ⟨exact, fun update => ?_, fun bit _ => ((), !bit), fun _ _ _ => rfl⟩
+  have respects := (exists_update_iff stateAndHidden exact
+    (fun state (_ : Unit) => ((), state.swap)) Set.univ_nonempty).mp update
+  exact Bool.false_ne_true
+    ((respects (false, false) trivial (false, true) trivial (fun _ => rfl) ()).2 ())
 
 end Controls
 

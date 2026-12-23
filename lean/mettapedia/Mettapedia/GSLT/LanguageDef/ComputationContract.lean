@@ -4,24 +4,24 @@ public import Mettapedia.GSLT.LanguageDef.AuthoredComputation
 public import Mettapedia.OSLF.Framework.DerivedModalities
 
 /-!
-# A preserved contract for reused computed evidence
+# An invariant for reusing computed evidence
 
 A checker that reuses evidence keeps a memo of entries: a query, an answer and
 the provenance of the answer, either a run of the authored program with a given
-fuel or a replayed check. The contract says every entry answers its query
+fuel or a replayed check. The invariant says every entry answers its query
 according to the authored relation, and every computed entry names a run that
 returns its answer.
 
 The steps that extend the memo are recording a computed leaf and recording a
 replayed answer. Their reduction span gives the operators of
-`DerivedModalities`. The contract is preserved by every step: it lies below the
+`DerivedModalities`. The invariant is preserved by every step: it lies below the
 forward box `∀_source ∘ target*`, which says every step from a state leads to a
 state with the property. By change of base, preservation is the same as the
-step image of the contract staying inside it.
+step image of the invariant lying inside the invariant.
 
 Lookup by the whole query returns related answers. A lookup keyed by less than
 the query — forgetting the theory, for instance — can return the answer of a
-different query, and then the contract fails.
+different query, and then the invariant fails.
 -/
 
 
@@ -48,7 +48,7 @@ structure Entry (Query Answer : Type) where
   answer : Answer
   provenance : Provenance
 
-/-- **The contract**: every entry answers its query, and a computed entry names
+/-- **The invariant**: every entry answers its query, and a computed entry names
 a run of the authored program returning its answer. -/
 def Holds (memo : List (Entry Query Answer)) : Prop :=
   ∀ entry ∈ memo, C.relation entry.query entry.answer ∧
@@ -72,7 +72,7 @@ def span : ReductionSpan (List (Entry Query Answer)) where
     | .record memo leaf _ => ⟨leaf.query, leaf.answer, .computed leaf.fuel⟩ :: memo
     | .replay memo query answer _ => ⟨query, answer, .replayed⟩ :: memo
 
-/-- **The contract is preserved by every step.** -/
+/-- **The invariant is preserved by every step.** -/
 theorem holds_preserved : Holds C ≤ derivedForwardBox (span C) (Holds C) := by
   intro memo holds step atSource
   cases step with
@@ -94,12 +94,12 @@ theorem holds_preserved : Holds C ≤ derivedForwardBox (span C) (Holds C) := by
       · exact ⟨checked, fun _ impossible => by cases impossible⟩
       · exact holds entry inBefore
 
-/-- The same, stated through change of base: every state reached from one with
-the contract has it. -/
+/-- Change of base expresses preservation as inclusion of the step image
+in the invariant. -/
 theorem image_holds : derivedImage (span C) (Holds C) ≤ Holds C :=
   (preserved_iff_derivedImage_le (span C) (Holds C)).mp (holds_preserved C)
 
-/-- The empty memo satisfies the contract. -/
+/-- The empty memo satisfies the invariant. -/
 theorem holds_nil : Holds C [] := fun _ member => absurd member (List.not_mem_nil)
 
 /-! ## Lookup -/
@@ -127,7 +127,7 @@ theorem lookupBy_mem {Key : Type} [DecidableEq Key] (key : Query → Key) :
         exact ⟨other, List.mem_cons_of_mem _ member, same, answered⟩
 
 /-- **Lookup by the whole query returns a related answer** when the memo
-satisfies the contract. -/
+satisfies the invariant. -/
 theorem lookup_sound [DecidableEq Query] {memo : List (Entry Query Answer)}
     (holds : Holds C memo) {query : Query} {answer : Answer}
     (found : lookupBy id memo query = some answer) : C.relation query answer := by
@@ -137,7 +137,7 @@ theorem lookup_sound [DecidableEq Query] {memo : List (Entry Query Answer)}
   rw [same, answered] at related
   exact related
 
-/-- **A key that forgets part of the query breaks the contract**: when it
+/-- **A key that forgets part of the query breaks the invariant**: when it
 identifies a query with another whose answer does not answer it, lookup
 returns that unrelated answer. -/
 theorem coarse_key_unsound {Key : Type} [DecidableEq Key] (key : Query → Key)

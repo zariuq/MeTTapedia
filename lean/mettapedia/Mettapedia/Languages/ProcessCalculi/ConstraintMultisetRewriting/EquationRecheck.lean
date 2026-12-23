@@ -8,7 +8,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Fa
 
 This finite observation detects every false-to-true readiness transition on
 an actual ordinary CMR step. It is not a new queue, a scheduler, an assumed
-NoLostWakeup contract, or an identity for arbitrary equation-store branches.
+NoLostWakeup guarantee, or an identity for arbitrary equation-store branches.
 Native registration/recheck and awake retention remain separate obligations.
 -/
 

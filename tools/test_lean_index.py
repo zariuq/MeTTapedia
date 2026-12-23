@@ -89,6 +89,23 @@ def run_cli(*argv: str) -> dict:
     return lean_index.dispatch(args)
 
 
+class SourceScannerTests(unittest.TestCase):
+    def test_names_are_read_completely_and_namespaces_close_by_components(self):
+        with TemporaryDirectory(prefix="lean-idx-names-") as tmp:
+            source = Path(tmp) / "Names.lean"
+            source.write_text("""namespace A.B.C
+theorem forall₂_append : True := trivial
+def Γ.map' := 1
+end C
+structure «two words».S₁ where
+end A.B
+@[simp] theorem last? : True := trivial
+/- theorem commented : True := trivial -/
+""", encoding="utf-8")
+            names = [d["userName"] for d in lean_index.scan_source_only_file("Names", source)["decls"]]
+            self.assertEqual(names, ["A.B.C.forall₂_append", "A.B.C.Γ.map'", "A.B.«two words».S₁", "last?"])
+
+
 class ImportWitnessTests(unittest.TestCase):
     def test_repeated_imports_keep_the_occurrence_that_granted_each_permission(self):
         with closing(sqlite3.connect(":memory:")) as conn:

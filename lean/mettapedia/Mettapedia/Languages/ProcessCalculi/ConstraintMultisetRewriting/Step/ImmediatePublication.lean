@@ -10,7 +10,7 @@ Admission comes from the immediate source operation's checked capacity and
 freshness, not from an assumed target execution. The target executes the
 existing ordered step and retains arbitrary consistent ambient knowledge.
 Only the store publication is represented here; source failure/control events
-and native implementation costs have their separate contracts.
+and native implementation costs have their separate specifications.
 -/
 
 @[expose] public section

@@ -3,29 +3,11 @@ module
 meta import Lean
 public import Mettapedia.Languages.MM0.LeanLogic.SpecTables
 public meta import Mettapedia.Languages.MM0.LeanLogic.SpecTables
--- `import all` enables kernel `decide +kernel` over `specVerifyBytes?` on the joined `proj.mm0` byte stream.
+import Mettapedia.Languages.MM0.LeanLogic.SpecByteChunks
+meta import Mettapedia.Languages.MM0.LeanLogic.SpecByteChunks
+-- The kernel reduces the byte parser, so the bodies of its functions must be visible here.
 import all Mettapedia.Languages.MM0.SpecParserSoundness.Composition
 import all Mettapedia.Languages.MM0.SpecParserSoundness.Statements
-import all Init.Data.String.Basic
-import all Init.Data.String.Defs
-import all Init.Data.String.Slice
-import all Init.Data.String.Substring
-import all Init.Data.String.TakeDrop
-import all Init.Data.String.Search
-import all Init.Data.String.Modify
-import all Init.Data.String.Legacy
-import all Init.Data.String.Pattern.Basic
-import all Init.Data.String.Pattern.String
-import all Init.Data.String.Pattern.Char
-import all Init.Data.Char.Basic
-import all Init.Data.ByteArray.Basic
-import all Init.Data.ByteArray.Lex
-import all Init.Data.Array.Lex.Basic
-import all Init.Data.UInt.Basic
-import all Init.Data.String.Compare
-import all Init.Data.String.OrderInstances
-import all Init.Data.Repr
-import all Init.Control.Except
 
 /-!
 # Certified MM0 Specification Tables for `mm0-rs join proj.mm0`
@@ -38,6 +20,8 @@ Leaves `SpecTables.lean` (`coreTheory` and `leanAlphaTheory`) completely untouch
 -/
 
 set_option autoImplicit false
+-- One kernel check at a time: the memory needed is that of the largest check, not of several.
+set_option Elab.async false
 
 namespace Mettapedia.Languages.MM0.LeanLogic.ProjSpecTables
 
@@ -110,10 +94,9 @@ end
 set_option maxRecDepth 400000 in
 #mm0_core_alpha_proj_bundle "../../../../../../metta/mm0/lean/core.mm0" "../../../../../../metta/mm0/lean/alpha.mm0" "../../../../../../metta/mm0/lean/proj.mm0"
 
-set_option maxRecDepth 400000 in
 theorem leanProjTheory_verified_isSome :
     (specVerifyBytes? leanProjBytes leanProjDecls).isSome = true := by
-  decide +kernel
+  verify_in_chunks
 
 theorem leanProjTheory_verified :
     specVerifyBytes? leanProjBytes leanProjDecls = some leanProjTheory :=

@@ -18,7 +18,7 @@ Retaining both modes is lossless. Dropping the difference mode preserves the
 sum observer but changes the full state, with an exact coordinate error.
 The arithmetic-operation benefit of powering does not remove the bit size of
 its rational result. Native floating arithmetic requires a separate rounding
-contract, and a hole that reads or mutates the state requires decoding.
+bound, and a hole that reads or mutates the state requires decoding.
 -/
 
 @[expose] public section

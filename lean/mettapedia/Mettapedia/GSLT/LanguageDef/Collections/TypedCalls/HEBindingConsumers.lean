@@ -83,7 +83,7 @@ theorem unitValues_consume {Answer : Type} (client : Bindings → List Answer)
       consume (fun reply => client reply.2) replies := by
   simp [consume, unitValues, List.flatMap_map]
 
-/-- Capture each alternative separately under the same saved read contract. -/
+/-- Capture each alternative separately under the same saved read assumptions. -/
 def projectReplies (reads : BindingProjection.Applications) (replies : ResultSet) : ResultSet :=
   replies.map fun reply => (reply.1, BindingProjection.forApplications reply.2 reads)
 

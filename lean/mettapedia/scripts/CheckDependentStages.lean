@@ -1,6 +1,6 @@
 import Mettapedia.Validation.GSLT.DependentCollectionStages
 import Mettapedia.Validation.GSLT.IndFiringExitControls
-import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Tools.Formats.GSLT.ModuleTree
 
 /-!
 Run from the Lean project with CETTA_ROOT set to the CeTTa checkout.

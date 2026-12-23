@@ -280,37 +280,33 @@ theorem trCtx_isSome : (Γ : List VExpr) → (∀ A ∈ Γ, L.Pushes T A) → (t
     obtain ⟨g, hg⟩ := Option.isSome_iff_exists.mp (trCtx_isSome Γ (fun B hB => h B (List.mem_cons_of_mem _ hB)))
     simp [trCtx, cs, ha, hg]
 
+/-- A translatable term can be weakened. -/
+theorem weakenTerm_ok (d : Nat) (e : VExpr) (eT : MTerm)
+    (he : trAt L T L.noPoly (MicromathBlocks.mono L) d e = some eT) (hp : L.Pushes T e) (k : Nat) :
+    ∃ r, weakenTerm L T L.noPoly (MicromathBlocks.mono L) d e eT he k = .ok r := by
+  obtain ⟨r, er⟩ := Option.isSome_iff_exists.mp (L.weakenTerm_isSome T he hp k)
+  have er' : L.weakenTerm T L.noPoly (LevelEnv.at (MicromathBlocks.mono L).ρ0 d) e eT he k = some r := er
+  simp only [weakenTerm, er', need, Except.map]
+  exact ⟨_, rfl⟩
+
 /-- Variable `i` of a translatable context has a full reading, whose type is
 the context's type weakened past the `i+1` binders above it. -/
-theorem varFull_ok : (Γ : List VExpr) → (g : List MTerm) → (hg : trCtx L.K.V (cs L T L.noPoly) none Γ = some g) →
-    (i : Nat) → (hi : i < Γ.length) → (∀ A ∈ Γ, L.Pushes T A) →
-    ∃ r, varFull L T L.noPoly (MicromathBlocks.mono L) Γ g hg i = .ok r ∧ r.1 = (Γ[i]'hi).liftN (i+1)
-  | A :: Γ, g', hg', 0, _, hp => by
-    have hA : (tr L.K.V (cs L T L.noPoly) none A).isSome := L.tr_isSome T A (hp A List.mem_cons_self)
-    have hG : (trCtx L.K.V (cs L T L.noPoly) none Γ).isSome := trCtx_isSome L T Γ (fun B hB => hp B (List.mem_cons_of_mem _ hB))
-    obtain ⟨p, ep⟩ := Option.isSome_iff_exists.mp (L.shiftPush_isSome T A 0 (hp A List.mem_cons_self))
-    have ep' : L.shiftPush T L.noPoly (LevelEnv.at (MicromathBlocks.mono L).ρ0 Γ.length) A 0 = some p := ep
-    simp only [varFull, shiftType, trEq_eq L T _ _ hA, trCtxEq_eq L T _ hG, ep', need, bind, Except.bind, pure,
-      Except.pure]
+theorem varFull_ok (Γ : List VExpr) (g : List MTerm) (hg : trCtx L.K.V (cs L T L.noPoly) none Γ = some g)
+    (i : Nat) (hi : i < Γ.length) (hp : ∀ A ∈ Γ, L.Pushes T A) :
+    ∃ r, varFull L T L.noPoly (MicromathBlocks.mono L) Γ g hg i = .ok r ∧ r.1 = (Γ[i]'hi).liftN (i+1) := by
+  have here : Γ.drop i = Γ[i] :: Γ.drop (i+1) := List.drop_eq_getElem_cons hi
+  unfold varFull
+  split
+  · rename_i h; rw [here] at h; cases h
+  · rename_i A Δ h
+    obtain ⟨rfl, rfl⟩ := List.cons.inj (here.symm.trans h)
+    have hA := hp _ (List.getElem_mem hi)
+    have hG : (trCtx L.K.V (cs L T L.noPoly) none (Γ.drop (i+1))).isSome :=
+      trCtx_isSome L T _ fun B hB => hp B (List.mem_of_mem_drop hB)
+    obtain ⟨r, er⟩ := weakenTerm_ok L T (Γ.drop (i+1)).length Γ[i] _
+      (Option.some_get (L.tr_isSome T _ hA)).symm hA (i+1)
+    simp only [trEq_eq L T _ _ (L.tr_isSome T _ hA), trCtxEq_eq L T _ hG, er, bind, Except.bind, pure, Except.pure]
     exact ⟨_, rfl, rfl⟩
-  | A :: Γ, g', hg', i+1, hi, hp => by
-    have hA : (tr L.K.V (cs L T L.noPoly) none A).isSome := L.tr_isSome T A (hp A List.mem_cons_self)
-    have hG : (trCtx L.K.V (cs L T L.noPoly) none Γ).isSome := trCtx_isSome L T Γ (fun B hB => hp B (List.mem_cons_of_mem _ hB))
-    obtain ⟨⟨B, t, hB, ev⟩, er, eB⟩ := varFull_ok Γ _ (Option.some_get hG).symm i (by simpa using hi)
-      (fun B hB => hp B (List.mem_cons_of_mem _ hB))
-    have hBp : L.Pushes T B := by
-      simp only at eB
-      rw [eB]
-      exact L.pushes_liftN T (i+1) _ 0 (hp _ (List.mem_cons_of_mem _ (List.getElem_mem _)))
-    obtain ⟨p, ep⟩ := Option.isSome_iff_exists.mp (L.shiftPush_isSome T B 0 hBp)
-    have ep' : L.shiftPush T L.noPoly (LevelEnv.at (MicromathBlocks.mono L).ρ0 Γ.length) B 0 = some p := ep
-    simp only [varFull, shiftType, trEq_eq L T _ _ hA, trCtxEq_eq L T _ hG, er, ep', need, bind, Except.bind, pure,
-      Except.pure]
-    refine ⟨_, rfl, ?_⟩
-    simp only at eB ⊢
-    rw [eB]
-    simp only [List.getElem_cons_succ, VExpr.lift]
-    rw [VExpr.liftN'_liftN' (Nat.le_refl 0) (Nat.zero_le _)]
 
 end Mettapedia.Validation.Lean.MicromathCompile
 

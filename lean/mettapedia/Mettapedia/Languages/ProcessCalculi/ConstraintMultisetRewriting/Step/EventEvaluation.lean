@@ -11,7 +11,7 @@ admitted firings and stops before consulting the strategy when its budget is
 zero. Its budget counts attempts, not machine instructions.
 
 The strategy is a pure function in this model. Observable effects of candidate
-discovery must be included in the state or a separate interaction contract.
+discovery must be included in the state or a separate interaction model.
 No completeness, fairness, preferred schedule or enumeration policy is built
 into the calculus.
 -/

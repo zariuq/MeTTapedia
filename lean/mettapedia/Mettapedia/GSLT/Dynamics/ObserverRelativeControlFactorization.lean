@@ -181,7 +181,7 @@ end OccurrenceIndexCanary
 
 /-- The minimal control assembly over an existing capability-indexed
 observation architecture.  It adds no execution step and chooses no
-controller.  It only names the occurrence identity, client contract, and
+controller.  It only names the occurrence identity, client observation, and
 policy-facing scheduling readout used at this boundary. -/
 structure ObserverRelativeControlFactorization
     {State : Type uState} {Execution : State → State → Type uExecution}

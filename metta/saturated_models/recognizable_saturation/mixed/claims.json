@@ -1,0 +1,28 @@
+{
+ "theories": {
+  "exchange": ["cnf(gf, axiom, g(f(X)) = X).", "cnf(ab, axiom, a(b(f(X))) = f(X))."],
+  "exchange without gf": ["cnf(ab, axiom, a(b(f(X))) = f(X))."],
+  "machine without dist": {"file": "../clocked_machine/nodist.p"},
+  "compare": {"file": "../clocked_machine/family/compare-111.p"}
+ },
+ "tables": {
+  "swap": {"size": 2, "fns": {"a": [1, 0], "b": [1, 0], "f": [0, 1], "g": [0, 1], "c": 0}}
+ },
+ "claims": [
+  {"name": "outputs differ", "theory": "machine without dist", "statement": "h0 != h1", "in": "every model"},
+  {"name": "one clock each", "theory": "machine without dist", "statement": "run(T,C) != h0 | run(U,C) != h1", "in": "every model"},
+  {"name": "accepted pair", "theory": "compare", "statement": "sep(p(p(l,l),p(p(l,l),p(l,l))))", "in": "every model"},
+  {"name": "rejected pair", "theory": "compare", "statement": "~sep(p(p(l,l),p(p(l,l),l)))", "in": "every model"},
+  {"name": "bc", "theory": "exchange", "statement": "b(c) = c", "in": "every finite model"},
+  {"name": "bac", "theory": "exchange", "statement": "b(a(c)) = c", "in": "every model"},
+  {"name": "bac, finite", "theory": "exchange", "statement": "b(a(c)) = c", "in": "every finite model"},
+  {"name": "bac, 1 element", "theory": "exchange", "statement": "b(a(c)) = c", "in": "every model with 1 elements"},
+  {"name": "bac, 2 elements", "theory": "exchange", "statement": "b(a(c)) = c", "in": "every model with 2 elements"},
+  {"name": "bac, 3 elements", "theory": "exchange", "statement": "b(a(c)) = c", "in": "every model with 3 elements"},
+  {"name": "bac, 4 elements", "theory": "exchange", "statement": "b(a(c)) = c", "in": "every model with 4 elements"},
+  {"name": "bac, normal forms", "theory": "exchange", "statement": "b(a(c)) = c", "in": "the normal-form algebra"},
+  {"name": "bac, swap", "theory": "exchange", "statement": "b(a(c)) = c", "in": "the table swap"},
+  {"name": "bc, swap", "theory": "exchange", "statement": "b(c) = c", "in": "the table swap"},
+  {"name": "bac without gf", "theory": "exchange without gf", "statement": "b(a(c)) = c", "in": "every finite model"}
+ ]
+}

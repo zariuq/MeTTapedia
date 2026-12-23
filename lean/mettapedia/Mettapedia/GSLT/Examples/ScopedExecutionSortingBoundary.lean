@@ -11,7 +11,7 @@ premise-output capture regression is a concrete counterexample: its source is
 a term of the declared base sort, while its executed reduct is an arrow-typed
 lambda. The sorted variant of the same regression supplies the positive
 control. A preservation theorem must use schema typing as well as the binding
-and premise contracts.
+and premise requirements.
 -/
 
 

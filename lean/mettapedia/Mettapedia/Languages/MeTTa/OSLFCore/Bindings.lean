@@ -162,7 +162,7 @@ theorem single_resolve_nonvar (v : String) (a : Atom) (fuel : Nat) (hfuel : fuel
     simp only [beq_self_eq_true, ↓reduceIte]
     cases a with
     | symbol _ => rfl
-    | var _ => simp [Atom.isVariable] at hnotvar
+    | var _ => exact (hnotvar rfl).elim
     | grounded _ => rfl
     | expression _ => rfl
 

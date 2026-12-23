@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.Distinction.BehaviouralMetric
 public import Mettapedia.GSLT.Distinction.SpanTransportControls
 
 /-!
-# The material readout as an observer of the shared contract
+# Material observations of labelled systems
 
 `ObservedMaterialization` reads an observed labelled system into material
 hypersets; with faithful readings its equality kernel is the system's

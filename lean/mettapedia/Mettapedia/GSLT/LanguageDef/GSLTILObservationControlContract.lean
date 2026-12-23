@@ -5,14 +5,14 @@ public import Mettapedia.GSLT.Dynamics.ObservationControlDiscipline
 public import Mettapedia.GSLT.LanguageDef.GSLTILObservationTransport
 
 /-!
-# Observation-control contracts along represented GSLT-IL routes
+# Observation-control policies along represented GSLT-IL routes
 
 A represented operational route maps proof-relevant source steps to target
-steps.  It therefore pulls a target observation-control contract back to the
+steps.  It therefore pulls a target observation-control policy back to the
 source.  The observer acts on the mapped occurrence history, while completion
 demand and semantic guard remain unchanged.
 
-This is the morphism action for contracts.  It preserves composition and
+This is the morphism action for policies.  It preserves composition and
 postcomposition of observer views and agrees with the established pullback of
 GSLT observation disciplines.  No route receives serializability, filtering,
 pruning, or stopping authority merely by being represented.
@@ -61,7 +61,7 @@ def pullbackObserver {source target : GSLT.{uTerm}}
   rfl
 
 /-- Contravariant action of a represented route on an observation-control
-contract. -/
+policy. -/
 def pullbackContract {source target : GSLT.{uTerm}}
     (route : RepresentedOperationalRoute source target)
     {Guard : Type uGuard} {View : Type uView}
@@ -89,7 +89,7 @@ def pullbackContract {source target : GSLT.{uTerm}}
         (events.map (mapEvent route.toOperationalTranslation)) :=
   rfl
 
-/-- Contract pullback agrees pointwise with the established observation-
+/-- Policy pullback agrees pointwise with the established observation-
 discipline pullback. -/
 theorem ofGSLTContract_pullback_observe
     {source target : GSLT.{uTerm}}

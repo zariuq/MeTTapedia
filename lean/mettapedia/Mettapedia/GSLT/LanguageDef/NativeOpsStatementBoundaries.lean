@@ -17,7 +17,7 @@ family, including ordered switch arms and their fallback, using the actual
 source and lowered executions. The function comparison includes checked
 parameter binding, entry guards, the unit-return suffix and lexical teardown.
 It preserves and reflects the complete caller state and returned observation.
-Whole-program operational adequacy and arbitrary heap/call contracts remain
+Whole-program operational adequacy and arbitrary heap/call specifications remain
 separate.
 -/
 
@@ -2014,7 +2014,7 @@ theorem short_circuit_while_child_reflection {SourceWorld TargetWorld : Type}
       · exact False.elim (notExit same.symm)
   exact proved sourceFrame source rfl below coherent tagged clear frames states bounded hscope
 
-/-- Common comparison contract for an actual structured lowerer and
+/-- Common comparison criterion for an actual structured lowerer and
 an independently defined source execution relation. Both directions retain
 complete outcomes and the bound of the emitted temporary supply. -/
 structure LocalControlCompilerLaws {SourceWorld TargetWorld : Type}

@@ -1,16 +1,39 @@
 import Mettapedia.Tools.Formats.Lean.Derivation
+import Mettapedia.Validation.Lean.ProjectionReplayControls
+import Mettapedia.Validation.Lean.SingleSteps
 import Mettapedia.Languages.MM0.LeanLogic.ProjDAGEmitter
-import Mettapedia.Languages.MM0.LeanLogic.ArenaInductAdmit
-import Mettapedia.Languages.MM0.LeanLogic.DAGEmitter
 import Mettapedia.Languages.MM0.Formats.MMB.FastVerify
 import Mettapedia.Languages.MM0.LeanLogic.ProjReconstruct
+import Mettapedia.Languages.MM0.LeanLogic.ProjSharedSteps
 import Mettapedia.Languages.MM0.LeanLogic.NatOpsSpecTables
 
 /-!
-Replay ordered LeanLogic proofs. Either read evidence from standard input
-or stream each source line to CeTTa and check the returned pair as soon
-as its declaration arrives. No search is performed here. The optional
-MMB writer accumulates a file, with a separate proof heap per statement.
+Check the evidence for the declarations of a Lean export: one packet of proof steps for each declaration
+(`Tools/Formats/Lean/Derivation.lean`). No search is performed here.
+
+  [--open] [--source-nodes N] --check EXPORT < PACKETS
+    Reads each packet after its declaration.
+
+  [--open] BASE.mmb EXPORT OUT.mmb [PUBLIC.mm0] < PACKETS
+    Writes a receipt as well: a proof file for MM0 checkers, with one theorem for each claim and a proof heap
+    of its own for each. BASE.mmb holds the proofs of the theory of `NatOpsSpecTables`. PUBLIC.mm0 gets the
+    text of that theory and the statements of the claims. The theory needs a family for every literal
+    operation that a declaration uses.
+
+  [--open] [--source-nodes N] --live CETTA WORK EXPORT
+  [--open] --live CETTA WORK EXPORT BASE.mmb OUT.mmb PUBLIC.mm0 PACKETS
+    Starts the producer with the allowance WORK for each declaration, sends it the export line by line and
+    checks its answer as soon as a declaration is complete. PACKETS gets the answers.
+
+With `--open` an export may have axioms. They are listed.
+
+For evidence checking alone, `--source-nodes N` sets the positive tree-size
+budget for ordinary source expressions, including the expansion of local
+bindings. A shared proof can have many more occurrences than graph nodes.
+The history, rule, work and receipt checks keep their own bounds.
+
+Exit codes: 0 verified, 1 rejected (the export is wrong), 2 declined (the evidence does not prove it,
+or something here is not supported), 3 input or output failed, 4 the program itself failed.
 -/
 
 set_option autoImplicit false
@@ -19,24 +42,21 @@ open Lean4Lean
 open Mettapedia.Tools.Formats.Lean.ArenaNDJSON
 open Mettapedia.Tools.Formats.Lean.ArenaProjNDJSON
 open Mettapedia.Validation.Lean
-open Mettapedia.Languages.MM0.LeanLogic.ProjSpecTables
 open Mettapedia.Languages.MM0.LeanLogic.NatOpsSpecTables
 open Mettapedia.Languages.MM0.LeanLogic.ProjStatement
-open Mettapedia.Tools.Formats.Lean.Derivation
-open Mettapedia.Validation.Lean.DerivationReplay
+open Mettapedia.Validation.Lean.DerivationReplay (Evidence)
 open Mettapedia.Languages.MM0
 open Mettapedia.Languages.MM0.Formats.MMB
 open Mettapedia.Languages.MM0.LeanLogic
-open Mettapedia.Languages.MM0.LeanLogic.SpecTables
-open Mettapedia.Languages.MM0.LeanLogic.ArenaStatement
-open Mettapedia.Languages.MM0.LeanLogic.WorldHypBridge
-open Mettapedia.Languages.MM0.LeanLogic.DAGEmitter
-open Mettapedia.Languages.MM0.LeanLogic.ArenaInductAdmit
-open Mettapedia.Languages.MM0.LeanLogic.InductiveAdmission
+open Mettapedia.Languages.MM0.LeanLogic.ArenaInductAdmit (InductAdmitError)
+open Mettapedia.Languages.MM0.LeanLogic.SpecTables (exprSortIdx)
+open Mettapedia.Languages.MM0.LeanLogic.WorldHypBridge (pubCtx)
 open Mettapedia.Languages.Lean
-open Mettapedia.Languages.MM0.LeanLogic.ArenaReconstruct
-open Mettapedia.Languages.MM0.LeanLogic.NestedInductAdmit (SpecBlockMap specBlockMapOfV
-  admitProjInductBlocksSpecAux buildProjDeclStatementsAuxWithSpec)
+open Mettapedia.Languages.MM0.LeanLogic.NestedInductAdmit (buildProjDeclStatementsAuxWithSpec)
+
+/-- Literals in the export and in receipts: natural numbers of at most `maxNatLitInputDigits` decimal
+digits, strings of at most `maxStrLitLen` characters. -/
+private abbrev mode : LitMode := .compact maxNatLitInputDigits maxStrLitLen
 
 private structure Receipt where
   writer : ProofEncoding.Builder
@@ -47,8 +67,13 @@ private structure Receipt where
   /-- The literal-operation certificates written so far (local theorems). -/
   natCerts : Std.HashMap ProjDerive.NatOpCertKey ProjDerive.EmittedNatCert := {}
   strCert? : Option ProjDerive.EmittedStrCert := none
+  /-- The steps stated as local theorems so far, by the judgment they state. -/
+  stepTheorems : Std.HashMap ProjSharedFacts.CanonFactKey ProjSharedFacts.EmittedLemma := {}
+  /-- The labels of the public theorems. -/
+  labels : List String := []
 
-private def startReceipt (theory : Kernel.Theory) (base : ByteArray) : Except String Receipt := do
+private def startReceipt (base : ByteArray) : Except String Receipt := do
+  let theory := leanNatOpsTheory
   let some (tables, source) := FastVerify.readExportFast? theory theory.theorems.length base []
     | throw "base MMB disagrees with the fixed library"
   let rules ← (List.range theory.theorems.length).mapM fun i =>
@@ -57,51 +82,36 @@ private def startReceipt (theory : Kernel.Theory) (base : ByteArray) : Except St
     | none => throw "the library's rules are not numbered contiguously"
   return { writer := ← ProofEncoding.Builder.start tables source, rules := rules.toArray }
 
-/-- Encode a proof against everything written so far, as a public or a local theorem. -/
+/-- The entries that the heap of the stock checker holds. It refuses a proof that needs more. -/
+private def stockHeap : Nat := 65536
+
+/-- Encode a proof against everything written so far, as a public or a local theorem. The
+statement of a local theorem shares its repeated terms. -/
 private def appendDAG (r : Receipt) (d : Kernel.TheoremDecl) (dummies : Nat)
     (dag : DAGProofEncoding.WitnessDAG) (root : Nat) (isLocal : Bool := false) :
     Except String Receipt := do
   let dummy := Array.replicate dummies exprSortIdx
   let encoded ← DAGProofEncoding.encodeDAGPruned (fun i => r.rules[i]?) d dummy dag root
-  let writer ← if isLocal then r.writer.pushLocal encoded else r.writer.push encoded
+  if encoded.heapSize > stockHeap then
+    throw s!"MMB heap limit {stockHeap} exceeded: {encoded.heapSize} needed"
+  let writer ←
+    if isLocal then
+      let entry ← ProofEncoding.declarationShared d
+      unless Statements.theoremDecl r.writer.base.terms entry == some d do
+        throw "a local statement does not read back"
+      r.writer.pushLocal { encoded with entry }
+    else r.writer.push encoded
   return { r with writer, rules := r.rules.push d }
 
-private structure Session (Past : Type) where
-  prior : Past
+/-- The declarations read so far, and the receipt. -/
+private structure Session where
+  prior : ProjectionReplay.Prefix := .empty
+  /-- The constants without universe parameters, as `CitedConstant` numbers them. -/
   constants : Array Lean.Name := #[]
   receipt : Option Receipt := none
   openWorld : Bool := false
+  sourceNodes : Nat := ProjectionReplay.maxTermNodes
   assumptions : Array Lean.Name := #[]
-  infos : List Spec.ConstInfo := []
-  eqs : List Spec.Equation := []
-  quotInit : Bool := false
-  /-- The inductive blocks admitted so far, for nested admission. -/
-  blocks : List Spec.InductDecl := []
-
-/-- A block is recomputed by the shared admission pass. The program
-cannot install an equation by proposing a proof node for it. -/
-private def admit (state : Session Prefix) (d : ArenaDecl) : Except StatementError BlockMap := do
-  unless d matches .induct _ || d matches .quot _ do return fun _ => none
-  match admitInductBlocks5aAux 256 state.infos state.eqs state.quotInit [] [d] with
-  | .ok blocks => return blockMapOfList blocks
-  | .error (.declined msg) => throw (.declined msg)
-  | .error (.rejected msg) => throw (.rejected msg)
-
-/-- Sharing a transport pass is optional. Every call first reads the graph
-against a fixed scope, conclusion and list of admissible world facts. -/
-private def replayClaim (p : Prefix) (out : Option Receipt) (name : String)
-    (U : Nat) (hs : List Term) (ctx : List VExpr) (v T : VExpr) (steps : Array Step)
-    (bound : Nat) (statement : Term)
-    (emit : Cited p.environment U hs ctx v v T → CompiledDAG) :
-    Except String (Option Receipt) := do
-  let some proof := readProof _ p.envClosed p.lookup U hs ctx v v T steps
-    | throw s!"{name}: proof does not derive the licensed judgment"
-  let some r := out | return none
-  let claim : Kernel.TheoremDecl := ⟨pubCtx bound,hs,statement⟩
-  let c := emit proof
-  let r ← appendDAG r claim c.numDummies c.dag c.root
-  let block ← renderTheoremBlock name bound hs statement
-  return some { r with claims := r.claims.push claim, blocks := r.blocks.push block }
 
 /-- The public binder allocation is fixed before proof search. Only the
 optional binary output has this limit. A proof may need further temporary
@@ -110,123 +120,22 @@ private def checkCapacity (label : String) (bound : Nat) : Except String Unit :=
   if bound > ProofEncoding.maxBoundVars then
     throw s!"{label}: MMB bound-variable limit {ProofEncoding.maxBoundVars} exceeded: {bound} needed"
 
-private abbrev Consume (Past : Type) := String → Except String (Session Past)
+/-- Read a packet. The table holds the terms that were read; it is passed along and not kept in the
+session, so that it has one owner and changes in place. -/
+private abbrev Consume := SharedTerms.Table → String → Except String (Session × SharedTerms.Table)
 
-private def consume (state : Session Prefix) (blocks : BlockMap) (d : ArenaDecl)
-    (s : PublicDeclStatement) (h : state.prior.build blocks [d] = .ok [s])
-    (line : String) : Except String (Session Prefix) := do
-  let p := state.prior
-  let ev ← Mettapedia.Tools.Formats.Lean.Derivation.decode state.constants d line
-  have spec := (buildDeclStatementsWithBlocksAux_spec h).2 s List.mem_cons_self
-  have ready := p.readyAll h
-  let u := s.decl.levelParams.length
-  let mut out := state.receipt
-  unless ev.lets.size == s.letClaims.length do throw "let annotations need separate typing obligations"
-  for mem : lc in s.letClaims, i in [:ev.lets.size] do
-    let ob := lc.obligation
-    have le : letClaimBound lc.factsBound ob ≤ lc.bound :=
-      le_of_eq (spec.2.2.2.2.2.2.2 lc mem).2.2.2.1.symm
-    out ← replayClaim p out lc.label u lc.facts ob.ctx ob.val ob.type ev.lets[i]!
-      lc.bound lc.conclusion fun proof =>
-        compileViaDAGInScope (ready.2.2 lc mem) ob.ctxClosed ob.valClosed ob.valClosed
-          ob.typeClosed le proof.val proof.property
-  match hf : s.formation? with
-  | none => unless ev.formation.isEmpty do throw s!"{s.label}: unexpected formation proof"
-  | some fc =>
-    have bound := (spec.2.2.2.2.2.1 fc hf).2.2.1
-    out ← replayClaim p out fc.label u fc.facts [] s.decl.type (.sort .zero)
-      ev.formation fc.bound fc.conclusion fun proof =>
-        compileViaDAG (ready.2.1 fc hf)
-          s.decl.typeClosed s.decl.typeClosed (by simp [VExpr.ClosedN])
-          bound bound (Nat.zero_le _) proof.val proof.property
-  match s.claim with
-  | .value claim =>
-    let ⟨v,hv⟩ ← (show Except String {v : VExpr // s.decl.value? = some v} from
-      match s.decl.value? with
-      | some v => .ok ⟨v,rfl⟩
-      | none => .error "missing value")
-    have cl := s.decl.valueClosed_of_some v hv
-    have bounds : max (ApartEncoding.binderCount v) (ApartEncoding.binderCount s.decl.type) ≤ s.bound := by
-      simpa [declBinderBase,hv] using spec.2.2.1
-    have vb := le_trans (Nat.le_max_left _ _) bounds
-    have tb := le_trans (Nat.le_max_right _ _) bounds
-    out ← replayClaim p out s.label u s.facts [] v s.decl.type ev.value s.bound claim fun proof =>
-      compileViaDAG ready.1 cl cl s.decl.typeClosed vb vb tb proof.val proof.property
-  | .axiomSort a =>
-    unless state.openWorld do throw s!"{a.name}: the sealed policy does not admit axioms"
-    let some l := ev.axiomLevel? | throw "missing sort level for axiom"
-    let some claim := s.claim.resolve? (fun _ => some l) | throw "invalid universe in axiom"
-    have bound : ApartEncoding.binderCount s.decl.type ≤ s.bound := by
-      have base := spec.2.2.1
-      unfold declBinderBase at base
-      split at base
-      · exact le_trans (Nat.le_max_right _ _) base
-      · exact base
-    out ← replayClaim p out s.label u s.facts [] s.decl.type (.sort l) ev.value s.bound claim fun proof =>
-      compileViaDAG ready.1 s.decl.typeClosed s.decl.typeClosed (show (VExpr.sort l).ClosedN 0 from trivial)
-        bound bound (Nat.zero_le _) proof.val proof.property
-  | .inductBlock _ _ =>
-    unless ev.value.isEmpty do throw "unexpected proof in an inductive admission"
-  | .quotBlock _ =>
-    unless ev.value.isEmpty do throw "unexpected proof in a quotient admission"
-  let some infos := specInfosOfDecl blocks d | throw "missing installed records"
-  let some eqs := specEqnsOfDecl blocks d | throw "missing installed equations"
-  let some entry := AdmittedEntry.ofDeclWithBlocks blocks d | throw "missing installed block"
-  if ok : checkAdmittedEntryClosed entry then
-    let mut names := state.constants
-    let mut assumptions := state.assumptions
-    if let .axm a := d then assumptions := assumptions.push a.name
-    if !s.claim.isAdmittedBlock && d.levelParams.isEmpty then names := names.push d.name
-    return { state with
-      prior := p.next s entry (checkAdmittedEntryClosed_sound ok)
-      constants := names, receipt := out, assumptions
-      infos := infos.reverse ++ state.infos
-      eqs := state.eqs ++ eqs
-      quotInit := state.quotInit || (d matches .quot _) }
-  throw s!"{d.name}: unclosed declaration or equation"
-
-private def prepare (state : Session Prefix) (blocks : BlockMap) (d : ArenaDecl) :
-    Except String (Consume Prefix) := do
-  let p := state.prior
-  let ⟨s,h⟩ ← (show Except String {s : PublicDeclStatement // p.build blocks [d] = .ok [s]} from
-    match p.build blocks [d] with
-    | .ok [s] => .ok ⟨s,rfl⟩
-    | _ => .error "public statement or reserved name conflict")
-  if state.receipt.isSome && !s.claim.isAdmittedBlock then
-    for lc in s.letClaims do checkCapacity lc.label lc.bound
-    if let some fc := s.formation? then checkCapacity fc.label fc.bound
-    checkCapacity s.label s.bound
-  return consume state blocks d s h
-
-private def admitProjected {mode : LitMode} (state : Session ProjectionReplay.Prefix)
-    (d : ArenaProjDeclM mode) : Except StatementError BlockMap := do
-  unless d matches .induct _ || d matches .quot _ do return fun _ => none
-  match admitProjInductBlocksAux 256 state.infos state.eqs state.quotInit [] [d] with
-  | .ok blocks => return blockMapOfList blocks
-  | .error (.declined msg) => throw (.declined msg)
-  | .error (.rejected msg) => throw (.rejected msg)
-
-/-- Inductive and quotient blocks of the compact vocabulary are admitted by the
-specification's own checkers, which read literals, projections, lets and nested
-occurrences in a block. -/
-private def admitCompact {mode : LitMode} (state : Session ProjectionReplay.Prefix)
-    (d : ArenaProjDeclM mode) : Except StatementError SpecBlockMap := do
-  unless d matches .induct _ || d matches .quot _ do return fun _ => none
-  match admitProjInductBlocksSpecAux 256 state.infos state.eqs state.quotInit state.blocks [] [d] with
-  | .ok blocks => return fun n => (blocks.find? (·.1 == n)).map (·.2)
-  | .error (.declined msg) => throw (.declined msg)
-  | .error (.rejected msg) => throw (.rejected msg)
-
-/-! ## Receipts of the projection and compact vocabularies
+/-! ## Receipts
 
 A literal-operation step cites the certificate of its family: a local theorem proved by the
-family's `mk*` rule from the derivations of the family's role nodes. Certificates are written
-before the first theorem that cites them, their dependencies first. A string literal cites the
-`isStrLit` certificate, whose premises are typings of constants. -/
+family's `mk*` rule from the derivations of the family's role nodes. A string literal cites the
+`isStrLit` certificate, whose premises are typings of constants. A step that would be derived at
+two places, in two scopes or in two theorems, becomes a local theorem about an arbitrary scope
+(`ProjSharedSteps`). All of them are written before the first theorem that cites them, in the
+order of the graph's addresses. -/
 
 open ProjDerive in
 /-- The certificate key of a family in the receipt's theory. -/
-private def certKey (mode : LitMode) : ProjectionReplay.FamKey → Except String NatOpCertKey
+private def certKey : ProjectionReplay.FamKey → Except String NatOpCertKey
   | .add c => pure (.add c) | .pred c => pure (.pred c) | .sub c => pure (.sub c)
   | .mul c => pure (.mul c) | .pow c => pure (.pow c) | .shl c => pure (.shl c)
   | .beq c => pure (.beq c `Bool `Bool.true `Bool.false)
@@ -247,12 +156,72 @@ private def certKey (mode : LitMode) : ProjectionReplay.FamKey → Except String
   | .shr c => pure (.shr c)
 
 open ProjDerive in
-/-- Write the certificate of a verified family, unless written already. -/
-private def writeCert (mode : LitMode) (facts : List Term) (r : Receipt)
+/-- The dependencies and the world facts of a certificate written so far. -/
+private def Receipt.certificate (r : Receipt) (key : NatOpCertKey) :
+    Option (List NatOpCertKey × List Term) :=
+  r.natCerts[key]?.map fun c => (c.depKeys, c.worldFacts)
+
+open ProjDerive in
+/-- The world facts that a step of a claim cites itself. -/
+private def Receipt.ownFacts (r : Receipt) : ProjDeriv → List Term :=
+  ProjDeriv.ownWorldFacts mode (ProjReconstruct.certWorldFacts r.certificate [])
+    ((r.strCert?.map (·.worldFacts)).getD [])
+
+/-- The steps of a graph that are stated as local theorems: which are to be, at how many universe
+parameters, and the theorems written so far. `derivs` gives the derivations of each step. -/
+private structure Stated where
+  derivs : Array (List ProjDerive.ProjDeriv)
+  levels : Nat
+  chosen : Array Bool
+  table : ProjDAGEmitter.StepTheorems := ∅
+
+/-- The theorems that the derivations `ds` cite. -/
+private def Stated.cited (s : Stated) (ds : List ProjDerive.ProjDeriv) :
+    ProjDAGEmitter.StepTheorems :=
+  ProjSharedSteps.cited s.derivs s.table ds
+
+/-- The collector of facts that the program runs visits each object of a derivation once. Here a step
+stands behind another one with the same conclusion, and it alone cites the equation. -/
+private def factsBehindRefl : Nat :=
+  let nat : Spec.Expr := .const Spec.natName []
+  let own := ProjDerive.ProjDeriv.ownWorldFacts (.compact 1 1) (fun _ => []) []
+  let unfolds (f : Lean.Name → Spec.Expr → Spec.Expr → ProjDerive.ProjDeriv) :=
+    f `Nat.log2 (.lam nat (.bvar 0)) (.forallE nat nat)
+  let step := unfolds ProjSharedSteps.Controls.unfoldsBehindRefl
+  (ProjReconstruct.citedWorldFacts own [step, step]
+    (own (unfolds ProjSharedSteps.Controls.unfolds))).length
+
+#guard factsBehindRefl == 1
+
+/-- `n` steps from `x` to `f x x`, and a lift of the result: the numbers of its nodes in the table. -/
+private def doubled (n : Nat) : Nat :=
+  let work : SharedTerms.WithTable Unit := do
+    let f ← SharedTerms.const `f []
+    let mut t := (← SharedTerms.bvar 0).1
+    for _ in [:n] do t := (← SharedTerms.app (← SharedTerms.app f.1 t).1 t).1
+    discard (SharedTerms.lift 1 t)
+  (work.run {}).2.terms.size
+
+-- As a tree the term has more than `2 ^ 60` nodes.
+#guard doubled 60 < 1000
+
+/-- The result of a compilation, if its variables fit into the format. -/
+private def withinVariables (bound : Nat) (c : ProjDAGEmitter.CompiledProjDAG) :
+    Except String Unit := do
+  if bound + c.numDummies > ProofEncoding.maxBoundVars then
+    throw s!"MMB bound-variable limit {ProofEncoding.maxBoundVars} exceeded: {bound + c.numDummies} needed"
+
+open ProjDerive in
+/-- Write the certificate of a verified family, unless written already. It may use the world facts
+`facts`, those of the claim. Its dependencies are written before it and nothing is written twice,
+so no certificate rests on itself. -/
+private def writeCert (facts : List Term) (r : Receipt) (stated : Stated)
     (fc : ProjectionReplay.FamilyCert) : Except String Receipt := do
-  let key ← certKey mode fc.key
+  let key ← certKey fc.key
   if r.natCerts.contains key then return r
-  let deps ← fc.deps.mapM (certKey mode)
+  let deps ← fc.deps.mapM certKey
+  let some opTy := fc.opTy | throw s!"certificate {key.opName}: no derivation"
+  let some roles := fc.roles.mapM id | throw s!"certificate {key.opName}: no derivation"
   let (depKey?, depKeys) := match fc.key with
     | .sub _ | .mul _ | .pow _ | .shl _ => (deps.head?, deps.drop 1)
     | _ => (none, deps)
@@ -263,40 +232,25 @@ private def writeCert (mode : LitMode) (facts : List Term) (r : Receipt)
     | .cond _ | .branch _ _ | .land _ | .lor _ | .xor _ => false
     | .eager _ => fc.variant == 0
     | _ => true
-  let worldFacts := ProjReconstruct.pruneCertWorldFacts mode facts {} (depKey?.toList ++ depKeys)
-    (fc.opTy :: fc.roles) needsInduct
+  let worldFacts := ProjReconstruct.pruneCertWorldFacts mode facts r.certificate
+    (depKey?.toList ++ depKeys) (opTy :: roles) needsInduct
   let cert : NatOpCert :=
-    ⟨key, depKey?, depKeys, fc.extra, fc.variant, fc.opTy, fc.roles, worldFacts⟩
-  let (decl, bound, c, _) ← ProjDAGEmitter.compileNatOpCertDAG cert r.natCerts ∅ mode
-  if bound + c.numDummies > ProofEncoding.maxBoundVars then
-    throw s!"certificate {key.opName}: MMB bound-variable limit {ProofEncoding.maxBoundVars} exceeded"
+    ⟨key, depKey?, depKeys, fc.extra, fc.variant, opTy, roles, worldFacts⟩
+  let (decl, bound, c) ← (show Except String _ from do
+    let (decl, bound, c, _) ← ProjDAGEmitter.compileNatOpCertDAG cert r.natCerts ∅ mode
+      (stated.cited (opTy :: roles))
+    withinVariables bound c
+    return (decl, bound, c)).mapError (s!"certificate {key.opName}: " ++ ·)
   let idx := r.rules.size
   let r ← appendDAG r decl c.numDummies c.dag c.root (isLocal := true)
   let emitted : EmittedNatCert := ⟨key, idx, bound, depKey?.toList ++ depKeys, worldFacts⟩
   return { r with natCerts := r.natCerts.insert key emitted }
 
-/-- Whether a derivation cites the string-literal certificate. -/
-private partial def usesStr : ProjDerive.ProjDeriv → Bool
-  | .strLitRefl _ | .strLitExpand _ | .strLitExpandDirect .. => true
-  | .symm _ _ _ d | .eta _ _ _ d => usesStr d
-  | .trans _ _ _ _ a b | .appDF _ _ _ _ _ _ a b | .lamDF _ _ _ _ _ _ a b
-  | .forallEDF _ _ _ _ _ _ a b | .defeqDF _ _ _ _ _ a b | .beta _ _ _ _ a b =>
-    usesStr a || usesStr b
-  | .proofIrrel _ _ _ a b c => usesStr a || usesStr b || usesStr c
-  | .projEq _ _ _ _ _ _ _ _ _ _ a b c _ => usesStr a || usesStr b || usesStr c
-  | .projEqProp _ _ _ _ _ _ _ _ _ _ a b props c =>
-    usesStr a || usesStr b || usesStr c || props.any fun p => p.any usesStr
-  | .projBeta _ _ _ _ _ _ _ ps fs a b => usesStr a || usesStr b || ps.any usesStr || fs.any usesStr
-  | .structEta _ _ _ _ a b => usesStr a || usesStr b
-  | _ => false
-
 open ProjDerive in
 /-- Write the `isStrLit` certificate, unless written already: its premises are the typings of
 the constants a string's constructor form uses, read from the environment. -/
-private def writeStrCert (mode : LitMode) (hist : ProjectionReplay.History) (r : Receipt) :
-    Except String Receipt := do
+private def writeStrCert (env : Spec.Env) (r : Receipt) : Except String Receipt := do
   if r.strCert?.isSome then return r
-  let env := specEnvOfProjHistory hist
   let typing (c : Lean.Name) (ls : List VLevel) (expected : Spec.Expr) : Except String ProjDeriv := do
     let some ci := env.lookup c | throw s!"string certificate: no {c}"
     unless Spec.constAllowed .safe ci && ci.type.instL ls == expected do
@@ -319,9 +273,10 @@ private def writeStrCert (mode : LitMode) (hist : ProjectionReplay.History) (r :
       (.forallE (.app (.const Spec.listName [.zero]) (.bvar 1))
         (.app (.const Spec.listName [.zero]) (.bvar 2)))))
   let dOfList ← typing Spec.stringOfListName [] (.forallE listChar (.const Spec.stringName []))
-  let worldFacts := ProjReconstruct.collectDerivWorldFactsList mode
-    [dZero, dSucc, dChar, dCharOfNat, dNil, dCons, dOfList]
-    [ProjApartEncoding.natLitNatInductApart, hasStr]
+  let worldFacts := ProjReconstruct.dedupPreterms
+    ([ProjApartEncoding.natLitNatInductApart, hasStr] ++
+      [dZero, dSucc, dChar, dCharOfNat, dNil, dCons, dOfList].flatMap
+        (ProjDeriv.ownWorldFacts mode (fun _ => []) []))
   let cert : StrLitCert :=
     ⟨strCi.uvars, strCi.type, dZero, dSucc, dChar, dCharOfNat, dNil, dCons, dOfList, worldFacts⟩
   let (decl, bound, c, _) ← ProjDAGEmitter.compileStrLitCertDAG cert r.natCerts ∅ mode
@@ -331,237 +286,249 @@ private def writeStrCert (mode : LitMode) (hist : ProjectionReplay.History) (r :
   let r ← appendDAG r decl c.numDummies c.dag c.root (isLocal := true)
   return { r with strCert? := some { ruleIdx := idx, worldBound := bound, worldFacts := worldFacts } }
 
-/-- Write the certificates a derivation cites, then the theorem itself. `scope` is the context
-and facts bound of a `let` claim; `none` for a closed claim. -/
-private def writeClaim (mode : LitMode) (hist : ProjectionReplay.History) (r : Receipt)
-    (certs : List ProjectionReplay.FamilyCert) (label : String) (u bound : Nat)
-    (facts : List Term) (conclusion : Term) (scope : Option (Nat × List Spec.Expr))
-    (l rr A : Spec.Expr) (d : ProjDerive.ProjDeriv) : Except String Receipt := do
-  let allFacts := hist.flatMap (ProjAdmittedEntry.factsWith mode)
+/-- A step with at most this many steps, itself and those below it, is derived again where it is
+used. Only a larger one is stated as a local theorem. -/
+private def smallStep : Nat := 8
+
+open ProjDerive ProjSharedSteps in
+/-- State the step `i`, a judgment of the scope `Γ`, as a local theorem, if it is to be. Its
+variables and facts are those of `read`. If the format cannot hold the theorem, the step is not
+stated, and it is derived again where it is cited. -/
+private def writeStep (r : Receipt) (stated : Stated) (i : Nat)
+    (Γ : List Spec.Expr) (d : ProjDeriv) (read : Read) (facts : List Term) : Receipt × Stated :=
+  if !stated.chosen.getD i false then (r, stated) else
+  match stepSpec? mode stated.levels i Γ d read.vars facts with
+  | none => (r, stated)
+  | some (kept, spec) =>
+    let cite (t : ProjSharedFacts.EmittedLemma) : Stated :=
+      { stated with table := stated.table.insert i ⟨kept, t⟩ }
+    if let some t := r.stepTheorems[spec.key]?.filter fun t => t.worldFacts.all facts.contains then
+      (r, cite t)
+    else
+      let written := do
+        let (c, _) ← ProjDAGEmitter.compileLocalLemmaDAG spec ∅ mode r.natCerts r.strCert?
+          (stated.cited [d])
+        withinVariables spec.boundArgCount c
+        appendDAG r spec.decl c.numDummies c.dag c.root (isLocal := true)
+      match written with
+      | .error _ => (r, stated)
+      | .ok r' =>
+        let t := emitted spec r.rules.size
+        ({ r' with stepTheorems := r'.stepTheorems.insert spec.key t }, cite t)
+
+/-- The world facts that a hypothesis of a claim packs. -/
+private partial def unpacked (hypothesis : Term) : List Term :=
+  match ProjDAGEmitter.splitWConj? hypothesis with
+  | some (a, b) => unpacked a ++ unpacked b
+  | none => [hypothesis]
+
+open ProjDerive ProjSharedSteps in
+/-- Write the local theorems that a claim cites, then the theorem `l ≡ rr : A` itself. `graph` is the
+claim's graph, which was read in `known`. `scope` is the context and facts bound of a `let` claim;
+`none` for a closed claim. The theory of the receipts has single steps only, so the graph is written
+out in these and read again. A line of an earlier graph becomes a theorem where it is cited first. -/
+private def writeClaim {h : ProjectionReplay.History}
+    (known : ProjectionReplay.Known h) (r : Receipt) (graph : Array ProjectionReplay.Step)
+    (label : String) (u bound : Nat) (facts : List Term) (conclusion : Term)
+    (scope : Option (Nat × List Spec.Expr)) (l rr A : Spec.Expr) : Except String Receipt := do
+  let (graph, copied) := SingleSteps.expand { graphs := known.graphs, graph, levels := u }
+  let some steps := known.readSteps u ((scope.map (·.2)).getD []) l rr A graph
+    | throw s!"{label}: no derivation in single steps"
+  let some (.judgment _ d) := steps.back? | throw s!"{label}: no derivation"
+  let derivs := steps.map fun
+    | .judgment _ d => [d]
+    | .family fc => (fc.opTy :: fc.roles).filterMap id
+  let family (i : Nat) : Bool := steps[i]? matches some (.family _)
+  let claimed (i : Nat) : Bool := i + 1 == steps.size
+  let copied := Std.HashSet.ofArray copied
   let mut r := r
-  for fc in certs do r ← writeCert mode allFacts r fc
-  if usesStr d then r ← writeStrCert mode hist r
-  let compiled : Except String (ProjDAGEmitter.CompiledProjDAG × Std.HashMap Nat Nat) :=
-    match scope with
-    | none =>
-      ProjDAGEmitter.compileProjDerivDAGWithLemmas u bound facts l rr A d ∅ mode r.natCerts r.strCert?
-    | some (H, Γ) =>
-      ProjDAGEmitter.compileProjDerivDAGInScopeWithLemmas u H bound facts Γ l rr A d ∅ mode r.natCerts
-        r.strCert?
-  let (c, _) ← compiled.mapError (s!"{label}: " ++ ·)
-  if bound + c.numDummies > ProofEncoding.maxBoundVars then
-    throw s!"{label}: MMB bound-variable limit {ProofEncoding.maxBoundVars} exceeded"
+  if derivs.any (·.any ProjDeriv.citesStrCert) then r ← writeStrCert known.env r
+  -- Certificates are stated without universe parameters, the claim with those of its declaration.
+  let mut roles : Stated :=
+    { derivs, levels := 0
+      chosen := statedSteps derivs (fun i => family i || u == 0 && claimed i)
+        copied.contains smallStep }
+  let mut own : Stated :=
+    { derivs, levels := u
+      chosen := if u == 0 then #[] else statedSteps derivs claimed copied.contains smallStep }
+  let shares := roles.chosen.any id || own.chosen.any id
+  let mut reads : Reads := {}
+  for step in steps, i in [:steps.size] do
+    match step with
+    | .family fc =>
+      r ← writeCert (facts.flatMap unpacked) r roles fc
+      reads := { reads with steps := reads.steps.push {} }
+    | .judgment Γ d =>
+      if shares then
+        let (read, reads') := reads.ofDeriv (r.ownFacts) d
+        reads := { reads' with steps := reads'.steps.push read }
+        (r, roles) := writeStep r roles i Γ d read (reads.factsOf read)
+        (r, own) := writeStep r own i Γ d read (reads.factsOf read)
+  let cited := (if u == 0 then roles else own).cited [d]
+  let c ← (show Except String _ from do
+    let (c, _) ← (match scope with
+      | none =>
+        ProjDAGEmitter.compileProjDerivDAGWithLemmas u bound facts l rr A d ∅ mode r.natCerts
+          r.strCert? cited
+      | some (H, Γ) =>
+        ProjDAGEmitter.compileProjDerivDAGInScopeWithLemmas u H bound facts Γ l rr A d ∅ mode
+          r.natCerts r.strCert? cited)
+    withinVariables bound c
+    return c).mapError (s!"{label}: " ++ ·)
   let claim : Kernel.TheoremDecl := ⟨pubCtx bound,facts,conclusion⟩
   r ← appendDAG r claim c.numDummies c.dag c.root
   let block ← renderProjTheoremBlockWith mode label bound facts conclusion
   return { r with claims := r.claims.push claim, blocks := r.blocks.push block }
 
-private def projectedClaim (mode : LitMode) (prior : ProjectionReplay.Prefix) (out : Option Receipt)
-    (label : String) (u bound : Nat) (facts : List Term) (v T : Spec.Expr)
-    (steps : Array ProjectionReplay.Step) (conclusion : Term) : Except String (Option Receipt) := do
-  let some (proof, certs) := ProjectionReplay.readProofCerts prior.entries u prior.closed [] v v T steps
-    | throw s!"{label}: proof does not derive the required typed equality"
-  let some r := out | return none
-  if mode matches .unary _ then
-    unless prior.checkStatement u bound facts v T conclusion do
-      throw s!"{label}: unlicensed or ill-formed projection claim"
-  return some (← writeClaim mode prior.entries r certs label u bound facts conclusion none v v T proof.val)
-
-/-- A packet decoder of one vocabulary: the projection steps, or the compact steps
-(projections and literals). -/
-private abbrev PacketDecoder (mode : LitMode) :=
-  Array Lean.Name → ArenaProjDeclM mode → String →
-    Except String (Mettapedia.Tools.Formats.Lean.Derivation.Evidence ProjectionReplay.Step)
-
-private def consumeProjected {mode : LitMode} (decodePacket : PacketDecoder mode)
-    (state : Session ProjectionReplay.Prefix) (vOf : SpecBlockMap)
-    (d : ArenaProjDeclM mode) (s : PublicProjDeclStatementM mode) (line : String) :
-    Except String (Session ProjectionReplay.Prefix) := do
-  let prior := state.prior
-  let ev ← decodePacket state.constants d line
-  let u := d.levelParams.length
-  unless ev.lets.size == d.letObligations.length do
-    throw "let annotations need separate typing obligations"
-  let some _ := ProjectionReplay.readLets prior.entries u prior.closed d.letObligations ev.lets.toList
-    | throw s!"{s.label}: a let annotation's proof does not derive its typing"
-  let mut out := state.receipt
-  -- In a receipt the let claims come first, each a theorem at the context of its `let`.
-  if let some r0 := out then
-    let mut r := r0
-    for lc in s.letClaims, dag in ev.lets.toList do
-      let ob := lc.obligation
-      let some (p, certs) := ProjectionReplay.readProofCerts prior.entries u prior.closed ob.ctx
-          ob.val ob.val ob.type dag
-        | throw s!"{lc.label}: a let annotation's proof does not derive its typing"
-      r ← writeClaim mode prior.entries r certs lc.label u lc.bound lc.facts lc.conclusion
-        (some (lc.factsBound, ob.ctx)) ob.val ob.val ob.type p.val
-    out := some r
-  match s.formation? with
-  | none => unless ev.formation.isEmpty do throw s!"{s.label}: unexpected formation proof"
-  | some fc =>
-    out ← projectedClaim mode prior out fc.label u fc.bound fc.facts d.type (.sort .zero)
-      ev.formation fc.conclusion
-  match s.claim with
-  | .value claim =>
-    let some v := d.value? | throw "missing value"
-    out ← projectedClaim mode prior out s.label u s.bound s.facts v d.type ev.value claim
-  | .axiomSort a =>
-    unless state.openWorld do throw s!"{a.name}: the sealed policy does not admit axioms"
-    let some l := ev.axiomLevel? | throw "missing sort level for axiom"
+/-- Write the theorems of a declaration whose evidence was read: first the `let` claims, each at the
+context of its `let`, then the formation, then the declaration's own claim. -/
+private def writeDeclaration (prior : ProjectionReplay.Prefix) (r : Receipt)
+    (s : PublicProjDeclStatementM mode) (read : Evidence ProjectionReplay.Step) :
+    Except String Receipt := do
+  let u := s.decl.levelParams.length
+  let closed (r : Receipt) (label : String) (bound : Nat) (facts : List Term) (v T : Spec.Expr)
+      (graph : Array ProjectionReplay.Step) (conclusion : Term) : Except String Receipt := do
+    writeClaim prior.known r graph label u bound facts conclusion none v v T
+  let mut r := r
+  for lc in s.letClaims, graph in read.lets do
+    let ob := lc.obligation
+    r ← writeClaim prior.known r graph lc.label u lc.bound lc.facts lc.conclusion
+      (some (lc.factsBound, ob.ctx)) ob.val ob.val ob.type
+  if let some fc := s.formation? then
+    r ← closed r fc.label fc.bound fc.facts s.decl.type (.sort .zero) read.formation fc.conclusion
+  match s.claim, s.decl.value?, read.axiomLevel? with
+  | .value claim, some v, _ => r ← closed r s.label s.bound s.facts v s.decl.type read.value claim
+  | .axiomSort a, _, some l =>
     let some claim := projAxiomFormationWith? a l | throw "invalid universe in axiom"
-    out ← projectedClaim mode prior out s.label u s.bound s.facts a.type (.sort l) ev.value claim
-  | .inductBlock _ _ =>
-    unless ev.value.isEmpty do throw "unexpected proof in an inductive admission"
-  | .quotBlock _ =>
-    unless ev.value.isEmpty do throw "unexpected proof in a quotient admission"
-  let some (entry, next) := prior.extend vOf d s.allLabels
-    | throw s!"{d.name}: missing, duplicate or out-of-scope record"
-  let mut names := state.constants
-  let mut assumptions := state.assumptions
-  if let .axm a := d then assumptions := assumptions.push a.name
-  if !(d matches .induct _ || d matches .quot _) && d.levelParams.isEmpty then names := names.push d.name
-  return { state with
-    prior := next
-    constants := names, receipt := out, assumptions
-    infos := entry.constInfos.reverse ++ state.infos
-    eqs := state.eqs ++ entry.equations
-    quotInit := state.quotInit || (d matches .quot _)
-    blocks := match d with
-      | .induct b => state.blocks ++ (vOf b.primaryName).toList
-      | _ => state.blocks }
+    r ← closed r s.label s.bound s.facts a.type (.sort l) read.value claim
+  | .inductBlock _ _, _, _ | .quotBlock _, _, _ => pure ()
+  | _, _, _ => throw s!"{s.label}: the evidence is not that of the statement"
+  return { r with labels := s.allLabels ++ r.labels }
 
-private def prepareProjected {mode : LitMode} (decodePacket : PacketDecoder mode)
-    (state : Session ProjectionReplay.Prefix) (vOf : BlockMap)
-    (d : ArenaProjDeclM mode) : Except String (Consume ProjectionReplay.Prefix) := do
+/-- The theory writes field numbers in unary, so a huge one must not reach it. -/
+private def smallFields : Spec.Expr → Bool
+  | .app f a | .lam f a | .forallE f a => smallFields f && smallFields a
+  | .letE A v b => smallFields A && smallFields v && smallFields b
+  | .proj _ i s => i < 4096 && smallFields s
+  | .bvar _ | .sort _ | .const _ _ | .lit _ => true
+
+/-- The public statement is needed for a receipt only. It is fixed before the evidence is read. -/
+private def prepare (state : Session) (d : ArenaProjDeclM mode)
+    (block : { v : ProjectionReplay.Blocks // ProjectionReplay.Admitted state.prior.entries v d }) :
+    Except String Consume := do
+  let ⟨v, admitted⟩ := block
   let prior := state.prior
-  let s ← match buildProjDeclStatementsAuxWith mode vOf prior.entries prior.labels [d] with
-    | .ok [s] => pure s
-    | _ => throw "public statement or reserved name conflict"
-  if state.receipt.isSome && !(d matches .induct _ || d matches .quot _) then
-    if let some fc := s.formation? then checkCapacity fc.label fc.bound
-    checkCapacity s.label s.bound
-  return consumeProjected decodePacket state (specBlockMapOfV vOf) d s
+  let isBlock := d matches .induct _ | .quot _
+  let target ← state.receipt.mapM fun r => do
+    unless smallFields d.type && d.value?.all smallFields do throw "a field number is too large"
+    let .ok [s] := buildProjDeclStatementsAuxWithSpec mode v prior.entries r.labels [d]
+      | throw "public statement or reserved name conflict"
+    unless isBlock do
+      for lc in s.letClaims do checkCapacity lc.label lc.bound
+      if let some fc := s.formation? then checkCapacity fc.label fc.bound
+      checkCapacity s.label s.bound
+    return (r, s)
+  return fun table line => do
+    let ev ← Mettapedia.Tools.Formats.Lean.Derivation.decode state.constants d.name d.levelParams.length
+      (d matches .axm _) line
+    let (⟨typed, annotated⟩, read, ⟨known, table⟩) ← ProjectionReplay.license d ev ⟨prior.known, table⟩
+    let prior := { prior with known }
+    let receipt ← target.mapM fun (r, s) => writeDeclaration prior r s read
+    let some (_, next) := prior.extend v d ⟨admitted, typed, annotated⟩
+      | throw s!"{d.name}: missing, duplicate, out-of-scope or very large record"
+    let state := { state with
+      prior := next, receipt
+      constants := if !isBlock && d.levelParams.isEmpty then state.constants.push d.name
+        else state.constants
+      assumptions := if let .axm a := d then state.assumptions.push a.name else state.assumptions }
+    return (state, table)
 
-private def prepareCompact {mode : LitMode} (decodePacket : PacketDecoder mode)
-    (state : Session ProjectionReplay.Prefix) (dOf : SpecBlockMap)
-    (d : ArenaProjDeclM mode) : Except String (Consume ProjectionReplay.Prefix) := do
-  let prior := state.prior
-  let s ← match buildProjDeclStatementsAuxWithSpec mode dOf prior.entries prior.labels [d] with
-    | .ok [s] => pure s
-    | _ => throw "public statement or reserved name conflict"
-  if state.receipt.isSome && !(d matches .induct _ || d matches .quot _) then
-    for lc in s.letClaims do checkCapacity lc.label lc.bound
-    if let some fc := s.formation? then checkCapacity fc.label fc.bound
-    checkCapacity s.label s.bound
-  return consumeProjected decodePacket state dOf d s
-
-/-- The two theories share the same protocol and the same topological
-graph check. The projection theory has different expression syntax
-and formation guards. A session fixes its choice before the first byte. -/
-private structure ReplayTheory (Parser Decl Past Blocks : Type) where
-  name : String
-  program : String
-  /-- The MM0 theory of the theory's receipts (`none`: verdicts only). -/
-  theory? : Option Kernel.Theory
-  /-- The joined text of that theory, for a self-contained public specification. -/
-  library? : Option (List UInt8) := none
-  start : Parser
-  empty : Past
-  decode : Parser → ByteArray → Nat → Nat → DecodeOutcome (Parser × Option Decl)
-  axiom? : Decl → Option Lean.Name
-  size : Past → Nat
-  admit : Session Past → Decl → Except StatementError Blocks
-  prepare : Session Past → Blocks → Decl → Except String (Consume Past)
-
-private def alpha : ReplayTheory DecodeState ArenaDecl Prefix BlockMap where
-  name := "alpha"
-  program := "lean:propose"
-  theory? := some leanAlphaTheory
-  start := {}
-  empty := Prefix.empty
-  decode := decodeLineSlice
-  axiom? | .axm a => some a.name | _ => none
-  size p := p.history.size
-  admit := admit
-  prepare := prepare
-
-private def projections :
-    ReplayTheory ProjDecodeState ArenaProjDecl ProjectionReplay.Prefix BlockMap where
-  name := "proj"
-  program := "lean:propose-projections"
-  theory? := some leanProjTheory
-  library? := some leanProjBytes
-  start := {}
-  empty := ProjectionReplay.Prefix.empty
-  decode := decodeProjLineSlice
-  axiom? | .axm a => some a.name | _ => none
-  size p := p.entries.length
-  admit := admitProjected
-  prepare := prepareProjected decodeProjected
-
-/-- Literals with their compact encoding (`natops`): natural numbers in binary up to
-`maxNatLitInputDigits` decimal digits, strings up to `maxStrLitLen` characters. -/
-private abbrev compactMode : LitMode := .compact maxNatLitInputDigits maxStrLitLen
-
-/-- Lets, projections and literals in one vocabulary. Verdicts only for now: its
-receipts (the `natops` MM0 theory) are not written yet. -/
-private def compact : ReplayTheory ProjDecodeState (ArenaProjDeclM compactMode)
-    ProjectionReplay.Prefix SpecBlockMap where
-  name := "natops"
-  program := "lean:propose-compact"
-  theory? := some leanNatOpsTheory
-  library? := some leanNatOpsBytes
-  start := {}
-  empty := ProjectionReplay.Prefix.empty
-  decode := decodeProjLineSliceWith compactMode
-  axiom? | .axm a => some a.name | _ => none
-  size p := p.entries.length
-  admit := admitCompact
-  prepare := prepareCompact decodeCompact
-
-variable {Parser Decl Past Blocks : Type}
-
-private def finish (theory : Kernel.Theory) (receipt : Receipt) : Except String ByteArray := do
+private def finish (receipt : Receipt) : Except String ByteArray := do
   let bytes ← receipt.writer.finish
+  let theory := leanNatOpsTheory
   unless (FastVerify.readExportFast? theory theory.theorems.length bytes receipt.claims.toList).isSome do
     throw "MMB replay against the public statements failed"
   return bytes
 
-private abbrev Run := ExceptT StatementError IO
+private abbrev Run := ExceptT InductAdmitError IO
 
 private def checked {α : Type} : Except String α → Run α
   | .error msg => throw (.declined msg)
   | .ok x => pure x
 
-/-- Text streams may replace malformed UTF-8 before the JSON reader sees
-it. Preserve raw bytes and stop at the current line even on a live pipe. -/
-private def packet (src : IO.FS.Stream) : IO ByteArray := do
-  let mut result := ByteArray.empty
-  repeat
-    let chunk ← src.read 1
-    if chunk.isEmpty then break
-    let b := chunk[0]!
-    result := result.push b
-    if b == 10 then break
-  return result
+/-- The lines of a stream. A file is read in blocks, as raw bytes. The other side of a pipe may write
+its next line only after our answer, so a pipe is read line by line, as text. -/
+private structure Lines where
+  stream : IO.FS.Stream
+  isFile : Bool
+  /-- The last block of a file, and how much of it was returned. -/
+  buffer : IO.Ref (ByteArray × Nat)
 
-private def proofLine (input : IO.FS.Stream) : Run String := do
+private def Lines.ofStream (stream : IO.FS.Stream) (isFile : Bool := false) : IO Lines :=
+  return { stream, isFile, buffer := ← IO.mkRef (ByteArray.empty, 0) }
+
+private def isRegular (path : System.FilePath) : IO Bool := do
+  let .ok found ← path.metadata.toBaseIO | return false
+  return found.type matches .file
+
+private def Lines.ofStdin : IO Lines := do
+  Lines.ofStream (← IO.getStdin) (← isRegular "/dev/stdin")
+
+/-- The position after the first newline of the block from `i` on, or the end of the block. -/
+private def lineEnd (block : ByteArray) (i : Nat) : Nat :=
+  if h : i < block.size then
+    if block[i] == 10 then i + 1 else lineEnd block (i + 1)
+  else block.size
+termination_by block.size - i
+
+/-- The next line with its newline, or what is left without one; empty at the end. -/
+private partial def packet (src : Lines) : Run ByteArray := do
+  if src.isFile then
+    let (block, first) ← src.buffer.get
+    go ByteArray.empty block first
+  else
+    let line ← src.stream.getLine
+    -- The text reader puts U+FFFD where the bytes are no UTF-8.
+    if line.contains '�' then
+      throw (.declined "U+FFFD or malformed UTF-8 in a pipe; a file can be read exactly")
+    return line.toUTF8
+where
+  /-- `line` is what was read of the line already. It goes on in `block` at `first`. -/
+  go (line block : ByteArray) (first : Nat) : IO ByteArray := do
+    if first < block.size then
+      let stop := lineEnd block first
+      let line := block.copySlice first line line.size (stop - first) (exact := false)
+      if block[stop - 1]! == 10 then
+        src.buffer.set (block, stop)
+        return line
+      go line block stop
+    else
+      let next ← src.stream.read 65536
+      if next.isEmpty then
+        src.buffer.set (next, 0)
+        return line
+      go line next 0
+
+private def proofLine (input : Lines) : Run String := do
   let bytes ← packet input
   let some line := String.fromUTF8? bytes | throw (.declined "invalid UTF-8 in the evidence stream")
   return line
 
 /-- Feed the producer only a single declaration's input at a time. Its
 answer cannot refer to declarations that have not been read. -/
-private def replay (lang : ReplayTheory Parser Decl Past Blocks) (source input : IO.FS.Stream) (sender : Option IO.FS.Handle)
-    (record : Option IO.FS.Handle) (initial : Session Past) : Run (Session Past × Nat × Nat) := do
-  let mut st := lang.start
+private def replay (source input : Lines) (sender : Option IO.FS.Handle)
+    (record : Option IO.FS.Handle) (initial : Session) : Run (Session × Nat × Nat) := do
+  -- A receipt writes terms out as trees, so it needs small ones.
+  let mut st : ProjDecodeState :=
+    if initial.receipt.isSome then {} else { limit := initial.sourceNodes }
   let mut lines := 0
   let mut state := initial
+  let mut table : SharedTerms.Table := {}
   let mut count := 0
   repeat
     let bytes ← packet source
     if bytes.isEmpty then break
-    let (next,decl) ← match lang.decode st bytes 0 bytes.size with
+    let (next,decl) ← match decodeProjLineSliceWith mode st bytes 0 bytes.size with
       | .ok pair => pure pair
       | .declined msg => throw (.declined msg)
       | .rejected msg => throw (.rejected msg)
@@ -572,17 +539,14 @@ private def replay (lang : ReplayTheory Parser Decl Past Blocks) (source input :
         send.write bytes
         unless bytes[bytes.size - 1]! == 10 do send.putStr "\n"
     if let some decl := decl then
-      if let some name := lang.axiom? decl then
-        unless state.openWorld do throw (.declined s!"{name}: the sealed policy does not admit axioms")
-      let blocks ← match lang.admit state decl with
-        | .ok blocks => pure blocks
-        | .error err => throw err
-      let consume ← checked (lang.prepare state blocks decl)
+      if let .axm a := decl then
+        unless state.openWorld do throw (.declined s!"{a.name}: the sealed policy does not admit axioms")
+      let consume ← checked (prepare state decl (← liftExcept (state.prior.admit decl (lets := state.receipt.isSome))))
       forward
       if let some send := sender then send.flush
       let pair ← proofLine input
       if pair.isEmpty then throw (.declined s!"line {lines}: missing evidence")
-      state ← checked (consume pair)
+      (state, table) ← checked (consume table pair)
       if let some file := record then
         file.putStr pair
         file.flush
@@ -593,25 +557,26 @@ private def replay (lang : ReplayTheory Parser Decl Past Blocks) (source input :
         out.flush
     else
       forward
+  if st.quotBuf.isPending then throw (.declined "the export ends inside the records of the quotient")
   if count == 0 then throw (.declined "expected a nonempty export")
   return (state,count,lines)
 
-private def fromGraph (lang : ReplayTheory Parser Decl Past Blocks) (source : IO.FS.Stream) (initial : Session Past) : Run (Session Past) := do
-  let input ← IO.getStdin
-  let (state,_,_) ← replay lang source input none none initial
+private def fromGraph (source : Lines) (initial : Session) : Run Session := do
+  let input ← Lines.ofStdin
+  let (state,_,_) ← replay source input none none initial
   unless (← packet input).isEmpty do throw (.declined "unexpected proof after last declaration")
   return state
 
-private def live (lang : ReplayTheory Parser Decl Past Blocks) (source : IO.FS.Stream) (initial : Session Past) (binary : String) (budget : Nat)
-    (record : Option IO.FS.Handle) : Run (Session Past) := do
-  let call := s!"!(import! &self \"lib/lean_export.metta\") !({lang.program} {budget})"
+private def live (source : Lines) (initial : Session) (binary : String) (budget : Nat)
+    (record : Option IO.FS.Handle) : Run Session := do
+  let call := s!"!(import! &self \"lib/lean_packets.metta\") !(lean:propose {budget})"
   let proc ← IO.Process.spawn { cmd := binary, args := #["--lang","petta","--no-results","-e",call]
                                 stdin := .piped, stdout := .piped }
   let (sender,child) ← proc.takeStdin
   let reaped ← IO.mkRef false
   try
-    let input := IO.FS.Stream.ofHandle child.stdout
-    let (state,count,lines) ← replay lang source input (some sender) record initial
+    let input ← Lines.ofStream (IO.FS.Stream.ofHandle child.stdout)
+    let (state,count,lines) ← replay source input (some sender) record initial
     let trailer ← packet input
     let .ok (.arr parts) := parseLineJSON trailer 0 trailer.size
       | throw (.declined "missing completion record")
@@ -628,69 +593,84 @@ private def live (lang : ReplayTheory Parser Decl Past Blocks) (source : IO.FS.S
         child.kill
         discard child.wait
 
-private def readSource (name : String) : IO IO.FS.Stream :=
-  if name == "-" then IO.getStdin else IO.FS.Stream.ofHandle <$> IO.FS.Handle.mk name .read
+private def readSource (name : String) : IO Lines := do
+  if name == "-" then Lines.ofStdin
+  else Lines.ofStream (IO.FS.Stream.ofHandle (← IO.FS.Handle.mk name .read)) (← isRegular name)
 
-private def runWith (lang : ReplayTheory Parser Decl Past Blocks) (args : List String) : Run Unit := do
+private def run (args : List String) : Run Unit := do
   let (policy,args) := match args with
     | "--open" :: rest => (true,rest)
     | _ => (false,args)
-  let initial : Session Past := {prior := lang.empty, openWorld := policy}
+  let (limit,args) ← match args with
+    | "--source-nodes" :: value :: rest => do
+      let some n := value.toNat? | throw (.declined "invalid source node budget")
+      if n == 0 then throw (.declined "expected a positive source node budget")
+      match rest with
+      | ["--check",_] | ["--live",_,_,_] => pure (n,rest)
+      | _ => throw (.declined "a source node budget requires --check or --live without a receipt")
+    | ["--source-nodes"] => throw (.declined "missing source node budget")
+    | _ => pure (ProjectionReplay.maxTermNodes,args)
+  let initial : Session := { openWorld := policy, sourceNodes := limit }
   let (state,output?) ← match args with
     | ["--check","-"] => throw (.declined "provide an export file when proof records come from standard input")
     | ["--check",path] => do
-      let s ← fromGraph lang (← readSource path) initial
+      let s ← fromGraph (← readSource path) initial
       pure (s,none)
     | "--live" :: binary :: budget :: path :: dest => do
       let some n := budget.toNat? | throw (.declined "invalid work budget")
       let source ← readSource path
       match dest with
       | [] => do
-        let s ← live lang source initial binary n none
+        let s ← live source initial binary n none
         pure (s,none)
       | [base,output,spec,steps] => do
-        let some theory := lang.theory? | throw (.declined s!"the {lang.name} theory writes no receipts yet")
-        let r ← checked (startReceipt theory (← IO.FS.readBinFile base))
+        let r ← checked (startReceipt (← IO.FS.readBinFile base))
         let file ← IO.FS.Handle.mk steps .writeNew
-        let s ← live lang source { initial with receipt := some r } binary n (some file)
+        let s ← live source { initial with receipt := some r } binary n (some file)
         pure (s,some (output,some spec))
       | _ => throw (.declined "expected BASE.mmb OUTPUT.mmb PUBLIC.mm0 GRAPH.ndjson")
+    | [_,"-",_] | [_,"-",_,_] =>
+      throw (.declined "provide an export file when proof records come from standard input")
     | [base,path,output] | [base,path,output,_] => do
-      let some theory := lang.theory? | throw (.declined s!"the {lang.name} theory writes no receipts yet")
-      let r ← checked (startReceipt theory (← IO.FS.readBinFile base))
-      let s ← fromGraph lang (← readSource path) { initial with receipt := some r }
+      let r ← checked (startReceipt (← IO.FS.readBinFile base))
+      let s ← fromGraph (← readSource path) { initial with receipt := some r }
       pure (s,some (output,args[3]?))
     | _ => throw (.declined "expected --check EXPORT, BASE.mmb EXPORT OUTPUT.mmb [PUBLIC.mm0], or --live CETTA WORK EXPORT [BASE.mmb OUTPUT.mmb PUBLIC.mm0 GRAPH.ndjson]")
   if let some (output,spec?) := output? then
     let some r := state.receipt | throw (.declined "missing receipt")
-    let some theory := lang.theory? | throw (.declined s!"the {lang.name} theory writes no receipts yet")
-    let bytes ← checked (finish theory r)
+    let bytes ← checked (finish r)
     if let some spec := spec? then
       let f ← IO.FS.Handle.mk spec .writeNew
-      let header ← match lang.library? with
-        | some bytes =>
-          match String.fromUTF8? (Encode.bytes bytes) with
-          | some text => pure text
-          | none => throw (.declined "ill-formed library text")
-        | none => pure s!"import \"{lang.name}.mm0\";"
-      f.putStr (header ++ "\n\n" ++ String.intercalate "\n" r.blocks.toList)
+      let some library := String.fromUTF8? (Encode.bytes leanNatOpsBytes)
+        | throw (.declined "ill-formed library text")
+      f.putStr (library ++ "\n\n" ++ String.intercalate "\n" r.blocks.toList)
     let f ← IO.FS.Handle.mk output .writeNew
     f.write bytes
     IO.println s!"Emitted and replayed {bytes.size} MMB bytes"
   for a in state.assumptions do IO.println s!"ASSUMPTION {a}"
-  IO.println s!"VERIFIED {lang.size state.prior} declarations"
+  IO.println s!"VERIFIED {state.prior.entries.length} declarations"
 
-private def run : List String → Run Unit
-  | "--proj" :: args => runWith projections args
-  | "--compact" :: args => runWith compact args
-  | args => runWith alpha args
+/-! ## Exit codes
 
-def main (args : List String) : IO UInt32 := do
-  try
+Lean's runtime ends a program that runs out of memory with code 1, and here that would say that a
+declaration is wrong. So this program leaves only through `endWith`, and any other end has code 4. -/
+
+@[extern c inline "({ extern int fflush(void *); extern void _Exit(int); fflush(0); _Exit(#1); lean_box(0); })"]
+private opaque endWith (code : UInt32) : BaseIO Unit
+
+@[export lean_evidence_fault] private def fault : BaseIO Unit := endWith 4
+
+@[extern c inline "({ extern int atexit(void (*)(void)); atexit((void (*)(void))lean_evidence_fault); lean_box(0); })"]
+private opaque expectEndWith : BaseIO Unit
+
+def main (args : List String) : IO Unit := do
+  expectEndWith
+  let code ← try
     match ← (run args).run with
-    | .error (.rejected msg) => IO.eprintln s!"REJECT: {msg}"; return 1
-    | .error (.declined msg) => IO.eprintln s!"DECLINE: {msg}"; return 2
-    | .ok () => return 0
+    | .error (.rejected msg) => IO.eprintln s!"REJECT: {msg}"; pure 1
+    | .error (.declined msg) => IO.eprintln s!"DECLINE: {msg}"; pure 2
+    | .ok () => pure 0
   catch err =>
     IO.eprintln s!"I/O error: {err}"
-    return 3
+    pure 3
+  endWith code

@@ -48,10 +48,10 @@ theorem getElem?_computable {β : Type} [Coded β] {members : α → List β} {p
 
 /-- **The dependencies declared for a metavariable are computable on codes** in the declaration and the name. -/
 theorem dependencies_computable : CodeComputable₂ dependencies? := by
-  have rows : CodeComputable fun x : RuleBindingSpec × String => x.1.dependencies.filter fun entry => entry.1 == x.2 :=
+  have entries : CodeComputable fun x : RuleBindingSpec × String => x.1.dependencies.filter fun entry => entry.1 == x.2 :=
     list_filter (spec_dependencies.comp fst) (stringBEq.comp (pair (fst.comp snd) (snd.comp fst)))
-  refine (CodeComputable.ite (nat_eq (list_length rows) (const 1))
-    (option_some (snd.comp (list_getD ("", []) rows (const 0)))) option_none).of_eq fun x => ?_
+  refine (CodeComputable.ite (nat_eq (list_length entries) (const 1))
+    (option_some (snd.comp (list_getD ("", []) entries (const 0)))) option_none).of_eq fun x => ?_
   unfold dependencies?
   generalize x.1.dependencies.filter (fun entry => entry.1 == x.2) = found
   rcases found with _ | ⟨first, _ | ⟨second, rest⟩⟩ <;> simp
@@ -275,8 +275,8 @@ theorem arguments_eq (rule : RewriteRule) (spec : RuleBindingSpec) (name : Strin
     (path : List ℕ) :
     arguments? rule spec name site path = (dependencies? spec name).bind fun dependencies =>
       if occurrenceDeclared rule { name, site, path, arguments := [] } = true then
-        argumentsChoice rule dependencies (spec.occurrences.filter fun row =>
-          row.name == name && row.site == site && row.path == path)
+        argumentsChoice rule dependencies (spec.occurrences.filter fun occurrence =>
+          occurrence.name == name && occurrence.site == site && occurrence.path == path)
       else none := by
   unfold arguments?
   cases dependencies? spec name with
@@ -285,22 +285,23 @@ theorem arguments_eq (rule : RewriteRule) (spec : RuleBindingSpec) (name : Strin
       simp only [Option.bind_some]
       by_cases declared : occurrenceDeclared rule { name, site, path, arguments := [] } = true
       · simp only [declared, ↓reduceIte, guard, Option.pure_def, Option.bind_eq_bind, Option.bind_some]
-        generalize spec.occurrences.filter (fun row => row.name == name && row.site == site && row.path == path) = rows
-        rcases rows with _ | ⟨row, _ | ⟨other, rest⟩⟩ <;> simp [argumentsChoice]
+        generalize spec.occurrences.filter (fun occurrence =>
+          occurrence.name == name && occurrence.site == site && occurrence.path == path) = found
+        rcases found with _ | ⟨first, _ | ⟨other, rest⟩⟩ <;> simp [argumentsChoice]
       · simp [declared, guard]
 
 theorem argumentsChoice_computable :
     CodeComputable fun x : RewriteRule × List TypeExpr × List MetavariableOccurrence =>
       argumentsChoice x.1 x.2.1 x.2.2 := by
-  have rows : CodeComputable fun x : RewriteRule × List TypeExpr × List MetavariableOccurrence => x.2.2 :=
+  have occurrences : CodeComputable fun x : RewriteRule × List TypeExpr × List MetavariableOccurrence => x.2.2 :=
     snd.comp snd
-  have row := list_getD noOccurrence rows (const 0)
-  refine (CodeComputable.ite (nat_eq (list_length rows) (const 0))
+  have first := list_getD noOccurrence occurrences (const 0)
+  refine (CodeComputable.ite (nat_eq (list_length occurrences) (const 0))
     (CodeComputable.ite (isEmpty_computable'.comp (fst.comp snd)) (const (some [])) option_none)
-    (CodeComputable.ite (nat_eq (list_length rows) (const 1))
-      (CodeComputable.ite (CodeComputable.and (occurrenceDeclared_computable.comp (pair fst row))
-          (EngineCoded.natBEq.comp (pair (list_length (occurrence_arguments.comp row)) (list_length (fst.comp snd)))))
-        (option_some (occurrence_arguments.comp row)) option_none)
+    (CodeComputable.ite (nat_eq (list_length occurrences) (const 1))
+      (CodeComputable.ite (CodeComputable.and (occurrenceDeclared_computable.comp (pair fst first))
+          (EngineCoded.natBEq.comp (pair (list_length (occurrence_arguments.comp first)) (list_length (fst.comp snd)))))
+        (option_some (occurrence_arguments.comp first)) option_none)
       option_none)).of_eq fun x => by
     unfold argumentsChoice
     by_cases none' : x.2.2.length = 0
@@ -320,20 +321,20 @@ theorem arguments_computable :
   have declared : CodeComputable fun x : ArgumentsInput =>
       occurrenceDeclared x.1 { name := x.2.2.1, site := x.2.2.2.1, path := x.2.2.2.2, arguments := [] } :=
     occurrenceDeclared_computable.comp (pair fst (occurrence_mk.comp (pair name (pair site (pair path (const []))))))
-  have rows : CodeComputable fun x : ArgumentsInput => x.2.1.occurrences.filter fun row =>
-      row.name == x.2.2.1 && row.site == x.2.2.2.1 && row.path == x.2.2.2.2 :=
+  have found : CodeComputable fun x : ArgumentsInput => x.2.1.occurrences.filter fun occurrence =>
+      occurrence.name == x.2.2.1 && occurrence.site == x.2.2.2.1 && occurrence.path == x.2.2.2.2 :=
     list_filter (spec_occurrences.comp (fst.comp snd))
       (CodeComputable.and (CodeComputable.and (stringBEq.comp (pair (occurrence_name.comp snd) (name.comp fst)))
         (siteBEq.comp (pair (occurrence_site.comp snd) (site.comp fst))))
         (natListBEq.comp (pair (occurrence_path.comp snd) (path.comp fst))))
   refine (bindOf (fun x dependencies =>
       if occurrenceDeclared x.1 { name := x.2.2.1, site := x.2.2.2.1, path := x.2.2.2.2, arguments := [] } = true then
-        argumentsChoice x.1 dependencies (x.2.1.occurrences.filter fun row =>
-          row.name == x.2.2.1 && row.site == x.2.2.2.1 && row.path == x.2.2.2.2)
+        argumentsChoice x.1 dependencies (x.2.1.occurrences.filter fun occurrence =>
+          occurrence.name == x.2.2.1 && occurrence.site == x.2.2.2.1 && occurrence.path == x.2.2.2.2)
       else none)
     (dependencies_computable.comp (pair (fst.comp snd) name))
     (CodeComputable.ite (declared.comp fst) (argumentsChoice_computable.comp (pair (fst.comp fst) (pair snd
-      (rows.comp fst)))) option_none)).of_eq fun x => (arguments_eq _ _ _ _ _).symm
+      (found.comp fst)))) option_none)).of_eq fun x => (arguments_eq _ _ _ _ _).symm
 
 /-! ## The binding occurrence -/
 

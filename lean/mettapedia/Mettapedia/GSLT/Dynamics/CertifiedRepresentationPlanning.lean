@@ -16,7 +16,7 @@ Finite support governs reusable program knowledge. It does not cache a binding
 image: the current input state is passed to each selected execution separately.
 Changing the implementation environment may change the physical result, but
 cannot change the decoded residual computation. Invalidated admission uses
-the existing `PartialRealization.withFallback` contract.
+the existing `PartialRealization.withFallback` operation.
 -/
 
 @[expose] public section
@@ -114,7 +114,7 @@ def supportedRealization
   adequate _ request environment := ((plans request.1).run environment).run_exact request.2
 
 /-- An option-valued runtime converter is the operational form of the
-existing partial-realization contract. Refusal is admission failure, not a
+existing partial-realization specification. Refusal is admission failure, not a
 claim that the source computation has no answers. -/
 def guardedAsPartial {Source Target Observation : Type*}
     {sourceView : Source → Observation} {targetView : Target → Observation}

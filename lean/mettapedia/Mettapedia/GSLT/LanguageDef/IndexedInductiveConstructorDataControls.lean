@@ -11,7 +11,7 @@ The actual Vector description retains its length and head, computes the
 successor result index and recovers the original child index. A wrong result
 index is refused. A parameter-indexed Boolean family uses one fixed target
 algebra across two environments; its data tuple agrees while the required
-index changes. The context remains part of the validity contract.
+index changes. The context remains part of the validity condition.
 -/
 
 @[expose] public section

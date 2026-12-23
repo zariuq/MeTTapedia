@@ -170,12 +170,6 @@ def rows : IO Unit := do
         for dup in [false,true] do
           run k g unit dup
 
-def kind : String → Option CollType
-  | "bag" => some .hashBag
-  | "set" => some .hashSet
-  | "vec" => some .vec
-  | _ => none
-
 def showDigits (xs : Word) : String := if xs.isEmpty then "-" else String.intercalate "," (xs.map toString)
 
 /-- Rank the renamed members in the target order. Stable sorting
@@ -194,36 +188,37 @@ def transfer (k : CollType) (keys : List String) (fs : List Field) (ds : Word) :
 /-- The outer carrier contains D(A,B,x) and two other occurrences.
 After A is renamed to Zed the inner and outer orders can both change.
 A group with zero or several members can also match a single slot of
-the inner carrier. -/
-def move (k j : CollType) (shared same : Bool) (ds : Word) : Option Word := do
-  let others := if same then (if k = .hashSet then ["Zed"] else ["Zed","Zed"]) else ["Zed","B"]
+the inner carrier.
+Enumerate both columns from the written subject and its renaming. -/
+def moves (k j : CollType) (unit last : String) : IO Unit := do
+  let others := if last = "A" then (if k = .hashSet then ["Zed"] else ["Zed","Zed"]) else ["Zed","B"]
   let outer := if k = .vec then "D" :: others else others ++ ["D"]
   let p := Finset.range outer.length
-  let alignment := align k true [.nested,.group] p
-  let (steps,remaining) ← alignment.select ds
-  let first ← steps[0]?
-  let indices := positions first.picked
-  let inside := if indices.map (fun x => outer[x]!) = ["D"] then ["Zed","B","^0"]
-                else if shared && indices = [] then [] else ["one member"]
-  let left ← transfer k outer [.nested,.group] (alignment.path steps)
-  let right ← transfer j inside [.group,.group] remaining
-  return left ++ right
+  let menu := layer k true [.nested,.group] p
+  for first in menu.paths.sort (· ≤ ·) do
+    let some (picked :: _) := menu.finish first | throw (.userError "missing outer group")
+    let indices := positions picked.picked
+    let inside := if indices.map (fun x => outer[x]!) = ["D"] then ["Zed","B","^0"]
+                  else if unit = "E" && indices = [] then [] else ["one member"]
+    let some left := transfer k outer [.nested,.group] first | throw (.userError "outer transfer")
+    let inner := layer j true [.group,.group] (Finset.range inside.length)
+    for second in inner.paths.sort (· ≤ ·) do
+      let some right := transfer j inside [.group,.group] second | throw (.userError "inner transfer")
+      IO.println (String.intercalate "\t" [name k, name j, unit, last,
+        showDigits (first ++ second), showDigits (left ++ right)])
 
-def translateFile (file : String) : IO Unit := do
-  for line in (← IO.FS.lines file) do
-    let [outer,inner,u,other,raw] := line.splitOn "\t" | throw (.userError line)
-    let some k := kind outer | throw (.userError line)
-    let some j := kind inner | throw (.userError line)
-    let some ds := if raw = "-" then some [] else (raw.splitOn ",").mapM String.toNat?
-      | throw (.userError line)
-    let some es := move k j (u = "E") (other = "A") ds | throw (.userError line)
-    IO.println (raw ++ "\t" ++ showDigits es)
+def renamings : IO Unit := do
+  for k in [CollType.hashBag,.hashSet,.vec] do
+    for j in [CollType.hashBag,.hashSet,.vec] do
+      for unit in ["E","F"] do
+        for last in ["A","B"] do
+          moves k j unit last
 
 end CheckCollectionAddresses.Nested
 
 def main (args : List String) : IO Unit := do
   if args = ["nested"] then return ← CheckCollectionAddresses.Nested.rows
-  if let ["rename",file] := args then return ← CheckCollectionAddresses.Nested.translateFile file
+  if args = ["rename"] then return ← CheckCollectionAddresses.Nested.renamings
   for n in [1,2,3,4] do
     for xs in [[0],[0,0],[0,1],[1,0],[0,1,0],[2,1,0],[0,2,0,1],[1,2,3,0]] do
       if xs.all (· < n) then

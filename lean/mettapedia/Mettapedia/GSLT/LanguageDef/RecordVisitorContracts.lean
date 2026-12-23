@@ -3,7 +3,7 @@ module
 public import Mathlib.Data.List.Basic
 
 /-!
-# Development laws for Cesta record-visitor contracts
+# Development laws for Cesta record-visitor specifications
 
 The model concerns the added declarations: complete field classification,
 nominal owner-role compatibility and visitor access. Native policy behavior,

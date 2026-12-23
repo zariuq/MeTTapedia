@@ -29,8 +29,8 @@ when its finite support changes.
 Finite support is a deliberately useful planning class, not a completeness or
 necessity theorem about every possible compiler.  A realization with genuinely
 infinite or dynamically discovered dependencies would require a broader
-dependency contract; nothing here rules one out or identifies this interface
-with a final architecture.
+dependency model. The interface here covers only the declared finite
+dependencies.
 -/
 
 @[expose] public section

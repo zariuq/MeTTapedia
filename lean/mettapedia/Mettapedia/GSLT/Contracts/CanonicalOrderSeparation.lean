@@ -179,7 +179,7 @@ theorem no_total_stable_open_order {σ : LP.LPSignature} (x y : σ.vars) (distin
 
 end Substitution
 
-/-! ## An orientation contract independent of a particular ordering -/
+/-! ## Orientation conditions independent of a particular ordering -/
 
 section Orientation
 

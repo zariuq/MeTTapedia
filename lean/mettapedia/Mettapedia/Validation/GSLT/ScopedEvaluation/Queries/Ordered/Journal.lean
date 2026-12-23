@@ -90,7 +90,7 @@ structure Checked (p : Program) (mode : String) (start : Pattern) (demand : Answ
   startsUncut : schedule.inheritedCut = false
   depths : Depths answer (State.outermostReceipts schedule.state)
 
-@[expose] def Checked.state {p mode start demand limit} (checked : Checked p mode start demand limit) : State :=
+def Checked.state {p mode start demand limit} (checked : Checked p mode start demand limit) : State :=
   checked.schedule.state
 
 theorem Checked.interrupted_table {p mode start demand limit} (checked : Checked p mode start demand limit)

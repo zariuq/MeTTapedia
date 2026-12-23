@@ -138,13 +138,16 @@ def read_lake_trace(olean_path: Path, expected_stamp: list[int] | None) -> tuple
 # Comment-aware Lean source-only scanner (for unbuilt `.lean` files)
 # ---------------------------------------------------------------------------
 
+# Components may have letters of any alphabet and subscripts, as in `forall₂_append` or `Γ.map`.
+_NAME = r"(?:«[^»]+»|[^\W\d][\w'?!]*)(?:\.(?:«[^»]+»|[\w'?!]+))*"
 _DECL_LINE_RE = re.compile(
     r"^(?P<mods>(?:(?:@[A-Za-z0-9_.\s\[\](),]+)\s+|(?:public|private|protected|noncomputable|unsafe|partial|meta|scoped|local)\s+)*)"
     r"(?P<kw>theorem|lemma|def|abbrev|structure|class|instance|inductive|axiom|opaque)\b"
-    r"(?:\s+(?P<name>«[^»]+»|[A-Za-z_][A-Za-z0-9_.'?!]*))?"
+    rf"(?:\s+(?P<name>{_NAME}))?"
 )
-_NS_OPEN_RE = re.compile(r"^namespace\s+(«[^»]+»|[A-Za-z_][A-Za-z0-9_.']*)\b")
-_NS_END_RE = re.compile(r"^end(?:\s+(«[^»]+»|[A-Za-z_][A-Za-z0-9_.']*))?\s*$")
+_NAME_COMPONENT = re.compile(r"«[^»]+»|[^.«»]+")
+_NS_OPEN_RE = re.compile(rf"^namespace\s+({_NAME})")
+_NS_END_RE = re.compile(rf"^end(?:\s+({_NAME}))?\s*$")
 _IMPORT_LINE_RE = re.compile(
     r"^(?:(?P<vis>public|private)\s+)?(?:(?P<meta>meta)\s+)?import\s+(?:(?P<all>all)\s+)?(?P<mods>.+)$"
 )
@@ -257,13 +260,15 @@ def scan_source_only_file(module_name: str, source_path: Path) -> dict[str, Any]
             continue
         ns_m = _NS_OPEN_RE.match(stripped)
         if ns_m:
-            ns_stack.append(ns_m.group(1))
+            ns_stack += _NAME_COMPONENT.findall(ns_m.group(1))
             continue
         end_m = _NS_END_RE.match(stripped)
         if end_m:
             target = end_m.group(1)
-            if target and ns_stack and ns_stack[-1] == target:
-                ns_stack.pop()
+            # `end C` closes the last component of `namespace A.B.C`, `end A.B.C` all three.
+            closed = _NAME_COMPONENT.findall(target) if target else []
+            if closed and ns_stack[-len(closed):] == closed:
+                del ns_stack[-len(closed):]
             elif not target and in_public_section:
                 in_public_section = False
             continue

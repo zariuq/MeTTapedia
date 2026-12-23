@@ -4,7 +4,7 @@ public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaProducedFr
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnFunction
 
 /-!
-# Compound return contracts earned at actual full-host body entry
+# Compound return guarantees at full-host body entry
 
 The source checker covers the named head's complete equation table. Actual
 argument production earns the ready operand; actual equation selection earns

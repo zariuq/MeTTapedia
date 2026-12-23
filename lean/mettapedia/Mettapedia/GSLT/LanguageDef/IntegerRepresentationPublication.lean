@@ -112,7 +112,7 @@ theorem addMany_sound (narrow : Narrow decode) (encode : Int → Storage)
           simp only [List.map_cons, List.sum_cons, Int.add_assoc]
 
 /-- An executable guard for the mathematical storage model. Real native
-adapters implement their own fitting test and must satisfy the same contract. -/
+adapters implement their own fitting test and must satisfy the same condition. -/
 def integerNarrow : Narrow (id : Int → Int) where
   attempt value := if (Int64.ofInt value).toInt = value then some (Int64.ofInt value) else none
   correct value word accepted := by

@@ -43,7 +43,7 @@ import all Init.Control.Except
 
 The nontrivial payload predicate selects zero. A represented natural
 constructor point supplies the root-index section; actual lists of that
-point provide vectors of every finite length. The complete child contract
+point provide vectors of every finite length. The complete child condition
 and original All evidence are produced under a jointly realizable profile.
 Root-index membership is not least membership of the outer recursive family.
 -/

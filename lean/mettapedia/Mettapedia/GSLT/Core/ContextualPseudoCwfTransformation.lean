@@ -7,7 +7,7 @@ public import Mathlib.CategoryTheory.Functor.FullyFaithful
 # Corrected transformations between pseudo CwF morphisms
 
 This module begins the 2-cell layer for the bicategorical organization of
-categories with families.  The central contract incorporates the missing
+categories with families.  The definition incorporates the missing
 comprehension-coherence square identified in the erratum to the
 Clairambault--Dybjer biequivalence theorem.
 

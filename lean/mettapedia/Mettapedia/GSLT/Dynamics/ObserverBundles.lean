@@ -403,7 +403,7 @@ theorem bits [Nonempty S] (M : Instrument S) (n : ℕ) :
 
 /-- A nonempty observer with an inexhaustible prediction algebra
 cannot be reconstructed from finitely many bits alone. Reconsulting
-an external store is a different contract. -/
+an external store is a different operation. -/
 theorem inexhaustible [Nonempty S] (M : Instrument S)
     (openEnded : Reports.Refinable (prediction M)) (n : ℕ) :
     ¬ ∃ (code : S → Fin n → Bool) (next : Instrument (Fin n → Bool)), Exact M code next := by

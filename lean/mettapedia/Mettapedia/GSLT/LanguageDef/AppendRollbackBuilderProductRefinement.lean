@@ -664,7 +664,7 @@ example : SupportSummaryValid boolSupport [false] ({0, 9} : Finset Nat) := by
 example : ¬ SupportSummaryValid boolSupport [true] (∅ : Finset Nat) := by
   simp [SupportSummaryValid, supportOfList, rootsOfList, boolSupport]
 
-/-- Append and suffix rollback preserve the conservative support contract. -/
+/-- Append and suffix rollback preserve the conservative support invariant. -/
 example :
     SupportSummaryValid boolSupport ([false] ++ [true])
       (appendSupportSummary boolSupport {0} [true]) ∧

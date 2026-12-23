@@ -5,12 +5,12 @@ public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilySolved
 public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyBranch
 
 /-!
-# Nonempty actual-family controls for the complete child contract
+# Nonempty actual-family controls for the complete child condition
 
 A proved solved value and a proved one-child branch belong to the same
 derived family with its original restrictive answer predicate. The source
 Vector contains them in that order. Its actual reader guard produces the
-full branch contract, including inactive padding. All displayed assumptions
+full branch condition, including inactive padding. All displayed assumptions
 hold in the recursive-space/function-vector model.
 -/
 

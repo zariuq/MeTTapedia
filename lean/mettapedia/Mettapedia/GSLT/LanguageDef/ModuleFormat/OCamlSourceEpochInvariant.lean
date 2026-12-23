@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedExecution
 public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveEpoch
 
 /-! A service epoch carries source-encoded, meaningful rows, their checked
-closed typing, and the finite-provider contract required by the shared
+closed typing, and the finite-provider condition required by the shared
 runner. The actual append operations preserve every field.
 -/
 

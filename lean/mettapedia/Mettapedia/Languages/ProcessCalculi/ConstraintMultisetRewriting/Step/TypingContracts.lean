@@ -6,9 +6,9 @@ public import Mettapedia.Logic.ConstraintTypes.OpenTyping
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
 
 /-!
-# Typing as firings, rung one: membership contracts in the one-frame step
+# Membership constraints as firings in a single frame
 
-A declaration `(: f (-> A B C))` read as a membership contract becomes a firing of the one-frame
+A declaration `(: f (-> A B C))` read as a membership constraint becomes a firing of the one-frame
 instance of the candidate step (`AnnotatedRuns.firstOrder`). The judgment is the existing
 `DeclarationTyping.HasType`; nothing about membership is restated.
 
@@ -410,7 +410,7 @@ theorem holds_reassign {Θ : Type} {ν : Θ → A}
     rw [same e member e.1 (by simp), same e member e.2 (by simp)]
     exact holds e member
 
-/-! ## Contracts -/
+/-! ## Membership constraints -/
 
 variable (decls reserved) in
 /-- **`Joint_d`**: one proper assignment of the signature's parameters admits every input at the

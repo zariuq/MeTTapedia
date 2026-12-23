@@ -25,6 +25,12 @@ def variations(node, carriers, scope=()):
         scope = (head[:-1], *scope)
     if head == "@apply" and len(node) > 3 and node[-1] in scope and node[-2] in scope and node[-1] != node[-2]:
         yield "permuted binder operands", False, (*node[:-2], node[-1], node[-2])
+    if head == "@bind" and len(node) == 3:
+        width = int(node[1])
+        yield "lost binder group", False, node[2]
+        yield "changed binder group width", False, (head, str(width + 1), node[2])
+        if width > 1:
+            yield "partial binder group", False, (head, str(width - 1), node[2])
     if head == "when" and len(node) > 2 and node[1] != node[2]:
         yield "premise order", False, (head, node[2], node[1], *node[3:])
     if head == "with" and len(node) == 3:
@@ -58,6 +64,13 @@ def edits(rows):
     heads = {r[1]: r[2:] for r in rows if r[0] == "collection"}
     peers = {x: y for x in heads for y in heads if x != y and heads[x] == heads[y]}
     for i, r in enumerate(rows):
+        if r[0] == "result-sort" and "\n" in r[1]:
+            # One newline and the two literal characters backslash-n
+            # must remain distinguishable in a quoted constructor.
+            equivalent = r[1].replace("\n", r"\n")
+            literal = r[1].replace("\n", r"\\n")
+            yield "escaped newline", True, i, [(r[0], equivalent, *r[2:])]
+            yield "literal backslash", False, i, [(r[0], literal, *r[2:])]
         if r[0] in ("infer", "equation", "rewrite", "context", "mode", "collection",
                     "telescope", "result-sort", "family", "native-binder", "congruence"):
             yield "missing " + r[0], False, i, []
@@ -119,6 +132,6 @@ def exercise(key, entries, rows, declarations, compare, totals):
 
 
 def report(totals: Counter):
-    preserving = totals["alpha"] + totals["alternative order"]
+    preserving = totals["alpha"] + totals["alternative order"] + totals["escaped newline"]
     print(f"Generated {preserving} equivalent readings and {totals.total() - preserving} alterations"
           f" across {len(totals)} kinds of edit")

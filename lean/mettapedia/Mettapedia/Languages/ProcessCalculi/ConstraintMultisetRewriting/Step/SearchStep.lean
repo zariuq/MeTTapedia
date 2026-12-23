@@ -43,7 +43,7 @@ stable as the budget grows.
   refutation leaves the configuration with a proof of nonadmission, both as `SourceResult` states.
   A suspended search proves nothing: at budget zero every search is suspended, and for an
   executable block with a visible effect, reading suspension as refusal contradicts the source
-  contract (`staged_suspended_not_refusal`).
+  semantics (`staged_suspended_not_refusal`).
 -/
 
 @[expose] public section
@@ -506,7 +506,7 @@ theorem staged_refuted (c : Certifies space x (Executable action label before co
 
 /-- **Failure to obtain a certificate is not a proof of nonadmission**: at budget zero every
 search is suspended; for an executable block with a visible effect, reading that suspension as the
-refusal branch contradicts the source contract. -/
+refusal branch contradicts the source semantics. -/
 theorem staged_suspended_not_refusal (s : σ) (ready : Executable action label before code)
     (visible : ConditionalSchedule.follow label before (code.map Instruction.raw) ≠ before) :
     (space.approx 0 (.inr s)).verdict = .suspended ∧ ¬ SourceResult action label code before before := by

@@ -14,7 +14,7 @@ next state for each reduction. The dispatcher checks the command frame; the
 selected fibre and transport checkers check their own independently stated
 local evidence. No proof search or normalization occurs in the dispatcher.
 
-The general theorem is relative to these local evidence contracts. The finite
+The general theorem is relative to these local evidence requirements. The finite
 catalog instance below earns them by actual indexed row lookup. It is not a
 claim that every abstract GSLT fibre is effective, or that every authored
 `.module` is a finite catalog. Pattern data and its structural codec are not

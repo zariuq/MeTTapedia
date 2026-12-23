@@ -20,7 +20,7 @@ variable {Prefix Run Answer : Type*}
 def issuedOn (compatible : Prefix → Run → Prop) (issued : Prefix → Set Answer) (run : Run) :
     Set Answer := {a | ∃ h, compatible h run ∧ a ∈ issued h}
 
-/-- Answers that settle the contract on every compatible completion. -/
+/-- Answers guaranteed on every compatible completion. -/
 def guaranteed (compatible : Prefix → Run → Prop) (contract : Run → Set Answer) (h : Prefix) :
     Set Answer := {a | ∀ run, compatible h run → a ∈ contract run}
 

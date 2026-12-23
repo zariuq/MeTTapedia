@@ -18,13 +18,13 @@ public import Mettapedia.GSLT.Contracts.ConeCapabilities
 public import Mettapedia.GSLT.Contracts.AppendAuthority
 
 /-!
-# Semantic contracts: structure over one base of worlds and runs
+# Component specifications over a shared space of worlds and runs
 
-A contract for a replaceable component can be read along behaviour, cost,
+A specification for a replaceable component can describe behaviour, cost,
 authority, interaction, transaction and progress. The specified readouts of
 the finite service language have separating pairs
 (`Contracts.Dimensions.not_factors`). This is independence of those readouts,
-not a completeness or minimality theorem for arbitrary component contracts.
+not a completeness or minimality theorem for arbitrary component specifications.
 The constructions below reuse the existing resource, machine, observation and
 account interfaces.
 
@@ -32,7 +32,7 @@ account interfaces.
 
 A run account assigns a monoid element to every run, multiplicatively
 (`Mettapedia.Effects.RunAccount`).  Visible traces (the free monoid of events)
-and costs are both run accounts of the same runs, and a contract reads both at
+and costs are accounts of the same runs. An observer can read both at
 once through the product account (`CategoryTheory.PathAccounts.traceCostAccount`).  An
 observer that forgets events is a monoid homomorphism; forgetting faults
 identifies runs whose raw traces differ (`CategoryTheory.PathAccounts.fault_erasure_identifies`).
@@ -97,7 +97,7 @@ does not imply fair service of each task or a bound on native scheduling slots.
 
 Replacing one component by another is a relation between their runs: a loose
 arrow of the operational equipment (`Mettapedia.GSLT.LooseRelationEquipment`).
-A contract refinement asks one such relation to satisfy each dimension's
+Component refinement requires one such relation to satisfy each dimension's
 predicate; composition needs the corresponding laws. Resource/reification
 transport is proved here; execution observations and cost/progress comparisons
 reuse `ObservationRefinement` and `SimulationComposition`, with independent
@@ -110,7 +110,7 @@ what makes transport preserve frame-preserving updates
 ## Several agents
 
 The dimensions above are read by one observer, for components that all keep
-their contracts.  `Contracts.Society` gives controls for two further families
+their promises.  `Contracts.Society` gives controls for two further families
 of environments that a society of agents needs.  Observers: two programs agree
 on all six readouts while one reveals an item it does not own
 (`Contracts.Society.secret_pair_readouts`), and agreement among peers is a
@@ -118,7 +118,7 @@ joint observation that no single peer can make
 (`Contracts.Society.equivocation_not_detectable_alone`).  Compliance: two
 decision rules agree when every party complies and tolerate incomparable sets
 of deviating parties (`Contracts.Society.tolerated_families_incomparable`).
-For parties that keep their contracts, conflicting rights need overlapping
+For parties that meet their obligations, conflicting rights need overlapping
 holdings (`Contracts.Society.conflict_needs_overlap`). A principal/coalition
 realization, fault families and protocol laws are further requirements for a
 Byzantine quorum interpretation.

@@ -1,6 +1,6 @@
 import Mettapedia.GSLT.Compilation.Correctness.TypedOccurrenceReader
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Tools.Formats.GSLT.ModuleTree
 
 /-!
 Run from the Lean package with CETTA_ROOT set to the CeTTa checkout.

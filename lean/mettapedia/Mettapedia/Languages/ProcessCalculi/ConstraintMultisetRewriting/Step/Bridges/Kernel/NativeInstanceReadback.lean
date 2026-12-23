@@ -138,7 +138,7 @@ theorem effectEquation_meaning (full : model.FullDomains) (meanings : Meanings m
 
 end Signature
 
-/-- The source type of an event: a record and a state, paired by the contract's product. -/
+/-- The source type of an event: a record and a state, paired by the signature's product. -/
 def eventType (R : RecordSignature Field) : Ty := .op R.product [R.record, R.state]
 
 /-- The source symbols retain their complete received declaration provenance. -/

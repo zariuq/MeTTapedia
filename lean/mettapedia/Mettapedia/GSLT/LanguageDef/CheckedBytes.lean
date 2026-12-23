@@ -13,7 +13,7 @@ Roots identify allocations or the lifetime supplied by a view parameter.
 Ancestors record suspended views, not arbitrary pointer reachability.
 
 This is a sequential byte-buffer model. A native interface must realize its
-declared lifetime, allocation, initialized-range and effect contracts. The
+declared lifetime, allocation, initialized-range and effect requirements. The
 model is separate from general C pointer semantics and from graph ownership.
 -/
 

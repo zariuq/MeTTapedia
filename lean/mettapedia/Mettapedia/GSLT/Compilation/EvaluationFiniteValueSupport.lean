@@ -293,8 +293,8 @@ theorem finite_coverage (p : Program) (c : EvaluationMachineLowering.Code) (out 
 open LanguageDef.WellSorted (FreeTypeContext checkOpenPatternWellSorted checkOpenPatternWellSorted_sound)
 open LanguageDef.SortedRewriting (nil_mem_collectionFreeContexts_empty)
 
-/-- Sorting obligations for observing the requested two endpoints under the
-public equation-free Transform reach contract. -/
+/-- Check the source term and both compiled endpoints at their declared sorts
+for the public equation-free Transform reachability query. -/
 def typedQuery (p : Program) (c : EvaluationMachineLowering.Code) (out : ModuleProgram.Output (.base c.sort))
     (sort : String) (t v : Pattern) :=
   let l := out.entry.language.eraseBinderMetadata

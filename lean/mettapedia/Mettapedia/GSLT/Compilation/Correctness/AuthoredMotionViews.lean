@@ -68,6 +68,20 @@ theorem value {n : Nat} (same : Visible e f) (a : Option (Term n)) (s : Names n)
     rw [expressionAt,expressionAt]
     have reads (ty : Term n) := elements same ty s xs
     simp only [reads]
+    cases xs with
+    | nil => rfl
+    | cons h ms =>
+      cases h with
+      | apply head args =>
+        cases args with
+        | nil => rfl
+        | cons body tail =>
+          cases tail with
+          | nil =>
+            have rest (ty : Term n) := elements same ty s ms
+            simp only [value same a s body,rest]
+          | cons => rfl
+      | _ => rfl
 termination_by structural p => p
 
 theorem many {n : Nat} (same : Visible e f) (s : Names n) :
@@ -148,7 +162,7 @@ theorem lexical (s : Site) {r : Rule} (selected : located s = some r) :
     have same (current : Entry) {n : Nat} (scope : Motion.Scope n) :=
       Visible.premises current current ds (Motion.synthesize e (Motion.allowance e)) g
         (Visible.of_view rfl) claim.premises scope
-    simp only [scheme,Motion.lower,Motion.openClause,Motion.clause,Motion.result,bind,pure,
+    simp only [scheme,Motion.lower,Motion.openClause,Motion.clause,Motion.LocalReplies.ordinary,Motion.result,bind,pure,
       Option.bind_some,same]
   · contradiction
 

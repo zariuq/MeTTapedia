@@ -58,7 +58,7 @@ def lowerConsistencyClaim {hostLevel : Nat} (targetLevel : Fin hostLevel)
   kind := .lowerConsistency
   statement := rules
 
-/-- Independent semantics for the two selected bootstrap contract kinds.
+/-- Independent semantics for the two selected bootstrap claim kinds.
 Unsupported kinds have no meaning in this profile. -/
 def Meaning {hostLevel : Nat}
     (claim : LowerContract Statement hostLevel) : Prop :=
@@ -89,7 +89,7 @@ def Meaning {hostLevel : Nat}
   Iff.rfl
 
 /-- Model soundness at a strictly lower target yields consistency at that same
-target.  The theorem changes only the contract kind; it neither changes the
+target.  The theorem changes only the claim kind; it neither changes the
 target level nor asks the replay checker to inspect a semantic model. -/
 theorem modelSound_entails_lowerConsistency {hostLevel : Nat}
     (targetLevel : Fin hostLevel) (rules : RuleSystem)
@@ -98,7 +98,7 @@ theorem modelSound_entails_lowerConsistency {hostLevel : Nat}
   obtain ⟨qualification⟩ := modelSound
   exact qualification.consistent
 
-/-- Both related contracts retain the same strictly lower subject. -/
+/-- Both related claims retain the same strictly lower subject. -/
 theorem consequence_preserves_target {hostLevel : Nat}
     (targetLevel : Fin hostLevel) (rules : RuleSystem) :
     (modelSoundClaim targetLevel rules).targetLevel =

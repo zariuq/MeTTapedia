@@ -39,13 +39,12 @@ theorem rollback_recordWrites (writes : List (Slot × Payload))
   induction writes generalizing store with
   | nil => rfl
   | cons entry rest ih =>
-      rcases entry with ⟨key, value⟩
-      change restore (key, store key)
-        (rollback (recordWrites rest (restore (key, value) store)).2
-          (recordWrites rest (restore (key, value) store)).1) = store
-      rw [ih]
-      funext query
-      by_cases same : query = key <;> simp [restore, same]
+      have write : Logged.Undoes restore ⟨store, []⟩
+          ⟨restore entry store, [(entry.1, store entry.1)]⟩ :=
+        restore_keyed.undoes_write Function.injective_id (by simp [restore]) fun _ other =>
+          ite_eq_right (other _ List.mem_cons_self).symm
+      exact (congrArg (restore _) (ih _)).trans
+        (congrArg Logged.store (Logged.rollback_restores restore write))
 
 /-- Committing an inner trial keeps its undo records until the outer trial
 commits. Concatenating chronological records gives the original outer store. -/

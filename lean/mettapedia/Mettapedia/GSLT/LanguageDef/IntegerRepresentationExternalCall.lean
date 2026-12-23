@@ -10,7 +10,7 @@ public import Init.Data.SInt.Lemmas
 Successful provider calls preserve decoded integers. This obligation alone
 does not promise termination or resource availability. Availability on the
 requests refused by the fast path is the separate hypothesis needed to derive
-the existing external-call hosting contract.
+the existing external-call hosting criterion.
 
 Provider faults remain polymorphic: a realization can retain its existing
 language, engine and resource fault vocabulary without another status enum.

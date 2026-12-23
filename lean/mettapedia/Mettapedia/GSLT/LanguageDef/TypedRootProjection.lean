@@ -9,7 +9,7 @@ The root premise interpreter uses an ordinary binding list. Its entries are
 obtained from contextual captures only when the capture has no local
 dependencies. A successful projection retains the exact body and its
 declaration-derived sort in the caller's ambient context. This supplies the
-freshness premise's output-typing action without an external oracle contract.
+freshness premise's output-typing action without an external oracle assumption.
 -/
 
 

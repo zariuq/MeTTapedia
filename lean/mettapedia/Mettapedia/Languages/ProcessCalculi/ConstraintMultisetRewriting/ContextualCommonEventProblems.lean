@@ -12,7 +12,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Co
 The common problem opens the rule and each physical row use at its indexed
 port scope. An actual activation's finite scope alignment transports every
 equation to that problem. Incoming captures, physical row identities and
-the original all-future guard contract remain unchanged.
+the original all-future guard condition remain unchanged.
 -/
 
 @[expose] public section

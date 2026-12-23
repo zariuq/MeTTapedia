@@ -1,0 +1,211 @@
+-- The byte syntax is opaque. Projection can expose the declared data
+-- field. Converting a literal to a constructor also needs structure eta.
+import "LeanEditions.module" as base
+
+Module LeanBytes {
+  Theory Literals() {
+    base.Export()
+    Types { ByteView; }
+    Terms {
+      "kn.bytes". |- "kn.bytes" : LeanKey;
+      "kn.byte". |- "kn.byte" : LeanKey;
+      "kn.ofNat". |- "kn.ofNat" : LeanKey;
+      "kn.arrayMk". |- "kn.arrayMk" : LeanKey;
+      "e.bytes". xs:Nums |- "e.bytes" xs : Expr;
+      "by.eq". xs:Nums, ys:Nums |- "by.eq" xs ys : Bool;
+      "by.view". ty:Expr, pack:Expr, array:Expr, make:Expr, nil:Expr, cons:Expr |- "by.view" ty pack array make nil cons : ByteView;
+      "by.resolve". |- "by.resolve" : Opt(ByteView);
+      "by.unpack". o:Opt(ConstInfo), tag:Nat |- "by.unpack" o tag : Bool;
+      "by.shape". ok:Bool, a:Opt(ConstInfo), b:Opt(ConstInfo) |- "by.shape" ok a b : Opt(ByteView);
+      "by.pack". cs:Names, arr:Name |- "by.pack" cs arr : Opt(ByteView);
+      "by.signatures". pack:Name, arr:Name, k:Kx |- "by.signatures" pack arr k : Opt(ByteView);
+      "by.valid". b:Bool, v:ByteView |- "by.valid" b v : Opt(ByteView);
+      "by.natural". o:Opt(ConstInfo), ns:Names |- "by.natural" o ns : Bool;
+      "by.mono". k:Kx, n:Name, t:Expr |- "by.mono" k n t : Bool;
+      "by.is". o:Opt(Expr), t:Expr |- "by.is" o t : Bool;
+      "by.poly". k:Kx, n:Name, x:Expr, t:Expr |- "by.poly" k n x t : Bool;
+      "by.at". o:Opt(Expr), x:Expr, t:Expr |- "by.at" o x t : Bool;
+      "by.open". b:Bool, a:Expr, x:Expr, t:Expr |- "by.open" b a x t : Bool;
+      "by.list". xs:Nums, nil:Expr, cons:Expr, make:Expr |- "by.list" xs nil cons make : Expr;
+      "by.expand". v:ByteView, xs:Nums |- "by.expand" v xs : Expr;
+      "by.typed". b:Bool, v:Opt(ByteView) |- "by.typed" b v : Res(Expr);
+      "by.project". byte:Bool, str:Bool, k:Kx, f:Num, g:Ctx, n:Name, i:Nat, x:Expr |- "by.project" byte str k f g n i x : Res(Pair(Expr,Expr));
+      "by.read". o:Opt(ByteView), k:Kx, f:Num, g:Ctx, n:Name, i:Nat, xs:Nums |- "by.read" o k f g n i xs : Res(Pair(Expr,Expr));
+      "by.text". b:Bool, o:Opt(ByteView), k:Kx, f:Num, g:Ctx, n:Name, s:Text |- "by.text" b o k f g n s : Res(Pair(Expr,Expr));
+      "by.encode". ns:Res(Names), v:ByteView, k:Kx, f:Num, g:Ctx, n:Name, s:Text |- "by.encode" ns v k f g n s : Res(Pair(Expr,Expr));
+      "by.utf8". a:Res(Expr), b:Res(Unit), ty:Expr, xs:Nums |- "by.utf8" a b ty xs : Res(Pair(Expr,Expr));
+      "by.verified". a:Bool, b:Res(Unit), ty:Expr, xs:Nums |- "by.verified" a b ty xs : Res(Pair(Expr,Expr));
+    }
+    Rewrites {
+      "BY-MONO". k:Kx, n:Name, t:Expr, o:Opt(Expr), b:Bool |
+        "chk.constJ"(k,n,"lvs.nil"(),"lvs.nil"()) ~> o, "by.is"(o,t) ~> b |- "by.mono"(k,n,t) ~> b;
+      "BY-ABSENT". t:Expr |- "by.is"("opt.none"(),t) ~> "bool.f"();
+      "BY-EQUAL". a:Expr, t:Expr, b:Bool | "e.eqB"(a,t) ~> b |- "by.is"("opt.some"(a),t) ~> b;
+      "BY-POLY". k:Kx, n:Name, x:Expr, t:Expr, o:Opt(Expr), b:Bool |
+        "chk.constJ"(k,n,"lvs.cons"("lv.zero"(),"lvs.nil"()),"lvs.cons"("lv.zero"(),"lvs.nil"())) ~> o,
+        "by.at"(o,x,t) ~> b |- "by.poly"(k,n,x,t) ~> b;
+      "BY-UNBOUND". x:Expr, t:Expr |- "by.at"("opt.none"(),x,t) ~> "bool.f"();
+      "BY-APPLY". a:Expr, x:Expr, t:Expr, b:Bool, c:Bool |
+        "e.is"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))))),a) ~> b, "by.open"(b,a,x,t) ~> c
+        |- "by.at"("opt.some"(a),x,t) ~> c;
+      "BY-NOT-PI". a:Expr, x:Expr, t:Expr |- "by.open"("bool.f"(),a,x,t) ~> "bool.f"();
+      "BY-OPEN". a:Expr, b:Expr, x:Expr, t:Expr, v:Expr, p:Bool, q:Bool, c:Bool |
+        "e.eqB"(a,"e.sort"("lv.succ"("lv.zero"()))) ~> p, "e.inst"(b,x,"nat.z"()) ~> v,
+        "e.eqB"(v,t) ~> q, "bool.and"(p,q) ~> c
+        |- "by.open"("bool.t"(),"e.pi"(a,b),x,t) ~> c;
+
+      "BY-NO-INFO". n:Nat |- "by.unpack"("opt.none"(),n) ~> "bool.f"();
+      "BY-INFO-TAG". ci:ConstInfo, n:Nat, b:Bool | "ci.is"(n,ci) ~> b |- "by.unpack"("opt.some"(ci),n) ~> b;
+      "BY-NO-NAT". ns:Names |- "by.natural"("opt.none"(),ns) ~> "bool.f"();
+      "BY-NAT". ci:ConstInfo, ns:Names, b:Bool | "ci.isNat"(ci,ns) ~> b |- "by.natural"("opt.some"(ci),ns) ~> b;
+      "BY-RESOLVE". ba:Name, mk:Name, a:Opt(ConstInfo), b:Opt(ConstInfo), x:Bool, y:Bool, z:Bool, ok:Bool, ver:Bool, r:Opt(ByteView) |
+        "lean-name"("kn.bytes"(),"opt.some"(ba)), "lean-name"("kn.arrayMk"(),"opt.some"(mk)),
+        "env.lookup"("env.host"(),ba) ~> a, "env.lookup"("env.host"(),mk) ~> b,
+        "by.unpack"(a,"nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))) ~> x,
+        "by.unpack"(b,"nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))))))) ~> y,
+        "rev.declared"() ~> ver, "bool.and"(x,y) ~> z, "bool.and"(ver,z) ~> ok,
+        "by.shape"(ok,a,b) ~> r |- "by.resolve"() ~> r;
+      "BY-BAD-SHAPE". a:Opt(ConstInfo), b:Opt(ConstInfo) |- "by.shape"("bool.f"(),a,b) ~> "opt.none"();
+      "BY-SHAPE". ba:Name, u:Nat, ty:Expr, np:Nat, ni:Nat, nn:Nat, al:Names, cs:Names, rec:Bool, rf:Bool, x:Bool,
+        mk:Name, v:Nat, t:Expr, arr:Name, i:Nat, p:Nat, f:Nat, y:Bool, r:Opt(ByteView) |
+        "by.pack"(cs,arr) ~> r
+        |- "by.shape"("bool.t"(),"opt.some"("ci.inductInfo"(ba,u,ty,np,ni,nn,al,cs,rec,rf,x)),
+          "opt.some"("ci.ctorInfo"(mk,v,t,arr,i,p,f,y))) ~> r;
+      "BY-NO-CTOR". arr:Name |- "by.pack"("names.nil"(),arr) ~> "opt.none"();
+      "BY-MANY". a:Name, b:Name, cs:Names, arr:Name |- "by.pack"("names.cons"(a,"names.cons"(b,cs)),arr) ~> "opt.none"();
+      "BY-SOUND". v:ByteView |- "by.valid"("bool.t"(),v) ~> "opt.some"(v);
+      "BY-UNSOUND". v:ByteView |- "by.valid"("bool.f"(),v) ~> "opt.none"();
+      "BY-ONE". pack:Name, arr:Name, r:Opt(ByteView) |
+        "by.signatures"(pack,arr,"kx"("bool.t"(),"pg.semEqZero"(),"env.host"(),"eqns.host"(),"ops.nil"(),"nat.z"(),"safety.safe"())) ~> r
+        |- "by.pack"("names.cons"(pack,"names.nil"()),arr) ~> r;
+      "BY-SIGNATURES". pack:Name, arr:Name, k:Kx, n:Name, z:Name, s:Name, u:Name, ofn:Name, ls:Name, nil:Name, cons:Name, mk:Name, ba:Name,
+        o:Opt(ConstInfo), a0:Bool, a1:Bool, b1:Bool, a2:Bool, b2:Bool, a3:Bool, b3:Bool, a4:Bool, b4:Bool, a5:Bool, b5:Bool, a6:Bool, b6:Bool, a7:Bool, b7:Bool, a8:Bool, b8:Bool, a9:Bool, b9:Bool, r:Opt(ByteView) |
+        "lean-name"("kn.nat"(),"opt.some"(n)),
+        "lean-name"("kn.natZero"(),"opt.some"(z)),
+        "lean-name"("kn.natSucc"(),"opt.some"(s)),
+        "lean-name"("kn.byte"(),"opt.some"(u)),
+        "lean-name"("kn.ofNat"(),"opt.some"(ofn)),
+        "lean-name"("kn.list"(),"opt.some"(ls)),
+        "lean-name"("kn.listNil"(),"opt.some"(nil)),
+        "lean-name"("kn.listCons"(),"opt.some"(cons)),
+        "lean-name"("kn.arrayMk"(),"opt.some"(mk)),
+        "lean-name"("kn.bytes"(),"opt.some"(ba)),
+        "env.lookup"("env.host"(),n) ~> o, "by.natural"(o,"names.cons"(n,"names.cons"(z,"names.cons"(s,"names.nil"())))) ~> a0,
+        "by.mono"(k,z,"e.const"(n,"lvs.nil"())) ~> b1,
+        "bool.and"(a0,b1) ~> a1,
+        "by.mono"(k,s,"e.pi"("e.const"(n,"lvs.nil"()),"e.const"(n,"lvs.nil"()))) ~> b2,
+        "bool.and"(a1,b2) ~> a2,
+        "by.mono"(k,u,"e.sort"("lv.succ"("lv.zero"()))) ~> b3,
+        "bool.and"(a2,b3) ~> a3,
+        "by.mono"(k,ofn,"e.pi"("e.const"(n,"lvs.nil"()),"e.const"(u,"lvs.nil"()))) ~> b4,
+        "bool.and"(a3,b4) ~> a4,
+        "by.poly"(k,nil,"e.const"(u,"lvs.nil"()),"e.app"("e.const"(ls,"lvs.cons"("lv.zero"(),"lvs.nil"())),"e.const"(u,"lvs.nil"()))) ~> b5,
+        "bool.and"(a4,b5) ~> a5,
+        "by.poly"(k,cons,"e.const"(u,"lvs.nil"()),"e.pi"("e.const"(u,"lvs.nil"()),"e.pi"("e.app"("e.const"(ls,"lvs.cons"("lv.zero"(),"lvs.nil"())),"e.const"(u,"lvs.nil"())),"e.app"("e.const"(ls,"lvs.cons"("lv.zero"(),"lvs.nil"())),"e.const"(u,"lvs.nil"()))))) ~> b6,
+        "bool.and"(a5,b6) ~> a6,
+        "by.poly"(k,mk,"e.const"(u,"lvs.nil"()),"e.pi"("e.app"("e.const"(ls,"lvs.cons"("lv.zero"(),"lvs.nil"())),"e.const"(u,"lvs.nil"())),"e.app"("e.const"(arr,"lvs.cons"("lv.zero"(),"lvs.nil"())),"e.const"(u,"lvs.nil"())))) ~> b7,
+        "bool.and"(a6,b7) ~> a7,
+        "by.mono"(k,ba,"e.sort"("lv.succ"("lv.zero"()))) ~> b8,
+        "bool.and"(a7,b8) ~> a8,
+        "by.mono"(k,pack,"e.pi"("e.app"("e.const"(arr,"lvs.cons"("lv.zero"(),"lvs.nil"())),"e.const"(u,"lvs.nil"())),"e.const"(ba,"lvs.nil"()))) ~> b9,
+        "bool.and"(a8,b9) ~> a9,
+        "by.valid"(a9,"by.view"("e.const"(ba,"lvs.nil"()),"e.const"(pack,"lvs.nil"()),"e.app"("e.const"(mk,"lvs.cons"("lv.zero"(),"lvs.nil"())),"e.const"(u,"lvs.nil"())),
+          "e.const"(ofn,"lvs.nil"()),"e.app"("e.const"(nil,"lvs.cons"("lv.zero"(),"lvs.nil"())),"e.const"(u,"lvs.nil"())),"e.app"("e.const"(cons,"lvs.cons"("lv.zero"(),"lvs.nil"())),"e.const"(u,"lvs.nil"())))) ~> r
+        |- "by.signatures"(pack,arr,k) ~> r;
+
+      "BY-NIL". nil:Expr, cons:Expr, make:Expr |- "by.list"("nums.nil"(),nil,cons,make) ~> nil;
+      "BY-CONS". x:Num, xs:Nums, nil:Expr, cons:Expr, make:Expr, r:Expr |
+        "by.list"(xs,nil,cons,make) ~> r
+        |- "by.list"("nums.cons"(x,xs),nil,cons,make) ~> "e.app"("e.app"(cons,"e.app"(make,"e.nat"(x))),r);
+      "BY-EXPAND". ty:Expr, pack:Expr, arr:Expr, make:Expr, nil:Expr, cons:Expr, xs:Nums, r:Expr |
+        "by.list"(xs,nil,cons,make) ~> r
+        |- "by.expand"("by.view"(ty,pack,arr,make,nil,cons),xs) ~> "e.app"(pack,"e.app"(arr,r));
+      "BY-EQ-NIL". |- "by.eq"("nums.nil"(),"nums.nil"()) ~> "bool.t"();
+      "BY-EQ-L". x:Num, xs:Nums |- "by.eq"("nums.cons"(x,xs),"nums.nil"()) ~> "bool.f"();
+      "BY-EQ-R". y:Num, ys:Nums |- "by.eq"("nums.nil"(),"nums.cons"(y,ys)) ~> "bool.f"();
+      "BY-EQ-CONS". x:Num, xs:Nums, y:Num, ys:Nums, a:Bool, b:Bool, r:Bool |
+        "num.eq"(x,y) ~> a, "by.eq"(xs,ys) ~> b, "bool.and"(a,b) ~> r
+        |- "by.eq"("nums.cons"(x,xs),"nums.cons"(y,ys)) ~> r;
+      "BY-NO". v:Opt(ByteView) |- "by.typed"("bool.f"(),v) ~> "res.no"();
+      "BY-MISSING". |- "by.typed"("bool.t"(),"opt.none"()) ~> "res.no"();
+      "BY-TYPE". ty:Expr, pack:Expr, arr:Expr, make:Expr, nil:Expr, cons:Expr
+        |- "by.typed"("bool.t"(),"opt.some"("by.view"(ty,pack,arr,make,nil,cons))) ~> "res.ok"(ty);
+
+      "BY-TAG". xs:Nums |- "e.tag"("e.bytes"(xs)) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))))))))));
+      "BY-LIT". xs:Nums |- "e.literal"("e.bytes"(xs)) ~> "bool.t"();
+      "BY-MAYBE". xs:Nums |- "e.mayBeProof"("e.bytes"(xs)) ~> "bool.t"();
+      "BY-LIFT". n:Nat, k:Nat, xs:Nums |- "e.liftN"(n,k,"e.bytes"(xs)) ~> "e.bytes"(xs);
+      "BY-INST". xs:Nums, r:Expr, k:Nat |- "e.inst"("e.bytes"(xs),r,k) ~> "e.bytes"(xs);
+      "BY-LEVELS". ls:Levels, xs:Nums |- "e.instL"(ls,"e.bytes"(xs)) ~> "e.bytes"(xs);
+      "BY-SCOPE". u:Nat, xs:Nums |- "e.levelWF"(u,"e.bytes"(xs)) ~> "bool.t"();
+      "BY-CLOSED". xs:Nums, k:Nat |- "e.closedN"("e.bytes"(xs),k) ~> "bool.t"();
+      "BY-LOOSE". xs:Nums, i:Nat |- "e.hasLoose"("e.bytes"(xs),i) ~> "bool.f"();
+      "BY-MENTIONS". ns:Names, xs:Nums |- "e.mentions"(ns,"e.bytes"(xs)) ~> "bool.f"();
+      "BY-EQ". xs:Nums, ys:Nums, r:Bool | "by.eq"(xs,ys) ~> r |- "e.eqB.k"("bool.t"(),"e.bytes"(xs),"e.bytes"(ys)) ~> r;
+      "BY-MATCH". k:Nat, xs:Nums, ys:Nums, st:Pair(Opts(Expr),Opts(Level)), b:Bool, r:Opt(Pair(Opts(Expr),Opts(Level))) |
+        "by.eq"(xs,ys) ~> b, "eqn.pmatch.if"(b,st) ~> r
+        |- "eqn.pmatch.k"("bool.t"(),k,"e.bytes"(xs),"e.bytes"(ys),st) ~> r;
+      "BY-WHNF". k:Kx, f:Num, c:Num, g:Ctx, xs:Nums, r:Res(Expr) |
+        "chk.whnfStep.red"(k,f,c,g,"e.bytes"(xs)) ~> r |- "chk.whnfStep"(k,f,c,g,"e.bytes"(xs)) ~> r;
+      "BY-CONG". k:Kx, f:Num, g:Ctx, xs:Nums, ys:Nums, b:Bool, v:Opt(ByteView), r:Res(Expr) |
+        "by.eq"(xs,ys) ~> b, "by.resolve"() ~> v, "by.typed"(b,v) ~> r
+        |- "chk.cong.1"("bool.t"(),k,f,g,"e.bytes"(xs),"e.bytes"(ys)) ~> r;
+      "BY-INFER". k:Kx, p:PosNum, g:Ctx, xs:Nums, v:Opt(ByteView), r:Res(Expr), o:Opt(Expr) |
+        "by.resolve"() ~> v, "by.typed"("bool.t"(),v) ~> r, "res.toOpt"(r) ~> o
+        |- "chk.infer"(k,"num.pos"(p),g,"e.bytes"(xs)) ~> o;
+      "BY-NEUTRAL". k:Kx, f:Num, g:Ctx, d:Bool, nu:Bool, xs:Nums
+        |- "chk.stepJ"(k,f,g,d,nu,"e.bytes"(xs)) ~> "res.no"();
+      "TEXT-NEUTRAL". k:Kx, f:Num, g:Ctx, d:Bool, nu:Bool, s:Text |
+        "rev.declared"() ~> "bool.t"() |- "chk.stepJ"(k,f,g,d,nu,"e.str"(s)) ~> "res.no"();
+
+      "PROJECT-DECLARED". k:Kx, f:Num, g:Ctx, d:Bool, nu:Bool, n:Name, i:Nat, x:Expr, a:Bool, b:Bool, r:Res(Pair(Expr,Expr)) |
+        "rev.declared"() ~> "bool.t"(), "e.is"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))))))),x) ~> a,
+        "e.is"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))))),x) ~> b, "by.project"(a,b,k,f,g,n,i,x) ~> r
+        |- "chk.stepJ"(k,f,g,d,nu,"e.proj"(n,i,x)) ~> r;
+      "PROJECT-ORDINARY". k:Kx, f:Num, g:Ctx, n:Name, i:Nat, x:Expr, a:Res(Pair(Expr,Expr)), r:Res(Pair(Expr,Expr)) |
+        "chk.projBetaJ"(k,f,g,n,i,x) ~> a, "res.orElse"(a,"th.step.proj"(k,f,g,n,i,x)) ~> r
+        |- "by.project"("bool.f"(),"bool.f"(),k,f,g,n,i,x) ~> r;
+      "PROJECT-BYTES". k:Kx, f:Num, g:Ctx, n:Name, i:Nat, xs:Nums, o:Opt(ByteView), r:Res(Pair(Expr,Expr)) |
+        "by.resolve"() ~> o, "by.read"(o,k,f,g,n,i,xs) ~> r
+        |- "by.project"("bool.t"(),"bool.f"(),k,f,g,n,i,"e.bytes"(xs)) ~> r;
+      "BY-READ-NONE". k:Kx, f:Num, g:Ctx, n:Name, i:Nat, xs:Nums
+        |- "by.read"("opt.none"(),k,f,g,n,i,xs) ~> "res.no"();
+      "BY-READ". k:Kx, f:Num, g:Ctx, n:Name, i:Nat, xs:Nums, v:ByteView, a:Expr, r:Res(Pair(Expr,Expr)) |
+        "by.expand"(v,xs) ~> a, "chk.projBetaJ"(k,f,g,n,i,a) ~> r
+        |- "by.read"("opt.some"(v),k,f,g,n,i,xs) ~> r;
+      "PROJECT-STRING". k:Kx, f:Num, g:Ctx, n:Name, i:Nat, s:Text, z:Bool, o:Opt(ByteView), r:Res(Pair(Expr,Expr)) |
+        "nat.eq"(i,"nat.z"()) ~> z, "by.resolve"() ~> o, "by.text"(z,o,k,f,g,n,s) ~> r
+        |- "by.project"("bool.f"(),"bool.t"(),k,f,g,n,i,"e.str"(s)) ~> r;
+      "TEXT-LATER-FIELD". o:Opt(ByteView), k:Kx, f:Num, g:Ctx, n:Name, s:Text
+        |- "by.text"("bool.f"(),o,k,f,g,n,s) ~> "res.no"();
+      "TEXT-NO-BYTES". k:Kx, f:Num, g:Ctx, n:Name, s:Text
+        |- "by.text"("bool.t"(),"opt.none"(),k,f,g,n,s) ~> "res.no"();
+      "TEXT-CHECK". v:ByteView, k:Kx, f:Num, g:Ctx, n:Name, s:Text, ns:Res(Names), r:Res(Pair(Expr,Expr)) |
+        "chk.strLitOK"(k,f,g,s) ~> ns, "by.encode"(ns,v,k,f,g,n,s) ~> r
+        |- "by.text"("bool.t"(),"opt.some"(v),k,f,g,n,s) ~> r;
+      "TEXT-INVALID". v:ByteView, k:Kx, f:Num, g:Ctx, n:Name, s:Text
+        |- "by.encode"("res.no"(),v,k,f,g,n,s) ~> "res.no"();
+      "TEXT-OUT". v:ByteView, k:Kx, f:Num, g:Ctx, n:Name, s:Text
+        |- "by.encode"("res.out"(),v,k,f,g,n,s) ~> "res.out"();
+      -- UTF-8 bytes are an observation of the input. The first field of
+      -- the typed character-list implementation must actually equal them.
+      "TEXT-ENCODING". ns:Names, ty:Expr, pack:Expr, arr:Expr, make:Expr, nil:Expr, cons:Expr, k:Kx, f:Num, g:Ctx, n:Name, s:Text,
+        xs:Nums, a:Expr, b:Expr, x:Res(Expr), y:Res(Unit), r:Res(Pair(Expr,Expr)) |
+        "text-utf8"(s,xs), "str.ctor"(ns,s) ~> a, "by.expand"("by.view"(ty,pack,arr,make,nil,cons),xs) ~> b,
+        "chk.projJ"(k,f,g,n,"nat.z"(),"e.str"(s),"e.str"(s)) ~> x,
+        "chk.checkRes"(k,f,g,"e.proj"(n,"nat.z"(),a),b,ty) ~> y,
+        "by.utf8"(x,y,ty,xs) ~> r
+        |- "by.encode"("res.ok"(ns),"by.view"(ty,pack,arr,make,nil,cons),k,f,g,n,s) ~> r;
+      "UTF8-NO". y:Res(Unit), ty:Expr, xs:Nums |- "by.utf8"("res.no"(),y,ty,xs) ~> "res.no"();
+      "UTF8-OUT". y:Res(Unit), ty:Expr, xs:Nums |- "by.utf8"("res.out"(),y,ty,xs) ~> "res.out"();
+      "UTF8-TYPE". x:Expr, y:Res(Unit), ty:Expr, xs:Nums, b:Bool, r:Res(Pair(Expr,Expr)) |
+        "e.eqB"(x,ty) ~> b, "by.verified"(b,y,ty,xs) ~> r |- "by.utf8"("res.ok"(x),y,ty,xs) ~> r;
+      "UTF8-WRONG-TYPE". y:Res(Unit), ty:Expr, xs:Nums |- "by.verified"("bool.f"(),y,ty,xs) ~> "res.no"();
+      "UTF8-WRONG". ty:Expr, xs:Nums |- "by.verified"("bool.t"(),"res.no"(),ty,xs) ~> "res.no"();
+      "UTF8-LIMIT". ty:Expr, xs:Nums |- "by.verified"("bool.t"(),"res.out"(),ty,xs) ~> "res.out"();
+      "UTF8-READ". ty:Expr, xs:Nums
+        |- "by.verified"("bool.t"(),"res.ok"("unit.mk"()),ty,xs) ~> "res.ok"("pr.mk"("e.bytes"(xs),ty));
+    }
+  }
+  theory Literals()
+}

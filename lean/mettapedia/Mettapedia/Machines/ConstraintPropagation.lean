@@ -101,7 +101,7 @@ theorem idempotent (r : HornRule Fact) (s : Finset Fact) :
   by_cases enabled : r.premises ⊆ s
   · have enabled' : r.premises ⊆ s ∪ r.conclusions :=
       enabled.trans Finset.subset_union_left
-    simp [apply, enabled, enabled', Finset.union_assoc]
+    simp [apply, enabled, enabled']
   · simp [apply, enabled]
 
 /-- A stable rule stays stable if none of its premises has just become true.
@@ -942,6 +942,178 @@ theorem table_suspend_wf (g : Goal) (vars : List Var) (wf : s.Wf) :
 
 end TableLaws
 
+/-! ### Index order, delivery order and rollback
+
+A bucket can contain unrelated variables. A goal with several occurrences of
+one variable contributes one watch for that variable. Index links run from
+newest to oldest, while the public queue runs from oldest to newest. -/
+
+/-- Replacing a suspended goal keeps its watch set and its place. -/
+def TableState.revise (s : TableState Var Val Goal) (i : ℕ) (g : Goal) :
+    TableState Var Val Goal :=
+  { s with goals := s.goals.modify i (fun item => (g, item.2)) }
+
+theorem TableState.waitsOn_revise (s : TableState Var Val Goal) (i : ℕ) (g : Goal) (v : Var) :
+    (s.revise i g).waitsOn v = s.waitsOn v := by
+  funext j
+  simp only [TableState.revise, TableState.waitsOn, List.getElem?_modify]
+  cases s.goals[j]? <;> by_cases h : i = j <;> simp [h]
+
+theorem TableState.bind_revise (s : TableState Var Val Goal) (i : ℕ) (g : Goal)
+    (v : Var) (a : Val) :
+    (s.revise i g).bind v a = (s.bind v a).revise i g := by
+  simp only [TableState.bind, TableState.watching, TableState.waitsOn_revise]
+  rfl
+
+omit [DecidableEq Var] in
+theorem TableState.undo_revise (s : TableState Var Val Goal) (i : ℕ) (g old : Goal)
+    (vars : List Var) (saved : s.goals[i]? = some (old, vars)) :
+    (s.revise i g).goals[i]? = some (g, vars) ∧ (s.revise i g).revise i old = s := by
+  constructor
+  · simp [TableState.revise, saved]
+  · have eq : ((s.revise i g).revise i old).goals = s.goals := by
+      apply List.ext_getElem?
+      intro j
+      by_cases h : i = j
+      · subst j
+        simp [TableState.revise, saved]
+      · simp [TableState.revise, h]
+    cases s
+    simp only [TableState.revise] at eq ⊢
+    rw [eq]
+
+omit [DecidableEq Var] in
+theorem TableState.suspend_ordered (s : TableState Var Val Goal) (g : Goal) (vars : List Var)
+    (wf : s.Wf) (ordered : s.suspended.Pairwise (· ≤ ·)) :
+    (s.suspend g vars).suspended.Pairwise (· ≤ ·) := by
+  unfold TableState.suspend
+  split
+  · exact ordered
+  · exact List.pairwise_append.mpr ⟨ordered, by simp, fun i hi j hj => by
+      simp only [List.mem_singleton] at hj
+      subst j
+      exact Nat.le_of_lt (wf.2 _ (List.mem_append_left _ hi))⟩
+
+theorem TableState.bind_ordered (s : TableState Var Val Goal) (v : Var) (a : Val)
+    (ordered : s.suspended.Pairwise (· ≤ ·)) :
+    (s.bind v a).suspended.Pairwise (· ≤ ·) := ordered.filter _
+
+namespace WakeBatch
+
+def links (s : TableState Var Val Goal) (bucket : Var → Bool) (i : ℕ) : List (ℕ × Var) :=
+  match s.goals[i]? with
+  | none => []
+  | some (_, vs) => (vs.dedup.filter bucket).map (i, ·)
+
+def gather (v : Var) (chain : List (ℕ × Var)) : List ℕ :=
+  (chain.filter fun p => decide (p.2 = v)).map Prod.fst
+
+private theorem gather_one (v : Var) (vs : List Var) (h : vs.Nodup) (i : ℕ) :
+    gather v (vs.map (i, ·)) = if v ∈ vs then [i] else [] := by
+  induction vs with
+  | nil => simp [gather]
+  | cons x xs ih =>
+    obtain ⟨fresh, tail⟩ := List.nodup_cons.mp h
+    specialize ih tail
+    unfold gather at ih ⊢
+    by_cases same : x = v
+    · subst x
+      simp [ih, fresh]
+    · simp [same, Ne.symm same, ih]
+
+theorem gather_chain (s : TableState Var Val Goal) (bucket : Var → Bool)
+    (v : Var) (self : bucket v = true) (order : List ℕ) :
+    gather v (order.flatMap (links s bucket)) = order.filter (s.waitsOn v) := by
+  induction order with
+  | nil => rfl
+  | cons i is ih =>
+    have one : gather v (links s bucket i) = if s.waitsOn v i then [i] else [] := by
+      unfold links TableState.waitsOn
+      cases h : s.goals[i]? with
+      | none => simp [gather]
+      | some p =>
+        rw [gather_one v _ ((List.nodup_dedup _).filter bucket)]
+        simp [self]
+    rw [List.flatMap_cons]
+    have append (a b : List (ℕ × Var)) : gather v (a ++ b) = gather v a ++ gather v b := by
+      simp [gather]
+    rw [append, one, ih]
+    cases h : s.waitsOn v i <;> simp [h]
+
+/-- Every deletion has the same mark. Undo sees the whole batch and pops
+the same number of queue entries regardless of their stored identities. -/
+def pop (log queue : List ℕ) : List ℕ :=
+  log.foldl (fun q _ => q.dropLast) queue
+
+theorem pop_batch (initialQueue batch : List ℕ) :
+    pop batch.reverse (initialQueue ++ batch.reverse) = initialQueue := by
+  suffices ∀ (items log : List ℕ), items.length = log.length →
+      pop log (initialQueue ++ items) = initialQueue from this batch.reverse batch.reverse rfl
+  intro items
+  induction items using List.reverseRecOn with
+  | nil =>
+    intro log h
+    have e : log = [] := List.length_eq_zero_iff.mp h.symm
+    simp [e, pop]
+  | append_singleton xs x ih =>
+    intro log h
+    cases log with
+    | nil => simp at h
+    | cons a rest =>
+      rw [← List.append_assoc]
+      unfold pop
+      rw [List.foldl_cons, List.dropLast_concat]
+      exact ih rest (by simpa using h)
+
+theorem indexed_bind (s : TableState Var Val Goal) (bucket : Var → Bool)
+    (v : Var) (self : bucket v = true) (a : Val)
+    (ordered : s.suspended.Pairwise (· ≤ ·)) :
+    let batch := gather v (s.suspended.reverse.flatMap (links s bucket))
+    (s.bind v a).woken = s.woken ++ batch.reverse ∧
+    pop batch.reverse (s.bind v a).woken = s.woken ∧
+    batch.reverse.merge (s.bind v a).suspended = s.suspended := by
+  intro batch
+  have same : batch.reverse = s.watching v := by
+    simp [batch, gather_chain s bucket v self, TableState.watching]
+  have queue : (s.bind v a).woken = s.woken ++ batch.reverse := by
+    rw [same]
+    rfl
+  refine ⟨queue, by rw [queue, pop_batch], ?_⟩
+  rw [same]
+  exact List.Perm.eq_of_pairwise'
+    ((ordered.filter (s.waitsOn v)).merge (ordered.filter fun i => !s.waitsOn v i))
+    ordered ((List.merge_perm_append _).trans (List.filter_append_perm _ _))
+
+/-- Links inspected by successive removals from a singly linked chain.
+The single-variable case has no intervening collisions. -/
+def unlinkCost (chain : List ℕ) : List ℕ → ℕ
+  | [] => 0
+  | x :: rest => chain.idxOf x + 1 + unlinkCost (chain.erase x) rest
+
+theorem head_first (chain : List ℕ) : unlinkCost chain chain = chain.length := by
+  induction chain <;> simp [unlinkCost, *, Nat.add_comm]
+
+theorem tail_first (chain : List ℕ) (unique : chain.Nodup) :
+    2 * unlinkCost chain chain.reverse = chain.length * (chain.length + 1) := by
+  induction chain using List.reverseRecOn with
+  | nil => simp [unlinkCost]
+  | append_singleton xs x ih =>
+    obtain ⟨nodup, _, disjoint⟩ := List.nodup_append.mp unique
+    have fresh : x ∉ xs := fun h => disjoint x h x (by simp) rfl
+    specialize ih nodup
+    simp only [List.reverse_append, List.reverse_singleton, List.singleton_append, unlinkCost,
+      List.idxOf_append_of_notMem fresh, List.erase_append_right _ fresh]
+    simp
+    nlinarith
+
+theorem collisions_and_duplicate_occurrences :
+    let s : TableState Bool ℕ Bool :=
+      ⟨fun _ => none, [(false,[true,false,true]),(true,[false]),(false,[true])], [0,1,2], []⟩
+    let ids := gather true (s.suspended.reverse.flatMap (links s (fun _ => true)))
+    ids.reverse = [0,2] ∧ ids ≠ (s.bind true 1).woken := by decide
+
+end WakeBatch
+
 end Table
 
 /-! ## Executable positive and negative controls -/
@@ -1100,6 +1272,14 @@ theorem rebase_to_next_checkpoint_undoes_too_much :
 #print axioms table_bind_wakes
 #print axioms table_bind_unwatched
 #print axioms table_suspend_bound
+#print axioms TableState.bind_revise
+#print axioms TableState.undo_revise
+#print axioms TableState.suspend_ordered
+#print axioms TableState.bind_ordered
+#print axioms WakeBatch.indexed_bind
+#print axioms WakeBatch.head_first
+#print axioms WakeBatch.tail_first
+#print axioms WakeBatch.collisions_and_duplicate_occurrences
 #print axioms table_bind_wf
 #print axioms table_suspend_wf
 #print axioms rollback_rebase

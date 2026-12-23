@@ -210,22 +210,6 @@ def compactContext (Γ : List Spec.Expr) (kept : Array Nat) (oldToNew : Array Na
       out := out.push newTy
     return out.toList
 
-/-- Key for memoizing `remapDerivMemo` so shared `ProjReconstruct` DAGs remap in linear time. -/
-structure RemapMemoKey where
-  depth : Nat
-  hashVal : UInt64
-  lhs : Spec.Expr
-  rhs : Spec.Expr
-  ty : Spec.Expr
-
-instance : BEq RemapMemoKey where
-  beq a b :=
-    a.depth == b.depth && a.hashVal == b.hashVal &&
-    a.lhs.eqB b.lhs && a.rhs.eqB b.rhs && a.ty.eqB b.ty
-
-instance : Hashable RemapMemoKey where
-  hash k := mixHash (hash k.depth) k.hashVal
-
 /-- Exact `(lhs, rhs, ty)` conclusion proved by a `ProjDeriv` node. -/
 def derivConclusion : ProjDeriv → Spec.Expr × Spec.Expr × Spec.Expr
   | .bvar i ty => (.bvar i, .bvar i, ty)
@@ -310,144 +294,10 @@ def derivConclusion : ProjDeriv → Spec.Expr × Spec.Expr × Spec.Expr
   | .natShrEq shrN a b =>
       (.app (.app (.const shrN []) (.lit (.natVal a))) (.lit (.natVal b)),
         .lit (.natVal (Nat.shiftRight a b)), .const Spec.natName [])
-
-def mkRemapMemoKey (depth : Nat) (d : ProjDeriv) : RemapMemoKey :=
-  let (a, b, T) := derivConclusion d
-  let h := mixHash (hashSpecExpr a) (mixHash (hashSpecExpr b) (hashSpecExpr T))
-  { depth := depth, hashVal := h, lhs := a, rhs := b, ty := T }
-
-mutual
-
-/-- Memoized linear-time remapping of all free `bvar` indices inside a shared `ProjDeriv` DAG. -/
-def remapDerivMemo (oldToNew : Array Nat) (depth : Nat) (d : ProjDeriv) :
-    StateM (Std.HashMap RemapMemoKey ProjDeriv) ProjDeriv := do
-  let rkey := mkRemapMemoKey depth d
-  let st0 ← get
-  if let some hit := st0[rkey]? then
-    return hit
-  let res ← match d with
-    | .bvar i ty =>
-        let i' := if i < depth then i else depth + oldToNew.getD (i - depth) 0
-        pure (.bvar i' (remapExpr oldToNew depth ty))
-    | .symm a b T d1 =>
-        pure (.symm (remapExpr oldToNew depth a) (remapExpr oldToNew depth b)
-          (remapExpr oldToNew depth T) (← remapDerivMemo oldToNew depth d1))
-    | .trans a b c T d1 d2 =>
-        pure (.trans (remapExpr oldToNew depth a) (remapExpr oldToNew depth b)
-          (remapExpr oldToNew depth c) (remapExpr oldToNew depth T)
-          (← remapDerivMemo oldToNew depth d1) (← remapDerivMemo oldToNew depth d2))
-    | .sortDF l1 l2 => pure (.sortDF l1 l2)
-    | .constDF c k ty ls1 ls2 => pure (.constDF c k ty ls1 ls2)
-    | .appDF f g a b A B df da =>
-        pure (.appDF (remapExpr oldToNew depth f) (remapExpr oldToNew depth g)
-          (remapExpr oldToNew depth a) (remapExpr oldToNew depth b)
-          (remapExpr oldToNew depth A) (remapExpr oldToNew (depth + 1) B)
-          (← remapDerivMemo oldToNew depth df) (← remapDerivMemo oldToNew depth da))
-    | .lamDF A A' b1 b2 B u dA db =>
-        pure (.lamDF (remapExpr oldToNew depth A) (remapExpr oldToNew depth A')
-          (remapExpr oldToNew (depth + 1) b1) (remapExpr oldToNew (depth + 1) b2)
-          (remapExpr oldToNew (depth + 1) B) u
-          (← remapDerivMemo oldToNew depth dA) (← remapDerivMemo oldToNew (depth + 1) db))
-    | .forallEDF A A' b1 b2 u v dA db =>
-        pure (.forallEDF (remapExpr oldToNew depth A) (remapExpr oldToNew depth A')
-          (remapExpr oldToNew (depth + 1) b1) (remapExpr oldToNew (depth + 1) b2) u v
-          (← remapDerivMemo oldToNew depth dA) (← remapDerivMemo oldToNew (depth + 1) db))
-    | .defeqDF A B a b u dAB dab =>
-        pure (.defeqDF (remapExpr oldToNew depth A) (remapExpr oldToNew depth B)
-          (remapExpr oldToNew depth a) (remapExpr oldToNew depth b) u
-          (← remapDerivMemo oldToNew depth dAB) (← remapDerivMemo oldToNew depth dab))
-    | .beta A b a B db da =>
-        pure (.beta (remapExpr oldToNew depth A) (remapExpr oldToNew (depth + 1) b)
-          (remapExpr oldToNew depth a) (remapExpr oldToNew (depth + 1) B)
-          (← remapDerivMemo oldToNew (depth + 1) db) (← remapDerivMemo oldToNew depth da))
-    | .eta A B f df =>
-        pure (.eta (remapExpr oldToNew depth A) (remapExpr oldToNew (depth + 1) B)
-          (remapExpr oldToNew depth f) (← remapDerivMemo oldToNew depth df))
-    | .proofIrrel p h1 h2 dp dh1 dh2 =>
-        pure (.proofIrrel (remapExpr oldToNew depth p) (remapExpr oldToNew depth h1)
-          (remapExpr oldToNew depth h2)
-          (← remapDerivMemo oldToNew depth dp) (← remapDerivMemo oldToNew depth dh1)
-          (← remapDerivMemo oldToNew depth dh2))
-    | .equation k lhs rhs ty ls => pure (.equation k lhs rhs ty ls)
-    | .projEq r i ls params indices s1 s2 fdL fieldTy finalBody dStructTy dS dFieldTy nz =>
-        pure (.projEq r i ls
-          (params.map (remapExpr oldToNew depth)) (indices.map (remapExpr oldToNew depth))
-          (remapExpr oldToNew depth s1) (remapExpr oldToNew depth s2)
-          fdL (remapExpr oldToNew depth fieldTy) (remapExpr oldToNew (depth + 1) finalBody)
-          (← remapDerivMemo oldToNew depth dStructTy) (← remapDerivMemo oldToNew depth dS)
-          (← remapDerivMemo oldToNew depth dFieldTy) nz)
-    | .projEqProp r i ls params indices s1 s2 fdL fieldTy finalBody dStructTy dS props dFieldTy =>
-        pure (.projEqProp r i ls
-          (params.map (remapExpr oldToNew depth)) (indices.map (remapExpr oldToNew depth))
-          (remapExpr oldToNew depth s1) (remapExpr oldToNew depth s2)
-          fdL (remapExpr oldToNew depth fieldTy) (remapExpr oldToNew (depth + 1) finalBody)
-          (← remapDerivMemo oldToNew depth dStructTy) (← remapDerivMemo oldToNew depth dS)
-          (← remapOptDerivListMemo oldToNew depth props)
-          (← remapDerivMemo oldToNew depth dFieldTy))
-    | .projBeta r i ls params fields val fieldTy dParams dFields dProj dVal =>
-        pure (.projBeta r i ls
-          (params.map (remapExpr oldToNew depth)) (fields.map (remapExpr oldToNew depth))
-          (remapExpr oldToNew depth val) (remapExpr oldToNew depth fieldTy)
-          (← remapDerivListMemo oldToNew depth dParams)
-          (← remapDerivListMemo oldToNew depth dFields)
-          (← remapDerivMemo oldToNew depth dProj) (← remapDerivMemo oldToNew depth dVal))
-    | .structEta r ls params e dE dCtorApp =>
-        pure (.structEta r ls (params.map (remapExpr oldToNew depth)) (remapExpr oldToNew depth e)
-          (← remapDerivMemo oldToNew depth dE) (← remapDerivMemo oldToNew depth dCtorApp))
-    | .natLitRefl n => pure (.natLitRefl n)
-    | .natLitZero => pure .natLitZero
-    | .natLitSucc k => pure (.natLitSucc k)
-    | .natAddEq c a b => pure (.natAddEq c a b)
-    | .natPred0 c => pure (.natPred0 c)
-    | .natPredSucc c k => pure (.natPredSucc c k)
-    | .natSubEq c a b => pure (.natSubEq c a b)
-    | .natMulEq c a b => pure (.natMulEq c a b)
-    | .natPowEq c a b => pure (.natPowEq c a b)
-    | .natShlEq c a b => pure (.natShlEq c a b)
-    | .natBeqEq c bl tr fl a b => pure (.natBeqEq c bl tr fl a b)
-    | .natBleEq c bl tr fl a b => pure (.natBleEq c bl tr fl a b)
-    | .strLitRefl s => pure (.strLitRefl s)
-    | .strLitExpand s => pure (.strLitExpand s)
-    | .strLitExpandDirect strU strTy s dExp =>
-        pure (.strLitExpandDirect strU strTy s (← remapDerivMemo oldToNew depth dExp))
-    | .natDivEq c a b => pure (.natDivEq c a b)
-    | .natModEq c a b => pure (.natModEq c a b)
-    | .natGcdEq c a b => pure (.natGcdEq c a b)
-    | .natLog2Eq c a => pure (.natLog2Eq c a)
-    | .natLandEq c a b => pure (.natLandEq c a b)
-    | .natLorEq c a b => pure (.natLorEq c a b)
-    | .natXorEq c a b => pure (.natXorEq c a b)
-    | .natShrEq c a b => pure (.natShrEq c a b)
-  modify fun m => m.insert rkey res
-  return res
-termination_by sizeOf d
-
-def remapDerivListMemo (oldToNew : Array Nat) (depth : Nat) (ds : List ProjDeriv) :
-    StateM (Std.HashMap RemapMemoKey ProjDeriv) (List ProjDeriv) :=
-  match ds with
-  | [] => return []
-  | d :: rest => do
-      let d' ← remapDerivMemo oldToNew depth d
-      let rest' ← remapDerivListMemo oldToNew depth rest
-      return d' :: rest'
-termination_by sizeOf ds
-
-def remapOptDerivListMemo (oldToNew : Array Nat) (depth : Nat) (ods : List (Option ProjDeriv)) :
-    StateM (Std.HashMap RemapMemoKey ProjDeriv) (List (Option ProjDeriv)) :=
-  match ods with
-  | [] => return []
-  | od :: rest => do
-      let od' ← match od with
-        | none => pure none
-        | some d0 => pure (some (← remapDerivMemo oldToNew depth d0))
-      let rest' ← remapOptDerivListMemo oldToNew depth rest
-      return od' :: rest'
-termination_by sizeOf ods
-
-end
-
-def remapDeriv (oldToNew : Array Nat) (depth : Nat) (d : ProjDeriv) : ProjDeriv :=
-  ((remapDerivMemo oldToNew depth d).run ∅).1
+  | .weak k d =>
+      let (a, b, T) := derivConclusion d
+      (Spec.Expr.liftN k a, Spec.Expr.liftN k b, Spec.Expr.liftN k T)
+  | .step _ d => derivConclusion d
 
 /-- Whether a `ProjDeriv` constructor is a tiny leaf that is never worth hoisting as a lemma. -/
 def isTinyLeaf : ProjDeriv → Bool
@@ -792,6 +642,7 @@ def estimateOwnCost : ProjDeriv → Nat
   | .natLandEq _ a b | .natLorEq _ a b | .natXorEq _ a b =>
       20 + 8 * (max a.log2 b.log2 + 1)
   | .natShrEq _ a b => 20 + 8 * (max a.log2 b.log2 + 1)
+  | .weak _ _ | .step _ _ => 0
 
 /-- Estimate statement & citation costs directly from `(key, worldFacts)` calibrated for
 `UTermSave`/`URef`-shared unify streams (`ProofEncoding.declarationShared`). -/
@@ -1146,6 +997,12 @@ def analyzeDeriv (U : Nat) (Γ : List Spec.Expr) (d : ProjDeriv) : AnalyzeM Visi
       for wf in st.natCertFacts.getD (.shr c) [natLitNatInductApart] do
         let (st', wid) := internWorldFact stCur wf; stCur := st'; ids := ids.push wid
       set stCur; wfIds := dedupIds ids
+  | .weak k d1 =>
+      let r1 ← analyzeDeriv U (Γ.drop k) d1
+      derivMask := r1.derivFreeMask <<< k
+      wfIds := r1.worldFactIds
+      childIds := #[r1.factId]
+  | .step _ d1 => return ← analyzeDeriv U Γ d1
   -- Collect free vars from BOTH conclusion `(a, b, T)` AND derivation `.bvar` steps;
   -- check agreement and keep extra vars when the derivation references variables discarded from the conclusion.
   let conclMask := freeBVarsMask a ||| freeBVarsMask b ||| freeBVarsMask T
@@ -1424,8 +1281,10 @@ def buildCallTableAux (U : Nat) (Γ : List Spec.Expr)
   | .strLitRefl _ | .strLitExpand _
   | .natDivEq _ _ _ | .natModEq _ _ _ | .natGcdEq _ _ _ | .natLog2Eq _ _
   | .natLandEq _ _ _ | .natLorEq _ _ _ | .natXorEq _ _ _ | .natShrEq _ _ _ => pure ()
-  | .symm _ _ _ d1 | .eta _ _ _ d1 | .strLitExpandDirect _ _ _ d1 =>
+  | .symm _ _ _ d1 | .eta _ _ _ d1 | .strLitExpandDirect _ _ _ d1 | .step _ d1 =>
       mask ← buildCallTableAux U Γ lemmaTable d1
+  | .weak k d1 =>
+      mask := (← buildCallTableAux U (Γ.drop k) lemmaTable d1) <<< k
   | .trans _ _ _ _ d1 d2 | .appDF _ _ _ _ _ _ d1 d2 | .defeqDF _ _ _ _ _ d1 d2
   | .structEta _ _ _ _ d1 d2 =>
       let m1 ← buildCallTableAux U Γ lemmaTable d1

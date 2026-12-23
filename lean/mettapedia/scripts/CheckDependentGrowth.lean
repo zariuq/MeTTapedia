@@ -2,8 +2,8 @@ module
 
 import Mettapedia.Validation.GSLT.DependentGrowth
 meta import Mettapedia.Validation.GSLT.DependentGrowth
-import Mettapedia.Validation.GSLT.ModuleTree
-meta import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Tools.Formats.GSLT.ModuleTree
+meta import Mettapedia.Tools.Formats.GSLT.ModuleTree
 
 /-!
 Run from the Lean package with CETTA_ROOT set to the CeTTa checkout.

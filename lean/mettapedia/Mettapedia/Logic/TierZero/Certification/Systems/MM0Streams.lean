@@ -3,9 +3,10 @@ module
 public import Mettapedia.Logic.TierZero.Certification.Systems.MM0
 public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ExecutedSoundness
 public import Mettapedia.Languages.MM0.Formats.MMB.MachineControls
+public import Mettapedia.Languages.MM0.Formats.MMB.StreamCompleteness
 
 /-!
-# MM0's proof streams: its own checker is sound; completeness is not proved
+# MM0's proof streams: its own checker is sound and complete
 
 MM0's artifacts are binary proof files: for each theorem, a stream of proof commands. The tree's
 reference semantics of checking them is the MMB proof machine (`Formats.MMB.checkAssertion`), which
@@ -17,9 +18,11 @@ certificates, so this is the de Bruijn question for MM0 at the level of its file
   proves the decoded statement in the signature of MM0's own rules (`Systems.MM0.signature`), in
   the statement's context extended by the dummy variables the stream declares. So the machine
   refuses every stream of an unprovable statement (`streamChecker_refuses_of_unprovable`).
-* **Completeness is not proved**: the tree has no theorem that every provable statement has an
-  accepted stream, so this instance is soundness only, not exact authority. At the level of proof
-  objects, MM0's checker has exact authority (`Systems.MM0.checker_authority`).
+* **Exact authority** (`streamChecker_authority`): over tables that hold the declarations of an
+  admitted theory, the machine accepts some stream for a theorem entry exactly if the entry is
+  justified (`StreamCompleteness.Justified`): the machine loads its arguments, it declares a statement
+  that the kernel admits, and the statement has a derivation, with dummy variables of allowed sorts.
+  An entry that declares nothing satisfies `StreamClaim` too, so that claim is not the exact one.
 * For whole files, the tree derives the agreement of the tables with a kernel environment from the
   acceptance of the file itself (`RuleModuleSoundness.kmVerify_strict_theorem_derives`, for the
   MeTTa-hosted checker refined onto this machine).
@@ -60,7 +63,7 @@ def StreamClaim (termSignature : TermSignature) (definitions : Kernel.Definition
         declaration.hypotheses⟩).Provable declaration.conclusion
 
 /-- **MM0's proof streams are sound** for the signature of MM0's rules, given tables that agree
-with the kernel environment. Completeness is not proved. -/
+with the kernel environment. -/
 theorem streamChecker_sound {termSignature : TermSignature}
     {definitions : Kernel.Definition.Signature} {theorems : TheoremSignature} {tables : Tables}
     (declarations :
@@ -83,6 +86,13 @@ theorem streamChecker_refuses_of_unprovable {termSignature : TermSignature}
   cases accepted : (streamChecker tables).check entry commands
   · rfl
   · exact absurd (streamChecker_sound declarations entry commands accepted) unprovable
+
+/-- **The machine has exact authority** over the tables of an admitted theory: it accepts some stream
+for a theorem entry exactly if the entry is justified. -/
+theorem streamChecker_authority {tables : Tables} (admitted : StreamCompleteness.Admitted tables) :
+    (streamChecker tables).Authority (StreamCompleteness.Justified tables · false) where
+  sound _ commands accepted := (StreamCompleteness.accepted_iff_justified admitted).mp ⟨commands, accepted⟩
+  complete _ justified := (StreamCompleteness.accepted_iff_justified admitted).mpr justified
 
 namespace Controls
 

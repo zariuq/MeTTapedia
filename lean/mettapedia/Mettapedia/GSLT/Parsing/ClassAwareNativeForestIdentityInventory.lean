@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestStructuralValidation
 
 Native parser arrays carry backend-local numeric identifiers.  This module
 binds those identifiers to the independently authored symbol, terminal, and
-production meanings expected by the class-aware ParserPack contract.
+production meanings expected by the class-aware ParserPack specification.
 
 The inventory is finite and supports sparse identifiers.  Its executable
 checker rejects duplicate keys and requires a meaning for every identifier

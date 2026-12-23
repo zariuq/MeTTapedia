@@ -5,13 +5,13 @@ public import Mettapedia.GSLT.Core.NonFactorization
 public import Mathlib.Data.Finset.Basic
 
 /-!
-# Six contract dimensions are independent
+# Six independent dimensions of component behaviour
 
-A contract for a component can be read along six dimensions: what it visibly
+Six questions about a component concern what it visibly
 does (behaviour), what it costs, what authority it exports, what it does to
 shared state that others may observe (interaction), how its commit decisions
 depend on what others do (transaction), and whether it can stutter forever
-(progress).  A dimension can be deleted from a contract only if the other
+(progress).  A dimension can be omitted from the specification only if the other
 dimensions determine it.  This module shows that none can: over one fixed
 semantics, for each dimension there are two programs that agree on the other
 five and differ on it (`independent`, `not_factors`).

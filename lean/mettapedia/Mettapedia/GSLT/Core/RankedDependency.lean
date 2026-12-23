@@ -7,7 +7,7 @@ public import Mathlib.Order.WellFounded
 
 A physical carrier may safely retain earlier values only when its dependency
 graph is well founded.  This module isolates the representation-independent
-contract.  Nodes map into an arbitrary well-founded rank relation, and every
+condition.  Nodes map into an arbitrary well-founded rank relation, and every
 direct dependency must map to a strictly earlier rank.
 
 The induced dependency relation is well founded, every nonempty dependency

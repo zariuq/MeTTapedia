@@ -4,7 +4,7 @@ public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeAlphaCompar
 public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationNames
 
 /-!
-# Alpha-test and operand-selection normalization contracts
+# Normalization laws for alpha tests and operand selection
 
 The comparator is the existing executable global variant solver through the
 atom codec. Well-formed calls reuse the Boolean and selection combinators.

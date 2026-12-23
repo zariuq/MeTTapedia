@@ -14,7 +14,7 @@ at the correspondence boundary.
 
 The composed source theorem preserves partial answer bags. These controller
 steps are complete expansions; checking coverage and scheduling their native
-firings are separate executable contracts.
+firings are separate executable obligations.
 -/
 
 

@@ -5,10 +5,10 @@ public import Mettapedia.GSLT.Dynamics.CollapseObservationContract
 public import Mettapedia.GSLT.LanguageDef.GSLTILObservationControlContract
 
 /-!
-# Collapse contracts along represented GSLT-IL routes
+# Collapse observations along represented GSLT-IL routes
 
 A language presentation contributes only a map from its labeled execution
-events to the observations consumed by a collapse algebra.  Pulling a contract
+events to the observations consumed by a collapse algebra.  Pulling a policy
 back along a represented operational route composes that map with the route's
 event translation.  The collapse algebra, completion demand, and control
 authorities are unchanged.
@@ -54,7 +54,7 @@ def pullbackCollapseProject {source target : GSLT.{uTerm}}
       project (mapEvent route.toOperationalTranslation event) :=
   rfl
 
-/-- Contract transport preserves the completion request exactly. -/
+/-- Policy transport preserves the completion request exactly. -/
 theorem pullback_collapse_contract_demand
     {source target : GSLT.{uTerm}}
     (route : RepresentedOperationalRoute source target)

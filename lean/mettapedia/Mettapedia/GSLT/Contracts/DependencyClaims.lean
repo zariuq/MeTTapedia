@@ -432,7 +432,7 @@ theorem readDependencies_bind {Answer Other : Type v} (snapshot : Store Atom)
   exact readDependencies_append _ _
 
 /-- Validating concrete dependencies of performed reads licenses the existing
-fresh-resumption law. Snapshot continuation remains a different contract. -/
+fresh-resumption law. Resuming on the saved snapshot uses a different rule. -/
 theorem validated_adaptive_resume {Answer : Type v} (snapshot current : Store Atom)
     (steps : Nat)
     (program : Mettapedia.Machines.ReadOnlyQuery.Program (Atom → Bool) (Store Atom) Answer)

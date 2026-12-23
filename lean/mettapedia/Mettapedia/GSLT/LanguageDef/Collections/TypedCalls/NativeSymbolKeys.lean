@@ -11,7 +11,7 @@ public import Mettapedia.Machines.RevisionedQueryWork
 A symbol child is keyed by its identity, not just its inferred types. Other
 children keep their kind and full inferred types. For those other children,
 the tuple-part view must be a fixed projection of that inference. These
-primitive read contracts reconstruct the complete question-qualified
+primitive read laws reconstruct the complete question-qualified
 descriptor, and therefore its exact ordered source result.
 
 The ordinary-head admission excludes literal-sensitive special-head typing
@@ -118,8 +118,8 @@ theorem equal_keys_equal_source (ops : Ops TypeAtom Bind Kind)
       sourceNode ops reads q' (.symbol head') children' := by
   rw [← key_computes_source ops left, ← key_computes_source ops right, same]
 
-/-- This is a sufficient read contract for the existing `StampKeys` key,
-not a second typing relation. Its expression clause supplies the primitive
+/-- These read conditions suffice for the existing `StampKeys` key.
+The typing relation stays the same. Its expression clause supplies the primitive
 reason that a type state determines both views; it does not assume whole
 root inference equality. -/
 structure PrimitiveViews (reads : Reads Atom Atom Atom) (state : Atom → List Atom)

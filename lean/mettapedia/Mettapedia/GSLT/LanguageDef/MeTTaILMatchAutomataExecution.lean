@@ -110,8 +110,8 @@ theorem dispatch_reference (base : BasePremiseEvaluator) (language : LanguageDef
     congrArg (List.flatMap (applyRuleUsing .syntactic base language recursiveStep · subject.erase))
       (List.zipIdx_map_fst 0 language.rewrites)
 
-/-- Dispatch depends on the exact ordered matcher contract, not a particular
-control schedule. The physical row lookup, canonical premise fold and rule
+/-- Dispatch requires exact ordered matching while leaving the control schedule
+open. The physical row lookup, canonical premise fold and rule
 instantiation are unchanged. -/
 theorem dispatch_matcher_exact (implementation : OrderedMatcher)
     (exactMatches : MatchingExact implementation)

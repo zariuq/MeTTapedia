@@ -139,7 +139,7 @@ theorem guardImage_flatMap (cs : List (Equation Goal Sub Ans)) (g : Goal) :
 /-- **The partiality-guard theorem.**  For any nonempty equation list, the HE
 answers of the guarded image equal the PeTTa answers of the source — as
 lists: order and multiplicity exact, inert ghost gone.  This is the
-correctness contract of the translator's partiality pass. -/
+correctness theorem of the translator's partiality pass. -/
 theorem guard_translation_exact (embed : Goal → Ans)
     (cs : List (Equation Goal Sub Ans)) (g : Goal) (hne : cs ≠ [])
     [Decidable (matchedAny (cs.map guardEquation) g)] :
@@ -148,7 +148,7 @@ theorem guard_translation_exact (embed : Goal → Ans)
   rw [ite_eq_left (guardImage_matchedAny cs g hne)]
   exact guardImage_flatMap cs g
 
-/-- The public translation contract: partiality guarding preserves the answer
+/-- Guarding partiality in the translation preserves the answer
 bag, including duplicate derivations and complete nested answers. -/
 theorem guard_translation_bag_exact (embed : Goal → Ans)
     (cs : List (Equation Goal Sub Ans)) (g : Goal) (hne : cs ≠ [])

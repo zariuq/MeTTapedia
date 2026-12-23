@@ -59,13 +59,21 @@ theorem preserves_iff {ds : Signature} (Γ : Context n) (Δ : Context m)
       ∃ ρ : Ren n m, Function.Injective ρ ∧ ∀ i, σ i = .var (ρ i) := by
   constructor
   · intro keeps
+    -- An opening is distinct from every constant, a literal name included.
+    -- A freshness test excludes the remaining terms.
     have names (i : Fin n) : ∃ j, σ i = .var j := by
-      have h := keeps (.absent ⟨.const `Point,.var i⟩ ⟨.const `Point,.const `A⟩) (by
+      have fresh := keeps (.absent ⟨.const `Point,.var i⟩ ⟨.const `Point,.const `A⟩) (by
         change absent i (.const `A) = true
         rw [absent_iff]
         simp [Tm.freeVariables])
-      simp only [Goal.atSub, Endpoint.atSub, subst] at h
-      cases eq : σ i <;> simp [eq, separated] at h ⊢
+      simp only [Goal.atSub, Endpoint.atSub, subst] at fresh
+      cases eq : σ i with
+      | var j => exact ⟨j, rfl⟩
+      | const a =>
+          have distinct := keeps (.apart (.const `Point) (.var i) (.const a))
+            ((separated_iff ..).mpr (fun same => nomatch same))
+          exact ((separated_iff ..).mp distinct (by simp only [subst, eq])).elim
+      | _ => simp [eq, separated] at fresh
     choose ρ named using names
     refine ⟨ρ, ?_, named⟩
     intro i j eq
@@ -83,9 +91,21 @@ theorem preserves_iff {ds : Signature} (Γ : Context n) (Δ : Context m)
         exact fun eq => (separated_iff ..).mp h (faithful inj eq)
     | absent name value =>
         obtain ⟨type,x⟩ := name
-        cases x <;> simp only [separated] at h <;> try contradiction
-        simp only [Goal.atSub, Endpoint.atSub, separated, on_names, rename, absent_rename inj]
-        exact h
+        cases x with
+        | var i =>
+            simp only [separated] at h
+            simp only [Goal.atSub, Endpoint.atSub, separated, on_names, rename, absent_rename inj]
+            exact h
+        | const a =>
+            cases a with
+            | str scope name =>
+                cases scope with
+                | anonymous =>
+                    simpa only [Goal.atSub, Endpoint.atSub, separated, on_names, rename,
+                      words_rename] using h
+                | _ => simp [separated] at h
+            | _ => simp [separated] at h
+        | _ => simp [separated] at h
     | _ => contradiction
 
 /-- With the caller held fixed, the only available images of local

@@ -49,7 +49,7 @@ slots with one reserved boundary clock per occurrence. A scheduling quantum
 consumes only that slot's remaining allocation; completed slots do not overrun
 their boundary. The flattened view preserves original slot order, rather than
 ordering answers by worker completion time. This construction assumes independent
-owned slots; reordering shared effects requires an additional commuting contract.
+owned slots. Reordering shared effects also requires a commutation law.
 
 General boundary correspondence takes explicit finite-realization evidence. It
 does not discover the clocks of an arbitrary target computation. Allocation
@@ -419,7 +419,7 @@ theorem source_frontier_related {source : OrderedSystem State} {target : Ordered
   have blocks := List.rel_flatten (ofFn_related _ _ realized)
   simpa only [List.flatMap_def, List.map_ofFn, Function.comp_def] using blocks
 
-/-- Allocation fairness is the existing cursor fairness contract. For finitely
+/-- Allocation fairness is the existing cursor fairness condition. For finitely
 many reserved observations it supplies a common finite horizon, after which
 every slot and its exact local frontier are permanently unchanged. -/
 theorem fair_eventually_boundary (schedule : ℕ → Command n)

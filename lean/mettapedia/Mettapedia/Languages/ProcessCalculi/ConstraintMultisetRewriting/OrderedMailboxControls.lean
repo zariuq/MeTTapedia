@@ -109,7 +109,7 @@ theorem same_message_bag_different_queue_state :
   decide +kernel
 
 /-- The extra order-bearing cell is essential. An unordered bag of messages
-alone cannot implement the source receive contract. -/
+alone cannot implement the source receive semantics. -/
 theorem no_bag_only_receive :
     ¬ ∃ receive : Multiset Nat → Option (Nat × List Nat),
       ∀ messages : List Nat, receive (messages : Multiset Nat) =

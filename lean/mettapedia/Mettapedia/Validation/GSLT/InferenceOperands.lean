@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.Validation.GSLT.ModuleTree
+public import Mettapedia.Tools.Formats.GSLT.ModuleTree
 public import Mettapedia.GSLT.Compilation.Correctness.FormationLawPositions
 public import Mettapedia.GSLT.Compilation.Correctness.FormationLawApplications
 public import Mettapedia.GSLT.Compilation.Correctness.CollectionNotation

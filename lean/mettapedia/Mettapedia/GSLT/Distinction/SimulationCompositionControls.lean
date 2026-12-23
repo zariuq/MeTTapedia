@@ -46,7 +46,7 @@ of a Realistic Compiler*, CACM/JAR).
   realizes an atomic callback with reflected completion. A single partial
   caller covers successful service execution, stuckness, faults and genuine
   divergence. A spurious completed target and a wrong callback environment
-  fail the respective progress and service-execution contracts.
+  fail the respective progress and service-execution conditions.
 * **Middle states are data** (`two_middles`): one composite pair is reached
   through different middle states.
 * **Stage laws** (`checker_chain_assoc`, `checker_roundtrip_not_identity`).

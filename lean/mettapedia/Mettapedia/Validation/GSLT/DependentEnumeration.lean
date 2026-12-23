@@ -34,7 +34,7 @@ open Public.ChannelMap (Support)
 open Listing (heads roots)
 
 def language : Decode Language := compile ["Signs"] [
-  .judgments [⟨"has",[],[],.ordinary,none⟩,⟨"other",[],[],.ordinary,none⟩],
+  .judgments [⟨"has",[],[],.ordinary,none,false⟩,⟨"other",[],[],.ordinary,none,false⟩],
   .inferences [
     ⟨"Issue",[],[],⟨"has",[]⟩,none⟩,
     ⟨"Again",[],[],⟨"has",[]⟩,none⟩,

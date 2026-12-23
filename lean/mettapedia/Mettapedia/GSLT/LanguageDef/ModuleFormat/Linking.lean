@@ -36,7 +36,7 @@ instance (limits : Limits) (entries : List (RegistryEntry limits)) :
 abbrev Snapshot (limits : Limits) :=
   { entries : List (RegistryEntry limits) // Snapshot.Valid limits entries }
 
-/-- The resolution contract mentions membership and both identifiers,
+/-- The resolution criterion mentions membership and both identifiers,
 independently of the executable search. -/
 def Resolves {limits : Limits} (snapshot : Snapshot limits)
     (dependency : Dependency) (entry : RegistryEntry limits) : Prop :=
@@ -57,7 +57,7 @@ theorem resolve_sound {limits : Limits} (snapshot : Snapshot limits)
 
 /-- Search succeeds exactly when the snapshot contains a matching dependency.
 A changed commitment alone suffices to make a formerly available dependency
-unavailable. No unrelated export or name can satisfy this contract. -/
+unavailable. No unrelated export or name can satisfy this condition. -/
 theorem resolve_isSome_iff {limits : Limits} (snapshot : Snapshot limits)
     (dependency : Dependency) :
     (resolve? snapshot dependency).isSome ↔ ∃ entry, Resolves snapshot dependency entry := by

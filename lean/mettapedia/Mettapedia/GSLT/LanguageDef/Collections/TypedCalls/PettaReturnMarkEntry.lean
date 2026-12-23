@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMark
 
 An actual producer prefix earns the ready operand and the freshened body
 frontier. The source head certificate and the existing scope-depth admission
-test then install the initial marks. No return contract on unrelated work or
+test then install the initial marks. No return condition on unrelated work or
 inherited frames is assumed, and no successful completion is required.
 -/
 

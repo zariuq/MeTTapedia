@@ -11,7 +11,7 @@ object contexts and sorts. Its residual problem is data on the existing terms.
 Soundness and completeness quantify over assignments into any later frame;
 factorization retains every original declaration, including unused outputs.
 
-This contract does not assert that a residual problem is solved. In particular,
+The residual problem may remain unsolved. In particular,
 sequential reduction passes the actual residual equations to the next stage.
 -/
 

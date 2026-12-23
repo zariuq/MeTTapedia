@@ -2,7 +2,7 @@ import Mettapedia.Validation.GSLT.DeclaredSteps
 import Mettapedia.Validation.GSLT.ApplicationRoles
 import Mettapedia.Validation.GSLT.CollectionAlternatives
 import Mettapedia.Validation.GSLT.ScopedInstantiations
-import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Tools.Formats.GSLT.ModuleTree
 import Mettapedia.GSLT.Compilation.Correctness.ModuleTrees
 
 /-!

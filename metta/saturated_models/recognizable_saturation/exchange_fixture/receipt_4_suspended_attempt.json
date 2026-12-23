@@ -1,0 +1,64 @@
+{
+  "schema": "saturation_receipt_v1",
+  "receipt_kind": "suspended_attempt",
+  "revision": 1,
+  "input_task_hash": "7120320e2cb56ed3c84ff89a1f3e0a68a205d937b6492d4683bae53cf428d8f5",
+  "signature": {
+    "constants": [
+      "c"
+    ],
+    "functions": {
+      "a": 1,
+      "b": 1,
+      "f": 1,
+      "g": 1
+    }
+  },
+  "presentation_order": {
+    "kind": "FMB",
+    "prover": "Vampire 5.0.1",
+    "flags": [
+      "-t",
+      "5",
+      "-sa",
+      "fmb"
+    ]
+  },
+  "quantifier_label": "exists_some_finite_separator",
+  "signed_query": {
+    "kind": "ground_diseq",
+    "lhs": [
+      "F",
+      "b",
+      [
+        [
+          "F",
+          "a",
+          [
+            [
+              "C",
+              "c"
+            ]
+          ]
+        ]
+      ]
+    ],
+    "rhs": [
+      "C",
+      "c"
+    ]
+  },
+  "budget": {
+    "wall_limit_s": 5.0,
+    "elapsed_s": 5.01,
+    "termination_reason": "Time limit"
+  },
+  "coverage": {
+    "sizes_completed": "unspecified_by_fmb_timeout",
+    "complete_over_all_finite": false
+  },
+  "status": "SUSPENDED_BUDGET_EXHAUSTED",
+  "allows_impossibility_claim": false,
+  "expected_reader_verdict": "ACCEPT_SUSPENDED_NO_IMPOSSIBILITY_CLAIM",
+  "receipt_sha256": "7d888b5afacd09415a1387525a6d78d71a40f3e07af87f647d48ddcfa6ad2dd5"
+}

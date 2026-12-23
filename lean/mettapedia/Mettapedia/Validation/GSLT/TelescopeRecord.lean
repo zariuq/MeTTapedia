@@ -29,9 +29,8 @@ open DependentJudgments
 open FamilyRecord (array tag kind)
 open LbnfDecode (Decode)
 open ModuleGrammar (Files)
-open ModuleTelescope (Checked)
 
-variable {raw : Files Atom} {pick : Option String} (owner : String) (c : Checked raw pick)
+variable (owner : String) (c : Checked)
 
 def signature : Decode String := do
   let fields ← header c owner

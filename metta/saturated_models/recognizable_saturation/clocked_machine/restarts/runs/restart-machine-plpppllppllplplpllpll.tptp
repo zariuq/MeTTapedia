@@ -1,0 +1,138 @@
+% Running in auto input_syntax mode. Trying TPTP
+% SZS status Satisfiable for restart-machine-plpppllppllplplpllpll
+% SZS output start Saturation.
+cnf(u17,axiom,
+    step(p(p(l,p(p(p(l,p(l,l)),p(X0,X1)),p(X2,X3))),p(p(X4,X5),X6))) = p(p(l,p(X1,p(p(p(p(l,l),l),p(X0,X2)),X3))),p(X5,X6))).
+
+cnf(u46,axiom,
+    step(p(p(l,l),l)) = run(X0,step(p(p(l,l),l)))).
+
+cnf(u22,axiom,
+    step(p(p(p(l,l),p(p(p(l,l),p(X0,p(X1,X2))),X3)),p(p(X4,X5),X6))) = p(p(l,p(X0,p(p(p(l,p(l,l)),p(X3,X2)),X1))),p(X5,X6))).
+
+cnf(u29,axiom,
+    step(p(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(p(l,X2),X3))),p(p(X4,X5),X6))) = p(p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X3))),p(X5,X6))).
+
+cnf(u25,axiom,
+    step(p(p(p(l,l),p(p(p(l,p(l,l)),p(p(X0,X1),X2)),X3)),p(p(X4,X5),X6))) = p(p(p(l,l),p(X2,p(X0,X3))),p(X5,X6))).
+
+cnf(u24,axiom,
+    p(p(p(l,l),p(X0,p(l,X1))),p(X3,X4)) = step(p(p(p(l,l),p(p(p(l,p(l,l)),p(l,X0)),X1)),p(p(X2,X3),X4)))).
+
+cnf(u39,axiom,
+    h0 != h1).
+
+cnf(u15,axiom,
+    step(p(p(l,p(p(l,p(l,p(l,l))),p(X0,p(X1,X2)))),p(p(X3,X4),X5))) = p(p(p(l,l),p(X0,X2)),p(X4,X5))).
+
+cnf(u84,axiom,
+    step(p(l,l)) != X0 | step(p(p(l,l),l)) != run(X1,step(X0))).
+
+cnf(u34,axiom,
+    p(p(l,l),l) = step(p(p(p(l,l),p(l,p(p(l,l),l))),p(p(X0,X1),X2)))).
+
+cnf(u41,axiom,
+    sep(X1) | h0 != run(X0,X1)).
+
+cnf(u52,axiom,
+    step(p(l,l)) != step(p(p(l,l),l))).
+
+cnf(u28,axiom,
+    step(p(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(l,X2))),p(p(X3,X4),X5))) = p(p(p(l,l),p(X1,X2)),p(X4,X5))).
+
+cnf(u27,axiom,
+    step(p(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),l)),p(p(X2,X3),X4))) = p(p(p(l,l),p(X1,l)),p(X3,X4))).
+
+cnf(u14,axiom,
+    step(p(p(l,p(p(l,p(l,p(l,l))),p(X0,l))),p(p(X1,X2),X3))) = p(p(p(l,l),p(X0,l)),p(X2,X3))).
+
+cnf(u75,axiom,
+    step(p(l,l)) != run(X2,X1) | run(X0,step(X1)) != step(p(p(l,l),l))).
+
+cnf(u38,axiom,
+    h1 = step(p(p(l,l),l))).
+
+cnf(u45,axiom,
+    step(p(l,l)) = step(step(p(l,l)))).
+
+cnf(u21,axiom,
+    step(p(p(l,p(p(p(p(l,l),p(l,l)),X0),p(X1,X2))),p(p(X3,X4),X5))) = p(p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X2))),p(X4,X5))).
+
+cnf(u16,axiom,
+    step(p(p(l,p(p(p(l,l),p(X0,X1)),p(X2,X3))),p(p(X4,X5),X6))) = p(p(l,p(X0,p(p(p(l,l),p(X1,p(X3,X2))),X3))),p(X5,X6))).
+
+cnf(u13,axiom,
+    step(p(p(l,p(p(l,p(l,l)),p(X0,p(X1,X2)))),p(p(X3,X4),X5))) = p(p(p(l,l),p(X0,p(p(l,X1),l))),p(X4,X5))).
+
+cnf(u26,axiom,
+    step(p(p(p(l,l),p(p(p(p(l,l),l),p(X0,X1)),X2)),p(p(X3,X4),X5))) = p(p(l,p(X0,p(X1,X2))),p(X4,X5))).
+
+cnf(u2,axiom,
+    run(s(X0),X1) = run(X0,step(X1))).
+
+cnf(u50,axiom,
+    ~sep(X1) | step(p(p(l,l),l)) != run(X0,X1)).
+
+cnf(u18,axiom,
+    step(p(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,l))),p(p(X3,X4),X5))) = p(p(l,p(X0,p(X2,l))),p(X4,X5))).
+
+cnf(u20,axiom,
+    step(p(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(p(l,X3),X4)))),p(p(X5,X6),X7))) = p(p(l,p(X1,p(X2,p(X3,X4)))),p(X6,X7))).
+
+cnf(u44,axiom,
+    step(p(p(l,l),l)) = step(step(p(p(l,l),l)))).
+
+cnf(u43,axiom,
+    h1 != run(X0,X1) | ~sep(X1)).
+
+cnf(u19,axiom,
+    step(p(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(l,X3)))),p(p(X4,X5),X6))) = p(p(l,p(X0,p(X2,X3))),p(X5,X6))).
+
+cnf(u30,axiom,
+    step(p(X0,p(l,X1))) = p(p(l,p(p(p(l,l),p(p(l,l),p(l,p(l,p(l,l))))),p(l,l))),p(p(l,X1),p(l,X1)))).
+
+cnf(u69,axiom,
+    ~sep(step(p(p(l,l),l)))).
+
+cnf(u64,axiom,
+    step(p(p(l,l),l)) != run(X0,X1) | step(p(l,l)) != run(X2,X1)).
+
+cnf(u54,axiom,
+    ~sep(X1) | run(X0,step(X1)) != step(p(p(l,l),l))).
+
+cnf(u32,axiom,
+    p(l,l) = step(p(p(p(l,l),p(l,p(l,l))),p(p(X0,X1),X2)))).
+
+cnf(u56,axiom,
+    step(p(p(l,l),l)) != X0 | step(p(l,l)) != run(X1,X0)).
+
+cnf(u47,axiom,
+    step(p(l,l)) = run(X0,step(p(l,l)))).
+
+cnf(u49,axiom,
+    ~sep(X0) | step(p(p(l,l),l)) != X0).
+
+cnf(u1,axiom,
+    run(z,X0) = X0).
+
+cnf(u36,axiom,
+    h0 = step(p(l,l))).
+
+cnf(u12,axiom,
+    step(p(p(l,p(p(l,p(l,l)),p(X0,l))),p(p(X1,X2),X3))) = p(p(p(l,l),p(X0,p(p(l,l),l))),p(X2,X3))).
+
+cnf(u11,axiom,
+    step(p(p(l,p(p(l,l),p(X0,X1))),p(p(X2,X3),X4))) = p(p(p(l,l),p(X0,p(l,X1))),p(X3,X4))).
+
+% SZS output end Saturation.
+% SZS output start Definitions and Model Updates.
+% SZS output end Definitions and Model Updates.
+% ------------------------------
+% Version: Vampire 5.0.1 (Release build, commit 72927f3a4 on 2026-05-26 21:03:11 +0200)
+% CaDiCaL version: 2.1.3
+% Termination reason: Satisfiable
+% Time elapsed: 0.018 s
+% Peak memory usage: 18 MB
+% Instructions burned: 17 (million)
+% ------------------------------
+% ------------------------------

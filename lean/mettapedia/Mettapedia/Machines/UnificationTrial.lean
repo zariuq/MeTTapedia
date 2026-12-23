@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.Machines.MarkedUndoLog
+public import Mettapedia.Machines.TrialRollback
 
 /-!
 # Rolling back a partial boolean-unification trial
@@ -22,29 +22,13 @@ open MarkedUndoLog
 
 variable {Slot Payload : Type} [DecidableEq Slot]
 
-def execute : List (Slot × Payload) → (Slot → Payload) →
-    (Slot → Payload) × List (Slot × Payload)
-  | [], store => (store, [])
-  | (slot, value) :: rest, store =>
-      let later := execute rest (Function.update store slot value)
-      (later.1, (slot, store slot) :: later.2)
+abbrev execute (writes : List (Slot × Payload)) (store : Slot → Payload) :
+    (Slot → Payload) × List (Slot × Payload) :=
+  TrialRollback.recordWrites writes store
 
 theorem undo_complete (writes : List (Slot × Payload)) (store : Slot → Payload) :
-    rollback (execute writes store).2 (execute writes store).1 = store := by
-  induction writes generalizing store with
-  | nil => rfl
-  | cons write rest ih =>
-      rcases write with ⟨slot, value⟩
-      simp only [execute, rollback, List.foldr_cons]
-      change restore (slot, store slot)
-        (rollback (execute rest (Function.update store slot value)).2
-          (execute rest (Function.update store slot value)).1) = store
-      rw [ih]
-      funext observed
-      by_cases same : observed = slot
-      · subst observed
-        simp [restore]
-      · simp [restore, same]
+    rollback (execute writes store).2 (execute writes store).1 = store :=
+  TrialRollback.rollback_recordWrites writes store
 
 def finish (success : Bool) (writes : List (Slot × Payload)) (store : Slot → Payload) :
     Bool × (Slot → Payload) :=

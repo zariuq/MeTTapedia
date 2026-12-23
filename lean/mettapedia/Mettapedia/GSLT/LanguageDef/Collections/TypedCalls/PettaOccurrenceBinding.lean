@@ -5,9 +5,9 @@ public import Mettapedia.Languages.MeTTa.PeTTa.DestinationScopeRefinement
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryBinding
 
 /-!
-# Reached branch contracts through the actual typed occurrence overlay
+# Branch binding invariants in the typed occurrence overlay
 
-Source execution preserves branch-local logical binding contracts. The typed
+Source execution preserves branch-local logical binding invariants. The typed
 adapter retains those same reached equations when it installs guarded
 alternatives, starts the next producer, or restores a saved caller. This
 module joins those two facts through the actual overlay step, keeping older
@@ -171,7 +171,7 @@ theorem delegate_safe {User : Type} (predicate : RefinementTransport.BindingPred
         _ _ _ _ safe scopes frontier
     | split
 
-/-- All actual typed-overlay phases preserve the reached binding contract.
+/-- All actual typed-overlay phases preserve the reached binding invariant.
 Guards may branch, fail, or remain unserved; no case reinstates captured
 caller equations or executes the next producer before consuming the guard. -/
 theorem step_safe {User : Type} (predicate : RefinementTransport.BindingPredicate User)

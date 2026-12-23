@@ -6,7 +6,7 @@ public import Mathlib.Tactic
 @[expose] public section
 
 /-!
-# Native preorder construction contract
+# Native preorder construction rules
 
 This module models the language-independent construction machine beneath the
 typed decoder.  It accounts for the root/program distinction, open holes,

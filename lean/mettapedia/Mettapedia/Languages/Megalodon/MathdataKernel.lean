@@ -240,7 +240,16 @@ def typeInstantiateAt (depth : Nat) (replacement : Tp) : Tm → Tm
 def typeInstantiate (replacement : Tp) (body : Tm) : Tm :=
   typeInstantiateAt 0 replacement body
 
-/-- Instantiate one term-variable level, removing it from the result. -/
+/-- Instantiate one term-variable level, removing it from the result. The
+replacement is carried below term binders and below type binders. Below a term
+binder its free term variables are shifted, and below a type binder its free
+type variables, so that no binder of the term captures a variable of the
+replacement.
+
+The substitution of the OCaml kernel (`tmsubst`) leaves type applications and
+type abstractions as they are and does not look inside them. The two agree on
+terms whose type applications and type abstractions contain no free term
+variable. Megalodon writes only such terms. -/
 def instantiateAt (depth : Nat) (replacement : Tm) : Tm → Tm
   | .db index =>
       if index < depth then .db index
@@ -258,11 +267,21 @@ def instantiateAt (depth : Nat) (replacement : Tm) : Tm → Tm
   | .all type body => .all type (instantiateAt (depth + 1) replacement body)
   | .typeApp function type =>
       .typeApp (instantiateAt depth replacement function) type
-  | .typeLam body => .typeLam (instantiateAt depth replacement body)
-  | .typeAll body => .typeAll (instantiateAt depth replacement body)
+  | .typeLam body => .typeLam (instantiateAt depth (typeShift 0 1 replacement) body)
+  | .typeAll body => .typeAll (instantiateAt depth (typeShift 0 1 replacement) body)
 
 def instantiate (replacement body : Tm) : Tm :=
   instantiateAt 0 replacement body
+
+/-- Shifts of term variables and shifts of type variables commute. -/
+theorem typeShift_shift (typeCutoff typeAmount cutoff amount : Nat) (term : Tm) :
+    typeShift typeCutoff typeAmount (shift cutoff amount term) =
+      shift cutoff amount (typeShift typeCutoff typeAmount term) := by
+  induction term generalizing typeCutoff cutoff with
+  | db index => simp only [shift, typeShift]; split <;> rfl
+  | named | prim => rfl
+  | app _ _ one two | imp _ _ one two => simp only [shift, typeShift, one, two]
+  | lam _ _ ih | all _ _ ih | typeApp _ _ ih | typeLam _ ih | typeAll _ ih => simp only [shift, typeShift, ih]
 
 /-- Remove one unused term-variable level. -/
 def dropAt? (cutoff : Nat) : Tm → Option Tm

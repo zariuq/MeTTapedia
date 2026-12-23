@@ -550,7 +550,7 @@ theorem aliased_endpoints_refused (choices : Choices base decoder) (fuel : Nat)
       exact False.elim (absent (List.mem_append_right _ (by simp [sameName])))
 
 end Admission
-/-! ## Constructor admission from primitive formation contracts -/
+/-! ## Constructor admission from primitive formation conditions -/
 
 open IndexedPositiveContainerGuestTypes (ConstructorPrimitives constructorType_formed TypeSyntax)
 

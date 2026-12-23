@@ -83,7 +83,7 @@ structure ModelledTheory
   operational : OperationalModel.{uSignature, uHom, uSentence, uTerm}
     institution logical
 
-/-! ## Routes carrying both contracts -/
+/-! ## Routes with logical and operational components -/
 
 /-- A morphism of modelled theories carries independent logical and
 operational maps, plus the commuting satisfaction law that relates them. -/
@@ -119,7 +119,7 @@ theorem ext {left right : ModelledTheory.Hom first middle}
   cases operational
   rfl
 
-/-- Identity preserves both contracts and their common satisfaction reading. -/
+/-- Identity preserves both components and their common satisfaction reading. -/
 def id (theory : ModelledTheory.{uSignature, uHom, uSentence, uTerm}
     institution) : ModelledTheory.Hom theory theory where
   logical := PiInstitution.TheoryHom.identity theory.logical
@@ -154,12 +154,12 @@ def comp (earlier : ModelledTheory.Hom first middle)
     rw [institution.sentence.map_comp_apply]
     exact firstLaw.trans secondLaw
 
-/-- Forgetting the operational contract retains the logical theory map. -/
+/-- Forgetting the operational component retains the logical theory map. -/
 def toLogical (route : ModelledTheory.Hom first middle) :
     PiInstitution.TheoryHom first.logical middle.logical :=
   route.logical
 
-/-- Forgetting the logical contract retains the equation-class operational
+/-- Forgetting the logical component retains the equation-class operational
 cover, but not its mathematical meaning theorem. -/
 def toOperational (route : ModelledTheory.Hom first middle) :
     SemanticCoveredTranslation first.operational.system middle.operational.system :=

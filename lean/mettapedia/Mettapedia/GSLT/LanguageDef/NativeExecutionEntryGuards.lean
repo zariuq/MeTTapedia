@@ -9,7 +9,7 @@ The native execution wrapper and physical callee's entry refusals in the
 its node before the callee validates borrowed inputs or the output extent.
 These guards do not dereference input contents or the caller's output slot.
 Successful prefixes still require allocation, copying, mapping, execution and
-publication; those effects are not hidden in an entry-guard contract.
+publication. The entry guard alone does not establish those effects.
 -/
 
 

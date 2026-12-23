@@ -12,7 +12,7 @@ to be constant on each digest fibre, separately for every claim and authority.
 The existence theorem below is set-theoretic. Its classical representative
 selection does not produce an efficient digest checker. Cryptographic
 certificates and authenticated caches need their own explicit trust and
-correctness contracts; none is inferred from a hash equality.
+correctness assumptions. A hash equality supplies neither.
 -/
 
 @[expose] public section

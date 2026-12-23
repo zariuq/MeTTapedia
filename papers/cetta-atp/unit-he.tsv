@@ -1,0 +1,43 @@
+problem	dialect	rounds	result	proof_steps	elapsed_ms
+ALG006-1	he	3	Limited		254.676
+ALG007-1	he	3	Fixed		239.856
+ALG005-1	he	3	Limited		358.043
+HEN001-5	he	3	checked	1	272.610
+BOO021-1	he	3	Fixed		254.267
+BOO022-1	he	3	Fixed		233.723
+GRP001-1	he	3	Fixed		252.098
+LDA001-1	he	3	Limited		364.307
+SWV514-1.030	he	3	Fixed		2696.579
+SWV555-1.007	he	3	Fixed		764.401
+ALG212-10	he	3	Limited		367.743
+BOO001-1	he	3	Fixed		243.981
+BOO002-1	he	3	Fixed		200.680
+BOO003-2	he	3	Fixed		481.248
+CAT010-10	he	3	Fixed		558.639
+COL002-4	he	3	checked	17	496.148
+COL003-10	he	3	Fixed		315.256
+GRP001-2	he	3	Fixed		227.796
+GRP001-4	he	3	Fixed		161.604
+GRP002-10	he	3	Fixed		621.258
+GRP002-2	he	3	Limited		554.651
+KLE169-10	he	3	Limited		1208.429
+LAT005-10	he	3	Limited		804.133
+LAT006-1	he	3	Fixed		137.093
+LCL024-10	he	3	Fixed		188.768
+LCL026-10	he	3	Fixed		230.378
+LDA002-1	he	3	Limited		628.673
+LDA007-3	he	3	checked	31	377.406
+MSC015-10.027	he	3	Fixed		9050.969
+MVA001-1	he	3	Fixed		695.059
+NUN133-1	he	3	Limited		898.451
+PUZ131-10	he	3	Fixed		635.817
+REL001-1	he	3	Fixed		650.344
+REL002-1	he	3	Fixed		622.718
+RNG001-10	he	3	Fixed		1321.352
+RNG004-10	he	3	Fixed		1195.792
+RNG007-4	he	3	Fixed		487.525
+ROB001-1	he	3	Fixed		305.080
+SWV234-10	he	3	Limited		2493.232
+SYN080-1	he	3	checked	5	116.834
+SYN083-1	he	3	checked	3	192.780
+TOP049-1	he	3	checked	528	1254.223

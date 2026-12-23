@@ -261,8 +261,8 @@ theorem next_exact (facts : List Fact) (lang : LanguageDef) (spec : Spec) (calls
     simp only [next,sourceNext,h,← frontier_exact facts lang calls accepted redex.val 0,List.map_map,Function.comp_def]
     exact (List.map_map ..).symm
 
-/-- On admitted presentations the indexed frontier implements the same
-ordered first/k/all publication contract as the derived machine. -/
+/-- On admitted presentations the indexed frontier and derived machine agree
+on answer order and status for requests for the first k answers or all answers. -/
 theorem answers (facts : List Fact) (m : Machine) (calls : Nat → List Call)
     (accepted : ∀ i r, m.language.rewrites[i]? = some r → Supported r (calls i))
     (q : AnswerDemand) (budget : Nat) (s : Pattern) :

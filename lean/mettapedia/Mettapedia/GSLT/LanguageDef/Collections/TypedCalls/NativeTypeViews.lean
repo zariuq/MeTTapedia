@@ -426,7 +426,7 @@ def retainedCompute {Key : Type} (ops : Ops TypeAtom Bind Kind)
   ((codec.observe key).map (transition ops)).getD []
 
 /-- Retaining and retrieving through a stable codec preserves a mixed-scope
-cache history. Native interning must implement this codec contract; the
+cache history. Native interning must satisfy these codec laws. The
 theorem does not infer it from hashes, pointer identities or variable absence. -/
 theorem retained_cache_history_exact {Scope Key : Type} [DecidableEq Scope] [DecidableEq Key]
     (ops : Scope → Ops TypeAtom Bind Kind) (reads : Scope → Reads Value TypeAtom Kind)

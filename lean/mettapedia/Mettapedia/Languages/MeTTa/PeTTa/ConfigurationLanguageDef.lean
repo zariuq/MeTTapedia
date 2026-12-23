@@ -2093,7 +2093,7 @@ theorem case_frontier (program : SpaceSemantics.Program)
     applyPremisesWithEnv, premiseStepWithEnv, relationQueryStep, builtinRelationTuples,
     relationEnv, matchRelationArgs,
     vector_rows_explicit, encodedList_fields, parsed]
-  all_goals simp [encoded]
+  simp [encoded]
 
 set_option maxHeartbeats 1000000 in
 theorem superpose_frontier (program : SpaceSemantics.Program)

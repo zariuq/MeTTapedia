@@ -1,6 +1,6 @@
 import Mettapedia.Validation.GSLT.DependentCollectionStages
 import Mettapedia.GSLT.Compilation.Correctness.FieldRefutation
-import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Tools.Formats.GSLT.ModuleTree
 import Lean
 
 /-!
@@ -79,6 +79,7 @@ A checked conflict refutes every possible formation receipt. -/
 theorem mixed_refuted : ¬ Objects.Admissible r2.language.entry .nil mixed tAnswer :=
   Objects.mismatch_refutes _ _ _ _ (fuel := 3) (path := [2,3,2]) (by decide +kernel)
 
+set_option maxHeartbeats 4800000 in
 /-- The maps are checked on these very stages. The returned bundle
 retains the selected events, their source positions, and the failure
 of the indicated set reduction before the extra equation. -/

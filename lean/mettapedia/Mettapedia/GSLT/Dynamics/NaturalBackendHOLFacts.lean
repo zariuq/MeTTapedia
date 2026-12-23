@@ -14,7 +14,7 @@ observation, but the tagged sum is not itself a carrier representation:
 different branches can denote the same number.  This module connects the exact
 observation to the selected HOL natural carrier while retaining that boundary.
 
-These theorems concern Lean's word backend contract.  They do not verify a C or
+These theorems concern Lean's word backend specification.  They do not verify a C or
 GMP implementation and make no performance claim.
 -/
 
@@ -45,7 +45,7 @@ def observeNatural :
   | .val value => if value < 0 then none else some ⟨value.toNat⟩
 
 /-- Every provider satisfying the existing roundtrip, soundness and fallback
-contracts computes addition by one at the selected HOL natural carrier.  The
+laws computes addition by one at the selected HOL natural carrier.  The
 provider representation remains abstract. -/
 theorem addOne_host_exact {Representation Fault : Type*}
     (encode : Int → Representation) (decode : Representation → Int)
@@ -86,7 +86,7 @@ theorem successorBackend_host_exact (number : Nat) :
   exact successorBackend_exact number
 
 /-- The same result is the selected image of the authored polynomial
-successor, so the execution contract reaches the HOL representation edge. -/
+successor. This links backend execution to its HOL representation. -/
 theorem successorBackend_authored_exact (number : Nat) :
     observeBackend (successorBackend.compile () number) =
       NaturalControl.hostCarrierEquiv

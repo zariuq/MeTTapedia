@@ -14,12 +14,12 @@ hypotheses; both orders are the source orders.
 
 The registry supplies object-language container and bundle types with scoped
 substitution laws. Constructor formation follows from explicit primitive
-typing contracts for data, admitted source indices, the family and registered containers.
+typing conditions for data, admitted source indices, the family and registered containers.
 The admission predicate is checked for every index occurrence in the constructor
 code. Unrestricted index typing remains a sufficient specialization.
 Dependent method formation additionally requires typed motives and constructors
 and a typed registered bundle operation. Complete eliminator formation additionally requires typed index domains,
-constructor inventories and explicit universe formation/product contracts.
+constructor inventories and explicit universe formation/product rules.
 Data/family, motive-result and method/bundle universes are distinct. The
 method bound closes products over source fields and induction hypotheses;
 the motive-binding bound also contains the universe of the result sort.
@@ -543,7 +543,7 @@ theorem eliminatorType_ordinary (indices : IndexedInductive.Guest.IndexSyntax I 
     IndexedInductive.Guest.Types.TypeSyntax.weaken, IndexedInductive.Guest.Types.TypeSyntax.map] using
     methodsType_ordinary indices containers admitted.constructors types.weaken (.var 0)
 
-/-! ## Constructor formation from primitive syntax contracts -/
+/-! ## Constructor formation from primitive syntax conditions -/
 
 open FormationSensitive
 
@@ -580,7 +580,7 @@ abbrev IndexPredicate (I : Interface.{u}) :=
 def unrestrictedIndices : IndexPredicate I := fun _ => True
 
 /-- Every index expression actually used by a constructor has an admission.
-Container output expressions retain their separate registry contract. -/
+Container output expressions retain their separate registry requirements. -/
 def IndicesAdmitted (admitted : IndexPredicate I) {parameters : Nat} :
     {context : List I.SortCode} → Code I registry parameters context → Prop
   | _, .result expression => admitted expression
@@ -633,7 +633,7 @@ theorem indexTypingOn_unrestricted_iff {R : Rules Head} {n : Nat} {ambient : Ctx
       · intro typed m target sigma morphism context expression _ environment environmentTyped
         exact typed sigma morphism expression environment environmentTyped
 
-/-- These are primitive syntax contracts, not formation of a generated type. -/
+/-- Primitive syntactic requirements for the constructor. -/
 structure ConstructorPrimitives (R : Rules Head) {n : Nat} (ambient : Ctx Head n)
     (types : TypeSyntax I Head n) (indexing : Indexing I Head)
     (containers : RegistrySyntax I registry Head) (domain : indexing.Domain n) (level : Head)
@@ -1079,7 +1079,7 @@ theorem methodType_formedOn {R : Rules Head} {n : Nat} {ambient : Ctx Head n}
   methodBody_formedOn primitives code codeAdmitted sigma morphism PUnit.unit True.intro motive
     (subst sigma (types.constructor name)) [] motiveTyped constructorTyped (by simp)
 
-/-! ## Complete eliminator formation with explicit universe contracts -/
+/-! ## Complete eliminator formation with explicit universe conditions -/
 
 def Indexing.DomainTyped (R : Rules Head) {n : Nat} (ambient : Ctx Head n)
     (indexing : Indexing I Head) (domain : indexing.Domain n) (level : Head) : Prop :=

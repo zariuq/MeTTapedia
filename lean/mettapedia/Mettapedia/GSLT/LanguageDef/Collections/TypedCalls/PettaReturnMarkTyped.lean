@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedRe
 public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTyped
 
 /-!
-# Typed operations discharge the deterministic mark-update contracts
+# Typed operations discharge the deterministic mark-update obligations
 
 The generated marks come from actual frame counts. Row entry pushes the
 selected position; argument progress does not. An owned callee return pops

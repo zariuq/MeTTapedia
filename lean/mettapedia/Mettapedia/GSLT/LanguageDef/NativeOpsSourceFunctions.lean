@@ -11,7 +11,7 @@ An authored node evaluates the looked-up function body with its declared
 parameters, fresh scoped local storage and exact teardown. Children are
 ordered occurrences, each consuming its contiguous preorder interval. The
 node's final cursor must equal the end of all child intervals. External leaves
-require the individually supplied call contract and an admitted declaration.
+require the individually supplied call specification and an admitted declaration.
 The tree is a finite proof witness, not execution fuel or a production ledger.
 -/
 

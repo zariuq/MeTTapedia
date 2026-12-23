@@ -20,7 +20,7 @@ matching, scalar interpretation, current source authority, ownership, and the
 absence of observable matching effects. This module admits integer leaves;
 floating-point and foreign values require their own interpretation boundary.
 The answer theorem concerns finite structural match occurrences. Skipping an
-effectful or diverging head computation needs a stronger observation contract.
+effectful or diverging head computation needs a stronger observation criterion.
 -/
 
 set_option autoImplicit false

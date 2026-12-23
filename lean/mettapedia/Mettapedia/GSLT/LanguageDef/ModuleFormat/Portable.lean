@@ -455,7 +455,7 @@ theorem assembleText_renderEntries {layerSpec : CompositionalLayer.{0, u} Langua
         (entries.map fun entry => entry.body.toLanguageDef)) := by
   simp [assembleText?]
 
-/-- Sharing is selected by the established import contract, after inert text
+/-- Sharing is selected by the established import policy, after inert text
 reading. The check sees the complete encoded body, not a name or digest. -/
 def checkedEntries? (contract : ModuleAlgebra.NativeAuthoring.ImportContract)
     (source : String) : Option (List (Entry Term Term Term)) := do
@@ -498,7 +498,7 @@ theorem rawEntry_injective {layerSpec : CompositionalLayer.{0, u} LanguageDef}
   simp_all only [rawEntry, Entry.mk.injEq]
 
 /-- Text composition joins the original declaration occurrences, before the
-import contract decides which repeated ancestor is one shared declaration. -/
+import policy decides which repeated ancestor is one shared declaration. -/
 theorem checkedEntries_append {layerSpec : CompositionalLayer.{0, u} LanguageDef}
     (contract : ModuleAlgebra.NativeAuthoring.ImportContract)
     (schema : String) (codec : LayerCodec layerSpec)

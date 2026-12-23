@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.FamilySyntax
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.StrategyLbnfDecode
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
@@ -505,32 +506,47 @@ def theory (atom : Atom) : Decode Theory := do
       pure { name, params, body }
   | (label, _) => throw s!"unexpected theory {label}"
 
+/-- The selected theory is the same for all the clients in this file. -/
+def entryTarget (entry : Atom) : Decode (Option (Path × List Expr)) := do
+  let (_,root) ← FamilySyntax.splitEntry entry
+  match ← node root with
+    | ("MEntry", [target, args]) => do
+        let (args, _) ← ((← list args).mapM expr).run ("entry", 0)
+        pure (some (← path target, args))
+    | ("MNoEntry", []) => pure none
+    | (label, _) => throw s!"unexpected entry {label}"
+
 /-- The presentation fields, shared by bare and strategy-bearing files. -/
 def decodePresentation (imports name theories entry : Atom) : Decode Module := do
   let imports ← (← list imports).mapM fun item => do
     match ← node item with
     | ("MImport", [file, qualifier]) => pure ⟨← token file, ← token qualifier⟩
     | (label, _) => throw s!"unexpected import {label}"
-  let entry ← match ← node entry with
-    | ("MEntry", [target, args]) => do
-        let (args, _) ← ((← list args).mapM expr).run ("entry", 0)
-        pure (some (← path target, args))
-    | ("MNoEntry", []) => pure none
-    | (label, _) => throw s!"unexpected entry {label}"
+  let entry ← entryTarget entry
   pure { imports, name := ← token name, theories := ← (← list theories).mapM theory, entry }
 
-/-- The ordered local strategy subtrees and the presentation come from the
-same accepted module tree. The import algebra consumes only the latter. -/
+/-- All theory readers share the same application and declaration
+positions. Strategies are checked in their own lexical scope, including
+when a client selects only the underlying rule theory. -/
+def fileFields (tree : Atom) : Decode (Atom × Atom × Atom × List Atom × Atom) := do
+  match ← node tree with
+  | ("MFile",[im,n,ts,entry]) => return (im,n,ts,[],entry)
+  | ("MFileAttached",[im,n,ts,first,rest,entry]) =>
+    return (im,n,ts,first :: (← list rest),entry)
+  | (tag,_) => throw s!"unexpected module file {tag}"
+
+def checkedFields (tree : Atom) :
+    Decode (Atom × Atom × Atom × List Control.AuthoredEvaluation.Named.StrategyBlock × Atom) := do
+  let (im,n,ts,blocks,entry) ← fileFields tree
+  return (im,n,ts,← blocks.mapM Control.AuthoredEvaluation.Named.decodeAttached,entry)
+
 def documentParts (atom : Atom) : Decode (Module × List Atom) := do
-  match ← node atom with
-  | ("MFile",[im, n, ts, entry]) => return (← decodePresentation im n ts entry,[])
-  | ("MFileAttached",[im, n, ts, first, rest, entry]) =>
-    return (← decodePresentation im n ts entry,first :: (← list rest))
-  | (label,_) => throw s!"unexpected module file {label}"
+  let (im,n,ts,blocks,entry) ← fileFields atom
+  return (← decodePresentation im n ts entry,blocks)
 
 def decodeDocument (atom : Atom) : Decode Document := do
-  let (presentation,blocks) ← documentParts atom
-  return ⟨presentation,← blocks.mapM Control.AuthoredEvaluation.Named.decodeAttached⟩
+  let (im,n,ts,blocks,entry) ← checkedFields atom
+  return ⟨← decodePresentation im n ts entry,blocks⟩
 
 def decode (atom : Atom) : Decode Module := (decodeDocument atom).map Document.presentation
 

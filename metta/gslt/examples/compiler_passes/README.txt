@@ -37,4 +37,4 @@ Plain MeTTa can implement the same algorithms. The guest languages provide
 the closure/deduplication policy and the ordered resource/history machinery
 as reusable semantics, rather than requiring each program to reconstruct
 those mechanisms. Native compilation is a separate realization of these
-same contracts; no performance advantage is claimed by this example.
+same rules. The example makes no performance comparison.

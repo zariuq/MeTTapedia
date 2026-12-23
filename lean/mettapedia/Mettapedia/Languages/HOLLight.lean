@@ -84,6 +84,8 @@ public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionExtensions
 public import Mettapedia.Languages.HOLLight.MixedDefinitionHistory
 public import Mettapedia.Languages.HOLLight.DefinitionSchemaSubstitution
 public import Mettapedia.Languages.HOLLight.DefinitionHistorySchemas
+public import Mettapedia.Languages.HOLLight.DeclarationHistory
+public import Mettapedia.Languages.HOLLight.SubstitutionProcedure
 /-!
 # HOL Light: kernel, theories, replay and inference-presentation hosting
 

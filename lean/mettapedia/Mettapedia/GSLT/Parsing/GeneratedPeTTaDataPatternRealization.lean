@@ -13,7 +13,7 @@ The connections preserve incoming bindings and arbitrary caller frames.
 
 For whole generic facts this establishes execution of the selector code
 extracted from the checked equation. Computed-let selection, fresh clause
-activation and the compiler's relational branches remain separate contracts.
+activation and the compiler's relational branches remain separate obligations.
 -/
 
 

@@ -5,7 +5,7 @@ public import Lean.Util.CollectAxioms
 public import Lean.Compiler.Old
 
 /-!
-# Strict qualification of ask timing and set-store contracts
+# Strict qualification of ask timing and set-store semantics
 
 Declaration origins select the package, including private helpers and generated
 declarations. Exact compiler companions are classified separately: those of safe

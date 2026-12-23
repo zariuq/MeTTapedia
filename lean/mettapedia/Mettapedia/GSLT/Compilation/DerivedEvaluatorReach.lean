@@ -27,8 +27,8 @@ def Output.Reaches (out : Output) (env : RelationEnv) (bound : List TypeExpr)
   | .uniform => CompiledObjectRunner.ObjectReaches env _ bound _ s t
   | .forwardDeclarations => Relation.ReflTransGen (Step env out.entry.language.eraseBinderMetadata) s.val t.val
 
-/-- Only the uniform backend consults the observer's external row contract.
-The premise-free directional reading is valid in every relation environment. -/
+/-- Only the uniform backend requires well-sorted external rows and data replies
+to data queries. The premise-free directional reading works in any relation environment. -/
 def Output.Provider (out : Output) (env : RelationEnv) : Prop :=
   out.installed.backend = .uniform →
     out.entry.SortedRows env ∧ Uniform.QueryPremises.DataRows env out.entry.language

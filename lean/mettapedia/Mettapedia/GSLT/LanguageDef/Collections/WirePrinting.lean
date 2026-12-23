@@ -49,7 +49,7 @@ theorem encoded_fold {α : Type u} (encode : α → Term) (values : List α) :
   | nil => rfl
   | cons value values ih => rw [encoded_cons, List.foldr_cons, ih]
 
-/-- A separately established element-printing contract composes with the
+/-- A separately established element-printing law composes with the
 list encoder without changing the order or number of element occurrences. -/
 theorem encoded_elements {α : Type u} (encode : α → Term) (text : α → String)
     (elements : ∀ value, (encode value).render = text value) (values : List α) :

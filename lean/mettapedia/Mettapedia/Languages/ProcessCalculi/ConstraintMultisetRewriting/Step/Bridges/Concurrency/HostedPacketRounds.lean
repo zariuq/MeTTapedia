@@ -13,7 +13,7 @@ present occurrences all orders have the same existing answer observation.
 
 Rigid source origins are retained by named histories separately. Atomic own
 bags require their additional independence licence before these serial laws
-apply. Finished status and complete answer bags have separate contracts.
+apply. Finished status and complete answer bags have separate requirements.
 -/
 
 

@@ -3,7 +3,7 @@ module
 public import Mathlib.Data.List.Basic
 
 /-!
-# The core list contract
+# Laws for core lists
 
 A manifestation embeds the free list into the terms of a language. Its
 own selectors must agree with the list observations. Two manifestations
@@ -27,7 +27,7 @@ structure Manifestation (T : Type u) where
   head : T → Option T
   tail : T → Option T
 
-/-- The contract a manifestation and its operations implement. -/
+/-- The laws a manifestation and its operations satisfy. -/
 structure Contract {T : Type u} (M : Manifestation T) : Prop where
   read_write : ∀ xs, M.read (M.write xs) = some xs
   write_read : ∀ t xs, M.read t = some xs → M.write xs = t

@@ -31,7 +31,7 @@ approximate quotients need not have a greatest element, and a serial
 interpreter does not establish true-concurrency preservation.
 \end{abstract}
 
-\section{The ambient system and its observation contracts}
+\section{The ambient system and its observations}
 The primary object is a program with its executions and retained evidence.
 An observer selects tests and readings of that object; it does not replace
 the object's entire structure by a scalar. Different observers can protect
@@ -93,8 +93,8 @@ connect them, but the names alone do not identify their types or obligations.
 \section{Scoped tests and changing observers}
 Instead of only naming a literal reading value, an observer may ask a
 predicate of that value. For $r:S\to V$, its tests are $p:V\to\mathsf{Prop}$,
-interpreted as $p(r(s))$. This gives the same bisimulation contract as literal
-value readings, but makes coarsening compositional: a test $p$ of $g\circ r$
+interpreted as $p(r(s))$. These tests induce the same bisimulation as literal
+value readings. Coarsening is compositional because a test $p$ of $g\circ r$
 translates to $p\circ g$ on $r$. The encoding need not enumerate these
 predicates to prove the semantic law.
 
@@ -161,8 +161,8 @@ under each family (\lean{DistinctionOpen.stable_iff}). The resulting exact
 certificate covers arbitrary interleavings of the declared client and program
 moves. A control certifies the first-bit view for a program that only idles,
 then refutes it when a client can swap the two bits
-(\lean{closed_exact_open_refused}). This states the environment contract
-instead of assuming that closed-program equivalence survives every client.
+(\lean{closed_exact_open_refused}). The example specifies which client
+actions preserve the equivalence of the closed programs.
 
 \section{Witnesses and independent observation axes}
 The transform-run adapter feeds the existing observation-discipline and
@@ -185,8 +185,8 @@ assumption is required. The control \lean{independent_failure} distinguishes
 this from a strict product that returns one joint failure. Another control
 has equal length scores but different retained histories.
 
-These observations reuse the evaluator's existing preservation and pruning
-contract. The theorem \lean{control_preserves_runs} connects a licensed
+These observations use the evaluator's preservation and pruning
+criteria. The theorem \lean{control_preserves_runs} connects a licensed
 history change to the observations of actual runs. It does not grant transition,
 pruning or publication authority merely because a score improved. A finite
 event word also does not by itself encode an infinite execution; progress and
@@ -454,7 +454,7 @@ foundational operations.
 \section{Assurance and remaining boundaries}
 The additions are available through the Lean import
 \lean{Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Distinction}.
-They establish the indexed contracts, their composition laws and controls,
+They establish the indexed specifications, their composition laws and controls,
 the mathematical bridge and its finite implementation. They do
 not implement the full MeTTaDinC parser, all registered requests, a stochastic
 numerical backend, or a native CeTTa/tcalc lowering.

@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRValueInjectivity
 /-! A retained compiled head match identifies the independent source head
 instance, provided the source environment has been read into that assignment.
 The request-prefix law supplies the literal pools. Extracting the complete
-source environment from every native publication remains a separate contract.
+source environment from every native publication remains a separate obligation.
 -/
 
 

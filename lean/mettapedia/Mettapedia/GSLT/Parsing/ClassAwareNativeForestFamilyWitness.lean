@@ -802,7 +802,7 @@ def validateRootedFamilyDecodingInputs_sound
     roots := validateRootKeys_sound accepted.2
   }
 
-/-! ## From finite decoded occurrences to the representation contract -/
+/-! ## From finite decoded occurrences to the representation relation -/
 
 /-- Semantic families produced by the finite submitted occurrence list.
 Literal duplicates are shared only after their occurrence-bearing proofs have
@@ -864,7 +864,7 @@ theorem mem_decodedFamilies_sound
 
 /-- Root checking, finite occurrence decoding, explicit completeness, and
 the pre-existing structural checks assemble the exact native representation
-contract. -/
+proof. -/
 theorem RootedFamilyDecodingInputs.represents
     {view : ForestView} {inventory : Inventory}
     {profile : ParserProfileLayer} {plan : CompiledParserPackPlan}
@@ -1257,7 +1257,7 @@ theorem representationCanaryCoverage :
       ⟨representationCanaryDecoded.derivation⟩⟩
 
 /-- A nontrivial symbol/choice/terminal instance reaches the full exact
-`Represents` contract through the generic decoder and coverage interface. -/
+`Represents` relation through the generic decoder and coverage interface. -/
 theorem representationCanaryRepresents :
     Represents representationCanaryView
       representationCanaryInventory.toTable representationCanaryProfile [65]

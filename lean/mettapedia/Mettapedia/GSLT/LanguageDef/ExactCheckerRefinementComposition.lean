@@ -105,7 +105,7 @@ def composeExactRefinement
               certificateDecoded,
               first.check_eq_decoded middleClaim middleCertificate]
 
-/-! ## The direct StructuredC-to-C contract -/
+/-! ## The direct StructuredC-to-C refinement -/
 
 /-- A two-stage native checker route.  The middle carrier is intended to be
 the exact StructuredC ABI and the final carrier the exact C ABI.  Both
@@ -256,7 +256,7 @@ theorem canonicalOnlyC_commutes (claim : Bool) (certificate : Unit) :
       source.check claim certificate := by
   cases claim <;> rfl
 
-/-- Canonical-example agreement cannot inhabit the direct native contract:
+/-- Agreement on canonical examples cannot establish native refinement:
 the malformed outer input exposes the missing fail-closed refinement. -/
 theorem canonicalOnlyC_not_direct :
     ¬ DirectNativeCheckerPipeline source claimCodec certificateCodec

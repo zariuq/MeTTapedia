@@ -1,7 +1,7 @@
 import Mettapedia.Validation.GSLT.TypedPaths
 import Mettapedia.Validation.GSLT.SelectedFamilies
 import Mettapedia.Validation.GSLT.BinderArguments
-import Mettapedia.Validation.GSLT.ModuleTree
+import Mettapedia.Tools.Formats.GSLT.ModuleTree
 import Mettapedia.GSLT.LanguageDef.ModuleSource.ParametricEquality
 
 /-!

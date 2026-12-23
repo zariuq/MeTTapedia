@@ -44,7 +44,7 @@ qualified but logically different component checkers:
 
 The statement and certificate languages are tagged.  A model certificate
 cannot certify a refinement claim, a refinement certificate cannot certify a
-model claim, and every unsupported contract kind fails closed.  The combined
+model claim, and every unsupported claim kind fails closed.  The combined
 layer is therefore plural without collapsing either semantic meaning or
 evidence provenance.
 
@@ -86,7 +86,7 @@ def Meaning (claim : LowerContract Statement 1) : Prop :=
       RefinementMetaAuthority.Refines refinement
   | _, _ => False
 
-/-- The two qualified lower kernels are dispatched by both contract kind and
+/-- The two qualified lower kernels are dispatched by both claim kind and
 statement tag.  The evidence tag must agree as well. -/
 def checker : Checker (LowerContract Statement 1) Certificate where
   check claim certificate :=
@@ -205,13 +205,13 @@ theorem refinement_claim_rejects_semantic_certificate
     checker.check (refinementClaim refinement) .semanticDecision = false :=
   rfl
 
-/-- Changing only the contract kind does not allow model evidence to claim
+/-- Changing only the claim kind does not allow model evidence to claim
 source-calculus soundness. -/
 theorem gunk_sourceSound_rejected :
     checker.check (sourceSoundClaim gunkSentence) .semanticDecision = false :=
   rfl
 
-/-- Any meaningful claim exposes which of the two selected contract kinds
+/-- Any meaningful claim exposes which of the two selected claim kinds
 licensed it. -/
 theorem meaningful_kind_selected (claim : LowerContract Statement 1)
     (meaningful : Meaning claim) :
@@ -252,7 +252,7 @@ end Mettapedia.GSLT.LanguageDef.ModelQualifiedChecker
 
 Extending any level-one `BootstrapLayer` by an independent single-kind external
 `AuthorityContract` (entering exclusively at `.modelSound`, failing closed on
-all other contract kinds) preserves checker soundness, completeness, and
+all other claim kinds) preserves checker soundness, completeness, and
 conservativity of both the prior layer inclusion and the external inclusion.
 
 ### References
@@ -300,7 +300,7 @@ def Meaning (claim : LowerContract (Statement priorStatement extTheory) 1) : Pro
 
 /-- Tagged checker dispatching `.inl`/`.inl` to `priorLayer` and
 `.modelSound`/`.inr`/`.inr` to `extContract`, failing closed on every cross-tag
-or unsupported contract kind. -/
+or unsupported claim kind. -/
 def checker :
     Checker (LowerContract (Statement priorStatement extTheory) 1)
       (Certificate priorLayer extContract) where

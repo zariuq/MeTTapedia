@@ -62,9 +62,9 @@ integer test remains with or without declarations.
 
 **What would give types a representation guarantee** (`termRows`,
 `sealed_closed`, `sealed_licensed`): a sort is sealed when its type is offered as
-the type of a term only by its constructors, and a function's row is read as a
-contract on its call's answers, never as the type of an unevaluated application
-of it. Under that reading the list sort of `list_T` is closed though `build` is
+the type of a term only by its constructors. A function's row specifies
+the types of its answers, while an unevaluated application remains data.
+Under that reading the list sort of `list_T` is closed though `build` is
 typed (`Controls.sealed_listT`), every ground value typed once at `(List Number)`
 is a spine, and the held `(build 1 Nil)` is not typed there
 (`Controls.sealed_rejects_held_build`).
@@ -517,9 +517,9 @@ section Sealed
 variable (Γ : Decls) (funs : String → Prop) [DecidablePred funs]
 
 /-- **Term typing under sealed sorts**: a function's row (a head with equations)
-is read as a contract on its call's answers, not as the type of an unevaluated
-application of it, so the term relation keeps the rows of the other symbols
-only. -/
+constrains the answers to calls. An unevaluated application gets no type
+from that row. The term relation therefore keeps only the rows of the
+other symbols. -/
 def termRows : Decls := fun s => if funs s then [] else Γ s
 
 variable {Γ funs}

@@ -1,0 +1,1223 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=24mm,headheight=23pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{libertinus}
+\usepackage{microtype,booktabs,tabularx,array,enumitem}
+\usepackage{xcolor,graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{fancyhdr,titlesec,caption,xurl,hyperref}
+\definecolor{ink}{HTML}{182F43}
+\definecolor{lake}{HTML}{006862}
+\definecolor{brick}{HTML}{9F4528}
+\definecolor{rulegray}{HTML}{B1C4CB}
+\definecolor{pale}{HTML}{EEF5F5}
+\hypersetup{colorlinks=true,linkcolor=lake,citecolor=lake,urlcolor=lake,
+  pdftitle={Proof search in CeTTa},pdfauthor={MeTTapedia working notes},
+  pdfsubject={Automated deduction, programmable search control and certificate replay}}
+\urlstyle{tt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.5em,itemsep=2.2pt,topsep=2pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Proof search in CeTTa}
+\fancyhead[R]{\small\sffamily\color{lake}MeTTapedia\enspace/\enspace Automated deduction}
+\fancyfoot[L]{\small\sffamily\color{ink}Working notes\enspace\textperiodcentered\enspace December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .4pt\hfill}}
+\titleformat{\section}{\normalfont\sffamily\bfseries\color{ink}\LARGE}{\color{lake}\thesection}{.68em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\color{ink}\large}{}{0pt}{}
+\titlespacing*{\section}{0pt}{2pt}{7pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{hypcap=false,font=small,labelfont={bf,sf,color=lake},labelsep=quad,
+  justification=raggedright,singlelinecheck=false,skip=5pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\src}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\term}[1]{\mathsf{#1}}
+\newcommand{\labeltext}[1]{{\small\sffamily\bfseries\color{lake}#1}}
+\newcommand{\paperpage}[1]{\clearpage\section{#1}}
+\newcommand{\blank}{\textcolor{ink!62}{\textemdash}}
+\renewcommand{\arraystretch}{1.12}
+\newtheorem{theorem}{Theorem}
+\newcommand{\mt}{MeTTa}
+\newcommand{\ct}{CeTTa}
+\newcommand{\checkeq}{\mathrel{\vdash_{\mathrm{dag}}}}
+\newcommand{\eqproof}[2]{E\checkeq #1 = #2}
+\newcommand{\impl}{\mathbin{\to}}
+\newcommand{\emptycl}{\square}
+\newcommand{\more}[1]{\par\smallskip{\small\raggedright\color{ink}#1\par}}
+\tikzset{flow/.style={-{Stealth[length=2mm]},draw=lake,semithick},
+  nodebox/.style={draw=rulegray,fill=pale,inner xsep=7pt,inner ysep=5pt,
+    align=center,font=\small\sffamily,text=ink},
+  note/.style={font=\small\sffamily,text=ink,align=center}}
+\begin{document}
+\thispagestyle{empty}
+\labeltext{MeTTapedia working notes\qquad Automated deduction}\hfill
+{\small\sffamily 20 December 2026}
+\par\vspace{6pt}
+{\color{ink}\sffamily\bfseries\fontsize{31}{35}\selectfont Proof search in CeTTa\par}
+{\Large\sffamily\color{lake}Scheduling clauses, carrying substitutions and explaining equality\par}
+\vspace{2pt}
+{\color{rulegray}\hrule height .6pt}
+\medskip
+\labeltext{Abstract}\quad
+A prover can use an unreliable adviser if the adviser chooses what to try and
+the accepted answer carries its own evidence. We examine this division of
+work in \ct{}, a C runtime for \mt{} programs. A learned model and a Datalog program
+schedule the same inference rules. A connection search carries the
+instantiations needed for a single replay. A typed chainer reuses proof
+trees under a resource bound. An equality engine supplies derivations for
+matches modulo a theory. Two Lean developments establish when a connection
+certificate can be closed and when a relational matching table can justify
+all of its answers. Measurements on TPTP inputs show why a useful change in
+search order, a smaller proof and a shorter running time are three
+different results.
+
+\sub{One contradiction, two explanations}
+Suppose every \(f(x)\) equals \(g(x)\), \(q\) holds of \(g(a)\), and \(q\)
+fails of \(f(a)\). Where should a prover spend its next step? The following
+two searches can both succeed on these three clauses.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[nodebox,minimum width=14.45cm] (src) at (0,0)
+  {\(\forall x.\ f(x)=g(x)\qquad q(g(a))\qquad\neg q(f(a))\)};
+\node[note] (left) at (-3.72,-.95) {\textbf{Superposition and resolution}};
+\node[note] (right) at (3.72,-.95) {\textbf{Ground equality and congruence}};
+\node[nodebox,minimum width=6.9cm] (l) at (-3.72,-1.92)
+  {Rewrite at the argument of \(q\)\\\(\neg q(g(a))\)};
+\node[nodebox,minimum width=6.9cm] (r) at (3.72,-1.92)
+  {Instantiate the equation at \(a\)\\\(f(a)=g(a)\)};
+\node[nodebox,minimum width=6.9cm] (l2) at (-3.72,-3.35)
+  {Resolve against \(q(g(a))\)\\empty clause \(\emptycl\)};
+\node[nodebox,minimum width=6.9cm] (r2) at (3.72,-3.35)
+  {Lift the equality through \(q\)\\opposite truth requirements};
+\draw[flow] (src.south -| left) -- (left.north);
+\draw[flow] (src.south -| right) -- (right.north);
+\draw[flow] (l) -- (l2);
+\draw[flow] (r) -- (r2);
+\end{tikzpicture}
+\end{center}
+The left derivation uses the equation in one permissible direction. A
+different ordering can lead to rewriting the positive literal. The right
+derivation uses symmetry and the requirement that equal arguments give
+the same predicate value. Remove the equation and both explanations
+lose a premise. The remaining two clauses have a model in which \(f(a)\)
+and \(g(a)\) are distinct.
+
+The example runs in \src{examples/atp/zoo.metta}. Changing the adviser
+can change the chosen parents. Changing a rule can make an old proof
+invalid. A useful interface tells these events apart. This note follows
+the information that has to survive each change, from individual
+occurrences in a Space to the answer presented to a checker.
+
+\sub{A result worth distinguishing}
+On a list of 20 clause sets, a model trained on eight other problems
+finds 14 checked proofs within the budget. The oldest clause policy
+finds 11 and the lightest clause policy finds 15. The learned scorer
+reduces the number of selections on the common successes. The time
+comparison in Section~\ref{sec:time} explains why this saving alone
+would be a poor reason to change a default.
+
+\paperpage{How to check a proposed inference}
+\label{sec:rules}
+A Space holds atoms. A pattern can match several stored occurrences, and
+two reads of the same universally quantified clause can have different
+instances. An implementation which freshly copies each literal separately
+would destroy the sharing within a clause. For example, the single
+clause \(P(x)\lor Q(x)\) cannot be instantiated as \(P(a)\lor Q(b)\) just
+because each literal separately matches.
+
+\sub{From a TPTP source to a clause}
+The strict reader in \src{lib/lib_tptp.metta} resolves includes and
+clausifies admitted first-order inputs~\cite{tptp}. The result carries a
+source digest. The certificate path checks that interpreting truth values
+and distinguished constants preserves the clause list as written.
+For example, inserting disequalities between distinct objects changes
+the input. The writer refuses that case. Its evidence starts at the
+admitted clauses. The correctness of clausification remains a separate
+obligation.
+
+The searcher keeps one representative of an ordered list of literals up
+to consistent renaming. Several input positions may denote that same
+representative, so it records the original positions separately. This
+matters when a duplicate carries a conjecture role. A derived record
+names a rule and its parents. After reaching the empty clause, the writer
+recovers explicit inference parameters on the ancestry of that clause.
+This saves storing a full substitution with every discarded candidate.
+It also makes proof extraction part of the measured cost.
+
+\sub{Five rules with a shared certificate format}
+In Table~\ref{tab:rules}, instantiate the parents independently before
+reading the selected occurrences. \(C,D\) stand for the remaining
+disjuncts. Brackets distinguish one chosen occurrence in a context.
+These are the logical steps underlying resolution and superposition
+with selection~\cite{robinson,bg,afp}.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l Y L{51mm}@{}}
+\toprule
+Rule & Instantiated parents & Conclusion\\
+\midrule
+Resolution & \(P\lor C,\quad \neg P\lor D\) & \(C\lor D\)\\
+Factoring & \(L\lor L\lor C\) & \(L\lor C\)\\
+Equality resolution & \(s\ne s\lor C\) & \(C\)\\
+Equality factoring & \(s=t\lor s=u\lor C\) & \(t\ne u\lor s=u\lor C\)\\
+Superposition & \(s=t\lor C,\quad L[s]\lor D\) & \(L[t]\lor C\lor D\)\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{A selection refers to a literal occurrence. Factoring
+requires two distinct positions. Superposition also specifies the
+direction of the equality and a path to the exact term being replaced.}
+\label{tab:rules}
+\end{center}
+
+\src{Superposition.module} presents these rules as executable judgments
+in a generalized syntax--semantics language theory (GSLT). A parent
+index refers to the store \emph{before} a step. Each argument opens a
+native binder. \code{Generalize} tests a proposal and the claimed
+universal conclusion at one fresh parameter. \code{Auxiliary} permits
+that parameter to disappear with a selected literal. A final lookup
+must yield the empty clause.
+
+The independent checks address different questions. The first-order
+trace checker checks the written source references and substitutions.
+The compiled judgment checks the translated article. Neither acceptance
+requires that the producer chose a most general unifier or the cheapest
+eligible inference. Both depend on faithful input translation.
+
+\paperpage{Start with the given literal}
+\label{sec:partners}
+The given-clause loop moves one waiting clause into an active set. It
+generates unary inferences and considers each active clause in both
+parent positions, including a fresh copy of the given clause itself. The
+most obvious implementation chooses an active identifier, then looks
+for compatible literals in the two named parents. On sparse problems it
+spends most of its time discovering that there is no pair to use.
+
+A different evaluation order begins with a literal of the given clause.
+A match supplies its sign, its atom and the rest of the clause, still
+sharing the variables that they had in the source. It can now constrain
+the opposite lookup. The last read checks that the partner is active.
+For a given left parent the query is
+\begin{center}
+\begin{minipage}{.86\linewidth}
+\small
+\begin{verbatim}
+(, (literal $given $l $left)
+   (opposite $l $m)
+   (literal $partner $m $right)
+   (active $partner))
+\end{verbatim}
+\end{minipage}
+\end{center}
+The other orientation starts with the right occurrence. In a rewrite,
+the equation side and the term at a site take the place of the two
+complementary atoms. The site stores a context with a single hole. In
+each case the same eligibility tests run on the unified instance.
+
+\sub{Which observation survives the change?}
+Take one fixed snapshot. Name a potential answer by the tuple of
+occurrences used for its reads. If the first order succeeds, those
+occurrences admit a joint substitution and the last read in the second
+order finds the same active identifier. Conversely, move that active read
+to the front of a successful second query. The same tuple witnesses the
+first query. With independent freshening per occurrence and complete
+first-order matching, the shared constraints determine the same most
+general answer up to renaming. Applying the same guards preserves the
+correspondence.
+
+This argument preserves a multiset, including repeated positions. It
+does not identify the order of its enumeration. If that order supplies
+arrival times to a scheduler, the search can take a different path. In
+particular, the set of clauses activated before a budget expires can
+change. The tests compare the inference bags on a common snapshot
+and check the proofs of whole runs independently.
+
+For the \mt{} Abstract Machine (MAM), this is an admission condition.
+With possible inputs \(X\) and observations \(K\), a plan \(p\) is
+applicable when \(p(x)\) and ordinary execution agree under \(K\) for
+every \(x\in X\). Agreement on the bag suffices for a count. An observer
+that asks for the first answer needs a stronger argument. This is the
+distinction formalized by \code{evidence_and_demand} in MeTTapedia's
+\src{GSLT/Dynamics/RegionPortfolio.lean}.
+
+\sub{The cost of one expansion}
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Given clause against 256 earlier clauses & Results & Active first & Given first & Ratio\\
+\midrule
+No complementary predicate & 0 & 33.62 & 2.55 & 13.2\(\times\)\\
+One complementary unit & 2 & 33.33 & 3.08 & 10.8\(\times\)\\
+A match with every unit & 512 & 58.81 & 28.15 & 2.1\(\times\)\\
+One rewrite site and self-inferences & 5 & 38.74 & 3.31 & 11.7\(\times\)\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{Millions of retired user instructions per \code{gc:infer}
+query in CeTTa's PeTTa mode. Each entry is the median of three paired
+differences between 16 queries and setup alone, divided by 16. The
+ratio divides the unrounded medians.}
+\label{tab:partners}
+\end{center}
+The dense case must still publish 512 results. In the sparse case the
+two results correspond to the two parental orders. The experiment
+compares the two \mt{} programs on one evaluator build. It measures
+discovery and generation, excluding subsequent admission and proof checking.
+
+\paperpage{What a search result establishes}
+\label{sec:guarantees}
+The empty clause is a finite witness. A claim that nothing more can be
+derived concerns an entire search space. Even a sound inference
+rule can miss a proof if its scheduler neglects a necessary occurrence.
+
+\sub{Admission, generation and fairness}
+In MeTTapedia's calculus of firings, a superposition step reads its
+parents and imposes an equation between terms from independently
+renamed copies. A guard checks the ordering and selection conditions.
+The firing publishes the conclusion at a fresh occurrence. Three
+mathematical results distinguish the obligations of an implementation.
+
+\begin{enumerate}
+\item In \src{Step.SuperpositionFiringReplay}, \code{generate_projects}
+projects the generator's proposals to exactly the scheduled list of
+children. Repeated children survive the projection.
+\item For a proposal from that batch, \code{generate_realized} supplies a
+firing and a corresponding inference on copies of the parents. The
+stored inputs must be present and correctly labelled, the local equation
+frame empty and the output fresh with the prescribed label. Under the
+frame and input-label hypotheses, \code{replay_iff} characterizes the
+remaining read and output checks.
+\item In \src{Step.SuperpositionGivenClause}, \code{Agenda.age_weight}
+relates eventual generation of the empty clause to absence of a
+congruence model of all ground instances. Its setting includes a grounded
+order over a well-founded ground simplification ordering, decidable
+comparisons, a supply of renamings, a witness grounding and a lawful
+priority discipline with positive service to age.
+\end{enumerate}
+
+These theorems concern a specified mathematical generator. To apply
+them directly to \ct{} one would also have to relate its indexes, clause
+representation, variant suppression, guard evaluation and state updates
+to that generator. The article checker can establish a particular
+refutation without making that inference about the implementation.
+
+\sub{A small bound on waiting}
+Give each newly admitted occurrence a strictly increasing identifier.
+In the guided loop every fourth selection is the oldest remaining
+occurrence. Suppose all calls terminate and a clause stays passive
+with \(k\) older passive clauses ahead of it. Within the next
+\(4(k+1)\) selections, if the run continues that far, the clause will
+be selected. Each age turn removes an older clause or selects this one.
+No new admission can get ahead of it. Priority turns can only reduce the
+number of older clauses. Each selection can require an unbounded amount
+of inference work, so there is no corresponding time guarantee.
+
+\sub{Stopping is observable}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Observation & Interpretation in the given-clause program\\
+\midrule
+\code{checked} & A refutation passed the certificate checker.\\
+\code{saturated} & The passive set drained under a policy classified as complete. Its model-theoretic reading depends on completeness and faithful execution.\\
+\code{exhausted} & The passive set drained under an incomplete policy. A needed inference can be absent.\\
+\code{out-of-fuel} & No refutation was obtained within the selection budget. A further round may still matter.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Refusing the source or failing to evaluate a program is a different
+outcome again. None of the experiments counts either as a successful
+negative test.
+
+\paperpage{Score a clause when it enters the queue}
+\label{sec:rank}
+A learned choice is useful only if the work it saves can pay for the
+advice. Consider a run with passive frontier \(P_t\) at selection
+\(t\). If scoring reads the whole frontier each time, its input size is
+\(\sum_t |P_t|\). A waiting clause can appear in many such batches.
+With features fixed at admission, the score belongs to the occurrence.
+Let \(N_t\) be the newly admitted occurrences still awaiting a score.
+Then
+\[
+  \sum_t |N_t| = \left|\bigcup_t N_t\right|
+                 \ \leq\ \text{number of kept occurrences}.
+\]
+Disjointness relies on a serial, append-only stream of identifiers. An
+age turn can leave a stale heap entry, which is discarded when reached.
+No second prediction is required.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[nodebox,minimum width=3cm] (new) at (0,0) {New IDs\\and weights};
+\node[nodebox,minimum width=3cm] (feat) at (3.85,0) {Clause and\\goal features};
+\node[nodebox,minimum width=3cm] (score) at (7.7,0) {Batch prediction\\\((i,s_i)\)};
+\node[nodebox,minimum width=3cm] (q) at (11.55,0) {Queue ordered by\\\((-s_i,i)\)};
+\node[nodebox,minimum width=3cm] (live) at (11.55,-1.85) {Live passive\\occurrence};
+\node[nodebox,minimum width=3cm] (inf) at (7.7,-1.85) {Inference and\\admission};
+\node[note] (age) at (3.85,-1.85) {Oldest live ID\\every fourth turn};
+\draw[flow] (new) -- (feat);
+\draw[flow] (feat) -- (score);
+\draw[flow] (score) -- (q);
+\draw[flow] (q) -- (live);
+\draw[flow] (live) -- (inf);
+\draw[flow] (inf.south) -- ++(0,-.44) -| (new.south);
+\draw[flow,draw=brick] (age.north) -- ++(0,.37) -| ([xshift=-9mm]live.north);
+\end{tikzpicture}
+\captionof{figure}{A clause can be reached through either priority or
+age. The store supplies its actual weight and contents on selection.
+Only rule application can publish a new clause.}
+\end{center}
+
+\sub{What the adviser sees}
+Following the structural feature approach of ENIGMA~\cite{enigma},
+walk down the syntax tree and count consecutive symbol triples.
+For \(+P(f(a))\), the triples are \((\term{Root},+,P)\),
+\((+,P,f)\) and \((P,f,a)\). All variables share a feature symbol.
+Skolem and definition symbols each have a category. Repetitions
+contribute to counts. There are two separate bags of walks, one for
+the candidate and one for the starting goals.
+
+Nine scalars record weight, counts of positive and negative literals,
+equalities and variable occurrences, maximum depth, nonvariable symbol
+overlap with the goals, membership in the goals and derived status.
+Two blocks of 256 hash buckets give \(9+2\cdot256=521\) columns.
+A collision can affect a ranking. The prover uses the original terms in
+every inference. The occurrence identifier accompanies the score and
+is absent from the model input.
+
+\sub{A synchronous C interface}
+The optional host loads the XGBoost shared library and a scalar model
+at runtime~\cite{xgb,xgbapi}. It reuses a dense float buffer, checks
+the model's layout and calls \code{XGBoosterPredictFromDense}. Scores
+are copied before the next library call. The agenda requires a single
+reply with one finite score for each current identifier in batch order.
+A bad reply switches the run to oldest first. Failure to load a requested
+model or library stops the host.
+
+The deployment assumes trusted native code. A learned policy has no
+proof authority. A policy depending on a changing watchlist or on
+new parental information~\cite{watch,fast} would need an explicit
+refresh policy for affected scores.
+
+\paperpage{A theory of relevance in a Space}
+\label{sec:sine}
+A predicate used in only a few axioms can identify a useful premise.
+A symbol appearing everywhere is a poor guide. SInE exploits this
+asymmetry for large theories~\cite{sine}. Here we use a bounded
+variant to prioritize work while retaining every clause.
+
+\sub{An example with a frequent symbol}
+Suppose many clauses mention \(a\), only two mention \(P\), and
+one of them is the goal \(\neg P(a)\). The second is
+\(P(a)\lor\neg Q(a)\). A premise about \(R(a)\) is also connected to
+the goal through \(a\). Ordinary reachability would mark both premises
+immediately. A rare-symbol trigger can mark the second occurrence of
+\(P\) while leaving the \(R\) premise for later. The next step can
+then follow \(Q\).
+
+For each input clause \(i\), let \(S_i\) be the set of its ranked
+function and constant symbols, including predicate heads. Put
+\(n(s)=|\{i\mid s\in S_i\}|\). Each clause contributes at most one to
+a frequency, however often the symbol occurs. Given tolerance
+\(\tau\geq1\), put
+\[
+  \term{Trigger}(s,i)
+    \quad\Longleftrightarrow\quad
+  s\in S_i \ \land\ n(s)\leq\tau\min_{u\in S_i}n(u).
+\]
+An empty symbol set gives no trigger. Conjecture and negated-conjecture
+roles supply the seeds. In their absence, every all-negative input
+clause is a seed, including a non-unit clause such as
+\(\neg P(a)\lor\neg Q(b)\).
+
+\sub{Which part belongs in Datalog?}
+The host \mt{} program builds the occurrence sets and compares
+frequencies within each clause. The recursive part is a positive
+Datalog program. The input relation \code{Succ} supplies the finite
+chain \(0\to1\to\cdots\to h\).
+\begin{center}
+\begin{minipage}{.92\linewidth}
+\small
+\begin{verbatim}
+Depth(I,0)     :- Seed(I).
+Mentioned(S,D) :- Depth(I,D), Has(I,S).
+Depth(I,E)     :- Mentioned(S,D), Trigger(S,I), Succ(D,E).
+\end{verbatim}
+\end{minipage}
+\end{center}
+
+\src{relevance.metta} populates a catalog Space, recovers the language
+with \code{lang:def} and compiles the program once. The general
+\code{lang:run} execution supplies a reference. A second execution
+translates the checked positive numeric fragment to Transform reads
+and insertions into a fresh set. Duplicates remain in the input Space.
+A frozen translation represents a particular program. Live translation
+checks for a compiler change and can recompile the saved source.
+
+The least derived depth \(d_i\) supplies the score
+\(-w_i(1+d_i)\), where \(w_i\) is the clause weight. A clause beyond
+the horizon has depth \(h+1\). New derived clauses receive depth one.
+We use \(\tau=1\) and \(h=3\). A partial computation gives an explicit
+incomplete result. No proof step may use a relevance fact as a premise.
+
+The tests compare the two program executions, then compare the layer
+sets on 96 clauses with an independent expansion. They include
+repeated symbols, cycles, changed inputs, a source edit, an unsupported
+comparison and a zero-round budget.
+
+\paperpage{Five policies on the same clauses}
+\label{sec:counts}
+The first comparison uses 20 TPTP v9.2.1 clause sets with 5 to 43
+clauses each. Eight training problems come from other TPTP domains.
+These are small, selected problems, all labelled unsatisfiable in the
+library. The purpose is to compare schedulers under a common bound.
+The tests for satisfiable counterparts are separate.
+
+\sub{From checked ancestors to a model}
+On each training problem, oldest first must produce a checked proof
+within 128 selections. The training population consists of activated
+clauses. Membership in the ancestry of the selected empty clause labels
+94 of 236 examples positive. A negative means that this particular
+proof did not need the clause. Another proof might use it.
+
+Python trains an XGBoost binary logistic model with 32 rounds, maximum
+depth four, learning rate \(0.15\), minimum child weight zero, seed seven
+and one thread. The C host scores the test problems. No test proof is
+an input to the model. The same ordered calculus, negative selection
+and limit of 64 given clauses apply throughout the comparison.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& \multicolumn{5}{c}{Given clauses selected} & Connection\\
+\cmidrule(lr){2-6}
+Problem & Age & Weight & Hand & Trees & SInE & actions\\
+\midrule
+ALG002-1 & \blank & \blank & \blank & \blank & \blank & \blank \\
+CAT007-3 & \blank & 26 & 14 & 17 & 15 & \textcolor{lake}{3} \\
+HEN001-1 & 14 & 7 & 6 & 10 & 6 & \textcolor{lake}{2} \\
+LAT270-2 & 8 & 8 & 8 & 8 & 8 & \textcolor{lake}{4} \\
+LCL434-2 & \blank & 29 & \blank & 17 & 26 & \blank \\
+MSC003-1 & 27 & 16 & 15 & 17 & 17 & \blank \\
+MSC015-1.010 & \blank & \blank & \blank & \blank & \blank & \blank \\
+PUZ001-1 & 42 & 27 & 34 & 30 & 27 & \blank \\
+PUZ003-1 & 37 & 26 & 27 & 29 & 27 & \blank \\
+PUZ028-6 & \blank & \blank & \blank & \blank & \blank & \blank \\
+SET001-1 & 27 & 14 & 11 & 10 & 9 & \textcolor{lake}{4} \\
+SWV009-1 & \blank & 37 & \blank & 39 & 46 & \blank \\
+SYN008-1 & 10 & 8 & 10 & 10 & 9 & \textcolor{lake}{3} \\
+SYN030-1 & 62 & 20 & 33 & \blank & 19 & \blank \\
+SYN058-1 & 14 & 14 & 14 & 14 & 13 & \textcolor{lake}{5} \\
+SYN069-1 & \blank & 35 & 58 & 46 & \blank & \blank \\
+SYN089-1.002 & 18 & 12 & 15 & 18 & 7 & \textcolor{lake}{4} \\
+HWV005-1 & \blank & \blank & \blank & \blank & \blank & \blank \\
+FLD048-4 & \blank & \blank & \blank & \blank & \blank & \blank \\
+SYN003-1.006 & 44 & 39 & 44 & 44 & 44 & \blank \\
+\midrule
+Checked proofs & 11 & 15 & 13 & 14 & 14 & 7\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{Age chooses the oldest clause. Weight chooses the
+lightest, breaking ties by age. Hand uses the goal flag plus the ratio
+of goal overlap to weight. Trees uses XGBoost. SInE uses the depth rule.
+The last three protect age. A dash records a bounded miss. The last column
+uses a different calculus with a budget of seven actions
+(Section~\ref{sec:connect}).}
+\label{tab:cases}
+\end{center}
+
+Every reported given-clause success passed the first-order trace
+checker. All 15 Weight refutations additionally passed the compiled
+GSLT judgment. The comparison admits different valid proofs and
+different numbers of selected clauses. \code{SYN030-1} separates the
+policies particularly clearly. Age succeeds on its 62nd selection and
+Trees reaches the bound. On \code{LCL434-2}, Trees succeeds in 17
+selections and Age reaches the bound.
+
+\paperpage{What did the guidance save?}
+\label{sec:time}
+The sum over all runs answers a resource question about this particular
+list and cutoff. Comparing only the ten problems solved by every policy
+asks what it cost to deliver the same ten verified answers. These
+questions lead to different conclusions.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{All 20 problems}&\multicolumn{2}{c}{Ten common successes}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Policy & Proofs & Selections & Seconds & Selections & Milliseconds\\
+\midrule
+Age & 11 & 879 & 4.565 & 241 & 676.0 \\
+Weight & 15 & 638 & 1.608 & 171 & 465.0 \\
+Hand & 13 & 737 & 3.427 & 184 & 649.9 \\
+Trees & 14 & 693 & 2.574 & 190 & 681.9 \\
+SInE & 14 & 657 & 2.460 & 167 & 646.3 \\
+\bottomrule
+\end{tabular*}
+\captionof{table}{Each time is a sum of per-problem medians over five
+rotations. All-problem selection counts charge 64 for every cutoff.
+The common subset is conditioned on success, so it favors easy problems.}
+\label{tab:times}
+\end{center}
+
+Trees scores 1\,312 rows in 407 batches in one pass over the
+20 problems. It saves 51 selections against Age on the ten common
+successes, with nearly equal elapsed time. Across all 20 it finds three
+more proofs and spends less time. One problem, \code{CAT007-3},
+accounts for about 1.85 seconds of the 1.99-second difference. Weight solves the most
+problems and takes the least time on both comparisons. The small
+training set supplies no evidence here for replacing Weight with a
+learned default.
+
+\sub{A second list with more axioms}
+The second list keeps the same training inputs, feature scheme, score
+functions and budgets. It spans eight domains. Counts in the second
+column include clauses supplied by the library's axiom files.
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Problem & Clauses & Age & Weight & Hand & Trees & SInE\\
+\midrule
+ALG350-1 & 380 & \blank & \blank & \blank & \blank & 49 \\
+HWV009-1 & 92 & \blank & \blank & \blank & \blank & \blank \\
+LCL748-1 & 370 & \blank & \blank & \blank & \blank & \blank \\
+PUZ010-1 & 128 & \blank & \blank & \blank & \blank & \blank \\
+SET016-7 & 168 & \blank & \blank & \blank & \blank & \blank \\
+SWV418-1.060 & 90 & \blank & \blank & \blank & \blank & \blank \\
+SYN103-1 & 369 & \blank & 9 & 2 & 6 & 3 \\
+TOP004-1 & 113 & \blank & 3 & 3 & 14 & 3 \\
+\midrule
+Checked proofs & & 0 & 2 & 2 & 2 & 3\\
+Selections & & 512 & 396 & 389 & 404 & 375\\
+Seconds & & 8.825 & 6.886 & 38.466 & 9.646 & 9.291\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{Selections to a checked proof, with a dash for
+out-of-fuel. Times include reading, preparing the search, selecting
+and generating clauses, and extracting and checking a proof when found.}
+\label{tab:large}
+\end{center}
+
+On \code{ALG350-1}, the SInE run finds a proof after 49 selections.
+None of the other policies reaches a proof within 64. On
+\code{HWV009-1}, all five spend 64 selections. The median for Hand
+is 26.6 seconds, against 0.39 seconds for Weight.
+A selected clause can generate many expensive children. Counting
+selections alone hides that difference.
+
+\paperpage{A connection proof carries its arguments}
+\label{sec:connect}
+Connection methods try to close branches by finding complementary
+literals~\cite{leancop,nanocop}. Their proof certificates are a natural
+test of how well a search program preserves variable sharing~\cite{connection}.
+Consider the universally closed rows
+\[
+  R_0=P(x)\lor Q(x),\qquad R_1=\neg P(y),\qquad R_2=\neg Q(f(a)).
+\]
+Start at \(R_0\). Extending the \(P\) branch with \(R_1\) equates
+\(x\) and \(y\), leaving both undetermined. Only the last extension
+reveals that their common value is \(f(a)\).
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[nodebox,minimum width=4.4cm] (root) at (0,0) {\(P(x)\lor Q(x)\)\\start with \((x)\)};
+\node[nodebox,minimum width=5.9cm] (a) at (-3.75,-1.7)
+   {\(P(x)\) meets \(\neg P(y)\)\\retain \((x),(y)\) with \(x=y\)};
+\node[nodebox,minimum width=5.9cm] (b) at (3.75,-1.7)
+   {\(Q(x)\) meets \(\neg Q(f(a))\)\\set \(x=f(a)\)};
+\node[nodebox,minimum width=10.6cm] (answer) at (0,-3.35)
+   {Arguments in opening order\quad \((f(a)),\ (f(a)),\ ()\)};
+\draw[flow] (root.south) -- (a.north);
+\draw[flow] (root.south) -- (b.north);
+\draw[flow] (a.south) -- ([xshift=-3.75cm]answer.north);
+\draw[flow] (b.south) -- ([xshift=3.75cm]answer.north);
+\end{tikzpicture}
+\captionof{figure}{A later sibling can determine an earlier witness.
+Closing an argument tuple at the time its own literal succeeds loses
+this information. The last row is ground, hence its empty tuple.}
+\end{center}
+
+\sub{What travels with a branch}
+A row index stores each selected literal together with its address,
+its remaining obligations and the parameters of the \emph{whole} row
+in first-occurrence order. A match freshens them together. A successor
+carries the pending jobs and all argument tuples opened so far. The
+substitution reaches both. At success the producer replaces remaining
+free parameters uniformly with the ground symbol \code{cx:parameter}. The action list
+and tuples then form the article. No pass over a bare list of actions
+is needed to reconstruct the missing witnesses.
+
+\sub{What the verifier reads}
+The checker reads the source by row identifier. It consumes one tuple
+at the start and one at each extension. To focus a nested row, an
+\(L\) or \(R\) selects a child. At a conjunction the other child can
+be ignored. At a disjunction the other child is an obligation.
+The selected literal must be complementary to the goal. A reduction
+instead cites an ancestor on that job's own path. Acceptance requires
+empty job, action and argument lists simultaneously.
+
+The standard path performs one independent replay. The alternative
+compiled \src{Matrix.module} judgment takes the same arguments through
+native universal binders. Qualification exercises both. Replay cost
+also depends on source lookup, term size, path length and substitutions.
+
+Direct matrices retain nested formulas. The TPTP path reads clausified
+rows and starts at all-negative clauses. The search deepens by action
+count, checks regularity when visiting a literal and uses the runtime's
+occurs check. Equality is an ordinary predicate here. A bounded miss
+carries no satisfiability claim.
+
+\paperpage{Why closing the article once is sound}
+\label{sec:sound}
+The Lean checker in \src{Validation/Logic/ConnectionArticles.lean}
+uses the existing first-order terms, substitutions, literal semantics
+and branch-local agendas of MeTTapedia's logic programming library.
+A row is built from literals, falsity, conjunction and disjunction.
+An article names a starting row and a substitution, followed by
+instructions, each extension specifying its own row, substitution
+and route. Structural equality decides complementarity after
+instantiation.
+
+\begin{theorem}[Uniform substitution]
+If the checker accepts an article \(A\) against rows \(R\), it also
+accepts \(\theta A\) against \(R\). Here \(\theta A\) replaces
+each use-site substitution \(\psi\) by \(\theta\circ\psi\).
+In particular, for a grounding \(\theta\) the resulting article is
+closed and accepted.
+\end{theorem}
+\begin{proof}
+Substitution commutes with descent along an address. The same side
+formulas are retained with \(\theta\) applied. A pair of complementary
+literals remains complementary. Thus if one instruction carries jobs
+\(J\) to \(J'\), the substituted instruction carries \(\theta J\) to
+\(\theta J'\), with \(\theta\) acting on every pending formula and
+every path. Induction over the instruction list preserves successful
+replay. At an opening, \((\theta\circ\psi)(x)\) is ground when
+\(\theta\) is a grounding.
+\end{proof}
+\more{The Lean results are \code{focus_subst}, \code{advance_subst},
+\code{check_subst} and \code{close_parameters}. The source rows stay fixed.}
+
+\begin{theorem}[Model exclusion]
+An accepted article excludes every nonempty first-order structure
+satisfying the universal closures of all source rows.
+\end{theorem}
+\begin{proof}
+Suppose such a structure exists and fix an assignment. A job is live
+when its formula and every ancestor on its path are true. The root
+is live by universal closure and the substitution lemma. We show that
+an agenda with a live job still has one after each successful step.
+
+A live waiting sibling survives. For the current job, a true conjunction
+permits either child and a true disjunction has a true child. Falsity
+cannot be live. Reduction of a live literal would require a true
+complement on its path. In an extension the instantiated source row is
+true. Following the route through that row, either the selected literal
+is true or a bypassed disjunct is true. The former contradicts the live
+goal. The latter supplies a live job with the goal added to its path.
+An empty final agenda now contradicts the invariant.
+\end{proof}
+
+\sub{A separating example}
+Take \(P(x)\lor Q(x),\ \neg P(a),\ \neg Q(b)\). In a two-point model
+let \(P\) hold only at \(b\) and \(Q\) only at \(a\). The theorem
+rules out \emph{every} accepted article. A procedure that assigns
+\(x=a\) to the first sibling and \(x=b\) to the second would close both
+and be unsound. Lean checks the model, this exclusion, and successful
+independent uses of a row at different arguments. The mathematical
+checker takes typed substitutions. Decoding the \mt{} tuples and
+executing the compiled judgments are separate implementation obligations.
+
+\paperpage{Backward questions, forward transitions}
+\label{sec:hilbert}
+Geisweiller's backward-via-forward chainer represents a proof search
+by transitions on outstanding obligations~\cite{nil}. The \ct{}
+adaptation reads a Space of named type declarations. For example, the
+declaration
+\begin{center}
+\verb|(: mp (-> (imp $a $b) (-> $a $b)))|
+\end{center}
+makes a fresh instance of modus ponens available. To prove \(B\),
+replace it by the ordered goals \(A\impl B,A\). In the opposite
+direction a checker consumes two subtrees with those types and
+constructs a tree of type \(B\). The cut formula \(A\) is explicit
+in the compiled \src{Hilbert.module} judgment.
+
+\sub{Which states can be merged?}
+The direct procedure enumerates traces. The forward procedure asks
+whether a proof exists. At a given layer it keeps a single prefix
+for each variant of the entire pending goal list and its budgets.
+Freshening the whole list consistently gives corresponding next moves.
+Repeating this argument transfers a successful suffix back to the
+retained prefix. The final tree is checked against the requested goal.
+Merging only by the first goal loses constraints on later siblings.
+Merging by the whole state still changes the number of proof traces.
+
+\sub{Which transitions are affordable?}
+A state carries remaining unfolded size \(D\), open goals \(H\) and
+remaining charge \(Q\). A move of size \(L\), arity \(A\) and charge
+\(C\) has transition
+\[
+  (D,H,Q)\ \longmapsto\ (D-L,\ H-1+A,\ Q-C)
+\]
+provided \(H>0\), \(C\le Q\) and \(H-1+A\le D-L\). The last inequality
+reserves at least one node per open goal. The CHR program
+uses a propagation rule to generate permits and removes duplicate
+budgets~\cite{chr}. A Transform join combines each permit with matching
+rule schemas before search begins. A short planning budget gives
+\code{ControlIncomplete}. The benefit under study is the separation
+of resource reasoning from matching. The experiment does not establish
+a speed advantage over direct arithmetic.
+
+\sub{Reuse the derivation, pay for every node}
+For \(p\impl p\), let \(B=r\impl p\). The second P2 axiom specializes to
+\[
+ (p\impl(B\impl p))\impl((p\impl B)\impl(p\impl p)).
+\]
+Two instances of the first axiom supply the missing premises. This
+costs three axiom nodes and two applications of modus ponens. The
+lemma store saves the rule trace and reconstructs its schema in the
+current rule base. A later formula may instantiate \(p\) differently.
+A one-move use of this lemma still costs five nodes and two detachments.
+Deleting an axiom invalidates the old controller.
+
+The longer check compares direct enumeration, a fresh table and a table
+with lemmas from earlier goals on eight P2 targets through
+\code{loowoz}. On two further targets, \code{pm2.83} and
+\code{loolin}, seven forward transitions each expand to 25 nodes.
+The compiled checker accepts 26 proof trees and refuses the same 26
+trees paired with an invalid goal. These are replay and sharing results.
+They give no general bound on the number of pending states.
+
+\paperpage{Ask why two terms are equal}
+\label{sec:proof}
+An alias table can answer whether two names denote the same class. A
+proof consumer also needs to know which assumptions caused the merge.
+A representative can change after a withdrawal even when the equation
+of interest remains derivable by another path.
+
+\sub{Shared closure, separate meanings}
+The extended profiles already distinguish syntactic retrieval from
+the alias operations \code{eq:same}, \code{eq:class}, \code{eq:norm}
+and \code{eq:match}. A raw occurrence remains observable. An explicit
+\code{=e} row authorizes equality in its Space. The orientation marks
+\code{=e>} and \code{=e<} can express a preferred representation. This
+preference has no implication for a superposition ordering. The optional
+\code{eu:decrease} consults the prover's own Knuth--Bendix comparison
+when choosing a strictly smaller registered term.
+
+For compound terms the alias builder uses the congruence closure
+kernel shared with the SMT library. Its signature table indexes
+applications by operator and argument classes. A merge moves the
+smaller class, revisits affected parents and queues newly implied
+merges. Ground terms in a query can introduce intermediate contexts
+absent from any written equation. Bottom-up keys for subterms let
+\(a=b\) and \(h(g(f(b)))=c\) justify \(h(g(f(a)))=c\) without
+enumerating all equivalent spellings. A fixed number of normalization
+rounds would be a poor invariant for this purpose.
+
+\sub{A local assumption that can be withdrawn}
+Suppose \((f\,a)=c\) is the only base equation. Consider this batch
+over the Space \verb|&s|.
+\begin{center}
+\begin{minipage}{.84\linewidth}
+\small
+\begin{verbatim}
+!(eq:batch &s (Push (Assume local a b)
+               (Explain (f b) c) Pop (Explain (f b) c)))
+\end{verbatim}
+\end{minipage}
+\end{center}
+The first answer can cite \(\term{local}\) to prove \(a=b\), use
+symmetry and congruence to get \(f(b)=f(a)\), and conclude by
+transitivity. After the pop, the same query returns \code{NoEquality}.
+A proof referring to the withdrawn tag also fails replay.
+
+The kernel registers a batch's finite term vocabulary once. Its undo
+trail restores the equivalence classes and a separate stack restores
+active assumption tags. A reason forest records direct and congruence
+merges~\cite{no}. Explanations use a directed acyclic graph (DAG)
+of input, hypothesis, reflexivity, symmetry, transitivity and congruence
+steps. Repeated subderivations can share a node.
+
+The checker reads premises and earlier conclusions directly. A source
+leaf identifies an alias row and adjacent pair by position and includes
+the terms themselves. A local leaf gives a live tag and its terms.
+Every reference points backwards and the final conclusion must equal
+the requested pair. The optional \code{eq:core} tests deletion of
+premises in a private closure. It gives inclusion-minimal support
+within the chosen explanation. It can require many more merges than
+ordinary proof production.
+
+\sub{Testing the proof boundary}
+In each extended dialect, 216 queries on nested assumption scopes gave
+90 positive answers. An independent Python checker reconstructed their
+endpoints, and a small enumerative closure checked both the negative
+answers and irredundancy of requested cores. Mutations exercised changed
+premises, forward references, false congruences, disconnected steps and
+popped assumptions. The two dialects retain their own numeric equality.
+
+\paperpage{When can a matching table justify its answers?}
+\label{sec:match}
+Suppose a Space stores \(R(c)\) and the law \(f(a)=c\). An occurrence
+query for \(R(f(x))\) cannot decompose the written symbol \(c\).
+An equality-aware query can instead look up the ways of constructing
+the class of \(c\). Relational e-matching~\cite{relational} turns this
+question into a join. With \([t]\) denoting a class, the rows
+\[
+  f([a])\longmapsto[c]\qquad\text{and}\qquad
+  R([c])\longmapsto[R(c)]
+\]
+give the intermediate class needed by both lookups. A repeated query
+variable uses the same class coordinate throughout the join.
+
+\sub{A local obligation with a converse}
+Fix a finite-arity signature, equations \(E\), labels \(C\) and a
+representative term \(r(c)\) for each label. A catalogue \(G\) stores
+rows \(f(c_0,\ldots,c_{n-1})\mapsto c\). Write \(E\checkeq s=t\)
+if some finite equational derivation graph replays successfully and
+its designated root asserts \(s=t\). A row is certified if
+\[
+ \eqproof{f(r(c_0),\ldots,r(c_{n-1}))}{r(c)}.
+\]
+Write \(G,\rho\vdash p\Downarrow c\) for success of the compiled
+conjunctive query with variable valuation \(\rho:\mathbb N\to C\).
+The graph replay semantics is independent of the query evaluator.
+
+\begin{theorem}[Local certificates characterize answer soundness]
+Every row is certified if and only if for every \(\rho,p,c\),
+\[
+ G,\rho\vdash p\Downarrow c\quad\Longrightarrow\quad
+ \eqproof{p[r\circ\rho]}{r(c)} .
+\]
+\end{theorem}
+\begin{proof}
+Induct on \(p\). A variable gives reflexivity. For an operation, the
+induction hypotheses supply equalities at the child labels. Congruence
+then transitivity with the row certificate give the required equality.
+Conversely take any stored row and query \(f(X_0,\ldots,X_{n-1})\)
+with \(\rho(i)=c_i\) at its positions. Elsewhere use \(c\). This
+query succeeds by the row itself. Its promised proof is exactly the
+row certificate. The construction also covers arity zero.
+\end{proof}
+
+\sub{Soundness leaves two ways to miss an answer}
+For completeness relative to represented terms, require distinct labels
+to have distinct denotations in the term quotient by \(E\). Then for
+a certified table with decidable label equality, success is equivalent
+to coverage of the pattern and a derivation of the claimed equality.
+Coverage requires constructor rows at the subpatterns being evaluated.
+
+If \(f(x)=x\), labels for \(a\) and \(f(a)\) can have the same denotation.
+A certified row targeting only the first label can miss the second.
+Conversely, distinct denotations cannot compensate for a missing
+constant row, even when \(a=a\) has a reflexivity proof.
+\src{Validation/GSLT/CertifiedMatching.lean} proves the characterization,
+the coverage result and both counterexamples. These are existence
+results for proof graphs. They leave extraction and replay of the actual
+runtime graph to be checked.
+
+\paperpage{From matches to an equality refutation}
+\label{sec:units}
+The \mt{} operation \code{eq:ematch} indexes class coordinates of
+ground subterms, joins the pattern against the index, and returns to
+the original occurrences. It reports the written row, the instantiated
+pattern, the template value and a graph proving equality. Duplicate
+source occurrences remain distinct. If \(f(a)=f(b)=c\) with distinct
+argument classes, both \(a\) and \(b\) are possible witnesses for a
+pattern \(f(x)\) matching \(c\). Choosing one canonical spelling of \(c\)
+before looking for the arguments would lose information.
+
+\sub{Open equations need a domain of instantiation}
+The ground alias interface does not silently quantify an open row.
+In a separate theory read as universal laws, the bounded procedure
+starts with the subterms of the supplied seeds and closed equations.
+If a trigger contains every variable of the result, matching it
+determines a ground instance. For a law such as \(f(x)=g(y)\), the
+trigger \(f(x)\) alone leaves \(y\) unknown. The joined trigger
+requires a represented \(f\) application and a represented \(g\)
+application. For \(s(x,y)=t(y,z)\) the two application rows must
+agree on the class of \(y\).
+
+Each round publishes the resulting ground pairs together. The
+next round rebuilds class coordinates only if it runs. The final round
+can therefore omit the indexing work while retaining every proof leaf. The checker
+authorizes each used pair against a live law with one simultaneous
+substitution and checks the equality DAG. A new theory which can
+derive the old axioms preserves the existence of certificates
+(\code{transfer} in Lean). A stored occurrence number can still
+become stale. Replacing \(f(x)=x\) by \(f^3(x)=x\), for example,
+can invalidate \(f^2(a)=a\). Rotation on three elements separates them.
+
+\sub{A bounded search over unit premises}
+\src{examples/atp/equality.metta} translates suitable positive unit
+equations and searches for a ground disequality or opposite ground
+predicate units in one class. It distinguishes a constant from an
+applied function and both from a predicate. Clauses outside this
+fragment can be ignored in a refutation. Their omission precludes
+inferring satisfiability from failure.
+
+\begin{center}
+\small
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrlrr@{}}
+\toprule
+Problem & HE & PeTTa & Problem & HE & PeTTa\\
+\midrule
+HEN001-5 & 1 & 1 & SYN080-1 & 5 & 4\\
+COL002-4 & 17 & 17 & SYN083-1 & 3 & 3\\
+LDA007-3 & 31 & 31 & TOP049-1 & 528 & 463\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{Nodes in the checked equality DAGs from the six
+successes in a 42-problem exploratory list. The modes can find
+different proofs of the same clash. Each search used at most three rounds.}
+\label{tab:units}
+\end{center}
+Both modes returned 26 fixed points without a clash and ten other
+misses at the round limit. Fixed refers to this set of triggers on
+this vocabulary. The joined trigger solves
+\code{SYN080-1}. From \(f(x)=g(y)\), take \(x=a,y=b\) and use
+congruence to contradict \(f(f(a))\ne f(g(b))\). No equality learned
+during this search changes the caller's Space.
+
+\paperpage{Switching from proofs to finite models}
+\label{sec:relay}
+Relay's \src{examples/relay/portfolio.metta} preserves the state
+of a clause search and the state of a finite-table search. A controller
+can spend its next unit of work on either problem. It can pause, resume
+under a different policy and review evidence against changed premises.
+
+\sub{A frontier can drain while the problem is inconsistent}
+Take \(a=b,\ P(a),\ \neg P(b)\). Resolution alone, with equality
+treated as a predicate, can run out of work. There is still no model
+interpreting the equality as identity. An equality inference resolves
+the problem. So does an exhaustive finite argument in this fragment.
+
+For universal clauses with constants and relations and no functions of
+positive arity, any model can be restricted to the elements denoted by
+the constants. When there are no constants, retain one arbitrary
+element. Restrict each relation to this subdomain. Atomic truth and
+falsity on retained arguments are unchanged, and universal clauses
+survive. Thus a model, if one exists, has size at most \(\max(1,c)\)
+for \(c\) constants. On a labelled domain of size \(n\), the number of
+tables to account for is
+\[
+           n^c\prod_{P}2^{n^{\operatorname{arity}(P)}} .
+\]
+In the example, there are two tables at size one and sixteen at size
+two. Each row of an exclusion certificate records the domain size,
+table rank, failing input clause and variable assignment. A checker
+reconstructs the table and tests the failure. Copying one row over
+another keeps the count at 18 but loses a necessary instance.
+
+With a unary function \(\mathrm{flip}\), the subdomain above need
+not be closed. For \(R(x,x)\) and \(\neg R(x,\mathrm{flip}(x))\),
+a two-point model interprets \(R\) as identity and \(\mathrm{flip}\)
+as exchange. A model settles the question. A finite list of failed
+tables alone gives no such conclusion in this larger fragment.
+
+\sub{Independent checks on thirteen problems}
+E and Vampire agreed on all thirteen inputs in \src{tests/relay/cnf}.
+Relay produced nine refutations and four models, one of size one
+and three of size two. Five refutations also had complete finite
+exclusion certificates. The Lean reader accepted these 18 articles,
+classified 18 truncated articles as malformed and rejected 171
+deliberate changes. The mutations include altered parents, rewrite
+positions, missing tables and invalid assignments.
+
+\src{Languages/MeTTa/Relay/ClauseArticle.lean} contains the proof and
+model soundness results. \src{ClauseExclusion.lean} proves the exclusion
+case. The reader receives a closed problem and evidence through JSON.
+The test also compares that problem to a separate reading of the
+source. This last comparison is a test of the translation. The
+soundness theorems apply to the decoded mathematical objects.
+
+As a separate check on the problem lists, E 3.3.3 and Vampire 5.0.1
+were each given a three-second limit per TPTP input. Both confirmed
+the stated unsatisfiability on 59 of 78 files, and one confirmed it
+on eight more. The other eleven had two inconclusive runs. These are
+reference outcomes, separate from the budget in Tables~\ref{tab:cases}
+and~\ref{tab:large}.
+
+\paperpage{Reproducing the comparisons}
+\label{sec:protocol}
+The experiments use a working snapshot over CeTTa revision
+\code{5cadcc7a7}. The accompanying directory \src{cetta-atp/}
+holds source digests and tab-separated observations. To recompute
+the tables from those observations, run \verb|python3 cetta-atp/summary.py|
+in the papers directory. No model or problem corpus is included.
+Paths below are relative to the indicated repository. \src{docs/atp_zoo.txt} in CeTTa lists the individual
+entry points and the optional compiler and model dependencies.
+
+\sub{CeTTa}
+The measured build uses GCC 15.2 on Linux x86-64, an AMD Ryzen 7
+9800X3D, the core configuration and no Prolog linkage. Training uses
+NumPy 2.5.1 and the CPU build of XGBoost 3.4.1. The guided comparisons
+use extended PeTTa and a priority Space. The ordinary PeTTa, HE and
+HE-DTT tests also exercise a pairing heap. Set \verb|TPTP| to a
+directory containing \code{Problems} and \code{Axioms} and prepare
+the Datalog compiler as described in \src{docs/lang.txt}.
+
+{\small
+\begin{verbatim}
+make BUILD=core ENABLE_LIB_PROLOG=0 cetta atp-xgb
+make BUILD=core ENABLE_LIB_PROLOG=0 test-atp-zoo test-atp-hilbert-long
+make BUILD=core ENABLE_LIB_PROLOG=0 test-atp-datalog test-atp-xgb
+make BUILD=core ENABLE_LIB_PROLOG=0 test-atp-tptp TPTP_ROOT="$TPTP"
+host=runtime/atp-xgb-core.json-gslt
+for list in cnf axioms
+do
+  python3 benchmarks/atp/guidance.py ./cetta "$host" "$TPTP" \
+    --datalog --repeat 5 --split "benchmarks/atp/$list.txt"
+done
+\end{verbatim}
+}
+
+Each problem and repetition starts a fresh host. A cyclic rotation
+puts each policy in each position once. A monotonic clock brackets
+the individual directive, including its parsing, problem loading,
+features, inference and proof processing. Host and library startup,
+training, model loading, Datalog compilation and printing fall outside
+that interval. One interrupted run of the second list resumed at a
+complete rotation boundary with the same model. Each cell has five
+measurements. Counts and verdicts agreed across all five. The machine
+was shared. Medians describe this run without establishing the
+significance of small differences.
+
+The \src{benchmarks/atp/equality.py} driver reads \src{equality.txt}
+and times each process, including startup, in each extended dialect.
+The partner experiment uses
+\src{benchmarks/inference_cost_axes/gen_atp_growth.py} with the \code{partners} phase,
+sizes 16, 64 and 256, and \code{perf stat} user instructions. Its
+baseline is the \src{given_clause.metta} from \code{5cadcc7a7} on the same runtime.
+
+\sub{MeTTapedia}
+Build these targets under \src{lean/mettapedia/} with Lean 4.36.0.
+{\small
+\begin{verbatim}
+lake build Mettapedia.Validation.Logic.ConnectionArticles \
+           Mettapedia.Validation.GSLT.CertifiedMatching
+\end{verbatim}
+}
+The theorem audits reported only subsets of \code{propext},
+\code{Classical.choice} and \code{Quot.sound}. Refinement proofs
+from the concrete evaluators to the mathematical checkers remain open.
+
+\sub{Practical conclusion}
+Keep the lightest-clause policy as a baseline. Charge an adviser for
+its features and queue operations, and measure checked answers under
+both selection and time budgets. The substitution carried by a
+connection proof, the unfolded trace of a lemma and the explanation
+of an equality all serve the same purpose. They let a checker decide
+the claim without reproducing the strategy that found it.
+
+\clearpage
+\begin{thebibliography}{17}
+\setlength{\itemsep}{4pt}
+\small
+\bibitem{tptp}
+G. Sutcliffe and contributors.
+\href{https://tptp.org/UserDocs/TPTPLanguage/TPTPLanguage.shtml}{The TPTP language}.
+Problem names in this note refer to the
+\href{https://www.tptp.org/}{TPTP library}, release 9.2.1.
+
+\bibitem{robinson}
+J.\,A. Robinson.
+\href{https://doi.org/10.1145/321250.321253}{A machine-oriented logic based on the resolution principle}.
+\emph{Journal of the ACM} 12(1), 23--41, 1965.
+
+\bibitem{bg}
+L. Bachmair and H. Ganzinger.
+\href{https://doi.org/10.1093/logcom/4.3.217}{Rewrite-based equational theorem proving with selection and simplification}.
+\emph{Journal of Logic and Computation} 4(3), 217--247, 1994.
+
+\bibitem{afp}
+M. Desharnais, B. Toth, U. Waldmann, J. Blanchette and S. Tourret.
+\href{https://doi.org/10.4230/LIPIcs.ITP.2024.12}{A modular formalization of superposition in Isabelle/HOL}.
+ITP 2024, LIPIcs 309, article 12.
+\href{https://isa-afp.org/entries/Superposition_Calculus.html}{Archive of Formal Proofs entry}.
+
+\bibitem{enigma}
+J. Jakub\r{u}v and J. Urban.
+\href{https://arxiv.org/abs/1701.06532}{ENIGMA: Efficient Learning-based Inference Guiding Machine}.
+arXiv:1701.06532, 2017.
+
+\bibitem{xgb}
+T. Chen and C. Guestrin.
+\href{https://arxiv.org/abs/1603.02754}{XGBoost: A Scalable Tree Boosting System}.
+arXiv:1603.02754, 2016.
+
+\bibitem{xgbapi}
+XGBoost developers.
+\href{https://xgboost.readthedocs.io/en/stable/dev/group__Prediction.html}{Prediction through the C API}.
+Dense input, prediction configuration and output shape.
+
+\bibitem{watch}
+Z. Goertzel, J. Jakub\r{u}v and J. Urban.
+\href{https://arxiv.org/abs/1905.09565}{ENIGMAWatch: ProofWatch Meets ENIGMA}.
+arXiv:1905.09565, 2019.
+
+\bibitem{fast}
+Z. Goertzel, K. Chvalovsk\'y, J. Jakub\r{u}v, M. Ol\v{s}\'ak and J. Urban.
+\href{https://arxiv.org/abs/2107.06750}{Fast and Slow Enigmas and Parental Guidance}.
+arXiv:2107.06750, 2021.
+
+\bibitem{sine}
+K. Hoder and A. Voronkov.
+\href{https://doi.org/10.1007/978-3-642-22438-6_23}{Sine Qua Non for Large Theory Reasoning}.
+CADE-23, LNCS 6803, 299--314, 2011.
+
+\bibitem{leancop}
+J. Otten and W. Bibel.
+\href{https://doi.org/10.1016/S0747-7171(03)00037-3}{leanCoP: lean connection-based theorem proving}.
+\emph{Journal of Symbolic Computation} 36, 139--161, 2003.
+
+\bibitem{nanocop}
+J. Otten.
+\href{https://doi.org/10.24963/ijcai.2017/695}{nanoCoP: Natural Non-clausal Theorem Proving}.
+IJCAI 2017, 4924--4928.
+
+\bibitem{connection}
+M. F\"arber, C. Kaliszyk and J. Urban.
+\href{https://arxiv.org/abs/1805.03107}{Machine Learning Guidance and Proof Certification for Connection Tableaux}.
+arXiv:1805.03107, 2018.
+
+\bibitem{nil}
+N. Geisweiller.
+\href{https://aitp-conference.org/2026/abstract/AITP_2026_paper_3.pdf}{Using Forward Chaining to Go Backward}.
+AITP 2026.
+\href{https://github.com/ngeiswei/chaining/tree/45de84d76dcde57986a97c258b1a21104516aec9/experimental/backward-via-forward}{Source programs},
+revision \code{45de84d76d}.
+
+\bibitem{chr}
+T. Fr\"uhwirth.
+\href{https://doi.org/10.1016/S0743-1066(98)10005-5}{Theory and practice of constraint handling rules}.
+\emph{Journal of Logic Programming}, 1998.
+
+\bibitem{no}
+R. Nieuwenhuis and A. Oliveras.
+\href{https://www.cs.upc.edu/~oliveras/rta05.pdf}{Proof-producing congruence closure}.
+RTA 2005.
+
+\bibitem{relational}
+Y. Zhang, Y.\,R. Wang, M. Willsey and Z. Tatlock.
+\href{https://arxiv.org/abs/2108.02290}{Relational E-Matching}.
+arXiv:2108.02290, 2021.
+\end{thebibliography}
+\end{document}

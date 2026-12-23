@@ -5,7 +5,7 @@ public import Mettapedia.GSLT.Causality.ResourceInteraction
 /-!
 # Removing from a space: what is removed, and what the removal answers
 
-A space holds a bag of atoms. Four removal contracts are in use or proposed:
+A space holds a bag of atoms. Four removal operations are in use or proposed:
 
 * **remove one, or fail** (`removeOne`): remove one occurrence; when there is none, there is no result.
 * **remove exactly `n`, or fail** (`removeExactly`): remove `n` occurrences at once, or none.
@@ -14,13 +14,13 @@ A space holds a bag of atoms. Four removal contracts are in use or proposed:
 * **remove one if present, and report** (`removeReport`): remove one occurrence when there is one; the
   answer says whether there was.
 
-## What each contract is
+## The behaviour of each operation
 
 * Removing one occurrence, or failing, is exactly one firing of the rule that takes the atom and keeps and
   produces nothing (`removeOne_eq_some_iff_step`): its success set is the rule's applicability. It undoes an
   addition (`removeOne_cons`) and fails exactly on absence (`removeOne_eq_none_iff`).
 * Removing exactly `n` is the firing of the rule taking `n` copies (`removeExactly_eq_some_iff`); `n = 1` is
-  the first contract (`removeExactly_one`).
+  the first operation (`removeExactly_one`).
 * Removing every match answers the count of matches (`removeAll_count`), leaves nothing to remove a second
   time (`removeAll_idempotent`), and always succeeds.
 * The report reads absence. A `false` answer is not stable: adding the atom later makes the same call answer
@@ -50,7 +50,7 @@ universe u
 
 variable {R : Type u} [DecidableEq R]
 
-/-! ## The contracts -/
+/-! ## Removal operations -/
 
 /-- **Remove one occurrence, or fail.** -/
 def removeOne (M : Multiset R) (a : R) : Option (Multiset R) :=

@@ -21,7 +21,7 @@ idempotent.  Those are separate profile properties:
 * multisets forget order but retain occurrence multiplicity;
 * finite support forgets both order and duplicate occurrences.
 
-`Morphism` is the translation contract between answer profiles.  It preserves
+`Morphism` is the translation law between answer profiles.  It preserves
 empty choice, finite choice, singleton answers, and bind.  Thus a morphism
 commutes with arbitrary Kleisli composition, not only with one isolated query.
 

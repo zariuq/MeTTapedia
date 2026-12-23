@@ -1,0 +1,174 @@
+{
+ "versions": {
+  "cetta": "07f2d7685e7d6856323c593351e38cdc3476e26e1c9eb8a1b831d9210fd63bc6",
+  "examples/atp/given_clause.metta": "3d78308a20fca662fca2943e1c1eb31a00677ba20a9b84c414b94b26ec42f935",
+  "examples/atp/given_clause_certificate.metta": "5e839c69bc36ac454bb5e22203eb710619214862818d78ed233623b8451daaa8",
+  "examples/atp/superposition_query.metta": "3a17d4e92bc60ead408a650bfef78072d88cdd91e01eb3808993a87114127552",
+  "examples/atp/Superposition.module": "750674c5afa85e59c1b847f361abf78cab3866922d249cb03bf5308321386751",
+  "lib/sat.metta": "a3b6db35b1b63767abedc19a9b630db4afdb960544f504337bef136976966a84",
+  "lib/asp.metta": "81b6e5e2d4742d10d1bc0fe137041f2a44d9ac76962a49cb6be7d0cbd34b48d6",
+  "relay": "c663893ca53b785ec023ce6c04c73a5411125bfa0bb4c94944a052cd74289adf",
+  "lib/relay_mixed.metta": "70620c3aebd4b7c6615c1ce4a547fcaaab33706bb3261d30da49366bc3c5b7c4",
+  "lib/relay_cnf.metta": "3c8bd8040295492d3e1b9cb58268411a9f49844ee04bbde4bfa27ad087b144e5"
+ },
+ "answers": [
+  {
+   "problem": "outputs differ",
+   "seconds": 0.33,
+   "answer": "refuted",
+   "module": "accepted, refused without the first clause",
+   "relay": "accepted, refused without the first clause"
+  },
+  {
+   "problem": "outputs differ, used clauses only",
+   "seconds": 0.12,
+   "answer": "refuted",
+   "module": "accepted, refused without the first clause",
+   "relay": "accepted, refused without the first clause"
+  },
+  {
+   "problem": "outputs differ, used clauses only",
+   "seconds": 0.08,
+   "answer": "refuted",
+   "module": "accepted, refused without the first clause",
+   "relay": "accepted, refused without the first clause"
+  },
+  {
+   "problem": "one clock each",
+   "seconds": 0.25,
+   "answer": "refuted",
+   "module": "accepted, refused without the first clause",
+   "relay": "accepted, refused without the first clause"
+  },
+  {
+   "problem": "one clock each, used clauses only",
+   "seconds": 0.09,
+   "answer": "refuted",
+   "module": "accepted, refused without the first clause",
+   "relay": "accepted, refused without the first clause"
+  },
+  {
+   "problem": "accepted pair",
+   "seconds": 0.88,
+   "answer": "out-of-fuel"
+  },
+  {
+   "problem": "accepted pair, clauses of the computation",
+   "seconds": 0.5,
+   "answer": "refuted",
+   "module": "accepted, refused without the first clause",
+   "relay": "accepted, refused without the first clause"
+  },
+  {
+   "problem": "rejected pair",
+   "seconds": 0.59,
+   "answer": "out-of-fuel"
+  },
+  {
+   "problem": "rejected pair, clauses of the computation",
+   "seconds": 0.18,
+   "answer": "refuted",
+   "module": "accepted, refused without the first clause",
+   "relay": "accepted, refused without the first clause"
+  },
+  {
+   "problem": "size 2",
+   "service": "sat",
+   "seconds": 0.0,
+   "answer": "model"
+  },
+  {
+   "problem": "bac",
+   "seconds": 0.06,
+   "answer": "saturated"
+  },
+  {
+   "problem": "size 2",
+   "service": "sat",
+   "seconds": 0.0,
+   "answer": "unsat"
+  },
+  {
+   "problem": "bac, finite, a(b(X)) = X",
+   "seconds": 0.07,
+   "answer": "refuted",
+   "module": "accepted, refused without the first clause",
+   "relay": "accepted, refused without the first clause"
+  },
+  {
+   "problem": "bac, finite, a(b(X)) = X, used clauses only",
+   "seconds": 0.08,
+   "answer": "refuted",
+   "module": "accepted, refused without the first clause",
+   "relay": "accepted, refused without the first clause"
+  },
+  {
+   "problem": "bac, finite",
+   "seconds": 0.07,
+   "answer": "refuted",
+   "module": "accepted, refused without the first clause",
+   "relay": "accepted, refused without the first clause"
+  },
+  {
+   "problem": "bac, finite, used clauses only",
+   "seconds": 0.07,
+   "answer": "refuted",
+   "module": "accepted, refused without the first clause",
+   "relay": "accepted, refused without the first clause"
+  },
+  {
+   "problem": "size 1",
+   "service": "sat",
+   "seconds": 0.0,
+   "answer": "unsat"
+  },
+  {
+   "problem": "size 1",
+   "service": "asp",
+   "seconds": 0.0,
+   "answer": "unsat"
+  },
+  {
+   "problem": "size 2",
+   "service": "sat",
+   "seconds": 0.0,
+   "answer": "unsat"
+  },
+  {
+   "problem": "size 2",
+   "service": "asp",
+   "seconds": 0.0,
+   "answer": "unsat"
+  },
+  {
+   "problem": "size 3",
+   "service": "sat",
+   "seconds": 0.01,
+   "answer": "unsat"
+  },
+  {
+   "problem": "size 3",
+   "service": "asp",
+   "seconds": 0.01,
+   "answer": "unsat"
+  },
+  {
+   "problem": "size 4",
+   "service": "sat",
+   "seconds": 0.01,
+   "answer": "unsat"
+  },
+  {
+   "problem": "size 4",
+   "service": "asp",
+   "seconds": 0.02,
+   "answer": "unsat"
+  },
+  {
+   "problem": "size 2",
+   "service": "sat",
+   "seconds": 0.0,
+   "answer": "model"
+  }
+ ]
+}

@@ -11,7 +11,7 @@ that alias resolves the saved identity even when the caller shadows the
 original spelling. Independent alias freshness is needed: shadowing the alias
 itself would redirect the lookup, as the negative control demonstrates.
 
-This is the binding-resolver contract for native-symbol ports. It does not
+This is the binding-resolver specification for native-symbol ports. It does not
 prove C pointer representation, compiler preprocessing, source-to-C printing,
 native namespace admission or arbitrary program effects.
 -/

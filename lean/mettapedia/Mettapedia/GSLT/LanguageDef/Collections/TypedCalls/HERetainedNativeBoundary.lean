@@ -13,8 +13,8 @@ batch. Both preserve the reached world, caller stack and publication prefix.
 The continuation need not be an evaluator: finite retained observations use
 the same factorization.
 
-This is a protocol instance over the source host contract, not a proof of a
-particular C callback or native binding codec.
+The protocol uses the source host specification. A particular C callback
+or native binding codec needs an additional proof.
 -/
 
 

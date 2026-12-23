@@ -17,7 +17,7 @@ snapshot of exactly its distinct support keys.  Decoding that snapshot agrees
 with the original environment on every observable slot, so complete forcing
 and layerwise observation retain their existing semantics.
 
-The support layout is minimal under the declared agreement contract.  Any
+The support layout is minimal under the declared agreement criterion.  Any
 candidate key set that works for every environment must contain every distinct
 source slot; omitting one has an explicit distinguishing environment.  This is
 a key-count result, not a claim about byte-optimal physical encoding.

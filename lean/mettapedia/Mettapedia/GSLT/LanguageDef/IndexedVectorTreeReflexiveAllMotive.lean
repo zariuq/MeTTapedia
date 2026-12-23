@@ -7,7 +7,7 @@ public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeAllFromChildren
 
 The witness for each element is that element itself. Original child values
 are retained, with no fixed evidence value or proof-irrelevance principle.
-The inclusion can strengthen an independently proved child contract through
+The inclusion can strengthen an independently proved child condition through
 child-predicate monotonicity.
 -/
 

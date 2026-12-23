@@ -66,7 +66,7 @@ def equationMap {source target : GSLT.{uTerm}}
   ⟨realization.mapTerm, realization.mapEquiv⟩
 
 /-- Lowering preserves the reachable native observation. This does not assert
-one-step, cost, or reverse preservation. Those need independent contracts. -/
+one-step, cost, or reverse preservation. Those need independent proofs. -/
 theorem preserves_semanticReach {source target : GSLT.{uTerm}}
     (realization : OperationalRealization source target)
     (predicate : Mettapedia.OSLF.Framework.GSLTTypeSynthesis.EquationPredicate target)

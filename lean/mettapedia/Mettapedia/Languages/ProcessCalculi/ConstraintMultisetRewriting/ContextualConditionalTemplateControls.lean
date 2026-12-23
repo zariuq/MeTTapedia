@@ -281,7 +281,7 @@ namespace ReuseContracts
 
 /-- An actual nonempty computation witnesses the observer distinction:
 changing an off-output flag preserves all returned rows and the produced-port
-contract, but violates the original exact-function contract. -/
+condition, yet violates equality of the complete flag functions. -/
 theorem actual_port_contract_forgets_off_output_flags (fuel : Nat) :
     ∃ firing : ContextualConditionalExecution.Firing bank before,
       firing.fuel = fuel ∧

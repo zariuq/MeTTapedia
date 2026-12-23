@@ -111,10 +111,12 @@ def examine (fuel : Nat) (args : List J) : Except Verdict Verdict := do
   | .ok _ => return .abstracted
   | .error reason => throw (failed reason)
 
-def review (line : String) : Except Verdict Verdict := do
-  let j ← requireSome .outside (Lean.Json.parse line).toOption
+def reviewInput (fuel : Nat) (j : J) : Except Verdict Verdict := do
   if let some (.str "Elimination" :: args) := items j then
-    return ← examine line.utf8ByteSize args
-  Mettapedia.Tools.Formats.MeTTa.SignatureFormation.reviewInput line.utf8ByteSize j
+    return ← examine fuel args
+  Mettapedia.Tools.Formats.MeTTa.SignatureFormation.reviewInput fuel j
+
+def review (line : String) : Except Verdict Verdict := do
+  reviewInput line.utf8ByteSize (← requireSome .outside (Lean.Json.parse line).toOption)
 
 end Mettapedia.Tools.Formats.MeTTa.InductionPrinciple

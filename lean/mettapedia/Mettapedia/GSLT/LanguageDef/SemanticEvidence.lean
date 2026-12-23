@@ -2864,7 +2864,7 @@ theorem CertificateGSLTCloneCanary.native_derivation_flows
     (CertificateGSLTCloneCanary.soundClone object Meaning ruleSound)
     (CertificateGSLTCloneCanary.certificateEquivalence object) proof
 
-/-! ## Theory, authority contract, and realization -/
+/-! ## Theory, authority specification, and realization -/
 
 -- Signature values and claims are independently universe-polymorphic fields.
 set_option linter.checkUnivs false in
@@ -2916,7 +2916,7 @@ theorem false_not_meaning : ¬ checkerDefinedTheory.Meaning () false := by
 
 end TheoryFamilyCanary
 
-/-- An exact replay contract for a theory's independently declared scope. -/
+/-- An exact replay criterion for a theory's independently declared scope. -/
 structure AuthorityContract {Kind : Type uKind}
     (theory : TheoryFamily Kind) where
   Certificate : Kind → Type uCertificate
@@ -3006,7 +3006,7 @@ theorem scopeAuthority (kind : Kind) :
     exact ⟨accepted.1, accepted.2⟩
 
 /-- Forget native proof-fibre identity only after deriving the ordinary
-authority contract. -/
+authority specification. -/
 def toAuthorityContract : AuthorityContract theory where
   Certificate := authority.Certificate
   checker := authority.checker
@@ -3175,12 +3175,12 @@ end RealizationCanary
 /-! ## Stratified bootstrap authorities
 
 Checker fidelity, source adequacy, native refinement, and consistency are
-different contract claims.  A bootstrap authority at level `n` may only state
-contracts about a target selected from `Fin n`; therefore no claim can name
+distinct claims. A bootstrap authority at level `n` may make claims only
+about a target selected from `Fin n`. Therefore no claim can name
 its own host level.  This is a stratification discipline, not a theorem that
 any layer proves its own consistency. -/
 
-/-- Independent kinds of checker and realization contracts. -/
+/-- Independent kinds of checker and realization claims. -/
 inductive BootstrapContractKind where
   | sourceSound
   | scopeComplete
@@ -3194,7 +3194,7 @@ inductive BootstrapContractKind where
   | lowerConsistency
   deriving DecidableEq, Repr
 
-/-- A contract checked at `hostLevel` whose subject lives at a strictly lower
+/-- A claim checked at `hostLevel` whose subject lives at a strictly lower
 level.  The statement family may use a different language at every level. -/
 structure LowerContract (Statement : Nat → Type uClaim) (hostLevel : Nat) where
   targetLevel : Fin hostLevel
@@ -3205,12 +3205,12 @@ namespace LowerContract
 
 variable {Statement : Nat → Type uClaim} {hostLevel : Nat}
 
-/-- Every well-formed contract targets a strictly lower level. -/
+/-- Every well-formed claim targets a strictly lower level. -/
 theorem target_lt_host (claim : LowerContract Statement hostLevel) :
     claim.targetLevel.val < hostLevel :=
   claim.targetLevel.isLt
 
-/-- A stratified contract cannot target the level at which it is checked. -/
+/-- A stratified claim cannot target the level at which it is checked. -/
 theorem target_ne_host (claim : LowerContract Statement hostLevel) :
     claim.targetLevel.val ≠ hostLevel :=
   Nat.ne_of_lt claim.target_lt_host
@@ -3221,12 +3221,12 @@ theorem no_two_level_cycle {first second : Nat}
     (secondChecksFirst : first < second) : False :=
   (Nat.not_lt_of_ge (Nat.le_of_lt firstChecksSecond)) secondChecksFirst
 
-/-- There are no meta-contracts at level zero. -/
+/-- There are no claims about a lower level at level zero. -/
 theorem levelZero_empty : IsEmpty (LowerContract Statement 0) where
   false claim := Fin.elim0 claim.targetLevel
 
-/-- A contract may be transported to the next higher checker level without
-changing its subject or contract kind. -/
+/-- A claim may be transported to the next higher checker level without
+changing its subject or kind. -/
 def lift (claim : LowerContract Statement hostLevel) :
     LowerContract Statement (hostLevel + 1) where
   targetLevel := claim.targetLevel.castSucc
@@ -3267,7 +3267,7 @@ def BootstrapLayer.toTheoryFamily
   scope_sound := fun _ => layer.scope_sound
 
 /-- The checker half of a bootstrap layer is an ordinary SemanticService authority
-contract over its independently built theory. -/
+specification over its independently built theory. -/
 def BootstrapLayer.toAuthorityContract
     {Statement : Nat → Type uClaim} {hostLevel : Nat}
     (layer : BootstrapLayer.{uClaim, uCertificate} Statement hostLevel) :
@@ -3296,7 +3296,7 @@ theorem BootstrapTower.every_claim_targets_lower
 /-! ### A concrete non-circular level tower
 
 The finite Boolean refinement authority supplies an actual meta-authority at
-every successor level.  It checks only `nativeRefines`; the other contract
+every successor level.  It checks only `nativeRefines`; the other claim
 kinds are rejected until separate authorities are supplied. -/
 
 namespace RefinementBootstrapTower
@@ -3358,7 +3358,7 @@ def levelOneIdentityClaim
   kind := .nativeRefines
   statement := RefinementMetaAuthority.identityClaim implementation
 
-/-- Positive witness: level one checks a genuine refinement contract about
+/-- Positive witness: level one checks a genuine refinement claim about
 the level-zero implementation. -/
 theorem levelOne_identity_accepted
     (implementation : RefinementMetaAuthority.BinaryChecker) :

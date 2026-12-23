@@ -75,9 +75,9 @@ check is never counted as a kernel-checked verdict.
 carries a witness (`Graph.rejectedWitnessed_iff`), and no profile named as a
 default is an option ruled out (`Graph.defaultsAdmissible_iff`).
 
-**Kinds and contracts.** Every arrow has a kind (`ArrowKind`: restriction,
+**Kinds and preservation claims.** Every arrow has a kind (`ArrowKind`: restriction,
 observational quotient, booleanization, interpretation, equivalence, or
-unclassified) and a preservation contract (`Contract`): which formula classes,
+unclassified) and a preservation specification (`Contract`): which formula classes,
 dependent operations, evidence and commitments it preserves, each citing a theorem;
 which it does not, each citing a counterexample; which are unknown; and the named
 hypotheses it is conditional on. `Graph.contractsCited_iff` and
@@ -101,8 +101,8 @@ generator recomputes the hashes and marks an item stale when one has moved.
 
 **Instances.** An option may carry its denotation, its membership relation and its readings
 by aspect, and an arrow the function realizing it. From these the manifest generates the
-proposition a contract entry claims at the actual endpoints, for the arrow kinds whose
-contracts have a uniform shape, and checks the cited theorem against it by elaboration.
+proposition for each entry at its actual endpoints, for the arrow kinds whose
+claims have a uniform shape, and checks the cited theorem against it by elaboration.
 
 **The frontier map.** Every pair of options left on the frontier has a target
 (`FrontierTarget`): the one theorem or fixture that would separate or identify them, with the
@@ -381,7 +381,7 @@ def Commitment.label : Commitment → String
   | .collection => "Collection"
   | .universes => "universes"
 
-/-- What a contract entry is about. -/
+/-- The subject of a preservation claim. -/
 inductive Aspect where
   | formulas (formulaClass : FormulaClass)
   | operation (operation : DependentOperation)
@@ -460,7 +460,7 @@ def Node.ruledOut (node : Node) : Bool :=
 /-! ## Arrows -/
 
 /-- What an arrow is. The kind is separate from the grades the arrow claims and from
-its preservation contract. -/
+its preservation specification. -/
 inductive ArrowKind where
   /-- The target is a sub-carrier or bubble of the source, with membership (or the
   relevant structure) restricted; for example the well-founded part. -/
@@ -472,7 +472,7 @@ inductive ArrowKind where
   | booleanization
   /-- The source is modelled in the target, possibly under named hypotheses. -/
   | interpretation
-  /-- Source and target correspond both ways on what the contract states. -/
+  /-- Source and target agree in both directions on the stated properties. -/
   | equivalence
   /-- Not yet classified. -/
   | unclassified
@@ -495,7 +495,7 @@ def ArrowKind.coarsens : ArrowKind → Bool
   | .observationalQuotient | .booleanization => true
   | _ => false
 
-/-! ## Preservation contracts -/
+/-! ## Preservation claims -/
 
 inductive ContractStatus where
   | preserved
@@ -508,8 +508,8 @@ def ContractStatus.label : ContractStatus → String
   | .notPreserved => "does not preserve"
   | .unknown => "unknown"
 
-/-- One entry of a contract. A preserved entry cites the theorem that proves it; an
-entry not preserved cites a counterexample; an unknown entry cites nothing. -/
+/-- A preservation claim cites its proof. A failed claim cites a counterexample.
+An unresolved claim has no citation. -/
 structure ContractEntry where
   aspect : Aspect
   status : ContractStatus
@@ -651,7 +651,7 @@ structure Arrow where
   map : Option Name := none
   deriving Repr
 
-/-- The declarations an arrow's contract cites, hypotheses included. -/
+/-- The declarations an arrow's preservation specification cites, hypotheses included. -/
 def Arrow.contractDeclarations (arrow : Arrow) : List Name :=
   arrow.contract.entries.flatMap (·.citations) ++ arrow.contract.hypotheses
 
@@ -857,7 +857,7 @@ def evidence : List Evidence :=
     graph.nodes.flatMap (fun node => node.facts ++ node.standings.flatMap (·.evidence)) ++
     graph.arrows.flatMap (·.evidence) ++ graph.witnesses.flatMap (·.evidence)
 
-/-- Every declaration cited by the graph, with repetitions, contracts included. -/
+/-- Every declaration cited by the graph, with repetitions, including preservation claims. -/
 def declarations : List Name :=
   graph.evidence.flatMap (·.declarations) ++ graph.arrows.flatMap (·.contractDeclarations) ++
     graph.nodes.flatMap (fun node => node.hypotheses.flatMap (fun hypothesis =>
@@ -937,9 +937,9 @@ theorem defaultsAdmissible_iff (defaults : List String) :
     · exact Or.inr (holds profile member node nodeMember realizes)
     · exact Or.inl (by simpa using realizes)
 
-/-! ### Contracts -/
+/-! ### Preservation claims -/
 
-/-- Every arrow's contract cites what it claims. -/
+/-- Every arrow supplies the citations required by its preservation claims. -/
 def contractsCited : Bool :=
   graph.arrows.all (·.contract.wellCited)
 
@@ -1091,8 +1091,8 @@ theorem hypothesesUnrefuted_iff :
     · rfl
     · exact absurd (beq_iff_eq.mp equal) different
 
-/-- Every arrow that claims to forget a distinction says, in its contract, what it does
-not preserve, with a counterexample. -/
+/-- Every arrow that forgets a distinction names a property it fails to preserve
+and cites a counterexample. -/
 def lossyCounterexampled : Bool :=
   graph.arrows.all fun arrow =>
     !(arrow.grades.any fun claim => claim matches .lossy) ||

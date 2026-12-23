@@ -681,7 +681,7 @@ def typeEtaStep (function result : Tm) : Step where
   source := .typeLam (.typeApp function (.var 0))
   target := result
   article := node "megalodon-def-reduce-type-eta" [encoded declarations, ETm function, ETm result]
-    [(DefinitionConversionKernel.compileTypeShiftTerm 1 0 result).2]
+    [(EnvironmentKernel.compileTypeShiftTerm 1 0 result).2]
 
 theorem typeEtaStep_valid {function result : Tm}
     (drop : Tm.typeDropAt? 0 function = some result) :

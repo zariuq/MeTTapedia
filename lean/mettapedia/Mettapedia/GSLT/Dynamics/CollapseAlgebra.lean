@@ -11,7 +11,7 @@ public import Mathlib.Tactic.Ring
 
 One language operation, `collapse-with algebra expression`, subsumes counting,
 existence, bags, costed folds, and provenance — provided the algebra says,
-checkably, which optimizations it admits.  This module is that contract.
+checkably, which optimizations it admits.  This module defines those checks.
 
 A `CollapseAlgebra` consumes a stream of **observations** — answer, occurrence
 multiplicity, receipt — and folds them into a result.  Optimizations are

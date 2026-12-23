@@ -15,7 +15,7 @@ This is the executable sibling of `InferenceMeTTaRender` (which serializes
 the same definition as DATA for the operational generic checker): two
 projections of one authored root, kept in the authored rule order.
 
-Fail-closed contract: rules with side conditions, binder-arity
+Rendering fails closed. Rules with side conditions, binder-arity
 metavariables, or patterns outside the source fragment (bound variables,
 lambdas, substitutions, collections) do not render — the projection
 refuses rather than approximates.  Quoting is plain interpolation; no

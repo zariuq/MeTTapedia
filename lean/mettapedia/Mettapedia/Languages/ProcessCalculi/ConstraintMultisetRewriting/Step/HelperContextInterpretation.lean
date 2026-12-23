@@ -3,7 +3,7 @@ module
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualRunInterpretation
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextResult
 
-/-! # The contextual-helper consumer of the shared execution contract -/
+/-! # The contextual-helper consumer of the shared execution interface -/
 
 @[expose] public section
 

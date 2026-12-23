@@ -7,13 +7,13 @@ public import Mettapedia.Languages.HOLLight.ExportCodec
 @[expose] public section
 
 /-!
-# Interpreted field schemas for a record contract
+# Interpreted field schemas for a record specification
 
-A record contract has two parts. Its field index (`FieldIndex`) names the fields of the state record
+A record specification has two parts. Its field index (`FieldIndex`) names the fields of the state record
 and the order in which the state nests them. Its source signature (`RecordSignature`) gives the source
 type of each field, the source product operator with its pair constructor and projections, the record
 type of a case, and the constants of the case theorem. Every definition and theorem here is stated for
-an arbitrary contract; a native kernel's record is one instance.
+an arbitrary specification; a native kernel's record is one instance.
 
 A schema retains its typed source expressions for the old fields, new fields, record and guard. Its
 interpreted transform rule reads every unchanged field and takes every changed field. This
@@ -84,7 +84,7 @@ def nest : List Field → Ty
 /-- The source type of the state: every field, nested in order. -/
 def state : Ty := R.nest FieldIndex.front
 
-/-- **The case-table signature of the contract**: the state, the record, the step constant at
+/-- **The case-table signature of the specification**: the state, the record, the step constant at
 `state → record → state → bool` and the disjunction at `bool → bool → bool`. -/
 def signature : NativeClauseReadback.Signature where
   state := R.state.toHOL

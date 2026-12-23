@@ -8,7 +8,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Co
 Permission to reuse an installed macro is checked against the current source
 schema inventory and every expanded edge's actual rights. These theorems
 concern physical publication/consumption; protection of shared bindings is a
-separate information-interface contract.
+separate information-interface requirement.
 -/
 
 

@@ -15,6 +15,7 @@ from plan_lean_module_waves import (
 from check_lean_module_patch import SharedArtifactObserver, artifact_parts, comparison_failure, stacked_order, trial, write_source
 from plan_lean_repr_observers import ENUM_HELPER, HELPER, plan_formatters, preserve_formatters
 from apply_checked_lean_modules import apply_wave
+from lean_setup_store import pack as pack_setups
 
 TOOLS = Path(__file__).resolve().parent
 PACKAGE = TOOLS.parent / "lean/mettapedia"
@@ -427,6 +428,10 @@ class Plans(unittest.TestCase):
             old_marker = Path(graph[provider]["object"]).with_suffix(".olean.hash")
             providers = {provider: [provider, "", old_marker.read_text().strip()]}
 
+            snapshot = package / "setups.sqlite"
+            built = package / ".lake/build"
+            live = built / "ir/Fixture/Client.setup.json"
+            pack_setups(built, snapshot)
             for label, proof, expected in [("same", "rfl", "api_checked"),
                                            ("changed", "propext Iff.rfl", "footprint_or_visibility_changed")]:
                 with self.subTest(label=label):
@@ -442,6 +447,16 @@ class Plans(unittest.TestCase):
                                    providers)
                     self.assertEqual(result["status"], expected, (root / (client + ".log")).read_text())
                     self.assertEqual(result["lake_dep_hash"], dep_hash)
+                    saved = live.rename(package / "client.json")
+                    try:
+                        args = (package, package, graph, client, release, root, TOOLS, ["--expose"], proposed, providers)
+                        self.assertEqual(trial(*args)["status"], "missing_lake_setup")
+                        packed = trial(*args, setup_store=snapshot)
+                        self.assertEqual(packed.pop("archived_setup_sha256"), sha256(saved.read_bytes()).hexdigest())
+                        self.assertEqual(packed, result)
+                        self.assertFalse(live.exists())
+                    finally:
+                        saved.rename(live)
                     if label == "same":
                         stale = [*release[:3], "old-inputs"]
                         self.assertEqual(trial(package, package, graph, client, stale, root, TOOLS, ["--expose"],
@@ -513,7 +528,10 @@ class Plans(unittest.TestCase):
 
     def test_parser_preserves_comments_order_and_import_modifiers(self):
         with TemporaryDirectory() as directory:
-            p = Path(directory) / "Example.lean"
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", root], check=True)
+            p = root / "Sources" / "Example.lean"
+            p.parent.mkdir()
             p.write_text("/- δοκιμή -/\nimport Init.Core -- critical notation\nimport Lean\n"
                          "/-! # Example -/\ndef αβ := 1\n")
             def generate(*args):
@@ -560,10 +578,7 @@ class Plans(unittest.TestCase):
             self.assertNotEqual(generate("--add-public-meta-import=Foo\nimport Bar").returncode, 0)
             patch = generate("--patch", "--expose")
             self.assertEqual(patch.returncode, 0, patch.stderr)
-            repo = TOOLS.parent
-            fixture = p.resolve()
-            relative = fixture.relative_to(repo).as_posix() if fixture.is_relative_to(repo) else fixture.name
-            self.assertTrue(patch.stdout.startswith(f"--- a/{relative}\n+++ b/{relative}\n"))
+            self.assertTrue(patch.stdout.startswith("--- a/Sources/Example.lean\n+++ b/Sources/Example.lean\n"))
             self.assertNotIn(str(p.parent), patch.stdout)
             self.assertIn("+module", patch.stdout)
             self.assertIn("+@[expose] public section", patch.stdout)

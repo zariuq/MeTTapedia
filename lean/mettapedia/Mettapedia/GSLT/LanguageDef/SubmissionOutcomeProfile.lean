@@ -390,7 +390,7 @@ structure Machine (frontend : Frontend family Request) where
     theory.MultiStep (submit request) (completed outcome) ↔
       frontend.run request = outcome
 
-/-- The atomic statusful GSLT realizes its own contract. -/
+/-- The atomic statusful GSLT realizes its own specification. -/
 def atomic (frontend : Frontend family Request) : Machine frontend where
   theory := Atomic.theory frontend
   submit := Atomic.State.submitted

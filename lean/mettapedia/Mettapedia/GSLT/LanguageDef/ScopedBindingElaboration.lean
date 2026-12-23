@@ -1481,7 +1481,7 @@ theorem recoverValue?_intrinsic_iff {dependencies locals ambient : List TypeExpr
 end InputRecovery
 
 /-- Input admission retains the existing compiled occurrence and earns
-its stronger inverse-spine contract from the same source execution. The
+its stronger inverse-spine property from the same source execution. The
 local context has exactly the binder depth of that occurrence address. -/
 structure CompiledInputOccurrence (language : LanguageDef) (rule : RewriteRule)
     (spec : RuleBindingSpec) (locals : List TypeExpr)
@@ -1546,7 +1546,7 @@ theorem elaborateInputOccurrence?_isSome_iff (rule : RewriteRule) (spec : RuleBi
     · rename_i wrongDepth
       simp [accepted, wrongDepth]
 
-/-- A source-facing admission contract exposes the actual metadata,
+/-- A source-facing admission test exposes the actual metadata,
 typed dependency context and checked inverse image together. -/
 theorem elaborateInputOccurrence?_source_iff (rule : RewriteRule) (spec : RuleBindingSpec)
     (locals : List TypeExpr) (site : RulePatternSite) (path : List Nat)
@@ -1589,7 +1589,7 @@ def elaborateAuthoredInputOccurrence? (language : LanguageDef)
         locals site path name sort).map fun input => ⟨spec, input⟩
 
 /-- The physical source entry point has the same two-sided admission
-contract. No attached declaration or rule address is supplied separately. -/
+criterion. No attached declaration or rule address is supplied separately. -/
 theorem elaborateAuthoredInputOccurrence?_isSome_iff
     (ruleIndex : Fin language.rewrites.length) (locals : List TypeExpr)
     (site : RulePatternSite) (path : List Nat) (name : String) (sort : TypeExpr) :

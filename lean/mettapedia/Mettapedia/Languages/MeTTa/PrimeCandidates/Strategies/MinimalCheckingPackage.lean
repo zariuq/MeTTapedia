@@ -50,28 +50,21 @@ def symbol (value : Char) : String := String.singleton value
     symbol value ≠ "" := by
   exact String.singleton_ne_empty
 
-private theorem symbol_ne_long (value first second : Char)
-    (rest : List Char) :
-    symbol value ≠ String.ofList (first :: second :: rest) := by
-  intro h
-  rw [symbol, String.singleton_eq_ofList] at h
-  have hlength := congrArg List.length (String.ofList_injective h)
-  simp at hlength
+private theorem symbol_ne_long (value : Char) {text : String} (long : text.length ≠ 1) :
+    symbol value ≠ text :=
+  fun h => long (h ▸ String.length_singleton)
 
 @[simp] private theorem symbol_ne_zip (value : Char) :
-    symbol value ≠ Pattern.zipHead := by
-  change symbol value ≠ String.ofList ['$', 'z', 'i', 'p']
-  exact symbol_ne_long value '$' 'z' ['i', 'p']
+    symbol value ≠ Pattern.zipHead :=
+  symbol_ne_long value (by decide)
 
 @[simp] private theorem symbol_ne_map (value : Char) :
-    symbol value ≠ Pattern.mapHead := by
-  change symbol value ≠ String.ofList ['$', 'm', 'a', 'p']
-  exact symbol_ne_long value '$' 'm' ['a', 'p']
+    symbol value ≠ Pattern.mapHead :=
+  symbol_ne_long value (by decide)
 
 @[simp] private theorem symbol_ne_eval (value : Char) :
-    symbol value ≠ Pattern.evalHead := by
-  change symbol value ≠ String.ofList ['$', 'e', 'v', 'a', 'l']
-  exact symbol_ne_long value '$' 'e' ['v', 'a', 'l']
+    symbol value ≠ Pattern.evalHead :=
+  symbol_ne_long value (by decide)
 
 /-- The named profile of these candidate calibration specimens. It is not a
 default for the reusable projector. -/

@@ -29,10 +29,13 @@ unifier walks.
 terminates.  It implies `FreshFrameOccursCheck.Acyclic` (`Terminating.acyclic`);
 conversely an acyclic store that binds finitely many cells, as a region does,
 terminates (`Terminating.of_acyclic`), and finiteness is needed
-(`Canary.acyclic_infinite_store_does_not_terminate`).  Termination is
-preserved by occurs-checked binding (`Terminating.bind`, which needs no
-hypothesis on the cell's previous state) and by unbinding
-(`Terminating.unbindAll`), hence by every step (`Region.Valid.step`).
+(`Canary.acyclic_infinite_store_does_not_terminate`).  A binding keeps a
+terminating store terminating exactly when its value does not reach the bound
+cell (`Terminating.bind`, which needs no hypothesis on the cell's previous
+state; `Terminating.bind_iff`, `Canary.bind_iff_controls`), and the store
+must be terminating for the "if" (`Canary.bind_iff_needs_terminating`).
+Unbinding keeps termination (`Terminating.unbindAll`), hence so does every
+step (`Region.Valid.step`).
 
 **Shunting and resolution.**  `shunt σ R` replaces every bound cell outside
 `R` by the shunting of its value, recursively; it is defined by well-founded
@@ -259,6 +262,13 @@ theorem Terminating.bind {σ : Subst} (terminating : Terminating σ) {x : Var}
     exact avoiding y fun reach => occurs (reaches_of_mem_of_reaches_var member reach)
   · rw [FreshFrameOccursCheck.bind_other σ t same] at bound
     exact inductionHypothesis y ⟨u, bound, member⟩
+
+/-- **The occurs check, exactly.**  Binding `x` to `t` keeps a terminating store
+terminating if and only if `t` does not reach `x`. -/
+theorem Terminating.bind_iff {σ : Subst} (terminating : Terminating σ) (x : Var) (t : Atom) :
+    Terminating (FreshFrameOccursCheck.bind σ x t) ↔ ¬ Reaches σ t x :=
+  ⟨fun after reach => FreshFrameOccursCheck.not_acyclic_bind_of_reaches reach after.acyclic,
+    terminating.bind⟩
 
 /-- Unbinding keeps chains terminating. -/
 theorem Terminating.unbindAll {σ : Subst} (terminating : Terminating σ)
@@ -1101,6 +1111,26 @@ theorem unchecked_binding_does_not_terminate :
     ⟨_, FreshFrameOccursCheck.bind_self _ _ _, by decide⟩
   exact terminating.asymmetric _ _ loop loop
 
+/-- Both sides of `Terminating.bind_iff` from the empty store: `a` does not reach `x`, so
+`x := a` terminates; `(h x)` reaches `x`, so `x := (h x)` does not. -/
+theorem bind_iff_controls : Terminating boundX ∧ ¬ Terminating cyclic := by
+  have empty : Terminating (fun _ => none) :=
+    terminating_of_no_child fun _ _ ⟨_, bound, _⟩ => by cases bound
+  exact ⟨(Terminating.bind_iff empty "x" _).mpr
+      (FreshFrameOccursCheck.not_reaches_empty (by decide)),
+    fun after => (Terminating.bind_iff empty "x" _).mp after (.here (by decide))⟩
+
+/-- The "if" of `Terminating.bind_iff` needs a terminating store: after the cyclic
+`y := (h y)`, `leaf` does not reach `x`, yet `x := leaf` leaves a store that does not
+terminate. -/
+theorem bind_iff_needs_terminating :
+    ¬ Reaches (FreshFrameOccursCheck.bind (fun _ => none) "y"
+        (.expression [.symbol "h", .var "y"])) (.symbol "leaf") "x" ∧
+      ¬ Terminating (FreshFrameOccursCheck.bind (FreshFrameOccursCheck.bind (fun _ => none)
+        "y" (.expression [.symbol "h", .var "y"])) "x" (.symbol "leaf")) :=
+  ⟨FreshFrameOccursCheck.Controls.occurs_check_needs_acyclic_store.1, fun terminating =>
+    FreshFrameOccursCheck.Controls.occurs_check_needs_acyclic_store.2 terminating.acyclic⟩
+
 /-- Every cell bound to a longer cell: no cycle, but an infinite chain. -/
 def primed : Subst := fun x => some (.var (x ++ "'"))
 
@@ -1138,5 +1168,7 @@ theorem acyclic_infinite_store_does_not_terminate :
       inductionHypothesis (x ++ "'") ⟨_, rfl, by simp [vars]⟩
 
 end Canary
+
+#print axioms Terminating.bind_iff
 
 end Mettapedia.GSLT.LanguageDef.RegionVariableShunting

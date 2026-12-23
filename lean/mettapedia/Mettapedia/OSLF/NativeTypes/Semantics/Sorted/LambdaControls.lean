@@ -367,8 +367,10 @@ def matchesExpectedReceipt (receipt : GeneralOccurrenceSemantics.Receipt) : Bool
     ruleReadout receipt.firing.job.declaration.authored == ruleReadout Mettapedia.OSLF.NativeTypes.Instances.Lambda.GeneratorConsumer.declaration.authored &&
     receipt.firing.job.declaration.binding == Mettapedia.OSLF.NativeTypes.Instances.Lambda.GeneratorConsumer.declaration.binding &&
     receipt.firing.job.site == GeneralTypedSites.SiteData.here [] term source &&
-    receipt.firing.matcherTrace == [] && receipt.firing.captured == supplied &&
-    receipt.firing.completed == supplied && receipt.firing.premiseHistory.isEmpty &&
+    receipt.firing.matcherTrace == [] &&
+    receipt.firing.captured == Generation.ModalCheckingControls.supplied &&
+    receipt.firing.completed == Generation.ModalCheckingControls.supplied &&
+    receipt.firing.premiseHistory.isEmpty &&
     receipt.firing.localTarget == target && receipt.firing.target == target
 
 theorem expected_receipt_checker_exact (receipt : GeneralOccurrenceSemantics.Receipt) :
