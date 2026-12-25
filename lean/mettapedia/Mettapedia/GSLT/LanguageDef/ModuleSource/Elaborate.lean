@@ -93,8 +93,14 @@ When the source declarations are stored in canonical form, they agree with the s
 carries them in order, a join keeps each operation of either side once, and a module's operations are those of its
 entry theory (`elaborateOperations`).
 
+A line `priorities left Mul > left Add;` orders the operators of the notation (`PriorityOrder`). It names constructors
+of the theory at that point, its own or its base's, and the value carries it by their origins, so it follows a
+constructor through replacements and joins. A join has the lines of both sides. Lines which contradict each other are
+refused where they come together. The order is outside the language (`elaboratePriorities`).
+
 Facts:
-- `joinValues_isSome_iff`: a join succeeds exactly when the two fragments are compatible;
+- `joinValues_isSome_iff`: a join succeeds exactly when the two fragments are compatible and the lines of both sides
+  give one order;
 - `joinEntries_presentation`: a computed join is `Presentation.join`, a pushout over the shared
   entries; `evalExpr_join`: elaborating a join joins the elaborations;
 - `joinEntries_self`: a fragment joined with itself is itself, so sharing never duplicates;
@@ -202,6 +208,9 @@ structure Value where
   /-- The collection operations in scope for the implicit notation
   of each rule or equation. Both entries use introduction origins. -/
   literalScopes : List (Origin × List Origin) := []
+  /-- The lines which order the operators of the notation, by the introduction origins of the
+  constructors. They are not part of the language. -/
+  priorities : PriorityOrder.Declaration Origin := []
 
 /-- Why a module does not elaborate. -/
 inductive Error where
@@ -227,6 +236,8 @@ inductive Error where
   | binding (reason : Mettapedia.OSLF.MeTTaIL.CoreReduction.Failure)
   | binderArity (fault : BinderArity.Fault)
   | application (reason : String)
+  | priorityUnknown (label : String)
+  | priorityFault (reason : PriorityOrder.Fault String)
 
 /-- What a refusal of the sorts of variables or relation arguments says. -/
 def sortRefusalText : EquationSortInference.SortInferenceError → String
@@ -267,6 +278,11 @@ instance : Repr Error where
     | .binderArity fault, _ => s!"{fault.row}: declared binder arity {fault.expected}, supplied name count {fault.supplied}"
     | .binding reason, _ => "invalid binding declaration: " ++ repr reason
     | .application reason, _ => "invalid contextual application: " ++ reason
+    | .priorityUnknown label, _ => s!"priorities name a constructor {label} that the theory does not have"
+    | .priorityFault (.cycle labels), _ =>
+        s!"the priorities contradict each other: {", ".intercalate labels} would be tighter than themselves"
+    | .priorityFault (.twoSides labels), _ =>
+        s!"operators of one level repeat from the left and from the right: {", ".intercalate labels}"
     | .requiresIndexedAdmission, _ => "inductive declarations require the indexed admission route"
     | .equationSort equation (.illSorted name first second), _ =>
         s!"equation {equation}: {name} stands at positions of two sorts, {repr first} and {repr second}"
@@ -311,15 +327,33 @@ def joinEntries (first second : List Item) : Except Error (List Item) :=
   | some joined => .ok joined
   | none => .error (.collision (firstCollision (first ++ second)))
 
+/-- The present label of a constructor, given by its introduction origin. -/
+def presentLabel (entries : List Item) (origin : Origin) : String :=
+  ((entries.find? (·.origin == origin)).map (·.label.2)).getD origin.name
+
+/-- Accept lines which give an order. The refusal names the constructors at fault by their present labels. -/
+def checkPriorities (entries : List Item) (lines : PriorityOrder.Declaration Origin) : Except Error Unit :=
+  match PriorityOrder.fault? lines with
+  | none => .ok ()
+  | some fault => .error (.priorityFault (fault.map (presentLabel entries)))
+
+theorem checkPriorities_iff (entries : List Item) (lines : PriorityOrder.Declaration Origin) :
+    checkPriorities entries lines = .ok () ↔ PriorityOrder.Consistent lines := by
+  rw [← PriorityOrder.fault?_eq_none_iff, checkPriorities]
+  cases PriorityOrder.fault? lines <;> simp
+
 def joinValues (left right : Value) : Except Error Value := do
   let entries ← joinEntries left.entries right.entries
+  let priorities := (left.priorities ++ right.priorities).eraseDups
+  checkPriorities entries priorities
   pure { entries, exports := (left.exports ++ right.exports).eraseDups,
          instanceOf := (left.instanceOf ++ right.instanceOf).eraseDups,
          binaryCollections := (left.binaryCollections ++ right.binaryCollections).eraseDups,
          declaredBare := (left.declaredBare ++ right.declaredBare).eraseDups,
          operations := (left.operations ++ right.operations).eraseDups,
          literalScopes := (left.literalScopes ++ right.literalScopes).eraseDups,
-         lexical := (left.lexical ++ right.lexical).eraseDups }
+         lexical := (left.lexical ++ right.lexical).eraseDups,
+         priorities }
 
 /-- A join preserves the notation of every original declaration.
 Sharing the declaration along two paths adds no new assignment. -/
@@ -331,9 +365,11 @@ theorem literalScopes_join {first second joined : Value}
   cases result : joinEntries first.entries second.entries with
   | error msg => simp [result,bind,Except.bind] at h
   | ok rows =>
-    simp only [result, bind, Except.bind, pure, Except.pure, Except.ok.injEq] at h
-    subst joined
-    simp
+    simp only [result, bind, Except.bind, pure, Except.pure] at h
+    split at h
+    · contradiction
+    · cases h
+      simp
 
 theorem joinEntries_isSome_iff (first second : List Item) :
     (∃ joined, joinEntries first second = .ok joined) ↔
@@ -347,14 +383,22 @@ theorem joinEntries_isSome_iff (first second : List Item) :
       intro result refused
       cases refused
 
-/-- **A join succeeds exactly when the two fragments are compatible.** -/
+/-- **A join succeeds exactly when the two fragments are compatible and the lines of both sides give
+one order.** -/
 theorem joinValues_isSome_iff (left right : Value) :
     (∃ joined, joinValues left right = .ok joined) ↔
-      ModuleAlgebra.Valid (left.entries.toFinset ∪ right.entries.toFinset) := by
-  rw [← joinEntries_isSome_iff]
+      ModuleAlgebra.Valid (left.entries.toFinset ∪ right.entries.toFinset) ∧
+        PriorityOrder.Consistent (left.priorities ++ right.priorities) := by
+  have lines : PriorityOrder.Consistent (left.priorities ++ right.priorities) ↔
+      PriorityOrder.Consistent (left.priorities ++ right.priorities).eraseDups :=
+    PriorityOrder.consistent_congr fun _ => List.mem_eraseDups.symm
+  rw [← joinEntries_isSome_iff, lines]
   unfold joinValues
   cases joined : joinEntries left.entries right.entries with
-  | ok entries => simp [bind, Except.bind, pure, Except.pure]
+  | ok entries =>
+    rw [← checkPriorities_iff entries]
+    simp only [bind, Except.bind, pure, Except.pure]
+    cases checkPriorities entries (left.priorities ++ right.priorities).eraseDups <;> simp
   | error failure => simp [bind, Except.bind]
 
 /-- **A computed join is the presentation join**, whose square is a pushout over the shared
@@ -776,19 +820,36 @@ end Collections
 
 end Lexical
 
+/-- The origins of the constructors which a priorities line names. -/
+def resolveLine (entries : List Item) (line : PriorityOrder.Line String) :
+    Except Error (PriorityOrder.Line Origin) :=
+  line.mapM fun group => do
+    let members ← group.members.mapM fun label =>
+      match entries.find? (·.label == (.term, label)) with
+      | some found => pure found.origin
+      | none => throw (.priorityUnknown label)
+    pure ⟨group.side, members⟩
+
+/-- Add the lines of a block, once its constructors are declared. -/
+def addPriorities (value : Value) (lines : List (PriorityOrder.Line String)) : Except Error Value := do
+  let fresh ← lines.mapM (resolveLine value.entries)
+  let priorities := (value.priorities ++ fresh).eraseDups
+  checkPriorities value.entries priorities
+  pure { value with priorities }
+
 def applyBlock (inst : Nat) (value : Value) : Block → Except Error Value
   | .types declarations =>
     add (declarations.map fun declaration => newItem inst .sort declaration.name (.sort declaration))
-  | .terms rules bare => do
+  | .terms rules bare lines => do
       let value ← add (rules.map fun rule => newItem inst .term rule.label (.term rule))
-      pure { value with declaredBare := value.declaredBare ++ bare }
+      order lines { value with declaredBare := value.declaredBare ++ bare }
   | .presentation rows => do
       let fresh := rows.filterMap PresentationRows.Row.rule?
       let value ← add (fresh.map fun rule => newItem inst .term rule.label (.term rule))
       let start := value.lexical.countP (fun e => e.inst == inst)
       let declarations := (rows.filterMap PresentationRows.Row.directive?).zipIdx.map fun (d, i) =>
         LexicalEntry.mk inst (start+i) d
-      pure { value with
+      order (rows.filterMap PresentationRows.Row.priorities?) { value with
         declaredBare := value.declaredBare ++ rows.filterMap PresentationRows.Row.bare?
         lexical := value.lexical ++ declarations }
   | .equations rows => declare (rows.map fun row =>
@@ -807,6 +868,9 @@ where
   declare (fresh : List Item) : Except Error Value := do
     let entries ← joinEntries value.entries fresh
     pure { value with entries, literalScopes := Lexical.Collections.scopes value fresh }
+  order : List (PriorityOrder.Line String) → Value → Except Error Value
+    | [], value => pure value
+    | lines, value => addPriorities value lines
 
 /-! ## Theories and modules -/
 
@@ -1458,6 +1522,13 @@ ordinary language projection uses token carriers and coercion levels;
 the complete concrete directives remain available through this entry. -/
 def elaborateLexical (library : List (String × Module)) (module : Module) (policy : ApplicationPolicy := .nominal) : Except Error (List PresentationRows.Directive) :=
   withEntry library module (fun _ v => .ok (v.lexical.map LexicalEntry.row)) policy
+
+/-- The lines which order the operators of the selected theory's notation, under the present labels of its
+constructors. The language does not contain them. -/
+def elaboratePriorities (library : List (String × Module)) (module : Module) (policy : ApplicationPolicy := .nominal) :
+    Except Error (PriorityOrder.Declaration String) :=
+  withEntry library module (fun _ value =>
+    pure (value.priorities.map (PriorityOrder.Line.map (presentLabel value.entries)))) policy
 
 /-- **The language of one theory of a module**, applied to no arguments: how a module that declares theories and no
 entry is read, as CeTTa's core modules are. -/

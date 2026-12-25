@@ -14,17 +14,16 @@ with unit constructor `UNIT` before consulting the memo table or rules:
 * `J(a, UNIT) = a` (right unit)
 * `J(a, b) = J(b, a)` (commutativity: canonical pointer-order argument normalization before memo lookup)
 
-Instantiated for radix binary tries (`nil | node Bool L R`, matching `ns.union` in both
-`MM0Kernel.module` and `MegalodonKernel.module`), and composed with `memo2_sound` from
-`RuleModuleComponents`.
+Instantiated for radix binary tries (`nil | node Bool L R`, the union of two sets of
+names), and composed with `memo2_sound` from `RuleModuleComponents`.
 -/
 
 @[expose] public section
 
 namespace Mettapedia.Languages.HOLLight.RuleModuleJoinLaws
 
-/-- Generic radix binary trie over a bit-indexed key space (isomorphic to `IdSet` in
-`MM0Kernel.module` and `NameSet` in `MegalodonKernel.module`). -/
+/-- Generic radix binary trie over a bit-indexed key space (a set of names or of
+identifiers). -/
 inductive RadixTrie
   | nil
   | node (present : Bool) (left right : RadixTrie)

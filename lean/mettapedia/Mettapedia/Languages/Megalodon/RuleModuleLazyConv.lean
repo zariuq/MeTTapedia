@@ -13,7 +13,7 @@ meta import Mettapedia.Tools.ExposedRepr
 /-!
 # Soundness of lazy conversion, indexed tries, and bindings for the Megalodon kernel rule module
 
-The Megalodon kernel rule module (`Mettapedia/metta/gslt/module/MegalodonKernel.module`) contains:
+The rules of the Megalodon kernel contain:
 * the reference beta-eta-delta normalizer (`tm.delta`, `tm.nf`, `tm.norm`) and reference conversion
   (`CONV-NORMAL-FORMS`) and proof checking (`pf.ref`, `thm.check`);
 * radix-trie indexed theory tables (`TermTrie`, `KnownTrie`, `SelTrie`) with admission ranks;
@@ -7884,7 +7884,7 @@ theorem tmsNormTT_shift1 {env : TermEnv} (henv : WellTypedEnv env) (hnorm : Norm
     simp only [tmsBindClosed, Bool.and_eq_true] at hbc
     exact .cons (tmShift_preserves_normTT henv hnorm ha hctx hbc.1 hgp.1 hm) (ih hbc.2 hgp.2)
 
-/-- Reference proof judgment `pf.ref` over an indexed theory `(env, kt)` (`MegalodonKernel.module` lines 708–715). -/
+/-- Reference proof judgment `pf.ref` over an indexed theory `(env, kt)`. -/
 inductive PfRefIdx (env : TermEnv) (kt : KnownTrie) : Ctx → Pf → Tm → Prop
   | hyp {d : UNat} {ts : TpList} {hs : TmList} {i : UNat} {h : Tm} :
       TmsNth hs i h → PfRefIdx env kt (.ctx d ts hs) (.hyp i) h
@@ -7920,7 +7920,7 @@ inductive PfRefIdx (env : TermEnv) (kt : KnownTrie) : Ctx → Pf → Tm → Prop
       PfRefIdx env kt (.ctx (.s d) .nil .nil) e q →
       PfRefIdx env kt (.ctx d .nil .nil) (.typeLam e) (.typeAll q)
 
-/-- Lazy proof judgment `pf.lazy` over an indexed theory `(env, kt)` (`MegalodonKernel.module` lines 1043–1050). -/
+/-- Lazy proof judgment `pf.lazy` over an indexed theory `(env, kt)`. -/
 inductive PfLazy (env : TermEnv) (kt : KnownTrie) : Ctx → Pf → Tm → Prop
   | hyp {d : UNat} {ts : TpList} {hs : TmList} {i : UNat} {h : Tm} :
       TmsNth hs i h → PfLazy env kt (.ctx d ts hs) (.hyp i) h
@@ -7957,12 +7957,12 @@ inductive PfLazy (env : TermEnv) (kt : KnownTrie) : Ctx → Pf → Tm → Prop
       PfLazy env kt (.ctx (.s d) .nil .nil) e q →
       PfLazy env kt (.ctx d .nil .nil) (.typeLam e) (.typeAll q)
 
-/-- Reference theorem check `thm.check` (`MegalodonKernel.module` line 722) on indexed theory `(env, kt)`. -/
+/-- Reference theorem check `thm.check` on indexed theory `(env, kt)`. -/
 def ThmCheckIdx (env : TermEnv) (kt : KnownTrie) (p : Tm) (e : Pf) : Prop :=
   tmProt p = true ∧ pfProt e = true ∧ TmIsPropEnv env .z .nil p ∧
     ∃ q, TmNormTT env.tt p q ∧ PfRefIdx env kt (.ctx .z .nil .nil) e q
 
-/-- Lazy theorem check `thm.check.lazy` (`MegalodonKernel.module` line 1053) on indexed theory `(env, kt)`. -/
+/-- Lazy theorem check `thm.check.lazy` on indexed theory `(env, kt)`. -/
 def ThmCheckLazy (env : TermEnv) (kt : KnownTrie) (p : Tm) (e : Pf) : Prop :=
   tmProt p = true ∧ pfProt e = true ∧ TmIsPropEnv env .z .nil p ∧
     ∃ q, PfLazy env kt (.ctx .z .nil .nil) e q ∧ ConvLazy env.tt q p .t

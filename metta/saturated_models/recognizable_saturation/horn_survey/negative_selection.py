@@ -1,6 +1,7 @@
 """Horn runs whose final set is an explicit model by construction.
 
   python3 -I -B negative_selection.py OUT.ndjson --eprover E --tptp DIRECTORY [--seconds N] [--jobs N] [--memory MB]
+  python3 -I -B negative_selection.py OUT.ndjson --eprover E --files F.p ...   other problems
   python3 -I -B negative_selection.py OUT.ndjson            print the counts for an existing file
 
 If a negative literal is selected in every clause that has one, only units can give facts. As for unit
@@ -71,7 +72,7 @@ def attempt(a, problem, strategy, order):
     cmd = [*base, f"--cpu-limit={a.seconds}", f"--literal-selection-strategy={strategy}", f"--term-ordering={ORDERS[order]}",
            "--no-eq-unfolding", "--silent", "--print-saturated=eigEIG", str(problem)]
     t = time.monotonic()
-    out = subprocess.run(cmd, capture_output=True, text=True, env={"TPTP": str(a.tptp)}).stdout
+    out = subprocess.run(cmd, capture_output=True, text=True, env={"TPTP": str(a.tptp or problem.parent)}).stdout
     szs = re.search(r"SZS status (\w+)", out)
     rec = {"problem": problem.stem, "strategy": strategy, "order": order, "status": szs[1] if szs else None,
            "seconds": round(time.monotonic() - t, 2)}
@@ -112,9 +113,11 @@ def main():
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--memory", type=int)
     ap.add_argument("--only", nargs="+", help="names of problems")
+    ap.add_argument("--files", nargs="+", type=Path, help="problem files instead of the survey")
     a = ap.parse_args()
     if a.eprover:
-        todo = [(p, s, o) for p in problems(a.tptp) if not a.only or p.stem in a.only for s in STRATEGIES for o in ORDERS]
+        chosen = a.files or [p for p in problems(a.tptp) if not a.only or p.stem in a.only]
+        todo = [(p, s, o) for p in chosen for s in STRATEGIES for o in ORDERS]
         with open(a.out, "w") as log, ThreadPoolExecutor(a.jobs) as pool:
             for rec in pool.map(lambda x: attempt(a, *x), todo):
                 log.write(json.dumps(rec) + "\n")

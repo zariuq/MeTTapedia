@@ -1,0 +1,12 @@
+; The observer's reports through the adapter: support after withdrawal by identity.
+!(import! &self readout)
+!(import! &self readout-ev)
+!(import-as! &self parity_data parity)
+(= (obs:d) (Derive even_step ((x z)) ((Derive even_zero () ()))))
+(= (obs:q) (Question (parity:program) Least (even (s (s z)))))
+(= (obs:store) ((Report r1 (obs:q) (obs:d)) (Report r2 (obs:q) (obs:d)) (Report f1 (obs:q) (Derive odd_step ((x z)) ()))))
+!(Support (readout-ev:support (obs:q) (obs:store)))
+!(Ways (readout-ev:ways (obs:q) (obs:store) (r1 r2 f1)))
+!(AfterR1 (readout-ev:survives (obs:q) (obs:store) (r2 f1)) (readout-ev:ways (obs:q) (obs:store) (r2 f1)))
+!(AfterBoth (readout-ev:survives (obs:q) (obs:store) (f1)))
+!(SelfTest (readout:self-test))

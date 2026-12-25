@@ -23,6 +23,26 @@ The Lean kernel reads the files of this directory character by character.
   the same for three systems of rules, with the same options and the same kind of ending. `parity` has
   a finite model; `compare` has a computable model but no finite one; `machine` has no computable
   model. All of this also holds without the clause `h0 != h1`.
+  The same holds for `machine2` (`second_machine`, files `family/machine2-111.p`, `family/machine2-011.p` and
+  their runs): the universal machine with every configuration under the tag `p(l,_)`, so other rules and
+  other outputs, and again models of which none is computable.
+- [ClockedHistory](../../../../lean/mettapedia/Mettapedia/Validation/SaturatedModels/ClockedHistory.lean):
+  a third run with the same options prints its 79 new clauses with their rules and parents
+  (`vampire_universal_history.txt`). With one witness per step
+  (`vampire_universal_witnesses.txt`: substitutions, literals, position, side of the equation), the kernel
+  checks that each step is an instance of its printed rule with its printed parents, that the inputs are
+  clauses of `universal.p`, and that each of the 38 final clauses was printed.
+  [PrintedSteps](../../../../lean/mettapedia/Mettapedia/Logic/SaturatedModels/RecognizableSaturation/PrintedSteps.lean)
+  proves the rules sound, so every printed clause holds in every model of the problem.
+- [ClockedRunModel](../../../../lean/mettapedia/Mettapedia/Validation/SaturatedModels/ClockedRunModel.lean):
+  the model that the 38 final clauses describe, the candidate model of their instances without selection,
+  is not computable: no program decides equality of ground terms in it (`run_candidate_not_computable`).
+  [ReadSeparations](../../../../lean/mettapedia/Mettapedia/Logic/SaturatedModels/RecognizableSaturation/ReadSeparations.lean)
+  translates clauses as read into the form of the separation theorems below and proves that every
+  clause list with the models of the input satisfies their hypothesis on the theory.
+  `mutate_separations.py` changes each of the four modules of these theorems in three ways (a target, a lemma used,
+  an obligation) and requires the first error inside the named theorem; it also changes one predicate of the report and
+  requires the kernel to prove the check false.
 
 So `Satisfiable`, a saturated final set and the shape of that set do not say which kind of model
 there is. The general statements are in
@@ -32,7 +52,7 @@ there is. The general statements are in
 
 ## Computable models that no method finds
 
-The four problems in `restarts/` differ in one closed term, in line `m18`. They run the same machine
+`run_restarts.py` prints four problems that differ in one closed term, in line `m18`. They run the same machine
 with a time limit; when the time is up, it starts again from that term with one step more. From the
 four terms the machine ends with output 0, ends with output 1, gets stuck, or is still running after 60
 steps. Vampire stops on each with the 41 clauses that the general theorem predicts.
@@ -66,7 +86,11 @@ and one step of the other clock gives an instance of R0. Every other inference r
 
 In a saturated Horn set a fact of the least model comes only from a clause in which no negative literal is
 selected and the positive literal is maximal. If the larger side of that literal contains all variables of
-the clause, the conditions are smaller closed terms, and evaluation as a conditional rule ends. In the
+the clause, the conditions are smaller closed terms, and evaluation as a conditional rule ends: proved in Lean as
+`Clauses.computable_noMissing` (`MissingVariables.lean`) for every order whose comparison is primitive
+recursive. So every saturated set for the machine has a clause without selection whose larger side misses a
+variable (`no_saturation_noMissing`), and a selection that always picks a negative literal never finishes
+(`no_saturation_negative`); both hold for the path order of the recorded run (`PathOrderPrimrec.lean`). In the
 final sets here exactly one clause is different:
 
     sep(X1) | h0 != run(X0,X1)
@@ -74,8 +98,18 @@ final sets here exactly one clause is different:
 `X0` has to be searched for, and in the order used, every closed term `run(t,x)` is smaller than `sep(x)`.
 With a Knuth-Bendix order and positive weights only finitely many closed terms are smaller than a given one,
 so the search would end and the least model could be evaluated. A run with such an order therefore cannot end
-on the four `machine` problems that contain `run(T,C) != h0 | sep(C)`. This is an argument, not a Lean
-theorem. Measured: with KBO, Vampire ends on all 16 `compare` and `parity` problems and on none of the 8
+on the four `machine` problems that contain `run(T,C) != h0 | sep(C)`. Proved in Lean as
+`Clauses.no_saturation_kbo` (`KnuthBendixOrders.lean`): for any positive weights and any precedence, any
+selection that a program can compute, and any finite clause set whose instances imply the clocked theory with
+both clocks, the instances are not saturated or contain the empty clause. The order by size is a second
+example (`SizeOrder.lean`), and `empty_clause_escape` shows that the empty clause cannot be left out of the
+statement. The three theorems hold for every finite signature (`GeneralSeparations.lean`: an input whose
+instances have no computable model has no saturation with a Knuth-Bendix order, none with negative selection on
+Horn clauses, none without a missing variable); `MachineGeneral.lean` shows that the machine meets the
+hypothesis and gets two of its theorems again this way. The step from a prover's non-ground notion of a
+finished run (saturation up to redundancy) to these ground statements is proved without selection
+(`GeneralLifting.lean`) and with selection (`SelectionLifting.lean`, `NSelSaturated.selSaturated`); for the
+machine, `MachineLifting.lean`. Measured: with KBO, Vampire ends on all 16 `compare` and `parity` problems and on none of the 8
 `machine` problems.
 
 - [horn_survey](../horn_survey/README.md): how often such clauses occur in finished runs on the TPTP.
@@ -95,15 +129,29 @@ theorem. Measured: with KBO, Vampire ends on all 16 `compare` and `parity` probl
 - Hanf and Myers, *Nonrecursive tilings of the plane* (J. Symbolic Logic 39, 1974): a finite set of clauses,
   not Horn, with models but no computable one.
 
+## How the stored files are made
+
+`VAMPIRE` is the command line above. Repeated runs differ only in the lines with time and memory.
+
+| File | Made by |
+|---|---|
+| `universal.p` | `gen_universal.py` |
+| `vampire_universal.tptp` | `VAMPIRE` |
+| `vampire_universal_active.txt` | `VAMPIRE --show_active on --proof_extra full --show_ordering on` |
+| `vampire_universal_history.txt` | `VAMPIRE --show_new on --show_active on --show_reductions on` |
+| `vampire_universal_witnesses.txt` | `check_history.py ... --witnesses` |
+| `family/`, `family/runs/` | `run_family.py`: the problems, and the runs `fixed` and `fixed-trace`, of the systems that `ClockedFamily` reads |
+
 ## Replay
 
 No prover is needed. From the repository root, with the Lean project's dependencies in place:
 
     python3 -I -B metta/saturated_models/recognizable_saturation/clocked_machine/replay.py
 
-This compiles the two theorem files again, so that they are about the files as they are now, and takes
-about six minutes. `--vampire vampire` adds a live run and compares it with the recorded one.
-`--python-only` skips Lean. `../replay_all.py` does this and everything else in the neighbouring directories.
+This compiles the three theorem files again, so that they are about the files as they are now, runs the
+seven Lean mutations of the history check, and took 13 minutes in the last full replay. `--vampire vampire` adds a live run and compares it with the recorded one.
+`--python-only` skips Lean. The four problems with a restart are checked if `out/restarts` is there
+(`../../make_runs.py`). `../replay_all.py` does this and everything else in the neighbouring directories.
 
 - `test_checks.py` alters the recorded files in 26 ways and requires a refusal for the stated reason:
   a changed symbol, a missing, repeated or altered clause, a model update, another status, another
@@ -123,11 +171,27 @@ about six minutes. `--vampire vampire` adds a live run and compares it with the 
 - `run_clocks.py`: other ways to count. Two steps per tick, and clocks written with `p` and `l` alone,
   still stop. With `run(s(T),C) = step(run(T,C))` none of 11 configurations stops within 5 seconds.
 - E 3.3.3 with `--auto` finished on 2 of the 24.
+- `machine2` with the order above and selection 11: 38 and 37 final clauses in 0.01 seconds, with and without
+  `h0 != h1`; KBO does not stop within 10 seconds. These two runs were predicted before they were made.
 
 ## Limits
 
 - The trace with the selected literals comes from a second run with the same options and more printing.
-- What is certified is the final set, not the sequence of inferences inside the prover.
+- The printed steps come from a third run, which ends with the same final set. `check_history.py` finds, without
+  the prover, the literals, position and unifier of each step and writes them as witnesses; the kernel only
+  checks them. Rules: superposition, resolution, equality resolution, demodulation at one or at all occurrences,
+  subsumption resolution, trivial inequality removal, reorientation. Order restrictions and the prover's choices
+  are not checked: a checked step is a sound inference by its rule, not necessarily one that the calculus makes.
+  `test_history.py`: 10 altered copies are refused by the program, each for the stated reason, and the stored
+  witnesses are the ones it writes. `mutate_history.py`: for four altered texts (another conclusion, another parent
+  with a matching witness, another position in a witness, the step of a reported clause deleted) the kernel proves
+  that the check fails and which step is refused first; three checkers with an unsound side condition (equality
+  resolution that always applies, resolution of literals of the same sign, subsumption resolution in which the removed
+  literal covers itself) lose their soundness proof inside `conclusion_sound`.
 - Saturation is proved for ground instances with the given order and selection. Redundancy is entailment
   by smaller instances of final clauses.
-- `machine` is one universal machine. No second one was built.
+- `machine` is one universal machine. `machine2`
+  ([SecondMachine](../../../../lean/mettapedia/Mettapedia/Logic/SaturatedModels/RecognizableSaturation/SecondMachine.lean))
+  is the same machine under a tag: its hardness comes from the first through the computable map `x ↦ p(l,x)`.
+  It shows that the general theorem applies to another rule set; a second universal machine with its own
+  simulation proof was not built.

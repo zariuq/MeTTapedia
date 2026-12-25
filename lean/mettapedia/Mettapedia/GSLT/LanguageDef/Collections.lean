@@ -3,6 +3,7 @@ module
 public import Mettapedia.Algebra.Collections.Folds
 public import Mettapedia.Algebra.Collections.Sequences
 public import Mettapedia.Algebra.Collections.Rest
+public import Mettapedia.Algebra.Collections.Apartness
 public import Mettapedia.Algebra.Collections.Unification
 public import Mettapedia.Algebra.Collections.CanonicalForm
 public import Mettapedia.Algebra.Collections.SupportObservation
@@ -127,6 +128,7 @@ dialects that realize them.
 | bags (AC) | first-order element terms, two independent rests | finitary, not unitary; finite complete irredundant families | `Algebra.Collections.TermBagBasis.minimal_complete`, `Algebra.Collections.TermBagBasis.Controls.swap_not_unitary` |
 | sets (ACI) | flat patterns, disjoint rests | finitary with disequalities | `Algebra.Collections.Unification.flat_set_unify_iff` |
 | sets (ACI) | rests not required disjoint | rests not determined: `2 ^ k` | `Algebra.Collections.Rest.card_setRests` |
+| lists, bags, sets | inequality for every value of the rests | sound; exact for sets of names, for bags of names with one rest on each side and for lists of names that end in a rest | `Algebra.Collections.Apartness.setApart_iff`, `Algebra.Collections.Apartness.bagApart_iff`, `Algebra.Collections.Apartness.listApart_iff` |
 
 The bounded solver collects its actual input names and constants. It does not
 require a finite ambient alphabet. Residual parameters can represent infinitely

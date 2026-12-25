@@ -24,6 +24,7 @@ public import Mettapedia.UniversalAlgebra.Mathlib.FirstOrder
 public import Mettapedia.UniversalAlgebra.Ultrapower
 public import Mettapedia.UniversalAlgebra.GSLT.ContextualRewriting
 public import Mettapedia.UniversalAlgebra.OSLF.ModalSemantics
+public import Mettapedia.UniversalAlgebra.FiniteSeparation
 public import Mettapedia.UniversalAlgebra.SemanticService.Authority
 public import Mettapedia.UniversalAlgebra.SemanticService.RejectedCertificate
 public import Mettapedia.UniversalAlgebra.SemanticService.ConsequenceInvariance
@@ -47,7 +48,8 @@ public import Mettapedia.UniversalAlgebra.Instances.MonoidUltrapower
 Finitary one-sorted signatures, occurrence-bearing equation systems, their
 models and equational consequence, conservative extension, exact Mathlib
 correspondence, ultrapower invariance, oriented contextual rewriting, OSLF
-modal semantics, and SemanticService replay authorities.
+modal semantics, SemanticService replay authorities, and the separation of terms by
+finite models (`FiniteSeparation`).
 -/
 
 @[expose] public section

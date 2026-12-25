@@ -313,6 +313,33 @@ hand: the constantly false sequence. -/
 example : (∃ n : ℕ, (fun _ : ℕ => false) n = true) ∨ ∀ n : ℕ, (fun _ : ℕ => false) n = false :=
   Or.inr fun _ => rfl
 
+/-- **LPO has a reading with one change of mind.**  `F n c` is the answer after `n` steps to "does the sequence
+computed by `c` have a true entry?".  It says no until it sees a true entry, and then says yes for ever.  It
+is right in the end for every sequence, although no computable function without changes is
+(`not_computableLPO`). -/
+theorem lpo_with_one_change : ∃ F : ℕ → Code → Bool, Computable₂ F ∧
+    (∀ n c, F n c = true → F (n + 1) c = true) ∧
+    ∀ c α, ComputesSeq c α → ((∃ n, F n c = true) ↔ ∃ n, α n = true) := by
+  have test : Primrec₂ fun (p : ℕ × Code) (i : ℕ) => decide (Code.evaln p.1 p.2 i = some 1) :=
+    (Primrec.eq.comp (Code.primrec_evaln.comp (Primrec.pair Primrec.fst Primrec.snd))
+      (Primrec.const (some 1))).decide
+  refine ⟨fun n c => (List.range n).any fun i => decide (Code.evaln n c i = some 1),
+    (Primrec.list_any (Primrec.list_range.comp Primrec.fst) test).to_comp, fun n c yes => ?_, fun c α computes => ?_⟩
+  · simp only [List.any_eq_true, List.mem_range, decide_eq_true_eq] at yes ⊢
+    obtain ⟨i, less, value⟩ := yes
+    exact ⟨i, by omega, Code.evaln_mono (Nat.le_succ n) value⟩
+  · simp only [List.any_eq_true, List.mem_range, decide_eq_true_eq]
+    constructor
+    · rintro ⟨n, i, _, value⟩
+      have := Part.mem_some_iff.mp (computes i ▸ Code.evaln_sound value)
+      exact ⟨i, by cases entry : α i <;> simp [entry] at this ⊢⟩
+    · rintro ⟨i, entry⟩
+      have value : 1 ∈ Code.eval c i := by
+        rw [computes i, entry]
+        exact Part.mem_some _
+      obtain ⟨k, shown⟩ := Code.evaln_complete.mp value
+      exact ⟨max k (i + 1), i, by omega, Code.evaln_mono (le_max_left _ _) shown⟩
+
 #print axioms wlpo_of_lpo
 #print axioms llpo_of_wlpo
 #print axioms mp_of_lpo
@@ -324,5 +351,6 @@ example : (∃ n : ℕ, (fun _ : ℕ => false) n = true) ∨ ∀ n : ℕ, (fun _
 #print axioms not_computableLPO
 #print axioms not_computableWLPO
 #print axioms computableMP
+#print axioms lpo_with_one_change
 
 end Mettapedia.Logic.ReverseMathematics.Omniscience

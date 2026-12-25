@@ -4,7 +4,7 @@ public import Mathlib.Data.Fin.Basic
 public import Mathlib.Logic.Relation
 
 /-!
-# Real Program Discriminator: Request-Handler & Token-Ring Transition Systems (§V.5)
+# Two transition systems: a request handler and a token ring
 
 Formalizes a real transition system with **equality** (request-ID equivalence / coalescing
 duplicate request aliases), a **conditional dispatch rule** (`pending(r) ∧ ready(s) ⇒ serve(r)`),
@@ -16,21 +16,21 @@ Explicitly states:
 - **Logical encoding**: explicit transition relation `Step`, request-ID congruence `reqEq`,
   conditional guard, and liveness predicate `EveryPendingAnswered`.
 
-Separates ALL FIVE regimes with kernel-verified theorems:
-1. `finite_failure_deadlock`: concrete deadlocked state where a pending request can NEVER be
+Separates all five regimes with kernel-verified theorems:
+1. `finite_failure_deadlock`: concrete deadlocked state where a pending request can never be
    answered (finite failure);
-2. `every_request_answered_unbounded_delay`: concrete system where every pending request IS
-   answered on every valid trace, yet there is NO uniform delay bound `B : ℕ`;
+2. `every_request_answered_unbounded_delay`: concrete system where every pending request is
+   answered on every valid trace, yet there is no uniform delay bound `B : ℕ`;
 3. `possible_infinite_delay_unfair`: concrete two-queue handler where an unfair schedule serves
    request 0 forever and starves request 1 indefinitely;
-4. `weak_fairness_guarantees_eventuality`: under weak fairness, EVERY pending request in the
+4. `weak_fairness_guarantees_eventuality`: under weak fairness, every pending request in the
    two-queue handler is guaranteed an answer (`EveryPendingAnswered`);
 5. `changed_permission_breaks_equivalence`: modifying one scheduling permission (allowing
-   priority preemption when queue 0 refills) preserves ALL finite-prefix safety observations yet
-   **breaks** weak-fairness liveness equivalence!
+   priority preemption when queue 0 refills) preserves all finite-prefix safety observations yet
+   **breaks** weak-fairness liveness equivalence.
 6. **Fresh Independent Second Instance (`TokenRingArbiter`)**: a 3-node token-ring arbiter with
    conditional token pass and alias-ID equality coalescing, demonstrating that the exact same
-   `ObsTransitionSystem` abstraction transfers directly to an independent system!
+   `ObsTransitionSystem` abstraction transfers directly to an independent system.
 -/
 
 @[expose] public section
@@ -79,7 +79,7 @@ def BoundedlyAnswered {State Act Req : Type*} (T : ObsTransitionSystem State Act
     (B : ℕ) (tr : ℕ → State) : Prop :=
   ∀ (r : Req) (t : ℕ), T.pending r (tr t) → ∃ t', t ≤ t' ∧ t' ≤ t + B ∧ T.answered r (tr t')
 
-/-- Request-ID congruence preserves liveness automatically (answering alias `r₁` answers `r₂`!). -/
+/-- Request-ID congruence preserves liveness automatically (answering alias `r₁` answers `r₂`). -/
 theorem answered_transport {State Act Req : Type*} (T : ObsTransitionSystem State Act Req)
     {r₁ r₂ : Req} (heq : T.reqEq r₁ r₂) {s : State} :
     T.answered r₁ s ↔ T.answered r₂ s :=
@@ -103,7 +103,7 @@ theorem reqEq_equiv : Equivalence reqEq :=
 
 /-- Handler state:
     - `p0, p1 : Bool`: whether logical channel 0 or 1 has a pending request,
-    - `ready : Bool`: whether the worker backend is ready (conditional dispatch guard!),
+    - `ready : Bool`: whether the worker backend is ready (conditional dispatch guard),
     - `countdown : ℕ`: remaining work ticks before serving (models variable service cost),
     - `lastServed : Option (Fin 2)`: which channel was just answered. -/
 structure HandlerState where
@@ -124,10 +124,10 @@ inductive HandlerAct where
 
 /-- **Conditional Dispatch Transition Relation (`handlerStep`)**:
     - `tick`: if `countdown > 0`, decrement `countdown` (work toward readiness);
-    - `serve0`: CONDITIONAL on `ready = true ∧ countdown = 0 ∧ p0 = true`: answer channel 0;
-    - `serve1`: CONDITIONAL on `ready = true ∧ countdown = 0 ∧ p1 = true`: answer channel 1;
+    - `serve0`: conditional on `ready = true ∧ countdown = 0 ∧ p0 = true`: answer channel 0;
+    - `serve1`: conditional on `ready = true ∧ countdown = 0 ∧ p1 = true`: answer channel 1;
     - `idle`: allowed only when neither channel can be served (deadlock / quiescence).
-    Note: `arrive0` is disallowed in the base handler, and enabled in the priority-preempt variant! -/
+    Note: `arrive0` is disallowed in the base handler, and enabled in the priority-preempt variant. -/
 def handlerStep (allowRefill0 : Bool) (s : HandlerState) (a : HandlerAct) (s' : HandlerState) : Prop :=
   match a with
   | .tick =>
@@ -186,11 +186,11 @@ theorem finite_failure_deadlock :
     obtain ⟨t', _, hans⟩ := hAll ⟨0, 0⟩ 0 rfl
     simp [handlerSystem, tr, deadlockedState] at hans
 
-/-! ### Separation 2: Every Pending Request Answered, Yet NO Uniform Delay Bound! -/
+/-! ### Separation 2: Every Pending Request Answered, Yet no Uniform Delay Bound. -/
 
 /-- Starting from `countdown = k`, `p0 = true`, `p1 = false`, `ready = true`:
-    the request IS answered at step `k + 1` (and every subsequent state has no pending requests),
-    yet for ANY candidate uniform bound `B`, choosing `k = B + 1` violates `BoundedlyAnswered T B`! -/
+    the request is answered at step `k + 1` (and every subsequent state has no pending requests),
+    yet for any candidate uniform bound `B`, choosing `k = B + 1` violates `BoundedlyAnswered T B`. -/
 def countdownTrace (k : ℕ) : ℕ → HandlerState := fun t =>
   if t ≤ k then { p0 := true, p1 := false, ready := true, countdown := k - t, lastServed := none }
   else if t = k + 1 then { p0 := false, p1 := false, ready := true, countdown := 0, lastServed := some 0 }
@@ -249,15 +249,15 @@ theorem every_request_answered_unbounded_delay :
     · simp [handlerSystem, countdownTrace, ht] at hans
     · omega
 
-/-! ### Separation 3 & 4: Possible Infinite Delay (Unfair) vs Weak Fairness Guarantees Eventuality! -/
+/-! ### Separation 3 & 4: Possible Infinite Delay (Unfair) vs Weak Fairness Guarantees Eventuality. -/
 
 /-- Under `allowRefill0 = true` (channel 0 can continuously refill):
     1. **Unfair infinite delay**: starting from `{p0=true, p1=true, ready=true, countdown=0}`,
        the unfair schedule alternating `serve0, arrive0, serve0, arrive0, ...` starves channel 1
-       FOREVER!
-    2. **Weak fairness guarantees eventuality**: `serve1` is continuously enabled at EVERY step
-       while `p1 = true ∧ ready = true ∧ countdown = 0`, so ANY weakly fair trace MUST execute
-       `serve1` and answer channel 1! -/
+       FOREVER.
+    2. **Weak fairness guarantees eventuality**: `serve1` is continuously enabled at every step
+       while `p1 = true ∧ ready = true ∧ countdown = 0`, so any weakly fair trace must execute
+       `serve1` and answer channel 1. -/
 def starveTrace : ℕ → HandlerState := fun t =>
   if t % 2 = 0 then { p0 := true, p1 := true, ready := true, countdown := 0, lastServed := none }
   else { p0 := false, p1 := true, ready := true, countdown := 0, lastServed := some 0 }
@@ -283,9 +283,9 @@ theorem possible_infinite_delay_unfair :
     by_cases hpar : t' % 2 = 0 <;> simp [handlerSystem, starveTrace, hpar] at hans
 
 /-- **Theorem 4 (Weak Fairness Guarantees Eventuality)**:
-    For ANY valid trace of `handlerSystem true` starting from a ready, zero-countdown state
-    (so `ready = true ∧ countdown = 0` is invariant), if the trace is `WeaklyFair`, then EVERY
-    pending request on channel 0 OR channel 1 is eventually answered! -/
+    For any valid trace of `handlerSystem true` starting from a ready, zero-countdown state
+    (so `ready = true ∧ countdown = 0` is invariant), if the trace is `WeaklyFair`, then every
+    pending request on channel 0 or channel 1 is eventually answered. -/
 theorem weak_fairness_guarantees_eventuality
     (tr : ℕ → HandlerState) (acts : ℕ → HandlerAct)
     (hvalid : ValidTrace (handlerSystem true) tr acts)
@@ -360,13 +360,13 @@ theorem weak_fairness_guarantees_eventuality
     rcases hst with ⟨_, _, _, hnext⟩
     exact hnever (t + 1) (by omega) (by simp [handlerSystem, hnext, hc1])
 
-/-! ### Separation 5: Changed Scheduling Permission Breaks Equivalence! -/
+/-! ### Separation 5: Changed Scheduling Permission Breaks Equivalence. -/
 
-/-- Priority-preempted transition relation: identical to `handlerStep true`, EXCEPT `serve1` is
-    now GUARDED by `s.p0 = false` (channel 0 strictly preempts channel 1!).
-    Under this single permission change, `serve1` is NO LONGER continuously enabled on `starveTrace`
+/-- Priority-preempted transition relation: identical to `handlerStep true`, except `serve1` is
+    now GUARDED by `s.p0 = false` (channel 0 strictly preempts channel 1).
+    Under this single permission change, `serve1` is no LONGER continuously enabled on `starveTrace`
     (it is disabled at every even step when `p0 = true`), so `starveTrace` becomes **WEAKLY FAIR**
-    yet STILL starves channel 1 forever — breaking weak-fairness liveness! -/
+    yet still starves channel 1 forever — breaking weak-fairness liveness. -/
 def prioStep (s : HandlerState) (a : HandlerAct) (s' : HandlerState) : Prop :=
   match a with
   | .serve1 => s.p0 = false ∧ handlerStep true s .serve1 s'
@@ -462,8 +462,8 @@ def ringSystem : ObsTransitionSystem RingState RingAct NodeReq where
 
 /-- **Independent Instance Theorem**:
     1. A fair alternating round-robin schedule (`grantCurrent` when waiting, else `passToken`)
-       answers EVERY waiting node in at most 6 steps (`BoundedlyAnswered ringSystem 6`)!
-    2. An unfair pass-only schedule (`passToken` forever) NEVER answers a waiting node! -/
+       answers every waiting node in at most 6 steps (`BoundedlyAnswered ringSystem 6`).
+    2. An unfair pass-only schedule (`passToken` forever) never answers a waiting node. -/
 def passOnlyTrace (init : RingState) : ℕ → RingState := fun t =>
   { init with token := ⟨(init.token.val + t) % 3, Nat.mod_lt _ (by decide)⟩, granted := none }
 
@@ -508,7 +508,7 @@ theorem ring_roundRobin_valid (init : RingState) :
   · rfl
 
 /-- Concrete verification on the 3-node ring with all 3 nodes waiting (`waiting := fun _ => true`):
-    every node (0, 1, 2) gets granted within 5 steps (`BoundedlyAnswered ringSystem 5`)! -/
+    every node (0, 1, 2) gets granted within 5 steps (`BoundedlyAnswered ringSystem 5`). -/
 theorem ring_roundRobin_all3_bounded :
     let init : RingState := { token := 0, waiting := fun _ => true, granted := none }
     ValidTrace ringSystem (rrTrace init) (rrActs init) ∧

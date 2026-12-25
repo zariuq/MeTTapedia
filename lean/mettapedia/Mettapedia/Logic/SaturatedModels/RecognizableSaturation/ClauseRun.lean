@@ -29,7 +29,7 @@ set_option autoImplicit false
 open Mettapedia.Tools.Formats.SaturatedModels.ClauseText
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition (SelSaturated)
 
-namespace ClockedMachine.Reading
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading
 
 abbrev satisfiableName : Name := ['S', 'a', 't', 'i', 's', 'f', 'i', 'a', 'b', 'l', 'e']
 
@@ -247,4 +247,4 @@ theorem run_sound {S : System} {bound : ℕ} (check : S.check bound = true) (d :
 
 #print axioms run_sound
 
-end ClockedMachine.Reading
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading

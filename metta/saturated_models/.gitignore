@@ -1,0 +1,4 @@
+# What the programs write; `make_runs.py` makes it again. The recorded runs that Lean reads are tracked,
+# although their folders are called `runs`.
+out/
+runs/

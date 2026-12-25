@@ -124,22 +124,21 @@ theorem origin (f : Change) (s : Site) :
     (site f s).origin = s.origin ∧ (site f s).statement.name = s.statement.name := by
   cases h : s.statement <;> simp [site,h,Statement.name]
 
+/-- A constructor of variable width becomes one constructor for each width in use. The order of the
+operators concerns the notation only and is left out. -/
 def prepare (src : Selection) (extra : List Pattern := []) : Decode Selection := do
   let gs := src.parts.flatMap fun
-    | .objects (.terms rows _) => rows.filter varying
+    | .objects (.terms rows _ _) => rows.filter varying
     | _ => []
   if gs.isEmpty then return src
   let uses := (extra ++ src.sites.flatMap fun s => terms s.statement).flatMap offered
   let parts ← src.parts.mapM fun
-    | .objects (.terms rows bare) => do
+    | .objects (.terms rows bare _) => do
       let groups ← rows.mapM (specialize uses)
       return JudgmentTelescopes.Section.objects (.terms groups.flatten bare)
     | other => pure other
   let f : Change := {name := id, sort := id, term := expand gs}
   return ⟨⟨parts,src.sites.map (site f)⟩,src.target,by
     simpa only [List.map_map,Function.comp_def,site] using src.distinct⟩
-
-#print axioms private_head
-#print axioms origin
 
 end Mettapedia.GSLT.Compilation.Correctness.IndCompiler.Contextual.Blocks

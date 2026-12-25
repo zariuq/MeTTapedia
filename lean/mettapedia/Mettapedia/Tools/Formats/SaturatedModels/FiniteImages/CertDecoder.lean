@@ -4,9 +4,9 @@ public import Lean.Data.Json
 public import Mettapedia.Logic.SaturatedModels.FiniteImages.CertChecker
 
 /-!
-# Standalone Lean JSON Decoder & Verified Bridge for `finite_image_cert_v1` (L2, §5)
+# Reading finite image certificates from JSON
 
-Lives strictly in `Tools.Formats.SaturatedModels.FiniteImages` (L2) — NEVER imported by
+Lives strictly in `Tools.Formats.SaturatedModels.FiniteImages` (L2) — never imported by
 `Logic.SaturatedModels.FiniteImages` (L1).
 
 Decodes raw `finite_image_cert_v1` JSON strictly (fail-closed on type confusion such as
@@ -175,7 +175,7 @@ def decodeFiniteImageCertJson (j : Json) : Except String FiniteImageCert := do
     let v ← expectNatStrict jv s!"const_table[{cn}]"
     constTable := constTable ++ [v]
 
-  -- Decode function tables strictly, checking exact cell count & NO duplicate cells!
+  -- Decode function tables strictly, checking exact cell count & no duplicate cells.
   let ftabsObj ← getField j "func_tables"
   if (← jsonObjectNames ftabsObj).length != funcNames.length then throw "extra function"
   let mut funcTables : List (List ℕ) := []
@@ -244,7 +244,7 @@ def decodeFiniteImageCertJson (j : Json) : Except String FiniteImageCert := do
     dag := dag
   }
 
-/-- Decode raw JSON text AND run the kernel-proved Boolean verifier `checkFiniteImageCert`. -/
+/-- Decode raw JSON text and run the kernel-proved Boolean verifier `checkFiniteImageCert`. -/
 def decodeAndVerifyCertText (text : String) : Except String FiniteImageCert := do
   let j ← Json.parse text |>.mapError (fun e => s!"JSON parse error: {e}")
   let cert ← decodeFiniteImageCertJson j
@@ -253,9 +253,9 @@ def decodeAndVerifyCertText (text : String) : Except String FiniteImageCert := d
   else
     throw "reflected semantic verification checkFiniteImageCert returned false"
 
-/-- **Decoder-to-Judgment Soundness Bridge (§5)**:
+/-- **Decoder-to-Judgment Soundness Bridge**:
     Whenever `decodeAndVerifyCertText text = .ok cert`, `checkFiniteImageCert cert = true`
-    holds unconditionally — directly unlocking `checkFiniteImageCert_sound`! -/
+    holds unconditionally — directly unlocking `checkFiniteImageCert_sound`. -/
 theorem decodeAndVerifyCertText_sound (text : String) (cert : FiniteImageCert)
     (h : decodeAndVerifyCertText text = .ok cert) :
     checkFiniteImageCert cert = true := by

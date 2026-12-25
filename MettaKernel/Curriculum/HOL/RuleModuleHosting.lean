@@ -1,94 +1,8 @@
-import Mettapedia.Languages.HOLLight.RuleModuleAlphaOrder
 import Mettapedia.Languages.HOLLight.FirstOrder.NativePremises
 
-/-! Differential controls for the two HOL rule presentations. The named
-module goes through CeTTa's own module reader and tcalc evaluator; the
-portable module goes through its validated reader and premise compiler. -/
+/-! Controls for the portable HOL module, which goes through its validated reader and premise compiler. -/
 
 open Mettapedia.Languages.HOLLight
-open Mettapedia.Languages.HOLLight.RuleModuleAlphaOrder
-open RuleModulePrimitives (Str)
-open RuleModuleComparisonLaws (Ty Term)
-
-private structure Datum (α : Type) where
-  value : α
-  wire : String
-
-private def nilName : Datum Str := ⟨.nnil, "(hl:nnil)"⟩
-private def otherName : Datum Str :=
-  ⟨.ncons (.byte .x0 .x0) .nnil, "(hl:ncons (hl:byte (hl:x0) (hl:x0)) (hl:nnil))"⟩
-private def ty (n : Datum Str) : Datum Ty := ⟨.Tyvar n.value, "(hl:Tyvar " ++ n.wire ++ ")"⟩
-private def var (n : Datum Str) (t : Datum Ty) : Datum Term :=
-  ⟨.Var n.value t.value, "(hl:Var " ++ n.wire ++ " " ++ t.wire ++ ")"⟩
-private def con (n : Datum Str) (t : Datum Ty) : Datum Term :=
-  ⟨.Const n.value t.value, "(hl:Const " ++ n.wire ++ " " ++ t.wire ++ ")"⟩
-private def lam (v b : Datum Term) : Datum Term :=
-  ⟨.Abs v.value b.value, "(hl:Abs " ++ v.wire ++ " " ++ b.wire ++ ")"⟩
-private def app (f a : Datum Term) : Datum Term :=
-  ⟨.Comb f.value a.value, "(hl:Comb " ++ f.wire ++ " " ++ a.wire ++ ")"⟩
-
-private structure Probe where
-  label : String
-  l : Datum Term
-  r : Datum Term
-  answer : Option Result
-
-private def probes : List Probe := Id.run do
-  let a := ty nilName
-  let x := var nilName a
-  let y := var otherName a
-  let xb := var nilName (ty otherName)
-  let c := con nilName a
-  let malformed := lam c x
-  return [⟨"renamed", lam x x, lam y y, some .eq⟩,
-    ⟨"typed-free", lam x xb, lam y xb, some .eq⟩,
-    ⟨"bound-before-free", lam x x, lam y x, some .lt⟩,
-    ⟨"free-after-bound", lam y x, lam x x, some .gt⟩,
-    ⟨"nearest-first", lam x (lam y y), lam x (lam y x), some .lt⟩,
-    ⟨"shadow", lam x (lam x x), lam x (lam y y), some .eq⟩,
-    ⟨"binder-type", lam x x, lam xb xb, some .lt⟩,
-    ⟨"constructor-rank", c, x, some .lt⟩,
-    ⟨"application-tail", app c (lam x x), app c (lam y x), some .lt⟩,
-    ⟨"malformed-tie", malformed, malformed, none⟩,
-    ⟨"malformed-head-only", malformed, c, some .gt⟩,
-    ⟨"short-circuit", app c malformed, app x malformed, some .lt⟩]
-
-private def sign : Result → String
-  | .lt => "hl:lt" | .eq => "hl:eq" | .gt => "hl:gt"
-
-private def run (bin : System.FilePath) (args : Array String) : IO String := do
-  let p ← IO.Process.output {cmd := bin.toString, args}
-  unless p.exitCode == 0 do throw (IO.userError (p.stderr ++ (p.stdout.takeEnd 1000).toString))
-  return p.stdout
-
-private def named (root cetta work : System.FilePath) : IO Unit := do
-  let bin := cetta / "cetta"
-  let path := work / "comparison.tcalc"
-  let loader := work / "load.metta"
-  let quote (p : System.FilePath) := (Lean.Json.str p.toString).compress
-  IO.FS.writeFile loader ("!(import! &self " ++ quote (cetta / "lib/tcalc_modules.metta") ++ ")\n" ++
-    "!(tcalc:module-write " ++ quote (root / "metta/gslt/module/HOLLightKernel.module") ++
-    " \"Kernel\" " ++ quote path ++ ")\n")
-  let _ ← run bin #[loader.toString]
-  let mut program ← IO.FS.readFile path
-  for p in probes do
-    unless compiledOrder [] p.l.value p.r.value == p.answer do throw (IO.userError ("frame: " ++ p.label))
-    let q := "(hl:alphaorder " ++ p.l.wire ++ " " ++ p.r.wire ++ ")"
-    program := program ++ "\n(demand " ++ q ++ ")\n(rule check-" ++ p.label ++ " (read (value " ++ q ++
-      " $result)) (make (observed " ++ p.label ++ " $result)))\n"
-  IO.FS.writeFile path program
-  let output ← run bin #["--lang", "tcalc", "--profile", "observe=outcomes", path.toString]
-  unless output.contains "(finished true)" && (output.splitOn "(outcome ").length == 2 do
-    throw (IO.userError "incomplete or non-unique reference outcome")
-  for p in probes do
-    let marker := "(observed " ++ p.label ++ " "
-    let occurrences := (output.splitOn marker).length - 1
-    match compiledOrder [] p.l.value p.r.value with
-    | none => unless occurrences == 0 do throw (IO.userError ("unexpected answer: " ++ p.label))
-    | some answer => unless occurrences == 1 && output.contains (marker ++ "(" ++ sign answer ++ "))") do
-        throw (IO.userError ("wrong sign or multiplicity: " ++ p.label))
-  IO.println s!"Named HOL module: {probes.length} complete tcalc/frame comparisons passed"
-
 open Mettapedia.Languages.OpenTheory Mettapedia.GSLT.LanguageDef
 open FirstOrder InferenceChecker NativePremiseCompilation
 
@@ -129,8 +43,5 @@ private def portable (root : System.FilePath) : IO Unit := do
   IO.println "Portable HOL module: REFL premise, fallback, scope and INST_TYPE collision controls passed"
 
 def main (args : List String) : IO Unit := do
-  let [root, cetta] := args | throw (IO.userError "expected Mettapedia and CeTTa checkout roots")
-  let root ← IO.FS.realPath root
-  let cetta ← IO.FS.realPath cetta
-  portable root
-  IO.FS.withTempDir (named root cetta)
+  let [root] := args | throw (IO.userError "expected the root of the Mettapedia checkout")
+  portable (← IO.FS.realPath root)

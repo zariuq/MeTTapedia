@@ -1,0 +1,169 @@
+{
+ "schema": "readout-cover/1",
+ "split": [
+  "route_a",
+  "route_b"
+ ],
+ "branches": [
+  {
+   "assignment": [
+    false,
+    true
+   ],
+   "certificate": {
+    "schema": "readout-automaton/1",
+    "states": [
+     "{even}",
+     "{even,odd}"
+    ],
+    "delta": [
+     [
+      "s",
+      [
+       "{even}"
+      ],
+      "{even,odd}"
+     ],
+     [
+      "s",
+      [
+       "{even,odd}"
+      ],
+      "{even,odd}"
+     ],
+     [
+      "z",
+      [],
+      "{even}"
+     ]
+    ],
+    "accept": {
+     "even": [
+      [
+       "{even}"
+      ],
+      [
+       "{even,odd}"
+      ]
+     ],
+     "odd": [
+      [
+       "{even,odd}"
+      ]
+     ],
+     "fire": [
+      []
+     ]
+    },
+    "reps": {
+     "{even}": "z",
+     "{even,odd}": "s(z)"
+    },
+    "rank": {
+     "even": 0,
+     "odd": 1,
+     "fire": 2,
+     "pair": 3
+    },
+    "depth": 2,
+    "upper": [
+     "pair"
+    ]
+   }
+  },
+  {
+   "assignment": [
+    true,
+    false
+   ],
+   "certificate": {
+    "schema": "readout-automaton/1",
+    "states": [
+     "{even,odd}",
+     "{odd}",
+     "{even}"
+    ],
+    "delta": [
+     [
+      "s",
+      [
+       "{even,odd}"
+      ],
+      "{odd}"
+     ],
+     [
+      "s",
+      [
+       "{even}"
+      ],
+      "{odd}"
+     ],
+     [
+      "s",
+      [
+       "{odd}"
+      ],
+      "{even}"
+     ],
+     [
+      "z",
+      [],
+      "{even,odd}"
+     ]
+    ],
+    "accept": {
+     "odd": [
+      [
+       "{even,odd}"
+      ],
+      [
+       "{odd}"
+      ]
+     ],
+     "even": [
+      [
+       "{even,odd}"
+      ],
+      [
+       "{even}"
+      ]
+     ],
+     "fire": [
+      []
+     ]
+    },
+    "reps": {
+     "{even,odd}": "z",
+     "{odd}": "s(z)",
+     "{even}": "s(s(z))"
+    },
+    "rank": {
+     "even": 0,
+     "odd": 1,
+     "fire": 2,
+     "pair": 3
+    },
+    "depth": 2,
+    "upper": [
+     "pair"
+    ]
+   }
+  }
+ ],
+ "eliminated": [
+  {
+   "assignment": [
+    false,
+    false
+   ],
+   "clause": "route"
+  },
+  {
+   "assignment": [
+    true,
+    true
+   ],
+   "clause": "one_route"
+  }
+ ]
+}

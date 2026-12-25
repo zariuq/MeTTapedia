@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.InterpretationAgreement
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.PriorityLines
 public import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarations
 
 /-! # Provenance of operations in an elaborated module
@@ -90,7 +91,9 @@ private theorem block_preserves (p : Operation → Prop) (inst : Nat) (v : Value
   | types | equations | rewrites =>
     exact after fun _ => ret valid
   | terms | presentation =>
-    exact bindE (p := fun t => Respects p t.operations) (after fun _ => ret valid) fun _ ok => ret ok
+    refine bindE (p := fun t => Respects p t.operations) (after fun _ => ret valid) fun _ ok _ ordered => ?_
+    obtain ⟨_, rfl⟩ := order_ok ordered
+    exact ok
   | operations => exact ret (append_iff.mpr ⟨valid,allowed⟩)
   | inductives => exact abort _
   | exports xs =>
@@ -100,10 +103,7 @@ private theorem block_preserves (p : Operation → Prop) (inst : Nat) (v : Value
 
 private theorem joined (p : Operation → Prop) (x y : Value) (hx : Respects p x.operations) (hy : Respects p y.operations) :
     Returns (joinValues x y) (fun t => Respects p t.operations) := by
-  apply after
-  intro _
-  apply ret
-  intro op inside
+  refine after fun _ => after fun _ => ret fun op inside => ?_
   exact (append_iff.mpr ⟨hx,hy⟩) _ (List.mem_eraseDups.mp inside)
 
 private def Produces (c : M α) (p : α → Prop) := ∀ n, Returns (c n) (fun a => p a.1)

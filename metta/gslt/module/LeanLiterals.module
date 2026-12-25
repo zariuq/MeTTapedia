@@ -128,9 +128,9 @@ Module LeanLiterals {
         quotient(a, b, q, r) |- gives((Div), a, b, q);
       GivesRemainder . a:Digits, b:Digits, q:Digits, r:Digits |
         quotient(a, b, q, r) |- gives((Mod), a, b, r);
+      GivesShiftedZero . b:Digits |- gives((ShiftLeft), (Zero), b, (Zero));
       GivesShifted . a:Digits, b:Digits, c:Digits, d:Digits |
         power((Even (Odd (Zero))), b, d), product(d, a, c) |- gives((ShiftLeft), a, b, c);
-      GivesShiftedZero . b:Digits |- gives((ShiftLeft), (Zero), b, (Zero));
       GivesBehind . a:Digits, b:Digits, c:Digits | behind(a, b, c) |- gives((ShiftRight), a, b, c);
 
       GivesDivisor . b:Digits |- gives((Gcd), (Zero), b, b);

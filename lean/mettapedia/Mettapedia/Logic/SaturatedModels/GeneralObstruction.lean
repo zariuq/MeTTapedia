@@ -5,7 +5,7 @@ public import Mettapedia.Logic.LP.FirstOrderRewriting
 public import Mathlib.Tactic.FinCases
 
 /-!
-# General Equational & Proof-Driven Infinity Obstructions
+# Proving from equations that no finite model exists
 
 Generalizes hardcoded finite-impossibility patterns to **arbitrary** first-order and
 equational theories `cs : Problem σ` by lifting *any* verified equational derivation
@@ -19,17 +19,17 @@ machine-checked proof that **no finite model exists** (`∀ [Finite M], ¬ Model
    `fTerm, gTerm` in variable `x₀`, and *any* terms `aTerm, bTerm`:
    if `cs`'s positive unit equations derive `fTerm[x₀ ← gTerm] = x₀` and
    `fTerm[x₀ ← aTerm] = fTerm[x₀ ← bTerm]` via symmetric `Rewrites`, while `aTerm ≠ bTerm` is
-   a negative unit clause of `cs`, then **no finite model of `cs` exists**!
+   a negative unit clause of `cs`, then **no finite model of `cs` exists**.
 3. `no_finite_model_of_equational_inj_miss`: For *any* problem `cs`, *any* unary terms
    `fTerm, gTerm`, and *any* terms `cTerm, pTerm`:
    if `cs`'s positive unit equations derive `gTerm[x₀ ← fTerm] = x₀` and
    `gTerm[x₀ ← cTerm] = pTerm`, while `fTerm[x₀ ← pTerm] ≠ cTerm` is a negative unit clause
-   of `cs`, then **no finite model of `cs` exists**!
+   of `cs`, then **no finite model of `cs` exists**.
 
-Notice that ONE general equational theorem immediately certifies both:
-- `HilbertShift` (`pred(succ(X)) = X`, `pred(a) = pred(b)`, `a ≠ b`) via `SurjNonInj`, AND
-- `BicyclicMonoid` (`m(e,X)=X`, `m(X,e)=X`, `assoc`, `m(p,q)=e`, `m(q,p)≠e`) via BOTH
-  `equational_inj_miss` (`f = m(q, x)`, `g = m(p, x)`) AND `equational_surj_noninj`!
+Notice that one general equational theorem immediately certifies both:
+- `HilbertShift` (`pred(succ(X)) = X`, `pred(a) = pred(b)`, `a ≠ b`) via `SurjNonInj`, and
+- `BicyclicMonoid` (`m(e,X)=X`, `m(X,e)=X`, `assoc`, `m(p,q)=e`, `m(q,p)≠e`) via both
+  `equational_inj_miss` (`f = m(q, x)`, `g = m(p, x)`) and `equational_surj_noninj`.
 -/
 
 @[expose] public section
@@ -100,7 +100,7 @@ theorem rewrites_posUnitEqs_sound {cs : Problem σ} {M : Type w} [(language σ).
 
 /-- **General Equational `SurjNonInj` Obstruction**:
     For *any* clause set `cs`, if `posUnitEqs cs` derives `f(g(x₀)) = x₀` and `f(a) = f(b)`,
-    and `a ≠ b` is a negative unit clause of `cs`, then **no finite model of `cs` exists**! -/
+    and `a ≠ b` is a negative unit clause of `cs`, then **no finite model of `cs` exists**. -/
 theorem no_finite_model_of_equational_surj_noninj [DecidableEq σ.vars]
     {cs : Problem σ} (x₀ : σ.vars) (fTerm gTerm aTerm bTerm : Term σ)
     (hfg : Rewrites (posUnitEqs cs) ((substOne x₀ gTerm).applyTerm fTerm) (.var x₀))
@@ -153,9 +153,9 @@ theorem no_finite_model_of_equational_surj_noninj [DecidableEq σ.vars]
 
 /-- **General Equational `InjMiss` Obstruction**:
     For *any* clause set `cs`, if `posUnitEqs cs` derives `g(f(x₀)) = x₀` (left inverse,
-    so `f` is injective!) and `g(c) = p`, while `f(p) ≠ c` is a negative unit clause of `cs`,
+    so `f` is injective) and `g(c) = p`, while `f(p) ≠ c` is a negative unit clause of `cs`,
     then `f` misses `c` (if `f(x) = c` then `x = g(f(x)) = g(c) = p`, forcing `f(p) = c`),
-    so **no finite model of `cs` exists**! -/
+    so **no finite model of `cs` exists**. -/
 theorem no_finite_model_of_equational_inj_miss [DecidableEq σ.vars]
     {cs : Problem σ} (x₀ : σ.vars) (fTerm gTerm cTerm pTerm : Term σ)
     (hgf : Rewrites (posUnitEqs cs) ((substOne x₀ fTerm).applyTerm gTerm) (.var x₀))
@@ -243,8 +243,8 @@ def clauses : Problem sig :=
     [.pos (.inr (predT (.const .a), predT (.const .b)))],
     [.neg (.inr (.const .a, .const .b))] ]
 
-/-- Purely equational Hilbert's Hotel shift has NO finite model — certified directly by
-    `no_finite_model_of_equational_surj_noninj` in 4 lines! -/
+/-- Purely equational Hilbert's Hotel shift has no finite model — certified directly by
+    `no_finite_model_of_equational_surj_noninj` in 4 lines. -/
 theorem no_finite_model (M : Type w) [Finite M] [Nonempty M] [(language sig).Structure M] :
     ¬ Models clauses M := by
   refine no_finite_model_of_equational_surj_noninj ()
@@ -253,7 +253,7 @@ theorem no_finite_model (M : Type w) [Finite M] [Nonempty M] [(language sig).Str
       have : ρ₁ = ρ₂ := funext fun u => by cases u; exact h
       rw [this])
     M
-  · -- `pred(succ(x)) → x` in 1 step!
+  · -- `pred(succ(x)) → x` in 1 step.
     refine Rewrites.step (.refl _) ?_
     have hsub : (substOne () (succT (.var ()))).applyTerm (predT (.var ())) =
         (Subst.id sig).applyTerm (predT (succT (.var ()))) := by
@@ -267,7 +267,7 @@ theorem no_finite_model (M : Type w) [Finite M] [Nonempty M] [(language sig).Str
     rw [hsub, hrhs]
     exact Rewrite.rule ⟨predT (succT (.var ())), .var ()⟩
       (Or.inl (by simp [clauses])) (Subst.id sig) .hole
-  · -- `pred(a) → pred(b)` in 1 step!
+  · -- `pred(a) → pred(b)` in 1 step.
     refine Rewrites.step (.refl _) ?_
     have hL : (substOne (σ := sig) () (.const Const.a)).applyTerm (predT (.var ())) =
         (Subst.id sig).applyTerm (predT (.const Const.a)) := by

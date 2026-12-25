@@ -27,7 +27,7 @@ open ConstantExpansion (constantNames expand)
 open DependentJudgments IndCompiler.Contextual
 open ConstructorNames (unfoldCollLit collNilName collConsName)
 open Motion (Theory Query)
-open Motion.Display (FixedLiterals declared head head_one literal_image)
+open Motion.Display (FixedLiterals declared declared_constants head head_one literal_image)
 
 namespace FamilyReading.Receiving.CollectionPermissions
 
@@ -181,7 +181,7 @@ def shownKind (r : GrammarRule) : Option CollType :=
 /-- The first operator with this constant that shows collections of this kind. -/
 def carrier (T : Theory) (k : CollType) (c : DeclName) : Option String :=
   (declared T).findSome? fun r =>
-    if shownKind r = some k ∧ head T 1 r.label = some c then some r.label else none
+    if shownKind r = some k ∧ head T.entry 1 r.label = some c then some r.label else none
 
 /-- An application of this name is the application of a constructor. -/
 def headRead (T : Theory) (l : String) : Bool :=
@@ -192,8 +192,8 @@ def carriersRead (T : Theory) : Bool :=
   (declared T).all fun r => (shownKind r).isNone || headRead T r.label
 
 theorem read_one {l : String} (read : headRead T l) (x : Term n) :
-    readHead T.entry l [x] = (head T 1 l).map fun c => .app (.const c) x := by
-  cases found : head T 1 l with
+    readHead T.entry l [x] = (head T.entry 1 l).map fun c => .app (.const c) x := by
+  cases found : head T.entry 1 l with
   | some c => exact head_one found x
   | none =>
     refine Option.eq_none_iff_forall_ne_some.mpr fun t seen => ?_
@@ -207,7 +207,7 @@ theorem read_one {l : String} (read : headRead T l) (x : Term n) :
       have empty := (Bool.or_eq_true_iff.mp read).resolve_left (by simp [known])
       simp [readHead,known,Option.isNone_iff_eq_none.mp empty] at seen
 
-theorem carrier_head {l : String} (found : carrier T k c = some l) : head T 1 l = some c := by
+theorem carrier_head {l : String} (found : carrier T k c = some l) : head T.entry 1 l = some c := by
   obtain ⟨r,_,hit⟩ := List.exists_of_findSome?_eq_some found
   split at hit
   · rename_i both
@@ -228,7 +228,7 @@ private theorem found_eq (read : carriersRead T) {r : GrammarRule} (here : r ∈
       let [.simple _ (.collection kind _)] := r.bareParams | none
       guard (k = kind ∧ readHead T.entry r.label [m] = some (.app f m))
       return r.label) =
-    if shownKind r = some k ∧ (head T 1 r.label).map Tm.const = some f then some r.label
+    if shownKind r = some k ∧ (head T.entry 1 r.label).map Tm.const = some f then some r.label
       else none := by
   have known := List.all_eq_true.mp read r here
   unfold shownKind at known ⊢
@@ -236,12 +236,12 @@ private theorem found_eq (read : carriersRead T) {r : GrammarRule} (here : r ∈
   split
   · rename_i kind _
     rw [read_one (by simpa using known) m]
-    have same : (head T 1 r.label).map (fun c => Tm.app (.const c) m) = some (.app f m) ↔
-        (head T 1 r.label).map Tm.const = some f := by
-      cases head T 1 r.label <;> simp
+    have same : (head T.entry 1 r.label).map (fun c => Tm.app (.const c) m) = some (.app f m) ↔
+        (head T.entry 1 r.label).map Tm.const = some f := by
+      cases head T.entry 1 r.label <;> simp
     by_cases kinds : k = kind
     · subst kinds
-      by_cases heads : (head T 1 r.label).map Tm.const = some f
+      by_cases heads : (head T.entry 1 r.label).map Tm.const = some f
       · simp [guard,same.mpr heads,heads]
       · simp [guard,mt same.mp heads,heads]
     · have other : ¬ kind = k := fun h => kinds h.symm
@@ -259,8 +259,8 @@ theorem fields_literal {xs : List (Term n)} (seen : unfoldCollLit x = some (k,t,
 private theorem fields_app (read : carriersRead T) (other : unfoldCollLit (.app f m) = none) :
     collectionFields T (.app f m) = (unfoldCollLit m).bind fun v =>
       ((declared T).findSome? fun r =>
-        if shownKind r = some v.1 ∧ (head T 1 r.label).map Tm.const = some f then some r.label
-          else none).map fun l => (some l,v) := by
+        if shownKind r = some v.1 ∧ (head T.entry 1 r.label).map Tm.const = some f
+          then some r.label else none).map fun l => (some l,v) := by
   unfold collectionFields
   rw [other]
   dsimp only
@@ -280,7 +280,7 @@ theorem fields_const (read : carriersRead T) (other : unfoldCollLit (.app (.cons
   funext v
   congr 1
   refine first_congr fun r _ => ?_
-  cases head T 1 r.label <;> simp
+  cases head T.entry 1 r.label <;> simp
 
 theorem fields_head (read : carriersRead T) (plain : ∀ c, f ≠ .const c)
     (other : unfoldCollLit (.app f m) = none) : collectionFields T (.app f m) = none := by
@@ -289,10 +289,10 @@ theorem fields_head (read : carriersRead T) (plain : ∀ c, f ≠ .const c)
   | none => rfl
   | some v =>
     have none : (declared T).findSome? (fun r =>
-        if shownKind r = some v.1 ∧ (head T 1 r.label).map Tm.const = some f then some r.label
-          else none) = none := by
+        if shownKind r = some v.1 ∧ (head T.entry 1 r.label).map Tm.const = some f
+          then some r.label else none) = none := by
       refine List.findSome?_eq_none_iff.mpr fun r _ => ?_
-      cases head T 1 r.label with
+      cases head T.entry 1 r.label with
       | none => simp
       | some d => simp [Ne.symm (plain d)]
     simp only [Option.bind_some,none,Option.map_none]
@@ -397,7 +397,7 @@ theorem restored_typed (apart : keepsApart a) {Γ : Context n} {x t : Term n}
 /-- The label of the image is found through the constant of the operator. -/
 def relabel (a : ActionOf A B) (v : Option String × CollType × Term n × List (Term n)) :
     Option String × CollType × Term n × List (Term n) :=
-  (v.1.bind fun l => (head A.root 1 l).bind fun c => carrier B.root v.2.1 (nameAt a c),
+  (v.1.bind fun l => (head A.root.entry 1 l).bind fun c => carrier B.root v.2.1 (nameAt a c),
     v.2.1,v.2.2.1.mapConst (nameAt a),v.2.2.2.map (Tm.mapConst (nameAt a)))
 
 theorem fields_image (rename : Renames a (nameAt a)) (apart : keepsApart a)
@@ -492,7 +492,7 @@ def sends (a : ActionOf A B) : Bool :=
       [CollType.vec,.hashBag,.hashSet].all fun k => sendsCarrier a k c
 
 def imageLabel (a : ActionOf A B) (k : CollType) (label : Option String) : Option String := do
-  let c ← head A.root 1 (← label)
+  let c ← head A.root.entry 1 (← label)
   let .const d := a.val.symbols c | none
   carrier B.root k d
 
@@ -596,10 +596,6 @@ theorem atField (fixed : Motion.Display.FixedHeads a.val.symbols) (ok : checked 
   obtain ⟨_,_,hit⟩ := (A.congruence_iff ..).mp used
   obtain ⟨j,width,transferred⟩ := next fixed ok x.property hit
   exact ⟨j,(B.congruence_iff ..).mpr ⟨rfl,width,transferred⟩⟩
-
-#print axioms replacement_map
-#print axioms fields_forward
-#print axioms atField
 
 end FamilyReading.Receiving.CollectionPermissions
 

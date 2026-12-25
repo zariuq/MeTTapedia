@@ -2,13 +2,14 @@
 
   python3 -I -B test_survey.py
 """
-import json, sys
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from bottom_up import NotCovered, explicit_model, false_clauses, instance, joins, least_model, normal, unify
 from survey import judge, lpo, missing, read_clause
+from negative_selection import orient, summary, unit_model
 
 CLOCKED = HERE.parent / "clocked_machine"
 checks, wrong = 0, 0
@@ -51,7 +52,8 @@ for text, names, order, wanted in (
 
 # the recorded runs on the clocked problems: always one clause, sep(X1) with an unknown time
 runs = [(CLOCKED / "vampire_universal.tptp", CLOCKED / "vampire_universal_active.txt")]
-runs += [(f, f.with_name(f.stem + "_active.txt")) for d in ("family", "restarts") for f in sorted((CLOCKED / d / "runs").glob("*.tptp"))]
+runs += [(f, f.with_name(f.stem + "_active.txt")) for f in sorted((CLOCKED / "family" / "runs").glob("*.tptp"))]
+expect("recorded runs", len(runs), 8)
 for report, active in runs:
     r = judge(active.read_text() + report.read_text(), "lpo")
     expect(report.stem, [(len(b["missing"]), "sep" in b["clause"]) for b in r["with missing variables"]], [(1, True)])
@@ -100,12 +102,33 @@ expect("an equation that does not hold", len(false_clauses(set_of("f(a) = b", "f
 r = reason(lambda: explicit_model(runs[0][1].read_text() + runs[0][0].read_text(), [], "lpo", 200))
 expect("the clocked problem", r, "equation as a condition")
 
-# the stored results
-rows = [json.loads(x) for x in (HERE / "results.ndjson").read_text().splitlines()]
-up = [json.loads(x) for x in (HERE / "upwards.ndjson").read_text().splitlines()]
-expect("every critical run was examined", sorted((r["problem"], r["order"]) for r in up),
-       sorted((r["problem"], r["order"]) for r in rows if r.get("with missing variables")))
-expect("and gave a model of the input", {(r["result"], r.get("false input clauses")) for r in up}, {("model", 0)})
+# a run that always selects a negative literal: the positive units are the model
+def reason2(f):
+    try:
+        return f()
+    except NotCovered as e:
+        return str(e)
+
+eq = lambda t: tuple(atom(t)[1:])
+expect("an equation that shrinks", orient([eq("f(a) = a")]), [eq("f(a) = a")])
+expect("turned around", orient([eq("a = f(a)")]), [eq("f(a) = a")])
+expect("commutativity", reason2(lambda: orient([eq("f(X0,X1) = f(X1,X0)")])), "no order found")
+units = set_of("f(a) = a", "p(a)", "q(b)")
+expect("true input clauses", unit_model(units, set_of("p(f(a))", "~q(a)"))["false input clauses"], 0)
+expect("a false one", unit_model(units, set_of("~p(f(f(a)))"))["false input clauses"], 1)
+expect("a false implication", unit_model(units, set_of("q(X0) | ~p(X0)"))["false input clauses"], 1)
+expect("a fact with a variable", unit_model(set_of("p(X0)"), set_of("p(f(b))"))["false input clauses"], 0)
+expect("a ground equation as a condition", unit_model(units, set_of("q(a) | f(a) != a"))["false input clauses"], 1)
+expect("an equation with variables as a condition",
+       reason2(lambda: unit_model(units, set_of("q(X0) | f(X0) != a"))), "equation as a condition")
+expect("a critical pair", reason2(lambda: unit_model(set_of("f(g(X0)) = a", "g(b) = c"), [])), "critical pair")
+
+# counting: the last line of the table for four attempts on three problems
+row = lambda problem, strategy, status, **more: {"problem": problem, "strategy": strategy, "order": "LPO4", "status": status, **more}
+expect("summary", summary([row("A-1", "SelectSmallestNegLit", "Satisfiable", checked={"false input clauses": 0}),
+                           row("A-1", "NoSelection", "Satisfiable"), row("B-1", "NoSelection", "Satisfiable"),
+                           row("C-1", "SelectSmallestNegLit", "ResourceOut")]).splitlines()[-1],
+       "with a negative literal selected: 1; without selection: 2; either: 2")
 
 print(f"{checks} checks, {wrong} wrong")
 sys.exit(1 if wrong else 0)

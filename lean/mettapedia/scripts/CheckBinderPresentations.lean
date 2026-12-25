@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.Compilation.Correctness.ImplicitBindings
 import Mettapedia.GSLT.Compilation.Correctness.ScopedReplyMatching
 import Mettapedia.GSLT.Compilation.Correctness.TypedOccurrenceReader
 import Mettapedia.GSLT.Compilation.ModuleAdmission

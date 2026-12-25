@@ -179,7 +179,11 @@ is written at stage 0 and has an answer from stage 2 on.
 * **Meaning.** The facts of all stages have a limit, and so have their
   rules. If every arrow acts on open derivations, a question has the same
   answer in both (`limits_agree` in
-  [OpenCompilation](Families/OpenCompilation.lean)).
+  [OpenCompilation](Families/OpenCompilation.lean)). It is not enough that
+  the arrows preserve closed theorems
+  ([example](../../Core/InferenceColimitsControls.lean)). In a finite cone
+  every question can be asked at the tip
+  ([AnswersAtTheTip](Families/AnswersAtTheTip.lean)).
   [RulesAtCommonStages](Families/RulesAtCommonStages.lean) asks for this
   action only after some continuation of each arrow (`CofinalSupport`).
 * **Program.** [CompiledRules](CompiledRules.lean) turns the declarations of
@@ -286,6 +290,50 @@ all the positive path questions.
 
 `scripts/CheckFamilyModules.lean` reads the family declarations in
 `.module` files and checks the corresponding mathematical conditions.
+
+## When two terms differ
+
+The premise `[T] u /= v` holds if applying the laws of the language to both
+sides leaves settled terms that differ. The order in a bag does not matter,
+nor does the number of occurrences in a set, and an operator may splice its
+nested uses. A declared equation relates two values and does not make them one.
+The collection `{A,...r}` ends in an unknown rest, and the premise then has to
+hold for every collection in the place of `r`.
+
+| `{A,...r}` and `{B,...r}` | Result |
+| --- | --- |
+| as bags or as lists | They differ for every `r`. |
+| as sets | They are equal for `r = {A,B}`, so the premise is not provable. |
+
+* **Collections.** [Apartness](../../../Algebra/Collections/Apartness.lean)
+  compares patterns of elements and rests. What two bags have in common can be
+  taken away. Two lists are compared from both ends. A common rest of two sets
+  has to stay. The tests are sound, and they miss nothing if the elements are
+  names and at most one rest ends each side.
+* **Terms.** [SettledTerms](SettledTerms.lean) defines the value of a term and
+  [ApartTerms](ApartTerms.lean) the test. In
+  [ApartValues](ApartValues.lean), `differ_apart` proves that the values of two
+  terms that pass it differ for all values of the rests. On complete settled
+  terms the test decides whether one displays the other (`differ_iff`). The
+  test is stable under [renaming](ApartRenaming.lean) and on
+  [instances of templates](ApartTemplates.lean).
+* **Premises.** Between complete typed terms an inequality is provable exactly
+  if they do not display one another (`inequality_iff` in
+  [ProvedInequalities](Interpretations/ProvedInequalities.lean)). A provable
+  inequality of settled terms holds for all listed collections in the place of
+  its rests (`inequality_instances`). See also the
+  [examples](Interpretations/InequalityExamples.lean).
+* **Maps.** An inequality can become false if a map identifies two constants.
+  [ValuePreservation](Interpretations/ValuePreservation.lean) tests the images
+  of the constants, and [ImageInequalities](Interpretations/ImageInequalities.lean)
+  carries the inequality to the images, also with unknown rests.
+  [StrictChecks](Interpretations/StrictChecks.lean) uses this for maps that
+  send every rule to one rule. The identity of a formed theory is one of them
+  ([StrictIdentities](Interpretations/StrictIdentities.lean)).
+
+The test can miss a difference. If an unknown rest occurs in the argument of an
+operator with a law that does not splice, the operator is not opened. A
+collection that ends in an applied variable is told apart from nothing.
 
 ## Finding related results
 

@@ -98,6 +98,7 @@ account of the system.
 | [HOLLogic.module](../../../../../metta/gslt/module/HOLLogic.module) | HOL Light: the ten inference operations of its kernel, its definitions of the connectives and quantifiers, and its three axioms, over any further constants | [agreement](Adequacy/HOLLogicSource.lean) |
 | [DeduktiLogic.module](../../../../../metta/gslt/module/DeduktiLogic.module), theory `LambdaPi` | The λΠ-calculus modulo rewriting, with any signature of constants, definitions and rewrite rules | [agreement](Adequacy/DeduktiLogicSource.lean) |
 | DeduktiLogic.module, theory `SimpleTypeTheory` | The same calculus with the signature of simple type theory from the [literature](https://arxiv.org/abs/2111.00543) | [agreement](Adequacy/DeduktiLogicSource/SimpleTypes.lean) |
+| DeduktiLogic.module, theory `LevelTheory` | The same calculus with a symbol that is associative and commutative and has a unit | [agreement](Adequacy/DeduktiLogicSource/Levels.lean) |
 | [MegalodonLogic.module](../../../../../metta/gslt/module/MegalodonLogic.module), theory `HOL` | A [model](../../Languages/Megalodon/MathdataKernel.lean) of Megalodon's kernel, in any environment of constants, definitions and theorems that it builds | [agreement](Adequacy/MegalodonLogicSource.lean) |
 | MegalodonLogic.module, theories `Logic` and `SetTheory` | The same kernel in the environments that it builds from the declarations of its preamble: the connectives, and Egal's set theory with its definitions and axioms | [Logic.agreement, SetTheory.agreement](Adequacy/MegalodonLogicSource/LaterTheories.lean) |
 | [MM0Logic.module](../../../../../metta/gslt/module/MM0Logic.module), theory `MM0` | MM0's derivability, for every specification that MM0 admits and whose terms declare no result that depends on a bound argument | [agreement](Adequacy/MM0LogicSource/Agreement.lean) |
@@ -152,6 +153,14 @@ expression need not be normal, and the
 [proof](Adequacy/DeduktiLogicSource/SimpleTypesConservativity.lean) assumes
 nothing about normalization. It follows that no expression has the type
 `Prf (∀p. p)`.
+
+An author can write any constants and equations on this page. The page with such
+a theory derives `t ∈ A` exactly when `t` has the type `A` in the calculus modulo
+the equations ([agreement](Adequacy/DeduktiLogicSource/TheoryAgreement.lean)).
+The equations need not terminate as rewrite rules. In the theory of levels, for
+example, `max` is associative and commutative and has the unit `zero`. The page
+without one of these three equations does not derive it
+([needed](Adequacy/DeduktiLogicSource/Levels.lean)).
 
 The connectives on Megalodon's page add nothing to its core: `Logic` derives a
 statement of the core exactly when the core does, and it does not derive
@@ -325,3 +334,82 @@ Three files write proofs down and show what the function answers:
 [two for Peano arithmetic](Adequacy/MM0LogicSource/WrittenProofs.lean), and
 [some for Megalodon](Adequacy/MegalodonLogicSource/WrittenProofs.lean). Among them
 are wrong ones, which are refused.
+
+## A kernel that computes, as a page
+
+In the proofs above every step of the logic is written down, at most the
+equations are left out. The kernel of a system finds more by itself: it computes
+types and normal forms, and unfolds definitions where it has to. Such a kernel
+can be written as a page, too. It adds judgments to the page of the logic, for
+example that a term has been checked against a type, and inferences that compute.
+A second file defines what each of these judgments means in the logic.
+
+Then every inference of the kernel is a statement about the logic: with these
+definitions its conclusion follows from its premises. For Megalodon and Dedukti it
+can be derived from them. For Lean this is not enough. Many of its inferences need
+a proof by cases, or an induction over the inferences by which a judgment holds.
+The derivations and the proofs are written down as data, and Lean's kernel checks
+them. So the computing kernel answers nothing that the logic does not derive from
+the declarations of a file.
+
+| System | Kernel and meanings | Theorem |
+| --- | --- | --- |
+| Megalodon | [MegalodonComputation.module](../../../../../metta/gslt/module/MegalodonComputation.module), [MegalodonMeanings.module](../../../../../metta/gslt/module/MegalodonMeanings.module) | A proof that is checked proves a theorem, and so do all proofs of a file: [theorem_of_checked, file_proved](Adequacy/MegalodonComputationSource/Files.lean) |
+| Lean | [LeanComputation.module](../../../../../metta/gslt/module/LeanComputation.module), [LeanMeanings.module](../../../../../metta/gslt/module/LeanMeanings.module) | If every declaration of a file is accepted, then the logic derives that the file is right: [checked_of_accepts](Adequacy/LeanComputationSource/Files.lean). The kernel can forget the proof of a theorem when it has checked it: [checked_of_short](Adequacy/LeanComputationSource/UnseenValues.lean) |
+| Dedukti, without the inferences that decide whether a rewrite rule may be taken | [DeduktiComputation.module](../../../../../metta/gslt/module/DeduktiComputation.module), [DeduktiMeanings.module](../../../../../metta/gslt/module/DeduktiMeanings.module) | If every entry of a file is accepted, then each is right in the signature that the file declares, and every theorem has a proof from the constants and the rewrite rules of the file alone: [checked_of_accepts](Adequacy/DeduktiComputationSource/Files.lean) |
+
+[CodedDerivations](../../GSLT/Compilation/Correctness/CodedDerivations.lean) is
+the general theory. [An example](../../Validation/Megalodon/KernelPage.lean)
+checks a small file with the kernel of Megalodon, and it shows an inference that
+is wrong and has no derivation. The kernel of Dedukti checks two files: one with a
+symbol that is [associative and commutative](../../Validation/Dedukti/KernelPage/Levels.lean),
+and one with [rewrite rules](../../Validation/Dedukti/KernelPage/Vectors.lean). A
+[kernel](../../Validation/Dedukti/KernelPage/CarelessKernel.lean) that compares two
+applications without their arguments accepts a vector at a wrong length. If an
+inference of this kernel loses a
+[premise that it needs](Adequacy/DeduktiComputationSource/NecessaryPremises.lean),
+then it has no derivation.
+
+A Dedukti file can write `x => t` and leave out the type of `x`. The kernel fills it
+in, and the theorems are about the term that it answers. This is the term of the
+file with nothing else changed
+([completes_of_checks](Adequacy/DeduktiComputationSource/WrittenTerms.lean)). So
+every theorem that a file writes has a proof, and its statement is the one in the
+file ([theorem_proved](Adequacy/DeduktiComputationSource/Files.lean)).
+
+These theorems do not say that the kernel finds an answer, and they are about
+what its page derives, not about a program that runs the page.
+
+Lean's kernel page has 548 inferences beside those of the logic. Some of them turn
+definitions into programs and run them, so that closed terms are computed faster.
+For 524 of the inferences a [proof](Adequacy/LeanComputationSource/Proofs) is written
+down. The other 24 compare universe levels, and they are shown by the
+[values](Adequacy/LeanComputationSource/Levels.lean) of the levels. Some judgments
+only guide the search, for example the height of a definition. Nothing is claimed
+about them, so the other inferences are right whatever they say
+([rules_valid, counted](Adequacy/LeanComputationSource/Kernel.lean)). The theorem
+asks two things of a file: every name is declared once, and a declaration mentions
+only names that were declared before it. A
+[small example](../../GSLT/Compilation/Correctness/CodedDerivations/ProofsByCasesExample.lean)
+shows a proof by cases and an induction. An inference of this page that loses its
+premises can be wrong. The one for two types with the same elements is
+[an example](../../Validation/Lean/KernelPage.lean).
+
+What comes after a theorem of a Lean file does not depend on its proof. The file
+declares the theorem by a scheme with its statement and its proof. If the proof is
+left out, or replaced by another one, then Lean's logic derives the same as before,
+apart from the judgments that show the scheme itself
+([derives_iff](Adequacy/LeanComputationSource/UnseenValues.lean)). So what comes
+after a file can be checked with a form of the file that has no proofs. The value of
+a definition is seen
+([definition_is_seen](Adequacy/LeanComputationSource/SeenDefinitions.lean)).
+
+Of the 149 inferences of Dedukti's kernel page 93 are theorems of the logic
+([kernel_sound](Adequacy/DeduktiComputationSource/Kernel.lean)). The other 56 decide
+whether a rewrite rule may be taken, and the logic has no judgment for that. No
+answer about a type or an equation rests on them
+([counted, own_part](Adequacy/DeduktiComputationSource/Claims.lean)). A rewrite rule
+of a file is an equation of its signature. A file can also declare that a symbol is
+associative and commutative, which is a theory with two equations on the page of the
+logic. What the kernel page answers for a theory, the logic derives with this theory
+on its page ([equal_on_page](Adequacy/DeduktiComputationSource/TheoryAnswers.lean)).

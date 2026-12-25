@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.Languages.MM0.SyntaxSpec
+public import Mettapedia.Languages.MM0.NotationOrder
 public import Mettapedia.Languages.MM0.SealedInference
 public import Mettapedia.Languages.MM0.CheckingDiscipline
 public import Mettapedia.Languages.MM0.ArtifactBundle
@@ -47,6 +48,8 @@ public import Mettapedia.Languages.MM0.PeanoRewriteRung
 The kernel and retained MeTTa service are connected to MM0's specified
 judgments by the imported session results. The syntax and artifact modules
 retain the authored MM0 grammar and its boundary evidence.
+`NotationOrder` relates the precedences and coercions of a file to the
+general theory of operator orders and coercions.
 
 `GSLTCompilation` generates MM0 declarations for finite binding signatures
 and reads open terms and metavariable schemata back through `mm0Sig`.

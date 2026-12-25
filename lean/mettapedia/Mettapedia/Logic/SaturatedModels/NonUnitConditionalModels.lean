@@ -3,36 +3,36 @@ module
 public import Mettapedia.Logic.SaturatedModels.NonUnitAVATAR
 
 /-!
-# Coupled Conditional Equality, Congruence-Affected Predicates, and Multi-Branch AVATAR Obstructions
+# Conditional equations, predicates affected by congruence, and AVATAR branches
 
-Formalizes the exact non-unit constructive and obstruction boundaries for Route B:
+Formalizes the exact non-unit constructive and obstruction boundaries for non-unit clauses:
 
 1. **Coupled Conditional Equality (`CoupledConditionalQuotient`)**:
    Clauses:
    - `P(a)`
    - `P(x) ⇒ Q(f(x))`
-   - `P(x) ⇒ f(x) = g(x)` (genuinely conditional equality)
+   - `P(x) ⇒ f(x) = g(x)` (conditional equality)
    - `Q(g(x)) ⇒ P(s(x))` (congruence-coupled step: `Q` is transferred across `f(x) = g(x)` to
      `Q(g(x))`, which cascades to `P(s(x))`, `f(s(x)) = g(s(x))`, ...)
    - `¬P(b)` and `f(b) ≠ g(b)` (preventing unconditional `f(x) = g(x)`)
    We prove:
-   - `coupled_minimal_consequence`: in EVERY model `M ⊨ coupledClauses`, for ALL `n : ℕ`,
+   - `coupled_minimal_consequence`: in every model `M ⊨ coupledClauses`, for all `n : ℕ`,
      `P(s^n(a))`, `Q(g(s^n(a)))`, and `f(s^n(a)) = g(s^n(a))` hold.
-   - `coupled_unconditional_orient_fails`: orienting `f(x) → g(x)` unconditionally FAILS `f(b) ≠ g(b)`.
-   - `coupled_naive_oneStep_fails`: identifying ONLY `f(a) = g(a)` without cascading `Q` and `P`
-     under congruence FAILS `coupledClauses` for ANY congruence-respecting predicate interpretation!
+   - `coupled_unconditional_orient_fails`: orienting `f(x) → g(x)` unconditionally fails `f(b) ≠ g(b)`.
+   - `coupled_oneStep_fails`: identifying only `f(a) = g(a)` without cascading `Q` and `P`
+     under congruence fails `coupledClauses` for any congruence-respecting predicate interpretation.
    - `coupled_quotient_model_infinite`: the exact least coupled congruence
      `E_coupled = { f(s^n(a)) = g(s^n(a)) | n : ℕ }` paired with a congruence-respecting 3-state DTA
-     (`P ↔ qA`, `Q ↔ qFG`) satisfies ALL 6 clauses, respects congruence, and is **infinite**!
+     (`P ↔ qA`, `Q ↔ qFG`) satisfies all 6 clauses, respects congruence, and is **infinite**.
 2. **Multi-Branch AVATAR Split & Stripping-Ablation Theorem (`AvatarMultiBranch`)**:
    On `{ p(a) ∨ q(a), ¬p(a) ∨ ¬q(a) }` split into branch `B₁` (`spl1 = true, spl2 = false`)
    and branch `B₂` (`spl1 = false, spl2 = true`):
-   - `avatar_branch1_models_orig` and `avatar_branch2_models_orig`: BOTH branches are individually
+   - `avatar_branch1_models_orig` and `avatar_branch2_models_orig`: both branches are individually
      satisfiable and yield valid models of `orig` via `avatar_branch_model_sound`.
-   - `avatar_branches_jointly_unsat`: NO structure satisfies both branches simultaneously.
+   - `avatar_branches_jointly_unsat`: no structure satisfies both branches simultaneously.
    - `avatar_stripping_splits_unsat`: stripping split guards from the guarded residuals collapses
      the branch clauses into an UNSATISFIABLE set — proving that deleting AVATAR split predicates
-     destroys soundness and model-branch information!
+     destroys soundness and model-branch information.
 -/
 
 @[expose] public section
@@ -50,7 +50,7 @@ open Mettapedia.Logic.SaturatedModels
 open Mettapedia.Logic.SaturatedModels.Regular
 open Mettapedia.Logic.SaturatedModels.NonUnitAVATAR
 
-/-! ## Section 1: Genuine Coupled Conditional Equality (`P(x) ⇒ f(x) = g(x)` with `Q` affected by congruence) -/
+/-! ## Section 1: Coupled Conditional Equality (`P(x) ⇒ f(x) = g(x)` with `Q` affected by congruence) -/
 
 namespace CoupledConditionalQuotient
 
@@ -79,10 +79,10 @@ def sIter : ℕ → GroundTerm condSig
 /-- The coupled conditional-equality clause set:
     1. `P(a)`
     2. `¬P(x) ∨ Q(f(x))`
-    3. `¬P(x) ∨ f(x) = g(x)` (guarded conditional equality!)
-    4. `¬Q(g(x)) ∨ P(s(x))` (congruence transfers `Q(f(x))` to `Q(g(x))`, cascading to `P(s(x))`!)
+    3. `¬P(x) ∨ f(x) = g(x)` (guarded conditional equality)
+    4. `¬Q(g(x)) ∨ P(s(x))` (congruence transfers `Q(f(x))` to `Q(g(x))`, cascading to `P(s(x))`)
     5. `¬P(b)`
-    6. `f(b) ≠ g(b)` (prevents unconditional `f(x) = g(x)`!). -/
+    6. `f(b) ≠ g(b)` (prevents unconditional `f(x) = g(x)`). -/
 def coupledClauses : Problem condSig :=
   [ [.pos (.inl (pAtom (.const .a)))],
     [.neg (.inl (pAtom (.var ()))), .pos (.inl (qAtom (cApp .f (.var ()))))],
@@ -91,8 +91,8 @@ def coupledClauses : Problem condSig :=
     [.neg (.inl (pAtom (.const .b)))],
     [.neg (.inr (cApp .f (.const .b), cApp .g (.const .b)))] ]
 
-/-- Minimal semantic consequence: in EVERY model `M ⊨ coupledClauses`, for ALL `n : ℕ`,
-    `P(s^n(a))` holds AND `f(s^n(a)) = g(s^n(a))` holds (showing the cascade is genuinely forced!). -/
+/-- Minimal semantic consequence: in every model `M ⊨ coupledClauses`, for all `n : ℕ`,
+    `P(s^n(a))` holds and `f(s^n(a)) = g(s^n(a))` holds (showing the cascade is forced). -/
 theorem coupled_minimal_consequence {M : Type*} [S : (language condSig).Structure M]
     (hM : Models coupledClauses M) :
     ∀ n : ℕ,
@@ -160,8 +160,8 @@ theorem coupled_minimal_consequence {M : Type*} [S : (language condSig).Structur
   · simpa [cApp, realizeTerm] using hstep_fg _ (hcore n ρ)
 
 /-- **Obstruction 1 (`coupled_unconditional_orient_fails`)**:
-    Dropping the condition and orienting `f(x) → g(x)` unconditionally FAILS `coupledClauses`
-    (violates `f(b) ≠ g(b)` in EVERY model of `f(x) = g(x)`)! -/
+    Dropping the condition and orienting `f(x) → g(x)` unconditionally fails `coupledClauses`
+    (violates `f(b) ≠ g(b)` in every model of `f(x) = g(x)`). -/
 theorem coupled_unconditional_orient_fails {M : Type*} [S : (language condSig).Structure M]
     (hUncond : ∀ ρ : Unit → M, realizeTerm ρ (cApp .f (.var ())) = realizeTerm ρ (cApp .g (.var ()))) :
     ¬ Models coupledClauses M := by
@@ -175,38 +175,38 @@ theorem coupled_unconditional_orient_fails {M : Type*} [S : (language condSig).S
   show realizeTerm (fun _ => mb) (cApp .f (.const .b)) = realizeTerm (fun _ => mb) (cApp .g (.const .b))
   simpa [cApp, realizeTerm] using hUncond (fun _ => mb)
 
-/-- **Obstruction 2 (`coupled_naive_oneStep_fails`)**:
-    Identifying ONLY the depth-0 pair `E₁ = { f(a) = g(a) }` (ignoring the congruence-driven cascade
+/-- **Obstruction 2 (`coupled_oneStep_fails`)**:
+    Identifying only the depth-0 pair `E₁ = { f(a) = g(a) }` (ignoring the congruence-driven cascade
     `Q(f(a)) → Q(g(a)) → P(s(a)) → f(s(a)) = g(s(a))`) fails to model `coupledClauses` on
-    `TermModel E₁` for ANY congruence-respecting predicate interpretation `I`! -/
-def naiveOneStepEqs : Set (Equation condSig) :=
+    `TermModel E₁` for any congruence-respecting predicate interpretation `I`. -/
+def oneStepEqs : Set (Equation condSig) :=
   { ⟨cApp .f (.const .a), cApp .g (.const .a)⟩ }
 
-theorem coupled_naive_oneStep_fails (I : Interpretation condSig)
-    (hResp : Respects naiveOneStepEqs I) :
-    ¬ @Models condSig coupledClauses (TermModel naiveOneStepEqs) (termModelStructure hResp) := by
+theorem coupled_oneStep_fails (I : Interpretation condSig)
+    (hResp : Respects oneStepEqs I) :
+    ¬ @Models condSig coupledClauses (TermModel oneStepEqs) (termModelStructure hResp) := by
   let _ := termModelStructure hResp
   intro hM
   have h1 := (coupled_minimal_consequence hM 1).2 (fun _ => ⟦.const .a⟧)
   have htmL := realizeTerm_termModel hResp (fun _ => .const .a) (cApp .f (sIter 1).toTerm)
   have htmR := realizeTerm_termModel hResp (fun _ => .const .a) (cApp .g (sIter 1).toTerm)
   rw [htmL, htmR] at h1
-  have hcong : GroundCongruent naiveOneStepEqs
+  have hcong : GroundCongruent oneStepEqs
       (GroundTerm.app CFunc.f fun _ => GroundTerm.app CFunc.s fun _ => GroundTerm.const CConst.a)
       (GroundTerm.app CFunc.g fun _ => GroundTerm.app CFunc.s fun _ => GroundTerm.const CConst.a) := by
-    have hq : GroundCongruent naiveOneStepEqs _ _ := Quotient.exact (s := groundCongruence naiveOneStepEqs) h1
+    have hq : GroundCongruent oneStepEqs _ _ := Quotient.exact (s := groundCongruence oneStepEqs) h1
     simpa [cApp, sIter, gApp, Grounding.groundTerm, GroundTerm.toTerm] using hq
-  have heqv := (groundCongruent_iff_eqvGen_groundStep (rules := naiveOneStepEqs)).mp hcong
+  have heqv := (groundCongruent_iff_eqvGen_groundStep (rules := oneStepEqs)).mp hcong
   let isFS : GroundTerm condSig → Bool
     | .app .f args => match args 0 with | .app .s _ => true | _ => false
     | _ => false
   have hinv : ∀ {u v : GroundTerm condSig},
-      _root_.Relation.EqvGen (GroundStep naiveOneStepEqs) u v → isFS u = isFS v := by
+      _root_.Relation.EqvGen (GroundStep oneStepEqs) u v → isFS u = isFS v := by
     intro u v h
     induction h with
     | rel x y hstep =>
         obtain ⟨eq, heq, γ, ctx, hx, hy⟩ := hstep
-        simp only [naiveOneStepEqs, Set.mem_singleton_iff] at heq
+        simp only [oneStepEqs, Set.mem_singleton_iff] at heq
         subst heq; subst hx; subst hy
         cases ctx with
         | hole => simp [isFS, cApp, Grounding.groundTerm]
@@ -231,8 +231,8 @@ theorem coupled_naive_oneStep_fails (I : Interpretation condSig)
     The exact least coupled conditional-congruence quotient
     `E_coupled = { f(s^n(a)) → g(s^n(a)) | n : ℕ }` together with a 3-state congruence-respecting
     DTA (`qA` = `{s^n(a)}`, `qFG` = `{f(s^n(a)), g(s^n(a))}`, `qOther` = everything else, with
-    `P ↔ qA` and `Q ↔ qFG`) yields a **congruence-respecting, infinite model of ALL of
-    `coupledClauses`**! -/
+    `P ↔ qA` and `Q ↔ qFG`) yields a **congruence-respecting, infinite model of all of
+    `coupledClauses`**. -/
 def coupledEqs : Set (Equation condSig) :=
   { eq | ∃ n : ℕ, eq = ⟨cApp .f (sIter n).toTerm, cApp .g (sIter n).toTerm⟩ }
 
@@ -392,7 +392,7 @@ private theorem evalGround_eq_qA_iff : ∀ g : GroundTerm condSig,
 
 /-- **Main Route-B Theorem (`coupled_quotient_model_infinite`)**:
     The coupled quotient `TermModel coupledEqs` with congruence-respecting 3-state DTA `coupledDTA`
-    is an **INFINITE model of ALL 6 clauses of `coupledClauses`**! -/
+    is an **infinite model of all 6 clauses of `coupledClauses`**. -/
 theorem coupled_quotient_model_infinite :
     let _ := termModelStructure (DTA.interp_respects coupledDTA_respects)
     Infinite (TermModel coupledEqs) ∧ Models coupledClauses (TermModel coupledEqs) := by
@@ -570,8 +570,8 @@ theorem avatar_branch2_models_orig :
     · exact ⟨.neg (.inl aP), by simp, by change ¬ False; exact id⟩
   exact ⟨hb, (avatar_branch_model_sound branch2System hb).2.2⟩
 
-/-- **Mutually Inconsistent Branches**: NO structure satisfies BOTH `branch1System.branchClauses`
-    and `branch2System.branchClauses` simultaneously! -/
+/-- **Mutually Inconsistent Branches**: no structure satisfies both `branch1System.branchClauses`
+    and `branch2System.branchClauses` simultaneously. -/
 theorem avatar_branches_jointly_unsat {D : Type*} [Nonempty D] [S : (language abSig).Structure D] :
     ¬ (Models branch1System.branchClauses D ∧ Models branch2System.branchClauses D) := by
   rintro ⟨h1, h2⟩
@@ -588,7 +588,7 @@ theorem avatar_branches_jointly_unsat {D : Type*} [Nonempty D] [S : (language ab
     If a naive extractor strips the AVATAR split guards (`posGuards`/`negGuards`) from `xorResiduals`
     and combines them with the original problem `xorOrig` (or with the split definitions), the
     resulting unguarded clause set `xorOrig ++ xorResiduals.map GuardedClause.clause` is
-    **UNSATISFIABLE** — proving that discarding split labels destroys model information! -/
+    **UNSATISFIABLE** — proving that discarding split labels destroys model information. -/
 def strippedClauses : Problem abSig :=
   xorOrig ++ xorResiduals.map GuardedClause.clause
 

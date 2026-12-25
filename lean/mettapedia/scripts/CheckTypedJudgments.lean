@@ -115,7 +115,7 @@ def inspect (name : String) (m : Authored) (dependencies : List (String × Autho
   else throw (IO.userError s!"{name} is missing a hypothetical inference")
 
 unsafe def library (root : System.FilePath) : CommandElabM Unit := do
-  for name in ["OpenTheory","DeduktiKernel","ProofReconstruction"] do
+  for name in ["OpenTheory","ProofReconstruction"] do
     inspect name (← file root name)
   let core ← file root "LeanLogic"
   inspect "LeanLogic.Extended" (core.select ["Extended"])
@@ -138,6 +138,8 @@ def applications (root : System.FilePath) : IO Unit := do
     t ← IO.ofExcept ((ClosedApplications.inspect t name tree).mapError fun msg => s!"{name} {msg}")
   unless t.refused == ["judgment_telescopes.module/WrongIndex"] do
     throw <| IO.userError s!"unexpected refutations {t.refused}"
+  unless t.unread.map (·.1) == ["judgment_telescopes.module/CrossedSorts"] do
+    throw <| IO.userError s!"unexpected sources without a reading {t.unread}"
   IO.println s!"{t.ordinary} ordinary applications, {t.heads} judgment heads"
   IO.println s!"{t.steps} rewrites, {t.equations} equations, {t.inferences} inferences"
   IO.println s!"{t.indexed} dependent applications, {t.indexedHeads} heads, {t.indexedInferences} inferences"
@@ -332,7 +334,7 @@ def dependent (root : System.FilePath) : IO Unit := do
   let summary ← IO.ofExcept (ClosedApplications.inspect {} "IndexedRoutes" doc)
   unless summary.indexed == 2 && summary.indexedSteps == 3 &&
       summary.indexedEquations == 1 && summary.indexedInferences == 3 &&
-      summary.refused == ["IndexedRoutes/Bad"] do
+      summary.refused == ["IndexedRoutes/Bad"] && summary.unread.isEmpty do
     throw <| IO.userError "the chosen application lost a declaration or a refusal"
   IO.println s!"Dependent movements passed {n} checks from CeTTa syntax and {m} from the Lean chart"
   IO.println s!"Finite tables passed {a} and {b} checks, including stage formation at the parser"

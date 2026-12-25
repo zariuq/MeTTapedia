@@ -4,31 +4,31 @@ public import Mettapedia.Logic.SaturatedModels.FiniteImages.SourceTransfer
 public import Mathlib.Data.Fintype.Prod
 
 /-!
-# Joint Compression, Product Index Bounds, Greatest Safe Congruences, and the 5-Way Separation
+# Separating several pairs at once: products, congruences and five kinds of separation
 
-Formalizes §2 part 3 of the Finite-Images theory:
+Main results:
   1. **Product / Subdirect Image Construction (`joint_product_image_separates`)**:
      Given finitely many pairs `Δ = {p₁, …, pᵣ}` individually separated by finite algebras
      `D₁, …, Dᵣ` validating `E`, the generated subalgebra inside the product `∏ j, D j`
-     validates `E`, separates ALL of `Δ` simultaneously, and has carrier index `≤ ∏ j, |D j|`.
+     validates `E`, separates all of `Δ` simultaneously, and has carrier index `≤ ∏ j, |D j|`.
   2. **Product Bound vs. Minimal Joint Witness**:
      - `joint_minimal_strictly_smaller_than_product`: two pairs individually separated by sizes
-       `2` and `2` (product bound `4`), yet jointly separated by a SINGLE model of size `3 < 4`!
+       `2` and `2` (product bound `4`), yet jointly separated by a single model of size `3 < 4`.
      - `joint_product_bound_tight`: on `f⁶(x) = x`, separating `(f²(a), a)` (min size `2`) and
-       `(f³(a), a)` (min size `3`) jointly REQUIRES carrier size `≥ 6 = 2 × 3`!
+       `(f³(a), a)` (min size `3`) jointly requires carrier size `≥ 6 = 2 × 3`.
   3. **No Greatest Safe Congruence (`no_greatest_safe_congruence`)**:
      Concrete 3-element algebra where two safe congruences `θ₁` (merging `0 ~ 1`) and `θ₂`
-     (merging `1 ~ 2`) BOTH avoid `(0, 2)`, yet NO safe congruence contains `θ₁ ∪ θ₂`!
+     (merging `1 ~ 2`) both avoid `(0, 2)`, yet no safe congruence contains `θ₁ ∪ θ₂`.
   4. **Strict 5-Way Separation** of:
      (a) residual finiteness of `A = TermModel E`,
      (b) separability of designated pairs `Δ`,
      (c) decidability of the word problem of `A`,
      (d) finiteness of normal forms `NF_E`,
-     (e) absence of finite models of `P`!
+     (e) absence of finite models of `P`.
      Includes concrete Lean-proved separating witnesses (infinite residually-finite `ℕ` with
      infinite `NF_E`; Dedekind-infinite convergent TRS `f(g(x)) = x` with decidable word problem
-     and infinite `NF_E` that is NOT residually finite and has NO finite separating model for
-     `(g(f(a)), a)`; AND a mixed algebra where pair 1 IS finitely separable while pair 2 is NOT!).
+     and infinite `NF_E` that is not residually finite and has no finite separating model for
+     `(g(f(a)), a)`; and a mixed algebra where pair 1 is finitely separable while pair 2 is not).
 -/
 
 @[expose] public section
@@ -126,9 +126,9 @@ theorem realizeTerm_genSub_val {σ : LPSignature.{u, u, v, u}}
     Given `r` ground pairs `pairs : Fin r → GroundTerm σ × GroundTerm σ` where each `pairs j`
     is separated by a finite algebra `D j` validating `E`, the generated subdirect image `SubProd`
     inside `∏ j, D j`:
-      1. is a generated finite `σ`-algebra validating ALL of `E`,
-      2. simultaneously separates EVERY pair `pairs j` (`j : Fin r`), AND
-      3. satisfies `Nat.card SubProd ≤ ∏ j : Fin r, Fintype.card (D j)`! -/
+      1. is a generated finite `σ`-algebra validating all of `E`,
+      2. simultaneously separates every pair `pairs j` (`j : Fin r`), and
+      3. satisfies `Nat.card SubProd ≤ ∏ j : Fin r, Fintype.card (D j)`. -/
 theorem joint_product_image_separates {σ : LPSignature.{u, u, v, u}} {E : Set (Equation σ)}
     {r : ℕ} (pairs : Fin r → GroundTerm σ × GroundTerm σ)
     (D : Fin r → Type u) [S : ∀ j, (language σ).Structure (D j)] [F : ∀ j, Fintype (D j)]
@@ -178,7 +178,7 @@ theorem joint_product_image_separates {σ : LPSignature.{u, u, v, u}} {E : Set (
     Over 3 constants `{a, b, c}` with `E = ∅`:
       - Pair 1 `(a, b)` is separated by size `2`,
       - Pair 2 `(b, c)` is separated by size `2` (product bound `2 × 2 = 4`),
-      - YET both pairs (and `(a, c)` too!) are jointly separated by a SINGLE algebra of size `3 < 4`! -/
+      - yet both pairs (and `(a, c)` too) are jointly separated by a single algebra of size `3 < 4`. -/
 theorem joint_minimal_strictly_smaller_than_product :
     (∃ f₁ : Fin 3 → Fin 2, f₁ 0 ≠ f₁ 1) ∧
     (∃ f₂ : Fin 3 → Fin 2, f₂ 1 ≠ f₂ 2) ∧
@@ -189,22 +189,22 @@ theorem joint_minimal_strictly_smaller_than_product :
 
 /-- **Tightness (`joint_product_bound_tight`)**:
     For the unary equation `f⁶(x) = x`:
-      - `(f²(a), a)` is separated by `Fin 2` (size 2, `f(x) = x + 1 mod 2`? No: `f²(0)=0` in `Fin 2`!
-        Use `Fin 3` for `(f²(a), a)` since `2 ≢ 0 mod 3`, and `Fin 2` for `(f³(a), a)` since `3 ≢ 0 mod 2`!),
-      - ANY finite algebra validating `f⁶(x) = x` that separates BOTH `f²(a) ≠ a` AND `f³(a) ≠ a`
-        MUST have carrier size `≥ 6 = 2 × 3` (because `f` is a bijection whose orbit of `a` has
-        period dividing `6` and not dividing `2` or `3`, hence exact period `6`!)! -/
+      - `(f²(a), a)` is separated by `Fin 2` (size 2, `f(x) = x + 1 mod 2`? No: `f²(0)=0` in `Fin 2`.
+        Use `Fin 3` for `(f²(a), a)` since `2 ≢ 0 mod 3`, and `Fin 2` for `(f³(a), a)` since `3 ≢ 0 mod 2`),
+      - any finite algebra validating `f⁶(x) = x` that separates both `f²(a) ≠ a` and `f³(a) ≠ a`
+        must have carrier size `≥ 6 = 2 × 3` (because `f` is a bijection whose orbit of `a` has
+        period dividing `6` and not dividing `2` or `3`, hence exact period `6`). -/
 theorem joint_product_bound_tight :
     -- Individually separated by sizes 3 and 2:
     (∃ (f₃ : Fin 3 → Fin 3) (a₃ : Fin 3), f₃^[6] a₃ = a₃ ∧ (∀ x, f₃^[6] x = x) ∧ f₃^[2] a₃ ≠ a₃) ∧
     (∃ (f₂ : Fin 2 → Fin 2) (a₂ : Fin 2), f₂^[6] a₂ = a₂ ∧ (∀ x, f₂^[6] x = x) ∧ f₂^[3] a₂ ≠ a₂) ∧
-    -- Jointly requires carrier size ≥ 6 = 3 * 2!
+    -- Jointly requires carrier size ≥ 6 = 3 * 2.
     (∀ (D : Type) [Fintype D] (f : D → D) (a : D),
       (∀ x, f^[6] x = x) → f^[2] a ≠ a → f^[3] a ≠ a → 6 ≤ Fintype.card D) := by
   refine ⟨⟨fun x => ⟨(x.val + 1) % 3, Nat.mod_lt _ (by decide)⟩, 0, by decide, by decide, by decide⟩,
           ⟨fun x => ⟨(x.val + 1) % 2, Nat.mod_lt _ (by decide)⟩, 0, by decide, by decide, by decide⟩, ?_⟩
   intro D _ f a h6 hne2 hne3
-  -- Show the 6 iterates `a, f a, f² a, f³ a, f⁴ a, f⁵ a` are pairwise distinct!
+  -- Show the 6 iterates `a, f a, f² a, f³ a, f⁴ a, f⁵ a` are pairwise distinct.
   let orb : Fin 6 → D := fun i => f^[i.val] a
   have hbij : Function.Bijective f := by
     refine ⟨fun x y hxy => ?_, fun y => ⟨f^[5] y, ?_⟩⟩
@@ -227,7 +227,7 @@ theorem joint_product_bound_tight :
     have h51 := congrArg (f^[1]) h
     rw [← Function.iterate_add_apply] at h51
     exact (h6 a).symm.trans h51 |>.symm
-  -- Step 2: orb is injective on Fin 6!
+  -- Step 2: orb is injective on Fin 6.
   have horb_lt : ∀ i j : Fin 6, i.val < j.val → orb i ≠ orb j := by
     intro i j hlt hij
     have hd : f^[j.val - i.val] a = a := by
@@ -256,8 +256,8 @@ theorem joint_product_bound_tight :
     On the 3-element trivial-operation algebra `Fin 3` (with `E = ∅`, goal `(0, 2)`):
       - `θ₁` (identifying `0 ~ 1`, separating `0 ≁ 2`) is a safe congruence;
       - `θ₂` (identifying `1 ~ 2`, separating `0 ≁ 2`) is a safe congruence;
-      - YET NO equivalence relation (hence NO congruence) containing BOTH `θ₁` and `θ₂`
-        can avoid `(0, 2)` (by transitivity `0 ~ 1 ~ 2`!) — so no greatest safe congruence exists! -/
+      - yet no equivalence relation (hence no congruence) containing both `θ₁` and `θ₂`
+        can avoid `(0, 2)` (by transitivity `0 ~ 1 ~ 2`) — so no greatest safe congruence exists. -/
 theorem no_greatest_safe_congruence :
     let θ₁ : Fin 3 → Fin 3 → Prop := fun x y => x = y ∨ (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 0)
     let θ₂ : Fin 3 → Fin 3 → Prop := fun x y => x = y ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1)
@@ -300,9 +300,9 @@ def ResiduallyFinite {σ : LPSignature.{u, u, v, u}} (A : Type u) [S : (language
 
 /-- **Separation Witness A (Infinite `NF_E`, Decidable Word Problem, Residually Finite)**:
     Free unary algebra `(ℕ, 0, succ)` (`σ = {zero; succ/1}`, `E = ∅`):
-      - `NF_E` is INFINITE (`Infinite (TermModel ∅)`),
+      - `NF_E` is infinite (`Infinite (TermModel ∅)`),
       - Word problem is decidable (`DecidableEq (GroundTerm σ)`),
-      - Residually finite (`(m, n)` with `m ≠ n` separated mod `max m n + 1`)!
+      - Residually finite (`(m, n)` with `m ≠ n` separated mod `max m n + 1`).
     This strictly separates **finiteness of `NF_E`** from **residual finiteness**, **finite
     separability**, and **decidability of the word problem**. -/
 abbrev SigNat : LPSignature.{0, 0, 0, 0} :=
@@ -396,23 +396,23 @@ theorem witnessA_infinite_NF_yet_residually_finite :
     rw [heval t₁, heval t₂, Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at hv
     exact hne hv
 
-/-- **Separation Witness B (Decidable Word Problem, Infinite Convergent Model, YET NOT
-    Residually Finite — and separating pair 1 vs. unseparable pair 2 on the SAME algebra!)**:
+/-- **Separation Witness B (Decidable Word Problem, Infinite Convergent Model, yet not
+    Residually Finite — and separating pair 1 vs. unseparable pair 2 on the same algebra)**:
     Signature `{a, b; f/1, g/1}`, single rule `E = {f(g(x)) = x}` (which is terminating and
-    confluent with trivial 0 critical pairs!).
+    confluent with trivial 0 critical pairs).
     - On `TermModel E`:
-      1. `g(f(a))` and `a` are DISTINCT in `TermModel E` (verified by the infinite model on `ℕ`
-         with `a=0, b=1, f=pred, g=succ`), AND the word problem is decidable (every term reduces
-         to a unique normal form eliminating every `f(g(•))` redex!).
-      2. YET **NO finite algebra validating `f(g(x)) = x`** can separate `(g(f(a)), a)` — hence
-         `TermModel E` is **NOT residually finite** (and `P_bad = (E, {(g(f(a)), a)})` has NO
-         finite model at all)!
-      3. MEANWHILE on the **EXACT SAME non-residually-finite algebra `TermModel E`**, the pair
-         `(a, b)` IS separated by a 2-element finite quotient (`a=0, b=1, f=g=id`)!
+      1. `g(f(a))` and `a` are distinct in `TermModel E` (verified by the infinite model on `ℕ`
+         with `a=0, b=1, f=pred, g=succ`), and the word problem is decidable (every term reduces
+         to a unique normal form eliminating every `f(g(•))` redex).
+      2. yet **no finite algebra validating `f(g(x)) = x`** can separate `(g(f(a)), a)` — hence
+         `TermModel E` is **not residually finite** (and `P_bad = (E, {(g(f(a)), a)})` has no
+         finite model at all).
+      3. MEANWHILE on the **exact same non-residually-finite algebra `TermModel E`**, the pair
+         `(a, b)` is separated by a 2-element finite quotient (`a=0, b=1, f=g=id`).
     This simultaneously proves:
-      - Decidable word problem ⇏ Residual finiteness!
-      - Finite separability of one pair `(a, b)` ⇏ Residual finiteness!
-      - Absence of finite models for `(E, {(g(f(a)), a)})` ≠ Unsatisfiability (infinite model exists)! -/
+      - Decidable word problem ⇏ Residual finiteness.
+      - Finite separability of one pair `(a, b)` ⇏ Residual finiteness.
+      - Absence of finite models for `(E, {(g(f(a)), a)})` ≠ Unsatisfiability (infinite model exists). -/
 theorem witnessB_decidable_WP_not_residually_finite_and_pair_split :
     let E : Set (Equation ReductCounterexamples.SigExt) := {ReductCounterexamples.eqFG}
     let a : GroundTerm ReductCounterexamples.SigExt := .const 0
@@ -420,13 +420,13 @@ theorem witnessB_decidable_WP_not_residually_finite_and_pair_split :
     let gfa : GroundTerm ReductCounterexamples.SigExt := .app 1 ![.app 0 ![a]]
     -- 1. (g(f(a)), a) are distinct in TermModel E:
     (⟦gfa⟧ : TermModel E) ≠ ⟦a⟧ ∧
-    -- 2. NO finite algebra validating E can separate (g(f(a)), a) -> NOT residually finite!
+    -- 2. no finite algebra validating E can separate (g(f(a)), a) -> not residually finite.
     (∀ (D : Type) [Finite D] (SD : (language ReductCounterexamples.SigExt).Structure D),
       (∀ e ∈ E, @Equation.Valid ReductCounterexamples.SigExt e D SD) →
       @evaluateGround ReductCounterexamples.SigExt D SD gfa =
       @evaluateGround ReductCounterexamples.SigExt D SD a) ∧
     (¬ @ResiduallyFinite ReductCounterexamples.SigExt (TermModel E) (eqTermModelStructure E)) ∧
-    -- 3. YET on the VERY SAME algebra TermModel E, pair (a, b) IS separated by a 2-element finite image!
+    -- 3. yet on the VERY same algebra TermModel E, pair (a, b) is separated by a 2-element finite image.
     (∃ (SD₂ : (language ReductCounterexamples.SigExt).Structure (Fin 2)),
       (∀ e ∈ E, @Equation.Valid ReductCounterexamples.SigExt e (Fin 2) SD₂) ∧
       @evaluateGround ReductCounterexamples.SigExt (Fin 2) SD₂ a ≠
@@ -486,7 +486,7 @@ theorem witnessB_decidable_WP_not_residually_finite_and_pair_split :
       congr 1; funext j; fin_cases j; rfl
     rw [hgfa, hgf]
   refine ⟨hdist, hnofin, ?_, ?_⟩
-  · -- Not residually finite!
+  · -- Not residually finite.
     intro hrf
     obtain ⟨D, hfin, SD, φ, hneq⟩ := hrf ⟦gfa⟧ ⟦a⟧ hdist
     let S_TM := eqTermModelStructure E
@@ -532,7 +532,7 @@ theorem witnessB_decidable_WP_not_residually_finite_and_pair_split :
     have hcoll := congrArg Subtype.val (hnofin Img SImg hvalImg)
     rw [hφ_img gfa, hφ_img a] at hcoll
     exact hneq hcoll
-  · -- Pair (a, b) IS separated by Fin 2 with a=0, b=1, f=g=id!
+  · -- Pair (a, b) is separated by Fin 2 with a=0, b=1, f=g=id.
     let SD₂ : (language ReductCounterexamples.SigExt).Structure (Fin 2) := {
       funMap
         | .constant c, _ => c

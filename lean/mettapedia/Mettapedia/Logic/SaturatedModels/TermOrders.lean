@@ -10,7 +10,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 Provides complete, sorry-free formalizations of both:
 1. **Knuth–Bendix Order (KBO)** (`KBOSpec`, `kboGroundGt`, `kboGt`, `KBOSpec.toTotalGroundOrder`),
 2. **Lexicographic Path Order (LPO)** (`LPOSpec`, `lpoGroundGt`, `lpoGt`, `LPOSpec.toTotalGroundOrder`),
-together with a unified `ReductionOrder σ` interface and **sound order closures** for BOTH
+together with a unified `ReductionOrder σ` interface and **sound order closures** for both
 KBO (`KBOClosure`) and LPO (`LPOClosure`) over symbolic equality and strict-inequality
 constraints `(eqC, gtC)`.
 
@@ -544,7 +544,7 @@ theorem kboGroundGt_ctx_mono (spec : KBOSpec σ) (c : GroundCtx σ) {u v : Groun
       exact kboGroundGt_app_update spec f (Function.update args pos (inner.fill u)) pos ih
         (Function.update_self pos (inner.fill u) args)
 
-/-- Strict subterm property of admissible KBO on ground terms! -/
+/-- Strict subterm property of admissible KBO on ground terms. -/
 theorem kboGroundGt_subterm (spec : KBOSpec σ) (f : σ.functionSymbols)
     (args : Fin (σ.functionArity f) → GroundTerm σ) (pos : Fin (σ.functionArity f)) :
     kboGroundGt spec (.app f args) (args pos) := by
@@ -1375,7 +1375,7 @@ theorem lpoGt_ground_subst (spec : LPOSpec σ) {s t : Term σ}
                 refine Or.inr (Or.inr ⟨rfl, ⟨i, fun k hk => ?_, ih (ss i) (ts i) (by omega) hi_gt⟩, hall_lift hall⟩)
                 simp only [hi_eq k hk]
 
-/-! ## Part 3: Unified `ReductionOrder` and Sound Order Closures (Generic, KBO, AND LPO!) -/
+/-! ## Part 3: Unified `ReductionOrder` and Sound Order Closures (Generic, KBO, and LPO) -/
 
 /-- Unified interface for a ground-total simplification order with substitution-stable open lifting. -/
 structure ReductionOrder (σ : LPSignature.{u, u, v, u}) where
@@ -1462,7 +1462,7 @@ inductive KBOClosure [DecidableEq σ.vars] (spec : KBOSpec σ)
       KBOClosure spec eqC gtC (ss pos) (ts pos) →
       KBOClosure spec eqC gtC (.app f ss) (.app f ts)
 
-/-- Soundness of `KBOClosure`: every derivable inequality holds under all constraint-satisfying groundings! -/
+/-- Soundness of `KBOClosure`: every derivable inequality holds under all constraint-satisfying groundings. -/
 theorem KBOClosure.sound [DecidableEq σ.vars] {spec : KBOSpec σ}
     {eqC gtC : List (Term σ × Term σ)} {γ : Grounding σ}
     (hγ : SatisfiesConstraints spec.toReductionOrder eqC gtC γ)
@@ -1557,7 +1557,7 @@ inductive LPOClosure (spec : LPOSpec σ)
       (∀ j : Fin (σ.functionArity f), LPOClosure spec eqC gtC (.app f ss) (ts j)) →
       LPOClosure spec eqC gtC (.app f ss) (.app f ts)
 
-/-- Soundness of `LPOClosure`: every derivable inequality holds under all constraint-satisfying groundings! -/
+/-- Soundness of `LPOClosure`: every derivable inequality holds under all constraint-satisfying groundings. -/
 theorem LPOClosure.sound {spec : LPOSpec σ}
     {eqC gtC : List (Term σ × Term σ)} {γ : Grounding σ}
     (hγ : SatisfiesConstraints spec.toReductionOrder eqC gtC γ)

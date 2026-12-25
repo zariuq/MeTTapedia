@@ -834,8 +834,8 @@ theorem from_source (parser : ModuleGrammar.Reader) (input : ModuleGrammar.Files
     (∃ n, A.program.code.issue ([],v.claim) n = some v.lines) ∧
     RuleExecution.proves A.program.system X a prior [] v.claim ∧
     A.program.consequence (fun _ => False) v.claim.val := by
-  obtain ⟨_,replay,_⟩ := Installation.submitted ⟨parser,input,selection pick env⟩ p
-    (fun T => propose T.entry (Motion.allowance T.entry) T.declarations) loaded
+  obtain ⟨_,replay,_⟩ :=
+    Installation.submitted ⟨parser,input,selection pick env⟩ p SourceInstallation.proposal loaded
   obtain ⟨decoded,runs⟩ := executes _ X a prior _ _ _ ok
   exact ⟨replay,decoded,(A.program.code.issued ([],v.claim) v.lines).mpr v.accepted,runs,
     (A.program.derives_iff _ _).mp ((RuleExecution.closed _ X a prior _).mp runs)⟩

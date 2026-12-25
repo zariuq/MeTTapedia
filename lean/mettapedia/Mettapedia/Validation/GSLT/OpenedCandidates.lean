@@ -105,20 +105,28 @@ def localResults : Atom → Option (List Atom)
   | .expression [.symbol "prove",_,_,_,y,_] => some [y]
   | _ => none
 
+/-- The place of the only parameter with a value for each member of the only
+premise. -/
+def replyAt (row : MovementTelescopes.Movement) : Option Nat := do
+  let [_] := row.premises | none
+  let own := fun x => 0 < Motion.LocalReplies.level (Motion.outcome row) row.premises x
+  let [j] := (List.range row.context.length).filter fun j => (row.context[j]?).any (own ·.1) | none
+  return j
+
 def localAssignment (T : Motion.Theory) {n : Nat} (i : T.Index)
-    (column : Motion.LocalReplies.Column) (rows : List Atom)
+    (source : Nat) (rows : List Atom)
     (hints : ReceiptAssignment.Clues n) : Option (List (Term n)) := do
   let row ← rows.head?
   let replies ← (← localResults row).mapM fun token => do
     return (← (value T n [] token).toOption).2
   let scheme := T.atIndex i
-  let ty ← slotTypeAt scheme.telescope column.source
+  let ty ← slotTypeAt scheme.telescope source
   let (.vec,a) ← collElement? ty | none
-  let earlier ← (List.range column.source).mapM fun j => hints.lookup (scheme.size - 1 - j)
-  let σ ← vector column.source earlier
+  let earlier ← (List.range source).mapM fun j => hints.lookup (scheme.size - 1 - j)
+  let σ ← vector source earlier
   let actual := ConstructorNames.collLit .vec
     (Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.subst σ a) replies
-  ReceiptAssignment.assignment scheme.size ((scheme.size - 1 - column.source,actual) :: hints)
+  ReceiptAssignment.assignment scheme.size ((scheme.size - 1 - source,actual) :: hints)
 
 /-- The selected occurrence can supply a parameter that never occurs
 at either endpoint. Recover its body under the actual formal binders.
@@ -166,8 +174,8 @@ def openedCandidates (T : Motion.Theory) {n : Nat} (Γ : Context n) (q : Motion.
       let hints := ReceiptAssignment.inputs (T.atIndex i) goal parents
       let hints := fromMembers (T.atIndex i) rows hints
       let proposals :=
-        if let some c := Motion.LocalReplies.column site.statement then
-          if row.premises.length != rows.length then [] else (localAssignment T i c rows hints).toList
+        if let some j := replyAt row then
+          if row.premises.length != rows.length then [] else (localAssignment T i j rows hints).toList
         else if ReceiptAssignment.hasOmissions row then (omitted T Γ row rows hints).toList
         else if rows.length != row.premises.length then []
         else assignments ++ ReceiptAssignment.assignments (T.atIndex i).size hints

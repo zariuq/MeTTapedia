@@ -51,7 +51,7 @@ def compares (e : Entry) (ds : DependentJudgments.Signature) (f g : Motion.Sugge
       match parameters current c.arguments with
       | none => true
       | some p =>
-        let s : Motion.Scope p.size := ⟨p.context,p.names,p.sorts⟩
+        let s := c.scope p
         decide (Motion.PremiseForm.ofPremises current ds f s c.premises =
             Motion.PremiseForm.ofPremises current ds g s c.premises ∧
           Motion.result current ds f s c.outcome = Motion.result current ds g s c.outcome)
@@ -71,7 +71,7 @@ theorem lower_eq {e : Entry} {f g : Motion.Suggestions} {site : MovementTelescop
       | some p =>
         simp only [a,b,d,decide_eq_true_eq] at ok
         simp only [Motion.lower,Motion.openClause,a,b,d,bind,Option.bind,
-          Motion.PremiseForm.ofPremises_branch,ok.1,ok.2]
+          Motion.PremiseForm.ofPremises_branch (j := 0),ok.1,ok.2]
 
 theorem compares_self (e : Entry) (ds : DependentJudgments.Signature) (f : Motion.Suggestions)
     (site : MovementTelescopes.Site) : compares e ds f f site := by
@@ -268,11 +268,5 @@ theorem observations (x y : A.State) :
   exact ⟨Iff.rfl,Iff.rfl⟩
 
 end Rereading
-
-#print axioms consequence
-#print axioms observations
-
-#print axioms same_self
-#print axioms replace
 
 end Mettapedia.GSLT.Compilation.Correctness.FamilyReading.Receiving.Installation

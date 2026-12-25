@@ -18,9 +18,9 @@ a run marks its selection (`out_of_coversFirst`).
 set_option autoImplicit false
 
 open Mettapedia.Tools.Formats.SaturatedModels.ClauseText
-open ClockedMachine.Clauses (T)
+open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Clauses (T)
 
-namespace ClockedMachine.Reading
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading
 
 /-! ## Equality of terms -/
 
@@ -348,4 +348,4 @@ theorem out_of_coversFirst {S : System} {C : List Literal}
 #print axioms groundSet_eq_of_sameClauses
 #print axioms out_of_coversFirst
 
-end ClockedMachine.Reading
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading

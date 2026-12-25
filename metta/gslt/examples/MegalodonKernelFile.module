@@ -1,0 +1,18 @@
+import "../module/MegalodonComputation.module" as computing
+
+-- A file for Megalodon's kernel, small enough to be read.
+--
+-- What a file declares are the unknowns, and what the kernel is told of it are the premises.
+Module MegalodonKernelFile {
+  Theory Examples() {
+    computing.Kernel()
+    Inferences {
+      -- Definition Q : prop := P -> P.
+      -- Theorem unfolded : Q.
+      -- assume h : P. exact h. Qed.
+      Unfolded . P:Prop, Q:Prop |
+        stands(Q, (Imp P P)) |- checks((PLam P ^h.h), Q);
+    }
+  }
+  theory Examples()
+}

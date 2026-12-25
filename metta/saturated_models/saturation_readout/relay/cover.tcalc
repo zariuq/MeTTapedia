@@ -1,0 +1,29 @@
+(native-binder lam)
+
+; What the checked branch report established (branches.py on routes.p): the two
+; assignments that remain, and atoms in the least model of each branch.
+(mode holds (in $branch $atom))
+(mode covers (in) (out $branches))
+(mode every (in $observer $branches))
+(mode entailed (in $observer))
+
+(infer cover-routes --- (covers (cons route_a (cons route_b nil))))
+(infer a-fire --- (holds route_a (at route_a fire)))
+(infer b-fire --- (holds route_b (at route_b fire)))
+(infer a-oddz --- (holds route_a (at route_a (odd z))))
+(infer b-even1 --- (holds route_b (at route_b (even (s z)))))
+
+; An observer is a context with a hole for the branch; it is applied to every
+; branch of a cover.
+(infer every-nil --- (every $obs nil))
+(infer every-cons
+  (holds $b (@apply $obs $b)) (every $obs $rest)
+  --- (every $obs (cons $b $rest)))
+(infer by-cases
+  (covers $bs) (every $obs $bs)
+  --- (entailed $obs))
+
+(query entailed (b. (at b fire)))
+(query entailed (c. (at c fire)))
+(query entailed (b. (at b (odd z))))
+(query every (b. (at b (odd z))) (cons route_a nil))

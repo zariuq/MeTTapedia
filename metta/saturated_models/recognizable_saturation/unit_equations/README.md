@@ -55,7 +55,8 @@ Vampire; none stopped.
 
     python3 -I -B encode.py ../clocked_machine/universal.p
     python3 -I -B test_encode.py
-    python3 -I -B run.py attempts.ndjson --vampire vampire --eprover eprover --seconds 1
+    python3 -I -B run.py out/attempts.ndjson --vampire vampire --eprover eprover --seconds 1
 
 `test_encode.py` compares clauses and equations on every structure with two elements for seven small
-clauses and both encodings, and requires that altered equations fail (60 checks).
+clauses and both encodings, and requires that altered equations fail (59 checks). `run.py` takes the 24 problems that
+`../clocked_machine/run_family.py` prints.

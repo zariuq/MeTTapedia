@@ -1,6 +1,6 @@
 """Change the theory, the claim or the evidence and compare the outcome with the expected one.
 
-    test_mixed.py        (also with python3 -O; no solver is needed)
+    test_mixed.py        (also with python3 -O; needs out/evidence.json from produce.py)
 """
 import copy
 import json
@@ -14,7 +14,7 @@ from check import HERE, settle, translate
 from exact import Refused, read_expr
 
 DATA = json.loads((HERE / "claims.json").read_text())
-EVIDENCE = json.loads((HERE / "evidence.json").read_text())
+EVIDENCE = check.read_evidence()
 CLAIM = {c["name"]: c for c in DATA["claims"]}
 MACHINE = (HERE / DATA["theories"]["machine without dist"]["file"]).read_text().split("\n")
 done, wrong = 0, []

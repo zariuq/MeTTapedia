@@ -22,7 +22,8 @@ records the definitions read and the original proof's assumption support.
 Build the publication and comparison replay modules in the Mettapedia Lean project.
 
   lake build Mettapedia.Tools.Formats.Megalodon.PublicationWire \
-    Mettapedia.Validation.Megalodon.ComparisonEvidence
+    Mettapedia.Validation.Megalodon.ComparisonEvidence \
+    Mettapedia.Validation.Megalodon.RecordedComparison
 
 Use the checker with a CeTTa build from the Megalodon branch, that source
 checkout, and a fresh output directory.

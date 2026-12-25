@@ -1,8 +1,8 @@
 """Run provers on the clocked problems as clauses and as unit equations, and record every attempt.
 
-  python3 -I -B run.py OUT.ndjson --vampire V [--eprover E] [--seconds N] [--memory-mb M]
+  python3 -I -B run.py OUT.ndjson --vampire V [--eprover E] [--problems DIR] [--seconds N] [--memory-mb M]
 
-Every line of the output gives the problem, the form, the configuration, the exact flags, the SZS
+DIR has the problems that ../clocked_machine/run_family.py prints. Every line of the output gives the problem, the form, the configuration, the exact flags, the SZS
 status, the termination reason and the wall time.
 """
 import argparse
@@ -21,7 +21,6 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "finite_search")]
 from encode import text, unit_equations  # noqa: E402
 from exact import read_problem  # noqa: E402
 
-FAMILY = HERE.parent / "clocked_machine" / "family"
 OFF = ["-av", "off", "-updr", "off", "-fde", "none", "-bce", "off"]
 
 
@@ -30,6 +29,7 @@ def main():
     ap.add_argument("out", type=Path)
     ap.add_argument("--vampire", required=True)
     ap.add_argument("--eprover")
+    ap.add_argument("--problems", type=Path, default=HERE.parent / "clocked_machine" / "out" / "family" / "problems")
     ap.add_argument("--seconds", type=int, default=5)
     ap.add_argument("--memory-mb", type=int, default=3000)
     a = ap.parse_args()
@@ -42,7 +42,7 @@ def main():
         confs |= {"E, auto": [*E, "--auto"], "E, lpo": [*E, "-tLPO4"], "E, kbo": [*E, "-tKBO6"]}
     done = collections.Counter()
     with tempfile.TemporaryDirectory() as tmp, open(a.out, "w") as f:
-        for path in sorted(FAMILY.glob("*.p")):
+        for path in sorted(p for p in a.problems.glob("*.p") if p.stem.split("-")[0] in ("machine", "compare", "parity")):
             clauses = read_problem(path)
             forms = {"clauses": path.read_text(), "equations": text(unit_equations(clauses)),
                      "equations, own functions": text(unit_equations(clauses, True))}

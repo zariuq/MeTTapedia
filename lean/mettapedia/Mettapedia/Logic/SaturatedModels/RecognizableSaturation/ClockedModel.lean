@@ -14,7 +14,7 @@ set_option autoImplicit false
 open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree
 open Relation
 
-namespace ClockedMachine
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine
 
 structure Structure where
   D : Type
@@ -183,4 +183,4 @@ theorem clocked_boundary :
   ⟨⟨standard, standard_model⟩, fun J h _ hp => no_computable_sep J h hp⟩
 
 #print axioms clocked_boundary
-end ClockedMachine
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine

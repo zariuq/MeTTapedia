@@ -145,35 +145,15 @@ theorem absent_iff (i : Fin n) (x : Term n) : absent i x ↔ i ∉ x.freeVariabl
   · intro missing j inside
     exact (ite_eq_right (show j ≠ i by rintro rfl; exact missing inside)).symm
 
-/-- A structural inequality compares distinct terms at the same
-type after substitution. A change of type cannot establish it. -/
-def separated (q : Sequent ds) : Bool :=
+/-- A structural fact of a sequent. Two terms are unequal if this test
+tells them apart. A change of type cannot establish it. A variable or a
+free name is absent from a term in which it does not occur. -/
+def separatedBy (differ : (n : Nat) → Term n → Term n → Bool) (q : Sequent ds) : Bool :=
   match q.goal with
-  | .apart _ a b => decide (a ≠ b)
+  | .apart _ x y => differ _ x y
   | .absent ⟨_,.var i⟩ t => absent i t.value
   | .absent ⟨_,.const (.str .anonymous name)⟩ t =>
     (nominalName? name).any (fun x => ! (words t.value).contains x)
   | _ => false
 
-theorem nominal_absent_iff (Γ : Context n) (hs : List (Call ds n)) (a : Term n)
-    (sort x : String) (t : Endpoint n) :
-    separated ⟨n,Γ,hs,.absent ⟨a,.const (Lean.Name.mkSimple (nominalHead sort x))⟩ t⟩ ↔
-      x ∉ words t.value := by
-  simp [separated]
-
-theorem same_name {Γ : Context n} {hs : List (Call ds n)} (a b : Term n)
-    (s t x : String) :
-    ¬separated ⟨n,Γ,hs,.absent ⟨a,.const (Lean.Name.mkSimple (nominalHead s x))⟩
-      ⟨b,.const (Lean.Name.mkSimple (nominalHead t x))⟩⟩ := by
-  simp only [nominal_absent_iff,free_word,List.mem_singleton,not_true_eq_false,not_false_eq_true]
-
-
-theorem separated_iff (Γ : Context n) (hs : List (Call ds n)) (a x y : Term n) :
-    separated ⟨n,Γ,hs,.apart a x y⟩ ↔ x ≠ y :=
-  decide_eq_true_iff
-
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion
-
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.Endpoint.checked
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.connection
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.absent_iff

@@ -1,0 +1,182 @@
+-- What the search for the proofs of the inferences of Lean's kernel is told. `Hints.lean` says what the lines mean.
+
+-- Premises that are looked at by cases
+
+cases * : literally samescheme rest noproduct along awaits awaitsat suitable resulting called admits incase chosencase
+ hit succeeds peeled good pairs exchanges operates fewer exactly noargument expects granted atmost worth valuedat
+ never limited resolves instep
+cases Fact* : products showing shows typed fits does displays lambda proper goodcases made constructs fieldsuit
+ numerals
+argument 0 : rest noproduct awaits awaitsat called admits incase good pairs exactly expects atmost worth valuedat
+ displays lambda goodcases made constructs limited
+argument 1 : suitable resulting fewer granted fieldsuit resolves
+argument 0 1 : peeled products showing shows typed fits
+argument 2 : along does proper
+argument 3 : instep
+begins Const lit : called
+begins Const : awaitsat
+begins lit : worth valuedat
+set Fact* : every splitting
+
+-- What is known
+
+open * : noargument chosencase hit succeeds exchanges literally limited resolves operates
+close Value* : operates
+variable * : noargument
+known * : FactTyped FactTypedOpens FactAwaitsTyped FactAwaitsCall FactAtTyped FactAtCall FactProperCall
+ FactProperCalled FactFitsAgree FactNumbers FactSuccessor FactSuccessorWorth FactCalledArgument FactWorthArgument
+ FactSuitableHere FactSuitableRest
+known Fact* : FactLimited FactResolves
+again * : FactTypedOpens FactCalledArgument FactWorthArgument FactSuitableHere FactSuitableRest FactFitsHere
+ FactFitsBelow
+single * : FactCalledArgument FactWorthArgument FactSuitableHere FactSuitableRest
+forward * : FactName FactNumeralsOnce FactDisplaysOnce
+forward Fact* : FactRestOnce FactRestDomain FactAwaitsDisplays
+
+-- Goals
+
+use * : FactProper FactProperFits FactSuccessorWorth FactFitsProducts FactTypedShowing FactFitsShowing FactCount
+ FactDoesEnds FactDoesFits FactTypedShows FactCalledBack FactWorthBack FactAtArgument FactAtFewer FactAtFits
+ FactAtCalled FactSuitableFits FactFitsRest FactFitsDomain FactFitsBack FactWorthSuits FactSuitsWorth
+ FactConstantCalled FactAdmits FactTypedAdmits FactLambda FactAwaitsFewer FactPeeled FactHit FactAlongEnd
+ FactAlongWorth FactAlongBack FactAlongFirst FactHitNext FactConstantAdmits FactShowsFewer FactShowsAdmits
+ FactMadeSuits FactMadeWorth
+not * : FactFitsHere FactFitsBelow FactAwaitsCall FactAtCall FactProperCall FactProperCalled FactCalledArgument
+ FactWorthArgument FactNumbers FactSuitableHere FactSuitableRest FactName FactNumeralsOnce FactNoRest FactRestDomain
+ FactRestOnce FactDisplaysOnce
+ask Fact* : along exactly suitable resulting
+with Operate : numerals computes
+seek * : does hit
+late * : hit
+soon * : incase
+
+-- Facts that are shown by induction
+
+induction : FactCount FactFitsBack FactFitsThrough FactFitsShowing FactFitsProducts FactTyped FactTypedShows
+ FactTypedShowing FactTypedAdmits FactShowsFewer FactLimited FactResolves FactInStep FactAwaitsTyped FactAwaitsCall
+ FactAwaitsFewer FactProperFits FactAtArgument FactShowsAdmits FactProperCalled FactSuitableFits FactDisplaysOnce
+ FactAwaitsDisplays FactMadeSuits FactMadeWorth FactWorthSuits FactAlongWorth FactAlongFirst FactAlongBack
+ FactAlongTyped FactAlongEnd FactPeeled FactHit FactDoesFits FactDoesEnds FactRemainder
+
+-- Single facts
+
+way LemmaReplacing 0 : (1 4) = (app (lam 0 (1 x0)) 4) ; (app (lam 0 (1 x0)) 5)
+equation FactHit* : FactAlongTyped
+ask FactHit* : operates along exactly suitable closing numerals computes
+equation FactResulting* : FactAlongTyped
+ask FactResulting* : operates along exactly suitable closing numerals computes
+set FactCount/* : extending
+first FactProperCalled/DefProper 0 : (awaitsat 0 First 1)
+first FactInStep/ExactlyNext 0 : (instep (app 2 6) (app 3 6) (app 4 6) 7)
+first FactAtArgument/AwaitsAt : (proper 1 15) <- (awaits 0 (Next 2) (pi 15 (16 x0)))
+first FactMadeSuits/MadeArgument : (fieldsuit (pi 13 (16 x0)) (Parameter 7 (8 x0)) (Argument 9 4)) <- (displays 5 (pi
+ 13 (16 x0))) ; (valuedat 5 (Argument 9 4))
+first FactAlongEnd/AlongNext : (exchanges (app 3 6) (app 0 9) (Next 13) (app 1 9) (app 4 6)) <- (exactly 13 10)
+first FactHit/InCaseHere : (instep 5 1 4 6)
+first FactWorthSuits/ConstructsBy : (fieldsuit 1 (Former 5 (6 x0)) 2) <- (valuedat 0 2)
+first FactProperFits/DefProper : (showing 1 5) <- (showing 2 5)
+first FactProperFits/DefProper : (awaitsat 0 5 1) <- (showing 1 5)
+first FactSuitableFits/SuitableNext : (proper 4 15) <- (proper 4 6) ; (fits 6 15)
+first FactSuitableFits/SuitableNext : (fits (9 4) (16 4)) <- (proper 4 15)
+first FactSuccessorWorth : (says (ConstructorOf (Member 0 First) (Next First)) (Says (pi (Const (Member 0 First))
+ (Const (Member 0 First))) Primitive))
+first FactHit/InCaseFurther : (hit 11 5 4 1 6)
+without FactRemainder/Operates : FactSuccessor FactSuccessorWorth FactNumbers
+whole FactRemainder/Operates : numerals
+first FactRemainder/Operates : (eq 3 (app (app 35 5) 6) 8) <- (eq 35 35 (pi 8 (pi 8 36))) ; (eq 24 24 (pi 8 (pi 8
+ 25)))
+first FactRemainder/Operates : (eq (app (app 35 5) 6) (app (app 35 (lit (Number 2 11))) (lit (Number 2 13))) 8) <- (eq
+ 35 35 (pi 8 (pi 8 36))) ; (eq 24 24 (pi 8 (pi 8 25)))
+first FactRemainder/Operates : (eq 3 (app (app 35 (lit (Number 2 11))) (lit (Number 2 13))) 8) <- (eq 35 35 (pi 8 (pi
+ 8 36))) ; (eq 24 24 (pi 8 (pi 8 25)))
+first FactRemainder/Operates : (eq (app (app 24 3) 4) (app (app 24 (app (app 35 (lit (Number 2 11))) (lit (Number 2
+ 13)))) (lit (Number 2 12))) 1) <- (eq 35 35 (pi 8 (pi 8 36))) ; (eq 24 24 (pi 8 (pi 8 25)))
+first FactRemainder/Operates : (eq (app (app 24 (app (app 35 (lit (Number 2 11))) (lit (Number 2 13)))) (lit (Number 2
+ 12))) (lit (Number 2 14)) 1) <- (eq 35 35 (pi 8 (pi 8 36))) ; (eq 24 24 (pi 8 (pi 8 25)))
+without FactRemainder : FactSuccessor FactSuccessorWorth FactNumbers
+whole FactRemainder : numerals
+first FactDoesFits/DoesTake : (fits 9 A) <- (fits A 9)
+first FactDoesFits/DoesTake : (proper 10 A) <- (proper 10 9) ; (fits 9 A)
+first FactDoesFits/DoesTake : (fits (B 10) (14 10)) <- (fits (pi A (B x0)) (pi 9 (14 x0))) ; (proper 10 A)
+first FactDoesFits/DoesTake : (eq (app 3 10) (app 0 10) (14 10)) <- (proper 10 9)
+first FactDoesEnds/DoesTake : (noargument (Argument 3 NoArgument))
+first FactDoesFits/DoesOperate : (eq 3 (app (app F 9) 10) T) <- (computes 7 8 F) ; (agree T 1)
+first FactDoesFits/DoesOperate : (agree T 4) <- (agree T 1)
+first FactDoesEnds/DoesOperate : (eq 3 (app (app F 9) 10) T) <- (computes 7 8 F) ; (agree T 1)
+first FactDoesEnds/DoesOperate : (agree T 4) <- (agree T 1)
+first FactFitsThrough/DefFitsProduct : (eq 12 11 (pi 5 (6 x0))) <- (eq 12 11 (pi 3 (4 x0)))
+close FactFitsThrough/DefFitsProduct : fits
+use FactSuccessor : FactSame
+first FactSuccessor : (says (ConstructorOf (Member 0 First) (Next First)) (Says (pi (Const (Member 0 First)) (Const
+ (Member 0 First))) Primitive))
+
+-- Single inferences of the kernel
+
+way EquationArgument : (app (lam 3 (4 x0)) 1) ; (app (lam 3 (5 x0)) 1)
+way FilledField : (app (lam 3 (4 x0)) 1) ; (app (lam 3 (5 x0)) 1)
+way FunctionArgument : (app (lam 2 (3 x0)) 1) ; (3 1)
+way OpenedResidue : (app (app (Const (Declared 0)) (app (app (Const (Declared 1)) (lit (Number 6 8))) (lit (Number 6
+ 9)))) (lit (Number 6 7)))
+way NearLift : (app (app (app (app (app (app (Const (Recursor (Member 5 First) 6)) 7) 8) 9) 10) 11) (app (app (app
+ (Const (ConstructorOf (Member 5 First) First)) 7) 8) 17)) ; (app 10 17)
+equation ValueEqual : FactOperate
+ask ValueEqual : operates along exactly suitable closing numerals computes
+first ValueEqual 0 : (eq 0 (Const 14) 1) <- (called 0 NoArgument)
+equation ValueAtMost : FactOperate
+ask ValueAtMost : operates along exactly suitable closing numerals computes
+first ValueAtMost 0 : (eq 0 (Const 14) 1) <- (called 0 NoArgument)
+equation ValueOperation : FactOperate
+ask ValueOperation : operates along exactly suitable closing numerals computes
+equation ValueRemainder : FactRemainder
+ask ValueRemainder : operates along exactly suitable closing numerals computes
+first ValueRemainder : (does 0 1 (Operate 2 Mod 3 4)) <- (called 0 NoArgument)
+first ValueRemainder : (called 3 NoArgument) <- (does 0 1 (Operate 2 Mod 3 4))
+first ValueRemainder : (called 4 NoArgument) <- (does 0 1 (Operate 2 Mod 3 4))
+first ValueRemainder : (operates 0 1 2 Mod 3 4) <- (does 0 1 (Operate 2 Mod 3 4))
+first ValueRemainder : (does 3 7 (Operate 2 Pow 5 6)) <- (called 3 NoArgument)
+first ValueRemainder : (called 5 NoArgument) <- (does 3 7 (Operate 2 Pow 5 6))
+first ValueRemainder : (called 6 NoArgument) <- (does 3 7 (Operate 2 Pow 5 6))
+first ValueRemainder : (operates 3 7 2 Pow 5 6) <- (does 3 7 (Operate 2 Pow 5 6))
+first ValueRemainder : (worth 13 NoArgument) <- (called 4 NoArgument)
+first ValueRemainder : (eq 4 (lit (Number 2 15)) 18) <- (worth 13 NoArgument)
+first ValueRemainder : (worth 11 NoArgument) <- (called 5 NoArgument)
+first ValueRemainder : (eq 5 (lit (Number 2 14)) 18) <- (worth 11 NoArgument)
+first ValueRemainder : (worth 12 NoArgument) <- (called 6 NoArgument)
+first ValueRemainder : (eq 6 (lit (Number 2 16)) 18) <- (worth 12 NoArgument)
+equation Renewed* : FactResulting
+ask Renewed* : operates along exactly suitable closing numerals computes
+first RenewedNext 0 : (renewed 0 3 6 7)
+first RenewedTwo 0 : (exchanges (app (app 0 1) 2) 0 (Next (Next First)) 4 (app (app 4 1) 2))
+loose Selected* : goodcases
+ask Numbers : next
+late Numbers : proper
+first Numbers : (proper (lit (Number 0 M)) 1) <- (next M N)
+first Numbers : (suitable D (Argument (lit (Number 0 M)) NoArgument)) <- (fits (pi 1 1) D) ; (next M N) ; (proper (lit
+ (Number 0 M)) 1)
+first Numbers : (fits 1 R) <- (rest D (lit (Number 0 M)) A R)
+not BranchSecond* : HitBy
+known CodeLook : FactFitsHere FactFitsBelow
+way CodeLook : (app (lam 0 (1 x0)) 11) = (1 11) ; (1 16)
+first CodeLook : (fits (4 U) (4 11)) <- (along C F S U E) ; (eq 11 U 0)
+first CodeLook : (agree (4 11) (4 U)) <- (fits (4 U) (4 11))
+set CodeLook : postponed
+known CodeApart : FactFitsHere FactFitsBelow
+way CodeApart : (app (lam 0 (1 x0)) 15) = (1 15) ; (1 20)
+first CodeApart : (fits (7 U) (7 15)) <- (along C F S U E) ; (eq 15 U 0)
+first CodeApart : (agree (7 15) (7 U)) <- (fits (7 U) (7 15))
+set CodeApart : postponed
+known EndedFunction : FactFitsHere FactFitsBelow
+first EndedFunction : (fits (0 Y) (0 4)) <- (along C F S Y E) ; (eq 4 Y 5)
+first EndedFunction : (fits (0 Y) (0 4)) <- (exactly 3 S) ; (suitable (1 Y A) S) ; (eq 4 Y 5)
+first EndedFunction : (fits (0 4) (0 Y)) <- (fits (0 Y) (0 4))
+first EndedFunction : (endat 9 (7 E) (pi (0 4) (1 4 x0)) (Next 3) (pi (0 U) (1 U x0))) <- (along C F S U E) ; (eq 4 U
+ 5)
+first EndedFunction : (proper A (0 Y)) <- (proper A (0 4)) ; (fits (0 4) (0 Y))
+first EndedFunction : (awaitsat (app (7 E) A) 3 (1 U A)) <- (endat 9 (7 E) R (Next 3) (pi (0 U) (1 U x0))) ; (proper A
+ (0 U))
+first EndedFunction : (suitable (pi (0 Y) (1 Y x0)) (Argument A S)) <- (suitable (1 Y A) S) ; (proper A (0 Y))
+not CodeCall : FactDoesFits
+set CodeCall : ending
+way CodeFunction : (app (lam 0 (1 x0)) 8) = (1 8)
+first CodeFunction : (does (1 8) (3 8) (4 8)) <- (called (app (lam 0 (1 x0)) 8) NoArgument)
+set BranchSecondTwo : ending

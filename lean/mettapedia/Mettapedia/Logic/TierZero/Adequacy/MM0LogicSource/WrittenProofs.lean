@@ -1,6 +1,9 @@
 module
 
 public import Mettapedia.Logic.TierZero.Adequacy.SystemPrograms
+public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.WrittenProofs
+public meta import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.WrittenProofs
+import all Init.Data.Repr
 
 /-!
 # A proof in Peano arithmetic that leaves out its equation
@@ -34,67 +37,27 @@ open Mettapedia.GSLT.Compilation.Correctness
 open Mettapedia.OSLF.Binding
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Frames (Frame)
 open ParametricSource (ParameterTerms objects)
-open FamilyFormation (Site Position)
 open JudgmentsWithProofs
+open scoped WrittenNotation
 
-/-! ## The language of the proofs -/
+/-! ## The language of the checker -/
 
 /-- The sorts of the checker: those of the page, and `Proof`. -/
 abbrev S := Ty (withSort H "Proof") Empty
 
-/-- The sort of the proofs. -/
-abbrev proof : S := (Page.proofSort H "Proof").at _
-
-/-- A sort of the page. -/
-abbrev old (a : Ty H Empty) : S := a.weaken (extends_withSort no_proofs)
-
 /-- The sort of a formula, and of a number. -/
-abbrev formula : S := old (sortOf wff)
-abbrev number : S := old (sortOf nat)
+abbrev formula : S := (sortOf wff).weaken (extends_withSort no_proofs)
+abbrev number : S := (sortOf nat).weaken (extends_withSort no_proofs)
 
 /-- The vocabulary of the page and its proofs. -/
 abbrev Vocabulary :=
   CollectionSplices.extend ((pageOf signature).vocabulary no_proofs (shownOf signature) (spelling signature))
 
-/-- The arguments of an operation of the checker, over the names of `B`. -/
-abbrev Parts (B : Frame (objects signature Empty)) (shown : List (List S × S)) (Γ : List S) :=
-  Args (ParameterTerms Vocabulary (checkerFrame signature no_proofs B)) shown Γ
-
-/-- The terms of the checker. -/
-abbrev E (B : Frame (objects signature Empty)) (Γ : List S) (s : S) :=
-  Term (ParameterTerms Vocabulary (checkerFrame signature no_proofs B)) Γ s
-
-/-- The number of an inference on the page: conversion, the six definitions and the axioms, in the order of the file. -/
-abbrev place (i : Nat) (inside : i < signature.rules.length := by decide +kernel) : Position signature := ⟨i, inside⟩
-
-/-- The inference at a position. -/
-def site (i : Position signature) : Site signature :=
-  (siteAt signature i).toOption.get (by revert i; decide +kernel)
-
 variable {B : Frame (objects signature Empty)} {Γ : List S}
 
-/-- The proof that ends with the inference at a position. Only conversion has a sort parameter, and it is used here for
-formulas. -/
-def step (i : Position signature) (proved : ((pageOf signature).conclusion (site i)).head.index.isLeft = true)
-    (shown : List (List S × S))
-    (contents : (((pageOf signature).useAt no_proofs (shownOf signature) (spelling signature) (site i)
-      proved).subst fun _ => formula).arity Constructor.fields = shown) (parts : Parts B shown Γ) : E B Γ proof :=
-  (pageOf signature).proofBy no_proofs (shownOf signature) (spelling signature) (site i) proved (fun _ => formula)
-    contents parts
-
-/-- From a proof of `p`, one of `q`, if `p == q`. -/
-def convert (q : E B Γ formula) (h : E B Γ proof) : E B Γ proof :=
-  step (place 0) (by kernel_rfl) [([], formula), ([], proof)] (by kernel_rfl)
-    (show Parts B [([], formula), ([], proof)] Γ from .cons q (.cons h .nil))
-
-/-- From a proof of `p[x]` for a new number `x`, one of `A. x p[x]`. -/
-def generalize (h : E B (number :: Γ) proof) : E B Γ proof :=
-  step (place 12) (by kernel_rfl) [([number], proof)] (by kernel_rfl)
-    (show Parts B [([number], proof)] Γ from .cons h .nil)
-
-/-- `suc a != 0`. -/
-def successorNotZero (a : E B Γ number) : E B Γ proof :=
-  step (place 22) (by kernel_rfl) [([], number)] (by kernel_rfl) (show Parts B [([], number)] Γ from .cons a .nil)
+/-- The terms of the checker, over the names of `B`. -/
+abbrev E (B : Frame (objects signature Empty)) (Γ : List S) (s : S) :=
+  Term (ParameterTerms Vocabulary (checkerFrame signature no_proofs B)) Γ s
 
 /-- The vocabulary of the page is a part of that of the checker. -/
 abbrev included := (((pageOf signature).included no_proofs (shownOf signature) (spelling signature)).morphism
@@ -124,25 +87,26 @@ def neverZeroStatement : Statement peano.termSignature [.bound nat] :=
   (literalStatement peano.termSignature [.bound nat] [] neverZeroFormula).get (by kernel_rfl)
 
 /-- `peano1` for a new number `x`, converted to `~ suc x = 0`. -/
-def neverZero : E B Γ proof :=
-  generalize (convert (about (No (Eq (Suc new) Zero))) (successorNotZero (.var .zero)))
+def neverZero : WrittenTerm S :=
+  written% (ax_gen [x] (Conversion {S := formula} (not (eq (suc x) zero)) (peano1 x)))
 
 /-- **The program finds that `neverZero` proves `A. x ~ suc x = 0`** and leaves one equation, below the new number `x`:
 `suc x != 0 == ~ suc x = 0`. The other number of the context is the bound variable that MM0 declares for the theorem. -/
-theorem neverZero_left : equationsOf (d := signature) (V := Empty) no_proofs (neverZeroStatement.sequent Λ) neverZero =
-    some [⟨[number, number], [], equation (about (Ne (Suc new) Zero)) (about (No (Eq (Suc new) Zero)))⟩] := by
+theorem neverZero_left :
+    (neverZero.proof no_proofs (neverZeroStatement.sequent Λ) ["v0"]).bind (equationsOf no_proofs _) =
+      some [⟨[number, number], [], equation (about (Ne (Suc new) Zero)) (about (No (Eq (Suc new) Zero)))⟩] := by
   decide +kernel
 
 /-- **After unfolding the definitions nothing is left.** -/
-theorem neverZero_approved : approvesByUnfolding (d := signature) (V := Empty) no_proofs 3
-    (neverZeroStatement.sequent Λ) neverZero = true := by kernel_rfl
+theorem neverZero_approved : (neverZero.proof no_proofs (neverZeroStatement.sequent Λ) ["v0"]).map
+    (approvesByUnfolding (d := signature) (V := Empty) no_proofs 3 _) = some true := by kernel_rfl
 
 /-- **So MM0 proves `A. x ~ suc x = 0` from the axioms of `peano.mm0`.** -/
 theorem neverZero_provable : Provable peano [.bound nat] [] neverZeroFormula :=
+  have ⟨proof, _, approved⟩ := Option.map_eq_some_iff.mp neverZero_approved
   (provable_iff_approvedByUnfolding (V := Empty) (hyps := []) (t := neverZeroStatement)
     ((Context.check_iff _ _).mp (by decide +kernel)) (by simp [GroundRegular])
-    (literalStatement_states peano_uses (Option.some_get _).symm) fun _ h => nomatch h).mpr
-      ⟨neverZero, neverZero_approved⟩
+    (literalStatement_states peano_uses (Option.some_get _).symm) fun _ h => nomatch h).mpr ⟨proof, approved⟩
 
 /-! ## A proof with an equation that does not hold -/
 
@@ -151,17 +115,18 @@ def everyZeroStatement : Statement peano.termSignature [.bound nat] :=
   (literalStatement peano.termSignature [.bound nat] [] (al 0 (eq (suc (v 0)) zero))).get (by kernel_rfl)
 
 /-- `peano1` for a new number `x`, converted to `suc x = 0`. -/
-def everyZero : E B Γ proof := generalize (convert (about (Eq (Suc new) Zero)) (successorNotZero (.var .zero)))
+def everyZero : WrittenTerm S := written% (ax_gen [x] (Conversion {S := formula} (eq (suc x) zero) (peano1 x)))
 
 /-- **The program finds that `everyZero` would prove `A. x suc x = 0`**, and leaves the equation
 `suc x != 0 == suc x = 0`. -/
-theorem everyZero_left : equationsOf (d := signature) (V := Empty) no_proofs (everyZeroStatement.sequent Λ) everyZero =
-    some [⟨[number, number], [], equation (about (Ne (Suc new) Zero)) (about (Eq (Suc new) Zero))⟩] := by
+theorem everyZero_left :
+    (everyZero.proof no_proofs (everyZeroStatement.sequent Λ) ["v0"]).bind (equationsOf no_proofs _) =
+      some [⟨[number, number], [], equation (about (Ne (Suc new) Zero)) (about (Eq (Suc new) Zero))⟩] := by
   decide +kernel
 
 /-- **The program refuses the proof**, because the two sides have different unfoldings. -/
-theorem everyZero_refused : approvesByUnfolding (d := signature) (V := Empty) no_proofs 3
-    (everyZeroStatement.sequent Λ) everyZero = false := by kernel_rfl
+theorem everyZero_refused : (everyZero.proof no_proofs (everyZeroStatement.sequent Λ) ["v0"]).map
+    (approvesByUnfolding (d := signature) (V := Empty) no_proofs 3 _) = some false := by kernel_rfl
 
 /-- The two sides have different unfoldings. -/
 theorem everyZero_unfolds [DecidableEq B.Names] :

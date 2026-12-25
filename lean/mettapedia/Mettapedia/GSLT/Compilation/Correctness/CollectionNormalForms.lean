@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.SortDisplays
+public import Mettapedia.GSLT.Compilation.Correctness.SettledTerms
 
 /-!
 # Collections with the same members display one another
@@ -22,74 +23,12 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 open Mettapedia.OSLF.MeTTaIL.Syntax (CollType)
 open ConstructorNames (collLit unfoldCollLit unfoldCollLit_iff)
 
-/-- The law of an operator on collections: their kind and the type of
-their elements, the constant of the operator, whether nested uses are
-spliced, and the constant of the unit. -/
-structure CollectionLaw where
-  kind : CollType
-  element : Term 0
-  carrier : DeclName
-  flatten : Bool
-  unit : Option DeclName
-  deriving DecidableEq
-
 namespace CollectionLaw
 
 variable (o : CollectionLaw) {n : Nat}
 
-/-- The operator applied to these members. -/
-def collection (xs : List (Term n)) : Term n :=
-  .app (.const o.carrier) (collLit o.kind (liftClosed o.element) xs)
-
-def neutral : Option (Term n) := o.unit.map .const
-
-def members? : Term n → Option (List (Term n))
-  | .app (.const c) m => match unfoldCollLit m with
-    | some (k,t,ys) =>
-      if c = o.carrier ∧ o.kind = k ∧ liftClosed o.element = t then some ys else none
-    | none => none
-  | _ => none
-
-variable {o}
-
-theorem members_iff {x : Term n} {ys : List (Term n)} :
-    o.members? x = some ys ↔ x = o.collection ys := by
-  constructor
-  · intro seen
-    unfold members? at seen
-    split at seen
-    · split at seen
-      · rename_i one
-        split at seen
-        · rename_i same
-          obtain ⟨rfl,rfl,rfl⟩ := same
-          cases seen
-          rw [ConstructorNames.unfoldCollLit_eq one]
-          rfl
-        · cases seen
-      · cases seen
-    · cases seen
-  · rintro rfl
-    have whole : unfoldCollLit (collLit o.kind (liftClosed o.element : Term n) ys) =
-        some (o.kind,liftClosed o.element,ys) := unfoldCollLit_iff.mpr rfl
-    simp only [members?,collection,whole,and_self,ite_true]
-
-theorem members_neutral {x : Term n} (h : o.neutral = some x) : o.members? x = none := by
-  obtain ⟨e,_,rfl⟩ := Option.map_eq_some_iff.mp h
-  rfl
-
-variable (o)
-
-/-- One level of nesting. -/
-def expose (x : Term n) : List (Term n) :=
-  if o.flatten then (o.members? x).getD [x] else [x]
-
 /-- What is left of one member after one use of the law. -/
 def inside (x : Term n) : List (Term n) := (o.expose x).filter fun y => o.neutral != some y
-
-/-- One use of the law on the members. -/
-def core (xs : List (Term n)) : List (Term n) :=
-  (xs.flatMap o.expose).filter fun x => o.neutral != some x
 
 /-- What the law makes of a collection of these members. -/
 def reduced (xs : List (Term n)) : Option (Term n) :=
@@ -485,9 +424,6 @@ theorem Sends.reduced {m : Nat} {f : Term n → Term m} {p : CollectionLaw} (sen
     rfl
   · rw [sends.collection]
     exact same_members law (by rw [← same,List.flatMap_map])
-
-#print axioms displays_simplest
-#print axioms Sends.reduced
 
 end CollectionLaw
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.Display

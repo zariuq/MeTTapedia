@@ -24,12 +24,6 @@ INTERFACE.txt. Its complete-file prefix view preserves the header, record
 order and terminal category; an unfinished field is classified as truncated.
 Magic/kernel-id mismatches share the BadHeader category in this profile.
 
-lib_holr_kernel_values maps the byte decoder's representations to the distinct
-HOLLightKernel value interface: bytes to nibbles, binary naturals to its binary
-numerals, records to named HOLR constructors, and prefixes to decoded checker
-inputs. The two language authorities retain separate sorts. A value of the
-kernel's Record or Thm syntax is not by itself a logical derivation.
-
 MMBHeader reuses schema-directed decoding by adding FixedField and one
 operand rule. It covers the 40-byte header and 0/1/2/4-byte command payloads.
 It does not implement the whole MMB file: table extents, relative pointers,

@@ -7,6 +7,13 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Di
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.PrologOnTheStep
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ClausesAsEquations
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ClausesAsEquationsControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ClausesWithControl
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.DecidedConditions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ClausesWithoutControl
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ClausesWithControlControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ClausesWithControlSimulation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.LastCalls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ClausesByReference
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.PeTTaAndHE
 
 /-!
@@ -38,6 +45,21 @@ A language is a core step, a strategy over its runs, and an observation.
   if the machine's unifier may decline a cyclic binding, or an unknown procedure is an error, this
   holds of the queries that meet neither, and of every query once the machine checks each call and
   leaves the first that fails the check to Prolog's search. A clause with a cut is outside.
+* `ClausesWithControl`, with `ClausesWithControlControls`: the same for clause bodies with cut,
+  disjunction, the conditions `->` and `*->`, negation, `once`, tests and primitives that may raise
+  errors. After any number of steps the machine can stop and give its state to Prolog's search, and
+  it keeps exactly the alternatives that the search keeps.
+* `DecidedConditions`: when a condition needs no alternative for its `else`, and when the store need
+  not be put back, each with the exact condition on one input.
+* `ClausesWithoutControl`: definite clauses are the part without control, step for step, so what is
+  proved of them follows.
+* `ClausesWithControlSimulation`: the machine for clauses with control as a simulation that counts
+  steps, so that it composes with other ways to run a search and may take over in the middle.
+* `LastCalls`: clauses tried one after the other in frames that are shared; the last call of a
+  clause that nothing waits for goes on in the frame of its caller, a loop in constant room.
+* `ClausesByReference`: any part of a program may be compiled. Compiled goals are text with a frame;
+  a goal that is not compiled is read in its frame and left to the general search, and what comes
+  after it stays as it was. The choice may be made anew before every step, in both directions.
 * `PeTTaAndHE`: PeTTa's and HE's strategy and observation; the narrowing from the step is open in
   the sequential evaluator and under a lock around each branch, and not open under the interleaving
   model of hyperpose; PeTTa's `with_mutex` and `transaction` commit to the first answer, so around a

@@ -4,7 +4,7 @@ public import Mettapedia.Logic.SaturatedModels.FiniteImages.Equivalence
 public import Mettapedia.Logic.SaturatedModels.OrderedCompletionCert
 
 /-!
-# Source Transfer, Acyclic Explicit Definitions, and Reduct Separations
+# Transfer between a problem and its presentations: definitions and reducts
 
 Connects a source problem `P = (σ₀, E₀, Δ)` to a final presentation `(σ, E)` along a
 signature inclusion `inc : SigInclusion σ₀ σ`:
@@ -65,7 +65,7 @@ theorem AlgHom.map_realizeTerm {σ : LPSignature.{u, u, v, u}}
       simp only [ih]; rfl
 
 /-- **Universal Identities Descend Under Surjective Homomorphisms**:
-    If `φ : A → B` is a surjective `σ`-homomorphism and `e.Valid A`, then `e.Valid B`! -/
+    If `φ : A → B` is a surjective `σ`-homomorphism and `e.Valid A`, then `e.Valid B`. -/
 theorem surjective_hom_preserves_valid {σ : LPSignature.{u, u, v, u}}
     {A B : Type*} [(language σ).Structure A] [(language σ).Structure B]
     (φ : AlgHom σ A B) (hsurj : Function.Surjective φ.toFun)
@@ -111,8 +111,8 @@ theorem evaluateGround_reduct_eq_lift {σ₀ σ : LPSignature.{u, u, v, u}}
     open-identity checks `ordered_eq_valid_of_gj` or derivability from `E`), `D` is a
     generated `σ`-algebra validating `E`, and `inc.mapVar` is injective.
     Then the `σ₀`-reduct of `D`:
-      1. validates every source equation `e₀ ∈ E₀` under EVERY valuation; AND
-      2. separates every ground negative `(s, t) ∈ Δ` iff `factor h` separates `(⟦inc.liftGround s⟧, ⟦inc.liftGround t⟧)`! -/
+      1. validates every source equation `e₀ ∈ E₀` under every valuation; and
+      2. separates every ground negative `(s, t) ∈ Δ` iff `factor h` separates `(⟦inc.liftGround s⟧, ⟦inc.liftGround t⟧)`. -/
 theorem source_transfer_to_finite_image
     {σ₀ σ : LPSignature.{u, u, v, u}} (inc : SigInclusion σ₀ σ)
     (hinjVar : Function.Injective inc.mapVar)
@@ -176,8 +176,8 @@ theorem realizeTerm_congr_of_onlyVars {σ : LPSignature.{u, u, v, u}}
 
 /-- An **explicit definitional expansion** of a base signature `σ₀` by auxiliary constants
     `AuxC` and auxiliary functions `AuxF` with defining terms over `σ₀` (whose variables are
-    strictly among the formal parameters `funcParam f 0 .. funcParam f (arity-1)`).
-    Iterating this one-layer combinator yields arbitrary finite acyclic chains of explicit definitions! -/
+    strictly among the formal parameters `funcParam f 0 . funcParam f (arity-1)`).
+    Iterating this one-layer combinator yields arbitrary finite acyclic chains of explicit definitions. -/
 structure ExplicitDefExpansion (σ₀ : LPSignature.{u, u, v, u}) where
   AuxC : Type u
   AuxF : Type u
@@ -208,7 +208,7 @@ abbrev ExplicitDefExpansion.inc {σ₀ : LPSignature.{u, u, v, u}}
   mapVar := id
 
 /-- Translate any ground term over the expanded signature back into a `σ₀`-ground term
-    by unfolding explicit definitions! -/
+    by unfolding explicit definitions. -/
 noncomputable def ExplicitDefExpansion.unfoldTerm {σ₀ : LPSignature.{u, u, v, u}}
     (δ : ExplicitDefExpansion σ₀) [DecidableEq σ₀.vars]
     (fallback : GroundTerm σ₀) : GroundTerm δ.extSig → GroundTerm σ₀
@@ -251,14 +251,14 @@ def ExplicitDefExpansion.funcDefEq {σ₀ : LPSignature.{u, u, v, u}}
   ⟨.app (.inr f) (fun i => .var (δ.funcParam f i)), δ.inc.liftTerm (δ.funcDef f)⟩
 
 /-- **Theorem (Constructive Expansion, Uniqueness & Generated-Image Equivalence for Explicit Definitions)**:
-    For ANY `σ₀`-structure `D` (`Nonempty D`) and explicit definitions `δ`:
+    For any `σ₀`-structure `D` (`Nonempty D`) and explicit definitions `δ`:
       1. `δ.expandStruct D` validates every defining equation `constDefEq c` and `funcDefEq f`
          and its `σ₀`-reduct equals `D` identically on all `σ₀`-operations;
-      2. **Uniqueness**: ANY `δ.extSig`-structure `S'` on `D` extending `S₀` and validating all
-         defining equations equals `δ.expandStruct D` on EVERY constant and function symbol;
+      2. **Uniqueness**: any `δ.extSig`-structure `S'` on `D` extending `S₀` and validating all
+         defining equations equals `δ.expandStruct D` on every constant and function symbol;
       3. **Generated-Image Equivalence**: every element reached by a ground term over `δ.extSig`
-         is ALREADY reached by its unfolded `σ₀`-ground term (`unfoldTerm`), so `D` is generated
-         over `δ.extSig` IF AND ONLY IF it is generated over `σ₀`! -/
+         is already reached by its unfolded `σ₀`-ground term (`unfoldTerm`), so `D` is generated
+         over `δ.extSig` if and only if it is generated over `σ₀`. -/
 theorem explicitDef_expansion_unique_and_generated
     {σ₀ : LPSignature.{u, u, v, u}} [DecidableEq σ₀.vars]
     (δ : ExplicitDefExpansion σ₀)
@@ -278,7 +278,7 @@ theorem explicitDef_expansion_unique_and_generated
         S'.funMap (.constant c) Fin.elim0 = (δ.expandStruct D).funMap (.constant c) Fin.elim0) ∧
       (∀ (f : δ.extSig.functionSymbols) (xs : Fin (δ.extSig.functionArity f) → D),
         S'.funMap (.function f) xs = (δ.expandStruct D).funMap (.function f) xs)) ∧
-    -- 3. Unfolding preserves evaluation -> exact generated-image equivalence!
+    -- 3. Unfolding preserves evaluation -> exact generated-image equivalence.
     (∀ t : GroundTerm δ.extSig,
       @evaluateGround δ.extSig D (δ.expandStruct D) t =
         @evaluateGround σ₀ D S₀ (δ.unfoldTerm g₀ t)) ∧
@@ -406,7 +406,7 @@ theorem explicitDef_expansion_unique_and_generated
 /-- **Congruence Transfer Under Explicit Definitions**:
     Any congruence on `σ₀`-ground terms (represented by a `σ₀`-algebra `D` validating the
     base equations `E₀`) transfers uniquely to a congruence on `δ.extSig`-ground terms
-    validating `E₀ ∪ Defs(δ)`, with identical quotient image! -/
+    validating `E₀ ∪ Defs(δ)`, with identical quotient image. -/
 theorem explicitDef_congruence_transfers
     {σ₀ : LPSignature.{u, u, v, u}} [DecidableEq σ₀.vars]
     (δ : ExplicitDefExpansion σ₀) (g₀ : GroundTerm σ₀)
@@ -436,7 +436,7 @@ theorem explicitDef_congruence_transfers
   · exact hexp.1 c ρ
   · exact hexp.2.1 f ρ
 
-/-! ## Section 3: Strict Reduct Counterexamples (Why Explicitness Cannot Be Dropped!) -/
+/-! ## Section 3: Strict Reduct Counterexamples (Why Explicitness Cannot Be Dropped) -/
 
 namespace ReductCounterexamples
 
@@ -466,12 +466,12 @@ def incFG : SigInclusion SigBase SigExt where
 
 /-- **Counterexample 1 (`finite_P_model_cannot_extend_to_E`)**:
     - Source `P`: `E₀ = ∅`, goal `a ≠ b` over `SigBase`.
-    - Final presentation `E`: `f(g(x)) = x` and `g(f(a)) = b` over `SigExt`!
-    - `E` DOES yield a valid (infinite!) model of `P` on `ℕ`:
-      `a = 0, b = 1, f(0) = 0, f(n+1) = n, g(n) = n+1` (`f(g(n)) = n`, `g(f(0)) = 1 = b ≠ 0 = a`)!
-    - YET **NO finite model of `P`** (in particular the 2-element model `Fin 2` with `a=0, b=1, f=id`)
-      can extend to ANY model of `E` — because on any finite type, `f ∘ g = id` forces `g ∘ f = id`,
-      hence `b = g(f(a)) = a`, contradicting `a ≠ b`! -/
+    - Final presentation `E`: `f(g(x)) = x` and `g(f(a)) = b` over `SigExt`.
+    - `E` does yield a valid (infinite) model of `P` on `ℕ`:
+      `a = 0, b = 1, f(0) = 0, f(n+1) = n, g(n) = n+1` (`f(g(n)) = n`, `g(f(0)) = 1 = b ≠ 0 = a`).
+    - yet **no finite model of `P`** (in particular the 2-element model `Fin 2` with `a=0, b=1, f=id`)
+      can extend to any model of `E` — because on any finite type, `f ∘ g = id` forces `g ∘ f = id`,
+      hence `b = g(f(a)) = a`, contradicting `a ≠ b`. -/
 def eqFG : Equation SigExt := ⟨.app 0 ![.app 1 ![.var 0]], .var 0⟩
 def eqB : Equation SigExt := ⟨.const 1, .app 1 ![.app 0 ![.const 0]]⟩
 
@@ -484,7 +484,7 @@ theorem finite_P_model_cannot_extend_to_E :
     -- 2. P admits a 2-element finite model separating a ≠ b:
     (∃ (S₀ : (language SigBase).Structure (Fin 2)),
       @evaluateGround SigBase (Fin 2) S₀ (.const 0) ≠ @evaluateGround SigBase (Fin 2) S₀ (.const 1)) ∧
-    -- 3. NO finite structure (in particular no extension of Fin 2) can validate E and separate a ≠ b!
+    -- 3. no finite structure (in particular no extension of Fin 2) can validate E and separate a ≠ b.
     (∀ (D : Type) [Finite D] (S : (language SigExt).Structure D),
       @Equation.Valid SigExt eqFG D S →
       @Equation.Valid SigExt eqB D S →
@@ -508,7 +508,7 @@ theorem finite_P_model_cannot_extend_to_E :
       RelMap _ _ := False
     }
     exact ⟨S₀, by decide⟩
-  · -- Impossibility on ANY finite carrier D!
+  · -- Impossibility on any finite carrier D.
     intro D _ S hFG hB
     let f : D → D := fun d => S.funMap (.function (0 : Fin 2)) ![d]
     let g : D → D := fun d => S.funMap (.function (1 : Fin 2)) ![d]
@@ -546,7 +546,7 @@ theorem finite_P_model_cannot_extend_to_E :
 
 /-- **Counterexample 2 (`expanded_alg_smaller_orig_subalg`)**:
     A generated 3-element algebra over `{a, c₁, c₂; f/1}` where `f = id` has cardinality 3,
-    yet the subalgebra generated by the original signature `{a; f/1}` has cardinality 1 (< 3)! -/
+    yet the subalgebra generated by the original signature `{a; f/1}` has cardinality 1 (< 3). -/
 theorem expanded_alg_smaller_orig_subalg :
     let σ₀ : LPSignature.{0, 0, 0, 0} := ⟨Fin 1, ℕ, PEmpty, PEmpty.elim, Fin 1, fun _ => 1⟩
     let σ : LPSignature.{0, 0, 0, 0} := ⟨Fin 3, ℕ, PEmpty, PEmpty.elim, Fin 1, fun _ => 1⟩
@@ -575,15 +575,15 @@ theorem expanded_alg_smaller_orig_subalg :
     On `SigExt` with `E = {f(x) = x, g(a) = a, g(b) = c}` (using 3 constants `a, b, c` where
     `SigBase` has `a, b, c; f/1` and `SigExt` adds implicit non-explicit `g/1`):
     identifying `a ~ b` while keeping `a ≁ c` is a valid congruence on the `σ₀`-generated algebra
-    (since `f = id`), YET NO congruence on the `SigExt`-algebra can identify `a ~ b` without also
-    collapsing `a = g(a) ~ g(b) = c`! -/
+    (since `f = id`), yet no congruence on the `SigExt`-algebra can identify `a ~ b` without also
+    collapsing `a = g(a) ~ g(b) = c`. -/
 theorem congruence_on_B_fails_transfer_to_A :
     let θB : Fin 3 → Fin 3 → Prop := fun x y => (x = y) ∨ (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 0)
     let f : Fin 3 → Fin 3 := id
     let g : Fin 3 → Fin 3 := fun x => if x = 0 then 0 else 2
     -- θB is an equivalence relation compatible with f and separating 0 from 2:
     (Equivalence θB ∧ (∀ x y, θB x y → θB (f x) (f y)) ∧ θB 0 1 ∧ ¬ θB 0 2) ∧
-    -- Yet NO congruence θA extending θB on {0,1} and compatible with g can separate 0 from 2!
+    -- Yet no congruence θA extending θB on {0,1} and compatible with g can separate 0 from 2.
     (∀ θA : Fin 3 → Fin 3 → Prop,
       Equivalence θA →
       (∀ x y, θA x y → θA (g x) (g y)) →

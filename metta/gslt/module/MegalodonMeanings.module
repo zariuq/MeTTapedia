@@ -1,0 +1,28 @@
+import "MegalodonComputation.module" as computing
+
+-- What the judgments of Megalodon's kernel mean in its logic.
+--
+-- Every inference here is a definition: its conclusion holds exactly if its premises do.  A judgment without premises
+-- claims nothing.
+Module MegalodonMeanings {
+  Theory Meanings() {
+    computing.Kernel()
+    Inferences {
+      DefStands[A] . a:A, b:A | [A] a == b |- stands(a, b);
+      DefOpened[A] . a:A, b:A | [A] a == b |- opened(a, b);
+      DefHead[A] . a:A, b:A | [A] a == b |- head(a, b);
+      DefSame[A] . a:A, b:A | [A] a == b |- same(a, b);
+      DefMeets[A] . a:A, b:A | [A] a == b |- meets(a, b);
+      DefParts[A] . a:A, b:A | [A] a == b |- parts(a, b);
+      DefImplication . r:Prop, p:Prop, q:Prop | [Prop] r == (Imp p q) |- implication(r, p, q);
+      DefEvery[A] . r:Prop, p:A -> Prop | [Prop] r == (All ^x.?p[x]) |- every(r, ^x.?p[x]);
+      DefHeight[A] . a:A, h:Height |- height(a, h);
+      DefLevel[A] . a:A, h:Height |- level(a, h);
+      DefHigher . h:Height, k:Height |- higher(h, k);
+      DefShown . d:Proof, p:Prop | theorem(p) |- shown(d, p);
+      DefProves . d:Proof, p:Prop | theorem(p) |- proves(d, p);
+      DefChecks . d:Proof, p:Prop | theorem(p) |- checks(d, p);
+    }
+  }
+  theory Meanings()
+}

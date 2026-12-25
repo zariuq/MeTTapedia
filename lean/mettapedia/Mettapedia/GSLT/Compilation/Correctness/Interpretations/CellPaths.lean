@@ -159,6 +159,9 @@ def program (m : Mode) : Program where
 
 end Reading
 
+-- The entry is a computed value. Only the kernel evaluates it.
+attribute [local irreducible] entry
+
 variable {n : Nat} {m : Mode}
 
 /-! ### Two cells and their contents -/

@@ -1,0 +1,28 @@
+-- An article gives names to entries, one after the other. An entry can mention the names of the entries before it.
+Module Articles {
+  Theory Entries() {
+    Types { Name; Entry; Article; }
+    Terms {
+      free . |- "free" : Entry;
+      uses . c:Name |- "uses" c : Entry;
+      end . |- "end" : Article;
+      publish . S:Entry, ^c.rest:[Name -> Article] |- "publish" S rest : Article;
+      also . S:Entry, rest:Article |- "also" S rest : Article;
+    }
+    Judgments {
+      admitted(Entry);
+      issued(Name, Entry);
+      checked(Article);
+    }
+    Inferences {
+      Free . |- admitted((free));
+      Uses . c:Name, S:Entry | issued(c, S) |- admitted((uses c));
+      End . |- checked((end));
+      Publish . S:Entry, rest:Name -> Article |
+        admitted(S), fresh c:Name with issued(c, S) in { checked(?rest[c]) } |- checked((publish S ^c.?rest[c]));
+      Also . S:Entry, rest:Article | admitted(S), checked(rest) |- checked((also S rest));
+    }
+  }
+
+  theory Entries()
+}

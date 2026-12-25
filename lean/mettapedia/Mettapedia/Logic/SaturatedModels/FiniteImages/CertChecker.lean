@@ -3,10 +3,10 @@ module
 public import Mettapedia.Logic.SaturatedModels.FiniteImages.EffectiveSeparation
 
 /-!
-# Reflected Finite-Image Certificate Checker with Proved Soundness and Completeness (§5)
+# A checker for certificates of finite images
 
-Pure-theory (L1) reflected certificate layer — imports ONLY `Logic.SaturatedModels.FiniteImages.*`,
-NEVER `Tools.Formats` or `Validation`.
+Pure-theory (L1) reflected certificate layer — imports only `Logic.SaturatedModels.FiniteImages.*`,
+never `Tools.Formats` or `Validation`.
 
 Provides:
   1. `FTerm`, `FEq`, `FGoal`, `FDagNode`, `FiniteImageCert`: arbitrary ranked signatures
@@ -17,12 +17,12 @@ Provides:
      groundness, acyclic surjective reachability DAG (no duplicates, no cycles/forward refs),
      exhaustive valuation validity of every equation, and separation of every goal pair.
   3. **`checkFiniteImageCert_sound`**: proves that whenever `checkFiniteImageCert cert = true`,
-     the constructed `Fin cert.carrierSize` structure validates EVERY equation in `cert.equations`
-     under EVERY valuation, separates EVERY goal in `cert.goals`, and induces a **surjective**
-     finite quotient `factor : TermModel E → Fin cert.carrierSize`!
+     the constructed `Fin cert.carrierSize` structure validates every equation in `cert.equations`
+     under every valuation, separates every goal in `cert.goals`, and induces a **surjective**
+     finite quotient `factor : TermModel E → Fin cert.carrierSize`.
   4. **`checkFiniteImageCert_complete`**: proves the exact converse for every well-formed
      positive certificate (valid bounded tables + valid acyclic surjective DAG + universal
-     equation validity + goal separation ⇒ `checkFiniteImageCert cert = true`)!
+     equation validity + goal separation ⇒ `checkFiniteImageCert cert = true`).
 -/
 
 @[expose] public section
@@ -66,7 +66,7 @@ def encodeTuple (k : ℕ) : List ℕ → ℕ
   | [] => 0
   | a :: rest => rest.foldl (fun acc x => acc * k + x) a
 
-/-- Helper: foldl-based mixed-radix tuple index starting from `0` (matches row-major `itertools.product`!). -/
+/-- Helper: foldl-based mixed-radix tuple index starting from `0` (matches row-major `itertools.product`). -/
 def tupleIndex (k : ℕ) (xs : List ℕ) : ℕ :=
   xs.foldl (fun acc x => acc * k + x) 0
 
@@ -102,7 +102,7 @@ def evalFTerm (k : ℕ) (constTable : List ℕ) (funcTables : List (List ℕ))
       let argVals := args.map (evalFTerm k constTable funcTables env)
       (funcTables.getD f []).getD (tupleIndex k argVals) 0
 
-/-- Maximum variable index occurring in `t` (+ 1, so `0` means ground term!). -/
+/-- Maximum variable index occurring in `t` (+ 1, so `0` means ground term). -/
 def ftermVarBound : FTerm → ℕ
   | .var x => x + 1
   | .const _ => 0
@@ -126,7 +126,7 @@ def checkAllValsAux (k : ℕ) (P : (ℕ → ℕ) → Bool) : ℕ → (ℕ → �
       (List.range k).all fun v =>
         checkAllValsAux k P n (fun i => if i = n then v else env i)
 
-/-- Acyclic reachability DAG checker: verifies NO duplicates, NO cycles/forward refs,
+/-- Acyclic reachability DAG checker: verifies no duplicates, no cycles/forward refs,
     exact evaluation of every node, and surjectivity (`seen.length == k`). -/
 def checkDagAux (k : ℕ) (nConsts : ℕ) (funcArities : List ℕ)
     (constTable : List ℕ) (funcTables : List (List ℕ)) :
@@ -176,7 +176,7 @@ def checkDagSurjective (cert : FiniteImageCert) : Bool :=
   | none => false
   | some seen => (List.range cert.carrierSize).all (fun e => seen.contains e)
 
-/-- Master executable reflected certificate verifier (§5). -/
+/-- The executable certificate checker. -/
 def checkFiniteImageCert (cert : FiniteImageCert) : Bool :=
   checkTablesWF cert &&
   checkDagSurjective cert &&
@@ -357,7 +357,7 @@ theorem evalFTerm_congr_env (k : ℕ) (ct : List ℕ) (ft : List (List ℕ))
         exact Nat.lt_of_lt_of_le hx (hle args 0 ha)
       rw [hmap]
 
-/-- Exact iff characterization of `checkAllValsAux`! -/
+/-- Exact iff characterization of `checkAllValsAux`. -/
 theorem checkAllValsAux_iff (k : ℕ) (P : (ℕ → ℕ) → Bool) (n : ℕ) (base : ℕ → ℕ) :
     checkAllValsAux k P n base = true ↔
     ∀ env : ℕ → ℕ, (∀ i < n, env i < k) → (∀ i ≥ n, env i = base i) → P env = true := by
@@ -395,7 +395,7 @@ theorem checkAllValsAux_iff (k : ℕ) (P : (ℕ → ℕ) → Bool) (n : ℕ) (ba
           rw [hge i (by omega)]
           simp [hne]
 
-/-- `realizeTerm` in `cert.toStruct` agrees identically with `evalFTerm` on well-formed terms! -/
+/-- `realizeTerm` in `cert.toStruct` agrees identically with `evalFTerm` on well-formed terms. -/
 theorem realizeTerm_toStruct_val (cert : FiniteImageCert) (hwf : checkTablesWF cert = true)
     (ρ : ℕ → Fin cert.carrierSize) (t : FTerm)
     (ht : checkFTermWF cert.nConsts cert.funcArities true t = true) :
@@ -437,7 +437,7 @@ decreasing_by
   simp only [FTerm.app.sizeOf_spec]
   omega
 
-/-- `evaluateGround` on `toGroundTerm` agrees identically with `evalFTerm`! -/
+/-- `evaluateGround` on `toGroundTerm` agrees identically with `evalFTerm`. -/
 theorem evaluateGround_toStruct_val (cert : FiniteImageCert) (hwf : checkTablesWF cert = true)
     (t : FTerm) (ht : checkFTermWF cert.nConsts cert.funcArities false t = true) :
     (@evaluateGround cert.toSig (Fin cert.carrierSize) (cert.toStruct hwf) (t.toGroundTerm cert ht)).val =
@@ -486,7 +486,7 @@ decreasing_by
   simp only [FTerm.app.sizeOf_spec]
   omega
 
-/-- Soundness of acyclic DAG reachability: every element in `seen` has a ground witness! -/
+/-- Soundness of acyclic DAG reachability: every element in `seen` has a ground witness. -/
 theorem checkDagAux_sound (cert : FiniteImageCert) (hwf : checkTablesWF cert = true)
     (seen seenOut : List ℕ) (nodes : List FDagNode)
     (hinv : ∀ e ∈ seen, ∃ (h : e < cert.carrierSize) (t : GroundTerm cert.toSig),
@@ -529,7 +529,7 @@ theorem checkDagAux_sound (cert : FiniteImageCert) (hwf : checkTablesWF cert = t
                 apply ih (e :: seen) _ hdag
                 intro x hx
                 rcases List.mem_cons.mp hx with rfl | hx'
-                · -- Every argument a ∈ args is ALREADY in seen -> has a ground witness!
+                · -- Every argument a ∈ args is already in seen -> has a ground witness.
                   have harg_wit : ∀ i : Fin (cert.funcArities.get ⟨f, hf⟩),
                       ∃ (t : GroundTerm cert.toSig),
                         (@evaluateGround cert.toSig (Fin cert.carrierSize) (cert.toStruct hwf) t).val =
@@ -556,14 +556,14 @@ theorem checkDagAux_sound (cert : FiniteImageCert) (hwf : checkTablesWF cert = t
                 · exact hinv x hx'
               · cases hdag
 
-/-! ## Section 4: Master Soundness & Completeness Theorems (§5) -/
+/-! ## Section 4: Soundness and completeness -/
 
 /-- **THEOREM (Soundness of Reflected Finite-Image Certificate Checker)**:
     If `checkFiniteImageCert cert = true`, then `cert.toStruct` on `Fin cert.carrierSize`:
-      1. validates EVERY equation `e ∈ cert.equations` under EVERY valuation `ρ : ℕ → Fin k`;
+      1. validates every equation `e ∈ cert.equations` under every valuation `ρ : ℕ → Fin k`;
       2. induces a **SURJECTIVE** factor map `factor : TermModel E → Fin k` (proved constructively
-         from the acyclic generating DAG `cert.dag`!);
-      3. separates EVERY ground goal `(s, t) ∈ cert.goals` inside `Fin k` (and hence via `factor`)! -/
+         from the acyclic generating DAG `cert.dag`);
+      3. separates every ground goal `(s, t) ∈ cert.goals` inside `Fin k` (and hence via `factor`). -/
 theorem checkFiniteImageCert_sound (cert : FiniteImageCert)
     (hok : checkFiniteImageCert cert = true) :
     let hwf : checkTablesWF cert = true := by
@@ -646,10 +646,10 @@ theorem checkFiniteImageCert_sound (cert : FiniteImageCert)
     exact hg_ok.2 hv
 
 /-- **THEOREM (Completeness of Reflected Checker for Well-Formed Positive Certificates)**:
-    Conversely, for ANY well-formed certificate (`checkTablesWF`, `checkDagSurjective`,
+    Conversely, for any well-formed certificate (`checkTablesWF`, `checkDagSurjective`,
     well-formed equations, non-empty well-formed ground goals):
     if the concrete `Fin cert.carrierSize` structure validates every equation under all valuations
-    and separates every goal pair, then `checkFiniteImageCert cert = true`! -/
+    and separates every goal pair, then `checkFiniteImageCert cert = true`. -/
 theorem checkFiniteImageCert_complete (cert : FiniteImageCert)
     (hwf : checkTablesWF cert = true)
     (hdag : checkDagSurjective cert = true)

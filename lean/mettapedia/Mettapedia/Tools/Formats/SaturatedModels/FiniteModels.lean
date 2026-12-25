@@ -1,11 +1,13 @@
 import Lean.Data.Json
-import Mettapedia.Logic.SaturatedModels.RecognizableSaturation.FiniteTables
+import Mettapedia.Logic.SaturatedModels.RecognizableSaturation.FiniteValues
 
 /-! Exact-size models of clause problems: write clauses, check tables, check exclusions.
 
     lake env lean --run FiniteModels.lean cnf PROBLEM N OUT.cnf      write DIMACS and OUT.cnf.map
     lake env lean --run FiniteModels.lean model PROBLEM N SOLUTION   decode a solver's model, check it
     lake env lean --run FiniteModels.lean lrat PROBLEM N PROOF       check a textual LRAT proof
+    lake env lean --run FiniteModels.lean cnfv PROBLEM N OUT.cnf     the same with atoms for values
+    lake env lean --run FiniteModels.lean lratv PROBLEM N PROOF      check an LRAT proof for those clauses
     lake env lean --run FiniteModels.lean table CASE.json            check the table of a law case
     lake env lean --run FiniteModels.lean problem CASE.json          print a law case as clauses
 
@@ -13,12 +15,14 @@ import Mettapedia.Logic.SaturatedModels.RecognizableSaturation.FiniteTables
 whose query says that the two terms differ for some values of the names `0, …, k-1`.
 
 The clauses are `encode` from `FiniteTables`, numbered; `lrat` checks exactly the hypotheses of
-`no_model_of_lrat`, `model` and `table` those of `satisfies_of_checkTables`. -/
+`no_model_of_lrat`, `model` and `table` those of `satisfies_of_checkTables`. `cnfv` writes `encodeV`
+from `FiniteValues`, whose cells have the same numbers, so `model` reads its answers too; `lratv` checks
+exactly the hypotheses of `no_model_of_lratV`. -/
 
 open Lean (Json)
 open Mettapedia.Tools.Formats.SaturatedModels.ClauseText
 open Mettapedia.Logic.ASP
-open ClockedMachine.Reading
+open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading
 
 /-! ## Law cases -/
 
@@ -127,6 +131,41 @@ def showAtom {n : Nat} : Atom n → String
   | .cell f vs v => s!"{String.ofList f}({",".intercalate (vs.map fun (x : Fin n) => toString x.val)})={v.val}"
   | .rel p vs => s!"{String.ofList p}({",".intercalate (vs.map fun (x : Fin n) => toString x.val)})"
 
+/-! ## Atoms for values -/
+
+partial def showTm : Tm → String
+  | .var x => String.ofList x
+  | .app f [] => String.ofList f
+  | .app f args => String.ofList f ++ "(" ++ ",".intercalate (args.map showTm) ++ ")"
+
+def showLiteral : Literal → String
+  | .eq q a b => showTm a ++ (if q then " = " else " != ") ++ showTm b
+  | .rel q p args => (if q then "" else "~") ++ showTm (.app p args)
+
+def showVAtom {n : Nat} : VAtom n → String
+  | .cell f vs v => showAtom (Atom.cell f vs v)
+  | .rel p vs => showAtom (Atom.rel p vs)
+  | .val κ t v => s!"val[{",".intercalate (κ.map fun x => String.ofList x.1 ++ ":" ++ toString x.2.val)}] {showTm t} = {v.val}"
+  | .lit κ l => s!"lit[{",".intercalate (κ.map fun x => String.ofList x.1 ++ ":" ++ toString x.2.val)}] {showLiteral l}"
+
+/-- Cells and relations first, in the order of `atomList`, so that they keep the numbers of
+`numberIn`; then the other atoms in their order of appearance. -/
+def numberV {n : Nat} (sig : Signature) (F : CNF.Formula (VAtom n)) :
+    Array (VAtom n) × Std.HashMap String Nat := Id.run do
+  let mut atoms : Array (VAtom n) := (atomList n sig).toArray.map VAtom.ofAtom
+  let mut index : Std.HashMap String Nat := {}
+  let mut i := 0
+  for a in atoms do
+    index := index.insert (showVAtom a) i
+    i := i + 1
+  for c in F do
+    for l in c do
+      let s := showVAtom l.var
+      unless index.contains s do
+        index := index.insert s atoms.size
+        atoms := atoms.push l.var
+  return (atoms, index)
+
 /-! ## Commands -/
 
 def load (path : String) : IO (Option (List Entry)) := do
@@ -203,6 +242,39 @@ def main (args : List String) : IO UInt32 := do
       IO.println s!"signature: {ok}, numbering: {lossless}, proof: {accepted}"
       IO.println s!"no model of size {n}: {if ok && lossless && accepted then "checked" else "REFUSED"}"
       return if ok && lossless && accepted then 0 else 1
+  | ["cnfv", path, size, out] => withSize size fun m => do
+      let some P ← load path | return 2
+      let n := m + 1
+      let sig := signatureOf P
+      let F := encodeV (0 : Fin n) sig P
+      let (atoms, index) := numberV sig F
+      let h ← IO.FS.Handle.mk out .write
+      h.putStrLn s!"p cnf {atoms.size} {F.length}"
+      for c in F do
+        h.putStrLn (" ".intercalate (c.map fun l =>
+          (if l.sign then "" else "-") ++ toString (index.getD (showVAtom l.var) 0 + 1)) ++ " 0")
+      h.flush
+      let g ← IO.FS.Handle.mk (out ++ ".map") .write
+      let mut i := 1
+      for a in atoms do g.putStrLn s!"{i} {showVAtom a}"; i := i + 1
+      g.flush
+      IO.println s!"{atoms.size} variables, {F.length} clauses, {(atomList n sig).length} of them cells and relations"
+      return 0
+  | ["lratv", path, size, proof] => withSize size fun m => do
+      let some P ← load path | return 2
+      let n := m + 1
+      let sig := signatureOf P
+      let F := encodeV (0 : Fin n) sig P
+      let (atoms, index) := numberV sig F
+      let num := fun a => index.getD (showVAtom a) 0
+      let back := fun k => atoms.getD k (.rel [] [])
+      let ok := sig.ok P
+      let lossless := recoversV num back F
+      let accepted := Mettapedia.GSLT.Logic.PropositionalLRAT.checkText
+        (CNF.Formula.toLRAT (CNF.Formula.rename num F)) (← IO.FS.readBinFile proof)
+      IO.println s!"signature: {ok}, numbering: {lossless}, proof: {accepted}"
+      IO.println s!"no model of size {n}: {if ok && lossless && accepted then "checked" else "REFUSED"}"
+      return if ok && lossless && accepted then 0 else 1
   | ["table", path] =>
       match readCase (← IO.FS.readFile path) with
       | .error e => IO.eprintln s!"refused: {e}"; return 2
@@ -222,4 +294,4 @@ def main (args : List String) : IO UInt32 := do
   | ["problem", path] =>
       let some P ← load path | return 2
       IO.print (String.ofList (print P)); return 0
-  | _ => IO.eprintln "usage: cnf | model | lrat | table | problem (see the file header)"; return 2
+  | _ => IO.eprintln "usage: cnf | model | lrat | cnfv | lratv | table | problem (see the file header)"; return 2

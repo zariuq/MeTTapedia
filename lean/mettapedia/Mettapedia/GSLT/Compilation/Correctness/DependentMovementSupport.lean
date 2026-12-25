@@ -132,6 +132,33 @@ theorem series {ps : List (Hypothesis TypeExpr)} (ok : ∀ p ∈ ps, Local e ds 
     have later := ih (fun q h => ok q (List.mem_cons_of_mem _ h))
     exact combine (C := Option (Branch ds n)) first later (fun a b => do return together [← a,← b])
 
+theorem perMember_supported (ys : List String) (s : Scope n)
+    {read : Suggestions → {k : Nat} → Scope k → Option (Branch ds k)}
+    (ok : ∀ {k} (s : Scope k), Supported (fun h => read h s)) :
+    Supported (fun h => perMember ds ys s (read h)) := by
+  induction ys generalizing n with
+  | nil => exact followed (ok s) (fun b _ => some fun _ => @b) fun _ => fixed _
+  | cons y ys ih =>
+    unfold perMember
+    cases s.names y with
+    | none => exact fixed none
+    | some v =>
+      cases v <;> try exact fixed none
+      rename_i i
+      dsimp only [bind]
+      cases collElement? (s.context.lookup i) with
+      | none => exact fixed none
+      | some row =>
+        obtain ⟨k,a⟩ := row
+        cases k <;> try exact fixed none
+        simp only [Option.bind_some]
+        intro f
+        obtain ⟨qs,h⟩ := ih (s.value y a) f
+        refine ⟨qs,fun g same => ?_⟩
+        have eq := h g same
+        dsimp only at eq ⊢
+        rw [eq]
+
 theorem branch (p : Hypothesis TypeExpr) : Local e ds p := by
   induction p using Movements.move.induct with
   | case1 => intro n s; exact fixed _
@@ -169,7 +196,8 @@ theorem branch (p : Hypothesis TypeExpr) : Local e ds p := by
     | some row =>
       obtain ⟨xs,k,a⟩ := row
       intro f
-      obtain ⟨qs,h⟩ := ih (s.bind (some x) a) f
+      obtain ⟨qs,h⟩ := perMember_supported ((LocalReplies.inside c x p).filter (0 < s.tests ·))
+        (s.bind (some x) a) (read := fun h _ s => premise e ds h s p) (fun s => ih s) f
       refine ⟨qs,fun g same => ?_⟩
       simp only [premise,value,bind,Option.bind_some,h g same]
 
@@ -226,12 +254,11 @@ private theorem finite_clause (r : Site) : Supported (fun h => openClause e ds h
     cases scope : parameters e c.arguments with
     | none => simpa [openClause,item,scope] using fixed (none : Option (Scheme ds))
     | some p =>
-      let s : Scope p.size := ⟨p.context,p.names,p.sorts⟩
-      have first := series (ds := ds) (ps := c.premises) e (fun q _ => branch e q) s
-      have last := boundary (ds := ds) e s c.outcome
+      have first := series (ds := ds) (ps := c.premises) e (fun q _ => branch e q) (c.scope p)
+      have last := boundary (ds := ds) e (c.scope p) c.outcome
       simp only [openClause,item,scope,bind,Option.bind_some]
       exact combine (C := Option (Scheme ds)) first last (fun ps g => do
-        LocalReplies.adapt e r.statement ⟨p.size,p.context,← ps,← g⟩)
+        return ⟨p.size,p.context,← ps,← g⟩)
 
 theorem finite (r : Site) : Supported (fun h => lower e ds h r) := by
   cases located : e.atPosition (some r.afterObjects) with
@@ -241,5 +268,3 @@ theorem finite (r : Site) : Supported (fun h => lower e ds h r) := by
 end Advice
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion
-
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.Advice.finite

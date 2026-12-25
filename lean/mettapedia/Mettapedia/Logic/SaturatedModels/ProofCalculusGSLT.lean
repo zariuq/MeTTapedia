@@ -6,7 +6,7 @@ public import Mettapedia.GSLT.LanguageDef.CertificateGSLTAmbient
 public import Mettapedia.Logic.SaturatedModels.OrderedTRSModel
 
 /-!
-# Higher-Order GSLT Form of the Finite-Bijectivity Proof Calculus
+# The calculus for finite bijections as a higher-order GSLT
 
 This module packages our general finite-carrier bijectivity proof calculus
 (`FiniteBijectivityCalculus.lean`) directly as a validated `CalculusLanguageDef`
@@ -133,7 +133,7 @@ def rFinEq1Trans : RuleSchema :=
 
 /-- General finite-carrier rotation schema over arbitrary native depth-1 binders `F, G`:
     if `F ∘ G = FG`, `G ∘ F = GF`, and `∀ x, FG(x) = x`, then `∀ x, GF(x) = x`
-    in every finite nonempty model! -/
+    in every finite nonempty model. -/
 def rFinEq1Rotate : RuleSchema :=
   { id := ⟨"fineq1-rotate"⟩
     metavariables := [("F", 1), ("G", 1), ("FG", 1), ("GF", 1)]
@@ -246,7 +246,7 @@ def stamp477Validated : ValidatedCalculusLanguageDef :=
 
 theorem stamp477GSLT_eqFree : stamp477GSLT.toLanguageDef.isEquationFree = true := rfl
 
-/-- The actual `GSLT` denoted by the validated `stamp477GSLT` proof calculus! -/
+/-- The actual `GSLT` denoted by the validated `stamp477GSLT` proof calculus. -/
 def stamp477Theory : GSLT :=
   stamp477GSLT.toGSLTOfEquationFree stamp477GSLT_admitted stamp477GSLT_eqFree
 
@@ -576,7 +576,7 @@ def derComp477GF :
         (derCompConstA p477F valid1_F)
         (derCompConstA p477F valid1_F)))
 
-/-- Concrete proof-relevant GSLT `Derivation` of `NoFiniteModel` for STAMP `477_1426`! -/
+/-- Concrete proof-relevant GSLT `Derivation` of `NoFiniteModel` for STAMP `477_1426`. -/
 def stamp477Derivation : Derivation stamp477Validated jNoFiniteModel :=
   have hAxApp : RuleApplication stamp477Validated ⟨⟨"ax-477-open"⟩, []⟩
       [] (jFinEq1 (.lambda none (pEqPair (.bvar 0) p477Rhs))) := by
@@ -665,13 +665,13 @@ def stamp477Derivation : Derivation stamp477Validated jNoFiniteModel :=
   .byRule ⟨⟨"refute"⟩, [.subst p477GF pA, .subst (.bvar 0) pA]⟩ hRefuteApp
     (.cons dInst (.cons dGoal .nil))
 
-/-- Executable GSLT checker acceptance on the erased raw proof tree! -/
+/-- Executable GSLT checker acceptance on the erased raw proof tree. -/
 theorem stamp477Derivation_checkRaw :
     checkRaw stamp477Validated jNoFiniteModel stamp477Derivation.erase = true :=
   checkRaw_erase stamp477Derivation
 
 /-- **Derivability as GSLT Reduction:** `NoFiniteModel` reduces to `[]` inside
-    the denoted GSLT `stamp477Theory`! -/
+    the denoted GSLT `stamp477Theory`. -/
 theorem stamp477Theory_reduces :
     stamp477Theory.MultiStep
       (Sum.inr (α := Pattern) [jNoFiniteModel])
@@ -680,7 +680,7 @@ theorem stamp477Theory_reduces :
     (ReductionRespectsEquations.of_equation_free stamp477GSLT_eqFree) [jNoFiniteModel]).mp
     ⟨.cons stamp477Derivation .nil⟩
 
-/-- **End-to-End GSLT-Certified Finite Impossibility for STAMP `477_1426`:**
+/-- **GSLT-Certified Finite Impossibility for STAMP `477_1426`:**
     proved strictly by combining `stamp477Derivation` with
     `stamp477GSLT_sound_no_finite_model`. -/
 theorem stamp477_no_finite_model_via_gslt (D : Type) [Finite D]
@@ -693,7 +693,7 @@ theorem stamp477_no_finite_model_via_gslt (D : Type) [Finite D]
     Mirrors `Mettapedia/metta/saturated_models/gslt/OrderedCompletionGJ.module` as a second
     validated `CalculusLanguageDef` → `GSLT` (`reg1GJGSLT`, `reg1GJTheory`), with native
     depth-1 `.lambda none` universal quantification and scoped order/equality hypotheses
-    (`GJUnderGt`, `GJUnderEq`, `GJSplit`, `GJStepL`, `GJStepR`)! -/
+    (`GJUnderGt`, `GJUnderEq`, `GJSplit`, `GJStepL`, `GJStepR`). -/
 
 section OrderedCompletionGJGSLT
 
@@ -716,7 +716,7 @@ abbrev reg1Sig : LPSignature where
 def reg1MulT (s t : Term reg1Sig) : Term reg1Sig := .app .m ![s, t]
 def reg1MulG (s t : GroundTerm reg1Sig) : GroundTerm reg1Sig := .app .m ![s, t]
 
-/-- Mandatory Regression 1 equation set: `{m(a, X) = m(X, a)}`. -/
+/-- Regression problem 1 equation set: `{m(a, X) = m(X, a)}`. -/
 def reg1Eq : Equation reg1Sig := ⟨reg1MulT (.const .a) (.var 0), reg1MulT (.var 0) (.const .a)⟩
 def reg1EqSet : Set (Equation reg1Sig) := {reg1Eq}
 
@@ -895,7 +895,7 @@ private theorem gjJoin_stepR {O : TotalGroundOrder reg1Sig} {s l r : GroundTerm 
   exact ⟨w, hsw, ReflTransGen.head hstep hrw⟩
 
 /-- **Rule-Level Semantic Soundness of `reg1GJGSLT`**:
-    Every rule application in `reg1GJGSLT` preserves `gjJudgmentValid O` for ANY
+    Every rule application in `reg1GJGSLT` preserves `gjJudgmentValid O` for any
     `TotalGroundOrder O` with left-to-right lexicographic `m`-swap (`u > v → m(u, v) > m(v, u)`). -/
 theorem reg1GJGSLT_rule_sound (O : TotalGroundOrder reg1Sig)
     (hLex : ∀ u v : GroundTerm reg1Sig, O.lt v u → O.lt (reg1MulG v u) (reg1MulG u v))
@@ -1048,7 +1048,7 @@ abbrev jGJReg1Goal : Pattern :=
   jGJAll1 (.lambda none (pEqPair (pM pA (.bvar 0)) (pM (.bvar 0) pA)))
 
 /-- Concrete proof-relevant `GJSplit` derivation of `∀ g, GroundOrderedJoin (m a g) (m g a)`
-    inside `reg1GJGSLT`! -/
+    inside `reg1GJGSLT`. -/
 def reg1GJDerivation : Derivation reg1GJValidated jGJReg1Goal := by
   have hSymFwd : RuleApplication reg1GJValidated ⟨⟨"reg1-sym-fwd"⟩, []⟩ []
       (jSymEq1 (.lambda none (pEqPair (pM pA (.bvar 0)) (pM (.bvar 0) pA)))) := by
@@ -1180,8 +1180,8 @@ theorem reg1GJTheory_reduces :
     (ReductionRespectsEquations.of_equation_free reg1GJGSLT_eqFree) [jGJReg1Goal]).mp
     ⟨.cons reg1GJDerivation .nil⟩
 
-/-- **End-to-End GSLT-Certified Universal Ground Joinability for `m(a, X) = m(X, a)`**:
-    proved strictly via `reg1GJDerivation` and `reg1GJGSLT_derivation_sound`! -/
+/-- **GSLT-Certified Universal Ground Joinability for `m(a, X) = m(X, a)`**:
+    proved strictly via `reg1GJDerivation` and `reg1GJGSLT_derivation_sound`. -/
 theorem reg1_open_axiom_gj_via_gslt (O : TotalGroundOrder reg1Sig)
     (hLex : ∀ u v : GroundTerm reg1Sig, O.lt v u → O.lt (reg1MulG v u) (reg1MulG u v))
     (g : GroundTerm reg1Sig) :

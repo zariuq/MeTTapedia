@@ -93,7 +93,7 @@ public meta section
 
 open private rowLabel unwrapChoiceSyntax sepSyntaxToList expandSyntaxAtom splitCompactBinderIdent from Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 open private callTerm inferenceTerms from Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentCommands
-open private replacementRow declaredBareLabel inductiveFamily regexTerm from Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+open private replacementRow declaredBareLabel inductiveFamily regexTerm priorities? from Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 private def spelling (id : Ident) := id.getId.toString (escape := false)
 private def word (id : Ident) : Term := quote (spelling id)
@@ -527,14 +527,18 @@ private def sectionTerm : TSyntax `moduleBlock → Commands.Expand Term
       | `(moduleTermRow| $decl:langDefTermDecl) => declaredBareLabel decl
       | _ => none
     let mut tokens : Array Term := #[]
+    let mut lines : Array Term := #[]
     let mut ctors : Array Term := #[]
     for x in xs do
+      if let some line := priorities? x then
+        lines := lines.push (← (line : MacroM _))
+        continue
       match x with
       | `(moduleTermRow| token $c:ident $items:moduleRegexItem* ;) =>
         let regex ← (items.mapM regexTerm : MacroM _)
         tokens := tokens.push (← `(($(word c),[$regex,*])))
       | _ => ctors := ctors.push (← (termDecl x : MacroM _))
-    `(ParametricDeclarations.Section.terms $(← ordered ty ctors) $(quote marked) [$tokens,*])
+    `(ParametricDeclarations.Section.terms $(← ordered ty ctors) $(quote marked) [$tokens,*] [$lines,*])
   | `(moduleBlock| Judgments { $xs:judgmentDecl* }) => do
     let ty ← `(ParametricDeclarations.Written ParametricDecode.Judgment)
     `(ParametricDeclarations.Section.judgments $(← ordered ty (← (xs.mapM judgmentTerm : MacroM _))))

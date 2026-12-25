@@ -1,4 +1,4 @@
-"""Ask the MeTTa provers and solvers for evidence and write `evidence.json`.
+"""Ask the MeTTa provers and solvers for evidence and write `out/evidence.json`.
 
     produce.py --cetta BINARY --cetta-source DIRECTORY [--relay BINARY --relay-source DIRECTORY] [--out FILE]
 
@@ -30,8 +30,10 @@ PROVE = """!(import! &self ./examples/atp/superposition_query.metta)
    (((Certified $problem $proof) (Result $proof (sp:query $problem $proof)))
     ($reason $reason)))
 """
-RECEIVE = """!(import! &self relay_mixed)
-!(import! &self relay_cnf)
+RECEIVE = """!(import-as! &self clause-check check)
+!(import! &self mixed)
+!(import! &self cnf)
+!(import-as! &self lib_tptp tptp)
 !(bind! &reader (tptp:open-reader strict))
 !(bind! &problem (cnf:problem &reader {text}))
 !(bind! &query (quote {query}))
@@ -98,7 +100,7 @@ class Services:
         f.write_text(RECEIVE.format(text=json.dumps(text), query=show(query)))
         code, out, err, _ = run([str(self.a.relay), "--quiet", "--lang", "relay", str(f)], self.a.seconds, self.a.relay_source)
         last = out.strip().splitlines()[-2:]
-        need(last == ["[(Received Accepted)]", "[refused]"], f"{label}: relay says {last} {err[-200:]}")
+        need(code == 0 and last == ["[(Received Accepted)]", "[refused]"], f"{label}: relay says {last} {err[-200:]}")
         return "accepted, refused without the first clause"
 
     def size(self, problem, n, service):
@@ -117,7 +119,9 @@ def versions(a):
         "examples/atp/given_clause.metta", "examples/atp/given_clause_certificate.metta", "examples/atp/superposition_query.metta",
         "examples/atp/Superposition.module", "lib/sat.metta", "lib/asp.metta")]
     if a.relay:
-        files += [("relay", a.relay)] + [(n, a.relay_source / n) for n in ("lib/relay_mixed.metta", "lib/relay_cnf.metta")]
+        files += [("relay", a.relay)] + [(n, a.relay_source / n) for n in (
+            "lib/relay/modules.metta", "lib/relay_mixed.metta", "lib/relay_cnf.metta",
+            "lib/relay_clause_check.metta", "lib/relay/lib_tptp.metta")]
     return {n: hashlib.sha256(f.read_bytes()).hexdigest() for n, f in files}
 
 
@@ -166,8 +170,9 @@ def main():
     ap.add_argument("--relay", type=Path)
     ap.add_argument("--relay-source", type=Path)
     ap.add_argument("--seconds", type=float, default=300)
-    ap.add_argument("--out", type=Path, default=HERE / "evidence.json")
+    ap.add_argument("--out", type=Path, default=HERE / "out" / "evidence.json")
     a = ap.parse_args()
+    a.out.parent.mkdir(parents=True, exist_ok=True)
     data, ask, out = json.loads((HERE / "claims.json").read_text()), Services(a), {}
 
     def refute(clauses, goal, label):

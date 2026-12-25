@@ -72,7 +72,8 @@ def chase (σ : ℕ → Option (Ref F)) : ℕ → Ref F → Ref F
 
 namespace State
 
-/-- Where following ends, one step for each allocated variable is enough (`Located.deref_eq`). -/
+/-- Where following ends, one step for each allocated variable is enough (`Leads.length_le`,
+`Leads.chase_eq`). -/
 def deref (c : State F) (r : Ref F) : Ref F := chase c.heap.store c.next r
 
 /-- The value of a register: what it holds, followed to its end. -/
@@ -1194,6 +1195,14 @@ theorem Effect.of_written (effect : Effect c op d) {w : ℕ} (wrote : written c 
   | overwrite wrote' => rw [wrote'] at wrote; cases wrote
   | save same | retry same | cut same | put same => rw [same] at wrote; cases wrote
 
+/-- A write makes no new variable. -/
+theorem Effect.next_of_written (effect : Effect c op d) {write : ℕ × Bool}
+    (wrote : written c op = some write) : d.next = c.next := by
+  cases effect with
+  | grown unwritten => rw [unwritten] at wrote; cases wrote
+  | retry same => rw [same] at wrote; cases wrote
+  | _ => rfl
+
 end Effect
 
 /-! ## What a retry finds in a variable -/
@@ -1363,6 +1372,236 @@ theorem after_location (c : State F) (ops : List (Op F)) :
 
 end Retry
 
+/-! ## What a state speaks of -/
+
+/-- **The state speaks only of the variables of `reads`**, and names only those of `assigns` as the
+arguments of located terms: in what the computation holds, and in what it finds in these variables.
+They are allocated. -/
+structure State.Speaks (c : State F) (reads assigns : ℕ → Prop) : Prop where
+  allocated : ∀ v, reads v → v < c.next
+  store : ∀ v r, reads v → c.heap.store v = some r → r.Within reads assigns
+  regs : ∀ r ∈ c.regs, r.Within reads assigns
+  kept : ∀ k r, c.kept k = some r → r.Within reads assigns
+
+/-- **`d` goes on from `c`**, which speaks of `reads` and `assigns`: besides these it speaks of new
+variables only. And what a new variable holds speaks of variables that are older than this one. -/
+structure State.GoesOn (c : State F) (reads assigns : ℕ → Prop) (d : State F) : Prop where
+  next : c.next ≤ d.next
+  speaks : d.Speaks (fun v => reads v ∨ c.next ≤ v ∧ v < d.next)
+    fun v => assigns v ∨ c.next ≤ v ∧ d.location v = true
+  older : ∀ v r, c.next ≤ v → v < d.next → d.heap.store v = some r →
+    r.Within (· < v) fun _ => True
+
+section Speaks
+
+variable {c d : State F} {reads assigns reads' assigns' : ℕ → Prop} {r : Ref F} {op : Op F}
+
+theorem State.Speaks.congr (speaks : c.Speaks reads assigns) (same : ∀ v, reads v ↔ reads' v)
+    (assign : ∀ v, reads v → assigns v → assigns' v) : c.Speaks reads' assigns' :=
+  have mono {r : Ref F} (within : r.Within reads assigns) : r.Within reads' assigns' :=
+    within.mono (fun v => (same v).1) assign
+  ⟨fun v h => speaks.allocated v ((same v).2 h),
+    fun v r h found => mono (speaks.store v r ((same v).2 h) found),
+    fun r mem => mono (speaks.regs r mem), fun k r found => mono (speaks.kept k r found)⟩
+
+/-- So the computation reads nothing else. -/
+theorem State.Speaks.of_reads (speaks : c.Speaks reads assigns) (read : Reads c r) :
+    r.Within reads assigns := by
+  rcases read with ⟨s, mem, reaches⟩ | ⟨k, s, found, reaches⟩
+  · exact reaches.within speaks.store (speaks.regs s mem)
+  · exact reaches.within speaks.store (speaks.kept k s found)
+
+theorem State.Speaks.deref (speaks : c.Speaks reads assigns) (within : r.Within reads assigns) :
+    (c.deref r).Within reads assigns :=
+  chase_within speaks.store _ _ within
+
+theorem State.Speaks.value (speaks : c.Speaks reads assigns) {x : ℕ} (found : c.value x = some r) :
+    r.Within reads assigns := by
+  obtain ⟨s, at_x, rfl⟩ := Option.map_eq_some_iff.1 found
+  exact speaks.deref (speaks.regs s (List.mem_of_getElem? at_x))
+
+/-- What an operation writes is among it, and what it writes for good is an argument. -/
+theorem State.Speaks.of_written (speaks : c.Speaks reads assigns) {w : ℕ} {undone : Bool}
+    (wrote : written c op = some (w, undone)) : reads w ∧ (undone = false → assigns w) := by
+  cases op with
+  | bind x y =>
+    rcases step_bind c x y with ⟨_, unwritten⟩ | ⟨v, r, first, _, _, wrote', _⟩
+    · rw [unwritten] at wrote; cases wrote
+    · rw [wrote'] at wrote
+      cases wrote
+      cases speaks.value first with
+      | var h => exact ⟨h, nofun⟩
+  | assign undone' x i y =>
+    rcases step_assign c undone' x i y with ⟨_, unwritten⟩ | ⟨f, cells, w', value, at_i, wrote', _⟩
+    · rw [unwritten] at wrote; cases wrote
+    · rw [wrote'] at wrote
+      cases wrote
+      cases speaks.value value with
+      | located all =>
+        have both := all _ (List.mem_of_getElem? at_i)
+        exact ⟨both.1, fun _ => both.2⟩
+  | _ => cases wrote
+
+theorem State.Speaks.push (speaks : c.Speaks reads assigns) (within : r.Within reads assigns) :
+    (c.push r).Speaks reads assigns :=
+  { speaks with
+    regs := fun s mem => (List.mem_append.1 mem).elim (speaks.regs s) fun mem =>
+      List.mem_singleton.1 mem ▸ within }
+
+theorem State.Speaks.overwrite (speaks : c.Speaks reads assigns) (w : ℕ) {content : Option (Ref F)}
+    (within : ∀ s, content = some s → s.Within reads assigns)
+    (log : List ((_ : ℕ) × Option (Ref F))) :
+    State.Speaks {c with heap := ⟨Function.update c.heap.store w content, log⟩} reads assigns :=
+  { speaks with
+    store := fun v r h found => by
+      have found : Function.update c.heap.store w content v = some r := found
+      by_cases same : v = w
+      · subst same
+        rw [Function.update_self] at found
+        exact within r found
+      · rw [Function.update_of_ne same] at found
+        exact speaks.store v r h found }
+
+/-- What was found in a register is kept. -/
+theorem State.Speaks.put (speaks : c.Speaks reads assigns) (k : ℕ) (within : r.Within reads assigns) :
+    State.Speaks {c with kept := Function.update c.kept k (some r)} reads assigns :=
+  { speaks with
+    kept := fun k' s found => by
+      have found : Function.update c.kept k (some r) k' = some s := found
+      by_cases same : k' = k
+      · subst same
+        rw [Function.update_self] at found
+        exact Option.some.inj found ▸ within
+      · rw [Function.update_of_ne same] at found
+        exact speaks.kept k' s found }
+
+/-- Without a new variable. -/
+theorem State.Speaks.goesOn (speaks : d.Speaks reads assigns) (next : d.next = c.next) :
+    c.GoesOn reads assigns d where
+  next := Nat.le_of_eq next.symm
+  speaks := speaks.congr (fun _ => ⟨.inl, fun h => h.elim id fun ⟨le, lt⟩ =>
+    absurd (next ▸ lt) (Nat.not_lt.2 le)⟩) fun _ _ => .inl
+  older _ _ le lt := absurd (next ▸ lt) (Nat.not_lt.2 le)
+
+theorem State.GoesOn.push (goes : c.GoesOn reads assigns d)
+    (within : r.Within (fun v => reads v ∨ c.next ≤ v ∧ v < d.next)
+      fun v => assigns v ∨ c.next ≤ v ∧ d.location v = true) : c.GoesOn reads assigns (d.push r) :=
+  ⟨goes.next, goes.speaks.push within, goes.older⟩
+
+/-- With one more variable, a location or not. -/
+theorem State.GoesOn.allocate (goes : c.GoesOn reads assigns d) {content : Option (Ref F)}
+    (within : ∀ s, content = some s → s.Within (fun v => reads v ∨ c.next ≤ v ∧ v < d.next)
+      fun v => assigns v ∨ c.next ≤ v ∧ d.location v = true) {location : ℕ → Bool}
+    (same : ∀ v < d.next, location v = d.location v) :
+    c.GoesOn reads assigns {d.new content with location := location} := by
+  have ⟨next, speaks, older⟩ := goes
+  have grow {r : Ref F} (within : r.Within (fun v => reads v ∨ c.next ≤ v ∧ v < d.next)
+      fun v => assigns v ∨ c.next ≤ v ∧ d.location v = true) :
+      r.Within (fun v => reads v ∨ c.next ≤ v ∧ v < d.next + 1)
+        fun v => assigns v ∨ c.next ≤ v ∧ location v = true :=
+    within.mono (fun _ => .imp_right fun h => ⟨h.1, Nat.lt_succ_of_lt h.2⟩) fun v h =>
+      .imp_right fun a => ⟨a.1, (same v (speaks.allocated v h)).trans a.2⟩
+  have old {v : ℕ} (ne : v ≠ d.next) : Function.update d.heap.store d.next content v = d.heap.store v :=
+    Function.update_of_ne ne _ _
+  refine ⟨Nat.le_succ_of_le next, ⟨fun v h => h.elim
+    (fun h => Nat.lt_succ_of_lt (speaks.allocated v (.inl h))) And.right, fun v r h found => ?_,
+    fun r mem => grow (speaks.regs r mem), fun k r found => grow (speaks.kept k r found)⟩,
+    fun v r le lt found => ?_⟩
+  · have found : Function.update d.heap.store d.next content v = some r := found
+    by_cases new : v = d.next
+    · subst new
+      rw [Function.update_self] at found
+      exact grow (within r found)
+    · rw [old new] at found
+      exact grow (speaks.store v r (h.imp_right fun h =>
+        ⟨h.1, Nat.lt_of_le_of_ne (Nat.le_of_lt_succ h.2) new⟩) found)
+  · have found : Function.update d.heap.store d.next content v = some r := found
+    by_cases new : v = d.next
+    · subst new
+      rw [Function.update_self] at found
+      exact (within r found).mono speaks.allocated fun _ _ _ => trivial
+    · rw [old new] at found
+      exact older v r le (Nat.lt_of_le_of_ne (Nat.le_of_lt_succ lt) new) found
+
+/-- **So does every operation but a retry**, whatever the variables of `reads` are. -/
+theorem State.Speaks.of_step (speaks : c.Speaks reads assigns) (not_retry : op ≠ .retry) :
+    c.GoesOn reads assigns (step c op).1 := by
+  have same : c.GoesOn reads assigns c := speaks.goesOn rfl
+  have free {d : State F} (goes : c.GoesOn reads assigns d) {location : ℕ → Bool}
+      (same : ∀ v < d.next, location v = d.location v) :
+      c.GoesOn reads assigns (State.push {d.new none with location := location} (.var d.next)) :=
+    (goes.allocate (content := none) nofun same).push (.var (.inr ⟨goes.next, Nat.lt_succ_self _⟩))
+  cases op with
+  | fresh => exact free same fun _ _ => rfl
+  | build named f args =>
+    cases named with
+    | true =>
+      have goes : c.GoesOn reads assigns (c.locate args).1 := State.locate_induction
+        (P := c.GoesOn reads assigns) (fun d goes => free goes (Grown.newLocation d none).location)
+        (fun d x _ goes => goes.allocate (fun _ => goes.speaks.value)
+          (Grown.newLocation d (d.value x)).location) same
+      exact goes.push (.located fun w mem => have ⟨le, lt, location⟩ := c.locate_cells args w mem
+        ⟨.inr ⟨le, lt⟩, .inr ⟨le, location⟩⟩)
+    | false =>
+      obtain ⟨goes, parts⟩ := State.share_induction (args := args) (P := c.GoesOn reads assigns)
+        (Q := fun d r => r.Within (fun v => reads v ∨ c.next ≤ v ∧ v < d.next)
+          fun v => assigns v ∨ c.next ≤ v ∧ d.location v = true)
+        (fun _ goes => free goes fun _ _ => rfl)
+        (fun _ goes => goes.allocate (content := none) nofun fun _ _ => rfl)
+        (fun _ _ _ _ goes found => goes.speaks.value found)
+        (fun _ goes => .var (.inr ⟨goes.next, Nat.lt_succ_self _⟩))
+        (fun d e r grown within => within.mono
+          (fun _ => .imp_right fun h => ⟨h.1, Nat.lt_of_lt_of_le h.2 grown.next⟩) fun v h =>
+            .imp_right fun a => ⟨a.1, (grown.location v (h.elim (fun h =>
+              absurd (speaks.allocated v h) (Nat.not_lt.2 a.1)) And.right)).trans a.2⟩) same
+      exact goes.push (.shared parts)
+  | bind x y =>
+    rcases step_bind c x y with ⟨eq, _⟩ | ⟨v, r, _, second, _, _, eq⟩
+    · rwa [eq]
+    · rw [eq]
+      exact (speaks.overwrite v (fun s eq => Option.some.inj eq ▸ speaks.value second) _).goesOn rfl
+  | assign undone x i y =>
+    rcases step_assign c undone x i y with ⟨eq, _⟩ | ⟨f, cells, w, _, _, _, eq⟩
+    · rwa [eq]
+    · rw [eq]
+      have within : ∀ s, content c w y = some s → s.Within reads assigns := fun s found =>
+        let ⟨_, _, value, _⟩ := content_some found
+        speaks.value value
+      cases undone <;> exact (speaks.overwrite w within _).goesOn rfl
+  | arg x i =>
+    simp only [step]
+    split
+    · next f cells value =>
+      split
+      · next w at_i =>
+        cases speaks.value value with
+        | located parts =>
+          exact (speaks.push (speaks.deref (.var (parts w (List.mem_of_getElem? at_i)).1))).goesOn rfl
+      · exact same
+    · next f args value =>
+      split
+      · next r at_i =>
+        cases speaks.value value with
+        | shared parts =>
+          exact (speaks.push (speaks.deref (parts r (List.mem_of_getElem? at_i)))).goesOn rfl
+      · exact same
+    · exact same
+  | look | same | older => exact same
+  | save | cut => exact State.Speaks.goesOn { speaks with } rfl
+  | retry => exact (not_retry rfl).elim
+  | put k x =>
+    simp only [step]
+    split
+    · next value => exact (speaks.put k (speaks.value value)).goesOn rfl
+    · exact same
+  | get k =>
+    simp only [step]
+    split
+    · next found => exact (speaks.push (speaks.deref (speaks.kept k _ found))).goesOn rfl
+    · exact same
+
+end Speaks
+
 /-! ## Allocated variables and locations -/
 
 /-- The variables in `r` are allocated, and the arguments of its located terms are locations. -/
@@ -1371,11 +1610,8 @@ def State.Named (c : State F) (r : Ref F) : Prop := r.Within (· < c.next) (c.lo
 /-- **An assignment always meets a location.** What the computation holds, what it finds in
 allocated variables and what its log has speaks of allocated variables only, and names locations as
 the arguments of its located terms. Every operation but a retry keeps this (`Located.of_step`). -/
-structure Located (c : State F) : Prop where
-  store : ∀ v r, v < c.next → c.heap.store v = some r → c.Named r
+structure Located (c : State F) : Prop extends c.Speaks (· < c.next) (c.location · = true) where
   log : ∀ record ∈ c.heap.log, record.1 < c.next ∧ ∀ r, record.2 = some r → c.Named r
-  regs : ∀ r ∈ c.regs, c.Named r
-  kept : ∀ k r, c.kept k = some r → c.Named r
 
 /-- So does what the saved alternatives hold. Every operation keeps this (`AllLocated.of_step`). -/
 structure AllLocated (c : State F) : Prop extends Located c where
@@ -1389,175 +1625,67 @@ theorem State.Named.grow (named : c.Named r) (grown : Grown c d) : d.Named r :=
   Ref.Within.mono named (fun _ lt => Nat.lt_of_lt_of_le lt grown.next)
     fun v lt location => (grown.location v lt).trans location
 
-theorem AllLocated.empty : AllLocated ({} : State F) := ⟨⟨nofun, nofun, nofun, nofun⟩, nofun⟩
-
-/-- All that the computation reads is allocated. -/
-theorem Located.reads (located : Located c) (read : Reads c r) : c.Named r := by
-  rcases read with ⟨s, mem, reaches⟩ | ⟨k, s, found, reaches⟩
-  · exact reaches.within located.store (located.regs s mem)
-  · exact reaches.within located.store (located.kept k s found)
-
-theorem Located.deref (located : Located c) (named : c.Named r) : c.Named (c.deref r) :=
-  chase_within located.store _ _ named
-
-/-- Where following ends, `deref` finds the end. -/
-theorem Located.deref_eq (located : Located c) (named : c.Named r) {l : List ℕ}
-    (path : Leads c.heap.store r l t) : c.deref r = t :=
-  path.chase_eq (path.length_le (path.within located.store named).1)
-
-theorem Located.value (located : Located c) {x : ℕ} (found : c.value x = some r) : c.Named r := by
-  obtain ⟨s, at_x, rfl⟩ := Option.map_eq_some_iff.1 found
-  exact located.deref (located.regs s (List.mem_of_getElem? at_x))
+theorem AllLocated.empty : AllLocated ({} : State F) :=
+  ⟨⟨⟨fun _ => id, nofun, nofun, nofun⟩, nofun⟩, nofun⟩
 
 theorem Located.push (located : Located c) (named : c.Named r) : Located (c.push r) :=
-  { located with
-    regs := fun s mem => (List.mem_append.1 mem).elim (located.regs s) fun mem =>
-      List.mem_singleton.1 mem ▸ named }
+  { located.toSpeaks.push named with log := located.log }
 
 theorem Located.overwrite (located : Located c) (w : ℕ) {content : Option (Ref F)}
     (named : ∀ s, content = some s → c.Named s) :
     Located {c with heap := ⟨Function.update c.heap.store w content, c.heap.log⟩} :=
-  { located with
-    store := fun v r lt found => by
-      have found : Function.update c.heap.store w content v = some r := found
-      by_cases same : v = w
-      · subst same
-        rw [Function.update_self] at found
-        exact named r found
-      · rw [Function.update_of_ne same] at found
-        exact located.store v r lt found }
-
-theorem Located.write (located : Located c) {w : ℕ} (allocated : w < c.next)
-    {content : Option (Ref F)} (named : ∀ s, content = some s → c.Named s) :
-    Located {c with heap := c.heap.write w content} :=
-  { located.overwrite w named with
-    log := fun record mem => by
-      rcases List.mem_append.1 mem with mem | mem
-      · exact located.log record mem
-      · rw [List.mem_singleton.1 mem]
-        exact ⟨allocated, fun r found => located.store w r allocated found⟩ }
-
-/-- What was found in a kept register is kept. -/
-theorem Located.put (located : Located c) (k : ℕ) (named : c.Named r) :
-    Located {c with kept := Function.update c.kept k (some r)} :=
-  { located with
-    kept := fun k' s found => by
-      have found : Function.update c.kept k (some r) k' = some s := found
-      by_cases same : k' = k
-      · subst same
-        rw [Function.update_self] at found
-        exact Option.some.inj found ▸ named
-      · rw [Function.update_of_ne same] at found
-        exact located.kept k' s found }
+  { located.toSpeaks.overwrite w named c.heap.log with log := located.log }
 
 /-- An alternative finds its contents in the store or in the log. -/
 theorem Located.alternative (located : Located c) {e : Choice F}
     (named : ∀ r ∈ e.regs, c.Named r) : Located (c.alternative e) where
+  allocated _ := id
   store v r lt found := (seen_origin found).elim (located.store v r lt)
     fun ⟨record, mem, _, eq⟩ => (located.log record (List.mem_of_mem_drop mem)).2 r eq
   log record mem := located.log record (List.mem_of_mem_take mem)
   regs := named
   kept := located.kept
 
+/-- What was made by operations that go on from `c` is located. -/
+theorem Located.of_goesOn (located : Located c)
+    (goes : c.GoesOn (· < c.next) (fun v => v < c.next ∧ c.location v = true) d)
+    (location : ∀ v < c.next, d.location v = c.location v)
+    (log : ∀ record ∈ d.heap.log, record ∈ c.heap.log ∨ record.1 < c.next ∧
+      record.2 = c.heap.store record.1) : Located d := by
+  have named {r : Ref F} (named : c.Named r) : d.Named r := Ref.Within.mono named
+    (fun _ lt => Nat.lt_of_lt_of_le lt goes.next) fun v lt eq => (location v lt).trans eq
+  refine ⟨goes.speaks.congr (fun v => ⟨fun h => h.elim (Nat.lt_of_lt_of_le · goes.next) And.right,
+    fun lt => (Nat.lt_or_ge v c.next).imp_right (⟨·, lt⟩)⟩) fun v _ h => h.elim
+      (fun h => (location v h.1).trans h.2) And.right, fun record mem => ?_⟩
+  rcases log record mem with old | ⟨lt, eq⟩
+  · have ⟨lt, all⟩ := located.log record old
+    exact ⟨Nat.lt_of_lt_of_le lt goes.next, fun r found => named (all r found)⟩
+  · exact ⟨Nat.lt_of_lt_of_le lt goes.next, fun r found =>
+      named (located.store _ r lt (eq.symm.trans found))⟩
+
 /-- With one more variable, a location or not. -/
 theorem Located.allocate (located : Located c) {content : Option (Ref F)}
     (named : ∀ s, content = some s → c.Named s) {location : ℕ → Bool}
     (same : ∀ v < c.next, location v = c.location v) :
-    Located {c.new content with location := location} := by
-  have grown : Grown c {c.new content with location := location} :=
-    { Grown.new c content with location := same }
-  refine ⟨fun v r lt found => ?_, fun record mem => ⟨Nat.lt_succ_of_lt (located.log record mem).1,
-      fun r found => ((located.log record mem).2 r found).grow grown⟩,
-    fun r mem => (located.regs r mem).grow grown,
-    fun k r found => (located.kept k r found).grow grown⟩
-  have found : Function.update c.heap.store c.next content v = some r := found
-  by_cases new : v = c.next
-  · subst new
-    rw [Function.update_self] at found
-    exact State.Named.grow (c := c) (named r found) grown
-  · rw [Function.update_of_ne new] at found
-    exact State.Named.grow (c := c)
-      (located.store v r (Nat.lt_of_le_of_ne (Nat.le_of_lt_succ lt) new) found) grown
-
-theorem Located.locate (located : Located c) (args : List (Option ℕ)) : Located (c.locate args).1 :=
-  State.locate_induction (P := Located)
-    (fun d located => (located.allocate (content := none) nofun
-      (Grown.newLocation d none).location).push (.var (Nat.lt_succ_self _)))
-    (fun d x _ located => located.allocate (fun _ => located.value)
-      (Grown.newLocation d (d.value x)).location) located
-
-theorem Located.share (located : Located c) (args : List (Option ℕ)) :
-    Located (c.share args).1 ∧ ∀ r ∈ (c.share args).2, (c.share args).1.Named r :=
-  State.share_induction (P := Located) (Q := State.Named)
-    (fun _ located => (located.allocate (content := none) nofun fun _ _ => rfl).push
-      (.var (Nat.lt_succ_self _)))
-    (fun _ located => located.allocate (content := none) nofun fun _ _ => rfl)
-    (fun _ _ _ _ located found => located.value found) (fun _ _ => .var (Nat.lt_succ_self _))
-    (fun _ _ _ grown named => named.grow grown) located
+    Located {c.new content with location := location} :=
+  have speaks := located.toSpeaks.congr (fun _ => Iff.rfl) fun _ => And.intro
+  located.of_goesOn ((speaks.goesOn rfl).allocate (fun s found => (named s found).mono
+    (fun _ => .inl) fun _ lt h => .inl ⟨lt, h⟩) same) same fun _ => .inl
 
 theorem Located.of_step (located : Located c) {op : Op F} (not_retry : op ≠ .retry) :
     Located (step c op).1 := by
-  cases op with
-  | fresh =>
-    exact (located.allocate (content := none) nofun fun _ _ => rfl).push
-      (.var (Nat.lt_succ_self _))
-  | build named f args =>
-    cases named with
-    | true =>
-      exact (located.locate args).push (.located fun w mem => (c.locate_cells args w mem).2)
-    | false =>
-      obtain ⟨located', parts⟩ := located.share args
-      exact located'.push (.shared parts)
-  | bind x y =>
-    rcases step_bind c x y with ⟨same, _⟩ | ⟨v, r, first, second, _, _, eq⟩
-    · rwa [same]
-    · rw [eq]
-      have allocated : v < c.next := by
-        cases located.value first with
-        | var lt => exact lt
-      exact located.write allocated fun s eq => Option.some.inj eq ▸ located.value second
-  | assign undone x i y =>
-    rcases step_assign c undone x i y with ⟨same, _⟩ | ⟨f, cells, w, value, at_i, _, eq⟩
-    · rwa [same]
-    · rw [eq]
-      have named : ∀ s, content c w y = some s → c.Named s := fun s found =>
-        let ⟨_, _, value, _⟩ := content_some found
-        located.value value
-      cases undone with
-      | true =>
-        cases located.value value with
-        | located parts => exact located.write (parts w (List.mem_of_getElem? at_i)).1 named
-      | false => exact located.overwrite w named
-  | arg x i =>
-    simp only [step]
-    split
-    · next f cells value =>
-      split
-      · next w at_i =>
-        cases located.value value with
-        | located parts =>
-          exact located.push (located.deref (.var (parts w (List.mem_of_getElem? at_i)).1))
-      · exact located
-    · next f args value =>
-      split
-      · next r at_i =>
-        cases located.value value with
-        | shared parts => exact located.push (located.deref (parts r (List.mem_of_getElem? at_i)))
-      · exact located
-    · exact located
-  | look | same | older => exact located
-  | save | cut => exact { located with }
-  | retry => exact (not_retry rfl).elim
-  | put k x =>
-    simp only [step]
-    split
-    · next value => exact located.put k (located.value value)
-    · exact located
-  | get k =>
-    simp only [step]
-    split
-    · next found => exact located.push (located.deref (located.kept k _ found))
-    · exact located
+  refine located.of_goesOn ((located.toSpeaks.congr (fun _ => Iff.rfl) fun _ => And.intro).of_step
+    not_retry) (after_location c [op]).2 fun record mem => ?_
+  have effect := step_effect c op
+  generalize (step c op).1 = d at effect mem
+  cases effect with
+  | grown _ grown => exact .inl (grown.log ▸ mem)
+  | write wrote =>
+    refine (List.mem_append.1 mem).imp_right fun mem => ?_
+    rw [List.mem_singleton.1 mem]
+    exact ⟨(located.of_written wrote).1, rfl⟩
+  | retry same => exact (not_retry same).elim
+  | _ => exact .inl mem
 
 theorem AllLocated.of_step (all : AllLocated c) (op : Op F) : AllLocated (step c op).1 := by
   by_cases retry : op = .retry
@@ -1580,22 +1708,6 @@ theorem AllLocated.of_step (all : AllLocated c) (op : Op F) : AllLocated (step c
 
 theorem AllLocated.after (all : AllLocated c) (ops : List (Op F)) : AllLocated (after c ops) :=
   after_induction (P := fun _ d => AllLocated d) ops all fun _ op _ _ all => all.of_step op
-
-theorem Located.of_written (located : Located c) {op : Op F} {w : ℕ}
-    (wrote : written c op = some (w, false)) : c.location w = true := by
-  cases op with
-  | bind x y =>
-    rcases step_bind c x y with ⟨_, unwritten⟩ | ⟨v, r, _, _, _, wrote', _⟩
-    · rw [unwritten] at wrote; cases wrote
-    · rw [wrote'] at wrote; cases wrote
-  | assign undone x i y =>
-    rcases step_assign c undone x i y with ⟨_, unwritten⟩ | ⟨f, cells, w', value, at_i, wrote', _⟩
-    · rw [unwritten] at wrote; cases wrote
-    · rw [wrote'] at wrote
-      cases wrote
-      cases located.value value with
-      | located cells => exact (cells _ (List.mem_of_getElem? at_i)).2
-  | _ => cases wrote
 
 end Located
 
@@ -1720,6 +1832,20 @@ theorem Ordered.reader_leads (ordered : Ordered c.heap) {a : State F × ℕ} (me
   · obtain ⟨e, _, rfl⟩ := List.mem_map.1 mem
     exact (ordered.rollback e.mark).leads r
 
+theorem Ordered.of_after (all : AllLocated c) (ordered : Ordered c.heap) (ops : List (Op F))
+    (down : ∀ first op rest, ops = first ++ op :: rest → NewerToOlder (after c first) op) :
+    Ordered (after c ops).heap :=
+  after_induction (P := fun _ d => Ordered d.heap) ops ordered fun first op rest split ordered =>
+    ordered.of_step (all.after first).toLocated (down first op rest split)
+
+/-- So in such a program following ends all through the run. -/
+theorem AllLocated.followingEnds (all : AllLocated c) (ordered : Ordered c.heap) (ops : List (Op F))
+    (down : ∀ first op rest, ops = first ++ op :: rest →
+      NewerToOlder (AssignableArguments.after c first) op) : FollowingEnds c ops := by
+  rintro first ⟨last, rfl⟩ r _
+  exact (ordered.of_after all first fun a op b split => down a op (b ++ last)
+    (by rw [split, List.append_assoc]; rfl)).leads r
+
 end Ordered
 
 /-- **Following variables ends in every program that binds the newer variable to the older**, for
@@ -1727,20 +1853,12 @@ the computation and for every alternative, whatever the program stores for good.
 theorem following_ends (ops : List (Op F))
     (down : ∀ first op rest, ops = first ++ op :: rest → NewerToOlder (after {} first) op)
     (a : State F × ℕ) (mem : a ∈ readers (after {} ops)) (r : Ref F) :
-    ∃ l t, Leads a.1.heap.store r l t := by
-  have ordered : Ordered (after ({} : State F) ops).heap :=
-    after_induction (P := fun _ d => Ordered d.heap) ops ⟨nofun, nofun⟩
-      fun first op rest split ordered =>
-        ordered.of_step (AllLocated.empty.after first).toLocated (down first op rest split)
-  exact ordered.reader_leads mem r
+    ∃ l t, Leads a.1.heap.store r l t :=
+  (Ordered.of_after .empty ⟨nofun, nofun⟩ ops down).reader_leads mem r
 
-/-- So in such a program following ends all through the run. -/
 theorem followingEnds_of_newerToOlder (ops : List (Op F))
     (down : ∀ first op rest, ops = first ++ op :: rest → NewerToOlder (after {} first) op) :
-    FollowingEnds {} ops := by
-  rintro first ⟨last, rfl⟩ r _
-  exact following_ends first (fun a op b split => down a op (b ++ last)
-    (by rw [split, List.append_assoc]; rfl)) _ (.head _) r
+    FollowingEnds {} ops := AllLocated.empty.followingEnds ⟨nofun, nofun⟩ ops down
 
 /-! ## What a test said at the save
 
@@ -1859,7 +1977,7 @@ theorem Restored.outs (restored : Restored c d) (located : Located c) (ends : En
             obtain ⟨l, t, path⟩ := ends s part
             have last : Reads c (c.deref s) := part.trans (reaches_chase _ _ s)
             simp only [step, value, here, end_x, at_i]
-            rw [restored.deref located (located.reads part) path (parts f args s end_x at_i)]
+            rw [restored.deref located (located.of_reads part) path (parts f args s end_x at_i)]
             exact ⟨trivial, restored.push _, fun r read => ends r ((reads_push last).1 read)⟩
     | _ => exact now.elim
 
@@ -1868,7 +1986,7 @@ theorem restored_after (all : AllLocated c) (ops : List (Op F)) (stays : Stays c
     (newest : Newest c ops) : Restored c (after c (.save :: ops ++ [.retry])) := by
   refine ⟨by rw [after_retry c newest]; rfl, (after_location c _).1, fun v lt outside => ?_⟩
   refine undone_writes c ops v lt stays newest fun first op rest _ wrote => ?_
-  have named := ((all.of_step .save).after first).of_written wrote
+  have named := (((all.of_step .save).after first).of_written wrote).2 rfl
   rw [(after_location (step c .save).1 first).2 v lt] at named
   exact Bool.false_ne_true (outside.symm.trans named)
 

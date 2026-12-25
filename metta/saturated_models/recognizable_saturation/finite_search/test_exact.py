@@ -1,8 +1,8 @@
 """Alter the problem, the clauses, the answers and the proofs; each change must be refused for its own reason.
 
-    test_exact.py [RECORDED]        (also with python3 -O)
+    test_exact.py [ANSWERS]        (also with python3 -O)
 
-RECORDED has the task directories written by `search.py`; the default is the small set kept here.
+ANSWERS has the task directories written by `search.py`; the default is `out/search`, made by `../../make_runs.py`.
 """
 import json
 from pathlib import Path
@@ -16,7 +16,9 @@ from exact import Refused
 from replay import SERVICES, Task
 
 HERE = Path(__file__).resolve().parent
-RECORDED = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "recorded"
+ANSWERS = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "out" / "search"
+if not ANSWERS.is_dir():
+    sys.exit(f"no answers in {ANSWERS}; ../../make_runs.py asks the solvers")
 done, wrong = 0, []
 
 
@@ -46,7 +48,7 @@ def accepted(name, value, act):
 
 
 class Copy:
-    """A recorded task with one file rewritten."""
+    """The answers for one task with one file rewritten."""
 
     def __init__(self, task, problem=None):
         self.task, self.problem = task, problem
@@ -59,7 +61,7 @@ class Copy:
     def check(self, service):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t) / self.task
-            shutil.copytree(RECORDED / self.task, d)
+            shutil.copytree(ANSWERS / self.task, d)
             for file, change in self.edits:
                 f = d / file
                 old = f.read_text()
@@ -151,8 +153,8 @@ refused("clauses: symbol with two arities", "two arities",
 refused("clauses: function and relation", "both a function and a relation",
         lambda: exact.signature(exact.read_clauses("cnf(a, axiom, p(p(X))).")))
 
-# ------------------------------------------------------------ the recorded answers, unchanged
-for d in sorted(RECORDED.iterdir()):
+# ------------------------------------------------------------ the answers, unchanged
+for d in sorted(ANSWERS.iterdir()):
     if d.is_dir():
         want = "model" if (d / "minisat.model").read_text().startswith("SAT") else "excluded"
         for s in SERVICES:
@@ -184,7 +186,7 @@ accepted("clauses reordered, variables renamed", "excluded", lambda: Copy(E, ("e
     reversed(t.replace("X", "Y").strip().splitlines())))).check("cadical"))
 
 # ------------------------------------------------------------ proofs
-steps = [l for l in (RECORDED / E / "cadical.lrat").read_text().splitlines() if l.split()[1] != "d"]
+steps = [l for l in (ANSWERS / E / "cadical.lrat").read_text().splitlines() if l.split()[1] != "d"]
 last = steps[-1]
 refused("the last step missing", "does not end with the empty clause",
         lambda: C("cadical.lrat", lambda t: "\n".join(l for l in t.splitlines() if l != last) + "\n").check("cadical"))
@@ -195,7 +197,7 @@ refused("an unknown premise", "unknown premise 99999",
         lambda: C("cadical.lrat", lambda t: t.replace(last, " ".join(last.split()[:-2] + ["99999", "0"]))).check("cadical"))
 refused("the same conclusion from another parent", "does not follow from its premises",
         lambda: C("cadical.lrat", lambda t: t.replace(last, " ".join([*last.split()[:2], *["1"] * (len(last.split()) - 3), "0"]))).check("cadical"))
-refused("a proof of another problem", "step", lambda: C("cadical.lrat", lambda t: (RECORDED / "squares.json-2" / "cadical.lrat").read_text()).check("cadical"))
+refused("a proof of another problem", "step", lambda: C("cadical.lrat", lambda t: (ANSWERS / "squares.json-2" / "cadical.lrat").read_text()).check("cadical"))
 refused("a step without premises", "does not follow from its premises", lambda: C("cadical.lrat", lambda t: "9999 0 0\n").check("cadical"))
 refused("a step cut before its premises", "no hints", lambda: C("cadical.lrat", lambda t: "9999 0\n").check("cadical"))
 

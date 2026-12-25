@@ -24,7 +24,7 @@ set_option autoImplicit false
 open Mettapedia.Tools.Formats.SaturatedModels.ClauseText
 open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree
 
-namespace ClockedMachine.Reading
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading
 
 open ClockedMachine.Clauses (T)
 
@@ -613,4 +613,4 @@ theorem valid_out_iff (S : System) :
 #print axioms groundSet_out
 #print axioms valid_out_iff
 
-end ClockedMachine.Reading
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading

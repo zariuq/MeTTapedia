@@ -505,9 +505,11 @@ theorem older_variable :
     Answers linkOlder [.arg 1 0, .look 4, .arg 4 0, .look 5] [.ok, .term "f" 1, .ok, .term "5" 0] :=
   .of_run rfl rfl rfl
 
-/-- And the program keeps to the rule of `following_ends`. -/
-theorem older_variable_rule : ∀ first op rest, linkOlder = first ++ op :: rest →
-    NewerToOlder (after {} first) op := of_every newerToOlder_of_downward rfl
+/-- And following variables ends, since the program keeps to the rule of `following_ends`. Before the
+retry it ends for the computation and for the alternative. -/
+theorem older_variable_ends : ∀ a ∈ readers (after {} (linkOlder.take 6)), ∀ r,
+    ∃ l t, Leads a.1.heap.store r l t :=
+  following_ends _ (of_every newerToOlder_of_downward rfl)
 
 /-- **The first content of a new variable must not be written as a binding with a record.** The new
 argument of `f`, in register 3, is bound to `V` here. The retry takes this content back, though the
@@ -723,7 +725,7 @@ theorem stale_in_circle : ∃ (c : State String) (ops tests : List (Op String)),
     · exact (endless l 0 t path).elim
     · exact (endless l 1 t path).elim
   refine ⟨circle, [.fresh], [.older 0 1],
-    ⟨⟨fun v r lt found => ?_, nofun, fun r mem => (regs r mem).1, nofun⟩, nofun⟩,
+    ⟨⟨⟨fun _ => id, fun v r lt found => ?_, fun r mem => (regs r mem).1, nofun⟩, nofun⟩, nofun⟩,
     fun ends => ?_, stays_of_along ⟨List.suffix_refl _, List.suffix_refl _⟩, rfl,
     ⟨⟨fun r at_x => (regs r (List.mem_of_getElem? at_x)).2,
       fun r at_x => (regs r (List.mem_of_getElem? at_x)).2⟩, trivial⟩, ?_⟩

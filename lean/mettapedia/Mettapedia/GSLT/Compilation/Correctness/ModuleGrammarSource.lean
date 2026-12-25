@@ -20,7 +20,8 @@ namespace Mettapedia.GSLT.Compilation.Correctness.ModuleGrammar.Notation
 
 section
 set_option maxHeartbeats 4000000
-set_option maxRecDepth 85000
+-- The spelling needs a depth of four for each character of the file.
+set_option maxRecDepth 120000
 
 private noncomputable def characters : List Char := by_elab return Lean.toExpr source.toList
 
@@ -44,9 +45,5 @@ public theorem reader_eq : moduleReader = some reader := by
 public theorem selected :
     ∃ fmt, readFormat source = some fmt ∧ fmt.parser = reader :=
   (moduleReader_iff reader).mp reader_eq
-
-#print axioms parsed
-#print axioms reader_eq
-#print axioms selected
 
 end Mettapedia.GSLT.Compilation.Correctness.ModuleGrammar.Notation

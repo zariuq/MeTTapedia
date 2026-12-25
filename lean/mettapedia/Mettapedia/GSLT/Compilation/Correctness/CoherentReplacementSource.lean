@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Compilation.Correctness.CoherentReplacementReading
 public import Mettapedia.GSLT.Compilation.Correctness.ReplacementCarriers
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.PriorityLines
 public import Mettapedia.Data.Except.BindOk
 
 /-!
@@ -136,7 +137,8 @@ theorem joined {x y : Value} (a : Admitted x) (b : Admitted y) : Returns (joinVa
   unfold joinValues joinEntries
   split
   · rename_i items check
-    apply done
+    refine next (P := (· = items)) (done rfl) fun _ same => after fun _ => done ?_
+    subst same
     refine admitted (xs := x.entries ++ y.entries) ?_ check rfl
     intro i hi
     exact (List.mem_append.mp hi).elim (a.labels i) (b.labels i)
@@ -235,11 +237,13 @@ theorem block (inst : Nat) {v : Value} (a : Admitted v) (b : Block) :
     obtain ⟨_,_,rfl⟩ := List.mem_map.mp mem
     cases body
   | terms | presentation =>
-    refine next (add a _ ?_) (fun _ h => done ⟨h.labels,h.valid⟩)
-    intro item mem rule body
-    obtain ⟨_,_,rfl⟩ := List.mem_map.mp mem
-    cases body
-    rfl
+    refine next (add a _ ?_) fun _ h _ ordered => ?_
+    · intro item mem rule body
+      obtain ⟨_,_,rfl⟩ := List.mem_map.mp mem
+      cases body
+      rfl
+    · obtain ⟨_,rfl⟩ := order_ok ordered
+      exact ⟨h.labels,h.valid⟩
   | operations => exact done ⟨a.labels,a.valid⟩
   | inductives => exact error _
   | exports xs => exact fold a (fun _ h => exportRow inst h) xs
@@ -252,10 +256,5 @@ theorem blocks (inst : Nat) {v : Value} (a : Admitted v) (bs : List Block) :
 theorem rows {v : Value} (a : Admitted v) (rs : List Edit) :
     Returns (rs.foldlM elaborateReplacement v) Admitted :=
   fold a (fun _ h => edit h) rs
-
-#print axioms joined
-#print axioms exportRow
-#print axioms block
-#print axioms rows
 
 end Mettapedia.GSLT.Compilation.Correctness.CoherentInterpretations.ReplacementSource

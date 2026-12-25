@@ -68,7 +68,7 @@ def symbol (sort label : String) : GrammarRule where
 /-- The declarations of ordinary computations stay closed. Only a
 profile request gives its literal reply the profile's data signature. -/
 def expand (s : Selection) : Option Selection := do
-  let [.objects (.types [ty]),.objects (.terms [request] [])] := s.parts | none
+  let [.objects (.types [ty]),.objects (.terms [request] [] _)] := s.parts | none
   let [site] := s.sites | none
   let .movement r := site.statement | none
   let .apply head _ := r.right | none
@@ -82,8 +82,5 @@ def expand (s : Selection) : Option Selection := do
   let movement : Movement := {r with left := .apply request.label [],right := encode tree}
   return {parts := [.objects (.types [ty]),.objects (.terms (request :: ls.map (symbol ty.name)) ls)],
           sites := [{site with statement := .movement movement}],target := s.target,distinct := by simp}
-
-#print axioms roundtrip
-#print axioms authored
 
 end Mettapedia.GSLT.Compilation.Correctness.ProfileMessages

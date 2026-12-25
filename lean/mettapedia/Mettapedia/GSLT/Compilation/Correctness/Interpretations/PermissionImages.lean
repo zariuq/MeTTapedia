@@ -101,19 +101,24 @@ theorem equation {q : A.Claim} {s t} (seen : observe q.val = .equation s t)
   exact (Reads.other_iff (by intro x y; rw [shape]; nofun) (by intro x y; rw [shape]; nofun)).mp
     (ready.2 (positive_observed (by rw [seen]; nofun)))
 
-theorem shown {x y : A.Claim} (h : Shows y x) : positive A y := by
+/-- A display relates claims of one kind, so also two inequalities. -/
+theorem shown {x y : A.Claim} (h : Shows y x) (pos : positive A x) : positive A y := by
   obtain ⟨fuel,ok⟩ := h
   obtain ⟨⟨n,Γ,hs,g⟩,formed⟩ := y
   obtain ⟨q,good⟩ := x
   obtain ⟨k,_,_,rfl,_,written,_⟩ := Motion.Display.agrees_sound A.root ok
-  cases g <;> first | rfl | (cases k <;> simp [Motion.fields] at written)
+  cases g <;> first
+    | rfl
+    | (cases k <;> first
+        | exact absurd pos Bool.false_ne_true
+        | simp [Motion.fields] at written)
 
 variable (laws : Permissions a)
 
 include laws in
 theorem grant (q : A.Claim) (use : A.Use) (granted : A.grants q use)
     (available : ∀ y ∈ A.premises use, Supplied a (.any B) y)
-    (_pos : positive A q) : Reads (.any B) (a.claim q) := by
+    (pos : positive A q) : Reads (.any B) (a.claim q) := by
   rcases use with ⟨k,center,before,inner,after⟩ | (law | ⟨i,j,ps⟩) | ⟨fuel | i,r⟩
   · obtain ⟨child,ends⟩ := Bool.and_eq_true_iff.mp granted
     have core := (laws.place k center inner (of_decide_eq_true child)
@@ -161,15 +166,13 @@ theorem grant (q : A.Claim) (use : A.Use) (granted : A.grants q use)
     obtain ⟨_,_,seen⟩ := Service.premise_equation served (List.mem_map_of_mem hp)
     exact equation seen (available p hp)
   · have h : Shows r q := ⟨fuel,Program.display_iff.mp granted⟩
-    exact (available r List.mem_cons_self).2 (shown h) |>.displayed_any (laws.display q r h)
+    exact (available r List.mem_cons_self).2 (shown h pos) |>.displayed_any (laws.display q r h)
   · obtain ⟨_,now⟩ := laws.field q r i granted
     obtain ⟨_,_,child⟩ := (A.congruence_iff .modulo q r i).mp granted
     obtain ⟨_,_,seen⟩ := equationContext_equation child
     refine .proved (Program.closed_by_use now fun z mem => ?_)
     obtain rfl := List.mem_singleton.mp mem
     exact equation seen (available r List.mem_cons_self)
-
-#print axioms grant
 
 end Permissions
 end FamilyReading.Receiving

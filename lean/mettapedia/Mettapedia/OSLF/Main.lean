@@ -258,6 +258,8 @@ public import Mettapedia.OSLF.Syntax.SecondOrderBindingAlgebraMap
 public import Mettapedia.OSLF.Syntax.SecondOrderAuthoredEquationPresentation
 public import Mettapedia.OSLF.Syntax.SecondOrderEquationRepresentability
 public import Mettapedia.OSLF.Syntax.SecondOrderEquationProducts
+public import Mettapedia.OSLF.Syntax.CartesianBijectivityCalculus
+public import Mettapedia.OSLF.Syntax.SecondOrderBijectivityCalculus
 public import Mettapedia.OSLF.Syntax.SecondOrderEquationLexCompletion
 public import Mettapedia.OSLF.Syntax.SecondOrderEquationModelFiber
 public import Mettapedia.OSLF.Syntax.SecondOrderOperationalEventObject

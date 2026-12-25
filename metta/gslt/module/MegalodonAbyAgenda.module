@@ -29,6 +29,7 @@ Module MegalodonAbyAgenda {
       "Assume" . a:Prop, rest:Ctx |- a "," rest : Ctx;
       "AbyProves" . g:Ctx, goal:Prop |- g "|-" goal : Judgment;
       "AbyYes" . |- "yes" : Judgment;
+      priorities left And > left Or > right Imp > Iff;
     }
     Equations {
     }

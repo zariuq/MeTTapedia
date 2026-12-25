@@ -1,2 +1,0 @@
-true
-(model ((cell a () 1) (cell b () 1) (cell f (0 0) 1) (cell f (0 1) 0) (cell f (1 0) 0) (cell f (1 1) 1) (cell c () 0) (holds q (1 0)) (holds q (1 1))))

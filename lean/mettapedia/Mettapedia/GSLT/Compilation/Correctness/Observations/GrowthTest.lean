@@ -662,12 +662,12 @@ theorem follow_sound (h : Returns a r) {p : PremiseForm B.root.judgments m} {Γ 
     Tasks.Holds B.root.entry (fun q => ∃ ok, A.closed ⟨r.val.sequent q,ok⟩) (p.branch σ Γ hs) ∧
       ∃ K, rest K ∧ ∀ k ∈ K, Shown (Added A) σ k := by
   induction p with
-  | empty => exact ⟨PremiseForm.empty_holds σ Γ hs,K,ok,shown⟩
+  | empty => exact ⟨PremiseForm.empty_holds 0 σ Γ hs,K,ok,shown⟩
   | both p q left right =>
-    obtain ⟨one,two⟩ := (PremiseForm.both_holds p q σ Γ hs).mp given
+    obtain ⟨one,two⟩ := (PremiseForm.both_holds p q 0 σ Γ hs).mp given
     obtain ⟨first,K,ok,shown⟩ := left one ok shown
     obtain ⟨second,last⟩ := right two ok shown
-    exact ⟨(PremiseForm.both_holds p q σ Γ hs).mpr ⟨first,second⟩,last⟩
+    exact ⟨(PremiseForm.both_holds p q 0 σ Γ hs).mpr ⟨first,second⟩,last⟩
   | goal g =>
     cases g with
     | step x y =>
@@ -711,8 +711,8 @@ theorem flat_lifts (E : Query A.root → Prop) {p : PremiseForm B.root.judgments
       exact ⟨_,List.mem_cons_of_mem _ List.mem_cons_self,right two⟩
   | goal g =>
     cases g with
-    | step x y => exact Lifts.ask (fun σ => r.val.goal_subst σ (.step x y)) fun _ _ _ used => used
-    | path x y => exact Lifts.ask (fun σ => r.val.goal_subst σ (.path x y)) fun _ _ _ used => used
+    | step x y => exact Lifts.ask (fun σ => r.val.goal_subst σ (.step x y)) fun _ _ _ _ used => used
+    | path x y => exact Lifts.ask (fun σ => r.val.goal_subst σ (.path x y)) fun _ _ _ _ used => used
     | _ => cases ok
   | _ => cases ok
 
@@ -1176,9 +1176,5 @@ theorem Observation.executes_iff (o : D.Observation) {k : Nat} (yes : o.visit.gr
   (o.ask.meaning W z prior).trans ((o.agree yes).trans (o.question.meaning W z prior).symm)
 
 end TypedDiagram
-
-#print axioms Growth.modal_of_grows
-#print axioms TypedDiagram.Observation.agree
-#print axioms TypedDiagram.Observation.executes_iff
 
 end Mettapedia.GSLT.FamilyInterpretation

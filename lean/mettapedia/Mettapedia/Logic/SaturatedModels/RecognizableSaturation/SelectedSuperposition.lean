@@ -405,10 +405,104 @@ theorem ordered_satisfiable {N : Set (Clause (GroundTerm sig))} (saturated : Sat
     ∃ I : Congruence sig, ∀ C ∈ N, Models I.rel C :=
   selected_satisfiable (selSaturated_none saturated) noEmpty
 
+/-- **Negative selection.** If a negative literal is selected in every clause that has one, the
+clauses without selection are exactly those without negative literals, so a saturated set holds in
+the candidate model of its purely positive clauses. -/
+theorem negative_selection_models {S : Selection (GroundTerm sig)} {N : Set (Clause (GroundTerm sig))}
+    (picks : ∀ C ∈ N, (∃ L ∈ C, L.negative = true) → S.sel C ≠ none)
+    (saturated : SelSaturated S N) (noEmpty : (0 : Clause (GroundTerm sig)) ∉ N) :
+    ∀ C ∈ N, Models (Joins (candidate {D | D ∈ N ∧ ∀ L ∈ D, L.negative = false})) C := by
+  have same : free S N = {D | D ∈ N ∧ ∀ L ∈ D, L.negative = false} := by
+    ext D
+    constructor
+    · rintro ⟨member, unselected⟩
+      refine ⟨member, fun L hL => ?_⟩
+      by_contra notFalse
+      exact picks D member ⟨L, hL, by simpa using notFalse⟩ unselected
+    · rintro ⟨member, positive⟩
+      refine ⟨member, ?_⟩
+      cases h : S.sel D with
+      | none => rfl
+      | some L => exact absurd (S.negative h) (by simp [positive L (S.mem h)])
+  rw [← same]
+  exact selected_models saturated noEmpty
+
+omit [GroundSimplification sig] [WellFoundedLT (GroundTerm sig)] in
+/-- A nonempty clause with at most one positive literal and no negative one is a positive unit. -/
+theorem positive_unit_of_horn {D : Clause (GroundTerm sig)} (nonempty : D ≠ 0)
+    (horn : (D.filter fun L => L.negative = false).card ≤ 1) (positive : ∀ L ∈ D, L.negative = false) :
+    ∃ L, D = {L} ∧ L.negative = false := by
+  rw [Multiset.filter_eq_self.mpr positive] at horn
+  have one : D.card = 1 := le_antisymm horn (Multiset.card_pos.mpr nonempty)
+  obtain ⟨L, rfl⟩ := Multiset.card_eq_one.mp one
+  exact ⟨L, rfl, positive L (Multiset.mem_singleton_self L)⟩
+
+/-- **Horn clauses with negative selection.** A saturated set of Horn clauses, in which a negative
+literal is selected wherever there is one, holds in the candidate model of its positive unit clauses:
+no other clause produces a rule. -/
+theorem horn_negative_selection {S : Selection (GroundTerm sig)} {N : Set (Clause (GroundTerm sig))}
+    (horn : ∀ C ∈ N, (C.filter fun L => L.negative = false).card ≤ 1)
+    (picks : ∀ C ∈ N, (∃ L ∈ C, L.negative = true) → S.sel C ≠ none)
+    (saturated : SelSaturated S N) (noEmpty : (0 : Clause (GroundTerm sig)) ∉ N) :
+    ∀ C ∈ N, Models (Joins (candidate {D | D ∈ N ∧ ∃ L, D = {L} ∧ L.negative = false})) C := by
+  have same : {D | D ∈ N ∧ ∀ L ∈ D, L.negative = false} =
+      {D | D ∈ N ∧ ∃ L, D = {L} ∧ L.negative = false} := by
+    ext D
+    constructor
+    · rintro ⟨member, positive⟩
+      refine ⟨member, positive_unit_of_horn (fun h => ?_) (horn D member) positive⟩
+      subst h
+      exact noEmpty member
+    · rintro ⟨member, L, rfl, sign⟩
+      exact ⟨member, fun M hM => by rw [Multiset.mem_singleton.mp hM]; exact sign⟩
+  rw [← same]
+  exact negative_selection_models picks saturated noEmpty
+
+omit [LinearOrder (GroundTerm sig)] [GroundSimplification sig] [WellFoundedLT (GroundTerm sig)] in
+/-- A congruence that contains the rules contains everything they join. -/
+theorem rel_of_joins {I : Congruence sig} {R : GroundTerm sig → GroundTerm sig → Prop}
+    (sub : ∀ l r, R l r → I.rel l r) {a b : GroundTerm sig} (join : Joins R a b) : I.rel a b := by
+  have star : ∀ {u v : GroundTerm sig}, Relation.ReflTransGen (Rw R) u v → I.rel u v := by
+    intro u v h
+    induction h with
+    | refl => exact I.equivalence.refl _
+    | tail _ step ih =>
+        obtain ⟨c, l, r, rule, rfl, rfl⟩ := step
+        exact I.equivalence.trans ih (I.compatible c (sub l r rule))
+  obtain ⟨c, ha, hb⟩ := join
+  exact I.equivalence.trans (star ha) (I.equivalence.symm (star hb))
+
+/-- **The model after negative selection is the initial model of the positive units.** Two closed
+terms are equal in it exactly when every congruence in which the positive unit clauses of `N` hold
+identifies them. Deciding the model is the word problem of those units. -/
+theorem horn_negative_selection_initial {S : Selection (GroundTerm sig)}
+    {N : Set (Clause (GroundTerm sig))}
+    (horn : ∀ C ∈ N, (C.filter fun L => L.negative = false).card ≤ 1)
+    (picks : ∀ C ∈ N, (∃ L ∈ C, L.negative = true) → S.sel C ≠ none)
+    (saturated : SelSaturated S N) (noEmpty : (0 : Clause (GroundTerm sig)) ∉ N) (a b : GroundTerm sig) :
+    Joins (candidate {D | D ∈ N ∧ ∃ L, D = {L} ∧ L.negative = false}) a b ↔
+      ∀ I : Congruence sig, (∀ D ∈ N, (∃ L, D = {L} ∧ L.negative = false) → Models I.rel D) → I.rel a b := by
+  constructor
+  · intro join I units
+    refine rel_of_joins (fun l r rule => ?_) join
+    obtain ⟨D, ⟨member, L, rfl, sign⟩, p⟩ := rule
+    obtain ⟨M, hM, holds⟩ := units _ member ⟨L, rfl, sign⟩
+    have hL : L = Lit.pos l r p.decreasing.le := (Multiset.mem_singleton.mp p.mem).symm
+    rw [Multiset.mem_singleton.mp hM, hL, Lit.holds_of_positive rfl] at holds
+    exact holds
+  · intro h
+    rw [← candidateModel_rel]
+    exact h _ fun D member _ => by
+      rw [candidateModel_rel]
+      exact horn_negative_selection horn picks saturated noEmpty D member
+
 end Calculus
 
 #print axioms SelInference.concl_lt
 #print axioms selected_models
 #print axioms ordered_satisfiable
+#print axioms negative_selection_models
+#print axioms horn_negative_selection
+#print axioms horn_negative_selection_initial
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition

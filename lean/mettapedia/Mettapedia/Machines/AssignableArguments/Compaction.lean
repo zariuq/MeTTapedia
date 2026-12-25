@@ -77,19 +77,22 @@ decreasing_by
 
 /-- The records that `takes` selects by their position and their variable. The first record has the
 position `start`. -/
-def selected (takes : ℕ → ℕ → Bool) (start : ℕ) (log : Log F) : Log F :=
+def selected {α : Type*} (takes : ℕ → ℕ → Bool) (start : ℕ) (log : List ((_ : ℕ) × α)) :
+    List ((_ : ℕ) × α) :=
   ((log.zipIdx start).filter fun p => takes p.2 p.1.1).map Prod.fst
 
-/-- The records at the positions that `keeps` selects, moved. The first record has the position
-`start`. -/
-def compactLog (keeps : ℕ → Bool) (place : ℕ → ℕ) (start : ℕ) (log : Log F) : Log F :=
+/-- The records at the positions that `keeps` selects, moved: each variable goes to its place, and
+each content becomes what `move` makes of it. The first record has the position `start`. -/
+def compactLog {C C' : Type*} (move : C → C') (keeps : ℕ → Bool) (place : ℕ → ℕ) (start : ℕ)
+    (log : List ((_ : ℕ) × Option C)) : List ((_ : ℕ) × Option C') :=
   (selected (fun n _ => keeps n) start log).map fun record =>
-    ⟨place record.1, record.2.map (Ref.move place)⟩
+    ⟨place record.1, record.2.map move⟩
 
 /-- An alternative with its registers moved. Its mark lies above what is left of the records that it
 lay above. -/
 def Choice.compact (log : Log F) (keeps : ℕ → Bool) (place : ℕ → ℕ) (e : Choice F) : Choice F :=
-  ⟨(compactLog keeps place 0 (log.take e.mark)).length, e.regs.map (Ref.move place)⟩
+  ⟨(compactLog (Ref.move place) keeps place 0 (log.take e.mark)).length,
+    e.regs.map (Ref.move place)⟩
 
 /-- **What the collector makes of `c`.** Every variable that stays is at its place, with its content
 moved; the log has the selected records, moved; and the registers are moved. `back` finds the
@@ -97,7 +100,7 @@ variable that a place has. -/
 def State.compact (c : State F) (keeps : ℕ → Bool) (place back : ℕ → ℕ) (next : ℕ) : State F where
   next := next
   heap := ⟨fun p => (c.heap.store (back p)).map (Ref.move place),
-    compactLog keeps place 0 c.heap.log⟩
+    compactLog (Ref.move place) keeps place 0 c.heap.log⟩
   regs := c.regs.map (Ref.move place)
   kept k := (c.kept k).map (Ref.move place)
   live := c.live.map (Choice.compact c.heap.log keeps place)
@@ -160,7 +163,7 @@ theorem Marked.reads (marked : Marked c stays) (a : State F × ℕ) (mem : a ∈
 
 /-- **What a variable holds after undoing**: the content in its oldest record, or what it holds
 already. -/
-theorem undone_eq (log : Log F) (σ : ℕ → Option (Ref F)) (v : ℕ) :
+theorem undone_eq {α : Type*} (log : List ((_ : ℕ) × α)) (σ : ℕ → α) (v : ℕ) :
     log.foldr restore σ v = (log.dlookup v).getD (σ v) := by
   induction log with
   | nil => rfl
@@ -175,21 +178,21 @@ theorem undone_eq (log : Log F) (σ : ℕ → Option (Ref F)) (v : ℕ) :
 
 section Selected
 
-variable {takes takes' : ℕ → ℕ → Bool} {start : ℕ} {log : Log F}
+variable {α : Type*} {takes takes' : ℕ → ℕ → Bool} {start : ℕ} {log : List ((_ : ℕ) × α)}
 
-theorem selected_append (takes : ℕ → ℕ → Bool) (start : ℕ) (older newer : Log F) :
+theorem selected_append (takes : ℕ → ℕ → Bool) (start : ℕ) (older newer : List ((_ : ℕ) × α)) :
     selected takes start (older ++ newer) =
       selected takes start older ++ selected takes (start + older.length) newer := by
   simp only [selected, List.zipIdx_append, List.filter_append, List.map_append]
 
-theorem selected_cons (takes : ℕ → ℕ → Bool) (start : ℕ) (record : (_ : ℕ) × Option (Ref F))
-    (rest : Log F) : selected takes start (record :: rest) =
+theorem selected_cons (takes : ℕ → ℕ → Bool) (start : ℕ) (record : (_ : ℕ) × α)
+    (rest : List ((_ : ℕ) × α)) : selected takes start (record :: rest) =
       if takes start record.1 then record :: selected takes (start + 1) rest
       else selected takes (start + 1) rest := by
   rw [selected, List.zipIdx_cons, List.filter_cons]
   split <;> rfl
 
-theorem mem_selected {record : (_ : ℕ) × Option (Ref F)} : record ∈ selected takes start log ↔
+theorem mem_selected {record : (_ : ℕ) × α} : record ∈ selected takes start log ↔
     ∃ n, log[n]? = some record ∧ takes (start + n) record.1 = true := by
   constructor
   · intro mem
@@ -210,7 +213,8 @@ theorem selected_congr (same : ∀ n record, log[n]? = some record →
   have here := same (i - start) record at_i
   rwa [Nat.add_sub_cancel' le] at here
 
-theorem selected_all (start : ℕ) (log : Log F) : selected (fun _ _ => true) start log = log := by
+theorem selected_all (start : ℕ) (log : List ((_ : ℕ) × α)) :
+    selected (fun _ _ => true) start log = log := by
   rw [selected, List.filter_true, List.zipIdx_map_fst]
 
 /-- For one variable only what is said of its own records counts. -/
@@ -228,7 +232,7 @@ theorem dlookup_selected_congr {v : ℕ} (same : ∀ n, takes (start + n) v = ta
       split
       · rw [List.dlookup_cons_eq, List.dlookup_cons_eq]
       · exact rest_same
-    · have skip : ∀ l : Log F, List.dlookup v (record :: l) = List.dlookup v l :=
+    · have skip : ∀ l : List ((_ : ℕ) × α), List.dlookup v (record :: l) = List.dlookup v l :=
         fun l => List.dlookup_cons_ne _ _ here
       split <;> split <;> simp only [skip, rest_same]
 
@@ -267,7 +271,7 @@ theorem selected_selected (again : ℕ → Bool) (start' : ℕ) :
       rw [ite_eq_left rfl, selected_cons, Bool.true_and, ih]
 
 /-- What stands between two marks. -/
-theorem getElem?_between {α : Type*} {l : List α} {n m k : ℕ} {a : α} :
+theorem getElem?_between {l : List α} {n m k : ℕ} {a : α} :
     ((l.take m).drop n)[k]? = some a ↔ l[n + k]? = some a ∧ n + k < m := by
   rw [List.getElem?_drop, List.getElem?_take]
   split
@@ -275,7 +279,7 @@ theorem getElem?_between {α : Type*} {l : List α} {n m k : ℕ} {a : α} :
   · next above => exact ⟨nofun, fun h => (above h.2).elim⟩
 
 /-- What is selected between two marks stands between the new ones. -/
-theorem selected_between (takes : ℕ → ℕ → Bool) (log : Log F) {n m : ℕ} (le : n ≤ m)
+theorem selected_between (takes : ℕ → ℕ → Bool) (log : List ((_ : ℕ) × α)) {n m : ℕ} (le : n ≤ m)
     (inside : m ≤ log.length) :
     ((selected takes 0 log).take (selected takes 0 (log.take m)).length).drop
         (selected takes 0 (log.take n)).length =
@@ -288,7 +292,7 @@ theorem selected_between (takes : ℕ → ℕ → Bool) (log : Log F) {n m : ℕ
   rw [upper, List.take_left' rfl, lower, List.drop_left' rfl]
 
 /-- A selected record comes from the place that has as many selected records before it. -/
-theorem getElem?_selected {n : ℕ} {record : (_ : ℕ) × Option (Ref F)}
+theorem getElem?_selected {n : ℕ} {record : (_ : ℕ) × α}
     (at_n : (selected takes 0 log)[n]? = some record) : ∃ i, log[i]? = some record ∧
       takes i record.1 = true ∧ n = (selected takes 0 (log.take i)).length := by
   induction log using List.reverseRecOn with
@@ -314,7 +318,8 @@ theorem getElem?_selected {n : ℕ} {record : (_ : ℕ) × Option (Ref F)}
         · cases at_n
       · cases at_n
 
-theorem length_selected_take_mono (takes : ℕ → ℕ → Bool) (log : Log F) {n m : ℕ} (le : n ≤ m) :
+theorem length_selected_take_mono (takes : ℕ → ℕ → Bool) (log : List ((_ : ℕ) × α)) {n m : ℕ}
+    (le : n ≤ m) :
     (selected takes 0 (log.take n)).length ≤ (selected takes 0 (log.take m)).length := by
   have split := selected_append takes 0 ((log.take m).take n) ((log.take m).drop n)
   rw [List.take_append_drop, List.take_take, Nat.min_eq_left le] at split
@@ -323,22 +328,40 @@ theorem length_selected_take_mono (takes : ℕ → ℕ → Bool) (log : Log F) {
 
 end Selected
 
-theorem compactLog_append (start : ℕ) (older newer : Log F) :
-    compactLog keeps place start (older ++ newer) =
-      compactLog keeps place start older ++
-        compactLog keeps place (start + older.length) newer := by
+section Moved
+
+variable {C C' : Type*} {move : C → C'}
+
+theorem compactLog_append (start : ℕ) (older newer : List ((_ : ℕ) × Option C)) :
+    compactLog move keeps place start (older ++ newer) =
+      compactLog move keeps place start older ++
+        compactLog move keeps place (start + older.length) newer := by
   simp only [compactLog, selected_append, List.map_append]
 
+/-- How many records are left goes by their number alone. -/
+theorem length_compactLog {D D' : Type*} {move' : D → D'} : ∀ {start : ℕ}
+    {log : List ((_ : ℕ) × Option C)} {log' : List ((_ : ℕ) × Option D)}, log.length = log'.length →
+    (compactLog move keeps place start log).length = (compactLog move' keeps place start log').length
+  | _, [], [], _ => rfl
+  | start, _ :: _, _ :: _, same => by
+    have rest := length_compactLog (move' := move') (start := start + 1) (Nat.succ.inj same)
+    simp only [compactLog, List.length_map, selected_cons] at rest ⊢
+    split
+    · exact congrArg Nat.succ rest
+    · exact rest
+
 /-- What lies between two marks goes between the new ones. -/
-theorem compactLog_between (log : Log F) {n m : ℕ} (le : n ≤ m) (inside : m ≤ log.length) :
-    ((compactLog keeps place 0 log).take (compactLog keeps place 0 (log.take m)).length).drop
-        (compactLog keeps place 0 (log.take n)).length =
-      compactLog keeps place n ((log.take m).drop n) := by
+theorem compactLog_between (log : List ((_ : ℕ) × Option C)) {n m : ℕ} (le : n ≤ m)
+    (inside : m ≤ log.length) :
+    ((compactLog move keeps place 0 log).take
+        (compactLog move keeps place 0 (log.take m)).length).drop
+        (compactLog move keeps place 0 (log.take n)).length =
+      compactLog move keeps place n ((log.take m).drop n) := by
   simp only [compactLog, List.length_map, ← List.map_take, ← List.map_drop]
   exact congrArg _ (selected_between _ log le inside)
 
-theorem mem_compactLog {start : ℕ} {log : Log F} {moved : (_ : ℕ) × Option (Ref F)}
-    (mem : moved ∈ compactLog keeps place start log) :
+theorem mem_compactLog {start : ℕ} {log : List ((_ : ℕ) × Option C)} {moved : (_ : ℕ) × Option C'}
+    (mem : moved ∈ compactLog move keeps place start log) :
     ∃ n record, log[n]? = some record ∧ keeps (start + n) = true ∧ place record.1 = moved.1 := by
   obtain ⟨record, chosen, rfl⟩ := List.mem_map.1 mem
   obtain ⟨n, at_n, keep⟩ := mem_selected.1 chosen
@@ -348,14 +371,14 @@ theorem mem_compactLog {start : ℕ} {log : Log F} {moved : (_ : ℕ) × Option 
 When it is kept, and nothing is kept that is not taken back, the variable gets back the same,
 moved. -/
 theorem dlookup_compactLog {left : ℕ → Prop} (inverse : ∀ v, left v → back (place v) = v) {v : ℕ}
-    (stay : left v) {takes : ℕ → ℕ → Bool} {start : ℕ} {log : Log F}
+    (stay : left v) {takes : ℕ → ℕ → Bool} {start : ℕ} {log : List ((_ : ℕ) × Option C)}
     (within : ∀ n record, log[n]? = some record → keeps (start + n) = true →
       left record.1 ∧ takes (start + n) record.1 = true)
     (oldest : ∀ n record, log[n]? = some record → record.1 = v → takes (start + n) v = true →
       (∀ m older, m < n → log[m]? = some older → older.1 = v → takes (start + m) v = false) →
       keeps (start + n) = true) :
-    (compactLog keeps place start log).dlookup (place v) =
-      ((selected takes start log).dlookup v).map (Option.map (Ref.move place)) := by
+    (compactLog move keeps place start log).dlookup (place v) =
+      ((selected takes start log).dlookup v).map (Option.map move) := by
   induction log generalizing start with
   | nil => rfl
   | cons first rest ih =>
@@ -399,6 +422,8 @@ theorem dlookup_compactLog {left : ℕ → Prop} (inverse : ∀ v, left v → ba
         exact List.dlookup_cons_ne _ _ apart
       · rfl
 
+end Moved
+
 /-- When the oldest record of `v` is kept, undoing the kept records gives `v` what undoing all of
 them gives it, moved; and if there was a record of `v`, one is kept. -/
 theorem compactLog_oldest (inverse : ∀ v, stays v = true → back (place v) = v)
@@ -408,11 +433,12 @@ theorem compactLog_oldest (inverse : ∀ v, stays v = true → back (place v) = 
       stays record.1 = true)
     (oldest : ∀ n record, log[n]? = some record → record.1 = v →
       (∀ m older, m < n → log[m]? = some older → older.1 ≠ v) → keeps (start + n) = true) :
-    (compactLog keeps place start log).foldr restore σ' (place v) =
+    (compactLog (Ref.move place) keeps place start log).foldr restore σ' (place v) =
         (log.foldr restore σ v).map (Ref.move place) ∧
       ((∃ record ∈ log, record.1 = v) →
-        ∃ record ∈ compactLog keeps place start log, record.1 = place v) := by
-  have found := dlookup_compactLog (left := (stays · = true)) (takes := fun _ _ => true) inverse stay
+        ∃ record ∈ compactLog (Ref.move place) keeps place start log, record.1 = place v) := by
+  have found := dlookup_compactLog (move := Ref.move place) (left := (stays · = true))
+    (takes := fun _ _ => true) inverse stay
     (fun n record at_n keep => ⟨within n record at_n keep, rfl⟩)
     fun n record at_n eq _ first_one => oldest n record at_n eq fun m older lt at_m same =>
       Bool.false_ne_true (first_one m older lt at_m same).symm
@@ -487,20 +513,20 @@ theorem collected_compact (reads : ∀ a ∈ readers c, ∀ v, Reads a.1 (.var v
   have between : ∀ e ∈ c.choice :: c.live, ∀ e' : Choice F, e'.mark ≤ e.mark → ∀ p,
       Recorded (c.compact keeps place back next).heap.log (e'.compact c.heap.log keeps place).mark
           (e.compact c.heap.log keeps place).mark p ↔
-        ∃ record ∈ compactLog keeps place e'.mark ((c.heap.log.take e.mark).drop e'.mark),
-          record.1 = p := by
+        ∃ record ∈ compactLog (Ref.move place) keeps place e'.mark
+          ((c.heap.log.take e.mark).drop e'.mark), record.1 = p := by
     intro e mem e' le p
     rw [← compactLog_between _ le (inside_log e mem)]
     rfl
   -- What an alternative finds when it undoes the records up to a newer mark, and which are kept.
   have undone : ∀ e ∈ c.choice :: c.live, ∀ (m v : ℕ), Reads (c.alternative e) (.var v) →
       ∀ {σ σ' : ℕ → Option (Ref F)}, σ' (place v) = (σ v).map (Ref.move place) →
-        (compactLog keeps place e.mark ((c.heap.log.take m).drop e.mark)).foldr restore σ'
-            (place v) =
+        (compactLog (Ref.move place) keeps place e.mark
+            ((c.heap.log.take m).drop e.mark)).foldr restore σ' (place v) =
           (((c.heap.log.take m).drop e.mark).foldr restore σ v).map (Ref.move place) ∧
         ((∃ record ∈ (c.heap.log.take m).drop e.mark, record.1 = v) →
-          ∃ record ∈ compactLog keeps place e.mark ((c.heap.log.take m).drop e.mark),
-            record.1 = place v) := by
+          ∃ record ∈ compactLog (Ref.move place) keeps place e.mark
+            ((c.heap.log.take m).drop e.mark), record.1 = place v) := by
     intro e mem m v read σ σ' same
     refine compactLog_oldest inverse (reads e mem v read) same
       (fun n record at_n => selected _ record (getElem?_between.1 at_n).1)
@@ -550,11 +576,11 @@ theorem collected_compact (reads : ∀ a ∈ readers c, ∀ v, Reads a.1 (.var v
       List.mem_of_getElem? at_n, rfl⟩
   · rw [new, List.pairwise_map]
     refine marks.imp fun {e e'} le => ?_
-    have split := compactLog_append (keeps := keeps) (place := place) 0
+    have split := compactLog_append (move := Ref.move place) (keeps := keeps) (place := place) 0
       ((c.heap.log.take e.mark).take e'.mark) ((c.heap.log.take e.mark).drop e'.mark)
     rw [List.take_append_drop, List.take_take, Nat.min_eq_left le] at split
-    show (compactLog keeps place 0 (c.heap.log.take e'.mark)).length ≤
-      (compactLog keeps place 0 (c.heap.log.take e.mark)).length
+    show (compactLog (Ref.move place) keeps place 0 (c.heap.log.take e'.mark)).length ≤
+      (compactLog (Ref.move place) keeps place 0 (c.heap.log.take e.mark)).length
     rw [split, List.length_append]
     exact Nat.le_add_right _ _
   · rw [KeepsRecords, old, new, List.zip_map', List.pairwise_map]

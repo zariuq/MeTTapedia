@@ -28,7 +28,7 @@ set_option autoImplicit false
 open Mettapedia.Tools.Formats.SaturatedModels.ClauseText
 open Mettapedia.Logic.ASP
 
-namespace ClockedMachine.Reading
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading
 
 /-! ## Tables -/
 
@@ -893,4 +893,4 @@ end Stable
 #print axioms stable_iff_eval
 #print axioms cycle_satisfied_not_stable
 
-end ClockedMachine.Reading
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading

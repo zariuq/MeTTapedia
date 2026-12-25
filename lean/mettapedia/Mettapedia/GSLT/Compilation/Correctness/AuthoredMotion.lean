@@ -4,6 +4,7 @@ public import Mettapedia.GSLT.Compilation.Correctness.GuardedReplies
 public import Mettapedia.GSLT.Compilation.Correctness.DependentMovementAgreement
 public import Mettapedia.GSLT.Compilation.Correctness.DependentObjects
 public import Mettapedia.GSLT.Compilation.Correctness.CollectionChoices
+public import Mettapedia.GSLT.Compilation.Correctness.ApartTerms
 
 /-!
 # Computation in a dependent inference
@@ -101,13 +102,20 @@ def compare (Γ : Context n) (x y : Endpoint n)
   | none => none
   | some (s,t) => if P.inspect Γ x s && P.inspect Γ y t then some [op s.1 t.1] else none
 
+/-- The structural facts, under the laws that the notation declares for
+its collections. A law that a replacement dropped when the notation was
+made is not seen here. If no replacement does that, this is the test of
+the theory itself (`Motion.Display.differ_from`). -/
+def separated (q : P.Child) : Bool :=
+  Motion.separatedBy (Motion.Display.differFrom P.ordinary.entry P.notationLanguage.terms) q
+
 def port (q : P.Child) (hint : P.Hint) : Option (List P.Question) :=
   match q.goal with
   | .judgment j => if hint.isNone then some [.claim ⟨_,q.context,q.assumptions,j⟩] else none
   | .step x y => P.compare q.context x y (.step (P.caller q)) hint
   | .path x y => P.compare q.context x y (.path (P.caller q)) hint
   | .equation a x y => P.compare q.context ⟨a,x⟩ ⟨a,y⟩ (.equal (P.caller q)) hint
-  | .apart .. | .absent .. => if hint.isNone && Motion.separated q then some [] else none
+  | .apart .. | .absent .. => if hint.isNone && P.separated q then some [] else none
 
 def ports : List P.Child → List P.Hint → Option (List P.Question)
   | [],[] => some []
@@ -125,7 +133,7 @@ def satisfied (q : P.Child) : Prop :=
   | .step x y => P.observes q.context x y (supply (P.caller q)).step
   | .path x y => P.observes q.context x y (Relation.ReflTransGen (supply (P.caller q)).step)
   | .equation a x y => P.observes q.context ⟨a,x⟩ ⟨a,y⟩ (supply (P.caller q)).convertible
-  | .apart .. | .absent .. => Motion.separated q
+  | .apart .. | .absent .. => P.separated q
 
 theorem compare_iff (Γ : Context n) (x y : Endpoint n)
     (op : Pattern → Pattern → P.Question) (accept : P.Question → Prop) :
@@ -160,10 +168,6 @@ theorem repeated (q : P.Child) (h k : P.Hint) {gs hs : List P.Question}
     (left : P.port q h = some gs) (right : P.port q k = some hs) :
     P.ports [q,q] [h,k] = some (gs ++ hs) := by
   simp [ports,left,right]
-
-#print axioms inspect_iff
-#print axioms compare_iff
-#print axioms repeated
 
 end Program
 end Mettapedia.GSLT.Compilation.Correctness.AuthoredMotion

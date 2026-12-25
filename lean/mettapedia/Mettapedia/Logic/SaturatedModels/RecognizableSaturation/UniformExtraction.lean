@@ -32,7 +32,7 @@ open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition
 open Relation
 
-namespace ClockedMachine
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine
 
 /-! ## Patterns with room for three more variables -/
 
@@ -430,4 +430,4 @@ theorem machine_family : ∃ q : ℕ → BTree, Primrec q ∧
 #print axioms no_complete_format
 #print axioms machine_family
 
-end ClockedMachine
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine

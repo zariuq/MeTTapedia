@@ -8,11 +8,11 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Logic.Equiv.Basic
 
 /-!
-# Track C.2: Structural Algebra & Incidence Geometry of Law 1486 / Law 2126 Magmas
+# Structure of the models of law 1486 and law 2126
 
 Formalizes the exact structural laws forced by Law 1486 (`x = (y ⋆ x) ⋆ (x ⋆ (z ⋆ z))`)
 and its opposite Law 2126 (`x = ((z ⋆ z) ⋆ x) ⋆ (x ⋆ y)`), separating:
-  1. What holds in EVERY model of Law 1486 (Theorems 1–7);
+  1. What holds in every model of Law 1486 (Theorems 1–7);
   2. What every negated central-groupoid consequence forces (`S ⊊ M`, Theorem 5);
   3. What the 5 hardest negated goals (`1486_3862`, `1486_3877`, `1486_3918`, `1486_3955`,
      `1486_3993` and their Law 2126 duals) force (`P(z) ⊊ C_z`, Theorem 8);
@@ -50,7 +50,7 @@ def IsCentralGroupoid {α : Type*} (m : α → α → α) : Prop :=
   ∀ x y z : α, m (m y x) (m x z) = x
 
 /-! ==========================================================================
-    SECTION 1: INCIDENCE SETS & RECTANGLE PARTITION (EVERY MODEL OF LAW 1486)
+    Section 1: Incidence sets & rectangle partition (every model of law 1486)
     ========================================================================== -/
 
 /-- Set of squares `S = {z ⋆ z | z ∈ M}`. -/
@@ -82,7 +82,7 @@ theorem rect_law_1486 {α : Type*} {m : α → α → α} (hm : SatisfiesLaw1486
   obtain ⟨z, rfl⟩ := hv
   exact (hm x y z).symm
 
-/-- **Theorem 2 (`rect_disjoint`)**: Distinct labels `x ≠ x'` cannot overlap in BOTH
+/-- **Theorem 2 (`rect_disjoint`)**: Distinct labels `x ≠ x'` cannot overlap in both
     `C` and `B` projections. -/
 theorem rect_disjoint {α : Type*} {m : α → α → α} (hm : SatisfiesLaw1486 m)
     {x x' u v : α} (hne : x ≠ x')
@@ -122,7 +122,7 @@ theorem B_disjoint_on_Q {α : Type*} {m : α → α → α} (hm : SatisfiesLaw14
   exact rect_disjoint hm hne ⟨hx, hx'⟩ ⟨hv, hv'⟩
 
 /-! ==========================================================================
-    SECTION 2: CENTRAL GROUPOID COLLAPSE & SQUARE INVOLUTION
+    Section 2: Central groupoid collapse & square involution
     ========================================================================== -/
 
 /-- **Theorem 4 (`central_groupoid_of_all_squares`)**: If every element is a square (`S = M`),
@@ -150,7 +150,7 @@ theorem idem_mem_squares {α : Type*} {m : α → α → α} {x : α} (hx : x �
   ⟨x, hx⟩
 
 /-! ==========================================================================
-    SECTION 3: FINITE COUNTING BOUNDS (AREA, PARITY, AND AVERAGE BOUNDS)
+    Section 3: Finite counting bounds (area, parity, and average bounds)
     ========================================================================== -/
 
 section FiniteCounting
@@ -238,7 +238,7 @@ theorem sum_card_B_on_Q_le {m : α → α → α} (hm : SatisfiesLaw1486 m) (u :
   rw [← Finset.card_biUnion hdisj]
   exact Finset.card_le_univ _
 
-/-- **Theorem 6d (`sum_card_B_sq_le`)**: Universal lower bound on EVERY `|B_x|`:
+/-- **Theorem 6d (`sum_card_B_sq_le`)**: Universal lower bound on every `|B_x|`:
     `∑ w ∈ S, |B_w| ≤ |B_x| · |M|`. -/
 theorem sum_card_B_sq_le {m : α → α → α} (hm : SatisfiesLaw1486 m) (x : α) :
     ∑ w ∈ squaresFin m, (bFin m w).card ≤ (bFin m x).card * Fintype.card α := by
@@ -280,7 +280,7 @@ theorem sum_card_C_le_mul_card_C_sq {m : α → α → α} (hm : SatisfiesLaw148
     _ = (colFin m w).card * Fintype.card α := by simp
 
 /-- **Theorem 6f (`card_squares_parity`)**: Because squaring is an involution on `S` whose
-    fixed points are exactly `Idems`, `|S| ≡ |Idems| (mod 2)`! -/
+    fixed points are exactly `Idems`, `|S| ≡ |Idems| (mod 2)`. -/
 theorem card_squares_parity {m : α → α → α} (hm : SatisfiesLaw1486 m) :
     (squaresFin m).card % 2 = (idemsFin m).card % 2 := by
   have hsub : idemsFin m ⊆ squaresFin m := fun x hx =>
@@ -290,7 +290,7 @@ theorem card_squares_parity {m : α → α → α} (hm : SatisfiesLaw1486 m) :
     have h1 := Finset.card_sdiff_add_card_eq_card hsub
     change D.card + (idemsFin m).card = (squaresFin m).card at h1
     omega
-  -- Prove `D.card` is even by induction on a finite set closed under a fixed-point-free involution!
+  -- Prove `D.card` is even by induction on a finite set closed under a fixed-point-free involution.
   have hinv_mem : ∀ s ∈ D, m s s ∈ D := by
     intro s hs
     simp only [D, Finset.mem_sdiff, mem_squaresFin_iff, mem_idemsFin_iff, Idems, Set.mem_ofPred_eq] at hs ⊢
@@ -341,13 +341,13 @@ theorem card_squares_parity {m : α → α → α} (hm : SatisfiesLaw1486 m) :
 end FiniteCounting
 
 /-! ==========================================================================
-    SECTION 4: THE EXACT `P(z) ⊊ C_z` OBSTRUCTION FOR THE 5 HARDEST GOALS
+    Section 4: The exact `P(z) ⊊ C_z` obstruction for the 5 hardest goals
     ========================================================================== -/
 
 /-- **Theorem 7 (`P_eq_C_implies_hard_identity`)**: If `P(z) = C_z` for all `z` (equivalently
     `C_z ⊆ P(z)` since `P(z) ⊆ C_z` always holds), then `(y ⋆ (x ⋆ z)) ⋆ z = x ⋆ z` holds
-    universally — which forces ALL FIVE hard Law-1486 goals (`3862`, `3877`, `3918`, `3955`,
-    `3993`) to hold! Hence refuting ANY of them strictly forces `∃ z, P(z) ⊊ C_z`! -/
+    universally — which forces all five hard Law-1486 goals (`3862`, `3877`, `3918`, `3955`,
+    `3993`) to hold. Hence refuting any of them strictly forces `∃ z, P(z) ⊊ C_z`. -/
 theorem P_eq_C_implies_hard_identity {α : Type*} {m : α → α → α}
     (hm : SatisfiesLaw1486 m) (hPC : ∀ z : α, ColSet m z ⊆ PFiber m z) :
     ∀ x y z : α, m (m y (m x z)) z = m x z := by
@@ -371,36 +371,36 @@ theorem P_eq_C_implies_all_five_hard_goals {α : Type*} {m : α → α → α}
          fun a b => (h a b b).symm,
          fun a b c => (h a c b).symm⟩
 
-/-- Contrapositive operational form used directly by our blind solver:
-    if `(a ⋆ a) ≠ (a ⋆ (a ⋆ a)) ⋆ a` (Goal `1486_3862`), then `a ∉ B_{a ⋆ a}`! -/
+/-- Contrapositive operational form used directly by our solver:
+    if `(a ⋆ a) ≠ (a ⋆ (a ⋆ a)) ⋆ a` (Goal `1486_3862`), then `a ∉ B_{a ⋆ a}`. -/
 theorem goal3862_forces_not_in_B_sq {α : Type*} {m : α → α → α}
     (hm : SatisfiesLaw1486 m) {a : α} (hneq : m a a ≠ m (m a (m a a)) a) :
     a ∉ BSet m (m a a) := fun hB =>
   hneq (rect_law_1486 hm ⟨a, rfl⟩ hB).symm
 
 /-- Corollary: `a ∉ B_{a ⋆ a}` strictly forces `a ∉ Squares m` (because if `a ∈ Squares m`,
-    then `sq_involution_1486` gives `a = (a ⋆ a) ⋆ (a ⋆ a) ∈ B_{a ⋆ a}`!). -/
+    then `sq_involution_1486` gives `a = (a ⋆ a) ⋆ (a ⋆ a) ∈ B_{a ⋆ a}`). -/
 theorem not_mem_squares_of_not_mem_B_sq {α : Type*} {m : α → α → α}
     (hm : SatisfiesLaw1486 m) {a : α} (hnotB : a ∉ BSet m (m a a)) :
     a ∉ Squares m := fun hsq =>
   hnotB ⟨a, sq_involution_1486 hm hsq⟩
 
 /-- Direct corollary for Goal `1486_3862` (and `1486_3877`): refuting `(a ⋆ a) = (b ⋆ (a ⋆ a)) ⋆ a`
-    strictly forces `a ∉ Squares m`! -/
+    strictly forces `a ∉ Squares m`. -/
 theorem goal3862_forces_not_square {α : Type*} {m : α → α → α}
     (hm : SatisfiesLaw1486 m) {a b : α} (hneq : m a a ≠ m (m b (m a a)) a) :
     a ∉ Squares m :=
   not_mem_squares_of_not_mem_B_sq hm fun hB => hneq (rect_law_1486 hm ⟨b, rfl⟩ hB).symm
 
 /-- Contrapositive for Goals `1486_3918/3955/3993`: if `a ⋆ b ≠ (c ⋆ (a ⋆ b)) ⋆ b`, then
-    `b ∉ B_{a ⋆ b}`! -/
+    `b ∉ B_{a ⋆ b}`. -/
 theorem goal3993_forces_not_in_B_prod {α : Type*} {m : α → α → α}
     (hm : SatisfiesLaw1486 m) {a b c : α} (hneq : m a b ≠ m (m c (m a b)) b) :
     b ∉ BSet m (m a b) := fun hB =>
   hneq (rect_law_1486 hm ⟨c, rfl⟩ hB).symm
 
 /-! ==========================================================================
-    SECTION 5: SOUND ISOMORPHISM & SYMMETRY-BREAKING TRANSPORT
+    Section 5: Sound isomorphism & symmetry-breaking transport
     ========================================================================== -/
 
 /-- Transport of a binary operation along a bijection `e : α ≃ β`. -/
@@ -425,10 +425,10 @@ theorem transportOp_mem_squares {α β : Type*} (e : α ≃ β) (m : α → α �
   · rintro ⟨z, rfl⟩
     exact ⟨e z, by simp [transportOp]⟩
 
-/-- **Theorem 8 (`transport_nonSquare_zero_sq_one`)**: Sound, zero-loss symmetry breaking!
-    For ANY non-central-groupoid Law-1486 magma on `Fin n` (`2 ≤ n`, possessing at least one
+/-- **Theorem 8 (`transport_nonSquare_zero_sq_one`)**: Sound, zero-loss symmetry breaking.
+    For any non-central-groupoid Law-1486 magma on `Fin n` (`2 ≤ n`, possessing at least one
     non-square `a ∉ S`), there exists an ISOMORPHIC magma `m' = transportOp e m` on `Fin n`
-    such that `0 ∉ Squares m'` AND `m' 0 0 = 1`! -/
+    such that `0 ∉ Squares m'` and `m' 0 0 = 1`. -/
 theorem transport_nonSquare_zero_sq_one {n : ℕ} (hn : 2 ≤ n)
     {m : Fin n → Fin n → Fin n} (hm : SatisfiesLaw1486 m)
     (hns : ∃ a : Fin n, a ∉ Squares m) :
@@ -447,10 +447,10 @@ theorem transport_nonSquare_zero_sq_one {n : ℕ} (hn : 2 ≤ n)
     have he1a : e1 a = z0 := Equiv.swap_apply_left a z0
     rw [← he1a, transportOp_mem_squares]
     exact ha
-  -- Notice `m1 z0 z0 ≠ z0` AUTOMATICALLY because `m1 z0 z0 ∈ Squares m1` while `z0 ∉ Squares m1`!
+  -- Notice `m1 z0 z0 ≠ z0` automatically because `m1 z0 z0 ∈ Squares m1` while `z0 ∉ Squares m1`.
   let s0 : Fin n := m1 z0 z0
   have hs0_ne0 : s0 ≠ z0 := fun heq => h0ns ⟨z0, heq⟩
-  -- Step 2: swap `s0` to `1` (fixing `0` since `s0 ≠ 0` and `1 ≠ 0`!)
+  -- Step 2: swap `s0` to `1` (fixing `0` since `s0 ≠ 0` and `1 ≠ 0`)
   let e2 : Fin n ≃ Fin n := Equiv.swap s0 z1
   have hz1_ne0 : z1 ≠ z0 := by simp [z0, z1]
   have he2_0 : e2 z0 = z0 := Equiv.swap_apply_of_ne_of_ne hs0_ne0.symm hz1_ne0.symm
@@ -469,11 +469,11 @@ theorem transport_nonSquare_zero_sq_one {n : ℕ} (hn : 2 ≤ n)
     rw [he2_symm_0]
     exact Equiv.swap_apply_left s0 z1
 
-/-- **Theorem 8b (`transport_pinned_nonSquare_zero_sq_one`)**: Pointed lossless symmetry breaking!
+/-- **Theorem 8b (`transport_pinned_nonSquare_zero_sq_one`)**: Pointed lossless symmetry breaking.
     Given any specific non-square element `a ∉ Squares m` (for instance the constant `a` forced
     by `goal3862_forces_not_square`), there is an isomorphism `e : Fin n ≃ Fin n` sending
     `a ↦ 0` and `m a a ↦ 1`, so pinning `a := 0`, `0 ∉ S`, `0 ⋆ 0 = 1`, and `0 ∉ B_1` loses
-    ZERO finite models (hence every UNSAT proof under this pinning is a sound exclusion)! -/
+    no finite models (hence every UNSAT proof under this pinning is a sound exclusion). -/
 theorem transport_pinned_nonSquare_zero_sq_one {n : ℕ} (hn : 2 ≤ n)
     {m : Fin n → Fin n → Fin n} (hm : SatisfiesLaw1486 m)
     {a : Fin n} (ha : a ∉ Squares m) :

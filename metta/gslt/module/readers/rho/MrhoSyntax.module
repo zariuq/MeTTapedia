@@ -21,7 +21,8 @@
 --              including its closing parenthesis, so that every phrase sort but whole files is
 --              prefix-free: a phrase determines where it ends;
 --   Files      process sequences.
--- `Grammar` joins them over one `let`-bound Sorts value.
+-- `Grammar` joins them over one `let`-bound Sorts value, and orders the rows that have no word
+-- between their parts: a component goes on with the parallel composition before a file goes on.
 --
 -- `Tokens` is the lexical layer (TokenProfileV2), CeTTa's MeTTa reader on these files: the six
 -- C-locale space bytes separate tokens; `(` and `)` are tokens by themselves; `;` at the start of a
@@ -63,6 +64,7 @@ Module MrhoSyntax {
   }
   Theory Grammar() {
     let s = Sorts() in (Names(s) \/ Processes(s) \/ Files(s))
+      Terms { priorities right procs_more > proc_par > right file_more; }
   }
   Theory Tokens() {
     Types { TokenProfileData; }

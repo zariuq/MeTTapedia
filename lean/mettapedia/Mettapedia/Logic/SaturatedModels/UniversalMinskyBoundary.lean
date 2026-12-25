@@ -8,10 +8,10 @@ public import Mathlib.Computability.Reduce
 public import Mathlib.Computability.TuringDegree
 
 /-!
-# Finite Source Schemas, Concrete KBO/LPO Bridge, and Universal Exact Computability Degrees
+# Minsky machines as finite saturated clause sets, and exact degrees
 
 Establishes the three core boundary bridges linking finite first-order clause syntax,
-genuine concrete KBO/LPO orders from `TermOrders.lean`, and exact recursion-theoretic
+concrete KBO/LPO orders from `TermOrders.lean`, and exact recursion-theoretic
 degrees from Mathlib's `Nat.Partrec.Code`, `REPred`, `ManyOneReducible`, and `TuringEquivalent`:
 
 1. **Literal Finite First-Order Minsky Source Schemas (Part 1)**:
@@ -25,21 +25,21 @@ degrees from Mathlib's `Nat.Partrec.Code`, `REPred`, `ManyOneReducible`, and `Tu
      transition clause — explicitly exercising the **counter-increment equal-weight tie**
      broken lexicographically by `s(t) >_KBO t` — with finite initial segments inherited
      directly from `FiniteSourceSuperposition.enumGroundTermsLe`.
-   - `no_posWeight_kbo_orients_projHalts`: NO positive-weight KBO can orient `projHalts`.
+   - `no_posWeight_kbo_orients_projHalts`: no positive-weight KBO can orient `projHalts`.
    - `minskyZeroWeightKBO n`: admissible KBO with weight-0 unary `s` (`w(s) = 0, w(halts) = 3`)
-     that DOES orient `projHalts`, paired with its explicit infinite initial segment.
-   - `minskyLPO n : LPOSpec (minskyAtomSig n)`: genuine standard `lpoGroundGt` orienting
-     BOTH every transition step AND `projHalts`, agreeing identically with `OrdResCandidate`,
+     that does orient `projHalts`, paired with its explicit infinite initial segment.
+   - `minskyLPO n : LPOSpec (minskyAtomSig n)`: standard `lpoGroundGt` orienting
+     both every transition step and `projHalts`, agreeing identically with `OrdResCandidate`,
      with explicit infinite predecessor witness directly under `lpoGroundGt`.
 3. **One Fixed Finite LPO-Saturated Universal Input & Exact Degrees (Part 3)**:
    - `univSourceClauses (withHalts : Bool)`: 30 step clauses or 31 Horn clauses with projection over
      a fixed finite signature encoding Mathlib's `Nat.Partrec.Code.evaln` directly.
-   - Unconditionally strictly head-maximal Horn and saturated under genuine concrete `univLPO`.
-   - Exact step-only decidability (`ComputablePred` for ALL ground atoms, including alien terms).
-   - Exact $\Sigma^0_1$-completeness (`REPred` + many-one hardness `≤₀` for ALL `REPred` predicates)
-     of BOTH the step-only one-existential query AND the full positive atomic diagram.
+   - Unconditionally strictly head-maximal Horn and saturated under concrete `univLPO`.
+   - Exact step-only decidability (`ComputablePred` for all ground atoms, including alien terms).
+   - Exact $\Sigma^0_1$-completeness (`REPred` + many-one hardness `≤₀` for all `REPred` predicates)
+     of both the step-only one-existential query and the full positive atomic diagram.
    - Exact separation of positive vs. complete signed diagram: `¬ REPred SignedDiag` (via Post's
-     Theorem) AND `SignedDiag_char ≡ᵀ PosDiag_char ≡ᵀ Halting_char` (Turing-equivalent to `0'`).
+     Theorem) and `SignedDiag_char ≡ᵀ PosDiag_char ≡ᵀ Halting_char` (Turing-equivalent to `0'`).
 -/
 
 @[expose] public section
@@ -56,7 +56,7 @@ open Mettapedia.Logic.SaturatedModels.FiniteSourceSuperposition
 open scoped Computability
 
 /-! ==========================================================================
-    SHARED GENERAL HELPER: LPO DOMINANCE AND LINEAR ORDER FROM LPOSpec
+    Shared general helper: LPO dominance and linear order from LPOSpec
     ========================================================================== -/
 
 section LPOHelpers
@@ -68,7 +68,7 @@ def groundUsesSym {σ : LPSignature} (sym : SymId σ) : GroundTerm σ → Prop
 
 /-- **Universal LPO Dominance Lemma**:
     If `f` has strictly higher LPO precedence than every symbol occurring in `t`,
-    then `lpoGroundGt spec (.app f ss) t` holds unconditionally! -/
+    then `lpoGroundGt spec (.app f ss) t` holds unconditionally. -/
 theorem lpoGroundGt_of_prec_dominates {σ : LPSignature} (spec : LPOSpec σ)
     (f : σ.functionSymbols) (ss : Fin (σ.functionArity f) → GroundTerm σ) :
     ∀ t : GroundTerm σ,
@@ -128,7 +128,7 @@ theorem lpoWellFoundedLT {σ : LPSignature} (spec : LPOSpec σ) :
 end LPOHelpers
 
 /-! ==========================================================================
-    PART 1 (TRACK B1): LITERAL FINITE FIRST-ORDER MINSKY SOURCE SCHEMAS
+    Part 1: Literal finite first-order Minsky source schemas
     ========================================================================== -/
 
 section MinskyFirstOrderSource
@@ -230,16 +230,16 @@ theorem minskySourceClauses_length_le (M : MinskyMachine) (withHalts : Bool) :
   · simp only [Bool.false_eq_true, ↓reduceIte]; omega
   · simp only [↓reduceIte, List.length_append, List.length_singleton]; omega
 
-/-- Set of all unsorted groundings (variables range over ALL `MinskyTerm M.numStates`,
+/-- Set of all unsorted groundings (variables range over all `MinskyTerm M.numStates`,
     including alien/malformed terms such as `st q` in clock positions or `s(z)` in state positions). -/
 def groundingOfMinskySource (M : MinskyMachine) (withHalts : Bool) :
     Set (ResClause (MinskyAtom M.numStates)) :=
   { C | ∃ schema ∈ minskySourceClauses M withHalts,
         ∃ γ : Fin 4 → MinskyTerm M.numStates, groundMinskyClause γ schema = C }
 
-/-- **Exact Grounding Equality Theorem (Track B1)**:
+/-- **Exact Grounding Equality Theorem**:
     The full unsorted grounding of the literal finite FO clause list `minskySourceClauses M withHalts`
-    is **EXACTLY** the formal inductive clause family `{ C | MinskyGndClause M withHalts C }`! -/
+    is **exactly** the formal inductive clause family `{ C | MinskyGndClause M withHalts C }`. -/
 theorem groundingOfMinskySource_eq (M : MinskyMachine) (withHalts : Bool) :
     groundingOfMinskySource M withHalts = { C | MinskyGndClause M withHalts C } := by
   ext C
@@ -366,9 +366,9 @@ theorem emptyMinskyMachine_candidate_empty :
   | projHalts _ _ _ _ h => cases h
 
 /-- **Alien-Term Non-Interference (State Position)**:
-    Even though variables range unsorted over ALL `MinskyTerm M.numStates`,
-    no malformed state (`q ≠ .st q0`, e.g. `q = z` or `q = s(z)`) can EVER enter
-    `OrdResCandidate` in either `reaches` or `halts`! -/
+    Even though variables range unsorted over all `MinskyTerm M.numStates`,
+    no malformed state (`q ≠ .st q0`, e.g. `q = z` or `q = s(z)`) can ever enter
+    `OrdResCandidate` in either `reaches` or `halts`. -/
 theorem alien_state_not_in_candidate_reaches (M : MinskyMachine) (withHalts : Bool)
     (t q x y : MinskyTerm M.numStates) (halien : ∀ q0 : Fin M.numStates, q ≠ .st q0) :
     MinskyAtom.reaches t q x y ∉ OrdResCandidate (groundingOfMinskySource M withHalts) := by
@@ -420,8 +420,8 @@ theorem alien_state_not_in_candidate_halts (M : MinskyMachine) (withHalts : Bool
       · cases hff
 
 /-- **Alien-Term Non-Interference (Clock Position)**:
-    No malformed clock (`t` not of the form `s^k(z)`, e.g. `t = st q` or `s(st q)`) can EVER
-    enter `OrdResCandidate` in `reaches(t, q, x, y)`! -/
+    No malformed clock (`t` not of the form `s^k(z)`, e.g. `t = st q` or `s(st q)`) can ever
+    enter `OrdResCandidate` in `reaches(t, q, x, y)`. -/
 theorem alien_clock_not_in_candidate (M : MinskyMachine) (withHalts : Bool)
     (t q x y : MinskyTerm M.numStates) (halien : ∀ k : ℕ, t ≠ .numeral k) :
     MinskyAtom.reaches t q x y ∉ OrdResCandidate (groundingOfMinskySource M withHalts) := by
@@ -473,7 +473,7 @@ theorem minskySourceClauses_ordResSaturated (M : MinskyMachine) (withHalts : Boo
 end MinskyFirstOrderSource
 
 /-! ==========================================================================
-    PART 2 (TRACK B2): CONCRETE `TermOrders.KBOSpec` AND `TermOrders.LPOSpec`
+    Part 2: Concrete `TermOrders.KBOSpec` and `TermOrders.LPOSpec`
     ========================================================================== -/
 
 section ConcreteKBOAndLPO
@@ -584,7 +584,7 @@ theorem minskyPrec_injective (n : ℕ) : Function.Injective (minskyPrec n) := by
 
 /-! ### 2A. Concrete Positive-Weight KBO (`minskyKBO`) — Exact Agreement with `WeightedSteps` -/
 
-/-- Genuine concrete positive-weight `KBOSpec` on `minskyAtomSig n` (every symbol has weight 1). -/
+/-- Concrete positive-weight `KBOSpec` on `minskyAtomSig n` (every symbol has weight 1). -/
 def minskyKBO (n : ℕ) : KBOSpec (minskyAtomSig n) where
   w0 := 1
   hw0 := by omega
@@ -632,11 +632,11 @@ theorem minskyKBO_s_gt {n : ℕ} (t : MinskyTerm n) :
   | st q => unfold encodeMinskyTerm kboGroundGt; exact Or.inl hlt
   | s t' => unfold encodeMinskyTerm kboGroundGt; exact Or.inl hlt
 
-/-- **Concrete KBO Step Orientation (Including the Counter-Increment Equal-Weight Tie!)**:
-    Under genuine `TermOrders.kboGroundGt (minskyKBO n)`, every Minsky transition clause
+/-- **Concrete KBO Step Orientation (Including the Counter-Increment Equal-Weight Tie)**:
+    Under `TermOrders.kboGroundGt (minskyKBO n)`, every Minsky transition clause
     strictly orients its positive head above its negative body — on decrements by strict weight
-    drop, and on increments (equal total weight!) by the first-argument lexicographic tie-break
-    `s(t) >_KBO t`! -/
+    drop, and on increments (equal total weight) by the first-argument lexicographic tie-break
+    `s(t) >_KBO t`. -/
 theorem minskyKBO_step_gt {n : ℕ} (t : MinskyTerm n) (q r : Fin n) (x y u v : MinskyTerm n)
     (hbound : WeightedSteps.weight u + WeightedSteps.weight v ≤
               WeightedSteps.weight x + WeightedSteps.weight y + 1) :
@@ -660,8 +660,8 @@ theorem minskyKBO_step_gt {n : ℕ} (t : MinskyTerm n) (q r : Fin n) (x y u v : 
     exact minskyKBO_s_gt t
 
 /-- Explicit counter-increment tie test under concrete `minskyKBO`:
-    `reaches(s(t), st q, x, y)` and `reaches(t, st q', s(x), y)` have EQUAL KBO weight,
-    and `kboGroundGt (minskyKBO n)` strictly breaks the tie! -/
+    `reaches(s(t), st q, x, y)` and `reaches(t, st q', s(x), y)` have equal KBO weight,
+    and `kboGroundGt (minskyKBO n)` strictly breaks the tie. -/
 theorem minskyKBO_counter_increment_tie {n : ℕ} (t : MinskyTerm n) (q q' : Fin n)
     (x y : MinskyTerm n) :
     (minskyKBO n).groundWeight (encodeMinskyAtom (.reaches (.s t) (.st q) x y)) =
@@ -673,9 +673,9 @@ theorem minskyKBO_counter_increment_tie {n : ℕ} (t : MinskyTerm n) (q q' : Fin
   simp only [minskyKBO_atomWeight_eq, WeightedSteps.size, WeightedSteps.weight]
   omega
 
-/-- **Exact Finite Initial Segment under Concrete `minskyKBO` (Connecting Track B2 to Track A!)**:
-    Because `minskyKBO n` satisfies `hNoZeroUnary`, Track A's `enumGroundTermsLe` lists
-    every ground term `≤_KBO encodeMinskyAtom a` in a finite executable list! -/
+/-- **Exact Finite Initial Segment under Concrete `minskyKBO` (used below)**:
+    Because `minskyKBO n` satisfies `hNoZeroUnary`, the function `enumGroundTermsLe` lists
+    every ground term `≤_KBO encodeMinskyAtom a` in a finite executable list. -/
 theorem minskyKBO_finite_initial_segment (n : ℕ) (a : MinskyAtom n) :
     let consts : List (MinskyConst n) := .z :: (List.finRange n).map MinskyConst.st
     let funcs : List MinskyFunc := [.s, .reaches, .halts]
@@ -692,9 +692,9 @@ theorem minskyKBO_finite_initial_segment (n : ℕ) (a : MinskyAtom n) :
     (encodeMinskyAtom a) (encodeMinskyAtom b)
 
 /-- **Positive-Weight KBO Cannot Orient `projHalts`**:
-    For ANY admissible `spec : KBOSpec (minskyAtomSig n)` with positive weight on `s`,
+    For any admissible `spec : KBOSpec (minskyAtomSig n)` with positive weight on `s`,
     there is a clock `k` whose `reaches(s^k(z), st q, z, z)` has strictly greater KBO weight
-    than `halts(st q, z, z)`, so `halts >_KBO reaches` fails! -/
+    than `halts(st q, z, z)`, so `halts >_KBO reaches` fails. -/
 theorem no_posWeight_kbo_orients_projHalts {n : ℕ} (spec : KBOSpec (minskyAtomSig n))
     (hsPos : 0 < spec.symWeight (.inr .s)) (q : Fin n) :
     ∃ k : ℕ, kboGroundGt spec
@@ -725,7 +725,7 @@ theorem no_posWeight_kbo_orients_projHalts {n : ℕ} (spec : KBOSpec (minskyAtom
 /-! ### 2B. Zero-Weight Unary KBO Control (`minskyZeroWeightKBO`) -/
 
 /-- Precedence for the zero-weight unary KBO control:
-    `s` MUST be strictly maximal (`unary_zero_max`), so `z < st q < reaches < halts < s`. -/
+    `s` must be strictly maximal (`unary_zero_max`), so `z < st q < reaches < halts < s`. -/
 def minskyZWPrec (n : ℕ) : SymId (minskyAtomSig n) → ℕ
   | .inl .z => 0
   | .inl (.st q) => q.val + 1
@@ -748,7 +748,7 @@ theorem minskyZWPrec_injective (n : ℕ) : Function.Injective (minskyZWPrec n) :
   · cases fx <;> cases cy <;> simp [minskyZWPrec] at h <;> omega
   · cases fx <;> cases fy <;> simp [minskyZWPrec] at h <;> rfl
 
-/-- Admissible KBO WITH a weight-0 unary symbol `s`:
+/-- Admissible KBO with a weight-0 unary symbol `s`:
     `w(s) = 0`, `w(z) = w(st q) = w(reaches) = 1`, `w(halts) = 3`. -/
 def minskyZeroWeightKBO (n : ℕ) : KBOSpec (minskyAtomSig n) where
   w0 := 1
@@ -782,9 +782,9 @@ theorem minskyZeroWeightKBO_termWeight_eq_one {n : ℕ} (t : MinskyTerm n) :
         minskyAtomSig, Fin.sum_univ_one, zero_add]
       exact ih
 
-/-- **Zero-Weight Unary KBO Control (Track B2)**:
-    Setting `w(s) = 0` lets KBO orient `halts(q, x, y) >_KBO reaches(t, q, x, y)` for ALL
-    ground `t, q, x, y` (weight `6 > 5`), **at the exact cost of destroying finite initial segments**! -/
+/-- **Zero-Weight Unary KBO Control**:
+    Setting `w(s) = 0` lets KBO orient `halts(q, x, y) >_KBO reaches(t, q, x, y)` for all
+    ground `t, q, x, y` (weight `6 > 5`), **at the exact cost of destroying finite initial segments**. -/
 theorem minskyZeroWeightKBO_orients_projHalts {n : ℕ} (t q x y : MinskyTerm n) :
     kboGroundGt (minskyZeroWeightKBO n)
       (encodeMinskyAtom (.halts q x y))
@@ -809,9 +809,9 @@ theorem minskyZeroWeightKBO_infinite_initial_segment :
   rintro _ ⟨k, rfl⟩
   exact minskyZeroWeightKBO_orients_projHalts (.numeral k) (.st 0) .z .z
 
-/-! ### 2C. Concrete Standard LPO (`minskyLPO`) — Exact Orientation of Steps AND `projHalts` -/
+/-! ### 2C. Concrete Standard LPO (`minskyLPO`) — Exact Orientation of Steps and `projHalts` -/
 
-/-- Genuine concrete `LPOSpec` on `minskyAtomSig n` with precedence
+/-- Concrete `LPOSpec` on `minskyAtomSig n` with precedence
     `z < st 0 < ... < st (n-1) < s < reaches < halts`. -/
 def minskyLPO (n : ℕ) : LPOSpec (minskyAtomSig n) where
   prec := minskyPrec n
@@ -836,8 +836,8 @@ theorem encodeMinskyTerm_uses_lt_halts {n : ℕ} (t : MinskyTerm n) :
       (minskyLPO n).prec sym < (minskyLPO n).prec (.inr .halts) := fun sym h =>
   lt_trans (encodeMinskyTerm_uses_lt_reaches t sym h) (by simp [minskyLPO, minskyPrec])
 
-/-- Under genuine concrete `TermOrders.lpoGroundGt (minskyLPO n)`, EVERY transition clause
-    strictly orients `reaches(s t, q, x, y) >_LPO reaches(t, q', u, v)` for ALL terms `u, v`! -/
+/-- Under concrete `TermOrders.lpoGroundGt (minskyLPO n)`, every transition clause
+    strictly orients `reaches(s t, q, x, y) >_LPO reaches(t, q', u, v)` for all terms `u, v`. -/
 theorem minskyLPO_step_gt {n : ℕ} (t q q' x y u v : MinskyTerm n) :
     lpoGroundGt (minskyLPO n)
       (encodeMinskyAtom (.reaches (.s t) q x y))
@@ -854,8 +854,8 @@ theorem minskyLPO_step_gt {n : ℕ} (t q q' x y u v : MinskyTerm n) :
     · exact lpoGroundGt_of_prec_dominates (minskyLPO n) .reaches _ _ (encodeMinskyTerm_uses_lt_reaches u)
     · exact lpoGroundGt_of_prec_dominates (minskyLPO n) .reaches _ _ (encodeMinskyTerm_uses_lt_reaches v)
 
-/-- Under genuine concrete `TermOrders.lpoGroundGt (minskyLPO n)`, `projHalts` is ALSO
-    strictly oriented: `halts(q, x, y) >_LPO reaches(t, q, x, y)` for ALL ground `t, q, x, y`! -/
+/-- Under concrete `TermOrders.lpoGroundGt (minskyLPO n)`, `projHalts` is also
+    strictly oriented: `halts(q, x, y) >_LPO reaches(t, q, x, y)` for all ground `t, q, x, y`. -/
 theorem minskyLPO_projHalts_gt {n : ℕ} (t q x y : MinskyTerm n) :
     lpoGroundGt (minskyLPO n)
       (encodeMinskyAtom (.halts q x y))
@@ -882,8 +882,8 @@ theorem minskyAtomLPO_wf (n : ℕ) :
 
 /-- **Unconditional Saturation under Concrete `TermOrders.lpoGroundGt`**:
     `groundingOfMinskySource M withHalts` is strictly head-maximal Horn and saturated under
-    the literal concrete LPO order `minskyAtomLPOOrder`, AND produces the **EXACT SAME**
-    canonical Bachmair–Ganzinger candidate model (by leastness)! -/
+    the literal concrete LPO order `minskyAtomLPOOrder`, and produces the **exact same**
+    canonical Bachmair–Ganzinger candidate model (by leastness). -/
 theorem minskySource_lpo_strictlyHeadMaximalHorn (M : MinskyMachine) (withHalts : Bool) :
     @StrictlyHeadMaximalHorn (MinskyAtom M.numStates) (minskyAtomLPOOrder M.numStates)
       (groundingOfMinskySource M withHalts) := by
@@ -1000,8 +1000,8 @@ theorem minskyLPO_infinite_initial_segment :
 end ConcreteKBOAndLPO
 
 /-! ==========================================================================
-    PART 3 (TRACK B3): ONE FIXED FINITE LPO-SATURATED UNIVERSAL INPUT
-    EXACT COMPUTABILITY DEGREES (REDUCTION + UPPER BOUND + SIGNED DIAGRAM)
+    Part 3: One fixed finite lpo-saturated universal input
+    Exact computability degrees (reduction + upper bound + signed diagram)
     ========================================================================== -/
 
 section UniversalFixedFiniteSaturation
@@ -1063,8 +1063,8 @@ theorem UnivTerm.ofCode_injective : Function.Injective UnivTerm.ofCode := by
       cases b <;> simp [ofCode] at h
       exact congrArg Nat.Partrec.Code.rfind' (ihf h)
 
-/-- Partial decoders from `UnivTerm` to `ℕ` and `Nat.Partrec.Code` (used to decide ALL ground
-    atoms cleanly, including alien terms!). -/
+/-- Partial decoders from `UnivTerm` to `ℕ` and `Nat.Partrec.Code` (used to decide all ground
+    atoms cleanly, including alien terms). -/
 def UnivTerm.toNat? : UnivTerm → Option ℕ
   | .z => some 0
   | .s t => (toNat? t).map Nat.succ
@@ -1128,7 +1128,7 @@ theorem UnivTerm.toCode?_eq_some_iff {t : UnivTerm} {c : Nat.Partrec.Code} :
         rintro ⟨f, hf, g, hg, rfl⟩; exact congrArg₂ UnivTerm.cprec (ihu hf) (ihv hg)
   · rintro rfl; exact toCode?_ofCode c
 
-/-- Bijective Gödel numbering `UnivTerm ≃ ℕ` (gives `Primcodable UnivTerm` in one line!). -/
+/-- Bijective Gödel numbering `UnivTerm ≃ ℕ` (gives `Primcodable UnivTerm` in one line). -/
 def encodeUnivTerm : UnivTerm → ℕ
   | .z => 0
   | .czero => 1
@@ -1597,7 +1597,7 @@ abbrev uv (k : Fin 11) : OpenUnivTerm := .var k
 abbrev posL (a : OpenUnivAtom) : OpenUnivLit := ⟨a, false⟩
 abbrev negL (a : OpenUnivAtom) : OpenUnivLit := ⟨a, true⟩
 
-/-- **The ONE Fixed Finite First-Order Clause Set (`univSourceClauses`)**:
+/-- **The one Fixed Finite First-Order Clause Set (`univSourceClauses`)**:
     30 Horn clauses for `withHalts = false` (decidable ground diagram, $\Sigma^0_1$-complete
     one-existential query), and 31 Horn clauses for `withHalts = true` ($\Sigma^0_1$-complete
     positive atomic diagram, $\Delta^0_2$ / $0'$-equivalent non-c.e. signed diagram). -/
@@ -1651,7 +1651,7 @@ def univSourceClauses (withHalts : Bool) : List OpenUnivClause :=
      negL (.le (uv 3) (uv 0)),
      negL (.evalAt (.s (uv 0)) (uv 2) (uv 3) (uv 5)),
      negL (.evalAt (.s (uv 0)) (uv 1) (uv 5) (uv 4))],
-    -- 27. evalAt prec(cf, cg) base (n = 0; guard cg with isCode so alien cg cannot enter!)
+    -- 27. evalAt prec(cf, cg) base (n = 0; guard cg with isCode so alien cg cannot enter)
     [posL (.evalAt (.s (uv 0)) (.cprec (uv 1) (uv 2)) (uv 3) (uv 4)),
      negL (.le (uv 3) (uv 0)),
      negL (.isCode (uv 2)),
@@ -1823,9 +1823,9 @@ private theorem univLPO_of_pred_lt {A B : UnivAtom} (h : univAtomPrec B < univAt
      refine ⟨by decide, fun j => ?_⟩; fin_cases j <;> exact univAtom_gt_term (by decide) _ _)
 
 /-- **Unconditional LPO Saturation of the Fixed Universal Finite FO Theory**:
-    ALL 30 (or 31) schemas of `univSourceClauses withHalts` produce strictly head-maximal
+    all 30 (or 31) schemas of `univSourceClauses withHalts` produce strictly head-maximal
     Horn ground clauses under literal `TermOrders.lpoGroundGt univLPO`, so the grounding is
-    unconditionally saturated under ordered resolution! -/
+    unconditionally saturated under ordered resolution. -/
 theorem univGndClauses_strictlyHeadMaximalHorn (withHalts : Bool) :
     @StrictlyHeadMaximalHorn UnivAtom univAtomLPOOrder (univGndClauses withHalts) := by
   let _ : LinearOrder UnivAtom := univAtomLPOOrder
@@ -2028,10 +2028,10 @@ theorem univGndClauses_ordResSaturated (withHalts : Bool) :
 noncomputable def univCandidate (withHalts : Bool) : Set UnivAtom :=
   @OrdResCandidate UnivAtom univAtomLPOOrder univAtomLPO_wf (univGndClauses withHalts)
 
-/-! ### 3C. Exact Semantic Characterization (Matching `Nat.Partrec.Code.evaln` on the Nose!) -/
+/-! ### 3C. Exact Semantic Characterization (Matching `Nat.Partrec.Code.evaln` on the Nose) -/
 
 /-- Exact intended Herbrand interpretation `univIntended withHalts`:
-    matches EVERY arithmetic/code/evaln predicate on well-formed terms and rejects ALL alien terms! -/
+    matches every arithmetic/code/evaln predicate on well-formed terms and rejects all alien terms. -/
 def univIntended (withHalts : Bool) : Set UnivAtom :=
   { A | match A with
     | .nat x => ∃ n, x = .num n
@@ -2212,7 +2212,7 @@ private theorem univIntended_models (withHalts : Bool) :
         congrArg₂ UnivTerm.ccomp hcf hcg, hn, hv, ?_⟩
       simp only [Nat.Partrec.Code.evaln, Option.mem_def] at hev1 hev2 ⊢
       simp [hle, hev2, hev1]
-    · -- 27. prec base (now guarded by isCode cg!)
+    · -- 27. prec base (now guarded by isCode cg)
       refine by_body (.evalAt (.s (uv 0)) (.cprec (uv 1) (uv 2)) (uv 3) (uv 4))
         [.le (uv 3) (uv 0), .isCode (uv 2), .pairRel (uv 5) .z (uv 3), .evalAt (.s (uv 0)) (uv 1) (uv 5) (uv 4)] fun h => ?_
       obtain ⟨p, k, hp, hk, hle⟩ := h _ List.mem_cons_self
@@ -2319,7 +2319,7 @@ private theorem univIntended_models (withHalts : Bool) :
     obtain ⟨k, code, x, y, _, hc, hx, _, hev⟩ := h _ List.mem_cons_self
     exact ⟨hw, code, x, hc, hx, Part.dom_iff_mem.mpr ⟨y, Nat.Partrec.Code.evaln_sound hev⟩⟩
 
-/-- Helper to derive an atom inside `univCandidate withHalts` from any clause in `univSourceClauses`! -/
+/-- Helper to derive an atom inside `univCandidate withHalts` from any clause in `univSourceClauses`. -/
 private theorem univCandidate_step {withHalts : Bool}
     (head : OpenUnivAtom) (body : List OpenUnivAtom)
     (hmem : posL head :: body.map negL ∈ univSourceClauses withHalts)
@@ -2337,7 +2337,7 @@ private theorem univCandidate_step {withHalts : Bool}
   · exact hholds
   · exact absurd (hbody B hB) hholds
 
-/-- Completeness direction (`univIntended ⊆ univCandidate`): every true intended atom is derived! -/
+/-- Completeness direction (`univIntended ⊆ univCandidate`): every true intended atom is derived. -/
 private theorem univIntended_subset_univCandidate (withHalts : Bool) :
     univIntended withHalts ⊆ univCandidate withHalts := by
   have step_mem : ∀ s, s ∈ univSourceClauses false → s ∈ univSourceClauses withHalts := by
@@ -2729,9 +2729,9 @@ private theorem univIntended_subset_univCandidate (withHalts : Bool) :
         (fun B hB => by simp at hB; subst hB; exact heval k code x y hk)
 
 /-- **Exact Candidate-Model Identity (`univCandidate_eq_univIntended`)**:
-    For our ONE fixed finite LPO-saturated 30/31-clause theory, the Bachmair–Ganzinger
-    canonical candidate model equals `univIntended withHalts` on **EVERY** ground atom
-    (well-formed AND alien)! -/
+    For our one fixed finite LPO-saturated 30/31-clause theory, the Bachmair–Ganzinger
+    canonical candidate model equals `univIntended withHalts` on **every** ground atom
+    (well-formed and alien). -/
 theorem univCandidate_eq_univIntended (withHalts : Bool) :
     univCandidate withHalts = univIntended withHalts := by
   have hleast := (@ordResCandidate_models_and_least UnivAtom univAtomLPOOrder univAtomLPO_wf _
@@ -2913,7 +2913,7 @@ theorem computable_univTerm_num : Computable UnivTerm.num := by
   exact (Primrec.encode_iff.mp (heq ▸ hprim)).to_comp
 
 /-- **Computable `toNat?` and `toCode?` via strong recursion on Gödel codes**:
-    Both decoders strictly decrease `encodeUnivTerm` on recursive calls (`q = (n-5)/5 < n`)! -/
+    Both decoders strictly decrease `encodeUnivTerm` on recursive calls (`q = (n-5)/5 < n`). -/
 private def toNatCodeNat : ℕ → Option ℕ
   | 0 => some 0
   | 1 | 2 | 3 | 4 => none
@@ -2952,7 +2952,7 @@ private theorem toNatCodeNat_eq (t : UnivTerm) :
       simp [UnivTerm.toNat?]
 
 /-- Helper: primitive recursive strong course-of-values recursion on `ℕ` using
-    a list-of-values accumulator `[f 0, ..., f (n - 1)]`! -/
+    a list-of-values accumulator `[f 0, ..., f (n - 1)]`. -/
 theorem primrec_strong_rec {α : Type*} [Primcodable α]
     (step : ℕ → List α → α) (hstep : Primrec₂ step)
     (f : ℕ → α)
@@ -2976,7 +2976,7 @@ theorem primrec_strong_rec {α : Type*} [Primcodable α]
   rw [hf_eq]
   exact hstep.comp Primrec.id htbl_prim
 
-/-- `UnivTerm.toNat?` is primitive recursive! -/
+/-- `UnivTerm.toNat?` is primitive recursive. -/
 theorem primrec_toNat : Primrec UnivTerm.toNat? := by
   have hnat_prim : Primrec toNatCodeNat := by
     let step : ℕ → List (Option ℕ) → Option ℕ := fun n acc =>
@@ -3029,7 +3029,7 @@ theorem primrec_toNat : Primrec UnivTerm.toNat? := by
   rw [heq]
   exact hnat_prim.comp Primrec.encode
 
-/-- `UnivTerm.toCode?` is primitive recursive (same strong-recursion table on `encodeUnivTerm`)! -/
+/-- `UnivTerm.toCode?` is primitive recursive (same strong-recursion table on `encodeUnivTerm`). -/
 private def toCodeNat : ℕ → Option Nat.Partrec.Code
   | 0 => none
   | 1 => some .zero
@@ -3173,7 +3173,7 @@ theorem primrec_toCode : Primrec UnivTerm.toCode? := by
   rw [heq]
   exact hcode_prim.comp Primrec.encode
 
-/-- `UnivTerm.ofCode` is primitive recursive (strong recursion on `Nat.Partrec.Code.encodeCode`)! -/
+/-- `UnivTerm.ofCode` is primitive recursive (strong recursion on `Nat.Partrec.Code.encodeCode`). -/
 theorem primrec_ofCode : Primrec UnivTerm.ofCode := by
   let fNat : ℕ → ℕ := fun n => encodeUnivTerm (UnivTerm.ofCode (Nat.Partrec.Code.ofNatCode n))
   have hfNat : Primrec fNat := by
@@ -3441,10 +3441,10 @@ theorem primrec_decideUnivStepAtom : Primrec decideUnivStepAtom := by
   rw [heq]
   exact hdNat.comp Primrec.encode
 
-/-- **Theorem B3.1 (Step-Only Ground Atomic Diagram is Computable / Decidable!)**:
+/-- **Theorem B3.1 (Step-Only Ground Atomic Diagram is Computable / Decidable)**:
     For the step-only finite LPO saturation `univSourceClauses false` (30 clauses),
-    membership `A ∈ univCandidate false` is `ComputablePred` across ALL ground atoms
-    (including alien terms!). -/
+    membership `A ∈ univCandidate false` is `ComputablePred` across all ground atoms
+    (including alien terms). -/
 theorem univStep_ground_diagram_computable :
     ComputablePred (fun A : UnivAtom => A ∈ univCandidate false) := by
   have hdec_pred : ComputablePred (fun A => decideUnivStepAtom A = true) :=
@@ -3453,9 +3453,9 @@ theorem univStep_ground_diagram_computable :
 
 /-- **Two-witness version of the step query**:
     Over the step-only finite saturation `univSourceClauses false` (whose ground atomic diagram
-    is decidable!), the existential block
+    is decidable), the existential block
     `Q_exists(c, n) := ∃ t v, evalAt(t, c, n, v) ∈ univCandidate false`
-    is **both `REPred` (upper bound) AND many-one hard for EVERY `REPred` on `ℕ` (lower bound)**! -/
+    is **both `REPred` (upper bound) and many-one hard for every `REPred` on `ℕ` (lower bound)**. -/
 def univStepExists (p : UnivTerm × UnivTerm) : Prop :=
   ∃ t v : UnivTerm, UnivAtom.evalAt t p.1 p.2 v ∈ univCandidate false
 
@@ -3582,10 +3582,10 @@ theorem univStepExists_manyOneHard (P : ℕ → Prop) (hP : REPred P) :
     Computable.pair (Computable.const (UnivTerm.ofCode c)) computable_univTerm_num, fun n => ?_⟩
   rw [univStepExists_iff_dom, hc n]
 
-/-- **Theorem B3.3 (Full Positive Atomic Diagram is $\Sigma^0_1$-Complete & Undecidable!)**:
+/-- **Theorem B3.3 (Full Positive Atomic Diagram is $\Sigma^0_1$-Complete & Undecidable)**:
     Adding the single LPO-oriented projection clause `haltsCode(c, n) ← evalAt(t, c, n, v)`
     (31 finite clauses total) makes the **positive ground atomic diagram**
-    `PosUnivDiag A := A ∈ univCandidate true` BOTH `REPred` AND many-one hard for ALL `REPred`! -/
+    `PosUnivDiag A := A ∈ univCandidate true` both `REPred` and many-one hard for all `REPred`. -/
 def PosUnivDiag (A : UnivAtom) : Prop :=
   A ∈ univCandidate true
 
@@ -3727,7 +3727,7 @@ theorem posUnivDiag_manyOneHard (P : ℕ → Prop) (hP : REPred P) :
   · rintro ⟨c', n', hc', hn', hd⟩
     rw [UnivTerm.ofCode_injective hc', UnivTerm.num_injective hn']; exact hd
 
-/-- Therefore `PosUnivDiag` is NOT computable (`¬ ComputablePred PosUnivDiag`)! -/
+/-- Therefore `PosUnivDiag` is not computable (`¬ ComputablePred PosUnivDiag`). -/
 theorem posUnivDiag_not_computable : ¬ ComputablePred PosUnivDiag := by
   intro hcomp
   have hred : Computable (fun c : Nat.Partrec.Code => UnivAtom.haltsCode (.ofCode c) .z) := by
@@ -3758,8 +3758,8 @@ theorem posUnivDiag_not_computable : ¬ ComputablePred PosUnivDiag := by
 
 /-- **Theorem B3.4 (Complete Signed Diagram vs. Positive Diagram — Post's Theorem & Turing Degree `0'`)**:
     The complete signed atomic diagram `SignedUnivDiag (sign, A)` (`true ↦ A ∈ I`, `false ↦ A ∉ I`)
-    is **STRICTLY NOT `REPred`** (NOT c.e.!), while its characteristic function is
-    **Turing-equivalent (`≡ᵀ`)** to `PosUnivDiag`'s characteristic function (degree `0'`, $\Delta^0_2$)! -/
+    is **strictly not `REPred`** (not c.e.), while its characteristic function is
+    **Turing-equivalent (`≡ᵀ`)** to `PosUnivDiag`'s characteristic function (degree `0'`, $\Delta^0_2$). -/
 def SignedUnivDiag (p : Bool × UnivAtom) : Prop :=
   if p.1 then PosUnivDiag p.2 else ¬ PosUnivDiag p.2
 
@@ -3789,7 +3789,7 @@ theorem signedUnivDiag_turingEquivalent_posUnivDiag :
   have hpairSome : ∀ (a b : ℕ), (Nat.pair <$> Part.some a <*> Part.some b) = Part.some (Nat.pair a b) := by
     intro a b; ext z; simp [Part.map, Seq.seq, Part.bind, eq_comm]
   constructor
-  · -- `charPart SignedUnivDiag ≤ᵀ charPart PosUnivDiag`: 1 oracle query + flip bit when sign = false!
+  · -- `charPart SignedUnivDiag ≤ᵀ charPart PosUnivDiag`: 1 oracle query + flip bit when sign = false.
     show RecursiveIn {charPart PosUnivDiag} (charPart SignedUnivDiag)
     rw [RecursiveIn.iff_nat]
     let signTag : ℕ → ℕ := fun n =>
@@ -3847,7 +3847,7 @@ theorem signedUnivDiag_turingEquivalent_posUnivDiag :
         rw [hd, Encodable.decode₂_encode, hpairSome, hbindFun]
         cases b <;> by_cases hA : PosUnivDiag A <;>
           simp [post, Nat.unpair_pair, SignedUnivDiag, hA]
-  · -- `charPart PosUnivDiag ≤ᵀ charPart SignedUnivDiag`: query `(true, ofNat UnivAtom n)`!
+  · -- `charPart PosUnivDiag ≤ᵀ charPart SignedUnivDiag`: query `(true, ofNat UnivAtom n)`.
     show RecursiveIn {charPart SignedUnivDiag} (charPart PosUnivDiag)
     rw [RecursiveIn.iff_nat]
     let encTrue : ℕ → ℕ := fun n => Encodable.encode (true, ofNatUnivAtom n)

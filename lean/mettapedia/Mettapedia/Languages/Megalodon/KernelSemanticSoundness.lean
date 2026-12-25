@@ -6,7 +6,7 @@ public import Mettapedia.Languages.Megalodon.KernelModel
 # Semantic Soundness and Consistency of the Megalodon Kernel
 
 This module proves the two headline semantic theorems for every theory reachable from an
-empty theory by the exact admission rules of `MegalodonKernel.module` (with the repaired
+empty theory by the admission rules of the Megalodon kernel (with the repaired
 transitive-reachability realization rule modeled in `KernelExactAdmission.lean`):
 
 1. **Semantic Soundness (`kernel_semantic_soundness`, `kernel_semantic_soundness_idx`,

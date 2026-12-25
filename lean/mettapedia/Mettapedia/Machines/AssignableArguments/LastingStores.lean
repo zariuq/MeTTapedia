@@ -62,6 +62,18 @@ inductive Storable : List (Op F) → ℕ → Prop
 def StoresByRule (ops : List (Op F)) : Prop :=
   ∀ first op rest, ops = first ++ op :: rest → ∀ x, op.stores = some x → Storable first x
 
+/-- So the rule can be kept from one operation to the next. -/
+theorem StoresByRule.snoc {ops : List (Op F)} {op : Op F} (rule : StoresByRule ops)
+    (last : ∀ x, op.stores = some x → Storable ops x) : StoresByRule (ops ++ [op]) := by
+  intro first op' rest split x stores
+  rcases List.eq_nil_or_concat rest with rfl | ⟨rest, z, rfl⟩
+  · obtain ⟨rfl, same⟩ := List.append_inj' split rfl
+    cases same
+    exact last x stores
+  · rw [List.concat_eq_append, ← List.cons_append, ← List.append_assoc] at split
+    obtain ⟨rfl, _⟩ := List.append_inj' split rfl
+    exact rule first op' rest rfl x stores
+
 /-! ## A state that only grows -/
 
 section Growth

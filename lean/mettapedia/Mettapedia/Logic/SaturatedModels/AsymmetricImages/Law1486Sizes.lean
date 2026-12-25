@@ -1,8 +1,10 @@
-import Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486Graph
-import Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486Cases
-import Mathlib.Data.List.Sort
-import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.Order.Prod.Lex.Basic
+module
+
+public import Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486Graph
+public import Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486Cases
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # The smallest models of Law 1486 with a source, and with a nonsquare
@@ -14,6 +16,8 @@ many cases are unsatisfiable,
 * a model with a source has at least 18 elements (`eighteen_le_card`);
 * a model with a nonsquare has at least 11 elements (`eleven_le_card`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

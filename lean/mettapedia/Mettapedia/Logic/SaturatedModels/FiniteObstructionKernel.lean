@@ -4,9 +4,9 @@ public import Mettapedia.Languages.MeTTa.Relay.ClauseArticle
 public import Mettapedia.Logic.SaturatedModels.FiniteBijectivityCalculus
 
 /-!
-# Verified Reflected Finite-Impossibility Kernel Checker (`FiniteObstructionKernel`)
+# A checker for proofs that no finite model exists
 
-Provides a **fully computable, zero-trust reflected Lean 4 checker** `refutesFinite`
+Provides a **computable checker** `refutesFinite`
 directly bound to `ClauseArticle.decode` on the **original** first-order clauses `(d, cs)`,
 eliminating all status-only ATP dependencies:
 
@@ -24,12 +24,12 @@ eliminating all status-only ATP dependencies:
    - `introInjectiveInverse`: **conservative fresh unary inverse introduction** — checks strict
      signature freshness of `invName` wrt `d`, verifies injectivity of `S = L[x₀ ← y₀]` on finite `D`,
      extends the alphabet `d` conservatively to `d' = d ++ [(invName, 1)]`, lifts existing clauses,
-     and appends both two-sided inverse laws `S(invName(y)) = y` and `invName(S(y)) = y`!
+     and appends both two-sided inverse laws `S(invName(y)) = y` and `invName(S(y)) = y`.
 3. **Kernel Soundness & Incompatibility Theorems**:
    - `refutesFinite_sound`: if `refutesFinite d cs steps = true`, then `decode d cs = some problem`
-     and NO finite nonempty structure models `problem`!
+     and no finite nonempty structure models `problem`.
    - `refutesFinite_incompatible_satisfies`: if `refutesFinite d cs steps = true`, then
-     `ClauseArticle.satisfies d cs u = false` for EVERY finite `Diagram u`!
+     `ClauseArticle.satisfies d cs u = false` for every finite `Diagram u`.
 -/
 
 @[expose] public section
@@ -324,8 +324,8 @@ def liftProblem (d : Alphabet) (invName : String) (p : Problem (sig d)) : Proble
   p.map (liftRow d invName)
 
 /-- Extend any `(language (sig d)).Structure D` to `(language (sig (extendUnary d invName))).Structure D`
-    by interpreting the fresh unary symbol `invName` as `g : D → D` while leaving EVERY existing
-    constant, function, and predicate interpretation untouched! -/
+    by interpreting the fresh unary symbol `invName` as `g : D → D` while leaving every existing
+    constant, function, and predicate interpretation untouched. -/
 @[instance_reducible]
 def extendStructure (d : Alphabet) (invName : String) {D : Type*}
     (s : (language (sig d)).Structure D) (g : D → D) :
@@ -460,8 +460,8 @@ inductive FiniteStep where
   | binarySwapFiber (srcIdx : ℕ) (flip : Bool) (x0 y0 z0 y1Var y2Var : ℕ) (L G f : Expr)
   /-- Conservative fresh unary inverse introduction (`finite_diagonal_inverse`):
       verifies strict freshness of `invName` wrt `d`, verifies injectivity of `S = L[x0 ← y0]` on
-      finite `D`, extends `d` to `extendUnary d invName`, lifts clauses, and appends BOTH
-      `S[y0 ← invName(y0)] = y0` and `invName(S) = y0`! -/
+      finite `D`, extends `d` to `extendUnary d invName`, lifts clauses, and appends both
+      `S[y0 ← invName(y0)] = y0` and `invName(S) = y0`. -/
   | introInjectiveInverse (srcIdx : ℕ) (flip : Bool) (x0 y0 w0 : ℕ)
       (L G Gbody : Expr) (invName : String)
 
@@ -570,7 +570,7 @@ def execIntroInv (d : Alphabet) (stock : Problem (sig d))
   else none
 
 /-- Run a sequence of `FiniteStep`s directly over `(d, stock)` and return `true` iff every step
-    succeeds and the empty clause `[]` is derived! -/
+    succeeds and the empty clause `[]` is derived. -/
 def runFiniteSteps : (d : Alphabet) → Problem (sig d) → List FiniteStep → Bool
   | _, stock, [] => stock.any List.isEmpty
   | d, stock, .introInjectiveInverse srcIdx flip x0 y0 w0 Le Ge Gbodye invName :: rest =>
@@ -582,9 +582,9 @@ def runFiniteSteps : (d : Alphabet) → Problem (sig d) → List FiniteStep → 
       | some c_new => runFiniteSteps d (stock ++ [c_new]) rest
       | none => false
 
-/-- **Top-Level Zero-Trust Reflected Finite-Impossibility Checker**:
+/-- **The checker for finite impossibility**:
     Decodes `(d, cs)` directly via `ClauseArticle.decode`, replays `steps`, and succeeds iff
-    the empty clause `[]` is derived! -/
+    the empty clause `[]` is derived. -/
 def refutesFinite (d : Alphabet) (cs : Inputs) (steps : List FiniteStep) : Bool :=
   match decode d cs with
   | none => false
@@ -592,7 +592,7 @@ def refutesFinite (d : Alphabet) (cs : Inputs) (steps : List FiniteStep) : Bool 
 
 /-! ## Section 5: Kernel Soundness Proofs -/
 
-/-- Soundness of every signature-preserving step in `execSameSig` on EVERY finite nonempty `D`. -/
+/-- Soundness of every signature-preserving step in `execSameSig` on every finite nonempty `D`. -/
 theorem execSameSig_valid {d : Alphabet} {stock : Problem (sig d)} {step : FiniteStep} {c_new : Row (sig d)}
     (hexec : execSameSig d stock step = some c_new) :
     ∀ (D : Type*) [Finite D] [Nonempty D]
@@ -855,7 +855,7 @@ theorem execSameSig_valid {d : Alphabet} {stock : Problem (sig d)} {step : Finit
       next => cases hexec
   | introInjectiveInverse _ _ _ _ _ _ _ _ _ => cases hexec
 
-/-- Conservativity of `execIntroInv` on EVERY finite nonempty `D`. -/
+/-- Conservativity of `execIntroInv` on every finite nonempty `D`. -/
 theorem execIntroInv_conservative {d : Alphabet} {stock : Problem (sig d)}
     {srcIdx : ℕ} {flip : Bool} {x0 y0 w0 : ℕ} {Le Ge Gbodye : Expr} {invName : String}
     {stock' : Problem (sig (extendUnary d invName))}
@@ -943,7 +943,7 @@ theorem execIntroInv_conservative {d : Alphabet} {stock : Problem (sig d)}
   · cases hexec
 
 /-- Multi-step refutation soundness: if `runFiniteSteps d stock steps = true`, no finite nonempty
-    structure models `stock`! -/
+    structure models `stock`. -/
 theorem runFiniteSteps_unsat {d : Alphabet} {stock : Problem (sig d)} {steps : List FiniteStep}
     (hrun : runFiniteSteps d stock steps = true) :
     ∀ (D : Type*) [Finite D] [Nonempty D]
@@ -987,8 +987,8 @@ theorem runFiniteSteps_unsat {d : Alphabet} {stock : Problem (sig d)} {steps : L
 
 /-- **Main Kernel Soundness Theorem (`refutesFinite_sound`)**:
     If the reflected checker `refutesFinite d cs steps` returns `true` on the raw original
-    clauses `(d, cs)`, then `(d, cs)` decodes to `problem` and **NO finite nonempty structure**
-    models `problem`! -/
+    clauses `(d, cs)`, then `(d, cs)` decodes to `problem` and **no finite nonempty structure**
+    models `problem`. -/
 theorem refutesFinite_sound (d : Alphabet) (cs : Inputs) (steps : List FiniteStep)
     (accepted : refutesFinite d cs steps = true) :
     ∃ problem, decode d cs = some problem ∧
@@ -1002,7 +1002,7 @@ theorem refutesFinite_sound (d : Alphabet) (cs : Inputs) (steps : List FiniteSte
     exact ⟨problem, hdec, runFiniteSteps_unsat accepted⟩
 
 /-- **Direct Incompatibility with `ClauseArticle.satisfies`**:
-    Any input `(d, cs)` accepted by `refutesFinite` rejects EVERY finite `Diagram u`! -/
+    Any input `(d, cs)` accepted by `refutesFinite` rejects every finite `Diagram u`. -/
 theorem refutesFinite_incompatible_satisfies (d : Alphabet) (cs : Inputs)
     (steps : List FiniteStep) (u : Diagram)
     (proof : refutesFinite d cs steps = true) :

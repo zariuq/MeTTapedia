@@ -54,6 +54,7 @@ Three threads run through the directory:
 | `ResourceValuations.lean` | which resources satisfy `ConcurrentCostAlgebra`. Energy and communication do; **peak allocation provably does not** — it violates the lax interchange law — and no single scalar respects both span and allocation |
 | `ReceiptSchemaAdequacy.lean` | a receipt is a projection, so it determines exactly what its schema records: a schema separates two executions iff a checker built on it can tell them apart, hence any omitted attribute is one replay cannot check |
 | `OccurrenceIdentity.lean` | pairing parallel frontiers by *value* is unsound exactly when elements repeat — which is what parallel composition creates — so a correspondence must be carried as data; an injective frontier is the delimited case where recovery is legitimate |
+| `RuleAlgebra/` | rules that take, keep and make atoms of a bag, and can demand that nothing else is left: their composition as a formal sum over all overlaps, an associative algebra; rules owned by a region; moment equations; and two rules in turn as one rule (`DerivedRule.lean`) |
 
 ## External dependency
 

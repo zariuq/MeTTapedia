@@ -29,7 +29,7 @@ set_option autoImplicit false
 open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree
 open Relation
 
-namespace ClockedMachine
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine
 
 /-! ## The translation -/
 
@@ -453,4 +453,4 @@ theorem machine_equations :
 #print axioms valid_isFalse_iff
 #print axioms machine_equations
 
-end ClockedMachine
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine

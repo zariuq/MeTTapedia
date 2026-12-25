@@ -44,7 +44,7 @@ def DemandSpec.Consistent {Q : Type*} (spec : DemandSpec Q) (val : Q → Bool) :
 def DemandSpec.HasRank {Q : Type*} (spec : DemandSpec Q) (rank : Q → ℕ) : Prop :=
   ∀ q : Q, spec.base q = none → ∀ q' ∈ spec.deps q, rank q' < rank q
 
-/-- Fuel-indexed demand evaluator (visits ONLY the reachable residual closure of `q`!). -/
+/-- Fuel-indexed demand evaluator (visits only the reachable residual closure of `q`). -/
 def DemandSpec.evalFuel {Q : Type*} (spec : DemandSpec Q) : ℕ → Q → Option Bool
   | 0, _ => none
   | fuel + 1, q =>
@@ -61,9 +61,9 @@ def DemandSpec.evalFuel {Q : Type*} (spec : DemandSpec Q) : ℕ → Q → Option
           allFuel (spec.deps q)
 
 /-- **Theorem C1 (Soundness & Completeness of Checked Well-Founded Demand Evaluation)**:
-    If `rank` is a valid progress witness (`spec.HasRank rank`) and `val` is ANY consistent
-    valuation (`spec.Consistent val`), then `spec.evalFuel (rank q + 1) q = some (val q)`!
-    In particular, the consistent valuation is **uniquely determined** on the queried closure! -/
+    If `rank` is a valid progress witness (`spec.HasRank rank`) and `val` is any consistent
+    valuation (`spec.Consistent val`), then `spec.evalFuel (rank q + 1) q = some (val q)`.
+    In particular, the consistent valuation is **uniquely determined** on the queried closure. -/
 theorem demand_eval_sound_of_wf {Q : Type*} (spec : DemandSpec Q) (rank : Q → ℕ)
     (hrank : spec.HasRank rank) (val : Q → Bool) (hval : spec.Consistent val) :
     ∀ (k : ℕ) (q : Q), rank q < k → spec.evalFuel k q = some (val q) := by
@@ -101,7 +101,7 @@ theorem demand_eval_sound_of_wf {Q : Type*} (spec : DemandSpec Q) (rank : Q → 
             omega
           rw [hall (spec.deps q) hdeps, hq]
 
-/-- **Corollary**: Under a checked progress witness, consistent valuations are unique! -/
+/-- **Corollary**: Under a checked progress witness, consistent valuations are unique. -/
 theorem demand_unique_of_wf {Q : Type*} (spec : DemandSpec Q) (rank : Q → ℕ)
     (hrank : spec.HasRank rank) {v₁ v₂ : Q → Bool}
     (h1 : spec.Consistent v₁) (h2 : spec.Consistent v₂) : v₁ = v₂ := by
@@ -110,12 +110,12 @@ theorem demand_unique_of_wf {Q : Type*} (spec : DemandSpec Q) (rank : Q → ℕ)
   have e2 := demand_eval_sound_of_wf spec rank hrank v₂ h2 (rank q + 1) q (Nat.lt_succ_self _)
   exact Option.some.inj (e1.symm.trans e2)
 
-/-- **Theorem C2 (Compulsory Negative Control — Unproductive Cycle Must NOT Certify Truth!)**:
+/-- **Theorem C2 (Compulsory Negative Control — Unproductive Cycle Must not Certify Truth)**:
     Consider the 1-state self-loop `specCycle` (`base () = none, deps () = [()]`).
-    1. BOTH `valTrue := fun _ => true` AND `valFalse := fun _ => false` satisfy `specCycle.Consistent`!
-    2. NO well-founded rank `rank : Unit → ℕ` can satisfy `specCycle.HasRank rank`!
+    1. both `valTrue := fun _ => true` and `valFalse := fun _ => false` satisfy `specCycle.Consistent`.
+    2. no well-founded rank `rank : Unit → ℕ` can satisfy `specCycle.HasRank rank`.
     3. Therefore, any naive "cycle = proved" checker certifies `val () = true` even when the true
-       least-fixed-point answer is `false` — proving why a checked progress condition is mandatory! -/
+       least-fixed-point answer is `false` — proving why a checked progress condition is needed. -/
 def specCycle : DemandSpec Unit where
   base _ := none
   deps _ := [()]
@@ -160,7 +160,7 @@ def UniquelyDeterminesOn {World Query : Type*} (ModelsOf : Set World)
 /-- **Theorem D1 (Exact Proof-Directed / Model-Query Equivalence)**:
     Whenever `T` uniquely determines `w₀` on `Q` (for instance, a ground-complete equational
     diagram + normal-form separation axioms on ground equalities), proof-directed entailment
-    `Entails ModelsOf Sat q` is EXACTLY equivalent to direct model truth `Sat w₀ q`! -/
+    `Entails ModelsOf Sat q` is exactly equivalent to direct model truth `Sat w₀ q`. -/
 theorem proof_directed_iff_designated_model {World Query : Type*}
     {ModelsOf : Set World} {Sat : World → Query → Prop} {w₀ : World} {Q : Set Query}
     (hdet : UniquelyDeterminesOn ModelsOf Sat w₀ Q) {q : Query} (hq : q ∈ Q) :
@@ -169,9 +169,9 @@ theorem proof_directed_iff_designated_model {World Query : Type*}
   · intro hent; exact hent w₀ hdet.1
   · intro h0 w hw; exact (hdet.2 q hq w hw).mpr h0
 
-/-- **Theorem D2 (Sharp Separation — Entailment From `P` Alone Does Not Characterize `M₀`)**:
+/-- **Theorem (Separation — Entailment From `P` Alone Does Not Characterize `M₀`)**:
     With `World = Bool`, `ModelsOf = {true, false}`, `w₀ = true`, `Sat w () = (w = true)`:
-    `w₀` satisfies `q`, yet `P` entails NEITHER `q` NOR `¬q`! -/
+    `w₀` satisfies `q`, yet `P` entails neither `q` nor `¬q`. -/
 theorem entailment_strictly_weaker_without_characterization :
     let ModelsOf : Set Bool := Set.univ
     let Sat : Bool → Unit → Prop := fun w _ => w = true
@@ -193,7 +193,7 @@ def Indist {S : Type*} (exp : ℕ → S → Bool) (s₁ s₂ : S) : Prop :=
   ∀ k : ℕ, exp k s₁ = exp k s₂
 
 /-- Finite-prefix equivalence after inspecting only the first `n` experiments `0, ..., n - 1`
-    (this is the exact partition maintained by witness-splitting refinement at step `n`!). -/
+    (this is the exact partition maintained by witness-splitting refinement at step `n`). -/
 def PrefixEquiv {S : Type*} (exp : ℕ → S → Bool) (n : ℕ) (s₁ s₂ : S) : Prop :=
   ∀ k : ℕ, k < n → exp k s₁ = exp k s₂
 
@@ -212,12 +212,12 @@ theorem prefixEquiv_antitone {S : Type*} (exp : ℕ → S → Bool) {m n : ℕ} 
   fun k hk => h k (Nat.lt_of_lt_of_le hk hmn)
 
 /-- **Theorem E1 (Oracle-Free Convergence in the Limit Under Finite Residual Index)**:
-    If the exact minimal adequate quotient `Quotient (indistSetoid exp)` is FINITE
+    If the exact minimal adequate quotient `Quotient (indistSetoid exp)` is finite
     (`Finite (Quotient (indistSetoid exp))`), then there exists a finite stabilization step `N : ℕ`
-    such that for ALL `n ≥ N`, the oracle-free prefix partition `PrefixEquiv exp n` equals the
-    EXACT minimal quotient `Indist exp` on ALL pairs of states `(s₁, s₂)`!
+    such that for all `n ≥ N`, the oracle-free prefix partition `PrefixEquiv exp n` equals the
+    exact minimal quotient `Indist exp` on all pairs of states `(s₁, s₂)`.
 
-    Notice: this requires ZERO equivalence oracle and works even when `S` itself is INFINITE! -/
+    Notice: this requires no equivalence oracle and works even when `S` itself is infinite. -/
 theorem refinement_converges_in_limit_of_finite_index {S : Type*} (exp : ℕ → S → Bool)
     [Fintype (Quotient (indistSetoid exp))] :
     ∃ N : ℕ, ∀ n ≥ N, ∀ s₁ s₂ : S, PrefixEquiv exp n s₁ s₂ ↔ Indist exp s₁ s₂ := by
@@ -225,7 +225,7 @@ theorem refinement_converges_in_limit_of_finite_index {S : Type*} (exp : ℕ →
   let Q := Quotient (indistSetoid exp)
   -- Choose a concrete representative for each equivalence class in the finite quotient `Q`
   choose rep hrep using fun q : Q => Quotient.exists_rep q
-  -- For any two distinct classes `q₁ ≠ q₂`, their representatives are distinguishable by some `k`!
+  -- For any two distinct classes `q₁ ≠ q₂`, their representatives are distinguishable by some `k`.
   have hsep : ∀ p : Q × Q, p.1 ≠ p.2 → ∃ k : ℕ, exp k (rep p.1) ≠ exp k (rep p.2) := by
     rintro ⟨q₁, q₂⟩ hne
     by_contra hall

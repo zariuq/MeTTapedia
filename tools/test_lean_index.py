@@ -105,6 +105,36 @@ end A.B
             names = [d["userName"] for d in lean_index.scan_source_only_file("Names", source)["decls"]]
             self.assertEqual(names, ["A.B.C.forall₂_append", "A.B.C.Γ.map'", "A.B.«two words».S₁", "last?"])
 
+    def test_an_end_closes_the_innermost_scope_of_its_name(self):
+        with TemporaryDirectory(prefix="lean-idx-scopes-") as tmp:
+            source = Path(tmp) / "Scopes.lean"
+            source.write_text("""module
+
+theorem hidden : True := trivial
+@[expose] public section
+namespace A.B
+section B
+theorem first : True := trivial
+end B
+noncomputable section
+mutual
+theorem second : True := trivial
+theorem third : True := trivial
+end
+theorem fourth : True := trivial
+end
+theorem fifth : True := trivial
+end A.B
+theorem sixth : True := trivial
+end
+theorem hiddenAgain : True := trivial
+""", encoding="utf-8")
+            found = lean_index.scan_source_only_file("Scopes", source)["decls"]
+            self.assertEqual([(d["userName"], d["visibility"]) for d in found],
+                             [("hidden", "private"), ("A.B.first", "public"), ("A.B.second", "public"),
+                              ("A.B.third", "public"), ("A.B.fourth", "public"), ("A.B.fifth", "public"),
+                              ("sixth", "public"), ("hiddenAgain", "private")])
+
 
 class ImportWitnessTests(unittest.TestCase):
     def test_repeated_imports_keep_the_occurrence_that_granted_each_permission(self):

@@ -4,7 +4,7 @@ public import Mettapedia.Logic.SaturatedModels.OrderedCompletionCert
 public import Mettapedia.Logic.LP.TotalUnificationStructural
 
 /-!
-# Zero-Trust Reflected Ordered-Completion & Under-Approximation DTA Checker
+# A checker for ordered completions and for infinite families of normal forms
 
 Provides a **computable, structurally recursive, kernel-verified reflected verifier** connecting
 concrete ordered-completion and pumping-ray / 2-state under-approximation DTA certificates
@@ -27,7 +27,7 @@ directly to the mathematical theorems in `OrderedTRSModel`, `TermOrders`, and
    `ordered_infinite_termModel_of_pumping_ray`.
 5. **Original-Signature Subalgebra Preservation & Exact Separation Control**:
    - `origSubalgebra_infinite_of_no_finite_model`: for purely equational clause sets `P`,
-     if `P` has no finite model, then the `Σ₀`-generated subalgebra of EVERY model `M ⊨ P`
+     if `P` has no finite model, then the `Σ₀`-generated subalgebra of every model `M ⊨ P`
      is necessarily infinite.
    - `ExtendedFiniteSubalgebraControl`: explicit counterexample (`m(x,y)=x, a≠b` extended with
      fresh unary `s(x)=x+1` on `ℕ`) where the extended model is infinite while the `Σ₀`-generated
@@ -300,7 +300,7 @@ theorem envAgrees_cons [DecidableEq σ.vars] {γ : Grounding σ}
   · exact h2 y gy hy
 
 /-- **Completeness of `matchGroundAux`**: if `γ.groundTerm pat = tgt` and `EnvAgrees γ env`,
-    then `matchGroundAux pat tgt env` MUST succeed (and preserve `EnvAgrees γ`)! -/
+    then `matchGroundAux pat tgt env` must succeed (and preserve `EnvAgrees γ`). -/
 theorem matchGroundAux_complete
     [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     {γ : Grounding σ} :
@@ -471,7 +471,7 @@ theorem applyGroundEnv_sound [DecidableEq σ.vars] {env : List (σ.vars × Groun
 
 /-! ## Section 2: Computable Structurally Recursive Ground & Open Order Checkers (KBO and LPO) -/
 
-/-- Index-based lexicographic comparison on `Fin n` (keeps recursive calls structurally guarded!). -/
+/-- Index-based lexicographic comparison on `Fin n` (keeps recursive calls structurally guarded). -/
 def finLexIdxBool {n : ℕ} (eqAt gtAt : Fin n → Bool) : Bool :=
   let rec go : (k : ℕ) → k ≤ n → Bool
     | 0, _ => false
@@ -481,7 +481,7 @@ def finLexIdxBool {n : ℕ} (eqAt gtAt : Fin n → Bool) : Bool :=
         else gtAt idx
   go n le_rfl
 
-/-- Forward soundness of `finLexIdxBool` requires NO irreflexivity or disjointness! -/
+/-- Forward soundness of `finLexIdxBool` requires no irreflexivity or disjointness. -/
 theorem finLexIdxBool_sound {n : ℕ} {eqAt gtAt : Fin n → Bool} {EqP GtP : Fin n → Prop}
     (heq : ∀ i, eqAt i = true → EqP i)
     (hgt : ∀ i, gtAt i = true → GtP i)
@@ -549,7 +549,7 @@ theorem finLexIdxBool_iff {n : ℕ} {eqAt gtAt : Fin n → Bool} {EqP GtP : Fin 
           · exact absurd
               (hi_pre idx (by dsimp [idx]; omega) (by show idx.val < i.val; dsimp [idx]; omega)) hne
 
-/-- Computable ground KBO comparison `kboGroundGtBool spec s t` (pure structural recursion on `s`!). -/
+/-- Computable ground KBO comparison `kboGroundGtBool spec s t` (pure structural recursion on `s`). -/
 def kboGroundGtBool [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (spec : KBOSpec σ) : GroundTerm σ → GroundTerm σ → Bool
   | .const c₁, .const c₂ =>
@@ -615,7 +615,7 @@ theorem kboGroundGtBool_iff [DecidableEq σ.constants] [DecidableEq σ.functionS
         exact fun h => absurd h hf
 
 /-- Computable ground LPO comparison `lpoGroundGtBool spec s t` via **nested structural recursion**
-    (outer on `s`, inner on `t`), so Lean's kernel reduces it natively! -/
+    (outer on `s`, inner on `t`), so Lean's kernel reduces it natively. -/
 def lpoGroundGtBool [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (spec : LPOSpec σ) : GroundTerm σ → GroundTerm σ → Bool
   | .const c =>
@@ -735,7 +735,7 @@ theorem lpoGroundGtBool_iff [DecidableEq σ.constants] [DecidableEq σ.functionS
           rw [or_assoc]
           exact or_congr h1 (or_congr h2 h3)
 
-/-- Computable open KBO checker `kboGtBool spec s t` (pure structural recursion on `s`!). -/
+/-- Computable open KBO checker `kboGtBool spec s t` (pure structural recursion on `s`). -/
 def kboGtBool [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (spec : KBOSpec σ) : Term σ → Term σ → Bool
   | .var _, _ => false
@@ -830,7 +830,7 @@ theorem kboGtBool_sound [DecidableEq σ.vars] [DecidableEq σ.constants] [Decida
           · simp only [hf, ↓reduceDIte, Bool.false_eq_true] at hlex
 
 /-- Computable open LPO checker `lpoGtBool spec s t` via **nested structural recursion**
-    (outer on `s`, inner on `t`), kernel-reducible! -/
+    (outer on `s`, inner on `t`), kernel-reducible. -/
 def lpoGtBool [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (spec : LPOSpec σ) : Term σ → Term σ → Bool
   | .var _ => fun _ => false
@@ -942,9 +942,9 @@ theorem lpoGtBool_sound [DecidableEq σ.vars] [DecidableEq σ.constants] [Decida
 
 /-! ## Section 3: Reflected Ground Normal-Form Checker (`isNormalBool`) & Soundness -/
 
-/-- Check whether `u` is NOT root-reducible by equation `eq` under ground order `gtBool`.
-    **Extra-variable safety**: if `eq.right` contains any variable NOT in `eq.left`, we
-    conservatively require that `eq.left` does NOT match `u` at all! -/
+/-- Check whether `u` is not root-reducible by equation `eq` under ground order `gtBool`.
+    **Extra-variable safety**: if `eq.right` contains any variable not in `eq.left`, we
+    conservatively require that `eq.left` does not match `u` at all. -/
 def notRootReducibleBy [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (gtBool : GroundTerm σ → GroundTerm σ → Bool)
     (eq : Equation σ) (u : GroundTerm σ) : Bool :=
@@ -957,7 +957,7 @@ def notRootReducibleBy [DecidableEq σ.vars] [DecidableEq σ.constants] [Decidab
         | none => false
       else false
 
-/-- Check whether ground term `t` is normal wrt ALL equations in `symEqsList E`. -/
+/-- Check whether ground term `t` is normal wrt all equations in `symEqsList E`. -/
 def isNormalBool [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (E : List (Equation σ)) (gtBool : GroundTerm σ → GroundTerm σ → Bool) :
     GroundTerm σ → Bool
@@ -986,7 +986,7 @@ theorem notRootReducibleBy_sound
     exact Bool.noConfusion (((hgt u (γ.groundTerm eq.right)).mpr hlt).symm.trans hok)
 
 /-- **Soundness of `isNormalBool`**: if `isNormalBool E gtBool t = true`, then `t` is genuinely
-    `IsNormal (GroundOrderedStep {e | e ∈ E} O)` (handles BOTH standard and extra-variable rules)! -/
+    `IsNormal (GroundOrderedStep {e | e ∈ E} O)` (handles both standard and extra-variable rules). -/
 theorem isNormalBool_sound
     [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     {E : List (Equation σ)} {O : TotalGroundOrder σ}
@@ -1092,7 +1092,7 @@ theorem mayMatchRay_complete
 /-- **Reflected 2-State Under-Approximation DTA Infinitude Checker**:
     Directly bound to the active redex patterns of `E` (`symEqsList E`):
     1. `c0` and every sibling `sibs i` (`i ≠ pos`) are normal forms under `(E, O)`,
-    2. Every equation `eq ∈ symEqsList E` that is NOT strictly reversed (`!openGtBool eq.right eq.left`)
+    2. Every equation `eq ∈ symEqsList E` that is not strictly reversed (`!openGtBool eq.right eq.left`)
        avoids matching `q1` (`mayMatchRay c0 pf sibs pos eq.left true = false`). -/
 def checkPumpingRay [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (E : List (Equation σ))
@@ -1106,8 +1106,8 @@ def checkPumpingRay [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableE
     gtOpenBool eq.right eq.left || !mayMatchRay c0 pf sibs pos eq.left true)
 
 /-- **Soundness of `checkPumpingRay`**:
-    If `checkPumpingRay` accepts AND `GroundOrderedStep E O` is confluent, then
-    **`Infinite (TermModel {e | e ∈ E})`**! -/
+    If `checkPumpingRay` accepts and `GroundOrderedStep E O` is confluent, then
+    **`Infinite (TermModel {e | e ∈ E})`**. -/
 theorem checkPumpingRay_infinite
     [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     {E : List (Equation σ)} {O : ReductionOrder σ}
@@ -1812,7 +1812,7 @@ theorem checkGroundSteps_sound
                   exact ReflTransGen.head hstep (checkGroundSteps_sound hgt hrest)
 
 /-- Kernel-fast `extendedCriticalPairsStruct` using structurally recursive `unifyTotalStructural`,
-    proved extensionally EQUAL to `extendedCriticalPairs`! -/
+    proved extensionally equal to `extendedCriticalPairs`. -/
 def extendedCriticalPairsStruct
     [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (DVS : DisjointVarSplit σ.vars) (E : List (Equation σ)) :
@@ -1869,8 +1869,8 @@ theorem checkAllZip_sound {α β : Type*} {p : α → β → Bool} {P : α → P
       · exact checkAllZip_sound hp h.2 x htl
   | [], _ :: _, h, _, _ | _ :: _, [], h, _, _ => by cases h
 
-/-- **Unified Zero-Trust Reflected Ordered-Completion & Model-Recovery Verifier**:
-    Checks ALL of:
+/-- **The checker for ordered completion and model recovery**:
+    Checks all of:
     1. Every extended critical pair of `E` (`extendedCriticalPairsStruct DVS E`) passes `checkGJ`,
     2. Every original open equation `eq ∈ E₀` (lifted via `inc`) passes `checkGJ`,
     3. Every original ground disequality `(s, t) ∈ D₀` (lifted via `inc`) reduces to distinct
@@ -1897,9 +1897,9 @@ def verifyOrderedModelCert
     D₀ negCerts
 
 /-- **Main Reflected Soundness Theorem (`verifyOrderedModelCert_sound`)**:
-    If `verifyOrderedModelCert` returns `true` (checked inside Lean's kernel by `decide`!),
-    then `TermModel {e | e ∈ E}` is **ground-confluent** AND its `σ₀`-reduct is a **nonempty
-    model of ALL original clauses `E₀ ++ D₀`**! -/
+    If `verifyOrderedModelCert` returns `true` (checked inside Lean's kernel by `decide`),
+    then `TermModel {e | e ∈ E}` is **ground-confluent** and its `σ₀`-reduct is a **nonempty
+    model of all original clauses `E₀ ++ D₀`**. -/
 theorem verifyOrderedModelCert_sound
     [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     {σ₀ : LPSignature}
@@ -1966,7 +1966,7 @@ theorem evalGroundTerm_eq_realizeTerm {σ₀ : LPSignature} {M : Type*} [S : (la
       congr 1; funext i; exact evalGroundTerm_eq_realizeTerm ρ (args i)
 
 /-- The `Σ₀`-generated subalgebra of an extended `σ'`-structure `M` along `inc : SigInclusion σ₀ σ'`:
-    the set of elements denoted by ground `σ₀`-terms! -/
+    the set of elements denoted by ground `σ₀`-terms. -/
 def OrigGeneratedCarrier {σ₀ σ' : LPSignature} (inc : SigInclusion σ₀ σ')
     (M : Type*) [S' : (language σ').Structure M] : Set M :=
   { x | ∃ g : GroundTerm σ₀, evalGroundTerm (S := S') (inc.liftGround g) = x }
@@ -2002,11 +2002,11 @@ theorem realizeTerm_origSubalgebra {σ₀ σ' : LPSignature} (inc : SigInclusion
       exact realizeTerm_origSubalgebra inc M ρ (ts ((inc.mapFunc_arity f) ▸ i))
 
 /-- **Original-Signature Subalgebra Preservation Theorem**:
-    For ANY purely equational clause set `P` (universal positive equations + negative equations,
-    such as every STAMP problem!), if the `σ₀`-reduct of `M` models `P`, then the
-    **`Σ₀`-generated subalgebra** `OrigGeneratedCarrier inc M` ALSO models `P`!
+    For any purely equational clause set `P` (universal positive equations + negative equations,
+    such as every STAMP problem), if the `σ₀`-reduct of `M` models `P`, then the
+    **`Σ₀`-generated subalgebra** `OrigGeneratedCarrier inc M` also models `P`.
     Consequently, if `P` has **no finite model** and `σ₀` has a ground term `g₀`, then
-    `OrigGeneratedCarrier inc M` is **NECESSARILY INFINITE**! -/
+    `ORigGeneratedCarrier inc M` is **necessarily infinite**. -/
 theorem origSubalgebra_models_equational {σ₀ σ' : LPSignature} (inc : SigInclusion σ₀ σ')
     (M : Type*) [S' : (language σ').Structure M]
     (P : Problem σ₀)
@@ -2049,7 +2049,7 @@ theorem origSubalgebra_infinite_of_no_finite_model.{u} {σ₀ σ' : LPSignature}
 
 end ReflectedOps
 
-/-! ## Section 7: Exact Separation Control — Infinite Extended Model with Finite `Σ₀`-Subalgebra! -/
+/-! ## Section 7: Exact Separation Control — Infinite Extended Model with Finite `Σ₀`-Subalgebra. -/
 
 namespace ExtendedFiniteSubalgebraControl
 
@@ -2116,19 +2116,19 @@ theorem natExt_origSubalgebra_finite :
 
 end ExtendedFiniteSubalgebraControl
 
-/-! ## Section 8: Kernel-Checked Positive & Negative Controls (Pure Kernel `decide`!) -/
+/-! ## Section 8: Kernel-Checked Positive & Negative Controls (Pure Kernel `decide`) -/
 
 namespace ReflectedControls
 
 open OrderedCompletion.KernelReplays
 
-/-- **Positive Control 1 (Full End-to-End Reflected Model + Infinitude via Pure Kernel `decide`!)**:
+/-- **Positive Control 1 (complete Reflected Model + Infinitude via Pure Kernel `decide`)**:
     Certifies `m(a, X) = m(X, a), m(a, a) ≠ a` under KBO:
     - Extended critical pairs: all 2 pairs (`cp0`, `cp1`) are syntactically identical (`GJCert.refl`),
     - Open axiom `m(a, X) = m(X, a)`: 3-way split on `(a, X)` + `kboLex` + `eqC`,
     - Disequality `m(a, a) ≠ a`: both terms certified normal forms with `m(a, a) ≠ a`,
     - Pumping ray `c0 = b`, `m(b, •)`: avoids both `m(a, X)` and `m(X, a)`, proving
-      **`Infinite (TermModel {eqCommA})`**! -/
+      **`Infinite (TermModel {eqCommA})`**. -/
 def commAtA_axiom_cert : GJCert magmaSig :=
   .split (.const .a) (.var 0)
     (.stepL 0 false [(0, .var 0)] .hole (.kboLex 0 [] .base) .refl)
@@ -2153,7 +2153,7 @@ theorem commAtA_pumping_ray_check :
       (.const .b) MagmaFunc.m ![.const .b, .const .b] (⟨1, by decide⟩ : Fin 2) = true := by
   decide
 
-/-- End-to-end kernel theorem combining reflected model recovery AND reflected infinitude! -/
+/-- Kernel theorem combining reflected model recovery and reflected infinitude. -/
 theorem commAtA_reflected_infinite_model :
     let _ := termModelEqStructure {e | e ∈ [eqCommA]}
     let _ := (idInclusion magmaSig).reductStructure (TermModel {e | e ∈ [eqCommA]})
@@ -2177,7 +2177,7 @@ theorem commAtA_reflected_infinite_model :
   exact ⟨hinf, hmain.2.2⟩
 
 /-- **Positive Control 2 (Figure-1 Duplicating LPO Rule `m(x, x) > f0(f0(x, x), x)`)**:
-    Verified by pure kernel `decide` via `lpoGtBool`! -/
+    Verified by pure kernel `decide` via `lpoGtBool`. -/
 theorem fig1_rule16_lpoBool_ok :
     lpoGtBool fig1LPO
       (.app Fig1Func.m ![.var 0, .var 0])
@@ -2185,8 +2185,8 @@ theorem fig1_rule16_lpoBool_ok :
   decide
 
 /-- **Negative Control 1 (Compulsory Control — 2-element projection `m(x,y) = x, a ≠ b`)**:
-    `checkPumpingRay` REFUSES any `m`-pumping ray on `m(x, y) = x` (cannot certify infinity on a
-    2-element quotient!). -/
+    `checkPumpingRay` refuses any `m`-pumping ray on `m(x, y) = x` (cannot certify infinity on a
+    2-element quotient). -/
 def eqProjL : Equation magmaSig :=
   ⟨mulT (.var 0) (.var 1), .var 0⟩
 
@@ -2196,14 +2196,14 @@ theorem negControl_proj2_ray_refused :
   decide
 
 /-- **Negative Control 2 (Non-normal disequation refused)**:
-    `m(a, b)` is NOT normal under `m(x, y) = x`, so `isNormalBool` returns `false`! -/
+    `m(a, b)` is not normal under `m(x, y) = x`, so `isNormalBool` returns `false`. -/
 theorem negControl_proj2_nonnormal_refused :
     isNormalBool [eqProjL] (kboGroundGtBool magmaKBO) (mulG (.const .a) (.const .b)) = false := by
   decide
 
 /-- **Negative Control 3 (Extra-variable rule safety)**:
     Under `m(x, x) = m(y, y)` (RHS has extra variable `y`), `notRootReducibleBy` refuses to
-    certify `m(b, b)` normal (since `m(b, b) > m(a, a)` is a valid ground step!). -/
+    certify `m(b, b)` normal (since `m(b, b) > m(a, a)` is a valid ground step). -/
 theorem negControl_extraVar_normal_refused :
     isNormalBool [eqConstDiag] (kboGroundGtBool magmaKBO) (mulG (.const .b) (.const .b)) = false := by
   decide

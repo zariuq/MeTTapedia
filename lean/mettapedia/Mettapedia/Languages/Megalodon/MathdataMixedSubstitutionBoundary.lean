@@ -30,6 +30,15 @@ The existing Henkin interpretation excludes the type abstraction of the first
 example, so its substitution, normalization and soundness results say nothing
 about these inputs.
 
+The third part is about a substitution that stops at type binders and at type
+applications (`stopping`). One step of computation with it can change the type
+of a term. The function `tmsubst` in Megalodon's file `mathdata.ml` (version
+e0fba57) is this one, and with it the checker of that file, `check_doc`, accepts
+a proof of `∀ p : prop, p` without any axiom. A report with a repair was handed
+in for the authors in December 2026. No document is concerned: Megalodon itself
+uses only the hash functions of that file, and a term of a document has no type
+abstraction inside.
+
 These controls concern the Lean definitions. They say nothing about documents
 that were checked by Megalodon itself.
 -/
@@ -282,5 +291,33 @@ theorem without_capture_accepted :
     ∃ p, normalize {} 8 (claim (.var 0)) = some p ∧ inferProof {} 8 0 [] [] (proof (.var 0)) = some p := by
   rw [inferProof_empty, normalize_empty]
   exact ⟨(Tm.normalize 8 (claim (.var 0))).get (by decide +kernel), by decide +kernel, by decide +kernel⟩
+
+/-! ## A substitution that stops at type binders -/
+
+/-- The substitution that leaves type applications, type abstractions and quantifiers over types as they are, and does
+not look inside them. -/
+def stopping (depth : Nat) (replacement : Tm) : Tm → Tm
+  | .app function argument => .app (stopping depth replacement function) (stopping depth replacement argument)
+  | .lam type body => .lam type (stopping (depth + 1) replacement body)
+  | .imp domain codomain => .imp (stopping depth replacement domain) (stopping depth replacement codomain)
+  | .all type body => .all type (stopping (depth + 1) replacement body)
+  | .typeApp function type => .typeApp function type
+  | .typeLam body => .typeLam body
+  | .typeAll body => .typeAll body
+  | term => Tm.instantiateAt depth replacement term
+
+/-- The variable below the type binder is not replaced. -/
+theorem stopping_leaves_variable : stopping 0 replacement body = body := rfl
+
+/-- **One step of computation with it changes the type of a term.** Where a variable of the first base type stands in
+the context, `(λ y : prop. Λ β. y) t` is a proposition for every `β`. The result `Λ β. y` is an individual for every
+`β`, since `y` is now the variable of the context. -/
+theorem stopping_changes_type :
+    inferTerm {} 1 [.base 0] redex = some (.all .prop) ∧
+      inferTerm {} 1 [.base 0] (stopping 0 replacement body) = some (.all (.base 0)) := by decide
+
+/-- The substitution of the kernel keeps the type. -/
+theorem instantiate_keeps_type :
+    inferTerm {} 1 [.base 0] (Tm.instantiate replacement body) = some (.all .prop) := by decide
 
 end Mettapedia.Languages.Megalodon.MathdataMixedSubstitutionBoundary

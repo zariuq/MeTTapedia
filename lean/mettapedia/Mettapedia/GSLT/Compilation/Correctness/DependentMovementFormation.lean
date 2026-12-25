@@ -57,7 +57,18 @@ theorem assuming_secures (x : Call ds m) (p : Branch ds m) (h : Secures p) :
   intro n σ Γ hs q mem t typed
   exact List.mem_append_right _ (h σ Γ (x.atSub σ :: hs) q mem typed)
 
-theorem visit_secures (k) (a xs : Term m) (p : Branch ds (m+1)) (h : Secures p) :
+theorem entry_secures (a ys : Term m) (j : Nat) (p : Branch ds (m+1)) (h : Secures p) :
+    Secures (entry a ys j p) := by
+  intro n σ Γ hs q mem t typed
+  unfold entry at mem ⊢
+  dsimp only at mem ⊢
+  split at mem
+  · rename_i v _
+    simp only
+    exact List.mem_cons_of_mem _ (h (Fin.cases v σ) Γ hs q mem typed)
+  · contradiction
+
+theorem visit_secures (k) (a xs : Term m) (p : Nat → Branch ds (m+1)) (h : ∀ j, Secures (p j)) :
     ∀ {n} (σ : Assignment m n) (Γ : Context n) hs spine, Includes (visit k a xs p σ Γ hs spine) := by
   intro n σ Γ hs spine q mem t typed
   unfold visit at mem ⊢
@@ -68,19 +79,19 @@ theorem visit_secures (k) (a xs : Term m) (p : Branch ds (m+1)) (h : Secures p) 
     · rename_i same
       rw [ite_eq_left same]
       simp only [members,Tasks.all,List.flatMap_map,List.mem_flatMap] at mem
-      obtain ⟨x,hx,child⟩ := mem
+      obtain ⟨v,hv,child⟩ := mem
       apply List.mem_append_right
       simp only [Tasks.all,List.flatMap_map,List.mem_flatMap]
-      exact ⟨x,hx,h (Fin.cases x σ) Γ hs q child typed⟩
+      exact ⟨v,hv,h v.2 (Fin.cases v.1 σ) Γ hs q child typed⟩
     · contradiction
   · contradiction
 
-theorem each_secures (k) (a xs : Term m) (p : Branch ds (m+1)) (h : Secures p) :
+theorem each_secures (k) (a xs : Term m) (p : Nat → Branch ds (m+1)) (h : ∀ j, Secures (p j)) :
     Secures (each k a xs p) :=
   fun σ Γ hs => visit_secures k a xs p h σ Γ hs _
 
-theorem eachApplied_secures (k) (a xs : Term m) (p : Branch ds (m+1)) (h : Secures p) :
-    Secures (eachApplied k a xs p) :=
+theorem eachApplied_secures (k) (a xs : Term m) (p : Nat → Branch ds (m+1))
+    (h : ∀ j, Secures (p j)) : Secures (eachApplied k a xs p) :=
   fun σ Γ hs => visit_secures k a xs p h σ Γ hs _
 
 variable (e : Entry) (guess : Suggestions)
@@ -101,6 +112,26 @@ theorem below_secures (k ends x y) (bs : List TypeExpr) (s : Scope m) (p : Branc
 
 def Checked (ds : Signature) (p : Hypothesis TypeExpr) : Prop :=
   ∀ {n} (s : Scope n) (b : Branch ds n), premise e ds guess s p = @some (Branch ds n) b → Secures b
+
+theorem perMember_secures {ys : List String} {n : Nat} {s : Scope n}
+    {read : {k : Nat} → Scope k → Option (Branch ds k)} {b : Nat → Branch ds n}
+    (ok : perMember ds ys s read = some b)
+    (body : ∀ {k} (s : Scope k) (b : Branch ds k), read s = @some (Branch ds k) b → Secures b)
+    (j : Nat) : Secures (b j) := by
+  induction ys generalizing n with
+  | nil =>
+    simp only [perMember,bind,pure,Option.bind_eq_some_iff,Option.some.injEq] at ok
+    obtain ⟨c,seen,rfl⟩ := ok
+    exact body s c seen
+  | cons y ys ih =>
+    unfold perMember at ok
+    split at ok <;> try contradiction
+    simp only [bind,Option.bind_eq_some_iff] at ok
+    obtain ⟨⟨k,a⟩,_,ok⟩ := ok
+    cases k <;> try contradiction
+    simp only [pure,Option.bind_eq_some_iff,Option.some.injEq] at ok
+    obtain ⟨c,seen,rfl⟩ := ok
+    exact entry_secures _ _ _ _ (ih seen)
 
 theorem all_checked {ps : List (Hypothesis TypeExpr)}
     (children : ∀ p ∈ ps, Checked e guess ds p)
@@ -162,45 +193,17 @@ theorem checked (p : Hypothesis TypeExpr) : Checked e guess ds p := by
         Option.some.injEq] at ok
       obtain ⟨q,h,eq⟩ := ok
       rw [← eq]
-      exact eachApplied_secures _ _ _ q (ih _ _ h)
+      exact eachApplied_secures _ _ _ q (perMember_secures h fun s b => ih s b)
 
 open Hosting.Premises CallReturn
 open _root_.Relation (EqvGen ReflTransGen)
 
 variable (T : Theory)
 
-
-theorem local_secures (width : Nat) (r : Scheme ds) (i : Fin r.size) :
-    Secures (LocalReplies.requests width r i) := by
-  intro n σ Γ hs
-  dsimp only [LocalReplies.requests]
-  split
-  · intro _ h
-    cases h
-  · intro q mem t typed
-    exact List.mem_append_right _ (List.mem_flatMap.mpr ⟨q,mem,typed⟩)
-
-theorem adapted_secures (e : Entry) (st : MovementTelescopes.Statement)
-    (r : Scheme ds) (h : Secures r.premises) {v : Scheme ds}
-    (made : LocalReplies.adapt e st r = some v) : Secures v.premises := by
-  cases col : LocalReplies.column st with
-  | none =>
-    simp [LocalReplies.adapt,col] at made
-    exact made ▸ h
-  | some c =>
-    cases a : LocalReplies.domains e c with
-    | none => simp [LocalReplies.adapt,col,a] at made
-    | some xs =>
-      by_cases good : c.source < r.size
-      · simp [LocalReplies.adapt,col,a,good] at made
-        cases made
-        exact local_secures xs.length r (Fin.rev ⟨c.source,good⟩)
-      · simp [LocalReplies.adapt,col,a,good] at made
-
 theorem secures (i : T.Index) : Secures (T.atIndex i).premises := by
   obtain ⟨current,_,c,p,_,_,ps,g,seen,_,eq⟩ := written _ _ _ (T.occurred i)
-  exact adapted_secures current _ _
-    (all_checked current _ (fun h _ => checked _ _ h) _ _ seen) eq
+  rw [← eq]
+  exact all_checked current _ (fun h _ => checked _ _ h) _ _ seen
 
 theorem opened_children (D : Query T → Prop) {q : Query T} (src : InstanceAt T D q) :
     Valid T.entry q.requirements ∧
@@ -213,5 +216,3 @@ theorem opened_children (D : Query T → Prop) {q : Query T} (src : InstanceAt T
     children child mem⟩
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion
-
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.opened_children

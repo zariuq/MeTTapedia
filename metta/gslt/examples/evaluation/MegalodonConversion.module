@@ -25,6 +25,7 @@ Module MegalodonConversion {
       "TypeApp" . function:Tm, argument:Tp |- function "[" argument "]" : Tm;
       "TypeLam" . ^a.body:[Tp -> Tm] |- "Fun" body : Tm;
       "TypeAll" . ^a.body:[Tp -> Tm] |- "All" body : Tm;
+      priorities left App, TypeApp > right Imp, Arr;
     }
     Equations {}
     Rewrites {

@@ -1,0 +1,352 @@
+% Running in auto input_syntax mode. Trying TPTP
+[SA] new: 1. run(z,X0) = X0 [input(axiom)]
+[SA] new: 2. run(s(X0),X1) = run(X0,step(X1)) [input(axiom)]
+[SA] new: 4. h0 = run(X0,h0) [reorient equations 3]
+[SA] new: 6. h1 = run(X0,h1) [reorient equations 5]
+[SA] new: 8. h0 = step(h0) [reorient equations 7]
+[SA] new: 10. h1 = step(h1) [reorient equations 9]
+[SA] new: 11. step(p(l,p(p(l,l),p(X0,X1)))) = p(p(l,l),p(X0,p(l,X1))) [input(axiom)]
+[SA] new: 12. step(p(l,p(p(l,p(l,l)),p(X0,l)))) = p(p(l,l),p(X0,p(p(l,l),l))) [input(axiom)]
+[SA] new: 13. step(p(l,p(p(l,p(l,l)),p(X0,p(X1,X2))))) = p(p(l,l),p(X0,p(p(l,X1),l))) [input(axiom)]
+[SA] new: 14. step(p(l,p(p(l,p(l,p(l,l))),p(X0,l)))) = p(p(l,l),p(X0,l)) [input(axiom)]
+[SA] new: 15. step(p(l,p(p(l,p(l,p(l,l))),p(X0,p(X1,X2))))) = p(p(l,l),p(X0,X2)) [input(axiom)]
+[SA] new: 16. step(p(l,p(p(p(l,l),p(X0,X1)),p(X2,X3)))) = p(l,p(X0,p(p(p(l,l),p(X1,p(X3,X2))),X3))) [input(axiom)]
+[SA] new: 17. step(p(l,p(p(p(l,p(l,l)),p(X0,X1)),p(X2,X3)))) = p(l,p(X1,p(p(p(p(l,l),l),p(X0,X2)),X3))) [input(axiom)]
+[SA] new: 18. step(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,l)))) = p(l,p(X0,p(X2,l))) [input(axiom)]
+[SA] new: 19. step(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(l,X3))))) = p(l,p(X0,p(X2,X3))) [input(axiom)]
+[SA] new: 20. step(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(p(l,X3),X4))))) = p(l,p(X1,p(X2,p(X3,X4)))) [input(axiom)]
+[SA] new: 21. step(p(l,p(p(p(p(l,l),p(l,l)),X0),p(X1,X2)))) = p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X2))) [input(axiom)]
+[SA] new: 22. step(p(p(l,l),p(p(p(l,l),p(X0,p(X1,X2))),X3))) = p(l,p(X0,p(p(p(l,p(l,l)),p(X3,X2)),X1))) [input(axiom)]
+[SA] new: 24. p(p(l,l),p(X0,p(l,X1))) = step(p(p(l,l),p(p(p(l,p(l,l)),p(l,X0)),X1))) [reorient equations 23]
+[SA] new: 25. step(p(p(l,l),p(p(p(l,p(l,l)),p(p(X0,X1),X2)),X3))) = p(p(l,l),p(X2,p(X0,X3))) [input(axiom)]
+[SA] new: 26. step(p(p(l,l),p(p(p(p(l,l),l),p(X0,X1)),X2))) = p(l,p(X0,p(X1,X2))) [input(axiom)]
+[SA] new: 27. step(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),l))) = p(p(l,l),p(X1,l)) [input(axiom)]
+[SA] new: 28. step(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(l,X2)))) = p(p(l,l),p(X1,X2)) [input(axiom)]
+[SA] new: 29. step(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(p(l,X2),X3)))) = p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X3))) [input(axiom)]
+[SA] new: 31. h0 = step(p(p(l,l),p(l,p(l,l)))) [reorient equations 30]
+[SA] new: 33. h1 = step(p(p(l,l),p(l,p(p(l,l),l)))) [reorient equations 32]
+[SA] new: 34. h0 != h1 [input(axiom)]
+[SA] new: 36. h0 != run(X0,X1) | sep(X1) [reorient equations 35]
+[SA] new: 38. h1 != run(X0,X1) | ~sep(X1) [reorient equations 37]
+[SA] new: 39. step(p(p(l,l),p(l,p(p(l,l),l)))) = step(step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 10,33]
+[SA] forward reduce: 10. h1 = step(h1) [reorient equations 9]
+      replaced by 39. step(p(p(l,l),p(l,p(p(l,l),l)))) = step(step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 10,33]
+     using 33. h1 = step(p(p(l,l),p(l,p(p(l,l),l)))) [reorient equations 32]
+[SA] new: 40. step(p(p(l,l),p(l,p(l,l)))) = step(step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 8,31]
+[SA] forward reduce: 8. h0 = step(h0) [reorient equations 7]
+      replaced by 40. step(p(p(l,l),p(l,p(l,l)))) = step(step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 8,31]
+     using 31. h0 = step(p(p(l,l),p(l,p(l,l)))) [reorient equations 30]
+[SA] new: 41. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 6,33]
+[SA] forward reduce: 6. h1 = run(X0,h1) [reorient equations 5]
+      replaced by 41. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 6,33]
+     using 33. h1 = step(p(p(l,l),p(l,p(p(l,l),l)))) [reorient equations 32]
+[SA] new: 42. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 4,31]
+[SA] forward reduce: 4. h0 = run(X0,h0) [reorient equations 3]
+      replaced by 42. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 4,31]
+     using 31. h0 = step(p(p(l,l),p(l,p(l,l)))) [reorient equations 30]
+[SA] active: 34. h0 != h1 [input(axiom)]
+[SA] active: 1. run(z,X0) = X0 [input(axiom)]
+[SA] active: 36. sep(X1) | h0 != run(X0,X1) [reorient equations 35]
+[SA] active: 38. h1 != run(X0,X1) | ~sep(X1) [reorient equations 37]
+[SA] new: 43. h1 != X0 | ~sep(X0) [superposition 38,1]
+[SA] new: 44. step(p(p(l,l),p(l,p(p(l,l),l)))) != X0 | ~sep(X0) [forward demodulation 43,33]
+[SA] forward reduce: 43. h1 != X0 | ~sep(X0) [superposition 38,1]
+      replaced by 44. step(p(p(l,l),p(l,p(p(l,l),l)))) != X0 | ~sep(X0) [forward demodulation 43,33]
+     using 33. h1 = step(p(p(l,l),p(l,p(p(l,l),l)))) [reorient equations 32]
+[SA] active: 2. run(s(X0),X1) = run(X0,step(X1)) [input(axiom)]
+[SA] new: 45. run(X0,step(X1)) != h1 | ~sep(X1) [superposition 38,2]
+[SA] new: 46. run(X0,step(X1)) != step(p(p(l,l),p(l,p(p(l,l),l)))) | ~sep(X1) [forward demodulation 45,33]
+[SA] forward reduce: 45. run(X0,step(X1)) != h1 | ~sep(X1) [superposition 38,2]
+      replaced by 46. run(X0,step(X1)) != step(p(p(l,l),p(l,p(p(l,l),l)))) | ~sep(X1) [forward demodulation 45,33]
+     using 33. h1 = step(p(p(l,l),p(l,p(p(l,l),l)))) [reorient equations 32]
+[SA] active: 31. h0 = step(p(p(l,l),p(l,p(l,l)))) [reorient equations 30]
+[SA] active: 33. h1 = step(p(p(l,l),p(l,p(p(l,l),l)))) [reorient equations 32]
+[SA] new: 47. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,X1) | ~sep(X1) [superposition 38,33]
+[SA] new: 48. h0 != step(p(p(l,l),p(l,p(p(l,l),l)))) [superposition 34,33]
+[SA] new: 49. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 48,31]
+[SA] forward reduce: 48. h0 != step(p(p(l,l),p(l,p(p(l,l),l)))) [superposition 34,33]
+      replaced by 49. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 48,31]
+     using 31. h0 = step(p(p(l,l),p(l,p(l,l)))) [reorient equations 30]
+[SA] active: 11. step(p(l,p(p(l,l),p(X0,X1)))) = p(p(l,l),p(X0,p(l,X1))) [input(axiom)]
+[SA] active: 44. ~sep(X0) | step(p(p(l,l),p(l,p(p(l,l),l)))) != X0 [forward demodulation 43,33]
+[SA] new: 50. step(p(p(l,l),p(l,p(p(l,l),l)))) != X0 | h0 != run(X1,X0) [resolution 44,36]
+[SA] new: 51. step(p(p(l,l),p(l,p(l,l)))) != run(X1,X0) | step(p(p(l,l),p(l,p(p(l,l),l)))) != X0 [forward demodulation 50,31]
+[SA] forward reduce: 50. step(p(p(l,l),p(l,p(p(l,l),l)))) != X0 | h0 != run(X1,X0) [resolution 44,36]
+      replaced by 51. step(p(p(l,l),p(l,p(l,l)))) != run(X1,X0) | step(p(p(l,l),p(l,p(p(l,l),l)))) != X0 [forward demodulation 50,31]
+     using 31. h0 = step(p(p(l,l),p(l,p(l,l)))) [reorient equations 30]
+[SA] active: 14. step(p(l,p(p(l,p(l,p(l,l))),p(X0,l)))) = p(p(l,l),p(X0,l)) [input(axiom)]
+[SA] active: 47. ~sep(X1) | step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,X1) [superposition 38,33]
+[SA] new: 52. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,X1) | h0 != run(X2,X1) [resolution 47,36]
+[SA] new: 53. step(p(p(l,l),p(l,p(l,l)))) != run(X2,X1) | step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,X1) [forward demodulation 52,31]
+[SA] forward reduce: 52. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,X1) | h0 != run(X2,X1) [resolution 47,36]
+      replaced by 53. step(p(p(l,l),p(l,p(l,l)))) != run(X2,X1) | step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,X1) [forward demodulation 52,31]
+     using 31. h0 = step(p(p(l,l),p(l,p(l,l)))) [reorient equations 30]
+[SA] active: 40. step(p(p(l,l),p(l,p(l,l)))) = step(step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 8,31]
+[SA] active: 46. ~sep(X1) | run(X0,step(X1)) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 45,33]
+[SA] new: 54. run(X0,step(X1)) != step(p(p(l,l),p(l,p(p(l,l),l)))) | h0 != run(X2,X1) [resolution 46,36]
+[SA] new: 55. step(p(p(l,l),p(l,p(l,l)))) != run(X2,X1) | run(X0,step(X1)) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 54,31]
+[SA] forward reduce: 54. run(X0,step(X1)) != step(p(p(l,l),p(l,p(p(l,l),l)))) | h0 != run(X2,X1) [resolution 46,36]
+      replaced by 55. step(p(p(l,l),p(l,p(l,l)))) != run(X2,X1) | run(X0,step(X1)) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 54,31]
+     using 31. h0 = step(p(p(l,l),p(l,p(l,l)))) [reorient equations 30]
+[SA] active: 42. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 4,31]
+[SA] new: 56. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(step(p(p(l,l),p(l,p(l,l)))))) [superposition 42,2]
+[SA] new: 57. h1 != step(p(p(l,l),p(l,p(l,l)))) | ~sep(step(p(p(l,l),p(l,p(l,l))))) [superposition 38,42]
+[SA] new: 58. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(step(p(p(l,l),p(l,p(l,l)))))) [superposition 2,42]
+[SA] new: 59. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 58,40]
+[SA] forward reduce: 58. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(step(p(p(l,l),p(l,p(l,l)))))) [superposition 2,42]
+      replaced by 59. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 58,40]
+     using 40. step(p(p(l,l),p(l,p(l,l)))) = step(step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 8,31]
+[SA] new: 60. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) | ~sep(step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 57,33]
+[SA] forward reduce: 57. h1 != step(p(p(l,l),p(l,p(l,l)))) | ~sep(step(p(p(l,l),p(l,p(l,l))))) [superposition 38,42]
+      replaced by 60. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) | ~sep(step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 57,33]
+     using 33. h1 = step(p(p(l,l),p(l,p(p(l,l),l)))) [reorient equations 32]
+[SA] new: 61. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 56,40]
+[SA] forward reduce: 56. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(step(p(p(l,l),p(l,p(l,l)))))) [superposition 42,2]
+      replaced by 61. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 56,40]
+     using 40. step(p(p(l,l),p(l,p(l,l)))) = step(step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 8,31]
+[SA] forward reduce: 59. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 58,40]
+     using 42. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 4,31]
+[SA] forward reduce: 60. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) | ~sep(step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 57,33]
+     using 49. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 48,31]
+[SA] forward reduce: 61. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 56,40]
+     using 42. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 4,31]
+[SA] active: 49. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 48,31]
+[SA] active: 12. step(p(l,p(p(l,p(l,l)),p(X0,l)))) = p(p(l,l),p(X0,p(p(l,l),l))) [input(axiom)]
+[SA] active: 15. step(p(l,p(p(l,p(l,p(l,l))),p(X0,p(X1,X2))))) = p(p(l,l),p(X0,X2)) [input(axiom)]
+[SA] active: 18. step(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,l)))) = p(l,p(X0,p(X2,l))) [input(axiom)]
+[SA] active: 26. step(p(p(l,l),p(p(p(p(l,l),l),p(X0,X1)),X2))) = p(l,p(X0,p(X1,X2))) [input(axiom)]
+[SA] active: 13. step(p(l,p(p(l,p(l,l)),p(X0,p(X1,X2))))) = p(p(l,l),p(X0,p(p(l,X1),l))) [input(axiom)]
+[SA] active: 19. step(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(l,X3))))) = p(l,p(X0,p(X2,X3))) [input(axiom)]
+[SA] active: 24. p(p(l,l),p(X0,p(l,X1))) = step(p(p(l,l),p(p(p(l,p(l,l)),p(l,X0)),X1))) [reorient equations 23]
+[SA] active: 27. step(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),l))) = p(p(l,l),p(X1,l)) [input(axiom)]
+[SA] active: 39. step(p(p(l,l),p(l,p(p(l,l),l)))) = step(step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 10,33]
+[SA] active: 41. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 6,33]
+[SA] new: 62. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(step(p(p(l,l),p(l,p(p(l,l),l)))))) [superposition 41,2]
+[SA] new: 63. h1 != step(p(p(l,l),p(l,p(p(l,l),l)))) | ~sep(step(p(p(l,l),p(l,p(p(l,l),l))))) [superposition 38,41]
+[SA] new: 64. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(step(p(p(l,l),p(l,p(p(l,l),l)))))) [superposition 2,41]
+[SA] new: 65. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 64,39]
+[SA] forward reduce: 64. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(step(p(p(l,l),p(l,p(p(l,l),l)))))) [superposition 2,41]
+      replaced by 65. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 64,39]
+     using 39. step(p(p(l,l),p(l,p(p(l,l),l)))) = step(step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 10,33]
+[SA] new: 66. ~sep(step(p(p(l,l),p(l,p(p(l,l),l))))) [forward subsumption resolution 63,33]
+[SA] forward reduce: 63. h1 != step(p(p(l,l),p(l,p(p(l,l),l)))) | ~sep(step(p(p(l,l),p(l,p(p(l,l),l))))) [superposition 38,41]
+      replaced by 66. ~sep(step(p(p(l,l),p(l,p(p(l,l),l))))) [forward subsumption resolution 63,33]
+     using 33. h1 = step(p(p(l,l),p(l,p(p(l,l),l)))) [reorient equations 32]
+[SA] new: 67. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 62,39]
+[SA] forward reduce: 62. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(step(p(p(l,l),p(l,p(p(l,l),l)))))) [superposition 41,2]
+      replaced by 67. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 62,39]
+     using 39. step(p(p(l,l),p(l,p(p(l,l),l)))) = step(step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 10,33]
+[SA] forward reduce: 65. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 64,39]
+     using 41. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 6,33]
+[SA] forward reduce: 67. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 62,39]
+     using 41. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 6,33]
+[SA] active: 25. step(p(p(l,l),p(p(p(l,p(l,l)),p(p(X0,X1),X2)),X3))) = p(p(l,l),p(X2,p(X0,X3))) [input(axiom)]
+[SA] active: 66. ~sep(step(p(p(l,l),p(l,p(p(l,l),l))))) [forward subsumption resolution 63,33]
+[SA] new: 68. h0 != run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [resolution 66,36]
+[SA] new: 69. h0 != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 68,41]
+[SA] forward reduce: 68. h0 != run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [resolution 66,36]
+      replaced by 69. h0 != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 68,41]
+     using 41. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 6,33]
+[SA] new: 70. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 69,31]
+[SA] forward reduce: 69. h0 != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 68,41]
+      replaced by 70. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 69,31]
+     using 31. h0 = step(p(p(l,l),p(l,p(l,l)))) [reorient equations 30]
+[SA] forward reduce: 70. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 69,31]
+     using 49. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 48,31]
+[SA] active: 28. step(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(l,X2)))) = p(p(l,l),p(X1,X2)) [input(axiom)]
+[SA] active: 51. step(p(p(l,l),p(l,p(p(l,l),l)))) != X0 | step(p(p(l,l),p(l,p(l,l)))) != run(X1,X0) [forward demodulation 50,31]
+[SA] new: 71. step(p(p(l,l),p(l,p(l,l)))) != run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [equality resolution 51]
+[SA] new: 72. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 71,41]
+[SA] forward reduce: 71. step(p(p(l,l),p(l,p(l,l)))) != run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [equality resolution 51]
+      replaced by 72. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 71,41]
+     using 41. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 6,33]
+[SA] forward reduce: 72. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 71,41]
+     using 49. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 48,31]
+[SA] active: 16. step(p(l,p(p(p(l,l),p(X0,X1)),p(X2,X3)))) = p(l,p(X0,p(p(p(l,l),p(X1,p(X3,X2))),X3))) [input(axiom)]
+[SA] active: 20. step(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(p(l,X3),X4))))) = p(l,p(X1,p(X2,p(X3,X4)))) [input(axiom)]
+[SA] active: 17. step(p(l,p(p(p(l,p(l,l)),p(X0,X1)),p(X2,X3)))) = p(l,p(X1,p(p(p(p(l,l),l),p(X0,X2)),X3))) [input(axiom)]
+[SA] active: 53. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,X1) | step(p(p(l,l),p(l,p(l,l)))) != run(X2,X1) [forward demodulation 52,31]
+[SA] new: 73. step(p(p(l,l),p(l,p(p(l,l),l)))) != X0 | step(p(p(l,l),p(l,p(l,l)))) != run(X1,X0) [superposition 53,1]
+[SA] new: 74. run(X0,step(X1)) != step(p(p(l,l),p(l,p(p(l,l),l)))) | step(p(p(l,l),p(l,p(l,l)))) != run(X2,X1) [superposition 53,2]
+[SA] new: 75. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) | step(p(p(l,l),p(l,p(l,l)))) != run(X1,step(p(p(l,l),p(l,p(l,l))))) [superposition 53,42]
+[SA] new: 76. step(p(p(l,l),p(l,p(p(l,l),l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) | step(p(p(l,l),p(l,p(l,l)))) != run(X1,step(p(p(l,l),p(l,p(p(l,l),l))))) [superposition 53,41]
+[SA] new: 77. step(p(p(l,l),p(l,p(l,l)))) != run(X1,step(p(p(l,l),p(l,p(p(l,l),l))))) [trivial inequality removal 76]
+[SA] forward reduce: 76. step(p(p(l,l),p(l,p(p(l,l),l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) | step(p(p(l,l),p(l,p(l,l)))) != run(X1,step(p(p(l,l),p(l,p(p(l,l),l))))) [superposition 53,41]
+      replaced by 77. step(p(p(l,l),p(l,p(l,l)))) != run(X1,step(p(p(l,l),p(l,p(p(l,l),l))))) [trivial inequality removal 76]
+[SA] new: 78. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 77,41]
+[SA] forward reduce: 77. step(p(p(l,l),p(l,p(l,l)))) != run(X1,step(p(p(l,l),p(l,p(p(l,l),l))))) [trivial inequality removal 76]
+      replaced by 78. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 77,41]
+     using 41. step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l))))) [forward demodulation 6,33]
+[SA] forward reduce: 75. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) | step(p(p(l,l),p(l,p(l,l)))) != run(X1,step(p(p(l,l),p(l,p(l,l))))) [superposition 53,42]
+     using 49. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 48,31]
+[SA] forward reduce: 74. run(X0,step(X1)) != step(p(p(l,l),p(l,p(p(l,l),l)))) | step(p(p(l,l),p(l,p(l,l)))) != run(X2,X1) [superposition 53,2]
+     using 55. step(p(p(l,l),p(l,p(l,l)))) != run(X2,X1) | run(X0,step(X1)) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 54,31]
+[SA] forward reduce: 73. step(p(p(l,l),p(l,p(p(l,l),l)))) != X0 | step(p(p(l,l),p(l,p(l,l)))) != run(X1,X0) [superposition 53,1]
+     using 51. step(p(p(l,l),p(l,p(p(l,l),l)))) != X0 | step(p(p(l,l),p(l,p(l,l)))) != run(X1,X0) [forward demodulation 50,31]
+[SA] forward reduce: 78. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 77,41]
+     using 49. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 48,31]
+[SA] active: 22. step(p(p(l,l),p(p(p(l,l),p(X0,p(X1,X2))),X3))) = p(l,p(X0,p(p(p(l,p(l,l)),p(X3,X2)),X1))) [input(axiom)]
+[SA] active: 55. step(p(p(l,l),p(l,p(l,l)))) != run(X2,X1) | run(X0,step(X1)) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 54,31]
+[SA] new: 79. step(p(p(l,l),p(l,p(l,l)))) != X0 | step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X1,step(X0)) [superposition 55,1]
+[SA] new: 80. run(X0,step(X1)) != step(p(p(l,l),p(l,p(l,l)))) | step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X2,step(X1)) [superposition 55,2]
+[SA] new: 81. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(l,l)))) | step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X1,step(step(p(p(l,l),p(l,p(l,l)))))) [superposition 55,42]
+[SA] new: 82. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) | step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X1,step(step(p(p(l,l),p(l,p(p(l,l),l)))))) [superposition 55,41]
+[SA] new: 83. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X1,step(step(p(p(l,l),p(l,p(l,l)))))) [trivial inequality removal 81]
+[SA] forward reduce: 81. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(l,l)))) | step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X1,step(step(p(p(l,l),p(l,p(l,l)))))) [superposition 55,42]
+      replaced by 83. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X1,step(step(p(p(l,l),p(l,p(l,l)))))) [trivial inequality removal 81]
+[SA] forward reduce: 82. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) | step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X1,step(step(p(p(l,l),p(l,p(p(l,l),l)))))) [superposition 55,41]
+     using 49. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 48,31]
+[SA] new: 84. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X1,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 83,40]
+[SA] forward reduce: 83. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X1,step(step(p(p(l,l),p(l,p(l,l)))))) [trivial inequality removal 81]
+      replaced by 84. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X1,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 83,40]
+     using 40. step(p(p(l,l),p(l,p(l,l)))) = step(step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 8,31]
+[SA] forward reduce: 80. run(X0,step(X1)) != step(p(p(l,l),p(l,p(l,l)))) | step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X2,step(X1)) [superposition 55,2]
+     using 53. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,X1) | step(p(p(l,l),p(l,p(l,l)))) != run(X2,X1) [forward demodulation 52,31]
+[SA] new: 85. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 84,42]
+[SA] forward reduce: 84. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X1,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 83,40]
+      replaced by 85. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 84,42]
+     using 42. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 4,31]
+[SA] forward reduce: 85. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 84,42]
+     using 49. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 48,31]
+[SA] active: 21. step(p(l,p(p(p(p(l,l),p(l,l)),X0),p(X1,X2)))) = p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X2))) [input(axiom)]
+[SA] active: 79. step(p(p(l,l),p(l,p(l,l)))) != X0 | step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X1,step(X0)) [superposition 55,1]
+[SA] new: 86. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,step(step(p(p(l,l),p(l,p(l,l)))))) [equality resolution 79]
+[SA] new: 87. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 86,40]
+[SA] forward reduce: 86. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,step(step(p(p(l,l),p(l,p(l,l)))))) [equality resolution 79]
+      replaced by 87. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 86,40]
+     using 40. step(p(p(l,l),p(l,p(l,l)))) = step(step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 8,31]
+[SA] new: 88. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 87,42]
+[SA] forward reduce: 87. step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 86,40]
+      replaced by 88. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 87,42]
+     using 42. step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l))))) [forward demodulation 4,31]
+[SA] forward reduce: 88. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 87,42]
+     using 49. step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l)))) [forward demodulation 48,31]
+[SA] active: 29. step(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(p(l,X2),X3)))) = p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X3))) [input(axiom)]
+% SZS status Satisfiable for universal
+% SZS output start Saturation.
+cnf(u33,axiom,
+    h1 = step(p(p(l,l),p(l,p(p(l,l),l))))).
+
+cnf(u46,axiom,
+    ~sep(X1) | run(X0,step(X1)) != step(p(p(l,l),p(l,p(p(l,l),l))))).
+
+cnf(u22,axiom,
+    step(p(p(l,l),p(p(p(l,l),p(X0,p(X1,X2))),X3))) = p(l,p(X0,p(p(p(l,p(l,l)),p(X3,X2)),X1)))).
+
+cnf(u29,axiom,
+    step(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(p(l,X2),X3)))) = p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X3)))).
+
+cnf(u66,axiom,
+    ~sep(step(p(p(l,l),p(l,p(p(l,l),l)))))).
+
+cnf(u53,axiom,
+    step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,X1) | step(p(p(l,l),p(l,p(l,l)))) != run(X2,X1)).
+
+cnf(u24,axiom,
+    p(p(l,l),p(X0,p(l,X1))) = step(p(p(l,l),p(p(p(l,p(l,l)),p(l,X0)),X1)))).
+
+cnf(u39,axiom,
+    step(p(p(l,l),p(l,p(p(l,l),l)))) = step(step(p(p(l,l),p(l,p(p(l,l),l)))))).
+
+cnf(u15,axiom,
+    step(p(l,p(p(l,p(l,p(l,l))),p(X0,p(X1,X2))))) = p(p(l,l),p(X0,X2))).
+
+cnf(u34,axiom,
+    h0 != h1).
+
+cnf(u41,axiom,
+    step(p(p(l,l),p(l,p(p(l,l),l)))) = run(X0,step(p(p(l,l),p(l,p(p(l,l),l)))))).
+
+cnf(u17,axiom,
+    step(p(l,p(p(p(l,p(l,l)),p(X0,X1)),p(X2,X3)))) = p(l,p(X1,p(p(p(p(l,l),l),p(X0,X2)),X3)))).
+
+cnf(u28,axiom,
+    step(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(l,X2)))) = p(p(l,l),p(X1,X2))).
+
+cnf(u27,axiom,
+    step(p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),l))) = p(p(l,l),p(X1,l))).
+
+cnf(u14,axiom,
+    step(p(l,p(p(l,p(l,p(l,l))),p(X0,l)))) = p(p(l,l),p(X0,l))).
+
+cnf(u51,axiom,
+    step(p(p(l,l),p(l,p(p(l,l),l)))) != X0 | step(p(p(l,l),p(l,p(l,l)))) != run(X1,X0)).
+
+cnf(u38,axiom,
+    h1 != run(X0,X1) | ~sep(X1)).
+
+cnf(u21,axiom,
+    step(p(l,p(p(p(p(l,l),p(l,l)),X0),p(X1,X2)))) = p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X2)))).
+
+cnf(u16,axiom,
+    step(p(l,p(p(p(l,l),p(X0,X1)),p(X2,X3)))) = p(l,p(X0,p(p(p(l,l),p(X1,p(X3,X2))),X3)))).
+
+cnf(u40,axiom,
+    step(p(p(l,l),p(l,p(l,l)))) = step(step(p(p(l,l),p(l,p(l,l)))))).
+
+cnf(u25,axiom,
+    step(p(p(l,l),p(p(p(l,p(l,l)),p(p(X0,X1),X2)),X3))) = p(p(l,l),p(X2,p(X0,X3)))).
+
+cnf(u31,axiom,
+    h0 = step(p(p(l,l),p(l,p(l,l))))).
+
+cnf(u26,axiom,
+    step(p(p(l,l),p(p(p(p(l,l),l),p(X0,X1)),X2))) = p(l,p(X0,p(X1,X2)))).
+
+cnf(u2,axiom,
+    run(s(X0),X1) = run(X0,step(X1))).
+
+cnf(u20,axiom,
+    step(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(p(l,X3),X4))))) = p(l,p(X1,p(X2,p(X3,X4))))).
+
+cnf(u18,axiom,
+    step(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,l)))) = p(l,p(X0,p(X2,l)))).
+
+cnf(u44,axiom,
+    ~sep(X0) | step(p(p(l,l),p(l,p(p(l,l),l)))) != X0).
+
+cnf(u19,axiom,
+    step(p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(l,X3))))) = p(l,p(X0,p(X2,X3)))).
+
+cnf(u55,axiom,
+    step(p(p(l,l),p(l,p(l,l)))) != run(X2,X1) | run(X0,step(X1)) != step(p(p(l,l),p(l,p(p(l,l),l))))).
+
+cnf(u13,axiom,
+    step(p(l,p(p(l,p(l,l)),p(X0,p(X1,X2))))) = p(p(l,l),p(X0,p(p(l,X1),l)))).
+
+cnf(u79,axiom,
+    step(p(p(l,l),p(l,p(l,l)))) != X0 | step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X1,step(X0))).
+
+cnf(u47,axiom,
+    ~sep(X1) | step(p(p(l,l),p(l,p(p(l,l),l)))) != run(X0,X1)).
+
+cnf(u42,axiom,
+    step(p(p(l,l),p(l,p(l,l)))) = run(X0,step(p(p(l,l),p(l,p(l,l)))))).
+
+cnf(u49,axiom,
+    step(p(p(l,l),p(l,p(l,l)))) != step(p(p(l,l),p(l,p(p(l,l),l))))).
+
+cnf(u1,axiom,
+    run(z,X0) = X0).
+
+cnf(u36,axiom,
+    sep(X1) | h0 != run(X0,X1)).
+
+cnf(u12,axiom,
+    step(p(l,p(p(l,p(l,l)),p(X0,l)))) = p(p(l,l),p(X0,p(p(l,l),l)))).
+
+cnf(u11,axiom,
+    step(p(l,p(p(l,l),p(X0,X1)))) = p(p(l,l),p(X0,p(l,X1)))).
+
+% SZS output end Saturation.
+% SZS output start Definitions and Model Updates.
+% SZS output end Definitions and Model Updates.
+% ------------------------------
+% Version: Vampire 5.0.1 (Release build, commit 72927f3a4 on 2026-05-26 21:03:11 +0200)
+% CaDiCaL version: 2.1.3
+% Termination reason: Satisfiable
+% Time elapsed: 0.005 s
+% Peak memory usage: 12 MB
+% Instructions burned: 26 (million)
+% ------------------------------
+% ------------------------------

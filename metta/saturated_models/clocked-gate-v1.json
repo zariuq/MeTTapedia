@@ -1,0 +1,25 @@
+{
+  "schema": "clocked-gate/1",
+  "encoding": {
+    "0": "leaf",
+    "n+1": "pair(leaf,n)",
+    "B(g,w)": "pair(pair(leaf,g),w)"
+  },
+  "outputs": [8, 9],
+  "transitions": [
+    [["B",2,"w"], ["B",0,"w"]],
+    [["B",3,"w"], ["B",10,"w"]],
+    [["B",10,"w"], ["B",3,"w"]],
+    [["B",0,6], ["B","t",4]],
+    [["B",0,7], ["B","t",5]],
+    [["B",0,4], 8],
+    [["B",0,5], 9]
+  ],
+  "initial": [["B",2,6], ["B",2,7], ["B",2,4], ["B",0,6], ["B",1,5], ["B",3,6], 8, 9, 0],
+  "instances": [
+    {"t":2, "expected":["zero","one","zero","zero","silent","silent","zero","one","silent"]},
+    {"t":1, "expected":["silent","silent","zero","silent","silent","silent","zero","one","silent"]},
+    {"t":3, "expected":["silent","silent","zero","silent","silent","silent","zero","one","silent"]}
+  ],
+  "revision": {"initial":["B",2,6],"reset_values":[2,1,3,2],"budgets":[0,1,2,3,4]}
+}

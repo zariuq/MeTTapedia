@@ -11,8 +11,8 @@
 4. The program emitted for Megalodon's conversion is tests/comparison/megalodon_conversion.tcalc, the text that the
    theorems of Mettapedia.Languages.Megalodon.ComparisonTextAdequacy are about.  --pin writes the file anew.
 5. Questions the Megalodon kernel asked while it checked documents, and N questions per document that pair a side of
-   one with a side of another. Each is asked twice: the derived comparison, and conv.lazy of MegalodonKernel.module
-   read by demand. Both run on the same engine, so their steps and times compare.
+   one with a side of another. Each is asked twice: the derived comparison, and conv.lazy of the checker in the runtime's
+   tests/tcalc/modules/megalodon_kernel.tcalc, read by demand. Both run on the same engine, so their steps and times compare.
 """
 import argparse
 import hashlib

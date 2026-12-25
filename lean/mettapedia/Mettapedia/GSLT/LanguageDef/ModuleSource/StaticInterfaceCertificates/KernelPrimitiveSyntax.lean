@@ -52,7 +52,7 @@ protected def language (name : String) (row : Theory) := { LanguageDef.empty nam
 open Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.Controls.LeanExportToMegalodonView.Primitive (language)
 def primLanguage := language primName primRow
 def kernelLanguage := language kernelName Certificate.row
-def kernelRelations : List LogicRelationDecl := [⟨"identity",[.base "Name",.base "Tp",.base "Tm"]⟩]
+def kernelRelations : List LogicRelationDecl := []
 
 private theorem flat_independent (n : Nat) :
     flatten kernelName (supplied n) = flatten kernelName (supplied 0) := by

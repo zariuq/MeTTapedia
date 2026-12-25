@@ -5,14 +5,13 @@ public import Mettapedia.Languages.Megalodon.TheoryAdmissionSoundness
 /-!
 # Exact Megalodon Kernel Admission (`KnownAuth`, `Deps`, `FILL-HOLE-IDX`, Acyclic Realization)
 
-This module faithfully models the full indexed theory state and admission rules of
-`Mettapedia/metta/gslt/module/MegalodonKernel.module` (lines 228–271, 854–914, and 1146–1161),
-together with the repaired transitive-reachability realization rule:
+This module models the full indexed theory state of the Megalodon kernel and its
+admission rules, together with the repaired transitive-reachability realization rule:
 
 1. **Exact `KnownTrieMeta`, `KnownAuth`, `KnownMeta`, `PfDeps`, `NsResolve`, `DepsResolve`**:
    - Models `kt.node(e, auth, d, l, r)` with `KnownAuth` (`ka.axiom`, `ka.hole`, `ka.thm`) and
      `Deps` (`axioms`, `holes` `NameSet`s), `kt.get-meta`, `kt.put`, `pf.deps`, `ns.resolve`,
-     `ns.resolve.here`, and `deps.resolve` directly matching `MegalodonKernel.module`.
+     `ns.resolve.here`, and `deps.resolve`.
    - Connects `KnownTrieMeta.erase : KnownTrieMeta → KnownTrie` directly to the existing
      `PfRefIdx`, `PfLazy`, `ThmCheckIdx`, and `ThmCheckLazy` judgments of
      `RuleModuleLazyConv.lean`.
@@ -55,21 +54,20 @@ open Mettapedia.Languages.Megalodon.TheoryAdmissionSoundness
 
 /-! ## Section 1: Exact `KnownAuth`, `KnownMeta`, `KnownTrieMeta`, `PfDeps`, `DepsResolve` -/
 
-/-- Authority tag of an admitted known proposition (`MegalodonKernel.module` lines 228–230). -/
+/-- Authority tag of an admitted known proposition. -/
 inductive KnownAuth
   | axiom_
   | hole
   | thm
   deriving DecidableEq, Repr
 
-/-- Metadata returned by `kt.get-meta` (`MegalodonKernel.module` lines 240–241). -/
+/-- Metadata returned by `kt.get-meta`. -/
 inductive KnownMeta
   | absent
   | entry (p : Tm) (auth : KnownAuth) (d : Deps)
   deriving DecidableEq, Repr
 
-/-- Full radix `KnownTrie` carrying `(e, auth, d)` at every node
-(`MegalodonKernel.module` lines 251–252). -/
+/-- Full radix `KnownTrie` carrying `(e, auth, d)` at every node. -/
 inductive KnownTrieMeta
   | nil
   | node (e : KnownEntry) (auth : KnownAuth) (d : Deps) (l r : KnownTrieMeta)
@@ -80,26 +78,26 @@ def KnownTrieMeta.erase : KnownTrieMeta → KnownTrie
   | .nil => .nil
   | .node e _ _ l r => .node e l.erase r.erase
 
-/-- Functional mirror of `kt.entry-meta` (`MegalodonKernel.module` lines 858–859). -/
+/-- Functional mirror of `kt.entry-meta`. -/
 def ktEntryMetaFn : KnownEntry → KnownAuth → Deps → KnownMeta
   | .absent, _, _ => .absent
   | .known p, auth, d => .entry p auth d
 
-/-- Functional mirror of `kt.get` on `KnownTrieMeta` (`MegalodonKernel.module` lines 854–857). -/
+/-- Functional mirror of `kt.get` on `KnownTrieMeta`. -/
 def ktGetEntryFn : KnownTrieMeta → Name → KnownEntry
   | .nil, _ => .absent
   | .node e _ _ _ _, .nil => e
   | .node _ _ _ l _, .o n => ktGetEntryFn l n
   | .node _ _ _ _ r, .i n => ktGetEntryFn r n
 
-/-- Functional mirror of `kt.get-meta` (`MegalodonKernel.module` lines 860–863). -/
+/-- Functional mirror of `kt.get-meta`. -/
 def ktGetMetaFn : KnownTrieMeta → Name → KnownMeta
   | .nil, _ => .absent
   | .node e auth d _ _, .nil => ktEntryMetaFn e auth d
   | .node _ _ _ l _, .o n => ktGetMetaFn l n
   | .node _ _ _ _ r, .i n => ktGetMetaFn r n
 
-/-- Functional mirror of `kt.put` on `KnownTrieMeta` (`MegalodonKernel.module` lines 864–869). -/
+/-- Functional mirror of `kt.put` on `KnownTrieMeta`. -/
 def ktPutMetaFn : KnownTrieMeta → Name → KnownEntry → KnownAuth → Deps → KnownTrieMeta
   | .nil, .nil, e, auth, d => .node e auth d .nil .nil
   | .nil, .o n, e, auth, d =>
@@ -266,7 +264,7 @@ theorem ktGetMetaFn_of_getEntry_absent {kt : KnownTrieMeta} {n : Name}
     have he := ktGetEntryFn_of_getMeta_entry hm
     rw [he] at h; cases h
 
-/-- Exact inductive `pf.deps` relation (`MegalodonKernel.module` lines 891–898). -/
+/-- Exact inductive `pf.deps` relation. -/
 inductive PfDeps (kt : KnownTrieMeta) : Pf → Deps → Prop
   | hyp {i : UNat} : PfDeps kt (.hyp i) depsEmpty
   | known {n : Name} {p : Tm} {auth : KnownAuth} {d : Deps} :
@@ -314,8 +312,7 @@ theorem pfDeps_contains_known {kt : KnownTrieMeta} {e : Pf} {d : Deps}
         fun a h => by simp [depsUnionFn, nsHasFn_union, ha a h],
         fun h0 h => by simp [depsUnionFn, nsHasFn_union, hh h0 h]⟩
 
--- Exact mutually-inductive `ns.resolve`, `ns.resolve.here`, and `deps.resolve`
--- (`MegalodonKernel.module` lines 900–910).
+-- `ns.resolve`, `ns.resolve.here`, and `deps.resolve`, mutually inductive.
 mutual
   inductive NsResolve (root : KnownTrieMeta) : KnownTrieMeta → NameSet → Deps → Prop
     | nil {cur : KnownTrieMeta} : NsResolve root cur .nil depsEmpty
@@ -975,7 +972,7 @@ end
 
 /-! ## Section 5: Full Indexed Theory State & Exact Admission Transition System -/
 
-/-- Full indexed theory state (`thy.idx`, `MegalodonKernel.module` line 259) retaining
+/-- Full indexed theory state (`thy.idx`) retaining
 the complete `KnownTrieMeta` (`KnownAuth` + `Deps`). -/
 structure FullIdxThy where
   te : TermEnv
@@ -1003,8 +1000,7 @@ def FullFreshTerm (T : FullIdxThy) (n : Name) : Prop :=
 def FullFreshKnown (T : FullIdxThy) (n : Name) : Prop :=
   namesHasFn T.rs n = false ∧ ktGetEntryFn T.kt n = .absent
 
-/-- Complete indexed theory admission step covering EVERY rule of `MegalodonKernel.module`
-lines 1151–1161:
+/-- Complete indexed theory admission step covering every admission rule:
 - `selectParamNew`, `selectParamSame`, `selectKnownNew`, `selectKnownSame`
 - `admitParam`, `admitDef`, and repaired `admitDefRealizeAcyclic` (`¬ DefReachesTm T.te.tt n b`)
 - `admitAxiom`, `admitHole`, `fillHole` (with exact `kt.get-meta = km.entry(p, ka.hole, d0)`,

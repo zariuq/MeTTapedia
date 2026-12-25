@@ -5,7 +5,7 @@
 -- (`LeanExport.module`: `LExpr`, `LNat`, elaborated `LConst` with kernel types and reading tags).
 --
 -- Exposes `OverExport(base: le.Syntax)` so downstream arrow composition (`MeTTaToMegalodon`)
--- can chain `MeTTaCore ──(MeTTaToLean)──▶ Lean ──(LeanToLeanExport)──▶ LeanExport ──(LeanExportToMegalodon)──▶ MegalodonKernel`
+-- can chain `MeTTaCore ──(MeTTaToLean)──▶ Lean ──(LeanToLeanExport)──▶ LeanExport ──(LeanExportToMegalodon)──▶ MegalodonTerms`
 -- with zero duplicated vertex syntax or elaboration rules.
 import "KernelPrim.module" as prim
 import "Lean.module" as ln

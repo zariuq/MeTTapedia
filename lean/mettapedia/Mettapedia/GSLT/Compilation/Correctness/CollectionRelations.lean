@@ -3,6 +3,7 @@ module
 public import Mettapedia.GSLT.Compilation.Correctness.StructuralComputation
 public import Mettapedia.GSLT.Compilation.Correctness.DependentMovementPrograms
 public import Mettapedia.GSLT.Compilation.Correctness.DependentLiterals
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.SignatureInterpretation
 
 /-!
 # Representations of positive claims with collection operands
@@ -23,13 +24,35 @@ namespace Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.Disp
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open ConstructorNames (collLit unfoldCollLit)
+open Mettapedia.GSLT.LanguageDef.ModuleSource (Export Replacement)
+open Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentTelescopes (Section)
+open Mettapedia.GSLT.LanguageDef.ModuleSource.SignatureInterpretation (renameGrammarRuleSort
+  renameUnitInAlgebra)
 
 variable (T : Theory) {n : Nat}
 
-def declared : List GrammarRule :=
-  T.source.parts.flatMap fun
-    | .objects (.terms rs _) => rs
-    | _ => []
+/-- The constructors after an export. The sort has its new name in all of them. -/
+def exported (rs : List GrammarRule) (row : Export) : List GrammarRule :=
+  rs.map (renameGrammarRuleSort row.sort (row.renamed.getD row.sort))
+
+/-- The constructors after a replacement. The new constructor stands in the
+place of the old one. A law whose unit was the old one names the new one. -/
+def replaced (rs : List GrammarRule) (row : Replacement) : List GrammarRule :=
+  rs.map fun r => renameUnitInAlgebra row.old row.rule.label
+    (if r.label = row.old then row.rule else r)
+
+/-- The constructors after one more section of the signature. -/
+@[simp] def constructorsAfter (rs : List GrammarRule) : Section → List GrammarRule
+  | .objects (.terms new _ _) => rs ++ new
+  | .objects (.exports rows) => rows.foldl exported rs
+  | .objects (.replacements rows) => rows.foldl replaced rs
+  | _ => rs
+
+/-- The constructors that the language has in the end, with the laws that they
+state. The sections are read in the order in which the signature is built. So
+a constructor that replaces another one counts with its own laws, and an
+exported sort with its new name. -/
+def declared : List GrammarRule := T.source.parts.foldl constructorsAfter []
 
 def reduceCarrier (r : GrammarRule) (v : Term n) : Option (Term n) := do
   let some law := r.algebra? | none

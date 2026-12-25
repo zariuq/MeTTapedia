@@ -3,9 +3,9 @@ module
 public import Mettapedia.Logic.SaturatedModels.UniversalMinskyBoundary
 
 /-!
-# Gold Target Q2.3: Computable Models of Finite LPO-Saturated Theories
+# Computable models of finite LPO-saturated theories
 
-Investigates whether a finite consistent genuinely LPO-saturated first-order clause set
+Investigates whether a finite consistent LPO-saturated first-order clause set
 can lack computable models altogether, separating:
 - ground-only Herbrand computable presentations vs. full computable first-order structures,
 - undecidable designated candidate models (`univCandidate true`) vs. existence of *some*
@@ -26,9 +26,9 @@ can lack computable models altogether, separating:
      on `Nat.Partrec.Code`.
    - `insepSourceClauses`: 32 finite Horn clauses extending `univSourceClauses false` with
      `Sep(c, x) ∨ ¬ evalAt(t, c, x, z)` and `¬ Sep(c, x) ∨ ¬ evalAt(t, c, x, s z)`.
-   - `insepSourceClauses_consistent`, `insep_no_computable_ground_model`, AND
+   - `insepSourceClauses_consistent`, `insep_no_computable_ground_model`, and
      `insep_no_computable_full_fo_model` (ruling out *all* computable structures, including
-     non-Herbrand / non-standard domains!).
+     non-Herbrand / non-standard domains).
 
 2. **Part 2 — Uniform Positive Computable-Model Subclasses**:
    - `univTrue_admits_computable_ground_model` & `univTrue_admits_computable_full_model`:
@@ -56,7 +56,7 @@ can lack computable models altogether, separating:
      against positive `evalAt` step clauses.
    - Obstruction 3 (`insep_R0_resolvent_not_semantically_redundant`): adding `R_0` still fails
      Bachmair–Ganzinger *semantic* redundancy (`{ D ∈ Gnd(N) | D <_C R } ⊭ R`) at the very
-     first backward step against `czero`, AND generates strictly growing backward resolvents.
+     first backward step against `czero`, and generates strictly growing backward resolvents.
    - Obstruction 4 (`twoPred_split_not_saturated`): two-predicate split (`P0`, `P1`, `¬P0 ∨ ¬P1`)
      forces immediate resolution under either precedence order between `P0` and `P1`.
    - Obstruction 5 (`tautology_guard_has_computable_model`): tautology-guarding (`G ∨ Sep ∨ ¬A`,
@@ -148,8 +148,8 @@ instance : Denumerable InsepAtom :=
 
 /-- **Full Computable First-Order Structure** for the universal+separation signature
     (arbitrary nonempty computable domain `D`, computable equality, computable interpretations
-    of ALL 10 function symbols, and computable interpretations of ALL 10 predicate symbols —
-    explicitly covering non-Herbrand and non-standard domains!). -/
+    of all 10 function symbols, and computable interpretations of all 10 predicate symbols —
+    explicitly covering non-Herbrand and non-standard domains). -/
 structure ComputableFullInsepStructure where
   D : Type
   [primD : Primcodable D]
@@ -258,7 +258,7 @@ def ComputableFullInsepStructure.models (M : ComputableFullInsepStructure) (S : 
   ∀ C ∈ S, M.holdsClause C
 
 /-- In any computable full FO structure `M`, the numeral interpretation `n ↦ M.evalGroundTerm (.num n)`
-    is `Computable`! -/
+    is `Computable`. -/
 theorem ComputableFullInsepStructure.computable_evalNum (M : ComputableFullInsepStructure) :
     Computable (fun n : ℕ => M.evalGroundTerm (.num n)) := by
   have heq : (fun n : ℕ => M.evalGroundTerm (.num n)) =
@@ -273,7 +273,7 @@ theorem ComputableFullInsepStructure.computable_evalNum (M : ComputableFullInsep
   exact Computable.nat_rec Computable.id (Computable.const M.zD) hstep
 
 /-- In any computable full FO structure `M`, the code interpretation `c ↦ M.evalGroundTerm (.ofCode c)`
-    is `Computable` (via strong course-of-values recursion on `Nat.Partrec.Code.encodeCode`)! -/
+    is `Computable` (via strong course-of-values recursion on `Nat.Partrec.Code.encodeCode`). -/
 theorem ComputableFullInsepStructure.computable_evalCode (M : ComputableFullInsepStructure) :
     Computable (fun c : Nat.Partrec.Code => M.evalGroundTerm (.ofCode c)) := by
   let fNat : ℕ → M.D := fun n => M.evalGroundTerm (.ofCode (Nat.Partrec.Code.ofNatCode n))
@@ -443,7 +443,7 @@ theorem recInsepB_re : REPred RecInsepB := by
     exact ⟨(), 1, h1, by simp⟩
 
 /-- **Diagonalization Theorem (Recursive Inseparability)**:
-    NO computable predicate `S : Nat.Partrec.Code × ℕ → Prop` separates `RecInsepA` from `RecInsepB`! -/
+    no computable predicate `S : Nat.Partrec.Code × ℕ → Prop` separates `RecInsepA` from `RecInsepB`. -/
 theorem no_computable_separator :
     ¬ ∃ S : Nat.Partrec.Code × ℕ → Prop,
         ComputablePred S ∧ (∀ p, RecInsepA p → S p) ∧ (∀ p, RecInsepB p → ¬ S p) := by
@@ -470,7 +470,7 @@ theorem no_computable_separator :
       rw [hc_eval, h0]; exact Part.mem_some 0
     exact hSn (hA (c, n₀) hmem0)
 
-/-! ### 1C. The 32-Clause Finite Consistent Horn Theory with NO Computable Model AT ALL -/
+/-! ### 1C. The 32-Clause Finite Consistent Horn Theory with no Computable Model at all -/
 
 private abbrev iPos (A : OpenInsepAtom) : OpenInsepLit := ⟨A, false⟩
 private abbrev iNeg (A : OpenInsepAtom) : OpenInsepLit := ⟨A, true⟩
@@ -493,7 +493,7 @@ theorem insepSourceClauses_length : insepSourceClauses.length = 32 := by
 def insepGndClauses : Set (ResClause InsepAtom) :=
   { C | ∃ schema ∈ insepSourceClauses, ∃ γ : Fin 11 → UnivTerm, C = groundInsepClause γ schema }
 
-/-- Intended Herbrand model of `insepSourceClauses` (witnessing consistency!). -/
+/-- Intended Herbrand model of `insepSourceClauses` (witnessing consistency). -/
 def insepIntended : Set InsepAtom :=
   { A | match A with
     | .base B => B ∈ univIntended false
@@ -539,7 +539,7 @@ theorem insepSourceClauses_consistent :
     · exact ⟨iNeg (.base (.evalAt (.var 0) (.var 1) (.var 2) (.s .z))),
         List.mem_cons_of_mem _ List.mem_cons_self, hev⟩
 
-/-- **Every ground Herbrand model `I` of `insepGndClauses` forces `Sep` to separate `RecInsepA` and `RecInsepB`!** -/
+/-- **Every ground Herbrand model `I` of `insepGndClauses` forces `Sep` to separate `RecInsepA` and `RecInsepB`.** -/
 theorem insep_ground_model_separates {I : Set InsepAtom}
     (hI : ∀ C ∈ insepGndClauses, ResClause.holds I C) :
     (∀ p, RecInsepA p → InsepAtom.sep (.ofCode p.1) (.num p.2) ∈ I) ∧
@@ -593,7 +593,7 @@ theorem insep_ground_model_separates {I : Set InsepAtom}
     · exact hholds hev
 
 /-- **Theorem B4.0a (No Computable Ground Herbrand Model)**:
-    The 32-clause consistent finite Horn theory `insepSourceClauses` has NO computable ground Herbrand model! -/
+    The 32-clause consistent finite Horn theory `insepSourceClauses` has no computable ground Herbrand model. -/
 theorem insep_no_computable_ground_model :
     ¬ ComputableGroundModel insepGndClauses := by
   rintro ⟨I, ⟨decI, hIcomp⟩, hImod⟩
@@ -617,14 +617,14 @@ theorem insep_no_computable_ground_model :
   exact no_computable_separator ⟨fun p => InsepAtom.sep (.ofCode p.1) (.num p.2) ∈ I,
     ⟨inferInstance, hIcomp.comp hmk⟩, hA, hB⟩
 
-/-- **Theorem B4.0b (No Computable Full First-Order Model — Including Non-Standard Domains!)**:
-    The 32-clause consistent finite Horn theory `insepSourceClauses` has NO computable full
-    first-order structure AT ALL (over ANY computable domain `D`, computable equality, computable
-    function symbols, and computable predicate symbols)! -/
+/-- **Theorem B4.0b (No Computable Full First-Order Model — Including Non-Standard Domains)**:
+    The 32-clause consistent finite Horn theory `insepSourceClauses` has no computable full
+    first-order structure at all (over any computable domain `D`, computable equality, computable
+    function symbols, and computable predicate symbols). -/
 theorem insep_no_computable_full_fo_model :
     ¬ ∃ M : ComputableFullInsepStructure, M.models insepSourceClauses := by
   rintro ⟨M, hM⟩
-  -- Pull back `M` along `evalGroundTerm` to a Herbrand interpretation on `InsepAtom`!
+  -- Pull back `M` along `evalGroundTerm` to a Herbrand interpretation on `InsepAtom`.
   let I : Set InsepAtom :=
     { A | match A with
       | .base (.nat x) => M.natD (M.evalGroundTerm x)
@@ -671,11 +671,11 @@ theorem insep_no_computable_full_fo_model :
 
 /-! ## Part 2: Uniform Positive Computable-Model Subclasses -/
 
-/-- **Theorem B4.1a (Undecidable Designated Candidate $\not\Rightarrow$ No Computable Model!)**:
+/-- **Theorem B4.1a (Undecidable Designated Candidate $\not\Rightarrow$ No Computable Model)**:
     Even though the designated Bachmair–Ganzinger candidate model `univCandidate true` of
-    `univSourceClauses true` (31 LPO-saturated clauses) is $\Sigma^0_1$-complete and NOT computable
-    (`posUnivDiag_not_computable`), the SAME theory admits the trivial computable Herbrand model
-    `Set.univ` (every ground atom true)! -/
+    `univSourceClauses true` (31 LPO-saturated clauses) is $\Sigma^0_1$-complete and not computable
+    (`posUnivDiag_not_computable`), the same theory admits the trivial computable Herbrand model
+    `Set.univ` (every ground atom true). -/
 theorem univTrue_admits_computable_ground_model :
     ComputableGroundModel (univGndClauses true) := by
   refine ⟨Set.univ, ⟨fun _ => isTrue trivial, Computable.const true⟩, ?_⟩
@@ -685,7 +685,7 @@ theorem univTrue_admits_computable_ground_model :
 
 /-- **Theorem B4.1b (Computable 1-Element Full FO Model of `univSourceClauses true`)**:
     `univSourceClauses true` even admits a 1-element computable full FO model (`D = Unit`, all
-    predicates constantly `True`)! -/
+    predicates constantly `True`). -/
 def unitTrueFullModel : ComputableFullInsepStructure where
   D := Unit
   eqRel := Eq
@@ -756,8 +756,8 @@ theorem allHasNeg_computable_model {Atom : Type*} [Primcodable Atom] (N : Set (R
     let ⟨A, hA⟩ := hneg C hC
     ⟨⟨A, true⟩, hA, id⟩⟩
 
-/-- **Necessity Corollary**: Any clause set `N` with NO computable ground model MUST contain
-    BOTH an all-positive clause AND an all-negative clause! -/
+/-- **Necessity Corollary**: Any clause set `N` with no computable ground model must contain
+    both an all-positive clause and an all-negative clause. -/
 theorem no_computable_model_requires_allPos_and_allNeg {Atom : Type*} [Primcodable Atom]
     (N : Set (ResClause Atom)) (hno : ¬ ComputableGroundModel N) :
     (∃ C ∈ N, ∀ L ∈ C, L.neg = false) ∧ (∃ C ∈ N, ∀ L ∈ C, L.neg = true) := by
@@ -824,8 +824,8 @@ theorem eligiblePosAtoms_models_posMax {Atom : Type*} [LinearOrder Atom] {N : Se
   ⟨⟨A, false⟩, hmax.1, ⟨C, hC, hmax⟩⟩
 
 /-- **Theorem B4.3 (Stratified Hybrid Computable Model Theorem)**:
-    Let `N` be ANY ground clause set admitting a model `I₀` (for instance, `OrdResCandidate N`
-    for any consistent ordered-resolution-saturated `N`), and let `U : Set Atom` be ANY
+    Let `N` be any ground clause set admitting a model `I₀` (for instance, `OrdResCandidate N`
+    for any consistent ordered-resolution-saturated `N`), and let `U : Set Atom` be any
     downward-closed computable lower stratum (`∀ A ∈ U, ∀ B ≤ A, B ∈ U`) such that:
     1. `I₀ ∩ U` is computable (`ComputablePred`),
     2. `eligiblePosAtoms N` is computable (`ComputablePred`), and
@@ -833,7 +833,7 @@ theorem eligiblePosAtoms_models_posMax {Atom : Type*} [LinearOrder Atom] {N : Se
        above `U`).
     Then the hybrid Herbrand interpretation
     `I_hyb := (I₀ ∩ U) ∪ (eligiblePosAtoms N \ U)`
-    is a **COMPUTABLE HERBRAND MODEL** of `N`! -/
+    Is a **computable Herbrand model** of `N`. -/
 theorem stratified_hybrid_computable_model {Atom : Type*} [Primcodable Atom] [LinearOrder Atom]
     (N : Set (ResClause Atom)) (hcons : [] ∉ N)
     (I₀ : Set Atom) (hI₀_mod : ∀ C ∈ N, ResClause.holds I₀ C)
@@ -866,7 +866,7 @@ theorem stratified_hybrid_computable_model {Atom : Type*} [Primcodable Atom] [Li
   have hCne : C ≠ [] := fun hnil => hcons (hnil ▸ hC)
   obtain ⟨Lmax, hmax⟩ := exists_hasMaxLit C hCne
   by_cases hmaxU : Lmax.atom ∈ U
-  · -- Entire clause lies in the downward-closed stratum `U`, where `I_hyb` agrees with `I₀`!
+  · -- Entire clause lies in the downward-closed stratum `U`, where `I_hyb` agrees with `I₀`.
     obtain ⟨L, hL, hholds⟩ := hI₀_mod C hC
     have hLU : L.atom ∈ U := hU_down Lmax.atom hmaxU L.atom (hmax.2 L hL)
     refine ⟨L, hL, ?_⟩
@@ -877,7 +877,7 @@ theorem stratified_hybrid_computable_model {Atom : Type*} [Primcodable Atom] [Li
       rintro (⟨_, h1⟩ | ⟨hnot, _⟩)
       · exact hholds h1
       · exact hnot hLU
-  · -- Maximal atom `Lmax.atom ∉ U`!
+  · -- Maximal atom `Lmax.atom ∉ U`.
     cases hneg : Lmax.neg with
     | false =>
         have hmaxPos : HasMaxLit C ⟨Lmax.atom, false⟩ := by
@@ -892,10 +892,10 @@ theorem stratified_hybrid_computable_model {Atom : Type*} [Primcodable Atom] [Li
         · exact hmaxU hU
         · exact hmaxU (hOverlap ⟨hEpos, ⟨C, hC, hmaxNeg⟩⟩)
 
-/-- **Corollary B4.3a (Resolution-Free Saturated Theories Always Have a Computable Model!)**:
+/-- **Corollary B4.3a (Resolution-Free Saturated Theories Always Have a Computable Model)**:
     Whenever `eligiblePosAtoms N` is computable and disjoint from `eligibleNegAtoms N`
     (no ground resolution step enabled), `eligiblePosAtoms N` itself is a computable
-    Herbrand model of `N`! -/
+    Herbrand model of `N`. -/
 theorem resolutionFree_computable_model {Atom : Type*} [Primcodable Atom] [LinearOrder Atom]
     (N : Set (ResClause Atom)) (hcons : [] ∉ N)
     (hEpos_comp : ComputablePred (fun A => A ∈ eligiblePosAtoms N))
@@ -916,7 +916,7 @@ theorem resolutionFree_computable_model {Atom : Type*} [Primcodable Atom] [Linea
 
 /-- **Corollary B4.3b (Dual Eligible-Negative Complement Model)**:
     Whenever `eligibleNegAtoms N` is computable and disjoint from `eligiblePosAtoms N`,
-    its complement `(eligibleNegAtoms N)ᶜ` is ALSO a computable Herbrand model of `N`! -/
+    its complement `(eligibleNegAtoms N)ᶜ` is also a computable Herbrand model of `N`. -/
 theorem eligibleNeg_complement_computable_model {Atom : Type*} [Primcodable Atom] [LinearOrder Atom]
     (N : Set (ResClause Atom)) (hcons : [] ∉ N)
     (hEneg_comp : ComputablePred (fun A => A ∈ eligibleNegAtoms N))
@@ -945,8 +945,8 @@ theorem eligibleNeg_complement_computable_model {Atom : Type*} [Primcodable Atom
 /-! ### 2C. Minimum-Constant Witness Lemma for Concrete LPO (Effective Decidability of `E^+(N)`) -/
 
 /-- Minimum-constant property for LPO: if `cMin : σ.constants` has minimal precedence
-    (`∀ sym, sym ≠ .inl cMin → spec.prec (.inl cMin) < spec.prec sym`), then EVERY ground term `t`
-    satisfies `t = .const cMin ∨ lpoGroundGt spec t (.const cMin)`! -/
+    (`∀ sym, sym ≠ .inl cMin → spec.prec (.inl cMin) < spec.prec sym`), then every ground term `t`
+    satisfies `t = .const cMin ∨ lpoGroundGt spec t (.const cMin)`. -/
 theorem lpo_minConst_le_all {σ : LPSignature} (spec : LPOSpec σ)
     (cMin : σ.constants)
     (hmin : ∀ sym : SymId σ, sym ≠ .inl cMin → spec.prec (.inl cMin) < spec.prec sym) :
@@ -974,7 +974,7 @@ private theorem lpo_gt_of_gt_le {σ : LPSignature} (spec : LPOSpec σ)
   · exact hab
   · exact lpoGroundGt_trans spec hab h2
 
-/-- Context-monotonicity of `lpoGroundGt`: replacing arguments by `≥_LPO` terms produces a `≥_LPO` result! -/
+/-- Context-monotonicity of `lpoGroundGt`: replacing arguments by `≥_LPO` terms produces a `≥_LPO` result. -/
 theorem lpoLe_app_mono {σ : LPSignature} (spec : LPOSpec σ)
     (f : σ.functionSymbols) (args₁ args₂ : Fin (σ.functionArity f) → GroundTerm σ)
     (h : ∀ i, lpoLe spec (args₁ i) (args₂ i)) :
@@ -1001,7 +1001,7 @@ theorem lpoLe_app_mono {σ : LPSignature} (spec : LPOSpec σ)
     refine ⟨rfl, ⟨i₀, hpref, hgt₀⟩, fun j => ?_⟩
     exact lpo_gt_of_gt_le spec (lpoGroundGt_subterm spec f args₂ j) (h j)
 
-/-- **Substitution Monotonicity for LPO**: pointwise `γ₁ ≤_LPO γ₂` lifts to every open term `u : Term σ`! -/
+/-- **Substitution Monotonicity for LPO**: pointwise `γ₁ ≤_LPO γ₂` lifts to every open term `u : Term σ`. -/
 theorem lpoLe_groundTerm_mono {σ : LPSignature} (spec : LPOSpec σ)
     {γ₁ γ₂ : Grounding σ} (hγ : ∀ v, lpoLe spec (γ₁ v) (γ₂ v)) (u : Term σ) :
     lpoLe spec (γ₁.groundTerm u) (γ₂.groundTerm u) := by
@@ -1010,12 +1010,12 @@ theorem lpoLe_groundTerm_mono {σ : LPSignature} (spec : LPOSpec σ)
   | const c => exact Or.inl rfl
   | app f args ih => exact lpoLe_app_mono spec f _ _ ih
 
-/-- **Minimum-Constant Witness Lemma (Track B4 — Effective Decidability of `E^+(N)` under LPO!)**:
+/-- **Minimum-Constant Witness Lemma (Effective Decidability of `E^+(N)` under LPO)**:
     Given a ground atom `A`, an extra-variable list of side terms `sides : List (Term σ)`,
     and any fixed partial assignment `γ₀` for the variables occurring in `A` (`fixed : σ.vars → Bool`):
     there EXISTS a ground extension `γ` of `γ₀` making `A >_LPO γ.groundTerm u` for every `u ∈ sides`
-    **IF AND ONLY IF** the single computable substitution sending every non-fixed variable to
-    the minimum constant `cMin` satisfies `A >_LPO γMin.groundTerm u` for every `u ∈ sides`! -/
+    **if and only if** the single computable substitution sending every non-fixed variable to
+    the minimum constant `cMin` satisfies `A >_LPO γMin.groundTerm u` for every `u ∈ sides`. -/
 theorem exists_lpo_extension_iff_minConst {σ : LPSignature}
     (spec : LPOSpec σ) (cMin : σ.constants)
     (hmin : ∀ sym : SymId σ, sym ≠ .inl cMin → spec.prec (.inl cMin) < spec.prec sym)
@@ -1047,11 +1047,11 @@ theorem exists_lpo_extension_iff_minConst {σ : LPSignature}
 /-! ### 3A. Obstructions 1 & 2: Direct 1-Predicate Separation (`Sep > evalAt` and `evalAt > Sep`) -/
 
 /-- **Obstruction 1 (`insep_high_sep_not_saturated`)**:
-    Under ANY linear order on `InsepAtom` in which `sep (.ofCode .zero) .z` dominates
+    Under any linear order on `InsepAtom` in which `sep (.ofCode .zero) .z` dominates
     `evalAt (.num 1) (.ofCode .zero) .z .z` and `evalAt (.num 1) (.ofCode .zero) .z (.s .z)`
-    (e.g., ANY LPO with `prec(sep) > prec(evalAt)`), `insepGndClauses` is **NOT** saturated:
+    (e.g., any LPO with `prec(sep) > prec(evalAt)`), `insepGndClauses` is **not** saturated:
     maximal resolution on `sep` produces `¬ evalAt(1, czero, 0, 0) ∨ ¬ evalAt(1, czero, 0, 1)`,
-    which is NOT even semantically subsumed by any clause in `insepGndClauses`! -/
+    which is not even semantically subsumed by any clause in `insepGndClauses`. -/
 theorem insep_high_sep_not_saturated (ord : LinearOrder InsepAtom)
     (hgt0 : @LT.lt InsepAtom ord.toLT
       (.base (.evalAt (.num 1) (.ofCode .zero) .z .z))
@@ -1088,9 +1088,9 @@ theorem insep_high_sep_not_saturated (ord : LinearOrder InsepAtom)
     · exact le_rfl
     · exact le_of_lt hgt1
   obtain ⟨R, ⟨schema, hs, γ', rfl⟩, hsub⟩ := hsat.1 C1 hC1 C2 hC2 S0 hmax1 hmax2
-  -- Show no clause `R ∈ insepGndClauses` implies `[⟨A0, true⟩, ⟨A1, true⟩]`!
+  -- Show no clause `R ∈ insepGndClauses` implies `[⟨A0, true⟩, ⟨A1, true⟩]`.
   -- Clauses 1..31 all hold in `Set.univ`, which falsifies `[⟨A0, true⟩, ⟨A1, true⟩]`.
-  -- Clause 32 holds in `I_nosep := { B | ∀ u v, B ≠ .sep u v }`, which also falsifies `[⟨A0, true⟩, ⟨A1, true⟩]`!
+  -- Clause 32 holds in `I_nosep := { B | ∀ u v, B ≠ .sep u v }`, which also falsifies `[⟨A0, true⟩, ⟨A1, true⟩]`.
   have hres_false : ∀ I : Set InsepAtom, A0 ∈ I → A1 ∈ I →
       ¬ ResClause.holds I (C1.filter (· ≠ ⟨S0, false⟩) ++ C2.filter (· ≠ ⟨S0, true⟩)) := by
     intro I hA0 hA1 ⟨L, hL, hholds⟩
@@ -1123,12 +1123,12 @@ theorem insep_high_sep_not_saturated (ord : LinearOrder InsepAtom)
       List.mem_dedup.mpr (List.mem_map.mpr ⟨iNeg (.sep (.var 1) (.var 2)), List.mem_cons_self, rfl⟩), id⟩
 
 /-- **Obstruction 2 (`insep_low_sep_not_saturated`)**:
-    Under ANY linear order on `InsepAtom` in which `evalAt (.num 1) (.ofCode .zero) .z .z`
-    dominates BOTH `sep (.ofCode .zero) .z` AND `le .z .z` (e.g., ANY LPO with
-    `prec(evalAt) > prec(sep)` and `prec(evalAt) > prec(le)`), `insepGndClauses` is **NOT**
+    Under any linear order on `InsepAtom` in which `evalAt (.num 1) (.ofCode .zero) .z .z`
+    dominates both `sep (.ofCode .zero) .z` and `le .z .z` (e.g., any LPO with
+    `prec(evalAt) > prec(sep)` and `prec(evalAt) > prec(le)`), `insepGndClauses` is **not**
     saturated: `evalAt(1, czero, 0, 0) ∨ ¬ le(0, 0)` resolves immediately with
     `sep(czero, 0) ∨ ¬ evalAt(1, czero, 0, 0)`, producing `¬ le(0, 0) ∨ sep(czero, 0)`,
-    which is NOT semantically subsumed by any clause in `insepGndClauses`! -/
+    which is not semantically subsumed by any clause in `insepGndClauses`. -/
 theorem insep_low_sep_not_saturated (ord : LinearOrder InsepAtom)
     (hgtSep : @LT.lt InsepAtom ord.toLT
       (.sep (.ofCode .zero) .z)
@@ -1207,7 +1207,7 @@ theorem insep_low_sep_not_saturated (ord : LinearOrder InsepAtom)
     have hEq : InsepAtom.sep (γ' 1) (γ' 2) = InsepAtom.base (.le .z .z) := heq
     cases hEq
 
-/-! ### 3B. Obstruction 3: Adding `R_0` Fails Even Bachmair–Ganzinger *Semantic* Redundancy! -/
+/-! ### 3B. Obstruction 3: Adding `R_0` Fails Even Bachmair–Ganzinger *Semantic* Redundancy. -/
 
 /-- The 33-clause theory adding `R_0 := ¬ evalAt(t1, c, x, 0) ∨ ¬ evalAt(t2, c, x, 1)`
     to `insepSourceClauses`. -/
@@ -1220,9 +1220,9 @@ def insepPlusR0Gnd : Set (ResClause InsepAtom) :=
   { C | ∃ schema ∈ insepPlusR0Clauses, ∃ γ : Fin 11 → UnivTerm, C = groundInsepClause γ schema }
 
 /-- Single-clock perturbed deterministic evaluator at clock `t = 1`:
-    identical to `Nat.Partrec.Code.evaln 1` EXCEPT `evalnBad1 .zero 1 = some 1`!
+    identical to `Nat.Partrec.Code.evaln 1` except `evalnBad1 .zero 1 = some 1`.
     Crucially, `evalnBad1` is still a **single-valued partial function** (`Option ℕ`), so no
-    `(c, n)` can ever evaluate to both `0` and `1`, preserving `R_0` and both `Sep` clauses! -/
+    `(c, n)` can ever evaluate to both `0` and `1`, preserving `R_0` and both `Sep` clauses. -/
 def evalnBad1 : Nat.Partrec.Code → ℕ → Option ℕ
   | .zero, 0 => some 0
   | .zero, 1 => some 1
@@ -1275,12 +1275,12 @@ private theorem univLPO_num_gt_of_gt {a b : ℕ} (h : b < a) :
     Even after adding `R_0 := ¬ evalAt(t1, c, x, 0) ∨ ¬ evalAt(t2, c, x, 1)`, the backward
     resolvent `R := ¬ le(1, 1) ∨ ¬ evalAt(1, czero, 1, 1)` (from resolving `R_0` at
     `t1 = 2, t2 = 1, c = czero, x = 1` with `evalAt(2, czero, 1, 0) ∨ ¬ le(1, 1)`) is
-    **NOT** semantically implied by the set of clauses in `insepPlusR0Gnd` whose atoms all
+    **not** semantically implied by the set of clauses in `insepPlusR0Gnd` whose atoms all
     lie strictly below `evalAt(2, czero, 1, 0)` under any order agreeing with `univLPO` on
-    base atoms!
+    base atoms.
     Specifically, `I_bad` uses `evalnBad1` at clock `t = 1` plus the single atom
-    `evalAt(2, czero, 0, 0)` at clock `t = 2`, satisfying EVERY clause in `smallClauses`
-    while falsifying `R` — proving Bachmair–Ganzinger semantic redundancy CANNOT dismiss `R`! -/
+    `evalAt(2, czero, 0, 0)` at clock `t = 2`, satisfying every clause in `smallClauses`
+    while falsifying `R` — proving Bachmair–Ganzinger semantic redundancy cannot dismiss `R`. -/
 theorem insep_R0_resolvent_not_semantically_redundant
     (ord : LinearOrder InsepAtom)
     (h_base_ord : ∀ A B : UnivAtom,
@@ -1301,7 +1301,7 @@ theorem insep_R0_resolvent_not_semantically_redundant
       | .base (.evalAt t c n v) => evalBadPred t c n v
       | .base B => B ∈ univIntended false
       | .sep c n => ∃ code x, c = .ofCode code ∧ n = .num x ∧ evalnBad1 code x = some 0 }
-  -- Key helper 1: single-valuedness of `evalBadPred`!
+  -- Key helper 1: single-valuedness of `evalBadPred`.
   have hsingle : ∀ t₁ t₂ c n, ¬ (evalBadPred t₁ c n .z ∧ evalBadPred t₂ c n (.s .z)) := by
     rintro t₁ t₂ c n ⟨h0, h1⟩
     rcases h0 with ⟨c0, x0, y0, _, hc0, hx0, hy0, hev0⟩ | ⟨_, hc0, hx0, _⟩
@@ -1320,7 +1320,7 @@ theorem insep_R0_resolvent_not_semantically_redundant
         simp [evalnBad1] at hev1
       · cases h01
   -- Key helper 2: if `evalAt (.num (k+1)) (.ofCode code) (.num x) v < boundU` in `univLPO`,
-  -- then EITHER `k = 0`, OR (`k = 1 ∧ code = .zero ∧ x = 0`)!
+  -- then either `k = 0`, or (`k = 1 ∧ code = .zero ∧ x = 0`).
   have hclock_bound : ∀ (k x : ℕ) (code : Nat.Partrec.Code) (v : UnivTerm),
       lpoGroundGt univLPO (encodeUnivAtomG boundU)
         (encodeUnivAtomG (.evalAt (.num (k + 1)) (.ofCode code) (.num x) v)) →
@@ -1349,14 +1349,14 @@ theorem insep_R0_resolvent_not_semantically_redundant
       · exact absurd hsub (hno_sub i)
     · exact absurd hprec (by decide)
     · fin_cases j
-      · -- `j = 0`: `num 2 >_LPO num (k + 1)` → forces `k = 0`!
+      · -- `j = 0`: `num 2 >_LPO num (k + 1)` → forces `k = 0`.
         by_cases hk0 : k = 0
         · exact Or.inl hk0
         · by_cases hk1 : k = 1
           · subst hk1; exact absurd hjgt (lpoGroundGt_irrefl univLPO _)
           · exact absurd (lpoGroundGt_trans univLPO hjgt (univLPO_num_gt_of_gt (by omega)))
               (lpoGroundGt_irrefl univLPO _)
-      · -- `j = 1`: `czero >_LPO ofCode code` → IMPOSSIBLE since `prec(czero) = 1` is minimal among codes!
+      · -- `j = 1`: `czero >_LPO ofCode code` → impossible since `prec(czero) = 1` is minimal among codes.
         exfalso
         have hge : encodeUnivTermG (.ofCode code) = encodeUnivTermG .czero ∨
             lpoGroundGt univLPO (encodeUnivTermG (.ofCode code)) (encodeUnivTermG .czero) := by
@@ -1369,7 +1369,7 @@ theorem insep_R0_resolvent_not_semantically_redundant
         rcases hge with heq | hgt
         · rw [heq] at hjgt; exact lpoGroundGt_irrefl univLPO _ hjgt
         · exact lpoGroundGt_irrefl univLPO _ (lpoGroundGt_trans univLPO hjgt hgt)
-      · -- `j = 2`: `num 2 = num (k + 1)`, `czero = ofCode code`, AND `num 1 >_LPO num x` → `k = 1, code = .zero, x = 0`!
+      · -- `j = 2`: `num 2 = num (k + 1)`, `czero = ofCode code`, and `num 1 >_LPO num x` → `k = 1, code = .zero, x = 0`.
         have hk1 : k = 1 := by
           have h0eq : encodeUnivTermG (.num 2) = encodeUnivTermG (.num (k + 1)) := by
             simpa using hpref ⟨0, by decide⟩ (by decide)
@@ -1388,7 +1388,7 @@ theorem insep_R0_resolvent_not_semantically_redundant
             · exact lpoGroundGt_irrefl univLPO _
                 (lpoGroundGt_trans univLPO hjgt (univLPO_num_gt_of_gt (by omega)))
         exact Or.inr ⟨hk1, hc0, hx0⟩
-      · -- `j = 3`: `z >_LPO v` — IMPOSSIBLE since `z` is the minimum term (`prec(z) = 0`)!
+      · -- `j = 3`: `z >_LPO v` — impossible since `z` is the minimum term (`prec(z) = 0`).
         exfalso
         have hmin : encodeUnivTermG v = encodeUnivTermG .z ∨
             lpoGroundGt univLPO (encodeUnivTermG v) (encodeUnivTermG .z) := by
@@ -1401,7 +1401,7 @@ theorem insep_R0_resolvent_not_semantically_redundant
         rcases hmin with heq | hgt
         · rw [heq] at hjgt; exact lpoGroundGt_irrefl univLPO _ hjgt
         · exact lpoGroundGt_irrefl univLPO _ (lpoGroundGt_trans univLPO hjgt hgt)
-  -- Now verify `I_bad` satisfies EVERY clause `D ∈ smallClauses` and falsifies `R`!
+  -- Now verify `I_bad` satisfies every clause `D ∈ smallClauses` and falsifies `R`.
   refine ⟨I_bad, ?_, ?_⟩
   · rintro D ⟨⟨schema, hs, γ, rfl⟩, hsmall⟩
     suffices hraw : ∃ L ∈ schema, (⟨L.atom.ground γ, L.neg⟩ : ResLit InsepAtom).holds I_bad by
@@ -1721,7 +1721,7 @@ theorem insep_R0_resolvent_not_semantically_redundant
       · exact ⟨iNeg (.base (.evalAt (.var 3) (.var 1) (.var 2) (.s .z))),
           List.mem_cons_of_mem _ List.mem_cons_self, fun h1 => hsingle (γ 0) (γ 3) (γ 1) (γ 2) ⟨h0, h1⟩⟩
       · exact ⟨iNeg (.base (.evalAt (.var 0) (.var 1) (.var 2) .z)), List.mem_cons_self, h0⟩
-  · -- `I_bad` falsifies `R = [¬ le(1, 1), ¬ evalAt(1, czero, 1, 1)]`!
+  · -- `I_bad` falsifies `R = [¬ le(1, 1), ¬ evalAt(1, czero, 1, 1)]`.
     intro hR
     simp only [ResClause.holds, List.mem_cons, List.not_mem_nil, or_false] at hR
     rcases hR with ⟨L, rfl | rfl, hholds⟩
@@ -1732,9 +1732,9 @@ theorem insep_R0_resolvent_not_semantically_redundant
 
 /-- **Obstruction 4 (`twoPred_split_not_saturated`)**:
     In any two-predicate split encoding (`P0 ∨ ¬ A`, `P1 ∨ ¬ B`, `¬ P0 ∨ ¬ P1`) where both
-    `P0` and `P1` dominate `A` and `B`, under EITHER order `P0 < P1` OR `P1 < P0`,
-    one of the two positive clauses immediately resolves with `¬ P0 ∨ ¬ P1`, and NO clause
-    in `{C0, C1, Cneg}` even semantically subsumes the resolvent! -/
+    `P0` and `P1` dominate `A` and `B`, under either order `P0 < P1` or `P1 < P0`,
+    one of the two positive clauses immediately resolves with `¬ P0 ∨ ¬ P1`, and no clause
+    in `{C0, C1, Cneg}` even semantically subsumes the resolvent. -/
 theorem twoPred_split_not_saturated {Atom : Type*} [LinearOrder Atom] [DecidableEq Atom]
     (P0 P1 A B : Atom) (hP01 : P0 ≠ P1)
     (hA0 : A < P0) (hB1 : B < P1)
@@ -1745,7 +1745,7 @@ theorem twoPred_split_not_saturated {Atom : Type*} [LinearOrder Atom] [Decidable
     ¬ OrdResSaturated ({C0, C1, Cneg} : Set (ResClause Atom)) := by
   intro C0 C1 Cneg hsat
   rcases lt_or_gt_of_ne hP01 with hlt | hgt
-  · -- `P0 < P1`: `P1` resolves `C1` and `Cneg` → `[⟨B, true⟩, ⟨P0, true⟩]`!
+  · -- `P0 < P1`: `P1` resolves `C1` and `Cneg` → `[⟨B, true⟩, ⟨P0, true⟩]`.
     have hmax1 : HasStrictMaxPos C1 P1 := ⟨List.mem_cons_self, fun L hL hne => by
       simp only [C1, List.mem_cons, List.not_mem_nil, or_false] at hL
       rcases hL with rfl | rfl; exact absurd rfl hne; exact hB1⟩
@@ -1775,7 +1775,7 @@ theorem twoPred_split_not_saturated {Atom : Type*} [LinearOrder Atom] [Decidable
       rintro (h | h)
       · exact hP01 h.symm
       · exact hP1B h
-  · -- `P1 < P0`: symmetric, `P0` resolves `C0` and `Cneg` → `[⟨A, true⟩, ⟨P1, true⟩]`!
+  · -- `P1 < P0`: symmetric, `P0` resolves `C0` and `Cneg` → `[⟨A, true⟩, ⟨P1, true⟩]`.
     have hmax0 : HasStrictMaxPos C0 P0 := ⟨List.mem_cons_self, fun L hL hne => by
       simp only [C0, List.mem_cons, List.not_mem_nil, or_false] at hL
       rcases hL with rfl | rfl; exact absurd rfl hne; exact hA0⟩
@@ -1806,14 +1806,14 @@ theorem twoPred_split_not_saturated {Atom : Type*} [LinearOrder Atom] [Decidable
       · exact hP01 h
       · exact hP0A h
 
-/-! ### 3D. Obstruction 5: Tautology-Guarded Separation Preserves Saturation BUT Restores a Computable Model! -/
+/-! ### 3D. Obstruction 5: Tautology-Guarded Separation Preserves Saturation BUT Restores a Computable Model. -/
 
 /-- **Obstruction 5 (`tautology_guard_saturated_but_computable_model`)**:
     Guarding the two separation clauses with a higher predicate `G > Sep > evalAt`:
     `G(c, x) ∨ Sep(c, x) ∨ ¬ evalAt(t, c, x, 0)` and `¬ G(c, x) ∨ ¬ Sep(c, x) ∨ ¬ evalAt(t, c, x, 1)`
-    makes EVERY resolution on `G` produce a **tautology** (`Sep ∨ ¬ Sep ∨ ...`), so saturation
-    IS preserved — **YET** the constant computable assignment `G := True, Sep := False` (and
-    every base atom `True`) is a computable model, destroying recursive inseparability! -/
+    makes every resolution on `G` produce a **tautology** (`Sep ∨ ¬ Sep ∨ ...`), so saturation
+    is preserved — **yet** the constant computable assignment `G := True, Sep := False` (and
+    every base atom `True`) is a computable model, destroying recursive inseparability. -/
 inductive GuardedAtom : Type where
   | base : UnivAtom → GuardedAtom
   | sep : UnivTerm → UnivTerm → GuardedAtom
@@ -1897,7 +1897,7 @@ theorem tautology_guard_has_computable_model :
 
 /-- Ordered resolution saturation **with an explicit negative literal selection function `Sel`**:
     for a clause `C`, a negative literal `⟨A, true⟩` is eligible if either `⟨A, true⟩ ∈ Sel C`
-    OR (`Sel C = []` and `HasMaxLit C ⟨A, true⟩`); a positive literal `⟨A, false⟩` is eligible
+    or (`Sel C = []` and `HasMaxLit C ⟨A, true⟩`); a positive literal `⟨A, false⟩` is eligible
     iff `Sel C = []` and `HasStrictMaxPos C A`. Every inference's resolvent must be semantically
     subsumed by some clause in `N` (matching `OrdResSaturated`). -/
 def isNegEligible {Atom : Type*} [LinearOrder Atom] (Sel : ResClause Atom → List (ResLit Atom))
@@ -1920,11 +1920,11 @@ def ValidNegSel {Atom : Type*} (Sel : ResClause Atom → List (ResLit Atom)) : P
 
 /-- **Obstruction 6 (`insep_selection_dilemma`)**:
     Using the single compound code `cComp := .ccomp .czero .czero` (whose step clause 26 has a
-    free output variable `v`, hence unifies with BOTH `v = 0` AND `v = 1`!):
-    for ANY linear order on `InsepAtom` agreeing with `univLPO` on step clauses (`evalAt(1, cComp, 0, v)`
-    dominating its premises for `v ∈ {0, 1}`) and ANY valid negative selection function `Sel`
+    free output variable `v`, hence unifies with both `v = 0` and `v = 1`):
+    for any linear order on `InsepAtom` agreeing with `univLPO` on step clauses (`evalAt(1, cComp, 0, v)`
+    dominating its premises for `v ∈ {0, 1}`) and any valid negative selection function `Sel`
     leaving those two positive step clauses unselected (`Sel = []`),
-    **NO valid choice of `Sel` on the separation clauses makes `insepGndClauses` saturated!** -/
+    **no valid choice of `Sel` on the separation clauses makes `insepGndClauses` saturated.** -/
 theorem insep_selection_dilemma (ord : LinearOrder InsepAtom)
     (Sel : ResClause InsepAtom → List (ResLit InsepAtom))
     (hvalid : ValidNegSel Sel)
@@ -1990,7 +1990,7 @@ theorem insep_selection_dilemma (ord : LinearOrder InsepAtom)
     · exact hgt_le1
     · exact hgt_sub1a
     · exact hgt_sub1b⟩
-  -- Helper 1: `Cstep0` + `CsepA` on `A0` yields `[¬L0, ¬E0, +S0]`, not semantically subsumed!
+  -- Helper 1: `Cstep0` + `CsepA` on `A0` yields `[¬L0, ¬E0, +S0]`, not semantically subsumed.
   have hkill_A0 : ¬ isNegEligible Sel CsepA A0 := by
     intro hnegA
     obtain ⟨R, ⟨schema, hs, γ', rfl⟩, hsub⟩ := hsat Cstep0 CsepA A0 hCstep0 hCsepA hpos0 hnegA
@@ -2041,7 +2041,7 @@ theorem insep_selection_dilemma (ord : LinearOrder InsepAtom)
       refine ⟨⟨.sep (γ' 1) (γ' 2), true⟩,
         List.mem_dedup.mpr (List.mem_map.mpr ⟨iNeg (.sep (.var 1) (.var 2)), List.mem_cons_self, rfl⟩), ?_⟩
       rintro (h | h) <;> (dsimp [L0, E0] at h; cases h)
-  -- Helper 2: `Cstep1` + `CsepB` on `A1` yields `[¬L0, ¬E0, ¬E1, ¬S0]`, not semantically subsumed!
+  -- Helper 2: `Cstep1` + `CsepB` on `A1` yields `[¬L0, ¬E0, ¬E1, ¬S0]`, not semantically subsumed.
   have hkill_A1 : ¬ isNegEligible Sel CsepB A1 := by
     intro hnegB
     obtain ⟨R, ⟨schema, hs, γ', rfl⟩, hsub⟩ := hsat Cstep1 CsepB A1 hCstep1 hCsepB hpos1 hnegB
@@ -2093,7 +2093,7 @@ theorem insep_selection_dilemma (ord : LinearOrder InsepAtom)
         · dsimp [E0] at h; cases h
         · dsimp [E1] at h; cases h
         · dsimp [S0] at h; exact hpair ⟨(InsepAtom.sep.inj h).1, (InsepAtom.sep.inj h).2⟩
-  -- Step 1: `Sel CsepA` must be `[]`!
+  -- Step 1: `Sel CsepA` must be `[]`.
   have hSelA_nil : Sel CsepA = [] := by
     cases h : Sel CsepA with
     | nil => rfl
@@ -2103,7 +2103,7 @@ theorem insep_selection_dilemma (ord : LinearOrder InsepAtom)
         rcases hLin with rfl | rfl
         · cases hLneg
         · exact absurd (Or.inl ⟨h ▸ List.mem_cons_self, List.mem_cons_of_mem _ List.mem_cons_self⟩) hkill_A0
-  -- Step 2: Therefore `A0 < S0`!
+  -- Step 2: Therefore `A0 < S0`.
   have hS0_gt_A0 : A0 < S0 := by
     rcases lt_trichotomy A0 S0 with hlt | heq | hgt
     · exact hlt
@@ -2118,7 +2118,7 @@ theorem insep_selection_dilemma (ord : LinearOrder InsepAtom)
   have hposS0 : isPosEligible Sel CsepA S0 := ⟨hSelA_nil, List.mem_cons_self, fun L hL hne => by
     simp only [CsepA, List.mem_cons, List.not_mem_nil, or_false] at hL
     rcases hL with rfl | rfl; exact absurd rfl hne; exact hS0_gt_A0⟩
-  -- Step 3: `S0` CANNOT be negatively eligible in `CsepB` (else `CsepA` + `CsepB` yields `[¬A0, ¬A1]`)!
+  -- Step 3: `S0` cannot be negatively eligible in `CsepB` (else `CsepA` + `CsepB` yields `[¬A0, ¬A1]`).
   have hkill_S0 : ¬ isNegEligible Sel CsepB S0 := by
     intro hnegS
     obtain ⟨R, ⟨schema, hs, γ', rfl⟩, hsub⟩ := hsat CsepA CsepB S0 hCsepA hCsepB hposS0 hnegS
@@ -2152,7 +2152,7 @@ theorem insep_selection_dilemma (ord : LinearOrder InsepAtom)
       apply hsub
       exact ⟨⟨.sep (γ' 1) (γ' 2), true⟩,
         List.mem_dedup.mpr (List.mem_map.mpr ⟨iNeg (.sep (.var 1) (.var 2)), List.mem_cons_self, rfl⟩), id⟩
-  -- Step 4: Inspect `Sel CsepB` — every literal of `CsepB` is blocked (`hkill_S0`, `hkill_A1`)!
+  -- Step 4: Inspect `Sel CsepB` — every literal of `CsepB` is blocked (`hkill_S0`, `hkill_A1`).
   cases h : Sel CsepB with
   | cons L rest =>
       have ⟨hLin, _⟩ := hvalid CsepB L (h ▸ List.mem_cons_self)
@@ -2172,7 +2172,7 @@ theorem insep_selection_dilemma (ord : LinearOrder InsepAtom)
         simp only [CsepB, List.mem_cons, List.not_mem_nil, or_false] at hL
         rcases hL with rfl | rfl; exact le_rfl; exact le_of_lt hgt
 
-/-! ### 3F. Obstruction 7: Kleene Tree König Upward-Closure Cannot Be Oriented by Any LPO/Simplification Order! -/
+/-! ### 3F. Obstruction 7: Kleene Tree König Upward-Closure Cannot Be Oriented by Any LPO/Simplification Order. -/
 
 /-- Signature for a binary Kleene tree with constructors `nil`, `b0`, `b1` and predicates `Dead`, `OnPath`. -/
 inductive KleeneFunc : Type where
@@ -2197,10 +2197,10 @@ abbrev kleeneSig : LPSignature.{0, 0, 0} where
     | .onPath => 1
 
 /-- **Obstruction 7 (`kleeneTree_no_lpo_upward_orientation`)**:
-    For ANY LPO `spec` on `kleeneSig` (ANY well-founded precedence!) and ANY ground tree node `w`:
-    `Dead(b0 w) >_LPO Dead(w)` and `Dead(b1 w) >_LPO Dead(w)` ALWAYS hold by the subterm
-    property! Therefore NO LPO can ever orient the König upward-closure clause
-    `Dead(w) ∨ ¬ Dead(b0 w) ∨ ¬ Dead(b1 w)` with `+Dead(w)` as its maximal literal! -/
+    For any LPO `spec` on `kleeneSig` (any well-founded precedence) and any ground tree node `w`:
+    `Dead(b0 w) >_LPO Dead(w)` and `Dead(b1 w) >_LPO Dead(w)` always hold by the subterm
+    property. Therefore no LPO can ever orient the König upward-closure clause
+    `Dead(w) ∨ ¬ Dead(b0 w) ∨ ¬ Dead(b1 w)` with `+Dead(w)` as its maximal literal. -/
 theorem kleeneTree_no_lpo_upward_orientation (spec : LPOSpec kleeneSig) (w : GroundTerm kleeneSig) :
     lpoGroundGt spec
       (GroundTerm.app (σ := kleeneSig) KleeneFunc.dead ![GroundTerm.app (σ := kleeneSig) KleeneFunc.b0 ![w]])

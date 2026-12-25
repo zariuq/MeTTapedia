@@ -193,6 +193,9 @@ public import Mettapedia.Algebra.Collections.SupportObservation
 public import Mettapedia.Algebra.QuadraticAlgebras
 public import Mettapedia.GSLT.LanguageDef.HyperoperationModule
 
+-- Universal algebra: equational logic, models, and the separation of terms by finite models
+public import Mettapedia.UniversalAlgebra
+
 -- Category Theory (Hypercube/OSLF framework for quantales)
 public import Mettapedia.CategoryTheory.FuzzyFrame
 public import Mettapedia.CategoryTheory.NondeterminismProbability
@@ -259,6 +262,14 @@ public import Mettapedia.Logic.Relation.NormalFormDecision
 public import Mettapedia.Logic.Relation.CommutativeTerms
 public import Mettapedia.Logic.Relation.SchematicPresentation
 public import Mettapedia.Logic.WorldModel
+public import Mettapedia.Logic.WorldModel.DefiniteViews.Withdrawal
+public import Mettapedia.Logic.WorldModel.DefiniteViews.Undecided
+public import Mettapedia.Logic.WorldModel.DefiniteViews.Tradeoff
+public import Mettapedia.Logic.WorldModel.DefiniteViews.Credence
+public import Mettapedia.Computability.EffectivelyClosed.SixQuestions
+public import Mettapedia.Computability.EffectivelyClosed.LimitAnswers
+public import Mettapedia.Computability.EffectivelyClosed.Chance
+public import Mettapedia.Logic.SaturatedModels.RecognizableSaturation.RevisedAnswers
 public import Mettapedia.Logic.EvidenceKinds
 public import Mettapedia.Logic.MarkovLogicIndividuationBridge
 public import Mettapedia.Logic.MarkovLogicLocalQueryApproximation
@@ -277,6 +288,7 @@ public import Mettapedia.Logic.Diagonal
 public import Mettapedia.Logic.Propositions
 public import Mettapedia.Logic.NonPerception
 public import Mettapedia.Logic.NonPerception.Instances
+public import Mettapedia.Logic.SaturatedModels
 public import Mettapedia.GSLT.LanguageDef.BootstrapCell
 public import Mettapedia.UniversalAI.SolomonoffPrior
 public import Mettapedia.UniversalAI.UniversalMachineBoundary
@@ -894,7 +906,9 @@ public import Mettapedia.Languages.OpenTheory.BinderRenaming
 public import Mettapedia.GSLT.Dedukti.DomainErasure
 public import Mettapedia.GSLT.Dedukti.Apartness
 public import Mettapedia.GSLT.Dedukti.RuleTyping
+public import Mettapedia.GSLT.Dedukti.UncheckedSignature
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs
+public import Mettapedia.GSLT.Compilation.Correctness.ReadingTexts
 public import Mettapedia.GSLT.Logic.Conditions201202
 public import Mettapedia.GSLT.Core.SpendLiftInterchange
 public import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
@@ -1126,6 +1140,7 @@ public import Mettapedia.Algebra.FocusedAccess
 public import Mettapedia.OSLF.Framework.GrammarDerives
 public import Mettapedia.GSLT.Parsing.CanonicalMorphism
 public import Mettapedia.GSLT.Parsing.CanonicalGrammarLowering
+public import Mettapedia.GSLT.Parsing.FirstAndFollow
 public import Mettapedia.Languages.Metamath.ExprDerive
 public import Mettapedia.Languages.Metamath.Flatten
 public import Mettapedia.SetTheory.CarveOuts

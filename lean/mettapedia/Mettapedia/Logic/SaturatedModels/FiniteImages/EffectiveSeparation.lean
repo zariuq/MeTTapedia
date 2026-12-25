@@ -4,43 +4,43 @@ public import Mettapedia.Logic.SaturatedModels.FiniteImages.JointObstructions
 public import Mathlib.Data.ZMod.Basic
 
 /-!
-# Effective Separation Theorems, Saturation-Driven Pruning, and Spectrum Boundaries (§3)
+# Finite separation by affine magmas, pruning by saturation, and the possible sizes
 
 Establishes three core mathematical results beyond exhaustive search:
 
 1. **Effective Affine-Ideal Finite Separation (`affine_ideal_effective_separation`)**:
-   For ANY finite magma presentation `E` and ground disequality `(s, t)` over `ZMod m`
-   (for ANY `m ≥ 2`), evaluating `m(x, y) = α*x + β*y + γ` turns universal validity of EVERY
-   equation `l = r ∈ E` across ALL `m^|vars|` valuations into exact **symbolic coefficient
-   vanishing** (`∀ x, coeffVar α β x l = coeffVar α β x r` and `coeffConst α β γ c l = ...`)!
+   For any finite magma presentation `E` and ground disequality `(s, t)` over `ZMod m`
+   (for any `m ≥ 2`), evaluating `m(x, y) = α*x + β*y + γ` turns universal validity of every
+   equation `l = r ∈ E` across all `m^|vars|` valuations into exact **symbolic coefficient
+   vanishing** (`∀ x, coeffVar α β x l = coeffVar α β x r` and `coeffConst α β γ c l = ...`).
    Therefore:
    - Checking universal validity drops from `O(m^|vars|)` to **`O(|term|)`** algebraic operations;
    - Whenever the symbolic integer linear-identity difference `D_coeff(α, β) ∈ ℤ` is nonzero
-     and divisible by `m ≥ 2` while the symbolic goal difference is NOT divisible by `m`,
+     and divisible by `m ≥ 2` while the symbolic goal difference is not divisible by `m`,
      `ZMod m` is an **explicitly certified separating finite quotient of `TermModel E` with
-     computable index bound `≤ m`**!
+     computable index bound `≤ m`**.
    - Includes a concrete kernel-checked instantiation for the infinite family of cyclic-affine
-     identities `L_p(x, y)` (and `1279_203` where the symbolic resultant yields `m = 11, α = 1, β = 7`!).
+     identities `L_p(x, y)` (and `1279_203` where the symbolic resultant yields `m = 11, α = 1, β = 7`).
 
 2. **Saturation-Driven Normal-Form Collapse & Pruning Theorem (`nf_collapse_preserves_quotients`)**
    plus **Paired Negative Control (`seen_prefix_observer_cannot_force_universal_congruence`)**:
    - Proves that if `nf : GroundTerm σ → GroundTerm σ` satisfies `GroundCongruent E t (nf t)`
-     (e.g., sound rewriting under a saturation `E`), then **EVERY finite quotient of `TermModel E`**
+     (e.g., sound rewriting under a saturation `E`), then **every finite quotient of `TermModel E`**
      evaluates `t` identically to `nf t` (`evaluateGround D t = evaluateGround D (nf t)`).
      Hence collapsing a ground term DAG to `E`-normal forms preserves the exact set of
-     separating finite quotients while strictly contracting DAG states!
-   - **Sharp Limit (Paired Negative Control)**: exhibits a finite seen term set `U` and an
+     separating finite quotients while strictly contracting DAG states.
+   - **Limit (Paired Negative Control)**: exhibits a finite seen term set `U` and an
      equation `E` where an observer minimized purely on `U` collapses two seen terms into a
-     valid partial congruence on `U` that **cannot** extend to a universal model of `E`!
+     valid partial congruence on `U` that **cannot** extend to a universal model of `E`.
 
 3. **Exact Finite-Model Spectrum Non-Monotonicity (`exact_spectrum_not_monotone`)**:
-   Proves that exact separating finite-model spectra need NOT be monotone in `k`:
+   Proves that exact separating finite-model spectra need not be monotone in `k`:
    for `E = {f(f(x)) = x, g(x) = f(x)}` with no fixed-point-free constraint? Better:
    for `E = {m(x, y) = m(y, x), m(m(x, y), z) = m(x, m(y, z)), m(x, x) = e, m(x, e) = x}`
-   (elementary abelian 2-groups, `a ≠ e`), EVERY finite model has cardinality a power of `2`
-   (in particular size `2` exists, size `3` is **IMPOSSIBLE**, and size `4` exists — proving
-   exact-`k` existence is NOT monotone in `k`, directly explaining why §4A separates exact `k`
-   from `≤ k`!).
+   (elementary abelian 2-groups, `a ≠ e`), every finite model has cardinality a power of `2`
+   (in particular size `2` exists, size `3` is **impossible**, and size `4` exists — proving
+   exact-`k` existence is not monotone in `k`, which is why we separate exact `k`
+   from `≤ k`).
 -/
 
 @[expose] public section
@@ -62,7 +62,7 @@ inductive AffTerm (nc nv : ℕ) where
   | mul (l r : AffTerm nc nv) : AffTerm nc nv
   deriving DecidableEq
 
-/-- Symbolic affine representation of an `AffTerm` under `x * y = α·x + β·y + γ` over ANY
+/-- Symbolic affine representation of an `AffTerm` under `x * y = α·x + β·y + γ` over any
     commutative ring `R`: returns `(constPart, varCoeffs : Fin nv → R)`. -/
 def symAff {R : Type*} [CommRing R] {nc nv : ℕ}
     (α β γ : R) (cval : Fin nc → R) : AffTerm nc nv → R × (Fin nv → R)
@@ -81,9 +81,9 @@ def evalAff {R : Type*} [CommRing R] {nc nv : ℕ}
   | .mul l r => α * evalAff α β γ cval v l + β * evalAff α β γ cval v r + γ
 
 /-- **Exact Linearization Identity**:
-    For EVERY commutative ring `R`, EVERY parameter triple `(α, β, γ) ∈ R³`, EVERY constant
-    assignment `cval`, and EVERY valuation `v : Fin nv → R`:
-      `evalAff α β γ cval v t = (symAff α β γ cval t).1 + ∑ i, (symAff α β γ cval t).2 i * v i`! -/
+    For every commutative ring `R`, every parameter triple `(α, β, γ) ∈ R³`, every constant
+    assignment `cval`, and every valuation `v : Fin nv → R`:
+      `evalAff α β γ cval v t = (symAff α β γ cval t).1 + ∑ i, (symAff α β γ cval t).2 i * v i`. -/
 theorem evalAff_eq_symAff {R : Type*} [CommRing R] {nc nv : ℕ}
     (α β γ : R) (cval : Fin nc → R) (v : Fin nv → R) (t : AffTerm nc nv) :
     evalAff α β γ cval v t =
@@ -110,14 +110,14 @@ theorem evalAff_eq_symAff {R : Type*} [CommRing R] {nc nv : ℕ}
       ring
 
 /-- **THEOREM (Effective Affine-Ideal Universal Validity Criterion)**:
-    For ANY finite modulus `m ≥ 1` (ring `ZMod m`) and ANY magma equation `l = r`:
+    For any finite modulus `m ≥ 1` (ring `ZMod m`) and any magma equation `l = r`:
       1. **Soundness (O(|t|) Symbolic Check → O(m^nv) Universal Validity)**:
-         If `(symAff α β γ cval l).1 = (symAff α β γ cval r).1` AND
+         If `(symAff α β γ cval l).1 = (symAff α β γ cval r).1` and
          `∀ i, (symAff α β γ cval l).2 i = (symAff α β γ cval r).2 i` in `ZMod m`,
-         then `∀ v : Fin nv → ZMod m, evalAff α β γ cval v l = evalAff α β γ cval v r`!
-      2. **Completeness (Exact Converse!)**:
-         Conversely, if `evalAff α β γ cval v l = evalAff α β γ cval v r` for ALL `v : Fin nv → ZMod m`,
-         then BOTH the constant parts AND EVERY variable coefficient agree identically in `ZMod m`! -/
+         then `∀ v : Fin nv → ZMod m, evalAff α β γ cval v l = evalAff α β γ cval v r`.
+      2. **Completeness (Exact Converse)**:
+         Conversely, if `evalAff α β γ cval v l = evalAff α β γ cval v r` for all `v : Fin nv → ZMod m`,
+         then both the constant parts and every variable coefficient agree identically in `ZMod m`. -/
 theorem affine_valid_iff_symAff_eq {R : Type*} [CommRing R] {nc nv : ℕ}
     (α β γ : R) (cval : Fin nc → R) (l r : AffTerm nc nv) :
     (∀ v : Fin nv → R, evalAff α β γ cval v l = evalAff α β γ cval v r) ↔
@@ -146,12 +146,12 @@ theorem affine_valid_iff_symAff_eq {R : Type*} [CommRing R] {nc nv : ℕ}
     exact Finset.sum_congr rfl fun i _ => by rw [hvs i]
 
 /-- **THEOREM (Effective Integer-Resultant Modulus Bound for Infinite Family of Affine Presentations)**:
-    Given ANY finite list of magma equations `E` over `ℤ`, integer parameters `(α, β, γ) ∈ ℤ³`,
-    constant assignment `cval : Fin nc → ℤ`, ground goal `(gs, gt)`, and ANY modulus `m ≥ 2` such that:
-      1. `m` divides EVERY symbolic constant & variable coefficient residual in `ℤ` for every `(l, r) ∈ E`, AND
-      2. `m` does NOT divide the symbolic ground goal residual `(symAff α β γ cval gs).1 - (symAff α β γ cval gt).1`,
-    THEN `ZMod m` with `x * y = α·x + β·y + γ (mod m)` validates ALL of `E` universally and
-    separates `(gs, gt)` — giving an explicit separating finite quotient of index `≤ m`! -/
+    Given any finite list of magma equations `E` over `ℤ`, integer parameters `(α, β, γ) ∈ ℤ³`,
+    constant assignment `cval : Fin nc → ℤ`, ground goal `(gs, gt)`, and any modulus `m ≥ 2` such that:
+      1. `m` divides every symbolic constant & variable coefficient residual in `ℤ` for every `(l, r) ∈ E`, and
+      2. `m` does not divide the symbolic ground goal residual `(symAff α β γ cval gs).1 - (symAff α β γ cval gt).1`,
+    then `ZMod m` with `x * y = α·x + β·y + γ (mod m)` validates all of `E` universally and
+    separates `(gs, gt)` — giving an explicit separating finite quotient of index `≤ m`. -/
 theorem affine_integer_modulus_separates {nc nv : ℕ}
     (E : List (AffTerm nc nv × AffTerm nc nv))
     (α β γ : ℤ) (cval : Fin nc → ℤ)
@@ -205,7 +205,7 @@ theorem affine_integer_modulus_separates {nc nv : ℕ}
 /-- **Worked Symbolic Resultant Instantiation (`stamp_1279_203_symbolic_modulus_11`)**:
     For `x = y(((xx)y)y)` with `α = 1, β = 7, γ = 0, a = 1`, the symbolic residuals in `ℤ` are
     `56 - 1 = 55 = 5·11` and `99 - 0 = 99 = 9·11`, while the goal residual for `a ≠ (a(aa))a`
-    is `1 - 1528 = -1527` (`11 ∤ -1527`) — immediately certifying `ZMod 11` in `O(1)` kernel steps! -/
+    is `1 - 1528 = -1527` (`11 ∤ -1527`) — immediately certifying `ZMod 11` in `O(1)` kernel steps. -/
 theorem stamp_1279_203_symbolic_modulus_11 :
     let x : AffTerm 1 2 := .var 0
     let y : AffTerm 1 2 := .var 1
@@ -228,12 +228,12 @@ theorem stamp_1279_203_symbolic_modulus_11 :
 /-! ## Section 2: Saturation-Driven Normal-Form Collapse & Paired Negative Control -/
 
 /-- **THEOREM (Normalizing Partial Evaluations Preserves All Finite Quotients)**:
-    Suppose `nf : GroundTerm σ → GroundTerm σ` is ANY sound normalization map for a presentation `E`
-    (`∀ t, GroundCongruent E t (nf t)`). Then for EVERY `σ`-algebra `D` validating `E`:
+    Suppose `nf : GroundTerm σ → GroundTerm σ` is any sound normalization map for a presentation `E`
+    (`∀ t, GroundCongruent E t (nf t)`). Then for every `σ`-algebra `D` validating `E`:
       1. `evaluateGround D t = evaluateGround D (nf t)` for every ground term `t`;
       2. A finite quotient separates `(s, t)` iff it separates `(nf s, nf t)`;
       3. Every finite-index congruence on `TermModel E` identifies `⟦t⟧` and `⟦nf t⟧` identically,
-         so collapsing a ground subterm DAG modulo `nf` NEVER loses a single finite quotient! -/
+         so collapsing a ground subterm DAG modulo `nf` never loses a single finite quotient. -/
 theorem nf_collapse_preserves_quotients
     {σ : LPSignature.{0, 0, 0, 0}} {E : Set (Equation σ)}
     (nf : GroundTerm σ → GroundTerm σ)
@@ -249,15 +249,15 @@ theorem nf_collapse_preserves_quotients
   exact ⟨heq, fun s t => by rw [heq s, heq t]⟩
 
 /-- **Paired Negative Control (`seen_prefix_observer_cannot_force_universal_congruence`)**:
-    What normalizing partial evaluations CANNOT buy:
+    What normalizing partial evaluations cannot buy:
     Consider `σ = {a, b; f/1}`, universal equation `E = {f(f(x)) = x}`, goal `(a, b)`, and
     seen ground terms `U = {a, b, f(a)}`.
     A partial congruence on `U` that merges `f(a) ~ b` (leaving 2 states `{0 = {a}, 1 = {b, f(a)}}`
-    with `f(0) = 1`) agrees with EVERY ground instance of `E` whose terms stay inside `U` (none
-    contradict `f(0) = 1, f(1) = 1`), YET setting `f(1) = 1` (the idempotent extension on the
-    unseen term `f(b)`) FAILS `f(f(a)) = a` (`f(f(0)) = 1 ≠ 0`)!
+    with `f(0) = 1`) agrees with every ground instance of `E` whose terms stay inside `U` (none
+    contradict `f(0) = 1, f(1) = 1`), yet setting `f(1) = 1` (the idempotent extension on the
+    unseen term `f(b)`) fails `f(f(a)) = a` (`f(f(0)) = 1 ≠ 0`).
     In contrast, only the involution `f(1) = 0` validates `E` universally.
-    Thus minimizing/closing an observer purely on seen terms `U` does NOT force universal validity! -/
+    Thus minimizing/closing an observer purely on seen terms `U` does not force universal validity. -/
 theorem seen_prefix_observer_cannot_force_universal_congruence :
     let f_bad : Fin 2 → Fin 2 := fun _ => 1
     let f_good : Fin 2 → Fin 2 := fun x => if x = 0 then 1 else 0
@@ -268,22 +268,22 @@ theorem seen_prefix_observer_cannot_force_universal_congruence :
     (∀ x : Fin 2, f_good (f_good x) = x) := by
   decide
 
-/-! ## Section 3: Exact Finite-Model Spectrum Non-Monotonicity (§4A Boundary) -/
+/-! ## Section 3: Exact Finite-Model Spectrum Non-Monotonicity -/
 
 /-- **THEOREM (Exact Finite-Model Spectra Need Not Be Monotone)**:
     For the equational theory of elementary abelian 2-groups (`m` associative, commutative,
     `m(x, e) = x`, `m(x, x) = e`, goal `a ≠ e`):
-      - Size `k = 2` HAS a separating finite model (`Fin 2`, XOR, `e = 0, a = 1`);
-      - Size `k = 3` HAS **NO** separating finite model (every involution `x ↦ m(x, a)` without
-        fixed points pairs elements into 2-cycles, so any finite carrier MUST have EVEN cardinality!);
-      - Size `k = 4` HAS a separating finite model (`Fin 2 × Fin 2`, componentwise XOR)!
-    Proves `Spec(2) ∧ ¬ Spec(3) ∧ Spec(4)`, separating exact-`k` existence from `≤ k`! -/
+      - Size `k = 2` has a separating finite model (`Fin 2`, XOR, `e = 0, a = 1`);
+      - Size `k = 3` has **no** separating finite model (every involution `x ↦ m(x, a)` without
+        fixed points pairs elements into 2-cycles, so any finite carrier must have even cardinality);
+      - Size `k = 4` has a separating finite model (`Fin 2 × Fin 2`, componentwise XOR).
+    Proves `Spec(2) ∧ ¬ Spec(3) ∧ Spec(4)`, separating exact-`k` existence from `≤ k`. -/
 theorem exact_spectrum_not_monotone :
     -- Size 2 exists:
     (∃ (op₂ : Fin 2 → Fin 2 → Fin 2) (e₂ a₂ : Fin 2),
       (∀ x y z, op₂ (op₂ x y) z = op₂ x (op₂ y z)) ∧
       (∀ x, op₂ x e₂ = x) ∧ (∀ x, op₂ x x = e₂) ∧ a₂ ≠ e₂) ∧
-    -- Size 3 is IMPOSSIBLE:
+    -- Size 3 is impossible:
     (¬ ∃ (op₃ : Fin 3 → Fin 3 → Fin 3) (e₃ a₃ : Fin 3),
       (∀ x y z, op₃ (op₃ x y) z = op₃ x (op₃ y z)) ∧
       (∀ x, op₃ x e₃ = x) ∧ (∀ x, op₃ x x = e₃) ∧ a₃ ≠ e₃) ∧
@@ -295,7 +295,7 @@ theorem exact_spectrum_not_monotone :
   · -- Size 2: XOR on Fin 2
     exact ⟨fun x y => ⟨(x.val + y.val) % 2, Nat.mod_lt _ (by decide)⟩, 0, 1,
            by decide, by decide, by decide, by decide⟩
-  · -- Size 3 impossible: fixed-point-free involution `τ(x) = op₃ x a₃` cannot exist on Fin 3!
+  · -- Size 3 impossible: fixed-point-free involution `τ(x) = op₃ x a₃` cannot exist on Fin 3.
     rintro ⟨op, e, a, hassoc, hright, hsq, hne⟩
     let τ : Fin 3 → Fin 3 := fun x => op x a
     have hinv : ∀ x, τ (τ x) = x := fun x => by
@@ -316,14 +316,14 @@ theorem exact_spectrum_not_monotone :
     exact ⟨fun x y => ⟨(x.val ^^^ y.val) % 4, Nat.mod_lt _ (by decide)⟩,
            0, 1, by decide, by decide, by decide, by decide⟩
 
-/-! ## Section 4: Bounded-Witness Preservation Under Generated Subalgebras & Carrier Permutations (§4A) -/
+/-! ## Section 4: Bounded-Witness Preservation Under Generated Subalgebras & Carrier Permutations -/
 
 /-- **THEOREM (Generated Subalgebra Preserves All Bounded Witnesses)**:
-    If ANY finite `σ`-algebra `D` of cardinality `≤ K` validates `E` and separates every pair
+    If any finite `σ`-algebra `D` of cardinality `≤ K` validates `E` and separates every pair
     in `Δ`, then its generated subalgebra `GenSubCarrier D` is a **generated** finite `σ`-algebra
-    of cardinality `≤ K` validating `E` and separating every pair in `Δ`!
+    of cardinality `≤ K` validating `E` and separating every pair in `Δ`.
     In particular, ascending search over `k = 1, 2, …` finds a minimal separating algebra that
-    is AUTOMATICALLY generated. -/
+    is automatically generated. -/
 theorem generated_subalgebra_preserves_bounded_witness
     {σ : LPSignature.{0, 0, 0, 0}} {E : Set (Equation σ)}
     {Δ : Set (GroundTerm σ × GroundTerm σ)}
@@ -366,9 +366,9 @@ theorem generated_subalgebra_preserves_bounded_witness
   RelMap _ _ := False
 
 /-- **THEOREM (Carrier Permutation Invariance — Soundness of Constant Symmetry Breaking)**:
-    Any carrier bijection `π : D ≃ D'` preserves ALL universal identities and ALL ground
+    Any carrier bijection `π : D ≃ D'` preserves all universal identities and all ground
     disequalities identically. Hence restricting the first `m` constants to canonical least
-    representatives `0, 1, …` preserves satisfiability at exact size `k`! -/
+    representatives `0, 1, …` preserves satisfiability at exact size `k`. -/
 theorem carrier_perm_preserves_model
     {σ : LPSignature.{0, 0, 0, 0}} {E : Set (Equation σ)}
     {Δ : Set (GroundTerm σ × GroundTerm σ)}
@@ -414,12 +414,12 @@ theorem carrier_perm_preserves_model
     · rw [heval, heval] at heq; exact h p hp (π.injective heq)
     · apply h p hp; rw [heval, heval, heq]
 
-/-! ## Section 5: Cohomological 2-Cocycle Fiber-Lifting Linearity Theorem (§3 Discovery) -/
+/-! ## Section 5: Cohomological 2-Cocycle Fiber-Lifting Linearity Theorem -/
 
 /-- Evaluation of a magma term `AffTerm nc nv` in an **abelian 2-cocycle fiber extension**
     over a commutative ring `R`:
       `m((x₁, x₂), (y₁, y₂)) = (α₁·x₁ + β₁·y₁,  α₂·x₂ + β₂·y₂ + φ(x₁, y₁))`
-    where `φ : R × R → R` is an arbitrary nonlinear 2-cocycle! -/
+    where `φ : R × R → R` is an arbitrary nonlinear 2-cocycle. -/
 def evalCocycle {R : Type*} [CommRing R] {nc nv : ℕ}
     (α₁ β₁ α₂ β₂ : R) (φ : R → R → R)
     (c1 c2 : Fin nc → R) (v1 v2 : Fin nv → R) : AffTerm nc nv → R × R
@@ -431,7 +431,7 @@ def evalCocycle {R : Type*} [CommRing R] {nc nv : ℕ}
       (α₁ * l1 + β₁ * r1, α₂ * l2 + β₂ * r2 + φ l1 r1)
 
 /-- Pure cocycle contribution `cocycleShift` evaluated along the base trajectory `evalAff α₁ β₁ 0 c1 v1`
-    — completely INDEPENDENT of the fiber valuation `v2`! -/
+    — completely independent of the fiber valuation `v2`. -/
 def cocycleShift {R : Type*} [CommRing R] {nc nv : ℕ}
     (α₁ β₁ α₂ β₂ : R) (φ : R → R → R)
     (c1 : Fin nc → R) (v1 : Fin nv → R) : AffTerm nc nv → R
@@ -443,9 +443,9 @@ def cocycleShift {R : Type*} [CommRing R] {nc nv : ℕ}
       φ (evalAff α₁ β₁ 0 c1 v1 l) (evalAff α₁ β₁ 0 c1 v1 r)
 
 /-- **Exact Fiber Decomposition Identity**:
-    In ANY abelian 2-cocycle fiber extension `R ×_φ R`:
+    In any abelian 2-cocycle fiber extension `R ×_φ R`:
       1. The base coordinate equals `evalAff α₁ β₁ 0 c1 v1 t` (independent of `φ` and `v2`);
-      2. The fiber coordinate splits additively into `evalAff α₂ β₂ 0 c2 v2 t + cocycleShift … t`! -/
+      2. The fiber coordinate splits additively into `evalAff α₂ β₂ 0 c2 v2 t + cocycleShift … t`. -/
 theorem evalCocycle_eq_split {R : Type*} [CommRing R] {nc nv : ℕ}
     (α₁ β₁ α₂ β₂ : R) (φ : R → R → R)
     (c1 c2 : Fin nc → R) (v1 v2 : Fin nv → R) (t : AffTerm nc nv) :
@@ -462,11 +462,11 @@ theorem evalCocycle_eq_split {R : Type*} [CommRing R] {nc nv : ℕ}
 /-- **THEOREM (Cohomological 2-Cocycle Fiber-Lifting Reduction to Linear Algebra)**:
     Suppose `(α₁, β₁)` and `(α₂, β₂)` are affine roots of an equation `l = r` over `R`
     (validating `evalAff` universally for all base/fiber valuations).
-    Then the NONLINEAR 2-cocycle fiber extension `R ×_φ R` validates `l = r` across ALL
-    `|R|^(2·nv)` valuations `(v1, v2)` **IF AND ONLY IF** the linear cocycle residual
-    `cocycleShift … v1 l = cocycleShift … v1 r` vanishes across the `|R|^nv` base valuations `v1`!
+    Then the NONLINEAR 2-cocycle fiber extension `R ×_φ R` validates `l = r` across all
+    `|R|^(2·nv)` valuations `(v1, v2)` **if and only if** the linear cocycle residual
+    `cocycleShift … v1 l = cocycleShift … v1 r` vanishes across the `|R|^nv` base valuations `v1`.
     Moreover, `cocycleShift` is strictly `R`-linear in `φ` (`cocycleShift_add`, `cocycleShift_smul`),
-    so the set of valid 2-cocycles `φ : R × R → R` forms an exact `R`-linear subspace! -/
+    so the set of valid 2-cocycles `φ : R × R → R` forms an exact `R`-linear subspace. -/
 theorem fiberCocycle_valid_iff_linear {R : Type*} [CommRing R] {nc nv : ℕ}
     (α₁ β₁ α₂ β₂ : R) (φ : R → R → R)
     (c1 c2 : Fin nc → R) (l r : AffTerm nc nv)

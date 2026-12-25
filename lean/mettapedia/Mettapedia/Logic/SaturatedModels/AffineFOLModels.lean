@@ -7,7 +7,7 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Ring.Int
 
 /-!
-# Multi-Variable Affine First-Order Infinite Models with Farkas Certificates
+# Affine infinite models of first-order clauses, with Farkas certificates
 
 Generalizes 1D integer-ray models to arbitrary first-order signatures (`LPSignature`) over
 the infinite carrier `ℕ`:
@@ -16,7 +16,7 @@ the infinite carrier `ℕ`:
 - `k`-ary relation symbols denote linear half-spaces `relBias + ∑ i, relCoeff i * xᵢ ≤ 0` over `ℤ`.
 
 Every first-order clause is certified universally valid over `ℕ` by one of two finite,
-independently checkable algebraic certificates (zero trust in any search engine):
+independently checkable algebraic certificates (no trust in a search engine):
 1. **Farkas contradiction (`FarkasCert`)**: nonnegative integer multipliers combining the
    negated inequality constraints of a clause yield `K + ∑ vₓ x ≤ 0` with `K > 0` and every
    `vₓ ≥ 0`, which is impossible for `ρ : σ.vars → ℕ`.
@@ -25,7 +25,7 @@ independently checkable algebraic certificates (zero trust in any search engine)
    equality literal `s = t` in the clause.
 
 Instantiated with zero `sorry` on:
-- `StrictSerialOrder.clauses` (where standard superposition diverges!)
+- `StrictSerialOrder.clauses` (where standard superposition diverges)
 - `Successor.clauses` (both `s(x) = x + 1` and `s(x) = 2x + 1`).
 -/
 

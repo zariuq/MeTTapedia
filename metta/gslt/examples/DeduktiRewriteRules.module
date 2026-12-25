@@ -1,0 +1,90 @@
+import "../module/DeduktiComputation.module" as computing
+
+-- Rewrite rules that Dedukti's kernel is asked about.
+--
+-- What a file declares before the rule are the unknowns, and what the kernel is told of it are the premises.
+Module DeduktiRewriteRules {
+  Theory Asked() {
+    computing.Kernel()
+    Inferences {
+      -- nat : Type.
+      -- z : nat.
+      -- s : nat -> nat.
+      -- def plus : nat -> nat -> nat.
+      -- [y] plus z y --> y
+      -- [x, y] plus (s x) y --> s (plus x y).
+      Zero . nat:Expr, z:Expr, plus:Expr |
+        definable(plus), declared(plus, (Pi nat ^x.(Pi nat ^y.nat))), declared(z, nat)
+        |- keeps((Variable ^y.(Arrow (App (App plus z) y) y)), (Nothing), (Nothing),
+          (Variable ^y.(Arrow (App (App plus z) y) y)));
+      Successor . nat:Expr, s:Expr, plus:Expr |
+        definable(plus), declared(plus, (Pi nat ^x.(Pi nat ^y.nat))), declared(s, (Pi nat ^x.nat))
+        |- keeps((Variable ^x.(Variable ^y.(Arrow (App (App plus (App s x)) y) (App s (App (App plus x) y))))),
+          (Nothing), (Nothing),
+          (Variable ^x.(Variable ^y.(Arrow (App (App plus (App s x)) y) (App s (App (App plus x) y))))));
+
+      -- D : Type.
+      -- N : Type.
+      -- d : D.
+      -- def T : Type := (D -> J) -> (J -> N) -> N.
+      -- def c : T.
+      -- [x, y] c x y --> y (x d).
+      -- The file does not declare J.  Nothing in the question says so.
+      Undeclared . D:Expr, N:Expr, J:Expr, T:Expr, d:Expr, c:Expr |
+        definable(c), declared(c, T), fires(T, (Pi (Pi D ^x.J) ^x.(Pi (Pi J ^y.N) ^y.N))), declared(d, D)
+        |- keeps((Variable ^x.(Variable ^y.(Arrow (App (App c x) y) (App y (App x d))))), (Nothing), (Nothing),
+          (Variable ^x.(Variable ^y.(Arrow (App (App c x) y) (App y (App x d))))));
+
+      -- ty : Type.
+      -- tm : ty -> Type.
+      -- arr : ty -> ty -> ty.
+      -- n : ty.
+      -- m : ty.
+      -- def o : ty.
+      -- [] o --> arr n n
+      -- [] o --> arr m n.
+      Stands . ty:Expr, arr:Expr, o:Expr, p:Expr, q:Expr |
+        definable(o), declared(o, ty), declared(arr, (Pi ty ^x.(Pi ty ^y.ty))), declared(p, ty), declared(q, ty)
+        |- keeps((Arrow o (App (App arr p) q)), (Nothing), (Nothing), (Arrow o (App (App arr p) q)));
+
+      -- lam : a : ty -> b : ty -> (tm a -> tm b) -> tm (arr a b).
+      Abstraction . ty:Expr, tm:Expr, arr:Expr |
+        declared(ty, (Sort (Type))), declared(tm, (Pi ty ^x.(Sort (Type)))), declared(arr, (Pi ty ^x.(Pi ty ^y.ty)))
+        |- sorted((Pi ty ^a.(Pi ty ^b.(Pi (Pi (App tm a) ^x.(App tm b)) ^f.(App tm (App (App arr a) b))))),
+          (Pi ty ^a.(Pi ty ^b.(Pi (Pi (App tm a) ^x.(App tm b)) ^f.(App tm (App (App arr a) b))))), (Type));
+
+      -- def app : a : ty -> b : ty -> tm (arr a b) -> tm a -> tm b.
+      Application . ty:Expr, tm:Expr, arr:Expr |
+        declared(ty, (Sort (Type))), declared(tm, (Pi ty ^x.(Sort (Type)))), declared(arr, (Pi ty ^x.(Pi ty ^y.ty)))
+        |- sorted((Pi ty ^a.(Pi ty ^b.(Pi (App tm (App (App arr a) b)) ^f.(Pi (App tm a) ^x.(App tm b))))),
+          (Pi ty ^a.(Pi ty ^b.(Pi (App tm (App (App arr a) b)) ^f.(Pi (App tm a) ^x.(App tm b))))), (Type));
+
+      -- [a, b, c, d, f, x] app a b (lam c d f) x --> f x.
+      Beta . ty:Expr, tm:Expr, arr:Expr, lam:Expr, app:Expr |
+        definable(app),
+        declared(app, (Pi ty ^a.(Pi ty ^b.(Pi (App tm (App (App arr a) b)) ^f.(Pi (App tm a) ^x.(App tm b)))))),
+        declared(lam, (Pi ty ^a.(Pi ty ^b.(Pi (Pi (App tm a) ^x.(App tm b)) ^f.(App tm (App (App arr a) b)))))),
+        declared(tm, (Pi ty ^x.(Sort (Type)))), injective(tm), injective(arr)
+        |- keeps((Variable ^a.(Variable ^b.(Variable ^c.(Variable ^d.(Variable ^f.(Variable ^x.
+          (Arrow (App (App (App (App app a) b) (App (App (App lam c) d) f)) x) (App f x)))))))),
+          (Nothing), (Nothing), (Variable ^a.(Variable ^b.(Variable ^c.(Variable ^d.(Variable ^f.(Variable ^x.
+          (Arrow (App (App (App (App app a) b) (App (App (App lam c) d) f)) x) (App f x)))))))));
+
+      -- x : tm m.
+      -- def u : tm o := lam n n (y : tm n => y).
+      Identity . ty:Expr, tm:Expr, arr:Expr, n:Expr, o:Expr, lam:Expr |
+        declared(tm, (Pi ty ^x.(Sort (Type)))), declared(n, ty), declared(o, ty), fires(o, (App (App arr n) n)),
+        declared(lam, (Pi ty ^a.(Pi ty ^b.(Pi (Pi (App tm a) ^x.(App tm b)) ^f.(App tm (App (App arr a) b))))))
+        |- checks((App (App (App lam n) n) (Lam (App tm n) ^y.y)), (App tm o),
+          (App (App (App lam n) n) (Lam (App tm n) ^y.y)));
+
+      -- def t : tm n := app m n u x.
+      Applied . ty:Expr, tm:Expr, arr:Expr, n:Expr, m:Expr, o:Expr, app:Expr, x:Expr, u:Expr |
+        declared(tm, (Pi ty ^x.(Sort (Type)))), declared(arr, (Pi ty ^x.(Pi ty ^y.ty))), declared(n, ty),
+        declared(m, ty), fires(o, (App (App arr m) n)), declared(x, (App tm m)), declared(u, (App tm o)),
+        declared(app, (Pi ty ^a.(Pi ty ^b.(Pi (App tm (App (App arr a) b)) ^f.(Pi (App tm a) ^x.(App tm b))))))
+        |- checks((App (App (App (App app m) n) u) x), (App tm n), (App (App (App (App app m) n) u) x));
+    }
+  }
+  theory Asked()
+}

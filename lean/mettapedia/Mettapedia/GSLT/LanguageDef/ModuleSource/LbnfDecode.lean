@@ -417,8 +417,35 @@ def nonempty (atom : Atom) : Decode Bool := do
   | ("MNonempty", []) => pure true
   | (label,_) => throw s!"unexpected list minimum {label}"
 
+/-- An operator in a priorities line, named as a constructor row names it. -/
+def priorityName (atom : Atom) : Decode String := do
+  match ← node atom with
+  | ("PName", [name]) => Pattern.literalHead <$> Control.AuthoredEvaluation.Named.sourceName name
+  | ("PCore", [name]) => operator name
+  | (label, _) => throw s!"unexpected operator name {label}"
+
+/-- The operators of one level. The words of a priorities line are identifiers of the grammar, so that
+a page can use them as names; here they are checked. -/
+def priorityGroup (atom : Atom) : Decode (PriorityOrder.Group String) := do
+  match ← node atom with
+  | ("PGroup", [members]) => return ⟨none, ← (← list members).mapM priorityName⟩
+  | ("PSided", [word, members]) =>
+      let side ← match ← token word with
+        | "left" => pure PriorityOrder.Side.left
+        | "right" => pure PriorityOrder.Side.right
+        | other => throw s!"a group of operators repeats from the left or from the right, not from {other}"
+      return ⟨some side, ← (← list members).mapM priorityName⟩
+  | (label, _) => throw s!"unexpected group of operators {label}"
+
+/-- A line `priorities left Mul > left Add;`, the tightest group first. -/
+def priorities (word groups : Atom) : Decode (PriorityOrder.Line String) := do
+  let word ← token word
+  unless word == "priorities" do throw s!"a declaration of Terms is a constructor or priorities, not {word}"
+  (← list groups).mapM priorityGroup
+
 def presentationRow (atom : Atom) : Decode PresentationRows.Row := do
   match ← node atom with
+  | ("TPriorities", [word, groups]) => return .priorities (← priorities word groups)
   | ("TRule", [name,category,rhs]) => return .production (← operator name) (← token category) (← (← list rhs).mapM presentationPart)
   | ("TComment", [start]) => return .directive (.comment (← token start) none)
   | ("TComments", [start,stop]) => return .directive (.comment (← token start) (some (← token stop)))
@@ -467,6 +494,7 @@ def block (atom : Atom) : Numbered Block := do
       let rows ← ((← list rows).mapM presentationRow : Decode _)
       if rows.any PresentationRows.Row.specific then return .presentation rows
       return .terms (rows.filterMap PresentationRows.Row.rule?) (rows.filterMap PresentationRows.Row.bare?)
+        (rows.filterMap PresentationRows.Row.priorities?)
   | ("BReplacements", [rows]) =>
       pure (.replacements (← (← list rows).mapM fun row => do
         match ← node row with

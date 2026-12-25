@@ -3,8 +3,7 @@ module
 public import Mettapedia.Logic.SaturatedModels.OrderedCompletionReflected
 
 /-!
-# Direct Zero-Trust Reflected Ordered-Completion, Extra-Variable Min-Const Normalization,
-# and Σ₀-Definable Subalgebra Infinitude
+# A direct checker for ordered completions with extra variables, and infinite subalgebras
 
 Extends `OrderedCompletionReflected` with pure mathematical theorems enabling **direct,
 hint-free reflected certification** of arbitrary finite KBO/LPO ordered completions:
@@ -19,13 +18,13 @@ hint-free reflected certification** of arbitrary finite KBO/LPO ordered completi
    `checkDirectJoin`, and `verifyOrderedModelDirect_sound`. Every pruned orientation has an
    unsatisfiable ordering constraint `gtC`, and every open rewrite step uses only strictly
    oriented rules, yielding `Confluent (GroundOrderedStep E O) ∧ Nonempty (TermModel E) ∧
-   Models (E₀ ++ D₀) (TermModel E)` with ZERO trusted producer hints.
+   Models (E₀ ++ D₀) (TermModel E)` with no trusted producer hints.
 3. **Σ₀-Definable Original-Subalgebra Infinitude (`origSubalgebra_infinite_of_sigma0_ray`)**:
    If a `checkPumpingRayMin`-certified infinite ray over an extended signature `σ' ⊇ σ₀`
    uses an original function symbol `pf = inc.mapFunc pf₀` and has its base `c0` and every
    sibling `sibs i` (`i ≠ pos`) ground-joinable in `TermModel E` to lifted `σ₀`-terms,
    then the **`Σ₀`-generated subalgebra** `OrigGeneratedCarrier inc (TermModel E)` is
-   **necessarily infinite** — even when the original theory also admits finite models!
+   **necessarily infinite** — even when the original theory also admits finite models.
 4. **Generic `Fin`-Indexed Signatures (`DynSig`) & Computable Admissibility Builders**:
    `mkKBOSpec?`, `mkLPOSpec?`, `checkMinConstKBO`, and `checkMinConstLPO`, allowing any
    concrete finite signature and KBO/LPO specification to be validated with zero guessed
@@ -189,7 +188,7 @@ theorem applyGroundEnvMin_eq_groundTerm [DecidableEq σ.vars] (cMin : σ.constan
       congr 1; funext i; exact ih i
 
 /-- Exact root non-reducibility checker using `cMin` for extra variables:
-    sound EVEN when `eq.right` has variables absent from `eq.left`! -/
+    sound even when `eq.right` has variables absent from `eq.left`. -/
 def notRootReducibleByMin [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (gtBool : GroundTerm σ → GroundTerm σ → Bool) (cMin : σ.constants)
     (eq : Equation σ) (u : GroundTerm σ) : Bool :=
@@ -401,7 +400,7 @@ theorem gstepRootMin_sound [DecidableEq σ.vars] [DecidableEq σ.constants] [Dec
           · simp only [hgtB, Bool.false_eq_true, ↓reduceIte] at h
             exact gstepRootMin_sound hgt cMin (fun e he => hsub e (List.mem_cons_of_mem _ he)) h
 
-/-- Perform one outermost ground-ordered rewrite step under `symEqsList E` (pure structural recursion!). -/
+/-- Perform one outermost ground-ordered rewrite step under `symEqsList E` (pure structural recursion). -/
 def gstepMin [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (E : List (Equation σ)) (gtBool : GroundTerm σ → GroundTerm σ → Bool) (cMin : σ.constants) :
     GroundTerm σ → Option (GroundTerm σ)
@@ -694,7 +693,7 @@ def openStepRoot [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq �
       | some env => some ((substOfList env).applyTerm eq.right)
       | none => openStepRoot rest t
 
-/-- Perform one outermost open-rewrite step using strictly oriented `rules` (pure structural recursion!). -/
+/-- Perform one outermost open-rewrite step using strictly oriented `rules` (pure structural recursion). -/
 def openStep [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (rules : List (Equation σ)) : Term σ → Option (Term σ)
   | .var _ => none
@@ -807,7 +806,7 @@ theorem checkDirectJoin_sound [DecidableEq σ.vars] [DecidableEq σ.constants] [
     exact normOpen_sound hrules fuel t γ
 
 /-- **Unified Hint-Free Direct Reflected Ordered-Completion Verifier**:
-    Checks ALL of:
+    Checks all of:
     1. Every active extended critical pair of `E` joins directly via strictly oriented rules,
     2. Every original open equation `eq ∈ E₀` (lifted via `inc`) joins directly,
     3. Every original ground disequality `(s, t) ∈ D₀` (lifted via `inc`) normalizes to distinct
@@ -832,8 +831,8 @@ def verifyOrderedModelDirect
 
 /-- **Main Hint-Free Soundness Theorem (`verifyOrderedModelDirect_sound`)**:
     If `verifyOrderedModelDirect` returns `true`, then `GroundOrderedStep E O` is
-    **universally ground-confluent** AND the `σ₀`-reduct of `TermModel E` is a **nonempty model
-    of ALL original clauses `E₀ ++ D₀`**! -/
+    **universally ground-confluent** and the `σ₀`-reduct of `TermModel E` is a **nonempty model
+    of all original clauses `E₀ ++ D₀`**. -/
 theorem verifyOrderedModelDirect_sound
     [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     {σ₀ : LPSignature}
@@ -863,7 +862,7 @@ theorem verifyOrderedModelDirect_sound
     intro r hr
     simp only [orientedRules, List.mem_filter] at hr
     exact ⟨(mem_symEqsList_iff E r).mp hr.1, hgtO r.left r.right hr.2⟩
-  -- 1. Universal ground confluence via `orderedConfluent_of_overlaps` (pruned directions are infeasible!).
+  -- 1. Universal ground confluence via `orderedConfluent_of_overlaps` (pruned directions are infeasible).
   have hconf : Confluent (GroundOrderedStep {e | e ∈ E} O.groundOrder) := by
     refine orderedConfluent_of_overlaps (E := {e | e ∈ E}) (O := O.groundOrder) ?_
     intro eq₁ h₁ eq₂ h₂ tc subpat γ₁ γ₂ hnv hlhs hsub hlt₁ hlt₂
@@ -1039,7 +1038,7 @@ def RayVal.matches (c0 : GroundTerm σ) (pf : σ.functionSymbols)
   | .pumped => ∃ k : ℕ, g = (oneStepCtx pf sibs pos).iter (k + 1) c0
 
 /-- Compatibility of two `RayVal` bindings for the same repeated variable (sound over-approximation,
-    catching nonlinear variable conflicts like `m(x, x)` against `m(a, pumped)`!). -/
+    catching nonlinear variable conflicts like `m(x, x)` against `m(a, pumped)`). -/
 def rayValCompat [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (c0 : GroundTerm σ) : RayVal σ → RayVal σ → Bool
   | .exact g1, .exact g2 => gtermEq g1 g2
@@ -1076,7 +1075,7 @@ theorem rayValCompat_complete [DecidableEq σ.constants] [DecidableEq σ.functio
       | pumped => rfl
 
 /-- Nonlinear state-tracking pattern matcher against the pumping ray `(c0, pf, sibs, pos)`.
-    Returns all consistent abstract variable environments (empty list ⇒ provably NO match!). -/
+    Returns all consistent abstract variable environments (empty list ⇒ provably no match). -/
 def mayMatchRayEnv [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (c0 : GroundTerm σ) (pf : σ.functionSymbols)
     (sibs : Fin (σ.functionArity pf) → GroundTerm σ) (pos : Fin (σ.functionArity pf)) :
@@ -1213,8 +1212,8 @@ theorem mayMatchRayEnv_complete
           obtain ⟨em, hem, hagrm⟩ := hstep
           exact ih _ ⟨em, List.mem_flatMap.mpr ⟨e, he, hem⟩, hagrm⟩
 
-/-- Pumping-ray infinitude checker using `isNormalBoolMin` AND nonlinear state-tracking `mayMatchRayEnv`!
-    Handles BOTH extra-variable equations AND nonlinear rules like `m(x, x) = x`! -/
+/-- Pumping-ray infinitude checker using `isNormalBoolMin` and nonlinear state-tracking `mayMatchRayEnv`.
+    Handles both extra-variable equations and nonlinear rules like `m(x, x) = x`. -/
 def checkPumpingRayMin [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (E : List (Equation σ))
     (gtGroundBool : GroundTerm σ → GroundTerm σ → Bool)
@@ -1316,10 +1315,10 @@ private theorem evalGroundTerm_termModel (E : Set (Equation σ)) (g : GroundTerm
   exact congrArg (Quotient.mk _) (groundTerm_toTerm (fun _ => g) g)
 
 /-- **Σ₀-Definable Pumping Ray Infinitude Theorem (`origSubalgebra_infinite_of_sigma0_ray`)**:
-    If `checkPumpingRayMin` certifies an infinite ray on `pf = inc.mapFunc pf₀` AND
+    If `checkPumpingRayMin` certifies an infinite ray on `pf = inc.mapFunc pf₀` and
     `checkSigma0RayDef` certifies that its base `c0` and every sibling `sibs i` (`i ≠ pos`)
     are equal in `TermModel E` to lifted `σ₀`-ground terms, then the **`Σ₀`-generated
-    subalgebra** `OrigGeneratedCarrier inc (TermModel E)` is **NECESSARILY INFINITE**! -/
+    subalgebra** `OrigGeneratedCarrier inc (TermModel E)` is **necessarily infinite**. -/
 theorem origSubalgebra_infinite_of_sigma0_ray
     [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     {σ₀ : LPSignature} (inc : SigInclusion σ₀ σ)
@@ -1343,7 +1342,7 @@ theorem origSubalgebra_infinite_of_sigma0_ray
     decide_eq_true_eq] at hdef
   obtain ⟨hg0_join, hgsibs_join⟩ := hdef
   have hnorm := checkPumpingRayMin_normal hgtG hgtO hmin hray
-  -- Construct the lifted `σ₀`-ray directly!
+  -- Construct the lifted `σ₀`-ray directly.
   let pos₀ : Fin (σ₀.functionArity pf₀) := (inc.mapFunc_arity pf₀) ▸ pos
   let rayOrig : ℕ → GroundTerm σ₀ := fun k =>
     Nat.rec g0 (fun _ prev => .app pf₀ (Function.update gsibs pos₀ prev)) k
@@ -1367,7 +1366,7 @@ theorem origSubalgebra_infinite_of_sigma0_ray
           rw [Function.update_of_ne hne0, Function.update_of_ne hi]
           have hj := (hgsibs_join i (List.mem_finRange i)).resolve_left hi
           exact checkGroundJoinMin_sound hgtG cMin hj
-  -- Inject `ℕ` into `OrigGeneratedCarrier` via `k ↦ ⟦inc.liftGround (rayOrig k)⟧`!
+  -- Inject `ℕ` into `OrigGeneratedCarrier` via `k ↦ ⟦inc.liftGround (rayOrig k)⟧`.
   let embed : ℕ → ↥(@OrigGeneratedCarrier σ₀ σ inc (TermModel {e | e ∈ E}) (termModelEqStructure {e | e ∈ E})) :=
     fun k => ⟨⟦(oneStepCtx (inc.mapFunc pf₀) sibs pos).iter k c0⟧,
       ⟨rayOrig k, by

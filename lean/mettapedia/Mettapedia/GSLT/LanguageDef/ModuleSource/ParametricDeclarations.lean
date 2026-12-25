@@ -28,6 +28,7 @@ that adds an equation is visibly different from one that adds a rewrite. -/
 inductive Section where
   | types (sorts : List Family)
   | terms (decls : List (Written Constructor)) (bare : List String := []) (tokens : ParametricDecode.Tokens := [])
+      (priorities : List (PriorityOrder.Line String) := [])
   | judgments (decls : List (Written Judgment))
   | equations (rules : List (Written Rule))
   | rewrites (rules : List (Written Rule))
@@ -51,9 +52,9 @@ relative order inside each judgment class. -/
 def collect (sections : List Section) : Block where
   sorts := ParametricDecode.addTokens
     (sections.flatMap fun | .types xs => xs | _ => [])
-    (sections.flatMap fun | .terms _ _ ts => ts | _ => [])
+    (sections.flatMap fun | .terms _ _ ts _ => ts | _ => [])
   constructors := sections.flatMap fun
-    | .terms xs _ _ => xs
+    | .terms xs _ _ _ => xs
     | _ => []
   judgments := sections.flatMap fun
     | .judgments xs => xs

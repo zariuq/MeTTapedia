@@ -22,8 +22,8 @@ nothing is taken from an external program.
 5. so the clauses have a model, and none of their models has computable operations and a computable
    separator.
 
-Item 4 is a statement about the final clause set. The intermediate steps of the run are not
-certified, and nothing here explains why the prover's search ended.
+Item 4 is a statement about the final clause set. The intermediate steps of a run with the same
+options are checked in `ClockedHistory`; nothing here explains why the prover's search ended.
 -/
 
 set_option autoImplicit false
@@ -31,7 +31,7 @@ set_option maxRecDepth 100000
 
 open Mettapedia.Tools.Formats.SaturatedModels.ClauseText
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition (SelSaturated)
-open ClockedMachine ClockedMachine.Reading
+open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading
 
 namespace Mettapedia.Validation.SaturatedModels.ClockedRun
 
@@ -59,7 +59,7 @@ theorem order_checked : orderCheck activeText = true := by decide +kernel
 theorem clocked_run : ∃ (P : List Entry) (R : Report) (A : List (List Literal × ℕ)),
     parse problemText = some P ∧ readReport reportText = some R ∧ readActives activeText = some A ∧
     -- the problem says what the 29 clocked clauses say
-    (∀ M : Interp, M.satisfies P ↔ ClockedMachine.Models M.clocked) ∧
+    (∀ M : Interp, M.satisfies P ↔ Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Models M.clocked) ∧
     -- the report
     R.status = satisfiableName ∧ R.updates = [] ∧ R.clauses.length = 38 ∧
     (∀ M : Interp, M.satisfies R.clauses ↔ M.satisfies P) ∧

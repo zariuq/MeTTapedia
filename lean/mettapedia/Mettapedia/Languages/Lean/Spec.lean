@@ -33,12 +33,15 @@ public import Mettapedia.Languages.Lean.Spec.BlockCheckControls
 public import Mettapedia.Languages.Lean.Spec.VecControls
 public import Mettapedia.Languages.Lean.Spec.Check
 public import Mettapedia.Languages.Lean.Spec.CheckControls
+public import Mettapedia.Languages.Lean.Spec.ProofComparison
 public import Mettapedia.Languages.Lean.Spec.CheckDecl
 public import Mettapedia.Languages.Lean.Spec.CheckDeclControls
 public import Mettapedia.Languages.Lean.Spec.SafeFragment
 public import Mettapedia.Languages.Lean.Spec.EnvironmentViews
 public import Mettapedia.Languages.Lean.Spec.SafetyControls
 public import Mettapedia.Languages.Lean.Spec.AdmissionTransport
+public import Mettapedia.Languages.Lean.Spec.ConstantRenaming
+public import Mettapedia.Languages.Lean.Spec.FiniteReplay
 public import Mettapedia.Languages.Lean.Spec.ContainersControls
 public import Mettapedia.Languages.Lean.Spec.LiteralAdmission
 public import Mettapedia.Languages.Lean.Spec.LiteralAdmissionControls

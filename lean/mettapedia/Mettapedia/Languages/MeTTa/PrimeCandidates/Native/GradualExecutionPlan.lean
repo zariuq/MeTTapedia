@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedSharing
 public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionSyntax
+public import Mettapedia.Logic.WorldModel.DefiniteViews.Basic
 
 /-!
 # Gradual execution plans for MeTTa Native
@@ -340,6 +341,36 @@ def observeCachedBlame (cell : Cell) (origin : CheckOrigin Key Obligation)
   rfl
 
 end CheckedPlan
+
+/-! ## How often a verdict changes -/
+
+/-- A check stands blamed once a stable fault has been committed; until then the term is trusted. -/
+def blamed {Origin : Type uKey} {Evidence : Type uEvidence} {Blame : Type uBlame} :
+    ProofRelevantNeed.CellState Origin Evidence Blame → Bool
+  | .cachedStableFault _ _ => true
+  | _ => false
+
+/-- **The verdict of a check changes at most once, from trust to blame**, however long the program runs and
+in whatever order its checks are demanded.  `state n q` is the state of check `q` at stage `n`; between two
+stages each check does any number of steps of the protocol. -/
+theorem verdicts_change_at_most_once {Origin : Type uKey} {Evidence : Type uEvidence} {Blame : Type uBlame}
+    {Retry : Type uRetry} {Cell : Type uCell} (cell : ℕ → Cell)
+    (state : ℕ → ℕ → ProofRelevantNeed.CellState Origin Evidence Blame)
+    (runs : ∀ n q, Nonempty (ProofRelevantNeed.Trace Retry (cell q) (state n q) (state (n + 1) q))) :
+    (∀ q, Mettapedia.Logic.WorldModel.DefiniteViews.price (fun n q => blamed (state n q)) q ≤ 1) ∧
+      ∃ verdict, Mettapedia.Logic.WorldModel.DefiniteViews.Settles (fun n q => blamed (state n q)) verdict ∧
+        ∀ q, verdict q = true ↔ ∃ n, blamed (state n q) = true := by
+  refine Mettapedia.Logic.WorldModel.DefiniteViews.settles_of_persistent fun n q before => ?_
+  obtain ⟨trace⟩ := runs n q
+  cases now : state n q with
+  | cachedStableFault origin fault =>
+    rw [now] at trace
+    rw [trace.from_cachedStableFault_preserves]
+    rfl
+  | absent => simp [now, blamed] at before
+  | suspended origin => simp [now, blamed] at before
+  | evaluating origin => simp [now, blamed] at before
+  | cachedValue origin value => simp [now, blamed] at before
 
 /-! ## MeTTa Native and interaction canaries -/
 

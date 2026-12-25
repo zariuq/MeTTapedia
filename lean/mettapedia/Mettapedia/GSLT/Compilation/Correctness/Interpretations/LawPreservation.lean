@@ -33,17 +33,13 @@ local notation "expand" => ConstantExpansion.expand
 
 /-! ### The laws of a theory -/
 
-/-- The constant of a constructor that takes this number of fields. -/
-def head (T : Theory) (fields : Nat) (f : String) : Option DeclName :=
-  (constructor T.entry f).bind fun i => if i.before.arity = fields then some i.name else none
-
 private theorem as_vector {k : Nat} {xs : List (Term n)} (size : xs.length = k) :
     ∃ v : Assignment k n, xs = forward v := by
   cases read : vector k xs with
   | some v => exact ⟨v,(vector_iff _ _).mp read⟩
   | none => simp [vector,size] at read
 
-theorem head_one {f : String} {c : DeclName} (found : head T 1 f = some c) (x : Term n) :
+theorem head_one {f : String} {c : DeclName} (found : head T.entry 1 f = some c) (x : Term n) :
     readHead T.entry f [x] = some (.app (.const c) x) := by
   obtain ⟨i,known,same⟩ := Option.bind_eq_some_iff.mp found
   split at same <;> cases same
@@ -51,7 +47,7 @@ theorem head_one {f : String} {c : DeclName} (found : head T 1 f = some c) (x : 
   obtain ⟨v,form⟩ := as_vector (xs := [x]) (k := i.before.arity) size.symm
   exact (readHead_iff known _ _).mpr ⟨v,form,invoke_one _ _ _ form⟩
 
-theorem head_none {f : String} {c : DeclName} (found : head T 0 f = some c) :
+theorem head_none {f : String} {c : DeclName} (found : head T.entry 0 f = some c) :
     readHead T.entry f ([] : List (Term n)) = some (.const c) := by
   obtain ⟨i,known,same⟩ := Option.bind_eq_some_iff.mp found
   split at same <;> cases same
@@ -59,25 +55,9 @@ theorem head_none {f : String} {c : DeclName} (found : head T 0 f = some c) :
   obtain ⟨v,form⟩ := as_vector (n := n) (xs := []) (k := i.before.arity) size.symm
   exact (readHead_iff known _ _).mpr ⟨v,form,invoke_none _ _ _ form⟩
 
-def unitOf (T : Theory) (sort : String) : Option String → Option (Option DeclName)
-  | none => some none
-  | some u =>
-    if (declared T).any fun c => c.label == u && c.category == sort && c.params.isEmpty then
-      (head T 0 u).map some else none
-
-/-- The law that a grammar rule declares for its operator. -/
-def lawOf (T : Theory) (r : GrammarRule) : Option CollectionLaw :=
-  match r.algebra?, r.bareParams with
-  | some law, [.simple _ (.collection k (.base a))] =>
-    if r.category == a then
-      match types T.entry a, head T 1 r.label, unitOf T a law.unit with
-      | some element, some carrier, some unit => some ⟨k,element,carrier,law.flatten,unit⟩
-      | _, _, _ => none
-    else none
-  | _, _ => none
-
 private theorem exposed_eq {r : GrammarRule} {law : CollectionAlgebra}
-    (carrier : head T 1 r.label = some o.carrier) (flatten : law.flatten = o.flatten) (x : Term n) :
+    (carrier : head T.entry 1 r.label = some o.carrier) (flatten : law.flatten = o.flatten)
+    (x : Term n) :
     exposed T r law o.kind (liftClosed o.element) x = o.expose x := by
   unfold exposed CollectionLaw.expose
   rw [flatten]
@@ -106,7 +86,7 @@ private theorem exposed_eq {r : GrammarRule} {law : CollectionAlgebra}
     | _ => rfl
 
 private theorem collapsed_eq {r : GrammarRule} {law : CollectionAlgebra}
-    (carrier : head T 1 r.label = some o.carrier) (flatten : law.flatten = o.flatten)
+    (carrier : head T.entry 1 r.label = some o.carrier) (flatten : law.flatten = o.flatten)
     (xs : List (Term n)) :
     collapsed T r law o.kind (liftClosed o.element) xs o.neutral = o.reduced xs := by
   unfold collapsed CollectionLaw.reduced
@@ -128,7 +108,8 @@ private theorem collapsed_eq {r : GrammarRule} {law : CollectionAlgebra}
     · simp [same,CollectionLaw.collection]
 
 /-- The reduction of the theory by a grammar rule is the use of its law. -/
-theorem reduce_iff {r : GrammarRule} (read : lawOf T r = some o) {x z : Term n} :
+theorem reduce_iff {r : GrammarRule} (read : lawOf T.entry (declared T) r = some o)
+    {x z : Term n} :
     reduceCarrier T r x = some z ↔ ∃ xs, x = o.collection xs ∧ o.reduced xs = some z := by
   unfold lawOf at read
   split at read <;> try contradiction
@@ -215,22 +196,28 @@ theorem reduce_iff {r : GrammarRule} (read : lawOf T r = some o) {x z : Term n} 
       refine Option.bind_eq_some_iff.mpr ⟨(),(Option.guard_eq_some' _).mpr present,?_⟩
       exact Option.bind_eq_some_iff.mpr ⟨some (.const d),rfl,one⟩
 
-theorem applies {r : GrammarRule} (source : r ∈ declared T) (read : lawOf T r = some o) :
+theorem applies {r : GrammarRule} (source : r ∈ declared T)
+    (read : lawOf T.entry (declared T) r = some o) :
     o.Applies T :=
   fun xs _ one => .collapse source ((reduce_iff read).mpr ⟨xs,rfl,one⟩) (.same _)
-
-/-- The operator, the element sort and the unit of each declared law
-are constants of the theory. -/
-def lawsRead (T : Theory) : Bool :=
-  (declared T).all fun r => r.algebra?.isNone || (lawOf T r).isSome
 
 theorem lawsRead_of_plain (plain : plainTerms T) : lawsRead T :=
   List.all_eq_true.mpr fun r source =>
     Bool.or_eq_true_iff.mpr (.inl (List.all_eq_true.mp plain r source))
 
+theorem laws_of_plain (plain : plainTerms T) : laws T = [] :=
+  List.filterMap_eq_nil_iff.mpr fun r source => by
+    have none := Option.isNone_iff_eq_none.mp (List.all_eq_true.mp plain r source)
+    simp [lawOf,none]
+
+theorem hasValues_of_plain (plain : plainTerms T) (written : lawsWritten T) : hasValues T := by
+  rw [hasValues,lawsRead_of_plain plain,laws_of_plain plain,written]
+  rfl
+
 theorem lawsRead.law (read : lawsRead T) {r : GrammarRule} (source : r ∈ declared T)
     {x z : Term n} (one : reduceCarrier T r x = some z) :
-    ∃ o xs, lawOf T r = some o ∧ x = o.collection xs ∧ o.reduced xs = some z := by
+    ∃ o xs, lawOf T.entry (declared T) r = some o ∧ x = o.collection xs ∧
+      o.reduced xs = some z := by
   rcases Bool.or_eq_true_iff.mp (List.all_eq_true.mp read r source) with none | found
   · rw [Option.isNone_iff_eq_none] at none
     simp [reduceCarrier,none] at one
@@ -249,8 +236,8 @@ def CollectionLaw.sent (b : Bodies Tower.Head) (o p : CollectionLaw) : Bool :=
 
 /-- Each law of the first theory has an image in the second. -/
 def lawsSent (b : Bodies Tower.Head) (T U : Theory) : Bool :=
-  (declared T).all fun r => r.algebra?.isNone || (lawOf T r).any fun o =>
-    (declared U).any fun s => (lawOf U s).any (o.sent b)
+  (declared T).all fun r => r.algebra?.isNone || (lawOf T.entry (declared T) r).any fun o =>
+    (declared U).any fun s => (lawOf U.entry (declared U) s).any (o.sent b)
 
 theorem lawsSent_of_plain (b : Bodies Tower.Head) (plain : plainTerms T) : lawsSent b T U :=
   List.all_eq_true.mpr fun r source =>
@@ -370,10 +357,6 @@ theorem Related.placed (sent : lawsSent b T U) (fixed : FixedHeads b) (v : Term 
     apply Related.same_of_substitution
     exact of_decide_eq_true allowed
 
-#print axioms reduce_iff
-#print axioms Related.sent
-#print axioms Related.placed
-
 end DependentJudgments.Motion.Display
 
 namespace FamilyReading.Receiving
@@ -445,9 +428,6 @@ theorem Renames.shows {ρ : DeclName → DeclName} (f : Renames a ρ) (laws : ke
   · obtain ⟨v,same⟩ := f.ports i j
     rw [same]
     rfl
-
-#print axioms DisplayAction.shows
-#print axioms Renames.shows
 
 end FamilyReading.Receiving
 end Mettapedia.GSLT.Compilation.Correctness

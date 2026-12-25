@@ -3,6 +3,8 @@ module
 public import Mettapedia.GSLT.Compilation.Correctness.Interpretations.PremiseForms
 public import Mettapedia.GSLT.Compilation.Correctness.Interpretations.SequencePlans
 public import Mettapedia.GSLT.Compilation.Correctness.Families.InterpretedRules
+public import Mettapedia.GSLT.Compilation.Correctness.Interpretations.ProvedInequalities
+public import Mettapedia.GSLT.Compilation.Correctness.Interpretations.ImageInequalities
 
 /-!
 # A finite test for rules that go to rules
@@ -18,8 +20,8 @@ a rule that passes has an image at every instance.
 
 An open derivation can assume an inequality or prove one between terms
 that no rule mentions. A strict interpretation therefore also has to keep
-different terms apart. It does so when the image of each constant has a
-constant that no other image contains.
+different values apart. An interpretation in which some rules go to paths
+needs this only for the inequalities among its premises.
 
 Other rules of the same interpretation can go to paths. A rule can then
 still go to one rule, unless one of its premises is a single step.
@@ -42,6 +44,8 @@ def map (f : OpenAction ds ts) : {m : Nat} → PremiseForm ds m → PremiseForm 
   | _,.assuming h p => .assuming (f.call h) (p.map f)
   | _,.each k t xs p => .each k (ConstantExpansion.expand f.symbols t)
       (ConstantExpansion.expand f.symbols xs) (p.map f)
+  | _,.entry t ys p => .entry (ConstantExpansion.expand f.symbols t)
+      (ConstantExpansion.expand f.symbols ys) (p.map f)
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.PremiseForm
 
@@ -56,174 +60,21 @@ open DependentJudgments IndCompiler.Contextual
 open Motion (Goal Query Branch Tasks PremiseForm rootForm structural headWords)
 open Motion.Guard (instanceAt unaltered)
 open OperatorSubstitution (registry)
+open TypedEquality.StrongNormalization (ReducesStar)
+open ConversionCoherence (stepStar_implies_conv)
+open Program (inequality_sides inequality_typed inequality_test)
+open Motion.Display (Related hasValues differ differ_clash differ_eq differ_sent differ_values
+  valuesSent keepsMost keepsProofs unshared declared_constants typed_within within_iff within_related
+  known_iff FixedHeads laws pressed)
+open Motion.Display.TemplateInstances (clash)
 
 variable {A B : Program} {a : ActionOf A B} {h : Hop} {l m n : Nat}
 
-/-! ### Constants with an image of their own -/
+/-! ### Names and values -/
 
 namespace Distinct
 
-variable {b : Bodies Tower.Head} {keys : List DeclName}
-
-/-- The image of `c` contains a constant that no other image contains. -/
-def marked (b : Bodies Tower.Head) (keys : List DeclName) (c : DeclName) : Bool :=
-  (constantNames (b c)).any fun w =>
-    keys.all fun d => decide (d = c) || !(constantNames (b d)).contains w
-
-private def size : {n : Nat} → Term n → Nat
-  | _,.var _ | _,.const _ | _,.head _ => 1
-  | _,.pi s t | _,.sigma s t | _,.app s t | _,.pair s t => size s + size t + 1
-  | _,.id s t u => size s + size t + size u + 1
-  | _,.lam t | _,.fst t | _,.snd t | _,.refl t => size t + 1
-
-private theorem size_rename (ρ : Ren n m) (t : Term n) : size (rename ρ t) = size t := by
-  induction t generalizing m <;> simp_all [size,rename]
-
-private theorem size_le {c : DeclName} (t : Term n) (mem : c ∈ constantNames t) :
-    size (b c) ≤ size (expand b t) := by
-  induction t with
-  | var | head => simp [constantNames] at mem
-  | const d =>
-    obtain rfl := List.mem_singleton.mp mem
-    exact (size_rename _ _).ge
-  | pi s t left right | sigma s t left right | app s t left right | pair s t left right =>
-    simp only [expand,size]
-    rcases List.mem_append.mp mem with here | here
-    · exact (left here).trans (by omega)
-    · exact (right here).trans (by omega)
-  | id s t u one two three =>
-    simp only [expand,size]
-    rcases List.mem_append.mp mem with here | here
-    · rcases List.mem_append.mp here with here | here
-      · exact (one here).trans (by omega)
-      · exact (two here).trans (by omega)
-    · exact (three here).trans (by omega)
-  | lam t ih | fst t ih | snd t ih | refl t ih =>
-    simp only [expand,size]
-    exact (ih mem).trans (by omega)
-
-private theorem size_lt {c : DeclName} (t : Term n) (mem : c ∈ constantNames t)
-    (more : t ≠ .const c) : size (b c) < size (expand b t) := by
-  cases t with
-  | var | head => simp [constantNames] at mem
-  | const d => exact absurd (congrArg Tm.const (List.mem_singleton.mp mem).symm) more
-  | pi s t | sigma s t | app s t | pair s t =>
-    simp only [expand,size]
-    rcases List.mem_append.mp mem with here | here
-    · exact (size_le _ here).trans_lt (by omega)
-    · exact (size_le _ here).trans_lt (by omega)
-  | id s t u =>
-    simp only [expand,size]
-    rcases List.mem_append.mp mem with here | here
-    · rcases List.mem_append.mp here with here | here
-      · exact (size_le _ here).trans_lt (by omega)
-      · exact (size_le _ here).trans_lt (by omega)
-    · exact (size_le _ here).trans_lt (by omega)
-  | lam t | fst t | snd t | refl t =>
-    simp only [expand,size]
-    exact (size_le (b := b) t mem).trans_lt (Nat.lt_succ_self _)
-
-/-- Only the constant itself has its image. -/
-theorem only (own : ∀ c ∈ keys, marked b keys c) {c : DeclName} (known : c ∈ keys)
-    {t : Term n} (all : ∀ d ∈ constantNames t, d ∈ keys)
-    (same : expand b t = expand b (.const c)) : t = .const c := by
-  by_contra more
-  obtain ⟨w,inside,alone⟩ := List.any_eq_true.mp (own c known)
-  have there : w ∈ constantNames (expand b t) := by
-    rw [same]
-    exact (constantNames_liftClosed (n := n) (b c)).symm ▸ inside
-  rw [constantNames_expand] at there
-  obtain ⟨d,used,hit⟩ := List.mem_flatMap.mp there
-  have eq : d = c := by
-    have test := List.all_eq_true.mp alone d (all d used)
-    simpa [hit] using test
-  subst eq
-  have less := size_lt (b := b) t used more
-  rw [same] at less
-  exact absurd (size_rename Fin.elim0 (b d)) (Nat.ne_of_gt less)
-
-theorem expand_injective (own : ∀ c ∈ keys, marked b keys c) (s t : Term n)
-    (left : ∀ c ∈ constantNames s, c ∈ keys) (right : ∀ c ∈ constantNames t, c ∈ keys)
-    (same : expand b s = expand b t) : s = t := by
-  induction s with
-  | const c => exact (only own (left c List.mem_cons_self) right same.symm).symm
-  | var i =>
-    cases t with
-    | const c => exact only own (right c List.mem_cons_self) left same
-    | var j => exact same
-    | _ => cases same
-  | head u =>
-    cases t with
-    | const c => exact only own (right c List.mem_cons_self) left same
-    | head v => exact same
-    | _ => cases same
-  | pi s u one two =>
-    cases t with
-    | const c => exact only own (right c List.mem_cons_self) left same
-    | pi t v =>
-      obtain ⟨p,q⟩ := Tm.pi.inj same
-      obtain ⟨l₁,l₂⟩ := List.forall_mem_append.mp left
-      obtain ⟨r₁,r₂⟩ := List.forall_mem_append.mp right
-      rw [one t l₁ r₁ p,two v l₂ r₂ q]
-    | _ => cases same
-  | sigma s u one two =>
-    cases t with
-    | const c => exact only own (right c List.mem_cons_self) left same
-    | sigma t v =>
-      obtain ⟨p,q⟩ := Tm.sigma.inj same
-      obtain ⟨l₁,l₂⟩ := List.forall_mem_append.mp left
-      obtain ⟨r₁,r₂⟩ := List.forall_mem_append.mp right
-      rw [one t l₁ r₁ p,two v l₂ r₂ q]
-    | _ => cases same
-  | app s u one two =>
-    cases t with
-    | const c => exact only own (right c List.mem_cons_self) left same
-    | app t v =>
-      obtain ⟨p,q⟩ := Tm.app.inj same
-      obtain ⟨l₁,l₂⟩ := List.forall_mem_append.mp left
-      obtain ⟨r₁,r₂⟩ := List.forall_mem_append.mp right
-      rw [one t l₁ r₁ p,two v l₂ r₂ q]
-    | _ => cases same
-  | pair s u one two =>
-    cases t with
-    | const c => exact only own (right c List.mem_cons_self) left same
-    | pair t v =>
-      obtain ⟨p,q⟩ := Tm.pair.inj same
-      obtain ⟨l₁,l₂⟩ := List.forall_mem_append.mp left
-      obtain ⟨r₁,r₂⟩ := List.forall_mem_append.mp right
-      rw [one t l₁ r₁ p,two v l₂ r₂ q]
-    | _ => cases same
-  | id s u x one two three =>
-    cases t with
-    | const c => exact only own (right c List.mem_cons_self) left same
-    | id t v y =>
-      obtain ⟨p,q,r⟩ := Tm.id.inj same
-      obtain ⟨l,l₃⟩ := List.forall_mem_append.mp left
-      obtain ⟨l₁,l₂⟩ := List.forall_mem_append.mp l
-      obtain ⟨k,r₃⟩ := List.forall_mem_append.mp right
-      obtain ⟨r₁,r₂⟩ := List.forall_mem_append.mp k
-      rw [one t l₁ r₁ p,two v l₂ r₂ q,three y l₃ r₃ r]
-    | _ => cases same
-  | lam s one =>
-    cases t with
-    | const c => exact only own (right c List.mem_cons_self) left same
-    | lam t => rw [one t left right (Tm.lam.inj same)]
-    | _ => cases same
-  | fst s one =>
-    cases t with
-    | const c => exact only own (right c List.mem_cons_self) left same
-    | fst t => rw [one t left right (Tm.fst.inj same)]
-    | _ => cases same
-  | snd s one =>
-    cases t with
-    | const c => exact only own (right c List.mem_cons_self) left same
-    | snd t => rw [one t left right (Tm.snd.inj same)]
-    | _ => cases same
-  | refl s one =>
-    cases t with
-    | const c => exact only own (right c List.mem_cons_self) left same
-    | refl t => rw [one t left right (Tm.refl.inj same)]
-    | _ => cases same
+variable {b : Bodies Tower.Head}
 
 /-- A free name goes to a free name with the same word. No other constant
 brings a new word. -/
@@ -244,38 +95,27 @@ introduces one. -/
 def keepsWords (a : ActionOf A B) : Bool :=
   ((program A.root.entry).profiles.map Prod.fst).all (Distinct.sameWords a.val.symbols)
 
-/-- Every declared constant is recognized in the image of a term. -/
-def distinguishes (a : ActionOf A B) : Bool :=
-  let keys := (program A.root.entry).profiles.map Prod.fst
-  keys.all fun c => Distinct.marked a.val.symbols keys c && Distinct.sameWords a.val.symbols c
+/-- Different values stay different. Nothing is required if the source
+cannot tell values apart. -/
+def keepsValues (a : ActionOf A B) : Bool :=
+  !hasValues A.root || valuesSent a.val.symbols A.root B.root
+
+/-- Provable inequalities and absences are kept. -/
+def distinguishes (a : ActionOf A B) : Bool := keepsValues a && keepsWords a
 
 theorem keepsWords_of_distinguishes (ok : distinguishes a) : keepsWords a :=
-  List.all_eq_true.mpr fun c mem => (Bool.and_eq_true_iff.mp (List.all_eq_true.mp ok c mem)).2
+  (Bool.and_eq_true_iff.mp ok).2
 
-theorem declared_constants {Γ : Context n} {x t : Term n}
-    (typed : FormationSensitive.Typing (rules A.root.entry) Γ x t) :
-    ∀ c ∈ constantNames x, c ∈ (program A.root.entry).profiles.map Prod.fst := by
-  intro c inside
-  have known := typed.constants_declared c inside
-  change (DependentFormation.extend Tower.rules A.root.entry.registration.profiles).constantType c
-    ≠ none at known
-  unfold DependentFormation.extend at known
-  dsimp only at known
-  cases found : A.root.entry.registration.profiles.lookup c with
-  | none => rw [found] at known; contradiction
-  | some p =>
-    obtain ⟨_,_,eq,_⟩ := List.lookup_eq_some_iff.mp found
-    refine List.mem_map.mpr ⟨(c,p),?_,rfl⟩
-    change (c,p) ∈ A.root.entry.registration.profiles
-    rw [eq]
-    simp
+theorem keepsValues.read (ok : keepsValues a) (values : hasValues A.root) :
+    valuesSent a.val.symbols A.root B.root :=
+  (Bool.or_eq_true_iff.mp ok).resolve_left (by simp [values])
 
 /-- A name that is absent from a term stays absent when every registered
 symbol keeps its words. -/
 theorem absent_preserved (ok : keepsWords a) {Γ : Context n} {hs : List (Call A.root.judgments n)}
     {x t : Motion.Endpoint n} (typed : Motion.Typed A.root ⟨n,Γ,hs,.absent x t⟩)
-    (apart : Motion.separated ⟨n,Γ,hs,.absent x t⟩) :
-    Motion.separated (a.val.sequent ⟨n,Γ,hs,.absent x t⟩) := by
+    (apart : Motion.separated (T := A.root) ⟨n,Γ,hs,.absent x t⟩) :
+    Motion.separated (T := B.root) (a.val.sequent ⟨n,Γ,hs,.absent x t⟩) := by
   have each := fun c mem => List.all_eq_true.mp ok c mem
   have fields := (List.forall_mem_append.mp typed).2
   obtain ⟨s,v⟩ := x
@@ -312,31 +152,161 @@ theorem absent_preserved (ok : keepsWords a) {Γ : Context n} {hs : List (Call A
           have seen' : Motion.nominalName? raw' = some w := by
             simpa [headWords,Option.toList_eq_singleton_iff] using kept
           simp only [OpenAction.sequent,OpenAction.goal,OpenAction.endpoint,expand,image,
-            liftClosed,rename,Motion.separated,seen',Option.any_some,words]
+            liftClosed,rename,Motion.separated,Motion.separatedBy,seen',Option.any_some,words]
           exact free
         | .anonymous | .str (.str ..) _ | .str (.num ..) _ | .num .. => simp [headWords] at kept
       | _ => simp [image] at shape
     | .anonymous | .str (.str ..) _ | .str (.num ..) _ | .num .. => cases apart
   | _ => cases apart
 
-/-- Terms that differ have different images, and a name that is absent
-stays absent. -/
-theorem distinguished (ok : distinguishes a) (q : Query A.root) (typed : Motion.Typed A.root q)
-    (apart : Motion.separated q) : Motion.separated (a.val.sequent q) := by
+theorem fixed_heads (read : action h A B = some a.val) : FixedHeads a.val.symbols := fun k =>
+  (OperatorSubstitution.collection_heads (action_iff.mp read).1 k).2
+
+/-- An inequality has a provable image if the test tells the images of two typed
+terms apart, once they are computed, and these terms display its sides. -/
+theorem inequality_carried (read : action h A B = some a.val)
+    (ok : keepsProofs a.val.symbols A.root B.root)
+    {Γ : Context n} {hs : List (Call A.root.judgments n)} {t x y b u v : Term n}
+    (typed : Motion.Typed A.root ⟨n,Γ,hs,.apart t x y⟩)
+    (formed : Motion.Typed A.root ⟨n,Γ,hs,.apart b u v⟩) (ht : Related A.root b t)
+    (hx : Related A.root u x) (hy : Related A.root v y)
+    (apart : ∃ u' v', ReducesStar Tower.rules (expand a.val.symbols u) u' ∧
+      ReducesStar Tower.rules (expand a.val.symbols v) v' ∧ differ B.root u' v') :
+    B.closed (a.claim ⟨⟨n,Γ,hs,.apart t x y⟩,typed⟩) := by
+  obtain ⟨u',v',left,right,apart⟩ := apart
+  have shown {s t : Term n} (h : Related A.root s t) :
+      Related B.root (expand a.val.symbols s) (expand a.val.symbols t) :=
+    h.sent (keepsProofs.read ok).2.2.1 (fixed_heads read)
+  have image := a.property.sequent formed
+  obtain ⟨one,two⟩ := inequality_sides image
+  have computed {s t : Term n} (steps : ReducesStar Tower.rules s t) : Related B.root t s :=
+    .symm (.computation (stepStar_implies_conv steps.steps))
+  exact (inequality_test (a.property.sequent typed)).mpr ⟨_,u',v',inequality_typed image
+    (OperatorSubstitution.preserves one left.steps) (OperatorSubstitution.preserves two right.steps),
+    shown ht,(computed left).trans (shown hx),(computed right).trans (shown hy),apart⟩
+
+/-- The term displays a typed term without a constant that shares its image with
+another one. -/
+def UnsharedValue (a : ActionOf A B) (u : Term n) : Prop :=
+  ∃ s Δ S, FormationSensitive.Judgment (rules A.root.entry) Δ s S ∧ Related A.root u s ∧
+    ∀ c ∈ constantNames s, unshared a.val.symbols A.root.entry c
+
+/-- Suppose that the test tells two typed terms apart that display the sides of an
+inequality. If one of them displays a typed term all of whose constants are
+unshared, the inequality has a provable image. -/
+theorem inequality_kept (read : action h A B = some a.val)
+    (ok : keepsMost a.val.symbols A.root B.root)
+    {Γ : Context n} {hs : List (Call A.root.judgments n)} {t x y b u v : Term n}
+    (typed : Motion.Typed A.root ⟨n,Γ,hs,.apart t x y⟩)
+    (formed : Motion.Typed A.root ⟨n,Γ,hs,.apart b u v⟩) (ht : Related A.root b t)
+    (hx : Related A.root u x) (hy : Related A.root v y) (apart : differ A.root u v)
+    (mine : UnsharedValue a u ∨ UnsharedValue a v) :
+    B.closed (a.claim ⟨⟨n,Γ,hs,.apart t x y⟩,typed⟩) := by
+  have proofs := keepsMost.proofs ok
+  have keeps := keepsMost.read ok (differ_values apart) (fixed_heads read)
+  obtain ⟨values,_,_,full⟩ := keepsProofs.read proofs
+  obtain ⟨left,right⟩ := inequality_sides formed
+  have test := apart
+  simp only [differ_eq,Bool.and_eq_true] at test
+  obtain ⟨_,⟨⟨_,su⟩,sv⟩,_⟩ := test
+  refine inequality_carried read proofs typed formed ht hx hy
+    (differ_sent keeps a.property.constants values full left right ?_ apart)
+  exact mine.imp
+    (fun ⟨_,_,_,given,shown,own⟩ => within_related keeps given (within_iff.mpr own) shown su)
+    fun ⟨_,_,_,given,shown,own⟩ => within_related keeps given (within_iff.mpr own) shown sv
+
+/-- If different values have different images, every provable inequality has a
+provable image. -/
+theorem inequality_image (read : action h A B = some a.val) (ok : keepsValues a)
+    {Γ : Context n} {hs : List (Call A.root.judgments n)} {t x y : Term n}
+    (typed : Motion.Typed A.root ⟨n,Γ,hs,.apart t x y⟩)
+    (proof : A.closed ⟨⟨n,Γ,hs,.apart t x y⟩,typed⟩) :
+    B.closed (a.claim ⟨⟨n,Γ,hs,.apart t x y⟩,typed⟩) := by
+  obtain ⟨b,u,v,formed,ht,hx,hy,apart⟩ := (inequality_test typed).mp proof
+  obtain ⟨most,all⟩ := Bool.and_eq_true_iff.mp (keepsValues.read ok (differ_values apart))
+  obtain ⟨left,_⟩ := inequality_sides formed
+  exact inequality_kept read most typed formed ht hx hy apart (.inl ⟨u,Γ,b,left,.same _,
+    fun c inside => List.all_eq_true.mp all c
+      (known_iff.mp (.inl (declared_constants left.typing c inside)))⟩)
+
+/-- A provable inequality and a provable absence have provable images. -/
+theorem distinguished (read : action h A B = some a.val) (ok : distinguishes a)
+    (q : Query A.root) (typed : Motion.Typed A.root q) (apart : Motion.separated q) :
+    B.closed (a.claim ⟨q,typed⟩) := by
   obtain ⟨n,Γ,hs,g⟩ := q
   cases g with
   | apart t x y =>
-    have each := fun c mem => Bool.and_eq_true_iff.mp (List.all_eq_true.mp ok c mem)
-    have fields := (List.forall_mem_append.mp typed).2
-    have left := fields (.field Γ x t) (by simp [Goal.requirements])
-    have right := fields (.field Γ y t) (by simp [Goal.requirements])
-    simp only [Check.answer,DependentFormation.answers_iff] at left right
-    refine (Motion.separated_iff ..).mpr fun same => (Motion.separated_iff ..).mp apart ?_
-    exact Distinct.expand_injective (fun c mem => (each c mem).1) x y
-      (declared_constants left.typing) (declared_constants right.typing) same
+    exact inequality_image read (Bool.and_eq_true_iff.mp ok).1 typed
+      (Program.closed_of_separated apart)
   | absent x t =>
-    exact absent_preserved (keepsWords_of_distinguishes ok) typed apart
+    exact Program.closed_of_separated
+      (absent_preserved (keepsWords_of_distinguishes ok) typed apart)
   | _ => cases apart
+
+/-! ### One inequality -/
+
+/-- A term without variables. No other constant has the image of one of its
+constants. -/
+def recognized (a : ActionOf A B) (x : Term m) : Bool :=
+  decide (x.support = ∅) && (constantNames x).all (unshared a.val.symbols A.root.entry)
+
+theorem recognized.own {y : Term m} (known : recognized a y) (σ : Assignment m n) :
+    ∀ c ∈ constantNames (subst σ y), unshared a.val.symbols A.root.entry c := by
+  obtain ⟨empty,own⟩ := Bool.and_eq_true_iff.mp known
+  obtain ⟨y,rfl⟩ := Motion.Guard.closed_form (of_decide_eq_true empty)
+  rw [subst_liftClosed,constantNames_liftClosed]
+  rw [constantNames_liftClosed] at own
+  exact List.all_eq_true.mp own
+
+/-- The images of these two terms are told apart whenever the terms are, for
+all values of their variables: since the interpretation keeps all values
+apart, since it recognizes one of the terms, or since the images have
+different constants at one place that no computation reaches. -/
+def tellsApart (a : ActionOf A B) (x y : Term m) : Bool :=
+  keepsValues a ||
+  keepsMost a.val.symbols A.root B.root && (recognized a x || recognized a y) ||
+  keepsProofs a.val.symbols A.root B.root &&
+    clash (laws B.root) (pressed a.val.symbols x []) (pressed a.val.symbols y [])
+
+theorem tellsApart.image (read : action h A B = some a.val) {t x y : Term m}
+    (ok : tellsApart a x y) (σ : Assignment m n) {Γ : Context n}
+    {hs : List (Call A.root.judgments n)}
+    (whole : Motion.Typed A.root ⟨n,Γ,hs,(Goal.apart t x y).atSub σ⟩)
+    (typed : Motion.Typed A.root ⟨n,Γ,hs,instanceAt σ (.apart t x y)⟩)
+    (proof : A.closed ⟨⟨n,Γ,hs,instanceAt σ (.apart t x y)⟩,typed⟩) :
+    B.closed (a.claim ⟨⟨n,Γ,hs,instanceAt σ (.apart t x y)⟩,typed⟩) := by
+  have computed (p : Term m) : Related A.root (subst σ p) (Motion.Guard.operand σ p) :=
+    .computation (Motion.Guard.compatible σ p)
+  obtain ⟨b,u,v,formed,ht,hx,hy,apart⟩ := (inequality_test typed).mp proof
+  obtain ⟨left,right⟩ := inequality_sides whole
+  have hx' := hx.trans (computed x).symm
+  have hy' := hy.trans (computed y).symm
+  rcases Bool.or_eq_true_iff.mp ok with ok | differs
+  · rcases Bool.or_eq_true_iff.mp ok with all | ok
+    · exact inequality_image read all typed proof
+    · obtain ⟨most,known⟩ := Bool.and_eq_true_iff.mp ok
+      exact inequality_kept read most typed formed ht hx hy apart
+        ((Bool.or_eq_true_iff.mp known).imp
+          (fun known => ⟨_,_,_,left,hx',recognized.own known σ⟩)
+          fun known => ⟨_,_,_,right,hy',recognized.own known σ⟩)
+  · obtain ⟨proofs,differs⟩ := Bool.and_eq_true_iff.mp differs
+    obtain ⟨target,types,sent,full⟩ := keepsProofs.read proofs
+    have shown {s t : Term n} (h : Related A.root s t) :
+        Related B.root (expand a.val.symbols s) (expand a.val.symbols t) :=
+      h.sent sent (fixed_heads read)
+    obtain ⟨one,two⟩ := inequality_sides formed
+    have test := apart
+    simp only [differ_eq,Bool.and_eq_true] at test
+    have sides := a.property.sequent whole
+    simp only [OpenAction.sequent,a.val.goal_subst] at sides
+    obtain ⟨leftImage,rightImage⟩ := inequality_sides sides
+    have shownX := shown hx'
+    have shownY := shown hy'
+    rw [ConstantExpansion.expand_subst] at shownX shownY
+    exact inequality_carried read proofs typed formed ht hx hy (differ_clash target types full
+      (fixed_heads read) differs leftImage rightImage (a.property.constants.judgment one)
+      (a.property.constants.judgment two) (typed_within one.typing) (typed_within two.typing)
+      test.1.1 test.1.2 shownX shownY)
 
 /-! ### The image of a premise form -/
 
@@ -369,16 +339,21 @@ theorem steady_at (read : action h A B = some a.val) {g : Goal A.root.judgments 
 
 variable {D : Query A.root → Prop} {E : Query B.root → Prop}
 
+/-- A goal is supplied with its operands computed. It is also formed as it
+is written. -/
 theorem Lifts.ask {g : Goal A.root.judgments m}
     (same : ∀ {n} (σ : Assignment m n),
       a.val.goal (instanceAt σ g) = instanceAt (a.val.arguments σ) (a.val.goal g))
     (supply : ∀ {n} (σ : Assignment m n) (Γ : Context n) hs,
+      Motion.Typed A.root ⟨n,Γ,hs,g.atSub σ⟩ →
       D ⟨n,Γ,hs,instanceAt σ g⟩ → E (a.val.sequent ⟨n,Γ,hs,instanceAt σ g⟩)) :
     Lifts a D E (Motion.Guard.ask g) (Motion.Guard.ask (a.val.goal g)) := by
   intro n σ Γ hs given
   obtain ⟨first,rest⟩ := List.forall_mem_append.mp given.2.1
   have formed := a.property.sequent first
-  have used := supply σ Γ hs (given.2.2 _ List.mem_cons_self)
+  have whole : Motion.Typed A.root ⟨n,Γ,hs,g.atSub σ⟩ := by
+    cases g <;> first | exact rest | exact first
+  have used := supply σ Γ hs whole (given.2.2 _ List.mem_cons_self)
   simp only [OpenAction.sequent,same] at formed used
   refine ⟨rfl,List.forall_mem_append.mpr ⟨formed,?_⟩,?_⟩
   · cases g with
@@ -400,10 +375,10 @@ theorem Lifts.form (read : action h A B = some a.val)
     {P : {k : Nat} → Goal A.root.judgments k → Bool}
     (leaf : ∀ {k} (g : Goal A.root.judgments k), P g →
       Lifts a D E (Motion.Guard.ask g) (Motion.Guard.ask (a.val.goal g)))
-    (p : PremiseForm A.root.judgments m) (ok : p.every P) :
-    Lifts a D E p.branch (p.map a.val).branch := by
+    (p : PremiseForm A.root.judgments m) (ok : p.every P) (j : Nat) :
+    Lifts a D E (p.branchAt j) ((p.map a.val).branchAt j) := by
   have table : registry A.root.entry B.root.entry h = some a.val.symbols := (action_iff.mp read).1
-  induction p with
+  induction p generalizing j with
   | empty =>
     intro n
     exact Lifts.together (a := a) (D := D) (E := E) (ps := []) fun _ none =>
@@ -411,16 +386,17 @@ theorem Lifts.form (read : action h A B = some a.val)
   | both p q left right =>
     obtain ⟨one,two⟩ := Bool.and_eq_true_iff.mp ok
     intro n
-    refine Lifts.together (a := a) (D := D) (E := E) (ps := [p.branch,q.branch])
-      (qs := [(p.map a.val).branch,(q.map a.val).branch]) fun r mem => ?_
+    refine Lifts.together (a := a) (D := D) (E := E) (ps := [p.branchAt j,q.branchAt j])
+      (qs := [(p.map a.val).branchAt j,(q.map a.val).branchAt j]) fun r mem => ?_
     rcases List.mem_cons.mp mem with rfl | mem
-    · exact ⟨_,List.mem_cons_self,left one⟩
+    · exact ⟨_,List.mem_cons_self,left one j⟩
     · obtain rfl := List.mem_singleton.mp mem
-      exact ⟨_,List.mem_cons_of_mem _ List.mem_cons_self,right two⟩
+      exact ⟨_,List.mem_cons_of_mem _ List.mem_cons_self,right two j⟩
   | goal g => intro n; exact leaf g ok
-  | fresh t p ih => intro n; exact Lifts.fresh t (ih ok)
-  | assuming c p ih => intro n; exact Lifts.assuming c (ih ok)
+  | fresh t p ih => intro n; exact Lifts.fresh t (ih ok j)
+  | assuming c p ih => intro n; exact Lifts.assuming c (ih ok j)
   | each k t xs p ih => intro n; exact Lifts.eachApplied table k t xs (ih ok)
+  | entry t ys p ih => intro n; exact Lifts.entry table t ys j (ih ok j)
 
 /-! ### Reading off the arguments of a rule -/
 
@@ -502,6 +478,9 @@ def form : {i : Nat} → PremiseForm ds i → {j : Nat} → PremiseForm ds j →
   | _,.each x t xs p,_,s,d,f => s.parts.flatMap fun
     | .each y u ys r =>
       if x = y then ((term t u d f).bind (term xs ys d)).toList.flatMap (form p r (d+1)) else []
+    | _ => []
+  | _,.entry t xs p,_,s,d,f => s.parts.flatMap fun
+    | .entry u ys r => ((term t u d f).bind (term xs ys d)).toList.flatMap (form p r (d+1))
     | _ => []
 termination_by structural _ p => p
 
@@ -600,7 +579,7 @@ theorem image_premises (ok : fits a leaf rows k i u)
       Motion.Guard.literal_operand _ (List.all_eq_true.mp all x (List.mem_finRange x)) σ
   intro n σ Γ hs given
   rw [Motion.rootForm_branch source] at given
-  have ready := PremiseForm.supplied covered _ _ _ (lift p source goals σ Γ hs given)
+  have ready := PremiseForm.supplied covered 0 _ _ _ (lift p source goals σ Γ hs given)
   rw [PremiseForm.branch_atSub q settled] at ready
   unfold instantiate
   rw [Motion.rootForm_branch target]
@@ -640,8 +619,8 @@ theorem strict_rules (read : action h A B = some a.val) (ok : strictRoots a h k)
       Lifts a (fun q => D (a.val.sequent q)) D (A.root.atIndex i).premises
         (instantiate (u i).2 (B.root.atIndex (u i).1).premises) :=
     image_premises (D := fun q => D (a.val.sequent q)) (E := D) (good i) fun p _ goals =>
-      Lifts.form read (fun _ ok => Lifts.ask (steady_at read ok) fun _ _ _ used => used) p goals
-  exact ⟨⟨⟨fun i => imageTarget (good i),lifts,distinguished apart,services⟩,rows,written,
+      Lifts.form read (fun _ ok => Lifts.ask (steady_at read ok) fun _ _ _ _ used => used) p goals 0
+  exact ⟨⟨⟨fun i => imageTarget (good i),lifts,distinguished read apart,services⟩,rows,written,
     fun i => image_authorized (good i)⟩⟩
 
 /-! ### Rules beside paths -/
@@ -649,16 +628,16 @@ theorem strict_rules (read : action h A B = some a.val) (ok : strictRoots a h k)
 /-- What the receiver gets from a premise once other rules can have become
 paths. A judgment, an equation or a path keeps a proof. A step does not,
 because its image can be longer. A test is made again on the receiving
-terms: a disequality holds if the interpretation distinguishes all constants,
-a freshness test holds if every registered symbol keeps its words, and either
-holds when the operands are closed and already pass as they stand. -/
+terms: an inequality holds if the interpretation keeps its two sides apart,
+a freshness test holds if every registered symbol keeps its words, and
+either holds when the operands are closed and already pass as they stand. -/
 def delivers (a : ActionOf A B) (g : Goal A.root.judgments m) : Bool :=
   steady a g && match g with
   | .step .. => false
-  | .apart .. => distinguishes a ||
-      unaltered g && unaltered (a.val.goal g) && Motion.Guard.fixedTest (a.val.goal g)
+  | .apart _ x y => tellsApart a x y ||
+      unaltered g && unaltered (a.val.goal g) && Motion.Guard.fixedTest B.root (a.val.goal g)
   | .absent .. => keepsWords a ||
-      unaltered g && unaltered (a.val.goal g) && Motion.Guard.fixedTest (a.val.goal g)
+      unaltered g && unaltered (a.val.goal g) && Motion.Guard.fixedTest B.root (a.val.goal g)
   | _ => true
 
 /-- As `strictAt`, but no premise is a single step. -/
@@ -669,40 +648,42 @@ def directAt (a : ActionOf A B) (rows : List (String × Atom)) (k : Nat) (i : A.
 def pathless (T : Motion.Theory) (i : T.Index) : Bool :=
   (rootForm T i).any fun p => p.every fun | .path .. => false | _ => true
 
-theorem test_image {g : Goal A.root.judgments m} (test : structural g) (ok : delivers a g)
+theorem test_image (read : action h A B = some a.val) {g : Goal A.root.judgments m}
+    (test : structural g) (ok : delivers a g)
     (σ : Assignment m n) (Γ : Context n) (hs : List (Call A.root.judgments n))
+    (whole : Motion.Typed A.root ⟨n,Γ,hs,g.atSub σ⟩)
     (known : ∃ ok, A.closed ⟨⟨n,Γ,hs,instanceAt σ g⟩,ok⟩) :
     Motion.Established B (a.val.sequent ⟨n,Γ,hs,instanceAt σ g⟩) := by
   obtain ⟨typed,proof⟩ := known
-  have visible : structural (instanceAt σ g) := by cases g <;> first | rfl | cases test
-  have source := (Program.structural_test visible).mp proof
-  refine ⟨a.property.sequent typed,Program.closed_of_separated ?_⟩
   have rest := (Bool.and_eq_true_iff.mp ok).2
-  have fixed_case (plain : unaltered g) (fixed : Motion.Guard.fixedTest (a.val.goal g)) :
-      Motion.separated (a.val.sequent ⟨n,Γ,hs,instanceAt σ g⟩) := by
-    change Motion.separated ⟨n,expandCtx a.val.symbols Γ,hs.map a.val.call,
+  have fixed_case (plain : unaltered g) (fixed : Motion.Guard.fixedTest B.root (a.val.goal g)) :
+      B.closed (a.claim ⟨⟨n,Γ,hs,instanceAt σ g⟩,typed⟩) := by
+    refine Program.closed_of_separated ?_
+    change Motion.separated (T := B.root) ⟨n,expandCtx a.val.symbols Γ,hs.map a.val.call,
       a.val.goal (instanceAt σ g)⟩
     rw [Motion.Guard.unaltered_at plain,a.val.goal_subst]
     exact Motion.Guard.fixedTest_at fixed _ _ _
+  refine ⟨a.property.sequent typed,?_⟩
   cases g with
   | apart t x y =>
     simp only [Bool.or_eq_true,Bool.and_eq_true] at rest
-    rcases rest with apart | ⟨⟨plain,_⟩,fixed⟩
-    · exact distinguished apart _ typed source
+    rcases rest with kept | ⟨⟨plain,_⟩,fixed⟩
+    · exact tellsApart.image read kept σ whole typed proof
     · exact fixed_case plain fixed
   | absent x t =>
     simp only [Bool.or_eq_true,Bool.and_eq_true] at rest
     rcases rest with words | ⟨⟨plain,_⟩,fixed⟩
-    · exact absent_preserved words typed source
+    · exact Program.closed_of_separated
+        (absent_preserved words typed ((Program.absence_test typed).mp proof))
     · exact fixed_case plain fixed
   | _ => cases test
 
 theorem delivered_known (read : action h A B = some a.val) {g : Goal A.root.judgments m}
     (ok : delivers a g) (short : ∀ x y, g ≠ .path x y) :
     Transfers a (Motion.Guard.ask g) (Motion.Guard.ask (a.val.goal g)) := by
-  refine Lifts.ask (steady_at read (Bool.and_eq_true_iff.mp ok).1) fun σ Γ hs given => ?_
+  refine Lifts.ask (steady_at read (Bool.and_eq_true_iff.mp ok).1) fun σ Γ hs whole given => ?_
   by_cases test : structural g
-  · exact test_image test ok σ Γ hs (given.imp fun _ known => known.1)
+  · exact test_image read test ok σ Γ hs whole (given.imp fun _ known => known.1)
   · have same : instanceAt σ g = g.atSub σ := by
       cases g <;> first | rfl | exact absurd rfl test
     have kind : plain g := by
@@ -717,10 +698,10 @@ theorem delivered_earlier {result : B.Claim → Prop}
     (ok : delivers a g) :
     Lifts a (Available a result) (Motion.Established B) (Motion.Guard.ask g)
       (Motion.Guard.ask (a.val.goal g)) := by
-  refine Lifts.ask (steady_at read (Bool.and_eq_true_iff.mp ok).1) fun σ Γ hs given => ?_
+  refine Lifts.ask (steady_at read (Bool.and_eq_true_iff.mp ok).1) fun σ Γ hs whole given => ?_
   by_cases test : structural g
   · have active : structural (instanceAt σ g) := by cases g <;> first | rfl | cases test
-    exact test_image test ok σ Γ hs (given.imp fun _ known => known.1 active)
+    exact test_image read test ok σ Γ hs whole (given.imp fun _ known => known.1 active)
   · obtain ⟨typed,_,carried⟩ := given
     refine ⟨a.property.sequent typed,finish (a.claim ⟨_,typed⟩) (carried ?_) ?_⟩
     · cases g <;> first | rfl | exact absurd rfl test
@@ -739,7 +720,7 @@ theorem every_and {ds : DependentJudgments.Signature} {P Q : {k : Nat} → Goal 
     obtain ⟨c,d⟩ := Bool.and_eq_true_iff.mp two
     exact Bool.and_eq_true_iff.mpr ⟨left a c,right b d⟩
   | goal => exact Bool.and_eq_true_iff.mpr ⟨one,two⟩
-  | fresh _ _ ih | assuming _ _ ih | each _ _ _ _ ih => exact ih one two
+  | fresh _ _ ih | assuming _ _ ih | each _ _ _ _ ih | entry _ _ _ ih => exact ih one two
 
 theorem direct_image (read : action h A B = some a.val) (ok : directAt a rows k i)
     (short : pathless A.root i) :
@@ -749,7 +730,7 @@ theorem direct_image (read : action h A B = some a.val) (ok : directAt a rows k 
   refine ⟨⟨imageTarget good,image_premises good fun p seen goals => ?_⟩,image_authorized good⟩
   obtain ⟨p',seen',free⟩ := (Option.any_eq_true _ _).mp short
   cases Option.some.inj (seen.symm.trans seen')
-  refine Lifts.form read (fun g ok => ?_) p (every_and goals free)
+  refine Lifts.form read (fun g ok => ?_) p (every_and goals free) 0
   obtain ⟨supplied,other⟩ := Bool.and_eq_true_iff.mp ok
   exact delivered_known read supplied (by rintro x y rfl; cases other)
 
@@ -762,7 +743,7 @@ theorem direct_from {result : B.Claim → Prop}
       authorized rows i t.toRootTarget := by
   obtain ⟨u,good⟩ := oneRule_fits ok
   exact ⟨⟨imageTarget good,image_premises good fun p _ goals =>
-    Lifts.form read (fun _ ok => delivered_earlier finish read ok) p goals⟩,image_authorized good⟩
+    Lifts.form read (fun _ ok => delivered_earlier finish read ok) p goals 0⟩,image_authorized good⟩
 
 theorem direct_earlier (read : action h A B = some a.val) (ok : directAt a rows k i) :
     ∃ t : DirectRule a i (Earlier a) (Motion.Established B), authorized rows i t.toRootTarget :=
@@ -817,8 +798,8 @@ theorem oneRule_later {u : Motion.Listing.RuleAt B.root (A.root.atIndex i).size}
   refine ⟨max p q,fun n le => Bool.or_eq_true_iff.mpr (.inr ?_)⟩
   exact List.any_eq_true.mpr ⟨u,listed n (by omega),passes n (by omega)⟩
 
-/-- At large ranks the test passes exactly when the constants are
-distinguished and every rule has an instance of one receiving rule as its
+/-- At large ranks the test passes exactly when values and names are
+kept apart and every rule has an instance of one receiving rule as its
 image, at any formal arguments. -/
 theorem strictRoots_iff : (∃ k, ∀ n ≥ k, strictRoots a h n) ↔
     distinguishes a ∧ ∃ rows, rewritePairs A h = .ok rows ∧
@@ -837,13 +818,5 @@ theorem strictRoots_iff : (∃ k, ∀ n ≥ k, strictRoots a h n) ↔
     refine ⟨k,fun n le => Bool.and_eq_true_iff.mpr ⟨apart,?_⟩⟩
     rw [written]
     exact List.all_eq_true.mpr fun i mem => all n le i mem
-
-#print axioms absent_preserved
-#print axioms distinguished
-#print axioms strict_rules
-#print axioms direct_earlier
-#print axioms direct_result
-#print axioms mixed_images
-#print axioms strictRoots_iff
 
 end Mettapedia.GSLT.Compilation.Correctness.FamilyReading.Receiving

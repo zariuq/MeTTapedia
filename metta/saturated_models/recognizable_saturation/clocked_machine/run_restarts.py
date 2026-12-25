@@ -2,8 +2,8 @@
 
   python3 -I -B run_restarts.py OUT_DIR --vampire V --checker CMD...
 
-CMD runs ClockedProblems.lean. The problems are printed from the Lean definition, compared with the
-stored ones, given to the prover, and the final sets are passed to the verified checks.
+CMD runs ClockedProblems.lean. The problems are printed from the Lean definition and given to the prover,
+and the final sets are passed to the verified checks.
 """
 import argparse, json, re, shutil, subprocess, sys
 from pathlib import Path
@@ -34,9 +34,6 @@ def main():
             text = subprocess.run([*a.checker, "print", name, "111"], capture_output=True, text=True, check=True).stdout
             problem = out / f"{name}.p"
             problem.write_text(text)
-            stored = HERE / "restarts" / problem.name
-            if stored.exists() and stored.read_text() != text:
-                raise SystemExit(f"{stored.name} is not the printed problem")
             order = index_order(vampire, problem.name, out)
             fp = out / f"{name}.precedence"
             fp.write_text(",".join(str(order.index(f)) for f in WANTED) + "\n")

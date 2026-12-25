@@ -14,17 +14,19 @@ one that is only recorded (`frontier_recorded`).
 
 **What the machine does.**
 * It records nothing where there is no alternative, and a failed branch gives its variables back
-  (`machine_saves`).
-* A value with a variable that is stored for good raises the bar, and it has to (`bar_raised`).
+  (`machine_saves`). Tests that were made at a save serve it at the retry (`machine_tests`).
+* A value with a variable that is stored for good raises the bar, and it has to (`bar_raised`). A
+  collection lowers it again (`bar_comes_down`).
 * A loop that stores a number for good and fails keeps no variable, and one that stores a new
   variable keeps them all, until a collection (`counting_ten`). Between the two stands a term like
   `count(3)`: it depends on the rule for the bar.
 * The counter of `real_collection` needs one variable, and with a collection after each turn at most
   two records, however long it counts (`machine_turns`, `collected_every_turn`).
 
-**Outside the region** the machine can give other outputs than the model (`region_needed`).
-* A value that is stored for good keeps the bindings that have no record (`stored_list`), and need
-  not keep the others (`keeps_stored_hypotheses`).
+**Outside the region** the machine can give other outputs than the model (`region_needed`). It
+still reads allocated variables only, and following them ends (`outside_the_region`).
+* A value that is stored for good keeps the bindings that have no record (`stored_list`,
+  `bound_after_cut`), and need not keep the others (`keeps_stored_hypotheses`).
 * The rule for the bar decides which bindings get a record. That of SWI-Prolog (`swi`) lets a free
   variable become an argument (`free_argument_first`, `newer_argument`), and atoms and small integers
   be stored, but no string, and of the balls of exceptions only the atoms (`string_between`,
@@ -84,15 +86,18 @@ def recordedOnly : List (Op String) :=
 
 /-- **Nor below a variable that is only recorded.** No reader reads a variable but the 0. Use the
 number 1 again for a new variable, store that for good, and the retry gives it an old content of
-another. -/
+another. When the alternative is cut, the record serves nobody, and every program may use the number
+again (`frontier_runs_alike`). -/
 theorem frontier_recorded :
     let c := after {} recordedOnly
+    let cut := after {} (recordedOnly ++ [.cut 1])
     let later := [.fresh, .assign false 1 0 (some 3), .retry, .arg 1 0, .look 3]
     StoresSettled {} (recordedOnly ++ later) ∧ c.next = 2 ∧
     (∀ a ∈ readers c, ∀ v, Reads a.1 (.var v) → v < 1) ∧
     outs c later = [.ok, .ok, .ok, .ok, .free] ∧
-    outs {c with next := 1} later = [.ok, .ok, .ok, .ok, .term "0" 0] := by
-  refine ⟨storesSettled_of_settles (n := 9) rfl, rfl, ?_, rfl, rfl⟩
+    outs {c with next := 1} later = [.ok, .ok, .ok, .ok, .term "0" 0] ∧
+    ∀ ops, StoresSettled {} (recordedOnly ++ [.cut 1] ++ ops) →
+      outs cut ops = outs {cut with next := 1} ops := by
   have constant : (Ref.located "5" []).Within (· < 1) (· < 1) := .located nofun
   have regs : ∀ r ∈ (after {} recordedOnly).regs, r.Within (· < 1) (· < 1) :=
     List.forall_mem_cons.2 ⟨.var Nat.zero_lt_one, List.forall_mem_cons.2
@@ -108,19 +113,51 @@ theorem frontier_recorded :
     · cases reaches.within (closed _ zero) (regs r (same ▸ mem)) with
       | var lt => exact lt
     · rw [kept] at found; cases found
-  exact List.forall_mem_cons.2 ⟨reads _ rfl (fun _ => rfl) rfl,
-    List.forall_mem_singleton.2 (reads _ rfl (fun _ => rfl) rfl)⟩
+  have nobody (e : Choice String) : e ∉ (after {} (recordedOnly ++ [.cut 1])).live :=
+    List.not_mem_nil
+  exact ⟨storesSettled_of_settles (n := 9) rfl, rfl, List.forall_mem_cons.2 ⟨reads _ rfl
+      (fun _ => rfl) rfl, List.forall_mem_singleton.2 (reads _ rfl (fun _ => rfl) rfl)⟩, rfl, rfl,
+    fun ops settled => frontier_runs_alike _ ops 1 settled (List.forall_mem_cons.2 ⟨reads _ rfl
+      (fun _ => rfl) rfl, List.forall_mem_map.2 fun e mem => (nobody e mem).elim⟩)
+      fun e mem => (nobody e mem).elim⟩
 
 /-! ## The machine -/
 
-/-- **What the numbers save.** Without an alternative the machine records nothing, and a branch that
-fails gives its variables back. The model has a record there, and a variable. -/
+/-- To see that the machine binds the newer variable to the older all the time, run the program. -/
+theorem machine_downward {m : Machine F} {ops : List (Op F)}
+    (ok : everyFrom Machine.step (fun m => downward m.toState) m ops = true) :
+    ∀ first op rest, ops = first ++ op :: rest → NewerToOlder (m.after first).toState op :=
+  of_everyFrom (P := fun m => NewerToOlder m.toState) (fun m => newerToOlder_of_downward m.toState) ok
+
+/-- Then following ends. -/
+theorem machine_followingEnds_of_downward {rule : Rule F} {ops : List (Op F)}
+    (ok : everyFrom Machine.step (fun m => downward m.toState) {rule := rule} ops = true) :
+    Machine.FollowingEnds {rule := rule} ops :=
+  machine_followingEnds_of_newerToOlder ops (machine_downward ok)
+
+/-- **What the numbers save.** Without an alternative the machine records nothing, where the model has
+a record. A branch that does not raise the bar gives its variables back when it fails
+(`Machine.next_after_branch`), where the model keeps them. One that raises it does not. -/
 theorem machine_saves :
     let assigned := count0 ++ [const "1", .assign true 1 0 (some 2)]
-    let failed := count0 ++ (.save :: dropped ++ [.retry])
-    (after {} assigned).heap.log.length = 1 ∧ (Machine.after {} assigned).heap.log = [] ∧
-    (after {} failed).next = 2 ∧ (Machine.after {} failed).next = 1 :=
-  ⟨rfl, rfl, rfl, rfl⟩
+    let m : Machine String := Machine.after {} count0
+    ((after {} assigned).heap.log.length = 1 ∧ (Machine.after {} assigned).heap.log = []) ∧
+    ((after {} (count0 ++ (.save :: dropped ++ [.retry]))).next = 2 ∧
+      (m.after (.save :: dropped ++ [.retry])).next = m.next) ∧
+    (m.after [.save, .build true "f" [none], .assign false 1 0 (some 2), .retry]).next =
+      m.next + 1 := by
+  refine ⟨⟨rfl, rfl⟩, ⟨rfl, ?_⟩, rfl⟩
+  have checked := of_everyFrom (next := Machine.step) (s := Machine.after {} (count0 ++ [.save]))
+    (check := fun d op => decide (0 < d.live.length ∧ d.raises op = false))
+    (P := fun d op => 0 < d.live.length ∧ d.raises op = false) (fun _ _ => of_decide_eq_true)
+    (ops := dropped ++ [.retry]) rfl
+  refine Machine.next_after_branch (Machine.Bounded.empty.toNested.after count0) dropped
+    (fun first last split => ?_) rfl fun first op rest split => ?_
+  · cases last with
+    | nil => exact (checked first .retry [] (by rw [split, List.append_nil])).1
+    | cons op last =>
+      exact (checked first op (last ++ [.retry]) (by rw [split, List.append_assoc]; rfl)).1
+  · exact (checked first op (rest ++ [.retry]) (by rw [split, List.append_assoc]; rfl)).2
 
 /-- `A = f(0), ( nb_linkarg(1,A,count(0)), arg(1,A,B), setarg(1,B,1), fail ; … )`. -/
 def storedLocation : List (Op String) :=
@@ -148,6 +185,46 @@ theorem bar_raised :
       [.ok, .ok, .ok, .ok, .ok] :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
+/-- `( new(_), nb_linkval(k,g(_)), fail ; true )`. -/
+def keptAbove : List (Op String) := [.save, .fresh, .build true "g" [none], .put 0 2, .retry]
+
+open Mettapedia.Machines.CellHeapPacking (rank rank_mono retained_rank_lt_of_lt) in
+/-- **What the bar holds up, a collection takes down.** The store raised the bar, so the machine has
+two variables after the retry. Only the argument of `g` is read. The collection that such a machine
+always has (`Machine.Bounded.exists_compact`) leaves this one, and lowers the bar. Every program goes
+on as in the model. -/
+theorem bar_comes_down :
+    let m : Machine String := Machine.after {} keptAbove
+    (m.next = 2 ∧ m.bar = 2) ∧ ∃ m' : Machine String, m'.next ≤ 1 ∧ m'.bar ≤ 1 ∧
+      ∀ ops, StoresSettled {} (keptAbove ++ ops) → m'.outs ops = outs (after {} keptAbove) ops := by
+  intro m
+  have settled : StoresSettled {} keptAbove := storesSettled_of_settles (n := 9) rfl
+  obtain ⟨collecting, bounded⟩ := (Machine.Run.of_run {} keptAbove []).collecting .empty .empty settled
+  have reads (v : ℕ) (read : Reads m.toState (.var v)) : v = 1 := by
+    rcases read with ⟨r, mem, _⟩ | ⟨_ | k, r, found, reaches⟩
+    · cases mem
+    · obtain rfl : .located "g" [1] = r := Option.some.inj found
+      cases reaches.within (reads := (· = 1)) (assigns := (· = 1))
+        (fun w r at_w found => by subst at_w; cases found)
+        (.located fun w mem => ⟨List.mem_singleton.1 mem, List.mem_singleton.1 mem⟩) with
+      | var eq => exact eq
+    · cases found
+  obtain ⟨retained, keeps, back, collected, read, _⟩ :=
+    bounded.exists_compact (collecting.runs_alike .empty settled).2.1 Ref.var
+  have card : retained.card ≤ 1 := (Finset.card_le_card (t := {1}) fun v mem => by
+    obtain ⟨a, reader, read⟩ := read v mem
+    obtain rfl := List.mem_singleton.1 reader
+    exact Finset.mem_singleton.2 (reads v read)).trans_eq (Finset.card_singleton 1)
+  refine ⟨⟨rfl, rfl⟩, m.moved (m.compact keeps (rank retained) back retained.card) (rank retained),
+    card, (Finset.card_filter_le ..).trans card, fun ops settled => ?_⟩
+  have last := Machine.Run.of_run (m.moved (m.compact keeps (rank retained) back retained.card)
+    (rank retained)) ops []
+  rw [List.append_nil] at last
+  have run := (Machine.Run.of_run {} keptAbove ops).trans (.collect collected
+    (fun _ _ => rank_mono retained) (fun _ _ => retained_rank_lt_of_lt) (Finset.card_filter_le ..)
+    last)
+  exact List.append_cancel_left ((machine_runs_alike _ _ _ settled run).trans (outs_append ..))
+
 /-- `A = f(0), ( T = g(X), X = 1, nb_linkarg(1,A,T), fail ; true )`. -/
 def linkedNew : List (Op String) :=
   [const "0", .build true "f" [some 0], .save, .build true "g" [none], const "1", .bind 2 4,
@@ -165,6 +242,29 @@ theorem region_needed :
       outs {} (linkedNew ++ [.arg 1 0, .arg 2 0, .look 3]) := by decide
   exact ⟨rfl, rfl, fun settled => apart (machine_outs _ (settled.append
     (storesSettled_of_none (by simp [Op.stores]) _)))⟩
+
+/-- **The tests that were made at the save serve the machine too**, if they met no location, whatever
+its rule (`machine_saved_tests`). One that met a location need not (`stale_inside`). -/
+theorem machine_tests (rule : Rule String) :
+    let failed := called ++ (.save :: branch ++ [.retry])
+    (Machine.after {rule := rule} failed).outs testOutside = outs (after {} called) testOutside ∧
+    (Machine.after {} failed).outs testInside ≠ outs (after {} called) testInside :=
+  ⟨machine_saved_tests called branch testOutside (storesSettled_of_settles (n := 9) rfl)
+    (stays_of_along ⟨List.suffix_refl _, List.suffix_refl _, List.suffix_refl _⟩) rfl
+    stale_inside.2.2.2.2.1, by decide⟩
+
+/-- **Two things hold outside the region too, whatever the rule.** After `linkedNew` the computation
+reads the variable that the failed branch made, and its number is not used again
+(`machine_reads_allocated`). And following ends for every reader (`machine_following_ends`). -/
+theorem outside_the_region (rule : Rule String) :
+    let m : Machine String := Machine.after {rule := rule} linkedNew
+    1 < m.next ∧ ∀ a ∈ readers m.toState, ∀ r, ∃ l t, Leads a.1.heap.store r l t := by
+  intro m
+  have read : Reads m.toState (.var 1) := .inl ⟨.located "f" [0], .tail _ (.head _),
+    .cell (.head _) (.bound (r := .located "g" [1]) rfl (.cell (.head _) .here))⟩
+  refine ⟨?_, machine_following_ends linkedNew (machine_downward rfl)⟩
+  cases (machine_reads_allocated linkedNew).1 _ read with
+  | var lt => exact lt
 
 /-! ## What a value keeps that is stored for good -/
 
@@ -187,6 +287,30 @@ theorem stored_list :
     (fun record mem => machine_unrecorded parsed (by simp [parsed]) newest.le record
       (List.mem_of_mem_drop mem)) fun first op last split => ?_
   · exact ⟨rfl, rfl, run⟩
+  · rcases List.singleton_eq_append_iff.1 split with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> exact .head _
+  · rcases List.singleton_eq_append_iff.1 split with ⟨rfl, same⟩ | ⟨_, none⟩
+    · cases same; exact nofun
+    · cases none
+
+/-- **So it is after a cut, if the variable was newer than what stood when it was bound**
+(`Machine.unrecorded_of_newer`). In
+`( T = f(X), ( true -> true ; true ), X = 1, nb_linkval(k,T), fail ; nb_getval(k,K), arg(1,K,Y) )`
+the inner alternative has gone before `X = 1`. The binding has no record, and `Y` is `1`. -/
+theorem bound_after_cut :
+    let before := [.save, .fresh, .build true "f" [some 0], .save, .cut 1, const "1", .bind 0 2]
+    Machine.outs {} (before ++ [.put 0 1, .retry, .get 0, .arg 0 0, .look 1]) =
+      List.replicate 11 .ok ++ [.term "1" 0] ∧
+    (Machine.after {} (before ++ [.put 0 1, .retry])).heap.store 0 =
+      (Machine.after {} before).heap.store 0 := by
+  intro before
+  have newer := of_everyFrom (next := Machine.step) (s := ({} : Machine String)) (ops := before)
+    (P := fun m op => written m.toState op = some (0, true) → m.newest 0 ≤ 0)
+    (check := fun m op => decide (written m.toState op = some (0, true) → m.newest 0 ≤ 0))
+    (fun _ _ => of_decide_eq_true) rfl
+  refine ⟨rfl, raised_keeps_content (m := Machine.after {} before) (op := .put 0 1) (v := 0)
+    (e := ⟨0, []⟩) (older := []) (Machine.Allocated.empty.after before).toNested rfl
+    (show 0 < 2 by decide) [] (fun first last split => ?_) rfl
+    (Machine.unrecorded_of_newer {} before newer) fun first op last split => ?_⟩
   · rcases List.singleton_eq_append_iff.1 split with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> exact .head _
   · rcases List.singleton_eq_append_iff.1 split with ⟨rfl, same⟩ | ⟨_, none⟩
     · cases same; exact nofun
@@ -238,7 +362,8 @@ def constants : Rule F := .byFunctor (fun _ _ => true) false
 
 /-- **The rule of SWI-Prolog.** The constants that `small` allows may be stored for good, atoms and
 small integers, and a free variable may as an argument that is no older. The ball of an exception
-goes to the place `ball`, where only `atom` may pass. -/
+goes to the place `ball`, where only `atom` may pass. An `nb_linkval/2` of the very term that the name
+holds does nothing there, so it is no operation here. -/
 def prolog (atom small : F → Bool) (ball : ℕ) : Rule F := .byFunctor (fun op => match op with
   | .put k _ => if k = ball then atom else small
   | _ => small) true
@@ -286,13 +411,6 @@ theorem string_between :
     boundAfter swi [.put 8 2] = some .free := ⟨rfl, rfl, rfl⟩
 
 /-! ## Locations show in the machine -/
-
-/-- Following ends in the machine when it binds the newer variable to the older all the time. -/
-theorem machine_followingEnds_of_downward {rule : Rule F} {ops : List (Op F)}
-    (ok : everyFrom Machine.step (fun m => downward m.toState) {rule := rule} ops = true) :
-    Machine.FollowingEnds {rule := rule} ops :=
-  machine_followingEnds_of_newerToOlder ops (of_everyFrom
-    (P := fun m => NewerToOlder m.toState) (fun m => newerToOlder_of_downward m.toState) ok)
 
 /-- `( T = f(X), nb_linkval(j,g(a)), X = a, nb_linkval(k,T), fail ; nb_getval(k,T), arg(1,T,Y) )`.
 The argument of `g` has a location or not. -/

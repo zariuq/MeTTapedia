@@ -38,6 +38,12 @@ import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader.Resolution
 import Mettapedia.GSLT.Compilation.Correctness.Interpretations.LawExamples
 import Mettapedia.GSLT.Compilation.Correctness.Interpretations.CellPaths
 import Mettapedia.GSLT.Compilation.Correctness.Observations.NamedSorts
+import Mettapedia.GSLT.Compilation.Correctness.Interpretations.InequalityExamples
+import Mettapedia.GSLT.Compilation.Correctness.Observations.ReplacedOperators
+import Mettapedia.GSLT.Compilation.Correctness.Binding.ResultParameters
+import Mettapedia.GSLT.Compilation.Correctness.Binding.MemberParameters
+import Mettapedia.GSLT.Compilation.Correctness.Interpretations.StrictIdentities
+import Mettapedia.GSLT.Compilation.Correctness.Families.AnswersAtTheTip
 import Lean.Util.CollectAxioms
 
 /-!

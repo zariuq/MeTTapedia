@@ -71,15 +71,15 @@ def guardedProposition : Option (Nat × Verdict) :=
     (.apply "Tm.all" [.apply "Tp.base" [z],.apply "Tm.imp" [guardTerm,claim]]) .positiveInclusion
 
 private def kernelClauseCount : Option Nat := do
-  let e ← (ModuleProgram.read LeanExportToMegalodonView.MegalodonKernel.library
-    LeanExportToMegalodonView.MegalodonKernel.module).toOption
+  let e ← (ModuleProgram.read LeanExportToMegalodonView.MegalodonTerms.library
+    LeanExportToMegalodonView.MegalodonTerms.module).toOption
   let out ← (e.compileAt (.base "Tm") (e.language.terms.map (·.label))).toOption
   return out.clauses.length
 
-/- At Tm the translation adds 588 clauses to those emitted for its kernel. -/
+/- At Tm the translation adds 582 clauses to those emitted for its kernel. -/
 #guard (do
   let kernel ← kernelClauseCount
   let (clauses,verdict) ← guardedProposition
-  return clauses == kernel + 588 && verdict == .yes) == some true
+  return clauses == kernel + 582 && verdict == .yes) == some true
 
 end Mettapedia.GSLT.Compilation.StaticBridgeExecution

@@ -1,9 +1,9 @@
 import Mettapedia.Tools.Formats.Megalodon.PublicationWire
 import Mettapedia.Languages.Megalodon.ComparisonTextControls
-import Mettapedia.Languages.Megalodon.ComparisonTypedDelivery
 import Mettapedia.Validation.GSLT.RootReplay
 import Mettapedia.Validation.GSLT.LazyReplay
 import Mettapedia.Validation.Megalodon.ComparisonEvidence
+import Mettapedia.Validation.Megalodon.RecordedComparison
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
 
 open Mettapedia.Languages.Megalodon
@@ -52,7 +52,7 @@ def nativeMeter (text : String) : Option Meter := do
   return ⟨states, work, some facts⟩
 
 def exportReceipt (path : System.FilePath) (revision : Nat) (report : Meter) : IO Unit := do
-  let some receipt := TypedDelivery.certify spelling definitions places premise claim questionText report
+  let some receipt := RecordedComparison.certify spelling definitions places premise claim questionText report
     | throw (IO.userError "the comparison did not supply a checked article")
   let some wire := PublicationWire.encodeReceipt revision spelling definitions places premise claim receipt
     | throw (IO.userError "the article did not encode its scoped delivery")

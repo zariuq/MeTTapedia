@@ -317,7 +317,8 @@ def BoundPermits {P : Program}
   | .ordinary =>
     match q.goal with
     | .judgment j => ¬ denied ⟨q.depth, q.context, q.assumptions, j⟩
-    | .apart _ _ _ | .absent _ _ => Motion.separated q = true
+    | .apart _ x y => ¬ Related P.root x y
+    | .absent _ _ => Motion.separated q = true
     | _ => True
 
 /-- A display-closed one-step movement bound on a contextual `Program`.
@@ -410,8 +411,10 @@ theorem display_agrees {fuel : Nat} {orig target : Query P.root}
       intro hden
       exact h ((c.denied_display facts hcd).mpr hden)
     · cases hfields
-  | apart _ _ _ =>
+  | apart _ x y =>
     cases g <;> (dsimp only [Motion.fields] at hfields; cases hfields)
+    rename_i _ u v
+    exact fun same => h ((hrel (x, u) (by simp)).trans (same.trans (hrel (y, v) (by simp)).symm))
   | absent _ _ =>
     cases g <;> (dsimp only [Motion.fields] at hfields; cases hfields)
 
@@ -434,7 +437,7 @@ theorem holds {q : P.Claim} (proof : P.closed q) : c.Permits q.val := by
         exact c.no_denied_hyp ⟨_, Δ, us, j⟩ hden mem
       | structural _ sep _ =>
         rcases q₀ with ⟨_, _, _, g⟩
-        cases g <;> first | exact sep | cases sep
+        cases g <;> first | exact sep | exact Motion.Display.differ_sound sep | cases sep
       | conversion Δ us a u v _ chain =>
         exact c.conversion chain
     | step u v =>
@@ -574,7 +577,8 @@ def InvPermits {P : Program}
   | .ordinary =>
     match q.goal with
     | .judgment j => ¬ excluded ⟨q.depth, q.context, q.assumptions, j⟩
-    | .apart _ _ _ | .absent _ _ => Motion.separated q = true
+    | .apart _ x y => ¬ Related P.root x y
+    | .absent _ _ => Motion.separated q = true
     | _ => True
 
 /-- A display-closed equivalence-and-step invariant on a contextual `Program`,
@@ -664,8 +668,10 @@ theorem display_agrees {fuel : Nat} {orig target : Query P.root}
       intro hexcl
       exact h ((I.excluded_display facts hcd).mpr hexcl)
     · cases hfields
-  | apart _ _ _ =>
+  | apart _ x y =>
     cases g <;> (dsimp only [Motion.fields] at hfields; cases hfields)
+    rename_i _ u v
+    exact fun same => h ((hrel (x, u) (by simp)).trans (same.trans (hrel (y, v) (by simp)).symm))
   | absent _ _ =>
     cases g <;> (dsimp only [Motion.fields] at hfields; cases hfields)
 
@@ -685,7 +691,7 @@ theorem holds {q : P.Claim} (proof : P.closed q) : I.Permits q.val := by
         exact I.no_excluded_hyp ⟨_, Δ, us, j⟩ hexcl mem
       | structural _ sep _ =>
         rcases x with ⟨_, _, _, g⟩
-        cases g <;> first | exact sep | cases sep
+        cases g <;> first | exact sep | exact Motion.Display.differ_sound sep | cases sep
       | conversion Δ us a u v _ chain =>
         exact I.conversion chain
     | step u v =>
@@ -885,7 +891,7 @@ theorem DisplayBound.ofNoEq {P : Program}
         exact no_denied_hyp ⟨_, Δ, us, j⟩ hden mem
       | structural _ sep _ =>
         rcases q₀ with ⟨_, _, _, g⟩
-        cases g <;> first | exact sep | cases sep
+        cases g <;> first | exact sep | exact Motion.Display.differ_sound sep | cases sep
       | conversion Δ us a u v _ chain =>
         exact hconv' chain
     | step u v =>
@@ -944,7 +950,11 @@ theorem DisplayBound.ofNoEq {P : Program}
             exact horig ((denied_display facts (callDisplayRelated_of_zip hidx hrel)).mpr hden)
           · cases hfields
         | _ => dsimp only [Motion.fields] at hfields; cases hfields
-      | apart _ _ _ => cases g <;> (dsimp only [Motion.fields] at hfields; cases hfields)
+      | apart _ u v =>
+        cases g <;> (dsimp only [Motion.fields] at hfields; cases hfields)
+        rename_i _ u' v'
+        exact fun same => horig ((hrel (u, u') (by simp)).trans
+          (same.trans (hrel (v, v') (by simp)).symm))
       | absent _ _ => cases g <;> (dsimp only [Motion.fields] at hfields; cases hfields)
     · have hclosed_x : P.closed x :=
         Program.closed_by_use hgrant (fun y hy => by
@@ -1876,19 +1886,6 @@ theorem displayStep_resp_left {P : Program} {x x' y : P.State}
   obtain ⟨u', hstep', heq'⟩ := (displayGraph P).rewrites_resp_left heq hstep
   exact (displayGraph P).rewrites_resp_right hstep' ((displayGraph P).equations.iseqv.symm heq')
 
-/-- Unfold `Motion.lower` past `LocalReplies.adapt` when a rule has no local-reply column,
-eliminating well-founded `LocalReplies.quantified` before `kernel_reflexivity`. -/
-theorem lower_of_no_column {e : Entry} {sig : Signature} {guess : Motion.Suggestions}
-    {r : MovementTelescopes.Site} (hcol : Motion.LocalReplies.column r.statement = none) :
-    Motion.lower e sig guess r =
-      (e.atPosition (some r.afterObjects) >>= fun current =>
-       Motion.clause r.statement >>= fun c =>
-       DependentJudgments.parameters current c.arguments >>= fun p =>
-       Motion.premises current sig guess ⟨p.context, p.names, p.sorts⟩ c.premises >>= fun ps =>
-       Motion.result current sig guess ⟨p.context, p.names, p.sorts⟩ c.outcome >>= fun g =>
-       some ⟨p.size, p.context, ps, g⟩) := by
-  simp only [Motion.lower, Motion.openClause, Motion.LocalReplies.adapt, hcol, bind]
-
 end PlainNFHelpers
 
 /-! ### 5.1 Concrete Family 1 (`OpImg`): Erased step, argument reorder, redex-induced coverage growth, and 2-step expansion -/
@@ -1955,9 +1952,7 @@ def srcSelection : MovementTelescopes.Selection where
   distinct := by simp [srcStepSite, srcWrapCongSite, srcPickLeftSite, srcFireTrigSite]
 
 theorem srcCollections : Motion.collections srcSelection = [] := by
-  simp [Motion.collections, srcSelection, srcStepSite, srcWrapCongSite, srcPickLeftSite,
-    srcFireTrigSite, Motion.hypothesisKinds, Motion.LocalReplies.column,
-    Motion.LocalReplies.quantified, patternKinds, patternsKinds, typeExprKinds]
+  kernel_reflexivity
 
 theorem srcDecoded : (assemble srcParts []).toOption.isSome := by
   kernel_reflexivity
@@ -1985,12 +1980,10 @@ def srcFireTrigSch : Motion.Scheme [] :=
 theorem srcStep_read : Motion.lower srcEntry [] (constAdvice srcEntry srcStepSite) srcStepSite = some srcStepSch := by
   kernel_reflexivity
 theorem srcWrapCong_read : Motion.lower srcEntry [] (constAdvice srcEntry srcWrapCongSite) srcWrapCongSite = some srcWrapCongSch := by
-  rw [lower_of_no_column (by simp [srcWrapCongSite, Motion.LocalReplies.column, Motion.LocalReplies.quantified])]
   kernel_reflexivity
 theorem srcPickLeft_read : Motion.lower srcEntry [] (constAdvice srcEntry srcPickLeftSite) srcPickLeftSite = some srcPickLeftSch := by
   kernel_reflexivity
 theorem srcFireTrig_read : Motion.lower srcEntry [] (constAdvice srcEntry srcFireTrigSite) srcFireTrigSite = some srcFireTrigSch := by
-  rw [lower_of_no_column (by simp [srcFireTrigSite, Motion.LocalReplies.column, Motion.LocalReplies.quantified])]
   kernel_reflexivity
 
 def srcTheory : Motion.Theory where
@@ -2058,9 +2051,7 @@ def tgtSelection : MovementTelescopes.Selection where
   distinct := by simp [tgtStepSite, tgtWrapCongSite, tgtKeepRightSite, tgtRedexCongSite, tgtFireRedexSite]
 
 theorem tgtCollections : Motion.collections tgtSelection = [] := by
-  simp [Motion.collections, tgtSelection, tgtStepSite, tgtWrapCongSite, tgtKeepRightSite,
-    tgtRedexCongSite, tgtFireRedexSite, Motion.hypothesisKinds, Motion.LocalReplies.column,
-    Motion.LocalReplies.quantified, patternKinds, patternsKinds, typeExprKinds]
+  kernel_reflexivity
 
 theorem tgtDecoded : (assemble tgtParts []).toOption.isSome := by
   kernel_reflexivity
@@ -2084,12 +2075,10 @@ def tgtFireRedexSch : Motion.Scheme [] :=
 theorem tgtStep_read : Motion.lower tgtEntry [] (constAdvice tgtEntry tgtStepSite) tgtStepSite = some srcStepSch := by
   kernel_reflexivity
 theorem tgtWrapCong_read : Motion.lower tgtEntry [] (constAdvice tgtEntry tgtWrapCongSite) tgtWrapCongSite = some srcWrapCongSch := by
-  rw [lower_of_no_column (by simp [tgtWrapCongSite, Motion.LocalReplies.column, Motion.LocalReplies.quantified])]
   kernel_reflexivity
 theorem tgtKeepRight_read : Motion.lower tgtEntry [] (constAdvice tgtEntry tgtKeepRightSite) tgtKeepRightSite = some tgtKeepRightSch := by
   kernel_reflexivity
 theorem tgtRedexCong_read : Motion.lower tgtEntry [] (constAdvice tgtEntry tgtRedexCongSite) tgtRedexCongSite = some tgtRedexCongSch := by
-  rw [lower_of_no_column (by simp [tgtRedexCongSite, Motion.LocalReplies.column, Motion.LocalReplies.quantified])]
   kernel_reflexivity
 theorem tgtFireRedex_read : Motion.lower tgtEntry [] (constAdvice tgtEntry tgtFireRedexSite) tgtFireRedexSite = some tgtFireRedexSch := by
   kernel_reflexivity
@@ -2250,19 +2239,24 @@ theorem obstruction_erased_step :
   · rintro ⟨y, hstep, _⟩
     exact tgt_opImg_trigA_dead y hstep
 
-/-- Even though `opImgMap` erases `Trig(A) ~> Done`, universal observations (`□ φ`)
-transport positively at `Trig(A)` (both on `displayGraph` and live Transform) because
-`Seed` is dead, giving vacuous `CoversOutgoingAt`. -/
-theorem erased_step_box_live_transport (φ : PointFormula (displayGraph srcProg))
+/-- `opImgMap` erases the step `Trig(A) ~> Done`. The image of `Trig(A)` has no step, so every `□ φ`
+holds at it, also in a live execution. This says nothing about `Trig(A)` itself, where `□ ⊥` does not
+hold. -/
+theorem erased_step_box_live
     {Obj : Type*} {Tm : Obj → Type} {Hom : Obj → Obj → Type} {G : Type}
     (X : Interface.Frames Tm Hom) (z : Obj) (prior : G) :
-    (Frames.Observation.modal .declared ⟨.pos, trigASrc, .box φ⟩).holds (Frames.live X z prior) →
-    (Frames.Observation.modal .declared (Modal.Question.image ⟨.pos, trigASrc, .box φ⟩ opImgMap)).holds
-      (Frames.live X z prior) := by
-  intro _
-  simp only [Frames.Observation.holds, Modal.Question.image]
-  exact (satPoint_live_shown_iff tgtProg X z prior _ _).mpr
-    (fun y hstep => False.elim (tgt_opImg_trigA_dead y hstep))
+    (∀ φ : PointFormula (displayGraph srcProg),
+      (Frames.Observation.modal .declared (Modal.Question.image ⟨.pos, trigASrc, .box φ⟩ opImgMap)).holds
+        (Frames.live X z prior)) ∧
+    ¬ (Frames.Observation.modal .declared ⟨.pos, trigASrc, .box .bot⟩).holds (Frames.live X z prior) := by
+  constructor
+  · intro φ
+    simp only [Frames.Observation.holds, Modal.Question.image]
+    exact (satPoint_live_shown_iff tgtProg X z prior _ _).mpr
+      fun y hstep => absurd hstep (tgt_opImg_trigA_dead y)
+  · intro holds
+    simp only [Frames.Observation.holds] at holds
+    exact (satPoint_live_shown_iff srcProg X z prior _ _).mp holds doneSrc src_trigA_steps_done
 
 /-! #### Positive argument reorder at `Pair(A, B) ↦ Keep(B, A)` -/
 
@@ -2517,8 +2511,7 @@ def expSrcSelection : MovementTelescopes.Selection where
   distinct := by simp [srcStepSite]
 
 theorem expSrcCollections : Motion.collections expSrcSelection = [] := by
-  simp [Motion.collections, expSrcSelection, srcStepSite, Motion.LocalReplies.column,
-    patternKinds, patternsKinds]
+  kernel_reflexivity
 
 theorem expSrcDecoded : (assemble expSrcParts []).toOption.isSome := by
   kernel_reflexivity
@@ -2564,8 +2557,7 @@ def expTgtSelection : MovementTelescopes.Selection where
   distinct := by simp [expStep1Site, expStep2Site]
 
 theorem expTgtCollections : Motion.collections expTgtSelection = [] := by
-  simp [Motion.collections, expTgtSelection, expStep1Site, expStep2Site,
-    Motion.LocalReplies.column, patternKinds, patternsKinds]
+  kernel_reflexivity
 
 theorem expTgtDecoded : (assemble expTgtParts []).toOption.isSome := by
   kernel_reflexivity
@@ -2743,8 +2735,7 @@ def srcSelection : MovementTelescopes.Selection where
   distinct := by simp [apartSite]
 
 theorem srcCollections : Motion.collections srcSelection = [] := by
-  simp [Motion.collections, srcSelection, apartSite, Motion.hypothesisKinds,
-    Motion.LocalReplies.column, Motion.LocalReplies.quantified, patternKinds, patternsKinds, typeExprKinds]
+  kernel_reflexivity
 
 theorem srcDecoded : (assemble srcParts []).toOption.isSome := by kernel_reflexivity
 def srcEntry : Entry := (assemble srcParts []).toOption.get srcDecoded
@@ -2756,7 +2747,6 @@ def apartSch : Motion.Scheme [] :=
 
 theorem srcApart_read : Motion.lower srcEntry [] (freshAdvice srcEntry (apartSite "FreshCollapseSrc"))
     (apartSite "FreshCollapseSrc") = some apartSch := by
-  rw [lower_of_no_column (by simp [apartSite, Motion.LocalReplies.column, Motion.LocalReplies.quantified])]
   kernel_reflexivity
 
 def srcTheory : Motion.Theory where
@@ -2793,15 +2783,13 @@ def tgtSelection : MovementTelescopes.Selection where
   distinct := by simp [apartSite]
 
 theorem tgtCollections : Motion.collections tgtSelection = [] := by
-  simp [Motion.collections, tgtSelection, apartSite, Motion.hypothesisKinds,
-    Motion.LocalReplies.column, Motion.LocalReplies.quantified, patternKinds, patternsKinds, typeExprKinds]
+  kernel_reflexivity
 
 theorem tgtDecoded : (assemble tgtParts []).toOption.isSome := by kernel_reflexivity
 def tgtEntry : Entry := (assemble tgtParts []).toOption.get tgtDecoded
 
 theorem tgtApart_read : Motion.lower tgtEntry [] (freshAdvice tgtEntry (apartSite "FreshCollapseTgt"))
     (apartSite "FreshCollapseTgt") = some apartSch := by
-  rw [lower_of_no_column (by simp [apartSite, Motion.LocalReplies.column, Motion.LocalReplies.quantified])]
   kernel_reflexivity
 
 def tgtTheory : Motion.Theory where
@@ -2961,7 +2949,7 @@ theorem tgt_pairMM_dead : ∀ y : tgtProg.State, ¬ (displayGraph tgtProg).Step 
         exact hnot hm_in
       | head _ | pi _ _ | sigma _ _ | id _ _ _ | lam _ | app _ _ | pair _ _ | fst _ | snd _ | refl _ =>
         rw [ha] at hsep
-        simp [Motion.separated] at hsep)
+        simp [Motion.separated, Motion.separatedBy] at hsep)
     (.same _) hstep
 
 theorem collapse_pair12_eq : collapseMap.state pair12Src = pairMMTgt := Subtype.ext rfl
@@ -3119,9 +3107,7 @@ def baseSelection : MovementTelescopes.Selection where
   distinct := by simp [okASite, goSite]
 
 theorem baseCollections : Motion.collections baseSelection = [] := by
-  simp [Motion.collections, baseSelection, okASite, goSite, sectionKinds, premisesKinds,
-    Motion.hypothesisKinds, Motion.LocalReplies.column, Motion.LocalReplies.quantified,
-    patternKinds, patternsKinds, typeExprKinds]
+  kernel_reflexivity
 
 theorem baseDecoded : (assemble baseParts []).toOption.isSome := by kernel_reflexivity
 def baseEntry : Entry := (assemble baseParts []).toOption.get baseDecoded
@@ -3148,7 +3134,6 @@ def baseAdvice : Motion.Advice := fun _ _ {_} Γ t =>
 theorem okA_read : Motion.lower baseEntry baseSig (baseAdvice baseEntry okASite) okASite = some okASch := by
   kernel_reflexivity
 theorem go_read : Motion.lower baseEntry baseSig (baseAdvice baseEntry goSite) goSite = some goSch := by
-  rw [lower_of_no_column (by simp [goSite, Motion.LocalReplies.column, Motion.LocalReplies.quantified])]
   kernel_reflexivity
 
 def baseTheory : Motion.Theory where
@@ -3206,14 +3191,10 @@ def renEqSelection : MovementTelescopes.Selection where
   distinct := by simp [goodPSite, go2Site, eqQPSite]
 
 theorem renCollections : Motion.collections renSelection = [] := by
-  simp [Motion.collections, renSelection, goodPSite, go2Site, sectionKinds, premisesKinds,
-    Motion.hypothesisKinds, Motion.LocalReplies.column, Motion.LocalReplies.quantified,
-    patternKinds, patternsKinds, typeExprKinds]
+  kernel_reflexivity
 
 theorem renEqCollections : Motion.collections renEqSelection = [] := by
-  simp [Motion.collections, renEqSelection, goodPSite, go2Site, eqQPSite, sectionKinds, premisesKinds,
-    Motion.hypothesisKinds, Motion.LocalReplies.column, Motion.LocalReplies.quantified,
-    patternKinds, patternsKinds, typeExprKinds]
+  kernel_reflexivity
 
 theorem renDecoded : (assemble renParts []).toOption.isSome := by kernel_reflexivity
 def renEntry : Entry := (assemble renParts []).toOption.get renDecoded
@@ -3243,7 +3224,6 @@ def renAdvice : Motion.Advice := fun _ _ {_} Γ t =>
 theorem goodP_read : Motion.lower renEntry renSig (renAdvice renEntry goodPSite) goodPSite = some goodPSch := by
   kernel_reflexivity
 theorem go2_read : Motion.lower renEntry renSig (renAdvice renEntry go2Site) go2Site = some go2Sch := by
-  rw [lower_of_no_column (by simp [go2Site, Motion.LocalReplies.column, Motion.LocalReplies.quantified])]
   kernel_reflexivity
 theorem eqQP_read : Motion.lower renEntry renSig (renAdvice renEntry eqQPSite) eqQPSite = some eqQPSch := by
   kernel_reflexivity
@@ -3337,6 +3317,18 @@ private theorem swapName_inv (c : DeclName) : swapName (swapName c) = c := by
 
 private theorem swapName_inj : Function.Injective swapName :=
   Function.LeftInverse.injective swapName_inv
+
+private theorem swapName_literals (k : Mettapedia.OSLF.MeTTaIL.Syntax.CollType) :
+    swapName (ConstructorNames.collNilName k) = ConstructorNames.collNilName k ∧
+      swapName (ConstructorNames.collConsName k) = ConstructorNames.collConsName k := by
+  cases k <;> decide
+
+private theorem swapName_kept {T U : Motion.Theory} (left : Motion.Display.plainTerms T)
+    (right : Motion.Display.plainTerms U) : Motion.Display.Relabels swapName (fun _ => True)
+      (fun _ => False) (Motion.Display.laws T) (Motion.Display.laws U) := by
+  rw [Motion.Display.laws_of_plain left, Motion.Display.laws_of_plain right]
+  exact .of_injective swapName_inj (fun k => (swapName_literals k).1)
+    fun k => (swapName_literals k).2
 
 private theorem swapName_nominals (s : String) (hs : (Motion.nominalName? s).isSome) :
     swapName (.str .anonymous s) = .str .anonymous s := by
@@ -4031,7 +4023,11 @@ private theorem renMap_preserves_closed :
       | structural _ sep _ =>
         exact .structural _
           (FamilyReading.Receiving.Renaming.separated_image (a := renMap) (ρ := swapName)
-            (fun _ => rfl) swapName_inj swapName_nominals swapName_headWords q₀ sep)
+            (fun _ => rfl) (swapName_kept basePlain renPlain)
+            (Motion.Display.needs_exchanged swapName_inv (by kernel_reflexivity)
+              (by kernel_reflexivity))
+            (Motion.Display.hasValues_of_plain renPlain (by kernel_reflexivity))
+            swapName_nominals swapName_headWords q₀ sep)
           (renMap.property.sequent hq₀)
       | conversion Δ us a l r _ chain =>
         exact .conversion _ _ _ _ _ (renMap.property.sequent hq₀) (hmap_conv chain)
@@ -4266,7 +4262,11 @@ private theorem renInv_preserves_closed :
       | structural _ sep _ =>
         exact .structural _
           (FamilyReading.Receiving.Renaming.separated_image (a := renInv) (ρ := swapName)
-            (fun _ => rfl) swapName_inj swapName_nominals swapName_headWords q₀ sep)
+            (fun _ => rfl) (swapName_kept renPlain basePlain)
+            (Motion.Display.needs_exchanged swapName_inv (by kernel_reflexivity)
+              (by kernel_reflexivity))
+            (Motion.Display.hasValues_of_plain basePlain (by kernel_reflexivity))
+            swapName_nominals swapName_headWords q₀ sep)
           (renInv.property.sequent hq₀)
       | conversion Δ us a l r _ chain =>
         exact .conversion _ _ _ _ _ (renInv.property.sequent hq₀) (hmap_conv chain)
@@ -4413,61 +4413,5 @@ theorem reversible_renaming_modal_live_iff (m : Modal.Question baseProg)
 end ConcreteInfEq
 
 end ConcreteDeclaredTheories
-
-#print axioms ConcreteOpImg.obstruction_erased_step
-#print axioms ConcreteOpImg.erased_step_box_live_transport
-#print axioms ConcreteOpImg.reorder_dia_is_live_transport
-#print axioms ConcreteOpImg.redex_wrap_dia_live_transport
-#print axioms ConcreteOpImg.obstruction_growing_coverage_redex
-#print axioms ConcreteOpImg.obstruction_expanded_step
-#print axioms ConcreteFreshCollapse.obstruction_collapsed_freshness
-#print axioms ConcreteFreshCollapse.obstruction_failed_eqRefl_under_negation
-#print axioms ConcreteFreshCollapse.retained_freshness_and_eqRefl_live_transport
-#print axioms ConcreteInfEq.equation_enriched_box_and_dia_live_transport
-#print axioms ConcreteInfEq.obstruction_growing_coverage_eq
-#print axioms ConcreteInfEq.obstruction_eq_collapse_refl
-#print axioms ConcreteInfEq.reversible_renaming_modal_live_iff
-
-#print axioms DisplayBound.ofNoEq
-#print axioms displayStep_ofNoEq
-#print axioms no_displayEquiv_of_noEq
-#print axioms visit_openAt_display_preservesStepsAt
-#print axioms visit_reversible_display_agreement
-#print axioms observation_declared_live_transport
-#print axioms observation_openAt_existentialPositive_live
-#print axioms observation_openAt_existentialPositive_executes
-#print axioms observation_reversible_live_iff
-#print axioms atom_negation_polarity_table
-#print axioms lack_of_cover_vs_false_formula
-
-#print axioms keepsDisplays_displayStep
-#print axioms keepsDisplays_preservesStepsAt
-#print axioms keepsDisplays_of_openAt
-#print axioms keepsDisplays_of_displayAction
-#print axioms keepsDisplays_displayEquiv_of_noEq
-#print axioms openAt_display_preservesStepsAt
-#print axioms reversible_display_agreement
-#print axioms DeclaredModalCert.ofRoute
-#print axioms DeclaredModalCert.ofNoEq
-#print axioms DisplayBound.holds
-#print axioms DisplayBound.displayStep
-#print axioms DisplayBound.dead
-#print axioms DisplayBound.coversOutgoingAt
-#print axioms DisplayBound.dead_coversOutgoingAt
-#print axioms DisplayBound.local_preservesStepsAt
-#print axioms DisplayInvariant.holds
-#print axioms DisplayInvariant.no_displayEquiv
-#print axioms DisplayInvariant.local_reflects
-#print axioms DisplayInvariant.not_coversOutgoingAt
-#print axioms declared_modal_transport
-#print axioms declared_modal_transport_existentialPositive
-#print axioms declared_modal_transport_universalPositive
-#print axioms declared_modal_transport_neg_existentialPositive
-#print axioms declared_modal_transport_neg_universalPositive
-#print axioms declared_modal_transport_openAt_existentialPositive
-#print axioms declared_modal_transport_reversible_iff
-#print axioms declared_modal_transport_dead_box
-#print axioms satPoint_live_shown_iff
-#print axioms declared_modal_live_transport
 
 end Mettapedia.GSLT.Compilation.Correctness.Observations.DeclaredModal

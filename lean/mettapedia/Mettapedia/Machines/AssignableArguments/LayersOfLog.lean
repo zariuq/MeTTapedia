@@ -31,7 +31,7 @@ open Mettapedia.Machines.MarkedUndoLog.Logged (restore)
 
 universe u
 
-variable {F : Type u}
+variable {F C : Type u}
 
 /-! ## What an operation does not see
 
@@ -221,16 +221,16 @@ end Unseen
 
 /-- What an alternative gives back whose records end at `top`: the content in the oldest record of
 the variable, of those that `takes` selects. It goes by the mark and the number of the alternative,
-and by the position and the variable of the record. -/
-def layerOf (takes : ℕ → ℕ → ℕ → ℕ → Bool) (log : Log F) (top : ℕ) (e : Choice F) (own : ℕ) :
-    Layer F :=
+and by the position and the variable of the record. The records may hold contents of any kind. -/
+def layerOf (takes : ℕ → ℕ → ℕ → ℕ → Bool) (log : List ((_ : ℕ) × Option C)) (top : ℕ)
+    (e : Choice F) (own : ℕ) : Layer F C :=
   ⟨e.regs, own, fun v =>
     (selected (takes e.mark own) e.mark ((log.take top).drop e.mark)).dlookup v⟩
 
 /-- **The layers of the open alternatives.** The records of each end where those of the next newer
 one begin. -/
-def layersOf (takes : ℕ → ℕ → ℕ → ℕ → Bool) (log : Log F) :
-    ℕ → List (Choice F) → List ℕ → List (Layer F)
+def layersOf (takes : ℕ → ℕ → ℕ → ℕ → Bool) (log : List ((_ : ℕ) × Option C)) :
+    ℕ → List (Choice F) → List ℕ → List (Layer F C)
   | top, e :: live, own :: owns =>
     layerOf takes log top e own :: layersOf takes log e.mark live owns
   | _, _, _ => []
@@ -244,7 +244,7 @@ def TakesOver (takes : ℕ → ℕ → ℕ → ℕ → Bool) (tidy : Bool) (bar 
 
 section Layers
 
-variable {takes takes' : ℕ → ℕ → ℕ → ℕ → Bool} {log log' : Log F}
+variable {takes takes' : ℕ → ℕ → ℕ → ℕ → Bool} {log log' : List ((_ : ℕ) × Option C)}
 
 /-- Each open alternative has a layer, with its number. -/
 theorem own_layersOf : ∀ {top : ℕ} {live : List (Choice F)} {owns : List ℕ},
@@ -272,7 +272,7 @@ theorem bounds_layersOf {next bar top : ℕ} {live : List (Choice F)} {owns : Li
     List.pairwise_map.2 (rest.imp fun le => max_le_max_right _ le)⟩
 
 /-- One layer. Its records end at the mark of the next newer alternative, or at the end of all. -/
-theorem layersOf_getElem? {l : Layer F} : ∀ {top : ℕ} {live : List (Choice F)} {owns : List ℕ}
+theorem layersOf_getElem? {l : Layer F C} : ∀ {top : ℕ} {live : List (Choice F)} {owns : List ℕ}
     {j : ℕ}, (layersOf takes log top live owns)[j]? = some l → ∃ t e own,
       (top :: live.map Choice.mark)[j]? = some t ∧ live[j]? = some e ∧ owns[j]? = some own ∧
         l = layerOf takes log t e own
@@ -329,33 +329,35 @@ theorem segment_append {a b top : ℕ} (le : a ≤ b) (le' : b ≤ top) (inside 
   rwa [List.length_take, Nat.min_eq_left (Nat.le_trans le' inside)]
 
 /-- An alternative that is saved now has no record yet. -/
-theorem layerOf_save (takes : ℕ → ℕ → ℕ → ℕ → Bool) (log : Log F) (regs : List (Ref F)) (own : ℕ) :
+theorem layerOf_save (takes : ℕ → ℕ → ℕ → ℕ → Bool) (log : List ((_ : ℕ) × Option C))
+    (regs : List (Ref F)) (own : ℕ) :
     layerOf takes log log.length ⟨log.length, regs⟩ own = ⟨regs, own, fun _ => none⟩ := by
   rw [layerOf, List.drop_take_self]
   rfl
 
 /-- What the retry of the newest alternative finds in a variable. -/
-theorem layerOf_undone (takes : ℕ → ℕ → ℕ → ℕ → Bool) (log : Log F) (e : Choice F) (own : ℕ)
-    (σ : ℕ → Option (Ref F)) : (fun v => ((layerOf takes log log.length e own).back v).getD (σ v)) =
+theorem layerOf_undone (takes : ℕ → ℕ → ℕ → ℕ → Bool) (log : List ((_ : ℕ) × Option C))
+    (e : Choice F) (own : ℕ) (σ : ℕ → Option C) :
+    (fun v => ((layerOf takes log log.length e own).back v).getD (σ v)) =
       (selected (takes e.mark own) e.mark (log.drop e.mark)).foldr restore σ := by
   funext v
   rw [undone_eq, layerOf, List.take_length]
 
 /-- A write to a variable at or above the bound of the newest alternative changes no layer. -/
-theorem record_above {bar w : ℕ} (old : Option (Ref F)) {e : Layer F} (older : List (Layer F))
+theorem record_above {bar w : ℕ} (old : Option C) {e : Layer F C} (older : List (Layer F C))
     (above : max e.own bar ≤ w) : record bar w old (e :: older) = e :: older :=
   congrArg (· :: older) (congrArg (Layer.mk e.regs e.own) (funext fun v => by
     rw [ite_eq_right fun h => Nat.not_lt.2 above h.2, Option.or_none]))
 
 /-- **An undoable write**: the newest alternative takes it back when `takes` selects the new
 record. -/
-theorem record_layersOf (bar w : ℕ) (old : Option (Ref F)) (log : Log F) {e : Choice F}
-    {live : List (Choice F)} {own : ℕ} {owns : List ℕ}
+theorem record_layersOf (bar w : ℕ) (old : Option C) (log : List ((_ : ℕ) × Option C))
+    {e : Choice F} {live : List (Choice F)} {own : ℕ} {owns : List ℕ}
     (marks : (log.length :: (e :: live).map Choice.mark).Pairwise fun a b => b ≤ a)
     (newest : takes e.mark own log.length w = decide (w < max own bar)) :
     record bar w old (layersOf takes log log.length (e :: live) (own :: owns)) =
-      layersOf takes (log ++ [⟨w, old⟩]) (log ++ [⟨w, old⟩] : Log F).length (e :: live)
-        (own :: owns) := by
+      layersOf takes (log ++ [⟨w, old⟩]) (log ++ [(⟨w, old⟩ : (_ : ℕ) × Option C)]).length
+        (e :: live) (own :: owns) := by
   obtain ⟨below, marks⟩ := List.pairwise_cons.1 marks
   have le : e.mark ≤ log.length := below _ (.head _)
   refine congrArg₂ List.cons (congrArg (Layer.mk e.regs own) (funext fun v => ?_))
@@ -378,7 +380,7 @@ theorem record_layersOf (bar w : ℕ) (old : Option (Ref F)) (log : Log F) {e : 
     · rfl
 
 /-- **A cut**: the records of the newest alternative go to the next one. -/
-theorem cut_layersOf {tidy : Bool} {bar : ℕ} {log : Log F} {top : ℕ} (inside : top ≤ log.length) :
+theorem cut_layersOf {tidy : Bool} {bar top : ℕ} (inside : top ≤ log.length) :
     ∀ {live : List (Choice F)} {owns : List ℕ},
     (top :: live.map Choice.mark).Pairwise (fun a b => b ≤ a) →
     (live.zip owns).Pairwise (TakesOver takes tidy bar) →
@@ -414,8 +416,8 @@ theorem zip_drop {α β : Type*} (n : ℕ) (l : List α) (l' : List β) :
     (l.drop n).zip (l'.drop n) = (l.zip l').drop n :=
   List.drop_zipWith.symm
 
-theorem cuts_layersOf {tidy : Bool} {bar : ℕ} {log : Log F} {top : ℕ} (inside : top ≤ log.length)
-    (n : ℕ) {live : List (Choice F)} {owns : List ℕ}
+theorem cuts_layersOf {tidy : Bool} {bar top : ℕ} (inside : top ≤ log.length) (n : ℕ)
+    {live : List (Choice F)} {owns : List ℕ}
     (marks : (top :: live.map Choice.mark).Pairwise fun a b => b ≤ a)
     (over : (live.zip owns).Pairwise (TakesOver takes tidy bar)) :
     (cutNewest tidy bar)^[n] (layersOf takes log top live owns) =
@@ -699,6 +701,14 @@ theorem Machine.layered_follows (nested : m.Nested) {ops : List (Op F)}
     exact ⟨ends [] List.nil_prefix, (Machine.layered_step nested (tidy := false) nofun op).2 ▸
       ih (nested.step op) fun first start => ends (op :: first)
         (List.cons_prefix_cons.2 ⟨rfl, start⟩)⟩
+
+/-- Following ends all through the run when the newer of two free variables refers to the older. -/
+theorem Machine.Allocated.followingEnds (all : m.Allocated) (ordered : Ordered m.heap)
+    (ops : List (Op F)) (down : ∀ first op rest, ops = first ++ op :: rest →
+      NewerToOlder (m.after first).toState op) : m.FollowingEnds ops := by
+  rintro start ⟨last, rfl⟩ r _
+  exact (Machine.ordered_after all ordered start fun first op rest split => down first op
+    (rest ++ last) (by rw [split, List.append_assoc]; rfl)).leads r
 
 end Machine
 

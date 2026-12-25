@@ -7,8 +7,13 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 PARTS = ["Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClauseRun",
+         "Mettapedia.Logic.SaturatedModels.RecognizableSaturation.PrintedSteps",
+         "Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ReadSeparations",
          "Mettapedia.Tools.Formats.SaturatedModels.FileChars"]
-THEOREMS = {"ClockedRun": ["clocked_run"], "ClockedFamily": ["same_status_three_fates", "also_without_dist"]}
+THEOREMS = {"ClockedRun": ["clocked_run"],
+            "ClockedFamily": ["same_status_three_outcomes", "also_without_dist", "second_machine"],
+            "ClockedHistory": ["clocked_history"],
+            "ClockedRunModel": ["report_onlySep", "run_candidate_not_computable"]}
 AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 
@@ -38,6 +43,9 @@ def main():
         print(result.splitlines()[-1])
     run([*py, "check_saturation.py", "vampire_universal.tptp"], status=2)
     print(run([*py, "check_output.py", "--mutations"]).strip())
+    # the inferences printed by a third run with the same options and more printing, replayed one by one
+    print(run([*py, "check_history.py", "vampire_universal_history.txt", "universal.p", "vampire_universal.tptp"]).strip())
+    print(run([*py, "test_history.py"]).splitlines()[-1])
     if args.python_only:
         print("Lean checks skipped")
     else:
@@ -53,6 +61,10 @@ def main():
                 if start not in text or not set(text.split(start)[1].split("]")[0].split(", ")) <= AXIOMS:
                     raise SystemExit(f"{t}: {out}")
                 print(f"theorem {module}.{t}: standard axioms only")
+        # altered histories, witnesses and checkers, each refused for the stated reason
+        print(run([*py, str(HERE / "mutate_history.py"), str(project)], cwd=project).splitlines()[-1])
+        # altered copies of the separation theorems, each refused inside the named theorem
+        print(run([*py, str(HERE / "mutate_separations.py"), str(project)], cwd=project).splitlines()[-1])
         checker = ["lake", "env", "lean", "--run", "Mettapedia/Tools/Formats/SaturatedModels/ClockedProblems.lean"]
         for system in ("machine", "compare", "parity"):
             for k in ("111", "011"):
@@ -64,9 +76,9 @@ def main():
                 if out.count(": pass\n") != 4:
                     raise SystemExit(out)
                 print(f"{name}: problem, report, active clauses and order pass")
-        for problem in sorted((HERE / "restarts").glob("*.p")):
+        for problem in sorted((HERE / "out" / "restarts").glob("*.p")):  # there after ../../make_runs.py
             name = problem.stem
-            files = [problem, HERE / f"restarts/runs/{name}.tptp", HERE / f"restarts/runs/{name}_active.txt"]
+            files = [problem, problem.with_name(f"{name}.fixed.txt"), problem.with_name(f"{name}.fixed-trace.txt")]
             out = run([*checker, "check", name, "111", *map(str, files)], cwd=project)
             if out.count(": pass\n") != 4:
                 raise SystemExit(out)

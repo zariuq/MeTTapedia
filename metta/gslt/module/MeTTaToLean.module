@@ -12,7 +12,7 @@
 --        * lrec.general    (general arithmetic recursion, e.g. (- n 1))  -> `partial def`
 --
 -- Exposes `OverLean(base: ln.Syntax)` so downstream arrow composition (`MeTTaToMegalodon`)
--- chains `MeTTaCore ──(MeTTaToLean)──▶ Lean ──(LeanToLeanExport)──▶ LeanExport ──(LeanExportToMegalodon)──▶ MegalodonKernel`.
+-- chains `MeTTaCore ──(MeTTaToLean)──▶ Lean ──(LeanToLeanExport)──▶ LeanExport ──(LeanExportToMegalodon)──▶ MegalodonTerms`.
 import "KernelPrim.module" as prim
 import "MeTTaCore.module" as mt
 import "Lean.module" as ln

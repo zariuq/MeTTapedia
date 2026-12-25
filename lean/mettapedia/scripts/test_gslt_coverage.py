@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from check_gslt_coverage import strict_selectors
+from check_gslt_coverage import changed_readings, strict_selectors
 from gslt_applications import Index, inventory_delta, verify_contexts, write_table
 
 
@@ -45,6 +45,26 @@ class ReadingCounts(unittest.TestCase):
             wrong = (*row[:-1], failure.replace("Emit", "Other"))
             self.assertFalse(verify_contexts(options, [wrong], seen))
             self.assertFalse(verify_contexts(options, [(*request, "checked", "", "")], seen))
+
+    def test_earlier_readings(self):
+        names = ["file", "application", "selector", "notation", "parameters", "status", "native", "result",
+                 "parses", "rules", "obligations"]
+        row = ("module/T.module", "", "T", "()", "0", "checked", "compiled", "installed", "1", "[]", "[]")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            options = SimpleNamespace(work=root, earlier=root / "earlier.tsv")
+
+            def check(before, after):
+                write_table(options.earlier, names, before)
+                write_table(root / "readings.tsv", names, after)
+                kept = changed_readings(options)
+                return kept, len((root / "changes.tsv").read_text().splitlines()) - 1
+
+            other = (row[0], "", "U", *row[3:])
+            self.assertEqual(check([row], [row]), (True, 0))
+            self.assertEqual(check([row], [row, other]), (True, 1))
+            self.assertEqual(check([row], [(*row[:9], '["Beta"]', "[]")]), (True, 1))
+            self.assertEqual(check([row], [(*row[:5], "lean-gap", *row[6:])]), (False, 1))
 
     def test_library_selection(self):
         with tempfile.TemporaryDirectory() as temp:

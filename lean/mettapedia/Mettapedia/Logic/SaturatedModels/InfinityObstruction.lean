@@ -7,7 +7,7 @@ public import Mathlib.Data.Fintype.Pigeonhole
 public import Mathlib.Tactic.FinCases
 
 /-!
-# Definable Infinity Obstructions (Proving No Finite Model Exists)
+# Definable obstructions to finite models
 
 Discovering an infinite model of a clause set `Φ` certifies satisfiability (`∃ M, Infinite M ∧
 Models Φ M`), *not* that `Φ` has no finite model. Conversely, proving that *no finite model

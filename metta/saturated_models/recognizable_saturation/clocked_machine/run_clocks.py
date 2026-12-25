@@ -1,6 +1,6 @@
 """The clocked problems with another way of counting steps.
 
-  python3 -I run_clocks.py OUT_DIR --vampire V [--seconds N]
+  python3 -I run_clocks.py OUT_DIR --vampire V [--problems DIR] [--seconds N]
 
 Three changes to the clause for the next clock value, on the three systems with all clauses:
 
@@ -8,7 +8,7 @@ Three changes to the clause for the next clock value, on the three systems with 
   tree    run(l,C) = C and run(p(l,T),C) = run(T,step(C)), without the symbols z and s
   outer   run(s(T),C) = step(run(T,C))
 
-Same options as run_family.py. Every attempt gives one JSON line; problems and raw outputs are kept.
+DIR has the problems that run_family.py prints. Same options as there. Every attempt gives one JSON line; problems and raw outputs are kept.
 """
 import argparse
 import json
@@ -33,6 +33,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out", type=Path)
     ap.add_argument("--vampire", required=True)
+    ap.add_argument("--problems", type=Path, default=HERE / "out" / "family" / "problems")
     ap.add_argument("--seconds", type=int, default=10)
     a = ap.parse_args()
     vampire = str(Path(shutil.which(a.vampire) or a.vampire).resolve())
@@ -43,7 +44,7 @@ def main():
         for clock, (zero, succ) in CLOCKS.items():
             for system in SYSTEMS:
                 name = f"{system}-{clock}"
-                text = (HERE / "family" / f"{system}-111.p").read_text()
+                text = (a.problems / f"{system}-111.p").read_text()
                 if text.count(ZERO) != 1 or text.count(NEXT) != 1:
                     raise SystemExit("clock clauses not found")
                 (a.out / f"{name}.p").write_text(text.replace(ZERO, zero).replace(NEXT, succ))

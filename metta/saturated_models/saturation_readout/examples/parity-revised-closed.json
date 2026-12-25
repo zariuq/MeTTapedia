@@ -1,0 +1,108 @@
+{
+ "schema": "readout-automaton/1",
+ "states": [
+  "zero",
+  "odd",
+  "even"
+ ],
+ "delta": [
+  [
+   "z",
+   [],
+   "zero"
+  ],
+  [
+   "s",
+   [
+    "zero"
+   ],
+   "odd"
+  ],
+  [
+   "s",
+   [
+    "odd"
+   ],
+   "even"
+  ],
+  [
+   "s",
+   [
+    "even"
+   ],
+   "odd"
+  ]
+ ],
+ "accept": {
+  "even": [
+   [
+    "zero"
+   ],
+   [
+    "even"
+   ]
+  ],
+  "odd": [
+   [
+    "zero"
+   ],
+   [
+    "odd"
+   ]
+  ],
+  "fire": [
+   []
+  ],
+  "pair": [
+   [
+    "zero",
+    "zero"
+   ],
+   [
+    "zero",
+    "odd"
+   ],
+   [
+    "zero",
+    "even"
+   ],
+   [
+    "odd",
+    "zero"
+   ],
+   [
+    "odd",
+    "odd"
+   ],
+   [
+    "odd",
+    "even"
+   ],
+   [
+    "even",
+    "zero"
+   ],
+   [
+    "even",
+    "odd"
+   ],
+   [
+    "even",
+    "even"
+   ]
+  ]
+ },
+ "reps": {
+  "zero": "z",
+  "odd": "s(z)",
+  "even": "s(s(z))"
+ },
+ "rank": {
+  "even": 0,
+  "odd": 1,
+  "fire": 2,
+  "pair": 3
+ },
+ "depth": 2,
+ "upper": []
+}

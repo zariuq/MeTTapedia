@@ -58,7 +58,7 @@ def Follows (B : Program) (Δ : Context m)
     (inputs : List (Goal B.root.judgments m)) (q : Goal B.root.judgments m) : Prop :=
   ∀ facts : Goal B.root.judgments m → Prop,
     (∀ p ∈ inputs, facts p) →
-    (∀ p, Guard.fixedTest p → Valid B.root.entry (p.requirements Δ) → facts p) →
+    (∀ p, Guard.fixedTest B.root p → Valid B.root.entry (p.requirements Δ) → facts p) →
     (∀ p, Instance B Δ facts p → facts p) → facts q
 
 theorem tree (derived : Follows B Δ inputs q) : RuleTree B Δ inputs q := by
@@ -118,7 +118,7 @@ def search (B : Program) (Δ : Context m) (inputs : List (Goal B.root.judgments 
     Nat → Goal B.root.judgments m → Bool
   | 0, q => decide (q ∈ inputs)
   | k+1, q => decide (q ∈ inputs) ||
-    (Guard.fixedTest q && (resolveChecks B.root.entry (q.requirements Δ) k).isSome ||
+    (Guard.fixedTest B.root q && (resolveChecks B.root.entry (q.requirements Δ) k).isSome ||
      (choices B m k).any (fits B Δ k (search B Δ inputs k) q))
 
 theorem sound {rank : Nat} (ok : search B Δ inputs rank q) :
@@ -170,9 +170,6 @@ theorem search_iff :
   refine ⟨fun ⟨_,ok⟩ => sound ok,fun h => ?_⟩
   obtain ⟨k,works⟩ := eventually_found h
   exact ⟨k,works k le_rfl⟩
-
-#print axioms search_iff
-#print axioms tree
 
 end OpenSearch
 

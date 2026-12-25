@@ -54,9 +54,8 @@ The Lean files are in `Mettapedia/Logic/SaturatedModels/AsymmetricImages/`, the 
     python3 replay.py              everything; about a quarter of an hour on one core
     python3 replay.py --largest 13 a shorter run that covers the sizes up to 13
 
-`results/cases.txt` has the output of a complete run: solver time, proof size and checking time for each of the
-943 cases (898 with a cover, 45 with a nonsquare).
-The largest proof has about 300 MB; proofs are deleted after they are checked.
+A complete run prints solver time, proof size and checking time for each of the 943 cases (898 with a cover, 45 with a
+nonsquare). The largest proof has about 300 MB; proofs are deleted after they are checked.
 
 ## Notes
 

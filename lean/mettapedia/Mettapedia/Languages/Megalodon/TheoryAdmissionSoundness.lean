@@ -3,10 +3,9 @@ module
 public import Mettapedia.Languages.Megalodon.RuleModuleHoleSoundness
 
 /-!
-# Soundness of Theory Admission (`MegalodonKernel.module`) and Closed Headline Theorems
+# Soundness of Theory Admission and Closed Headline Theorems
 
-This module models the indexed theory-admission rules of
-`Mettapedia/metta/gslt/module/MegalodonKernel.module` (lines 1146–1164) and derives the
+This module models the indexed theory-admission rules of the Megalodon kernel and derives the
 three kernel invariants (`WellTypedEnv`, `WellFormedKnowns`, `RankedAcyclic`) directly from
 reachability from an empty theory with closed primitives (`PrimsClosed`):
 
@@ -30,7 +29,7 @@ reachability from an empty theory with closed primitives (`PrimsClosed`):
      (`reachable_thmCheckLazy_refines_thmCheck`, `reachable_relative_derivation_sound`)
      with **zero** undischarged `WellTypedEnv`, `WellFormedKnowns`, or `RankedAcyclic`
      premises.
-3. **Formal kernel finding on `ADMIT-DEF-REALIZE-IDX` (`MegalodonKernel.module` line 1157)**:
+3. **Formal kernel finding on `ADMIT-DEF-REALIZE-IDX`**:
    - Models `ADMIT-DEF-REALIZE-IDX` verbatim (syntactic `tm.mentions(n, b) ~> bool.f` and
      re-ranking at `nseq`).
    - Proves two concrete negative theorems:
@@ -56,7 +55,7 @@ open Mettapedia.Languages.Megalodon.RuleModuleHoleSoundness
 
 /-! ## Section 1: Indexed Theory State, Selection Tries, and `TpPoly` -/
 
-/-- Cons-list of profile-reserved names (`Names`, `MegalodonKernel.module` lines 81–83). -/
+/-- Cons-list of profile-reserved names (`Names`). -/
 inductive Names
   | nil
   | cons (n : Name) (rest : Names)
@@ -67,14 +66,14 @@ def namesHasFn : Names → Name → Bool
   | .nil, _ => false
   | .cons m rest, n => (n == m) || namesHasFn rest n
 
-/-- Functional mirror of `st.get` (`MegalodonKernel.module` lines 915–918). -/
+/-- Functional mirror of `st.get`. -/
 def stGetFn : SelTrie → Name → SelEntry
   | .nil, _ => .absent
   | .node e _ _, .nil => e
   | .node _ l _, .o n => stGetFn l n
   | .node _ _ r, .i n => stGetFn r n
 
-/-- Functional mirror of `st.put` (`MegalodonKernel.module` lines 919–924). -/
+/-- Functional mirror of `st.put`. -/
 def stPutFn : SelTrie → Name → SelEntry → SelTrie
   | .nil, .nil, e => .node e .nil .nil
   | .nil, .o n, e => .node .absent (stPutFn .nil n e) .nil
@@ -83,7 +82,7 @@ def stPutFn : SelTrie → Name → SelEntry → SelTrie
   | .node old l r, .o n, e => .node old (stPutFn l n e) r
   | .node old l r, .i n, e => .node old l (stPutFn r n e)
 
-/-- Prefix-polymorphic type formation `tp.poly` (`MegalodonKernel.module` lines 398–402). -/
+/-- Prefix-polymorphic type formation `tp.poly`. -/
 inductive TpPoly : UNat → Tp → MBool → Prop
   | all {d : UNat} {a : Tp} {r : MBool} :
       TpPoly (.s d) a r → TpPoly d (.all a) r
@@ -96,7 +95,7 @@ inductive TpPoly : UNat → Tp → MBool → Prop
   | arr {d : UNat} {a b : Tp} {r : MBool} :
       TpPlain d (.arr a b) r → TpPoly d (.arr a b) r
 
-/-- Indexed theory state `thy.idx` (`MegalodonKernel.module` line 259). -/
+/-- Indexed theory state `thy.idx`. -/
 structure IdxThy where
   te : TermEnv
   rs : Names
@@ -136,7 +135,7 @@ def RanksLt (tt : TermTrie) (nseq : UNat) : Prop :=
 
 /-! ## Section 2: Exact Indexed Admission Transition System -/
 
-/-- One accepted indexed theory step from `MegalodonKernel.module` lines 1151–1161
+/-- One accepted indexed theory step
 (all non-realizing admission rules: selection, parameter, fresh definition, axiom,
 hole, hole fill, and theorem).
 
@@ -605,7 +604,7 @@ theorem reachable_relative_derivation_sound {ps : Prims} {rs : Names} {T : IdxTh
 
 /-! ## Section 5: Formal Kernel Finding — `ADMIT-DEF-REALIZE-IDX` -/
 
-/-- Faithful model of `ADMIT-DEF-REALIZE-IDX` (`MegalodonKernel.module` line 1157),
+/-- Faithful model of `ADMIT-DEF-REALIZE-IDX`,
 parameterized by the host's `Identity` relation. Notice it checks only syntactic
 `tmMentions n b = false` (not reachability through definitions) and overwrites `n` at
 rank `T.nseq`. -/

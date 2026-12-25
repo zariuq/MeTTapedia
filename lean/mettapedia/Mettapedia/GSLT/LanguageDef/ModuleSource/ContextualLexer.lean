@@ -1,13 +1,19 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.ModuleNotation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ContextualLexer.WordsAsNames
 
 /-!
 # Scanning long module files
 
 The reference lexer compares lengths of the entire remaining input to
 justify recursion. Carry that bound once and measure only the quoted
-token in progress. The two readers agree on every string.
+token in progress. The two scanners agree on every string.
+
+The reference lexer also reserves every word of the grammar. In the reader
+of this file a word is a name wherever the grammar cannot go on with the
+word (`ContextualLexer.WordsAsNames`). It reads every page that the
+reference reader reads, with the same derivation (`reader_extends`).
 -/
 
 @[expose] public section
@@ -187,9 +193,9 @@ def reader? (fmt : Format) : Option Reader :=
   let words := fmt.literals
   (build fmt.grammar).map fun plan => ⟨fmt.grammar,plan,scanner words⟩
 
-def reader := (readFormat source).bind reader?
+def reader := ((readFormat source).bind reader?).map fun R => withNames R
 
-theorem reader_eq : reader = moduleReader := by
+theorem reader_eq : reader = moduleReader.map fun R => withNames R := by
   have eq (words : List String) : scanner words = fun s => scan words s.toList :=
     funext fun s => scanBounded_eq words s.toList.length s.toList (Nat.le_refl _)
   have ext : reader? = Notation.reader? := by
@@ -197,6 +203,8 @@ theorem reader_eq : reader = moduleReader := by
     simp only [reader?,Notation.reader?,eq]
   rw [reader,ext,moduleReader]
 
-#print axioms reader_eq
+theorem reader_extends {R : Reader} (plain : moduleReader = some R) :
+    ∃ S, reader = some S ∧ ∀ text c d, R.check text c = some d → S.check text c = some d :=
+  ⟨withNames R, by rw [reader_eq,plain]; rfl, fun _ _ _ => withNames_check⟩
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.ContextualLexer

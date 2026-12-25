@@ -47,10 +47,10 @@ def allTheories := (theoriesOf Source.library (Source.library.length+1) Source.m
 theorem opened : theoriesOf Source.library (Source.library.length+1) Source.module = .ok allTheories := by
   apply scope_ok
   decide +kernel
-def target := (lookupTheory ⟨allTheories,[]⟩ ["mgk","Kernel"]).toOption.getD fallback
-theorem found : lookupTheory ⟨allTheories,[]⟩ ["mgk","Kernel"] = .ok target := by rfl
-def row : Theory := MegalodonKernel.module.theories.head?.getD ⟨"",[],.extend none []⟩
-theorem made : closure [] "MegalodonKernel.Kernel" row = .ok target := by rfl
+def target := (lookupTheory ⟨allTheories,[]⟩ ["mgk","Syntax"]).toOption.getD fallback
+theorem found : lookupTheory ⟨allTheories,[]⟩ ["mgk","Syntax"] = .ok target := by rfl
+def row : Theory := MegalodonTerms.module.theories.head?.getD ⟨"",[],.extend none []⟩
+theorem made : closure [] "MegalodonTerms.Syntax" row = .ok target := by rfl
 def written : LanguageDef := module_language_view% (some ({LanguageDef.empty "constructor table" with
   «types» := typeRows row
   terms := constructors row} : LanguageDef))

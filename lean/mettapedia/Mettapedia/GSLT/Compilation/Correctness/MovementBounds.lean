@@ -28,9 +28,13 @@ structure Bound (ds : Signature) where
 
 namespace Bound
 
-variable {ds : Signature} {n : Nat} (B : Bound ds)
+variable {ds : Signature} {n : Nat}
 
-def permits (q : Sequent ds) : Bool :=
+section Permissions
+
+variable {T : Theory} (B : Bound T.judgments)
+
+def permits (q : Sequent T.judgments) : Bool :=
   match observe q with
   | .step x y => decide (x ∈ B.starts → y ∈ B.ends)
   | .equation x y => decide ((x ∈ B.starts ↔ y ∈ B.starts) ∧ (x ∈ B.ends ↔ y ∈ B.ends))
@@ -40,21 +44,22 @@ def permits (q : Sequent ds) : Bool :=
     | .judgment c => decide (Request.mk q.depth q.context q.assumptions c ∉ B.denied)
     | _ => separated q
 
-abbrev Holds (q : Sequent ds) : Prop := B.permits q
+abbrev Holds (q : Sequent T.judgments) : Prop := B.permits q
 
-def safe (f : Firing ds) : Bool :=
+def safe (f : Firing T.judgments) : Bool :=
   !f.obligations.waiting.isEmpty || !f.obligations.children.all B.permits || B.permits f.result
 
-def point (r : Scheme ds) (x : Endpoint r.size) (p : Point ds) : Bool :=
+def point (r : Scheme T.judgments) (x : Endpoint r.size) (p : Point T.judgments) : Bool :=
   Slots.test [x.type,x.value] [p.endpoint.type,p.endpoint.value] fun σ =>
     B.safe (applyAt r p.context p.assumptions σ)
 
-def claim (r : Scheme ds) (c : Call ds r.size) (q : Request ds) : Bool :=
+def claim (r : Scheme T.judgments) (c : Call T.judgments r.size)
+    (q : Request T.judgments) : Bool :=
   if c.index ≠ q.goal.index then true else
     Slots.test (forward c.values) (forward q.goal.values) fun σ =>
       B.safe (applyAt r q.context q.assumptions σ)
 
-def site (r : Scheme ds) : Bool :=
+def site (r : Scheme T.judgments) : Bool :=
   match r.conclusion with
   | .step x _ => B.starts.all (B.point r x)
   | .judgment c => B.denied.all (B.claim r c)
@@ -63,15 +68,16 @@ def site (r : Scheme ds) : Bool :=
   | .path .. => true
   | .apart .. | .absent .. => false
 
-variable (r : Scheme ds) (Γ : Context n) (hs : List (Call ds n)) (σ : Assignment r.size n)
+variable (r : Scheme T.judgments) (Γ : Context n) (hs : List (Call T.judgments n))
+  (σ : Assignment r.size n)
 
-theorem at_point {points : List (Point ds)} {x : Endpoint r.size}
+theorem at_point {points : List (Point T.judgments)} {x : Endpoint r.size}
     (checked : points.all (B.point r x)) (hit : Point.mk n Γ hs (x.atSub σ) ∈ points) :
     B.safe (applyAt r Γ hs σ) :=
   Slots.covers [x.type,x.value] σ (fun τ => B.safe (applyAt r Γ hs τ))
     (List.all_eq_true.mp checked _ hit)
 
-theorem at_claim {c : Call ds r.size} (checked : B.denied.all (B.claim r c))
+theorem at_claim {c : Call T.judgments r.size} (checked : B.denied.all (B.claim r c))
     (hit : Request.mk n Γ hs (c.atSub σ) ∈ B.denied) :
     B.safe (applyAt r Γ hs σ) := by
   have one := List.all_eq_true.mp checked _ hit
@@ -102,7 +108,8 @@ theorem preserved (checked : B.site r) : B.safe (applyAt r Γ hs σ) := by
     | apart | absent => simp [site,head] at checked
   exact bad (Bool.or_eq_true_iff.mpr (.inr result))
 
-theorem conversion {x y : Point ds} (chain : EqvGen (PathConversion.equation observe B.Holds) x y) :
+theorem conversion {x y : Point T.judgments}
+    (chain : EqvGen (PathConversion.equation observe B.Holds) x y) :
     (x ∈ B.starts ↔ y ∈ B.starts) ∧ (x ∈ B.ends ↔ y ∈ B.ends) := by
   induction chain with
   | rel a b h =>
@@ -111,6 +118,8 @@ theorem conversion {x y : Point ds} (chain : EqvGen (PathConversion.equation obs
   | refl => exact ⟨Iff.rfl,Iff.rfl⟩
   | symm _ _ _ ih => exact ⟨ih.1.symm,ih.2.symm⟩
   | trans _ _ _ _ _ f g => exact ⟨f.1.trans g.1,f.2.trans g.2⟩
+
+end Permissions
 
 variable (T : Theory) (I : Bound T.judgments)
 
@@ -234,9 +243,6 @@ def projected (p : Point T.judgments) : List (Point T.judgments) :=
     let f ← atSource r p
     let .step _ q := observe f.result | none
     return q
-
-#print axioms covers
-#print axioms empty
 
 end Bound
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion

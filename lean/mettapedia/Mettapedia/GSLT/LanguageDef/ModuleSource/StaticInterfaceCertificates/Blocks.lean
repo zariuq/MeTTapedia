@@ -26,7 +26,7 @@ def fallback : Closure := ⟨"",[],fun _ => StateT.lift (.error .noEntry)⟩
 def empty : Value := {entries := []}
 
 def typeRows (row : Theory) := match (blockList row)[0]? with | some (.types ds) => ds | _ => []
-def constructors (row : Theory) := match (blockList row)[1]? with | some (.terms ts _) => ts | _ => []
+def constructors (row : Theory) := match (blockList row)[1]? with | some (.terms ts _ _) => ts | _ => []
 
 end
 

@@ -1,6 +1,5 @@
 module
 
-public import Mettapedia.GSLT.Compilation.Correctness.CollectionVisits
 public import Mettapedia.GSLT.Compilation.Correctness.DependentBoundaries
 
 /-!
@@ -72,12 +71,24 @@ def assuming (h : Call ds m) (body : Branch ds m) : Branch ds m := fun σ Γ hs 
   Tasks.mk (fact.requirements Γ ++ rest.checks) rest.children rest.waiting
 
 /-- A member takes the innermost slot. Outer assignments and the caller's
-hypotheses stay in the same context. Equality is tested after substitution. -/
-def members (k : CollType) (a : Term n) (xs : List (Term n)) (body : Branch ds (m+1))
+hypotheses stay in the same context. The body can depend on the place of
+the member, which locates the values that belong to it. -/
+def members (a : Term n) (xs : List (Term n)) (body : Nat → Branch ds (m+1))
     (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n)) : Tasks ds :=
-  let vs := PremiseValues.Classes.equality.visits k xs
-  let tasks := Tasks.all (vs.map fun x => body (Fin.cases x σ) Γ hs)
+  let tasks := Tasks.all (xs.zipIdx.map fun v => body v.2 (Fin.cases v.1 σ) Γ hs)
   {tasks with checks := xs.map (fun x => Check.field Γ x a) ++ tasks.checks}
+
+/-- Bind the entry of a vector at one place. Until the vector is exposed
+there, the body is checked for an arbitrary entry. -/
+def entry (a ys : Term m) (j : Nat) (body : Branch ds (m+1)) : Branch ds m := fun σ Γ hs =>
+  let found := do
+    let (.vec,_,vs) ← unfoldCollLit (subst σ ys) | none
+    vs[j]?
+  match found with
+  | some v =>
+    let rest := body (Fin.cases v σ) Γ hs
+    {rest with checks := Check.field Γ v (subst σ a) :: rest.checks}
+  | none => ⟨(fresh a body σ Γ hs).checks,[],[⟨_,⟨collTy .vec (subst σ a),subst σ ys⟩⟩]⟩
 
 /-- A scoped remainder is applied to its local variables in their
 declared order. Contract only those applications, leaving the contents
@@ -108,48 +119,50 @@ theorem applySlots_steps (t : Term n) :
 /-- An unknown spine gives a symbolic check in the extended telescope.
 It stays outstanding until its carrier is exposed. Only an actual empty
 collection can discharge the universal premise with no member visits. -/
-def visit (k : CollType) (a xs : Term m) (body : Branch ds (m+1))
+def visit (k : CollType) (a xs : Term m) (body : Nat → Branch ds (m+1))
     (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n)) (spine : Term n) : Tasks ds :=
   let A := subst σ a
   let v : Endpoint _ := ⟨collTy k A,subst σ xs⟩
   let rest := match unfoldCollLit spine with
     | some (l,_,ys) =>
-      if k = l then members k A ys body σ Γ hs
+      if k = l then members A ys body σ Γ hs
       else ⟨[],[],[⟨_,v⟩]⟩
-    | none => ⟨(fresh a body σ Γ hs).checks,[],[⟨_,v⟩]⟩
+    | none => ⟨(fresh a (body 0) σ Γ hs).checks,[],[⟨_,v⟩]⟩
   {rest with checks := v.requirements Γ ++ rest.checks}
 
-def each (k : CollType) (a xs : Term m) (body : Branch ds (m+1)) : Branch ds m := fun σ Γ hs =>
+def each (k : CollType) (a xs : Term m) (body : Nat → Branch ds (m+1)) : Branch ds m :=
+  fun σ Γ hs =>
   visit k a xs body σ Γ hs (subst σ xs)
 
-def eachApplied (k : CollType) (a xs : Term m) (body : Branch ds (m+1)) : Branch ds m := fun σ Γ hs =>
+def eachApplied (k : CollType) (a xs : Term m) (body : Nat → Branch ds (m+1)) : Branch ds m :=
+  fun σ Γ hs =>
   visit k a xs body σ Γ hs (applySlots (subst σ xs))
 
-theorem opensAt (k : CollType) (a xs : Term m) (body : Branch ds (m+1))
+theorem opensAt (k : CollType) (a xs : Term m) (body : Nat → Branch ds (m+1))
     (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n)) (spine : Term n)
     {A : Term n} {ys : List (Term n)} (shown : spine = collLit k A ys) :
     visit k a xs body σ Γ hs spine =
-      let jobs := members k (subst σ a) ys body σ Γ hs
+      let jobs := members (subst σ a) ys body σ Γ hs
       let v : Endpoint n := ⟨collTy k (subst σ a),subst σ xs⟩
       {jobs with checks := v.requirements Γ ++ jobs.checks} := by
   simp only [visit, ConstructorNames.unfoldCollLit_iff.mpr shown, ite_true]
 
-theorem awaitsAt {k : CollType} {a xs : Term m} (body : Branch ds (m+1))
+theorem awaitsAt {k : CollType} {a xs : Term m} (body : Nat → Branch ds (m+1))
     (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n)) (spine : Term n)
     (openTail : unfoldCollLit spine = none) :
     (visit k a xs body σ Γ hs spine).waiting ≠ [] := by
   simp [visit,openTail]
 
-theorem opens (k : CollType) (a xs : Term m) (body : Branch ds (m+1))
+theorem opens (k : CollType) (a xs : Term m) (body : Nat → Branch ds (m+1))
     (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n))
     {A : Term n} {ys : List (Term n)} (shown : subst σ xs = collLit k A ys) :
     each k a xs body σ Γ hs =
-      let jobs := members k (subst σ a) ys body σ Γ hs
+      let jobs := members (subst σ a) ys body σ Γ hs
       let v : Endpoint n := ⟨collTy k (subst σ a),subst σ xs⟩
       {jobs with checks := v.requirements Γ ++ jobs.checks} := by
   simp only [each,visit, ConstructorNames.unfoldCollLit_iff.mpr shown, ite_true]
 
-theorem awaits {k : CollType} {a xs : Term m} (body : Branch ds (m+1))
+theorem awaits {k : CollType} {a xs : Term m} (body : Nat → Branch ds (m+1))
     (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n))
     (openTail : unfoldCollLit (subst σ xs) = none) :
     (each k a xs body σ Γ hs).waiting ≠ [] := by
@@ -168,30 +181,53 @@ theorem Tasks.holds_all (e : Entry) (D : Sequent ds → Prop) (ps : List (Tasks 
       List.forall_mem_append]
     tauto
 
-theorem members_iff (e : Entry) (D : Sequent ds → Prop) (k) (a : Term n) (xs : List (Term n))
-    (body : Branch ds (m+1)) (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n)) :
-    Tasks.Holds e D (members k a xs body σ Γ hs) ↔
+theorem members_iff (e : Entry) (D : Sequent ds → Prop) (a : Term n) (xs : List (Term n))
+    (body : Nat → Branch ds (m+1)) (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n)) :
+    Tasks.Holds e D (members a xs body σ Γ hs) ↔
       Valid e (xs.map (fun x => Check.field Γ x a)) ∧
-        ∀ x ∈ xs, Tasks.Holds e D (body (Fin.cases x σ) Γ hs) := by
-  let C := PremiseValues.Classes.equality (α := Term n)
-  rw [← C.universal k xs (fun x => Tasks.Holds e D (body (Fin.cases x σ) Γ hs))
-    (fun x y same => by cases (show x = y from same); exact id)]
-  rw [show (∀ x ∈ C.visits k xs, Tasks.Holds e D (body (Fin.cases x σ) Γ hs)) ↔
-        Tasks.Holds e D (Tasks.all ((C.visits k xs).map fun x => body (Fin.cases x σ) Γ hs)) by
-      rw [Tasks.holds_all,List.forall_mem_map]]
-  simp only [members,Tasks.Holds,Valid,List.forall_mem_append,C]
+        ∀ {j x}, xs[j]? = some x → Tasks.Holds e D (body j (Fin.cases x σ) Γ hs) := by
+  have parts : (∀ {j x}, xs[j]? = some x → Tasks.Holds e D (body j (Fin.cases x σ) Γ hs)) ↔
+      Tasks.Holds e D (Tasks.all (xs.zipIdx.map fun v => body v.2 (Fin.cases v.1 σ) Γ hs)) := by
+    rw [Tasks.holds_all,List.forall_mem_map]
+    exact ⟨fun all v mem => all (List.mem_zipIdx_iff_getElem?.mp mem),
+      fun all j x seen => all (x,j) (List.mem_zipIdx_iff_getElem?.mpr seen)⟩
+  rw [parts]
+  simp only [members,Tasks.Holds,Valid,List.forall_mem_append]
   tauto
+
+/-- The body holds for the entry at this place. -/
+theorem entry_iff (e : Entry) (D : Sequent ds → Prop) (a ys : Term m) (j : Nat)
+    (body : Branch ds (m+1)) (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n)) :
+    Tasks.Holds e D (entry a ys j body σ Γ hs) ↔
+      ∃ A vs v, subst σ ys = collLit .vec A vs ∧ vs[j]? = some v ∧
+        Valid e [Check.field Γ v (subst σ a)] ∧ Tasks.Holds e D (body (Fin.cases v σ) Γ hs) := by
+  constructor
+  · intro ok
+    unfold entry at ok
+    dsimp only at ok
+    split at ok
+    · rename_i v found
+      obtain ⟨⟨k,A,vs⟩,shown,place⟩ := Option.bind_eq_some_iff.mp found
+      cases k <;> try contradiction
+      obtain ⟨ready,valid,children⟩ := ok
+      obtain ⟨typed,rest⟩ := List.forall_mem_cons.mp valid
+      exact ⟨A,vs,v,ConstructorNames.unfoldCollLit_eq shown,place,
+        List.forall_mem_cons.mpr ⟨typed,nofun⟩,ready,rest,children⟩
+    · exact absurd ok.1 (List.cons_ne_nil _ _)
+  · rintro ⟨A,vs,v,shown,place,typed,ready,valid,children⟩
+    simp only [entry,ConstructorNames.unfoldCollLit_iff.mpr shown,bind,Option.bind,place]
+    exact ⟨ready,List.forall_mem_cons.mpr ⟨typed _ List.mem_cons_self,valid⟩,children⟩
 
 /-- An accepted traversal is exactly a typed instantiation of the collection
 together with a successful opening of the body at every supplied member. -/
 theorem visit_iff (e : Entry) (D : Sequent ds → Prop) (k) (a xs : Term m)
-    (body : Branch ds (m+1)) (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n))
+    (body : Nat → Branch ds (m+1)) (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n))
     (spine : Term n) :
     Tasks.Holds e D (visit k a xs body σ Γ hs spine) ↔
       let v : Endpoint n := ⟨collTy k (subst σ a),subst σ xs⟩
       Valid e (v.requirements Γ) ∧ ∃ A ys, spine = collLit k A ys ∧
         Valid e (ys.map fun x => Check.field Γ x (subst σ a)) ∧
-        ∀ x ∈ ys, Tasks.Holds e D (body (Fin.cases x σ) Γ hs) := by
+        ∀ {j x}, ys[j]? = some x → Tasks.Holds e D (body j (Fin.cases x σ) Γ hs) := by
   dsimp only
   constructor
   · intro ok
@@ -214,25 +250,22 @@ theorem visit_iff (e : Entry) (D : Sequent ds → Prop) (k) (a xs : Term m)
     exact ⟨ready,List.forall_mem_append.mpr ⟨outer,inner⟩,children⟩
 
 theorem each_iff (e : Entry) (D : Sequent ds → Prop) (k) (a xs : Term m)
-    (body : Branch ds (m+1)) (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n)) :
+    (body : Nat → Branch ds (m+1)) (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n)) :
     Tasks.Holds e D (each k a xs body σ Γ hs) ↔
       let v : Endpoint n := ⟨collTy k (subst σ a),subst σ xs⟩
       Valid e (v.requirements Γ) ∧ ∃ A ys, v.value = collLit k A ys ∧
         Valid e (ys.map fun x => Check.field Γ x (subst σ a)) ∧
-        ∀ x ∈ ys, Tasks.Holds e D (body (Fin.cases x σ) Γ hs) :=
+        ∀ {j x}, ys[j]? = some x → Tasks.Holds e D (body j (Fin.cases x σ) Γ hs) :=
   visit_iff e D k a xs body σ Γ hs _
 
 theorem eachApplied_iff (e : Entry) (D : Sequent ds → Prop) (k) (a xs : Term m)
-    (body : Branch ds (m+1)) (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n)) :
+    (body : Nat → Branch ds (m+1)) (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n)) :
     Tasks.Holds e D (eachApplied k a xs body σ Γ hs) ↔
       let v : Endpoint n := ⟨collTy k (subst σ a),subst σ xs⟩
       Valid e (v.requirements Γ) ∧ ∃ A ys, applySlots v.value = collLit k A ys ∧
         Valid e (ys.map fun x => Check.field Γ x (subst σ a)) ∧
-        ∀ x ∈ ys, Tasks.Holds e D (body (Fin.cases x σ) Γ hs) :=
+        ∀ {j x}, ys[j]? = some x → Tasks.Holds e D (body j (Fin.cases x σ) Γ hs) :=
   visit_iff e D k a xs body σ Γ hs _
-
-#print axioms applySlots_steps
-#print axioms eachApplied_iff
 
 theorem scope (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n))
     (p : Call ds m) (a : Term m) (g : Goal ds (m+1)) :
@@ -303,6 +336,3 @@ theorem ofInference_open (r : Inference ds) (Γ : Context n) (hs : List (Call ds
   rfl
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion
-
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.ofInference_open
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.each_iff

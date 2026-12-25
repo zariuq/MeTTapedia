@@ -4,11 +4,11 @@ public import Mettapedia.Logic.SaturatedModels.TermOrders
 public import Mettapedia.Logic.LP.TotalUnification
 
 /-!
-# History-Free Certified Ordered Completion, Ground Joinability, and Model Recovery
+# Certified ordered completion, ground joinability and model recovery
 
 Connects `OrderedTRSModel.orderedConfluent_of_overlaps` directly to **finite, replayable
-extended critical-pair and ground-joinability (`GJ`) certificates** over BOTH KBO and LPO,
-with ZERO undischarged universal overlap hypotheses and ZERO hardcoded algebraic schemas:
+extended critical-pair and ground-joinability (`GJ`) certificates** over both KBO and LPO,
+with no undischarged universal overlap hypotheses and no hardcoded algebraic schemas:
 
 1. **Ground Joinability (`GJ`)**: inductive proof calculus with contextual ordered steps,
    symbolic congruence (`EqClosure`), unsatisfiable cycle infeasibility, covering 3-way
@@ -24,14 +24,14 @@ with ZERO undischarged universal overlap hypotheses and ZERO hardcoded algebraic
    `historyFree_ordered_model_reduct`)**: proves that if `(E, O)` over an extended signature
    `σ' ⊇ σ` (e.g., with Vampire Skolem/FDI symbols) is certified ground-complete, every open
    original equation of `P` is `GJ`-joinable, and every ground disequality of `P` has
-   distinct normal forms, then the `σ`-reduct of `TermModel E` satisfies every clause of `P`!
+   distinct normal forms, then the `σ`-reduct of `TermModel E` satisfies every clause of `P`.
 4. **Kernel-Replayed Concrete Certifications**:
    - `gap_open_subsumption_KBO_gj` & `_valid`: open AC subsumption `m(X, m(Y, Z)) = m(Z, m(Y, X))`
-     via `KBOClosure` (the exact obligation CeTA 3.10 rejects!)
+     via `KBOClosure` (the exact obligation CeTA 3.10 rejects)
    - `fig1_rule16_lpo_oriented`: duplicating LPO rule `m(X, X) → f0(f0(X, X), X)` from Fig. 1
-     `118_274` (strictly beyond KBO!)
+     `118_274` (strictly beyond KBO)
    - `extraVar_self_overlap_gj`: root self-overlap of `m(X0, X0) = m(X1, X1)` (the exact
-     unoriented pattern in all 42 live Vampire STAMP saturations!)
+     unoriented pattern in all 42 Vampire STAMP saturations)
 -/
 
 @[expose] public section
@@ -170,8 +170,8 @@ inductive GJ [DecidableEq σ.vars]
         ((Subst.single x v).applyTerm t) →
       GJ E O cls eqC gtC s t
 
-/-- **Soundness of `GJ`**: every `GJ` derivation proves `GroundOrderedJoin` for ALL
-    groundings `γ` satisfying the accumulated constraints `(eqC, gtC)`! -/
+/-- **Soundness of `GJ`**: every `GJ` derivation proves `GroundOrderedJoin` for all
+    groundings `γ` satisfying the accumulated constraints `(eqC, gtC)`. -/
 theorem GJ.sound [DecidableEq σ.vars] {E : Set (Equation σ)} {O : ReductionOrder σ}
     {cls : List (Term σ × Term σ) → List (Term σ × Term σ) → Term σ → Term σ → Prop}
     (hcls : ClosureSound O cls) {eqC gtC : List (Term σ × Term σ)} {s t : Term σ}
@@ -322,7 +322,7 @@ theorem groundContext_renameContext (γ : Grounding σ) (f : σ.vars → σ.vars
       exact congrArg₂ (fun a b => GroundCtx.app g a pos b)
         (funext fun i => groundTerm_renameTerm γ f (args i)) ih
 
-/-- Enumerate ALL non-variable `(context, subterm)` pairs in a term `t`. -/
+/-- Enumerate all non-variable `(context, subterm)` pairs in a term `t`. -/
 def nonVarPositions : Term σ → List (FirstOrderRewriting.Context σ × Term σ)
   | .var _ => []
   | .const c => [(.hole, .const c)]
@@ -332,8 +332,8 @@ def nonVarPositions : Term σ → List (FirstOrderRewriting.Context σ × Term �
         (nonVarPositions (ts pos)).map fun ⟨inner, sub⟩ =>
           (.app f ts pos inner, sub)
 
-/-- **Completeness of `nonVarPositions`**: EVERY non-variable decomposition `t = tc.fill sub`
-    is represented (up to dead-slot `fill` equivalence) in `nonVarPositions t`! -/
+/-- **Completeness of `nonVarPositions`**: every non-variable decomposition `t = tc.fill sub`
+    is represented (up to dead-slot `fill` equivalence) in `nonVarPositions t`. -/
 theorem exists_mem_nonVarPositions_of_fill {t : Term σ} {tc : FirstOrderRewriting.Context σ}
     {sub : Term σ} (hnv : ∀ x, sub ≠ .var x) (h : t = tc.fill sub) :
     ∃ tc', (tc', sub) ∈ nonVarPositions t ∧
@@ -391,7 +391,7 @@ structure ExtCP (σ : LPSignature.{u, u, v, u}) where
   gtC : List (Term σ × Term σ)
 
 /-- Complete finite list of extended critical pairs of `E` (both orientations, all non-variable
-    positions, including root self-overlaps for extra-variable equations!), unified via
+    positions, including root self-overlaps for extra-variable equations), unified via
     `Mettapedia.Logic.LP.unifyTotal`. -/
 def extendedCriticalPairs [DecidableEq σ.vars] [DecidableEq σ.constants]
     [DecidableEq σ.functionSymbols]
@@ -450,7 +450,7 @@ theorem combineGroundings_right (DVS : DisjointVarSplit σ.vars)
 /-- **Main Finite Critical-Pair Coverage Theorem**:
     If every extended critical pair in the finite list `extendedCriticalPairs DVS E` is
     ground-joinable (`GJ`), then `GroundOrderedStep E O` is **universally ground-confluent**
-    (discharging `OrderedNonVarOverlapsJoin` with ZERO remaining universal overlap obligations!). -/
+    (discharging `OrderedNonVarOverlapsJoin` with no remaining universal overlap obligations). -/
 theorem orderedConfluent_of_extendedCPs_gj
     [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (DVS : DisjointVarSplit σ.vars)
@@ -607,7 +607,7 @@ theorem SigInclusion.realizeGround_reduct {σ σ' : LPSignature.{u, u, v, u}}
       exact ih ((inc.mapFunc_arity f) ▸ i)
 
 /-- **Open Equation Validity from `GJ`**: if `GJ E O cls [] [] l r` holds, then `l = r` is
-    valid for ALL valuations in `TermModel E` (even for open input axioms NOT in `E`!). -/
+    valid for all valuations in `TermModel E` (even for open input axioms not in `E`). -/
 theorem ordered_eq_valid_of_gj [DecidableEq σ.vars] {E : Set (Equation σ)} {O : ReductionOrder σ}
     {cls : List (Term σ × Term σ) → List (Term σ × Term σ) → Term σ → Term σ → Prop}
     (hcls : ClosureSound O cls) {eq : Equation σ}
@@ -635,7 +635,7 @@ theorem ordered_eq_valid_of_gj [DecidableEq σ.vars] {E : Set (Equation σ)} {O 
     3. Every original ground disequality `(s, t) ∈ D₀` (lifted into `σ'`) reduces to distinct
        normal forms `u ≠ v`,
     4. `σ'` has at least one ground term (e.g. a constant),
-    THEN `TermModel {e | e ∈ E}` (via the `σ`-reduct) is a **nonempty model of ALL of `P`**! -/
+    then `TermModel {e | e ∈ E}` (via the `σ`-reduct) is a **nonempty model of all of `P`**. -/
 theorem historyFree_ordered_model_reduct
     {σ σ' : LPSignature.{u, u, v, u}}
     [DecidableEq σ'.vars] [DecidableEq σ'.constants] [DecidableEq σ'.functionSymbols]
@@ -757,9 +757,9 @@ def idInclusion (σ : LPSignature.{u, u, v, u}) : SigInclusion σ σ where
   mapFunc_arity _ := rfl
   mapVar := id
 
-/-- **Kernel Replay 1 (Exact CeTA 3.10 Gap!)**:
+/-- **Kernel Replay 1 (Exact CeTA 3.10 Gap)**:
     Open AC equation `m(X, m(Y, Z)) = m(Z, m(Y, X))` is ground-joinable under AC `{assoc, comm, lcomm}`
-    with `KBOClosure` — the EXACT obligation CeTA 3.10 rejects at `Ordered_Completion_Impl.thy:3230`! -/
+    with `KBOClosure` — the exact obligation CeTA 3.10 rejects at `Ordered_Completion_Impl.thy:3230`. -/
 def eqAssoc : Equation magmaSig :=
   ⟨mulT (mulT (.var 0) (.var 1)) (.var 2), mulT (.var 0) (mulT (.var 1) (.var 2))⟩
 def eqComm : Equation magmaSig :=
@@ -871,7 +871,7 @@ private theorem ac_reverse_of_gt {a b c : Term magmaSig} :
     exact GJ.symm (step_lcomm_L (.base (by simp)) (.refl _ _ _))
 
 /-- **CeTA 3.10 Open-Subsumption Gap Certified in Lean**:
-    `m(X, m(Y, Z)) = m(Z, m(Y, X))` is ground-joinable over AC under KBO via 3-way splits on `(X, Y, Z)`! -/
+    `m(X, m(Y, Z)) = m(Z, m(Y, X))` is ground-joinable over AC under KBO via 3-way splits on `(X, Y, Z)`. -/
 theorem gap_open_subsumption_KBO_gj :
     GJ acEqs magmaKBO.toReductionOrder (KBOClosure magmaKBO) [] []
       (mulT (.var (0 : ℕ)) (mulT (.var (1 : ℕ)) (.var (2 : ℕ))))
@@ -879,17 +879,17 @@ theorem gap_open_subsumption_KBO_gj :
   refine GJ.split (.var (0 : ℕ)) (.var (2 : ℕ)) ac_reverse_of_gt ?_ (GJ.symm ac_reverse_of_gt)
   exact GJ.eqC (eqC_mul (.base (by simp)) (eqC_mul (.refl _) (.symm (.base (by simp)))))
 
-/-- Corollary: `m(X, m(Y, Z)) = m(Z, m(Y, X))` holds for EVERY valuation in `TermModel acEqs`! -/
+/-- Corollary: `m(X, m(Y, Z)) = m(Z, m(Y, X))` holds for every valuation in `TermModel acEqs`. -/
 theorem gap_open_subsumption_KBO_valid :
     @Equation.Valid magmaSig
       ⟨mulT (.var 0) (mulT (.var 1) (.var 2)), mulT (.var 2) (mulT (.var 1) (.var 0))⟩
       (TermModel acEqs) (termModelEqStructure acEqs) :=
   ordered_eq_valid_of_gj (kboClosureSound magmaKBO) gap_open_subsumption_KBO_gj
 
-/-- **Kernel Replay 2 (Duplicating LPO rule from Fig. 1 `118_274`, strictly beyond KBO!)**:
+/-- **Kernel Replay 2 (Duplicating LPO rule from Fig. 1 `118_274`, strictly beyond KBO)**:
     Signature with `m` (binary) and `f0` (binary), precedence `m > f0 > b > a`.
     Rule 16 of JRS PAAR 2026 Fig. 1 is `m(X, X) → f0(f0(X, X), X)`, which duplicates `X`
-    (3 occurrences on RHS vs 2 on LHS), so NO KBO can orient it, yet `lpoGt` orients it directly! -/
+    (3 occurrences on RHS vs 2 on LHS), so no KBO can orient it, yet `lpoGt` orients it directly. -/
 inductive Fig1Func where | m | f0 deriving DecidableEq
 
 abbrev fig1Sig : LPSignature where
@@ -914,7 +914,7 @@ def fig1LPO : LPOSpec fig1Sig where
     · cases fx <;> cases cy <;> simp at h
     · cases fx <;> cases fy <;> simp at h ⊢
 
-/-- Rule 16 of Fig. 1 (`m(X, X) → f0(f0(X, X), X)`) is strictly oriented by `fig1LPO`! -/
+/-- Rule 16 of Fig. 1 (`m(X, X) → f0(f0(X, X), X)`) is strictly oriented by `fig1LPO`. -/
 theorem fig1_rule16_lpo_oriented :
     lpoGt fig1LPO
       (.app Fig1Func.m ![.var 0, .var 0])
@@ -931,9 +931,9 @@ theorem fig1_rule16_lpo_oriented :
   · exact hf0xx
   · exact hx
 
-/-- **Kernel Replay 3 (Unoriented Extra-Variable Pattern `m(X0, X0) = m(X1, X1)` from all 42 STAMP runs!)**:
-    The root self-overlap `m(u, u) ← m(t, t) → m(v, v)` is ground-joinable via ONE 3-way
-    `split` + `ctx` + `trans` in `KBOClosure`! -/
+/-- **Kernel Replay 3 (Unoriented Extra-Variable Pattern `m(X0, X0) = m(X1, X1)` from all 42 STAMP runs)**:
+    The root self-overlap `m(u, u) ← m(t, t) → m(v, v)` is ground-joinable via one 3-way
+    `split` + `ctx` + `trans` in `KBOClosure`. -/
 def eqConstDiag : Equation magmaSig :=
   ⟨mulT (.var 0) (.var 0), mulT (.var 1) (.var 1)⟩
 
@@ -977,9 +977,9 @@ theorem extraVar_self_overlap_gj :
     · rw [h1, h2]; exact hdiag_gt (.base (by simp))
     · rw [FirstOrderRewriting.Context.fill, h2]; exact .refl _ _ _
 
-/-- **Kernel Replay 4 (Full End-to-End `historyFree_ordered_model_reduct` on Mandatory Regression 1)**:
+/-- **Kernel Replay 4 (complete `historyFree_ordered_model_reduct` on Regression problem 1)**:
     Certifies `m(a, X) = m(X, a), m(a, a) ≠ a` from scratch through `extendedCriticalPairs`,
-    `GJ`, `KBOClosure`, and `historyFree_ordered_model_reduct`, with ZERO undischarged hypotheses! -/
+    `GJ`, `KBOClosure`, and `historyFree_ordered_model_reduct`, with no undischarged hypotheses. -/
 def eqCommA : Equation magmaSig :=
   ⟨mulT (.const .a) (.var (0 : ℕ)), mulT (.var (0 : ℕ)) (.const .a)⟩
 
@@ -1114,8 +1114,8 @@ theorem reg1_commAtA_normal_maa :
       exact reg1_commAtA_normal_a (inner.fill (γ.groundTerm eq.right))
         ⟨eq, heq, γ, inner, hlt, hpos.symm, rfl⟩
 
-/-- **Full Certified Model of Mandatory Regression 1** (`m(a, X) = m(X, a), m(a, a) ≠ a`)
-    proved end-to-end inside Lean's kernel via `historyFree_ordered_model_reduct`! -/
+/-- **Full Certified Model of Regression problem 1** (`m(a, X) = m(X, a), m(a, a) ≠ a`)
+    proved inside Lean's kernel via `historyFree_ordered_model_reduct`. -/
 theorem reg1_commAtA_certified_model :
     let _ := termModelEqStructure {e | e ∈ [eqCommA]}
     let _ := (idInclusion magmaSig).reductStructure (TermModel {e | e ∈ [eqCommA]})

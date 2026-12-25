@@ -5,10 +5,9 @@ public import Mettapedia.Logic.SaturatedModels.ObserverModelRealizability
 public import Mettapedia.Logic.SaturatedModels.TransitionDiscriminator
 
 /-!
-# Input-Dependent Refinement Impossibility, Minimal Update-Stable Observers,
-# Program Transfer (`CacheCoherenceBroker`), and Effective Clopen Covers
+# Refinement that depends on the input, minimal observers, and effective covers
 
-Pure mathematical development closing the Track D theoretical obligations:
+Main results:
 
 1. **Input-Dependent Finite-Use Refinement Impossibility** (`stabilization_undecidable_input_dependent_finUse`):
    Extends `ResidualDemandAndRefinement.stabilization_undecidable_by_finite_prefix` from
@@ -22,8 +21,8 @@ Pure mathematical development closing the Track D theoretical obligations:
 3. **Minimal Update-Stable Observers & What Cannot Be Forgotten** (`UpdateStableObs`,
    `cannot_forget_edit_separator`, `minimalUpdateStable_iff`):
    Formalizes observers surviving a family of permitted edits, proves that any pair of states
-   separated after one permitted edit CANNOT be merged by ANY update-stable observer, and
-   instantiates this concretely on BOTH `RequestHandler` AND an **unseen second program
+   separated after one permitted edit cannot be merged by any update-stable observer, and
+   instantiates this concretely on both `RequestHandler` and an **unseen second program
    `CacheCoherenceBroker`** (address-alias equality, dirty-guard changes, weak-fairness
    writeback liveness, separating possible delay from failure, finite traces from infinite
    behavior, and fairness from unconditional progress).
@@ -48,14 +47,14 @@ open Mettapedia.Logic.Metaphysics.Ultrainfinite
 
 /-! ## Section 1: Input-Dependent Finite-Use Refinement Impossibility (Arbitrary Stage `k₀`) -/
 
-/-- Experiment stream constant-false everywhere EXCEPT at index `idx` where it returns `b`. -/
+/-- Experiment stream constant-false everywhere except at index `idx` where it returns `b`. -/
 def expSplitAtIdx (idx : ℕ) : ℕ → Bool → Bool :=
   fun j b => if j = idx then b else false
 
 /-- **Theorem 1 (Input-Dependent Finite-Use Refinement Impossibility at Any Stage `k₀`)**:
-    NO decision procedure `decideStab : (ℕ → Bool → Bool) → Bool` whose output on each input
-    stream `e₁` depends on only a finite (possibly input-dependent!) set of experiment indices
-    `S : Finset ℕ` can decide whether witness-splitting refinement has stabilized at stage `k₀`! -/
+    no decision procedure `decideStab : (ℕ → Bool → Bool) → Bool` whose output on each input
+    stream `e₁` depends on only a finite (possibly input-dependent) set of experiment indices
+    `S : Finset ℕ` can decide whether witness-splitting refinement has stabilized at stage `k₀`. -/
 theorem stabilization_undecidable_input_dependent_finUse (k₀ : ℕ)
     (decideStab : (ℕ → Bool → Bool) → Bool)
     (hFinUse : ∀ e₁ : ℕ → Bool → Bool, ∃ S : Finset ℕ, ∀ e₂ : ℕ → Bool → Bool,
@@ -169,8 +168,8 @@ private theorem extractDistinguishingAux_exact {S : Type*} (exp : ℕ → S → 
           exact ⟨hacc, fun k hk => hpreS k (Nat.lt_succ_of_lt hk)⟩
 
 /-- **Theorem 2 (Exactness of Effective Distinguishing Experiment Extraction)**:
-    Every extracted experiment lies in `[0, B)` AND agreeing on `extractDistinguishingExperiments`
-    is **EXACTLY EQUIVALENT** to agreeing on ALL `B` experiments `[0, B)` for every pair in `states`! -/
+    Every extracted experiment lies in `[0, B)` and agreeing on `extractDistinguishingExperiments`
+    is **exactly EQUIVALENT** to agreeing on all `B` experiments `[0, B)` for every pair in `states`. -/
 theorem extractDistinguishingExperiments_exact {S : Type*} (exp : ℕ → S → Bool)
     (states : List S) (B : ℕ) :
     (∀ k ∈ extractDistinguishingExperiments exp states B, k < B) ∧
@@ -188,19 +187,19 @@ theorem extractDistinguishingExperiments_exact {S : Type*} (exp : ℕ → S → 
 
 /-- An observer `obs : State → R` is **update-stable** for observable `Obs : State → Out`
     under permitted edit family `Edits : Set (State → State)` if:
-    1. `obs` determines `Obs` on the current state, AND
+    1. `obs` determines `Obs` on the current state, and
     2. `obs` is a congruence for every permitted edit `e ∈ Edits` (so `obs` also determines
-       `Obs` after arbitrary finite sequences of permitted edits!). -/
+       `Obs` after arbitrary finite sequences of permitted edits). -/
 def UpdateStableObs {State Out R : Type*} (Obs : State → Out) (Edits : Set (State → State))
     (obs : State → R) : Prop :=
   (∀ s₁ s₂, obs s₁ = obs s₂ → Obs s₁ = Obs s₂) ∧
   (∀ e ∈ Edits, ∀ s₁ s₂, obs s₁ = obs s₂ → obs (e s₁) = obs (e s₂))
 
 /-- **Theorem 3 (What Cannot Be Forgotten Under the Next Permitted Edit)**:
-    If two states `s₁, s₂` agree on the current observable `Obs s₁ = Obs s₂`, YET some
+    If two states `s₁, s₂` agree on the current observable `Obs s₁ = Obs s₂`, yet some
     permitted edit `e ∈ Edits` distinguishes them (`Obs (e s₁) ≠ Obs (e s₂)`), then
-    **EVERY update-stable observer `obs` MUST distinguish `s₁` and `s₂`** (`obs s₁ ≠ obs s₂`)!
-    In particular, the immediate observable `Obs` itself is NOT update-stable! -/
+    **every update-stable observer `obs` must distinguish `s₁` and `s₂`** (`obs s₁ ≠ obs s₂`).
+    In particular, the immediate observable `Obs` itself is not update-stable. -/
 theorem cannot_forget_edit_separator {State Out R : Type*}
     {Obs : State → Out} {Edits : Set (State → State)}
     {s₁ s₂ : State} {e : State → State}
@@ -213,7 +212,7 @@ theorem cannot_forget_edit_separator {State Out R : Type*}
 /-- **Minimal 1-Step Update-Stable Observer** when `Edits` is closed under composition with
     a single edit `e` (or idempotent edits): pairing `(Obs s, fun e => Obs (e s))` is
     update-stable and **coarsest (minimal)** among all update-stable observers whenever edits
-    commute into `{id, e}`! -/
+    commute into `{id, e}`. -/
 theorem minimal_pair_observer_coarsest {State Out R : Type*}
     {Obs : State → Out} {Edits : Set (State → State)} {e : State → State}
     (he : e ∈ Edits) (obs : State → R) (hstab : UpdateStableObs Obs Edits obs)
@@ -240,7 +239,7 @@ theorem addrEq_equiv : Equivalence addrEq :=
 
 /-- Cache broker state:
     - `dirty0, dirty1 : Bool`: whether physical lines 0 / 1 have pending writeback requests,
-    - `busOpen : Bool`: conditional writeback guard (bus lock / guard!),
+    - `busOpen : Bool`: conditional writeback guard (bus lock / guard),
     - `backoff : ℕ`: remaining bus-arbitration backoff ticks before writeback fires,
     - `lastFlushed : Option (Fin 2)`: which physical line was just flushed. -/
 structure BrokerState where
@@ -278,7 +277,7 @@ def brokerSystem : ObsTransitionSystem BrokerState BrokerAct MemAddr where
   answered_congr := fun {a₁ a₂ s} heq => by unfold addrEq at heq; rw [heq]
 
 /-- **Regime 1 (Finite Failure / Locked Bus Deadlock)**:
-    When `busOpen = false` and `dirty0 = true`, NO transition is enabled — finite failure! -/
+    When `busOpen = false` and `dirty0 = true`, no transition is enabled — finite failure. -/
 theorem broker_locked_bus_deadlock (n : ℕ) :
     let s₀ : BrokerState := ⟨true, false, false, n, none⟩
     ∀ a s', ¬ brokerSystem.step s₀ a s' := by
@@ -286,8 +285,8 @@ theorem broker_locked_bus_deadlock (n : ℕ) :
   cases a <;> simp [brokerSystem, brokerStep, s₀] at hstep
 
 /-- **Regime 2 (Unbounded Possible Delay vs. Failure)**:
-    With `busOpen = true` and arbitrary `backoff = N`, every valid run DOES flush line 0 at
-    exact step `N + 1`, yet NO uniform bound `B : ℕ` bounds the flush time across all initial states! -/
+    With `busOpen = true` and arbitrary `backoff = N`, every valid run does flush line 0 at
+    exact step `N + 1`, yet no uniform bound `B : ℕ` bounds the flush time across all initial states. -/
 theorem broker_unbounded_delay_eventual_flush :
     (∀ N : ℕ, ∃ (tr : ℕ → BrokerState) (acts : ℕ → BrokerAct),
       tr 0 = ⟨true, false, true, N, none⟩ ∧
@@ -333,7 +332,7 @@ theorem broker_unbounded_delay_eventual_flush :
 
 /-- **Regime 3 (Unfair vs. Weakly Fair Infinite Behavior on Continuous Refill Broker)**:
     On the cyclic refill broker (where line 0 refills on flush), an unfair trace flushes line 0
-    infinitely often and starves line 1 forever, whereas weak fairness guarantees line 1 IS flushed! -/
+    infinitely often and starves line 1 forever, whereas weak fairness guarantees line 1 is flushed. -/
 def cyclicBrokerStep : BrokerState → BrokerAct → BrokerState → Prop
   | s, .waitTick, s' =>
       s.busOpen = true ∧ 0 < s.backoff ∧ s' = { s with backoff := s.backoff - 1, lastFlushed := none }
@@ -397,11 +396,11 @@ theorem cyclicBroker_weak_fairness_flushes_line1
 
 /-- **Regime 4 (What Cannot Be Forgotten Under Guard-Change Edit on `CacheCoherenceBroker`)**:
     Current immediate observable: `canFlush0Now s := s.busOpen && (s.backoff == 0) && s.dirty0`.
-    Permitted edit: `toggleBus s := { s with busOpen := !s.busOpen }` (guard change!).
+    Permitted edit: `toggleBus s := { s with busOpen := !s.busOpen }` (guard change).
     States `s₁ := ⟨true, false, false, 0, none⟩` (dirty0, bus closed) and
-    `s₂ := ⟨false, false, false, 0, none⟩` (clean0, bus closed) BOTH have `canFlush0Now = false`
-    today, YET after `toggleBus`, `canFlush0Now (toggleBus s₁) = true ≠ false = canFlush0Now (toggleBus s₂)`!
-    Therefore, by `cannot_forget_edit_separator`, **NO update-stable observer may forget `dirty0`**! -/
+    `s₂ := ⟨false, false, false, 0, none⟩` (clean0, bus closed) both have `canFlush0Now = false`
+    today, yet after `toggleBus`, `canFlush0Now (toggleBus s₁) = true ≠ false = canFlush0Now (toggleBus s₂)`.
+    Therefore, by `cannot_forget_edit_separator`, **no update-stable observer may forget `dirty0`**. -/
 def canFlush0Now (s : BrokerState) : Bool :=
   s.busOpen && decide (s.backoff = 0) && s.dirty0
 
@@ -424,7 +423,7 @@ theorem broker_cannot_forget_dirty_under_guard_edit :
   · exact (cannot_forget_edit_separator (R := Bool) (Set.mem_singleton toggleBus) hnow hnext).2
 
 /-- The **minimal update-stable observer** for `canFlush0Now` under `{toggleBus}` is
-    `minObs s := (s.busOpen, decide (s.backoff = 0) && s.dirty0)` (4 states instead of infinite `BrokerState`!). -/
+    `minObs s := (s.busOpen, decide (s.backoff = 0) && s.dirty0)` (4 states instead of infinite `BrokerState`). -/
 def minBrokerObs (s : BrokerState) : Bool × Bool :=
   (s.busOpen, decide (s.backoff = 0) && s.dirty0)
 
@@ -450,8 +449,8 @@ def buildCoverTree {Y : Type*} : (rem : ℕ) → ℕ → ((Fin rem → Bool) →
         (buildCoverTree rem (idx + 1) fun tl => f (Fin.cons false tl))
         (buildCoverTree rem (idx + 1) fun tl => f (Fin.cons true tl))
 
-/-- Soundness of `buildCoverTree`: for EVERY infinite stream `x : ℕ → Bool`, running the
-    synthesized finite `DecisionTree` computes the exact target `f (fun i => x (idx + i.val))`! -/
+/-- Soundness of `buildCoverTree`: for every infinite stream `x : ℕ → Bool`, running the
+    synthesized finite `DecisionTree` computes the exact target `f (fun i => x (idx + i.val))`. -/
 theorem buildCoverTree_sound {Y : Type*} :
     ∀ (rem idx : ℕ) (f : (Fin rem → Bool) → Y) (x : ℕ → Bool),
       (buildCoverTree rem idx f).run x = f (fun i => x (idx + i.val))
@@ -477,7 +476,7 @@ theorem buildCoverTree_sound {Y : Type*} :
           · simp [Nat.add_assoc, Nat.add_comm 1 j.val]
 
 /-- **Effective Tree Pruning**: collapses any query node whose `false` and `true` subtrees
-    reduce to the SAME constant answer (minimizing the clopen cover!). -/
+    reduce to the same constant answer (minimizing the clopen cover). -/
 def pruneDecisionTree {Y : Type*} [DecidableEq Y] : DecisionTree Y → DecisionTree Y
   | .answer a => .answer a
   | .query i l r =>
@@ -517,13 +516,13 @@ theorem pruneDecisionTree_sound {Y : Type*} [DecidableEq Y] (d : DecisionTree Y)
           | true => exact ihr
 
 /-- **Theorem 4 (Effective Compactness / Minimal Finite Clopen Cover Synthesis)**:
-    For ANY bounded-horizon observer `f : (Fin N → Bool) → Y`,
+    For any bounded-horizon observer `f : (Fin N → Bool) → Y`,
     `cover := treeLeaves (pruneDecisionTree (buildCoverTree N 0 f))` is an **explicitly
-    computed finite clopen cover** of the ENTIRE Cantor space `(ℕ → Bool)` such that:
+    computed finite clopen cover** of the entire Cantor space `(ℕ → Bool)` such that:
     1. Every infinite stream `x : ℕ → Bool` hits a clopen cylinder `(U, a) ∈ cover` with
-       `inCylinder U x` and `a = f (fun i => x i.val)`, AND
-    2. Every cylinder `(U, a) ∈ cover` is **valid** on ALL of `Set.univ`
-       (`CylinderValid Set.univ (fun x => f (fun i => x i.val)) U a`)! -/
+       `inCylinder U x` and `a = f (fun i => x i.val)`, and
+    2. Every cylinder `(U, a) ∈ cover` is **valid** on all of `Set.univ`
+       (`CylinderValid Set.univ (fun x => f (fun i => x i.val)) U a`). -/
 def effectiveClopenCover {Y : Type*} [DecidableEq Y] (N : ℕ) (f : (Fin N → Bool) → Y) :
     List (Cylinder × Y) :=
   treeLeaves (pruneDecisionTree (buildCoverTree N 0 f))
@@ -540,7 +539,7 @@ theorem effective_clopen_cover_exact {Y : Type*} [DecidableEq Y] (N : ℕ) (f : 
   refine ⟨fun x => ?_, fun p hp x _ hin => ?_⟩
   · obtain ⟨p, hmem, hin, ha⟩ := treeLeaves_hit d x
     exact ⟨p, hmem, hin, ha.trans (hd_run x)⟩
-  · -- Prove every leaf `(U, a)` of ANY `DecisionTree d` satisfies `inCylinder U x → d.run x = a`!
+  · -- Prove every leaf `(U, a)` of any `DecisionTree d` satisfies `inCylinder U x → d.run x = a`.
     have hleaf : ∀ (t : DecisionTree Y) (p : Cylinder × Y),
         p ∈ treeLeaves t → inCylinder p.1 x → t.run x = p.2 := by
       intro t
@@ -561,10 +560,10 @@ theorem effective_clopen_cover_exact {Y : Type*} [DecidableEq Y] (N : ℕ) (f : 
     exact (hd_run x).symm.trans (hleaf d p hp hin)
 
 /-- **Application to `CacheCoherenceBroker`**:
-    Bit 0 = `busOpen`, Bit 1 = `backoff == 0`, Bit 2 = `dirty0`, Bit 3 = `dirty1` (irrelevant!).
+    Bit 0 = `busOpen`, Bit 1 = `backoff == 0`, Bit 2 = `dirty0`, Bit 3 = `dirty1` (irrelevant).
     `effectiveClopenCover 4` automatically prunes the irrelevant bit 3 (`dirty1`) and collapses
     the 16-state full horizon into an exact **3-cylinder minimal clopen cover** for `canFlush0Now`
-    AND a **4-cylinder minimal clopen cover** for the update-stable observer `(canFlush0Now, canFlush0AfterToggle)`! -/
+    and a **4-cylinder minimal clopen cover** for the update-stable observer `(canFlush0Now, canFlush0AfterToggle)`. -/
 def brokerCanFlushBits (bits : Fin 4 → Bool) : Bool :=
   bits 0 && bits 1 && bits 2
 

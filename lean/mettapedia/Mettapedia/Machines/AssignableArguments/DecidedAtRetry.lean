@@ -16,7 +16,7 @@ alternative for a while, and was dropped by the other machine, would then be und
 the number of each open alternative. The retry of an alternative with the mark `m` and the number
 `b` takes back the record at the position `i`, of the variable `v`, if `v` lies below `b`, or below
 the number of a note that stands between `m` and `i` (`takenBack`). It leaves one note, at `m`, with
-the bar, and those that stand lower.
+the bar, and keeps those that stand no higher.
 
 * `late_outs`: **the two machines give the same outputs**, in every program.
 * `late_keeps`: what a variable holds after the retry.
@@ -24,11 +24,8 @@ the bar, and those that stand lower.
 * `late_follows_of_newerToOlder`: following variables ends in it if the newer of two free variables
   refers to the older.
 
-In words, the rule of both machines is this. *The retry takes back a change made since the save of
-the retried alternative if the variable, when it was changed, was known to an alternative that is
-still open at the next store for good after the change, or was already there at a store for good
-before the change. Such a variable gets back what it held before the first of these changes.* Only
-the stores count that raise the bar (`Rule.raises`).
+What the rule of both machines says of the program that has run, without marks and notes, is in
+`ChangesTakenBack` (`Late.retry_sets_back`).
 
 ## References
 
@@ -45,11 +42,12 @@ set_option autoImplicit false
 
 namespace Mettapedia.Machines.AssignableArguments
 
-open Mettapedia.Machines.MarkedUndoLog.Logged (restore)
+open Mettapedia.Machines.MarkedUndoLog (Logged)
+open Mettapedia.Machines.MarkedUndoLog.Logged (Keyed restore)
 
 universe u
 
-variable {F : Type u}
+variable {F C : Type u}
 
 /-! ## Dropping each record at once -/
 
@@ -176,8 +174,8 @@ theorem Machine.Allocated.tidied (all : m.Allocated) : m.tidied.Allocated := by
   have split := selected_append m.serves 0 (m.heap.log.take q.1.mark) (m.heap.log.drop q.1.mark)
   rw [List.take_append_drop, List.length_take, Nat.min_eq_left (all.toNested.mark_le at_q),
     Nat.zero_add] at split
-  refine ⟨fun v r lt found => later.store v r lt (Eq.trans ?_ found), fun record mem => ?_,
-    later.regs, later.kept⟩
+  refine ⟨⟨fun _ => id, fun v r lt found => later.store v r lt (Eq.trans ?_ found), later.regs,
+    later.kept⟩, fun record mem => ?_⟩
   · show (m.heap.log.drop q.1.mark).foldr restore m.heap.store v =
       ((selected m.serves 0 m.heap.log).drop (selected m.serves 0
         (m.heap.log.take q.1.mark)).length).foldr restore m.heap.store v
@@ -243,18 +241,38 @@ and the mark and the number of each open alternative. -/
 def Late.raisedNotes (m : Late F) : List (ℕ × ℕ) :=
   (m.heap.log.length, m.next) :: ((m.live.zip m.own).map (fun p => (p.1.mark, p.2)) ++ m.notes)
 
+/-- A heap after a retry that goes back to the place `mark` in the log. Of the records from there on
+it undoes those that `takes` selects. The contents may be of any kind. -/
+def undoneTo (takes : ℕ → ℕ → Bool) (mark : ℕ) (H : Keyed fun _ : ℕ => Option C) :
+    Keyed fun _ : ℕ => Option C :=
+  ⟨(selected takes mark (H.log.drop mark)).foldr restore H.store, H.log.take mark⟩
+
+theorem undoneTo_store (takes : ℕ → ℕ → Bool) (mark : ℕ) (H : Keyed fun _ : ℕ => Option C) (v : ℕ) :
+    (undoneTo takes mark H).store v =
+      ((selected takes mark (H.log.drop mark)).dlookup v).getD (H.store v) :=
+  undone_eq ..
+
 /-- **One operation.** The numbers go as in `Machine`. Every write that a retry may undo gets a
 record. The retry undoes those that it takes back, and notes the bar at the mark. -/
 def Late.step (m : Late F) (op : Op F) : Late F :=
   { m.toMachine.step op with
     heap := match op, m.live, m.own with
-      | .retry, e :: _, own :: _ =>
-        ⟨(selected (takenBack m.notes e.mark own) e.mark (m.heap.log.drop e.mark)).foldr restore
-          m.heap.store, m.heap.log.take e.mark⟩
+      | .retry, e :: _, own :: _ => undoneTo (takenBack m.notes e.mark own) e.mark m.heap
       | _, _, _ => (AssignableArguments.step m.toState op).1.heap
     notes := match op, m.live with
       | .retry, e :: _ => (e.mark, m.bar) :: m.notes.filter fun n => decide (n.1 ≤ e.mark)
       | _, _ => if m.raises op then m.raisedNotes else m.notes }
+
+/-- **The same operation on a heap with contents of any kind**, whose log has the records of the
+machine. `after` is what the variables have afterwards, if the operation does not save, retry or
+cut. -/
+def Late.carry (m : Late F) (op : Op F) (after : ℕ → Option C)
+    (H : Keyed fun _ : ℕ => Option C) : Keyed fun _ : ℕ => Option C := match op, m.live, m.own with
+  | .retry, e :: _, own :: _ => undoneTo (takenBack m.notes e.mark own) e.mark H
+  | .save, _, _ | .retry, _, _ | .cut _, _, _ => H
+  | op, _, _ => ⟨after, match written m.toState op with
+    | some (w, true) => H.log ++ [⟨w, H.store w⟩]
+    | _ => H.log⟩
 
 /-- The machine that a run comes to. -/
 def Late.after (m : Late F) (ops : List (Op F)) : Late F := ops.foldl Late.step m
@@ -263,6 +281,10 @@ def Late.after (m : Late F) (ops : List (Op F)) : Late F := ops.foldl Late.step 
 def Late.outs (m : Late F) : List (Op F) → List (Out F)
   | [] => []
   | op :: rest => (AssignableArguments.step m.toState op).2 :: (m.step op).outs rest
+
+/-- The contents of such a heap, with what each retry takes back as layers. -/
+def Late.contents (m : Late F) (H : Keyed fun _ : ℕ => Option C) : Contents F C :=
+  ⟨H.store, layersOf (takenBack m.notes) H.log H.log.length m.live m.own⟩
 
 /-- The machine, with what each retry takes back as layers. -/
 def Late.layered (m : Late F) : Layered F where
@@ -353,44 +375,92 @@ theorem Late.Noted.takesOver (noted : m.Noted) :
       · exact .inr ⟨n, at_n, Nat.le_trans le le', under, lt⟩
 
 /-- The notes of a store for good say nothing new of the records that are there. -/
-theorem Late.Noted.raise (noted : m.Noted) :
-    layersOf (takenBack m.notes) m.heap.log m.heap.log.length m.live m.own =
-      layersOf (takenBack m.raisedNotes) m.heap.log m.heap.log.length m.live m.own := by
-  refine layersOf_congr rfl noted.marks fun newer p older split i record _ _ lt outside =>
+theorem Late.Noted.raise (noted : m.Noted) {log : List ((_ : ℕ) × Option C)}
+    (same : log.length = m.heap.log.length) :
+    layersOf (takenBack m.notes) log log.length m.live m.own =
+      layersOf (takenBack m.raisedNotes) log log.length m.live m.own := by
+  refine layersOf_congr rfl (same ▸ noted.marks) fun newer p older split i record _ _ lt outside =>
     Bool.eq_iff_iff.2 (takenBack_iff.trans (Iff.trans ⟨?_, ?_⟩ takenBack_iff.symm))
   · exact Or.imp_right fun ⟨n, at_n, rest⟩ => ⟨n, Late.mem_raisedNotes.2 (.inr (.inr at_n)), rest⟩
   · rintro (known | ⟨n, at_n, le, under, low⟩)
     · exact .inl known
     · rcases Late.mem_raisedNotes.1 at_n with rfl | ⟨q, mem, rfl⟩ | old
-      · exact absurd lt (Nat.not_lt.2 under)
+      · exact absurd (same ▸ lt) (Nat.not_lt.2 under)
       · exact .inl (Nat.lt_of_lt_of_le low (noted.no_newer split outside mem under))
       · exact .inr ⟨n, old, le, under, low⟩
 
-/-- **The machine that decides at the retry is a machine with layers** and tidy cuts. -/
-theorem Late.layered_step (noted : m.Noted) (op : Op F) :
-    m.layered.out op = (AssignableArguments.step m.toState op).2 ∧
-      m.layered.step op = (m.step op).layered := by
+theorem Late.carry_of_controls (controls : op.Controls) (after after' : ℕ → Option C)
+    (H : Keyed fun _ : ℕ => Option C) : m.carry op after H = m.carry op after' H := by
+  cases op with
+  | save | cut => rfl
+  | retry =>
+    obtain ⟨⟨⟨next, heap, regs, kept, live, location⟩, own, bar, rule⟩, notes⟩ := m
+    cases live <;> cases own <;> rfl
+  | _ => exact controls.elim
+
+theorem Late.carry_of_free (free : ¬ op.Controls) (after : ℕ → Option C)
+    (H : Keyed fun _ : ℕ => Option C) : m.carry op after H = ⟨after, match written m.toState op with
+      | some (w, true) => H.log ++ [⟨w, H.store w⟩]
+      | _ => H.log⟩ := by
+  cases op with
+  | save | retry | cut => exact (free trivial).elim
+  | _ => rfl
+
+theorem Late.step_heap (not_retry : op ≠ .retry) :
+    (m.step op).heap = (AssignableArguments.step m.toState op).1.heap := by
+  cases op with
+  | retry => exact (not_retry rfl).elim
+  | _ => rfl
+
+/-- The machine does this to its own heap. -/
+theorem Late.carry_heap (length : m.own.length = m.live.length) (op : Op F) :
+    m.carry op (AssignableArguments.step m.toState op).1.heap.store m.heap = (m.step op).heap := by
+  by_cases controls : op.Controls
+  · cases op with
+    | save | cut => rfl
+    | retry =>
+      obtain ⟨⟨⟨next, heap, regs, kept, live, location⟩, own, bar, rule⟩, notes⟩ := m
+      cases live <;> cases own <;> first | rfl | cases length
+    | _ => exact controls.elim
+  · have not_retry : op ≠ .retry := fun same => controls (same ▸ trivial)
+    rw [Late.carry_of_free controls, Late.step_heap not_retry]
+    refine congrArg (Logged.mk _) ?_
+    rcases step_log m.toState controls with ⟨w, wrote, longer⟩ | ⟨none, same⟩
+    · rw [wrote, longer]
+    · rw [same]
+      split
+      · next w wrote => exact (none w wrote).elim
+      · rfl
+
+/-- **What an operation does to a heap, it does to the layers of its log.** So a machine that decides
+at the retry is a machine with layers, whatever stands beside the references. -/
+theorem Late.contents_step (noted : m.Noted) (op : Op F) {H : Keyed fun _ : ℕ => Option C}
+    (same : H.log.length = m.heap.log.length) (after : ℕ → Option C) :
+    (m.step op).contents (m.carry op after H) = (m.contents H).step m.layered op after := by
   have length := noted.length
   have sorted := noted.marks
+  rw [← same] at sorted
   by_cases controls : op.Controls
   · cases op with
     | save =>
-      exact ⟨rfl, congrArg (fun e => ({m.layered with layers := e :: m.layered.layers} :
-        Layered F)) (layerOf_save ..).symm⟩
+      show Contents.mk H.store (layersOf (takenBack m.notes) H.log H.log.length
+        (⟨m.heap.log.length, m.regs⟩ :: m.live) (m.next :: m.own)) = _
+      rw [← same]
+      exact congrArg (fun e => (⟨H.store, e :: _⟩ : Contents F C)) (layerOf_save ..)
     | retry =>
-      obtain ⟨⟨⟨next, ⟨store, log⟩, regs, kept, live, location⟩, own, bar, rule⟩, notes⟩ := m
+      obtain ⟨⟨⟨next, heap, regs, kept, live, location⟩, own, bar, rule⟩, notes⟩ := m
       cases live with
       | nil => cases own with
-        | nil => exact ⟨rfl, rfl⟩
+        | nil => rfl
         | cons => cases length
       | cons e older => cases own with
         | nil => cases length
         | cons n owns =>
           obtain ⟨inside, marks⟩ := List.pairwise_cons.1 sorted
-          have le : e.mark ≤ log.length := inside _ (.head _)
-          have layers : layersOf (takenBack notes) log e.mark older owns =
+          have le : e.mark ≤ H.log.length := inside _ (.head _)
+          have layers : layersOf (takenBack notes) H.log e.mark older owns =
               layersOf (takenBack ((e.mark, bar) :: notes.filter fun n => decide (n.1 ≤ e.mark)))
-                (log.take e.mark) (log.take e.mark).length older owns := by
+                (H.log.take e.mark) (H.log.take e.mark).length older owns := by
             rw [List.length_take, Nat.min_eq_left le]
             refine layersOf_congr (by rw [List.take_take, Nat.min_self]) marks
               fun _ p _ _ i record _ _ lt _ =>
@@ -402,54 +472,89 @@ theorem Late.layered_step (noted : m.Noted) (op : Op F) :
               rcases List.mem_cons.1 at_n with rfl | at_n
               · exact absurd lt (Nat.not_lt.2 under)
               · exact ⟨n, (List.mem_filter.1 at_n).1, le, under, low⟩
-          exact ⟨rfl, congrArg₂ (fun σ ls => (⟨⟨max n bar, σ, e.regs, kept⟩, ls, bar, rule, true⟩ :
-            Layered F)) (layerOf_undone (takenBack notes) log e n store) layers⟩
+          exact (congrArg₂ Contents.mk (layerOf_undone (takenBack notes) H.log e n H.store)
+            layers).symm
     | cut n =>
-      exact ⟨rfl, congrArg (fun ls => ({m.layered with layers := ls} : Layered F))
-        (cuts_layersOf (Nat.le_refl _) n sorted noted.takesOver)⟩
+      exact congrArg (Contents.mk H.store)
+        (cuts_layersOf (Nat.le_refl _) n sorted noted.takesOver).symm
+    | _ => exact controls.elim
+  · obtain ⟨_, live, own⟩ := m.toMachine.step_of_free controls
+    have wrote' : written m.layered.state op = written m.toState op :=
+      written_unseen m.toState [] [] (fun _ => false) op
+    obtain ⟨log, eq⟩ : ∃ log : List ((_ : ℕ) × Option C), log = match written m.toState op with
+      | some (w, true) => H.log ++ [⟨w, H.store w⟩]
+      | _ => H.log := ⟨_, rfl⟩
+    suffices layersOf (takenBack (if m.raises op = true then m.raisedNotes else m.notes)) log
+        log.length (m.toMachine.step op).live (m.toMachine.step op).own =
+        match written m.layered.state op with
+          | some (w, true) => record m.bar w (H.store w) (m.contents H).layers
+          | _ => (m.contents H).layers by
+      subst eq
+      cases op with
+      | save | retry | cut => exact (controls trivial).elim
+      | _ => exact congrArg (Contents.mk after) this
+    rw [live, own, wrote']
+    have unwritten (none : ∀ w, written m.toState op ≠ some (w, true)) : layersOf
+        (takenBack (if m.raises op = true then m.raisedNotes else m.notes)) H.log H.log.length m.live
+          m.own = (m.contents H).layers := by
+      split
+      · exact (noted.raise same).symm
+      · rfl
+    rcases wrote : written m.toState op with _ | ⟨w, _ | _⟩ <;> rw [wrote] at eq <;> subst eq
+    · exact unwritten fun w eq => nomatch wrote.symm.trans eq
+    · exact unwritten fun w eq => nomatch wrote.symm.trans eq
+    · have low : m.raises op = false := Bool.eq_false_iff.2 fun raises => by
+        obtain ⟨x, stores⟩ := Rule.stores_of_raises raises
+        exact written_of_stores stores wrote
+      rw [low, ite_eq_right Bool.false_ne_true]
+      have newest := fun p mem => noted.newest (p := p) mem w
+      rw [← same] at newest
+      clear wrote low live own unwritten wrote' noted same
+      obtain ⟨⟨⟨next, heap, regs, kept, live, location⟩, own, bar, rule⟩, notes⟩ := m
+      cases live with
+      | nil => rfl
+      | cons e older => cases own with
+        | nil => cases length
+        | cons n owns => exact (record_layersOf bar w _ H.log sorted (newest (e, n) (.head _))).symm
+
+/-- **The machine that decides at the retry is a machine with layers** and tidy cuts. -/
+theorem Late.layered_step (noted : m.Noted) (op : Op F) :
+    m.layered.out op = (AssignableArguments.step m.toState op).2 ∧
+      m.layered.step op = (m.step op).layered := by
+  have contents := Late.contents_step noted op rfl (AssignableArguments.step m.toState op).1.heap.store
+  rw [Late.carry_heap noted.length] at contents
+  by_cases controls : op.Controls
+  · cases op with
+    | save | cut =>
+      exact ⟨rfl, congrArg (fun K : Contents F (Ref F) =>
+        ({m.layered with layers := K.layers} : Layered F)) contents.symm⟩
+    | retry =>
+      have length := noted.length
+      obtain ⟨⟨⟨next, heap, regs, kept, live, location⟩, own, bar, rule⟩, notes⟩ := m
+      cases live with
+      | nil => cases own with
+        | nil => exact ⟨rfl, rfl⟩
+        | cons => cases length
+      | cons e older => cases own with
+        | nil => cases length
+        | cons n owns =>
+          exact ⟨rfl, congrArg (fun K : Contents F (Ref F) =>
+            (⟨⟨max n bar, K.store, e.regs, kept⟩, K.layers, bar, rule, true⟩ : Layered F))
+              contents.symm⟩
     | _ => exact controls.elim
   · obtain ⟨out, eq⟩ := Layered.step_of_view (l := m.layered) (c := m.toState) rfl controls
-    obtain ⟨view, live, own⟩ := m.toMachine.step_of_free controls
-    have view : (m.step op).toState.view = (AssignableArguments.step m.toState op).1.view := by
+    have view := (m.toMachine.step_of_free controls).1
+    have same : m.layered.recorded (written m.toState op) = (m.step op).layered.layers := by
+      rw [← written_unseen m.toState [] [] (fun _ => false) op]
+      refine Eq.trans ?_ (congrArg Contents.layers contents).symm
       cases op with
       | save | retry | cut => exact (controls trivial).elim
       | _ => rfl
-    have log : (m.step op).heap.log = (AssignableArguments.step m.toState op).1.heap.log := by
-      cases op with
-      | save | retry | cut => exact (controls trivial).elim
-      | _ => rfl
-    have notes : (m.step op).notes = if m.raises op = true then m.raisedNotes else m.notes := by
-      cases op with
-      | save | retry | cut => exact (controls trivial).elim
-      | _ => rfl
-    have layers : m.layered.recorded (written m.toState op) = layersOf (takenBack (m.step op).notes)
-        (m.step op).heap.log (m.step op).heap.log.length m.live m.own := by
-      rw [notes, log]
-      rcases step_log m.toState controls with ⟨w, wrote, longer⟩ | ⟨none, same⟩
-      · have low : m.raises op = false := Bool.eq_false_iff.2 fun raises => by
-          obtain ⟨x, stores⟩ := Rule.stores_of_raises raises
-          exact written_of_stores stores wrote
-        rw [low, ite_eq_right Bool.false_ne_true, wrote, longer]
-        have newest := fun p mem => noted.newest (p := p) mem w
-        clear log longer wrote low eq out view live own notes
-        obtain ⟨⟨⟨next, ⟨store, log⟩, regs, kept, live, location⟩, own, bar, rule⟩, notes⟩ := m
-        cases live with
-        | nil => rfl
-        | cons e older => cases own with
-          | nil => cases length
-          | cons n owns => exact record_layersOf bar w _ log sorted (newest (e, n) (.head _))
-      · rw [Layered.recorded_of_ne none, same]
-        split
-        · exact noted.raise
-        · rfl
     refine ⟨out, eq.trans ?_⟩
-    show Layered.mk (AssignableArguments.step m.toState op).1.view
-        (m.layered.recorded (written m.toState op))
-        (if m.raises op = true then m.next else m.bar) m.rule true =
-      Layered.mk (m.step op).toState.view (layersOf (takenBack (m.step op).notes)
-        (m.step op).heap.log (m.step op).heap.log.length (m.toMachine.step op).live
-        (m.toMachine.step op).own) (if m.raises op = true then m.next else m.bar) m.rule true
-    rw [layers, view, live, own]
+    rw [same]
+    cases op with
+    | save | retry | cut => exact (controls trivial).elim
+    | _ => rfl
 
 /-! ### The notes after an operation -/
 
@@ -466,11 +571,7 @@ theorem Late.nested_step (nested : m.toMachine.Nested) (op : Op F) :
   · subst retry
     obtain ⟨⟨⟨next, heap, regs, kept, live, location⟩, own, bar, rule⟩, notes⟩ := m
     cases live <;> cases own <;> exact Nat.le_refl _
-  · have log : (m.step op).heap = (AssignableArguments.step m.toState op).1.heap := by
-      cases op with
-      | retry => exact (retry rfl).elim
-      | _ => rfl
-    rw [log]
+  · rw [Late.step_heap retry]
     rcases m.toMachine.step_toState op with ⟨_, same⟩ | ⟨same, _⟩ | ⟨w, s, _, _, _, same⟩
     · rw [same]
     · exact (retry same).elim
@@ -531,13 +632,9 @@ theorem Late.Noted.step (noted : m.Noted) (op : Op F) : (m.step op).Noted := by
     | _ => exact controls.elim
   · obtain ⟨_, live, own⟩ := m.toMachine.step_of_free controls
     have zip : (m.step op).live.zip (m.step op).own = m.live.zip m.own := congrArg₂ _ live own
-    have length : m.heap.log.length ≤ (m.step op).heap.log.length := by
-      have log : (m.step op).heap = (AssignableArguments.step m.toState op).1.heap := by
-        cases op with
-        | save | retry | cut => exact (controls trivial).elim
-        | _ => rfl
-      rw [log]
-      exact (step_effect m.toState op).length_le fun same => controls (same ▸ trivial)
+    have not_retry : op ≠ .retry := fun same => controls (same ▸ trivial)
+    have length : m.heap.log.length ≤ (m.step op).heap.log.length :=
+      Late.step_heap not_retry ▸ (step_effect m.toState op).length_le not_retry
     have notes : (m.step op).notes = if m.raises op = true then m.raisedNotes else m.notes := by
       cases op with
       | save | retry | cut => exact (controls trivial).elim
@@ -595,15 +692,21 @@ theorem Late.Noted.after (noted : m.Noted) (ops : List (Op F)) : (m.after ops).N
   | cons op rest ih => exact ih (noted.step op)
 
 /-- **What a variable holds after the retry**: what it held before the oldest change that the retry
-takes back (`takenBack`). If there is none, it keeps what it holds. -/
+takes back (`takenBack`). If there is none, it keeps what it holds. The contents may be of any kind.
+What stands in the record comes back, with all that stands beside the reference there. -/
+theorem Late.carry_keeps {e : Choice F} {older : List (Choice F)} {own : ℕ} {owns : List ℕ}
+    (live : m.live = e :: older) (numbers : m.own = own :: owns) (after : ℕ → Option C)
+    (H : Keyed fun _ : ℕ => Option C) (v : ℕ) :
+    (m.carry .retry after H).store v = ((selected (takenBack m.notes e.mark own) e.mark
+      (H.log.drop e.mark)).dlookup v).getD (H.store v) := by
+  simp only [Late.carry, live, numbers, undoneTo_store]
+
+/-- So it is for the machine itself. -/
 theorem late_keeps {e : Choice F} {older : List (Choice F)} {own : ℕ} {owns : List ℕ}
     (live : m.live = e :: older) (numbers : m.own = own :: owns) (v : ℕ) :
     (m.step .retry).heap.store v = ((selected (takenBack m.notes e.mark own) e.mark
       (m.heap.log.drop e.mark)).dlookup v).getD (m.heap.store v) := by
-  obtain ⟨⟨⟨next, heap, regs, kept, _, location⟩, _, bar, rule⟩, notes⟩ := m
-  subst live
-  subst numbers
-  exact undone_eq _ _ v
+  simp only [Late.step, live, numbers, undoneTo_store]
 
 end Late
 

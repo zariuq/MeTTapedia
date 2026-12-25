@@ -4,7 +4,7 @@ public import Mettapedia.Logic.SaturatedModels.ConvergentTRSModel
 public import Mathlib.Tactic.FinCases
 
 /-!
-# Non-Unit, Constructor, Regular Tree-Automaton, and AVATAR Saturation Models
+# Models for non-unit clauses: constructors, regular tree automata and AVATAR
 
 Solves model recovery for structured **non-unit, Horn, disjunctive, and AVATAR-split**
 saturations on top of a convergent (plain or ordered) rewrite system `R`:
@@ -64,7 +64,7 @@ def IsConstructorFunc (rules : Set (Equation σ)) (f : σ.functionSymbols) : Pro
 def IsConstructorConst (rules : Set (Equation σ)) (c : σ.constants) : Prop :=
   ∀ eq ∈ rules, ∀ γ : Grounding σ, γ.groundTerm eq.left ≠ .const c
 
-/-- Any constructor application over normal arguments is itself normal! -/
+/-- Any constructor application over normal arguments is itself normal. -/
 theorem constructor_app_isNormal {rules : Set (Equation σ)} {f : σ.functionSymbols}
     (hf : IsConstructorFunc rules f) {args : Fin (σ.functionArity f) → GroundTerm σ}
     (hargs : ∀ i, IsNormal (GroundStep rules) (args i)) :
@@ -81,7 +81,7 @@ theorem constructor_app_isNormal {rules : Set (Equation σ)} {f : σ.functionSym
       simp only [Function.update_self] at hpos
       exact hargs pos (inner.fill (γ.groundTerm eq.right)) ⟨eq, heq, γ, inner, hpos, rfl⟩
 
-/-- Any constructor constant is normal! -/
+/-- Any constructor constant is normal. -/
 theorem constructor_const_isNormal {rules : Set (Equation σ)} {c : σ.constants}
     (hc : IsConstructorConst rules c) :
     IsNormal (GroundStep rules) (.const c) := by
@@ -94,7 +94,7 @@ theorem constructor_const_isNormal {rules : Set (Equation σ)} {c : σ.constants
 
 /-- **Constructor Injectivity Theorem**: in a terminating confluent TRS `R`, every constructor
     `f` is injective on `TermModel R`, directly validating non-unit cancellation clauses
-    `f(x̄) ≠ f(ȳ) ∨ xᵢ = yᵢ`! -/
+    `f(x̄) ≠ f(ȳ) ∨ xᵢ = yᵢ`. -/
 theorem constructor_app_injective {rules : Set (Equation σ)}
     (hacc : ∀ t : GroundTerm σ, Acc (fun v u => GroundStep rules u v) t)
     (hconf : Confluent (GroundStep rules))
@@ -194,11 +194,11 @@ theorem DTA.evalGround_groundTerm {Q : Type*} (A : DTA σ Q) (γ : Grounding σ)
       exact congrArg (A.funState f) (funext ih)
 
 /-- A DTA is a homomorphism of `rules` when every rule's LHS and RHS evaluate to the same state
-    under every finite state assignment `qρ : σ.vars → Q`! -/
+    under every finite state assignment `qρ : σ.vars → Q`. -/
 def DTA.RespectsRules {Q : Type*} (A : DTA σ Q) (rules : Set (Equation σ)) : Prop :=
   ∀ eq ∈ rules, ∀ qρ : σ.vars → Q, A.evalTerm qρ eq.left = A.evalTerm qρ eq.right
 
-/-- Any rule-respecting DTA is invariant under `GroundCongruent rules`! -/
+/-- Any rule-respecting DTA is invariant under `GroundCongruent rules`. -/
 theorem DTA.evalGround_congruent {Q : Type*} {A : DTA σ Q} {rules : Set (Equation σ)}
     (hA : A.RespectsRules rules) {u v : GroundTerm σ} (hcong : GroundCongruent rules u v) :
     A.evalGround u = A.evalGround v := by
@@ -219,7 +219,7 @@ def DTA.interp {Q : Type*} (A : DTA σ Q) : Interpretation σ :=
 
 /-- **Automatic Congruence Respect**: a rule-respecting DTA induces an interpretation
     satisfying `Respects rules A.interp`, immediately yielding a full first-order
-    `(language σ).Structure (TermModel rules)`! -/
+    `(language σ).Structure (TermModel rules)`. -/
 theorem DTA.interp_respects {Q : Type*} {A : DTA σ Q} {rules : Set (Equation σ)}
     (hA : A.RespectsRules rules) : Respects rules A.interp := by
   intro a₁ a₂ hcong hmem
@@ -232,7 +232,7 @@ theorem DTA.interp_respects {Q : Type*} {A : DTA σ Q} {rules : Set (Equation σ
       rwa [← heq]
 
 /-- Finite-state literal acceptance (sufficient condition for truth in `TermModel rules`):
-    notice a negative equality `s ≠ t` is accepted whenever `evalTerm qρ s ≠ evalTerm qρ t`! -/
+    notice a negative equality `s ≠ t` is accepted whenever `evalTerm qρ s ≠ evalTerm qρ t`. -/
 def DTA.litHoldsInState {Q : Type*} [DecidableEq Q] (A : DTA σ Q)
     (qρ : σ.vars → Q) : Lit (Test σ) → Bool
   | .pos (.inl a) => A.relState a.symbol (fun i => A.evalTerm qρ (a.args i))
@@ -242,7 +242,7 @@ def DTA.litHoldsInState {Q : Type*} [DecidableEq Q] (A : DTA σ Q)
 
 /-- **Decidable Finite-State Certification of Universal Clauses over Infinite `TermModel rules`**:
     if for every finite state assignment `qρ : σ.vars → Q`, some literal of `c` passes
-    `DTA.litHoldsInState`, then `c` holds for ALL infinitely many valuations in `TermModel rules`! -/
+    `DTA.litHoldsInState`, then `c` holds for all infinitely many valuations in `TermModel rules`. -/
 theorem DTA.clause_valid_of_state_cover {Q : Type*} [DecidableEq Q]
     {A : DTA σ Q} {rules : Set (Equation σ)} (hA : A.RespectsRules rules)
     (c : List (Lit (Test σ)))
@@ -274,7 +274,7 @@ theorem DTA.clause_valid_of_state_cover {Q : Type*} [DecidableEq Q]
 
 /-- **AVATAR Splitting Soundness**: if every original clause `c ∈ orig` contains a subclause
     `c' ⊆ c` from the active saturated AVATAR component set `active`, then any model of `active`
-    automatically models `orig`! -/
+    automatically models `orig`. -/
 theorem avatar_projection_sound {D : Type*} [(language σ).Structure D]
     {orig active : Problem σ}
     (hproj : ∀ c ∈ orig, ∃ c' ∈ active, ∀ l ∈ c', l ∈ c)
@@ -285,7 +285,7 @@ theorem avatar_projection_sound {D : Type*} [(language σ).Structure D]
   obtain ⟨l, hl, htrue⟩ := hmod c' hc' ρ
   exact ⟨l, hsub l hl, htrue⟩
 
-/-! ## 4. Concrete Zero-Sorry Instantiations: Disjunctive 2-Coloring & AVATAR Split! -/
+/-! ## 4. Concrete Zero-Sorry Instantiations: Disjunctive 2-Coloring & AVATAR Split. -/
 
 namespace Examples
 
@@ -338,7 +338,7 @@ theorem empty_conf : Confluent (GroundStep emptyRules) := by
 theorem colorDTA_respects : colorDTA.RespectsRules emptyRules :=
   fun _ heq => False.elim heq
 
-/-- **Certified Infinite Model of Non-Horn Disjunctive 2-Coloring + Constructor Axioms!** -/
+/-- **Certified Infinite Model of Non-Horn Disjunctive 2-Coloring + Constructor Axioms.** -/
 theorem models_2coloring :
     @Models sig clauses (TermModel emptyRules)
       (termModelStructure (colorDTA.interp_respects colorDTA_respects)) := by
@@ -353,14 +353,14 @@ theorem models_2coloring :
       (by intro qρ; simp [DTA.litHoldsInState, colorDTA, blueA, succT, DTA.evalTerm]) γ
   · exact colorDTA.clause_valid_of_state_cover colorDTA_respects _
       (by intro _; rfl) γ
-  · -- Non-unit constructor injectivity: `s(x) ≠ s(y) ∨ x = y` via `constructor_app_injective`!
+  · -- Non-unit constructor injectivity: `s(x) ≠ s(y) ∨ x = y` via `constructor_app_injective`.
     by_cases h : GroundCongruent emptyRules (γ.groundTerm (succT (.var false))) (γ.groundTerm (succT (.var true)))
     · refine ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
       have hinj := constructor_app_injective empty_acc empty_conf
         (fun _ heq => False.elim heq) h 0
       simpa [succT, Grounding.groundTerm] using hinj
     · exact ⟨_, List.mem_cons_self, h⟩
-  · -- Constructor disjointness: `s(x) ≠ zero` via `constructor_app_const_disjoint`!
+  · -- Constructor disjointness: `s(x) ≠ zero` via `constructor_app_const_disjoint`.
     refine ⟨_, List.mem_cons_self, ?_⟩
     exact constructor_app_const_disjoint empty_acc empty_conf
       (fun _ heq => False.elim heq) (fun _ heq => False.elim heq) _
@@ -374,7 +374,7 @@ theorem infinite_2coloring : Infinite (TermModel emptyRules) :=
 end Disjunctive2Coloring
 
 /- AVATAR-split disjunctive saturation (`p(X) | q(Y)` split by Vampire `-av on` to unit `q(Y)`):
-   proves the infinite model of the active split component models the full original theory! -/
+   proves the infinite model of the active split component models the full original theory. -/
 namespace AVATARSplitInfinite
 
 inductive Rel where | p | q deriving DecidableEq
@@ -428,7 +428,7 @@ theorem empty_conf : Confluent (GroundStep emptyRules) := by
 theorem avatarDTA_respects : avatarDTA.RespectsRules emptyRules :=
   fun _ heq => False.elim heq
 
-/-- **Certified Infinite Model of Original Disjunctive Problem via AVATAR Projection!** -/
+/-- **Certified Infinite Model of Original Disjunctive Problem via AVATAR Projection.** -/
 theorem models_avatar_orig :
     @Models sig origClauses (TermModel emptyRules)
       (termModelStructure (avatarDTA.interp_respects avatarDTA_respects)) := by

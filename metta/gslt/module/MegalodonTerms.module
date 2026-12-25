@@ -1,0 +1,119 @@
+-- Megalodon's types, terms and proofs, with variables written as indices, and the one operation on them that a
+-- translation into Megalodon needs: the shifting of a term's variables past new binders. A variable of a term
+-- counts the term binders between its use and its binder. "tm.shift" c k m adds k to every variable of m that is
+-- bound outside the c innermost binders.
+Module MegalodonTerms {
+  Theory Syntax() {
+    Empty
+    Types {
+      Nat; Bool; Cmp; Yes; Name; Names; Tp; Tm; Pf; TpList; TmList;
+    }
+    Terms {
+      -- naturals, booleans, comparisons
+      "nat.z". |- "nat.z" : Nat;
+      "nat.s". n:Nat |- "nat.s" n : Nat;
+      "bool.t". |- "bool.t" : Bool;
+      "bool.f". |- "bool.f" : Bool;
+      "cmp.lt". |- "cmp.lt" : Cmp;
+      "cmp.eq". |- "cmp.eq" : Cmp;
+      "cmp.gt". |- "cmp.gt" : Cmp;
+      "yes". |- "yes" : Yes;
+      "nat.cmp". a:Nat, b:Nat |- "nat.cmp" a b : Cmp;
+      "nat.eq". a:Nat, b:Nat |- "nat.eq" a b : Bool;
+      "nat.add". a:Nat, b:Nat |- "nat.add" a b : Nat;
+      "bool.and". a:Bool, b:Bool |- "bool.and" a b : Bool;
+      "bool.or". a:Bool, b:Bool |- "bool.or" a b : Bool;
+      "bool.not". a:Bool |- "bool.not" a : Bool;
+
+      -- names
+      "nm.nil". |- "nm.nil" : Name;
+      "nm.o". n:Name |- "nm.o" n : Name;
+      "nm.i". n:Name |- "nm.i" n : Name;
+      "name.eq". a:Name, b:Name |- "name.eq" a b : Bool;
+      "names.nil". |- "names.nil" : Names;
+      "names.cons". n:Name, rest:Names |- "names.cons" n rest : Names;
+      "names.has". l:Names, n:Name |- "names.has" l n : Bool;
+
+      -- types
+      "Tp.var". i:Nat |- "Tp.var" i : Tp;
+      "Tp.prop". |- "Tp.prop" : Tp;
+      "Tp.base". i:Nat |- "Tp.base" i : Tp;
+      "Tp.arr". a:Tp, b:Tp |- "Tp.arr" a b : Tp;
+      "Tp.all". a:Tp |- "Tp.all" a : Tp;
+      "tps.nil". |- "tps.nil" : TpList;
+      "tps.cons". a:Tp, rest:TpList |- "tps.cons" a rest : TpList;
+
+      -- terms
+      "Tm.db". i:Nat |- "Tm.db" i : Tm;
+      "Tm.named". n:Name |- "Tm.named" n : Tm;
+      "Tm.prim". i:Nat |- "Tm.prim" i : Tm;
+      "Tm.app". f:Tm, x:Tm |- "Tm.app" f x : Tm;
+      "Tm.lam". a:Tp, b:Tm |- "Tm.lam" a b : Tm;
+      "Tm.imp". p:Tm, q:Tm |- "Tm.imp" p q : Tm;
+      "Tm.all". a:Tp, b:Tm |- "Tm.all" a b : Tm;
+      "Tm.typeApp". f:Tm, a:Tp |- "Tm.typeApp" f a : Tm;
+      "Tm.typeLam". b:Tm |- "Tm.typeLam" b : Tm;
+      "Tm.typeAll". b:Tm |- "Tm.typeAll" b : Tm;
+      "tms.nil". |- "tms.nil" : TmList;
+      "tms.cons". m:Tm, rest:TmList |- "tms.cons" m rest : TmList;
+      "tm.shift". c:Nat, k:Nat, m:Tm |- "tm.shift" c k m : Tm;
+
+      -- proofs
+      "Pf.hyp". i:Nat |- "Pf.hyp" i : Pf;
+      "Pf.known". n:Name |- "Pf.known" n : Pf;
+      "Pf.termApp". d:Pf, m:Tm |- "Pf.termApp" d m : Pf;
+      "Pf.proofApp". d:Pf, e:Pf |- "Pf.proofApp" d e : Pf;
+      "Pf.proofLam". p:Tm, d:Pf |- "Pf.proofLam" p d : Pf;
+      "Pf.termLam". a:Tp, d:Pf |- "Pf.termLam" a d : Pf;
+      "Pf.typeApp". d:Pf, a:Tp |- "Pf.typeApp" d a : Pf;
+      "Pf.typeLam". d:Pf |- "Pf.typeLam" d : Pf;
+    }
+    Rewrites {
+      -- naturals and booleans
+      "NAT-CMP-ZZ". |- "nat.cmp"("nat.z"(), "nat.z"()) ~> "cmp.eq"();
+      "NAT-CMP-ZS". b:Nat |- "nat.cmp"("nat.z"(), "nat.s"(b)) ~> "cmp.lt"();
+      "NAT-CMP-SZ". a:Nat |- "nat.cmp"("nat.s"(a), "nat.z"()) ~> "cmp.gt"();
+      "NAT-CMP-SS". a:Nat, b:Nat, r:Cmp | "nat.cmp"(a, b) ~> r |- "nat.cmp"("nat.s"(a), "nat.s"(b)) ~> r;
+      "NAT-EQ-EQ". a:Nat, b:Nat | "nat.cmp"(a, b) ~> "cmp.eq"() |- "nat.eq"(a, b) ~> "bool.t"();
+      "NAT-EQ-LT". a:Nat, b:Nat | "nat.cmp"(a, b) ~> "cmp.lt"() |- "nat.eq"(a, b) ~> "bool.f"();
+      "NAT-EQ-GT". a:Nat, b:Nat | "nat.cmp"(a, b) ~> "cmp.gt"() |- "nat.eq"(a, b) ~> "bool.f"();
+      "NAT-ADD-Z". b:Nat |- "nat.add"("nat.z"(), b) ~> b;
+      "NAT-ADD-S". a:Nat, b:Nat, c:Nat | "nat.add"(a, b) ~> c |- "nat.add"("nat.s"(a), b) ~> "nat.s"(c);
+      "AND-T". b:Bool |- "bool.and"("bool.t"(), b) ~> b;
+      "AND-F". b:Bool |- "bool.and"("bool.f"(), b) ~> "bool.f"();
+      "OR-T". b:Bool |- "bool.or"("bool.t"(), b) ~> "bool.t"();
+      "OR-F". b:Bool |- "bool.or"("bool.f"(), b) ~> b;
+      "NOT-T". |- "bool.not"("bool.t"()) ~> "bool.f"();
+      "NOT-F". |- "bool.not"("bool.f"()) ~> "bool.t"();
+
+      -- names
+      "NAME-EQ-NN". |- "name.eq"("nm.nil"(), "nm.nil"()) ~> "bool.t"();
+      "NAME-EQ-NO". b:Name |- "name.eq"("nm.nil"(), "nm.o"(b)) ~> "bool.f"();
+      "NAME-EQ-NI". b:Name |- "name.eq"("nm.nil"(), "nm.i"(b)) ~> "bool.f"();
+      "NAME-EQ-ON". a:Name |- "name.eq"("nm.o"(a), "nm.nil"()) ~> "bool.f"();
+      "NAME-EQ-OO". a:Name, b:Name, r:Bool | "name.eq"(a, b) ~> r |- "name.eq"("nm.o"(a), "nm.o"(b)) ~> r;
+      "NAME-EQ-OI". a:Name, b:Name |- "name.eq"("nm.o"(a), "nm.i"(b)) ~> "bool.f"();
+      "NAME-EQ-IN". a:Name |- "name.eq"("nm.i"(a), "nm.nil"()) ~> "bool.f"();
+      "NAME-EQ-IO". a:Name, b:Name |- "name.eq"("nm.i"(a), "nm.o"(b)) ~> "bool.f"();
+      "NAME-EQ-II". a:Name, b:Name, r:Bool | "name.eq"(a, b) ~> r |- "name.eq"("nm.i"(a), "nm.i"(b)) ~> r;
+      "NAMES-HAS-NIL". n:Name |- "names.has"("names.nil"(), n) ~> "bool.f"();
+      "NAMES-HAS-HIT". m:Name, rest:Names, n:Name | "name.eq"(n, m) ~> "bool.t"() |- "names.has"("names.cons"(m, rest), n) ~> "bool.t"();
+      "NAMES-HAS-NEXT". m:Name, rest:Names, n:Name, r:Bool | "name.eq"(n, m) ~> "bool.f"(), "names.has"(rest, n) ~> r |- "names.has"("names.cons"(m, rest), n) ~> r;
+
+      -- shifting
+      "TM-SHIFT-DB-LT". c:Nat, k:Nat, i:Nat | "nat.cmp"(i, c) ~> "cmp.lt"() |- "tm.shift"(c, k, "Tm.db"(i)) ~> "Tm.db"(i);
+      "TM-SHIFT-DB-EQ". c:Nat, k:Nat, i:Nat, j:Nat | "nat.cmp"(i, c) ~> "cmp.eq"(), "nat.add"(k, i) ~> j |- "tm.shift"(c, k, "Tm.db"(i)) ~> "Tm.db"(j);
+      "TM-SHIFT-DB-GT". c:Nat, k:Nat, i:Nat, j:Nat | "nat.cmp"(i, c) ~> "cmp.gt"(), "nat.add"(k, i) ~> j |- "tm.shift"(c, k, "Tm.db"(i)) ~> "Tm.db"(j);
+      "TM-SHIFT-NAMED". c:Nat, k:Nat, n:Name |- "tm.shift"(c, k, "Tm.named"(n)) ~> "Tm.named"(n);
+      "TM-SHIFT-PRIM". c:Nat, k:Nat, i:Nat |- "tm.shift"(c, k, "Tm.prim"(i)) ~> "Tm.prim"(i);
+      "TM-SHIFT-APP". c:Nat, k:Nat, f:Tm, x:Tm, f2:Tm, x2:Tm | "tm.shift"(c, k, f) ~> f2, "tm.shift"(c, k, x) ~> x2 |- "tm.shift"(c, k, "Tm.app"(f, x)) ~> "Tm.app"(f2, x2);
+      "TM-SHIFT-LAM". c:Nat, k:Nat, a:Tp, b:Tm, b2:Tm | "tm.shift"("nat.s"(c), k, b) ~> b2 |- "tm.shift"(c, k, "Tm.lam"(a, b)) ~> "Tm.lam"(a, b2);
+      "TM-SHIFT-IMP". c:Nat, k:Nat, p:Tm, q:Tm, p2:Tm, q2:Tm | "tm.shift"(c, k, p) ~> p2, "tm.shift"(c, k, q) ~> q2 |- "tm.shift"(c, k, "Tm.imp"(p, q)) ~> "Tm.imp"(p2, q2);
+      "TM-SHIFT-ALL". c:Nat, k:Nat, a:Tp, b:Tm, b2:Tm | "tm.shift"("nat.s"(c), k, b) ~> b2 |- "tm.shift"(c, k, "Tm.all"(a, b)) ~> "Tm.all"(a, b2);
+      "TM-SHIFT-TAPP". c:Nat, k:Nat, f:Tm, a:Tp, f2:Tm | "tm.shift"(c, k, f) ~> f2 |- "tm.shift"(c, k, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f2, a);
+      "TM-SHIFT-TLAM". c:Nat, k:Nat, b:Tm, b2:Tm | "tm.shift"(c, k, b) ~> b2 |- "tm.shift"(c, k, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b2);
+      "TM-SHIFT-TALL". c:Nat, k:Nat, b:Tm, b2:Tm | "tm.shift"(c, k, b) ~> b2 |- "tm.shift"(c, k, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b2);
+    }
+  }
+  theory Syntax()
+}

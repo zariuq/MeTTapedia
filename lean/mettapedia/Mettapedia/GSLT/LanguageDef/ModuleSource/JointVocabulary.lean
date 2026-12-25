@@ -94,7 +94,7 @@ def publish (site : List Nat) (active : Role) (st : Change) (e : Export) : Decod
 def present (b : Block) (active : Role) : Role × List Symbol :=
     match b with
     | .types ss => (active,ss.map fun a => .sort a.name)
-    | .terms ts _ => (active,ts.map fun t => .term t.label)
+    | .terms ts _ _ => (active,ts.map fun t => .term t.label)
     | .presentation rows =>
       (active,(rows.filterMap PresentationRows.Row.rule?).map fun t => .term t.label)
     | .operations ds => (.inference,ds.map fun d => .term d.name)
@@ -117,9 +117,5 @@ theorem action_retained (st : Change) (b : Block) (r : Role) :
     (st.action r b).roles[st.roles.length]? = some r ∧
       (r ≠ .movement → (st.action r b).sections[st.sections.length]? = some (.objects b)) := by
   cases r <;> simp [Change.action,Change.add]
-
-#print axioms unique
-#print axioms move_preserves
-#print axioms action_retained
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.JointDeclarations

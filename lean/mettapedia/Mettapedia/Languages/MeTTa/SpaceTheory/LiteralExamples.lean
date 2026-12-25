@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.Languages.MeTTa.SpaceTheory.LiteralRealization
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.RuleOrigins
 public import Mettapedia.GSLT.LanguageDef.DefinitionalKeySize
 public import Mettapedia.GSLT.LanguageDef.LiveModuleSteps
 
@@ -29,7 +30,10 @@ def parsed := (ModuleSource.elaborateAuthored LiveAliasSpace.library LiveAliasSp
 def base : LanguageDef := module_language_view% parsed
 
 theorem base_loaded : (ModuleSource.elaborateAuthored LiveAliasSpace.library LiveAliasSpace.module).toOption =
-    some base := by decide +kernel
+    some base := by
+  unfold ModuleSource.elaborateAuthored
+  rw [ModuleSource.RuleOrigins.authoredNames_counted]
+  decide +kernel
 
 def leaf (h : String) : Pattern := .apply h []
 def probe (h : String) : Pattern := .apply "Probe" [leaf h]
@@ -108,7 +112,12 @@ theorem dense_is_unavoidable (n : Nat) (writes : List (Fin n))
 
 def treeSource := (ModuleSource.elaborateTheoryAuthored LiveAliasSpace.library
   LiveAliasSpace.module ["TreeKeys"]).toOption
-def treeLanguage : LanguageDef := treeSource.get (by decide +kernel)
+def treeLanguage : LanguageDef := module_language_view% treeSource
+
+theorem tree_loaded : treeSource = some treeLanguage := by
+  unfold treeSource ModuleSource.elaborateTheoryAuthored
+  rw [ModuleSource.RuleOrigins.authoredNames_counted]
+  decide +kernel
 
 theorem duplicating_theory_is_admitted :
     admitted treeLanguage = true ∧ DefinitionalEquations.definitions treeLanguage =

@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.Logic.AnytimeEvidence
 public import Mettapedia.Logic.WorldModel.OpenEnded
+public import Mathlib.Topology.MetricSpace.PiNat
 
 /-!
 # Finite evidence for open-ended world properties
@@ -126,6 +127,63 @@ theorem finitelyRefutable_of_finitelyDetermined
   have localWorld : localProperty (observation.observe stage world) := by
     simpa only [sameObservation] using localOther
   exact doesNotHold ((determines world).mpr localWorld)
+
+/-! ## Answers to questions: confirmable is open, refutable is closed
+
+For the observations given by a sequence of questions with discrete answers, finite evidence is
+topology: the sets of worlds that finitely many answers confirm are the open sets of the topology
+which the questions induce, and the sets that finitely many answers refute are the closed ones
+(Alpern and Schneider's safety properties, for worlds of any type). -/
+
+section Questions
+
+open scoped Topology
+
+variable {World : Type uWorld} {Answer : Nat → Type uSnapshot} [∀ q, TopologicalSpace (Answer q)]
+  [∀ q, DiscreteTopology (Answer q)] (ask : World → ∀ question, Answer question)
+
+/-- Confirmable by finitely many answers means open. -/
+theorem finitelyConfirmable_iff_isOpen (property : World → Prop) :
+    FinitelyConfirmable (questionObservation ask) property ↔
+      IsOpen[TopologicalSpace.induced ask inferInstance] {world | property world} := by
+  rw [isOpen_induced_iff]
+  constructor
+  · intro confirmable
+    choose! stage confirms using confirmable
+    refine ⟨⋃ world ∈ {world | property world}, PiNat.cylinder (ask world) (stage world),
+      isOpen_biUnion fun world _ => PiNat.isOpen_cylinder _ _ _, ?_⟩
+    ext other
+    simp only [Set.mem_preimage, Set.mem_iUnion, Set.mem_ofPred_eq]
+    constructor
+    · rintro ⟨world, holds, near⟩
+      exact confirms world holds other
+        ((questionObservation_eq_iff ask _ other world).mpr fun question earlier =>
+          near question earlier)
+    · exact fun holds => ⟨other, holds, PiNat.self_mem_cylinder _ _⟩
+  · rintro ⟨region, opened, same⟩ world holds
+    have inside : ask world ∈ region := by
+      change world ∈ ask ⁻¹' region
+      rw [same]
+      exact holds
+    obtain ⟨_, ⟨centre, stage, rfl⟩, near, sub⟩ :=
+      (PiNat.isTopologicalBasis_cylinders Answer).isOpen_iff.mp opened _ inside
+    refine ⟨stage, fun other agrees => ?_⟩
+    have reached : other ∈ ask ⁻¹' region := by
+      refine sub ?_
+      rw [← PiNat.mem_cylinder_iff_eq.mp near]
+      exact fun question earlier =>
+        (questionObservation_eq_iff ask stage other world).mp agrees question earlier
+    rw [same] at reached
+    exact reached
+
+/-- Refutable by finitely many answers means closed. -/
+theorem finitelyRefutable_iff_isClosed (property : World → Prop) :
+    FinitelyRefutable (questionObservation ask) property ↔
+      IsClosed[TopologicalSpace.induced ask inferInstance] {world | property world} := by
+  rw [FinitelyRefutable, finitelyConfirmable_iff_isOpen, ← @isOpen_compl_iff]
+  rfl
+
+end Questions
 
 /-! ## Cantor-space positive and negative controls -/
 

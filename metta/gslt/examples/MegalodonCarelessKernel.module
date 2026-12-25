@@ -1,0 +1,23 @@
+import "../module/MegalodonComputation.module" as computing
+
+-- The kernel of Megalodon with one inference that is wrong.
+--
+-- A proof under an assumption shows an implication.  `ProvesCareless` forgets the assumption in what it says is proved.
+Module MegalodonCarelessKernel {
+  Theory Careless() {
+    computing.Kernel()
+    Inferences {
+      ProvesCareless . p:Prop, d:Proof -> Proof, q:Prop |
+        fresh h:Proof with shown(h, p) in { proves(?d[h], q) } |- proves((PLam p ^h.?d[h]), q);
+    }
+  }
+
+  -- With it every formula is a theorem: assume it, and use the assumption.
+  Theory Everything() {
+    Careless()
+    Inferences {
+      Everything . p:Prop |- theorem(p);
+    }
+  }
+  theory Everything()
+}

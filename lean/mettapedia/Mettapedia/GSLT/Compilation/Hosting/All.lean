@@ -26,6 +26,8 @@ public import Mettapedia.GSLT.Compilation.Hosting.Nested.Boundaries
 public import Mettapedia.GSLT.Compilation.Hosting.Nested.Replacing
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.NestedPerRule
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.ComputedTables
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.FormedInferences
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.KeptAnswers
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.Recognizer
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.NonPrincipal
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
@@ -55,6 +57,13 @@ world that moves with everything inside it), `ReadOnly` (positive range-restrict
 whose reactions do not match principally, with a witness for each refusal, and proves the hosting once for every
 presentation in its class (`Soup.soupHosting`), with prefix CCS and the reflective calculus as instances. The limits of
 structural hosting are in `Limits/`, cited by the index.
+
+`Premises/WellModedInferences` and `Premises/FormedInferences` are about inferences whose judgments have an input and an
+output. They have no index entry. If every premise asks only with what is known before it, then matching alone finds
+every answer (`Premises.ModedInferences.evaluation_iff`), and sorts need to be checked only once, where the
+inferences are read (`Premises.ModedInferences.evaluation_iff_checked`). `Premises/KeptAnswers` says how long an answer,
+a refusal and what rests on an absence stay right while inferences and atoms come and go
+(`Premises.ModedInferences.Keeps`).
 -/
 
 @[expose] public section

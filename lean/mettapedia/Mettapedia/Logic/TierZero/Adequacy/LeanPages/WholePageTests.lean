@@ -65,8 +65,10 @@ private theorem part20 : testedFrom signature plain 200 10 = true := by kernel_r
 private theorem part21 : testedFrom signature plain 210 10 = true := by kernel_reflexivity
 private theorem part22 : testedFrom signature plain 220 10 = true := by kernel_reflexivity
 private theorem part23 : testedFrom signature plain 230 10 = true := by kernel_reflexivity
+private theorem part24 : testedFrom signature plain 240 10 = true := by kernel_reflexivity
+private theorem part25 : testedFrom signature plain 250 10 = true := by kernel_reflexivity
 
-private theorem parts : ∀ k < 24, testedFrom signature plain (k * 10) 10 = true
+private theorem parts : ∀ k < 26, testedFrom signature plain (k * 10) 10 = true
   | 0, _ => part0
   | 1, _ => part1
   | 2, _ => part2
@@ -91,15 +93,16 @@ private theorem parts : ∀ k < 24, testedFrom signature plain (k * 10) 10 = tru
   | 21, _ => part21
   | 22, _ => part22
   | 23, _ => part23
-  | k + 24, impossible => absurd impossible (by omega)
+  | 24, _ => part24
+  | 25, _ => part25
+  | k + 26, impossible => absurd impossible (by omega)
 
-private theorem enough : signature.rules.length ≤ 24 * 10 := by
-  rw [number_of_inferences]
-  decide
+private theorem enough : signature.rules.length ≤ 26 * 10 :=
+  number_of_inferences.trans_le (by decide)
 
 /-- **Every inference of the page passes both.** -/
 theorem plain_everywhere : everyReading signature plain = true :=
-  (everyReading_iff_portions (d := signature) (test := plain) 10 24 enough).mpr parts
+  (everyReading_iff_portions (d := signature) (test := plain) 10 26 enough).mpr parts
 
 /-- **A checker can be computed from `Lean438()`.** -/
 theorem fits : JudgmentsWithProofs.fits signature = true :=

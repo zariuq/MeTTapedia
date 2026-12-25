@@ -31,7 +31,8 @@ This is what is proved with it.
   `Covers.collected` says reader by reader what has to be checked of a collection.
 * `Layered.Run.outs_eq`: a run gives the same outputs however often it is collected, whatever the
   program stores for good. It may also forget registers that the rest of the program never mentions.
-  And the frontier may go up at any time, and what lies at or above it does not matter.
+  And the frontier may go up at any time, and what lies at or above it does not matter. At any time it
+  differs from the machine that is never collected in the numbers alone (`Layered.Run.renumbered`).
 
 ## References
 
@@ -52,7 +53,7 @@ namespace Mettapedia.Machines.AssignableArguments
 
 universe u
 
-variable {F : Type u}
+variable {F C : Type u}
 
 /-! ## Moves one after the other, and moves seen from the other state -/
 
@@ -523,7 +524,7 @@ inductive Gets (bar : ℕ) (c : View F) (ls : List (Layer F)) : ℕ → ℕ → 
 
 /-- What comes back to a variable from the layers `ls`, newest first: what the oldest one gives back
 that gives anything back. -/
-def givenBack : List (Layer F) → ℕ → Option (Option (Ref F))
+def givenBack : List (Layer F C) → ℕ → Option (Option C)
   | [], _ => none
   | e :: older, v => (givenBack older v).or (e.back v)
 
@@ -844,6 +845,12 @@ abbrev Layered.InReach (l : Layered F) (j v : ℕ) : Prop := Gets l.bar l.toView
 def Layered.Allocated (l : Layered F) : Prop :=
   ∀ j v, l.InReach j v → v < (l.reader j).next
 
+/-- So is what the computation reads. -/
+theorem Layered.Allocated.reads {l : Layered F} (allocated : l.Allocated) {v : ℕ}
+    (read : Reads l.state (.var v)) : v < l.next := by
+  have lt := allocated 0 v (.reads (Nat.zero_le _) (by rwa [View.reader_zero]))
+  rwa [Layered.reader, View.reader_zero] at lt
+
 /-- **Two machines that differ in the numbers of their variables alone**, for each reader and all
 that it can get at. They have tidy cuts and the same rule. -/
 structure Layered.Renumbered (l₀ l : Layered F) : Prop where
@@ -899,6 +906,14 @@ theorem Layered.Renumbered.outs_eq (like : l₀.Renumbered l) {ops : List (Op F)
     ⟨(same l₀ ops).2.trans tidy.1, (same l ops).2.trans tidy.2⟩,
     (same l₀ ops).1.trans (rule.trans (same l ops).1.symm)⟩
 
+/-- And following variables ends in the second one as well. -/
+theorem Layered.Renumbered.follows (like : l₀.Renumbered l) {ops : List (Op F)}
+    (ends : l₀.Follows ops) : l.Follows ops :=
+  let ⟨⟨_, _, plain, carried⟩, tidy, rule⟩ := like
+  (carried.outs_eq (tidy.1.trans tidy.2.symm) (.inl tidy.1)
+    (List.forall₂_same.2 fun op _ => .same op) (.inl ends) (.inl fun _ _ => False.elim)
+    (.inr ⟨rule, .inr plain⟩)).2.1.2
+
 theorem Layered.Renumbered.step (like : l₀.Renumbered l) (ends : Ends l₀.state) (op : Op F) :
     l₀.out op = l.out op ∧ (l₀.step op).Renumbered (l.step op) :=
   have run := like.outs_eq (ops := [op]) ⟨ends, trivial⟩
@@ -947,27 +962,41 @@ theorem Layered.Allocated.renumbered (allocated : l.Allocated) (tidy : l.tidy = 
   ⟨⟨_, _, plain_moved _, (Gets.covers l.bar l.toView l.layers).carried allocated (fun _ => id)
     (fun _ _ => id) bar sorted low⟩, ⟨tidy, tidy⟩, rfl⟩
 
-/-- **However often a run is collected, it gives the outputs of the program**, whatever the program
-stores for good, if following variables ends. What it has given already, followed by what it gives
-for the rest, are the outputs of the machine that is never collected. And it differs from this one in
-the numbers alone, and in registers that are never mentioned again. -/
-theorem Layered.Run.outs_eq {n : Layered F} {ops rest : List (Op F)} {out : List (Out F)}
+/-- **What a run comes to, next to the machine that is never collected.** The operations that are done
+gave the outputs of this machine. The two machines differ then in the numbers alone, and in registers
+that are never mentioned again. This holds whatever the program stores for good, if following
+variables ends. -/
+theorem Layered.Run.renumbered {n : Layered F} {ops rest : List (Op F)} {out : List (Out F)}
     (run : l.Run ops out n rest) (like : l₀.Renumbered l) (ends : l₀.Follows ops) :
-    out ++ n.outs rest = l₀.outs ops ∧ ∃ l₁ : Layered F, l₁.Renumbered n ∧ l₁.Follows rest ∧
-      (l₁.after rest).ended = (l₀.after ops).ended := by
+    ∃ first, ops = first ++ rest ∧ out = l₀.outs first ∧ ∃ gone l₁, Spares gone rest ∧
+      (l₀.after first).Forgotten gone l₁ ∧ l₁.Renumbered n ∧ l₁.Follows rest := by
   induction run generalizing l₀ with
-  | done => exact ⟨(like.outs_eq ends).1.symm, l₀, like, ends, rfl⟩
+  | done =>
+    obtain ⟨gone, spares, same⟩ := l₀.forgotten_nothing
+    exact ⟨[], rfl, rfl, gone, l₀, spares _, same, like, ends⟩
   | @step l n op ops rest out _ ih =>
     obtain ⟨here, next⟩ := like.step ends.1 op
-    obtain ⟨outs, last⟩ := ih next ends.2
-    exact ⟨congrArg₂ List.cons here.symm outs, last⟩
+    obtain ⟨first, rfl, rfl, last⟩ := ih next ends.2
+    exact ⟨op :: first, rfl, congrArg (· :: _) here.symm, last⟩
   | forget spares forgotten _ ih =>
     obtain ⟨l₀', forgotten₀, like'⟩ := like.forget forgotten
-    obtain ⟨outs, l₁, last, follows, ended⟩ := ih like' (forgotten₀.follows spares ends)
-    exact ⟨outs.trans (forgotten₀.outs_eq spares), l₁, last, follows,
-      ended.trans (forgotten₀.ended spares)⟩
+    obtain ⟨first, rfl, rfl, _, l₁, spares', forgotten', last⟩ :=
+      ih like' (forgotten₀.follows spares ends)
+    obtain ⟨before, spares⟩ := spares_append.1 spares
+    obtain ⟨outs, before⟩ := forgotten₀.after before
+    obtain ⟨both, len⟩ := before.trans forgotten'
+    exact ⟨first, rfl, outs, _, l₁, spares.or spares' len, both, last⟩
   | collect collected _ ih => exact ih (like.collect collected) ends
   | skip le same _ ih => exact ih (like.skip le same) ends
+
+/-- **However often a run is collected, it gives the outputs of the program.** What it has given
+already, followed by what it gives for the rest, are the outputs of the machine that is never
+collected. -/
+theorem Layered.Run.outs_eq {n : Layered F} {ops rest : List (Op F)} {out : List (Out F)}
+    (run : l.Run ops out n rest) (like : l₀.Renumbered l) (ends : l₀.Follows ops) :
+    out ++ n.outs rest = l₀.outs ops := by
+  obtain ⟨first, rfl, rfl, _, _, spares, forgotten, last, follows⟩ := run.renumbered like ends
+  rw [l₀.outs_append, ← (last.outs_eq follows).1, forgotten.outs_eq spares]
 
 end Run
 

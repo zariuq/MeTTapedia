@@ -22,6 +22,9 @@ public import Mettapedia.GSLT.LanguageDef.ModuleSource.BinderReadingControls
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.RuleSortControls
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.RelationSortControls
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.PriorityLines
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.NotationControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ContextualLexer.Examples
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSourceControls
 
@@ -47,6 +50,9 @@ import all Mettapedia.GSLT.LanguageDef.ModuleSource.BinderReadingControls
 import all Mettapedia.GSLT.LanguageDef.ModuleSource.RuleSortControls
 import all Mettapedia.GSLT.LanguageDef.ModuleSource.RelationSortControls
 import all Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.PriorityLines
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.NotationControls
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ContextualLexer.Examples
 import all Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
 import all Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSourceControls
 import all Batteries.Data.List.Basic
@@ -90,6 +96,12 @@ their trees as the same module data.
 route resolves their names and enters indexed admission; the ordinary regular
 LanguageDef projection refuses this block rather than dropping it. General
 typed module composition and textual operation elaboration remain separate.
+
+Lines `priorities …;` order the operators of a page's notation. They stand beside the
+language and are not part of it (`ModuleSource.PriorityLines`).
+
+A word of the format such as `nonempty` is a name wherever the format cannot go on with the
+word (`ModuleSource.ContextualLexer.WordsAsNames`).
 -/
 
 end

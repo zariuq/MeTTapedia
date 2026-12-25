@@ -5,7 +5,7 @@ public import Mettapedia.Languages.HOLLight.RuleModuleInterning
 /-!
 # Components answering judgments of the Megalodon kernel rule module
 
-The Megalodon kernel is stated as a rule module (`MegalodonKernel`): big-step rewrite rules over
+The Megalodon kernel is stated as a rule module: big-step rewrite rules over
 constructor data.  When the module is compiled to C, six of its judgments are answered by generic
 components instead of their compiled rules: `nat.cmp`, `nat.eq`, `nat.add`, `name.eq`, `tp.eq` and
 `tm.eq`.  The rules stay the contract.  This file transcribes the rules of these judgments and of

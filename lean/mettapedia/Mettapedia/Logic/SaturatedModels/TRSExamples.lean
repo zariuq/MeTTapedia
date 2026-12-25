@@ -5,7 +5,7 @@ public import Mettapedia.Logic.SaturatedModels.InfinityObstruction
 public import Mathlib.Tactic.FinCases
 
 /-!
-# End-to-End Convergent TRS Model Proofs (Finite, Infinite-Only, and Non-Left-Linear)
+# Examples of models from convergent rewrite systems
 
 Concrete, zero-sorry instantiations of `ConvergentTRSModel` and `InfinityObstruction` on
 exact Vampire 5.0.1 saturations:
@@ -212,7 +212,7 @@ theorem cantor_infinite_only :
 end CantorTRS
 
 /-! ## 2. Non-left-linear TRS (`m(x,x)→e`, `m(e,x)→x`, `m(x,e)→x`, `m(a,b)≠e`)
-       with depth-asymmetry pumping ray *and* Klein-4 finite model control! -/
+       with depth-asymmetry pumping ray *and* Klein-4 finite model control. -/
 
 namespace NonLeftLinearTRS
 
@@ -365,8 +365,8 @@ theorem confluent : Confluent (GroundStep rules) :=
 
 /-- Depth-asymmetry invariant for right-leaning `m(a, ... m(a, b) ...)`:
     every node is either `b` or `m(a, t)` where `t` is in `RightSpine`, so:
-    - no child is ever `e`, AND
-    - at every `m(a, t)`, `t ≠ a` (since `t = b` or `t = m(a, _)`), defeating non-left-linear `m(x, x) → e`! -/
+    - no child is ever `e`, and
+    - at every `m(a, t)`, `t ≠ a` (since `t = b` or `t = m(a, _)`), defeating non-left-linear `m(x, x) → e`. -/
 inductive RightSpine : GroundTerm sig → Prop where
   | base : RightSpine (.const .b)
   | cons {t : GroundTerm sig} : RightSpine t → RightSpine (mulG (.const .a) t)
@@ -464,7 +464,7 @@ theorem infinite_nonLeftLinear_model : Infinite (TermModel rules) := by
       exact .cons ih
 
 /-- Negative control: even though this non-left-linear TRS quotient is infinite,
-    the Klein 4-group (`Bool × Bool`, bitwise XOR) is a 4-element finite model! -/
+    the Klein 4-group (`Bool × Bool`, bitwise XOR) is a 4-element finite model. -/
 @[instance_reducible] def klein4Struct : (language sig).Structure (Bool × Bool) where
   funMap
     | .constant .e, _ => (false, false)
@@ -523,7 +523,7 @@ def rAAX : Equation sig := ⟨mulT (.const .a) (mulT (.const .a) (.var .x)), .va
 def rules : Set (Equation sig) := {rLid, rRid, rAssoc, rAA, rAAX}
 
 /-- Finite closed cover `S = {e, a}`: every constant is in `S`, and every pair in `S × S`
-    reduces in 1 step back into `S` (`e*e→e`, `e*a→a`, `a*e→a`, `a*a→e`)! -/
+    reduces in 1 step back into `S` (`e*e→e`, `e*a→a`, `a*e→a`, `a*a→e`). -/
 def coverS : Finset (GroundTerm sig) :=
   Finset.cons (GroundTerm.const Const.e) {GroundTerm.const Const.a} (by simp)
 
@@ -561,12 +561,12 @@ theorem coverS_closed_app (f : Unit) (args : Fin 2 → GroundTerm sig)
     congr 1; funext i; fin_cases i <;> rfl
 
 /-- Vampire's 5-rule saturation for `Z₂` automatically yields a certified finite quotient
-    via `finite_termModel_of_closed_cover`! -/
+    via `finite_termModel_of_closed_cover`. -/
 theorem finite_z2_model : Finite (TermModel rules) :=
   finite_termModel_of_closed_cover coverS coverS_closed_const coverS_closed_app
 
 /-- Moreover, `e` and `a` are distinct in `TermModel rules` (verified via the Z₂ homomorphism
-    `Bool` XOR), so `TermModel rules` has exact cardinality 2 (`Fintype.card = 2`)! -/
+    `Bool` XOR), so `TermModel rules` has exact cardinality 2 (`Fintype.card = 2`). -/
 def z2Eval : GroundTerm sig → Bool
   | .const .e => false
   | .const .a => true
@@ -595,7 +595,7 @@ theorem e_ne_a_in_termModel :
   have := z2Eval_congruent (Quotient.exact h)
   exact Bool.false_ne_true this
 
-/-- Exact cardinality 2 of Vampire's recovered `Z₂` quotient model! -/
+/-- Exact cardinality 2 of Vampire's recovered `Z₂` quotient model. -/
 noncomputable def z2EquivBool : TermModel rules ≃ Bool :=
   Equiv.ofBijective (Quotient.lift z2Eval fun _ _ h => z2Eval_congruent h)
     ⟨by

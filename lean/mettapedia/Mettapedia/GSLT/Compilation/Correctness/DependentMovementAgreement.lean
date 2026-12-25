@@ -89,13 +89,11 @@ theorem ordinary {r : JudgmentTelescopes.Rule} {old : Inference ds}
     lower e ds guess ⟨atSource,.inference r,r.afterObjects.getD e.current.val⟩ = some (ofInference old) := by
   simp only [inference,bind,pure,Option.bind_eq_some_iff,Option.some.injEq] at ok
   obtain ⟨current,active,ctx,bound,ps,scope,head,seen,rfl⟩ := ok
-  let s : Scope ctx.size := ⟨ctx.context,ctx.names,ctx.sorts⟩
+  let s : Scope ctx.size := (Clause.ofInference r).scope ctx
   have reached := together_agrees current guess r.premises (fun p _ => agreement current guess p) s scope
-  simp only [lower,Entry.at_or_current,active,openClause,clause,bind,pure,Option.bind_some,bound,result,seen,ofInference]
-  dsimp only [s] at reached
+  simp only [lower,Entry.at_or_current,active,openClause,clause,Clause.ofInference,bind,pure,Option.bind_some,bound,result,ofInference]
+  dsimp only [s,Clause.ofInference] at reached
   rw [reached]
-  rfl
+  simp only [Clause.scope,seen,Option.bind_some]
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion
-
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.ordinary

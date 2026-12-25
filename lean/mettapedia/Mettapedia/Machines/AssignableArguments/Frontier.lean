@@ -268,17 +268,18 @@ theorem Fresh.refer (fresh : Fresh c) {v w : ℕ} (lt : v < c.next) (free : c.he
 theorem UpToFixed.located (same : UpToFixed c d) (located : Located c) : Located d := by
   have named : ∀ {r : Ref F}, c.Named r → d.Named r := fun named =>
     Ref.Within.mono named (fun _ lt => same.next ▸ lt) fun v lt eq => (same.location v lt).trans eq
-  refine ⟨fun v r lt found => ?_, fun record mem => ?_, fun r mem => ?_, fun k r found => ?_⟩
+  refine ⟨⟨fun _ => id, fun v r lt found => ?_, fun r mem => ?_, fun k r found => ?_⟩,
+    fun record mem => ?_⟩
   · have lt : v < c.next := same.next ▸ lt
     rcases same.store v lt with eq | fixed
     · exact named (located.store v r lt (eq.symm.trans found))
     · exact Ref.fixed_within _ _ r (fixed r found)
-  · obtain ⟨lt, old⟩ := located.log record (same.log ▸ mem)
-    exact ⟨same.next ▸ lt, fun r eq => named (old r eq)⟩
   · exact named (located.regs r (same.regs ▸ mem))
   · rcases same.kept k with eq | fixed
     · exact named (located.kept k r (eq.symm.trans found))
     · exact Ref.fixed_within _ _ r (fixed r found)
+  · obtain ⟨lt, old⟩ := located.log record (same.log ▸ mem)
+    exact ⟨same.next ▸ lt, fun r eq => named (old r eq)⟩
 
 /-- The value that the operation stores for good. An operation that fails stores none. -/
 def Op.stored (c : State F) (op : Op F) : Option (Ref F) :=
@@ -1401,8 +1402,8 @@ theorem machine_reads_allocated (ops : List (Op F)) :
       ∀ p ∈ m.live.zip m.own, max p.2 m.bar ≤ m.next ∧
         ∀ r, Reads (m.alternative p.1) r → (m.retried p.1 (max p.2 m.bar)).Named r := by
   have all := (Machine.Allocated.empty (rule := rule)).after ops
-  exact ⟨fun _ => all.now.reads, fun p mem =>
-    ⟨all.bound_le (List.of_mem_zip (a := p.1) (b := p.2) mem).2, fun _ => (all.later p mem).reads⟩⟩
+  exact ⟨fun _ => all.now.of_reads, fun p mem =>
+    ⟨all.bound_le (List.of_mem_zip (a := p.1) (b := p.2) mem).2, fun _ => (all.later p mem).of_reads⟩⟩
 
 /-- **Where nothing was cut, no variable at or above the bound of the newest alternative has a
 record.** -/

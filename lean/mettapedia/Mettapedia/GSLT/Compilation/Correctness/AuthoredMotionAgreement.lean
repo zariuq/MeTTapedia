@@ -49,13 +49,15 @@ theorem scheme_eq {r s : Rule} (ok : Aligned e f r s) : scheme e ds r = scheme f
   obtain ⟨x,y,left,right,same⟩ := ok.scopes
   unfold scheme
   rw [left,right]
-  simp only [bind,Option.bind_some,ok.arguments,ok.conditions,ok.conclusion]
+  have clause : Motion.Clause.ofInference r = Motion.Clause.ofInference s := by
+    simp only [Motion.Clause.ofInference,ok.arguments,ok.conditions,ok.conclusion]
+  simp only [bind,Option.bind_some,clause]
   refine read_fields (same.params s.arguments) fun p => ?_
-  let scope : Motion.Scope p.size := ⟨p.context,p.names,p.sorts⟩
+  let scope := (Motion.Clause.ofInference s).scope p
   refine read_fields (Visible.premises x y ds (Motion.synthesize e (Motion.allowance e))
     (Motion.synthesize f (Motion.allowance f)) same s.premises scope) fun ps => ?_
   refine read_fields ?_ (fun _ => rfl)
-  rw [Motion.result,Motion.result,same.call]
+  simp only [Motion.Clause.ofInference,Motion.result,same.call]
 
 private theorem map_readings {A B : Type} {xs ys : List A} {rel : A → A → Prop}
     (l r : A → Option B) (paired : List.Forall₂ rel xs ys)
@@ -83,10 +85,6 @@ theorem agreement (r : Reading files)
     HEq r.schemes (projection T.judgments T.source.sites T.sites) := by
   have first := schemes_eq r.registry T.entry r.judgments operands
   exact issued_eq T.entry declarations (first.symm.trans r.issued) (ordered T)
-
-#print axioms scheme_eq
-#print axioms schemes_eq
-#print axioms agreement
 
 end Native
 end Mettapedia.GSLT.Compilation.Correctness.AuthoredMotion

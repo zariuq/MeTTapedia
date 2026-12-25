@@ -123,7 +123,7 @@ def argKinds (a : ContextualOperationDeclarations.Argument) : List CollType :=
   a.locals.flatMap (fun b => termKinds b.type) ++ termKinds a.result
 
 def sectionKinds : Section → List CollType
-  | .objects (.terms rs _)      => rs.flatMap (fun r => r.params.flatMap paramKinds)
+  | .objects (.terms rs _ _)    => rs.flatMap (fun r => r.params.flatMap paramKinds)
   | .objects (.replacements rs) => rs.flatMap (fun r => r.rule.params.flatMap paramKinds)
   | .objects (.inductives fs)   => fs.flatMap fun f =>
       (f.parameters ++ f.indices).flatMap (fun b => termKinds b.type) ++ termKinds f.sort ++
@@ -158,6 +158,3 @@ def assemble (parts : List Section)
   atPositions positions (collectionProfiles parts additional)
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments
-
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Entry.lookup_source
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Entry.same_program

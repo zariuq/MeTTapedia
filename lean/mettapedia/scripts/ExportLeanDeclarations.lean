@@ -1,6 +1,7 @@
 import Mettapedia.Languages.Lean.Declarations.ReaderControls
 import Mettapedia.Languages.Lean.Declarations.Terms
 import Mettapedia.Languages.Lean.Declarations.Manifest
+import Mettapedia.Languages.Lean.Declarations.BlockReader
 import Mettapedia.Languages.Lean.Declarations.BlockData
 import Mettapedia.Languages.Lean.Declarations.TargetEnvironment
 import Mettapedia.Languages.Lean.Declarations.EgalNames

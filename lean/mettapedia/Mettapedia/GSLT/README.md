@@ -315,6 +315,42 @@ positions each argument uses. Terminal permutations preserve these layouts,
 including shared and unused positions. Argument scopes recover all names
 exactly when every position is used.
 
+[Operator orders](LanguageDef/PriorityOrder.lean) say which of two
+neighbouring operators takes the operand between them. A `Terms` block can
+contain such lines:
+
+```text
+priorities right Pow > left Mul, Div > left Add, Sub;
+```
+
+The tightest group stands first, and a group can name the side from which it
+repeats. The lines of a theory are read together with those of the theories it
+extends or joins, and the order is closed under transitivity. Operators that no
+line relates stay unrelated. A page is refused if its lines contradict each
+other or name a constructor that the theory does not have. A text is
+[read](LanguageDef/PriorityOrder/Reading.lean) exactly if the order leaves only
+one way to group it. The [printer](LanguageDef/PriorityOrder/Printing.lean)
+sets no bracket that could be left out.
+
+The order is [a layer](LanguageDef/PriorityOrder/Layer.lean) over the core, beside
+the names of the binders. A page has [the same
+language](LanguageDef/ModuleSource/PriorityLines.lean) with and without its lines,
+and the core does not determine them:
+[two pages](LanguageDef/ModuleSource/NotationControls.lean) have the same numbers,
+but `1 + 1 * 1` is a sum on one page and a product on the other.
+
+Many languages give each level [a number](LanguageDef/PriorityOrder/Numbers.lean)
+instead. Lines are consistent exactly if there are numbers that agree with them,
+and they read a text exactly if all such numbers read it alike. A [grammar with a
+nonterminal for each level](LanguageDef/PriorityOrder/Levels.lean) derives only
+expressions that the order reads as well.
+
+[Coercions](LanguageDef/Coercions.lean) from one sort into another can be left out
+of a text, also below a binder. The text still determines each term exactly if
+there is at most one chain of coercions from one sort to another. The [notation of
+MM0](../Languages/MM0/NotationOrder.lean) is an example of both: its precedences
+are such numbers, and its coercions give at most one chain.
+
 [Judgment notation](LanguageDef/ModuleSource/JudgmentNotation.lean) is local
 to one `Inferences` block. Put the declarations before the first rule.
 
@@ -333,6 +369,15 @@ and its [explicit expansion](../../../../metta/gslt/tools/BinderExpansion.module
 From the Lean package, `python3 scripts/check_core_reduction.py` compares
 the current reader with the December 12 reader on the same corpus and
 checks the failure cases.
+
+A declaration can also spell out its words and the places of its arguments,
+as in `typed ::= _ "⊢" _ ":" _;`. It belongs to pages whose rules are written in
+their own notation. Such pages are read in MeTTa. Lean's readers refuse them.
+
+The format has words of its own, such as `nonempty` or `as`. A page can still use
+them as names. A word is a name wherever the format
+[cannot go on with it](LanguageDef/ModuleSource/ContextualLexer/WordsAsNames.lean),
+and a page that never needs this is read as before.
 
 [`LanguageDef/BindingSignatureEquationPresentation.lean`](LanguageDef/BindingSignatureEquationPresentation.lean)
 places successfully compiled, sorted first-order equation rows in the binding

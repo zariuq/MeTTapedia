@@ -1,0 +1,166 @@
+Module FiniteImageTransport {
+  Theory Base() {
+    Types { Model; Term; Map; EqProof; NeqProof; }
+    Terms {
+      Img . h:Map, t:Term |- "img" h t : Term;
+      Comp . h1:Map, h2:Map |- "comp" h1 h2 : Map;
+
+      EqAssumP . |- "eq-assum" : EqProof;
+      EqRefl . |- "eq-refl" : EqProof;
+      EqSymm . p:EqProof |- "eq-symm" p : EqProof;
+      EqTrans . m:Term, p1:EqProof, p2:EqProof |- "eq-trans" m p1 p2 : EqProof;
+      EqCong . ^z.C:[Term -> Term], s:Term, t:Term, p:EqProof |- "eq-cong" C s t p : EqProof;
+      EqSubst . ^x.S:[Term -> Term], ^x.T:[Term -> Term], ^x.p:[Term -> EqProof], u:Term
+                |- "eq-subst" S T p u : EqProof;
+      EqTransport . h:Map, p:EqProof |- "eq-transport" h p : EqProof;
+      EqTransport2 . h1:Map, h2:Map, p:EqProof |- "eq-transport2" h1 h2 p : EqProof;
+      EqCongTransport . h:Map, ^z.C:[Term -> Term], s:Term, t:Term, p:EqProof
+                        |- "eq-cong-transport" h C s t p : EqProof;
+      EqConditional . s:Term, t:Term, pBody:EqProof |- "eq-cond" s t pBody : EqProof;
+
+      NeqSymm . q:NeqProof |- "neq-symm" q : NeqProof;
+      NeqReflect . h:Map, q:NeqProof |- "neq-reflect" h q : NeqProof;
+      NeqReflect2 . h1:Map, h2:Map, q:NeqProof |- "neq-reflect2" h1 h2 q : NeqProof;
+      NeqRewriteL . p:EqProof, q:NeqProof |- "neq-rew-l" p q : NeqProof;
+      NeqRewriteR . q:NeqProof, p:EqProof |- "neq-rew-r" q p : NeqProof;
+    }
+    Judgments {
+      hom(Map, Model, Model);
+      eqAssum(Model, Term, Term);
+      eqIn(Model, EqProof, Term, Term);
+      neqIn(Model, NeqProof, Term, Term);
+      eqImp(Model, EqProof, Term, Term, Term, Term);
+    }
+    Inferences {
+      EqFromAssum . M:Model, s:Term, t:Term |
+        eqAssum(M, s, t) |- eqIn(M, "EqAssumP"(), s, t);
+      EqReflRule . M:Model, t:Term |- eqIn(M, "EqRefl"(), t, t);
+      EqSymmRule . M:Model, p:EqProof, s:Term, t:Term |
+        eqIn(M, p, s, t) |- eqIn(M, "EqSymm"(p), t, s);
+      EqTransRule . M:Model, m:Term, p1:EqProof, p2:EqProof, s:Term, t:Term |
+        eqIn(M, p1, s, m), eqIn(M, p2, m, t) |- eqIn(M, "EqTrans"(m, p1, p2), s, t);
+      EqCongRule . M:Model, C:Term -> Term, s:Term, t:Term, p:EqProof |
+        eqIn(M, p, s, t) |- eqIn(M, "EqCong"(^z.?C[z], s, t, p), ?C[s], ?C[t]);
+
+      EqSubstRule . M:Model, S:Term -> Term, T:Term -> Term, p:Term -> EqProof, u:Term |
+        fresh x:Term in { eqIn(M, ?p[x], ?S[x], ?T[x]) }
+        |- eqIn(M, "EqSubst"(^x.?S[x], ^x.?T[x], ^x.?p[x], u), ?S[u], ?T[u]);
+
+      EqCondRule . M:Model, a:Term, b:Term, s:Term, t:Term, p:EqProof |
+        with eqAssum(M, a, b) in { eqIn(M, p, s, t) }
+        |- eqImp(M, "EqConditional"(a, b, p), a, b, s, t);
+
+      TransportPos . h:Map, M1:Model, M2:Model, p:EqProof, s:Term, t:Term |
+        hom(h, M1, M2), eqIn(M1, p, s, t)
+        |- eqIn(M2, "EqTransport"(h, p), "Img"(h, s), "Img"(h, t));
+
+      TransportPos2 . h1:Map, h2:Map, M0:Model, M1:Model, M2:Model, p:EqProof, s:Term, t:Term |
+        hom(h1, M0, M1), hom(h2, M1, M2), eqIn(M0, p, s, t)
+        |- eqIn(M2, "EqTransport2"(h1, h2, p), "Img"(h2, "Img"(h1, s)), "Img"(h2, "Img"(h1, t)));
+
+      TransportCong . h:Map, M1:Model, M2:Model, C:Term -> Term, s:Term, t:Term, p:EqProof |
+        hom(h, M1, M2), eqIn(M1, p, s, t)
+        |- eqIn(M2, "EqCongTransport"(h, ^z.?C[z], s, t, p), "Img"(h, ?C[s]), "Img"(h, ?C[t]));
+
+      NeqSymmRule . M:Model, q:NeqProof, s:Term, t:Term |
+        neqIn(M, q, s, t) |- neqIn(M, "NeqSymm"(q), t, s);
+      ReflectNeq . h:Map, M1:Model, M2:Model, q:NeqProof, s:Term, t:Term |
+        hom(h, M1, M2), neqIn(M2, q, "Img"(h, s), "Img"(h, t))
+        |- neqIn(M1, "NeqReflect"(h, q), s, t);
+      ReflectNeq2 . h1:Map, h2:Map, M0:Model, M1:Model, M2:Model, q:NeqProof, s:Term, t:Term |
+        hom(h1, M0, M1), hom(h2, M1, M2),
+        neqIn(M2, q, "Img"(h2, "Img"(h1, s)), "Img"(h2, "Img"(h1, t)))
+        |- neqIn(M0, "NeqReflect2"(h1, h2, q), s, t);
+      NeqRewL . M:Model, p:EqProof, q:NeqProof, s1:Term, s2:Term, t:Term |
+        eqIn(M, p, s1, s2), neqIn(M, q, s2, t) |- neqIn(M, "NeqRewriteL"(p, q), s1, t);
+      NeqRewR . M:Model, q:NeqProof, p:EqProof, s:Term, t1:Term, t2:Term |
+        neqIn(M, q, s, t2), eqIn(M, p, t1, t2) |- neqIn(M, "NeqRewriteR"(q, p), s, t1);
+    }
+  }
+
+  Theory StampCompression(base:Base) {
+    base
+    Terms {
+      MA . |- "model-A" : Model;
+      MD1 . |- "model-D1" : Model;
+      MD2 . |- "model-D2" : Model;
+      Q1 . |- "q1" : Map;
+      Q2 . |- "q2" : Map;
+
+      A . |- "a" : Term;
+      B . |- "b" : Term;
+      M . x:Term, y:Term |- "m" x y : Term;
+
+      P1279Ax . x:Term, y:Term |- "ax-1279" x y : EqProof;
+      PTableEq . |- "table-eq-witness" : EqProof;
+      PTableNeq . |- "table-neq-witness" : NeqProof;
+    }
+    Inferences {
+      Hom1 . |- hom("Q1"(), "MA"(), "MD1"());
+      Hom2 . |- hom("Q2"(), "MD1"(), "MD2"());
+
+      Ax1279 . x:Term, y:Term |-
+        eqIn("MA"(), "P1279Ax"(x, y), "M"(y, "M"("M"("M"(x, x), y), y)), x);
+
+      ObsD1ForcedNeq . |-
+        neqIn("MD1"(), "PTableNeq"(),
+          "Img"("Q1"(), "A"()),
+          "Img"("Q1"(), "M"("M"("A"(), "M"("A"(), "A"())), "A"())));
+
+      ObsD1Collapsed . |-
+        eqIn("MD1"(), "PTableEq"(),
+          "Img"("Q1"(), "M"("M"("A"(), "A"()), "M"("A"(), "A"()))),
+          "Img"("Q1"(), "M"("M"("A"(), "M"("A"(), "A"())), "A"())));
+
+      ObsD2TwoStageNeq . |-
+        neqIn("MD2"(), "PTableNeq"(),
+          "Img"("Q2"(), "Img"("Q1"(), "A"())),
+          "Img"("Q2"(), "Img"("Q1"(), "B"())));
+
+      ObsADistinct . |-
+        neqIn("MA"(), "PTableNeq"(),
+          "M"("M"("A"(), "A"()), "M"("A"(), "A"())),
+          "M"("M"("A"(), "M"("A"(), "A"())), "A"()));
+    }
+  }
+
+  Theory ChangedModelSameInput(base:Base) {
+    base
+    Terms {
+      MA . |- "model-A" : Model;
+      MD1 . |- "model-D1" : Model;
+      MD2 . |- "model-D2" : Model;
+      Q1 . |- "q1" : Map;
+      Q2 . |- "q2" : Map;
+      A . |- "a" : Term;
+      B . |- "b" : Term;
+      M . x:Term, y:Term |- "m" x y : Term;
+      P1279Ax . x:Term, y:Term |- "ax-1279" x y : EqProof;
+      PTableEq . |- "table-eq-witness" : EqProof;
+      PTableNeq . |- "table-neq-witness" : NeqProof;
+    }
+    Inferences {
+      Hom1 . |- hom("Q1"(), "MA"(), "MD1"());
+      Hom2 . |- hom("Q2"(), "MD1"(), "MD2"());
+      Ax1279 . x:Term, y:Term |-
+        eqIn("MA"(), "P1279Ax"(x, y), "M"(y, "M"("M"("M"(x, x), y), y)), x);
+      ObsD1AltCollapsed . |-
+        eqIn("MD1"(), "PTableEq"(),
+          "Img"("Q1"(), "A"()),
+          "Img"("Q1"(), "M"("M"("A"(), "M"("A"(), "A"())), "A"())));
+    }
+  }
+
+  Theory SenderStronger(base:StampCompression) {
+    base
+    Terms { PExtraAssum . |- "extra-a-eq-b" : EqProof; }
+    Inferences {
+      ExtraEqAB . |- eqIn("MA"(), "PExtraAssum"(), "A"(), "B"());
+    }
+  }
+
+  Theory RunStampCompression() { StampCompression(Base()) }
+  Theory RunChangedModel() { ChangedModelSameInput(Base()) }
+  Theory RunSenderStronger() { SenderStronger(StampCompression(Base())) }
+  theory RunStampCompression()
+}

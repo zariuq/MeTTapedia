@@ -16,7 +16,7 @@ open CheckJudgmentSources (readTree runCeTTa)
 
 private def relay (root : System.FilePath) (script : String) : IO (List String) := do
   let out ← runCeTTa root #["--lang","relay","--quiet","-e",
-      "!(import! &self relay_theory)\n" ++ script]
+      "!(import! &self theory)\n" ++ script]
   out.trimAscii.toString.splitOn "\n" |>.mapM fun line => do
     unless line.startsWith "[" && line.endsWith "]" do
       throw (IO.userError s!"unexpected Relay result: {line.take 120}")
@@ -132,7 +132,7 @@ private def stockExamples (root : System.FilePath) (t : Table) : IO Unit := do
   let examples := [(p,q,false), (p,s!"(Either {p} {p})",true),
     (ab,s!"(Via calibration {ab})",false), (s!"(Via calibration {ab})",ab,true)]
   for (left,right,want) in examples do
-    let [msg] ← relay root ("!(import! &self relay_stocks)\n" ++
+    let [msg] ← relay root ("!(import! &self stock)\n" ++
         s!"!(stock:publish (quote {left}) (quote {right}) 60000)")
       | throw (IO.userError "expected one stock result")
     let original := s!"({left} {right})"
@@ -249,7 +249,7 @@ private def familyExamples (root : System.FilePath) (t : Table) : IO Unit := do
     let moved := (line.replace
       "(north (Pi Nat (Reading (idx 0)))) (south (Pi Nat (Reading (idx 0))))"
       "(south (Pi Nat (Reading (idx 0)))) (north (Pi Nat (Reading (idx 0))))").replace
-      "(Fst (Ref halves (idx 0)))" "(Snd (Ref halves (idx 0)))"
+      "(Fst (Ref depth::halves (idx 0)))" "(Snd (Ref depth::halves (idx 0)))"
     let changed := if line == low then high else if line == high then low else moved
     let .expr [other,_] ← IO.ofExcept (parseSExpr changed) | throw (IO.userError "bad change")
     if q == other || (namedFamily t bound other reply).isOk then
@@ -354,7 +354,7 @@ private def sharedExamples (root : System.FilePath) (cases profile : String) (t 
 private def watchExample (root : System.FilePath) (t : Table) : IO Unit := do
   for kind in ["watch:path", "watch:receipts"] do
     let [original, swapped, evidence] ← relay root
-        ("!(import! &self relay_watch_price)\n" ++
+        ("!(import! &self watch)\n" ++
          s!"!({kind} (watch:invoice))\n!({kind} (watch:upfront))\n" ++
          s!"!(theory:explain CubicalPaths ({kind} (watch:invoice)) 6000000)")
       | throw (IO.userError "expected two questions and one pricing proof")
@@ -382,7 +382,8 @@ def main (args : List String) : IO Unit := do
     if paired then
       sharedExamples root cases profile t
       continue
-    let [q,data] ← relay root ("!(import! &self relay_ambient_proofs)\n" ++
+    let [q,data] ← relay root ("!(import! &self set)\n" ++
+      "!(import! &self set (hotg:power-claim identity:walk))\n" ++
       s!"!{question profile}\n!(theory:explain {profile} {question profile} 5000)")
       | throw (IO.userError "expected one result")
     let [batch] ← relay root (cases ++

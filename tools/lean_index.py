@@ -147,6 +147,9 @@ _DECL_LINE_RE = re.compile(
 )
 _NAME_COMPONENT = re.compile(r"«[^»]+»|[^.«»]+")
 _NS_OPEN_RE = re.compile(rf"^namespace\s+({_NAME})")
+_SECTION_OPEN_RE = re.compile(
+    rf"^(?:@\[[^\]]*\]\s*)?(?P<mods>(?:(?:public|noncomputable|meta)\s+)*)section\b(?:\s+(?P<name>{_NAME}))?\s*$"
+)
 _NS_END_RE = re.compile(rf"^end(?:\s+({_NAME}))?\s*$")
 _IMPORT_LINE_RE = re.compile(
     r"^(?:(?P<vis>public|private)\s+)?(?:(?P<meta>meta)\s+)?import\s+(?:(?P<all>all)\s+)?(?P<mods>.+)$"
@@ -218,8 +221,8 @@ def scan_source_only_file(module_name: str, source_path: Path) -> dict[str, Any]
     started_imports = False
     imports: list[str] = []
     import_edges: list[dict[str, Any]] = []
-    ns_stack: list[str] = []
-    in_public_section = False
+    # The open scopes, one for each component: its name, whether it is a namespace, and whether it makes names public.
+    scopes: list[tuple[str | None, bool, bool]] = []
     decls: list[dict[str, Any]] = []
 
     for lineno, line in enumerate(lines, start=1):
@@ -255,22 +258,25 @@ def scan_source_only_file(module_name: str, source_path: Path) -> dict[str, Any]
                 continue
             in_header = False
 
-        if re.match(r"^(?:@\[expose\]\s+)?public\s+section\b", stripped):
-            in_public_section = True
+        section_m = _SECTION_OPEN_RE.match(stripped)
+        if section_m:
+            public = "public" in section_m.group("mods").split()
+            names = _NAME_COMPONENT.findall(section_m.group("name") or "") or [None]
+            scopes += [(name, False, public) for name in names]
+            continue
+        if stripped == "mutual":
+            scopes.append((None, False, False))
             continue
         ns_m = _NS_OPEN_RE.match(stripped)
         if ns_m:
-            ns_stack += _NAME_COMPONENT.findall(ns_m.group(1))
+            scopes += [(name, True, False) for name in _NAME_COMPONENT.findall(ns_m.group(1))]
             continue
         end_m = _NS_END_RE.match(stripped)
         if end_m:
-            target = end_m.group(1)
             # `end C` closes the last component of `namespace A.B.C`, `end A.B.C` all three.
-            closed = _NAME_COMPONENT.findall(target) if target else []
-            if closed and ns_stack[-len(closed):] == closed:
-                del ns_stack[-len(closed):]
-            elif not target and in_public_section:
-                in_public_section = False
+            closed = _NAME_COMPONENT.findall(end_m.group(1) or "") or [None]
+            if [name for name, _, _ in scopes[-len(closed):]] == closed:
+                del scopes[-len(closed):]
             continue
 
         if line[:1].isspace():
@@ -292,7 +298,7 @@ def scan_source_only_file(module_name: str, source_path: Path) -> dict[str, Any]
             else:
                 continue
 
-        qual = ".".join([*ns_stack, raw_name]) if ns_stack else raw_name
+        qual = ".".join([*(name for name, is_namespace, _ in scopes if is_namespace), raw_name])
         has_priv = "private" in mods.split()
         has_prot = "protected" in mods.split()
         has_pub = "public" in mods.split()
@@ -303,7 +309,7 @@ def scan_source_only_file(module_name: str, source_path: Path) -> dict[str, Any]
         elif has_prot:
             vis_str = "protected"
             is_priv = False
-        elif is_module and not has_pub and not in_public_section:
+        elif is_module and not has_pub and not any(public for _, _, public in scopes):
             vis_str = "private"
             is_priv = True
         else:

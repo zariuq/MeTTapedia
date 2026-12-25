@@ -12,7 +12,8 @@ import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 A named inference can conclude a judgment, and a movement can conclude
 an equation or a step. Thus no declaration can supply a missing proof
 of apartness or absence. They are tested on the terms obtained *after*
-the assignment, with all the original formation checks.
+the assignment, with all the original formation checks. An inequality
+holds if the two terms are settled and have different values.
 -/
 
 @[expose] public section
@@ -48,24 +49,9 @@ private theorem result_kind {e : Entry} {guess : Suggestions} {s : Scope n}
 
 theorem Theory.not_structural (T : Theory) (i : T.Index) :
     structural (T.atIndex i).conclusion = false := by
-  obtain ⟨e,_,_,p,_,_,ps,g,_,read,eq⟩ := written _ _ _ (T.occurred i)
-  have old := result_kind read
-  generalize T.atIndex i = value at eq ⊢
-  generalize (T.original i).statement = decl at eq
-  cases h : LocalReplies.column decl with
-  | none =>
-    simp [LocalReplies.adapt,h] at eq
-    cases eq
-    exact old
-  | some c =>
-    cases a : LocalReplies.domains e c with
-    | none => simp [LocalReplies.adapt,h,a] at eq
-    | some xs =>
-      by_cases good : c.source < p.size
-      · simp [LocalReplies.adapt,h,a,good] at eq
-        cases eq
-        exact old
-      · simp [LocalReplies.adapt,h,a,good] at eq
+  obtain ⟨_,_,_,_,_,_,_,_,_,read,eq⟩ := written _ _ _ (T.occurred i)
+  rw [← eq]
+  exact result_kind read
 
 /-- Inversion uses the actual range of the declaration reader.
 Hypotheses have judgment heads and cannot discharge structural tests. -/
@@ -88,7 +74,7 @@ theorem structural_iff (T : Theory) {q : Query T} (test : structural q.goal) :
 theorem apart_substitution_iff (T : Theory) (Γ : Context m) (hs : List (Call T.judgments m))
     (σ : Assignment n m) (A x y : Term n) :
     let q : Query T := ⟨m,Γ,hs,(Goal.apart A x y).atSub σ⟩
-    Derives T q ↔ subst σ x ≠ subst σ y ∧ Valid T.entry q.requirements := by
+    Derives T q ↔ Display.differ T (subst σ x) (subst σ y) ∧ Valid T.entry q.requirements := by
   dsimp only
   rw [structural_iff T rfl]
   exact and_congr (separated_iff ..) Iff.rfl
@@ -104,7 +90,8 @@ theorem absence_substitution_iff (T : Theory) (Γ : Context m) (hs : List (Call 
   dsimp only
   rw [structural_iff T rfl]
   refine and_congr ?_ Iff.rfl
-  cases h : subst σ name.value <;> simp [Goal.atSub,Endpoint.atSub,separated,h,absent_iff]
+  cases h : subst σ name.value <;>
+    simp [Goal.atSub,Endpoint.atSub,separated,separatedBy,h,absent_iff]
   case const name =>
     cases name with
     | anonymous | num => simp
@@ -226,7 +213,7 @@ private theorem inputs {Γ : Context n} {Δ : Context m} {hs : List (Call sig m)
 private theorem obligations (b : Bool) (Γ : Context n) (x y : Term n) :
     Tasks.Holds obj (Derives (theory b)) (applyAt (readRule b) Γ [] (pair x y)).obligations ↔
       Valid obj (applyAt (readRule b) Γ [] (pair x y)).obligations.checks ∧
-        (b = true → x ≠ y) := by
+        (b = true → Display.differ (theory b) x y) := by
   cases b with
   | false =>
     have none : (applyAt (readRule false) Γ [] (pair x y)).obligations.children = [] := rfl
@@ -249,7 +236,7 @@ hypothesis list. Every assignment and every candidate proof is covered. -/
 theorem answer_iff (b : Bool) (Γ : Context n) (x y : Term n) :
     Derives (theory b) ⟨n,Γ,[],.judgment (rel x y)⟩ ↔
       Valid obj (applyAt (readRule b) Γ [] (pair x y)).obligations.checks ∧
-        (b = true → x ≠ y) := by
+        (b = true → Display.differ (theory b) x y) := by
   rw [← obligations,unfold_at]
   change Direct (theory b) (Derives (theory b)) ⟨n,Γ,[],.judgment (rel x y)⟩ ↔ _
   constructor
@@ -275,7 +262,7 @@ before accepting an actual movement receipt. -/
 theorem accepted_iff (b : Bool) (Γ : Context n) (x y : Term n) :
     (∃ h log, accept (theory b) ⟨n,Γ,[],.judgment (rel x y)⟩ h log) ↔
       Valid obj (applyAt (readRule b) Γ [] (pair x y)).obligations.checks ∧
-        (b = true → x ≠ y) := by
+        (b = true → Display.differ (theory b) x y) := by
   rw [accept_iff,← answer_iff]
   refine ⟨fun h => h.2.2,fun h => ⟨formed b,?_,h⟩⟩
   exact direct_typed _ ((unfold_at _ _).mp h)
@@ -285,7 +272,7 @@ def B : Term 0 := .const `B
 
 private theorem tested (b : Bool) (Γ : Context n) (x y : Term n)
     (issued : (propose obj 4 (applyAt (readRule b) Γ [] (pair x y)).obligations.checks).isSome)
-    (yes : b = true → x ≠ y) :
+    (yes : b = true → Display.differ (theory b) x y) :
     ∃ h log, accept (theory b) ⟨n,Γ,[],.judgment (rel x y)⟩ h log := by
   obtain ⟨_,proof⟩ := Option.isSome_iff_exists.mp issued
   exact (accepted_iff ..).mpr ⟨proposed _ _ _ proof,yes⟩
@@ -306,18 +293,8 @@ theorem diagonal :
       by decide +kernel
     obtain ⟨_,proof⟩ := Option.isSome_iff_exists.mp issued
     exact proposed _ _ _ proof
-  · exact fun h => ((answer_iff ..).mp h).2 rfl rfl
+  · exact fun h => absurd (((answer_iff ..).mp h).2 rfl) (by decide +kernel)
 
 end RuleImage
-
-#print axioms Theory.not_structural
-#print axioms structural_iff
-#print axioms apart_substitution_iff
-#print axioms absence_substitution_iff
-#print axioms RuleImage.compiled
-#print axioms RuleImage.formed
-#print axioms RuleImage.answer_iff
-#print axioms RuleImage.accepted_iff
-#print axioms RuleImage.diagonal
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion

@@ -9,7 +9,9 @@ public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
 # Local notation for judgments
 
 An Inferences block can declare a binary or ascribed infix spelling.
-The symbol and the presence of the final type determine the form. A
+The symbol and the presence of the final type determine the form. Any
+other spelling is a list of words and places, as in
+`typed ::= _ "⊢" _ ":" _;`, and an infix one is a case of it. A
 declaration supplies only the head. Arguments, including formal
 applications under binders, remain in source order. The ordinary judgment
 checker owns formation and typing. No sign has built-in logical meaning.
@@ -34,30 +36,56 @@ open Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open LbnfDecode (Decode node list token packItems subterms elements)
 
-inductive Form where
-  | binary (sign : String)
-  | ascribed (sign : String)
+/-- A place stands for the next argument. -/
+inductive Item where
+  | place
+  | word (text : String)
   deriving DecidableEq, Repr
 
-/-- An authored production uses the same syntax items as term notation. -/
-def Form.items : Form → List SyntaxItem
-  | .binary op => [.nonTerminal "left", .terminal op, .nonTerminal "right"]
-  | .ascribed op => [.nonTerminal "left", .terminal op, .nonTerminal "right",
-      .terminal ":", .nonTerminal "type"]
+/-- A spelling of a judgment: its words and the places of its arguments. -/
+structure Form where
+  items : List Item
+  deriving DecidableEq, Repr
+
+def Form.binary (sign : String) : Form := ⟨[.place, .word sign, .place]⟩
+
+def Form.ascribed (sign : String) : Form := ⟨[.place, .word sign, .place, .word ":", .place]⟩
+
+/-- The number of arguments which a spelling shows. -/
+def Form.arity (form : Form) : Nat := form.items.count .place
+
+/-- An authored production uses the same syntax items as term notation. The
+places from `i` on get different names. -/
+def Item.production (i : Nat) : List Item → List SyntaxItem
+  | [] => []
+  | .place :: items => .nonTerminal s!"argument{i}" :: Item.production (i + 1) items
+  | .word text :: items => .terminal text :: Item.production i items
 
 def Form.production (form : Form) (head : String) : GrammarRule where
   label := head
   category := "JudgmentCall"
-  params := form.items.filterMap fun
+  params := (Item.production 0 form.items).filterMap fun
     | .nonTerminal x => some (.simple x (.base "Pattern"))
     | _ => none
-  syntaxPattern := form.items
+  syntaxPattern := Item.production 0 form.items
 
 theorem Form.compiled_items (form : Form) (head : String) (binding : Binding)
     (atoms : List StructuralAtom)
     (h : compileItems? binding (form.production head) = some atoms) :
-    atoms.map StructuralAtom.sourceSyntax = form.items :=
+    atoms.map StructuralAtom.sourceSyntax = Item.production 0 form.items :=
   compileItems_sourceSyntax binding (form.production head) atoms h
+
+/-- The production has one parameter for each place. -/
+theorem Form.production_arity (form : Form) (head : String) :
+    (form.production head).params.length = form.arity := by
+  have places (items : List Item) (i : Nat) :
+      ((Item.production i items).filterMap fun
+        | .nonTerminal x => some (Mettapedia.OSLF.MeTTaIL.Syntax.TermParam.simple x (.base "Pattern"))
+        | _ => none).length = items.count .place := by
+    induction items generalizing i with
+    | nil => rfl
+    | cons item items ih => cases item <;> simp [Item.production, ih]
+  exact places form.items 0
 
 abbrev Table (α : Type) := List (Form × α)
 
@@ -107,6 +135,22 @@ def sign (raw : Atom) : Decode String := do
   | ("JMember", []) => return "∈"
   | ("JLiteral", [s]) => token s
   | _ => throw "expected a judgment infix sign"
+
+def item (raw : Atom) : Decode Item := do
+  match ← node raw with
+  | ("JPlace", []) => return .place
+  | ("JColon", []) => return .word ":"
+  | ("JWord", [text]) => return .word (← sign text)
+  | _ => throw "expected a place, a colon or a sign"
+
+/-- A line which declares a spelling gives the judgment and the form. -/
+def declaration (raw : Atom) : Decode (Option (Atom × Form)) := do
+  match ← node raw with
+  | ("IBinary", [head, op]) => return some (head, .binary (← sign op))
+  | ("IAscribed", [head, op]) => return some (head, .ascribed (← sign op))
+  | ("INotation", [head, items]) => return some (head, ⟨← (← list items).mapM item⟩)
+  | ("IBinary", _) | ("IAscribed", _) | ("INotation", _) => throw "malformed judgment notation"
+  | _ => return none
 
 def makeNode (sort tag : String) (span : Atom) (args : List Atom) : Atom :=
   .expression [.symbol "LbnfAstNodeV1", .grounded (.string sort), .grounded (.string tag),
@@ -180,15 +224,11 @@ def inferences (items : Atom) : Decode (List Atom) := do
   let mut forms := []
   let mut result := #[]
   for item in ← list items do
-    let (tag, fields) ← node item
-    if tag = "IBinary" || tag = "IAscribed" then
+    match ← declaration item with
+    | some (head, form) =>
       unless result.isEmpty do throw "judgment notation must precede the inferences using it"
-      let [head, op] := fields | throw "malformed judgment notation"
-      let symbol ← sign op
-      let form := if tag = "IBinary" then Form.binary symbol else Form.ascribed symbol
       forms ← register forms form head
-    else
-      result := result.push (← lower forms item)
+    | none => result := result.push (← lower forms item)
   return result.toList
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments.Notation

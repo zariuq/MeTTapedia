@@ -24,8 +24,7 @@ certificates, so this is the de Bruijn question for MM0 at the level of its file
   that the kernel admits, and the statement has a derivation, with dummy variables of allowed sorts.
   An entry that declares nothing satisfies `StreamClaim` too, so that claim is not the exact one.
 * For whole files, the tree derives the agreement of the tables with a kernel environment from the
-  acceptance of the file itself (`RuleModuleSoundness.kmVerify_strict_theorem_derives`, for the
-  MeTTa-hosted checker refined onto this machine).
+  acceptance of the file itself (`MeTTa.FileSoundness.verify_runs`; as a checker, `Systems.MM0Files`).
 * **The Poincaré axis**: tier 0. A conversion is a sequence of commands checked one by one, and
   equality of expressions is identity of allocation; the machine does not search.
 

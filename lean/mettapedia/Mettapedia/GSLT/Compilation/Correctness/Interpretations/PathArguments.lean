@@ -29,32 +29,37 @@ open Motion (Goal Query observe)
 declaration contains, at its own depth. -/
 theorem DependentJudgments.Motion.PremiseForm.opened {ds : DependentJudgments.Signature}
     {P : {k : Nat} → Goal ds k → Bool} {m : Nat} (p : Motion.PremiseForm ds m) (yes : p.every P)
-    {n : Nat} (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n)) {q : Motion.Sequent ds}
-    (mem : q ∈ (p.branch σ Γ hs).children) :
+    (j : Nat) {n : Nat} (σ : Assignment m n) (Γ : Context n) (hs : List (Call ds n))
+    {q : Motion.Sequent ds} (mem : q ∈ (p.branchAt j σ Γ hs).children) :
     ∃ (k : Nat) (g : Goal ds k) (τ : Assignment k q.depth),
       P g ∧ q.goal = Motion.Guard.instanceAt τ g := by
-  induction p generalizing n with
-  | empty => simp [branch,Motion.together,Motion.Tasks.all] at mem
+  induction p generalizing n j with
+  | empty => simp [branchAt,Motion.together,Motion.Tasks.all] at mem
   | both p r left right =>
     obtain ⟨one,two⟩ := Bool.and_eq_true_iff.mp yes
-    simp only [branch,Motion.together,Motion.Tasks.all,List.map_cons,List.map_nil,List.flatMap_cons,
+    simp only [branchAt,Motion.together,Motion.Tasks.all,List.map_cons,List.map_nil,List.flatMap_cons,
       List.flatMap_nil,List.append_nil,List.mem_append] at mem
     rcases mem with mem | mem
-    · exact left one σ Γ hs mem
-    · exact right two σ Γ hs mem
+    · exact left one j σ Γ hs mem
+    · exact right two j σ Γ hs mem
   | goal g =>
     obtain rfl := List.mem_singleton.mp (show q ∈ [_] from mem)
     exact ⟨_,g,σ,yes,rfl⟩
-  | fresh a p ih => exact ih yes _ _ _ mem
-  | assuming h p ih => exact ih yes _ _ _ mem
+  | fresh a p ih => exact ih yes _ _ _ _ mem
+  | assuming h p ih => exact ih yes _ _ _ _ mem
   | each k a xs p ih =>
-    simp only [branch,Motion.eachApplied,Motion.visit] at mem
+    simp only [branchAt,Motion.eachApplied,Motion.visit] at mem
     split at mem
     · split at mem
       · simp only [Motion.members,Motion.Tasks.all,List.mem_flatMap,List.mem_map] at mem
         obtain ⟨_,⟨x,_,rfl⟩,mem⟩ := mem
-        exact ih yes _ _ _ mem
+        exact ih yes _ _ _ _ mem
       · cases mem
+    · cases mem
+  | entry a ys p ih =>
+    simp only [branchAt,Motion.entry] at mem
+    split at mem
+    · exact ih yes _ _ _ _ mem
     · cases mem
 
 namespace FamilyReading.Receiving
@@ -85,7 +90,7 @@ theorem path_inputs (formed : B.root.Formed) (yes : pathInputs a) : PathInputs a
     apply Program.composable_of_test formed
     obtain ⟨⟨d,Δ,ks,g'⟩,ok⟩ := q
     obtain ⟨m,g,τ,test,rfl⟩ : ∃ (m : Nat) (g : Goal A.root.judgments m) (τ : Assignment m d),
-        _ ∧ g' = Motion.Guard.instanceAt τ g := p.opened every σ Γ hs inside
+        _ ∧ g' = Motion.Guard.instanceAt τ g := p.opened every 0 σ Γ hs inside
     cases g with
     | path x y =>
       obtain ⟨orderly,fixed⟩ := Bool.and_eq_true_iff.mp test
@@ -185,12 +190,7 @@ theorem ready_images (read : action h A B = some a.val) (yes : checked a h k)
   extra q use granted each := grant d q use granted
     fun y mem => ⟨fun _ => (each y mem).1,(each y mem).2⟩
 
-#print axioms ready_images
-
 end Interleaved
-
-#print axioms path_inputs
-#print axioms Interleaved.acts
 
 end FamilyReading.Receiving
 

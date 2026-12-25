@@ -30,7 +30,7 @@ open Mettapedia.Logic.Metaphysics.Ultrainfinite
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 
 /-! ==========================================================================
-    PART 1: FACTORIZATION GAPS & BASIC-CYLINDER COVER CHARACTERIZATIONS
+    Part 1: Factorization gaps & basic-cylinder cover characterizations
     ========================================================================== -/
 
 section RealizabilityCovers
@@ -62,7 +62,7 @@ theorem factorizes_not_realizable_noncompact :
   exact ⟨fun x y hxy => h.2.2.1 hxy, h.2.2.2⟩
 
 /-- Gap 2 (discontinuous target on compact Cantor space): `Factorizes id q` holds trivially
-    yet NO finite `DecisionTree` decides eventual existence of a true bit. -/
+    yet no finite `DecisionTree` decides eventual existence of a true bit. -/
 theorem factorizes_not_realizable_discontinuous :
     let q : (ℕ → Bool) → Bool := fun x => @decide (∃ i, x i = true) (Classical.propDecidable _)
     Factorizes (id : (ℕ → Bool) → (ℕ → Bool)) q ∧
@@ -148,7 +148,7 @@ theorem treeLeaves_sound {Y : Type*} (d : DecisionTree Y) :
         exact ihr (U, a) hmem x hU
 
 /-- Compile a finite list of labeled cylinders into a finite adaptive `DecisionTree`
-    (checking cylinders sequentially; valid on any promised domain covered by the list!). -/
+    (checking cylinders sequentially; valid on any promised domain covered by the list). -/
 def checkCylinder {Y : Type*} (U : Cylinder) (yes no : DecisionTree Y) : DecisionTree Y :=
   match U with
   | [] => yes
@@ -213,8 +213,8 @@ theorem run_compileCover_sound {Y : Type*} (fallback : Y) (D : Set (ℕ → Bool
 
 /-- **Finite Adaptive Realizer Characterization on Arbitrary Promised Domains (`D ⊆ 2^ℕ`)**:
     Without assuming compactness of `D`, a single finite adaptive `DecisionTree Y` realizes
-    `q : (ℕ → Bool) → Y` on `D` IF AND ONLY IF `D` is covered by finitely many labeled basic
-    cylinders consistent with `q` on `D`! -/
+    `q : (ℕ → Bool) → Y` on `D` if and only if `D` is covered by finitely many labeled basic
+    cylinders consistent with `q` on `D`. -/
 theorem finite_tree_iff_finite_clopen_cover {Y : Type*} [Nonempty Y]
     (D : Set (ℕ → Bool)) (q : (ℕ → Bool) → Y) :
     (∃ d : DecisionTree Y, ∀ x ∈ D, d.run x = q x) ↔
@@ -233,9 +233,9 @@ theorem finite_tree_iff_finite_clopen_cover {Y : Type*} [Nonempty Y]
 
 /-- **Pointwise Terminating Unbounded-Use Realizer Characterization**:
     A sequence of finite adaptive stages `d : ℕ → DecisionTree (Option Y)` realizes `q`
-    pointwise (every `x ∈ D` eventually terminates with `some (q x)`, with NO wrong early
-    answer) IF AND ONLY IF `D` is covered by a countable family of labeled basic cylinders
-    consistent with `q` on `D`! -/
+    pointwise (every `x ∈ D` eventually terminates with `some (q x)`, with no wrong early
+    answer) if and only if `D` is covered by a countable family of labeled basic cylinders
+    consistent with `q` on `D`. -/
 def PointwiseRealizes {Y : Type*} (D : Set (ℕ → Bool))
     (d : ℕ → DecisionTree (Option Y)) (q : (ℕ → Bool) → Y) : Prop :=
   (∀ n x, x ∈ D → ∀ a, (d n).run x = some a → a = q x) ∧
@@ -331,7 +331,7 @@ theorem per_query_compact_no_uniform_bound :
 end RealizabilityCovers
 
 /-! ==========================================================================
-    PART 2: STATE-CHANGING RESIDUAL / CONTINUATION QUOTIENTS & BRANCHING
+    Part 2: State-changing residual / continuation quotients & branching
     ========================================================================== -/
 
 section ResidualAlgebras
@@ -391,9 +391,9 @@ def obsQuotientProj {A O : Type*} (M : ObserverSystem A O) : ObserverHom M (obsQ
   map_obs _ := rfl
 
 /-- **Minimality & Universal Property of the Continuation Quotient (`obsQuotient_minimal_factor`)**:
-    For ANY observer morphism `φ : M → N` whose codomain is minimal (distinct states are
+    For any observer morphism `φ : M → N` whose codomain is minimal (distinct states are
     separated by some continuation) and surjective (every state reachable via `φ`),
-    `N` is canonically isomorphic to `obsQuotient M`! -/
+    `N` is canonically isomorphic to `obsQuotient M`. -/
 theorem obsQuotient_minimal_factor {A O : Type*} (M N : ObserverSystem A O)
     (φ : ObserverHom M N)
     (hsurj : Function.Surjective φ.toFun)
@@ -450,7 +450,7 @@ def IsBisim {S T A : Type*} (stepS : S → A → S → Prop) (stepT : T → A �
     (∀ a t', stepT t a t' → ∃ s', stepS s a s' ∧ R s' t')
 
 /-- **Branching Separation**: `a.(b + c)` and `a.b + a.c` have identical finite trace sets
-    yet admit NO bisimulation relating their roots! -/
+    yet admit no bisimulation relating their roots. -/
 theorem trace_equiv_not_bisimilar :
     (∀ w : List Act3, HasTrace stepP .p0 w ↔ HasTrace stepQ .q0 w) ∧
     ¬ ∃ R : ProcP → ProcQ → Prop, IsBisim stepP stepQ R ∧ R .p0 .q0 := by
@@ -517,7 +517,7 @@ theorem trace_equiv_not_bisimilar :
         cases t2 <;> cases ht2
 
 /-- **Joint Observer Separation**: Two Boolean observers `q₁, q₂` on `Fin 3` where neither
-    alone separates all worlds, yet `(q₁, q₂)` jointly separates every pair! -/
+    alone separates all worlds, yet `(q₁, q₂)` jointly separates every pair. -/
 theorem joint_observer_separates_where_singles_fail :
     let q1 : Fin 3 → Bool := fun x => decide (x = 0)
     let q2 : Fin 3 → Bool := fun x => decide (x = 1)
@@ -533,7 +533,7 @@ theorem joint_observer_separates_where_singles_fail :
 end ResidualAlgebras
 
 /-! ==========================================================================
-    PART 3: COMPOSITIONAL TRANSPORT & DUAL SATURATION INSTANTIATION
+    Part 3: Compositional transport & dual saturation instantiation
     ========================================================================== -/
 
 section CompositionalTransport
@@ -560,7 +560,7 @@ theorem transport_reflects_eq_of_injective {P₁ P₂ Y₁ Y₂ : Type*} {q₁ :
 
 /-- **Proof-Provenance Forgetting Control**: erasing a proof witness to a yes/no Boolean
     satisfies a valid transport square (`q₂ ∘ id = Prod.fst ∘ q₁`), preserving yes/no equality
-    while failing to reflect distinct proof witnesses! -/
+    while failing to reflect distinct proof witnesses. -/
 theorem yes_no_transport_forgets_proof_identity :
     let qProof : Bool × ℕ → Bool × ℕ := id
     let qYesNo : Bool × ℕ → Bool := Prod.fst
@@ -579,7 +579,7 @@ structure EffectiveModelObserver (Q Y : Type*) where
   adequate : ∀ q, answer q = sem q
 
 /-- **Instantiation 1 — Ordered-Completion Ground-Equality Observer** over `OrderedTermModel E O`:
-    answers ground term equality `s ≈ t` in `TermModel E` via `GroundOrderedJoin E O`! -/
+    answers ground term equality `s ≈ t` in `TermModel E` via `GroundOrderedJoin E O`. -/
 def orderedTermModelObserver {σ : LPSignature}
     (E : Set (Equation σ)) (O : TotalGroundOrder σ)
     (hconf : Mettapedia.Logic.Relation.Confluent (GroundOrderedStep E O)) :
@@ -607,7 +607,7 @@ def orderedTermModelObserver {σ : LPSignature}
 
 /-- **Instantiation 2 — Finite-State Bottom-Up DTA Predicate Observer** over `TermModel R`:
     answers ground relational queries `r(t̄)` via finite-state bottom-up evaluation `D.evalGround`,
-    materially distinct from ordered normal-form comparison! -/
+    materially distinct from ordered normal-form comparison. -/
 def dtaPredicateObserver {σ : LPSignature} {Q : Type*}
     (R : Set (Equation σ)) (D : DTA σ Q) (_hresp : D.RespectsRules R) :
     EffectiveModelObserver ((r : σ.relationSymbols) × (Fin (σ.relationArity r) → GroundTerm σ)) Bool where
@@ -616,7 +616,7 @@ def dtaPredicateObserver {σ : LPSignature} {Q : Type*}
   adequate _ := rfl
 
 /-- The DTA predicate observer agrees identically with semantic relation truth in `D.interp`
-    (which descends cleanly to `TermModel R` via `D.interp_respects hresp`)! -/
+    (which descends cleanly to `TermModel R` via `D.interp_respects hresp`). -/
 theorem dtaPredicateObserver_semantic_truth {σ : LPSignature} {Q : Type*}
     (R : Set (Equation σ)) (D : DTA σ Q) (hresp : D.RespectsRules R)
     (r : σ.relationSymbols) (args : Fin (σ.relationArity r) → GroundTerm σ) :
@@ -627,13 +627,13 @@ theorem dtaPredicateObserver_semantic_truth {σ : LPSignature} {Q : Type*}
 end CompositionalTransport
 
 /-! ==========================================================================
-    PART 4: DECISIVE SEPARATION CONTROLS (§I & §VII)
+    Part 4: Separating examples
     ========================================================================== -/
 
-section DecisiveSeparations
+section Separations
 
 /-- **Separation 1**: A single ground atom `r(a)` whose value differs in two compatible models
-    of the SAME clause set `P = {r(a) ∨ r(b)}`. -/
+    of the same clause set `P = {r(a) ∨ r(b)}`. -/
 theorem same_P_different_models_on_atom :
     let P : Set (Bool → Bool → Prop) := { fun ra rb => ra = true ∨ rb = true }
     ∃ (m₁ m₂ : Bool × Bool),
@@ -645,7 +645,7 @@ theorem same_P_different_models_on_atom :
 
 /-- **Separation 2 (Exactly-One Transcript)**: On `P = {r(a) ∨ r(b), ¬r(a) ∨ ¬r(b)}`,
     both single extensions `P ∪ {r(a)}` and `P ∪ {r(b)}` are satisfiable separately,
-    yet their joint extension `P ∪ {r(a), r(b)}` is unsatisfiable! -/
+    yet their joint extension `P ∪ {r(a), r(b)}` is unsatisfiable. -/
 theorem exactly_one_separately_consistent_jointly_unsat :
     let modelsP : Bool × Bool → Prop := fun m => (m.1 = true ∨ m.2 = true) ∧ (m.1 = false ∨ m.2 = false)
     (∃ m, modelsP m ∧ m.1 = true) ∧
@@ -657,7 +657,7 @@ theorem exactly_one_separately_consistent_jointly_unsat :
   rintro ⟨⟨a, b⟩, ⟨_, h2⟩, rfl, rfl⟩
   rcases h2 with h | h <;> cases h
 
-/-! ### Separation 3: Two Different Ground Orders on the SAME Clause Set `P` Yield Different Candidate Models -/
+/-! ### Separation 3: Two Different Ground Orders on the same Clause Set `P` Yield Different Candidate Models -/
 
 inductive FourConst where | a | b | c | d deriving DecidableEq
 
@@ -702,7 +702,7 @@ theorem rank2_inj : Function.Injective (fun t : GroundTerm fourConstSig => fourC
 
 /-- Generic lemma for a single 2-literal positive disjunctive ground clause `{hi₁ ≈ hi₂, lo₁ ≈ lo₂}`
     over any function-free signature when `lo₂ < lo₁ < hi₁` and `lo₁, lo₂ ≠ hi₁`:
-    the Bachmair–Ganzinger candidate model produces `hi₁ → hi₂` and leaves `lo₁ ≉ lo₂`! -/
+    the Bachmair–Ganzinger candidate model produces `hi₁ → hi₂` and leaves `lo₁ ≉ lo₂`. -/
 private theorem single_disj_candidate_spec
     {sig : LPSignature} (hnoFunc : IsEmpty sig.functionSymbols)
     [LinearOrder (GroundTerm sig)]
@@ -794,11 +794,11 @@ private theorem single_disj_candidate_spec
   · exact hno _ _ (Or.inl rfl) hx
 
 /-- **Separation 3 (Order Sensitivity of Canonical Models)**:
-    On the EXACT SAME single-clause problem `P = {a ≈ b ∨ c ≈ d}`,
+    On the exact same single-clause problem `P = {a ≈ b ∨ c ≈ d}`,
     - Under order `a > b > c > d`, `a ≈ b` is strictly maximal and `candidateModel` produces `a → b`
       (so `I₁ ⊨ a ≈ b` and `I₁ ⊭ c ≈ d`);
     - Under order `c > d > a > b`, `c ≈ d` is strictly maximal and `candidateModel` produces `c → d`
-      (so `I₂ ⊨ c ≈ d` and `I₂ ⊭ a ≈ b`)! -/
+      (so `I₂ ⊨ c ≈ d` and `I₂ ⊭ a ≈ b`). -/
 theorem two_orders_same_P_disagree_on_candidate :
     let lo1 : LinearOrder (GroundTerm fourConstSig) :=
       LinearOrder.lift' (fun t => fourConstRank1 (fourConstOfTerm t)) rank1_inj
@@ -843,7 +843,7 @@ theorem agree_every_depth_distinguished_later (k : ℕ) :
   exact ⟨fun i hi => by simp [w0, wk, Nat.ne_of_lt hi], by simp [w0, wk]⟩
 
 /-- **Separation 5**: An inconsistent theory vacuously entails every query `q`, yet admits
-    NO model (entailment alone never witnesses a model!). -/
+    no model (entailment alone never witnesses a model). -/
 theorem inconsistent_entails_vacuously_no_model :
     let sat : Bool → Prop := fun b => b = true ∧ b = false
     (∀ b, sat b → b = true) ∧ (∀ b, sat b → b = false) ∧ ¬ ∃ b, sat b := by
@@ -851,7 +851,7 @@ theorem inconsistent_entails_vacuously_no_model :
   refine ⟨fun _ h => h.1, fun _ h => h.2, ?_⟩
   rintro ⟨b, h1, h2⟩; rw [h1] at h2; cases h2
 
-end DecisiveSeparations
+end Separations
 
 #print axioms finite_tree_iff_finite_clopen_cover
 #print axioms pointwise_realizer_iff_countable_clopen_cover

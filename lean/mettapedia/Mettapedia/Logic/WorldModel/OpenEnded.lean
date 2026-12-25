@@ -32,6 +32,23 @@ structure PrefixObservation (World : Type uWorld) where
   observe_restrict : ∀ {small large : Nat} (h : small ≤ large) (world : World),
     restrict h (observe large world) = observe small world
 
+/-- The observations given by a sequence of questions: after `stage` questions the first `stage`
+answers are visible.  Worlds and answers may be of any type, functions included. -/
+def questionObservation {World : Type uWorld} {Answer : Nat → Type uSnapshot}
+    (ask : World → ∀ question, Answer question) : PrefixObservation World where
+  Snapshot stage := ∀ question : Fin stage, Answer question
+  observe _ world question := ask world question
+  restrict h snapshot question := snapshot (Fin.castLE h question)
+  observe_restrict _ _ := rfl
+
+/-- Two worlds look the same at a stage exactly when they agree on the first answers. -/
+theorem questionObservation_eq_iff {World : Type uWorld} {Answer : Nat → Type uSnapshot}
+    (ask : World → ∀ question, Answer question) (stage : Nat) (first second : World) :
+    (questionObservation ask).observe stage first = (questionObservation ask).observe stage second ↔
+      ∀ question < stage, ask first question = ask second question :=
+  ⟨fun same question earlier => congrFun same ⟨question, earlier⟩,
+    fun same => funext fun question => same question question.isLt⟩
+
 /-- A property determined by one finite stage of an open-ended world. -/
 def CylinderProperty {World : Type uWorld}
     (observation : PrefixObservation World)
@@ -117,6 +134,10 @@ def cantorPrefixObservation : PrefixObservation CantorSpace where
   observe_restrict := by
     intro small large h world
     rfl
+
+/-- These are the observations by the questions "what is the next bit?". -/
+theorem cantorPrefixObservation_eq :
+    cantorPrefixObservation = questionObservation (id : CantorSpace → ∀ _ : Nat, Bool) := rfl
 
 /-- The first bit is a genuine cylinder property at stage one. -/
 def firstBitTrue (world : CantorSpace) : Prop := world 0 = true

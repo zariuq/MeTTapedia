@@ -7,7 +7,8 @@ public import Mettapedia.GSLT.LanguageDef.ModuleSource.DeclarationAgreement
 
 A type may be supplied by a sibling theory. A shorthand for a constructor
 belongs to the scope in which the rule was written. Resolve the notation
-at that position and carry its origins through subsequent renamings.
+at that position and carry its origins through subsequent renamings. The
+lines which order the operators are read in the same way.
 -/
 
 @[expose] public section
@@ -27,6 +28,8 @@ the actual application, even at two occurrences of the same file. -/
 structure Notation where
   marked : List String
   allowed : Array (List String)
+  /-- The order of the operators in the exported theory. -/
+  priorities : PriorityOrder.Declaration String := []
   deriving DecidableEq
 
 /-- Batches alone forget section boundaries. In particular two
@@ -43,17 +46,21 @@ def sectionOf (b : Atom) : Decode Section := do
     let rows ← list xs
     let mut marked := []
     let mut tokens := []
+    let mut lines := []
     let mut terms := []
     for row in rows do
       if let some tok ← ParametricDecode.tokenRow row then
         tokens := tok :: tokens
+        continue
+      if let some line ← ParametricDecode.priorityRow row then
+        lines := line :: lines
         continue
       terms := (← ParametricDecode.constructor row) :: terms
       let (tag,_) ← node row
       if tag == "TDeclMod" || tag == "TDeclCoreMod" then
         let (op,bare) ← LbnfDecode.termDeclWithBare row
         if bare then marked := op.label :: marked
-    return .terms terms.reverse marked.reverse tokens.reverse
+    return .terms terms.reverse marked.reverse tokens.reverse lines.reverse
   | ("BJudgments",[_]) => return .judgments (← ParametricDecode.spell [b]).judgments
   | ("BInferences",[_]) => return .inferences (← ParametricDecode.spell [b]).rules
   | ("BRewrites",[_]) => return .rewrites (← ParametricDecode.spell [b]).rules
@@ -74,6 +81,33 @@ def sections (source : ParametricAssembly.Source Atom) : Decode (Entry Section) 
 structure History where
   marked : List ParametricJoins.Origin := []
   rules : List (ParametricJoins.Origin × List ParametricJoins.Origin) := []
+  /-- The order of the operators in the theory read last. -/
+  priorities : PriorityOrder.Declaration ParametricJoins.Origin := []
+
+/-- The operators of a line are constructors in scope. -/
+def resolveLine (s : ParametricJoins.Scope) (line : PriorityOrder.Line String) :
+    Decode (PriorityOrder.Line ParametricJoins.Origin) :=
+  line.mapM fun group => do
+    let members ← group.members.mapM fun name =>
+      match s.constructors.find? (·.label == name) with
+      | some c => pure c.origin
+      | none => throw (reprStr (Error.priorityUnknown name))
+    return ⟨group.side,members⟩
+
+def presentLines (s : ParametricJoins.Scope) (lines : PriorityOrder.Declaration ParametricJoins.Origin) :
+    PriorityOrder.Declaration String :=
+  lines.map (PriorityOrder.Line.map (nameIn s))
+where
+  nameIn (s : ParametricJoins.Scope) (origin : ParametricJoins.Origin) : String :=
+    ((s.constructors.find? (·.origin == origin)).map (·.label)).getD (reprStr origin)
+
+/-- Lines which come together have to give one order. -/
+def History.order (h : History) (s : ParametricJoins.Scope)
+    (lines : PriorityOrder.Declaration ParametricJoins.Origin) : Decode History := do
+  let priorities := (h.priorities ++ lines).eraseDups
+  match PriorityOrder.fault? priorities with
+  | none => return {h with priorities}
+  | some fault => throw (reprStr (Error.priorityFault (fault.map (presentLines.nameIn s))))
 
 def carriers (s : ParametricJoins.Scope) (h : History) : List (ParametricJoins.Origin × Carrier) :=
   s.constructors.filterMap fun c => do
@@ -106,7 +140,7 @@ def localScopes (h : History) (i : Nat) (base : ParametricJoins.Scope) (blocks :
     match b with
     | .exports es => current ← es.foldlM ParametricJoins.publish current
     | .replacements rs => current ← rs.foldlM ParametricReplacements.apply current
-    | .terms terms marked _ =>
+    | .terms terms marked _ lines =>
       let offset := current.constructors.length - base.constructors.length
       for (t,j) in terms.zipIdx do
         if t.body.label ∈ marked then
@@ -114,6 +148,8 @@ def localScopes (h : History) (i : Nat) (base : ParametricJoins.Scope) (blocks :
           let [.simple _ (.collection ..)] := op.bareParams | throw s!"{op.label} is not a collection"
           history := {history with marked := ⟨i,offset+j,false⟩ :: history.marked}
       current := ParametricJoins.append current (ParametricDeclarations.collect [b])
+      let scope := ParametricJoins.issue i false base current
+      history ← history.order scope (← lines.mapM (resolveLine scope))
     | _ =>
       if !b.rules.isEmpty then
         let cs := carriers (ParametricJoins.issue i false base current) history
@@ -128,7 +164,8 @@ def imported (h : History) (s : ParametricJoins.Scope) (view : Notation) : Decod
   let ids (labels : List String) := s.constructors.filterMap fun c =>
     if c.label ∈ labels then some c.origin else none
   let rows := (s.rules.zip view.allowed.toList).map fun (r,xs) => (r.origin,ids xs)
-  return ⟨ids view.marked ++ h.marked,rows ++ h.rules⟩
+  History.order {h with marked := ids view.marked ++ h.marked, rules := rows ++ h.rules} s
+    (← view.priorities.mapM (resolveLine s))
 
 def names (s : ParametricJoins.Scope) (owners : List ParametricJoins.Origin) : List String :=
   s.constructors.filterMap fun c => if c.origin ∈ owners then some c.label else none
@@ -143,16 +180,19 @@ def expose (s : ParametricJoins.Scope) (h : History) : Decode Notation := do
   let rows ← s.rules.mapM fun r => do
     let some owners := h.rules.lookup r.origin | throw "a declaration lacks its literal scope"
     return names s owners
-  return ⟨names s h.marked,rows.toArray⟩
+  return ⟨names s h.marked,rows.toArray,presentLines s h.priorities⟩
 
 /-- Follow the same application links as signature assembly. A sibling
 receives exactly its parents, even when another arm was read first. -/
 def read (deps : List (String × Dependency)) (views : List (String × Notation))
     (e : Entry Section) : Decode Notation := do
   let mut seen := []
+  let mut orders : List (Nat × PriorityOrder.Declaration ParametricJoins.Origin) := []
   let mut h : History := {}
   for (link,part) in e.nodes do
     let base ← ParametricAssembly.visible seen link.parents
+    h ← History.order {h with priorities := []} base
+      (link.parents.flatMap fun i => (orders.lookup i).getD [])
     let supplied ← ParametricAssembly.provide (fun f => (deps.lookup f).map Except.ok)
       Except.ok (ParametricDeclarations.group part)
     let next ← ParametricAssembly.receive link.id base supplied
@@ -163,11 +203,10 @@ def read (deps : List (String × Dependency)) (views : List (String × Notation)
       | some view => h ← imported h next view
       | none =>
         let some (.ordinary ..) := deps.lookup f | throw s!"missing literal scopes for {f}"
-        h ← imported h next ⟨[],Array.replicate next.rules.length []⟩
+        h ← imported h next ⟨[],Array.replicate next.rules.length [],[]⟩
     seen := (link.id,next) :: seen
+    orders := (link.id,h.priorities) :: orders
   let (_,out) :: _ := seen | throw "empty application"
   expose out h
-
-#print axioms names_iff
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.ParametricScopes

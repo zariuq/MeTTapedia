@@ -7,9 +7,10 @@ public import Mettapedia.GSLT.Compilation.Correctness.DependentBoundaries
 
 Substituting an abstraction for a formal may create applications.
 The rule instance and its displayed result have the same judgment
-when these applications compute away. Compare only positive fields
-in the same context. In particular apartness and absence cannot be
-concluded by changing representatives.
+when these applications compute away. The fields are compared in the
+same context. An inequality is about values, so it can be concluded for
+other representatives of its two sides. An absence cannot: computing can
+remove a name.
 -/
 
 @[expose] public section
@@ -38,7 +39,7 @@ def fields : Goal ds n → Goal ds n → Option (List (Term n × Term n))
     if c.index = d.index then some ((forward c.values).zip (forward d.values)) else none
   | .step x y, .step u v | .path x y, .path u v =>
     some [(x.type,u.type),(x.value,u.value),(y.type,v.type),(y.value,v.value)]
-  | .equation a x y, .equation b u v => some [(a,b),(x,u),(y,v)]
+  | .equation a x y, .equation b u v | .apart a x y, .apart b u v => some [(a,b),(x,u),(y,v)]
   | _, _ => none
 
 def computes (fuel : Nat) (x y : Sequent ds) : Bool :=

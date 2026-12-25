@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.Machines.AssignableArguments.Collection
+public import Mettapedia.Machines.AssignableArguments.ForgottenRegisters
 
 /-!
 # The records that a collection must keep, exactly
@@ -160,13 +160,27 @@ theorem step_arg_located {f : F} {cells : List ℕ} (mem : w ∈ cells) :
   rw [deref_located] at value
   simp only [step, value, at_i]
 
-/-- From a register, a program gets at everything that the register leads to. -/
+theorem length_push_le (c : State F) (s : Ref F) : c.regs.length ≤ (c.push s).regs.length :=
+  Nat.le.intro List.length_append.symm
+
+/-- From a register, a program gets at everything that the register leads to. Besides this register it
+mentions only new ones. -/
 theorem get_from {σ : ℕ → Option (Ref F)} (reaches : Reaches σ r t) :
     ∀ {c : State F} {x : ℕ}, Sound c → c.heap.store = σ → Reads c r →
       c.value x = some (c.deref r) →
-      ∃ ops y, (∀ op ∈ ops, Looks op) ∧ (after c ops).value y = some (c.deref t) := by
+      ∃ ops y, (∀ op ∈ ops, Looks op) ∧ (after c ops).value y = some (c.deref t) ∧
+        ∀ z ∈ y :: ops.flatMap Op.mentions, z = x ∨ c.regs.length ≤ z := by
+  -- One more argument is read, into the next register.
+  have more {c : State F} {x i y : ℕ} {s : Ref F} {ops : List (Op F)}
+      (only : ∀ z ∈ y :: ops.flatMap Op.mentions, z = c.regs.length ∨ (c.push s).regs.length ≤ z) :
+      ∀ z ∈ y :: (.arg x i :: ops).flatMap Op.mentions, z = x ∨ c.regs.length ≤ z := by
+    have new : ∀ z ∈ y :: ops.flatMap Op.mentions, c.regs.length ≤ z := fun z mem =>
+      (only z mem).elim (fun eq => Nat.le_of_eq eq.symm) (Nat.le_trans (length_push_le c s))
+    refine List.forall_mem_cons.2 ⟨.inr (new y (.head _)), fun z mem => ?_⟩
+    rw [List.flatMap_cons] at mem
+    exact (List.mem_append.1 mem).imp List.mem_singleton.1 fun mem => new z (.tail _ mem)
   induction reaches with
-  | here => exact fun _ _ _ value => ⟨[], _, nofun, value⟩
+  | here => exact fun _ _ _ value => ⟨[], _, nofun, value, List.forall_mem_singleton.2 (.inl rfl)⟩
   | @bound v r t found _ ih =>
     intro c x sound store read value
     subst store
@@ -177,9 +191,9 @@ theorem get_from {σ : ℕ → Option (Ref F)} (reaches : Reaches σ r t) :
     have read := read.trans (.part mem .here)
     have last := (sound.deref read).2
     obtain ⟨i, arg⟩ := step_arg_shared (f := f) mem
-    obtain ⟨ops, y, looks, found⟩ := ih (sound_push sound last) store ((reads_push last).2 read)
-      (value_push sound read)
-    refine ⟨.arg x i :: ops, y, List.forall_mem_cons.2 ⟨trivial, looks⟩, ?_⟩
+    obtain ⟨ops, y, looks, found, only⟩ := ih (sound_push sound last) store
+      ((reads_push last).2 read) (value_push sound read)
+    refine ⟨.arg x i :: ops, y, List.forall_mem_cons.2 ⟨trivial, looks⟩, ?_, more only⟩
     rw [after_cons, arg c x value]
     exact found
   | @cell f cells v t mem _ ih =>
@@ -187,24 +201,30 @@ theorem get_from {σ : ℕ → Option (Ref F)} (reaches : Reaches σ r t) :
     have read := read.trans (.cell mem .here)
     have last := (sound.deref read).2
     obtain ⟨i, arg⟩ := step_arg_located (f := f) mem
-    obtain ⟨ops, y, looks, found⟩ := ih (sound_push sound last) store ((reads_push last).2 read)
-      (value_push sound read)
-    refine ⟨.arg x i :: ops, y, List.forall_mem_cons.2 ⟨trivial, looks⟩, ?_⟩
+    obtain ⟨ops, y, looks, found, only⟩ := ih (sound_push sound last) store
+      ((reads_push last).2 read) (value_push sound read)
+    refine ⟨.arg x i :: ops, y, List.forall_mem_cons.2 ⟨trivial, looks⟩, ?_, more only⟩
     rw [after_cons, arg c x value]
     exact found
 
-/-- **A program can get at everything that is read.** -/
+/-- **A program can get at everything that is read.** Of the registers that were there it mentions only
+one that leads to it. -/
 theorem get_read (sound : Sound c) (read : Reads c r) :
-    ∃ ops y, (∀ op ∈ ops, Looks op) ∧ (after c ops).value y = some (c.deref r) := by
+    ∃ ops y, (∀ op ∈ ops, Looks op) ∧ (after c ops).value y = some (c.deref r) ∧
+      ∀ z ∈ y :: ops.flatMap Op.mentions, c.regs.length ≤ z ∨
+        ∃ s, c.regs[z]? = some s ∧ Reaches c.heap.store s r := by
   rcases read with ⟨s, mem, reaches⟩ | ⟨k, s, found, reaches⟩
   · obtain ⟨x, at_x⟩ := List.mem_iff_getElem?.1 mem
-    exact get_from reaches sound rfl (.inl ⟨s, mem, .here⟩) (x := x)
+    obtain ⟨ops, y, looks, value, only⟩ := get_from reaches sound rfl (.inl ⟨s, mem, .here⟩) (x := x)
       (by rw [State.value, at_x]; rfl)
+    exact ⟨ops, y, looks, value, fun z mem =>
+      (only z mem).elim (fun eq => .inr ⟨s, eq ▸ at_x, reaches⟩) .inl⟩
   · have read : Reads c s := .inr ⟨k, s, found, .here⟩
     have last := (sound.deref read).2
-    obtain ⟨ops, y, looks, value⟩ := get_from reaches (sound_push sound last) rfl
+    obtain ⟨ops, y, looks, value, only⟩ := get_from reaches (sound_push sound last) rfl
       ((reads_push last).2 read) (value_push sound read)
-    refine ⟨.get k :: ops, y, List.forall_mem_cons.2 ⟨trivial, looks⟩, ?_⟩
+    refine ⟨.get k :: ops, y, List.forall_mem_cons.2 ⟨trivial, looks⟩, ?_, fun z mem => .inl
+      ((only z mem).elim (fun eq => Nat.le_of_eq eq.symm) (Nat.le_trans (length_push_le c _)))⟩
     rw [after_cons, show step c (.get k) = (c.push (c.deref s), .ok) by simp only [step, found]]
     exact value
 
@@ -415,7 +435,7 @@ theorem get_back (sound : Sound c) {i : ℕ} {a : State F × ℕ} (at_i : (reade
     ∃ looks x y, (∀ op ∈ looks, Looks op) ∧
       (after c (List.replicate i .retry ++ looks)).value x = some (.located f cells) ∧
       (after c (List.replicate i .retry ++ looks)).value y = some (.located f []) := by
-  obtain ⟨ops, x, looks, value⟩ := get_read
+  obtain ⟨ops, x, looks, value, _⟩ := get_read
     (sound.after (storesSettled_of_none (fun _ => retry_stores (n := i)) c))
     (r := .located f cells) (by rw [(after_back (live_marks sound.marks) at_i).1]; exact read)
   refine ⟨ops ++ [.build true f []], x,

@@ -1,7 +1,7 @@
 -- Megalodon bounded `aby` proof search compiled by `rulec --functional`.
 --
 -- Deterministic, proof-producing iterative-deepening search machine over
--- `MegalodonKernel.module`'s exact `Tp`, `Tm`, `Pf`, `Name` syntax, validated
+-- `MegalodonTerms.module`'s exact `Tp`, `Tm`, `Pf`, `Name` syntax, validated
 -- by `rulec_validate` with strictly deterministic `(max_steps, max_depth)`
 -- budgets and graded-check outcomes (`ao.proved`, `ao.out-steps`,
 -- `ao.out-depth`; never logical refutation).
@@ -11,7 +11,7 @@
 -- `ScopedImplication.module` without editing either).
 --
 -- Soundness barrier: every `Pf` emitted by `AbySearch` is untrusted search
--- output that MUST pass `MegalodonKernel.module` before any authority is granted.
+-- output that a proof checker must accept before any authority is granted.
 Module MegalodonAbySearch {
   Theory AbySearch() {
     Empty
@@ -25,7 +25,7 @@ Module MegalodonAbySearch {
       HoSpine; ImpChain; FoHead;
     }
     Terms {
-      -- naturals, booleans, comparisons (identical to MegalodonKernel.module)
+      -- naturals, booleans, comparisons (identical to MegalodonTerms.module)
       "nat.z". |- "nat.z" : Nat;
       "nat.s". n:Nat |- "nat.s" n : Nat;
       "bool.t". |- "bool.t" : Bool;
@@ -41,13 +41,13 @@ Module MegalodonAbySearch {
       "bool.or". a:Bool, b:Bool |- "bool.or" a b : Bool;
       "bool.not". a:Bool |- "bool.not" a : Bool;
 
-      -- names (LSB bit strings, identical to MegalodonKernel.module)
+      -- names (LSB bit strings, identical to MegalodonTerms.module)
       "nm.nil". |- "nm.nil" : Name;
       "nm.o". n:Name |- "nm.o" n : Name;
       "nm.i". n:Name |- "nm.i" n : Name;
       "name.eq". a:Name, b:Name |- "name.eq" a b : Bool;
 
-      -- types (identical to MegalodonKernel.module)
+      -- types (identical to MegalodonTerms.module)
       "Tp.var". i:Nat |- "Tp.var" i : Tp;
       "Tp.prop". |- "Tp.prop" : Tp;
       "Tp.base". i:Nat |- "Tp.base" i : Tp;
@@ -59,7 +59,7 @@ Module MegalodonAbySearch {
       "tp.inst.go". o:Cmp, d:Nat, b:Tp, i:Nat |- "tp.inst.go" o d b i : Tp;
       "tp.eq". a:Tp, b:Tp |- "tp.eq" a b : Bool;
 
-      -- terms (identical to MegalodonKernel.module)
+      -- terms (identical to MegalodonTerms.module)
       "Tm.db". i:Nat |- "Tm.db" i : Tm;
       "Tm.named". n:Name |- "Tm.named" n : Tm;
       "Tm.prim". i:Nat |- "Tm.prim" i : Tm;
@@ -87,7 +87,7 @@ Module MegalodonAbySearch {
       "tms.rev". acc:TmList, l:TmList |- "tms.rev" acc l : TmList;
       "tms.inst". d:Nat, n:Tm, l:TmList |- "tms.inst" d n l : TmList;
 
-      -- proofs (identical to MegalodonKernel.module)
+      -- proofs (identical to MegalodonTerms.module)
       "Pf.hyp". i:Nat |- "Pf.hyp" i : Pf;
       "Pf.known". n:Name |- "Pf.known" n : Pf;
       "Pf.termApp". d:Pf, m:Tm |- "Pf.termApp" d m : Pf;

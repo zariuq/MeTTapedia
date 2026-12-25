@@ -1,0 +1,7 @@
+{"schema": "readout-automaton/1",
+ "states": ["e", "o"],
+ "delta": [["z", [], "e"], ["s", ["e"], "o"], ["s", ["o"], "e"]],
+ "accept": {"even": [["e"]], "odd": [["o"]], "fire": [], "pair": []},
+ "reps": {"e": "z", "o": "s(z)"},
+ "rank": {"even": 0, "odd": 1, "fire": 2, "pair": 3},
+ "depth": 2}

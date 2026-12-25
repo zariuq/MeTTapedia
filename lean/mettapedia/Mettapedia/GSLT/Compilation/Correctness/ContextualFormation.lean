@@ -96,7 +96,7 @@ Two unqualified endpoints of the same collection kind share a carrier.
 Explicit heads and independent arguments of a judgment remain independent. -/
 def marked (src : Selection) (n : Nat) : List String :=
   ((src.parts.filterMap fun | .objects b => some b | _ => none).take n).flatMap fun
-    | .terms _ bare => bare
+    | .terms _ bare _ => bare
     | _ => []
 
 /-- A marked literal notation hides implicit competitors only at the
@@ -144,15 +144,16 @@ def expand (src : Selection) (hs : List FormationLaws.Header) (e : Entry) (ds : 
       let some m := x.ordinary? | do
         if hs.isEmpty || !x.producesEquation then return [s]
         throw "a formation equation needs an ordinary context"
-      let m ← Ordinary.fill l js (Ordinary.lexical l m)
-      let m ← Ordinary.dependencies l js m
-      let good := (Ordinary.spellings l m).eraseDups.filter fun a =>
-        ResolvedCollections.paired l none marks m.left m.right a.left a.right &&
-          endpoints l e ds advice s m a && valid (.movement (.ofSyntax a))
-      unless unambiguous marks m.left (good.map (·.left)) &&
-          unambiguous marks m.right (good.map (·.right)) do
-        throw s!"ambiguous collection literal in {m.label}"
-      let parts ← good.mapM (diagonalRules l hs e ds advice s)
+      let parts ← (Ordinary.openings l (Ordinary.lexical l m)).mapM fun m => do
+        let m ← Ordinary.fill l (Ordinary.declaredSignatures src l) js m
+        let m ← Ordinary.dependencies l m
+        let good := (Ordinary.spellings l m).eraseDups.filter fun a =>
+          ResolvedCollections.paired l none marks m.left m.right a.left a.right &&
+            endpoints l e ds advice s m a && valid (.movement (.ofSyntax a))
+        unless unambiguous marks m.left (good.map (·.left)) &&
+            unambiguous marks m.right (good.map (·.right)) do
+          throw s!"ambiguous collection literal in {m.label}"
+        return (← good.mapM (diagonalRules l hs e ds advice s)).flatten
       pure parts.flatten
   let choices := proposals.filter valid
   if choices.isEmpty then throw s!"no formed reading for {s.statement.name}"
@@ -174,6 +175,19 @@ theorem ordered_perm (entries : List (Bool × Site)) :
     (ordered entries).Perm (entries.map Prod.snd) :=
   (List.filter_append_perm Prod.fst entries).map Prod.snd
 
+/-- A parameter with a value for each member of a test is a vector, also if
+the context leaves out its name. An exclusion about a binder of the rule is
+no place of a value: it only takes the binder away from the parameter. -/
+def answerKinds (src : Selection) : List CollType :=
+  src.sites.flatMap fun s => match Ordinary.ordinary s with
+    | some m =>
+      let known := Ordinary.lexical (Ordinary.grammar src s.afterObjects) m
+      let goal := Motion.outcome (.ofSyntax known)
+      let asked := known.premises.filter fun p => (Captures.own p).isNone
+      if (m.context.map Prod.fst ++ ModuleGrammar.Movements.missing known).any fun x =>
+        0 < Motion.LocalReplies.level goal asked x then [.vec] else []
+    | none => []
+
 def assembleSites (src : Selection) (hs : List FormationLaws.Header)
     (advice : Motion.Advice) : Decode Selection := do
   let g := Ordinary.grammar src src.parts.length
@@ -181,7 +195,7 @@ def assembleSites (src : Selection) (hs : List FormationLaws.Header)
   let headers ← js.mapM Ordinary.header
   let out := if headers.isEmpty then src else {src with parts := src.parts ++ [.judgments headers]}
   let out := Ordinary.withNominals out
-  let e ← assemble out.parts (Motion.collections out)
+  let e ← assemble out.parts (Motion.collections out ++ answerKinds out)
   let some ds := signature e (JudgmentTelescopes.headers out.parts)
     | throw "ill-scoped formation signature"
   let groups ← out.sites.mapM fun original => do
@@ -207,9 +221,5 @@ def annotated (selected : TheoryArguments.Selected) (advice : Motion.Advice) :
   let src ← selected.read (fun o b =>
     if role b == some "BFormation" then pure {} else MovementTelescopes.sectionAt o b)
   return some (← assembleSites src hs advice)
-
-#print axioms origin
-#print axioms diagonals
-#print axioms ordered_perm
 
 end Mettapedia.GSLT.Compilation.Correctness.IndCompiler.Contextual.Formation

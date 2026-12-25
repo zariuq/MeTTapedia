@@ -125,12 +125,11 @@ a second spelling for the same operation. -/
 def rootRequests (T : Theory) (i : T.Index) :
     Option (List (Goal T.judgments (T.atIndex i).size)) := do
   let site := T.original i
-  let .none := LocalReplies.column site.statement | none
   let current ← T.entry.atPosition (some site.afterObjects)
   let c ← clause site.statement
   let p ← parameters current c.arguments
-  let s : Scope p.size := ⟨p.context,p.names,p.sorts⟩
-  let qs ← c.premises.mapM (simpleRequest current T.judgments (T.advice T.entry site) s)
+  let qs ← c.premises.mapM
+    (simpleRequest current T.judgments (T.advice T.entry site) (c.scope p))
   if eq : p.size = (T.atIndex i).size then return eq ▸ qs else none
 
 theorem rootRequests_sound {T : Theory} {i : T.Index} {ps : List (Goal T.judgments (T.atIndex i).size)}
@@ -138,21 +137,14 @@ theorem rootRequests_sound {T : Theory} {i : T.Index} {ps : List (Goal T.judgmen
   obtain ⟨e,atSite,c,p,source,scope,branch,g,read,_,computed⟩ :=
     written _ _ _ (T.occurred i)
   unfold rootRequests at seen
-  dsimp only at seen
-  cases column : LocalReplies.column (T.original i).statement with
-  | some => rw [column] at seen; contradiction
-  | none =>
-    simp only [LocalReplies.adapt,column,Option.some.injEq] at computed
-    simp only [column,atSite,source,scope,bind,Option.bind] at seen
-    revert ps
-    generalize (T.atIndex i) = actual at computed ⊢
-    cases computed
-    intro ps seen
-    obtain ⟨goals,found,eq⟩ := Option.bind_eq_some_iff.mp seen
-    simp only [dite_true,pure,Option.some.injEq] at eq
-    cases eq
-    exact fun _ Γ hs => simpleRequests_eq read found _ Γ hs
-
-#print axioms rootRequests_sound
+  simp only [atSite,source,scope,bind,Option.bind] at seen
+  revert ps
+  generalize (T.atIndex i) = actual at computed ⊢
+  cases computed
+  intro ps seen
+  obtain ⟨goals,found,eq⟩ := Option.bind_eq_some_iff.mp seen
+  simp only [dite_true,pure,Option.some.injEq] at eq
+  cases eq
+  exact fun _ Γ hs => simpleRequests_eq read found _ Γ hs
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion

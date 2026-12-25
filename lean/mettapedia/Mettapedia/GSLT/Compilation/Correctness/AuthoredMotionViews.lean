@@ -162,8 +162,8 @@ theorem lexical (s : Site) {r : Rule} (selected : located s = some r) :
     have same (current : Entry) {n : Nat} (scope : Motion.Scope n) :=
       Visible.premises current current ds (Motion.synthesize e (Motion.allowance e)) g
         (Visible.of_view rfl) claim.premises scope
-    simp only [scheme,Motion.lower,Motion.openClause,Motion.clause,Motion.LocalReplies.ordinary,Motion.result,bind,pure,
-      Option.bind_some,same]
+    simp only [scheme,Motion.lower,Motion.openClause,Motion.clause,Motion.Clause.ofInference,
+      Motion.result,bind,pure,Option.bind_some,same]
   · contradiction
 
 /-- Only the original inference sites contribute to this projection.
@@ -189,12 +189,6 @@ theorem ordered :
     (T.source.sites.filterMap located).mapM (scheme T.entry T.judgments) =
       some (projection T.judgments T.source.sites T.sites) :=
   retained T.entry T.judgments T.advice T.aligned
-
-#print axioms lexical
-#print axioms ordered
-#print axioms Visible.premises
-#print axioms Visible.value
-#print axioms Visible.call
 
 end Native
 end Mettapedia.GSLT.Compilation.Correctness.AuthoredMotion

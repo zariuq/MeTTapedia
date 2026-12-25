@@ -35,23 +35,22 @@ namespace Mettapedia.Machines.AssignableArguments
 
 universe u
 
-variable {F : Type u}
+variable {F C : Type u}
 
 /-! ## What an alternative finds -/
 
-section Found
+section Contents
 
-variable {l : Layered F} {op : Op F} {newer older : List (Layer F)} {e : Layer F} {bar v : ℕ}
+variable {newer older : List (Layer F C)} {e : Layer F C} {bar : ℕ}
 
-theorem length_cuts (tidy : Bool) (bar n : ℕ) (ls : List (Layer F)) :
-    ((cutNewest tidy bar)^[n] ls).length ≤ ls.length := by
+theorem length_cuts (tidy : Bool) (bar n : ℕ) (ls : List (Layer F C)) :
+    ((cutNewest tidy bar)^[n] ls).length = ls.length - n := by
   induction n generalizing ls with
-  | zero => exact Nat.le_refl _
+  | zero => rfl
   | succ n ih =>
-    refine (ih (cutNewest tidy bar ls)).trans ?_
-    match ls with
-    | [] | [_] => exact Nat.zero_le _
-    | _ :: _ :: _ => exact Nat.le_succ _
+    have one : (cutNewest tidy bar ls).length = ls.length - 1 :=
+      match ls with | [] | [_] | _ :: _ :: _ => rfl
+    exact (ih _).trans (one ▸ (Nat.sub_sub ..).trans (congrArg _ (Nat.add_comm 1 n)))
 
 /-- **After cuts an alternative gives back what it gave back before together with those that are
 cut**, if it is not cut itself. -/
@@ -66,7 +65,8 @@ theorem cuts_found {tidy : Bool} (n : ℕ) (own : ∀ q ∈ newer, e.own ≤ q.o
     rw [Function.iterate_succ_apply] at stays ⊢
     match newer, own, stays with
     | [], _, stays =>
-      refine absurd stays (Nat.not_lt.2 ((length_cuts tidy bar n _).trans ?_))
+      refine absurd stays (Nat.not_lt.2 ((length_cuts tidy bar n _).trans_le
+        ((Nat.sub_le ..).trans ?_)))
       cases older with
       | nil => exact Nat.le_refl 0
       | cons => exact Nat.le_refl _
@@ -89,11 +89,11 @@ theorem cuts_found {tidy : Bool} (n : ℕ) (own : ∀ q ∈ newer, e.own ≤ q.o
         Option.or_assoc]
 
 /-- **A record gives back the content before**, if nothing older does. -/
-theorem record_found {w : ℕ} {content : Option (Ref F)} (own : ∀ q ∈ newer, e.own ≤ q.own) :
+theorem record_found {w : ℕ} {content : Option C} (own : ∀ q ∈ newer, e.own ≤ q.own) :
     ∃ newer' e', record bar w content (newer ++ e :: older) = newer' ++ e' :: older ∧
       e'.own = e.own ∧ e'.regs = e.regs ∧ ∀ v < max e.own bar, givenBack (newer' ++ [e']) v =
         (givenBack (newer ++ [e]) v).or (if v = w then some content else none) := by
-  have below : ∀ {q : Layer F} {v : ℕ}, e.own ≤ q.own → v < max e.own bar →
+  have below : ∀ {q : Layer F C} {v : ℕ}, e.own ≤ q.own → v < max e.own bar →
       (if v = w ∧ w < max q.own bar then some content else none) =
         if v = w then some content else none := fun {q v} low lt => by
     by_cases here : v = w
@@ -110,6 +110,12 @@ theorem record_found {w : ℕ} {content : Option (Ref F)} (own : ∀ q ∈ newer
     show (givenBack (rest ++ [e]) v).or ((q.back v).or _) =
       ((givenBack (rest ++ [e]) v).or (q.back v)).or _
     rw [below (own q (.head _)) lt, Option.or_assoc]
+
+end Contents
+
+section Found
+
+variable {l : Layered F} {op : Op F} {newer older : List (Layer F)} {e : Layer F} {v : ℕ}
 
 /-- **What an alternative finds in a variable below its bound stays**, unless the operation assigns
 the variable for good. The alternatives that are older than it stay as they are. -/
@@ -149,24 +155,14 @@ theorem Layered.found_step (low : e.own ≤ l.next) (bar : l.bar ≤ l.next)
     have recorded : (l.step op).layers = l.recorded (written l.state op) :=
       congrArg (fun l : Layered F => l.layers) step
     rw [store, recorded]
-    have effect := step_effect l.state op
+    have same {v : ℕ} (lt : v < max e.own l.bar) :=
+      store_of_unwritten (c := l.state) (op := op) controls (lt.trans_le (max_le low bar))
     rcases wrote : written l.state op with _ | ⟨w, _ | _⟩
-    · refine ⟨newer, e, layers, rfl, rfl, fun v lt _ => ?_⟩
-      rw [store_of_unwritten wrote controls v (lt.trans_le (max_le low bar))]
-      rfl
-    · refine ⟨newer, e, layers, rfl, rfl, fun v _ ne => ?_⟩
-      have same : (AssignableArguments.step l.state op).1.heap.store v = l.store v := by
-        generalize (AssignableArguments.step l.state op).1 = d at effect
-        cases effect with
-        | overwrite wrote' =>
-          rw [wrote] at wrote'
-          cases wrote'
-          exact Function.update_of_ne (fun eq => ne (by rw [eq])) _ _
-        | grown wrote' | write wrote' => rw [wrote] at wrote'; cases wrote'
-        | save same | retry same | cut same => exact (controls (same ▸ trivial)).elim
-        | put same => subst same; cases wrote
-      rw [same]
-    · obtain ⟨s, eq⟩ := effect.of_written wrote
+    · exact ⟨newer, e, layers, rfl, rfl, fun v lt _ => congrArg (Option.getD _)
+        (same lt fun _ eq => nomatch wrote.symm.trans eq)⟩
+    · exact ⟨newer, e, layers, rfl, rfl, fun v lt ne => congrArg (Option.getD _)
+        (same lt fun _ eq => ne (by cases wrote.symm.trans eq; rfl))⟩
+    · obtain ⟨s, eq⟩ := (step_effect l.state op).of_written wrote
       obtain ⟨newer', e', eq', own', regs, same⟩ := record_found (bar := l.bar) (w := w)
         (content := l.store w) (older := older) own
       refine ⟨newer', e', (congrArg (record l.bar w (l.store w)) layers).trans eq', own', regs,
@@ -360,12 +356,6 @@ theorem Layered.step_retry {l : Layered F} {e : Layer F} {older : List (Layer F)
   obtain ⟨c, ls, bar, rule, tidy⟩ := l
   subst layers
   rfl
-
-theorem Layered.follows_append {l : Layered F} {first last : List (Op F)} :
-    l.Follows (first ++ last) ↔ l.Follows first ∧ (l.after first).Follows last := by
-  induction first generalizing l with
-  | nil => exact ⟨fun h => ⟨trivial, h⟩, And.right⟩
-  | cons op rest ih => exact (and_congr_right fun _ => ih).trans and_assoc.symm
 
 variable {m₀ : Late F} {ops : List (Op F)} {e : Choice F} {older : List (Choice F)} {own : ℕ}
   {owns : List ℕ}

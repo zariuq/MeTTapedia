@@ -39,6 +39,7 @@ Module CHRProgram {
         ChrDeclare . atomText:ChrAtom, arity:ChrIndex |- "declare" atomText arity : ChrDeclarationData;
         ChrProgram . declarations:Vec(ChrDeclarationData), rules:Vec(ChrRuleData)
           |- "program" declarations rules : ChrProgramData;
+        priorities left ChrMultiply, ChrQuotient, ChrRemainder, ChrModulo > left ChrAdd, ChrSubtract;
       }
   }
   theory Programs(ir.Constraints(ir.Data()))

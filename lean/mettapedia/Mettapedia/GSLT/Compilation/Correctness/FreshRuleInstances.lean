@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.RuleImageConditions
+public import Mettapedia.GSLT.Compilation.Correctness.ApartRenaming
 public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
 import all Init.Prelude
 import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
@@ -10,10 +11,10 @@ import all Mettapedia.GSLT.Compilation.Correctness.DependentConditions
 /-!
 # Reopening the names of a premise
 
-A proof in a fresh context may use both structural inequalities and
-freshness. On the dependent object syntax, an assignment preserves all
-such tests exactly when it is an injective renaming. This concerns the
-structural tests themselves. Formation at the actual type is separate.
+A proof in a fresh context may use both inequalities and freshness. On
+the dependent object syntax, an assignment preserves all such tests
+exactly when it is an injective renaming. This concerns the structural
+tests themselves. Formation at the actual type is separate.
 -/
 
 @[expose] public section
@@ -50,17 +51,30 @@ theorem absent_rename {ρ : Ren n m} (inj : Function.Injective ρ)
     (i : Fin n) (t : Term n) : absent (ρ i) (rename ρ t) = absent i t := by
   simp only [absent, rename_comp, inj.eq_iff]
 
+/-- A constant occurs in itself. -/
+theorem occurs {T : Theory} {Γ : Context n} {hs : List (Call T.judgments n)} {A B : Term n}
+    (c : DeclName) : ¬ separated (T := T) ⟨n,Γ,hs,.absent ⟨A,.const c⟩ ⟨B,.const c⟩⟩ := by
+  cases c with
+  | str p name =>
+    cases p with
+    | anonymous =>
+      intro h
+      obtain ⟨w,seen,other⟩ := (Option.any_eq_true _ _).mp h
+      simp [words,headWords,seen] at other
+    | _ => nofun
+  | _ => nofun
+
 /-- Every passed test survives. Even preservation in this direction
 alone forces the images of the openings to be distinct variables. -/
-theorem preserves_iff {ds : Signature} (Γ : Context n) (Δ : Context m)
-    (hs : List (Call ds n)) (ks : List (Call ds m)) (σ : Assignment n m) :
-    (∀ g : Goal ds n, separated ⟨n,Γ,hs,g⟩ →
-      separated ⟨m,Δ,ks,g.atSub σ⟩) ↔
+theorem preserves_iff {T : Theory} (Γ : Context n) (Δ : Context m)
+    (hs : List (Call T.judgments n)) (ks : List (Call T.judgments m)) (σ : Assignment n m) :
+    (∀ g : Goal T.judgments n, separated (T := T) ⟨n,Γ,hs,g⟩ →
+      separated (T := T) ⟨m,Δ,ks,g.atSub σ⟩) ↔
       ∃ ρ : Ren n m, Function.Injective ρ ∧ ∀ i, σ i = .var (ρ i) := by
   constructor
   · intro keeps
-    -- An opening is distinct from every constant, a literal name included.
-    -- A freshness test excludes the remaining terms.
+    -- An opening is absent from every constant and from every other opening.
+    -- A constant is not absent from itself.
     have names (i : Fin n) : ∃ j, σ i = .var j := by
       have fresh := keeps (.absent ⟨.const `Point,.var i⟩ ⟨.const `Point,.const `A⟩) (by
         change absent i (.const `A) = true
@@ -70,53 +84,60 @@ theorem preserves_iff {ds : Signature} (Γ : Context n) (Δ : Context m)
       cases eq : σ i with
       | var j => exact ⟨j, rfl⟩
       | const a =>
-          have distinct := keeps (.apart (.const `Point) (.var i) (.const a))
-            ((separated_iff ..).mpr (fun same => nomatch same))
-          exact ((separated_iff ..).mp distinct (by simp only [subst, eq])).elim
-      | _ => simp [eq, separated] at fresh
+          have fresh := keeps (.absent ⟨.const `Point,.var i⟩ ⟨.const `Point,.const a⟩) (by
+            change absent i (.const a) = true
+            rw [absent_iff]
+            exact fun used => used)
+          simp only [Goal.atSub, Endpoint.atSub, subst, eq] at fresh
+          exact (occurs a fresh).elim
+      | _ => simp [eq, separated, separatedBy] at fresh
     choose ρ named using names
     refine ⟨ρ, ?_, named⟩
     intro i j eq
     by_contra ne
-    have h := keeps (.apart (.const `Point) (.var i) (.var j))
-      ((separated_iff ..).mpr (fun same => ne (Tm.var.inj same)))
-    exact (separated_iff ..).mp h (by simp [named,eq])
+    have h := keeps (.absent ⟨.const `Point,.var i⟩ ⟨.const `Point,.var j⟩) (by
+      change absent i (.var j) = true
+      rw [absent_iff]
+      exact fun same => ne same)
+    simp only [Goal.atSub, Endpoint.atSub, subst, named, eq] at h
+    exact (absent_iff _ _).mp h rfl
   · rintro ⟨ρ,inj,named⟩
     rw [show σ = fun i => Tm.var (ρ i) from funext named]
     intro g h
     cases g with
     | apart a x y =>
-        apply (separated_iff ..).mpr
-        rw [on_names,on_names]
-        exact fun eq => (separated_iff ..).mp h (faithful inj eq)
+        change Display.differ T _ _ = true
+        rw [on_names,on_names,Display.differ_rename T inj]
+        exact h
     | absent name value =>
         obtain ⟨type,x⟩ := name
         cases x with
         | var i =>
-            simp only [separated] at h
-            simp only [Goal.atSub, Endpoint.atSub, separated, on_names, rename, absent_rename inj]
+            simp only [separated, separatedBy] at h
+            simp only [Goal.atSub, Endpoint.atSub, separated, separatedBy, on_names, rename,
+              absent_rename inj]
             exact h
         | const a =>
             cases a with
             | str scope name =>
                 cases scope with
                 | anonymous =>
-                    simpa only [Goal.atSub, Endpoint.atSub, separated, on_names, rename,
-                      words_rename] using h
-                | _ => simp [separated] at h
-            | _ => simp [separated] at h
-        | _ => simp [separated] at h
+                    simpa only [Goal.atSub, Endpoint.atSub, separated, separatedBy, on_names,
+                      rename, words_rename] using h
+                | _ => simp [separated, separatedBy] at h
+            | _ => simp [separated, separatedBy] at h
+        | _ => simp [separated, separatedBy] at h
     | _ => contradiction
 
 /-- With the caller held fixed, the only available images of local
 openings are distinct local openings of the receiving premise. The
 two contexts can have different numbers of new names. -/
-theorem local_iff {ds : Signature} (Γ : Context (n + k)) (Δ : Context (m + k))
-    (hs : List (Call ds (n + k))) (ks : List (Call ds (m + k)))
+theorem local_iff {T : Theory} (Γ : Context (n + k)) (Δ : Context (m + k))
+    (hs : List (Call T.judgments (n + k))) (ks : List (Call T.judgments (m + k)))
     (σ : Assignment (n + k) (m + k))
     (fixed : ∀ i, σ (Fin.natAdd n i) = .var (Fin.natAdd m i)) :
-    (∀ g : Goal ds (n + k), separated ⟨n+k,Γ,hs,g⟩ →
-      separated ⟨m+k,Δ,ks,g.atSub σ⟩) ↔
+    (∀ g : Goal T.judgments (n + k), separated (T := T) ⟨n+k,Γ,hs,g⟩ →
+      separated (T := T) ⟨m+k,Δ,ks,g.atSub σ⟩) ↔
     ∃ ρ : Ren n m, Function.Injective ρ ∧
       ∀ i, σ (i.castAdd k) = .var ((ρ i).castAdd k) := by
   rw [preserves_iff]
@@ -172,13 +193,15 @@ theorem local_iff {ds : Signature} (Γ : Context (n + k)) (Δ : Context (m + k))
         simpa only [f, Fin.addCases_right] using fixed j
 
 /-- Reopenings compose without consulting any future rule table. -/
-theorem compose {ds : Signature} {Γ : Context n} {Δ : Context m} {Ξ : Context k}
-    {hs : List (Call ds n)} {ks : List (Call ds m)} {ls : List (Call ds k)}
-    {σ : Assignment n m} {τ : Assignment m k}
-    (first : ∀ g : Goal ds n, separated ⟨n,Γ,hs,g⟩ → separated ⟨m,Δ,ks,g.atSub σ⟩)
-    (second : ∀ g : Goal ds m, separated ⟨m,Δ,ks,g⟩ → separated ⟨k,Ξ,ls,g.atSub τ⟩) :
-    ∀ g : Goal ds n, separated ⟨n,Γ,hs,g⟩ →
-      separated ⟨k,Ξ,ls,g.atSub (fun i => subst τ (σ i))⟩ := by
+theorem compose {T : Theory} {Γ : Context n} {Δ : Context m} {Ξ : Context k}
+    {hs : List (Call T.judgments n)} {ks : List (Call T.judgments m)}
+    {ls : List (Call T.judgments k)} {σ : Assignment n m} {τ : Assignment m k}
+    (first : ∀ g : Goal T.judgments n, separated (T := T) ⟨n,Γ,hs,g⟩ →
+      separated (T := T) ⟨m,Δ,ks,g.atSub σ⟩)
+    (second : ∀ g : Goal T.judgments m, separated (T := T) ⟨m,Δ,ks,g⟩ →
+      separated (T := T) ⟨k,Ξ,ls,g.atSub τ⟩) :
+    ∀ g : Goal T.judgments n, separated (T := T) ⟨n,Γ,hs,g⟩ →
+      separated (T := T) ⟨k,Ξ,ls,g.atSub (fun i => subst τ (σ i))⟩ := by
   obtain ⟨f,fi,fe⟩ := (preserves_iff Γ Δ hs ks σ).mp first
   obtain ⟨g,gi,ge⟩ := (preserves_iff Δ Ξ ks ls τ).mp second
   exact (preserves_iff Γ Ξ hs ls _).mpr ⟨g ∘ f,gi.comp fi,fun i => by rw [fe,subst_var,ge]; rfl⟩
@@ -193,19 +216,12 @@ theorem new_name_and_constant :
     Valid obj (applyAt (readRule true) .nil [] (pair A A)).obligations.checks ∧
     ¬ Derives (theory true) ⟨0,.nil,[],.judgment (rel A A)⟩ := by
   intro Γ
-  refine ⟨(accepted_iff ..).mpr ⟨?_,fun _ h => by cases h⟩,diagonal.2.2.2⟩
+  refine ⟨(accepted_iff ..).mpr ⟨?_,fun _ => by decide +kernel⟩,diagonal.2.2.2⟩
   have issued : (propose obj 4
     (applyAt (readRule true) Γ [] (pair (.var 0) (.const `A))).obligations.checks).isSome :=
       by decide +kernel
   obtain ⟨_,proof⟩ := Option.isSome_iff_exists.mp issued
   exact proposed _ _ _ proof
-
-#print axioms faithful
-#print axioms absent_rename
-#print axioms preserves_iff
-#print axioms local_iff
-#print axioms compose
-#print axioms new_name_and_constant
 
 end Openings
 

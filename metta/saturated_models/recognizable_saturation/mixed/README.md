@@ -1,7 +1,7 @@
 # One claim, several kinds of evidence
 
 `claims.json` has the receiver's side: clause theories, statements, and the class of models that a claim is about.
-`evidence.json` has what provers and solvers sent. `check.py` rebuilds every problem from the claim and decides what each
+`produce.py` asks provers and solvers and writes what they send to `out/evidence.json`. `check.py` rebuilds every problem from the claim and decides what each
 piece of evidence shows. The answer is *established*, *refuted*, *open* (with the reason), or *REFUSED* for evidence that
 does not hold.
 
@@ -40,10 +40,10 @@ add: they make the outputs different without a clause that says so.
 
 ## Run
 
-    python3 check.py                       judge the recorded evidence
-    python3 test_mixed.py                  97 checks: changes to theories, claims, tables and proofs; also with -O
     python3 produce.py --cetta CETTA --cetta-source DIRECTORY [--relay RELAY --relay-source DIRECTORY]
-                                           ask the services again; `log.json` has their versions and times
+                                           ask the services; `out/log.json` has their versions and times
+    python3 check.py                       judge the evidence
+    python3 test_mixed.py                  97 checks: changes to theories, claims, tables and proofs; also with -O
 
 With the whole theory and 200 steps the prover did not find the two machine computations; it found them at once from the clauses
 that the run of the machine uses. `log.json` lists the unsuccessful searches too.

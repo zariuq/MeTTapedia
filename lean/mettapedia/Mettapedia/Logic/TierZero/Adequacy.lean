@@ -63,7 +63,7 @@ public import Mettapedia.Logic.TierZero.Adequacy.MegalodonLogicSource
 public import Mettapedia.Logic.TierZero.Adequacy.LeanExtendedLogicSource
 public import Mettapedia.Logic.TierZero.Adequacy.MM0LogicSource
 public import Mettapedia.Logic.TierZero.Adequacy.LeanPages.Developments
-public import Mettapedia.Logic.TierZero.Adequacy.LeanPages.WholePageTests
+public import Mettapedia.Logic.TierZero.Adequacy.LeanPages.WholePagePrograms
 public import Mettapedia.Logic.TierZero.Adequacy.SystemCheckers
 public import Mettapedia.Logic.TierZero.Adequacy.SystemPrograms
 public import Mettapedia.Logic.TierZero.Adequacy.SystemStrategyControls
@@ -81,6 +81,14 @@ public import Mettapedia.Logic.TierZero.Adequacy.HOLLogicSource.DefinitionsExamp
 public import Mettapedia.Logic.TierZero.Adequacy.MegalodonLogicSource.NewDefinitions
 public import Mettapedia.Logic.TierZero.Adequacy.MM0LogicSource.DevelopmentsExample
 public import Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.DefinitionsExample
+public import Mettapedia.Logic.TierZero.Adequacy.MegalodonComputationSource.Files
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiComputationSource.NecessaryPremises
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.Levels
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiComputationSource.TheoryAnswers
+public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Files
+public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.SeenDefinitions
+public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.GivenMotive
+public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.ArithmeticLines
 
 /-!
 # Adequacy of the tier-0 kernel for proof systems
@@ -125,6 +133,9 @@ public import Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.DefinitionsE
   specification with `let`, literals and projections, the inference operations, definitions and
   axioms of HOL Light, the λΠ-calculus modulo rewriting, the model of Megalodon's kernel, and the
   derivability of MM0's kernel up to the names of bound variables.
+* `Adequacy.DeduktiLogicSource.TheoryAgreement`: a theory of constants and equations that an author writes on
+  Dedukti's page is this theory in the λΠ-calculus modulo rewriting. `Adequacy.DeduktiLogicSource.Levels` is such a
+  theory. Its symbol is associative and commutative and has a unit, and each of its three equations is needed.
 * `Adequacy.SystemCheckers`: for HOL Light, Megalodon, Peano arithmetic in MM0 and simple type theory
   in Dedukti, the system proves a statement exactly when the checker that is computed from its
   definition accepts a proof of it. The files called `Developments` have this for what a user adds:
@@ -134,7 +145,8 @@ public import Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.DefinitionsE
   `Adequacy.LeanPages.Developments` for Lean's typed equality in every environment of closed terms.
 * `Adequacy.LeanPages.WholePageTests`: a checker can be computed from the page for all of Lean 4.38, with declarations,
   recursors, universe levels and literals, and it accepts a proof of a judgment exactly when the page derives it. That
-  this page says what Lean's kernel does is tested, and is not among the theorems.
+  this page says what Lean's kernel does is tested, and is not among the theorems. `WholePagePrograms` is the program
+  that answers yes or no for every proof, with a theorem and a sum as examples.
 * `Adequacy.LeanDeclarations` compares the admission obligations with both declaration
   judgments, constructs finite libraries and proves where the checker of ordinary
   articles gets its references.
@@ -152,6 +164,32 @@ public import Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.DefinitionsE
   constants. The examples show what happens without the conditions that the systems check.
 * `Adequacy.MM0LogicSource.Developments`: the same for every library of definitions and theorems that MM0 admits. It
   holds up to the names of bound variables, and `DevelopmentsExample` shows that it is false without renaming.
+* `Adequacy.MegalodonComputationSource.Files`: a kernel that computes, written as a page beside the logic of Megalodon.
+  What it answers from the declarations of a file, the logic derives from them. This covers the definitions and the
+  theorems of the file (`Declared.file_proved`).
+* `Adequacy.LeanComputationSource.Files`: the same for Lean. If the kernel accepts every declaration of a file, then the
+  logic of Lean derives that the file is right (`checked_of_accepts`). This kernel also turns definitions into programs
+  and runs them. Its inferences are proved by cases and by induction (`Kernel.rules_valid`).
+* `Adequacy.LeanComputationSource.OneThing`: in Lean's logic a name says one thing. If the declarations of a file have
+  different names, then the logic derives one type of each name and at most one value, also of each constructor and each
+  recursor, from any list of hypotheses that has no judgment about declarations (`one_thing`). This condition on the
+  list is needed: from the judgment that `Prop` is a motive for a proposition without constructors, two types of its
+  recursor are derived (`GivenMotive.two_types`).
+* `Adequacy.LeanComputationSource.UnseenValues`: what Lean's logic derives after the declarations of a file does not
+  depend on the proofs of its theorems, nor on the values of its opaque constants (`derives_iff`). So the kernel can
+  forget a proof when it has checked it (`checked_of_short`). It depends on its definitions (`SeenDefinitions`).
+* `Adequacy.LeanComputationSource.ArithmeticLines`: a machine may answer some judgments about numbers by its own
+  arithmetic. Every line of the page's block `Arithmetic` is right for the operation that it names (`lines_right`): with
+  numbers in all places, the page answers the judgment exactly if the operation finds these numbers
+  (`Right.answers_iff`). This needs that nothing else is told or assumed about numbers. What a file tells is not about
+  numbers (`told_other`), and no inference of the kernel's page assumes anything about them (`asked_unsaid`).
+* `Adequacy.DeduktiComputationSource.Files`: the same for Dedukti, for the part of its kernel that does not decide
+  whether a rewrite rule may be taken. If this part accepts every entry of a file, then every entry is right in the
+  signature that the file declares, and every theorem has a proof from the constants and the rewrite rules of the file
+  alone (`checked_of_accepts`). `WrittenTerms`: the terms that it answers are those of the file, where every function
+  has got the type of its variable. `NecessaryPremises` has inferences that are wrong and have no derivation.
+  `TheoryAnswers`: what this kernel answers for a theory of constants and equations, the logic derives with the theory
+  on its page.
 -/
 
 @[expose] public section

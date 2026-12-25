@@ -40,7 +40,7 @@ set_option autoImplicit false
 open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree
 open Relation
 
-namespace ClockedMachine
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine
 
 /-- Which of the three clauses beyond the equations are kept. -/
 structure Switches where
@@ -677,4 +677,4 @@ theorem least_sep_not_computable (hS : S.Deterministic) {q : ℕ → BTree} (hq 
 #print axioms twoPoint_theory
 #print axioms reach_re
 
-end ClockedMachine
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine

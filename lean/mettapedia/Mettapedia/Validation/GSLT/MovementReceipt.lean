@@ -96,7 +96,7 @@ def port {n : Nat} (Γ : Context n) (actual : List (String × Term n)) :
     return [proof]
   | .fresh x a [body],proof => do
     let sorts := fun y => actual.lookup y <|> (types T.entry y).map liftClosed
-    let here : Motion.Scope n := ⟨Γ,fun y => actual.lookup y,sorts⟩
+    let here : Motion.Scope n := ⟨Γ,fun y => actual.lookup y,sorts,fun _ => 0⟩
     let some ty := here.sort a | throw "unknown local collection scope"
     let xs := actual.map fun (name,v) => (name,rename wk v)
     port (Γ.snoc ty) ((x,.var 0) :: xs) body proof
@@ -111,10 +111,12 @@ def port {n : Nat} (Γ : Context n) (actual : List (String × Term n)) :
           throw "the displayed collection differs from the premise"
         pure ps
       | _,_ => throw "missing membership group"
+    -- A set shows equal members once. The premise asks at each of their places.
     let visits := PremiseValues.Classes.equality.visits k xs
     unless visits.length = ps.length do throw "wrong number of member proofs"
     let chunks ← (visits.zip ps).mapM fun (x,p) => port Γ ((name,x) :: actual) body p
-    return chunks.flatten
+    if visits.length = xs.length then return chunks.flatten
+    return xs.flatMap fun x => ((visits.zip chunks).lookup x).getD []
   | _,_ => throw "unsupported or misplaced premise evidence"
 termination_by structural p _ => p
 

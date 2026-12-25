@@ -15,8 +15,9 @@ separately. Together these data imply the open rule obligations of the
 filtered compilation theorem.
 
 The underlying object map can use closed operator bodies. The extra
-condition for negative tests is essential here because an open inference
-may supply an inequality itself as a hypothesis.
+condition for inequalities and absences is essential here, since an open
+inference may prove one of them between terms that no rule mentions. The
+image need not pass the same test. It must have a proof.
 -/
 
 @[expose] public section
@@ -135,8 +136,8 @@ structure StrictRules (a : ActionOf A B) where
   premises : ∀ i (D : Query B.root → Prop),
     Lifts a (fun q => D (a.val.sequent q)) D (A.root.atIndex i).premises
       (instantiate (atSite i).args (B.root.atIndex (atSite i).target).premises)
-  negative : ∀ q : Query A.root, Motion.Typed A.root q →
-    Motion.separated q → Motion.separated (a.val.sequent q)
+  negative : ∀ (q : Query A.root) (typed : Motion.Typed A.root q),
+    Motion.separated q → B.closed (a.claim ⟨q,typed⟩)
   services : GrantLifts a
 
 namespace StrictRules
@@ -157,10 +158,12 @@ theorem mapped {D : Query B.root → Prop} {q : Query A.root}
 
 theorem saturated {D : Query B.root → Prop} (closed : B.Saturated D) :
     A.Saturated (fun q => D (a.val.sequent q)) := by
-  refine ⟨fun q typed step => closed.1 _ (a.property.sequent typed)
-    (a.incidence.advance_image D (fun h => a.property.sequent h)
-      f.negative (fun _ _ h => f.mapped h) typed step),?_⟩
-  exact f.services closed
+  refine ⟨fun q typed step => ?_,f.services closed⟩
+  by_cases apart : Motion.separated q
+  · exact f.negative q typed apart D nofun closed.1 closed.2
+  · exact closed.1 _ (a.property.sequent typed) (a.incidence.advance_image D
+      (fun h => a.property.sequent h) (fun now => absurd now apart) (fun _ _ h => f.mapped h)
+      typed step)
 
 theorem consequence {ps : List A.Claim} {x : A.Claim}
     (proof : A.system.Derives (· ∈ ps) x) :
@@ -179,12 +182,6 @@ theorem obligations {s t : Submission} {u : ActionOf s.program t.program}
     (checked : StrictRules u) : RuleObligations s t u.claim :=
   checked.onOpen.obligations
 
-#print axioms saturated
-#print axioms consequence
-#print axioms obligations
-
 end StrictRules
 
-#print axioms OpenInterpretation.images
-#print axioms OpenInterpretation.obligations
 end Mettapedia.GSLT.Compilation.Correctness.FamilyReading.Receiving

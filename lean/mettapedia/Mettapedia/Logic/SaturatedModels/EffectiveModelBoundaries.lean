@@ -30,7 +30,7 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open _root_.Relation (ReflTransGen Join)
 
 /-! ==========================================================================
-    PART 1: CANDIDATE EQUALITY FROM A COVERING ENUMERATION
+    Part 1: Candidate equality from a covering enumeration
     ========================================================================== -/
 
 section OmegaOrderCandidate
@@ -145,7 +145,7 @@ theorem candidate_trunc_sub (N : Set (Superposition.Clause (GroundTerm sig))) (m
   rwa [below_trunc_eq N m D hDle]
 
 /-- **Main Truncation Theorem (`candidateModel_trunc_eq`)**:
-    For ANY ground clause set `N` (unit or non-unit, Horn or disjunctive, saturated or not)
+    For any ground clause set `N` (unit or non-unit, Horn or disjunctive, saturated or not)
     and any ground terms `s, t ≤ m`, equality in the full Bachmair–Ganzinger candidate model
     `candidateModel N` coincides with equality in `candidateModel (truncClauses N m)`. -/
 theorem candidateModel_trunc_eq (N : Set (Superposition.Clause (GroundTerm sig))) (m : GroundTerm sig)
@@ -174,7 +174,7 @@ variable {sig : LPSignature} [LinearOrder (GroundTerm sig)]
 def rulePred (rs : List (GroundTerm sig × GroundTerm sig)) (l r : GroundTerm sig) : Prop :=
   (l, r) ∈ rs
 
-/-- Auxiliary bounded search over arguments `0 .. k-1` of a function application. -/
+/-- Auxiliary bounded search over arguments `0 . k-1` of a function application. -/
 def findChildArg {sig : LPSignature} (rs : List (GroundTerm sig × GroundTerm sig))
     (f : sig.functionSymbols) (args : Fin (sig.functionArity f) → GroundTerm sig)
     (stepArg : ∀ i : Fin (sig.functionArity f),
@@ -480,7 +480,7 @@ def clauseSetOf (cs : List (List (Superposition.Lit (GroundTerm sig)))) :
   {D | D ∈ cs.map Multiset.ofList}
 
 /-- Extending a `ClauseLT`-ordered prefix `pref` by one strictly larger clause `C` preserves
-    all rules produced by clauses in `pref` and decides in finite time whether `C` produces a rule! -/
+    all rules produced by clauses in `pref` and decides in finite time whether `C` produces a rule. -/
 def stepCandidateState
     (pref : List (List (Superposition.Lit (GroundTerm sig))))
     (st : CandidateBuildState sig pref)
@@ -730,7 +730,7 @@ def buildCandidateRules (cs : List (List (Superposition.Lit (GroundTerm sig))))
 /-- **Executable Evaluator for Truncated Canonical Candidate Models**:
     Given any ground clause set `N`, ground query `s, t`, and a computable finite sorted list
     `cs` enumerating `truncClauses N (max s t)`, `evalCandidateTrunc` decides
-    `(Superposition.candidateModel N).rel s t`! -/
+    `(Superposition.candidateModel N).rel s t`. -/
 def evalCandidateTrunc (cs : List (List (Superposition.Lit (GroundTerm sig))))
     (hsort : StrictlySortedClauses cs) (s t : GroundTerm sig) : Bool :=
   let st := buildCandidateRules cs hsort
@@ -738,10 +738,10 @@ def evalCandidateTrunc (cs : List (List (Superposition.Lit (GroundTerm sig))))
     Superposition.candidate_decreasing ((st.spec l r).mp h)
   decide ((nfRules st.rs hdec s).1 = (nfRules st.rs hdec t).1)
 
-/-- **Sharp Positive Converse Theorem (`evalCandidateTrunc_iff`)**:
+/-- **Converse (`evalCandidateTrunc_iff`)**:
     Whenever `cs` is a `ClauseLT`-sorted finite list enumerating `truncClauses N (max s t)`,
     the executable procedure `evalCandidateTrunc cs hsort s t` decides the full
-    Bachmair–Ganzinger canonical candidate model `(Superposition.candidateModel N).rel s t`! -/
+    Bachmair–Ganzinger canonical candidate model `(Superposition.candidateModel N).rel s t`. -/
 theorem evalCandidateTrunc_iff (N : Set (Superposition.Clause (GroundTerm sig)))
     (s t : GroundTerm sig) (cs : List (List (Superposition.Lit (GroundTerm sig))))
     (hsort : StrictlySortedClauses cs)
@@ -788,7 +788,7 @@ end ExecutableCandidateBuilder
 end OmegaOrderCandidate
 
 /-! ==========================================================================
-    PART 2: ORDERED RESOLUTION ON GROUND MACHINE CLAUSES
+    Part 2: Ordered resolution on ground machine clauses
     ========================================================================== -/
 
 section MinskyOrderedResolutionImpossibility
@@ -861,7 +861,7 @@ def HasStrictMaxPos {Atom : Type*} [LinearOrder Atom] (C : ResClause Atom) (A : 
 /-- A clause set `N` is **strictly head-maximal Horn** if every clause in `N` has no duplicate
     literals, has a unique positive literal which is strictly maximal in the atom order, and
     every other literal is negative with strictly smaller atom. Under ordered resolution with
-    no negative selection, zero resolution and zero factoring inferences are enabled! -/
+    no negative selection, zero resolution and zero factoring inferences are enabled. -/
 def StrictlyHeadMaximalHorn {Atom : Type*} [LinearOrder Atom] (N : Set (ResClause Atom)) : Prop :=
   ∀ C ∈ N, C.Nodup ∧ ∃ A : Atom,
     HasStrictMaxPos C A ∧ ∀ L ∈ C, L ≠ ⟨A, false⟩ → L.neg = true
@@ -1033,7 +1033,7 @@ theorem MinskyTerm.numeral_injective {n : ℕ} : Function.Injective (MinskyTerm.
   | succ a ih => cases b with | zero => cases h | succ b => exact congrArg Nat.succ (ih (MinskyTerm.s.inj h))
 
 /-- Explicit syntactic rank of a `MinskyTerm` (injective into `ℕ`, strictly increasing under `s`,
-    order type `ω`, ZERO oracle!). -/
+    order type `ω`, no oracle). -/
 def MinskyTerm.rank {n : ℕ} : MinskyTerm n → ℕ
   | .z => 0
   | .st q => q.1 + 1
@@ -1068,8 +1068,8 @@ inductive MinskyAtom (n : ℕ) where
   deriving DecidableEq
 
 /-- Purely syntactic LPO-style key for `MinskyAtom`:
-    `halts` (tag 1) sits strictly above ALL `reaches` (tag 0), and `reaches` compares
-    lexicographically starting with the clock `t.rank` — order type `≥ ω^2`, ZERO oracle! -/
+    `halts` (tag 1) sits strictly above all `reaches` (tag 0), and `reaches` compares
+    lexicographically starting with the clock `t.rank` — order type `≥ ω^2`, no oracle. -/
 def MinskyAtom.lpoKey {n : ℕ} : MinskyAtom n →
     ℕ ×ₗ (ℕ ×ₗ (ℕ ×ₗ (ℕ ×ₗ ℕ)))
   | .reaches t q r1 r2 => toLex (0, toLex (t.rank, toLex (q.rank, toLex (r1.rank, r2.rank))))
@@ -1157,8 +1157,8 @@ private theorem two_lit_horn_ok {Atom : Type*} [LinearOrder Atom] {A B : Atom} (
     · exact absurd rfl hne
     · simp only [List.mem_singleton] at hL'; subst hL'; rfl
 
-/-- **Unconditional Saturation of the Minsky Encoding (Independently of Halting!)**:
-    For EVERY Minsky machine `M` (whether halting or non-halting!), `MinskyGndClause M withHalts`
+/-- **Unconditional Saturation of the Minsky Encoding (Independently of Halting)**:
+    For every Minsky machine `M` (whether halting or non-halting), `MinskyGndClause M withHalts`
     is strictly head-maximal Horn and hence saturated under ordered resolution. -/
 theorem minskyClauses_strictlyHeadMaximalHorn (M : MinskyMachine) (withHalts : Bool) :
     StrictlyHeadMaximalHorn { C | MinskyGndClause M withHalts C } := by
@@ -1182,7 +1182,7 @@ theorem minskyClauses_ordResSaturated (M : MinskyMachine) (withHalts : Bool) :
 
 /-- **Exact Step-Indexed Correspondence**:
     `reaches(s^k(z), st q, s^{r1}(z), s^{r2}(z))` holds in the Bachmair–Ganzinger candidate model
-    of `MinskyGndClause M withHalts` IF AND ONLY IF `M` halts from `(q, r1, r2)` in `k` steps! -/
+    of `MinskyGndClause M withHalts` if and only if `M` halts from `(q, r1, r2)` in `k` steps. -/
 theorem minsky_candidate_reaches_iff (M : MinskyMachine) (withHalts : Bool) :
     ∀ k (q : Fin M.numStates) (r1 r2 : ℕ),
       MinskyAtom.reaches (.numeral k) (.st q) (.numeral r1) (.numeral r2) ∈
@@ -1435,7 +1435,7 @@ theorem minsky_candidate_halts_iff (M : MinskyMachine) (q : Fin M.numStates) (r1
 /-- **Separation of Canonical Model Hardness from Existence of *Some* Effective Model**:
     Even though the canonical Bachmair–Ganzinger candidate model of `MinskyGndClause M true`
     decides `MinskyHalts` (noncomputable for universal `M`), the trivial all-true computable
-    Herbrand interpretation `Set.univ` satisfies EVERY clause of `MinskyGndClause M true`! -/
+    Herbrand interpretation `Set.univ` satisfies every clause of `MinskyGndClause M true`. -/
 theorem minskyClauses_has_computable_trivial_model (M : MinskyMachine) (withHalts : Bool) :
     ∀ C, MinskyGndClause M withHalts C → ResClause.holds (Set.univ : Set (MinskyAtom M.numStates)) C := by
   intro C hC

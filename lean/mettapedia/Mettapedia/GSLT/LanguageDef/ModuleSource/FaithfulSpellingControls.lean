@@ -114,7 +114,7 @@ def spell : LanguageDef :=
 -- `Par` is declared bare, so it stays bare beside the wrapped `Sum`, which shares its collection kind.
 #guard (spell.terms.map (·.collectionRepresentation)) == [.bare, .bare, .wrapped, .bare, .bare, .bare]
 #guard (Spell.module.theories.head?.map fun declared => match declared.body with
-  | .extend _ (_ :: .terms _ bare :: _) => bare
+  | .extend _ (_ :: .terms _ bare _ :: _) => bare
   | _ => []) == some ["Par"]
 
 Module Protected {

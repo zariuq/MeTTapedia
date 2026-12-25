@@ -1,0 +1,144 @@
+% Running in auto input_syntax mode. Trying TPTP
+% type constructor precedences, smallest symbols first (line format: `<name> <arity>`) 
+% ===== begin of type constructor precedences ===== 
+% $i 0
+% $o 0
+% $int 0
+% $real 0
+% $rat 0
+% ===== end of type constructor precedences ===== 
+%
+% function precedences, smallest symbols first (line format: `<name> <arity>`) 
+% ===== begin of function precedences ===== 
+% p 2
+% l 0
+% step 1
+% run 2
+% h0 0
+% h1 0
+% z 0
+% s 1
+% ===== end of function precedences ===== 
+%
+% predicate precedences, smallest symbols first (line format: `<name> <arity>`) 
+% ===== begin of predicate precedences ===== 
+% sep 1
+% = 2
+% ===== end of predicate precedences ===== 
+%
+% Predicate levels (line format: `<name> <arity> <level>`)
+% ===== begin of predicate levels ===== 
+% = 2 0
+% sep 1 4097
+% ===== end of predicate levels ===== 
+%
+[SA] active: 20. h0 != h1 [input(axiom)] {a:0,w:3,wCS:30,nSel:1}
+[SA] active: 1. ![X0:$i]: run(z,X0) = X0 [input(axiom)] {a:0,w:5,wCS:50,nSel:1}
+[SA] active: 22. ![X0:$i, X1:$i]: sep(X1) | h0 != run(X0,X1) [reorient equations 21] {a:0,w:7,wCS:70,nSel:1}
+[SA] active: 24. ![X0:$i, X1:$i]: h1 != run(X0,X1) | ~sep(X1) [reorient equations 23] {a:0,w:7,wCS:70,nSel:1}
+[SA] active: 2. ![X0:$i, X1:$i]: run(s(X0),X1) = run(X0,step(X1)) [input(axiom)] {a:0,w:9,wCS:90,nSel:1}
+[SA] active: 17. h0 = step(p(p(p(l,l),l),l)) [reorient equations 16] {a:0,w:10,wCS:100,nSel:1}
+[SA] active: 19. h1 = step(p(p(p(l,l),p(l,l)),l)) [reorient equations 18] {a:0,w:12,wCS:120,nSel:1}
+[SA] active: 11. step(p(p(l,l),l)) = p(p(p(l,l),l),l) [input(axiom)] {a:0,w:14,wCS:140,nSel:1}
+[SA] active: 30. ![X0:$i]: ~sep(X0) | step(p(p(p(l,l),p(l,l)),l)) != X0 [forward demodulation 29,19,lhs=h1,target=h1] {a:1,w:14,wCS:140,nSel:1}
+[SA] active: 12. step(p(p(l,l),p(l,l))) = p(p(p(l,l),p(l,l)),l) [input(axiom)] {a:0,w:18,wCS:180,nSel:1}
+[SA] active: 33. ![X0:$i, X1:$i]: ~sep(X1) | step(p(p(p(l,l),p(l,l)),l)) != run(X0,X1) [superposition 24,19,selected=(h1 != run(X0,X1)),other=(h1 = step(p(p(p(l,l),p(l,l)),l))),lhs=h1,target=h1] {a:1,w:16,wCS:160,nSel:1}
+[SA] active: 15. ![X0:$i]: step(p(p(l,l),p(l,p(l,p(l,X0))))) = p(p(l,l),X0) [input(axiom)] {a:0,w:18,wCS:180,nSel:1}
+[SA] active: 32. ![X0:$i, X1:$i]: ~sep(X1) | run(X0,step(X1)) != step(p(p(p(l,l),p(l,l)),l)) [forward demodulation 31,19,lhs=h1,target=h1] {a:1,w:17,wCS:170,nSel:1}
+[SA] active: 26. step(p(p(p(l,l),l),l)) = step(step(p(p(p(l,l),l),l))) [forward demodulation 8,17,lhs=h0,target=h0] {a:0,w:18,wCS:180,nSel:1}
+[SA] active: 28. ![X0:$i]: step(p(p(p(l,l),l),l)) = run(X0,step(p(p(p(l,l),l),l))) [forward demodulation 4,17,lhs=h0,target=h0] {a:0,w:19,wCS:190,nSel:1}
+[SA] active: 14. p(p(p(l,l),p(l,l)),l) = step(p(p(l,l),p(l,p(l,l)))) [reorient equations 13] {a:0,w:20,wCS:200,nSel:1}
+[SA] active: 35. step(p(p(p(l,l),l),l)) != step(p(p(p(l,l),p(l,l)),l)) [forward demodulation 34,17,lhs=h0,target=h0] {a:1,w:19,wCS:190,nSel:1}
+[SA] active: 25. step(p(p(p(l,l),p(l,l)),l)) = step(step(p(p(p(l,l),p(l,l)),l))) [forward demodulation 10,19,lhs=h1,target=h1] {a:0,w:22,wCS:220,nSel:1}
+[SA] active: 27. ![X0:$i]: step(p(p(p(l,l),p(l,l)),l)) = run(X0,step(p(p(p(l,l),p(l,l)),l))) [forward demodulation 6,19,lhs=h1,target=h1] {a:0,w:23,wCS:230,nSel:1}
+[SA] active: 52. ~sep(step(p(p(p(l,l),p(l,l)),l))) [forward subsumption resolution 49,19,selected=(h1 != step(p(p(p(l,l),p(l,l)),l)))] {a:1,w:11,wCS:110,nSel:1}
+[SA] active: 37. ![X0:$i, X1:$i]: step(p(p(p(l,l),p(l,l)),l)) != X0 | step(p(p(p(l,l),l),l)) != run(X1,X0) [forward demodulation 36,17,lhs=h0,target=h0] {a:2,w:24,wCS:240,nSel:1}
+[SA] active: 39. ![X0:$i, X1:$i, X2:$i]: step(p(p(p(l,l),p(l,l)),l)) != run(X0,X1) | step(p(p(p(l,l),l),l)) != run(X2,X1) [forward demodulation 38,17,lhs=h0,target=h0] {a:2,w:26,wCS:260,nSel:1}
+[SA] active: 41. ![X0:$i, X1:$i, X2:$i]: step(p(p(p(l,l),l),l)) != run(X2,X1) | run(X0,step(X1)) != step(p(p(p(l,l),p(l,l)),l)) [forward demodulation 40,17,lhs=h0,target=h0] {a:2,w:27,wCS:270,nSel:1}
+[SA] active: 65. ![X0:$i, X1:$i]: step(p(p(p(l,l),l),l)) != X0 | step(p(p(p(l,l),p(l,l)),l)) != run(X1,step(X0)) [superposition 41,1,selected=(step(p(p(p(l,l),l),l)) != run(X2,X1)),other=(run(z,X0) = X0),lhs=run(z,X0),target=run(X2,X1)] {a:3,w:25,wCS:250,nSel:1}
+% SZS status Satisfiable for mod-3-111
+% SZS output start Saturation.
+cnf(u17,axiom,
+    h0 = step(p(p(p(l,l),l),l))).
+
+cnf(u35,axiom,
+    step(p(p(p(l,l),l),l)) != step(p(p(p(l,l),p(l,l)),l))).
+
+cnf(u22,axiom,
+    sep(X1) | h0 != run(X0,X1)).
+
+cnf(u24,axiom,
+    h1 != run(X0,X1) | ~sep(X1)).
+
+cnf(u39,axiom,
+    step(p(p(p(l,l),p(l,l)),l)) != run(X0,X1) | step(p(p(p(l,l),l),l)) != run(X2,X1)).
+
+cnf(u15,axiom,
+    step(p(p(l,l),p(l,p(l,p(l,X0))))) = p(p(l,l),X0)).
+
+cnf(u41,axiom,
+    step(p(p(p(l,l),l),l)) != run(X2,X1) | run(X0,step(X1)) != step(p(p(p(l,l),p(l,l)),l))).
+
+cnf(u52,axiom,
+    ~sep(step(p(p(p(l,l),p(l,l)),l)))).
+
+cnf(u28,axiom,
+    step(p(p(p(l,l),l),l)) = run(X0,step(p(p(p(l,l),l),l)))).
+
+cnf(u27,axiom,
+    step(p(p(p(l,l),p(l,l)),l)) = run(X0,step(p(p(p(l,l),p(l,l)),l)))).
+
+cnf(u14,axiom,
+    p(p(p(l,l),p(l,l)),l) = step(p(p(l,l),p(l,p(l,l))))).
+
+cnf(u65,axiom,
+    step(p(p(p(l,l),l),l)) != X0 | step(p(p(p(l,l),p(l,l)),l)) != run(X1,step(X0))).
+
+cnf(u2,axiom,
+    run(s(X0),X1) = run(X0,step(X1))).
+
+cnf(u26,axiom,
+    step(p(p(p(l,l),l),l)) = step(step(p(p(p(l,l),l),l)))).
+
+cnf(u33,axiom,
+    ~sep(X1) | step(p(p(p(l,l),p(l,l)),l)) != run(X0,X1)).
+
+cnf(u20,axiom,
+    h0 != h1).
+
+cnf(u19,axiom,
+    h1 = step(p(p(p(l,l),p(l,l)),l))).
+
+cnf(u30,axiom,
+    ~sep(X0) | step(p(p(p(l,l),p(l,l)),l)) != X0).
+
+cnf(u37,axiom,
+    step(p(p(p(l,l),p(l,l)),l)) != X0 | step(p(p(p(l,l),l),l)) != run(X1,X0)).
+
+cnf(u32,axiom,
+    ~sep(X1) | run(X0,step(X1)) != step(p(p(p(l,l),p(l,l)),l))).
+
+cnf(u25,axiom,
+    step(p(p(p(l,l),p(l,l)),l)) = step(step(p(p(p(l,l),p(l,l)),l)))).
+
+cnf(u1,axiom,
+    run(z,X0) = X0).
+
+cnf(u12,axiom,
+    step(p(p(l,l),p(l,l))) = p(p(p(l,l),p(l,l)),l)).
+
+cnf(u11,axiom,
+    step(p(p(l,l),l)) = p(p(p(l,l),l),l)).
+
+% SZS output end Saturation.
+% SZS output start Definitions and Model Updates.
+% SZS output end Definitions and Model Updates.
+% ------------------------------
+% Version: Vampire 5.0.1 (Release build, commit 72927f3a4 on 2026-05-26 21:03:11 +0200)
+% CaDiCaL version: 2.1.3
+% Termination reason: Satisfiable
+% Time elapsed: 0.002 s
+% Peak memory usage: 17 MB
+% Instructions burned: 7 (million)
+% ------------------------------
+% ------------------------------

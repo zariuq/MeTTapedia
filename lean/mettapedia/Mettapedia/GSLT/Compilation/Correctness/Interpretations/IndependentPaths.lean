@@ -149,7 +149,7 @@ theorem equation {q : A.Claim} {x y} (eq : observe q.val = .equation x y)
 theorem grant (d : Independent a)
     (q : A.Claim) (use : A.Use) (granted : A.grants q use)
     (available : ∀ y ∈ A.premises use, Relative a (Reads (.any B)) y)
-    (_pos : positive A q) : Reads (.any B) (a.claim q) := by
+    (pos : positive A q) : Reads (.any B) (a.claim q) := by
   rcases use with ⟨key,c,ps,y,rs⟩ | (law | ⟨i,j,ps⟩) | ⟨fuel | i,r⟩
   · exact (d.quiet key _ _ (A.central granted)).elim
   · obtain ⟨_,x,y,path,equal⟩ := (A.conversion_iff .modulo q law).mp granted
@@ -166,7 +166,7 @@ theorem grant (d : Independent a)
     obtain ⟨_,_,seen⟩ := Service.premise_equation served (List.mem_map_of_mem hp)
     exact equation seen (available p hp)
   · have old : Program.Shows r q := ⟨fuel,Program.display_iff.mp granted⟩
-    exact (available r List.mem_cons_self).2 (Permissions.shown old) |>.displayed_any
+    exact (available r List.mem_cons_self).2 (Permissions.shown old pos) |>.displayed_any
       (d.display q r old)
   · obtain ⟨_,_,child⟩ := (A.congruence_iff .modulo q r i).mp granted
     obtain ⟨_,_,seen⟩ := equationContext_equation child
@@ -193,8 +193,5 @@ theorem images (read : action h A B = some a.val) (d : SequenceData a)
       exact ⟨used,fun _ => done,res⟩⟩
   extra q use granted each := grant (of_isolated d formed quiet) q use granted
     fun y mem => ⟨fun _ => (each y mem).1,(each y mem).2⟩
-
-#print axioms supports
-#print axioms images
 
 end Mettapedia.GSLT.Compilation.Correctness.FamilyReading.Receiving.Interleaved

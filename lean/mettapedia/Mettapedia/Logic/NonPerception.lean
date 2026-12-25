@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Basic.Logic.Basic
+public import Mathlib.Logic.Relation
 
 /-!
 # Non-perception: when absence is negation
@@ -36,6 +37,10 @@ scenario, refinements of a vantage, more budget, or the facts themselves.
   claim is true (`true_of_doubt`).
 * **Persistence.**  When perception persists along futures and futures compose,
   absence persists (`Absent.future`).
+* **Journeys.**  For a traveller the states are places and the futures are the places
+  that can be reached.  The goal is absent exactly when some region contains the start,
+  is kept by every road and does not contain the goal (`exploring_absent_iff`).  Such a
+  region is evidence of absence also where no search ends (`Control.endless_road`).
 
 Controls: a two-stage frame in which the thing appears only at the later stage is
 in doubt at the earlier one (`Control.early_doubt`) and perceptible at the later
@@ -193,9 +198,67 @@ theorem Perceptible.of_perceived_future (persistent : F.Persistent) {w w' : W}
 
 end Frame
 
+/-! ## Journeys -/
+
+section Journey
+
+variable {P : Type u} (Road : P → P → Prop) (goal : P)
+
+/-- Exploring a map: the futures of a place are the places that can be reached from it, and the goal is
+perceived where one stands on it. -/
+def exploring : Frame P where
+  Future := Relation.ReflTransGen Road
+  future_refl _ := Relation.ReflTransGen.refl
+  Perceived place := place = goal
+
+variable {Road goal}
+
+/-- **A region proves absence.**  If a region contains the start, is kept by every road and does not contain
+the goal, the goal cannot be reached. -/
+theorem exploring_absent_of_region {start : P} (region : P → Prop) (inside : region start)
+    (kept : ∀ x y, Road x y → region x → region y) (outside : ¬ region goal) :
+    (exploring Road goal).Absent start := by
+  intro place reached here
+  have within : region place := by
+    clear here
+    induction reached with
+    | refl => exact inside
+    | tail _ road ih => exact kept _ _ road ih
+  exact outside (here ▸ within)
+
+/-- **And every absence has such a region**: the places that can be reached. -/
+theorem exploring_absent_iff {start : P} : (exploring Road goal).Absent start ↔
+    ∃ region : P → Prop, region start ∧ (∀ x y, Road x y → region x → region y) ∧ ¬ region goal := by
+  constructor
+  · intro absent
+    exact ⟨Relation.ReflTransGen Road start, Relation.ReflTransGen.refl, fun _ _ road reached => reached.tail road,
+      fun reached => absent goal reached rfl⟩
+  · rintro ⟨region, inside, kept, outside⟩
+    exact exploring_absent_of_region region inside kept outside
+
+end Journey
+
 /-! ## Controls -/
 
 namespace Control
+
+/-- An endless road: from every milestone to the next.  The sea is at no milestone, here `none`.  No search
+from the first milestone ever ends, and still the sea is provably absent. -/
+theorem endless_road : (exploring (fun x y : Option Nat => ∃ n, x = some n ∧ y = some (n + 1)) none).Absent (some 0) :=
+  exploring_absent_of_region (fun place => place ≠ none) (by simp)
+    (by rintro x y ⟨n, -, rfl⟩ -; simp) (by simp)
+
+/-- With one more road, from milestone 7 to the sea, the same region is no longer kept, and the sea is not
+absent. -/
+theorem road_to_the_sea : ¬ (exploring (fun x y : Option Nat =>
+    (∃ n, x = some n ∧ y = some (n + 1)) ∨ (x = some 7 ∧ y = none)) none).Absent (some 0) := by
+  intro absent
+  have walk (n : Nat) : Relation.ReflTransGen (fun x y : Option Nat =>
+      (∃ n, x = some n ∧ y = some (n + 1)) ∨ (x = some 7 ∧ y = none)) (some 0) (some n) := by
+    induction n with
+    | zero => exact Relation.ReflTransGen.refl
+    | succ n ih => exact ih.tail (Or.inl ⟨n, rfl, rfl⟩)
+  exact absent none ((walk 7).tail (Or.inr ⟨rfl, rfl⟩)) rfl
 
 /-- Two stages, `false` before `true`; the thing appears only at the later stage. -/
 def twoStages : Frame Bool where

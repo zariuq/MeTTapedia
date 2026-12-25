@@ -121,6 +121,28 @@ an earlier empty result; insertions outside the predicate preserve it.
 This is a pure snapshot operation, whose atomic runtime realization requires
 an implementation refinement.
 
+## What an answer rests on
+
+The condition of a rule can be a program that searches, writes and asks for
+other rules. The files below, in [`OccurrenceCommits`](OccurrenceCommits),
+treat its steps as commits on a store in which every atom is an occurrence of
+its own. The steps on the path to an answer compose to one commit. The path
+runs at another store, with the same answer, exactly if this commit is enabled
+there and no identity is found that the path made and took again. If others act
+between the steps, the firing has to check what the path borrowed. What the
+path took it owns.
+
+| File | Contents |
+|------|----------|
+| [`PathComposition.lean`](OccurrenceCommits/PathComposition.lean) | The composite of a path: where it is enabled, what it does, and what it forgets |
+| [`InterleavedPaths.lean`](OccurrenceCommits/InterleavedPaths.lean) | Paths whose steps ran among the steps of others, and when path and firing are one step |
+| [`RuleImages.lean`](OccurrenceCommits/RuleImages.lean) | Loans by label instead of identity, and the link to the [rule algebra](../../../Algebra/RuleAlgebra/DerivedRule.lean) |
+| [`ProgramPaths.lean`](OccurrenceCommits/ProgramPaths.lean) | Replay of an answer, commit after other steps, and asking again |
+| [`NestedRules.lean`](OccurrenceCommits/NestedRules.lean) | Conditions that ask for the firing of other rules, to any depth |
+| [`SearchAnswers.lean`](OccurrenceCommits/SearchAnswers.lean) | All answers, some answer and the first answer of a search that only reads; cuts, defaults and caught errors |
+| [`NamedValues.lean`](OccurrenceCommits/NamedValues.lean) | Named values and the revisions of a memory as occurrences |
+| [`SnapshotReads.lean`](OccurrenceCommits/SnapshotReads.lean) | Programs that look at one snapshot, as steps that only read |
+
 ## Key Results
 
 - **COMM/REFL canaries** (`paper_comm_positive` / `paper_comm_negative`,

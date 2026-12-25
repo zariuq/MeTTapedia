@@ -105,18 +105,22 @@ theorem run_ask (ids : List ι) (route : Route) (scope : Nat)
       simp [visit, Opened.admitted_iff_source, impossible] at emits
 
 /-- Complete the retained computation after any sequence of accepted
-changes. Its final solutions are the ordered occurrences and stores of
-the source semantics, not just a count or a set of payloads. -/
-theorem resumed {ids : List ι} {n : ℕ} (route : Route) (scope : Nat)
+changes, beside the rows of linked modules. Its final solutions are the
+ordered occurrences and stores of the source semantics, not just a count
+or a set of payloads. -/
+theorem resumed {ids linked : List ι} {n : ℕ} (route : Route) (scope : Nat)
     (K : List (Constraint mkeys [] ())) (key : String) (x : MData)
     (known : EntailsEq K x (sym key))
     {state : Retained.State Key (List ι) (List (Witness ι))}
-    (journey : Append.Journey (selects data) (ask data template scope K key x route) ids n state) :
-    (run (Append.bucket (selects data) ids) state.2).answer =
-      solutions (choices ids (fun i => (data i).record.row) scope K (patterns x route)) := by
-  rw [Append.Journey.fresh _ _ _ journey]
+    (journey : Append.Journey (selects data) linked
+      (ask data template scope K key x route) ids n state) :
+    (run (Append.bucket (selects data) (ids ++ linked)) state.2).answer =
+      solutions (choices (ids ++ linked) (fun i => (data i).record.row) scope K
+        (patterns x route)) := by
+  rw [Append.Journey.fresh _ _ _ _ journey]
   exact (resumed_eq_run_same_store _ _ _).1.trans
-    ((run_ask data template ids route scope K key x known).trans (reads_eq_solutions ..))
+    ((run_ask data template (ids ++ linked) route scope K key x known).trans
+      (reads_eq_solutions ..))
 
 namespace Controls
 
@@ -135,16 +139,20 @@ theorem first_read :
     Append.accepts (selects record) [0] cut = false := by
   exact ⟨rfl,rfl,rfl⟩
 
+/-- Of the two later edges, one is a linked module's and the other is added.
+Each occurrence of the first pair meets both, in the order of the store. -/
 theorem pending_paths :
     (run (Append.bucket (selects record) batch) cut.2).answer.map Selection.occurrences =
       [[0,2],[0,3],[1,2],[1,3]] := by
-  have reached : Append.Journey (selects record) query [0,1] 1 cut :=
+  have reached : Append.Journey (selects record) [3] query [0,1] 1 cut :=
     .advance (.start [0,1]) [] 1 rfl
-  have extended : Append.Journey (selects record) query batch 1 cut := by
-    have step := reached.advance [2,3] 0 first_read.2.1
+  have extended : Append.Journey (selects record) [3] query [0,1,2] 1 cut := by
+    have step := reached.advance [2] 0 rfl
     rwa [Retained.resume_zero] at step
-  rw [resumed record path [("edge",y),("edge",z)] 0 [] "a" (sym "a")
-    (fun _ _ _ => rfl) extended]
+  have pages : (run (Append.bucket (selects record) batch) cut.2).answer = _ :=
+    resumed record path [("edge",y),("edge",z)] 0 [] "a" (sym "a") (fun _ _ _ => rfl) extended
+  rw [pages]
+  change (solutions (choices batch _ 0 [] _)).map Selection.occurrences = _
   simp only [patterns]
   rw [← join_exact batch path record 0 [] "edge" "edge" (sym "a") y z]
   exact ordered_pairs

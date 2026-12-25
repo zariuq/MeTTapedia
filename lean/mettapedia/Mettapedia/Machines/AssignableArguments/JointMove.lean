@@ -11,26 +11,33 @@ query reads starts from the kept values. In a *joint move* (`JointMove`) every v
 reach gets one new number, in the old order, and all values and all contents are rewritten with this
 one renaming.
 
-* **No later program notices a joint move**, whatever it stores for good: in the model
-  (`JointMove.outs_eq`), and in the machine with its bar, with layers or with a log
-  (`JointMove.layered_outs_eq`, `JointMove.machine_outs_eq`). Nothing has to be settled for this. It
-  is enough that following variables ends. The bar may start anywhere up to the new frontier.
+* **No later program notices a joint move**, whatever it stores for good, in the model
+  (`JointMove.outs_eq`) and in the machine with its bar (`JointMove.machine_outs_eq`). Nothing has to
+  be settled for this. It is enough that following variables ends. The bar may start anywhere up to
+  the new frontier.
 * `joint_moves_unnoticed`, `machine_joint_moves_unnoticed`: so programs may run one after the other,
   and all values may move before any of them.
 * `late_queries_unnoticed`: on the machine that decides at the retry they may also be collected in
   the middle. When no alternative is open, a joint move is all that is asked of a collection
   (`JointMove.collected`). Following variables ends in all these programs if the newer of two free
   variables refers to the older (`late_follows_in_turn`).
+* `Late.Run.moved`: **so it is in the middle of a run.** All that the computation can read after
+  collections is a joint move of what it would read without them.
 * `State.dense`: the new numbers may be the first ones, the rank of each variable among those that
   are reached. This is a joint move (`State.dense_jointMove`), and it may come before every program
   (`dense_between`, `machine_dense_between`, `late_dense_between`).
+* `late_undone_unnoticed`: **after a query that is undone the machine may start from the beginning
+  again**, with the bar at 0 and without a record or a note. All that is left can be read from the
+  registers of the save and from the kept values.
 * **The identity of a location.** Someone who comes through another path sees what is assigned to a
   location exactly when the way from the location at the end of his path goes through it
   (`deref_assigned`; as a test that a program can make, `change_seen_iff`). This need not be the same
   location: an argument may refer to a free argument of another term. Where the second location is
   free or holds a term it is the same one (`change_seen_iff_eq`), and in general two locations are
   one exactly when each shows what is assigned to the other (`one_location_iff`). A joint move keeps
-  both relations through every later program (`JointMove.same_location_iff`).
+  both relations through every later program, in the model (`JointMove.sameLocations`) and in the
+  machine (`JointMove.machine_sameLocations`). On the machine that decides at the retry every
+  collection does, at any time (`Late.Run.sameLocations`).
 
 A copying collector moves values in this way: it leaves the new address where a value was, and whoever
 comes there later takes it (C. J. Cheney, *A nonrecursive list compacting algorithm*, Communications
@@ -201,6 +208,27 @@ theorem JointMove.alike (move : JointMove c c' place)
     Alike {moved := fun v p => Reads c (.var v) ∧ place v = p} (fun _ _ => False) c.view c'.view :=
   move.moved.alike c.closed allocated move.room move.order
 
+/-- What it reads has moved with the rest. -/
+theorem JointMove.reads (move : JointMove c c' place)
+    (allocated : ∀ v, Reads c (.var v) → v < c.next) {r : Ref F} (read : Reads c r) :
+    Reads c' (r.move place) := by
+  have moved {s t : Ref F} (path : Reaches c.heap.store s t) (at_s : Reads c s) :
+      Reaches c'.heap.store (s.move place) (t.move place) := by
+    induction path with
+    | here => exact .here
+    | @bound v _ _ found _ ih =>
+      exact .bound ((move.moved.store v at_s (allocated v at_s)).trans (congrArg _ found))
+        (ih (at_s.trans (.bound found .here)))
+    | part mem _ ih =>
+      rw [Ref.move, moveAll_eq_map]
+      exact .part (List.mem_map_of_mem mem) (ih (at_s.trans (.part mem .here)))
+    | cell mem _ ih => exact .cell (List.mem_map_of_mem mem) (ih (at_s.trans (.cell mem .here)))
+  rcases read with ⟨s, mem, path⟩ | ⟨k, s, found, path⟩
+  · exact .inl ⟨_, (move.moved.regs ▸ List.mem_map_of_mem mem : _ ∈ c'.view.regs),
+      moved path (.inl ⟨s, mem, .here⟩)⟩
+  · exact .inr ⟨k, _, (move.moved.kept k).trans (congrArg _ found),
+      moved path (.inr ⟨k, s, found, .here⟩)⟩
+
 /-- **No later program notices a joint move**, whatever it stores for good later and however it
 saves and retries, if following variables ends (as in `followingEnds_of_newerToOlder`). -/
 theorem JointMove.outs_eq (move : JointMove c c' place)
@@ -208,23 +236,57 @@ theorem JointMove.outs_eq (move : JointMove c c' place)
     outs c ops = outs c' ops :=
   ((move.alike allocated).outs_eq move.live move.live' (fun _ _ => False.elim) (.inl ends)).1
 
-/-- **In the machine with layers no later program notices it either**, whatever the rule is for its
-bar. The bar may start anywhere up to the new frontier. -/
-theorem JointMove.layered_outs_eq {l l' : Layered F} (move : JointMove l.state l'.state place)
-    (allocated : ∀ v, Reads l.state (.var v) → v < l.next) (layers : l.layers = [])
-    (layers' : l'.layers = []) (bar : l.bar ≤ l.next) (bar' : l'.bar ≤ l'.next)
-    (rule : l.rule = l'.rule) (tidy : l.tidy = l'.tidy) (ends : l.Follows ops) :
-    l.outs ops = l'.outs ops :=
-  ((move.alike allocated).layered_outs_eq layers layers' bar bar' (fun _ _ => False.elim) tidy rule
-    (.inr (plain_moved _)) (.inl ends)).1
-
-/-- **And neither in the machine with one number for all alternatives.** -/
+/-- **In the machine no later program notices it either**, whatever the rule is for its bar. The bar
+may start anywhere up to the new frontier (`Machine.Nested.of_idle`). -/
 theorem JointMove.machine_outs_eq {k k' : Machine F} (move : JointMove k.toState k'.toState place)
     (allocated : ∀ v, Reads k.toState (.var v) → v < k.next) (nested : k.Nested)
     (nested' : k'.Nested) (rule : k.rule = k'.rule) (ends : k.FollowingEnds ops) :
     k.outs ops = k'.outs ops :=
   ((move.alike allocated).machine_outs_eq nested nested' move.live move.live'
     (fun _ _ => False.elim) rule (.inr (plain_moved _)) (.inl ends)).1
+
+open Classical in
+/-- **When the computation finds the same in two states, and each variable has a place, then all that
+it reads has moved jointly.** The logs and the alternatives are left out here. -/
+theorem Alike.jointMove {bare : F → ℕ → Prop} {c c' : View F} (alike : Alike m bare c c')
+    (plain : m.Plain bare) : ∃ place, JointMove c.state c'.state place := by
+  let place (v : ℕ) : ℕ := if h : ∃ p, m.moved v p then h.choose else 0
+  have at_place (v p : ℕ) (moved : m.moved v p) : p = place v := by
+    have some : ∃ p, m.moved v p := ⟨p, moved⟩
+    exact (alike.fits.one_place moved some.choose_spec).trans (dite_eq_left some).symm
+  have reads {v : ℕ} (read : Reads c.state (.var v)) : m.moved v (place v) := by
+    cases View.Closed.within (c := c.state) ((alike.back plain.bare).closed plain.back)
+      (fun _ ⟨_, moved⟩ => alike.fits.moved_lt moved) read with
+    | var moved => exact moved.elim fun p moved => at_place v p moved ▸ moved
+  have content {a a' : Option (Ref F)} (rel : Option.Rel (m.Sends bare) a a') :
+      a' = a.map (Ref.move place) := by
+    cases rel with
+    | none => rfl
+    | some sends => exact congrArg some (plain.eq_move at_place _ sends)
+  have regs {l l' : List (Ref F)} (rel : List.Forall₂ (m.Sends bare) l l') :
+      l' = l.map (Ref.move place) := by
+    induction rel with
+    | nil => rfl
+    | cons sends _ ih => exact congrArg₂ List.cons (plain.eq_move at_place _ sends) ih
+  exact ⟨place, rfl, rfl, fun v w read read' => alike.fits.order (reads read) (reads read'),
+    fun v read => alike.fits.place_lt (reads read),
+    fun v read _ => content (alike.store v _ (reads read)), regs alike.regs,
+    fun k => content (alike.kept k)⟩
+
+/-- **Whatever was collected on the way, all that the computation can still read has moved jointly.**
+The machine that is never collected has the kept values, the contents and the registers that the rest
+of the program mentions. What the run comes to is their image under one renaming in the old order. -/
+theorem Late.Run.moved {m n : Late F} {ops rest : List (Op F)} {out : List (Out F)}
+    (run : m.Run ops out n rest) (noted : m.Noted) (allocated : m.layered.Allocated)
+    (ends : m.layered.Follows ops) : ∃ first gone regs place, ops = first ++ rest ∧
+      Spares gone rest ∧ Forgot gone.1 (m.after first).regs regs ∧
+        JointMove (View.state {(m.after first).toState.view with regs := regs}) n.toState.view.state
+          place := by
+  obtain ⟨first, split, _, gone, l₁, spares, forgotten, like, _⟩ := run.renumbered noted allocated ends
+  obtain ⟨⟨moves, found, plain, carried⟩, _, _⟩ := like
+  cases forgotten with | @intro regs _ forgot _ =>
+  obtain ⟨place, move⟩ := carried.alike.jointMove (plain.on found)
+  exact ⟨first, gone, regs, place, split, spares, forgot, move⟩
 
 end Move
 
@@ -270,13 +332,12 @@ theorem State.dense_jointMove (live : c.live = [])
       regs := rfl
       kept := fun _ => rfl }
 
-open Classical in
-/-- Every number below the new frontier is used. -/
-theorem State.dense_full {p : ℕ} (lt : p < c.dense.next) :
-    ∃ v, Reads c (.var v) ∧ rank c.reached v = p :=
-  ⟨originalAddress c.reached ⟨p, lt⟩,
-    (Finset.mem_filter.1 (original_kept c.reached ⟨p, lt⟩)).2,
-    rank_original_address c.reached ⟨p, lt⟩⟩
+/-- Every variable below the new frontier is read. -/
+theorem State.dense_full (live : c.live = []) (allocated : ∀ v, Reads c (.var v) → v < c.next)
+    {p : ℕ} (lt : p < c.dense.next) : Reads c.dense (.var p) := by
+  have read := (State.mem_reached allocated).1 (original_kept c.reached ⟨p, lt⟩)
+  have moved := (State.dense_jointMove live allocated).reads allocated read
+  rwa [Ref.move, rank_original_address c.reached ⟨p, lt⟩] at moved
 
 /-- So no later program notices that the values get the first numbers. -/
 theorem dense_unnoticed (live : c.live = []) (allocated : ∀ v, Reads c (.var v) → v < c.next)
@@ -343,8 +404,18 @@ theorem inTurn_eq (same : ∀ s₀ s ops, rel s₀ s → fine s₀ ops →
     obtain ⟨outs, next⟩ := same _ _ _ here all.1
     exact congrArg₂ List.cons outs.symm (ih next all.2)
 
+/-- To show something of all programs, find what holds at the start and is left by each of them. -/
+theorem Throughout.imp {down : S → List (Op F) → Prop} {P : S → Prop}
+    (step : ∀ s ops, P s → down s ops → fine s ops ∧ P (run s ops).2) (start : P s)
+    (all : Throughout run down s programs) : Throughout run fine s programs := by
+  induction programs generalizing s with
+  | nil => trivial
+  | cons ops rest ih => exact (step s ops start all.1).imp_right (ih · all.2)
+
 /-- What a program leaves for the next one: the kept values and the store, and no registers, no
-alternatives and no records. -/
+alternatives and no records. The kept values are those that the program has left, and so are the
+contents. A program that is to leave no trace but its lasting stores has to run between a save and
+a retry (`late_undone_unnoticed`). -/
 def State.ended (c : State F) : State F :=
   {c with heap := ⟨c.heap.store, []⟩, regs := [], live := []}
 
@@ -440,6 +511,28 @@ theorem machine_joint_moves_unnoticed {rule : Rule F} {out : List (List (Out F))
     (fun _ _ _ ⟨nested, _, same, like⟩ ⟨nested', rule, _, move⟩ =>
       ⟨nested, nested', same.trans rule.symm, like.move move⟩) (.empty rule) ends
 
+/-- **Following ends in all these programs when the newer of two free variables refers to the
+older.** -/
+theorem followingEnds_in_turn
+    (down : Throughout State.query (fun c ops => ∀ first op rest, ops = first ++ op :: rest →
+      NewerToOlder (after c first) op) {} programs) :
+    Throughout State.query FollowingEnds {} programs :=
+  down.imp (P := fun c => AllLocated c ∧ Ordered c.heap) (fun _ ops ⟨all, ordered⟩ down =>
+    ⟨all.followingEnds ordered ops down,
+      ⟨{(all.after ops).toLocated with log := nofun, regs := nofun}, nofun⟩,
+      (ordered.of_after all ops down).store, nofun⟩) ⟨.empty, nofun, nofun⟩
+
+theorem Machine.Allocated.ended {k : Machine F} (all : k.Allocated) : k.ended.Allocated :=
+  ⟨all.toNested.ended, {all.now with log := nofun, regs := nofun}, nofun⟩
+
+theorem machine_followingEnds_in_turn {rule : Rule F}
+    (down : Throughout Machine.query (fun k ops => ∀ first op rest, ops = first ++ op :: rest →
+      NewerToOlder (k.after first).toState op) {rule := rule} programs) :
+    Throughout Machine.query Machine.FollowingEnds {rule := rule} programs :=
+  down.imp (P := fun k => k.Allocated ∧ Ordered k.heap) (fun _ ops ⟨all, ordered⟩ down =>
+    ⟨all.followingEnds ordered ops down, (all.after ops).ended,
+      (Machine.ordered_after all ordered ops down).store, nofun⟩) ⟨.empty, nofun, nofun⟩
+
 /-- **The values may get the first numbers before every program**, in the model. -/
 theorem dense_between (ends : Throughout State.query FollowingEnds {} programs) :
     inTurn (fun (c : State F) ops => c.dense.query ops) {} programs =
@@ -527,22 +620,20 @@ theorem Late.Renumbered.run (like : m₀.Renumbered m) (run : m.Run ops out n []
     (ends : m₀.layered.Follows ops) : out = m₀.outs ops ∧ (m₀.query ops).2.Renumbered n.ended := by
   obtain ⟨noted₀, noted, _, like⟩ := like
   obtain ⟨run, last⟩ := run.layered noted
-  obtain ⟨outs, l, same, _, ended⟩ := run.outs_eq like ends
+  obtain ⟨first, rfl, outs, _, l, _, forgotten, same, _⟩ := run.renumbered like ends
   rw [Late.layered_outs noted₀] at outs
-  rw [Late.layered_after noted₀] at ended
-  have next : (m₀.after ops).layered.ended.Renumbered n.layered.ended := ended ▸ same.ended
-  exact ⟨(List.append_nil _).symm.trans outs, .of_idle rfl rfl rfl (noted₀.after ops).bar,
-    .of_idle rfl rfl rfl last.bar, rfl, next⟩
+  rw [Late.layered_after noted₀] at forgotten
+  have next : (m₀.after first).layered.ended.Renumbered n.layered.ended :=
+    forgotten.ended ▸ same.ended
+  rw [List.append_nil]
+  exact ⟨outs, .of_idle rfl rfl rfl (noted₀.after first).bar, .of_idle rfl rfl rfl last.bar, rfl,
+    next⟩
 
 /-- Before the program all values may get the first numbers. -/
 theorem Late.Renumbered.run_dense (like : m₀.Renumbered m) (ops : List (Op F)) :
     m.Run ops (m.dense.outs ops) (m.dense.after ops) [] := by
   obtain ⟨_, _, live, like⟩ := like
-  have move := State.dense_jointMove live fun v read => by
-    have lt := like.allocated 0 v (.reads (Nat.zero_le _) (by
-      rw [View.reader_zero]
-      exact read))
-    rwa [Layered.reader, View.reader_zero] at lt
+  have move := State.dense_jointMove live fun _ => like.allocated.reads
   have run := Late.Run.of_run m.dense ops []
   rw [List.append_nil] at run
   exact .collect (JointMove.collected (m' := m.dense) move (Nat.zero_le _) rfl)
@@ -573,25 +664,18 @@ theorem late_follows_in_turn
     (down : Throughout Late.query (fun m ops => ∀ first op rest, ops = first ++ op :: rest →
       NewerToOlder (m.after first).toState op) {rule := rule} programs) :
     Throughout Late.query (fun m ops => m.layered.Follows ops) {rule := rule} programs := by
-  have start : ∃ k : Machine F, k.Allocated ∧ Ordered k.heap ∧
-      ({rule := rule} : Late F).layered = k.layered true := ⟨{rule := rule}, .empty, ⟨nofun, nofun⟩, rfl⟩
-  have noted : ({rule := rule} : Late F).Noted := .empty
-  generalize ({rule := rule} : Late F) = m at *
-  induction programs generalizing m with
-  | nil => trivial
-  | cons ops rest ih =>
-    obtain ⟨k, all, ordered, same⟩ := start
-    obtain ⟨follows, n, all, ordered, last⟩ := Machine.tidied_follows all ordered (ops := ops)
-      fun first op rest split => by
-        rw [← same, Late.layered_after noted]
-        exact (newerToOlder_unseen (m.after first).toState [] [] (fun _ => false) op).2
-          (down.1 first op rest split)
-    have next : (m.after ops).layered = n.layered true := by
-      rw [← Late.layered_after noted, same, last]
-    rw [← same] at follows
-    exact ⟨follows, ih _ down.2 ⟨n.ended, ⟨all.toNested.ended,
-      {all.now with log := nofun, regs := nofun}, nofun⟩, ⟨ordered.store, nofun⟩,
-      congrArg Layered.ended next⟩ (.of_idle rfl rfl rfl (noted.after ops).bar)⟩
+  refine down.imp (P := fun m => m.Noted ∧ ∃ k : Machine F, k.Allocated ∧ Ordered k.heap ∧
+    m.layered = k.layered true) ?_ ⟨.empty, {rule := rule}, .empty, ⟨nofun, nofun⟩, rfl⟩
+  rintro m ops ⟨noted, k, all, ordered, same⟩ down
+  obtain ⟨follows, n, all, ordered, last⟩ := Machine.tidied_follows all ordered (ops := ops)
+    fun first op rest split => by
+      rw [← same, Late.layered_after noted]
+      exact (newerToOlder_unseen (m.after first).toState [] [] (fun _ => false) op).2
+        (down first op rest split)
+  have next : (m.after ops).layered = n.layered true := by
+    rw [← Late.layered_after noted, same, last]
+  exact ⟨same ▸ follows, .of_idle rfl rfl rfl (noted.after ops).bar, n.ended, all.ended,
+    ⟨ordered.store, nofun⟩, congrArg Layered.ended next⟩
 
 /-- **And the values may get the first numbers before every program**, in this machine too. -/
 theorem late_dense_between
@@ -601,6 +685,64 @@ theorem late_dense_between
   inTurn_eq (rel := Late.Renumbered) (fine := fun m ops => m.layered.Follows ops)
     (fun _ _ ops like ends => (like.run (like.run_dense ops) ends).imp_left Eq.symm) (.empty rule)
     ends
+
+/-! ### A query that is undone
+
+A query that has to leave nothing but what it stored for good runs between a save and a retry. -/
+
+/-- `( G, fail ; true )`: the program `ops` between a save and a retry. The cut takes away the `n`
+alternatives that `ops` has left open. -/
+def undoneQuery (ops : List (Op F)) (n : ℕ) : List (Op F) := .save :: ops ++ [.cut n, .retry]
+
+theorem Late.after_undoneQuery (m : Late F) {n : ℕ}
+    (opened : (m.after (.save :: ops)).live.drop n = m.choice :: m.live) :
+    (m.after (undoneQuery ops n)).live = m.live ∧ (m.after (undoneQuery ops n)).regs = m.regs := by
+  have split : m.after (undoneQuery ops n) =
+      ((m.after (.save :: ops)).step (.cut n)).step .retry :=
+    List.foldl_append
+  have opened : ((m.after (.save :: ops)).step (.cut n)).live = m.choice :: m.live := opened
+  rw [split]
+  generalize (m.after (.save :: ops)).step (.cut n) = k at opened
+  obtain ⟨⟨⟨_, _, _, _, _, _⟩, _, _, _⟩, _⟩ := k
+  cases opened
+  exact ⟨rfl, rfl⟩
+
+/-- **After a query that is undone the machine may start from the beginning again.** Let no
+alternative be open at the save, and let `n` be the number of those that the query leaves open. Then
+the registers are those of the save, and there is no alternative. When the values move to the first
+numbers now, the bar is 0, and there is neither a record nor a note. Every variable that is left can
+be read, from the registers of the save or from a kept value. And no later program can tell that all
+this was done. -/
+theorem late_undone_unnoticed {n : ℕ} {rest : List (Op F)} (noted : m.Noted)
+    (allocated : m.layered.Allocated) (idle : m.live = [])
+    (opened : (m.after (.save :: ops)).live.drop n = [m.choice])
+    (ends : m.layered.Follows (undoneQuery ops n ++ rest)) :
+    let left := m.after (undoneQuery ops n)
+    (left.regs = m.regs ∧ left.live = [] ∧ left.own = []) ∧
+    (left.dense.live = [] ∧ left.dense.own = [] ∧ left.dense.bar = 0 ∧ left.dense.notes = [] ∧
+      left.dense.heap.log = [] ∧
+      ∀ p < left.dense.next, Reads left.dense.toState (.var p)) ∧
+    m.Run (undoneQuery ops n ++ rest) (m.outs (undoneQuery ops n) ++ left.dense.outs rest)
+      (left.dense.after rest) [] ∧
+    left.dense.outs rest = left.outs rest := by
+  intro left
+  obtain ⟨live, regs⟩ := m.after_undoneQuery (idle.symm ▸ opened)
+  have live : left.live = [] := live.trans idle
+  have noted' : left.Noted := noted.after _
+  obtain ⟨ends, later⟩ := Layered.follows_append.1 ends
+  have like := ((noted.renumbered allocated).outs_eq ends).2
+  rw [Late.layered_after noted] at like later
+  have reads : ∀ v, Reads left.toState (.var v) → v < left.next := fun _ => like.allocated.reads
+  have like : left.Renumbered left := ⟨noted', noted', live, like⟩
+  have run := like.run_dense rest
+  have log : left.dense.heap.log = [] := by
+    show (((left.heap.log.zipIdx 0).filter fun _ => false).map Prod.fst).map _ = []
+    rw [List.filter_false]
+    rfl
+  exact ⟨⟨regs, live, List.length_eq_zero_iff.1 (noted'.length.trans (congrArg _ live))⟩,
+    ⟨(State.dense_jointMove live reads).live', rfl, rfl, rfl, log,
+      fun p lt => State.dense_full live reads lt⟩,
+    (Late.Run.of_run m _ rest).trans run, (like.run run later).1⟩
 
 end Collections
 
@@ -670,12 +812,6 @@ theorem State.ArgumentAt.arg_eq (at_x : c.ArgumentAt x i v) :
     step c (.arg x i) = (c.push (c.deref (.var v)), .ok) := by
   obtain ⟨f, cells, held, at_i⟩ := at_x
   simp only [step, State.value, held, Option.map_some, deref_located, at_i]
-
-/-- This is the variable that an assignment to the argument writes. -/
-theorem State.ArgumentAt.written_eq (at_x : c.ArgumentAt x i v) (undone : Bool) (y : Option ℕ) :
-    written c (.assign undone x i y) = some (v, undone) := by
-  obtain ⟨f, cells, held, at_i⟩ := at_x
-  simp only [written, State.value, held, Option.map_some, deref_located, at_i]
 
 theorem State.ArgumentAt.assign_eq (at_x : c.ArgumentAt x i v) (undone : Bool) (y : Option ℕ) :
     ∃ log, step c (.assign undone x i y) =
@@ -796,23 +932,68 @@ theorem Alike.argumentAt {m : Moves F} {bare : F → ℕ → Prop} (alike : Alik
     exact ⟨p, ⟨f, _, held', at_i'⟩, places i v p at_i at_i'⟩
   | plain ok => exact (plain.bare _ _ ok).elim
 
-/-- **A joint move keeps the identity of the locations**, through every later program: of any two
-arguments to which paths lead. They have one location after it exactly when they have one without
-it, and the way from the second goes through the first in the one case exactly when it does in the
-other. -/
-theorem JointMove.same_location_iff {place : ℕ → ℕ} (move : JointMove c c' place)
+/-- A register that leads to a location is not forgotten. -/
+theorem Forgot.argumentAt {gone : ℕ → Prop} (forgot : Forgot gone c.regs c'.regs)
+    (at_x : c'.ArgumentAt x i v) : c.ArgumentAt x i v := by
+  obtain ⟨f, _ | ⟨u, cells⟩, held, at_i⟩ := at_x
+  · cases at_i
+  · exact ⟨f, _, (forgot.2 x).elim (·.symm.trans held) (fun ⟨_, fixed⟩ => nomatch fixed _ held),
+      at_i⟩
+
+/-- **The arguments that the registers of `c` lead to have the same locations in `c'`.** Two of them
+have one location in the one state exactly when they have one in the other. And the way from the
+second goes through the first in the one exactly when it does in the other. -/
+def State.SameLocations (c c' : State F) : Prop :=
+  ∀ ⦃x y i j v w : ℕ⦄, c.ArgumentAt x i v → c.ArgumentAt y j w →
+    ∃ p q, c'.ArgumentAt x i p ∧ c'.ArgumentAt y j q ∧ (v = w ↔ p = q) ∧
+      ((∃ l, Passes c.heap.store (.var w) l (.var v)) ↔
+        ∃ l, Passes c'.heap.store (.var q) l (.var p))
+
+theorem Alike.sameLocations {m : Moves F} {bare : F → ℕ → Prop}
+    (alike : Alike m bare c.view c'.view) (plain : m.Plain bare) : c.SameLocations c' :=
+  fun _ _ _ _ _ _ at_x at_y =>
+    let ⟨p, at_x', moved⟩ := alike.argumentAt plain at_x
+    let ⟨q, at_y', moved'⟩ := alike.argumentAt plain at_y
+    ⟨p, q, at_x', at_y', alike.fits.eq_iff moved moved', alike.passes_iff plain moved moved'⟩
+
+/-- **A joint move keeps the identity of the locations**, through every later program. -/
+theorem JointMove.sameLocations {place : ℕ → ℕ} (move : JointMove c c' place)
     (allocated : ∀ v, Reads c (.var v) → v < c.next) {ops : List (Op F)}
-    (ends : FollowingEnds c ops) (at_x : (after c ops).ArgumentAt x i v)
-    (at_y : (after c ops).ArgumentAt y j w) :
-    ∃ p q, (after c' ops).ArgumentAt x i p ∧ (after c' ops).ArgumentAt y j q ∧ (v = w ↔ p = q) ∧
-      ((∃ l, Passes (after c ops).heap.store (.var w) l (.var v)) ↔
-        ∃ l, Passes (after c' ops).heap.store (.var q) l (.var p)) := by
-  obtain ⟨_, m, grows, alike⟩ := (move.alike allocated).outs_eq move.live move.live'
+    (ends : FollowingEnds c ops) : (after c ops).SameLocations (after c' ops) :=
+  let ⟨_, _, grows, alike⟩ := (move.alike allocated).outs_eq move.live move.live'
     (fun _ _ => False.elim) (.inl ends)
-  have plain := (plain_moved _).grows grows
-  obtain ⟨p, at_x', moved⟩ := alike.argumentAt plain at_x
-  obtain ⟨q, at_y', moved'⟩ := alike.argumentAt plain at_y
-  exact ⟨p, q, at_x', at_y', alike.fits.eq_iff moved moved', alike.passes_iff plain moved moved'⟩
+  alike.sameLocations ((plain_moved _).grows grows)
+
+/-- **And so it does in the machine**, whatever its rule. -/
+theorem JointMove.machine_sameLocations {k k' : Machine F} {place : ℕ → ℕ}
+    (move : JointMove k.toState k'.toState place)
+    (allocated : ∀ v, Reads k.toState (.var v) → v < k.next) (nested : k.Nested)
+    (nested' : k'.Nested) (rule : k.rule = k'.rule) {ops : List (Op F)}
+    (ends : k.FollowingEnds ops) : (k.after ops).toState.SameLocations (k'.after ops).toState :=
+  let ⟨_, _, plain, alike⟩ := (move.alike allocated).machine_outs_eq nested nested' move.live
+    move.live' (fun _ _ => False.elim) rule (.inr (plain_moved _)) (.inl ends)
+  alike.sameLocations (plain (plain_moved _))
+
+/-- **On the machine that decides at the retry no collection changes it**, neither a joint move nor
+one in the middle of a program. Of the arguments that the registers still lead to two have one
+location exactly when they have one in the machine that is never collected. -/
+theorem Late.Run.sameLocations {m n : Late F} {ops rest : List (Op F)} {out : List (Out F)}
+    (run : m.Run ops out n rest) (noted : m.Noted) (allocated : m.layered.Allocated)
+    (ends : m.layered.Follows ops) :
+    ∃ first, ops = first ++ rest ∧ n.toState.SameLocations (m.after first).toState := by
+  obtain ⟨first, split, _, gone, l₁, _, forgotten, like, _⟩ := run.renumbered noted allocated ends
+  obtain ⟨⟨moves, found, plain, carried⟩, _, _⟩ := like
+  have same : n.toState.SameLocations l₁.state :=
+    Alike.sameLocations (c' := l₁.state) (carried.alike.back plain.bare) (plain.on found).back
+  have regs : Forgot gone.1 (m.after first).toState.regs l₁.state.regs := by
+    cases forgotten
+    assumption
+  have store : l₁.state.heap.store = (m.after first).toState.heap.store := by
+    cases forgotten
+    rfl
+  refine ⟨first, split, fun x y i j v w at_x at_y => ?_⟩
+  obtain ⟨p, q, at_x, at_y, rest⟩ := same at_x at_y
+  exact ⟨p, q, regs.argumentAt at_x, regs.argumentAt at_y, store ▸ rest⟩
 
 end Location
 

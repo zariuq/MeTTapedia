@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.DependentMovementPrograms
+public import Mettapedia.GSLT.Compilation.Correctness.ApartTerms
 
 /-!
 # Dependent movement and inference rules
@@ -10,6 +11,10 @@ a decidable structural fact, or a chain of equations. A chain refers
 to previously established equations at complete typed points. It
 creates no new generators. An instance checks the substitution into
 the rule telescope, the goal and all the premises.
+
+The structural facts are inequalities and absences. An inequality is
+decided for settled terms. Other terms take part in it through the
+settled terms that display them.
 -/
 
 @[expose] public section
@@ -32,6 +37,28 @@ variable (T : Theory)
 
 
 abbrev Query := Sequent T.judgments
+
+/-- The structural facts of a theory. Two settled terms are unequal if
+they have different values. The order in a bag and the order and the
+repetition in a set do not count, and neither does what a declared law
+of the theory removes. -/
+def separated {T : Theory} (q : Query T) : Bool := separatedBy (fun _ => Display.differ T) q
+
+theorem nominal_absent_iff {T : Theory} (Γ : Context n) (hs : List (Call T.judgments n))
+    (a : Term n) (sort x : String) (t : Endpoint n) :
+    separated (T := T) ⟨n,Γ,hs,.absent ⟨a,.const (Lean.Name.mkSimple (nominalHead sort x))⟩ t⟩ ↔
+      x ∉ words t.value := by
+  simp [separated,separatedBy]
+
+theorem same_name {T : Theory} {Γ : Context n} {hs : List (Call T.judgments n)} (a b : Term n)
+    (s t x : String) :
+    ¬separated (T := T) ⟨n,Γ,hs,.absent ⟨a,.const (Lean.Name.mkSimple (nominalHead s x))⟩
+      ⟨b,.const (Lean.Name.mkSimple (nominalHead t x))⟩⟩ := by
+  simp only [nominal_absent_iff,free_word,List.mem_singleton,not_true_eq_false,not_false_eq_true]
+
+theorem separated_iff {T : Theory} (Γ : Context n) (hs : List (Call T.judgments n))
+    (a x y : Term n) :
+    separated (T := T) ⟨n,Γ,hs,.apart a x y⟩ ↔ Display.differ T x y := Iff.rfl
 
 def Ready (D : Query T → Prop) (qs : Tasks T.judgments) :=
   Valid T.entry qs.checks ∧ ∀ q ∈ qs.children, D q
@@ -149,5 +176,3 @@ theorem direct_iff (D : Query T → Prop) (q : Query T) :
     exact ⟨i,_,⟨valid,rfl,p,rfl⟩,seen⟩
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion
-
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.direct_iff

@@ -1,10 +1,8 @@
 -- Shared primitive data theory for the GSLT kernel and translation module category:
 -- unary naturals, Booleans, three-way comparison, unit witness, bit-string names, and name lists.
 --
--- Matches the primitive prefix of MegalodonKernel.module row-for-row so that
--- MegalodonKernel.Kernel() satisfies KernelPrim.Prim via IdentityInclusionV1 without modifying
--- MegalodonKernel.module, enabling diamond theory joins (\/) across language and translation
--- modules that share one base instance.
+-- MegalodonTerms.Syntax() declares the same primitives and so satisfies KernelPrim.Prim by the
+-- identity. Language and translation modules that share this base can be joined (\/).
 Module KernelPrim {
   Theory Prim() {
     Empty

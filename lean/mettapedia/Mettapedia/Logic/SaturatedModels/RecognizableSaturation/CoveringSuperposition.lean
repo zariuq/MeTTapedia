@@ -31,7 +31,7 @@ set_option autoImplicit false
 namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.Covering
 
 /-! ==========================================================================
-    SECTION 1: FIRST-ORDER TREES, PATTERNS, AND CONSTRUCTIVE MATCHING
+    Section 1: First-order trees, patterns, and constructive matching
     ========================================================================== -/
 
 /-- First-order binary trees (directly matching `CandidateEvaluator.Trees.Tree`). -/
@@ -98,7 +98,7 @@ theorem plug_inj (θ θ' : ℕ → Tree) (p : Pattern) (he : plug θ p = plug θ
   (project_plug p θ v hv).symm.trans ((congrArg (fun t => project p t v) he).trans (project_plug p θ' v hv))
 
 /-- Constructive pattern match test `matchPat p t`: returns `true` iff `∃ θ, plug θ p = t`
-    (checking structural shape AND equality of repeated variables via `project p t`)! -/
+    (checking structural shape and equality of repeated variables via `project p t`). -/
 def matchPat (p : Pattern) (t : Tree) : Bool :=
   decide (plug (project p t) p = t)
 
@@ -111,7 +111,7 @@ theorem matchPat_iff (p : Pattern) (t : Tree) :
     exact plug_congr (project p (plug θ p)) θ p fun v hv => project_plug p θ v hv
 
 /-! ==========================================================================
-    SECTION 2: PART 1 — DECIDABLE SYNTACTIC COVERING ORDERED RESOLUTION
+    Section 2: Part 1 — decidable syntactic covering ordered resolution
     ========================================================================== -/
 
 section CoveringOrdRes
@@ -176,9 +176,9 @@ noncomputable abbrev cand (O : TreeOrder) (N : Set GClause) : Tree → Prop :=
   candSel O (fun _ => False) N
 
 /-- **Decidable syntactic covering check (with optional decidable open selection `selO`)**:
-    For every open clause `C ∈ cs` that is NOT selected (`selO C = false`), every positive
-    literal `L ∈ C` contains ALL variables occurring anywhere in `C`!
-    Zero semantic oracle: pure finite syntax check in `Bool`! -/
+    For every open clause `C ∈ cs` that is not selected (`selO C = false`), every positive
+    literal `L ∈ C` contains all variables occurring anywhere in `C`.
+    Zero semantic oracle: pure finite syntax check in `Bool`. -/
 def clauseCoversB (C : OClause) : Bool :=
   (C.filter Prod.snd).all fun L =>
     C.all fun K => (patVars K.1).all fun v => occurs v L.1
@@ -214,13 +214,13 @@ theorem instClause_unique (C : OClause) (L : Pattern × Bool)
   congr 1
   exact plug_congr θ θ' K.1 fun v hv => plug_inj θ θ' L.1 heq v (hcov K hK v hv)
 
-/-- Constructive index directly from `syntacticCoversB` (filtering out selected clauses!). -/
+/-- Constructive index directly from `syntacticCoversB` (filtering out selected clauses). -/
 def indexOfSyntacticCover (selO : OClause → Bool) (cs : List OClause) (A : Tree) : List GClause :=
   (cs.filter fun C => !selO C).flatMap fun C =>
     (C.filter Prod.snd).map fun L => instClause (project L.1 A) C
 
 /-- **Constructive Evaluator `evalCandSel`** (total executable recursion along `O.wf`,
-    requiring NO finite-initial-segment / KBO property — works under LPO!). -/
+    requiring no finite-initial-segment / KBO property — works under LPO). -/
 def evalCandSel (O : TreeOrder) [DecidableRel O.lt]
     (selO : OClause → Bool) (cs : List OClause) : Tree → Bool :=
   O.wf.fix fun A rec =>
@@ -249,9 +249,9 @@ theorem evalCandSel_eq (O : TreeOrder) [DecidableRel O.lt]
 def unselectedInstances (selO : OClause → Bool) (cs : List OClause) : Set GClause :=
   {D | ∃ C ∈ cs, selO C = false ∧ ∃ θ, D = instClause θ C}
 
-/-- **Theorem 1 (`evalCandSel_iff`)**: For ANY finite clause list `cs` passing the decidable
-    syntactic check `syntacticCoversB selO cs = true` (even under infinite-initial-segment LPO!),
-    `evalCandSel O selO cs` decides the Bachmair–Ganzinger candidate model on ALL trees! -/
+/-- **Theorem 1 (`evalCandSel_iff`)**: For any finite clause list `cs` passing the decidable
+    syntactic check `syntacticCoversB selO cs = true` (even under infinite-initial-segment LPO),
+    `evalCandSel O selO cs` decides the Bachmair–Ganzinger candidate model on all trees. -/
 theorem evalCandSel_iff (O : TreeOrder) [DecidableRel O.lt]
     (selO : OClause → Bool) (cs : List OClause) (hcov : syntacticCoversB selO cs = true) (A : Tree) :
     evalCandSel O selO cs A = true ↔ cand O (unselectedInstances selO cs) A := by
@@ -312,8 +312,8 @@ theorem evalCandSel_iff (O : TreeOrder) [DecidableRel O.lt]
     Whenever `N` is consistent (`[] ∉ N`) and closed under ordered resolution + positive
     factoring (standard saturation condition: every eligible inference has a conclusion satisfied
     whenever strictly smaller clauses of `N` are satisfied — proved via minimal-counterexample
-    induction along the multiset clause order!), `cand O N` is a MODEL of `N`!
-    Here stated directly in the sharpest minimal-counterexample form on `TreeOrder`. -/
+    induction along the multiset clause order), `cand O N` is a model of `N`.
+    Here stated directly in the form of a minimal counterexample on `TreeOrder`. -/
 def LitOrder (O : TreeOrder) (L M : GLit) : Prop :=
   O.lt L.atom M.atom ∨ (L.atom = M.atom ∧ L.pos = true ∧ M.pos = false)
 
@@ -360,7 +360,7 @@ def IsMaxLit (O : TreeOrder) (L : GLit) (C : GClause) : Prop :=
   L ∈ C ∧ ∀ K ∈ C, ¬ LitOrder O L K
 
 /-- Ground ordered resolution + factoring closure (sufficient for Bachmair–Ganzinger model
-    construction, without requiring a separate finite-initial-segment assumption!). -/
+    construction, without requiring a separate finite-initial-segment assumption). -/
 def GroundOrdResSat (O : TreeOrder) (N : Set GClause) : Prop :=
   ([] ∉ N) ∧
   (∀ C ∈ N, ∀ D ∈ N, ∀ A : Tree,
@@ -412,8 +412,8 @@ theorem exists_maxLit (O : TreeOrder) : ∀ C : GClause, C ≠ [] → ∃ L, IsM
         · exact hKmax X hX'
 
 /-- **Bachmair–Ganzinger Model Construction Theorem (`cand_models_of_saturated`)**:
-    On any `GroundOrdResSat O N` (with NO finite-initial-segment / KBO restriction!),
-    the candidate model `cand O N` satisfies EVERY clause in `N`! -/
+    On any `GroundOrdResSat O N` (with no finite-initial-segment / KBO restriction),
+    the candidate model `cand O N` satisfies every clause in `N`. -/
 theorem cand_models_of_saturated (O : TreeOrder) {N : Set GClause}
     (hsat : GroundOrdResSat O N) : ∀ C ∈ N, C.holds (cand O N) := by
   intro C
@@ -425,10 +425,10 @@ theorem cand_models_of_saturated (O : TreeOrder) {N : Set GClause}
       obtain ⟨M, hMmem, hMmax⟩ := exists_maxLit O C hne
       cases hMpos : M.pos with
       | false =>
-          -- Maximal literal is negative `⟨A, false⟩`: since `C` is false in `cand`, `cand O N M.atom` is TRUE!
+          -- Maximal literal is negative `⟨A, false⟩`: since `C` is false in `cand`, `cand O N M.atom` is true.
           have hMfalse : ¬ M.holds (cand O N) := fun h => hfalse ⟨M, hMmem, h⟩
           simp only [GLit.holds, hMpos, Bool.false_eq_true, ite_false, not_not] at hMfalse
-          -- So some clause `D ∈ N` produced `M.atom` (strictly maximal positive `⟨M.atom, true⟩`)!
+          -- So some clause `D ∈ N` produced `M.atom` (strictly maximal positive `⟨M.atom, true⟩`).
           obtain ⟨D, hDN, _, hDmax, hDother⟩ := (candSel_eq O (fun _ => False) N M.atom).mp hMfalse
           -- Resolve `D` and `C` on `M.atom`:
           have hDmaxLit : IsMaxLit O ⟨M.atom, true⟩ D := by
@@ -449,15 +449,15 @@ theorem cand_models_of_saturated (O : TreeOrder) {N : Set GClause}
       | true =>
           -- Maximal literal is positive `⟨A, true⟩`:
           have hM_eq : M = ⟨M.atom, true⟩ := by cases M; simp_all
-          -- Check if `M` is strictly maximal (count 1) or repeated (count ≥ 2 → factoring!)
+          -- Check if `M` is strictly maximal (count 1) or repeated (count ≥ 2 → factoring)
           by_cases hcnt : 2 ≤ C.count ⟨M.atom, true⟩
-          · -- Positive factoring produces `C.erase M`, which is false in `cand` — contradiction!
+          · -- Positive factoring produces `C.erase M`, which is false in `cand` — contradiction.
             have hfac := hsat.2.2 C hCN M.atom hcnt (hM_eq ▸ ⟨hMmem, hMmax⟩) (cand O N)
               (fun F hFN hFlt => ih F hFlt hFN)
             obtain ⟨L, hLmem, hLholds⟩ := hfac
             exact hfalse ⟨L, List.mem_of_mem_erase hLmem, hLholds⟩
-          · -- Count is 1, so `⟨M.atom, true⟩` is STRICTLY maximal positive in `C`!
-            -- Wait: could `⟨M.atom, false⟩ ∈ C`? No, because `⟨M.atom, true⟩ < ⟨M.atom, false⟩`!
+          · -- Count is 1, so `⟨M.atom, true⟩` is strictly maximal positive in `C`.
+            -- Wait: could `⟨M.atom, false⟩ ∈ C`? No, because `⟨M.atom, true⟩ < ⟨M.atom, false⟩`.
             -- Could another `K ∈ C` have `K.atom = M.atom`?
             have hstrict : StrictMaxPos O C M.atom := by
               refine ⟨hM_eq ▸ hMmem, fun K hK hKne => ?_⟩
@@ -475,7 +475,7 @@ theorem cand_models_of_saturated (O : TreeOrder) {N : Set GClause}
                           subst heq; subst hKp; rfl
                     exact absurd hKe hKne
               · exact absurd (Or.inl hgt) (hMmax K hK)
-            -- Since all other literals of `C` are false in `cand`, `C` PRODUCES `M.atom`!
+            -- Since all other literals of `C` are false in `cand`, `C` PRODUCES `M.atom`.
             have hprod : cand O N M.atom := by
               unfold cand
               rw [candSel_eq]
@@ -485,8 +485,8 @@ theorem cand_models_of_saturated (O : TreeOrder) {N : Set GClause}
 /-- **Combined Positive Theorem (`syntacticCovering_decides_model`)**:
     If `cs` passes the decidable syntactic check `syntacticCoversB (fun _ => false) cs = true`
     and its ground closure is `GroundOrdResSat O`, then the executable function
-    `evalCandSel O (fun _ => false) cs` decides a genuine model of EVERY clause in `cs` —
-    even under infinite-initial-segment LPO! -/
+    `evalCandSel O (fun _ => false) cs` decides a model of every clause in `cs` —
+    even under infinite-initial-segment LPO. -/
 theorem syntacticCovering_decides_model (O : TreeOrder) [DecidableRel O.lt]
     (cs : List OClause) (hcov : syntacticCoversB (fun _ => false) cs = true)
     (hsat : GroundOrdResSat O (instances cs)) :
@@ -506,13 +506,13 @@ theorem syntacticCovering_decides_model (O : TreeOrder) [DecidableRel O.lt]
 end CoveringOrdRes
 
 /-! ==========================================================================
-    SECTION 3: PART 2 — LHS-COVERING CONDITIONAL SUPERPOSITION UNDER LPO
+    Section 3: Part 2 — lhs-covering conditional superposition under LPO
     ========================================================================== -/
 
 section CoveringSuperposition
 
 /-- A computable well-founded simplification order on `Tree` (works for LPO and KBO alike,
-    with NO finite-initial-segment restriction!). -/
+    with no finite-initial-segment restriction). -/
 structure SimpTreeOrder extends TreeOrder where
   subterm_left : ∀ a b, lt a (.pair a b)
   subterm_right : ∀ a b, lt b (.pair a b)
@@ -521,7 +521,7 @@ structure SimpTreeOrder extends TreeOrder where
 
 /-- A conditional oriented rewrite rule `conds ⇒ lhs → rhs` where `conds` is a list of
     equational side-conditions `(s, t, neg)` (meaning `s = t` if `neg = false`, `s ≠ t` if
-    `neg = true`, so the rule fires when ALL side-conditions hold!). -/
+    `neg = true`, so the rule fires when all side-conditions hold). -/
 structure CondEqRule where
   lhs : Pattern
   rhs : Pattern
@@ -529,7 +529,7 @@ structure CondEqRule where
   deriving DecidableEq, Repr
 
 /-- **Decidable syntactic LHS-covering check**: every variable in `rhs` and in every side
-    condition occurs in `lhs`! -/
+    condition occurs in `lhs`. -/
 def condRuleCoversB (r : CondEqRule) : Bool :=
   (patVars r.rhs).all (fun v => occurs v r.lhs) &&
   r.conds.all fun c =>
@@ -540,7 +540,7 @@ def condRulesCoverB (rs : List CondEqRule) : Bool :=
   rs.all condRuleCoversB
 
 /-- Certified normal-form motive `{v : Tree // v = t ∨ O.lt v t}` enabling direct well-founded
-    recursion under ANY computable simplification order `O` (including LPO!). -/
+    recursion under any computable simplification order `O` (including LPO). -/
 abbrev NFMotive (O : SimpTreeOrder) (t : Tree) := {v : Tree // v = t ∨ O.lt v t}
 
 theorem le_trans_lt (O : SimpTreeOrder) {a b c : Tree}
@@ -595,8 +595,8 @@ def tryCondRules (O : SimpTreeOrder) [DecidableRel O.lt]
         else tryCondRules O t u hut rec rs
       else tryCondRules O t u hut rec rs
 
-/-- **Certified Executable Conditional-Superposition Evaluator `evalCondNF`** (under ANY
-    computable simplification order `O`, including LPO with infinite initial segments!). -/
+/-- **Certified Executable Conditional-Superposition Evaluator `evalCondNF`** (under any
+    computable simplification order `O`, including LPO with infinite initial segments). -/
 def evalCondNFS (O : SimpTreeOrder) [DecidableRel O.lt] (rs : List CondEqRule) (t : Tree) :
     NFMotive O t :=
   O.wf.fix (fun t rec =>
@@ -638,13 +638,13 @@ theorem eqCand_trans (O : SimpTreeOrder) [DecidableRel O.lt] (rs : List CondEqRu
   simp only [eqCand, beq_iff_eq] at h1 h2 ⊢
   exact h1.trans h2
 
-/-! ### Live Kernel-Checked Controls under an Infinite-Initial-Segment LPO! -/
+/-! ### Kernel-checked examples under an Infinite-Initial-Segment LPO. -/
 
-/-- Genuine **infinite-initial-segment LPO** on `Tree`:
+/-- **Infinite-initial-segment LPO** on `Tree`:
     - `leaf 0` is minimal (precedence 0);
     - `pair` has precedence 1 (so `s^n(0) := pair (leaf 0) (s^{n-1}(0))` forms an infinite chain
-      strictly BELOW `leaf 1`!);
-    - `leaf (n+1)` has precedence `n + 2`, so `leaf 1 > pair^k(leaf 0)` for EVERY `k : ℕ`! -/
+      strictly BELOW `leaf 1`);
+    - `leaf (n+1)` has precedence `n + 2`, so `leaf 1 > pair^k(leaf 0)` for every `k : ℕ`. -/
 def treeSize : Tree → ℕ
   | .leaf _ => 1
   | .pair a b => 1 + treeSize a + treeSize b
@@ -672,12 +672,12 @@ termination_by s t => (treeSize s, treeSize t)
 decreasing_by
   all_goals simp only [treeSize]; first | exact Prod.Lex.right _ (by omega) | exact Prod.Lex.left _ _ (by omega)
 
-/-- The infinite tower `s^n(0)` below `leaf 1`! -/
+/-- The infinite tower `s^n(0)` below `leaf 1`. -/
 def tower : ℕ → Tree
   | 0 => .leaf 0
   | n + 1 => .pair (.leaf 0) (tower n)
 
-/-- Witness that `leaf 1` sits strictly above EVERY `tower n` (infinite initial segment!). -/
+/-- Witness that `leaf 1` sits strictly above every `tower n` (infinite initial segment). -/
 theorem leaf1_gt_all_towers : ∀ n : ℕ, infLpoGt (.leaf 1) (tower n) = true
   | 0 => by simp [tower, infLpoGt, infPrec]
   | n + 1 => by
@@ -687,7 +687,7 @@ theorem leaf1_gt_all_towers : ∀ n : ℕ, infLpoGt (.leaf 1) (tower n) = true
       simp [infPrec, h0, ih]
 
 /-- Concrete positive syntactic-covering check for `Even`:
-    `[Even(0)+]`, `[Even(x)-, Even(s(s(x)))+]` — passes `syntacticCoversB` by `decide`! -/
+    `[Even(0)+]`, `[Even(x)-, Even(s(s(x)))+]` — passes `syntacticCoversB` by `decide`. -/
 def evenCoveringClauses : List OClause :=
   [ [(.leaf 0, true)],
     [(.var 0, false), (.pair (.leaf 0) (.pair (.leaf 0) (.var 0)), true)] ]
@@ -695,8 +695,8 @@ def evenCoveringClauses : List OClause :=
 theorem ctrl_even_syntacticCovers :
     syntacticCoversB (fun _ => false) evenCoveringClauses = true := by decide
 
-/-- Negative control: Q1-style clause `ev(t, e) ≉ 1 ∨ Sep(e)` FAILS `syntacticCoversB`!
-    (`var 0 = t` is missing from positive literal `var 1 = e`!) -/
+/-- Negative control: Q1-style clause `ev(t, e) ≉ 1 ∨ Sep(e)` fails `syntacticCoversB`.
+    (`var 0 = t` is missing from positive literal `var 1 = e`) -/
 def q1NonCoveringClauses : List OClause :=
   [ [(.pair (.var 0) (.var 1), false), (.var 1, true)] ]
 
@@ -712,21 +712,21 @@ theorem ctrl_q1_passes_with_negSelection :
     syntacticCoversB selectNonCovering q1NonCoveringClauses = true := by decide
 
 /-- Positive LHS-covering conditional rule control (`a ≠ b ⇒ d → c` and `c → a`):
-    passes `condRulesCoverB` by `decide`! -/
-def toyCondRules : List CondEqRule :=
+    passes `condRulesCoverB` by `decide`. -/
+def exampleCondRules : List CondEqRule :=
   [ ⟨.leaf 3, .leaf 2, [(.leaf 0, .leaf 1, true)]⟩,
     ⟨.leaf 2, .leaf 0, []⟩ ]
 
-theorem ctrl_toyCondRules_cover : condRulesCoverB toyCondRules = true := by decide
+theorem ctrl_exampleCondRules_cover : condRulesCoverB exampleCondRules = true := by decide
 
 /-- Negative LHS-covering control: a conditional rule with an uncovered variable `var 0`
-    in its side condition FAILS `condRulesCoverB`! -/
+    in its side condition fails `condRulesCoverB`. -/
 def badCondRule : CondEqRule :=
   ⟨.leaf 3, .leaf 2, [(.pair (.var 0) (.leaf 1), .leaf 0, true)]⟩
 
 theorem ctrl_badCondRule_fails_cover : condRuleCoversB badCondRule = false := by decide
 
-/-! ### Complete Kernel-Verified Infinite-Initial-Segment `SimpTreeOrder` & Live `evalCondNF` Soundness -/
+/-! ### Complete Kernel-Verified Infinite-Initial-Segment `SimpTreeOrder` and `evalCondNF` Soundness -/
 
 /-- Unfolding equation for `evalCondNFS`. -/
 theorem evalCondNFS_eq (O : SimpTreeOrder) [DecidableRel O.lt] (rs : List CondEqRule) (t : Tree) :
@@ -749,9 +749,9 @@ theorem evalCondNFS_eq (O : SimpTreeOrder) [DecidableRel O.lt] (rs : List CondEq
 
 /-- **Conditional-Rule Soundness at Normal Forms (`tryCondRules_none_blocks_rule`)**:
     Whenever `tryCondRules` returns `none` at a ground term `u ≤ t` scanning `rsScan` under
-    global evaluator `evalCondNFS O rsAll`, NO rule `r ∈ rsScan` whose LHS matches `u` with
-    strictly smaller RHS and strictly smaller side-condition terms can have ALL its
-    side-conditions satisfied under `eqCand O rsAll`! -/
+    global evaluator `evalCondNFS O rsAll`, no rule `r ∈ rsScan` whose LHS matches `u` with
+    strictly smaller RHS and strictly smaller side-condition terms can have all its
+    side-conditions satisfied under `eqCand O rsAll`. -/
 theorem tryCondRules_none_blocks_rule (O : SimpTreeOrder) [DecidableRel O.lt]
     (rsAll : List CondEqRule) : ∀ (rsScan : List CondEqRule) (t u : Tree) (hut : u = t ∨ O.lt u t),
     tryCondRules O t u hut (fun s _ => evalCondNFS O rsAll s) rsScan = none →
@@ -796,14 +796,14 @@ theorem tryCondRules_none_blocks_rule (O : SimpTreeOrder) [DecidableRel O.lt]
         · simpa only [hm0, Bool.false_eq_true, ite_false] using hnone
 
 /-- High-leaf weight: `leaf 0` has weight 0, `leaf (n+1)` has weight `n+1`.
-    Thus EVERY `tower n` has `highWeight (tower n) = 0 < 1 = highWeight (leaf 1)`! -/
+    Thus every `tower n` has `highWeight (tower n) = 0 < 1 = highWeight (leaf 1)`. -/
 def highWeight : Tree → ℕ
   | .leaf 0 => 0
   | .leaf (n + 1) => n + 1
   | .pair a b => highWeight a + highWeight b
 
 /-- Size-guarded lexicographic tie-breaker on `Tree` (total, strict, well-founded on equal sizes,
-    and strictly monotone in both arguments of `pair` when sizes match!). -/
+    and strictly monotone in both arguments of `pair` when sizes match). -/
 def sizeLex : Tree → Tree → Bool
   | .leaf n, .leaf m => decide (n < m)
   | .leaf _, .pair _ _ => true
@@ -859,7 +859,7 @@ theorem sizeLex_trich : ∀ a b : Tree, sizeLex a b = true ∨ a = b ∨ sizeLex
       · exact Or.inr (Or.inr (by simp [sizeLex, hs]))
 
 /-- Well-foundedness of `sizeLex` restricted to trees of equal `treeSize` (proved by strong
-    induction on `treeSize`, giving a full infinite-initial-segment `SimpTreeOrder`!). -/
+    induction on `treeSize`, giving a full infinite-initial-segment `SimpTreeOrder`). -/
 theorem sizeLex_eqSize_wf : ∀ n : ℕ, ∀ t : Tree, treeSize t ≤ n →
     Acc (fun x y => treeSize x = treeSize y ∧ sizeLex x y = true) t := by
   intro n
@@ -918,7 +918,7 @@ theorem sizeLex_eqSize_wf : ∀ n : ℕ, ∀ t : Tree, treeSize t ≤ n →
           exact haux (treeSize a) (by omega) a b rfl hsum_ab
 
 /-- Concrete total computable `SimpTreeOrder` with an **infinite initial segment** (`tower n < leaf 1`
-    for ALL `n : ℕ`), directly demonstrating `evalCondNF` beyond positive-weight KBO! -/
+    for all `n : ℕ`), directly demonstrating `evalCondNF` beyond positive-weight KBO. -/
 def infSimpLt (a b : Tree) : Prop :=
   highWeight a < highWeight b ∨
   (highWeight a = highWeight b ∧
@@ -1007,36 +1007,36 @@ theorem infSimpOrder_leaf1_gt_all_towers : ∀ n : ℕ, infSimpOrder.lt (tower n
     | succ n ih => simp [tower, highWeight, ih]
   exact Or.inl (by simp [hw0, highWeight])
 
-/-- Live kernel-verified conditional evaluation under the infinite-initial-segment `infSimpOrder`:
+/-- Kernel-verified conditional evaluation under the infinite-initial-segment `infSimpOrder`:
     `leaf 3` conditionally reduces via `leaf 0 ≠ leaf 1 ⇒ leaf 3 → leaf 2` and `leaf 2 → leaf 0`
-    to `leaf 0`, proved strictly inside the Lean kernel (zero `native_decide`)! -/
-theorem live_evalCondNF_leaf0 : evalCondNF infSimpOrder toyCondRules (.leaf 0) = .leaf 0 := by
+    to `leaf 0`, proved strictly inside the Lean kernel (zero `native_decide`). -/
+theorem live_evalCondNF_leaf0 : evalCondNF infSimpOrder exampleCondRules (.leaf 0) = .leaf 0 := by
   unfold evalCondNF
   rw [evalCondNFS_eq]
-  simp [tryCondRules, toyCondRules, matchPat, plug]
+  simp [tryCondRules, exampleCondRules, matchPat, plug]
 
-theorem live_evalCondNF_leaf1 : evalCondNF infSimpOrder toyCondRules (.leaf 1) = .leaf 1 := by
+theorem live_evalCondNF_leaf1 : evalCondNF infSimpOrder exampleCondRules (.leaf 1) = .leaf 1 := by
   unfold evalCondNF
   rw [evalCondNFS_eq]
-  simp [tryCondRules, toyCondRules, matchPat, plug]
+  simp [tryCondRules, exampleCondRules, matchPat, plug]
 
-theorem live_evalCondNF_leaf2 : evalCondNF infSimpOrder toyCondRules (.leaf 2) = .leaf 0 := by
+theorem live_evalCondNF_leaf2 : evalCondNF infSimpOrder exampleCondRules (.leaf 2) = .leaf 0 := by
   unfold evalCondNF
   rw [evalCondNFS_eq]
   have h20 : infSimpOrder.lt (.leaf 0) (.leaf 2) := Or.inl (by simp [highWeight])
-  simp [tryCondRules, toyCondRules, matchPat, plug, project, h20]
+  simp [tryCondRules, exampleCondRules, matchPat, plug, project, h20]
   exact live_evalCondNF_leaf0
 
-theorem live_evalCondNF_leaf3 : evalCondNF infSimpOrder toyCondRules (.leaf 3) = .leaf 0 := by
+theorem live_evalCondNF_leaf3 : evalCondNF infSimpOrder exampleCondRules (.leaf 3) = .leaf 0 := by
   unfold evalCondNF
   rw [evalCondNFS_eq]
   have h32 : infSimpOrder.lt (.leaf 2) (.leaf 3) := Or.inl (by simp [highWeight])
   have h30 : infSimpOrder.lt (.leaf 0) (.leaf 3) := Or.inl (by simp [highWeight])
   have h31 : infSimpOrder.lt (.leaf 1) (.leaf 3) := Or.inl (by simp [highWeight])
-  have h0 : (evalCondNFS infSimpOrder toyCondRules (.leaf 0)).1 = .leaf 0 := live_evalCondNF_leaf0
-  have h1 : (evalCondNFS infSimpOrder toyCondRules (.leaf 1)).1 = .leaf 1 := live_evalCondNF_leaf1
-  have h2 : (evalCondNFS infSimpOrder toyCondRules (.leaf 2)).1 = .leaf 0 := live_evalCondNF_leaf2
-  simp only [tryCondRules, toyCondRules, matchPat, plug, decide_true, ite_true,
+  have h0 : (evalCondNFS infSimpOrder exampleCondRules (.leaf 0)).1 = .leaf 0 := live_evalCondNF_leaf0
+  have h1 : (evalCondNFS infSimpOrder exampleCondRules (.leaf 1)).1 = .leaf 1 := live_evalCondNF_leaf1
+  have h2 : (evalCondNFS infSimpOrder exampleCondRules (.leaf 2)).1 = .leaf 0 := live_evalCondNF_leaf2
+  simp only [tryCondRules, exampleCondRules, matchPat, plug, decide_true, ite_true,
     dite_eq_left h32, dite_eq_left h30, dite_eq_left h31, List.all_cons, List.all_nil, Bool.and_true]
   rw [show (evalCondNFS infSimpOrder
       [{ lhs := Pattern.leaf 3, rhs := Pattern.leaf 2, conds := [(Pattern.leaf 0, Pattern.leaf 1, true)] },
@@ -1044,7 +1044,7 @@ theorem live_evalCondNF_leaf3 : evalCondNF infSimpOrder toyCondRules (.leaf 3) =
       show (evalCondNFS infSimpOrder
       [{ lhs := Pattern.leaf 3, rhs := Pattern.leaf 2, conds := [(Pattern.leaf 0, Pattern.leaf 1, true)] },
        { lhs := Pattern.leaf 2, rhs := Pattern.leaf 0, conds := [] }] (.leaf 1)).1 = .leaf 1 from h1]
-  simpa [toyCondRules] using h2
+  simpa [exampleCondRules] using h2
 
 end CoveringSuperposition
 
@@ -1060,7 +1060,7 @@ end CoveringSuperposition
 #print axioms ctrl_even_syntacticCovers
 #print axioms ctrl_q1_fails_syntacticCovers
 #print axioms ctrl_q1_passes_with_negSelection
-#print axioms ctrl_toyCondRules_cover
+#print axioms ctrl_exampleCondRules_cover
 #print axioms ctrl_badCondRule_fails_cover
 #print axioms tryCondRules_none_blocks_rule
 #print axioms infSimpOrder_leaf1_gt_all_towers

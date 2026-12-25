@@ -22,7 +22,8 @@ to `ModuleSource.Module` data and to its `LanguageDef`. Rows inside blocks are t
 
 - `Module X { … }` in a Lean file defines `X.module` and `X.library`, and the selected entry
   exports `X.language`, `X.operations`, `X.lexical` and its inferred `X.relations`.
-  `X.strategies` retains the local blocks and `X.document` pairs them with `X.module`;
+  `X.strategies` retains the local blocks and `X.document` pairs them with `X.module`.
+  `X.priorities` has the lines which order the operators of its notation;
 - `#module import "…" as u Module X { … }` does the same for a module with imports;
 - `#module_file "path/X.module"` reads a file, `import` lines included, and defines the same;
 - `import "UnivAlg.module" as u` makes `u.T` name the theory `T` of the module read from a file
@@ -31,9 +32,9 @@ to `ModuleSource.Module` data and to its `LanguageDef`. Rows inside blocks are t
 
 The words of the format (`Module`, `Theory`, `Types`, …) are not reserved, so names such as
 Mathlib's `Module` keep working in files that import this one. A `.module` file is read with the
-format's own tokens alone, as its grammar `metta/gslt/module/module_v1.cf` reads it: a word is a
-name unless the format reserves it, so words that only Lean reserves, such as `prefix` or `Type`,
-are names there. The block word `Operations` remains available as a theory or parameter name.
+format's own tokens alone, as its grammar `metta/gslt/module/module_v1.cf` reads it. Words that only
+Lean reserves, such as `prefix` or `Type`, are names there. A word of the format, such as `if` or `in`, is
+a name wherever the format cannot continue with that word (`readFormat`).
 -/
 
 set_option autoImplicit false
@@ -117,7 +118,15 @@ scoped syntax "]" : moduleRegexItem
 scoped syntax "{" : moduleRegexItem
 scoped syntax "}" : moduleRegexItem
 scoped syntax "[" ident "]" : langDefRuleItem
+declare_syntax_cat modulePriorityName
+declare_syntax_cat modulePriorityGroup (behavior := both)
+scoped syntax ident : modulePriorityName
+scoped syntax str : modulePriorityName
+scoped syntax modulePriorityName,+ : modulePriorityGroup
+scoped syntax &"left" modulePriorityName,+ : modulePriorityGroup
+scoped syntax &"right" modulePriorityName,+ : modulePriorityGroup
 scoped syntax langDefTermDecl : moduleTermRow
+scoped syntax &"priorities" modulePriorityGroup (">" modulePriorityGroup)* ";" : moduleTermRow
 scoped syntax &"comment" str ";" : moduleTermRow
 scoped syntax &"comment" str str ";" : moduleTermRow
 scoped syntax &"token" ident moduleRegexItem+ ";" : moduleTermRow
@@ -445,6 +454,26 @@ private def partTerm : TSyntax `langDefRuleItem → MacroM Term
   | `(langDefRuleItem| [ $c:ident ]) => `(PresentationRows.Part.listCategory $(str (c.getId.toString (escape := false))))
   | other => Macro.throwErrorAt other "expected a production item"
 
+/-- An operator in a priorities line has the label of the constructor, however either is written. -/
+private def priorityName : TSyntax `modulePriorityName → MacroM Term
+  | `(modulePriorityName| $n:ident) => return str (Pattern.literalHead (n.getId.toString (escape := false)))
+  | `(modulePriorityName| $n:str) => return str (Pattern.literalHead n.getString)
+  | other => Macro.throwErrorAt other "expected a constructor"
+
+private def priorityGroup : TSyntax `modulePriorityGroup → MacroM Term
+  | `(modulePriorityGroup| left $names:modulePriorityName,*) => do
+      `(PriorityOrder.Group.mk (some .left) $(← listTerm (← names.getElems.mapM priorityName)))
+  | `(modulePriorityGroup| right $names:modulePriorityName,*) => do
+      `(PriorityOrder.Group.mk (some .right) $(← listTerm (← names.getElems.mapM priorityName)))
+  | `(modulePriorityGroup| $names:modulePriorityName,*) => do
+      `(PriorityOrder.Group.mk none $(← listTerm (← names.getElems.mapM priorityName)))
+  | other => Macro.throwErrorAt other "expected the operators of one level"
+
+private def priorities? : TSyntax `moduleTermRow → Option (MacroM Term)
+  | `(moduleTermRow| priorities $first:modulePriorityGroup $[> $rest:modulePriorityGroup]* ;) =>
+      some do listTerm (← (#[first] ++ rest).mapM priorityGroup)
+  | _ => none
+
 private def ordinaryTerm? : TSyntax `moduleTermRow → Option (TSyntax `langDefTermDecl)
   | `(moduleTermRow| $r:langDefTermDecl) =>
     match r with
@@ -453,7 +482,9 @@ private def ordinaryTerm? : TSyntax `moduleTermRow → Option (TSyntax `langDefT
     | _ => some r
   | _ => none
 
-private def presentationRow : TSyntax `moduleTermRow → MacroM Term
+private def presentationRow (row : TSyntax `moduleTermRow) : MacroM Term := do
+  if let some line := priorities? row then return ← `(PresentationRows.Row.priorities $(← line))
+  match row with
   | `(moduleTermRow| $r:langDefTermDecl) => do
     match r with
     | `(langDefTermDecl| $l:ident . $c:ident ::= $items:langDefRuleItem* ;) =>
@@ -502,12 +533,13 @@ private def blockTerm : TSyntax `moduleBlock → Expand Term
       let rows ← listTerm (← rows.mapM fun row => (exportSyntax row : MacroM _))
       `(Block.exports $rows)
   | `(moduleBlock| Terms { $entries:moduleTermRow* }) => do
-      let some rows := entries.mapM ordinaryTerm? | do
+      let some rows := (entries.filter (priorities? · |>.isNone)).mapM ordinaryTerm? | do
         let parsed ← entries.mapM fun r => (presentationRow r : MacroM _)
         return ← `(Block.presentation $(← listTerm parsed))
       let built ← rowsOf (mkCIdent ``LanguageDef.terms) (← fragmentsOf rows fun chunk => fragment chunk #[] #[])
       let bare ← listTerm ((rows.filterMap declaredBareLabel).map str)
-      `(Block.terms ($built) $bare)
+      let lines ← listTerm (← (entries.filterMap priorities?).mapM fun line => (line : MacroM _))
+      `(Block.terms ($built) $bare $lines)
   | `(moduleBlock| Replacements { $rows:moduleReplacement* }) => do
       let rows ← listTerm (← rows.mapM fun row => (replacementRow row : MacroM _))
       `(Block.replacements $rows)
@@ -626,7 +658,7 @@ def moduleLibraryTerm (dependencies : Array (String × Name)) : CommandElabM (TS
     `(term| [($(str path), $(mkCIdent (dependency ++ `module)))] ++ $(mkCIdent (dependency ++ `library)))
   own.foldlM (fun acc item => `(term| $acc ++ $item)) (← `(term| []))
 
-/-- Define `X.module`, `X.library`, `X.language`, `X.operations`, `X.lexical` and `X.relations` for a parsed module, read from the file named
+/-- Define `X.module`, `X.library`, `X.language`, `X.operations`, `X.lexical`, `X.priorities` and `X.relations` for a parsed module, read from the file named
 `file`, and record them under that name for the modules that import it. The rows of a large block
 are declared in parts, `X.module.part0`, …, of at most `rowsPerPart` rows. -/
 def elabModuleFile (file : String) (source : TSyntax `moduleFile)
@@ -640,6 +672,7 @@ def elabModuleFile (file : String) (source : TSyntax `moduleFile)
   let relationsId := mkIdent (base ++ `relations)
   let operationsId := mkIdent (base ++ `operations)
   let lexicalId := mkIdent (base ++ `lexical)
+  let prioritiesId := mkIdent (base ++ `priorities)
   let library ← match resolvedLibrary with
     | some ready => pure ready
     | none => do
@@ -658,6 +691,8 @@ def elabModuleFile (file : String) (source : TSyntax `moduleFile)
     ModuleSource.elaborateOperations $libraryId $moduleId))
   elabCommand (← `(def $lexicalId : Except ModuleSource.Error (List PresentationRows.Directive) :=
     ModuleSource.elaborateLexical $libraryId $moduleId))
+  elabCommand (← `(def $prioritiesId : Except ModuleSource.Error (PriorityOrder.Declaration String) :=
+    ModuleSource.elaboratePriorities $libraryId $moduleId))
   elabCommand (← `(def $relationsId : Except ModuleSource.Error (List LogicRelationDecl) :=
     (ModuleSource.elaborateWithLogic $libraryId $moduleId).map fun total => total.2.1.relationDeclarations))
   let defined := (← getCurrNamespace) ++ base

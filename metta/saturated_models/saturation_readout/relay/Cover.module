@@ -1,0 +1,59 @@
+Module SaturationCover {
+  Theory Vocabulary() {
+    Types { Branch; Branches; Term; Atom; Claim; }
+    Terms {
+      Nil . |- "nil" : Branches;
+      Cons . b:Branch, rest:Branches |- "cons" b rest : Branches;
+      At . b:Branch, a:Atom |- "at" b a : Claim;
+      Or . a:Atom, c:Atom |- "or" a c : Atom;
+    }
+    Judgments {
+      holds(Branch, Claim);
+      covers() -> (Branches);
+      every(Branch -> Claim, Branches);
+      entailed(Branch -> Claim);
+      implies(Branch -> Claim, Branch -> Claim);
+      transported(Branch -> Claim, Branch -> Claim);
+    }
+  }
+  Theory Cases(base:Vocabulary) {
+    base
+    Inferences {
+      OrLeft . b:Branch, x:Atom, y:Atom | holds(b, "At"(b, x)) |- holds(b, "At"(b, "Or"(x, y)));
+      OrRight . b:Branch, x:Atom, y:Atom | holds(b, "At"(b, y)) |- holds(b, "At"(b, "Or"(x, y)));
+      EveryNil . obs:Branch -> Claim |- every(^b.?obs[b], "Nil");
+      EveryCons . obs:Branch -> Claim, b:Branch, rest:Branches |
+        holds(b, ?obs[b]), every(^c.?obs[c], rest) |- every(^c.?obs[c], "Cons"(b, rest));
+      ByCases . obs:Branch -> Claim, bs:Branches |
+        covers(bs), every(^b.?obs[b], bs) |- entailed(^b.?obs[b]);
+      Under . obs:Branch -> Claim, to:Branch -> Claim |
+        fresh b:Branch in {with holds(b, ?obs[b]) in {holds(b, ?to[b])}}
+        |- implies(^b.?obs[b], ^b.?to[b]);
+      Transport . obs:Branch -> Claim, to:Branch -> Claim |
+        entailed(^b.?obs[b]), implies(^b.?obs[b], ^b.?to[b]) |- transported(^b.?obs[b], ^b.?to[b]);
+    }
+  }
+  Theory RoutesNames(base:Vocabulary) {
+    base
+    Terms {
+      RouteA . |- "route_a" : Branch;
+      RouteB . |- "route_b" : Branch;
+      Fire . |- "fire" : Atom;
+      Odd . t:Term |- "odd" t : Atom;
+      Even . t:Term |- "even" t : Atom;
+      Z . |- "z" : Term;
+      S . t:Term |- "s" t : Term;
+    }
+  }
+  Theory RoutesReport(base:Vocabulary) {
+    RoutesNames(base)
+    Inferences {
+      CoverRoutes . |- covers("Cons"("RouteA", "Cons"("RouteB", "Nil")));
+      AFire . |- holds("RouteA", "At"("RouteA", "Fire"));
+      BFire . |- holds("RouteB", "At"("RouteB", "Fire"));
+      AOddZ . |- holds("RouteA", "At"("RouteA", "Odd"("Z")));
+      BEvenOne . |- holds("RouteB", "At"("RouteB", "Even"("S"("Z"))));
+    }
+  }
+  Theory Routes() { Cases(RoutesReport(Vocabulary())) }
+}

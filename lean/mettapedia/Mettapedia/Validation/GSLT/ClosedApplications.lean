@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.GSLT.Compilation.Correctness.Binding.FormationDepth
 public import Mettapedia.Validation.GSLT.DependentMovement
 public import Mettapedia.Validation.GSLT.DeclarationChoices
 public import Mettapedia.Validation.GSLT.MovementProofs
@@ -10,9 +11,11 @@ public import Mettapedia.Validation.GSLT.MovementProofs
 Choose a closed theory by its authored name. The selected predecessor
 slice determines whether its parameters require a dependent telescope.
 The selected movement and inference clauses are formed together,
-including in the presence of dependent families. A rigid index
+including in the presence of dependent families. The sort parameters
+of a judgment are the first fields of its telescope. A rigid index
 mismatch is a refutation. Failure to find a typing certificate
-remains unresolved.
+remains unresolved. A theory that has no reading is listed with the
+reason.
 -/
 
 @[expose] public section
@@ -46,7 +49,8 @@ def indexed (tree : Atom) (name : String) : Decode Bool := do
       | ("BJudgments",[items]) | ("BInferences",[items]) =>
         for item in ← list items do
           let (label,_) ← node item
-          if label.startsWith "JTelescope" || label.startsWith "ITelescope" then return true
+          if label.startsWith "JTelescope" || label.startsWith "ITelescope" ||
+            label.endsWith "Poly" then return true
       | _ => pure ()
   return false
 
@@ -64,7 +68,7 @@ def read (tree : Atom) (name : String) : Decode Outcome := do
   if ← indexed tree name then
     let l ← Motion.read [] tree (some name) Motion.infer
     if bad : Motion.refuted l then return .refused l bad
-    let some h := propose l.entry (Motion.allowance l.entry) l.declarations
+    let some h := propose l.entry (Motion.allowanceFor l.entry l.declarations) l.declarations
       | throw s!"unresolved dependent declaration {name}"
     if ok : replay l.entry l.declarations h then return .indexed l h ok
     throw s!"the dependent certificate does not replay at {name}"
@@ -97,6 +101,7 @@ structure Totals where
   indexedSteps : Nat := 0
   indexedEquations : Nat := 0
   refused : List String := []
+  unread : List (String × String) := []
 
 def add (t : Totals) (owner : String) : Checks.Outcome → Totals
   | .ordinary s =>
@@ -120,10 +125,10 @@ def add (t : Totals) (owner : String) : Checks.Outcome → Totals
 def inspect (t : Totals) (file : String) (tree : Atom) : Decode Totals := do
   let mut counts := t
   for name in ← roots tree do
-    let answer ← Checks.read tree name
-    counts := add counts (file ++ "/" ++ name) answer
+    let owner := file ++ "/" ++ name
+    counts := match Checks.read tree name with
+      | .ok answer => add counts owner answer
+      | .error reason => {counts with unread := (owner,reason) :: counts.unread}
   return counts
 
 end Mettapedia.Validation.GSLT.ClosedApplications
-
-#print axioms Mettapedia.Validation.GSLT.ClosedApplications.Checks.valid

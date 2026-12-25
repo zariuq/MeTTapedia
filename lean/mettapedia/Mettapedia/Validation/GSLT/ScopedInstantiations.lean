@@ -55,8 +55,9 @@ def members (a : Family) : Decode Nat := do
   return visits.length
 
 /-- A bare bag is eligible by result sort. A declaration marked
-wrapped stays explicit even in the same signature. The two endpoints
-of a root step have independent formation derivations. -/
+wrapped stays explicit even in the same signature. Both endpoints of the
+root step are written as literals, so they share their operation: both
+are plain bags, or both are compositions. -/
 def carriers (a : Family) : Decode Nat := do
   let offered := a.source.literals.terms.filterMap fun op =>
     if CollectionViews.kind op == some .hashBag then some op.label else none
@@ -65,7 +66,7 @@ def carriers (a : Family) : Decode Nat := do
   let roles := ResolvedCollections.table a.source.literals a.reading 0
   let sorts := [TypeExpr.base "Proc", .collection .hashBag (.base "Proc")]
   let pairs := roles.map fun v => (v.result.formation.input,v.result.formation.output)
-  unless pairs.length == 4 && sorts.all (fun s => sorts.all fun t => pairs.contains (s,t)) do
+  unless pairs.length == 2 && sorts.all (fun s => pairs.contains (s,s)) do
     throw s!"incorrect endpoint choices {reprStr pairs}"
   let names := roles.map fun v => v.offer.annotations.collections.map fun x =>
     x.map fun i => (a.source.literals.terms.get i).label

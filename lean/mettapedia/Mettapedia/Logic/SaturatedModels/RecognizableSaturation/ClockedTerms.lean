@@ -25,7 +25,7 @@ open Mettapedia.Logic.SaturatedModels.UniversalMinskyBoundary
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition
 open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree
 
-namespace ClockedMachine.Clauses
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Clauses
 
 inductive Con | tt | l | h0 | h1 | z
   deriving DecidableEq
@@ -377,4 +377,4 @@ theorem Tt_lt_Sp (x : T) : Tt < Sp x := const_lt_app (by decide)
 #print axioms fill_app
 #print axioms data_lt_Sp
 
-end ClockedMachine.Clauses
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Clauses

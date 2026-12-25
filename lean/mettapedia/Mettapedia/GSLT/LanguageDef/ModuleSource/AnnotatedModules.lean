@@ -127,7 +127,8 @@ def apply (lib : Library A) (input : Source A) : Decode (Family A) := do
 def same (v w : Value) : Bool :=
   v.entries == w.entries && v.exports == w.exports && v.instanceOf == w.instanceOf &&
     v.binaryCollections == w.binaryCollections && v.declaredBare == w.declaredBare &&
-      v.operations == w.operations && v.lexical == w.lexical && v.literalScopes == w.literalScopes
+      v.operations == w.operations && v.lexical == w.lexical && v.literalScopes == w.literalScopes &&
+        v.priorities == w.priorities
 
 theorem same_iff (v w : Value) : same v w ↔ v = w := by
   cases v
@@ -156,5 +157,3 @@ theorem selected_iff (lib : Library A) (input : Source A) (v : Value) (result : 
       exact valid
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.Owned
-
-#print axioms Mettapedia.GSLT.LanguageDef.ModuleSource.Owned.selected_iff

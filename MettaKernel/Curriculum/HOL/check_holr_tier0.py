@@ -37,7 +37,7 @@ SOURCES = (
     "hol_print",
     "hol_export",
     "hol_stream",
-    "hol_kernel_instance",
+    "hol_qdag",
 )
 MODES = ("dag", "flat", "frames")
 

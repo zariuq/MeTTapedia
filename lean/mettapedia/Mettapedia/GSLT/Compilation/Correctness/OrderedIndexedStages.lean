@@ -83,8 +83,7 @@ theorem decoded (image : Bool) :
   exact shape
 
 theorem kinds (image : Bool) : collections (selection image) = [] := by
-  simp [collections,selection,hypothesisKinds,LocalReplies.column,LocalReplies.quantified]
-  cases image <;> (repeat' apply And.intro) <;> rfl
+  cases image <;> kernel_reflexivity
 
 def movementAsk (image : Bool) : Movements.Movement :=
   ⟨"Ask",[],[.call (guardAt image)],false,z,s z⟩
@@ -99,8 +98,13 @@ theorem settled (image : Bool) :
   have names : ((Ordinary.grammar (selection image) 1).terms.filter (fun f => f.params.isEmpty)).map
       Mettapedia.OSLF.MeTTaIL.Syntax.GrammarRule.label = [] := by
     cases image <;> kernel_reflexivity
+  have closed : (List.isEmpty (movementAsk image).premises ||
+      !Captures.implicit (Lexical.term [] [] z) (Lexical.term [] [] (s z))
+        (movementAsk image).premises) = true := by
+    cases image <;> kernel_reflexivity
+  simp only [movementAsk] at closed
   simp only [Ordinary.lexical,Mettapedia.GSLT.LanguageDef.ModuleSource.Movements.resolve,
-    names,movementAsk,List.map_nil,List.map_cons,call]
+    names,movementAsk,List.map_nil,List.map_cons,call,closed,ite_true]
   cases image <;> rfl
 
 /-- The relation query is the only premise, so no name in it is literal. -/
@@ -113,14 +117,12 @@ theorem unregistered (image : Bool) :
       ⟨⟨[],0,pick image,1,0,0⟩,.movement ⟨"Ask",[],[.call (guardAt image)],false,z,s z⟩,1⟩ =
         some (movementAsk image) := by
     cases image <;> kernel_reflexivity
-  have closed : Ordinary.unassigned (movementAsk image) = [] := by
-    cases image <;> kernel_reflexivity
-  have literal : (movementAsk image).premises.flatMap
-      (Ordinary.literalNames ((movementAsk image).context.map Prod.fst)) = [] := by
-    simp [movementAsk,Ordinary.literalNames]
+  have literal (bound : List String) :
+      (movementAsk image).premises.flatMap (Ordinary.literalNames bound) = [] := by
+    simp [movementAsk,Ordinary.literalNames,LocalReplies.fold]
   change Ordinary.registrations _ _ ++ (Ordinary.registrations _ _ ++ []) = []
   rw [first]
-  simp only [Ordinary.registrations,written,settled,closed,literal]
+  simp only [Ordinary.registrations,written,settled,literal]
   rfl
 
 def sourceSig : Signature :=
@@ -202,10 +204,5 @@ def stage (image : Bool) : Consequences.Stage where
   original := ⟨trees,(ModuleGrammar.Reader.fileTrees_iff ..).mp ⟨parse,parsed⟩,
     (load_iff ..).mp (read image)⟩
   formed := formed image
-
-#print axioms decoded
-#print axioms read
-#print axioms formed
-#print axioms stage
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Headers.Transport.Indexed

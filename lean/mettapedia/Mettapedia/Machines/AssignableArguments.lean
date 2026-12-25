@@ -16,10 +16,16 @@ public import Mettapedia.Machines.AssignableArguments.MachineLocations
 public import Mettapedia.Machines.AssignableArguments.DecidedAtRetry
 public import Mettapedia.Machines.AssignableArguments.CollectedRecords
 public import Mettapedia.Machines.AssignableArguments.NewestStore
+public import Mettapedia.Machines.AssignableArguments.ReadersAfter
+public import Mettapedia.Machines.AssignableArguments.MarksOnCycles
 public import Mettapedia.Machines.AssignableArguments.LostRecords
+public import Mettapedia.Machines.AssignableArguments.WaitingGoals
+public import Mettapedia.Machines.AssignableArguments.PostponedLocations
 public import Mettapedia.Machines.AssignableArguments.DecidedByReading
 public import Mettapedia.Machines.AssignableArguments.JointMove
 public import Mettapedia.Machines.AssignableArguments.Indistinguishable
+public import Mettapedia.Machines.AssignableArguments.ComparedStates
+public import Mettapedia.Machines.AssignableArguments.ChangesTakenBack
 
 /-!
 # Terms with arguments that can be assigned
@@ -64,17 +70,28 @@ Then a machine that decides by comparing numbers.
   (`machine_names_only_where_needed`), and a rule for its bar with which it does not
   (`machine_hides_locations`).
 * `DecidedAtRetry`: it may as well keep every record and decide at the retry which changes to take
-  back (`late_outs`). What a variable holds then is `late_keeps`.
+  back (`late_outs`), by the marks and numbers that it has noted (`late_keeps`).
+* `ChangesTakenBack`: the same said of the program that has run (`Late.retry_sets_back`), and so what
+  a variable holds again (`Late.holds_at_retry`, `Late.undone_writes`), in a run with collections too
+  (`Late.Run.after_retry`).
 * `CollectedRecords`: collections while the decision is left to the retry (`late_run_outs`), what is
   enough to keep (`Machine.Suffices`, `Late.Noted.exists_compact`), and what else a retry may do
   (`Late.Noted.retryFrom`). The machine that drops records can be collected in the same way, before
   every operation (`Machine.exists_swept`).
 * `NewestStore`: a retry may go back as far as the newest store for good whose term can still be read
   (`Late.Unread`, `Late.Noted.retryFrom_unread`).
-* `LostRecords`: which records have to stay (`Late.Noted.record_stays`,
-  `Late.Noted.location_record_stays`).
+* `LostRecords`: what a reader can pass on to an older one (`Layered.Has`, `Late.Noted.finds_again`),
+  and so which records have to stay and which have to go (`Late.Noted.record_stays`,
+  `Late.Noted.location_record_iff`), if no program is to notice the collection (`Late.Unnoticed`).
+* `WaitingGoals`: when a goal that waits for a variable may go (`Late.Run.forget_goals`,
+  `Late.Noted.goals_may_go_iff`).
 * `DecidedByReading`: the same in the region, where a collector may go by what each reader reads
   (`late_runs_alike`, `Late.Bounded.renewed`).
+* `MarksOnCycles`: which writes need a mark, so that every walk over a cyclic term ends (`marked_run`,
+  `marked_run_walks_end`).
+* `PostponedLocations`: a term may get its locations when the program first assigns one of its
+  arguments, or whenever the machine likes (`Postponing.lazyOuts_eq`, `Postponing.Run.outs_eq`), and
+  it may be collected while it waits (`Postponing.Fits.exists_compact`).
 
 Much of this rests on a machine without a log.
 * `Layers`: each open alternative says what its retry gives back. One relation serves for all in which
@@ -82,13 +99,21 @@ Much of this rests on a machine without a log.
 * `LayersOfLog`: a machine with a log is such a machine (`Machine.layered_outs`).
 * `CollectedLayers`, `ForgottenLayers`: what a collector may do to it, and which registers it may
   forget, in every program (`Layered.Run.outs_eq`, `Layered.Forgotten.outs_eq`).
+* `ReadersAfter`: what each reader can get at and finds after one operation
+  (`Layered.Allocated.reach_free`, `Late.Run.allocated`).
 
 And two parts on the time between two programs, when no alternative is open.
 * `JointMove`: all values move together, and no later program notices (`joint_moves_unnoticed`,
   `machine_joint_moves_unnoticed`), also when each program is collected on the way
-  (`late_queries_unnoticed`). When two paths lead to one location (`one_location_iff`).
+  (`late_queries_unnoticed`), or undone at its end (`late_undone_unnoticed`). So it is with all that
+  the computation can read in the middle of a run (`Late.Run.moved`). When two paths lead to one
+  location (`one_location_iff`), and that no collection changes it (`JointMove.sameLocations`,
+  `Late.Run.sameLocations`).
 * `Indistinguishable`: what programs can tell apart, exactly (`indistinguishable_iff`,
-  `machine_indistinguishable_iff`, `late_indistinguishable_iff`).
+  `machine_indistinguishable_iff`, `late_indistinguishable_iff`), and which variables of two states
+  correspond (`movesInOrder`).
+* `ComparedStates`: a comparison that is computed, and that finds a difference exactly when some
+  program does (`State.Idle.compared_iff_outs`, `Late.compared_iff_outs`).
 
 **The region.** The theorems on collections in the model, and the one that the machine gives the
 outputs of the model, speak of programs that store for good only what is settled: no part of the
@@ -130,33 +155,48 @@ The answer is fixed when every record that serves no alternative any more is gon
 that raises the bar. So it is on a machine that drops such records at each cut, and on one that
 decides at the retry (`late_outs`, `Machine.Swept.outs_eq_tidied`). So it is in SWI-Prolog, as far as
 tests show, if a collection comes directly before each store for good and before each exception whose
-ball is no atom. The answer is then this:
+ball is no atom. The answer is then this (`Late.retry_sets_back`, `Late.holds_at_retry`), whatever is
+collected on the way (`Late.Run.after_retry`):
 
-> A term that is linked for good keeps what its variables hold at the store, with one exception. The
-> retry takes back a change made since the save of the retried alternative if the variable, when it
-> was changed, was known to an alternative that is still open at the next store for good after the
-> change, or was already there at a store for good before the change. Such a variable gets back what
-> it held before the first of these changes.
+> A term that is linked for good keeps what its variables hold at the store, until they are assigned
+> for good. There is one exception: the retry can take back changes that were made before the store.
+> It takes back a change made since the save of the retried alternative, if no alternative that was
+> open then has been retried in the meantime, and if the variable was there at one of these times: at
+> this save; at a store for good before the change; at the save of another alternative that was open
+> at the change and still is at a store for good after it. Such a variable gets back what it held
+> before the first of these changes.
+
+So what was there at the save, and was not assigned for good since, holds again what it held then
+(`Late.undone_writes`, `Controls.save_comes_back`). And an assignment for good is lost when an earlier
+change of the same place is taken back: `( setarg(1,T,b), nb_setarg(1,T,c), fail ; … )` leaves `T` as
+it was (`Controls.undone_then_lasting`).
 
 Only those stores count that raise the bar (`Rule`). In SWI-Prolog these are the stores of a term with
-arguments, a string, a float or a big integer, that of a free variable in a global variable, the
-first `b_setval/2` of a name, and each exception whose ball is no atom. An atom or a small integer
-that is stored does not count, nor does a free variable that becomes an argument
-(`Controls.constant_between`, `Controls.free_argument_first`, `Controls.ball_counts`).
+arguments, a string, a float or a big integer, that of a free variable in a global variable, a
+`b_setval/2` that has to give its name a location first, and each exception whose ball is no atom. A
+name has no location if it is unknown, or if its value is an atom, a number or a string, or was put
+there by `nb_linkval/2`. An atom or a small integer that is stored does not count, nor does a free
+variable that becomes an argument (`Controls.constant_between`, `Controls.free_argument_first`,
+`Controls.ball_counts`). An `nb_linkval/2` of the very term that the name holds does nothing at all, so
+it is no operation of the program here. But the first call of a library predicate counts, because it
+loads the library: `T = f(X), empty_assoc(_), X = 1, nb_linkval(k,T), fail` leaves `X` free the first
+time, and after that it is 1.
 
 A binding gets no record if its variable is newer than every alternative that stands then, and newer
 than the last store that raised the bar. Then it stays (`raised_keeps_content`,
-`Controls.stored_list`). So it is in a translator that opens no alternative on the way and stores its
-clause at the end. A parser that tries one rule after the other makes bindings under alternatives
-that are cut by the time of the store. If their records are still there, the retry of an older
-alternative takes them back (`Controls.keeps_stored_hypotheses`).
+`Controls.stored_list`, `Controls.bound_after_cut`). So it is in a translator that opens no
+alternative on the way and stores its clause at the end. A parser that tries one rule after the other
+makes bindings under alternatives that are cut by the time of the store. If their records are still
+there, the retry of an older alternative takes them back (`Controls.keeps_stored_hypotheses`).
 
 What holds of every program is in `Store`, and for the machine in `raised_keeps` and, as long as it
 is not collected, in `machine_reads_allocated` and `machine_following_ends`.
 
 **A machine that decides at the retry, and its collector.** The rules below are enough for the answer
-above, in every program (`late_run_outs`), if the newer of two free variables refers to the older. The
-controls show what goes wrong without them. Let `m` and `b` be the mark and the number of the
+above, in every program (`late_run_outs`), if the newer of two free variables refers to the older. An
+`nb_setarg/3` that stores a newer free variable breaks this. So a translator first gives such a
+variable a term of its own, and makes it refer to the argument (`Controls.lasting_newer_rule`). The
+controls show what goes wrong without the rules. Let `m` and `b` be the mark and the number of the
 alternative that is retried.
 * *Every undoable change gets a record.* At each store that raises the bar the machine notes the
   place in the log with the frontier, and the mark and the number of each open alternative.
@@ -175,22 +215,34 @@ alternative that is retried.
 * *What has to stay of the notes.* Only the bar. At a collection the number of each open alternative
   goes up to it, and then all notes may go (`Controls.bar_is_kept`). It goes no higher, for a
   collection is no store (`Controls.collection_is_no_store`). This holds in the region too.
-* *Which records have to stay.* Those that the retry would take back, if a newer reader can get at the
+* *Which records stay.* Those that the retry would take back, if a newer reader can get at the
   variable. Of several such records of one variable that belong to one alternative the oldest is
-  enough, and it is needed (`Controls.oldest_taken_back`). It has to stay although both contents look
-  the same (`Controls.comparison_shows`), and for a location even if they are the same
-  (`Controls.same_content_has_to_stay`).
-* *Which records have to go.* Those that the retry would not take back. The notes that said so are
-  gone (`Controls.records_go_with_notes`). In the region they may stay.
+  enough. Another one does not do in its place if a test tells their contents apart
+  (`Controls.oldest_taken_back`). A record can be needed although the variable looks the same before
+  and after (`Controls.comparison_shows`), and for a location it is even if the contents are the same
+  (`Controls.same_content_has_to_stay`, `Late.Noted.location_record_iff`).
+* *Which records go.* Those that the retry would not take back, if their variable lies below the bar
+  or below the number of the alternative. The notes that said so are gone, and the oldest record that
+  is left counts. Such a record has to go if the retry would take back no other one of the variable
+  (`Controls.records_go_with_notes`, `Late.Noted.location_record_iff`), and beside another one if a
+  test tells their contents apart (`Late.Noted.finds_again`). In the region they may stay.
 * *Who can get at a variable.* Who reads it. And who comes after a reader that can get at it, if the
   variable lies below his number or below the bar (`Gets`), for the newer reader may link it for good.
   So it does not help that the alternative itself does not read it (`Controls.read_is_not_enough`,
-  `Late.Noted.record_stays`). In the region only reading counts
+  `Late.Noted.record_stays`), nor that the one that links it finds it only in a term that yet another
+  one linked (`Layered.Has`, `Controls.passed_on_has_to_stay`). In the region only reading counts
   (`Controls.read_is_enough_in_region`).
-* *Which contents have to stay.* What a variable holds, if the computation can get at the variable. If
-  only alternatives can, it may get at once what the newest of them will find in it, and the records
-  that would have brought this back go (`Controls.early_reset`). The old content in a record that
-  stays has to stay as well.
+* *Which waiting goals may go.* Those whose reader can get at no variable for which they wait
+  (`Late.Run.forget_goals`). One has to stay if the program can bring its reader to such a variable
+  (`Late.Noted.goal_wakes`). Each alternative has goals of its own, and its goal stays although the
+  computation has bound the variable (`Controls.goal_stays_iff`). The terms of a goal count only if
+  the goal stays. So the collector first leaves out all goals, and then takes in those that can still
+  be woken, with all that they lead to, until there are no more (`Controls.go_together`,
+  `Controls.one_stays`). A program that looks at the goals that are left counts as a reader of them
+  (`Controls.asked_for`).
+* *Which contents stay.* What a variable holds, if the computation can get at the variable. If only
+  alternatives can, it may get at once what the newest of them will find in it, and the records that
+  would have brought this back go (`Controls.early_reset`). A record that stays keeps its old content.
 * *New places.* The variables keep their order, and the numbers of the alternatives go with them
   (`Places`).
 
@@ -198,7 +250,10 @@ alternative that is retried.
 places (`JointMove`). Nothing has to be settled for this. What is asked is one renaming for all, in
 the order of the variables. Then the bar starts from the beginning again, and no note is left. For
 the machine that decides at the retry this is one more collection (`JointMove.collected`,
-`Controls.collected_and_moved`).
+`Controls.collected_and_moved`). A query may also be undone at its end, by a retry of an alternative
+that was saved before its first goal. Then the kept values are left and what was assigned for good,
+and everything else that was there is back as it was (`Late.undone_writes`). The machine may start
+from the beginning again, with an empty log (`late_undone_unnoticed`, `Controls.query_undone`).
 * Values that are moved one by one lose what they share (`Controls.moved_one_by_one`,
   `Controls.free_moved_one_by_one`).
 * What is equal is not one, and may not become one (`Controls.equal_not_same`).
@@ -210,7 +265,9 @@ A bound variable that is no argument may give way to its value, and two of them 
 (`Controls.bound_gives_way`, `Controls.two_become_one`). All others have to stay, each for itself
 and in their order (`indistinguishable_iff`). A machine has this freedom too if the functor decides
 which stores raise its bar (`machine_indistinguishable_iff`). A rule that looks for variables in the
-whole term shows a bound one (`Controls.machine_tells_bound`).
+whole term shows a bound one (`Controls.machine_tells_bound`). So a collector can be tried between
+two programs: compare what it leaves with what it found (`State.Compared`), pair by pair, also
+through cycles (`Controls.cycle_unrolled`).
 
 What is assigned through one path is seen through another one exactly when the way from the second
 location goes through the first (`change_seen_iff`). It need not be the same location. In
@@ -231,6 +288,16 @@ it in the other (`Controls.naming_shows`). Under the two conditions above, the m
 which terms have locations in this way only (`machine_names_only_where_needed`). It does not show
 them when only constants leave its bar where it is and the functor decides which
 (`machine_hides_locations`, `Controls.naming_hidden`). The rule of SWI-Prolog is of this kind.
+
+It is never too late if the machine has left numbers free for the locations when it built the term.
+Then it may fill them in at the first assignment, or at any other time. No program can tell, in the
+region or outside, if following variables ends (`Postponing.lazyOuts_eq`, `Postponing.Run.outs_eq`).
+The numbers have to be the next ones, no higher (`Controls.number_too_high`) and no lower
+(`Controls.number_too_low`). While the term waits, it raises the bar as with its locations
+(`Controls.bar_goes_up`), it is compared by its numbers (`Controls.compared_by_numbers`), and a
+collector keeps and moves them as if the locations were there (`Controls.moved_while_waiting`). In the
+end every reference to it gets the locations (`Controls.every_reference`), and there is no record of
+this (`Controls.filled_for_good`).
 
 **What a collection has to keep in the region.** Each clause of `Collected` is needed
 (`Controls.all_needed`). Three things are easily missed.
@@ -255,10 +322,11 @@ under an alternative and linked for good would lose it at the retry
 
 **Which variable is the argument.** In SWI-Prolog one occurrence of a new variable is the variable
 itself, and the others refer to it. After `T = f(X), setarg(1,T,5), setarg(1,T,6)` `X` is 6, because
-it occurs first in `T`. If it occurs earlier it is 5: the first assignment binds `X`, and the second
-one replaces the argument. In a term that `copy_term/2`, `findall/3` or `term_to_atom/2` makes, the
-built-in predicate decides which occurrence is the first. Here `Op.build` says it. When a variable
-is passed on, its content goes on if it has one, and the variable itself while it is free.
+it occurs first in `T`. If a goal was called with `X` before, it is 5: the first assignment binds
+`X`, and the second one replaces the argument. In a term that `copy_term/2`, `findall/3` or
+`term_to_atom/2` makes, the built-in predicate decides which occurrence is the first. Here `Op.build`
+says it. When a variable is passed on, its content goes on if it has one, and the variable itself
+while it is free.
 
 Where the argument is a free variable, `setarg/3` binds it and `nb_setarg/3` replaces it
 (`Controls.setarg_free`, `Controls.second_term`). When an undone `setarg/3` stores a newer free
@@ -266,11 +334,12 @@ variable, SWI-Prolog departs from its manual, and the model does not (`Controls.
 a lasting store takes a newer free variable, the two differ as well (`Controls.lasting_newer`).
 
 **What is not covered.**
-* An algorithm that marks what the readers read or can get at. `ConstructorContextMarking` has one for
-  another heap.
+* An algorithm that marks what the readers read or can get at while an alternative is open. Between
+  two programs `State.readSet` is one, and `ConstructorContextMarking` has one for another heap.
 * Outside the region one condition on the records that is both enough and needed. What is enough also
-  asks for the record of a bound variable that stands in a register only, and for all contents as they
-  are, and not up to a matching.
+  asks for the record of a bound variable that stands in a register only, and for the goals that wait
+  for it, for the oldest of several records, and for all contents as they are, and not up to a
+  matching.
 * What programs can tell apart while an alternative is open. What a test of the reader that is served
   first can tell is known (`Late.Noted.finds_again`), and between two programs everything is
   (`indistinguishable_iff`).
@@ -278,15 +347,33 @@ a lasting store takes a newer free variable, the two differ as well (`Controls.l
   that also frees the room of terms at a retry has to keep every term that was stored for good, one
   without variables too.
 * The difference between failure and an error: both are `Out.no`.
-* Alternatives that are not retried newest first, exceptions other than as a cut and a retry, and
-  several threads.
-* Attributed variables, and the names that a system prints for free ones.
-* Operations that forget a kept value, as `nb_delete/1` does, or that take a register's value now.
+* Alternatives that are not retried newest first, exceptions other than as a cut and a retry, the soft
+  cut, which removes an alternative and keeps the newer ones, and several threads.
+* A collection in the middle of an operation, as when a unifier runs out of room.
+* What `same_term/2` says of two constants. Here it is `Out.unnamed`. A system goes by how it stores
+  them.
+* Attributed variables, but for the goals that wait for them (`WaitingGoals`), and the names that a
+  system prints for free variables.
+* Outside the region, a collector that replaces a bound variable by its value while an alternative is
+  open. In the region it may, if every reader that reaches the variable finds this value (`Collected`).
+* An operation that forgets a kept value, as `nb_delete/1` does.
 * Time and memory, and any implementation.
 
-**Next to `Machines.MarkedCycles`.** Terms can be cyclic here, and then a walk over a term ends only
-if each cycle has a mark. That module says which writes need one, so that the marks are also enough
-after a retry. A retry can close a cycle by itself (`MarkedCycles.Controls.cyclic_after_retry`).
+**Cyclic terms.** A term can be put into itself here, and then a walk over it ends only if each cycle
+has a mark. A retry can close a cycle by itself (`MarkedCycles.Controls.cyclic_after_retry`). So the
+rule for marks depends on what the retry takes back.
+* `Machines.MarkedCycles` has the rule for a retry that undoes every record above its mark
+  (`Marking.Step.safe`). For the machine that decides at the retry this rule is not enough
+  (`MarkedCycles.Controls.plain_rule_fails`).
+* `MarksOnCycles` has the rule for that machine, for every reader, with collections and with the
+  freedom at the retry (`marked_run`, `marked_run_walks_end`).
+* The simplest rule that a runtime can follow: every term with a variable gets a mark when it is
+  written (`Late.Marks.of_all`). To give fewer marks, a runtime does this for the writes for good, and
+  marks what a retry undoes only if the term leads back to the variable through contents without a mark
+  (`Late.Marks.of_lasting`). The search for this stops at each mark.
+
+A mark belongs to a content. A record keeps it, a retry brings it back, and a collector moves it along
+(`MarkedCycles.Controls.mark_comes_back`). What a new variable holds needs none.
 
 **Next to `Languages.MeTTa.CollectionsBetweenRetries`.** That file shows for a store of bindings
 that each retry keeps the view that its alternative had when it was saved, up to substitution

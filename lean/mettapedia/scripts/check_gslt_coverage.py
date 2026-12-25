@@ -102,6 +102,7 @@ def parse_args():
     parser.add_argument("--contexts", type=Path, help="check formal applications alongside an existing readings.tsv")
     parser.add_argument("--strict-ledger", type=Path, help="check the native coverage.tsv selectors individually")
     parser.add_argument("--guided", action="store_true", help="reconstruct and validate the native reading in Lean")
+    parser.add_argument("--earlier", type=Path, help="report how the readings differ from an earlier readings.tsv")
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--timeout", type=float)
     parser.add_argument("--only", help="select files by regular expression")
@@ -183,8 +184,10 @@ def run_file(options, runtime, corpus, tmp, key, file, app, target, notation):
     driver = tmp / "selectors.metta"
     library = corpus.directories(roots)
     commands = []
+    typed = corpus.TYPED_ENTRIES.get(key)
     for i, row in enumerate(readings):
-        src = corpus.compiler_input(app, row["selector"] or "", library, notation, tmp / f"{i}.tcalc")
+        inputs = typed.inputs if typed and row["selector"] == typed.theory else "()"
+        src = corpus.compiler_input(app, row["selector"] or "", library, notation, inputs, tmp / f"{i}.tcalc")
         steps = src.splitlines()
         commands.extend(steps if not commands else steps[2:])
     driver.write_text("\n".join(commands) + "\n")
@@ -455,6 +458,34 @@ def strict_selectors(options, corpus):
     return bool(required) and matched == len(required)
 
 
+def changed_readings(options):
+    """What changed since an earlier table. No earlier reading may change its status."""
+    csv.field_size_limit(1 << 30)
+
+    def table(path):
+        with path.open(newline="") as tab:
+            return {(r["file"], r["application"], r["selector"], r["notation"]): r
+                    for r in csv.DictReader(tab, delimiter="\t")}
+
+    earlier, now = table(options.earlier), table(options.work / "readings.tsv")
+    common = sorted(earlier.keys() & now.keys())
+    kept = True
+    with (options.work / "changes.tsv").open("w") as out:
+        report = csv.writer(out, delimiter="\t", lineterminator="\n")
+        report.writerow(["file", "application", "selector", "notation", "field", "earlier", "now"])
+        for key in sorted(earlier.keys() ^ now.keys()):
+            report.writerow([*key, "reading", *("present" if key in side else "absent" for side in (earlier, now))])
+        changed = 0
+        for key in common:
+            fields = [field for field in ("parameters", "status", "native", "result", "parses", "rules", "obligations")
+                      if earlier[key][field] != now[key][field]]
+            report.writerows([*key, field, earlier[key][field], now[key][field]] for field in fields)
+            changed += bool(fields)
+            kept = kept and "status" not in fields
+    print(f"Earlier readings {len(earlier)}, now {len(now)}, in both {len(common)}, of them changed {changed}")
+    return kept
+
+
 def main():
     options = parse_args()
     runtime = options.cetta.parent.parent if options.cetta.parent.name == "runtime" else options.cetta.parent
@@ -495,12 +526,13 @@ def main():
                     writer.writerow(row)
                 output.flush()
     print(" ".join(f"{key}={counts[key]}" for key in sorted(counts)))
+    kept = changed_readings(options) if options.earlier else True
     supplied = verify_applications(options, corpus)
     if options.strict_ledger:
         strict = strict_selectors(options, corpus)
         if not refusal_repairs(options, corpus) or not strict:
             return 1
-    if not supplied or not counts or set(counts) - {"checked", "review-refusal", "open-interface", "both-refused", "needs-arguments", "needs-selector"}:
+    if not kept or not supplied or not counts or set(counts) - {"checked", "review-refusal", "open-interface", "both-refused", "needs-arguments", "needs-selector"}:
         return 1
     return 0
 

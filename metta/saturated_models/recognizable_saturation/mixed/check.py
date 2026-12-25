@@ -1,6 +1,6 @@
 """Decide claims about a theory from evidence of different kinds.
 
-    check.py [EVIDENCE.json]
+    check.py [EVIDENCE.json]        default: out/evidence.json, made by produce.py
 
 The receiver owns `claims.json`: the theory, the statement and the class of models it speaks about. An item
 of evidence is one of
@@ -336,9 +336,15 @@ def settle(data, claim, item):
     raise Refused(f"unsupported evidence {kind}")
 
 
+def read_evidence(path=HERE / "out" / "evidence.json"):
+    if not path.exists():
+        sys.exit(f"no evidence in {path}; produce.py asks the provers and solvers")
+    return json.loads(path.read_text())
+
+
 def main():
     data = json.loads((HERE / "claims.json").read_text())
-    evidence = json.loads(Path(sys.argv[1] if len(sys.argv) > 1 else HERE / "evidence.json").read_text())
+    evidence = read_evidence(*map(Path, sys.argv[1:]))
     need(set(evidence) == {c["name"] for c in data["claims"]}, "evidence for other claims")
     bad = 0
     for c in data["claims"]:

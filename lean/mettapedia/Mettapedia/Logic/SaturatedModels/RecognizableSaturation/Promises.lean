@@ -33,7 +33,7 @@ namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation
 open Relation
 
 /-! ==========================================================================
-    SECTION 1: ABSTRACT FIRST-ORDER CLAUSE FRAMEWORK & THREE PROMISES
+    Section 1: Abstract first-order clause framework & three promises
     ========================================================================== -/
 
 section AbstractPromises
@@ -62,7 +62,7 @@ def GndEntails (S : SaturationSetting) (Γ : Set S.GndClause) (E : S.GndClause) 
   ∀ I : S.Interp, (∀ F ∈ Γ, S.holdsGnd I F) → S.holdsGnd I E
 
 /-- Open first-order semantic entailment `N₀ ⊨_FO E` (for all structures, including
-    non-standard / non-Herbrand structures!). -/
+    non-standard / non-Herbrand structures). -/
 def OpenFOEntails (S : SaturationSetting) (N₀ : Set S.OpenClause) (E : S.OpenClause) : Prop :=
   ∀ I : S.Interp, (∀ C ∈ N₀, S.modelsOpen I C) → S.modelsOpen I E
 
@@ -113,8 +113,8 @@ theorem SynFOSatCert.sound {S : SaturationSetting} {N : Set S.OpenClause}
 
 /-- **Promise P2b justification (Inductive Redundancy)**: allows ground redundancy to be
     justified by an explicit well-founded / structural induction over a measure `μ : S.Subst → ℕ`
-    from smaller ground instances of `N₀ ⊆ N`, WITHOUT requiring `OpenFOEntails S N₀ E₀`
-    on non-standard models! -/
+    from smaller ground instances of `N₀ ⊆ N`, without requiring `OpenFOEntails S N₀ E₀`
+    on non-standard models. -/
 structure IndJust (S : SaturationSetting) (N : Set S.OpenClause)
     (D₀ E₀ : S.OpenClause) : Type where
   premises : Set S.OpenClause
@@ -169,7 +169,7 @@ theorem IndSatCert.sound {S : SaturationSetting} {N : Set S.OpenClause}
 end AbstractPromises
 
 /-! ==========================================================================
-    SECTION 2: BARRIER 1 — LIFTED NON-GROUND LPO EXTRA-VARIABLE OBSTRUCTION
+    Section 2: Barrier 1 — lifted non-ground LPO extra-variable obstruction
     ========================================================================== -/
 
 section LiftedLPOBarrier
@@ -200,9 +200,9 @@ structure LiftedSimpOrder (gt : MiniTerm → MiniTerm → Prop) : Prop where
   subterm_ev_left : ∀ a b, gt (.ev a b) a
 
 /-- **Barrier 1 Theorem (`lifted_lpo_extra_var_barrier`)**:
-    Under ANY substitution-stable simplification order `gt` on an unsorted term language
+    Under any substitution-stable simplification order `gt` on an unsorted term language
     (such as lifted LPO or KBO in Vampire/E when predicates are encoded as terms),
-    `sep(x₁)` CANNOT dominate `ev(x₀, x₁)` because `x₀` does not occur in `sep(x₁)`.
+    `sep(x₁)` cannot dominate `ev(x₀, x₁)` because `x₀` does not occur in `sep(x₁)`.
     Consequently, `ev(x₀, x₁) ≉ 1` remains eligible in `C₁ = (ev(x₀, x₁) ≉ 1 ∨ sep(x₁))`
     at the non-ground level, explaining E's immediate superposition `c_0_33` directly into `C₁`. -/
 theorem lifted_lpo_extra_var_barrier {gt : MiniTerm → MiniTerm → Prop}
@@ -220,7 +220,7 @@ theorem lifted_lpo_extra_var_barrier {gt : MiniTerm → MiniTerm → Prop}
 /-- **Contrast (Predicate-First Literal Comparison closes Barrier 1)**:
     When literals are compared by a two-level key `(predRank, termKey)` where `Sep` has
     strictly higher predicate rank than equality `=`, `Sep(e)` strictly dominates every
-    equality literal `ev(t, e) ≉ 1` EVEN AT THE NON-GROUND LEVEL with extra variable `t`! -/
+    equality literal `ev(t, e) ≉ 1` even at the NON-GROUND LEVEL with extra variable `t`. -/
 inductive PredRank : Type where
   | eq : PredRank
   | sep : PredRank
@@ -236,7 +236,7 @@ theorem predFirst_dominates_even_with_extra_var :
 end LiftedLPOBarrier
 
 /-! ==========================================================================
-    SECTION 3: BARRIER 2 — NUMERALS VERSUS OPEN VALIDITY VIA NON-STANDARD MODEL
+    Section 3: Barrier 2 — numerals versus open validity via non-standard model
     ========================================================================== -/
 
 section NonStandardLatchSeparation
@@ -440,7 +440,7 @@ theorem latch_R0_ground_entailed (I : LatchInterp) (hI : I.modelsNComp) (t t' e 
 /-- Domain of the explicit non-standard model `M_ω`:
     - `std n`: standard natural numbers `0, 1, 2, ...`
     - `ω₁`: a non-standard fixed point of `s` (`s(ω₁) = ω₁`) with `flag(ω₁, ω₁) = 1`
-    - `ω₂`: a second non-standard fixed point of `s` (`s(ω₂) = ω₂`) with `flag(ω₂, ω₁) = 2`! -/
+    - `ω₂`: a second non-standard fixed point of `s` (`s(ω₂) = ω₂`) with `flag(ω₂, ω₁) = 2`. -/
 inductive NonStdDom : Type where
   | std : ℕ → NonStdDom
   | ω₁ : NonStdDom
@@ -484,7 +484,7 @@ def nonStdLatchModel : LatchInterp where
   chk2I := nonStdChk2
   sepI := fun _ => True
 
-/-- `M_ω` satisfies ALL 16 open axioms of `N_comp` universally! -/
+/-- `M_ω` satisfies all 16 open axioms of `N_comp` universally. -/
 theorem nonStdLatchModel_modelsNComp : nonStdLatchModel.modelsNComp := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- flag(z, E) = z
@@ -538,7 +538,7 @@ theorem nonStdLatchModel_modelsNComp : nonStdLatchModel.modelsNComp := by
   · show NonStdDom.std 0 ≠ NonStdDom.std 2; decide
   · show NonStdDom.std 1 ≠ NonStdDom.std 2; decide
 
-/-- `M_ω` FALSIFIES the critical resolvent `R₀` at `(T := ω₁, T' := ω₂, E := ω₁)`! -/
+/-- `M_ω` FALSIFIES the critical resolvent `R₀` at `(T := ω₁, T' := ω₂, E := ω₁)`. -/
 theorem nonStdLatchModel_falsifies_R0 : ¬ nonStdLatchModel.modelsR0 := by
   intro h
   rcases h .ω₁ .ω₂ .ω₁ with h1 | h2

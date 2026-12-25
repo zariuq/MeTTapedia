@@ -22,6 +22,8 @@ may rename one (`Elem => Proc`); `Replacements` replace a constructor while keep
 (`ContextualOperationDeclarations`); neither is a row of the language.
 Labelled-BNF `Terms` blocks can interleave productions with lexical, list,
 coercion and layout directives. Their concrete rows stay in source order.
+Lines such as `priorities left Mul > left Add;` in a `Terms` block order the operators of the
+notation. They are part of the presentation and not of the language.
 
 Both readers produce this data: the Lean commands of `ModuleSource.Commands` and the
 grammar-driven reader. Elaboration (`ModuleSource.Elaborate`) gives it its meaning.
@@ -54,9 +56,10 @@ structure Replacement where
 inductive Block where
   | types (declarations : List TypeDecl)
   | exports (rows : List Export)
-  /-- Constructors, and those of them declared bare (`![bare]`): a declared-bare constructor keeps its bare
-  collections where it shares its collection kind with another constructor, which would otherwise keep its label. -/
-  | terms (rules : List GrammarRule) (bare : List String := [])
+  /-- Constructors, those of them declared bare (`![bare]`), and the lines which order the operators. A
+  declared-bare constructor keeps its bare collections where it shares its collection kind with another
+  constructor, which would otherwise keep its label. -/
+  | terms (rules : List GrammarRule) (bare : List String := []) (priorities : List (PriorityOrder.Line String) := [])
   | replacements (rows : List Replacement)
   | equations (rows : List Equation)
   | rewrites (rows : List RewriteRule)

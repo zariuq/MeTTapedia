@@ -18,7 +18,7 @@ set_option autoImplicit false
 open Mettapedia.Tools.Formats.SaturatedModels.ClauseText
 open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree
 
-namespace ClockedMachine.Reading
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading
 
 abbrev nIf : Name := ['i', 'f', 'e', 'q']
 abbrev nTrue : Name := ['t', 'r', 'u', 'e']
@@ -183,4 +183,4 @@ theorem equations_read_of_check {S : System} {k : Switches} {text : List Char}
 #print axioms satisfies_equations_iff
 #print axioms equations_read_of_check
 
-end ClockedMachine.Reading
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading

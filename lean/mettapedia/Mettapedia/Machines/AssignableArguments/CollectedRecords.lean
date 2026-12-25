@@ -30,8 +30,8 @@ keeps every record that meets the first two conditions (`Machine.Suffices.of_mar
 
 **What is left of the notes.** Only the bar. The number of each open alternative goes up to the bar,
 and then all notes can go. The numbers may not go up to the frontier: a collection is no store.
-A record that the notes would not bring back has to go, for without the notes the retry would bring
-it back.
+A record that the notes would not bring back goes with them. Without them the retry would bring it
+back, if its variable lies below the new number of its alternative.
 
 **Runs** (`Late.Run`). Between two operations the machine may be collected, forget registers that the
 rest of the program never mentions, and put its frontier higher. The outputs are those of the machine
@@ -59,7 +59,7 @@ open Mettapedia.Machines.CellHeapPacking (rank)
 
 universe u
 
-variable {F : Type u}
+variable {F C C' : Type u}
 
 /-! ## New places -/
 
@@ -160,14 +160,16 @@ theorem Belongs.unique {live : List (Choice F)} {owns : List ℕ} {i j j' : ℕ}
       Option.some.inj (one.number.symm.trans other.number)⟩
   · exact absurd other.above (Nat.not_le.2 (one.below j' lt e' other.which))
 
-/-- The marks after a collection. -/
-theorem marks_compact (keeps : ℕ → Bool) (place : ℕ → ℕ) (log : Log F) (live : List (Choice F)) :
-    (compactLog keeps place 0 log).length ::
-        (live.map (Choice.compact log keeps place)).map Choice.mark =
+/-- The marks after a collection. They go by the number of the records alone. -/
+theorem marks_compact (move : C → C') (keeps : ℕ → Bool) (place : ℕ → ℕ)
+    {log : List ((_ : ℕ) × Option C)} {log₀ : Log F} (same : log.length = log₀.length)
+    (live : List (Choice F)) : (compactLog move keeps place 0 log).length ::
+        (live.map (Choice.compact log₀ keeps place)).map Choice.mark =
       (log.length :: live.map Choice.mark).map fun n =>
-        (compactLog keeps place 0 (log.take n)).length := by
+        (compactLog move keeps place 0 (log.take n)).length := by
   rw [List.map_cons, List.take_length, List.map_map, List.map_map]
-  rfl
+  exact congrArg (_ :: ·) (List.map_congr_left fun e _ => length_compactLog (by
+    rw [List.length_take, List.length_take, same]))
 
 theorem Machine.Nested.compact (nested : m.Nested)
     (places : Places stays place back boundary m.next next) :
@@ -180,10 +182,120 @@ theorem Machine.Nested.compact (nested : m.Nested)
       (places.mono (nested.bound_le mem)).trans places.room,
       List.pairwise_map.2 (rest.imp fun le => places.mono (max_le_max_right _ le))⟩
   · refine (congrArg (List.Pairwise fun a b => b ≤ a)
-      (marks_compact keeps place m.heap.log m.live)).mpr (List.pairwise_map.2 ?_)
+      (marks_compact (Ref.move place) keeps place (log₀ := m.heap.log) rfl m.live)).mpr
+        (List.pairwise_map.2 ?_)
     refine nested.marks.imp fun {n k} le => ?_
     simp only [compactLog, List.length_map]
     exact length_selected_take_mono _ _ le
+
+/-- **What an alternative gives back after the collection**, to a variable that some reader can get
+at: what it gave back before, moved. It gives nothing back when a newer reader finds this already. The
+records may have contents of any kind. -/
+theorem Machine.Suffices.given_back (enough : m.Suffices takes stays got upTo now keeps)
+    (nested : m.Nested) (places : Places stays place back boundary m.next next)
+    (low : ∀ mark own i v, takes mark own i v = true → v < max own m.bar)
+    (again_eq : ∀ mark own i v, again mark own i v = decide (v < own)) (move : C → C')
+    {log : List ((_ : ℕ) × Option C)} (same : log.map Sigma.fst = m.heap.log.map Sigma.fst)
+    {j v : ℕ} (reached : ∃ k, got k v) {l : Layer F C} {l' : Layer F C'}
+    (at_j : (layersOf takes log log.length m.live m.own)[j]? = some l) :
+    let d := m.compact now keeps place back boundary next
+    let log' := compactLog move keeps place 0 log
+    (layersOf again log' log'.length d.live d.own)[j]? = some l' →
+      l'.back (place v) = if upTo v ≤ j then (l.back v).map (Option.map move) else none := by
+  intro d log' at_j'
+  have length : log.length = m.heap.log.length := by
+    rw [← List.length_map (f := Sigma.fst), same, List.length_map]
+  have marks := nested.marks
+  rw [← length] at marks
+  have low := low_layersOf low l (List.mem_of_getElem? at_j)
+  obtain ⟨t, e, own, at_t, at_e, at_own, rfl⟩ := layersOf_getElem? at_j
+  obtain ⟨t', e', own', at_t', at_e', at_own', rfl⟩ := layersOf_getElem? at_j'
+  have at_e' : (m.live.map (Choice.compact m.heap.log keeps place))[j]? = some e' := at_e'
+  have at_own' : (m.own.map fun b => boundary (max b m.bar))[j]? = some own' := at_own'
+  have at_t' : ((compactLog move keeps place 0 log).length ::
+    (m.live.map (Choice.compact m.heap.log keeps place)).map Choice.mark)[j]? = some t' := at_t'
+  rw [List.getElem?_map, at_e] at at_e'
+  rw [List.getElem?_map, at_own] at at_own'
+  rw [marks_compact move keeps place length, List.getElem?_map, at_t] at at_t'
+  cases at_e'
+  cases at_own'
+  cases at_t'
+  have mark : ∀ {k q}, m.live[k]? = some q →
+      (log.length :: m.live.map Choice.mark)[k + 1]? = some q.mark := fun at_k =>
+    List.getElem?_map.trans (congrArg (Option.map Choice.mark) at_k)
+  have le : e.mark ≤ t := le_of_descending marks (Nat.le_succ j) at_t (mark at_e)
+  have inside : t ≤ log.length := le_of_descending marks (Nat.zero_le j) rfl at_t
+  have belongs {n : ℕ} (lt : e.mark + n < t) : Belongs m.live m.own (e.mark + n) j e own :=
+    ⟨at_e, at_own, Nat.le_add_right .., fun k lt' q at_k => Nat.lt_of_lt_of_le lt
+      (le_of_descending marks lt' (mark at_k) at_t)⟩
+  -- The machine has a record of the same variable at each position.
+  have own_record {i : ℕ} {record : (_ : ℕ) × Option C} (at_i : log[i]? = some record) :
+      ∃ record', m.heap.log[i]? = some record' ∧ record'.1 = record.1 := by
+    have there := congrArg (·[i]?) same
+    simp only [List.getElem?_map, at_i, Option.map_some] at there
+    exact Option.map_eq_some_iff.1 there.symm
+  have kept := fun n record (at_n : ((log.take t).drop e.mark)[n]? = some record)
+      (keep : keeps (e.mark + n) = true) =>
+    have ⟨at_n, lt⟩ := getElem?_between.1 at_n
+    have ⟨record', at_n', eq⟩ := own_record at_n
+    eq ▸ enough.taken _ j e own record' (belongs lt) at_n' keep
+  have mark_eq : (compactLog (Ref.move place) keeps place 0 (m.heap.log.take e.mark)).length =
+      (compactLog move keeps place 0 (log.take e.mark)).length :=
+    length_compactLog (by rw [List.length_take, List.length_take, length])
+  -- After the collection the alternative gives back all the records that belong to it.
+  have part : selected
+      (again (compactLog move keeps place 0 (log.take e.mark)).length (boundary (max own m.bar)))
+      (compactLog move keeps place 0 (log.take e.mark)).length
+      (((compactLog move keeps place 0 log).take
+          (compactLog move keeps place 0 (log.take t)).length).drop
+        (compactLog move keeps place 0 (log.take e.mark)).length) =
+      compactLog move keeps place e.mark ((log.take t).drop e.mark) := by
+    rw [compactLog_between _ le inside]
+    refine (selected_congr (takes' := fun _ _ => true) fun n moved at_n => ?_).trans
+      (selected_all ..)
+    obtain ⟨k, record, at_k, keep, eq⟩ := mem_compactLog (List.mem_of_getElem? at_n)
+    obtain ⟨stay, _, taken⟩ := kept k record at_k keep
+    rw [again_eq, ← eq]
+    refine decide_eq_true ((places.level _ stay _).1 (low record.1 fun none => ?_))
+    obtain ⟨old, at_old⟩ := Option.isSome_iff_exists.1 (List.dlookup_isSome.2
+      (List.mem_map_of_mem (mem_selected.2 ⟨k, at_k, taken⟩)))
+    exact nomatch none.symm.trans at_old
+  have found : (compactLog move keeps place e.mark ((log.take t).drop e.mark)).dlookup
+      (place v) = ((selected (fun i w => takes e.mark own i w && decide (upTo w ≤ j)) e.mark
+        ((log.take t).drop e.mark)).dlookup v).map (Option.map move) := by
+    refine dlookup_compactLog places.inverse (reached.elim fun k h => enough.stay k v h)
+      (fun n record at_n keep => ?_) fun n record at_n eq both first => ?_
+    · obtain ⟨stay, le, taken⟩ := kept n record at_n keep
+      exact ⟨stay, by rw [taken, decide_eq_true le]; rfl⟩
+    · subst eq
+      obtain ⟨taken, before⟩ := Bool.and_eq_true_iff.1 both
+      obtain ⟨at_n, lt⟩ := getElem?_between.1 at_n
+      obtain ⟨record', at_n', eq⟩ := own_record at_n
+      refine enough.oldest _ j e own record' (belongs lt) at_n' (eq ▸ reached)
+        (eq ▸ of_decide_eq_true before) (eq ▸ taken) fun i' lt' le' older at_i' at_v => ?_
+      obtain ⟨n', rfl⟩ := Nat.exists_eq_add_of_le le'
+      have inside' : e.mark + n' < log.length :=
+        length ▸ (List.getElem?_eq_some_iff.1 at_i').1
+      obtain ⟨older', at_older, eq'⟩ := own_record (List.getElem?_eq_getElem inside')
+      obtain rfl := Option.some.inj (at_i'.symm.trans at_older)
+      have none := first n' _ (Nat.lt_of_add_lt_add_left lt')
+        (getElem?_between.2 ⟨List.getElem?_eq_getElem inside', Nat.lt_trans lt' lt⟩)
+        (eq'.symm.trans (at_v.trans eq))
+      rwa [before, Bool.and_true, ← eq] at none
+  show (selected (again (compactLog (Ref.move place) keeps place 0 (m.heap.log.take e.mark)).length
+    (boundary (max own m.bar))) (compactLog (Ref.move place) keeps place 0
+      (m.heap.log.take e.mark)).length ((log'.take _).drop (compactLog (Ref.move place) keeps place 0
+        (m.heap.log.take e.mark)).length)).dlookup (place v) =
+    if upTo v ≤ j then ((selected (takes e.mark own) e.mark ((log.take t).drop e.mark)).dlookup v).map
+      (Option.map move) else none
+  rw [mark_eq]
+  refine (congrArg (List.dlookup (place v)) part).trans (found.trans ?_)
+  split
+  · next le =>
+    exact congrArg _ (dlookup_selected_congr fun n => by rw [decide_eq_true le, Bool.and_true])
+  · next above =>
+    rw [dlookup_selected_none fun n => by rw [decide_eq_false above, Bool.and_false]]
+    rfl
 
 /-- **What suffices is enough**, for every reader and all that it can get at. -/
 theorem Machine.Suffices.collected (enough : m.Suffices takes stays got upTo now keeps)
@@ -204,81 +316,23 @@ theorem Machine.Suffices.collected (enough : m.Suffices takes stays got upTo now
   · rw [← List.length_map (f := Layer.own), own_layersOf nested.length,
       ← List.length_map (f := Layer.own), own_layersOf nested'.length]
     exact (List.length_map _).symm
-  · have layer := List.mem_of_getElem? at_j
-    have layer' := List.mem_of_getElem? at_j'
-    have low := low_layersOf low l layer
+  · have back := fun v reached => enough.given_back nested places low again_eq (Ref.move place) rfl
+      (v := v) reached at_j at_j'
+    have low := low_layersOf low l (List.mem_of_getElem? at_j)
     have low' := low_layersOf (bar := 0) (fun mark own i v taken => Nat.lt_of_lt_of_le
-      (of_decide_eq_true ((again_eq mark own i v).symm.trans taken)) (Nat.le_max_left ..)) l' layer'
-    obtain ⟨t, e, own, at_t, at_e, at_own, rfl⟩ := layersOf_getElem? at_j
-    obtain ⟨t', e', own', at_t', at_e', at_own', rfl⟩ := layersOf_getElem? at_j'
+      (of_decide_eq_true ((again_eq mark own i v).symm.trans taken)) (Nat.le_max_left ..)) l'
+        (List.mem_of_getElem? at_j')
+    obtain ⟨_, e, own, _, at_e, at_own, rfl⟩ := layersOf_getElem? at_j
+    obtain ⟨_, e', own', _, at_e', at_own', rfl⟩ := layersOf_getElem? at_j'
     have at_e' : (m.live.map (Choice.compact m.heap.log keeps place))[j]? = some e' := at_e'
     have at_own' : (m.own.map fun b => boundary (max b m.bar))[j]? = some own' := at_own'
-    have at_t' : ((compactLog keeps place 0 m.heap.log).length ::
-      (m.live.map (Choice.compact m.heap.log keeps place)).map Choice.mark)[j]? = some t' := at_t'
     rw [List.getElem?_map, at_e] at at_e'
     rw [List.getElem?_map, at_own] at at_own'
-    rw [marks_compact, List.getElem?_map, at_t] at at_t'
     cases at_e'
     cases at_own'
-    cases at_t'
-    have mark : ∀ {k q}, m.live[k]? = some q →
-        (m.heap.log.length :: m.live.map Choice.mark)[k + 1]? = some q.mark := fun at_k =>
-      List.getElem?_map.trans (congrArg (Option.map Choice.mark) at_k)
-    have le : e.mark ≤ t := le_of_descending nested.marks (Nat.le_succ j) at_t (mark at_e)
-    have inside : t ≤ m.heap.log.length := le_of_descending nested.marks (Nat.zero_le j) rfl at_t
-    have belongs {n : ℕ} (lt : e.mark + n < t) : Belongs m.live m.own (e.mark + n) j e own :=
-      ⟨at_e, at_own, Nat.le_add_right .., fun k lt' q at_k => Nat.lt_of_lt_of_le lt
-        (le_of_descending nested.marks lt' (mark at_k) at_t)⟩
-    have kept := fun n record (at_n : ((m.heap.log.take t).drop e.mark)[n]? = some record)
-        (keep : keeps (e.mark + n) = true) =>
-      have ⟨at_n, lt⟩ := getElem?_between.1 at_n
-      enough.taken _ j e own record (belongs lt) at_n keep
-    -- After the collection the alternative gives back all the records that belong to it.
-    have part : selected
-        (again (compactLog keeps place 0 (m.heap.log.take e.mark)).length (boundary (max own m.bar)))
-        (compactLog keeps place 0 (m.heap.log.take e.mark)).length
-        (((compactLog keeps place 0 m.heap.log).take
-            (compactLog keeps place 0 (m.heap.log.take t)).length).drop
-          (compactLog keeps place 0 (m.heap.log.take e.mark)).length) =
-        compactLog keeps place e.mark ((m.heap.log.take t).drop e.mark) := by
-      rw [compactLog_between _ le inside]
-      refine (selected_congr (takes' := fun _ _ => true) fun n moved at_n => ?_).trans
-        (selected_all ..)
-      obtain ⟨k, record, at_k, keep, eq⟩ := mem_compactLog (List.mem_of_getElem? at_n)
-      obtain ⟨stay, _, taken⟩ := kept k record at_k keep
-      rw [again_eq, ← eq]
-      refine decide_eq_true ((places.level _ stay _).1 (low record.1 fun none => ?_))
-      obtain ⟨old, at_old⟩ := Option.isSome_iff_exists.1 (List.dlookup_isSome.2
-        (List.mem_map_of_mem (mem_selected.2 ⟨k, at_k, taken⟩)))
-      exact nomatch none.symm.trans at_old
-    refine ⟨rfl, fun v stay => ?_, fun v ⟨k, h⟩ => ?_, low, low'⟩
-    · rw [Nat.max_zero]
-      exact places.level v stay _
-    · have found : (compactLog keeps place e.mark ((m.heap.log.take t).drop e.mark)).dlookup
-          (place v) = ((selected (fun i w => takes e.mark own i w && decide (upTo w ≤ j)) e.mark
-            ((m.heap.log.take t).drop e.mark)).dlookup v).map (Option.map (Ref.move place)) := by
-        refine dlookup_compactLog places.inverse (enough.stay k v h) (fun n record at_n keep => ?_)
-          fun n record at_n eq both first => ?_
-        · obtain ⟨stay, le, taken⟩ := kept n record at_n keep
-          exact ⟨stay, by rw [taken, decide_eq_true le]; rfl⟩
-        · subst eq
-          obtain ⟨taken, reached⟩ := Bool.and_eq_true_iff.1 both
-          obtain ⟨at_n, lt⟩ := getElem?_between.1 at_n
-          refine enough.oldest _ j e own record (belongs lt) at_n ⟨k, h⟩ (of_decide_eq_true reached)
-            taken fun i' lt' le' older at_i' same => ?_
-          obtain ⟨n', rfl⟩ := Nat.exists_eq_add_of_le le'
-          have none := first n' older (Nat.lt_of_add_lt_add_left lt')
-            (getElem?_between.2 ⟨at_i', Nat.lt_trans lt' lt⟩) same
-          rwa [reached, Bool.and_true] at none
-      refine (congrArg (List.dlookup (place v)) part).trans (found.trans ?_)
-      show _ = if upTo v ≤ j then ((selected (takes e.mark own) e.mark
-        ((m.heap.log.take t).drop e.mark)).dlookup v).map (Option.map (Ref.move place)) else none
-      split
-      · next le =>
-        exact congrArg _ (dlookup_selected_congr fun n => by rw [decide_eq_true le, Bool.and_true])
-      · next above =>
-        rw [dlookup_selected_none fun n => by rw [decide_eq_false above, Bool.and_false]]
-        rfl
+    refine ⟨rfl, fun v stay => ?_, back, low, low'⟩
+    rw [show max (layerOf again _ _ _ _).own 0 = _ from Nat.max_zero _]
+    exact places.level v stay _
 
 /-! ### What is needed, and no more -/
 
@@ -319,23 +373,24 @@ theorem Machine.exists_suffices (m : Machine F) (takes : ℕ → ℕ → ℕ →
     exact decide_eq_true ⟨j, e, own, record, belongs, at_i, taken, ⟨_, le, (least k _ h).2⟩, first⟩
 
 open Classical in
-/-- If all that a reader can get at is allocated, then finitely many variables stay. -/
+/-- If all that a reader can get at is allocated, then finitely many variables stay. Each has what
+the newest reader finds in it that can get at it. -/
 theorem Machine.Nested.exists_retained (nested : m.Nested) (takes : ℕ → ℕ → ℕ → ℕ → Bool)
     (allocated : let layers := layersOf takes m.heap.log m.heap.log.length m.live m.own
       ∀ j v, Gets m.bar m.toState.view layers j v → v < (m.toState.view.reader m.bar layers j).next) :
     let got := Gets m.bar m.toState.view (layersOf takes m.heap.log m.heap.log.length m.live m.own)
     ∃ (retained : Finset ℕ) (upTo : ℕ → ℕ) (now : ℕ → Option (Ref F)) (keeps : ℕ → Bool),
-      m.Suffices takes (· ∈ retained) got upTo now keeps ∧ (∀ v, v ∈ retained ↔ ∃ j, got j v) ∧
-      ∀ i, keeps i = true ↔ m.Needed takes got i := by
+      m.Suffices takes (· ∈ retained) got upTo now keeps ∧ (∀ j v, got j v → got (upTo v) v) ∧
+      (∀ v, v ∈ retained ↔ ∃ j, got j v) ∧ ∀ i, keeps i = true ↔ m.Needed takes got i := by
   intro got
-  obtain ⟨upTo, now, keeps, enough, _, which⟩ := m.exists_suffices takes
+  obtain ⟨upTo, now, keeps, enough, newest, which⟩ := m.exists_suffices takes
   have lower := View.reader_next_le (c := m.toState.view) (bounds_layersOf (takes := takes)
     (log := m.heap.log) (top := m.heap.log.length) nested.length nested.bar nested.own)
   have stay : ∀ v, v ∈ (Finset.range m.next).filter (fun v => ∃ j, got j v) ↔ ∃ j, got j v := fun v =>
     Finset.mem_filter.trans ⟨And.right, fun ⟨j, h⟩ =>
       ⟨Finset.mem_range.2 (Nat.lt_of_lt_of_le (allocated j v h) (lower j)), j, h⟩⟩
   have same := funext fun v => propext (stay v).symm
-  exact ⟨_, upTo, now, keeps, same ▸ enough, stay, which⟩
+  exact ⟨_, upTo, now, keeps, same ▸ enough, newest, stay, which⟩
 
 /-- **To collect the machine that drops records in this way changes nothing for the readers.** -/
 theorem Machine.Nested.collected (nested : m.Nested)
@@ -358,7 +413,7 @@ theorem Machine.Nested.exists_compact (nested : m.Nested) (allocated : (m.layere
       d.Nested ∧ d.RecordsServe ∧ (∀ v, v ∈ retained ↔ ∃ j, got j v) ∧
       ∀ i, keeps i = true ↔ m.Needed (takesBelow true m.bar) got i := by
   intro got
-  obtain ⟨retained, upTo, now, keeps, enough, stay, which⟩ := nested.exists_retained _ allocated
+  obtain ⟨retained, upTo, now, keeps, enough, _, stay, which⟩ := nested.exists_retained _ allocated
   have places := places_rank retained m.next
   refine ⟨retained, now, keeps, nested.collected enough places, nested.compact places,
     fun n moved at_n => ?_, stay, which⟩
@@ -370,7 +425,7 @@ theorem Machine.Nested.exists_compact (nested : m.Nested) (allocated : (m.layere
     List.mem_of_getElem? (i := j) (List.getElem?_zip_eq_some.2
       ⟨(List.getElem?_map ..).trans (congrArg (Option.map _) belongs.which),
         (List.getElem?_map ..).trans (congrArg (Option.map _) belongs.number)⟩), ?_, ?_⟩
-  · show (compactLog keeps _ 0 (m.heap.log.take e.mark)).length ≤ _
+  · show (compactLog _ keeps _ 0 (m.heap.log.take e.mark)).length ≤ _
     rw [compactLog, List.length_map]
     exact length_selected_take_mono _ _ belongs.above
   · exact Nat.lt_of_lt_of_le ((places.level _ ((stay _).2 ⟨k, h⟩) _).1 (of_decide_eq_true taken))
@@ -481,7 +536,7 @@ theorem Late.Noted.exists_compact (noted : m.Noted) (allocated : m.layered.Alloc
       (∀ v, v ∈ retained ↔ ∃ j, got j v) ∧
       ∀ i, keeps i = true ↔ m.Needed (takenBack m.notes) got i := by
   intro got
-  obtain ⟨retained, _, now, keeps, enough, stay, which⟩ :=
+  obtain ⟨retained, _, now, keeps, enough, _, stay, which⟩ :=
     noted.toNested.exists_retained _ allocated
   obtain ⟨collected, noted⟩ := noted.compact enough (places_rank retained m.next)
   exact ⟨retained, now, keeps, collected, noted, stay, which⟩
@@ -496,8 +551,7 @@ def Late.retryFrom (m : Late F) (P f : ℕ) : Late F := match m.live, m.own with
   | e :: older, own :: owns =>
     { m with
       next := f
-      heap := ⟨(selected (fun i v => decide (P ≤ i) || takenBack m.notes e.mark own i v) e.mark
-        (m.heap.log.drop e.mark)).foldr restore m.heap.store, m.heap.log.take e.mark⟩
+      heap := undoneTo (fun i v => decide (P ≤ i) || takenBack m.notes e.mark own i v) e.mark m.heap
       regs := e.regs
       live := older
       own := owns
@@ -505,6 +559,49 @@ def Late.retryFrom (m : Late F) (P f : ℕ) : Late F := match m.live, m.own with
       notes := (e.mark, min m.bar f) ::
         m.notes.filter fun n => decide (n.1 ≤ e.mark ∧ n.2 ≤ f) }
   | _, _ => m
+
+/-- Of what lies below `f` it takes back what the retry takes back in any case. -/
+theorem takenBack_from {notes : List (ℕ × ℕ)} {mark own P f i v : ℕ}
+    (since : f = own ∨ ∃ n ∈ notes, mark ≤ n.1 ∧ n.1 ≤ P ∧ f ≤ n.2) (lt : v < f) :
+    (decide (P ≤ i) || takenBack notes mark own i v) = takenBack notes mark own i v := by
+  cases reached : decide (P ≤ i) with
+  | false => rfl
+  | true =>
+    exact (takenBack_iff.2 (since.imp lt.trans_eq fun ⟨n, at_n, above, under, high⟩ =>
+      ⟨n, at_n, above, under.trans (of_decide_eq_true reached), lt.trans_le high⟩)).symm
+
+/-- A note that is too high to be kept stands at the mark, and the new one says what it says. -/
+theorem Late.Noted.at_mark (noted : m.Noted) {p : Choice F × ℕ} (mem : p ∈ m.live.zip m.own) {f : ℕ}
+    (own_le : p.2 ≤ f) {n : ℕ × ℕ} (at_n : n ∈ m.notes) (le : n.1 ≤ p.1.mark) (lt : f < n.2) :
+    n.1 = p.1.mark :=
+  Nat.le_antisymm le (Nat.le_of_not_lt fun less =>
+    Nat.not_le.2 lt ((noted.below n at_n p mem less).trans own_le))
+
+/-- The notes that are kept take back the same below `f`. -/
+theorem Late.Noted.takenBack_kept (noted : m.Noted) {p : Choice F × ℕ} (mem : p ∈ m.live.zip m.own)
+    {f : ℕ} (own_le : p.2 ≤ f) {mark own i v : ℕ} (lt : v < f) :
+    takenBack ((p.1.mark, min m.bar f) :: m.notes.filter fun n =>
+        decide (n.1 ≤ p.1.mark ∧ n.2 ≤ f)) mark own i v =
+      takenBack ((p.1.mark, m.bar) :: m.notes.filter fun n => decide (n.1 ≤ p.1.mark))
+        mark own i v := by
+  refine Bool.eq_iff_iff.2 (takenBack_iff.trans (Iff.trans (or_congr_right ⟨?_, ?_⟩)
+    takenBack_iff.symm))
+  · rintro ⟨n, at_n, above, under, low⟩
+    rcases List.mem_cons.1 at_n with rfl | at_n
+    · exact ⟨_, .head _, above, under, Nat.lt_of_lt_of_le low (Nat.min_le_left ..)⟩
+    · obtain ⟨at_n, both⟩ := List.mem_filter.1 at_n
+      exact ⟨n, .tail _ (List.mem_filter.2 ⟨at_n, decide_eq_true (of_decide_eq_true both).1⟩),
+        above, under, low⟩
+  · rintro ⟨n, at_n, above, under, low⟩
+    rcases List.mem_cons.1 at_n with rfl | at_n
+    · exact ⟨_, .head _, above, under, Nat.lt_min.2 ⟨low, lt⟩⟩
+    · obtain ⟨at_n, le⟩ := List.mem_filter.1 at_n
+      have le := of_decide_eq_true le
+      rcases Nat.lt_or_ge f n.2 with more | less
+      · have eq := noted.at_mark mem own_le at_n le more
+        exact ⟨_, .head _, eq ▸ above, eq ▸ under,
+          Nat.lt_min.2 ⟨Nat.lt_of_lt_of_le low (noted.low n at_n).2, lt⟩⟩
+      · exact ⟨n, .tail _ (List.mem_filter.2 ⟨at_n, decide_eq_true ⟨le, less⟩⟩), above, under, low⟩
 
 /-- **The freedom at the retry.** The retry may put the frontier back to the number of the
 alternative, and then undo every record from any place `P` on. Or it may put it back to `f`, if there
@@ -522,47 +619,12 @@ theorem Late.Noted.retryFrom (noted : m.Noted) {e : Choice F} {older : List (Cho
   obtain ⟨⟨⟨next, ⟨store, log⟩, regs, kept, alternatives, location⟩, all, bar, rule⟩, notes⟩ := m
   obtain rfl : alternatives = e :: older := live
   obtain rfl : all = own :: owns := numbers
-  have undone : ∀ v < f, ∀ i, e.mark ≤ i →
-      (decide (P ≤ i) || takenBack notes e.mark own i v) = takenBack notes e.mark own i v := by
-    intro v lt i le
-    cases reached : decide (P ≤ i) with
-    | false => rfl
-    | true =>
-      exact (takenBack_iff.2 (since.imp lt.trans_eq fun ⟨n, at_n, above, under, high⟩ =>
-        ⟨n, at_n, above, under.trans (of_decide_eq_true reached), lt.trans_le high⟩)).symm
   obtain ⟨inside, marks⟩ := List.pairwise_cons.1 noted.marks
   have le : e.mark ≤ log.length := inside _ (.head _)
   have length : (log.take e.mark).length = e.mark := List.length_take.trans (Nat.min_eq_left le)
   have lower : ∀ p ∈ older.zip owns, p.1.mark ≤ e.mark := fun p mem =>
     (List.pairwise_cons.1 marks).1 _
       (List.mem_map_of_mem (List.of_mem_zip (a := p.1) (b := p.2) mem).1)
-  -- A note that is too high to be kept stands at the mark, and the new one says what it says.
-  have high : ∀ n ∈ notes, n.1 ≤ e.mark → f < n.2 → n.1 = e.mark := fun n mem le lt =>
-    Nat.le_antisymm le (Nat.le_of_not_lt fun less => Nat.not_le.2 lt
-      ((noted.below n mem (e, own) (.head _) less).trans own_le))
-  have same : ∀ mark own' i, ∀ v < f,
-      takenBack ((e.mark, min bar f) :: notes.filter fun n => decide (n.1 ≤ e.mark ∧ n.2 ≤ f))
-          mark own' i v =
-        takenBack ((e.mark, bar) :: notes.filter fun n => decide (n.1 ≤ e.mark)) mark own' i v := by
-    intro mark own' i v lt
-    refine Bool.eq_iff_iff.2 (takenBack_iff.trans (Iff.trans (or_congr_right ⟨?_, ?_⟩)
-      takenBack_iff.symm))
-    · rintro ⟨n, mem, above, under, low⟩
-      rcases List.mem_cons.1 mem with rfl | mem
-      · exact ⟨_, .head _, above, under, Nat.lt_of_lt_of_le low (Nat.min_le_left ..)⟩
-      · obtain ⟨mem, both⟩ := List.mem_filter.1 mem
-        exact ⟨n, .tail _ (List.mem_filter.2 ⟨mem, decide_eq_true (of_decide_eq_true both).1⟩),
-          above, under, low⟩
-    · rintro ⟨n, mem, above, under, low⟩
-      rcases List.mem_cons.1 mem with rfl | mem
-      · exact ⟨_, .head _, above, under, Nat.lt_min.2 ⟨low, lt⟩⟩
-      · obtain ⟨mem, le⟩ := List.mem_filter.1 mem
-        have le := of_decide_eq_true le
-        rcases Nat.lt_or_ge f n.2 with more | less
-        · have at_mark := high n mem le more
-          exact ⟨_, .head _, at_mark ▸ above, at_mark ▸ under,
-            Nat.lt_min.2 ⟨Nat.lt_of_lt_of_le low (noted.low n mem).2, lt⟩⟩
-        · exact ⟨n, .tail _ (List.mem_filter.2 ⟨mem, decide_eq_true ⟨le, less⟩⟩), above, under, low⟩
   have noted' : (Late.retryFrom ⟨⟨⟨next, ⟨store, log⟩, regs, kept, e :: older, location⟩, own :: owns,
       bar, rule⟩, notes⟩ P f).Noted := by
     obtain ⟨first, sorted⟩ := List.pairwise_cons.1 (List.pairwise_cons.1 noted.own).2
@@ -580,8 +642,8 @@ theorem Late.Noted.retryFrom (noted : m.Noted) {e : Choice F} {older : List (Cho
       · exact .inl ((min_le_min_left _ (Nat.min_le_left ..)).trans le)
       · refine .inr ?_
         rcases Nat.lt_or_ge f n.2 with more | less
-        · have at_mark := high n at_n (le₂.trans (lower q mem)) more
-          exact ⟨_, .head _, at_mark ▸ le₁, at_mark ▸ le₂, Nat.min_le_right ..⟩
+        · have eq := noted.at_mark (.head _) own_le at_n (le₂.trans (lower q mem)) more
+          exact ⟨_, .head _, eq ▸ le₁, eq ▸ le₂, Nat.min_le_right ..⟩
         · exact ⟨n, .tail _ (List.mem_filter.2
             ⟨at_n, decide_eq_true ⟨le₂.trans (lower q mem), less⟩⟩), le₁, le₂,
             (min_le_min_left _ (Nat.min_le_left ..)).trans le₃⟩
@@ -594,7 +656,7 @@ theorem Late.Noted.retryFrom (noted : m.Noted) {e : Choice F} {older : List (Cho
   · rw [View.reader_zero, move_id, Option.map_id]
     refine (undone_eq _ store v).trans (Eq.trans (congrArg (Option.getD · _) ?_)
       (undone_eq _ store v).symm)
-    exact dlookup_selected_congr fun n => undone v (below j v h) _ (Nat.le_add_right ..)
+    exact dlookup_selected_congr fun n => takenBack_from since (below j v h)
   · rw [← List.length_map (f := Layer.own), ← List.length_map (f := Layer.own)]
     exact congrArg List.length ((own_layersOf after.length).trans (own_layersOf noted'.length).symm)
   · have low := low_layersOf after.takenBack_low l (List.mem_of_getElem? at_j)
@@ -608,7 +670,7 @@ theorem Late.Noted.retryFrom (noted : m.Noted) {e : Choice F} {older : List (Cho
     · show v < max b bar ↔ v < max b (min bar f)
       omega
     · rw [ite_eq_left (Nat.zero_le j), move_id, Option.map_id_fun, Option.map_id]
-      exact dlookup_selected_congr fun n => same _ _ _ v (below k v h)
+      exact dlookup_selected_congr fun n => noted.takenBack_kept (.head _) own_le (below k v h)
 
 end Late
 
@@ -658,6 +720,38 @@ theorem Machine.Nested.higher {m : Machine F} (nested : m.Nested) {next : ℕ} (
   ⟨nested.length, List.pairwise_cons.2 ⟨fun _ mem => (nested.own_le mem).trans le,
     (List.pairwise_cons.1 nested.own).2⟩, nested.bar.trans le, nested.marks⟩
 
+/-- **The notes go by the numbers, by the marks and by the length of the log**, and by nothing else.
+The frontier may be higher. -/
+theorem Late.Noted.of_same {F' : Type u} {m : Late F} {n : Late F'} (noted : m.Noted)
+    (next : m.next ≤ n.next) (own : n.own = m.own) (bar : n.bar = m.bar) (notes : n.notes = m.notes)
+    (log : n.heap.log.length = m.heap.log.length)
+    (marks : n.live.map Choice.mark = m.live.map Choice.mark) : n.Noted := by
+  have zip : (n.live.zip n.own).map (Prod.map Choice.mark id) =
+      (m.live.zip m.own).map (Prod.map Choice.mark id) := by
+    rw [← List.zip_map_left, ← List.zip_map_left, marks, own]
+  have each (P : ℕ × ℕ → Prop) (all : ∀ p ∈ m.live.zip m.own, P (p.1.mark, p.2)) :
+      ∀ p ∈ n.live.zip n.own, P (p.1.mark, p.2) :=
+    (List.forall_mem_map (P := P)).1 (zip ▸ List.forall_mem_map.2 all)
+  have pairs (R : ℕ × ℕ → ℕ × ℕ → Prop)
+      (all : (m.live.zip m.own).Pairwise fun q p => R (q.1.mark, q.2) (p.1.mark, p.2)) :
+      (n.live.zip n.own).Pairwise fun q p => R (q.1.mark, q.2) (p.1.mark, p.2) :=
+    (List.pairwise_map (R := R)).1 (zip ▸ List.pairwise_map.2 all)
+  have length := congrArg List.length marks
+  rw [List.length_map, List.length_map] at length
+  obtain ⟨⟨length', own', bar', marks'⟩, low, raised, below, between⟩ := noted
+  rw [← own, ← bar] at *
+  rw [← notes, ← log] at *
+  obtain ⟨first, rest⟩ := List.pairwise_cons.1 own'
+  exact ⟨⟨length'.trans length.symm, List.pairwise_cons.2 ⟨fun _ mem => (first _ mem).trans next,
+      rest⟩, bar'.trans next, marks ▸ marks'⟩, low,
+    each (fun p => n.bar ≤ p.2 ∨ ∃ k ∈ n.notes, p.1 ≤ k.1 ∧ n.bar ≤ k.2) raised,
+    fun k mem => each (fun p => k.1 < p.1 → k.2 ≤ p.2) (below k mem),
+    pairs (fun q p => min q.2 n.bar ≤ p.2 ∨
+      ∃ k ∈ n.notes, p.1 ≤ k.1 ∧ k.1 ≤ q.1 ∧ min q.2 n.bar ≤ k.2) between⟩
+
+theorem Late.Noted.higher {m : Late F} (noted : m.Noted) {next : ℕ} (le : m.next ≤ next) :
+    Late.Noted {m with next := next} := noted.of_same le rfl rfl rfl rfl rfl
+
 /-- Without a collection. -/
 theorem Late.Run.of_run (m : Late F) (ops rest : List (Op F)) :
     m.Run (ops ++ rest) (m.outs ops) (m.after ops) rest := by
@@ -675,28 +769,12 @@ theorem Late.Run.trans {m k n : Late F} {last : List (Op F)} {out' : List (Out F
   | collect collected noted _ ih => exact .collect collected noted (ih second)
   | higher le _ ih => exact .higher le (ih second)
 
-/-- **The machine may forget registers**: the notes go by the marks and the numbers. -/
+/-- **The machine may forget registers.** -/
 theorem Late.Noted.forgotten {m : Late F} (noted : m.Noted) {gone : Gone} {c' : State F}
     (forgotten : Forgotten gone m.toState c') : Late.Noted {m with toState := c'} := by
-  have nested := noted.toNested.forgotten forgotten
   obtain ⟨⟨c, own, bar, rule⟩, notes⟩ := m
-  cases forgotten with | @intro _ live' _ later =>
-  have same : (live'.zip own).map (Prod.map Choice.mark id) =
-      (c.live.zip own).map (Prod.map Choice.mark id) := by
-    rw [← List.zip_map_left, ← List.zip_map_left, later.marks]
-  have marks : ∀ p ∈ live'.zip own, ∃ p' ∈ c.live.zip own, p'.1.mark = p.1.mark ∧ p'.2 = p.2 :=
-    fun p mem =>
-      have ⟨e, old, _, _, _, eq⟩ := later.zip own (e' := p.1) (a := p.2) mem
-      ⟨(e, p.2), old, by rw [eq], rfl⟩
-  refine ⟨nested, noted.low, fun p mem => ?_, fun n at_n p mem => ?_, ?_⟩
-  · obtain ⟨p', old, mark, number⟩ := marks p mem
-    exact mark ▸ number ▸ noted.raised p' old
-  · obtain ⟨p', old, mark, number⟩ := marks p mem
-    exact mark ▸ number ▸ noted.below n at_n p' old
-  · have between : ((live'.zip own).map (Prod.map Choice.mark id)).Pairwise fun q p =>
-        min q.2 bar ≤ p.2 ∨ ∃ n ∈ notes, p.1 ≤ n.1 ∧ n.1 ≤ q.1 ∧ min q.2 bar ≤ n.2 :=
-      same ▸ List.pairwise_map.2 noted.between
-    exact List.pairwise_map.1 between
+  cases forgotten with | intro _ later =>
+  exact noted.of_same (Nat.le_refl _) rfl rfl rfl rfl later.marks
 
 theorem Late.Noted.layered_forgotten {m : Late F} (noted : m.Noted) {gone : Gone} {c' : State F}
     (forgotten : Forgotten gone m.toState c') :
@@ -712,16 +790,6 @@ theorem Machine.Nested.layered_forgotten {m : Machine F} (nested : m.Nested) {go
   obtain ⟨c, own, bar, rule⟩ := m
   cases forgotten with | intro regs later => exact .intro regs (later.layers _ _ _ length)
 
-/-- A run may go on from a retry that uses its freedom. -/
-theorem Late.Run.retryFrom {m n : Late F} (noted : m.Noted) {e : Choice F} {older : List (Choice F)}
-    {own : ℕ} {owns : List ℕ} (live : m.live = e :: older) (numbers : m.own = own :: owns) {P f : ℕ}
-    (own_le : own ≤ f) (since : f = own ∨ ∃ n ∈ m.notes, e.mark ≤ n.1 ∧ n.1 ≤ P ∧ f ≤ n.2)
-    (below : ∀ j v, (m.step .retry).layered.InReach j v → v < f)
-    (run : (m.retryFrom P f).Run ops out n rest) :
-    m.Run (.retry :: ops) ((AssignableArguments.step m.toState .retry).2 :: out) n rest :=
-  have ⟨collected, noted'⟩ := noted.retryFrom live numbers own_le since below
-  .step (.collect collected noted' run)
-
 theorem Late.Run.layered {m n : Late F} (run : m.Run ops out n rest) (noted : m.Noted) :
     m.layered.Run ops out n.layered rest ∧ n.Noted := by
   induction run with
@@ -733,9 +801,7 @@ theorem Late.Run.layered {m n : Late F} (run : m.Run ops out n rest) (noted : m.
   | forget spares forgotten _ ih =>
     exact (ih (noted.forgotten forgotten)).imp_left (.forget spares (noted.layered_forgotten forgotten))
   | collect collected noted' _ ih => exact (ih noted').imp_left (.collect collected)
-  | higher le _ ih =>
-    exact (ih ⟨noted.toNested.higher le, noted.low, noted.raised, noted.below, noted.between⟩).imp_left
-      (.skip le fun _ _ => rfl)
+  | higher le _ ih => exact (ih (noted.higher le)).imp_left (.skip le fun _ _ => rfl)
 
 theorem Machine.Swept.layered {m n : Machine F} (run : m.Swept ops out n rest) (nested : m.Nested) :
     (m.layered true).Run ops out (n.layered true) rest ∧ n.Nested := by
@@ -765,18 +831,31 @@ theorem Machine.Nested.renumbered {m : Machine F} (nested : m.Nested)
   allocated.renumbered rfl nested.bar (bounds_layersOf nested.length nested.bar nested.own)
     (low_layersOf fun _ _ _ _ => of_decide_eq_true)
 
+/-- **What a run comes to, next to the machine that is never collected.** The operations that are done
+gave the outputs of this machine, and the two differ then in the numbers alone, and in registers that
+are never mentioned again. The run starts where the notes say enough, all that a reader can get at is
+allocated, and following variables ends. -/
+theorem Late.Run.renumbered {m n : Late F} (run : m.Run ops out n rest) (noted : m.Noted)
+    (allocated : m.layered.Allocated) (ends : m.layered.Follows ops) :
+    ∃ first, ops = first ++ rest ∧ out = m.outs first ∧ ∃ gone l₁, Spares gone rest ∧
+      (m.after first).layered.Forgotten gone l₁ ∧ l₁.Renumbered n.layered ∧ l₁.Follows rest := by
+  obtain ⟨first, split, outs, last⟩ :=
+    (run.layered noted).1.renumbered (noted.renumbered allocated) ends
+  rw [Late.layered_outs noted] at outs
+  rw [Late.layered_after noted] at last
+  exact ⟨first, split, outs, last⟩
+
 /-- **A collection in the middle of a run is not noticed**, whatever the program stores for good. The
 outputs so far, followed by those of the rest from the state that the run comes to, are those of the
 machine that is never collected. And this state is again one that can be collected
-(`Late.Noted.exists_compact`). The run starts where the notes say enough, all that a reader can get at
-is allocated, and following variables ends. -/
+(`Late.Noted.exists_compact`). -/
 theorem Late.Run.outs_eq {m n : Late F} (run : m.Run ops out n rest) (noted : m.Noted)
     (allocated : m.layered.Allocated) (ends : m.layered.Follows ops) :
     out ++ n.outs rest = m.outs ops ∧ n.Noted ∧ n.layered.Allocated := by
+  obtain ⟨_, _, _, _, _, _, _, like, _⟩ := run.renumbered noted allocated ends
   obtain ⟨run, last⟩ := run.layered noted
-  obtain ⟨same, _, like, _⟩ := run.outs_eq (noted.renumbered allocated) ends
   rw [← Late.layered_outs last, ← Late.layered_outs noted]
-  exact ⟨same, last, like.allocated⟩
+  exact ⟨run.outs_eq (noted.renumbered allocated) ends, last, like.allocated⟩
 
 /-- At the start nobody can get at anything. -/
 theorem Late.allocated_empty (rule : Rule F) :
@@ -799,7 +878,7 @@ theorem Machine.Swept.outs_eq_tidied {m n : Machine F} (run : m.Swept ops out n 
     (ends : (m.layered true).Follows ops) : out ++ n.tidiedOuts rest = m.tidiedOuts ops := by
   obtain ⟨run, last⟩ := run.layered nested
   rw [Machine.tidiedOuts_eq nested, Machine.tidiedOuts_eq last,
-    (run.outs_eq (nested.renumbered allocated) ends).1]
+    run.outs_eq (nested.renumbered allocated) ends]
 
 /-- There is such a run if following variables ends in a machine that differs from this one in the
 numbers of the variables alone. -/

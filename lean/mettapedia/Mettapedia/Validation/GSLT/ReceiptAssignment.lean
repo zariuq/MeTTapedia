@@ -127,19 +127,25 @@ def assignments (size : Nat) (hints : Clues n) : List (List (Term n)) :=
     let seen := (hints.map Prod.snd).eraseDups
     seen.map fun v => (List.range size).reverse.map fun i => (hints.lookup i).getD v
 
-/-- A parameter omitted from both observations and premises is still
-quantified. Either the call has already supplied a value of that sort,
-a declared constant supplies it, or the receipt must name a witness. -/
-def used (row : MovementTelescopes.Movement) :=
-  ModuleGrammar.Movements.names row.left ++ ModuleGrammar.Movements.names row.right ++
-    row.premises.flatMap ModuleGrammar.Movements.inPremise
+/-- The names that the observed ends of a rule supply. The result of a step
+supplies nothing, because the step stands for every value of its names. -/
+def observed (row : MovementTelescopes.Movement) :=
+  ModuleGrammar.Movements.names row.left ++
+    (if row.producesEquation then ModuleGrammar.Movements.names row.right else [])
+
+/-- A parameter that neither an observed end nor a premise supplies is still
+quantified. If the result of a step names it, the receipt cites its value.
+Otherwise the call has already supplied a value of that sort, a declared
+constant supplies it, or the receipt must name a witness. -/
+def supplied (row : MovementTelescopes.Movement) :=
+  observed row ++ row.premises.flatMap ModuleGrammar.Movements.inPremise
 
 def hasOmissions (row : MovementTelescopes.Movement) : Bool :=
-  row.context.any fun p => !(used row).contains p.1
+  row.context.any fun p => !(supplied row).contains p.1
 
 def constantAt (T : Motion.Theory) (sort : String) : Option (Term n) := do
   let c ← T.source.parts.findSome? fun
-    | .objects (.terms fs _) => fs.find? fun op =>
+    | .objects (.terms fs _ _) => fs.find? fun op =>
       op.params.isEmpty && op.category == sort && (Motion.nominalName? op.label).isNone
     | _ => none
   readHead T.entry c.label []
@@ -151,15 +157,15 @@ def complete (T : Motion.Theory) (row : MovementTelescopes.Movement) (hints : Cl
     (witnesses : List (Term n)) : Option (List (Term n)) := do
   let fields := row.context.zipIdx
   let known := fun i => hints.lookup (fields.length - 1 - i)
-  let usedNames := used row
   -- A reply from a later premise cannot discharge a domain that
   -- needed an explicit witness when the clause was emitted.
-  let capturedNames := ModuleGrammar.Movements.names row.left ++
-    (if row.producesEquation then ModuleGrammar.Movements.names row.right else [])
+  let capturedNames := observed row
+  let suppliedNames := supplied row
+  let resultNames := ModuleGrammar.Movements.names row.right
   let mut remaining := witnesses
   let mut values := []
   for ((name,ty),i) in fields do
-    if usedNames.contains name then
+    if suppliedNames.contains name then
       values := (← known i) :: values
     else
       let captured := fields.findSome? fun ((other,t),j) =>
@@ -167,7 +173,7 @@ def complete (T : Motion.Theory) (row : MovementTelescopes.Movement) (hints : Cl
       let constant : Option (Term n) := match ty with
         | .inl (.base a) => constantAt T a
         | _ => none
-      match captured <|> constant with
+      match if resultNames.contains name then none else captured <|> constant with
       | some v => values := v :: values
       | none =>
         let v :: tail := remaining | none

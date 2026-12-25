@@ -69,6 +69,11 @@ def tokenRow (b : Atom) : Decode (Option (String × List PresentationRows.RegexI
     | throw "expected a token declaration"
   return some (name,items)
 
+/-- A line which orders the operators of the notation. It declares no constructor. -/
+def priorityRow (b : Atom) : Decode (Option (PriorityOrder.Line String)) := do
+  let ("TPriorities",[word,groups]) ← node b | return none
+  return some (← LbnfDecode.priorities word groups)
+
 /-- A token introduces one nullary family. Its recognizer remains in
 the written section. An explicit type declaration keeps its carrier. -/
 def addTokens (families : List Family) (tokens : Tokens) : List Family :=
@@ -334,7 +339,8 @@ def spell (blocks : List Atom) : Decode ParametricDeclarations.Block := do
     match ← node block with
     | ("BTypes", [_]) => pure ()
     | ("BTerms", [items]) =>
-      let xs ← (← list items).filterM fun row => return (← tokenRow row).isNone
+      let xs ← (← list items).filterM fun row =>
+        return (← tokenRow row).isNone && (← priorityRow row).isNone
       d := {d with constructors := d.constructors ++ (← xs.mapM constructor)}
     | ("BJudgments", [items]) =>
       d := {d with judgments := d.judgments ++ (← (← list items).mapM judgment)}

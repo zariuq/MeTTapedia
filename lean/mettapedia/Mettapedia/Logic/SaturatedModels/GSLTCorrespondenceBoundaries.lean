@@ -34,8 +34,8 @@ open _root_.Relation (ReflTransGen)
 
 namespace OneHoleVsDuplicatedContext
 
-/-- Every linear 1-hole context `c : GroundCtx σ` lifts a SINGLE ordered rewrite step `u → v`
-    into a SINGLE ordered rewrite step `c[u] → c[v]`. -/
+/-- Every linear 1-hole context `c : GroundCtx σ` lifts a single ordered rewrite step `u → v`
+    into a single ordered rewrite step `c[u] → c[v]`. -/
 theorem oneHole_preserves_single_step {σ : LPSignature} {E : Set (Equation σ)}
     {O : TotalGroundOrder σ} (c : GroundCtx σ) {u v : GroundTerm σ}
     (h : GroundOrderedStep E O u v) :
@@ -45,13 +45,13 @@ theorem oneHole_preserves_single_step {σ : LPSignature} {E : Set (Equation σ)}
 /-- A duplicated context `D(x) = m(x, x)` on `magmaSig`. -/
 def dupM (x : GroundTerm magmaSig) : GroundTerm magmaSig := mulG x x
 
-/-- **Sharp Separation (`dupCtx_not_single_step_control`)**:
+/-- **Separation (`dupCtx_not_single_step_control`)**:
     Under the single oriented rule `E = { b → a }` (where `b >_KBO a`),
-    1. A 1-hole context `m(•, a)` transforms `m(b, a) → m(a, a)` in **EXACTLY 1 step**;
+    1. A 1-hole context `m(•, a)` transforms `m(b, a) → m(a, a)` in **exactly 1 step**;
     2. The duplicated context `D(x) = m(x, x)` transforms `m(b, b) →* m(a, a)` in **2 steps**;
-    3. YET `m(b, b) → m(a, a)` is **IMPOSSIBLE in 1 step** (`¬ GroundOrderedStep E O (dupM b) (dupM a)`)!
+    3. yet `m(b, b) → m(a, a)` is **impossible in 1 step** (`¬ GroundOrderedStep E O (dupM b) (dupM a)`).
     This proves why higher-order GSLTs must distinguish linear 1-hole contexts from arbitrary
-    duplicated binders (`C : Term → Term`) when exact 1-step rewriting is required! -/
+    duplicated binders (`C : Term → Term`) when exact 1-step rewriting is required. -/
 def eqBA : Equation magmaSig := ⟨.const .b, .const .a⟩
 
 theorem dupCtx_not_single_step_control :
@@ -176,8 +176,8 @@ def structuralOverlapService {σ : LPSignature}
   enumerate := extendedCriticalPairsStruct DVS E
   covers_all cp hcp := by rwa [extendedCriticalPairsStruct_eq]
 
-/-- **Compositional Service Soundness**: ANY sound `OrderEvidenceService` + `OverlapEvidenceService`
-    whose enumerated critical pairs pass `checkGJ` composes cleanly to full ground confluence! -/
+/-- **Compositional Service Soundness**: any sound `OrderEvidenceService` + `OverlapEvidenceService`
+    whose enumerated critical pairs pass `checkGJ` composes cleanly to full ground confluence. -/
 theorem evidence_services_compose_to_confluence {σ : LPSignature}
     [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     {DVS : DisjointVarSplit σ.vars} {E : List (Equation σ)} {O : ReductionOrder σ}
@@ -213,10 +213,10 @@ private theorem tower_weight : ∀ n : ℕ, magmaKBO.groundWeight (tower n) = 2 
       omega
 
 /-- **Irreducible Boundary 1 (`unbounded_kbo_outside_finite_ground_table`)**:
-    NO fixed finite list `table : List (GroundTerm magmaSig × GroundTerm magmaSig)` of ground
-    `directGt` axioms can decide all true ground KBO inequalities `kboGroundGt magmaKBO s t`!
+    no fixed finite list `table : List (GroundTerm magmaSig × GroundTerm magmaSig)` of ground
+    `directGt` axioms can decide all true ground KBO inequalities `kboGroundGt magmaKBO s t`.
     Proof: take `M = 1 + max weight in table`; then `kboGroundGt magmaKBO (tower (M + 1)) (tower M)`
-    holds strictly, yet `(tower (M + 1), tower M) ∉ table`! -/
+    holds strictly, yet `(tower (M + 1), tower M) ∉ table`. -/
 theorem unbounded_kbo_outside_finite_ground_table
     (table : List (GroundTerm magmaSig × GroundTerm magmaSig)) :
     ∃ s t : GroundTerm magmaSig, kboGroundGt magmaKBO s t ∧ (s, t) ∉ table := by

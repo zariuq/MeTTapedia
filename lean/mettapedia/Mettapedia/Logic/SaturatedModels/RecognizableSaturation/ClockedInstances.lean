@@ -25,7 +25,7 @@ set_option autoImplicit false
 open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree
 open Relation
 
-namespace ClockedMachine
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine
 
 /-! ## A syntactic test for determinism -/
 
@@ -393,4 +393,4 @@ theorem parity_finite : ∃ I : Structure, Finite I.D ∧ Theory parity ⟨true,
 #print axioms compare_computable
 #print axioms parity_finite
 
-end ClockedMachine
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine

@@ -32,7 +32,7 @@ namespace Mettapedia.Machines.AssignableArguments
 
 universe u
 
-variable {F : Type u}
+variable {F C : Type u}
 
 /-! ## The machine with layers -/
 
@@ -52,13 +52,14 @@ def View.state (c : View F) : State F :=
   {next := c.next, heap := ⟨c.store, []⟩, regs := c.regs, kept := c.kept}
 
 /-- **What an open alternative gives back**: its registers, and the old content of each variable
-whose change since the save it takes back. -/
-structure Layer (F : Type u) where
+whose change since the save it takes back. A content is what a variable refers to, or this with
+something more, as a mark. -/
+structure Layer (F : Type u) (C : Type u := Ref F) where
   regs : List (Ref F)
   /-- The frontier at the save. -/
   own : ℕ
   /-- The old content of a variable, if the retry takes back its change. -/
-  back : ℕ → Option (Option (Ref F))
+  back : ℕ → Option (Option C)
 
 /-- What the retry of `e` finds, with the frontier at `b`. -/
 def View.returned (c : View F) (e : Layer F) (b : ℕ) : View F where
@@ -69,7 +70,7 @@ def View.returned (c : View F) (e : Layer F) (b : ℕ) : View F where
 
 /-- An undoable write to `w`. The newest alternative takes it back, if `w` lies below its bound. The
 content before counts only if it has none of `w` yet. -/
-def record (bar w : ℕ) (content : Option (Ref F)) : List (Layer F) → List (Layer F)
+def record (bar w : ℕ) (content : Option C) : List (Layer F C) → List (Layer F C)
   | [] => []
   | e :: older =>
     { e with
@@ -78,7 +79,7 @@ def record (bar w : ℕ) (content : Option (Ref F)) : List (Layer F) → List (L
 
 /-- The newest alternative is cut, and the next one takes over what it gives back. When the cut is
 `tidy`, this is only what lies below the bound of the next one. -/
-def cutNewest (tidy : Bool) (bar : ℕ) : List (Layer F) → List (Layer F)
+def cutNewest (tidy : Bool) (bar : ℕ) : List (Layer F C) → List (Layer F C)
   | newer :: older :: rest =>
     { older with
       back := fun v =>
@@ -111,6 +112,29 @@ def Layered.step (l : Layered F) : Op F → Layered F
       toView := (AssignableArguments.step l.state op).1.view
       layers := l.recorded (written l.state op)
       bar := if l.rule.raises l.state op then l.next else l.bar}
+
+/-- **Contents of any kind for a machine with layers**: what the variables have now, and what the
+alternatives give back. The machine itself has references. With something more beside each of them, as
+a mark, this goes along with it. -/
+structure Contents (F C : Type u) where
+  store : ℕ → Option C
+  layers : List (Layer F C)
+
+/-- The contents of the machine itself. -/
+def Layered.contents (l : Layered F) : Contents F (Ref F) := ⟨l.store, l.layers⟩
+
+/-- **What an operation of the machine does to them.** `after` is what the variables have afterwards,
+if the operation does not save, retry or cut. -/
+def Contents.step (K : Contents F C) (l : Layered F) (op : Op F) (after : ℕ → Option C) :
+    Contents F C := match op with
+  | .save => ⟨K.store, ⟨l.regs, l.next, fun _ => none⟩ :: K.layers⟩
+  | .retry => match K.layers with
+    | [] => K
+    | e :: older => ⟨fun v => (e.back v).getD (K.store v), older⟩
+  | .cut n => ⟨K.store, (cutNewest l.tidy l.bar)^[n] K.layers⟩
+  | op => ⟨after, match written l.state op with
+    | some (w, true) => record l.bar w (K.store w) K.layers
+    | _ => K.layers⟩
 
 /-- What the operation tells the program. -/
 def Layered.out (l : Layered F) (op : Op F) : Out F := match op, l.layers with
@@ -154,10 +178,42 @@ theorem Layered.step_of_free (free : ¬ op.Controls) :
   | save | retry | cut => exact (free trivial).elim
   | _ => exact ⟨rfl, rfl⟩
 
+theorem Contents.step_of_free {C : Type u} (K : Contents F C) (free : ¬ op.Controls)
+    (after : ℕ → Option C) : K.step l op after = ⟨after, match written l.state op with
+      | some (w, true) => record l.bar w (K.store w) K.layers
+      | _ => K.layers⟩ := by
+  cases op with
+  | save | retry | cut => exact (free trivial).elim
+  | _ => rfl
+
+/-- The machine does this to its own contents. -/
+theorem Layered.contents_step (op : Op F) : (l.step op).contents =
+    l.contents.step l op (AssignableArguments.step l.state op).1.heap.store := by
+  cases op with
+  | retry =>
+    obtain ⟨c, layers, bar, rule, tidy⟩ := l
+    cases layers <;> rfl
+  | _ => rfl
+
 theorem Layered.step_same (op : Op F) : (l.step op).rule = l.rule ∧ (l.step op).tidy = l.tidy := by
   cases op with
   | retry => simp only [Layered.step]; split <;> exact ⟨rfl, rfl⟩
   | _ => exact ⟨rfl, rfl⟩
+
+theorem Layered.after_append (first last : List (Op F)) :
+    l.after (first ++ last) = (l.after first).after last := List.foldl_append
+
+theorem Layered.outs_append (first last : List (Op F)) :
+    l.outs (first ++ last) = l.outs first ++ (l.after first).outs last := by
+  induction first generalizing l with
+  | nil => rfl
+  | cons op rest ih => exact congrArg (_ :: ·) (ih _)
+
+theorem Layered.follows_append {l : Layered F} {first last : List (Op F)} :
+    l.Follows (first ++ last) ↔ l.Follows first ∧ (l.after first).Follows last := by
+  induction first generalizing l with
+  | nil => exact ⟨fun h => ⟨trivial, h⟩, And.right⟩
+  | cons op rest ih => exact (and_congr_right fun _ => ih).trans and_assoc.symm
 
 theorem Layered.recorded_of_stores {x : ℕ} (stores : op.stores = some x) :
     l.recorded (written l.state op) = l.layers := by
@@ -177,16 +233,24 @@ theorem grown_of_unwritten {c : State F} (unwritten : written c op = none) (free
   | save same | retry same | cut same => subst same; exact (free trivial).elim
   | put same => exact (put _ _ same).elim
 
-/-- An operation that writes nothing keeps the contents, unless it is a retry. -/
-theorem store_of_unwritten {c : State F} (unwritten : written c op = none) (free : ¬ op.Controls) :
-    ∀ v < c.next, (step c op).1.heap.store v = c.heap.store v := by
+/-- A variable that an operation does not write keeps its content, unless it is a retry. -/
+theorem store_of_unwritten {c : State F} {v : ℕ} (free : ¬ op.Controls) (lt : v < c.next)
+    (unwritten : ∀ undone, written c op ≠ some (v, undone)) :
+    (step c op).1.heap.store v = c.heap.store v := by
   have effect := step_effect c op
   generalize (step c op).1 = d at effect
   cases effect with
-  | grown _ grown => exact grown.store
-  | write wrote | overwrite wrote => rw [unwritten] at wrote; cases wrote
+  | grown _ grown => exact grown.store v lt
+  | write wrote | overwrite wrote =>
+    exact Function.update_of_ne (fun same => unwritten _ (same ▸ wrote)) _ _
   | retry same => subst same; exact (free trivial).elim
-  | save | cut | put => exact fun _ _ => rfl
+  | save | cut | put => rfl
+
+theorem free_of_written {c : State F} {w : ℕ} {undone : Bool}
+    (wrote : written c op = some (w, undone)) : ¬ op.Controls := fun controls => by
+  cases op with
+  | save | retry | cut => cases wrote
+  | _ => exact controls
 
 end Layered
 
@@ -1111,7 +1175,8 @@ theorem Carried.step {l l' : Layered F}
           fun v p moved outside => by
             rcases sim.writes ends.registers same named with
               ⟨unwritten, unwritten', _⟩ | ⟨w, q, undone, s, s', write⟩
-            · exact ⟨store_of_unwritten unwritten controls v, store_of_unwritten unwritten' free p⟩
+            · exact ⟨fun lt => store_of_unwritten controls lt fun _ => by rw [unwritten]; nofun,
+                fun lt => store_of_unwritten free lt fun _ => by rw [unwritten']; nofun⟩
             · have apart : v ≠ w := fun eq => outside (.inl (eq ▸ write.moved.2))
               have apart' : p ≠ q := fun eq =>
                 apart (fits.apart (eq ▸ moved) (more.sub.1 _ _ write.moved.1))

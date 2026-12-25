@@ -94,17 +94,17 @@ theorem Assembly.names (a : Assembly files) :
 The operational equations and rules still belong to the selected host. -/
 def scheme (e : Entry) (ds : Signature) (r : Rule) : Option (Motion.Scheme ds) := do
   let current ← e.atPosition r.afterObjects
-  let p ← parameters current r.arguments
-  let scope : Motion.Scope p.size := ⟨p.context,p.names,p.sorts⟩
-  let ps ← Motion.premises current ds (Motion.synthesize e (Motion.allowance e))
-    scope (r.premises.map JudgmentFormation.premise)
-  let q ← Motion.result current ds (Motion.synthesize e (Motion.allowance e)) scope (.judgment r.conclusion)
+  let c := Motion.Clause.ofInference r
+  let p ← parameters current c.arguments
+  let guess : Motion.Suggestions := Motion.synthesize e (Motion.allowance e)
+  let ps ← Motion.premises current ds guess (c.scope p) c.premises
+  let q ← Motion.result current ds guess (c.scope p) c.outcome
   return ⟨p.size,p.context,ps,q⟩
 
 theorem scheme_at (e : Entry) (ds : Signature) (r : Rule) (o : MovementTelescopes.Origin) :
     scheme e ds r = Motion.lower e ds (Motion.synthesize e (Motion.allowance e))
       ⟨o,.inference r,r.afterObjects.getD e.current.val⟩ := by
-  simp only [scheme,Motion.lower,Entry.at_or_current,Motion.openClause,Motion.clause,Motion.LocalReplies.ordinary,
+  simp only [scheme,Motion.lower,Entry.at_or_current,Motion.openClause,Motion.clause,
     bind,pure,Option.bind_some]
 
 theorem ordinary_scheme {e : Entry} {ds : Signature} {r : Rule} {i : Inference ds}
@@ -112,10 +112,16 @@ theorem ordinary_scheme {e : Entry} {ds : Signature} {r : Rule} {i : Inference d
   simp only [inference,bind,pure,Option.bind_eq_some_iff,Option.some.injEq] at ok
   obtain ⟨current,pos,p,scope,ps,read,j,found,rfl⟩ := ok
   let guess : Motion.Suggestions := Motion.synthesize e (Motion.allowance e)
-  have body := Motion.together_agrees current guess r.premises
-    (fun p _ => Motion.agreement current guess p) ⟨p.context,p.names,p.sorts⟩ read
-  simp only [scheme,pos,scope,Motion.result,found,bind,pure,Option.bind_some]
-  rw [body]
+  let c := Motion.Clause.ofInference r
+  have body : Motion.premises current ds guess (c.scope p) c.premises = _ :=
+    Motion.together_agrees current guess r.premises
+      (fun p _ => Motion.agreement current guess p) (c.scope p) read
+  have goal : Motion.result current ds guess (c.scope p) c.outcome = some (.judgment j) := by
+    change (do return Motion.Goal.judgment (← readCall current ds p.names r.conclusion)) = _
+    rw [found]
+    rfl
+  have scope : parameters current c.arguments = some p := scope
+  simp only [scheme,pos,scope,body,goal,c,guess,bind,pure,Option.bind_some]
   rfl
 
 structure Reading (files : Files Atom) extends Assembly files where
@@ -227,15 +233,5 @@ theorem refutation (bad : r.program.declarations.any (incompatible r.registry)) 
       ((DependentFormation.answers_iff (P := DependentJudgments.program r.registry) _).mp valid)
 
 end Reading
-
-#print axioms Assembly.found
-#print axioms scheme_at
-#print axioms ordinary_scheme
-#print axioms Reading.read_at
-#print axioms Reading.names
-#print axioms Reading.occurrence
-#print axioms Reading.operation
-#print axioms Reading.includes
-#print axioms Reading.refutation
 
 end Mettapedia.GSLT.Compilation.Correctness.AuthoredMotion

@@ -1,0 +1,144 @@
+% Running in auto input_syntax mode. Trying TPTP
+% SZS status Satisfiable for flip-easy-111
+% SZS output start Saturation.
+cnf(u40,axiom,
+    h0 != h1).
+
+cnf(u13,axiom,
+    step(p(p(l,p(l,p(l,l))),p(l,p(p(l,l),p(X0,X1))))) = p(p(l,l),p(p(l,l),p(X0,p(l,X1))))).
+
+cnf(u42,axiom,
+    sep(X1) | h0 != run(X0,X1)).
+
+cnf(u52,axiom,
+    ~sep(X1) | run(X0,step(X1)) != step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))))).
+
+cnf(u34,axiom,
+    step(p(p(l,p(l,p(l,l))),p(p(l,l),p(l,p(l,l))))) = p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))).
+
+cnf(u44,axiom,
+    h1 != run(X0,X1) | ~sep(X1)).
+
+cnf(u46,axiom,
+    step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))) = step(step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))))).
+
+cnf(u72,axiom,
+    ~sep(step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l)))))))))))).
+
+cnf(u24,axiom,
+    step(p(p(l,p(l,p(l,l))),p(p(l,l),p(p(p(l,l),p(X0,p(X1,X2))),X3)))) = p(p(l,l),p(l,p(X0,p(p(p(l,p(l,l)),p(X3,X2)),X1))))).
+
+cnf(u26,axiom,
+    p(p(l,l),p(p(l,l),p(X0,p(l,X1)))) = step(p(p(l,p(l,p(l,l))),p(p(l,l),p(p(p(l,p(l,l)),p(l,X0)),X1))))).
+
+cnf(u18,axiom,
+    step(p(p(l,p(l,p(l,l))),p(l,p(p(p(l,l),p(X0,X1)),p(X2,X3))))) = p(p(l,l),p(l,p(X0,p(p(p(l,l),p(X1,p(X3,X2))),X3))))).
+
+cnf(u28,axiom,
+    step(p(p(l,p(l,p(l,l))),p(p(l,l),p(p(p(p(l,l),l),p(X0,X1)),X2)))) = p(p(l,l),p(l,p(X0,p(X1,X2))))).
+
+cnf(u30,axiom,
+    step(p(p(l,p(l,p(l,l))),p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(l,X2))))) = p(p(l,l),p(p(l,l),p(X1,X2)))).
+
+cnf(u22,axiom,
+    step(p(p(l,p(l,p(l,l))),p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(p(l,X3),X4)))))) = p(p(l,l),p(l,p(X1,p(X2,p(X3,X4)))))).
+
+cnf(u16,axiom,
+    step(p(p(l,p(l,p(l,l))),p(l,p(p(l,p(l,p(l,l))),p(X0,l))))) = p(p(l,l),p(p(l,l),p(X0,l)))).
+
+cnf(u57,axiom,
+    step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l)))))))))) != X0 | step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))) != run(X1,X0)).
+
+cnf(u59,axiom,
+    step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l)))))))))) != run(X0,X1) | step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))) != run(X2,X1)).
+
+cnf(u20,axiom,
+    step(p(p(l,p(l,p(l,l))),p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,l))))) = p(p(l,l),p(l,p(X0,p(X2,l))))).
+
+cnf(u2,axiom,
+    run(s(X0),X1) = run(X0,step(X1))).
+
+cnf(u61,axiom,
+    step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))) != run(X2,X1) | run(X0,step(X1)) != step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))))).
+
+cnf(u12,axiom,
+    step(p(p(l,p(l,p(p(l,l),p(p(l,l),l)))),X0)) = p(p(l,p(l,p(l,p(l,l)))),X0)).
+
+cnf(u53,axiom,
+    ~sep(X1) | step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l)))))))))) != run(X0,X1)).
+
+cnf(u14,axiom,
+    step(p(p(l,p(l,p(l,l))),p(l,p(p(l,p(l,l)),p(X0,l))))) = p(p(l,l),p(p(l,l),p(X0,p(p(l,l),l))))).
+
+cnf(u55,axiom,
+    step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))) != step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))))).
+
+cnf(u47,axiom,
+    step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l)))))))))) = run(X0,step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l)))))))))))).
+
+cnf(u35,axiom,
+    step(p(p(l,p(l,p(l,l))),p(p(l,l),p(l,p(p(l,l),l))))) = p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l)))))))))).
+
+cnf(u45,axiom,
+    step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l)))))))))) = step(step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l)))))))))))).
+
+cnf(u37,axiom,
+    h0 = step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l)))))))))).
+
+cnf(u39,axiom,
+    h1 = step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))))).
+
+cnf(u33,axiom,
+    p(p(l,p(l,p(p(l,l),p(p(l,l),l)))),X0) = step(p(p(l,l),X0))).
+
+cnf(u31,axiom,
+    step(p(p(l,p(l,p(l,l))),p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),p(p(l,X2),X3))))) = p(p(l,l),p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X3))))).
+
+cnf(u27,axiom,
+    step(p(p(l,p(l,p(l,l))),p(p(l,l),p(p(p(l,p(l,l)),p(p(X0,X1),X2)),X3)))) = p(p(l,l),p(p(l,l),p(X2,p(X0,X3))))).
+
+cnf(u17,axiom,
+    step(p(p(l,p(l,p(l,l))),p(l,p(p(l,p(l,p(l,l))),p(X0,p(X1,X2)))))) = p(p(l,l),p(p(l,l),p(X0,X2)))).
+
+cnf(u19,axiom,
+    step(p(p(l,p(l,p(l,l))),p(l,p(p(p(l,p(l,l)),p(X0,X1)),p(X2,X3))))) = p(p(l,l),p(l,p(X1,p(p(p(p(l,l),l),p(X0,X2)),X3))))).
+
+cnf(u29,axiom,
+    step(p(p(l,p(l,p(l,l))),p(p(l,l),p(p(p(p(l,l),p(l,l)),p(X0,X1)),l)))) = p(p(l,l),p(p(l,l),p(X1,l)))).
+
+cnf(u21,axiom,
+    step(p(p(l,p(l,p(l,l))),p(l,p(p(p(p(l,l),l),p(X0,X1)),p(X2,p(l,X3)))))) = p(p(l,l),p(l,p(X0,p(X2,X3))))).
+
+cnf(u50,axiom,
+    ~sep(X0) | step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l)))))))))) != X0).
+
+cnf(u23,axiom,
+    step(p(p(l,p(l,p(l,l))),p(l,p(p(p(p(l,l),p(l,l)),X0),p(X1,X2))))) = p(p(l,l),p(l,p(X0,p(p(p(p(l,l),p(l,l)),p(X0,X1)),X2))))).
+
+cnf(u15,axiom,
+    step(p(p(l,p(l,p(l,l))),p(l,p(p(l,p(l,l)),p(X0,p(X1,X2)))))) = p(p(l,l),p(p(l,l),p(X0,p(p(l,X1),l))))).
+
+cnf(u85,axiom,
+    step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))) != X0 | step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l)))))))))) != run(X1,step(X0))).
+
+cnf(u11,axiom,
+    step(p(p(l,p(l,p(p(l,l),p(l,p(l,l))))),X0)) = p(p(l,p(l,p(l,l))),X0)).
+
+cnf(u1,axiom,
+    run(z,X0) = X0).
+
+cnf(u48,axiom,
+    step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))) = run(X0,step(p(l,p(l,p(l,p(l,p(l,p(l,p(l,p(l,l))))))))))).
+
+% SZS output end Saturation.
+% SZS output start Definitions and Model Updates.
+% SZS output end Definitions and Model Updates.
+% ------------------------------
+% Version: Vampire 5.0.1 (Release build, commit 72927f3a4 on 2026-05-26 21:03:11 +0200)
+% CaDiCaL version: 2.1.3
+% Termination reason: Satisfiable
+% Time elapsed: 0.024 s
+% Peak memory usage: 17 MB
+% Instructions burned: 20 (million)
+% ------------------------------
+% ------------------------------

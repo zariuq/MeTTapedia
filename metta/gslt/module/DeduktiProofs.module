@@ -46,6 +46,7 @@ Module DeduktiProofs {
 
       -- The types that have a type themselves: all but Kind
       Typed . p:Typing |- "Typed" p : Typing;
+      priorities App > Instantiate;
     }
     Rewrites {
       Variable . x:Index |- (derive (Local x)) ~> (Equal (LocalType x));

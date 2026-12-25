@@ -1,0 +1,87 @@
+import "../module/DeduktiComputation.module" as computing
+
+-- Questions that Dedukti's kernel answers while it reads two small files.
+--
+-- What a file declares are the unknowns, and what the kernel is told of it are the premises. A rewrite rule is told as
+-- an inference: its premises compute the parts of the left side.
+Module DeduktiKernelFiles {
+  Theory Questions() {
+    computing.Kernel()
+    Inferences {
+      -- Level : Type.
+      TypeIsKind . |- sorted((Sort (Type)), (Sort (Type)), (Kind));
+
+      -- zero : Level.
+      -- a : Level.
+      -- b : Level.
+      Known . Level:Expr | declared(Level, (Sort (Type))) |- sorted(Level, Level, (Type));
+
+      -- defacu max [Level, zero].
+      Operation . Level:Expr | declared(Level, (Sort (Type)))
+        |- sorted((Pi Level ^x.(Pi Level ^y.Level)), (Pi Level ^x.(Pi Level ^y.Level)), (Type));
+
+      -- F : Level -> Type.
+      Family . Level:Expr | declared(Level, (Sort (Type)))
+        |- sorted((Pi Level ^x.(Sort (Type))), (Pi Level ^x.(Sort (Type))), (Kind));
+
+      -- def double : Level -> Level := x => max x x.
+      -- The file leaves out the type of x, and the kernel fills it in.
+      Double . Level:Expr, max:Expr |
+        declared(Level, (Sort (Type))), declared(max, (Pi Level ^x.(Pi Level ^y.Level)))
+        |- checks((Fun ^x.(App (App max x) x)), (Pi Level ^x.Level), (Lam Level ^x.(App (App max x) x)));
+
+      -- def c : Level := max a b.
+      Greater . Level:Expr, max:Expr, a:Expr, b:Expr |
+        declared(max, (Pi Level ^x.(Pi Level ^y.Level))), declared(a, Level), declared(b, Level)
+        |- checks((App (App max a) b), Level, (App (App max a) b));
+
+      -- x : F c.
+      Member . Level:Expr, F:Expr, c:Expr | declared(F, (Pi Level ^x.(Sort (Type)))), declared(c, Level)
+        |- sorted((App F c), (App F c), (Type));
+
+      -- thm y : F (max b (max a zero)) := x.
+      Statement . Level:Expr, zero:Expr, max:Expr, F:Expr, a:Expr, b:Expr |
+        declared(zero, Level), declared(max, (Pi Level ^x.(Pi Level ^y.Level))),
+        declared(F, (Pi Level ^x.(Sort (Type)))), declared(a, Level), declared(b, Level)
+        |- sorted((App F (App (App max b) (App (App max a) zero))), (App F (App (App max b) (App (App max a) zero))),
+          (Type));
+      Proof . Level:Expr, zero:Expr, max:Expr, F:Expr, a:Expr, b:Expr, c:Expr, x:Expr |
+        declared(x, (App F c)), fires(c, (App (App max a) b)), ac(max), unit(max, zero),
+        sorted((App F (App (App max b) (App (App max a) zero))), (App F (App (App max b) (App (App max a) zero))),
+          (Type))
+        |- checks(x, (App F (App (App max b) (App (App max a) zero))), x);
+      -- It compares max a b, which c stands for, with max b (max a zero).
+      Sums . zero:Expr, max:Expr, a:Expr, b:Expr | ac(max), unit(max, zero)
+        |- same((App (App max a) b), (App (App max b) (App (App max a) zero)));
+
+      -- nat : Type.
+      -- z : nat.
+      -- s : nat -> nat.
+      -- def plus : nat -> nat -> nat.
+      -- [y] plus z y --> y.
+      -- [x, y] plus (s x) y --> s (plus x y).
+      -- vec : nat -> Type.
+      Function . nat:Expr | declared(nat, (Sort (Type))) |- sorted((Pi nat ^x.nat), (Pi nat ^x.nat), (Type));
+
+      -- v : vec (plus (s z) (s z)).
+      Sum . nat:Expr, z:Expr, s:Expr, plus:Expr, vec:Expr |
+        declared(z, nat), declared(s, (Pi nat ^x.nat)), declared(plus, (Pi nat ^x.(Pi nat ^y.nat))),
+        declared(vec, (Pi nat ^x.(Sort (Type))))
+        |- sorted((App vec (App (App plus (App s z)) (App s z))), (App vec (App (App plus (App s z)) (App s z))),
+          (Type));
+
+      -- thm w : vec (s (s z)) := v.
+      Two . nat:Expr, z:Expr, s:Expr, vec:Expr |
+        declared(z, nat), declared(s, (Pi nat ^x.nat)), declared(vec, (Pi nat ^x.(Sort (Type))))
+        |- sorted((App vec (App s (App s z))), (App vec (App s (App s z))), (Type));
+      Computed . z:Expr, s:Expr, plus:Expr, vec:Expr, v:Expr |
+        declared(v, (App vec (App (App plus (App s z)) (App s z)))),
+        fresh e:Expr in { fresh y:Expr in { with head(e, z) in { fires((App (App plus e) y), y) } } },
+        fresh e:Expr in { fresh x:Expr in { fresh y:Expr in { with head(e, (App s x)) in {
+          fires((App (App plus e) y), (App s (App (App plus x) y))) } } } },
+        sorted((App vec (App s (App s z))), (App vec (App s (App s z))), (Type))
+        |- checks(v, (App vec (App s (App s z))), v);
+    }
+  }
+  theory Questions()
+}

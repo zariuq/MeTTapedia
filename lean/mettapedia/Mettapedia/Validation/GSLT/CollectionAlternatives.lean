@@ -36,7 +36,9 @@ def inspect (e : Entry) : Decode Nat := do
   unless a.signature.rewrites.map (·.name) == heads do throw "different source ordinals"
   let roles := table a.source.literals a.reading 0
   let counts := heads.map fun head => (roles.filter (fun v => v.result.source.name == head)).length
-  unless counts == [3,1,1,1,2,2] do throw s!"unexpected formation counts {counts}"
+  -- The other side of Select has the sort Item. So its literal is read with an
+  -- operation of this sort, not as a plain collection.
+  unless counts == [2,1,1,1,2,2] do throw s!"unexpected formation counts {counts}"
   let run := a.search .empty j
   let [⟨w,t,visits⟩] := run (atom "Both") 2 | throw "expected one proof of Both"
   let child := Witness.premiseStep (.rule 0 [] []) output [] []

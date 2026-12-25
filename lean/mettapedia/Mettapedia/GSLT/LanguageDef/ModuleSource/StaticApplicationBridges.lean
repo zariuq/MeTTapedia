@@ -33,17 +33,17 @@ private def inventory (lib : List (String × Module)) (m : Module) (policy : App
 the declarations of the translation. A kernel extension can introduce new
 rows anywhere in its own inventory. -/
 private def readingExtendsKernel : Option Bool := do
-  let k ← (elaborateAuthored LeanExportToMegalodonView.MegalodonKernel.library
-    LeanExportToMegalodonView.MegalodonKernel.module).toOption
+  let k ← (elaborateAuthored LeanExportToMegalodonView.MegalodonTerms.library
+    LeanExportToMegalodonView.MegalodonTerms.module).toOption
   let r ← (elaborateAuthored LeanExportToMegalodonView.Source.library
     LeanExportToMegalodonView.Source.module .positiveInclusion).toOption
-  return k.name == "Kernel" && !k.rewrites.isEmpty && r.name == "Reading" &&
+  return k.name == "Syntax" && !k.rewrites.isEmpty && r.name == "Reading" &&
     r.types.take k.types.length == k.types &&
     r.terms.take k.terms.length == k.terms && r.equations == k.equations &&
     r.rewrites.take k.rewrites.length == k.rewrites &&
-    r.types.length == k.types.length + 30 && r.terms.length == k.terms.length + 188 &&
-    r.rewrites.length == k.rewrites.length + 400 &&
-    (r.rewrites.getLast?.map (·.name)) == some "LM-CHECK-CTX-PROP"
+    r.types.length == k.types.length + 30 && r.terms.length == k.terms.length + 185 &&
+    r.rewrites.length == k.rewrites.length + 397 &&
+    (r.rewrites.getLast?.map (·.name)) == some "LM-CLOSE-CTX-PF-CONS"
 
 #guard readingExtendsKernel == some true
 

@@ -1,0 +1,12 @@
+(native-binder lam)
+; The same theory after a new report for route b in which fire was not derived.
+(mode holds (in $branch $atom))
+(mode covers (in) (out $branches))
+(mode every (in $observer $branches))
+(mode entailed (in $observer))
+(infer cover-routes --- (covers (cons route_a (cons route_b nil))))
+(infer a-fire --- (holds route_a (at route_a fire)))
+(infer every-nil --- (every $obs nil))
+(infer every-cons (holds $b (@apply $obs $b)) (every $obs $rest) --- (every $obs (cons $b $rest)))
+(infer by-cases (covers $bs) (every $obs $bs) --- (entailed $obs))
+(query entailed (b. (at b fire)))

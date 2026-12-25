@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.FreshJoinCertificate
 public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate
+import all Init.Data.Repr
 
 /-!
 # Rule names and introduction sites
@@ -73,6 +74,44 @@ theorem prefix_fresh (ns : List String) (s : String) (member : s ∈ ns) :
   rw [start] at many
   exact Nat.not_succ_le_self longest (many.trans bound)
 
+/-- The table of `authoredNames` holds, for each name, how many labels carry it. -/
+theorem occurrences_table (names : List String) (name : String) :
+    (names.foldl (fun (m : Std.HashMap String Nat) n => m.insert n (m.getD n 0 + 1)) ∅).getD name 0 =
+      names.count name := by
+  suffices counted : ∀ table : Std.HashMap String Nat,
+      (names.foldl (fun m n => m.insert n (m.getD n 0 + 1)) table).getD name 0 =
+        table.getD name 0 + names.count name by simpa using counted ∅
+  induction names with
+  | nil => simp
+  | cons n names ih =>
+    intro table
+    rw [List.foldl_cons, ih, Std.HashMap.getD_insert, List.count_cons]
+    by_cases same : n = name
+    · subst same
+      simp [Nat.add_assoc, Nat.add_comm]
+    · simp [same]
+
+/-- `authoredNames`, with the occurrences of a name counted in the list of names. This is the form that Lean's
+kernel evaluates: a table is filled by the hash of a string, which the kernel does not compute. -/
+def countedNames (value : Value) : Value :=
+  let names := value.entries.filterMap fun item =>
+    match item.body with
+    | .rewrite _ | .equation _ => some item.origin.name
+    | _ => none
+  let mark := qualificationPrefix names
+  let showName := fun (o : Origin) (ending : String) =>
+    if names.count o.name > 1 then s!"{mark}{o.name}@{o.inst}{ending}" else o.name
+  { value with entries := value.entries.map fun item =>
+      match item.body with
+      | .equation row => { item with body := .equation { row with name := showName item.origin "" } }
+      | .rewrite row => { item with body := .rewrite { row with name := showName item.origin ":rewrite" } }
+      | _ => item }
+
+theorem authoredNames_counted : authoredNames = countedNames := by
+  funext value
+  simp only [authoredNames, countedNames, occurrences_table]
+  rfl
+
 namespace Controls
 
 def pick (target : String) (name := "Pick") : RewriteRule :=
@@ -86,6 +125,13 @@ def displayed (xs : List Item) := (authoredNames {entries := xs}).entries.filter
   | .rewrite r => some r.name
   | .equation e => some e.name
   | _ => none
+
+/-- A rule that stands alone keeps its name; two instances of one rule are told apart. -/
+theorem displayed_names : displayed [left] = ["Pick"] ∧
+    displayed [left, right] = ["@Pick@2:rewrite", "@Pick@3:rewrite"] := by
+  unfold displayed
+  rw [authoredNames_counted]
+  decide +kernel
 
 #guard displayed [left] == ["Pick"]
 #guard displayed [left,right] == ["@Pick@2:rewrite","@Pick@3:rewrite"]

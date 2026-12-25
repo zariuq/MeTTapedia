@@ -8,6 +8,7 @@ public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContextsControls
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.FirstOrder
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.Tabling
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.Tabling.Derivations
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.Tabling.LoopChecking
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.Tabling.OrderedReplies
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.ClauseCalls
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.ProductiveCalls

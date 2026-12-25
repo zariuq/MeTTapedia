@@ -810,7 +810,11 @@ theorem displayDecodes_resp_display {a : ActionOf A B} {OrdPull : Query B.root �
       exact pull_of_ordinary htx rfl (hOrd ⟨_, htx⟩ ⟨_, htr⟩ fuel hag rfl (pull_ordinary rfl hpull))
     | _ => simp [Motion.fields] at hfields
   | absent _ _ => simp [Motion.fields] at hfields
-  | apart _ _ _ => simp [Motion.fields] at hfields
+  | apart _ _ _ =>
+    cases h with
+    | apart _ _ _ =>
+      exact pull_of_ordinary htx rfl (hOrd ⟨_, htx⟩ ⟨_, htr⟩ fuel hag rfl (pull_ordinary rfl hpull))
+    | _ => simp [Motion.fields] at hfields
 
 /-- Equation reflection condition kept separate from `ConservativeExtension` so that
 positive modal fragments do not require reflection. -/
@@ -6678,10 +6682,7 @@ def selection (ext : Bool) : MovementTelescopes.Selection where
   distinct := by cases ext <;> simp [pOkSite, goSite, pNewSite]
 
 theorem collections_nil (ext : Bool) : Motion.collections (selection ext) = [] := by
-  cases ext <;>
-    simp [Motion.collections, selection, pOkSite, goSite, pNewSite, sectionKinds,
-      premisesKinds, patternsKinds, patternKinds, Motion.hypothesisKinds,
-      typeExprKinds, Motion.LocalReplies.column, Motion.LocalReplies.quantified]
+  cases ext <;> kernel_reflexivity
 
 set_option maxRecDepth 100000 in
 theorem decoded (ext : Bool) :

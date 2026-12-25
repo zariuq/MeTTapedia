@@ -109,10 +109,33 @@ theorem fields_expanded (a : ActionOf A B) {Γ : Context n} {t : Term n}
   simp only [Check.answer,DependentFormation.answers_iff] at typed ⊢
   exact a.property.constants.judgment typed
 
+/-- The entry of a vector at a place goes to the entry of its image there. -/
+theorem Lifts.entry {D : Motion.Query A.root → Prop} {E : Motion.Query B.root → Prop}
+    (table : registry A.root.entry B.root.entry h = some a.val.symbols)
+    (t ys : Term m) (j : Nat) {p : Branch A.root.judgments (m+1)}
+    {q : Branch B.root.judgments (m+1)} (body : Lifts a D E p q) :
+    Lifts a D E (Motion.entry t ys j p)
+      (Motion.entry (expand a.val.symbols t) (expand a.val.symbols ys) j q) := by
+  intro n σ Γ hs given
+  obtain ⟨c,vs,v,read,place,typed,rest⟩ := (Motion.entry_iff ..).mp given
+  have fields := fields_expanded a (xs := [v]) (t := subst σ t) typed
+  have seen := congrArg (expand a.val.symbols) read
+  rw [ConstantExpansion.expand_subst] at fields seen
+  refine (Motion.entry_iff ..).mpr ⟨expand a.val.symbols c,vs.map (expand a.val.symbols),
+    expand a.val.symbols v,?_,by rw [List.getElem?_map,place]; rfl,fields,?_⟩
+  · exact seen.trans
+      (Motion.Display.FixedHeads.collection (fun k => (collection_heads table k).2) .vec c vs)
+  · have go := body (Fin.cases v σ) Γ hs rest
+    have extend : a.val.arguments (Fin.cases v σ) =
+        Fin.cases (expand a.val.symbols v) (a.val.arguments σ) := by
+      funext j
+      cases j using Fin.cases <;> rfl
+    rwa [extend] at go
+
 theorem Lifts.eachApplied {D : Motion.Query A.root → Prop} {E : Motion.Query B.root → Prop}
     (table : registry A.root.entry B.root.entry h = some a.val.symbols)
-    (k : CollType) (t xs : Term m) {p : Branch A.root.judgments (m+1)}
-    {q : Branch B.root.judgments (m+1)} (body : Lifts a D E p q) :
+    (k : CollType) (t xs : Term m) {p : Nat → Branch A.root.judgments (m+1)}
+    {q : Nat → Branch B.root.judgments (m+1)} (body : ∀ j, Lifts a D E (p j) (q j)) :
     Lifts a D E (Motion.eachApplied k t xs p)
       (Motion.eachApplied k (expand a.val.symbols t) (expand a.val.symbols xs) q) := by
   intro n σ Γ hs given
@@ -129,16 +152,14 @@ theorem Lifts.eachApplied {D : Motion.Query A.root → Prop} {E : Motion.Query B
     ConstantExpansion.expand_subst,List.map_nil,List.flatMap_nil,List.nil_append] at formed
   rw [ConstantExpansion.expand_subst] at seen arguments
   refine ⟨formed,expand a.val.symbols c,values.map act,seen,arguments,?_⟩
-  intro z hz
-  obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hz
-  have go := body (Fin.cases x σ) Γ hs (children x hx)
+  intro j z hz
+  rw [List.getElem?_map] at hz
+  obtain ⟨x,hx,rfl⟩ := Option.map_eq_some_iff.mp hz
+  have go := body j (Fin.cases x σ) Γ hs (children hx)
   have extend : a.val.arguments (Fin.cases x σ) = Fin.cases (act x) (a.val.arguments σ) := by
     funext j
     cases j using Fin.cases <;> rfl
   rwa [extend] at go
-
-#print axioms Spine.commutes
-#print axioms Lifts.eachApplied
 
 end FamilyReading.Receiving
 end Mettapedia.GSLT.Compilation.Correctness

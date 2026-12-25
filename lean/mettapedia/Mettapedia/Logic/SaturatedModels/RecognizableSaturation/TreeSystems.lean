@@ -21,7 +21,7 @@ set_option autoImplicit false
 open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree
 open Relation
 
-namespace ClockedMachine
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine
 
 /-! ## Trees as natural numbers -/
 
@@ -345,7 +345,8 @@ theorem primrec_clockLen : Primrec clockLen := by
         rw [Function.iterate_succ_apply,
           show f (.pair a b, k) = (a, k + 1) from by simp [f, left],
           ih a (k + 1) (Nat.le_of_succ_le_succ h)]
-        simp [clockLen, Nat.add_comm, Nat.add_left_comm]
+        simp only [clockLen, Prod.mk.injEq, true_and]
+        omega
   exact (Primrec.snd.comp (Primrec.nat_iterate primrec_treeCode
     (Primrec.pair Primrec.id (Primrec.const 0)) (hf.comp Primrec.snd).to₂)).of_eq fun t => by
       show (f^[treeCode t] (t, 0)).2 = clockLen t
@@ -361,4 +362,4 @@ theorem System.primrec_exec (S : System) : Primrec₂ S.exec :=
 #print axioms System.primrec_exec
 #print axioms System.Deterministic.not_both
 
-end ClockedMachine
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine

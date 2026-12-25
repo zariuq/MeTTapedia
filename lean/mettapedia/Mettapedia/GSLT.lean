@@ -41,6 +41,7 @@ public import Mettapedia.GSLT.Core.ObservationIndexedPruning
 public import Mettapedia.GSLT.Core.Web
 public import Mettapedia.GSLT.Core.ChangeOfBase
 public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Core.InferenceColimitsControls
 public import Mettapedia.GSLT.Core.DefinitionalExtension
 public import Mettapedia.GSLT.Core.GSLTConstructions
 public import Mettapedia.GSLT.Core.CostedOperational

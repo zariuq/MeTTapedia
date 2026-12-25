@@ -1,5 +1,7 @@
-import Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedInstances
-import Mettapedia.GSLT.Control.ResumableSearch.Cursor
+module
+
+public import Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedInstances
+public import Mettapedia.GSLT.Control.ResumableSearch.Cursor
 
 /-!
 # What a run can and cannot say about `sep`
@@ -17,12 +19,14 @@ The last section says for each of the three systems and each of the eight subset
 whether there is a finite model.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 open Mettapedia.GSLT.Control.ResumableSearch
 open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree
 
-namespace ClockedMachine
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine
 
 variable {S : System}
 
@@ -186,4 +190,4 @@ theorem parity_finite_all (k : Switches) : ∃ I : Structure, Finite I.D ∧ The
 #print axioms compare_finite_iff
 #print axioms parity_finite_all
 
-end ClockedMachine
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine

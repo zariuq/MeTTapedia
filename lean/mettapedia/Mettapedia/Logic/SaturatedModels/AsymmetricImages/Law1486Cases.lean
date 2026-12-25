@@ -1,5 +1,7 @@
-import Std.Tactic.BVDecide.LRAT.Checker
-import Std.Tactic.BVDecide.LRAT.Parser
+module
+
+public import Std.Tactic.BVDecide.LRAT.Checker
+public import Std.Tactic.BVDecide.LRAT.Parser
 
 /-!
 # Propositional clauses for small graphs of Law 1486
@@ -16,6 +18,8 @@ import Std.Tactic.BVDecide.LRAT.Parser
 not depend on Mathlib, so that the same definitions can be compiled to a program; `Law1486Sizes` proves
 that every small net gives a satisfiable case.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

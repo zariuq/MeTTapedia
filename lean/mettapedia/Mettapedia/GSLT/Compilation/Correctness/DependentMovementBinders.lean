@@ -178,7 +178,7 @@ def projection (site : Site) (Γ : Context n) (t : Term n) : Option (Term n) := 
   let ty ← alternatives[site.origin.reading]?
   let names : Names n := fun _ => none
   guard (expression current names m.left = some t || expression current names m.right = some t)
-  let s : Scope n := ⟨Γ,names,fun x => (types current x).map liftClosed⟩
+  let s : Scope n := ⟨Γ,names,fun x => (types current x).map liftClosed,fun _ => 0⟩
   s.sort ty
 
 def advise : Advice := fun e site {_} Γ t =>

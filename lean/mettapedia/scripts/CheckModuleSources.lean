@@ -109,9 +109,10 @@ def firstDifference {α : Type} [DecidableEq α] [Repr α] (xs ys : List α) : S
 
 def blockDifference (x y : Block) : String :=
   match x,y with
-  | .terms xs bs,.terms ys cs =>
+  | .terms xs bs ps,.terms ys cs qs =>
     if xs ≠ ys then "constructor " ++ firstDifference xs ys
-    else "bare " ++ firstDifference bs cs
+    else if bs ≠ cs then "bare " ++ firstDifference bs cs
+    else "priorities " ++ firstDifference ps qs
   | .presentation xs, .presentation ys => "grammar " ++ firstDifference xs ys
   | .rewrites xs,.rewrites ys => "rewrite " ++ firstDifference xs ys
   | .equations xs,.equations ys => "equation " ++ firstDifference xs ys

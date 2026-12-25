@@ -58,7 +58,7 @@ open Blocks FreshJoinCertificate
 
 def primRow : Theory := KernelPrim.module.theories.head?.getD ⟨"",[],.extend none []⟩
 def primName := "KernelPrim.Prim"
-def kernelName := "MegalodonKernel.Kernel"
+def kernelName := "MegalodonTerms.Syntax"
 
 private def package (n : Nat) (row : Theory) :=
   withRewrites n (withTerms n (withTypes n empty (typeRows row)) (constructors row)) (finalRules row)
@@ -72,7 +72,7 @@ def bridgeScope := (theoriesOf Source.library (Source.library.length+1) Source.m
 def exportScope := (theoriesOf Source.library Source.library.length
   {LeanExport.module with theories := LeanExport.module.theories.take 1} .positiveInclusion).toOption.getD []
 def expected := (lookupTheory ⟨exportScope,[]⟩ ["prim","Prim"]).toOption.getD fallback
-def kernel := (lookupTheory ⟨bridgeScope,[]⟩ ["mgk","Kernel"]).toOption.getD fallback
+def kernel := (lookupTheory ⟨bridgeScope,[]⟩ ["mgk","Syntax"]).toOption.getD fallback
 
 theorem bridge_scope : theoriesOf Source.library (Source.library.length+1) Source.module
     .positiveInclusion = .ok bridgeScope := by rfl
@@ -87,7 +87,7 @@ theorem formal :
     lookupTheory ⟨exportScope,[]⟩ ["prim","Prim"] = .ok expected ∧ expected.name = primName ∧
       expected.params = [] := by exact ⟨rfl,rfl,rfl,rfl⟩
 
-theorem offered : lookupTheory ⟨bridgeScope,[]⟩ ["mgk","Kernel"] = .ok kernel := by rfl
+theorem offered : lookupTheory ⟨bridgeScope,[]⟩ ["mgk","Syntax"] = .ok kernel := by rfl
 
 private theorem close {ts : List (Path × Closure)} {row : Theory} {owner : String} {c : Closure}
     (params : row.params = []) (made : closure ts owner row .positiveInclusion = .ok c)
@@ -127,7 +127,7 @@ theorem lexical_call : ∃ c,
   exact ⟨(lookupTheory ⟨bridgeScope,[]⟩ ["le","AST"]).toOption.getD fallback,rfl,rfl⟩
 
 theorem reading_calls :
-    (Source.module.theories[2]?).map (·.body) = some (.apply ["ReadingOver"] [.apply ["mgk","Kernel"] []]) ∧
+    (Source.module.theories[2]?).map (·.body) = some (.apply ["ReadingOver"] [.apply ["mgk","Syntax"] []]) ∧
     ((Source.module.theories[1]?).bind fun row => match row.body with
       | .extend base _ => base | _ => none) = some (.apply ["le","AST"] [.ref "base"]) := by
   exact ⟨rfl,rfl⟩

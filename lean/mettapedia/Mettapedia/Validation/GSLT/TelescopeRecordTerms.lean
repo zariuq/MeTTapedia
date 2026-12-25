@@ -61,7 +61,8 @@ theorem formed : c.theory.Formed := c.theory.verified.mp ⟨c.certificate,c.regi
 end Checked
 
 def issue (raw : Files Atom) (pick : Option String) : Decode Checked := do
-  let choice : Selection := ⟨pick,Motion.Binders.advise,fun _ => return [],none⟩
+  let choice : Selection :=
+    {name := pick, advice := Motion.Binders.advise, providers := fun _ => return []}
   let p ← choice.read raw
   let t := p.root
   let some h := propose t.entry (Motion.allowanceFor t.entry t.declarations) t.declarations

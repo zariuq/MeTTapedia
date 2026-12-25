@@ -4,7 +4,7 @@ public import Mettapedia.Logic.SaturatedModels.EffectiveModelBoundaries
 public import Mettapedia.Logic.SaturatedModels.OrderedCompletionReflected
 
 /-!
-# Executable Finite-Source Candidate Evaluator under Positive-Weight KBO
+# An executable candidate model for finite clause sets under a Knuth–Bendix order
 
 Constructs the complete source-to-observer pipeline for ground equational
 superposition (`SuperpositionCompleteness.lean`) directly from finite first-order
@@ -48,7 +48,7 @@ open Mettapedia.Logic.SaturatedModels.EffectiveBoundaries
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 
 /-! ==========================================================================
-    SECTION 1: COMPUTABLE KBO LINEAR ORDER & GROUND SIMPLIFICATION
+    Section 1: Computable KBO linear order & ground simplification
     ========================================================================== -/
 
 section ComputableKBOOrder
@@ -147,7 +147,7 @@ theorem kboLe_weight_le (spec : KBOSpec σ) {s t : GroundTerm σ}
 end ComputableKBOOrder
 
 /-! ==========================================================================
-    SECTION 2: EXECUTABLE TYPED GROUND-TERM ENUMERATION & SIZE BOUND
+    Section 2: Executable typed ground-term enumeration & size bound
     ========================================================================== -/
 
 section GroundTermEnumeration
@@ -349,7 +349,7 @@ theorem mem_enumGroundTermsLe_iff {σ : LPSignature}
 end GroundTermEnumeration
 
 /-! ==========================================================================
-    SECTION 3: FINITE FIRST-ORDER EQUATIONAL CLAUSES & EXACT GROUNDING
+    Section 3: Finite first-order equational clauses & exact grounding
     ========================================================================== -/
 
 section FiniteSourceGrounding
@@ -384,7 +384,7 @@ theorem mem_openClauseVars_iff {σ : LPSignature} [DecidableEq σ.vars]
     mem_termVarsList_iff]
 
 /-- Every occurring variable's ground image is a (possibly improper) subterm of the grounded term,
-    hence bounded above by it in any `GroundSimplification` order! -/
+    hence bounded above by it in any `GroundSimplification` order. -/
 theorem grounding_var_le_groundTerm {σ : LPSignature}
     [LinearOrder (GroundTerm σ)] [Superposition.GroundSimplification σ]
     (γ : Grounding σ) {x : σ.vars} :
@@ -396,7 +396,7 @@ theorem grounding_var_le_groundTerm {σ : LPSignature}
       (grounding_var_le_groundTerm γ hi).trans
         (Superposition.GroundSimplification.subterm f (fun j => γ.groundTerm (ts j)) i).le
 
-/-- **Subterm Variable Bound (including right-only variables!)**:
+/-- **Subterm Variable Bound (including right-only variables)**:
     If every literal of `groundOpenClause γ C` has `lhs ≤ m`, then every variable occurring
     anywhere in `C` satisfies `γ x ≤ m`. -/
 theorem clause_var_le_of_trunc {σ : LPSignature} [DecidableEq σ.vars]
@@ -520,7 +520,7 @@ theorem mem_enumGroundClausesRaw_iff {σ : LPSignature}
 end FiniteSourceGrounding
 
 /-! ==========================================================================
-    SECTION 4: COMPUTABLE `ClauseLT` SORTING & MULTISET DEDUPLICATION
+    Section 4: Computable `ClauseLT` sorting & multiset deduplication
     ========================================================================== -/
 
 section ClauseSorting
@@ -577,7 +577,7 @@ theorem sortDesc_pairwise : ∀ xs : List α, (sortDesc xs).Pairwise (· ≥ ·)
   | [] => List.Pairwise.nil
   | x :: xs => insertDesc_pairwise x (sortDesc_pairwise xs)
 
-/-- Lexicographic comparison on descending-sorted lists (computes Dershowitz–Manna `ClauseLT`!). -/
+/-- Lexicographic comparison on descending-sorted lists (computes Dershowitz–Manna `ClauseLT`). -/
 def lexDescCmp : List α → List α → Ordering
   | [], [] => .eq
   | [], _ :: _ => .lt
@@ -726,7 +726,7 @@ theorem sortDedupClauses_pairwise (Cs : List (List α)) :
 end ClauseSorting
 
 /-! ==========================================================================
-    SECTION 5: SINGLE COMPOSED EXECUTABLE FINITE-S EVALUATOR & THEOREMS
+    Section 5: Single composed executable finite-s evaluator & theorems
     ========================================================================== -/
 
 section FiniteSourceEvaluator
@@ -744,11 +744,11 @@ def enumFiniteSClauses
   letI := kboLinearOrder spec
   sortDedupClauses (enumGroundClausesRaw consts funcs spec d₀ S m)
 
-/-- **The Flagship Composed Executable Finite-Source Evaluator (`evalFiniteS`)**:
-    Given ONLY finite signature lists `(consts, funcs)`, admissible positive-weight KBO `spec`,
+/-- **The evaluator for finite clause sets (`evalFiniteS`)**:
+    Given only finite signature lists `(consts, funcs)`, admissible positive-weight KBO `spec`,
     nonempty ground witness `d₀`, finite open clause list `S`, and ground query `(s, t)`,
     decides ground equality in the Bachmair–Ganzinger candidate model `candidateModel (groundingOf S)`
-    with **zero** user-supplied enumeration, sorting, or coverage hypotheses! -/
+    with **zero** user-supplied enumeration, sorting, or coverage hypotheses. -/
 def evalFiniteS
     (consts : List σ.constants) (funcs : List σ.functionSymbols)
     (spec : KBOSpec σ) (d₀ : GroundTerm σ)
@@ -760,7 +760,7 @@ def evalFiniteS
   evalCandidateTrunc cs (sortDedupClauses_pairwise _) s t
 
 /-- **Unconditional Exact Semantics Theorem (`evalFiniteS_iff`)**:
-    Holds for EVERY finite source clause list `S` (saturated OR unsaturated!).
+    Holds for every finite source clause list `S` (saturated or unsaturated).
     On unsaturated inputs, `evalFiniteS` computes the exact Bachmair–Ganzinger candidate
     congruence `candidateModel (groundingOf S)` (which need not satisfy every clause in `S`). -/
 theorem evalFiniteS_iff
@@ -834,7 +834,7 @@ theorem evalFiniteS_saturated_model
 end FiniteSourceEvaluator
 
 /-! ==========================================================================
-    SECTION 5B: KERNEL-REDUCIBLE PURE-DATA EVALUATOR (`evalFiniteSFast`)
+    Section 5B: kernel-reducible pure-data evaluator (`evalFiniteSFast`)
     ========================================================================== -/
 
 section KernelReducibleEvaluator
@@ -983,7 +983,7 @@ def enumGroundFastClauses (spec : KBOSpec σ)
 
 /-- **100% Pure Kernel-Reducible Finite-Source Evaluator (`evalFiniteSFast`)**:
     Zero `LinearOrder`/`Subtype`/proof overhead in the executable path; runs directly inside
-    Lean 4's kernel via `by decide` (0 `native_decide`)! -/
+    Lean 4's kernel via `by decide` (0 `native_decide`). -/
 def evalFiniteSFast (spec : KBOSpec σ)
     (consts : List σ.constants) (funcs : List σ.functionSymbols)
     (d₀ : GroundTerm σ) (S : List (OpenEqClause σ)) (s t : GroundTerm σ) : Bool :=
@@ -1561,7 +1561,7 @@ private theorem foldl_stepRulesFast_map_eq (spec : KBOSpec σ)
 
 /-- **Exact Agreement between Pure Kernel-Reducible `evalFiniteSFast` and `evalFiniteS`**:
     `evalFiniteSFast` computes the exact same Boolean answer as `evalFiniteS`, while
-    having zero `LinearOrder`/proof overhead so Lean 4's kernel reduces it directly via `decide`! -/
+    having zero `LinearOrder`/proof overhead so Lean 4's kernel reduces it directly via `decide`. -/
 theorem evalFiniteSFast_eq_evalFiniteS (spec : KBOSpec σ)
     {consts : List σ.constants} {funcs : List σ.functionSymbols}
     (hConsts : ∀ c : σ.constants, c ∈ consts)
@@ -1641,7 +1641,7 @@ theorem evalFiniteSFast_iff (spec : KBOSpec σ)
 end KernelReducibleEvaluator
 
 /-! ==========================================================================
-    SECTION 6: SEMANTICS-PRESERVING PREDICATE-TO-EQUALITY TRANSLATION
+    Section 6: Semantics-preserving predicate-to-equality translation
     ========================================================================== -/
 
 namespace PredToEq
@@ -1668,7 +1668,7 @@ def encodeLit {Term Pred EqTerm : Type*}
 
 /-- Exact model-preserving correspondence: given any equational congruence `EqRel` on `EqTerm`,
     the induced mixed interpretation `(fun a b => EqRel (injT a) (injT b), fun p t => EqRel (encP p t) tt)`
-    satisfies a mixed literal iff `EqRel` satisfies its equational encoding (and preserves congruence!). -/
+    satisfies a mixed literal iff `EqRel` satisfies its equational encoding (and preserves congruence). -/
 theorem encodeLit_holds_iff {Term Pred EqTerm : Type*}
     (injT : Term → EqTerm) (encP : Pred → Term → EqTerm) (tt : EqTerm)
     (EqRel : EqTerm → EqTerm → Prop) (L : MixedLit Term Pred) :
@@ -1682,7 +1682,7 @@ theorem encodeLit_holds_iff {Term Pred EqTerm : Type*}
 end PredToEq
 
 /-! ==========================================================================
-    SECTION 7: ZERO-WEIGHT UNARY CONTROL (INFINITE INITIAL SEGMENT)
+    Section 7: Zero-weight unary control (infinite initial segment)
     ========================================================================== -/
 
 namespace ZeroWeightUnaryControl
@@ -1698,7 +1698,7 @@ abbrev zwSig : LPSignature where
   functionSymbols := ZWFunc
   functionArity := fun .f => 1
 
-/-- Admissible KBO WITH a weight-0 unary symbol `f`: `w(f) = 0, w(a) = 1, w(b) = 2`,
+/-- Admissible KBO with a weight-0 unary symbol `f`: `w(f) = 0, w(a) = 1, w(b) = 2`,
     `prec(f) = 2 > prec(b) = 1 > prec(a) = 0`. -/
 def zwKBO : KBOSpec zwSig where
   w0 := 1
@@ -1754,7 +1754,7 @@ theorem fTower_injective : Function.Injective fTower := by
 
 /-- **Sharpness Control for `hNoZeroUnary`**:
     With a weight-0 unary symbol `f`, the admissible KBO initial segment `{ t | t < b }`
-    contains every `f^n(a)` (weight `1 < 2 = w(b)`) and is **infinite**! -/
+    contains every `f^n(a)` (weight `1 < 2 = w(b)`) and is **infinite**. -/
 theorem zeroWeightUnary_infinite_initial_segment :
     Set.Infinite { t : GroundTerm zwSig | (kboLinearOrder zwKBO).lt t (.const .b) } := by
   refine (Set.infinite_range_of_injective fTower_injective).mono ?_
@@ -1769,24 +1769,24 @@ theorem zeroWeightUnary_infinite_initial_segment :
 end ZeroWeightUnaryControl
 
 /-! ==========================================================================
-    SECTION 8: LIVE KERNEL-EXECUTED NON-UNIT CONTROLS (`by decide`)
+    Section 8: Kernel-executed non-unit controls (`by decide`)
     ========================================================================== -/
 
 namespace LiveKernelControls
 
-inductive ToyConst | a | b | c | d deriving DecidableEq
-inductive ToyFunc | f deriving DecidableEq
+inductive ExampleConst | a | b | c | d deriving DecidableEq
+inductive ExampleFunc | f deriving DecidableEq
 
-abbrev toySig : LPSignature where
-  constants := ToyConst
+abbrev exampleSig : LPSignature where
+  constants := ExampleConst
   vars := Fin 2
   relationSymbols := Empty
   relationArity := Empty.elim
-  functionSymbols := ToyFunc
+  functionSymbols := ExampleFunc
   functionArity := fun .f => 1
 
 /-- Strictly positive unit-weight KBO: `d > c > b > a`, `f > d`, all weights `1`. -/
-def toyKBO : KBOSpec toySig where
+def exampleKBO : KBOSpec exampleSig where
   w0 := 1
   hw0 := by omega
   symWeight := fun _ => 1
@@ -1807,108 +1807,108 @@ def toyKBO : KBOSpec toySig where
   nullary_weight := fun fn h => by cases fn; simp at h
   unary_zero_max := fun fn _ h0 => by cases fn; simp at h0
 
-def toyConsts : List ToyConst := [.a, .b, .c, .d]
-def toyFuncs : List ToyFunc := [.f]
+def exampleConsts : List ExampleConst := [.a, .b, .c, .d]
+def exampleFuncs : List ExampleFunc := [.f]
 
 /-- A real non-unit disjunctive equational clause set exercising:
     - symmetric sides (`a ≈ b` written as `b ≈ a`),
-    - repeated literal (`d ≈ c ∨ d ≈ c` — multiplicity preserved!),
-    - negative disequality (`b ≉ a` forces the disjunctive sibling `d ≈ c` to fire!),
-    - open clause with variable (`f(x) ≈ x ∨ b ≈ a`, so `f(a) ≈ a` fires while `b ≈ a` stays false!). -/
-def nonUnitClauses : List (OpenEqClause toySig) :=
+    - repeated literal (`d ≈ c ∨ d ≈ c` — multiplicity preserved),
+    - negative disequality (`b ≉ a` forces the disjunctive sibling `d ≈ c` to fire),
+    - open clause with variable (`f(x) ≈ x ∨ b ≈ a`, so `f(a) ≈ a` fires while `b ≈ a` stays false). -/
+def nonUnitClauses : List (OpenEqClause exampleSig) :=
   [ [⟨.const .a, true, .const .b⟩],                                      -- a ≉ b (i.e. b ≉ a)
-    [⟨.const .a, false, .const .b⟩, ⟨.const .c, false, .const .d⟩],       -- a ≈ b ∨ c ≈ d (fires d → c!)
+    [⟨.const .a, false, .const .b⟩, ⟨.const .c, false, .const .d⟩],       -- a ≈ b ∨ c ≈ d (fires d → c)
     [⟨.const .d, false, .const .c⟩, ⟨.const .d, false, .const .c⟩],       -- repeated literal control
     [⟨.app .f (fun _ => .var 0), false, .var 0⟩, ⟨.const .b, false, .const .a⟩] ]  -- f(x) ≈ x ∨ b ≈ a
 
 theorem ctrl_nonUnit_d_eq_c :
-    evalFiniteSFast toyKBO toyConsts toyFuncs (.const .a) nonUnitClauses (.const .d) (.const .c) = true := by
+    evalFiniteSFast exampleKBO exampleConsts exampleFuncs (.const .a) nonUnitClauses (.const .d) (.const .c) = true := by
   decide
 
 theorem ctrl_nonUnit_a_ne_b :
-    evalFiniteSFast toyKBO toyConsts toyFuncs (.const .a) nonUnitClauses (.const .a) (.const .b) = false := by
+    evalFiniteSFast exampleKBO exampleConsts exampleFuncs (.const .a) nonUnitClauses (.const .a) (.const .b) = false := by
   decide
 
 theorem ctrl_nonUnit_fa_eq_a :
-    evalFiniteSFast toyKBO toyConsts toyFuncs (.const .a) nonUnitClauses
+    evalFiniteSFast exampleKBO exampleConsts exampleFuncs (.const .a) nonUnitClauses
       (.app .f (fun _ => .const .a)) (.const .a) = true := by
   decide
 
 theorem ctrl_nonUnit_fd_eq_c :
-    evalFiniteSFast toyKBO toyConsts toyFuncs (.const .a) nonUnitClauses
+    evalFiniteSFast exampleKBO exampleConsts exampleFuncs (.const .a) nonUnitClauses
       (.app .f (fun _ => .const .d)) (.const .c) = true := by
   decide
 
-/-- Positive control for repeated literal: `d ≈ c ∨ d ≈ c` alone has NO strictly maximal
-    literal, so it must NOT produce `d → c` (deduplicating literals inside a clause would
-    falsely turn it into unit `d ≈ c` and break this control!). -/
-def repeatedLitOnly : List (OpenEqClause toySig) :=
+/-- Positive control for repeated literal: `d ≈ c ∨ d ≈ c` alone has no strictly maximal
+    literal, so it must not produce `d → c` (deduplicating literals inside a clause would
+    falsely turn it into unit `d ≈ c` and break this control). -/
+def repeatedLitOnly : List (OpenEqClause exampleSig) :=
   [ [⟨.const .d, false, .const .c⟩, ⟨.const .d, false, .const .c⟩] ]
 
 theorem ctrl_repeated_lit_not_collapsed :
-    evalFiniteSFast toyKBO toyConsts toyFuncs (.const .a) repeatedLitOnly (.const .d) (.const .c) = false := by
+    evalFiniteSFast exampleKBO exampleConsts exampleFuncs (.const .a) repeatedLitOnly (.const .d) (.const .c) = false := by
   decide
 
-/-- Right-only variable control: `a ≈ y ∨ d ≈ c` where `y` occurs ONLY on the right side;
-    grounding `y := b` makes `a ≈ b` false and fires `d → c`! -/
-def rightOnlyVarClauses : List (OpenEqClause toySig) :=
+/-- Right-only variable control: `a ≈ y ∨ d ≈ c` where `y` occurs only on the right side;
+    grounding `y := b` makes `a ≈ b` false and fires `d → c`. -/
+def rightOnlyVarClauses : List (OpenEqClause exampleSig) :=
   [ [⟨.const .a, true, .const .b⟩],
     [⟨.const .a, false, .var 0⟩, ⟨.const .c, false, .const .d⟩] ]
 
 theorem ctrl_rightOnlyVar_fires_d_eq_c :
-    evalFiniteSFast toyKBO toyConsts toyFuncs (.const .a) rightOnlyVarClauses (.const .d) (.const .c) = true := by
+    evalFiniteSFast exampleKBO exampleConsts exampleFuncs (.const .a) rightOnlyVarClauses (.const .d) (.const .c) = true := by
   decide
 
 /-- **Unsaturated Input Control (Saturation as a Separate Promise)**:
     On the satisfiable but *unsaturated* clause set `{d ≈ b, d ≈ c}`, `c ≈ b` is an
     ordinary semantic consequence (`d = b ∧ d = c → c = b`), yet `candidateModel` (and
     hence `evalFiniteSFast` unconditionally via `evalFiniteSFast_iff`) returns `false`
-    on `c ≈ b` because `d → b` fires first and blocks `d ≈ c` from producing a rule! -/
-def unsaturatedClauses : List (OpenEqClause toySig) :=
+    on `c ≈ b` because `d → b` fires first and blocks `d ≈ c` from producing a rule. -/
+def unsaturatedClauses : List (OpenEqClause exampleSig) :=
   [ [⟨.const .d, false, .const .b⟩],
     [⟨.const .d, false, .const .c⟩] ]
 
 theorem ctrl_unsaturated_candidate_false :
-    evalFiniteSFast toyKBO toyConsts toyFuncs (.const .a) unsaturatedClauses (.const .c) (.const .b) = false := by
+    evalFiniteSFast exampleKBO exampleConsts exampleFuncs (.const .a) unsaturatedClauses (.const .c) (.const .b) = false := by
   decide
 
-/-- **Semantic Distinctions Control (Track A.3)**:
+/-- **Semantic Distinctions Control**:
     The satisfiable theory `T_split = { c ≈ a ∨ c ≈ b, a ≉ b }` has:
     1. Two distinct legitimate equational models `M₁` (with `c = a`) and `M₂` (with `c = b`);
     2. `c ≈ a` and `c ≈ b` are each *individually possible* (`∃ M ⊨ T, M ⊨ q`);
     3. Neither `c ≈ a` nor `c ≈ b` is an *ordinary consequence* (`∀ M ⊨ T, M ⊨ q`);
     4. `{c ≈ a, c ≈ b}` are *jointly incompatible* (`¬ ∃ M ⊨ T, M ⊨ c ≈ a ∧ M ⊨ c ≈ b`);
-    5. Under `toyKBO` (`c > b > a`), the designated canonical model `evalFiniteSFast` selects
+    5. Under `exampleKBO` (`c > b > a`), the designated canonical model `evalFiniteSFast` selects
        `c ≈ b = true` and `c ≈ a = false` (since `c ≈ b` is the strictly maximal literal of
-       `c ≈ a ∨ c ≈ b`, producing `c → b`!). -/
-def splitTheory : List (OpenEqClause toySig) :=
+       `c ≈ a ∨ c ≈ b`, producing `c → b`). -/
+def splitTheory : List (OpenEqClause exampleSig) :=
   [ [⟨.const .a, true, .const .b⟩],
     [⟨.const .c, false, .const .a⟩, ⟨.const .c, false, .const .b⟩] ]
 
 theorem ctrl_splitTheory_designated_c_eq_b :
-    evalFiniteSFast toyKBO toyConsts toyFuncs (.const .a) splitTheory (.const .c) (.const .b) = true := by
+    evalFiniteSFast exampleKBO exampleConsts exampleFuncs (.const .a) splitTheory (.const .c) (.const .b) = true := by
   decide
 
 theorem ctrl_splitTheory_designated_c_ne_a :
-    evalFiniteSFast toyKBO toyConsts toyFuncs (.const .a) splitTheory (.const .c) (.const .a) = false := by
+    evalFiniteSFast exampleKBO exampleConsts exampleFuncs (.const .a) splitTheory (.const .c) (.const .a) = false := by
   decide
 
-/-- Semantic interpretation of `GroundTerm toySig` into `Bool`:
+/-- Semantic interpretation of `GroundTerm exampleSig` into `Bool`:
     `interp1` sets `a, c ↦ false`, `b, d ↦ true`, `f ↦ id`;
     `interp2` sets `a ↦ false`, `b, c, d ↦ true`, `f ↦ id`. -/
-def interpSplit1 : GroundTerm toySig → Bool
+def interpSplit1 : GroundTerm exampleSig → Bool
   | .const .a | .const .c => false
   | .const .b | .const .d => true
   | .app .f args => interpSplit1 (args ⟨0, by decide⟩)
 
-def interpSplit2 : GroundTerm toySig → Bool
+def interpSplit2 : GroundTerm exampleSig → Bool
   | .const .a => false
   | .const .b | .const .c | .const .d => true
   | .app .f args => interpSplit2 (args ⟨0, by decide⟩)
 
-/-- Helper: an equational interpretation `I : GroundTerm toySig → D` satisfies an `OpenEqClause`. -/
-def satisfiesOpenClause {D : Type*} (I : GroundTerm toySig → D) (C : OpenEqClause toySig) : Prop :=
-  ∀ γ : Grounding toySig,
+/-- Helper: an equational interpretation `I : GroundTerm exampleSig → D` satisfies an `OpenEqClause`. -/
+def satisfiesOpenClause {D : Type*} (I : GroundTerm exampleSig → D) (C : OpenEqClause exampleSig) : Prop :=
+  ∀ γ : Grounding exampleSig,
     ∃ lit ∈ C,
       if lit.negative then I (γ.groundTerm lit.lhs) ≠ I (γ.groundTerm lit.rhs)
       else I (γ.groundTerm lit.lhs) = I (γ.groundTerm lit.rhs)
@@ -1920,7 +1920,7 @@ theorem splitTheory_two_legitimate_answers_and_joint_incompatibility :
      interpSplit1 (.const .c) ≠ interpSplit1 (.const .b)) ∧
     (interpSplit2 (.const .c) = interpSplit2 (.const .b) ∧
      interpSplit2 (.const .c) ≠ interpSplit2 (.const .a)) ∧
-    (∀ {D : Type*} (I : GroundTerm toySig → D),
+    (∀ {D : Type*} (I : GroundTerm exampleSig → D),
       (∀ C ∈ splitTheory, satisfiesOpenClause I C) →
       ¬ (I (.const .c) = I (.const .a) ∧ I (.const .c) = I (.const .b))) := by
   refine ⟨?_, ?_, ⟨rfl, by decide⟩, ⟨rfl, by decide⟩, ?_⟩

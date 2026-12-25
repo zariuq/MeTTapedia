@@ -44,12 +44,14 @@ namespace Append
 
 variable {Row : Type v} (selects : Key → Row → Bool)
 
-theorem bucket_eq_iff (rows delta : List Row) (k : Key) :
-    bucket selects (rows ++ delta) k = bucket selects rows k ↔
+/-- A program reads its own rows, then those of the modules it links. What it
+adds lands between the two, and a read notices just the added rows it selects. -/
+theorem bucket_eq_iff (rows delta linked : List Row) (k : Key) :
+    bucket selects (rows ++ delta ++ linked) k = bucket selects (rows ++ linked) k ↔
       ∀ r ∈ delta, selects k r = false := by
   simp [bucket, List.filter_append, List.filter_eq_nil_iff]
 
-variable (rows delta : List Row) (p : Program Key (List Row) Answer)
+variable (rows delta linked : List Row) (p : Program Key (List Row) Answer)
 
 /-- The check uses only the requested keys and added rows. In particular
 it needs no equality procedure on stores or residual programs. -/
@@ -57,71 +59,88 @@ def accepts (state : Retained.State Key (List Row) Answer) : Bool :=
   misses selects (state.1.map Prod.fst) delta
 
 theorem accepts_iff {s : Retained.State Key (List Row) Answer}
-    (valid : Agrees (bucket selects rows) s.1) :
-    accepts selects delta s = true ↔ Agrees (bucket selects (rows ++ delta)) s.1 := by
+    (valid : Agrees (bucket selects (rows ++ linked)) s.1) :
+    accepts selects delta s = true ↔
+      Agrees (bucket selects (rows ++ delta ++ linked)) s.1 := by
   rw [accepts, misses_iff]
   constructor
   · intro ok read mem
-    exact ((bucket_eq_iff selects rows delta read.1).mpr
+    exact ((bucket_eq_iff selects rows delta linked read.1).mpr
       (ok _ (List.mem_map_of_mem mem))).trans (valid read mem)
   · intro agrees k hk
     obtain ⟨entry, present, rfl⟩ := List.mem_map.mp hk
-    exact (bucket_eq_iff selects rows delta _).mp
+    exact (bucket_eq_iff selects rows delta linked _).mp
       ((agrees entry present).trans (valid entry present).symm)
 
 theorem cut_iff (fuel : ℕ) :
-    accepts selects delta (pausePrefix (bucket selects rows) fuel p) = true ↔
-      pausePrefix (bucket selects (rows ++ delta)) fuel p =
-        pausePrefix (bucket selects rows) fuel p := by
+    accepts selects delta (pausePrefix (bucket selects (rows ++ linked)) fuel p) = true ↔
+      pausePrefix (bucket selects (rows ++ delta ++ linked)) fuel p =
+        pausePrefix (bucket selects (rows ++ linked)) fuel p := by
   rw [pause_eq_iff]
-  exact accepts_iff selects rows delta (pausePrefix_agrees _ _ _)
+  exact accepts_iff selects rows delta linked (pausePrefix_agrees _ _ _)
 
 /-- The fresh comparison includes the later reads and the exact
 continuation. Future rows need not have been present when we paused. -/
 theorem resume (first extra : ℕ)
-    (ok : accepts selects delta (pausePrefix (bucket selects rows) first p) = true) :
-    Retained.resume (bucket selects (rows ++ delta)) extra
-      (pausePrefix (bucket selects rows) first p) =
-      pausePrefix (bucket selects (rows ++ delta)) (first + extra) p := by
-  rw [← (cut_iff selects rows delta p first).mp ok, pausePrefix_add]
+    (ok : accepts selects delta
+      (pausePrefix (bucket selects (rows ++ linked)) first p) = true) :
+    Retained.resume (bucket selects (rows ++ delta ++ linked)) extra
+      (pausePrefix (bucket selects (rows ++ linked)) first p) =
+      pausePrefix (bucket selects (rows ++ delta ++ linked)) (first + extra) p := by
+  rw [← (cut_iff selects rows delta linked p first).mp ok, pausePrefix_add]
   rfl
 
 /-- A changed read cannot be repaired by waiting for a later page,
 nor by adding still more rows. Even retaining just the old read *prefix*
 is then impossible. The answer alone could nevertheless be unchanged. -/
 theorem incompatible (first : ℕ)
-    (changed : accepts selects delta (pausePrefix (bucket selects rows) first p) = false)
+    (changed : accepts selects delta
+      (pausePrefix (bucket selects (rows ++ linked)) first p) = false)
     (later : List Row) (budget : ℕ) :
-    ¬ ((pausePrefix (bucket selects rows) first p).1 <+:
-        (pausePrefix (bucket selects (rows ++ delta ++ later)) budget p).1) := by
+    ¬ ((pausePrefix (bucket selects (rows ++ linked)) first p).1 <+:
+        (pausePrefix (bucket selects (rows ++ (delta ++ later) ++ linked)) budget p).1) := by
   intro included
-  have keep : Agrees (bucket selects (rows ++ (delta ++ later)))
-      (pausePrefix (bucket selects rows) first p).1 := by
-    rw [← List.append_assoc]
-    exact fun r hr => pausePrefix_agrees _ budget p r (included.mem hr)
-  have impossible := (accepts_iff selects rows (delta ++ later)
+  have keep : Agrees (bucket selects (rows ++ (delta ++ later) ++ linked))
+      (pausePrefix (bucket selects (rows ++ linked)) first p).1 :=
+    fun r hr => pausePrefix_agrees _ budget p r (included.mem hr)
+  have impossible := (accepts_iff selects rows (delta ++ later) linked
     (pausePrefix_agrees _ first p)).mpr keep
   unfold accepts at impossible changed
   rw [misses_append, changed] at impossible
   contradiction
 
-/-- Arbitrarily many interleaved edits and pages. Refusal has no
-successor. A zero budget still revalidates the entire prior history. -/
-inductive Journey (select : Key → Row → Bool) (q : Program Key (List Row) Answer) :
+/-- Arbitrarily many interleaved edits and pages beside the same linked rows.
+Refusal has no successor. A zero budget still revalidates the entire prior
+history. -/
+inductive Journey (select : Key → Row → Bool) (linked : List Row)
+    (q : Program Key (List Row) Answer) :
     List Row → ℕ → Retained.State Key (List Row) Answer → Prop where
-  | start (initial : List Row) : Journey select q initial 0 (Retained.begin q)
-  | advance {before n state} : Journey select q before n state →
+  | start (initial : List Row) : Journey select linked q initial 0 (Retained.begin q)
+  | advance {before n state} : Journey select linked q before n state →
       (suffix : List Row) → (more : ℕ) → accepts select suffix state = true →
-      Journey select q (before ++ suffix) (n + more)
-        (Retained.resume (bucket select (before ++ suffix)) more state)
+      Journey select linked q (before ++ suffix) (n + more)
+        (Retained.resume (bucket select (before ++ suffix ++ linked)) more state)
 
-theorem Journey.fresh {n s} (path : Journey selects p rows n s) :
-    s = pausePrefix (bucket selects rows) n p := by
+theorem Journey.fresh {n s} (path : Journey selects linked p rows n s) :
+    s = pausePrefix (bucket selects (rows ++ linked)) n p := by
   induction path with
   | start => rfl
   | advance _ delta more ok ih =>
     subst ih
-    exact resume _ _ _ _ _ _ ok
+    exact resume _ _ _ _ _ _ _ ok
+
+/-- The linked rows must stay as they were. Here they gain a row that was read,
+together with a harmless row of the program's own. -/
+example : accepts (fun key row : ℕ => key == row) [2]
+      (pausePrefix (bucket (fun key row : ℕ => key == row) ([1] ++ [1])) 1
+        (.read 1 fun found => .pure found.length)) = true ∧
+    pausePrefix (bucket (fun key row : ℕ => key == row) ([1] ++ [2] ++ [1, 1])) 1
+        (.read 1 fun found => .pure found.length) ≠
+      pausePrefix (bucket (fun key row : ℕ => key == row) ([1] ++ [1])) 1
+        (.read 1 fun found => .pure found.length) := by
+  refine ⟨by decide, fun same => ?_⟩
+  have := congrArg (fun state => state.1.map (fun entry => entry.2.length)) same
+  simp [pausePrefix, bucket] at this
 
 end Append
 

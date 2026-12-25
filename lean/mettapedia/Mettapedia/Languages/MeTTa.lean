@@ -126,6 +126,7 @@ public import Mettapedia.Languages.MeTTa.CollectionsBetweenRetries
 public import Mettapedia.Languages.MeTTa.PatternSelection
 public import Mettapedia.Languages.MeTTa.AnswerProducerHandoff
 public import Mettapedia.Languages.MeTTa.SpecializerRelevance
+public import Mettapedia.Languages.MeTTa.SpecializerVersions
 public import Mettapedia.Languages.MeTTa.UndeclaredOperandType
 public import Mettapedia.Languages.MeTTa.GroundClosureSharing
 public import Mettapedia.Languages.MeTTa.BindingVersions

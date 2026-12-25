@@ -154,7 +154,7 @@ def instruction (i : c.theory.Index) : Decode String := do
       let some current := t.entry.atPosition (some original.afterObjects)
         | throw "unresolved declaration position"
       let some p := parameters current written.arguments | throw "unresolved parameter context"
-      let inner : Motion.Scope p.size := ⟨p.context,p.names,p.sorts⟩
+      let inner : Motion.Scope p.size := ⟨p.context,p.names,p.sorts,fun _ => 0⟩
       symbolicList vocabulary current (t.advice t.entry original) (ds := t.judgments)
         inner scope [] written.premises
   return (array [.str owner,toJson i.val,.str original.statement.name,ctx,head,array calls]).compress
@@ -170,9 +170,5 @@ theorem ordered {lines : List String} (done : rows owner c = .ok lines) :
 theorem count {lines : List String} (done : rows owner c = .ok lines) :
     lines.length = c.theory.source.sites.length := by
   simpa using (ordered owner c done).length_eq.symm
-
-#print axioms requirements
-#print axioms ordered
-#print axioms count
 
 end Mettapedia.Validation.GSLT.TelescopeRecord

@@ -789,7 +789,7 @@ state `f` reaches is read as a state `g` reaches. -/
 theorem follows {α β : Type*} {f : α → α} {g : β → β} {read : α → β} {cost : α → ℕ}
     {Good : α → Prop} {most : ℕ}
     (step : ∀ x, Good x → read (f x) = g^[cost x] (read x) ∧ Good (f x))
-    (bounded : ∀ x, cost x ≤ most) (n : ℕ) :
+    (bounded : ∀ x, Good x → cost x ≤ most) (n : ℕ) :
     ∀ x, Good x → Good (f^[n] x) ∧ ∃ k ≤ most * n, read (f^[n] x) = g^[k] (read x) := by
   induction n with
   | zero => exact fun x good => ⟨good, 0, le_rfl, rfl⟩
@@ -800,8 +800,44 @@ theorem follows {α β : Type*} {f : α → α} {g : β → β} {read : α → �
       rw [Function.iterate_succ_apply']
       refine ⟨good'', cost (f^[n] x) + k, ?_, ?_⟩
       · rw [Nat.mul_succ, Nat.add_comm]
-        exact Nat.add_le_add bound (bounded _)
+        exact Nat.add_le_add bound (bounded _ good')
       · rw [one, reach, ← Function.iterate_add_apply]
+
+/-- **Coverage, with steps that cost nothing paid for in advance.**  Let every step of `f` be `cost`
+steps of `g`, as read off its state.  A step that costs nothing uses up some `potential`, unless `f`
+has stopped, and `cost` steps of `g` add at most `gain * cost` to it.  Then `f` passes every state
+of `g`: within `(gain + 1) * k` steps and the potential at the start, `f` is at a state from which
+`g` is after `k` steps, up to `j` steps of `g` that the next step of `f` makes at once. -/
+theorem covers_of_potential {α β : Type*} {f : α → α} {g : β → β} {read : α → β}
+    {cost potential : α → ℕ} {Good Stopped : α → Prop} {gain : ℕ}
+    (step : ∀ x, Good x → read (f x) = g^[cost x] (read x) ∧ Good (f x))
+    (still : ∀ x, Stopped x → g (read x) = read x)
+    (idle : ∀ x, Good x → cost x = 0 → Stopped x ∨ potential (f x) < potential x)
+    (paid : ∀ x, Good x → potential (f x) ≤ potential x + gain * cost x) (k : ℕ) :
+    ∀ x, Good x → ∃ n ≤ (gain + 1) * k + potential x, ∃ i j, i + j = k ∧
+      read (f^[n] x) = g^[i] (read x) ∧ Good (f^[n] x) ∧
+        (j < cost (f^[n] x) ∨ j = 0 ∧ Stopped (f^[n] x)) := by
+  intro x good
+  obtain ⟨budget, spend⟩ : ∃ budget, (gain + 1) * k + potential x = budget := ⟨_, rfl⟩
+  induction budget using Nat.strong_induction_on generalizing k x with
+  | _ budget ih =>
+      rcases Nat.lt_or_ge k (cost x) with inside | beyond
+      · exact ⟨0, Nat.zero_le _, 0, k, Nat.zero_add k, rfl, good, .inl inside⟩
+      obtain ⟨one, good'⟩ := step x good
+      rcases Nat.eq_zero_or_pos (cost x) with free | _
+      · rcases idle x good free with stopped | less
+        · exact ⟨0, Nat.zero_le _, k, 0, rfl, (Function.iterate_fixed (still x stopped) k).symm,
+            good, .inr ⟨rfl, stopped⟩⟩
+        · obtain ⟨n, bound, i, j, sum, reach, rest⟩ := ih _ (by omega) k (f x) good' rfl
+          rw [free, Function.iterate_zero_apply] at one
+          rw [one] at reach
+          exact ⟨n + 1, by omega, i, j, sum, reach, rest⟩
+      · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le beyond
+        have pay := paid x good
+        have split : (gain + 1) * (cost x + d) = gain * cost x + cost x + (gain + 1) * d := by ring
+        obtain ⟨n, bound, i, j, sum, reach, rest⟩ := ih _ (by omega) d (f x) good' rfl
+        rw [one, ← Function.iterate_add_apply] at reach
+        exact ⟨n + 1, by omega, i + cost x, j, by omega, reach, rest⟩
 
 /-- **Coverage.**  Let every step of `f` be `cost` steps of `g`, as read off its state, and let `f`
 make no two steps in a row that cost nothing, unless it has stopped.  Then `f` passes every state
@@ -814,30 +850,16 @@ theorem covers {α β : Type*} {f : α → α} {g : β → β} {read : α → β
     (idle : ∀ x, Good x → cost x = 0 → Stopped x ∨ 0 < cost (f x)) (k : ℕ) :
     ∀ x, Good x → ∃ n ≤ 2 * k + 1, ∃ j, g^[k] (read x) = g^[j] (read (f^[n] x)) ∧
       Good (f^[n] x) ∧ (j < cost (f^[n] x) ∨ j = 0 ∧ Stopped (f^[n] x)) := by
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-      intro x good
-      rcases Nat.lt_or_ge k (cost x) with inside | beyond
-      · exact ⟨0, by omega, k, rfl, good, .inl inside⟩
-      rcases Nat.eq_zero_or_pos (cost x) with free | paid
-      · rcases idle x good free with stopped | later
-        · exact ⟨0, by omega, 0, Function.iterate_fixed (still x stopped) k, good,
-            .inr ⟨rfl, stopped⟩⟩
-        · obtain ⟨sameRead, good'⟩ := step x good
-          rw [free, Function.iterate_zero_apply] at sameRead
-          rcases Nat.lt_or_ge k (cost (f x)) with inside | beyond'
-          · exact ⟨1, by omega, k, by rw [Function.iterate_one, sameRead], good', .inl inside⟩
-          · obtain ⟨n, bound, j, reach, good'', inside⟩ :=
-              ih (k - cost (f x)) (by omega) (f (f x)) (step (f x) good').2
-            refine ⟨n + 2, by omega, j, ?_, good'', inside⟩
-            rw [(step (f x) good').1, sameRead, ← Function.iterate_add_apply,
-              Nat.sub_add_cancel beyond'] at reach
-            exact reach
-      · obtain ⟨n, bound, j, reach, good', inside⟩ :=
-          ih (k - cost x) (by omega) (f x) (step x good).2
-        refine ⟨n + 1, by omega, j, ?_, good', inside⟩
-        rw [(step x good).1, ← Function.iterate_add_apply, Nat.sub_add_cancel beyond] at reach
-        exact reach
+  intro x good
+  obtain ⟨n, bound, i, j, sum, reach, rest⟩ := covers_of_potential
+    (potential := fun x => if cost x = 0 then 1 else 0) (gain := 1) step still
+    (fun x good free => (idle x good free).imp_right fun later => by
+      rw [ite_eq_left free, ite_eq_right (Nat.pos_iff_ne_zero.mp later)]
+      exact Nat.one_pos)
+    (fun x _ => by split <;> split <;> omega) k x good
+  refine ⟨n, bound.trans ?_, j, ?_, rest⟩
+  · split <;> omega
+  · rw [reach, ← Function.iterate_add_apply, Nat.add_comm, sum]
 
 theorem view_handOver_start [Inhabited Term] (T : Truth L S) (q : Query L Store Rel) :
     view (handOver (equationStart T q)) = view (prologStart q) := by
@@ -857,8 +879,8 @@ theorem equationSteps_simulate (T : Truth L S) (P : List Store → ClauseProgram
         (viewStep L S P)^[k] (view (prologStart q)) := by
   rw [← view_handOver_start T q]
   exact follows (read := fun s => view (handOver s)) (cost := searchSteps) (Good := Translated T)
-    (fun s translated => equationStep_simulates T P s translated) searchSteps_le_two n
-    (equationStart T q) (translated_start T q)
+    (fun s translated => equationStep_simulates T P s translated)
+    (fun s _ => searchSteps_le_two s) n (equationStart T q) (translated_start T q)
 
 /-- **Every answer of the machine has the value `true`**: nothing is lost when only its store is
 observed. -/
@@ -2004,7 +2026,7 @@ theorem checked_machine_admissible (C : Cautious S) (T' : Truth L C.algebra)
   rw [strictRun_eq_views, checkedRun]
   refine runOfViews_equivalent (fun n => ?_) (fun k => ?_)
   · obtain ⟨_, k, _, reach⟩ := follows (checkedStep_simulates C T' known i.1)
-      (checkedSteps_le_two C known i.1) n (.inl (equationStart T' i.2)) translated
+      (fun x _ => checkedSteps_le_two C known i.1 x) n (.inl (equationStart T' i.2)) translated
     rw [start] at reach
     exact ⟨k, by rw [reach]; exact ⟨rfl, Iff.rfl, rfl⟩⟩
   · obtain ⟨n, _, j, reach, _, inside⟩ := covers (Stopped := fun x => (checkedView x).1.2 = [])

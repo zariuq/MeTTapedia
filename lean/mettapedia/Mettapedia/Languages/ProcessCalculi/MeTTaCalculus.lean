@@ -30,6 +30,14 @@ public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommit
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ReactiveTransitions
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ChannelAddressing
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Traces
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.PathComposition
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.InterleavedPaths
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.RuleImages
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ProgramPaths
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SearchAnswers
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.NestedRules
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.NamedValues
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SnapshotReads
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Basis
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.AcceptanceObligations
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.PrivateIteration
@@ -226,7 +234,11 @@ One store of located occurrences carries spaces and channels, and every firing i
 
 * `OccurrenceCommits`: commits and their frame laws (`Commits`), exact independence, waves and
   validation policies, reactive guards, name-scoped rights and extrusion, the commit protocol and
-  its runs, sources compiled to commits, traces; `Liveness` (fairness, wakeups, retries, claims),
+  its runs, sources compiled to commits, traces; what an answer of a program rests on: the
+  composite of its path (`PathComposition`, by value `RuleImages`), replay, and firing among the
+  steps of others (`InterleavedPaths`, `ProgramPaths`), searches and alternatives in order
+  (`SearchAnswers`), rules that ask for rules (`NestedRules`), snapshots, named values and
+  revisions (`SnapshotReads`, `NamedValues`); `Liveness` (fairness, wakeups, retries, claims),
   `Equivalence` (bisimulation and the Rholang forms), `Reflection` (names, rules and code as data).
 * `InteractionTypes`: footprint types, facets checked at formation, sessions, spatial modalities,
   the observation comonad.

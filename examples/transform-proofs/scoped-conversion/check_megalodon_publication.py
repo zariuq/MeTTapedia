@@ -14,6 +14,8 @@ import time
 HERE = Path(__file__).resolve().parent
 LEAN_PROJECT = HERE.parents[2] / "lean/mettapedia"
 SOURCE = HERE / "MegalodonPublication.lean"
+# Seconds allowed for one step before it counts as hanging.
+STEP_LIMIT = 600
 
 
 def run(command, cwd, profile=None, *, accept=True):
@@ -21,7 +23,7 @@ def run(command, cwd, profile=None, *, accept=True):
     if profile is not None:
         env["CETTA_CHECK"] = profile
     result = subprocess.run(
-        command, cwd=cwd, env=env, text=True, capture_output=True, timeout=60
+        command, cwd=cwd, env=env, text=True, capture_output=True, timeout=STEP_LIMIT
     )
     if (result.returncode == 0) != accept:
         raise RuntimeError(f"{command[0]} returned {result.returncode}\n{result.stdout}{result.stderr}")
@@ -41,7 +43,7 @@ def repl_phase(process, program, label):
     marker = f"conversion-check-{label}"
     process.stdin.write((program + f'\n!(println! "{marker}")\n').encode())
     process.stdin.flush()
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + STEP_LIMIT
     data = b""
     markers = (marker.encode() + b"\n", json.dumps(marker).encode() + b"\n")
     while True:

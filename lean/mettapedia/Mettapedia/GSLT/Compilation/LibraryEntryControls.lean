@@ -21,9 +21,9 @@ namespace Regex
 #module_tree "../../../artifacts/oslf-languages/RegexCore.module" as Input
 end Regex
 
-namespace HOL
-#module_tree "../../../../../metta/gslt/module/HOLLightKernel.module" as Input
-end HOL
+namespace Search
+#module_tree "../../../../../metta/gslt/module/MegalodonAbySearch.module" as Input
+end Search
 
 namespace Composition
 #module_tree "../../../../../metta/gslt/module/MeTTaToMegalodon.module" as Input
@@ -35,7 +35,7 @@ private def count (library : ModuleProgram.Library) (m : Module) (path : Path) (
   return out.clauses.length
 
 #guard (count Regex.Input.library Regex.Input.module ["RegexDerivatives"] (.base "Regex")).any (· > 0)
-#guard (count HOL.Input.library HOL.Input.module ["Kernel"] (.base "Term")).any (· > 0)
+#guard (count Search.Input.library Search.Input.module ["AbySearch"] (.base "Tm")).any (· > 0)
 
 /-- Selecting the combinator without its arguments reports its actual arity. -/
 theorem partial_application :

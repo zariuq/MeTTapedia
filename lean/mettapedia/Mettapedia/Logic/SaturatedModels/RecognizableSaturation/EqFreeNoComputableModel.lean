@@ -11,34 +11,34 @@ public import Mettapedia.Logic.SaturatedModels.TermOrders
 public import Mettapedia.Logic.SaturatedModels.UniversalMinskyBoundary
 
 /-!
-# Track A.2: Equality-Free Horn LPO-Saturated Finite Clause Set with No Computable Model
+# A finite saturated set of Horn clauses without equality and without a computable model
 
-Settles the open equality-free pure ordered-resolution question (left open in Q1):
+Main result:
 
 There exists a **finite set `N_ef` of equality-free Horn clauses** (at most one positive literal
-per clause, NO built-in equality symbol at all, NO selection!) over a 2-constructor binary-tree
+per clause, no built-in equality symbol at all, no selection) over a 2-constructor binary-tree
 term signature `{leaf/0, pair/2}` and four predicate symbols `{Eq/2, Step/2, Reach/2, Sep/1}`
 such that:
 
 1. `N_ef` is **finite** (`N_ef_finite`);
-2. Under genuine ground Lexicographic Path Order (`lpoGroundGt`, precedence
+2. Under ground Lexicographic Path Order (`lpoGroundGt`, precedence
    `Sep > Reach > Step > Eq > pair > leaf`), the ground closure `Gnd(N_ef)` is **saturated up to
    Bachmair–Ganzinger ground ordered-resolution redundancy** (`ef_saturated`):
    - Every resolution inference inside the computation subtheory `Eq ∪ Step ∪ Reach` produces a
      **syntactic tautology** (100% syntactically saturated, zero factoring because every clause
-     is Horn!);
+     is Horn);
    - The unique non-tautological resolution inference (`C1 × C2 → R₀`) is semantically redundant
-     below `C2` because `Eq ∪ Step ∪ Reach` uniquely fixes BOTH truth and falsity of every
+     below `C2` because `Eq ∪ Step ∪ Reach` uniquely fixes both truth and falsity of every
      ground `Eq`, `Step`, and `Reach` atom in every model, and `Turing.ToPartrec` is deterministic;
 3. `N_ef` is **consistent** (`ef_consistent`, satisfied by the standard ground interpretation);
-4. In **every first-order model** `I` of `N_ef` (including non-Herbrand / non-standard domains!),
+4. In **every first-order model** `I` of `N_ef` (including non-Herbrand / non-standard domains),
    `fun n => I.sepI (I.eval (enNum n))` is **not computable** (`ef_no_computable_model`),
-   so NO model of `N_ef` has a computable domain encoding, computable `pair`, and decidable `Sep`!
+   so no model of `N_ef` has a computable domain encoding, computable `pair`, and decidable `Sep`.
 
 ## Architectural Contrast with Pure Positive Horn
 Pure positive Horn relational encodings allow over-approximation (`Reach ≡ True`), breaking
 semantic redundancy of `R₀`. Adding *reverse* Horn clauses (still at most one positive literal,
-with their negative literal strictly maximal under LPO!) eliminates over-approximation while
+with their negative literal strictly maximal under LPO) eliminates over-approximation while
 remaining 100% equality-free and Horn.
 -/
 
@@ -55,7 +55,7 @@ open Mettapedia.Logic.SaturatedModels.TermOrders
 open Mettapedia.Logic.SaturatedModels.UniversalMinskyBoundary
 
 /-! ==========================================================================
-    SECTION 1: BINARY TREES, PATTERNS, AND COMPLETE LINEAR COMPLEMENTATION
+    Section 1: Binary trees, patterns, and complete linear complementation
     ========================================================================== -/
 
 /-- Ground binary trees over `{leaf, pair}` (2 constructors total). -/
@@ -365,7 +365,7 @@ theorem WPat.matches_iff_subst (w : WPat) (k : ℕ) (t : BTree) :
             exact ⟨(ih1 k t1).mpr ⟨θ, h1⟩, (ih2 (p1.toBPat k).2 t2).mpr ⟨θ, h2⟩⟩
 
 /-! ==========================================================================
-    SECTION 2: `Turing.ToPartrec` ENCODING IN `BTree` (18 DETERMINISTIC RULES)
+    Section 2: `TUring.ToPartrec` encoding in `BTree` (18 deterministic rules)
     ========================================================================== -/
 
 def bNum : ℕ → BTree
@@ -438,7 +438,7 @@ def pKCons2 (ns k : BPat) : BPat := .pair pt2 (.pair ns k)
 def pKComp (f k : BPat) : BPat := .pair pt3 (.pair f k)
 def pKFix (f k : BPat) : BPat := .pair pt4 (.pair f k)
 
-/-- The 18 linear left-hand patterns of `Turing.ToPartrec` (all pairwise disjoint!). -/
+/-- The 18 linear left-hand patterns of `Turing.ToPartrec` (all pairwise disjoint). -/
 def mL : Fin 18 → BPat := ![
   pN pZero' (pV 2) (pV 3),
   pN pSucc (pV 2) .leaf,
@@ -544,7 +544,7 @@ theorem mR_occurs_imp_mL (a : Fin 18) (x : ℕ) (hx : (mR a).occurs x = true) :
   have hlt := BPat.occurs_lt (mR a) (check_mL_vars a).2 x hx
   exact check_mR_sub_mL a ⟨x, hlt⟩ hx
 
-/-- Linear patterns match `t` iff `WPat.ofBPat p` matches `t`! -/
+/-- Linear patterns match `t` iff `WPat.ofBPat p` matches `t`. -/
 theorem linear_matches_iff_subst {M : ℕ} : ∀ (p : BPat), p.varsLt M = true → p.linear M = true →
     ∀ t : BTree, (WPat.ofBPat p).matches t = true ↔ ∃ θ : ℕ → BTree, p.subst θ = t
   | .var n, _, _, t => by
@@ -715,7 +715,7 @@ theorem halt_sim (c : Code) (v w : List ℕ)
   (N_sim c .halt v).trans (run_sim (mem_eval.mp h).1)
 
 /-! ==========================================================================
-    SECTION 3: GENUINE LPO ATOM ORDER & EQUALITY-FREE ORDERED RESOLUTION
+    Section 3: LPO Atom order & equality-free ordered resolution
     ========================================================================== -/
 
 /-- The 4 predicates of our equality-free Horn clause set, ordered `eq < step < reach < sep`. -/
@@ -727,7 +727,7 @@ inductive EFAtom : Type where
   deriving DecidableEq
 
 /-- Signature embedding both `BTree` terms and `EFAtom` predicates into `GroundTerm efSig`
-    so we directly reuse the library's genuine `lpoGroundGt`. -/
+    so we directly reuse the library's `lpoGroundGt`. -/
 inductive EFFun : Type where
   | pair : EFFun
   | eqP : EFFun
@@ -963,7 +963,7 @@ def EFEntails (Γ : Set EFClause) (E : EFClause) : Prop :=
 
 def EFIsMaxIn (L : EFLit) (C : EFClause) : Prop := L ∈ C ∧ ∀ K ∈ C, ¬ L < K
 
-/-- **Pure equality-free ground ordered resolution + positive factoring** (no equality, no selection!). -/
+/-- **Pure equality-free ground ordered resolution + positive factoring** (no equality, no selection). -/
 inductive OrdResInf : EFClause → EFClause → EFClause → Prop where
   | res (C D : EFClause) (A : EFAtom) :
       EFIsMaxIn ⟨A, true⟩ C → EFIsMaxIn ⟨A, false⟩ D →
@@ -988,7 +988,7 @@ theorem taut_redundant {G : Set EFClause} {D E : EFClause} (A : EFAtom)
   · exact ⟨⟨A, false⟩, hn, by simpa [EFInterp.holdsLit] using h⟩
 
 /-! ==========================================================================
-    SECTION 4: THE FINITE EQUALITY-FREE HORN CLAUSE SET `N_ef`
+    Section 4: The finite equality-free Horn clause set `N_ef`
     ========================================================================== -/
 
 inductive EFOAtom : Type where
@@ -1134,7 +1134,7 @@ def reachClauses (c : Code) : List EFOClause :=
   ] ++
   reachCompWPats.map fun w => [⟨.reach (pV (w.toBPat 0).2) (w.toBPat 0).1, false⟩]
 
-/-- Separation clauses `C1` and `C2` (`Sep` top precedence; both are Horn!). -/
+/-- Separation clauses `C1` and `C2` (`Sep` top precedence; both are Horn). -/
 def sepClauses : List EFOClause :=
   [ [⟨.reach (pV 0) (.pair (.pair .leaf (BPat.ofTree (cR .halt [0]))) (pV 1)), false⟩,
       ⟨.sep (pV 0), true⟩],
@@ -1145,7 +1145,7 @@ def sepClauses : List EFOClause :=
 def efCompList (c : Code) : List EFOClause := eqClauses ++ stepClauses ++ reachClauses c
 def efClauseList (c : Code) : List EFOClause := efCompList c ++ sepClauses
 
-/-- Every clause in `efClauseList c` is Horn (at most one positive literal)! -/
+/-- Every clause in `efClauseList c` is Horn (at most one positive literal). -/
 theorem efClauseList_all_horn (c : Code) : ∀ C ∈ efClauseList c, C.isHorn = true := by
   intro C hC
   simp only [efClauseList, efCompList, List.mem_append] at hC
@@ -1169,7 +1169,7 @@ def EFGnd (cs : List EFOClause) : Set EFClause :=
   {D | ∃ C ∈ cs, ∃ θ : ℕ → BTree, D = C.subst θ}
 
 /-! ==========================================================================
-    SECTION 5: EXACT SEMANTICS OF `Eq`, `Step`, AND `Reach` IN EVERY MODEL
+    Section 5: Exact semantics of `Eq`, `Step`, and `Reach` in every model
     ========================================================================== -/
 
 /-- Intended valid-trace predicate on `BTree`: `ValidTrace c e t` iff `t` is a valid execution
@@ -1194,7 +1194,7 @@ theorem initPat_subst (c : Code) (e' : BPat) (θ : ℕ → BTree) :
 theorem initTree_bNum (c : Code) (e : ℕ) : initTree c (bNum e) = cN c .halt [e] := by
   simp [initTree, cN, bList]
 
-/-- Clean inductive specification of valid traces (matching `reachClauses` verbatim!). -/
+/-- Clean inductive specification of valid traces (matching `reachClauses` verbatim). -/
 def ValidTr (c : Code) (e : BTree) : BTree → Prop
   | .pair .leaf e' => e = e'
   | .pair (.pair .leaf s2) (.pair .leaf e') => MStep (initTree c e') s2 ∧ e = e'
@@ -1202,7 +1202,7 @@ def ValidTr (c : Code) (e : BTree) : BTree → Prop
       MStep s1 s2 ∧ ValidTr c e (.pair (.pair .leaf s1) prev)
   | _ => False
 
-/-- Any valid trace `tr s prev` witnesses an `MRun` from `initTree c e` to `s`! -/
+/-- Any valid trace `tr s prev` witnesses an `MRun` from `initTree c e` to `s`. -/
 theorem validTr_imp_mrun (c : Code) (e : BTree) :
     ∀ t : BTree, ValidTr c e t →
       ∀ s prev, t = tr s prev → MRun (initTree c e) s := by
@@ -1229,7 +1229,7 @@ theorem validTr_imp_mrun (c : Code) (e : BTree) :
                   exact hrun.tail hv.1
               | pair _ _ => simp [ValidTr] at hv
 
-/-- Conversely, any `MRun (initTree c e) s` with `s ≠ initTree c e` has a `ValidTr` `tr s prev`! -/
+/-- Conversely, any `MRun (initTree c e) s` with `s ≠ initTree c e` has a `ValidTr` `tr s prev`. -/
 theorem mrun_imp_validTr (c : Code) (e : BTree) {s : BTree}
     (hrun : MRun (initTree c e) s) (hne : s ≠ initTree c e) :
     ∃ prev : BTree, ValidTr c e (tr s prev) := by
@@ -1275,7 +1275,7 @@ theorem holds_triple {I : EFInterp} {cs : List EFOClause}
   · exact Or.inr (Or.inl hh)
   · exact Or.inr (Or.inr hh)
 
-/-- In ANY model of `EFGnd eqClauses`, `I.eqI (I.eval u) (I.eval v) ↔ u = v`! -/
+/-- In any model of `EFGnd eqClauses`, `I.eqI (I.eval u) (I.eval v) ↔ u = v`. -/
 theorem eq_iff_of_models (I : EFInterp) (hI : ∀ C ∈ EFGnd eqClauses, I.holds C) :
     ∀ u v : BTree, I.eqI (I.eval u) (I.eval v) ↔ u = v := by
   intro u
@@ -1329,7 +1329,7 @@ theorem eq_iff_of_models (I : EFInterp) (hI : ∀ C ∈ EFGnd eqClauses, I.holds
             · exact absurd h2 hn2
             · exact hok
 
-/-- In ANY model of `EFGnd (eqClauses ++ stepClauses)`, `I.stepI (I.eval s1) (I.eval s2) ↔ MStep s1 s2`! -/
+/-- In any model of `EFGnd (eqClauses ++ stepClauses)`, `I.stepI (I.eval s1) (I.eval s2) ↔ MStep s1 s2`. -/
 theorem step_iff_of_models (I : EFInterp)
     (hI : ∀ C ∈ EFGnd (eqClauses ++ stepClauses), I.holds C) (s1 s2 : BTree) :
     I.stepI (I.eval s1) (I.eval s2) ↔ MStep s1 s2 := by
@@ -1404,7 +1404,7 @@ theorem step_iff_of_models (I : EFInterp)
     rw [h7, hL, hR] at hm
     exact hm.resolve_left (not_not.mpr ((heqI _ _).mpr rfl))
 
-/-- In ANY model of `EFGnd (efCompList c)`, `I.reachI (I.eval e) (I.eval t) ↔ ValidTr c e t`! -/
+/-- In any model of `EFGnd (efCompList c)`, `I.reachI (I.eval e) (I.eval t) ↔ ValidTr c e t`. -/
 theorem reach_iff_of_models (c : Code) (I : EFInterp)
     (hI : ∀ C ∈ EFGnd (efCompList c), I.holds C) (e : BTree) :
     ∀ t : BTree, I.reachI (I.eval e) (I.eval t) ↔ ValidTr c e t := by
@@ -1537,10 +1537,10 @@ theorem reach_iff_of_models (c : Code) (I : EFInterp)
                             exact (hm.resolve_left (not_not.mpr ((hstI _ _).mpr hst))).resolve_left (not_not.mpr hprev)
 
 /-! ==========================================================================
-    SECTION 6: SATURATION PROOF (`OrdResBGSaturated (EFGnd (efClauseList c))`)
+    Section 6: Saturation proof (`OrdResBGSaturated (EFGnd (efClauseList c))`)
     ========================================================================== -/
 
-/-- Helper: every Horn ground clause has `count ⟨A, true⟩ ≤ 1`, so positive factoring NEVER fires! -/
+/-- Helper: every Horn ground clause has `count ⟨A, true⟩ ≤ 1`, so positive factoring never fires. -/
 theorem count_pos_le_one_of_horn {C : EFOClause} (hH : C.isHorn = true) (θ : ℕ → BTree) (A : EFAtom) :
     (C.subst θ).count ⟨A, true⟩ ≤ 1 := by
   have h1 : ∀ (L : EFOClause), (L.subst θ).count ⟨A, true⟩ ≤ (L.filter fun x => x.pos).length := by
@@ -1629,7 +1629,7 @@ theorem ef_inference_shape (c : Code) :
   cases hinf with
   | fact =>
       rename_i A hcnt _
-      -- Every clause is Horn, so `count ⟨A, true⟩ ≤ 1`, contradicting `2 ≤ count`!
+      -- Every clause is Horn, so `count ⟨A, true⟩ ≤ 1`, contradicting `2 ≤ count`.
       obtain ⟨C₀, hC₀, θ, rfl⟩ := hC
       have := count_pos_le_one_of_horn (efClauseList_all_horn c C₀ hC₀) θ A
       omega
@@ -1637,7 +1637,7 @@ theorem ef_inference_shape (c : Code) :
       rename_i A hCmax hDmax
       obtain ⟨C₀, hC₀, θC, rfl⟩ := hC
       obtain ⟨D₀, hD₀, θD, rfl⟩ := hD
-      -- Helper: a maximal positive literal can ONLY come from a clause containing a positive literal!
+      -- Helper: a maximal positive literal can only come from a clause containing a positive literal.
       have mem_pos : ∀ {M : EFOClause} {θ : ℕ → BTree}, ⟨A, true⟩ ∈ M.subst θ →
           ∃ L ∈ M, L.pos = true ∧ L.atom.subst θ = A := by
         intro M θ hm
@@ -1652,12 +1652,12 @@ theorem ef_inference_shape (c : Code) :
         exact ⟨L, hL, congrArg EFLit.pos heq, congrArg EFLit.atom heq⟩
       -- Classify C₀ (which has maximal positive literal `⟨A, true⟩`):
       simp only [efClauseList, efCompList, List.mem_append] at hC₀ hD₀
-      -- First eliminate any non-maximal positive literal in C₀!
-      -- Notice every clause with a positive literal either has it STRICTLY MAXIMAL,
-      -- or has a strictly larger negative literal!
+      -- First eliminate any non-maximal positive literal in C₀.
+      -- Notice every clause with a positive literal either has it strictly MAXIMAL,
+      -- or has a strictly larger negative literal.
       rcases hC₀ with ((hcEq | hcSt) | hcRe) | hcSep
       · -- C₀ ∈ eqClauses: only clauses 0 (`Eq(leaf, leaf)`), 3 (`Eq(pair, pair)`), 4, 5 have pos lits;
-        -- in 4 and 5, the negative `Eq(pair, pair)` strictly dominates the positive `Eq(x, y)`!
+        -- in 4 and 5, the negative `Eq(pair, pair)` strictly dominates the positive `Eq(x, y)`.
         simp only [eqClauses, List.mem_cons, List.not_mem_nil, or_false] at hcEq
         rcases hcEq with rfl | rfl | rfl | rfl | rfl | rfl
         · -- C₀ = [Eq(leaf, leaf)+]: A = eq leaf leaf
@@ -1665,7 +1665,7 @@ theorem ef_inference_shape (c : Code) :
             obtain ⟨L, hL, _, hA⟩ := mem_pos hCmax.1
             simp only [List.mem_singleton] at hL; subst hL; exact hA.symm
           subst hA
-          -- D₀ must have maximal negative `Eq(leaf, leaf)-`, which NEVER occurs in efClauseList!
+          -- D₀ must have maximal negative `Eq(leaf, leaf)-`, which never occurs in efClauseList.
           exfalso
           rcases hD₀ with ((hdEq | hdSt) | hdRe) | hdSep
           · simp only [eqClauses, List.mem_cons, List.not_mem_nil, or_false] at hdEq
@@ -1673,7 +1673,7 @@ theorem ef_inference_shape (c : Code) :
             · obtain ⟨L, hL, hp, _⟩ := mem_neg hDmax.1; simp at hL; subst hL; simp at hp
             · obtain ⟨L, hL, _, hA⟩ := mem_neg hDmax.1; simp at hL; subst hL; simp [EFOAtom.subst, BPat.subst] at hA
             · obtain ⟨L, hL, _, hA⟩ := mem_neg hDmax.1; simp at hL; subst hL; simp [EFOAtom.subst, BPat.subst] at hA
-            · -- D₀ = eqClauses[3]: negative literals are strictly below positive `Eq(pair, pair)`!
+            · -- D₀ = eqClauses[3]: negative literals are strictly below positive `Eq(pair, pair)`.
               have hdom : ∀ L ∈ EFOClause.subst θD [⟨.eq (pV 0) (pV 2), false⟩, ⟨.eq (pV 1) (pV 3), false⟩,
                   ⟨.eq (.pair (pV 0) (pV 1)) (.pair (pV 2) (pV 3)), true⟩],
                   L ≠ ⟨.eq (.pair (θD 0) (θD 1)) (.pair (θD 2) (θD 3)), true⟩ →
@@ -1698,7 +1698,7 @@ theorem ef_inference_shape (c : Code) :
               rcases hL with rfl | rfl
               · simp at hp
               · simp [EFOAtom.subst, BPat.subst] at hA
-          · -- D₀ ∈ stepClauses: every negative `Eq` is strictly below `Step`!
+          · -- D₀ ∈ stepClauses: every negative `Eq` is strictly below `Step`.
             simp only [stepClauses, List.mem_append, List.mem_flatMap, List.mem_finRange, true_and,
               List.mem_map] at hdSt
             rcases hdSt with ⟨ρ, hρ⟩ | ⟨w, _, rfl⟩
@@ -1711,7 +1711,7 @@ theorem ef_inference_shape (c : Code) :
                 simp only [List.mem_cons, List.not_mem_nil, or_false] at hL
                 rcases hL with rfl | rfl <;> simp [EFOAtom.subst] at hp hA
             · obtain ⟨L, hL, _, hA⟩ := mem_neg hDmax.1; simp at hL; subst hL; simp [EFOAtom.subst] at hA
-          · -- D₀ ∈ reachClauses: every `Eq` is strictly below `Reach`!
+          · -- D₀ ∈ reachClauses: every `Eq` is strictly below `Reach`.
             simp only [reachClauses, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
               List.mem_map] at hdRe
             rcases hdRe with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) | ⟨w, _, rfl⟩
@@ -1737,7 +1737,7 @@ theorem ef_inference_shape (c : Code) :
             rcases hdSep with rfl | rfl <;> (obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL; rcases hL with rfl | rfl <;> simp [EFOAtom.subst] at hp hA)
         · exfalso; obtain ⟨L, hL, hp, _⟩ := mem_pos hCmax.1; simp at hL; subst hL; simp at hp
         · exfalso; obtain ⟨L, hL, hp, _⟩ := mem_pos hCmax.1; simp at hL; subst hL; simp at hp
-        · -- C₀ = eqClauses[3]: maximal positive is `Eq(pair(a1,a2), pair(b1,b2))+`!
+        · -- C₀ = eqClauses[3]: maximal positive is `Eq(pair(a1,a2), pair(b1,b2))+`.
           have hA : A = .eq (.pair (θC 0) (θC 1)) (.pair (θC 2) (θC 3)) := by
             obtain ⟨L, hL, hp, hA⟩ := mem_pos hCmax.1
             simp only [List.mem_cons, List.not_mem_nil, or_false] at hL
@@ -1746,7 +1746,7 @@ theorem ef_inference_shape (c : Code) :
             · simp at hp
             · simpa [EFOAtom.subst, BPat.subst, pV] using hA.symm
           subst hA
-          -- Which D₀ can have maximal negative `Eq(pair, pair)-`? ONLY eqClauses[4] and eqClauses[5]!
+          -- Which D₀ can have maximal negative `Eq(pair, pair)-`? only eqClauses[4] and eqClauses[5].
           rcases hD₀ with ((hdEq | hdSt) | hdRe) | hdSep
           · simp only [eqClauses, List.mem_cons, List.not_mem_nil, or_false] at hdEq
             rcases hdEq with rfl | rfl | rfl | rfl | rfl | rfl
@@ -1765,7 +1765,7 @@ theorem ef_inference_shape (c : Code) :
                   · simp only [EFOAtom.subst, BPat.subst, pV] at hA
                     rw [← hA]; exact lit_lt_of_atom_gt (lpo_eq_pair_right _ _ _ _)
                   · simp at hp)
-            · -- D₀ = eqClauses[4]: resolvent contains `Eq(a1, b1)-` and `Eq(a1, b1)+` -> TAUTOLOGY!
+            · -- D₀ = eqClauses[4]: resolvent contains `Eq(a1, b1)-` and `Eq(a1, b1)+` -> TAUTOLOGY.
               obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1
               simp only [List.mem_cons, List.not_mem_nil, or_false] at hL
               rcases hL with rfl | rfl
@@ -1781,7 +1781,7 @@ theorem ef_inference_shape (c : Code) :
                   refine (Multiset.mem_erase_of_ne ?_).mpr ?_
                   · intro h; simp at h
                   · simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV]
-            · -- D₀ = eqClauses[5]: resolvent contains `Eq(a2, b2)-` and `Eq(a2, b2)+` -> TAUTOLOGY!
+            · -- D₀ = eqClauses[5]: resolvent contains `Eq(a2, b2)-` and `Eq(a2, b2)+` -> TAUTOLOGY.
               obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1
               simp only [List.mem_cons, List.not_mem_nil, or_false] at hL
               rcases hL with rfl | rfl
@@ -1834,7 +1834,7 @@ theorem ef_inference_shape (c : Code) :
           · exfalso
             simp only [sepClauses, List.mem_cons, List.not_mem_nil, or_false] at hdSep
             rcases hdSep with rfl | rfl <;> (obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL; rcases hL with rfl | rfl <;> simp [EFOAtom.subst] at hp hA)
-        · -- C₀ = eqClauses[4]: positive literal strictly below negative `Eq(pair, pair)`!
+        · -- C₀ = eqClauses[4]: positive literal strictly below negative `Eq(pair, pair)`.
           exfalso
           obtain ⟨L, hL, hp, hA⟩ := mem_pos hCmax.1
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hL
@@ -1844,7 +1844,7 @@ theorem ef_inference_shape (c : Code) :
               (by simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV])
               (lit_lt_of_atom_gt (lpo_eq_pair_left _ _ _ _))
           · simp at hp
-        · -- C₀ = eqClauses[5]: positive literal strictly below negative `Eq(pair, pair)`!
+        · -- C₀ = eqClauses[5]: positive literal strictly below negative `Eq(pair, pair)`.
           exfalso
           obtain ⟨L, hL, hp, hA⟩ := mem_pos hCmax.1
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hL
@@ -1854,7 +1854,7 @@ theorem ef_inference_shape (c : Code) :
               (by simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV])
               (lit_lt_of_atom_gt (lpo_eq_pair_right _ _ _ _))
           · simp at hp
-      · -- C₀ ∈ stepClauses: only `[Eq(7, mR ρ)-, Step(mL ρ, 7)+]` has maximal positive `Step`!
+      · -- C₀ ∈ stepClauses: only `[Eq(7, mR ρ)-, Step(mL ρ, 7)+]` has maximal positive `Step`.
         simp only [stepClauses, List.mem_append, List.mem_flatMap, List.mem_finRange, true_and,
           List.mem_map] at hcSt
         rcases hcSt with ⟨ρ, hρ⟩ | ⟨w, _, rfl⟩
@@ -1881,7 +1881,7 @@ theorem ef_inference_shape (c : Code) :
                 rcases hρ' with rfl | rfl
                 · exfalso; obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL
                   rcases hL with rfl | rfl <;> simp [EFOAtom.subst] at hp hA
-                · -- D₀ = `[Eq(7, mR ρ')+, Step(mL ρ', 7)-]`: must have `ρ' = ρ`, resolvent is TAUTOLOGY!
+                · -- D₀ = `[Eq(7, mR ρ')+, Step(mL ρ', 7)-]`: must have `ρ' = ρ`, resolvent is TAUTOLOGY.
                   obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1
                   simp only [List.mem_cons, List.not_mem_nil, or_false] at hL
                   rcases hL with rfl | rfl
@@ -1902,7 +1902,7 @@ theorem ef_inference_shape (c : Code) :
                     · refine Multiset.mem_add.mpr (Or.inl ?_)
                       refine (Multiset.mem_erase_of_ne (by simp)).mpr ?_
                       simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV]
-              · -- D₀ = complement `¬Step(w, _)`: impossible because `w ∈ complementW` clashes with `mL ρ`!
+              · -- D₀ = complement `¬Step(w, _)`: impossible because `w ∈ complementW` clashes with `mL ρ`.
                 exfalso
                 obtain ⟨L, hL, _, hA⟩ := mem_neg hDmax.1
                 simp only [List.mem_singleton] at hL; subst hL
@@ -1913,7 +1913,7 @@ theorem ef_inference_shape (c : Code) :
                 have hfalse := hnone (WPat.ofBPat (mL ρ)) (List.mem_map.mpr ⟨ρ, List.mem_finRange ρ, rfl⟩)
                 have htrue := matches_ofBPat_of_subst (mL ρ) θC
                 simp [htrue] at hfalse
-            · -- D₀ ∈ reachClauses: every `Step` is strictly below `Reach`!
+            · -- D₀ ∈ reachClauses: every `Step` is strictly below `Reach`.
               exfalso
               simp only [reachClauses, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
                 List.mem_map] at hdRe
@@ -1942,7 +1942,7 @@ theorem ef_inference_shape (c : Code) :
             · exfalso
               simp only [sepClauses, List.mem_cons, List.not_mem_nil, or_false] at hdSep
               rcases hdSep with rfl | rfl <;> (obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL; rcases hL with rfl | rfl <;> simp [EFOAtom.subst] at hp hA)
-          · -- Second step clause: positive `Eq` strictly below negative `Step`!
+          · -- Second step clause: positive `Eq` strictly below negative `Step`.
             exfalso
             obtain ⟨L, hL, hp, hA⟩ := mem_pos hCmax.1; simp at hL
             rcases hL with rfl | rfl
@@ -1952,7 +1952,7 @@ theorem ef_inference_shape (c : Code) :
                 (lit_lt_of_atom_gt (lpo_step_gt_eq _ _ _ _))
             · simp at hp
         · exfalso; obtain ⟨L, hL, hp, _⟩ := mem_pos hCmax.1; simp at hL; subst hL; simp at hp
-      · -- C₀ ∈ reachClauses: only clauses 0 (tr0), 2 (step1), 5 (stepN) have maximal positive `Reach`!
+      · -- C₀ ∈ reachClauses: only clauses 0 (tr0), 2 (step1), 5 (stepN) have maximal positive `Reach`.
         simp only [reachClauses, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
           List.mem_map] at hcRe
         rcases hcRe with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) | ⟨w, _, rfl⟩
@@ -1963,7 +1963,7 @@ theorem ef_inference_shape (c : Code) :
             · simp at hp
             · simpa [EFOAtom.subst, BPat.subst, pV] using hA.symm
           subst hA
-          -- Only reachClauses[1] has maximal negative `Reach(e, pair(leaf, e'))-`!
+          -- Only reachClauses[1] has maximal negative `Reach(e, pair(leaf, e'))-`.
           rcases hD₀ with ((hdEq | hdSt) | hdRe) | hdSep
           · exfalso
             obtain ⟨L, hL, _, hA⟩ := mem_neg hDmax.1
@@ -1981,7 +1981,7 @@ theorem ef_inference_shape (c : Code) :
             rcases hdRe with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) | ⟨w, hw, rfl⟩
             · exfalso; obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL
               rcases hL with rfl | rfl <;> simp [EFOAtom.subst] at hp hA
-            · -- reachClauses[1]: resolvent is `Eq(e, e')- ∨ Eq(e, e')+` -> TAUTOLOGY!
+            · -- reachClauses[1]: resolvent is `Eq(e, e')- ∨ Eq(e, e')+` -> TAUTOLOGY.
               obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL
               rcases hL with rfl | rfl
               · simp at hp
@@ -1992,7 +1992,7 @@ theorem ef_inference_shape (c : Code) :
                   simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV, h0, h1]
                 · refine Multiset.mem_add.mpr (Or.inl ((Multiset.mem_erase_of_ne (by simp)).mpr ?_))
                   simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV]
-            · -- reachClauses[2]: negative `Reach(tr0)` strictly below positive `Reach(tr(..., tr0))`!
+            · -- reachClauses[2]: negative `Reach(tr0)` strictly below positive `Reach(tr(..., tr0))`.
               exfalso
               exact hDmax.2 ⟨.reach (θD 0) (.pair (.pair .leaf (θD 2)) (.pair .leaf (θD 1))), true⟩
                 (by simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV])
@@ -2015,7 +2015,7 @@ theorem ef_inference_shape (c : Code) :
               rcases hL with rfl | rfl <;> simp [EFOAtom.subst, BPat.subst] at hp hA
             · exfalso; obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL
               rcases hL with rfl | rfl | rfl <;> simp [EFOAtom.subst, BPat.subst] at hp hA
-            · -- Complement pattern clashes with `pair(leaf, θC 1)`!
+            · -- Complement pattern clashes with `pair(leaf, θC 1)`.
               exfalso
               obtain ⟨L, hL, _, hA⟩ := mem_neg hDmax.1; simp at hL; subst hL
               simp only [EFOAtom.subst, EFAtom.reach.injEq] at hA
@@ -2049,7 +2049,7 @@ theorem ef_inference_shape (c : Code) :
             · simp at hp
             · simpa [EFOAtom.subst, BPat.subst, pV] using hA.symm
           subst hA
-          -- Only reachClauses[3] and reachClauses[4] have maximal negative matching `tr(s2, tr0(e'))`!
+          -- Only reachClauses[3] and reachClauses[4] have maximal negative matching `tr(s2, tr0(e'))`.
           rcases hD₀ with ((hdEq | hdSt) | hdRe) | hdSep
           · exfalso
             obtain ⟨L, hL, _, hA⟩ := mem_neg hDmax.1
@@ -2071,7 +2071,7 @@ theorem ef_inference_shape (c : Code) :
               rcases hL with rfl | rfl <;> simp [EFOAtom.subst, BPat.subst] at hp hA
             · exfalso; obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL
               rcases hL with rfl | rfl | rfl <;> simp [EFOAtom.subst, BPat.subst] at hp hA
-            · -- reachClauses[3]: resolvent has `Step(init(e'), s2)-` and `Step(init(e'), s2)+` -> TAUTOLOGY!
+            · -- reachClauses[3]: resolvent has `Step(init(e'), s2)-` and `Step(init(e'), s2)+` -> TAUTOLOGY.
               obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL
               rcases hL with rfl | rfl
               · simp at hp
@@ -2082,7 +2082,7 @@ theorem ef_inference_shape (c : Code) :
                   simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV, initPat_subst, h1, h2]
                 · refine Multiset.mem_add.mpr (Or.inl ((Multiset.mem_erase_of_ne (by simp)).mpr ?_))
                   simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV, initPat_subst]
-            · -- reachClauses[4]: resolvent has `Reach(e, tr0(e'))-` and `Reach(e, tr0(e'))+` -> TAUTOLOGY!
+            · -- reachClauses[4]: resolvent has `Reach(e, tr0(e'))-` and `Reach(e, tr0(e'))+` -> TAUTOLOGY.
               obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL
               rcases hL with rfl | rfl | rfl
               · simp [EFOAtom.subst] at hA
@@ -2094,7 +2094,7 @@ theorem ef_inference_shape (c : Code) :
                   simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV, h0, h1]
                 · refine Multiset.mem_add.mpr (Or.inl ((Multiset.mem_erase_of_ne (by simp)).mpr ?_))
                   simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV]
-            · -- reachClauses[5]: negative `Reach(prev)` strictly below positive `Reach(tr(_, prev))`!
+            · -- reachClauses[5]: negative `Reach(prev)` strictly below positive `Reach(tr(_, prev))`.
               exfalso
               exact hDmax.2 ⟨.reach (θD 0) (.pair (.pair .leaf (θD 2)) (.pair (.pair .leaf (θD 1)) (θD 3))), true⟩
                 (by simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV])
@@ -2191,7 +2191,7 @@ theorem ef_inference_shape (c : Code) :
                     rw [← h0, ← h1, ← h3]
                     exact lit_lt_of_atom_gt (lpo_reach_tr_gt_prev _ _ _)
                   · simp at hp)
-            · -- reachClauses[6]: resolvent has `Step(s1, s2)-` and `Step(s1, s2)+` -> TAUTOLOGY!
+            · -- reachClauses[6]: resolvent has `Step(s1, s2)-` and `Step(s1, s2)+` -> TAUTOLOGY.
               obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL
               rcases hL with rfl | rfl
               · simp at hp
@@ -2202,7 +2202,7 @@ theorem ef_inference_shape (c : Code) :
                   simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV, h1, h2]
                 · refine Multiset.mem_add.mpr (Or.inl ((Multiset.mem_erase_of_ne (by simp)).mpr ?_))
                   simp [EFOClause.subst, EFOLit.subst, EFOAtom.subst, BPat.subst, pV]
-            · -- reachClauses[7]: resolvent has `Reach(e, tr(s1, prev))-` and `+` -> TAUTOLOGY!
+            · -- reachClauses[7]: resolvent has `Reach(e, tr(s1, prev))-` and `+` -> TAUTOLOGY.
               obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL
               rcases hL with rfl | rfl | rfl
               · simp [EFOAtom.subst] at hA
@@ -2250,7 +2250,7 @@ theorem ef_inference_shape (c : Code) :
               (lit_lt_of_atom_gt (lpo_reach_tr_gt_prev _ _ _))
           · simp at hp
         · exfalso; obtain ⟨L, hL, hp, _⟩ := mem_pos hCmax.1; simp at hL; subst hL; simp at hp
-      · -- **THE CRITICAL RESOLVENT**: C₀ ∈ sepClauses (`C1`), D₀ ∈ sepClauses (`C2`)!
+      · -- **the CRITICAL RESOLVENT**: C₀ ∈ sepClauses (`C1`), D₀ ∈ sepClauses (`C2`).
         simp only [sepClauses, List.mem_cons, List.not_mem_nil, or_false] at hcSep
         rcases hcSep with rfl | rfl
         · have hA : A = .sep (θC 0) := by
@@ -2259,7 +2259,7 @@ theorem ef_inference_shape (c : Code) :
             · simp at hp
             · simpa [EFOAtom.subst, BPat.subst, pV] using hA.symm
           subst hA
-          -- D₀ must have `Sep(θC 0)-`, which ONLY occurs in `sepClauses[1]` (`C2`)!
+          -- D₀ must have `Sep(θC 0)-`, which only occurs in `sepClauses[1]` (`C2`).
           rcases hD₀ with hDcomp | hdSep
           · exfalso
             have hDmem : D₀.subst θD ∈ EFGnd (efCompList c) :=
@@ -2269,12 +2269,12 @@ theorem ef_inference_shape (c : Code) :
             rcases hdSep with rfl | rfl
             · exfalso; obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL
               rcases hL with rfl | rfl <;> simp [EFOAtom.subst] at hp hA
-            · -- D₀ = C2, and `θD 0 = θC 0`!
+            · -- D₀ = C2, and `θD 0 = θC 0`.
               obtain ⟨L, hL, hp, hA⟩ := mem_neg hDmax.1; simp at hL
               rcases hL with rfl | rfl
               · simp [EFOAtom.subst] at hA
               · simp only [EFOAtom.subst, BPat.subst, pV, EFAtom.sep.injEq] at hA
-                -- Every clause of `EFGnd (efCompList c)` is strictly below `C2.subst θD`!
+                -- Every clause of `EFGnd (efCompList c)` is strictly below `C2.subst θD`.
                 right
                 refine ⟨⟨_, by simp [sepClauses], θC, rfl⟩, ⟨_, by simp [sepClauses], θD, rfl⟩, ?_⟩
                 constructor
@@ -2291,7 +2291,7 @@ theorem ef_inference_shape (c : Code) :
         · exfalso; obtain ⟨L, hL, hp, _⟩ := mem_pos hCmax.1; simp at hL
           rcases hL with rfl | rfl <;> simp at hp
 
-/-- Every inference between two clauses of `EFGnd (efCompList c)` is a **syntactic tautology**! -/
+/-- Every inference between two clauses of `EFGnd (efCompList c)` is a **syntactic tautology**. -/
 theorem ef_comp_inferences_taut (c : Code) :
     ∀ C ∈ EFGnd (efCompList c), ∀ D ∈ EFGnd (efCompList c), ∀ E,
       OrdResInf C D E → ∃ A : EFAtom, ⟨A, true⟩ ∈ E ∧ ⟨A, false⟩ ∈ E := by
@@ -2371,7 +2371,7 @@ theorem ef_saturated (c : Code) : OrdResBGSaturated (EFGnd (efClauseList c)) :=
 #print axioms saturated_of_terminal_exclusion
 
 /-! ==========================================================================
-    SECTION 7: UNIVERSAL CODE, MODEL EXISTENCE, AND NO COMPUTABLE MODEL
+    Section 7: Universal code, model existence, and no computable model
     ========================================================================== -/
 
 /-- Universal diagonal partial recursive function `U(e) = φ_e(e)`. -/
@@ -2645,12 +2645,12 @@ theorem stdEFModel_modelsO (c : Code) : ∀ C ∈ efClauseList c, (stdEFModel c)
     at most one positive literal per clause, no selection) such that:
     1. Every clause of `N` is Horn;
     2. `EFGnd N` is saturated up to Bachmair–Ganzinger ground ordered-resolution redundancy
-       under genuine LPO (`efLPOSpec`);
+       under LPO (`efLPOSpec`);
     3. `N` has a first-order model;
-    4. In EVERY first-order model `I` of `N` (including non-Herbrand / non-standard models),
-       `fun e => I.sepI (I.eval (bNum e))` is NOT computable (`¬ ComputablePred`), so NO
+    4. In every first-order model `I` of `N` (including non-Herbrand / non-standard models),
+       `fun e => I.sepI (I.eval (bNum e))` is not computable (`¬ ComputablePred`), so no
        computable model exists (for any `Primcodable I.D` with computable `pairI`, `I.sepI`
-       cannot be `ComputablePred`)! -/
+       cannot be `ComputablePred`). -/
 theorem eqfree_horn_saturated_no_computable_model :
     ∃ N : List EFOClause,
       (∀ C ∈ N, C.isHorn = true) ∧
@@ -2663,7 +2663,7 @@ theorem eqfree_horn_saturated_no_computable_model :
   obtain ⟨cU, hcU⟩ := exists_cU
   refine ⟨efClauseList cU, efClauseList_all_horn cU, ef_saturated cU,
     ⟨stdEFModel cU, stdEFModel_modelsO cU⟩, ?_, ?_⟩
-  · -- Sep on numerals is not computable in ANY model `I`!
+  · -- Sep on numerals is not computable in any model `I`.
     intro I hI hcomp
     have hIgnd : ∀ C ∈ EFGnd (efClauseList cU), I.holds C := by
       rintro C ⟨C₀, hC₀, θ, rfl⟩
@@ -2697,7 +2697,7 @@ theorem eqfree_horn_saturated_no_computable_model :
       simp only [EFOLit.subst, EFOAtom.subst, BPat.subst, pV, sub7, BPat.ofTree_subst,
         EFInterp.holdsLit, EFInterp.holdsAtom, Bool.false_eq_true, ite_false] at hm
       exact hm.resolve_left (not_not.mpr (by simpa [tr] using hreach))
-  · -- No computable model at all (`Primcodable I.D`, computable `pairI`, decidable `sepI`)!
+  · -- No computable model at all (`Primcodable I.D`, computable `pairI`, decidable `sepI`).
     intro I hI _ hpair hsep
     have hnum_eval : ∀ n, I.eval (bNum n) =
         Nat.rec (motive := fun _ => I.D) I.leafI (fun _ x => I.pairI I.leafI x) n := by

@@ -1,0 +1,27 @@
+import "../module/DeduktiComputation.module" as computing
+
+-- The kernel of Dedukti with one inference that is wrong.
+--
+-- Two applications are the same if their functions and their arguments are.  `MeetsCareless` forgets the arguments.
+Module DeduktiCarelessKernel {
+  Theory Careless() {
+    computing.Kernel()
+    Inferences {
+      MeetsCareless . f:Expr, g:Expr, a:Expr, b:Expr | meets(f, g) |- meets((App f a), (App g b));
+    }
+  }
+
+  -- With it a vector of any length is a vector of the length one.
+  Theory Shorter() {
+    Careless()
+    Inferences {
+      -- v : vec n.
+      -- thm w : vec (s z) := v.
+      Shorter . nat:Expr, z:Expr, s:Expr, vec:Expr, v:Expr, n:Expr |
+        declared(z, nat), declared(s, (Pi nat ^x.nat)), declared(vec, (Pi nat ^x.(Sort (Type)))),
+        declared(v, (App vec n))
+        |- checks(v, (App vec (App s z)), v);
+    }
+  }
+  theory Shorter()
+}

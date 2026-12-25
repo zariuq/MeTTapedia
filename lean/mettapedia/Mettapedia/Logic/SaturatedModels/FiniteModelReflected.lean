@@ -3,7 +3,7 @@ module
 public import Mettapedia.Logic.SaturatedModels.OrderedDirectVerifier
 
 /-!
-# Reflected Finite Equational Model Verification & Closed Normal-Representative Quotient Extraction
+# A checker for finite equational models, and quotients of closed terms
 
 Provides two general, kernel-verified mathematical bridges for finite equational models:
 
@@ -11,7 +11,7 @@ Provides two general, kernel-verified mathematical bridges for finite equational
    Given a finite carrier `Fin k` (`0 < k`), a total binary table `op : Fin k → Fin k → Fin k`,
    a universal magma axiom `eq` with variables in `Fin nv` (`nv ≤ 3`, generalized via
    `forallFinVec`), and a batch of ground disequalities `D₀` with constant assignments,
-   kernel-decidable evaluation proves genuine `Models` in `(language (magmaSig nc)).Structure (Fin k)`.
+   kernel-decidable evaluation proves `Models` in `(language (magmaSig nc)).Structure (Fin k)`.
 2. **Finite Quotient Table Extraction from Closed Normal Representatives
    (`checkClosedNormalReps`, `finiteQuotient_of_closed_normal_reps`)**:
    Given a ground-confluent ordered completion `(E, O)` and a finite list `reps : List (GroundTerm σ)`
@@ -53,13 +53,13 @@ inductive MTerm (nc nv : ℕ) : Type where
   | mul : MTerm nc nv → MTerm nc nv → MTerm nc nv
   deriving DecidableEq, Repr
 
-/-- Convert `MTerm nc nv` into a genuine `LP.Term (MagmaSig nc)`. -/
+/-- Convert `MTerm nc nv` into a `LP.Term (MagmaSig nc)`. -/
 def MTerm.toTerm {nc nv : ℕ} : MTerm nc nv → Term (MagmaSig nc)
   | .var x => .var x.val
   | .const c => .const c
   | .mul s t => .app (0 : Fin 1) ![s.toTerm, t.toTerm]
 
-/-- Convert a closed `MTerm nc 0` into a genuine `LP.GroundTerm (MagmaSig nc)`. -/
+/-- Convert a closed `MTerm nc 0` into a `LP.GroundTerm (MagmaSig nc)`. -/
 def MTerm.toGround {nc : ℕ} : MTerm nc 0 → GroundTerm (MagmaSig nc)
   | .var x => Fin.elim0 x
   | .const c => .const c
@@ -87,7 +87,7 @@ def evalMTerm {nc nv k : ℕ} (op : Fin k → Fin k → Fin k)
   | .const c => cVal c
   | .mul s t => op (evalMTerm op cVal env s) (evalMTerm op cVal env t)
 
-/-- Genuine first-order structure on `Fin k` induced by `(op, cVal)`. -/
+/-- First-order structure on `Fin k` induced by `(op, cVal)`. -/
 @[instance_reducible]
 def magmaFinStruct {nc k : ℕ} (op : Fin k → Fin k → Fin k) (cVal : Fin nc → Fin k) :
     (language (MagmaSig nc)).Structure (Fin k) where
@@ -149,7 +149,7 @@ def checkDiseq0 {nc k : ℕ} (op : Fin k → Fin k → Fin k) (cVal : Fin nc →
   decide (evalMTerm op cVal Fin.elim0 lhs ≠ evalMTerm op cVal Fin.elim0 rhs)
 
 /-- **Soundness of 2-variable finite magma countermodel check**:
-    proves `Models` directly on the genuine 2-clause problem over `MagmaSig nc`! -/
+    proves `Models` directly on the 2-clause problem over `MagmaSig nc`. -/
 theorem checkMagmaModel2_sound {nc k : ℕ} (op : Fin k → Fin k → Fin k) (cVal : Fin nc → Fin k)
     (axL axR : MTerm nc 2) (goalL goalR : MTerm nc 0)
     (hax : checkLaw2 op cVal axL axR = true)
@@ -179,7 +179,7 @@ theorem checkMagmaModel2_sound {nc k : ℕ} (op : Fin k → Fin k → Fin k) (cV
     exact decide_eq_true_eq.mp hgoal
 
 /-- **Soundness of 3-variable finite magma countermodel check**:
-    proves `Models` directly on the genuine 2-clause problem over `MagmaSig nc`! -/
+    proves `Models` directly on the 2-clause problem over `MagmaSig nc`. -/
 theorem checkMagmaModel3_sound {nc k : ℕ} (op : Fin k → Fin k → Fin k) (cVal : Fin nc → Fin k)
     (axL axR : MTerm nc 3) (goalL goalR : MTerm nc 0)
     (hax : checkLaw3 op cVal axL axR = true)
@@ -208,7 +208,7 @@ theorem checkMagmaModel3_sound {nc k : ℕ} (op : Fin k → Fin k → Fin k) (cV
     rw [h0]
     exact decide_eq_true_eq.mp hgoal
 
-/-- Constant-free magma law check (reusable across any constant assignment `cVal`!). -/
+/-- Constant-free magma law check (reusable across any constant assignment `cVal`). -/
 def MTerm.liftConst {nc : ℕ} {nv : ℕ} : MTerm 0 nv → MTerm nc nv
   | .var x => .var x
   | .const c => Fin.elim0 c
@@ -223,7 +223,7 @@ theorem evalMTerm_liftConst {nc nv k : ℕ} (op : Fin k → Fin k → Fin k)
   | mul s t ihs iht => simp only [MTerm.liftConst, evalMTerm, ihs, iht]
 
 /-- Batch soundness: checking a constant-free 2-variable magma law ONCE on `(k, op)` validates
-    EVERY ground disequality `(nc, cVal, goalL, goalR)` sharing that law and table! -/
+    every ground disequality `(nc, cVal, goalL, goalR)` sharing that law and table. -/
 theorem checkMagmaBatch2_sound {k : ℕ} (op : Fin k → Fin k → Fin k)
     (axL axR : MTerm 0 2) (hax : checkLaw2 op Fin.elim0 axL axR = true)
     {nc : ℕ} (cVal : Fin nc → Fin k) (goalL goalR : MTerm nc 0)
@@ -317,7 +317,7 @@ theorem gtermNodup_sound :
 
 /-- **Closed Normal-Representative Cover Checker (`checkClosedNormalReps`)**:
     Verifies directly that `reps` is a finite, duplicate-free list of certified normal forms
-    closed under ALL constants and ALL function applications via `normGroundMin`! -/
+    closed under all constants and all function applications via `normGroundMin`. -/
 def checkClosedNormalReps
     (E : List (Equation (DynSig nc nf arities)))
     (gtGroundBool : GroundTerm (DynSig nc nf arities) → GroundTerm (DynSig nc nf arities) → Bool)
@@ -338,7 +338,7 @@ def findRepIdx (reps : List (GroundTerm (DynSig nc nf arities))) (hpos : 0 < rep
   | some i => i
   | none => ⟨0, hpos⟩
 
-/-- Extracted finite quotient table structure on `Fin reps.length` directly from closed normal reps! -/
+/-- Extracted finite quotient table structure on `Fin reps.length` directly from closed normal reps. -/
 @[instance_reducible]
 def extractedQuotientStructure
     (E : List (Equation (DynSig nc nf arities)))
@@ -355,9 +355,9 @@ def extractedQuotientStructure
 
 /-- **Finite Quotient Extraction Theorem (`finiteQuotient_of_closed_normal_reps`)**:
     When `(E, O)` is ground-confluent and `checkClosedNormalReps` accepts `reps`, the entire
-    quotient `TermModel {e | e ∈ E}` is **EXACTLY FINITE** of cardinality `reps.length`,
-    canonically bijective with `Fin reps.length`, AND every operation of `extractedQuotientStructure`
-    matches `TermModel {e | e ∈ E}` identically under `i ↦ ⟦reps.get i⟧`! -/
+    quotient `TermModel {e | e ∈ E}` is **exactly finite** of cardinality `reps.length`,
+    canonically bijective with `Fin reps.length`, and every operation of `extractedQuotientStructure`
+    matches `TermModel {e | e ∈ E}` identically under `i ↦ ⟦reps.get i⟧`. -/
 theorem finiteQuotient_of_closed_normal_reps
     {E : List (Equation (DynSig nc nf arities))}
     {O : TotalGroundOrder (DynSig nc nf arities)}
@@ -402,7 +402,7 @@ theorem finiteQuotient_of_closed_normal_reps
   have hnorm : ∀ s ∈ S, IsNormal (GroundOrderedStep {e | e ∈ E} O) s := fun s hs =>
     isNormalBoolMin_sound hgtG hmin (hnormB s ((hmemS s).mp hs))
   let hbijS := ordered_termModel_equiv_closed_normal_cover hconf S hconst happ hnorm
-  -- Compose `Fin reps.length ≃ {t // t ∈ S} ≃ TermModel E`!
+  -- Compose `Fin reps.length ≃ {t // t ∈ S} ≃ TermModel E`.
   let toSub : Fin reps.length ≃ {t // t ∈ S} :=
     Equiv.ofBijective (fun i => ⟨reps.get i, (hmemS _).mpr (List.get_mem reps i)⟩)
       ⟨fun i j hij => List.Nodup.get_inj_iff hnodup |>.mp (congrArg Subtype.val hij),
@@ -510,7 +510,7 @@ def eqIdem : Equation projSig := ⟨.app fM ![.var 0, .var 0], .var 0⟩
 
 /-- **Positive Control (Exact Finite Quotient Table Extraction)**:
     For `m(x, y) = x, a ≠ b`, `[a, b]` is a closed normal-representative cover, certifying
-    exact cardinality 2 AND extracting the left-projection table directly from `TermModel`! -/
+    exact cardinality 2 and extracting the left-projection table directly from `TermModel`. -/
 def idIncProj : SigInclusion projSig projSig where
   mapConst := id
   mapFunc := id
@@ -528,10 +528,10 @@ theorem control_proj2_closed_reps_ok :
   decide
 
 /-- **Nonlinear Normal-Form Control (`m(x, x) = x, a ≠ b`)**:
-    Under the nonlinear idempotent rule `m(x, x) = x`, `[a, b]` is NOT closed (`m(a, b)` is a
-    fresh normal form!), so `checkClosedNormalReps` REFUSES `[a, b]` while `checkPumpingRayMin`
-    certifies `TermModel` is infinite — even though the same theory ALSO admits a separate
-    2-element finite countermodel (`m(x, y) = x`)! -/
+    Under the nonlinear idempotent rule `m(x, x) = x`, `[a, b]` is not closed (`m(a, b)` is a
+    fresh normal form), so `checkClosedNormalReps` refuses `[a, b]` while `checkPumpingRayMin`
+    certifies `TermModel` is infinite — even though the same theory also admits a separate
+    2-element finite countermodel (`m(x, y) = x`). -/
 theorem control_idem_not_closed_at_2 :
     checkClosedNormalReps [eqIdem] (kboGroundGtBool projKBO) cA 10 [.const cA, .const cB] = false := by
   decide

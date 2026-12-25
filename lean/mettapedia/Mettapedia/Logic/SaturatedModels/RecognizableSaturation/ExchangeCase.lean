@@ -4,31 +4,31 @@ public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.Pigeonhole
 
 /-!
-# Shared Exchange Case: Source Consequence, Normal-Form Model, Finite Images, and Finite Impossibility
+# The exchange example: consequence, normal forms, finite images and finite impossibility
 
-Formalizes the shared two-rule benchmark across all three tracks:
+The two rules:
   - Signature: distinct unary functions `a, b, f, g` and constant `c`.
   - Equations: `g (f x) = x` and `a (b (f x)) = f x`.
   - Observations: `b c ≠ c` and `b (a c) ≠ c`.
 
-Cleanly separates all five distinct semantic statuses (never conflating them!):
-  1. `SourceConsequence`: holds in EVERY model of the two equations (NEITHER disequality is a
+Cleanly separates all five distinct semantic statuses (never conflating them):
+  1. `SourceConsequence`: holds in every model of the two equations (neither disequality is a
      source consequence, proved by the 1-element collapse model `unitCollapseModel`).
   2. An infinite witness (`natPositiveControl`: `f = g = id`, `a = Nat.pred`,
-     `b = Nat.succ`, `c = 0`): BOTH `b c ≠ c` and `b (a c) ≠ c` hold. This structure is not the free word quotient: it identifies
+     `b = Nat.succ`, `c = 0`): both `b c ≠ c` and `b (a c) ≠ c` hold. This structure is not the free word quotient: it identifies
      `f(c)` with `c`. A separation here rules out identification by the
      equations, since each step preserves evaluation in any model.
   3. `NamedFiniteImage` (`twoPointSwapModel` on `Fin 2`: `a = b = swap`, `f = g = id`, `c = 0`):
-     `b c ≠ c` holds, while `b (a c) = c` collapses!
-  4. `SomeFiniteSeparator`: holds for `b c ≠ c` (witnessed by `twoPointSwapModel`), FAILS for
-     `b (a c) ≠ c`!
-  5. `ImpossibilityForEveryFiniteModel` (`exchange_finite_implies_ba_eq_id`): for EVERY
-     `[Finite α]` and EVERY model of `g (f x) = x` and `a (b (f x)) = f x`, `b (a x) = x`
-     holds universally (so `b (a c) ≠ c` has NO finite separating model — an unbounded
-     impossibility, NOT a failed bounded enumeration!).
+     `b c ≠ c` holds, while `b (a c) = c` collapses.
+  4. `SomeFiniteSeparator`: holds for `b c ≠ c` (witnessed by `twoPointSwapModel`), fails for
+     `b (a c) ≠ c`.
+  5. `ImpossibilityForEveryFiniteModel` (`exchange_finite_implies_ba_eq_id`): for every
+     `[Finite α]` and every model of `g (f x) = x` and `a (b (f x)) = f x`, `b (a x) = x`
+     holds universally (so `b (a c) ≠ c` has no finite separating model — an unbounded
+     impossibility, not a failed bounded enumeration).
 
 Also includes an **adjacent negative control**: dropping `g (f x) = x` (keeping only
-`a (b (f x)) = f x`) restores a finite 2-point model of `b (a c) ≠ c`!
+`a (b (f x)) = f x`) restores a finite 2-point model of `b (a c) ≠ c`.
 -/
 
 @[expose] public section
@@ -104,7 +104,7 @@ theorem twoPointSwapModel_obsBC : twoPointSwapModel.ObsBC := by
 theorem twoPointSwapModel_collapses_obsBAC : ¬ twoPointSwapModel.ObsBAC := by
   simp [ExchangeModel.ObsBAC, twoPointSwapModel, swap2]
 
-/-! ### 3. One-Element Collapse Control (proves neither disequality is a source consequence!) -/
+/-! ### 3. One-Element Collapse Control (proves neither disequality is a source consequence) -/
 
 def unitCollapseModel : ExchangeModel where
   D := PUnit
@@ -121,14 +121,14 @@ theorem unitCollapseModel_collapses_both :
     ¬ unitCollapseModel.ObsBC ∧ ¬ unitCollapseModel.ObsBAC :=
   ⟨fun h => h rfl, fun h => h rfl⟩
 
-/-! ### 4. Unbounded Finite-Model Impossibility Theorem (`b(a(c)) ≠ c` fails in EVERY finite model) -/
+/-! ### 4. Unbounded Finite-Model Impossibility Theorem (`b(a(c)) ≠ c` fails in every finite model) -/
 
 /-- **Unbounded Finite-Model Obstruction**:
-    In EVERY finite model of `g(f(x)) = x` and `a(b(f(x))) = f(x)`:
+    In every finite model of `g(f(x)) = x` and `a(b(f(x))) = f(x)`:
     1. `g ∘ f = id` makes `f` injective, hence surjective on a finite carrier;
-    2. surjectivity of `f` lifts `a(b(f(x))) = f(x)` to `a(b(y)) = y` for ALL `y`;
+    2. surjectivity of `f` lifts `a(b(f(x))) = f(x)` to `a(b(y)) = y` for all `y`;
     3. `a ∘ b = id` makes `b` injective, hence surjective on a finite carrier;
-    4. surjectivity of `b` gives `b(a(y)) = y` for ALL `y`! -/
+    4. surjectivity of `b` gives `b(a(y)) = y` for all `y`. -/
 theorem exchange_finite_implies_ba_eq_id (M : ExchangeModel) [Finite M.D]
     (h : M.SatisfiesRules) : ∀ y : M.D, M.b (M.a y) = y := by
   have hf_inj : Function.Injective M.f := Function.LeftInverse.injective h.1
@@ -147,10 +147,10 @@ theorem exchange_no_finite_model_obsBAC (M : ExchangeModel) [Finite M.D]
     (h : M.SatisfiesRules) : ¬ M.ObsBAC := fun hobs =>
   hobs (exchange_finite_implies_ba_eq_id M h M.c)
 
-/-! ### 5. Adjacent Negative Case: Dropping `g(f(x)) = x` Restores a 2-Point Model of `b(a(c)) ≠ c`! -/
+/-! ### 5. Adjacent Negative Case: Dropping `g(f(x)) = x` Restores a 2-Point Model of `b(a(c)) ≠ c`. -/
 
-/-- Adjacent control where `f` is constant `0` (`a(b(f(x))) = f(x)` STILL holds, while `g(f(x)) = x`
-    FAILS!), allowing a 2-point finite model with `b(a(c)) ≠ c`! -/
+/-- Adjacent control where `f` is constant `0` (`a(b(f(x))) = f(x)` still holds, while `g(f(x)) = x`
+    fails), allowing a 2-point finite model with `b(a(c)) ≠ c`. -/
 def adjacentWeakModel : ExchangeModel where
   D := Fin 2
   a := fun _ => ⟨0, by decide⟩

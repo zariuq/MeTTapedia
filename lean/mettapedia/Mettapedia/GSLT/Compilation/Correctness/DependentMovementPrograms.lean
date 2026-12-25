@@ -35,22 +35,24 @@ open ParametricDecode (Hypothesis)
 
 /-- A collection type can first appear in a clause, even if the
 declaration of every constructor and judgment is collection-free. -/
-def hypothesisKinds : Hypothesis TypeExpr → List CollType
-  | .call c => patternsKinds c.args
-  | .fresh _ a ps => typeExprKinds a ++ ps.flatMap hypothesisKinds
-  | .assuming h ps => patternsKinds h.args ++ ps.flatMap hypothesisKinds
-  | .proving _ bs ends x y => bs.flatMap typeExprKinds ++
-      ends.toList.flatMap (fun (l,r) => typeExprKinds l ++ typeExprKinds r) ++
-      patternKinds x ++ patternKinds y
-  | .absent _ x => patternKinds x
-  | .each _ _ p => hypothesisKinds p
+def hypothesisKinds : Hypothesis TypeExpr → List CollType := LocalReplies.fold fun p inner =>
+  (match p with
+    | .call c => patternsKinds c.args
+    | .fresh _ a _ => typeExprKinds a
+    | .assuming h _ => patternsKinds h.args
+    | .proving _ bs ends x y => bs.flatMap typeExprKinds ++
+        ends.toList.flatMap (fun (l,r) => typeExprKinds l ++ typeExprKinds r) ++
+        patternKinds x ++ patternKinds y
+    | .absent _ x => patternKinds x
+    | .each _ _ _ => []) ++ inner.flatten
 
 def collections (s : Selection) : List CollType :=
   s.sites.flatMap fun site =>
     match site.statement with
     | .inference r => sectionKinds (.inferences [r])
     | .movement r =>
-      (if (LocalReplies.column site.statement).isSome then [.vec] else []) ++
+      (if r.context.any fun (x,_) => 0 < LocalReplies.level (outcome r) r.premises x
+        then [.vec] else []) ++
       r.context.flatMap (fun (_,a) => Sum.elim typeExprKinds termKinds a) ++
       r.premises.flatMap hypothesisKinds ++ patternKinds r.left ++ patternKinds r.right
 
@@ -213,7 +215,9 @@ def schemeSection (d : ParametricDecode.Context) (origin : MovementTelescopes.Or
       else .objects (.operations [IndexedSchemes.sortOperation f])
     return {parts}
   | ("BTerms",[items]) =>
-    let cs ← (← LbnfDecode.list items).mapM ParametricDecode.constructor
+    let rows ← (← LbnfDecode.list items).filterM fun row =>
+      return (← ParametricDecode.priorityRow row).isNone
+    let cs ← rows.mapM ParametricDecode.constructor
     return {parts := [.objects (.operations (cs.map IndexedSchemes.operation))]}
   | (tag,[items]) =>
     if tag == "BInferences" || tag == "BRewrites" || tag == "BEquations" then
@@ -240,8 +244,6 @@ def writtenSites (library : JudgmentTelescopes.Library) (root : Atom) (name : Op
     MovementTelescopes.selectUsing (schemeSection d) library root name
 
 end InferenceSchemes
-
-#print axioms inferred_groups
 
 namespace Theory
 
@@ -270,10 +272,10 @@ theorem origin (i : T.Index) :
     ∃ current, T.entry.atPosition (some (T.original i).afterObjects) = some current ∧
     ∃ c p, clause (T.original i).statement = some c ∧
       parameters current c.arguments = some p ∧ (T.atIndex i).size = p.size ∧
-      ∃ Δ, LocalReplies.frame current (T.original i).statement p.context = some Δ ∧
-        HEq (T.atIndex i).telescope Δ := by
+      HEq (T.atIndex i).telescope p.context := by
   obtain ⟨current,active,c,p,src,scope,ps,g,_,_,eq⟩ := written _ _ _ (T.occurred i)
-  exact ⟨current,active,c,p,src,scope,LocalReplies.origin _ _ eq⟩
+  rw [← eq]
+  exact ⟨current,active,c,p,src,scope,rfl,.rfl⟩
 
 def declarations : List Check :=
   (program T.entry).profiles.map (fun p => .scope (.snoc .nil p.2.type)) ++
@@ -308,6 +310,3 @@ theorem verified : (∃ h, replay T.entry T.declarations h) ↔ T.Formed :=
 end Theory
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion
-
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.Theory.origin
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.Theory.verified

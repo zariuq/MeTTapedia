@@ -1,0 +1,22 @@
+; Check one problem, one ordered system and one family of irreducibles.
+; The producer may choose a witness, never which redexes it must avoid.
+(= (stamp:patterns $dirs)
+   (if (== $dirs ()) ()
+       (let ((DirEq $i $way $lhs $rhs) $rest) (decons-atom $dirs)
+          (cons-atom $lhs (stamp:patterns $rest)))))
+
+(= (stamp:replay $problem $cert $automaton $cycle)
+   (case ($problem $cert)
+     ((((Problem $source $positive ((Neq $left $right)))
+        (OrderedCompletionCert $sig $order $eqs $cps $axioms $fuel))
+       (case (occ:verify-certificate $problem $cert)
+         (((AcceptedOrderedCompletionModel $size $count $min)
+           (let $patterns (stamp:patterns (occ:active-dir-eqs $order $eqs 0))
+             (case (qcard:verify-underapprox-dta $sig $patterns $automaton $cycle)
+               (((CertifiedInfiniteByUnderApproxDTA $states $start)
+                 (case (occ:query-eq $sig $order $eqs $fuel $left $right)
+                   (((Distinct $a $b) (InfiniteQuotient $size $count $states (Distinct $a $b)))
+                    ($answer (Rejected (Goal $answer))))))
+                ($other (Rejected (Cycle $other)))))))
+          ($bad (Rejected (Model $bad))))))
+      ($other (Rejected ExpectedOneGroundDisequality)))))

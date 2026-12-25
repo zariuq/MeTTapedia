@@ -4811,4 +4811,36 @@ Verification scope:
   modules downstream of the crisp consolidation.
 - Old shim import paths, removed alias names and removed bridge-local theorem
   names have no matches outside this ledger and the emptied files.
+
+## Cluster 6c.98: finite separation, and names in the saturated-model modules
+
+Status: completed in the working tree.
+
+New paths:
+- `Mettapedia/UniversalAlgebra/FiniteSeparation.lean` and `Mettapedia/UniversalAlgebra/FiniteSeparation/*`:
+  separation of terms by finite models of equational theories. The modules were developed outside the
+  library; `Magma/EquationSystems` connects their terms, models and derivations with
+  `UniversalAlgebra.{Term, Model, EquationalConsequence}`.
+- `Mettapedia/Logic/SaturatedModels.lean`: aggregator of that directory.
+
+Moved paths, below `Mettapedia/Logic/SaturatedModels` and `Mettapedia/Validation/SaturatedModels`:
+- `STAMP210KernelBatch{1,2,3}` to `STAMPImplications{1,2,3}`, `STAMP210KernelSummary` to
+  `STAMPImplications`, `STAMPKernelReplays` to `STAMPSaturations`.
+- `STAMP34ExtendedSubalgebra` to `STAMPInfiniteSubalgebras`, `STAMP94FiniteTables` to
+  `STAMPFiniteTables`, `FiniteImages/STAMP94Quotients` to `FiniteImages/STAMPQuotients`,
+  `FiniteImages/DiscoveredQuotients` to `FiniteImages/FoundQuotients`,
+  `AsymmetricImages/Discovered78Proofs` to `AsymmetricImages/Law1486Tables`.
+- `RecognizableSaturation/Recognition/FencedCompiler` to `RecognizableSaturation/Recognition/RestartCompiler`.
+
+Namespaces:
+- The root namespace `ClockedMachine` is now
+  `Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine`; the root namespace
+  `RoutesBranches` is `Mettapedia.Validation.SaturatedModels.SaturationReadout.RoutesBranches`.
+
+Library targets:
+- `Mettapedia.lean` imports `Mettapedia.UniversalAlgebra` and `Mettapedia.Logic.SaturatedModels`.
+
+Verification scope:
+- `lake build Mettapedia.UniversalAlgebra Mettapedia.Logic.SaturatedModels`
+- The programs of the renamed modules agree with the former ones up to the renamed identifiers.
 -/

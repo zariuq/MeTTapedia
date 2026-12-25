@@ -162,10 +162,13 @@ lean_lib AbstractMachines where
 /-- Validation (checkers of external traces, receipts and certificates, with their soundness) and
 format tools (readers, serializers, wire and trace codecs): the two homes that theory never imports.
 Every module under `Mettapedia.Validation` and `Mettapedia.Tools.Formats` belongs here, so none of
-them is reachable only through an executable. Not a default target: build it by name. -/
+them is reachable only through an executable. The search for proofs by cases
+(`Mettapedia.Tools.ProofsByCases`) belongs here too: it finds proofs that are stored, and theory
+does not import it. Not a default target: build it by name. -/
 lean_lib ValidationAndFormats where
   roots := #[]
-  globs := #[Glob.submodules `Mettapedia.Validation, Glob.submodules `Mettapedia.Tools.Formats]
+  globs := #[Glob.submodules `Mettapedia.Validation, Glob.submodules `Mettapedia.Tools.Formats,
+    Glob.submodules `Mettapedia.Tools.ProofsByCases]
 
 /-- Layers of the transform calculus kept by the cleanup, built here until they are consolidated
 into `Mettapedia.TransformCalculus`: the dependent frame action and its unifier
@@ -1161,7 +1164,8 @@ lean_lib GSLTHOLLogicQuotation where
 
 target gsltDeduktiLogicInputs pkg : Array FilePath := gsltModuleInputs pkg #["DeduktiLogic.module"]
 lean_lib GSLTDeduktiLogicQuotation where
-  roots := #[`Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.Page]
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.Page,
+    `Mettapedia.Logic.TierZero.Adequacy.DeduktiLogicSource.Levels]
   needs := #[`@/gsltDeduktiLogicInputs]
 
 target gsltMegalodonLogicInputs pkg : Array FilePath := gsltModuleInputs pkg #["MegalodonLogic.module"]
@@ -1178,6 +1182,69 @@ lean_lib GSLTMM0LogicQuotation where
 lean_lib GSLTLeanPagesQuotation where
   roots := #[`Mettapedia.Logic.TierZero.Adequacy.LeanPages]
   needs := #[`@/gsltLeanLogicInputs, `@/gsltLeanStructuresInputs]
+
+-- The declarations of Lean, and the page with all of its logic. From here on a file is read together with all files
+-- that it imports.
+target gsltLeanDeclarationsInputs pkg : Array FilePath := gsltModuleInputs pkg #["LeanDeclarations.module"]
+lean_lib GSLTLeanDeclarationsQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.LeanDeclarations.Source]
+  needs := #[`@/gsltLeanDeclarationsInputs]
+
+target gsltLeanConstantsInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["LeanLogic.module", "LeanLevelEquality.module", "LeanConstants.module"]
+lean_lib GSLTLeanConstantsQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.LeanDeclarations.ConstantsSource]
+  needs := #[`@/gsltLeanConstantsInputs]
+
+target gsltLeanWholePageInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["LeanLogic.module", "LeanLevelEquality.module", "LeanConstants.module",
+    "LeanInductive.module", "LeanQuotients.module", "LeanLiterals.module"]
+lean_lib GSLTLeanWholePageQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.LeanPages.WholePage]
+  needs := #[`@/gsltLeanWholePageInputs]
+
+-- The computing kernel of a system.
+target gsltMegalodonComputationInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["MegalodonLogic.module", "MegalodonComputation.module", "MegalodonMeanings.module"]
+lean_lib GSLTMegalodonComputationQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.MegalodonComputationSource.Page]
+  needs := #[`@/gsltMegalodonComputationInputs]
+
+target gsltDeduktiComputationInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["DeduktiLogic.module", "DeduktiComputation.module", "DeduktiMeanings.module"]
+lean_lib GSLTDeduktiComputationQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.DeduktiComputationSource.Page]
+  needs := #[`@/gsltDeduktiComputationInputs]
+
+target gsltLeanComputationInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["LeanLogic.module", "LeanLevelEquality.module", "LeanConstants.module",
+    "LeanInductive.module", "LeanQuotients.module", "LeanLiterals.module", "LeanAxioms.module", "LeanFiles.module",
+    "LeanComputation.module", "LeanMeanings.module"]
+lean_lib GSLTLeanComputationQuotation where
+  roots := #[`Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Text,
+    `Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.ArithmeticLines]
+  needs := #[`@/gsltLeanComputationInputs]
+
+-- Files that such a kernel checks, and a kernel with an inference that is wrong.
+target gsltMegalodonKernelExamples pkg : Array FilePath :=
+  gsltModuleInputs pkg #["../examples/MegalodonKernelFile.module", "../examples/MegalodonCarelessKernel.module"]
+lean_lib GSLTMegalodonKernelExampleQuotation where
+  roots := #[`Mettapedia.Validation.Megalodon.KernelPage]
+  needs := #[`@/gsltMegalodonComputationInputs, `@/gsltMegalodonKernelExamples]
+
+target gsltDeduktiKernelExamples pkg : Array FilePath :=
+  gsltModuleInputs pkg #["../examples/DeduktiKernelFiles.module", "../examples/DeduktiCarelessKernel.module"]
+lean_lib GSLTDeduktiKernelExampleQuotation where
+  roots := #[`Mettapedia.Validation.Dedukti.KernelPage, `Mettapedia.Validation.Dedukti.KernelPage.CarelessKernel]
+  needs := #[`@/gsltDeduktiComputationInputs, `@/gsltDeduktiKernelExamples]
+
+-- A small page that publishes entries under new names.
+input_file gsltArticlesSource where
+  path := "Mettapedia/Validation/GSLT/Articles.module"
+  text := false
+lean_lib GSLTArticlesQuotation where
+  roots := #[`Mettapedia.Validation.GSLT.Articles]
+  needs := #[`@/gsltArticlesSource]
 
 -- Two small theories which show what the theorem on computed checkers does not allow.
 input_file gsltPremiseShapesSource where
@@ -1552,6 +1619,10 @@ lean_exe arenaMM0 where
 
 lean_exe leanEvidence where
   root := `scripts.replay_lean_derivations
+
+/-- The search that found the stored proofs of Lean's kernel page. -/
+lean_exe leanKernelProofs where
+  root := `Mettapedia.Tools.ProofsByCases.LeanKernel
 
 lean_exe leanMicromath where
   root := `scripts.lean_micromath

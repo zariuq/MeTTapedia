@@ -147,9 +147,6 @@ theorem local_fields (s : Written Constructor) (j : Nat) :
       (reserve_spec (s.body.fields.map Parametric.Field.name) s.names).1
   simp [operation,List.getElem?_append_right,count]
 
-#print axioms reserve_spec
-#print axioms binding_at
-
 /-- Sort parameters inhabit a separate scope from term variables.
 An explicit field of type X sees the earlier sort formal X. -/
 def annotation (name : V → String) : SortExpr V → Decode TypeExpr
@@ -269,13 +266,14 @@ def instantiate (c : ParametricDecode.Context) (r : Written ParametricDecode.Rul
   unless remaining.isEmpty do throw s!"unconsumed sort arguments at {r.body.label}"
   return out
 
+/-- The blocks of one section. The order of the operators concerns the notation only and is left out. -/
 def lower (c : ParametricDecode.Context) : IndexedSection → Decode (List Block)
   | .inl fs => return [.inductives fs]
   | .inr (.types fs) =>
     return [.types (fs.map (·.head)),.operations (fs.map sortOperation)]
-  | .inr (.terms cs [] []) => return [.operations (cs.map operation)]
-  | .inr (.terms _ _ (_::_)) => throw "an indexed token needs a carrier interpretation"
-  | .inr (.terms _ (_::_) _) => throw "a literal operation requires collection formation"
+  | .inr (.terms cs [] [] _) => return [.operations (cs.map operation)]
+  | .inr (.terms _ _ (_::_) _) => throw "an indexed token needs a carrier interpretation"
+  | .inr (.terms _ (_::_) _ _) => throw "a literal operation requires collection formation"
   | .inr (.rewrites rs) => return [.rewrites (← rs.mapM (instantiate c))]
   | .inr (.equations rs) => do
     let rows ← rs.mapM (instantiate c)
@@ -342,12 +340,5 @@ theorem Program.authored {s : Source} {deps lib} (p : Program s deps lib) :
   change DependentFormation.select lib p.source .staticInclusion .grammar = _ at chosen
   obtain ⟨path,args,e,h⟩ := DependentFormation.select_iff.mp chosen
   exact ⟨path,args,(selection p.lowered).1.symm.trans e,h⟩
-
-#print axioms indexed
-#print axioms selection
-#print axioms Program.authored
-
-#print axioms telescope
-#print axioms local_fields
 
 end Mettapedia.GSLT.Compilation.Correctness.IndexedSchemes

@@ -4,10 +4,10 @@ public import Mettapedia.TypeTheory.GradedCheck
 public import Mettapedia.Languages.Megalodon.TheoryAdmissionSoundness
 
 /-!
-# Bounded `aby` Proof Search as a Graded Check over `MegalodonKernel.module`
+# Bounded `aby` Proof Search as a Graded Check over the Megalodon Kernel
 
 This module formalizes the kernel-gated semantics and iterative-deepening monotonicity
-lifting of Megalodon's bounded `aby` proof search over `MegalodonKernel.module`:
+lifting of Megalodon's bounded `aby` proof search over the Megalodon kernel:
 
 1. **Kernel-backed theorem authority (`megalodonThmAuthority`, `reachableThmAuthority`)**:
    - Positive evidence for a proposition `P` is a closed proof term `pf : Pf` accepted
@@ -135,7 +135,7 @@ inductive DepthStepResult where
 by `MegalodonAbySearch.module` or `mg_aby.c`). Carries **no** monotonicity assumptions. -/
 structure AbyProver (env : TermEnv) (kt : KnownTrie) where
   enabled : Bool
-  /-- Sound kernel check gate modeling compiled `MegalodonKernel.module` (`thm.check.lazy`). -/
+  /-- Sound kernel check gate (`thm.check.lazy`). -/
   kernelCheck : (P : Tm) → (pf : Pf) → Option (PLift (ThmCheckLazy env kt P pf))
   /-- Untrusted single-depth search pass returning a raw `DepthStepResult`. -/
   runDepth : ℕ → ℕ → Tm → DepthStepResult

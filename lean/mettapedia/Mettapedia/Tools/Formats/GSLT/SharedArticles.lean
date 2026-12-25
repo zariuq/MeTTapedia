@@ -81,7 +81,7 @@ def entry : Atom → Read Entry
     return .symbol s!"@{k}"
   | .expr [.sym "bound",i] => return .symbol s!"^{← natural i}"
   | .expr [.sym "lam",i] => return .node [.symbol "lam",← ref i]
-  | .expr (.sym "app" :: .gnd (.str ",") :: xs) => return .node (← xs.mapM ref)
+  | .expr (.sym "app" :: .gnd (.str "@tuple") :: xs) => return .node (← xs.mapM ref)
   | .expr [.sym "app",.gnd (.str "arguments")] => return .symbol "arguments"
   | .expr (.sym "app" :: .gnd (.str "arguments") :: xs) =>
     return .node (.symbol "arguments" :: (← xs.mapM ref))

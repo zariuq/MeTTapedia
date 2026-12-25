@@ -1,4 +1,6 @@
-import Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486Sizes
+module
+
+public import Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486Sizes
 
 /-!
 # The exact size of the smallest countermodel for 78 implications
@@ -13,6 +15,8 @@ model in which such an equation fails has exactly
 
 The upper bounds need no assumption: `table18` and `table11` are checked by evaluation in the kernel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

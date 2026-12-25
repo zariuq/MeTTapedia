@@ -5,7 +5,7 @@ public import Mathlib.Data.Fintype.Pigeonhole
 public import Mathlib.Data.Finset.Card
 
 /-!
-# Exact Quotient Cardinality, Arbitrary-Size Finite Tables, and Left-Linear NF-DTA
+# Sizes of quotients, finite tables, and tree automata for normal forms
 
 Formalizes the exact relationship between confluent (oriented or ordered) term rewriting
 systems, finite quotient tables of arbitrary cardinality, and bottom-up deterministic
@@ -71,7 +71,7 @@ structure FiniteQuotientCert (R : Set (Equation σ)) (n : ℕ) where
   func_red : ∀ (f : σ.functionSymbols) (v : Fin (σ.functionArity f) → Fin n),
     GroundSteps R (.app f (fun k => reps (v k))) (reps (tables.func f v))
 
-/-- Every ground term reduces to one of the `n` certified normal representatives! -/
+/-- Every ground term reduces to one of the `n` certified normal representatives. -/
 theorem FiniteQuotientCert.eval_reduces {R : Set (Equation σ)} {n : ℕ}
     (C : FiniteQuotientCert R n) (t : GroundTerm σ) :
     ∃ i : Fin n, GroundSteps R t (C.reps i) := by
@@ -120,7 +120,7 @@ theorem finiteQuotient_card {R : Set (Equation σ)} {n : ℕ}
   exact (Fintype.card_congr (finiteQuotient_equiv_fin hconf C).symm).trans (Fintype.card_fin n)
 
 /-- Homomorphism law: `C.toTermModel` intertwines `realizeTerm` under `C.tables.structureOf`
-    with `realizeTerm` under `termModelEqStructure R`! -/
+    with `realizeTerm` under `termModelEqStructure R`. -/
 theorem FiniteQuotientCert.realizeTerm_map {R : Set (Equation σ)} {n : ℕ}
     (C : FiniteQuotientCert R n) (ρ : σ.vars → Fin n) (t : Term σ) :
     C.toTermModel (@realizeTerm σ (Fin n) C.tables.structureOf ρ t) =
@@ -150,7 +150,7 @@ def EqOnlyProblem (cs : Problem σ) : Prop :=
     | _ => True
 
 /-- **Pure-Equality Model Preservation**: for any equality-only clause problem `cs`,
-    the explicit finite table `C.tables` models `cs` iff the quotient `TermModel R` models `cs`! -/
+    the explicit finite table `C.tables` models `cs` iff the quotient `TermModel R` models `cs`. -/
 theorem finiteQuotient_models_iff {R : Set (Equation σ)} {n : ℕ}
     (hconf : Confluent (GroundStep R)) (C : FiniteQuotientCert R n)
     {cs : Problem σ} (heq : EqOnlyProblem cs) :
@@ -207,7 +207,7 @@ theorem finiteQuotient_models_iff {R : Set (Equation σ)} {n : ℕ}
             exact fun h => ht ((hholds ρ p.1 p.2).mp h)
 
 /-- Ordered-rewriting analogue of `FiniteQuotientCert` (handles finite quotients of
-    unoriented theories such as commutative idempotent semilattices!). -/
+    unoriented theories such as commutative idempotent semilattices). -/
 structure OrderedFiniteQuotientCert (E : Set (Equation σ)) (O : TotalGroundOrder σ) (n : ℕ) where
   reps : Fin n → GroundTerm σ
   tables : Tables σ n
@@ -286,7 +286,7 @@ theorem groundTerm_congr_varSet [DecidableEq σ.vars] {γ₁ γ₂ : Grounding �
         h x (by simp only [termVarSet, Finset.mem_biUnion, Finset.mem_univ, true_and]; exact ⟨i, hx⟩))
 
 /-- **Exact Linear Matching Theorem**: for any linear pattern `p` over a signature with at least
-    one ground term, `MatchesPat p t ↔ ∃ γ, γ.groundTerm p = t`! -/
+    one ground term, `MatchesPat p t ↔ ∃ γ, γ.groundTerm p = t`. -/
 theorem matchesPat_iff_exists_grounding [DecidableEq σ.vars] [Nonempty (GroundTerm σ)]
     {p : Term σ} (hlin : IsLinear p) (t : GroundTerm σ) :
     MatchesPat p t ↔ ∃ γ : Grounding σ, γ.groundTerm p = t := by
@@ -451,9 +451,9 @@ private theorem not_isNormal_app_iff {R : List (Equation σ)}
       exact hnorm _ ⟨eq, heq, γ, .app f args i inner, hfill, rfl⟩
 
 /-- **Main Exactness Invariant of `NF-DTA`**:
-    On EVERY ground term `t`, `nfDTARun E t` is:
-    - `none` iff `t` is reducible under `{r | r ∈ R}`, AND
-    - `some S` iff `t` is normal AND `S` is the EXACT set of patterns in `E.pats` matching `t`! -/
+    On every ground term `t`, `nfDTARun E t` is:
+    - `none` iff `t` is reducible under `{r | r ∈ R}`, and
+    - `some S` iff `t` is normal and `S` is the exact set of patterns in `E.pats` matching `t`. -/
 theorem nfDTARun_spec [DecidableEq σ.vars] [Nonempty (GroundTerm σ)]
     {R : List (Equation σ)} (E : NFDTAEnv R) (t : GroundTerm σ) :
     (nfDTARun E t = none ↔ ¬ IsNormal (GroundStep {r | r ∈ R}) t) ∧
@@ -584,7 +584,7 @@ theorem nfDTARun_spec [DecidableEq σ.vars] [Nonempty (GroundTerm σ)]
         exact ⟨⟨fun _ => hred_child, fun _ => rfl⟩, fun _ h => by cases h⟩
 
 /-- **Exact Normal-Form Language Theorem for Left-Linear TRSs**:
-    `nfDTARun E` accepts a ground term `t` iff `t` is a normal form of `R`! -/
+    `nfDTARun E` accepts a ground term `t` iff `t` is a normal form of `R`. -/
 theorem nfDTA_accepts_iff_isNormal [DecidableEq σ.vars] [Nonempty (GroundTerm σ)]
     {R : List (Equation σ)} (E : NFDTAEnv R) (t : GroundTerm σ) :
     (nfDTARun E t).isSome ↔ IsNormal (GroundStep {r | r ∈ R}) t := by
@@ -592,7 +592,7 @@ theorem nfDTA_accepts_iff_isNormal [DecidableEq σ.vars] [Nonempty (GroundTerm �
   rw [Option.isSome_iff_ne_none, ne_eq, h, not_not]
 
 /-- Context-congruence of bottom-up DTA runs: replacing a subterm by another ground term
-    reaching the same DTA state preserves the outer DTA state! -/
+    reaching the same DTA state preserves the outer DTA state. -/
 theorem nfDTARun_fill_congr [DecidableEq σ.vars] {R : List (Equation σ)} (E : NFDTAEnv R)
     (c : GroundCtx σ) {u v : GroundTerm σ}
     (h : nfDTARun E u = nfDTARun E v) :
@@ -607,8 +607,8 @@ theorem nfDTARun_fill_congr [DecidableEq σ.vars] {R : List (Equation σ)} (E : 
       · simp [Function.update_of_ne hi]
 
 /-- **Productive Cycle Pumping Theorem**:
-    If `nfDTARun E base = some S` AND `nfDTARun E (c.fill base) = some S`, then EVERY
-    iterate `c.iter k base` reaches the exact same accepting state `some S`! -/
+    If `nfDTARun E base = some S` and `nfDTARun E (c.fill base) = some S`, then every
+    iterate `c.iter k base` reaches the exact same accepting state `some S`. -/
 theorem nfDTARun_iter_cycle [DecidableEq σ.vars] {R : List (Equation σ)} (E : NFDTAEnv R)
     (c : GroundCtx σ) (base : GroundTerm σ) (S : Finset { p // p ∈ E.pats })
     (hbase : nfDTARun E base = some S)
@@ -622,10 +622,10 @@ theorem nfDTARun_iter_cycle [DecidableEq σ.vars] {R : List (Equation σ)} (E : 
       rw [nfDTARun_fill_congr E c (ih.trans hbase.symm)]
       exact hstep
 
-/-- **Exact Infinite-Quotient Theorem via `NF-DTA` Productive Cycle** (NOT a finite prefix!):
+/-- **Exact Infinite-Quotient Theorem via `NF-DTA` Productive Cycle** (not a finite prefix):
     For any confluent finite left-linear TRS `R`, a single productive cycle in `nfDTARun`
     (`base` and `c.fill base` reaching the same accepting state `some S`, with `c ≠ .hole`)
-    certifies `Infinite (TermModel {r | r ∈ R})`! -/
+    certifies `Infinite (TermModel {r | r ∈ R})`. -/
 theorem nfDTA_infinite_of_productive_cycle [DecidableEq σ.vars] [Nonempty (GroundTerm σ)]
     {R : List (Equation σ)} (E : NFDTAEnv R) (hconf : Confluent (GroundStep {r | r ∈ R}))
     (c : GroundCtx σ) (hc : c ≠ .hole) (base : GroundTerm σ)
@@ -646,7 +646,7 @@ def groundHeight : GroundTerm σ → ℕ
 /-- **Exact Acyclic-Rank Height Bound Theorem**:
     If `rk : Finset { p // p ∈ E.pats } → ℕ` strictly increases along every accepting
     function transition of `nfDTAFunc`, then every normal form `t` with
-    `nfDTARun E t = some S` has `groundHeight t ≤ rk S`! -/
+    `nfDTARun E t = some S` has `groundHeight t ≤ rk S`. -/
 theorem nfDTA_height_le_of_rank [DecidableEq σ.vars] {R : List (Equation σ)} (E : NFDTAEnv R)
     (rk : Finset { p // p ∈ E.pats } → ℕ)
     (hmono : ∀ (f : σ.functionSymbols)
@@ -785,8 +785,8 @@ private theorem nlComb_normal : ∀ k : ℕ,
   | k + 1 => nl_isNormal_mul_of_ne (nl_isNormal_const .a) (nlComb_normal k) (nlComb_ne_a k).symm
 
 /-- **Non-Regularity Theorem for Nonlinear Normal Forms**:
-    NO finite bottom-up deterministic tree automaton recognizes the normal forms of
-    the nonlinear TRS `{m(X, X) → a}`! -/
+    no finite bottom-up deterministic tree automaton recognizes the normal forms of
+    the nonlinear TRS `{m(X, X) → a}`. -/
 theorem nonlinear_nf_not_regular (Q : Type) [Fintype Q] (D : BottomUpDTA nlSig Q) :
     ¬ (∀ t : GroundTerm nlSig,
         D.accept (D.run t) ↔ IsNormal (GroundStep ({nlRule} : Set (Equation nlSig))) t) := by
@@ -850,11 +850,11 @@ end Boundaries
 
 /-! ## Section 4: Sound Subterm-Closed Under-Approximation Irreducibility DTA
     Resolves the nonlinear barrier (`nonlinear_nf_not_regular`) for infinity certification:
-    while NO finite bottom-up DTA can *exactly* recognize `NF(R)` for nonlinear TRSs,
+    while no finite bottom-up DTA can *exactly* recognize `NF(R)` for nonlinear TRSs,
     a finite **subterm-closed under-approximation DTA** `L(D) ⊆ NF(E, O)` exploits
     determinism (`D.run u ≠ D.run v → u ≠ v`) to rule out **nonlinear** and **unoriented**
     ordered redexes in finite time, certifying `Infinite (TermModel E)` via a single
-    productive accepting cycle! -/
+    productive accepting cycle. -/
 
 section UnderApproxNFDTA
 
@@ -866,7 +866,7 @@ def BottomUpDTA.SubtermClosed {Q : Type} [Fintype Q] (D : BottomUpDTA σ Q) : Pr
   ∀ (f : σ.functionSymbols) (qs : Fin (σ.functionArity f) → Q),
     D.accept (D.qFunc f qs) → ∀ i, D.accept (qs i)
 
-/-- Evaluate an open term pattern `p` (linear OR **nonlinear**) in `D` under a state
+/-- Evaluate an open term pattern `p` (linear or **nonlinear**) in `D` under a state
     assignment `ρ : σ.vars → Q`. Every occurrence of a repeated variable `v` receives the
     exact same state `ρ v`. -/
 def BottomUpDTA.evalPat {Q : Type} [Fintype Q] (D : BottomUpDTA σ Q)
@@ -875,7 +875,7 @@ def BottomUpDTA.evalPat {Q : Type} [Fintype Q] (D : BottomUpDTA σ Q)
   | .const c => D.qConst c
   | .app f args => D.qFunc f (fun i => D.evalPat ρ (args i))
 
-/-- Key Homomorphism Lemma: for ANY ground substitution `γ` and ANY open term `p`
+/-- Key Homomorphism Lemma: for any ground substitution `γ` and any open term `p`
     (linear or nonlinear), `D.run (γ.groundTerm p) = D.evalPat (fun v => D.run (γ v)) p`. -/
 theorem BottomUpDTA.run_groundTerm {Q : Type} [Fintype Q] (D : BottomUpDTA σ Q)
     (γ : Grounding σ) (p : Term σ) :
@@ -964,9 +964,9 @@ theorem BottomUpDTA.run_iter_cycle {Q : Type} [Fintype Q] (D : BottomUpDTA σ Q)
 
 /-- **Sound Under-Approximation Irreducibility Theorem (Ordered / Nonlinear / Unoriented)**:
     If `D` is a subterm-closed bottom-up DTA such that every orientation `eq ∈ symEqs E`
-    either never strictly decreases in `O` OR has no accepting state valuation making
-    `D.evalPat ρ eq.left` accepting, then EVERY ground term accepted by `D` is an
-    ordered normal form (`IsNormal (GroundOrderedStep E O) t`)! -/
+    either never strictly decreases in `O` or has no accepting state valuation making
+    `D.evalPat ρ eq.left` accepting, then every ground term accepted by `D` is an
+    ordered normal form (`IsNormal (GroundOrderedStep E O) t`). -/
 theorem underApproxDTA_accept_implies_ordNormal [DecidableEq σ.vars] {Q : Type} [Fintype Q]
     (D : BottomUpDTA σ Q) (hsub : D.SubtermClosed)
     (E : Set (Equation σ)) (O : TotalGroundOrder σ)
@@ -995,7 +995,7 @@ theorem underApproxDTA_accept_implies_ordNormal [DecidableEq σ.vars] {Q : Type}
     exact hno_pat ρ hρ_acc (heval.symm ▸ hacc_sub)
 
 /-- Oriented-TRS specialization of `underApproxDTA_accept_implies_ordNormal` (works for
-    arbitrary **nonlinear** TRSs without requiring left-linearity!). -/
+    arbitrary **nonlinear** TRSs without requiring left-linearity). -/
 theorem underApproxDTA_accept_implies_isNormal [DecidableEq σ.vars] {Q : Type} [Fintype Q]
     (D : BottomUpDTA σ Q) (hsub : D.SubtermClosed)
     (R : Set (Equation σ))
@@ -1044,10 +1044,10 @@ private theorem groundHeight_iter_strictMono (c : GroundCtx σ) (hc : c ≠ .hol
   strictMono_nat_of_lt_succ (fun k => groundHeight_lt_fill_of_ne_hole c hc (c.iter k base))
 
 /-- **Infinite Ordered Quotient Theorem via Under-Approximation DTA**:
-    For ANY ground-confluent ordered system `(E, O)` (including **nonlinear** and
-    **unoriented** systems!), a subterm-closed under-approximation irreducibility DTA `D`
+    For any ground-confluent ordered system `(E, O)` (including **nonlinear** and
+    **unoriented** systems), a subterm-closed under-approximation irreducibility DTA `D`
     with a single productive accepting cycle `(c, base)` (`c ≠ .hole`, `D.accept (D.run base)`,
-    `D.run (c.fill base) = D.run base`) certifies `Infinite (TermModel E)`! -/
+    `D.run (c.fill base) = D.run base`) certifies `Infinite (TermModel E)`. -/
 theorem orderedTermModel_infinite_of_underApproxDTA [DecidableEq σ.vars] {Q : Type} [Fintype Q]
     (D : BottomUpDTA σ Q) (hsub : D.SubtermClosed)
     (E : Set (Equation σ)) (O : TotalGroundOrder σ)
@@ -1102,9 +1102,9 @@ theorem termModel_infinite_of_underApproxDTA [DecidableEq σ.vars] {Q : Type} [F
     (hnorm i) (hnorm j) hterm_ne hcong
 
 /-- **Concrete Nonlinear Resolution of `nonlinear_nf_not_regular`**:
-    Even though NO finite bottom-up DTA recognizes `NF({m(X, X) → a})`, a 4-state
+    Even though no finite bottom-up DTA recognizes `NF({m(X, X) → a})`, a 4-state
     (3 accepting + 1 dead) subterm-closed under-approximation DTA certifies that every
-    right-comb `nlComb k` (`k ≥ 0`) is irreducible under `{m(X, X) → a}`! -/
+    right-comb `nlComb k` (`k ≥ 0`) is irreducible under `{m(X, X) → a}`. -/
 def nlUnderApproxDTA : BottomUpDTA nlSig (Fin 4) where
   qConst
     | .a => 0
@@ -1140,7 +1140,7 @@ def nlCombCtx : GroundCtx nlSig :=
   .app .m ![.const .a, .const .b] (1 : Fin 2) .hole
 
 /-- Every right-comb `nlCombCtx.iter k (.const .b)` is certified normal under `{m(X, X) → a}`
-    purely via the 4-state under-approximation DTA `nlUnderApproxDTA`! -/
+    purely via the 4-state under-approximation DTA `nlUnderApproxDTA`. -/
 theorem nlRule_underApprox_iter_normal (k : ℕ) :
     IsNormal (GroundStep ({nlRule} : Set (Equation nlSig)))
       (nlCombCtx.iter k (nlMulG (.const .a) (.const .b))) := by

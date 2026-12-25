@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.Machines.AssignableArguments.ForgottenRegisters
+public import Mettapedia.Machines.AssignableArguments.NeededRecords
 public import Mettapedia.Machines.AssignableArguments.StoreControls
 
 /-!
@@ -15,9 +16,10 @@ public import Mettapedia.Machines.AssignableArguments.StoreControls
   still read what the computation has forgotten (`forgets_alone`).
 * A location must stay (`location_must_stay`), and one term must stay one (`one_term_stays_one`).
 * Without the record of an assignment a later one that lasts is not undone, although every reader
-  finds the same before it (`record_needed`); programs whose assignments are all undone see no
-  difference (`undone_needs_no_record`). A location that is newer than every alternative needs a
-  record as well, because a value stored for good can lead the alternative to it
+  finds the same before it (`record_needed`). The exact condition says so without a program
+  (`record_missing`). Programs whose assignments are all undone see no difference
+  (`undone_needs_no_record`). A location that is newer than every alternative needs a record as
+  well, because a value stored for good can lead the alternative to it
   (`newer_location_needs_record`).
 * What is stored for good must be settled (`settled_needed`, `circle_of_unsettled`).
 -/
@@ -263,6 +265,24 @@ theorem record_needed :
     | _ + 1 => rfl
   · obtain ⟨_, mem, _⟩ := recorded
     cases mem
+
+/-- **The exact condition tells without a program** (`collected_runs_alike_iff`). The computation can
+assign the location, the alternative reads it, and the second state has no record of it between the
+two. So some program in the region tells the two states apart. -/
+theorem record_missing :
+    ¬ KeepsRecords (after {} setTwice) unrecorded id ∧
+    ∃ ops, StoresSettled {} (setTwice ++ ops) ∧
+      outs (after {} setTwice) ops ≠ outs unrecorded ops := by
+  have missing : ¬ KeepsRecords (after {} setTwice) unrecorded id := fun records => by
+    obtain ⟨_, mem, _⟩ := List.pairwise_pair.1 records 0
+      ⟨"count", [0], .head _, .inl ⟨_, .tail _ (.head _), .here⟩⟩
+      (.inl ⟨_, .tail _ (.head _), .cell (.head _) .here⟩)
+      ⟨⟨0, some (.located "0" [])⟩, .head _, rfl⟩
+    cases mem
+  obtain ⟨views, settled, _⟩ := record_needed
+  refine ⟨missing, by_contra fun none => ?_⟩
+  exact missing ((collected_runs_alike_iff setTwice _ _ _ _ settled.left views).1 fun ops settled =>
+    by_contra fun apart => none ⟨ops, settled, apart⟩)
 
 theorem still_recorded_needed : Needed .still_recorded := by
   obtain ⟨views, settled, left, right⟩ := record_needed
@@ -564,17 +584,20 @@ theorem one_term_stays_one :
 /-! ## What may be forgotten -/
 
 /-- **What only forgotten registers lead to is garbage.** As long as a register leads to it, a free
-variable has to stay. -/
+variable has to stay. When the rest of the program never mentions this register, the variable can
+go, and the program goes on as it would have (`forgotten_runs_alike`). -/
 theorem forgotten_is_garbage :
     let c : State String := after {} [.fresh]
-    (∀ c' stays place term, Collected c c' stays place term → 0 < c'.next) ∧
-    ∃ c₁ c' stays place term, Forgotten (fun _ => True, []) c c₁ ∧
-      Collected c₁ c' stays place term ∧ c'.next = 0 := by
-  refine ⟨fun c' stays place term collected => ?_, {after {} [.fresh] with regs := [one]},
-    {regs := [one]}, fun _ => False, id, .var, .intro ⟨rfl, fun x => .inr ⟨trivial, ?_⟩⟩ .nil,
-    ⟨⟨nofun, nofun, fun v _ a mem read => ?_, .cons (.cons image_constant .nil) .nil,
-      fun _ => .none, .cons nofun .nil, List.pairwise_singleton .., List.pairwise_singleton ..⟩,
-      List.pairwise_singleton ..⟩, rfl⟩
+    let empty : State String := {regs := [one]}
+    (∀ c' stays place term, Collected c c' stays place term → 0 < c'.next) ∧ empty.next = 0 ∧
+    ∀ ops, StoresSettled {} ([.fresh] ++ ops) → Spares (fun _ => True, []) ops →
+      outs c ops = outs empty ops := by
+  refine ⟨fun c' stays place term collected => ?_, rfl, fun ops settled spares =>
+    forgotten_runs_alike [.fresh] ops _ {after {} [.fresh] with regs := [one]} _ (fun _ => False) id
+      .var settled spares (.intro ⟨rfl, fun x => .inr ⟨trivial, ?_⟩⟩ .nil)
+      ⟨⟨nofun, nofun, fun v _ a mem read => ?_, .cons (.cons image_constant .nil) .nil,
+        fun _ => .none, .cons nofun .nil, List.pairwise_singleton .., List.pairwise_singleton ..⟩,
+        List.pairwise_singleton ..⟩⟩
   · by_cases stay : stays 0
     · exact Nat.zero_lt_of_lt (collected.inside 0 stay)
     · cases collected.uniform 0 stay _ (.head _) (.inl ⟨_, .head _, .here⟩)
@@ -612,18 +635,10 @@ theorem forgets_alone :
     | 0 => cases at_x; rfl
     | 1 => cases at_x; rfl
     | _ + 2 => cases at_x
-  · simp [Spares, Op.gone, Op.mentions]
+  · simp [Spares, Op.along, Op.mentions]
   · simp [Spares, Op.mentions]
 
 /-! ## Which records are needed -/
-
-/-- So no choice of moves makes `unrecorded` a collection. -/
-theorem unrecorded_not_collected (stays : ℕ → Prop) (place : ℕ → ℕ) (term : ℕ → Ref String) :
-    ¬ Collected (after {} setTwice) unrecorded stays place term := fun collected => by
-  obtain ⟨_, settled, left, right⟩ := record_needed
-  have alike := collected_runs_alike setTwice _ _ stays place term settled collected
-  rw [left, right] at alike
-  simp at alike
 
 /-- **Programs that assign only so that a retry undoes it**, and keep only what is settled, see no
 difference between the two. -/

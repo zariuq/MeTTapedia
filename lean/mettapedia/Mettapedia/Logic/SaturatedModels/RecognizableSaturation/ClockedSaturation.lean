@@ -27,7 +27,7 @@ open Mettapedia.Logic.LP (LPSignature GroundTerm)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition
 open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree
 
-namespace ClockedMachine.Clauses
+namespace Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Clauses
 
 local notation "SModels" =>
   Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Superposition.Models
@@ -1380,4 +1380,4 @@ theorem same_saturation_different_models :
 #print axioms theory_of_saturation
 #print axioms same_saturation_different_models
 
-end ClockedMachine.Clauses
+end Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Clauses

@@ -1,0 +1,18 @@
+(native-binder lam)
+(mode same (in $left $right))
+(infer refl --- (same $t $t))
+; capture: applying (b. (x. (pair b x))) to the free name x renames the inner binder
+(query same (@apply (b. (x. (pair b x))) x) (y. (pair x y)))
+(query same (@apply (b. (x. (pair b x))) x) (x. (pair x x)))
+; alpha: binders compare up to renaming
+(query same (b. (at b fire)) (c. (at c fire)))
+; escape: a body that depends on its binder cannot be taken out of it
+(mode body (in $ctx) (out $b))
+(infer open --- (body (b. $x) $x))
+(query body (b. (at b fire)))
+(query body (b. (at route_a fire)))
+; one hole: a context written with the hole once, and one that uses it twice
+(mode once (in $ctx))
+(infer once-at --- (once (b. (at b $a))))
+(query once (b. (at b fire)))
+(query once (b. (at b (at b fire))))

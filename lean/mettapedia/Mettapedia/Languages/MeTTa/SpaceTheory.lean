@@ -27,6 +27,7 @@ public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalOnTheStep
 public import Mettapedia.Languages.MeTTa.SpaceTheory.Modules
 public import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleTheories
 public import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleOccurrences
+public import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleNoninterference
 public import Mettapedia.Languages.MeTTa.SpaceTheory.EffectfulModules
 public import Mettapedia.Languages.MeTTa.SpaceTheory.HEModuleModes
 public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaModuleModes

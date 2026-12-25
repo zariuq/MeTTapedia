@@ -1,35 +1,44 @@
 module
 
-public import Mettapedia.Machines.AssignableArguments.CollectedRecords
+public import Mettapedia.Machines.AssignableArguments.ReadersAfter
 public import Mettapedia.Machines.AssignableArguments.Indistinguishable
 
 /-!
 # A lost record shows
 
 `Machine.Suffices` says what is enough to keep of a log. This is the other direction: a program
-notices when a record is lost. The program may store for good what it likes, and this makes the
-difference to `NeededRecords`. There a record is needed only if its alternative reads the variable by
-itself. Here a newer reader has the variable. The program links it for good and goes back to the
-alternative, which finds it in a global variable.
+notices when a record is lost that has to stay, or when one is left that has to go. The program may
+store for good what it likes, and this makes the difference to `NeededRecords`. There a record is
+needed only if its alternative reads the variable by itself. Here a newer reader has the variable.
+The program links it for good and goes back to the alternative, which finds it in a global variable.
 
-* `Late.Noted.finds_again`: **what a newer reader has, an older alternative has to find again.** No
-  test tells what it finds there after a collection from what it would have found. So the variables
+A program counts only as long as following variables ends (`Late.Unnoticed`). One that goes round a
+circle of variables can show how many variables there are, and so every collection that frees one
+(`Controls.circle_shows_frontier`). What is asked here of a collection, and that no program notices
+it, holds of every collection of a run, if following ends for each reader (`Late.Noted.findsSame`).
+
+* `Layered.Has`: **what a program can have in this way.** It links a term that some reader reads, goes
+  back to an older reader, links something that this one finds in the term, and so on. So an
+  alternative can have a term that it does not read by itself, and pass it on to an older one.
+* `Late.Noted.finds_again`: **what a newer reader can have, an older alternative has to find again.**
+  No test tells what it finds there after a collection from what it would have found. So the variables
   that count match (`untold_iff`).
 * `Late.Noted.record_stays`: hence a record of a variable has to stay for an alternative, when the
   contents that it finds without one do not match.
-* `Late.Noted.location_record_stays`: **and the record of a location has to stay in any case**, when
-  the notes would bring it back and a newer reader has a term with this location. The contents may be
-  the same now, because the program can assign the location for good before the retry.
+* `Late.Noted.location_record_iff`: **and of a location a record stays exactly when the notes would
+  bring one back**, if a newer reader can have a term with this location. The contents may be the same
+  now, because the program can assign the location for good before the retry. If the notes would bring
+  none back, then one is left only if the location lies neither below the bar nor below the number of
+  the alternative, for then the retry does not bring it back either.
 
-A collector may leave out such a record only if it leaves another one of the same variable to the
-same alternative. `Layered.finds_again` and `Layered.lost_shows` say this of any two machines with
-layers. Taken after a program, they speak of what a reader gets at only with the help of newer ones.
+If several records of one variable would be brought back, then the content of the oldest counts. If a
+test tells the contents apart, a later one does not do in its place, and an older one that the notes
+would not bring back may not be left beside it (`Late.Noted.finds_again`).
 
 The two directions do not quite meet. What is enough also keeps the record of a bound variable to
 which nothing leads but a register. No program can store such a variable, so only an alternative that
 reads it by itself needs the record. It keeps all contents as they are, and not only up to a
-matching. And of several records of one variable it keeps the oldest, also where a later one has the
-same content.
+matching. And it always keeps the oldest record, and none that the notes would not bring back.
 -/
 
 @[expose] public section
@@ -46,16 +55,8 @@ variable {F : Type u}
 
 section Runs
 
-variable {l l' : Layered F} {t r : Ref F} {bar i k n x : ℕ} {op : Op F} {looks ops : List (Op F)}
-
-theorem Layered.after_append (l : Layered F) (first last : List (Op F)) :
-    l.after (first ++ last) = (l.after first).after last := List.foldl_append
-
-theorem Layered.outs_append (l : Layered F) (first last : List (Op F)) :
-    l.outs (first ++ last) = l.outs first ++ (l.after first).outs last := by
-  induction first generalizing l with
-  | nil => rfl
-  | cons op rest ih => exact congrArg (_ :: ·) (ih _)
+variable {l l' d : Layered F} {t r s : Ref F} {bar i j k n x : ℕ} {op : Op F}
+  {looks ops : List (Op F)}
 
 theorem Layered.length_outs (l : Layered F) (ops : List (Op F)) :
     (l.outs ops).length = ops.length := by
@@ -63,12 +64,12 @@ theorem Layered.length_outs (l : Layered F) (ops : List (Op F)) :
   | nil => rfl
   | cons op rest ih => exact congrArg (· + 1) (ih _)
 
-/-- A program that ends differently tells two machines apart. -/
-theorem Layered.apart_of_last {first last : List (Op F)}
-    (apart : (l.after first).outs last ≠ (l'.after first).outs last) :
-    l.outs (first ++ last) ≠ l'.outs (first ++ last) := fun eq => by
-  rw [l.outs_append, l'.outs_append] at eq
-  exact apart (List.append_inj_right eq (by rw [l.length_outs, l'.length_outs]))
+/-- If two machines give the same outputs to a program, they give the same to its last part. -/
+theorem Layered.outs_last {first last : List (Op F)}
+    (same : l.outs (first ++ last) = l'.outs (first ++ last)) :
+    (l.after first).outs last = (l'.after first).outs last := by
+  rw [l.outs_append, l'.outs_append] at same
+  exact List.append_inj_right same (by rw [l.length_outs, l'.length_outs])
 
 theorem Looks.free (looks : Looks op) : ¬ op.Controls := by
   cases op <;> first | exact id | exact False.elim looks
@@ -118,32 +119,6 @@ theorem View.reader_store (bar bar' : ℕ) {c c' : View F} (same : c'.store = c.
     (ls : List (Layer F)) (j : ℕ) : (c'.reader bar' ls j).store = (c.reader bar ls j).store :=
   funext fun v => by rw [View.reader_found, View.reader_found, same]
 
-theorem View.le_reader_next (bar : ℕ) : ∀ (c : View F) (ls : List (Layer F)) (j : ℕ),
-    bar ≤ c.next → bar ≤ (c.reader bar ls j).next
-  | _, [], _, le | _, _ :: _, 0, le => le
-  | c, e :: older, j + 1, _ =>
-    View.le_reader_next bar (c.returned e (max e.own bar)) older j (Nat.le_max_right ..)
-
-/-- When the bar goes up to the frontier of the reader number `i`, an older reader has the frontier
-that it had, or this one. -/
-theorem View.reader_next_raised {c c₁ : View F} {ls : List (Layer F)} (low : bar ≤ c.next)
-    (le : i + k ≤ ls.length) (same : c₁.next = (c.reader bar ls i).next) :
-    (c₁.reader (c.reader bar ls i).next (ls.drop i) k).next =
-      max (c.reader bar ls i).next (c.reader bar ls (i + k)).next := by
-  cases k with
-  | zero =>
-    rw [View.reader_zero, Nat.add_zero, Nat.max_self]
-    exact same
-  | succ k =>
-    have at_k := List.getElem?_eq_getElem (l := ls) (show i + k < ls.length from le)
-    have here := congrArg View.next (View.reader_succ (c := c₁) (bar := (c.reader bar ls i).next)
-      (List.getElem?_drop.trans at_k))
-    have there := congrArg View.next (View.reader_succ (c := c) (bar := bar) at_k)
-    have bound := View.le_reader_next bar c ls i low
-    refine here.trans (Eq.trans ?_ (congrArg (max _) there).symm)
-    show max _ _ = max _ (max _ _)
-    omega
-
 theorem View.length_reader_regs {bar bar' : ℕ} {ls ls' : List (Layer F)}
     (same : List.Forall₂ (fun e e' : Layer F => e.regs.length = e'.regs.length) ls ls') :
     ∀ {c c' : View F}, c.regs.length = c'.regs.length → ∀ j,
@@ -156,37 +131,27 @@ theorem View.length_reader_regs {bar bar' : ℕ} {ls ls' : List (Layer F)}
 
 /-! ### Linking a term for the older readers -/
 
-/-- The program goes back to the reader number `i`, gets at something by `looks`, which it has in
-register `x` then, makes it the value of the global variable 0, and goes back `k` times more. -/
-def linking (i x k : ℕ) (looks : List (Op F)) : List (Op F) :=
-  List.replicate i .retry ++ looks ++ [.put 0 x] ++ List.replicate k .retry
+/-- The program gets at something by `looks`, which it has in register `x` then, makes it the value
+of the global variable 0, and goes back `k` times. -/
+def linking (x k : ℕ) (looks : List (Op F)) : List (Op F) :=
+  looks ++ .put 0 x :: List.replicate k .retry
 
-/-- **A reader links a term or a free variable for good.** The bar goes up to its frontier. -/
-theorem Layered.after_linking (le : i + k ≤ l.layers.length) (all : ∀ op ∈ looks, Looks op)
-    (value : (AssignableArguments.after (l.reader i).state looks).value x = some t)
-    (open_ : t.fixed = false) :
-    let c := l.reader i
-    let c₁ : View F := {c with
-      regs := (AssignableArguments.after c.state looks).regs
+/-- **A term or a free variable is linked for good.** The bar goes up to the frontier. -/
+theorem Layered.after_linking (le : k ≤ l.layers.length) (all : ∀ op ∈ looks, Looks op)
+    (value : (AssignableArguments.after l.state looks).value x = some t) (open_ : t.fixed = false) :
+    let c : View F := {l.toView with
+      regs := (AssignableArguments.after l.state looks).regs
       kept := Function.update l.kept 0 (some t)}
-    l.after (linking i x k looks) =
-      {l with
-        toView := c₁.reader c.next (l.layers.drop i) k
-        layers := l.layers.drop (i + k)
-        bar := c.next} := by
-  intro c c₁
-  obtain ⟨regs, looked⟩ := Looks.after all c.state
-  have shows : c₁ = {c with
-      regs := c.regs ++ regs, kept := Function.update c.kept 0 (some t)} := by
-    show (⟨c.next, c.store, (AssignableArguments.after c.state looks).regs,
-      Function.update l.kept 0 (some t)⟩ : View F) = _
-    rw [looked, show c.kept = l.kept from View.reader_kept ..]
+    l.after (linking x k looks) =
+      {l with toView := c.reader l.next l.layers k, layers := l.layers.drop k, bar := l.next} := by
+  intro c
+  obtain ⟨regs, looked⟩ := Looks.after all l.state
+  let d : Layered F := {l with regs := l.regs ++ regs}
+  have there : l.after looks = d := by
+    rw [Layered.after_looks all, looked]
     rfl
-  let d : Layered F :=
-    ⟨{c with regs := c.regs ++ regs}, l.layers.drop i, l.bar, l.rule, l.tidy⟩
-  have there : l.after (List.replicate i .retry ++ looks) = d := by
-    rw [l.after_append, l.after_retries (Nat.le_of_add_right_le le), Layered.after_looks all]
-    show (⟨(AssignableArguments.after c.state looks).view, _, _, _, _⟩ : Layered F) = _
+  have shows : c = {d.toView with kept := Function.update l.kept 0 (some t)} := by
+    show (⟨l.next, l.store, (AssignableArguments.after l.state looks).regs, _⟩ : View F) = _
     rw [looked]
     rfl
   have value : d.state.value x = some t := by
@@ -204,25 +169,444 @@ theorem Layered.after_linking (le : i + k ≤ l.layers.length) (all : ∀ op ∈
     rcases Rule.low (Bool.eq_false_iff.2 low) stored with fixed | ⟨_, _, _, wrote, _⟩
     · exact Bool.false_ne_true (open_.symm.trans fixed)
     · cases wrote
-  have linked : d.step (.put 0 x) = ⟨c₁, l.layers.drop i, c.next, l.rule, l.tidy⟩ := by
+  have linked : d.step (.put 0 x) = ⟨c, l.layers, l.next, l.rule, l.tidy⟩ := by
     rw [(d.step_of_free (op := .put 0 x) id).2, raises, put, shows]
     rfl
-  rw [linking, Layered.after_append, Layered.after_append, there]
+  rw [linking, Layered.after_append, there]
   show (d.step (.put 0 x)).after _ = _
-  rw [linked, Layered.after_retries _ (by rw [List.length_drop]; omega), List.drop_drop]
+  rw [linked, Layered.after_retries ⟨c, l.layers, l.next, l.rule, l.tidy⟩ le]
 
-/-- The global variable holds it then, and the next alternative is the one number `i + k`. -/
+/-- The frontier stays where it is. -/
+theorem Layered.next_linking (ordered : l.InOrder) (le : k ≤ l.layers.length)
+    (all : ∀ op ∈ looks, Looks op)
+    (value : (AssignableArguments.after l.state looks).value x = some t) (open_ : t.fixed = false) :
+    (l.after (linking x k looks)).next = l.next := by
+  rw [l.after_linking le all value open_]
+  cases k with
+  | zero => exact (congrArg View.next (View.reader_zero ..)).trans rfl
+  | succ k =>
+    refine (congrArg View.next (View.reader_succ (List.getElem?_eq_getElem le))).trans ?_
+    exact Nat.max_eq_right ((List.pairwise_cons.1 ordered.own).1 _
+      (List.mem_map_of_mem (List.getElem_mem le)))
+
+/-- The global variable holds it then, and the next alternative is the one number `k + 1`. -/
 theorem Layered.linked {e : Layer F} (all : ∀ op ∈ looks, Looks op)
-    (value : (AssignableArguments.after (l.reader i).state looks).value x = some t)
-    (open_ : t.fixed = false) (at_j : l.layers[i + k]? = some e) :
-    (l.after (linking i x k looks)).kept 0 = some t ∧
-      (∃ older, (l.after (linking i x k looks)).layers = e :: older) ∧
-      (l.reader i).next ≤ (l.after (linking i x k looks)).next := by
-  obtain ⟨lt, rfl⟩ := List.getElem?_eq_some_iff.1 at_j
+    (value : (AssignableArguments.after l.state looks).value x = some t) (open_ : t.fixed = false)
+    (at_k : l.layers[k]? = some e) : (l.after (linking x k looks)).kept 0 = some t ∧
+      ∃ older, (l.after (linking x k looks)).layers = e :: older := by
+  obtain ⟨lt, rfl⟩ := List.getElem?_eq_some_iff.1 at_k
   rw [l.after_linking (Nat.le_of_lt lt) all value open_]
   exact ⟨(congrFun (View.reader_kept ..) 0).trans
     (show Function.update l.kept 0 (some t) 0 = _ from Function.update_self ..),
-    ⟨_, List.drop_eq_getElem_cons lt⟩, View.le_reader_next _ _ _ _ (Nat.le_refl _)⟩
+    _, List.drop_eq_getElem_cons lt⟩
+
+/-! ### What a program can have -/
+
+/-- All that the reader number `j` can get at, or a newer one. -/
+def Layered.Known (l : Layered F) (j v : ℕ) : Prop := ∃ k ≤ j, l.InReach k v
+
+/-- **What a program can have when it has gone back to the reader number `j`**: a free variable or a
+term `t`. It begins with something that the reader number `i` reads by itself. It links this for good,
+goes back to an older reader, goes on to something that this one finds there, and so on. -/
+inductive Layered.Has (l : Layered F) (i : ℕ) : ℕ → Ref F → Prop
+  | reads {t : Ref F} : i ≤ l.layers.length → Reads (l.reader i).state t →
+      Leads (l.reader i).store t [] t → l.Has i i t
+  | linked {j k : ℕ} {s t : Ref F} : l.Has i j s → j < k → k ≤ l.layers.length →
+      Reaches (l.reader k).store s t → Leads (l.reader k).store t [] t → l.Has i k t
+
+theorem Layered.Has.whole (has : l.Has i j t) : i ≤ j ∧ Leads (l.reader j).store t [] t := by
+  induction has with
+  | reads _ _ whole => exact ⟨Nat.le_refl _, whole⟩
+  | linked _ lt _ _ whole ih => exact ⟨ih.1.trans (Nat.le_of_lt lt), whole⟩
+
+/-- A reader goes on from what it can have, or from what a newer one can. -/
+theorem Layered.Has.leads (has : l.Has i j s) (le : j ≤ k) (inside : k ≤ l.layers.length)
+    (reaches : Reaches (l.reader k).store s t) (whole : Leads (l.reader k).store t [] t) :
+    l.Has i k t := by
+  rcases le.lt_or_eq with lt | rfl
+  · exact .linked has lt inside reaches whole
+  · cases has with
+    | reads _ read _ => exact .reads inside (read.trans reaches) whole
+    | linked has lt _ first _ => exact .linked has lt inside (first.trans reaches) whole
+
+/-- What a reader finds in what it or a newer one can get at leads to nothing else. -/
+theorem Layered.InOrder.known {v : ℕ} (ordered : l.InOrder) (known : l.Known j v)
+    (inside : j ≤ l.layers.length) (found : (l.reader j).store v = some r) :
+    r.Within (l.Known j) (l.Known j) := by
+  obtain ⟨_, le, got⟩ := known
+  obtain ⟨k, le, got, same⟩ :=
+    got.found (List.pairwise_cons.1 ordered.bounds).2 ordered.low le inside
+  exact (got.within (same.symm.trans found)).mono (fun _ got => ⟨k, le, got⟩)
+    fun _ got _ => ⟨k, le, got⟩
+
+/-- Above its bound an older reader finds what the next newer one finds. -/
+theorem Layered.InOrder.store_above {v : ℕ} (ordered : l.InOrder) (lt : j < l.layers.length)
+    (above : (l.reader (j + 1)).next ≤ v) : (l.reader (j + 1)).store v = (l.reader j).store v := by
+  have at_j := List.getElem?_eq_getElem lt
+  rw [Layered.reader, View.reader_succ at_j] at above ⊢
+  have lost : l.layers[j].back v = none :=
+    by_contra fun some => Nat.not_lt.2 above (ordered.low _ (List.getElem_mem _) v some)
+  show (l.layers[j].back v).getD _ = _
+  rw [lost]
+  rfl
+
+/-! ### Where following ends for the readers -/
+
+/-- **Following variables ends for the readers up to the number `n`**, in all that they can get at. -/
+def Layered.ReadersEnd (l : Layered F) (n : ℕ) : Prop :=
+  ∀ j ≤ n, ∀ v, l.InReach j v → ∃ c t, Leads (l.reader j).store (.var v) c t
+
+/-- Then it ends for what the computation reads. -/
+theorem Layered.ReadersEnd.now (ends : l.ReadersEnd n) : Ends l.state := by
+  intro r read
+  cases r with
+  | var v =>
+    have := ends 0 (Nat.zero_le n) v (.reads (Nat.zero_le _) (by rw [View.reader_zero]; exact read))
+    rwa [Layered.reader, View.reader_zero] at this
+  | shared => exact ⟨_, _, .shared⟩
+  | located => exact ⟨_, _, .located⟩
+
+/-- And for each reader it ends in what a newer one can get at. -/
+theorem Layered.ReadersEnd.known {v : ℕ} (ends : l.ReadersEnd j) (ordered : l.InOrder)
+    (inside : j ≤ l.layers.length) (known : l.Known j v) :
+    ∃ c t, Leads (l.reader j).store (.var v) c t := by
+  induction j generalizing v with
+  | zero =>
+    obtain ⟨k, le, got⟩ := known
+    exact Nat.le_zero.1 le ▸ ends k le v got
+  | succ j ih =>
+    have ih {v : ℕ} := ih (v := v) (fun k le => ends k (Nat.le_succ_of_le le))
+      (Nat.le_of_succ_le inside)
+    -- What lies below its bound the older reader can get at. Above it, it finds what the newer finds.
+    have low {v : ℕ} (known : l.Known j v) (lt : v < (l.reader (j + 1)).next) :
+        ∃ c t, Leads (l.reader (j + 1)).store (.var v) c t :=
+      have ⟨_, le, got⟩ := known
+      ends _ (Nat.le_refl _) v (ordered.older got (Nat.le_succ_of_le le) inside lt)
+    have high {v : ℕ} (le : ¬ v < (l.reader (j + 1)).next) :=
+      ordered.store_above inside (Nat.not_lt.1 le)
+    obtain ⟨k, le, got⟩ := known
+    rcases Nat.lt_or_eq_of_le le with lt | rfl
+    · have known : l.Known j v := ⟨k, Nat.le_of_lt_succ lt, got⟩
+      obtain ⟨_, _, path⟩ := ih known
+      suffices ∀ r c t, Leads (l.reader j).store r c t → r.Within (l.Known j) (l.Known j) →
+          ∃ c t, Leads (l.reader (j + 1)).store r c t from this _ _ _ path (.var known)
+      intro r c t path within
+      induction path with
+      | @free v found =>
+        cases within with | var known =>
+        by_cases lt : v < (l.reader (j + 1)).next
+        · exact low known lt
+        · exact ⟨_, _, .free ((high lt).trans found)⟩
+      | @bound v _ _ _ found _ ih =>
+        cases within with | var known =>
+        by_cases lt : v < (l.reader (j + 1)).next
+        · exact low known lt
+        · obtain ⟨_, _, path⟩ := ih (ordered.known known (Nat.le_of_succ_le inside) found)
+          exact ⟨_, _, .bound ((high lt).trans found) path⟩
+      | shared => exact ⟨_, _, .shared⟩
+      | located => exact ⟨_, _, .located⟩
+    · exact ends _ (Nat.le_refl _) v got
+
+/-- The operation makes no new variable, neither saves nor cuts, and puts no variable into a
+variable. -/
+def Op.NoChain (c : State F) : Op F → Prop
+  | .fresh | .bind _ _ | .save | .cut _ => False
+  | .build _ _ args => args = []
+  | .assign _ _ _ y => ∀ v, y.bind c.value ≠ some (.var v)
+  | _ => True
+
+/-- So it writes nothing, or it puts a term into a variable or makes it free. -/
+theorem Op.NoChain.writes {c : State F} (plain : op.NoChain c) (free : ¬ op.Controls) :
+    (step c op).1.next = c.next ∧
+      ((written c op = none ∧ (step c op).1.heap.store = c.heap.store) ∨ ∃ w undone content,
+        written c op = some (w, undone) ∧ (∀ v, content ≠ some (.var v)) ∧
+          (step c op).1.heap.store = Function.update c.heap.store w content) := by
+  cases op with
+  | fresh | bind | save | cut => exact plain.elim
+  | retry => exact (free trivial).elim
+  | build named f args =>
+    obtain rfl : args = [] := plain
+    cases named <;> exact ⟨rfl, .inl ⟨rfl, rfl⟩⟩
+  | assign undone x i y =>
+    rcases step_assign c undone x i y with ⟨same, unwritten⟩ | ⟨f, cells, w, _, _, wrote, eq⟩
+    · rw [same]
+      exact ⟨rfl, .inl ⟨unwritten, rfl⟩⟩
+    · have plain : ∀ v, y.bind c.value ≠ some (.var v) := plain
+      have term : ∀ v, content c w y ≠ some (.var v) := by
+        intro v
+        unfold content
+        split
+        · next u eq => exact absurd eq (plain u)
+        · exact plain v
+      rw [eq]
+      refine ⟨by split <;> rfl, .inr ⟨w, undone, _, wrote, term, ?_⟩⟩
+      split <;> rfl
+  | look | same | older => exact ⟨rfl, .inl ⟨rfl, rfl⟩⟩
+  | arg x i | put k x | get k =>
+    simp only [step]
+    repeat' split
+    all_goals exact ⟨rfl, .inl ⟨rfl, rfl⟩⟩
+
+/-- **Following still ends for each reader after such an operation.** -/
+theorem Layered.ReadersEnd.step (ends : l.ReadersEnd l.layers.length) (ordered : l.InOrder)
+    (allocated : l.Allocated) (plain : op.NoChain l.state) :
+    (l.step op).ReadersEnd (l.step op).layers.length := by
+  by_cases retry : op = .retry
+  · subst retry
+    obtain ⟨c, ls, bar, rule, tidy⟩ := l
+    cases ls with
+    | nil => exact ends
+    | cons e older =>
+      exact fun j le v got => ends (j + 1) (Nat.succ_le_succ le) v
+        ((Gets.covers bar c (e :: older)).tail.gets (fun j v => allocated (j + 1) v) got)
+  have free : ¬ op.Controls := by
+    cases op <;> first | exact id | exact plain.elim | exact (retry rfl).elim
+  intro j le v got
+  have inside : j ≤ l.layers.length := le.trans_eq (l.length_free free)
+  obtain ⟨next, writes⟩ := plain.writes free
+  obtain ⟨lt, known⟩ := allocated.reach_free ordered free got
+  have known : l.Known j v := known.resolve_right (Nat.not_le.2 (lt.trans_le (by
+    cases j with
+    | zero =>
+      rw [Layered.reader, View.reader_zero, (l.step_of_free free).2]
+      exact next.le
+    | succ j => exact ordered.next_free free inside)))
+  obtain ⟨p, t, path⟩ := Layered.ReadersEnd.known (fun k le => ends k (le.trans inside)) ordered
+    inside known
+  -- Each reader finds what it found, or what is written.
+  have found (u : ℕ) := ordered.fits.finds_free (v := u) ordered free inside
+    (after := (AssignableArguments.step l.state op).1.heap.store) fun unwritten => by
+      rcases writes with ⟨_, same⟩ | ⟨w, undone, content, wrote, _, eq⟩
+      · exact congrFun same u
+      · rw [eq]
+        exact Function.update_of_ne (fun same : u = w => unwritten undone (same ▸ wrote)) ..
+  simp only [← l.contents_step, Layered.finds_eq] at found
+  by_cases same : ((l.step op).reader j).store = (l.reader j).store
+  · exact ⟨p, t, same ▸ path⟩
+  obtain ⟨w, other⟩ := Function.ne_iff.1 same
+  obtain ⟨_, wrote, now, _⟩ := (found w).resolve_left other
+  rcases writes with ⟨unwritten, _⟩ | ⟨w', undone, content, wrote', term, eq⟩
+  · cases unwritten.symm.trans wrote
+  cases wrote'.symm.trans wrote
+  rw [show ((l.step op).reader j).store = Function.update (l.reader j).store w content from
+    funext fun u => by
+      by_cases here : u = w
+      · subst here
+        rw [now, eq, Function.update_self, Function.update_self]
+      · rw [Function.update_of_ne here]
+        exact (found u).resolve_right fun ⟨_, wrote', _⟩ =>
+          here (by cases wrote.symm.trans wrote'; rfl)]
+  refine path.update fun s is => ?_
+  cases s with
+  | var u => exact absurd is (term u)
+  | shared => exact ⟨.shared, nofun⟩
+  | located => exact ⟨.located, nofun⟩
+
+/-- Each operation of the program is of this kind when it runs. -/
+def Layered.NoChain (l : Layered F) : List (Op F) → Prop
+  | [] => True
+  | op :: rest => op.NoChain l.state ∧ (l.step op).NoChain rest
+
+theorem Layered.noChain_append {first last : List (Op F)} :
+    l.NoChain (first ++ last) ↔ l.NoChain first ∧ (l.after first).NoChain last := by
+  induction first generalizing l with
+  | nil => exact ⟨fun h => ⟨trivial, h⟩, And.right⟩
+  | cons op rest ih => exact (and_congr_right fun _ => ih).trans and_assoc.symm
+
+theorem Layered.noChain_of_forall (l : Layered F) (plain : ∀ op ∈ ops, ∀ c : State F, op.NoChain c) :
+    l.NoChain ops := by
+  induction ops generalizing l with
+  | nil => trivial
+  | cons op rest ih =>
+    obtain ⟨now, later⟩ := List.forall_mem_cons.1 plain
+    exact ⟨now _, ih _ later⟩
+
+/-- **So following ends all through a program of such operations.** -/
+theorem Late.Noted.follows_of_noChain {m : Late F} (noted : m.Noted) (allocated : m.layered.Allocated)
+    (ends : m.layered.ReadersEnd m.layered.layers.length) (plain : m.layered.NoChain ops) :
+    m.layered.Follows ops := by
+  induction ops generalizing m with
+  | nil => trivial
+  | cons op rest ih =>
+    have step := (Late.layered_step noted op).2
+    have later := ends.step noted.inOrder allocated plain.1
+    refine ⟨ends.now, ?_⟩
+    rw [step] at later ⊢
+    exact ih (noted.step op) (noted.allocated_step allocated op) later (step ▸ plain.2)
+
+/-- The operation looks, gives a global variable a value, or goes back. -/
+inductive Op.Quiet : Op F → Prop
+  | look {op : Op F} : Looks op → op.Quiet
+  | put (k x : ℕ) : Op.Quiet (.put k x)
+  | retry : Op.Quiet .retry
+
+theorem Op.Quiet.unwritten (quiet : op.Quiet) (c : State F) : written c op = none := by
+  cases quiet with
+  | look looks => exact looks.unwritten c
+  | put | retry => rfl
+
+theorem Op.Quiet.noChain (quiet : op.Quiet) (c : State F) : op.NoChain c := by
+  cases quiet with
+  | put | retry => trivial
+  | look looks =>
+    cases op with
+    | arg | get | look => trivial
+    | build named f args => match named, args, looks with
+      | true, [], _ => exact rfl
+    | _ => exact looks.elim
+
+theorem quiet_linking (all : ∀ op ∈ looks, Looks op) : ∀ op ∈ linking x k looks, op.Quiet :=
+  List.forall_mem_append.2 ⟨fun op mem => .look (all op mem), List.forall_mem_cons.2
+    ⟨.put 0 x, fun _ mem => List.eq_of_mem_replicate mem ▸ .retry⟩⟩
+
+/-! ### Going back with what is linked -/
+
+/-- **The program has gone back to the reader number `j`**, and it has linked on the way what it can
+have, from the reader number `i` on. It uses the global variable 0 for this. The machine was `l`, and
+it is `d` now. -/
+structure Layered.WentBack (l d : Layered F) (i j : ℕ) : Prop where
+  next : d.next = (l.reader i).next
+  layers : d.layers = l.layers.drop j
+  store : d.store = (l.reader j).store
+  regs : d.regs = (l.reader j).regs
+  kept : ∀ k ≠ 0, d.kept k = l.kept k
+
+theorem Layered.WentBack.start (l : Layered F) (le : i ≤ l.layers.length) :
+    l.WentBack (l.after (List.replicate i .retry)) i i := by
+  rw [l.after_retries le]
+  exact ⟨rfl, rfl, rfl, rfl, fun k _ => congrFun (View.reader_kept ..) k⟩
+
+/-- The older readers still find the same. -/
+theorem Layered.WentBack.reader (back : l.WentBack d i j) (inside : j + k ≤ l.layers.length) :
+    (d.reader k).store = (l.reader (j + k)).store := by
+  rw [Layered.reader, back.layers, Layered.reader,
+    View.reader_add _ _ _ j k (Nat.le_of_add_right_le inside)]
+  exact View.reader_store _ _ back.store _ _
+
+/-- It links one thing more, and goes back further. -/
+theorem Layered.WentBack.link (back : l.WentBack d i j) (ordered : d.InOrder) (lt : j < k)
+    (inside : k ≤ l.layers.length) (all : ∀ op ∈ looks, Looks op)
+    (value : (AssignableArguments.after d.state looks).value x = some s) (open_ : s.fixed = false) :
+    l.WentBack (d.after (linking x (k - j) looks)) i k ∧
+      (d.after (linking x (k - j) looks)).kept 0 = some s := by
+  obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_lt lt
+  have at_q : l.layers[j + q]? = some l.layers[j + q] := List.getElem?_eq_getElem inside
+  have at_q' : d.layers[q]? = some l.layers[j + q] := by
+    rw [back.layers, List.getElem?_drop]
+    exact at_q
+  have le : q + 1 ≤ d.layers.length := (List.getElem?_eq_some_iff.1 at_q').1
+  have next := Layered.next_linking ordered le all value open_
+  have after := Layered.after_linking le all value open_
+  rw [show j + q + 1 - j = q + 1 by omega]
+  generalize d.after (linking x (q + 1) looks) = d₁ at next after ⊢
+  subst after
+  refine ⟨⟨next.trans back.next, ?_, ?_, ?_, fun k ne => ?_⟩, ?_⟩
+  · show d.layers.drop (q + 1) = _
+    rw [back.layers, List.drop_drop]
+    rfl
+  · exact (View.reader_store (c := d.toView) d.bar d.next (by rfl) d.layers (q + 1)).trans
+      (back.reader (k := q + 1) inside)
+  · refine (congrArg View.regs (View.reader_succ at_q')).trans ?_
+    exact (congrArg View.regs (View.reader_succ (bar := l.bar) (c := l.toView) at_q)).symm
+  · exact (congrFun (View.reader_kept ..) k).trans
+      ((Function.update_of_ne ne ..).trans (back.kept k ne))
+  · exact (congrFun (View.reader_kept ..) 0).trans
+      (show Function.update d.kept 0 (some s) 0 = _ from Function.update_self ..)
+
+/-! ### What such a program leaves alone -/
+
+/-- Nothing but parts of a term can be found in it, if no variable stands in it. -/
+theorem Reaches.fixed {σ : ℕ → Option (Ref F)} {s t : Ref F} (reaches : Reaches σ s t)
+    (fixed : s.fixed = true) : t.fixed = true := by
+  induction reaches with
+  | here => exact fixed
+  | bound => cases fixed
+  | part mem _ ih => exact ih (Ref.fixed_of_mem fixed mem)
+  | cell mem => exact absurd mem (List.isEmpty_iff.1 fixed ▸ List.not_mem_nil)
+
+/-- **The registers that are gone have been cleared**: a term in which no variable stands is left in
+each of them. -/
+structure Layered.Cleared (l : Layered F) (gone : Gone) : Prop where
+  length : gone.2.length = l.layers.length
+  fixed : ∀ j now, ofReader gone j = some now → ∀ x, now x →
+    ∃ r, (l.reader j).regs[x]? = some r ∧ r.fixed = true
+
+/-- A new register is none of them, and no register is that holds something else. -/
+theorem Layered.Cleared.spared {gone : Gone} {now : ℕ → Prop} (cleared : l.Cleared gone)
+    (at_j : ofReader gone j = some now) (only : (l.reader j).regs.length ≤ x ∨
+      ∃ r, (l.reader j).regs[x]? = some r ∧ r.fixed = false) : ¬ now x := fun dead => by
+  obtain ⟨r, at_x, fixed⟩ := cleared.fixed j now at_j x dead
+  rcases only with le | ⟨s, at_x', open_⟩
+  · exact nomatch at_x.symm.trans (List.getElem?_eq_none le)
+  · cases at_x.symm.trans at_x'
+    exact Bool.false_ne_true (open_.symm.trans fixed)
+
+/-- **A program that does nothing but go back to the reader number `j`.** It writes into no variable.
+And it never mentions a register that has been cleared. -/
+structure Layered.GoesBack (l : Layered F) (p : List (Op F)) (j : ℕ) : Prop where
+  quiet : ∀ op ∈ p, op.Quiet
+  along : ∀ {α : Type} {table : α × List α} {a : α}, ofReader table j = some a →
+    along p table = (a, table.2.drop j)
+  spares : ∀ gone, l.Cleared gone → Spares gone p
+
+theorem spares_retries : ∀ (gone : Gone) (k : ℕ), Spares gone (List.replicate k (.retry : Op F))
+  | _, 0 => trivial
+  | _, k + 1 => ⟨nofun, spares_retries _ k⟩
+
+theorem Layered.GoesBack.start (l : Layered F) (j : ℕ) :
+    l.GoesBack (List.replicate j .retry) j where
+  quiet _ mem := List.eq_of_mem_replicate mem ▸ .retry
+  along := along_retries
+  spares gone _ := spares_retries gone j
+
+/-- So it is when it does more there, with registers that have not been cleared. -/
+theorem Layered.GoesBack.append {p : List (Op F)} (goes : l.GoesBack p j)
+    (inside : j ≤ l.layers.length) (free : ∀ op ∈ ops, ¬ op.Controls)
+    (quiet : ∀ op ∈ ops, op.Quiet)
+    (only : ∀ z ∈ ops.flatMap Op.mentions, (l.reader j).regs.length ≤ z ∨
+      ∃ r, (l.reader j).regs[z]? = some r ∧ r.fixed = false) : l.GoesBack (p ++ ops) j where
+  quiet op mem := (List.mem_append.1 mem).elim (goes.quiet op) (quiet op)
+  along at_j := by rw [along_append, goes.along at_j, along_free free]
+  spares gone cleared := by
+    have at_j : ofReader gone j = some ((gone.1 :: gone.2)[j]'(by
+        rw [List.length_cons, cleared.length]
+        omega)) := List.getElem?_eq_getElem _
+    rw [spares_append, goes.along at_j, spares_free free]
+    exact ⟨goes.spares gone cleared, fun z mem => cleared.spared at_j (only z mem)⟩
+
+/-- And when it goes back further. -/
+theorem Layered.GoesBack.back {p : List (Op F)} (goes : l.GoesBack p j) (lt : j < k) :
+    l.GoesBack (p ++ List.replicate (k - j) .retry) k where
+  quiet op mem := (List.mem_append.1 mem).elim (goes.quiet op)
+    fun mem => List.eq_of_mem_replicate mem ▸ .retry
+  along {α table a} at_k := by
+    obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_lt lt
+    have at_k : table.2[j + q]? = some a := at_k
+    have at_j : ofReader table j = some ((table.1 :: table.2)[j]'(by
+        have := (List.getElem?_eq_some_iff.1 at_k).1
+        rw [List.length_cons]
+        omega)) := List.getElem?_eq_getElem _
+    rw [show j + q + 1 - j = q + 1 by omega, along_append, goes.along at_j,
+      along_retries (k := q + 1) (table := (_, table.2.drop j)) (List.getElem?_drop.trans at_k),
+      List.drop_drop]
+    rfl
+  spares gone cleared := spares_append.2 ⟨goes.spares gone cleared, spares_retries ..⟩
+
+/-- So it is when it links one thing more and goes back. -/
+theorem Layered.GoesBack.link {p : List (Op F)} (goes : l.GoesBack p j) (lt : j < k)
+    (inside : k ≤ l.layers.length) (all : ∀ op ∈ looks, Looks op)
+    (only : ∀ z ∈ x :: looks.flatMap Op.mentions, (l.reader j).regs.length ≤ z ∨
+      ∃ r, (l.reader j).regs[z]? = some r ∧ r.fixed = false) :
+    l.GoesBack (p ++ linking x (k - j) looks) k := by
+  have each {P : Op F → Prop} (put : P (.put 0 x)) (look : ∀ op, Looks op → P op) :
+      ∀ op ∈ looks ++ [.put 0 x], P op := fun op mem => (List.mem_append.1 mem).elim
+    (fun mem => look op (all op mem)) fun mem => List.mem_singleton.1 mem ▸ put
+  have goes := (goes.append (ops := looks ++ [.put 0 x]) ((Nat.le_of_lt lt).trans inside)
+    (each id fun _ => Looks.free) (each (.put 0 x) fun _ => .look) fun z mem => by
+      rw [List.flatMap_append] at mem
+      exact only z ((List.mem_append.1 mem).elim (.tail _) fun mem =>
+        List.mem_singleton.1 mem ▸ .head _)).back lt
+  rwa [List.append_assoc, List.append_assoc] at goes
 
 /-! ### Tests of what is linked -/
 
@@ -234,6 +618,11 @@ def Op.higher (q : ℕ) : Op F → Op F
   | .older x y => .older (q + x) (q + y)
   | .assign undone x i y => .assign undone (q + x) i (y.map (q + ·))
   | op => op
+
+theorem Op.Tests.noChain_higher (test : op.Tests) (q : ℕ) (c : State F) : (op.higher q).NoChain c := by
+  cases test with
+  | free => exact nofun
+  | _ => trivial
 
 theorem step_higher (test : op.Tests) (c : State F) (front : List (Ref F)) :
     step {c with regs := front ++ c.regs} (op.higher front.length) =
@@ -290,43 +679,52 @@ theorem outs_higher (tests : ∀ op ∈ ops, op.Tests) (c : State F) (front : Li
     rw [step_higher test]
     exact congrArg (_ :: ·) (ih tests _)
 
-/-- **What the reader number `j` finds when the reader number `i` has linked `t` for it.** The global
-variable 0 holds `t`. No register is in use here, and no alternative is left. -/
+/-- **What the reader number `j` finds when `t` is linked for it**, by a program that began to link at
+the reader number `i`. The global variable 0 holds `t`. No register is in use here, and no alternative
+is left. -/
 def Layered.finds (l : Layered F) (i j : ℕ) (t : Ref F) : State F where
-  next := max (l.reader i).next (l.reader j).next
+  next := (l.reader i).next
   heap := ⟨(l.reader j).store, []⟩
   kept := Function.update l.kept 0 (some t)
 
+theorem Layered.WentBack.finds (back : l.WentBack d i j) (inside : j + k ≤ l.layers.length)
+    (t : Ref F) : d.finds 0 k t = l.finds i (j + k) t := by
+  have next : (d.reader 0).next = (l.reader i).next :=
+    (congrArg View.next (View.reader_zero ..)).trans back.next
+  have kept : Function.update d.kept 0 (some t) = Function.update l.kept 0 (some t) :=
+    funext fun k => by
+      by_cases here : k = 0
+      · subst here
+        rw [Function.update_self, Function.update_self]
+      · rw [Function.update_of_ne here, Function.update_of_ne here, back.kept k here]
+  rw [Layered.finds, Layered.finds, next, back.reader inside, kept]
+
 /-- **The tests say what it finds.** -/
-theorem Layered.outs_linking (low : l.bar ≤ l.next) (le : i + k ≤ l.layers.length)
+theorem Layered.outs_linking (ordered : l.InOrder) (le : k ≤ l.layers.length)
     (all : ∀ op ∈ looks, Looks op)
-    (value : (AssignableArguments.after (l.reader i).state looks).value x = some t)
-    (open_ : t.fixed = false) (tests : ∀ op ∈ ops, op.Tests) :
-    (l.after (linking i x k looks)).outs
-      (ops.map (.higher (l.after (linking i x k looks)).regs.length)) =
-        AssignableArguments.outs (l.finds i (i + k) t) ops := by
-  let c₁ : View F := {l.reader i with
-    regs := (AssignableArguments.after (l.reader i).state looks).regs
-    kept := Function.update l.kept 0 (some t)}
+    (value : (AssignableArguments.after l.state looks).value x = some t) (open_ : t.fixed = false)
+    (tests : ∀ op ∈ ops, op.Tests) :
+    (l.after (linking x k looks)).outs
+      (ops.map (.higher (l.after (linking x k looks)).regs.length)) =
+        AssignableArguments.outs (l.finds 0 k t) ops := by
+  have next := Layered.next_linking ordered le all value open_
   have eq := l.after_linking le all value open_
-  generalize l.after (linking i x k looks) = d at eq
+  generalize l.after (linking x k looks) = d at next eq
   have free : ∀ op ∈ ops.map (Op.higher d.regs.length), ¬ op.Controls := by
     intro op mem
     obtain ⟨test, among, rfl⟩ := List.mem_map.1 mem
     cases tests test among <;> exact id
-  have view : d.toView = ⟨max (l.reader i).next (l.reader (i + k)).next, (l.reader (i + k)).store,
-      d.regs ++ [], Function.update l.kept 0 (some t)⟩ := by
+  have view : d.toView = ⟨(l.reader 0).next, (l.reader k).store, d.regs ++ [],
+      Function.update l.kept 0 (some t)⟩ := by
     rw [List.append_nil]
     refine congr (congr (congrArg₂ View.mk ?_ ?_) rfl) ?_
+    · exact next.trans (congrArg View.next (View.reader_zero ..)).symm
     · rw [eq]
-      exact View.reader_next_raised (c₁ := c₁) low le rfl
+      exact View.reader_store (c := l.toView) l.bar l.next (by rfl) l.layers k
     · rw [eq]
-      exact (View.reader_store _ _ (c := l.reader i) (c' := c₁) rfl _ _).trans
-        (congrArg View.store (View.reader_add _ _ _ i k (Nat.le_of_add_right_le le)).symm)
-    · rw [eq]
-      exact View.reader_kept _ c₁ _ _
-  rw [(Layered.run_of_free (c := {l.finds i (i + k) t with regs := d.regs ++ []}) view free).1]
-  exact outs_higher tests (l.finds i (i + k) t) d.regs
+      exact View.reader_kept ..
+  rw [(Layered.run_of_free (c := {l.finds 0 k t with regs := d.regs ++ []}) view free).1]
+  exact outs_higher tests (l.finds 0 k t) d.regs
 
 /-- What an argument of a kept term shows. -/
 theorem outs_argument {c : State F} (kept : c.kept 0 = some t) (at_n : t.argument n = some r) :
@@ -353,11 +751,11 @@ theorem outs_argument {c : State F} (kept : c.kept 0 = some t) (at_n : t.argumen
 
 end Runs
 
-/-! ## Two machines with a reader that finds the same -/
+/-! ## Two machines whose computation finds the same -/
 
 section Linked
 
-variable {l l' : Layered F} {m : Moves F} {c c' : View F} {t : Ref F} {i j k x : ℕ}
+variable {l l' : Layered F} {m : Moves F} {c c' : View F} {t : Ref F} {k x : ℕ}
 
 /-- Where all that is read is allocated and following ends, a state without alternatives is sound. -/
 theorem Sound.of_view (allocated : ∀ v, Reads c.state (.var v) → v < c.next)
@@ -397,60 +795,63 @@ theorem Alike.look (alike : Alike m (fun _ _ => False) c c') (plain : m.Plain fu
     rw [looked] at lt
     exact absurd lt (Nat.not_lt.2 above)
 
-/-- **One program links the same in both machines**, and leaves them with as many registers. -/
-theorem Layered.both_linked
-    (allocated : ∀ v, Reads (l.reader i).state (.var v) → v < (l.reader i).next)
-    (ends : Ends (l.reader i).state) (alike : Alike m (fun _ _ => False) (l.reader i) (l'.reader i))
-    (plain : m.Plain fun _ _ => False)
-    (regs : List.Forall₂ (fun e e' : Layer F => e.regs.length = e'.regs.length) l.layers l'.layers)
-    (read : Reads (l.reader i).state t) (whole : Leads (l.reader i).store t [] t)
-    (open_ : t.fixed = false) (le : i + k ≤ l.layers.length) :
-    ∃ looks x t', (∀ op ∈ looks, Looks op) ∧
-      (AssignableArguments.after (l.reader i).state looks).value x = some t ∧
-      (AssignableArguments.after (l'.reader i).state looks).value x = some t' ∧
-      t'.fixed = false ∧ m.Sends (fun _ _ => False) t t' ∧
-      (l.after (linking i x k looks)).regs.length =
-        (l'.after (linking i x k looks)).regs.length := by
-  have sound := Sound.of_view allocated ends
-  obtain ⟨looks, x, all, value⟩ := get_read sound read
-  rw [show (l.reader i).state.deref t = t from whole.chase_eq (Nat.zero_le _)] at value
-  obtain ⟨len, t', value', sends⟩ := alike.look plain sound all value
-  have open_' : t'.fixed = false := (plain.fixed_eq t sends).1.symm.trans open_
-  refine ⟨looks, x, t', all, value, value', open_', sends, ?_⟩
-  rw [l.after_linking le all value open_, l'.after_linking (regs.length_eq ▸ le) all value' open_']
-  exact View.length_reader_regs (List.forall₂_drop i regs) len k
+/-- **The computation finds the same in the two machines, and no program that makes no chains tells
+them apart** (`Layered.NoChain`). The variables correspond by `m`. The alternatives have as many
+registers in both. -/
+structure Layered.Untold (m : Moves F) (l l' : Layered F) : Prop where
+  ordered : l.InOrder
+  ordered' : l'.InOrder
+  sound : Sound l.state
+  alike : Alike m (fun _ _ => False) l.toView l'.toView
+  plain : m.Plain fun _ _ => False
+  regs : List.Forall₂ (fun e e' : Layer F => e.regs.length = e'.regs.length) l.layers l'.layers
+  outs : ∀ ops, l.NoChain ops → l.outs ops = l'.outs ops
 
-/-- **What a newer reader has, each older one has to find again.** The reader number `i` finds the
-same in both machines, and it has the free variable or the term `t`. If no program tells the machines
-apart, then no test tells apart what an older reader finds, once `t` is linked for it. -/
-theorem Layered.finds_again (low : l.bar ≤ l.next) (low' : l'.bar ≤ l'.next)
-    (allocated : ∀ v, Reads (l.reader i).state (.var v) → v < (l.reader i).next)
-    (ends : Ends (l.reader i).state) (alike : Alike m (fun _ _ => False) (l.reader i) (l'.reader i))
-    (plain : m.Plain fun _ _ => False)
-    (regs : List.Forall₂ (fun e e' : Layer F => e.regs.length = e'.regs.length) l.layers l'.layers)
-    (read : Reads (l.reader i).state t) (whole : Leads (l.reader i).store t [] t)
-    (open_ : t.fixed = false) (le : i ≤ j) (inside : j ≤ l.layers.length)
-    (unnoticed : ∀ ops, l.outs ops = l'.outs ops) :
-    ∃ t', m.Sends (fun _ _ => False) t t' ∧ Untold (l.finds i j t) (l'.finds i j t') := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le le
+/-- **One program links the same in both machines**, and leaves them with as many registers. -/
+theorem Layered.Untold.linked (same : Layered.Untold m l l') (read : Reads l.state t)
+    (whole : Leads l.store t [] t) (open_ : t.fixed = false) (le : k ≤ l.layers.length) :
+    ∃ looks x t', (∀ op ∈ looks, Looks op) ∧
+      (AssignableArguments.after l.state looks).value x = some t ∧
+      (AssignableArguments.after l'.state looks).value x = some t' ∧
+      t'.fixed = false ∧ m.Sends (fun _ _ => False) t t' ∧
+      (l.after (linking x k looks)).regs.length = (l'.after (linking x k looks)).regs.length := by
+  obtain ⟨looks, x, all, value, _⟩ := get_read same.sound read
+  rw [show l.state.deref t = t from whole.chase_eq (Nat.zero_le _)] at value
+  obtain ⟨len, t', value', sends⟩ := same.alike.look same.plain same.sound all value
+  have open_' : t'.fixed = false := (same.plain.fixed_eq t sends).1.symm.trans open_
+  refine ⟨looks, x, t', all, value, value', open_', sends, ?_⟩
+  rw [l.after_linking le all value open_,
+    l'.after_linking (same.regs.length_eq ▸ le) all value' open_']
+  exact View.length_reader_regs same.regs len k
+
+/-- **What the computation has, each alternative finds again**, once it is linked for it: no test
+tells apart what stands there in the two machines. -/
+theorem Layered.Untold.finds_again (same : Layered.Untold m l l') (read : Reads l.state t)
+    (whole : Leads l.store t [] t) (open_ : t.fixed = false) (inside : k ≤ l.layers.length) :
+    ∃ t', m.Sends (fun _ _ => False) t t' ∧
+      AssignableArguments.Untold (l.finds 0 k t) (l'.finds 0 k t') := by
   obtain ⟨looks, x, t', all, value, value', open_', sends, len⟩ :=
-    Layered.both_linked allocated ends alike plain regs read whole open_ inside
+    same.linked read whole open_ inside
   refine ⟨t', sends, fun ops tests => ?_⟩
-  rw [← Layered.outs_linking low inside all value open_ tests,
-    ← Layered.outs_linking low' (regs.length_eq ▸ inside) all value' open_' tests, ← len]
-  have eq := unnoticed (linking i x k looks ++
-    ops.map (.higher (l.after (linking i x k looks)).regs.length))
-  rw [l.outs_append, l'.outs_append] at eq
-  exact List.append_inj_right eq (by rw [l.length_outs, l'.length_outs])
+  rw [← Layered.outs_linking same.ordered inside all value open_ tests, ← Layered.outs_linking
+    same.ordered' (same.regs.length_eq ▸ inside) all value' open_' tests, ← len]
+  exact Layered.outs_last (same.outs _ (l.noChain_of_forall (List.forall_mem_append.2
+    ⟨fun op mem => (quiet_linking all op mem).noChain,
+      List.forall_mem_map.2 fun op mem => (tests op mem).noChain_higher _⟩)))
 
 end Linked
 
-/-! ## A change of a location that no longer comes back -/
+/-! ## The changes of a location that come back -/
 
 section Lost
 
 variable {l l' d d' : Layered F} {m : Moves F} {e e' : Layer F} {older older' : List (Layer F)}
-  {t r : Ref F} {f : F} {cells places : List ℕ} {i j n v p : ℕ}
+  {t r : Ref F} {f : F} {cells places : List ℕ} {k n v p : ℕ}
+
+theorem Ref.located_open (mem : v ∈ cells) : (Ref.located f cells).fixed = false := by
+  cases cells with
+  | nil => cases mem
+  | cons => rfl
 
 /-- Assign the argument number `n` of the term in the global variable for good: to a constant, or it
 is free then. `r` is the next new register. -/
@@ -479,6 +880,7 @@ theorem Layered.outs_lookBack (layers : d.layers = e :: older) (kept : d.kept 0 
 
 theorem Layered.after_assignKept (kept : d.kept 0 = some (.located f cells))
     (at_n : cells[n]? = some v) (bound : Bool) :
+    d.NoChain (assignKept f d.regs.length n bound) ∧
     ∃ regs, d.after (assignKept f d.regs.length n bound) =
       ⟨⟨d.next, Function.update d.store v (assigned f bound), regs,
         Function.update d.kept 0 (some (.located f cells))⟩, d.layers, d.next, d.rule, d.tidy⟩ := by
@@ -519,13 +921,13 @@ theorem Layered.after_assignKept (kept : d.kept 0 = some (.located f cells))
     show (⟨_, _, if _ then next else next, _, _⟩ : Layered F) = _
     rw [ite_self]
     rfl
+  have constant : d₃.state.value (regs.length + 1) = some k :=
+    value_of_ended (by simp [d₃, View.state]) .located
   have assign : d₃.step (.assign false regs.length n
       (if bound then some (regs.length + 1) else none)) =
       ⟨⟨next, Function.update store v (assigned f bound), regs ++ [t] ++ [k],
         Function.update keeps 0 (some t)⟩, ls, next, rule, tidy⟩ := by
     have value := at_t d₃.state (by simp [d₃, View.state])
-    have constant : d₃.state.value (regs.length + 1) = some k :=
-      value_of_ended (by simp [d₃, View.state]) .located
     have stored : content d₃.state v (if bound then some (regs.length + 1) else none) =
         assigned f bound := by
       cases bound with
@@ -550,7 +952,15 @@ theorem Layered.after_assignKept (kept : d.kept 0 = some (.located f cells))
   have steps : ∀ d : Layered F, d.after (assignKept f regs.length n bound) =
       (((d.step (.get 0)).step (.put 0 regs.length)).step (.build true f [])).step
         (.assign false regs.length n (if bound then some (regs.length + 1) else none)) := fun _ => rfl
-  exact ⟨regs ++ [t] ++ [k], (steps _).trans (by rw [get, put, build, assign])⟩
+  have term : (Op.assign false regs.length n (if bound then some (regs.length + 1) else none)).NoChain
+      d₃.state := fun v => by
+    cases bound with
+    | false => nofun
+    | true =>
+      exact fun same =>
+        nomatch (show some (Ref.located f []) = some (Ref.var v) from constant.symm.trans same)
+  exact ⟨⟨trivial, trivial, rfl, by rw [get, put, build]; exact term, trivial⟩,
+    regs ++ [t] ++ [k], (steps _).trans (by rw [get, put, build, assign])⟩
 
 /-- What the argument shows, when the program has assigned it and has gone back. -/
 theorem Layered.outs_assigned (layers : d.layers = e :: older)
@@ -561,7 +971,7 @@ theorem Layered.outs_assigned (layers : d.layers = e :: older)
       [.ok, .ok, .ok,
         shown (chase σ (max e.own d.next) (chase σ (max e.own d.next) (.var v)))] := by
   intro σ
-  obtain ⟨regs, eq⟩ := Layered.after_assignKept kept at_n bound
+  obtain ⟨_, regs, eq⟩ := Layered.after_assignKept kept at_n bound
   rw [eq]
   exact Layered.outs_lookBack (d := ⟨⟨d.next, Function.update d.store v (assigned f bound), regs,
       Function.update d.kept 0 (some (.located f cells))⟩, d.layers, d.next, d.rule, d.tidy⟩)
@@ -575,7 +985,8 @@ theorem Layered.apart_of_lost (layers : d.layers = e :: older) (layers' : d'.lay
     (kept : d.kept 0 = some (.located f cells)) (kept' : d'.kept 0 = some (.located f places))
     (some' : 0 < d'.next) (len : d.regs.length = d'.regs.length)
     (regs : e.regs.length = e'.regs.length) (at_n : cells[n]? = some v) (at_n' : places[n]? = some p)
-    (back : e.back v ≠ none) (lost : e'.back p = none) : ∃ ops, d.outs ops ≠ d'.outs ops := by
+    (back : e.back v ≠ none) (lost : e'.back p = none) :
+    ∃ ops, d.NoChain ops ∧ d'.NoChain ops ∧ d.outs ops ≠ d'.outs ops := by
   obtain ⟨old, back⟩ := Option.ne_none_iff_exists'.1 back
   -- What the first machine finds is the old content, whatever was assigned.
   let σ : ℕ → Option (Ref F) := fun w => (e.back w).getD (d.store w)
@@ -614,52 +1025,55 @@ theorem Layered.apart_of_lost (layers : d.layers = e :: older) (layers' : d'.lay
       rw [(Leads.bound here .located).chase_eq (Nat.succ_le_of_lt (some'.trans_le
         (Nat.le_max_right ..))), Leads.located.chase_eq (Nat.zero_le _)]
       rfl
-  have differ : ∀ {a b : Out F}, a ≠ b → [Out.ok, .ok, .ok, a] ≠ [.ok, .ok, .ok, b] :=
-    fun ne eq => ne (by simpa using eq)
+  have plain (d : Layered F) (q : ℕ) : d.NoChain (lookBack n q) := d.noChain_of_forall
+    (List.forall_mem_cons.2 ⟨fun _ => trivial, List.forall_mem_cons.2 ⟨fun _ => trivial,
+      List.forall_mem_cons.2 ⟨fun _ => trivial, List.forall_mem_singleton.2 fun _ => trivial⟩⟩⟩)
+  have differ {bound : Bool} {a b : Out F} (ne : a ≠ b)
+      (one : (d.after (assignKept f d.regs.length n bound)).outs (lookBack n e.regs.length) =
+        [.ok, .ok, .ok, a])
+      (two : (d'.after (assignKept f d.regs.length n bound)).outs (lookBack n e.regs.length) =
+        [.ok, .ok, .ok, b]) : ∃ ops, d.NoChain ops ∧ d'.NoChain ops ∧ d.outs ops ≠ d'.outs ops :=
+    ⟨_, Layered.noChain_append.2 ⟨(Layered.after_assignKept kept at_n bound).1, plain _ _⟩,
+      Layered.noChain_append.2 ⟨len ▸ (Layered.after_assignKept kept' at_n' bound).1, plain _ _⟩,
+      fun same => ne (by simpa using one.symm.trans ((Layered.outs_last same).trans two))⟩
   by_cases free : shown (chase σ (max e.own d.next) (chase σ (max e.own d.next) (.var v))) = .free
-  · refine ⟨_, Layered.apart_of_last (first := assignKept f d.regs.length n true)
-      (last := lookBack n e.regs.length) ?_⟩
-    rw [one, two, free]
-    exact differ nofun
-  · refine ⟨_, Layered.apart_of_last (first := assignKept f d.regs.length n false)
-      (last := lookBack n e.regs.length) ?_⟩
-    rw [one, two]
-    exact differ free
+  · exact differ (a := .free) (by nofun) ((one true).trans (by rw [free])) (two true)
+  · exact differ free (one false) (two false)
 
-/-- **A change of a location that a retry no longer takes back shows.** A reader, the one with the
-number `i`, reads a term with the location `v`. The retry of an alternative that is older than this
-reader takes back the change of `v`. Now take a machine in which the reader finds the same, and `v` is
-`p` there. If the retry does not take back a change of `p`, some program tells the two machines apart.
-The contents of `v` and `p` do not matter. -/
-theorem Layered.lost_shows
-    (allocated : ∀ v, Reads (l.reader i).state (.var v) → v < (l.reader i).next)
-    (ends : Ends (l.reader i).state) (alike : Alike m (fun _ _ => False) (l.reader i) (l'.reader i))
-    (plain : m.Plain fun _ _ => False) (moved : m.moved v p)
-    (regs : List.Forall₂ (fun e e' : Layer F => e.regs.length = e'.regs.length) l.layers l'.layers)
-    (read : Reads (l.reader i).state (.located f cells)) (mem : v ∈ cells)
-    (le : i ≤ j) (at_j : l.layers[j]? = some e) (back : e.back v ≠ none)
-    (at_j' : l'.layers[j]? = some e') (lost : e'.back p = none) :
-    ∃ ops, l.outs ops ≠ l'.outs ops := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le le
+/-- **An alternative takes back the changes of a location in both machines or in neither.** The
+computation reads a term with the location `v`, which is `p` in the second machine. What the two hold
+does not matter. -/
+theorem Layered.Untold.back_iff (same : Layered.Untold m l l') (moved : m.moved v p)
+    (read : Reads l.state (.located f cells)) (mem : v ∈ cells) (at_k : l.layers[k]? = some e)
+    (at_k' : l'.layers[k]? = some e') : e.back v ≠ none ↔ e'.back p ≠ none := by
   obtain ⟨n, at_n⟩ := List.mem_iff_getElem?.1 mem
-  have open_ : (Ref.located f cells).fixed = false := by
-    cases cells with
-    | nil => cases mem
-    | cons => rfl
+  have le := Nat.le_of_lt (List.getElem?_eq_some_iff.1 at_k).1
+  have le' := Nat.le_of_lt (List.getElem?_eq_some_iff.1 at_k').1
   obtain ⟨looks, x, t', all, value, value', open_', sends, len⟩ :=
-    Layered.both_linked allocated ends alike plain regs read .located open_
-      (Nat.le_of_lt (List.getElem?_eq_some_iff.1 at_j).1)
-  cases plain.heads sends with
+    same.linked read .located (Ref.located_open mem) le
+  cases same.plain.heads sends with
   | plain ok => exact False.elim ok
-  | located same there =>
-    obtain ⟨q, at_n'⟩ := getElem?_partner same at_n
-    obtain rfl := alike.fits.one_place (there n v q at_n at_n') moved
-    obtain ⟨kept, ⟨_, layers⟩, _⟩ := Layered.linked all value open_ at_j
-    obtain ⟨kept', ⟨_, layers'⟩, le'⟩ := Layered.linked all value' open_' at_j'
-    obtain ⟨ops, apart⟩ := Layered.apart_of_lost layers layers' kept kept'
-      ((Nat.zero_lt_of_lt (alike.fits.place_lt moved)).trans_le le') len
-      ((forall₂_iff_getElem?.1 regs).2 _ e e' at_j at_j') at_n at_n' back lost
-    exact ⟨_, Layered.apart_of_last apart⟩
+  | located sizes there =>
+    obtain ⟨q, at_n'⟩ := getElem?_partner sizes at_n
+    obtain rfl := same.alike.fits.one_place (there n v q at_n at_n') moved
+    obtain ⟨kept, _, layers⟩ := Layered.linked all value (Ref.located_open mem) at_k
+    obtain ⟨kept', _, layers'⟩ := Layered.linked all value' open_' at_k'
+    have some := (Nat.zero_lt_of_lt (same.sound.reads _ (.head _) v
+      (read.trans (.cell mem .here))).1).trans_eq
+        (Layered.next_linking same.ordered le all value (Ref.located_open mem)).symm
+    have some' := (Nat.zero_lt_of_lt (same.alike.fits.place_lt moved)).trans_eq
+      (Layered.next_linking same.ordered' le' all value' open_').symm
+    have regs := (forall₂_iff_getElem?.1 same.regs).2 _ e e' at_k at_k'
+    have outs (ops : List (Op F)) (plain : (l.after (linking x k looks)).NoChain ops) :=
+      Layered.outs_last (same.outs _ (Layered.noChain_append.2
+        ⟨l.noChain_of_forall fun op mem => (quiet_linking all op mem).noChain, plain⟩))
+    refine ⟨fun back lost => ?_, fun back lost => ?_⟩
+    · obtain ⟨ops, plain, _, apart⟩ := Layered.apart_of_lost layers layers' kept kept' some' len regs
+        at_n at_n' back lost
+      exact apart (outs ops plain)
+    · obtain ⟨ops, _, plain, apart⟩ := Layered.apart_of_lost layers' layers kept' kept some len.symm
+        regs.symm at_n' at_n back lost
+      exact apart (outs ops plain).symm
 
 end Lost
 
@@ -667,9 +1081,9 @@ end Lost
 
 section Log
 
-variable {m : Late F} {stays : ℕ → Prop} {now : ℕ → Option (Ref F)} {keeps : ℕ → Bool}
-  {place back boundary : ℕ → ℕ} {next i j v : ℕ} {e : Choice F} {own : ℕ} {t : Ref F} {f : F}
-  {cells : List ℕ}
+variable {m m' : Late F} {stays : ℕ → Prop} {now : ℕ → Option (Ref F)} {keeps : ℕ → Bool}
+  {place back boundary : ℕ → ℕ} {next i j n v : ℕ} {e : Choice F} {own : ℕ} {t : Ref F} {f : F}
+  {cells : List ℕ} {p : List (Op F)}
 
 /-- The layer of an alternative. -/
 theorem layersOf_at {takes : ℕ → ℕ → ℕ → ℕ → Bool} {log : Log F} :
@@ -685,65 +1099,97 @@ theorem layersOf_at {takes : ℕ → ℕ → ℕ → ℕ → Bool} {log : Log F}
   | _, q :: live, _ :: owns, j + 1, which, number =>
     layersOf_at (top := q.mark) (live := live) (owns := owns) (j := j) which number
 
-/-- A record lies below the end of the records of its alternative. -/
-theorem Belongs.lt_top {live : List (Choice F)} {owns : List ℕ} {log : Log F} {k top : ℕ}
-    {record : (_ : ℕ) × Option (Ref F)} (belongs : Belongs live owns k j e own)
-    (at_k : log[k]? = some record) (at_top : (log.length :: live.map Choice.mark)[j]? = some top) :
-    k < top := by
-  cases j with
-  | zero =>
-    cases at_top
-    exact (List.getElem?_eq_some_iff.1 at_k).1
-  | succ j =>
-    obtain ⟨q, at_j, rfl⟩ := List.getElem?_map.symm.trans at_top |> Option.map_eq_some_iff.1
-    exact belongs.below j (Nat.lt_succ_self j) q at_j
+/-- An alternative gives something back to a variable when the retry takes a record of it back. -/
+theorem layerOf_back {takes : ℕ → ℕ → ℕ → ℕ → Bool} {log : Log F} {top : ℕ} :
+    (layerOf takes log top e own).back v ≠ none ↔
+      ∃ k record, ((log.take top).drop e.mark)[k]? = some record ∧ record.1 = v ∧
+        takes e.mark own (e.mark + k) v = true := by
+  refine Option.isSome_iff_ne_none.symm.trans (List.dlookup_isSome.trans ⟨fun mem => ?_, ?_⟩)
+  · obtain ⟨record, chosen, rfl⟩ := List.mem_map.1 mem
+    obtain ⟨k, at_k, taken⟩ := mem_selected.1 chosen
+    exact ⟨k, record, at_k, rfl, taken⟩
+  · rintro ⟨k, record, at_k, rfl, taken⟩
+    exact List.mem_map_of_mem (mem_selected.2 ⟨k, at_k, taken⟩)
 
-/-- An alternative gives something back to a variable that has a record which the retry takes back. -/
-theorem layerOf_back {takes : ℕ → ℕ → ℕ → ℕ → Bool} {live : List (Choice F)} {owns : List ℕ}
-    {log : Log F} {top : ℕ} (at_top : (log.length :: live.map Choice.mark)[j]? = some top)
-    (taken : ∃ k record, Belongs live owns k j e own ∧ log[k]? = some record ∧ record.1 = v ∧
-      takes e.mark own k v = true) : (layerOf takes log top e own).back v ≠ none := by
-  obtain ⟨k, record, belongs, at_k, rfl, taken⟩ := taken
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le belongs.above
-  exact Option.isSome_iff_ne_none.1 (List.dlookup_isSome.2 (List.mem_map_of_mem
-    (mem_selected.2 ⟨n, getElem?_between.2 ⟨at_k, belongs.lt_top at_k at_top⟩, taken⟩)))
+/-- The records of an alternative end where those of the next newer one begin. -/
+theorem Machine.Nested.belonging {m : Machine F} (nested : m.Nested) (which : m.live[j]? = some e)
+    (number : m.own[j]? = some own) {top : ℕ}
+    (at_top : (m.heap.log.length :: m.live.map Choice.mark)[j]? = some top)
+    (good : ℕ → (_ : ℕ) × Option (Ref F) → Prop) :
+    (∃ k record, ((m.heap.log.take top).drop e.mark)[k]? = some record ∧ good (e.mark + k) record) ↔
+      ∃ k record, Belongs m.live m.own k j e own ∧ m.heap.log[k]? = some record ∧ good k record := by
+  constructor
+  · rintro ⟨k, record, at_k, rest⟩
+    obtain ⟨at_k, lt⟩ := getElem?_between.1 at_k
+    exact ⟨_, record, ⟨which, number, Nat.le_add_right .., fun i lt' q at_q => lt.trans_le
+      (le_of_descending nested.marks (Nat.succ_le_of_lt lt')
+        (List.getElem?_map.trans (congrArg (Option.map Choice.mark) at_q)) at_top)⟩, at_k, rest⟩
+  · rintro ⟨k, record, belongs, at_k, rest⟩
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le belongs.above
+    refine ⟨k, record, getElem?_between.2 ⟨at_k, ?_⟩, rest⟩
+    cases j with
+    | zero =>
+      cases at_top
+      exact (List.getElem?_eq_some_iff.1 at_k).1
+    | succ j =>
+      obtain ⟨q, at_j, rfl⟩ := List.getElem?_map.symm.trans at_top |> Option.map_eq_some_iff.1
+      exact belongs.below j (Nat.lt_succ_self j) q at_j
 
-/-- After a collection an alternative gives nothing back to the place of `v`, if none of its records
-is left that goes there. -/
-theorem Machine.Nested.lost_layer (nested : m.toMachine.Nested) (which : m.live[j]? = some e)
-    (number : m.own[j]? = some own)
-    (lost : ∀ k record, Belongs m.live m.own k j e own → m.heap.log[k]? = some record →
-      keeps k = true → place record.1 ≠ place v) :
-    ∃ e', (m.compact now keeps place back boundary next).layered.layers[j]? = some e' ∧
-      e'.back (place v) = none := by
-  let log' := compactLog keeps place 0 m.heap.log
+/-- **What an alternative gives back**: to each variable that has a record which the notes would bring
+back. -/
+theorem Machine.Nested.back_layer (nested : m.toMachine.Nested) (which : m.live[j]? = some e)
+    (number : m.own[j]? = some own) (v : ℕ) :
+    ∃ l, m.layered.layers[j]? = some l ∧ (l.back v ≠ none ↔ ∃ k record,
+      Belongs m.live m.own k j e own ∧ m.heap.log[k]? = some record ∧ record.1 = v ∧
+        takenBack m.notes e.mark own k v = true) := by
+  obtain ⟨top, at_top, at_j⟩ := layersOf_at (takes := takenBack m.notes) (log := m.heap.log)
+    (top := m.heap.log.length) which number
+  exact ⟨_, at_j, layerOf_back.trans (nested.belonging which number at_top
+    fun k record => record.1 = v ∧ takenBack m.notes e.mark own k v = true)⟩
+
+/-- **And after a collection**: to each variable that has a record left, if it lies below the bar or
+below the number of the alternative. -/
+theorem Machine.Nested.back_compact (nested : m.toMachine.Nested)
+    (places : Places stays place back boundary m.next next)
+    (left : ∀ (k : ℕ) record, m.heap.log[k]? = some record → keeps k = true → stays record.1)
+    (which : m.live[j]? = some e) (number : m.own[j]? = some own) (stay : stays v) :
+    ∃ l, (m.compact now keeps place back boundary next).layered.layers[j]? = some l ∧
+      (l.back (place v) ≠ none ↔ v < max own m.bar ∧ ∃ k record, Belongs m.live m.own k j e own ∧
+        m.heap.log[k]? = some record ∧ record.1 = v ∧ keeps k = true) := by
+  let log' := compactLog (Ref.move place) keeps place 0 m.heap.log
   obtain ⟨top, at_top, _⟩ := layersOf_at (takes := takenBack m.notes) (log := m.heap.log)
     (top := m.heap.log.length) which number
   obtain ⟨top', at_top', at_j⟩ := layersOf_at (takes := takenBack []) (log := log')
     (top := log'.length)
     (List.getElem?_map.trans (congrArg (Option.map (Choice.compact m.heap.log keeps place)) which))
     (List.getElem?_map.trans (congrArg (Option.map fun b => boundary (max b m.bar)) number))
-  refine ⟨_, at_j, not_not.1 fun some => ?_⟩
-  have same : (compactLog keeps place 0 (m.heap.log.take top)).length = top' := by
+  have same : (compactLog (Ref.move place) keeps place 0 (m.heap.log.take top)).length = top' := by
     refine Option.some.inj (Eq.trans ?_ at_top')
-    rw [marks_compact, List.getElem?_map, at_top]
+    rw [marks_compact _ keeps place rfl, List.getElem?_map, at_top]
     rfl
   subst same
-  have mark : (m.heap.log.length :: m.live.map Choice.mark)[j + 1]? = Option.some e.mark :=
+  have mark : (m.heap.log.length :: m.live.map Choice.mark)[j + 1]? = some e.mark :=
     List.getElem?_map.trans (congrArg (Option.map Choice.mark) which)
   have le : e.mark ≤ top := le_of_descending nested.marks (Nat.le_succ j) at_top mark
   have inside : top ≤ m.heap.log.length := le_of_descending nested.marks (Nat.zero_le j) rfl at_top
-  obtain ⟨old, found⟩ := Option.ne_none_iff_exists'.1 some
-  obtain ⟨n, at_n, _⟩ := mem_selected.1 (List.of_mem_dlookup found)
-  have mem := List.mem_of_getElem? at_n
+  refine ⟨_, at_j, layerOf_back.trans ?_⟩
   rw [show (Choice.compact m.heap.log keeps place e).mark =
-    (compactLog keeps place 0 (m.heap.log.take e.mark)).length from rfl,
-    compactLog_between _ le inside] at mem
-  obtain ⟨k, record, at_k, keep, eq⟩ := mem_compactLog mem
-  obtain ⟨at_k, lt⟩ := getElem?_between.1 at_k
-  exact lost _ record ⟨which, number, Nat.le_add_right .., fun k' lt' q at_q => Nat.lt_of_lt_of_le lt
-    (le_of_descending nested.marks (Nat.succ_le_of_lt lt')
-      (List.getElem?_map.trans (congrArg (Option.map Choice.mark) at_q)) at_top)⟩ at_k keep eq
+    (compactLog (Ref.move place) keeps place 0 (m.heap.log.take e.mark)).length from rfl,
+    compactLog_between _ le inside,
+    ← nested.belonging which number at_top fun k record => record.1 = v ∧ keeps k = true]
+  constructor
+  · rintro ⟨_, moved, at_k, eq, taken⟩
+    obtain ⟨k, record, at_k, keep, moves⟩ := mem_compactLog (List.mem_of_getElem? at_k)
+    have eq := congrArg back (moves.trans eq)
+    rw [places.inverse _ (left _ record (getElem?_between.1 at_k).1 keep),
+      places.inverse v stay] at eq
+    refine ⟨(places.level v stay _).2 ?_, k, record, at_k, eq, keep⟩
+    exact (takenBack_iff.1 taken).resolve_right nofun
+  · rintro ⟨lt, k, record, at_k, rfl, keep⟩
+    have chosen : record ∈ selected (fun n _ => keeps n) e.mark
+      ((m.heap.log.take top).drop e.mark) := mem_selected.2 ⟨k, at_k, keep⟩
+    obtain ⟨i, at_i⟩ := List.mem_iff_getElem?.1 (List.mem_map_of_mem chosen)
+    exact ⟨i, _, at_i, rfl, takenBack_iff.2 (.inl ((places.level _ stay _).1 lt))⟩
 
 /-- An alternative has as many registers after a collection as before. -/
 theorem Machine.Nested.length_regs (nested : m.toMachine.Nested) :
@@ -761,95 +1207,328 @@ theorem Machine.Nested.length_regs (nested : m.toMachine.Nested) :
     cases at_e'
     exact (List.length_map _).symm
 
-/-- **A collection after which the reader number `i` finds the same.** What it reads stays, moved.
-And no record is left of a variable that does not stay. -/
-structure Late.FindsSame (m : Late F) (i : ℕ) (stays : ℕ → Prop) (now : ℕ → Option (Ref F))
+/-- The registers of each reader are moved, and what lies below its frontier lies below it
+afterwards. -/
+theorem Machine.Nested.reader_compact (nested : m.toMachine.Nested)
+    (places : Places stays place back boundary m.next next) (inside : j ≤ m.live.length) :
+    ((m.compact now keeps place back boundary next).layered.reader j).regs =
+        (m.layered.reader j).regs.map (Ref.move place) ∧
+      ∀ v, stays v → v < (m.layered.reader j).next →
+        place v < ((m.compact now keeps place back boundary next).layered.reader j).next := by
+  cases j with
+  | zero =>
+    rw [Layered.reader, Layered.reader, View.reader_zero, View.reader_zero]
+    exact ⟨rfl, fun v stay lt => ((places.level v stay m.next).1 lt).trans_le places.room⟩
+  | succ j =>
+    obtain ⟨e, at_e⟩ : ∃ e, m.live[j]? = some e := ⟨_, List.getElem?_eq_getElem inside⟩
+    obtain ⟨own, at_own⟩ : ∃ own, m.own[j]? = some own :=
+      ⟨_, List.getElem?_eq_getElem (nested.length ▸ inside)⟩
+    obtain ⟨_, _, at_j⟩ := layersOf_at (takes := takenBack m.notes) (log := m.heap.log)
+      (top := m.heap.log.length) at_e at_own
+    obtain ⟨_, _, at_j'⟩ := layersOf_at (takes := takenBack [])
+      (log := compactLog (Ref.move place) keeps place 0 m.heap.log)
+      (top := (compactLog (Ref.move place) keeps place 0 m.heap.log).length)
+      (List.getElem?_map.trans (congrArg (Option.map (Choice.compact m.heap.log keeps place)) at_e))
+      (List.getElem?_map.trans (congrArg (Option.map fun b => boundary (max b m.bar)) at_own))
+    have eq := View.reader_succ (bar := m.bar) (c := m.toState.view) at_j
+    have eq' := View.reader_succ (bar := 0)
+      (c := (m.compact now keeps place back boundary next).toState.view) at_j'
+    refine ⟨(congrArg View.regs eq').trans
+      (congrArg (fun c : View F => c.regs.map (Ref.move place)) eq).symm, fun v stay lt => ?_⟩
+    exact Nat.lt_of_lt_of_eq (Nat.lt_of_lt_of_le ((places.level v stay _).1
+      (Nat.lt_of_lt_of_eq lt (congrArg View.next eq))) (Nat.le_max_left ..))
+        (congrArg View.next eq').symm
+
+/-- **A program that has gone back to a reader reads only what this reader or a newer one could get
+at**, if this is so of what it has linked last. Then following variables ends in all that it reads, if
+it ends for these readers. -/
+theorem Late.Noted.went_back (noted : m.Noted) (allocated : m.layered.Allocated)
+    (inside : j ≤ m.live.length) (ends : m.layered.ReadersEnd j)
+    (back : m.layered.WentBack (m.layered.after p) i j)
+    (known : ∀ r, (m.layered.after p).kept 0 = some r →
+      r.Within (m.layered.Known j) (m.layered.Known j)) :
+    Sound (m.layered.after p).state ∧ ∀ r, Reads (m.layered.after p).state r →
+      r.Within (m.layered.Known j) (m.layered.Known j) := by
+  have ready : (m.layered.after p).Allocated :=
+    Late.layered_after noted p ▸ (Late.Run.of_run m p []).allocated noted allocated
+  generalize m.layered.after p = d at back known ready ⊢
+  have inside := inside.trans_eq (length_layersOf (takes := takenBack m.notes) (log := m.heap.log)
+    (top := m.heap.log.length) noted.length).symm
+  have gets := (Gets.covers m.bar m.toState.view m.layered.layers).closed j inside
+  have wide {r : Ref F} (within : r.Within (m.layered.InReach j) (m.layered.InReach j)) :
+      r.Within (m.layered.Known j) (m.layered.Known j) :=
+    within.mono (fun _ got => ⟨j, Nat.le_refl j, got⟩) fun _ got _ => ⟨j, Nat.le_refl j, got⟩
+  have closed : d.toView.Closed fun v => m.layered.Known j v ∧ Reads d.state (.var v) := by
+    have reads := d.state.closed
+    refine ⟨fun r mem => (wide (gets.regs r (back.regs ▸ mem))).and (reads.regs r mem),
+      fun k r found => .and ?_ (reads.kept k r found), fun v r h lt found =>
+        (noted.inOrder.known h.1 inside (back.store ▸ found)).and (reads.store v r h.2 lt found)⟩
+    by_cases here : k = 0
+    · exact known r (here ▸ found)
+    · exact wide (gets.kept k r
+        ((congrFun (View.reader_kept ..) k).trans ((back.kept k here).symm.trans found)))
+  have within (r : Ref F) (read : Reads d.state r) :
+      r.Within (m.layered.Known j) (m.layered.Known j) :=
+    (closed.within (c := d.state) (fun v h => ready.reads h.2) read).mono (fun _ => And.left)
+      fun _ _ => And.left
+  refine ⟨.of_view (fun _ => ready.reads) fun r read => ?_, within⟩
+  cases r with
+  | var v =>
+    cases within _ read with | var known =>
+    show ∃ c t, Leads d.store (.var v) c t
+    rw [back.store]
+    exact ends.known noted.inOrder inside known
+  | shared => exact ⟨_, _, .shared⟩
+  | located => exact ⟨_, _, .located⟩
+
+/-- **A collection after which the readers up to the number `n` find the same.** What they can get at
+stays, and each of them finds it again, moved. No record is left of a variable that does not stay. And
+following variables ends for every reader. -/
+structure Late.FindsSame (m : Late F) (n : ℕ) (stays : ℕ → Prop) (now : ℕ → Option (Ref F))
     (keeps : ℕ → Bool) (place back boundary : ℕ → ℕ) (next : ℕ) : Prop where
   places : Places stays place back boundary m.next next
   left : ∀ (k : ℕ) record, m.heap.log[k]? = some record → keeps k = true → stays record.1
-  allocated : ∀ w, Reads (m.layered.reader i).state (.var w) → w < (m.layered.reader i).next
-  ends : Ends (m.layered.reader i).state
-  stay : ∀ w, Reads (m.layered.reader i).state (.var w) → stays w
-  moved : View.Moved (fun w => Reads (m.layered.reader i).state (.var w)) place
-    (m.layered.reader i) ((m.compact now keeps place back boundary next).layered.reader i)
+  stay : ∀ v, m.layered.Known n v → stays v
+  found : ∀ j ≤ n, ∀ v, m.layered.Known j v →
+    ((m.compact now keeps place back boundary next).layered.reader j).store (place v) =
+      ((m.layered.reader j).store v).map (Ref.move place)
+  ends : m.layered.ReadersEnd m.layered.layers.length
 
-theorem Late.FindsSame.alike (same : m.FindsSame i stays now keeps place back boundary next)
-    (nested : m.toMachine.Nested) (inside : i ≤ m.live.length) :
-    Alike {moved := fun w p => Reads (m.layered.reader i).state (.var w) ∧ place w = p}
-      (fun _ _ => False) (m.layered.reader i)
-      ((m.compact now keeps place back boundary next).layered.reader i) := by
-  refine same.moved.alike (m.layered.reader i).state.closed same.allocated (fun w read => ?_)
-    fun w w' read read' => same.places.order (same.stay w read) (same.stay w' read')
-  have lt := same.allocated w read
-  have level := same.places.level w (same.stay w read)
-  have room := same.places.room
-  clear same read
-  cases i with
-  | zero =>
-    rw [Layered.reader, View.reader_zero] at lt ⊢
-    exact Nat.lt_of_lt_of_le ((level m.next).1 lt) room
-  | succ i =>
-    obtain ⟨e, at_e⟩ : ∃ e, m.live[i]? = some e := ⟨_, List.getElem?_eq_getElem inside⟩
-    obtain ⟨own, at_own⟩ : ∃ own, m.own[i]? = some own :=
-      ⟨_, List.getElem?_eq_getElem (nested.length ▸ inside)⟩
-    obtain ⟨_, _, at_i⟩ := layersOf_at (takes := takenBack m.notes) (log := m.heap.log)
-      (top := m.heap.log.length) at_e at_own
-    obtain ⟨_, _, at_i'⟩ := layersOf_at (takes := takenBack [])
-      (log := compactLog keeps place 0 m.heap.log)
-      (top := (compactLog keeps place 0 m.heap.log).length)
-      (List.getElem?_map.trans (congrArg (Option.map (Choice.compact m.heap.log keeps place)) at_e))
-      (List.getElem?_map.trans (congrArg (Option.map fun b => boundary (max b m.bar)) at_own))
-    have front := congrArg View.next (View.reader_succ (bar := m.bar) (c := m.toState.view) at_i)
-    have front' := congrArg View.next (View.reader_succ (bar := 0)
-      (c := (m.compact now keeps place back boundary next).toState.view) at_i')
-    exact Nat.lt_of_lt_of_eq (Nat.lt_of_lt_of_le
-      ((level _).1 (Nat.lt_of_lt_of_eq lt front)) (Nat.le_max_left ..)) front'.symm
+/-- **No program notices that the second machine has taken the place of the first**, unless it follows
+variables without end. Then a test can show how many variables there are, and a collection changes
+this (`Controls.circle_shows_frontier`). -/
+def Late.Unnoticed (m m' : Late F) : Prop := ∀ ops, m.layered.Follows ops → m.outs ops = m'.outs ops
 
-/-- **What a newer reader has, an older alternative has to find again.** The reader number `i` has the
-free variable or the term `t`, and the reader number `j` is older. Take a collection after which the
-reader number `i` finds the same. If no program notices the collection, then no test tells apart what
-the reader number `j` finds before and after it, once `t` is linked for it. Where following ends, this
-says that the variables that count match (`untold_iff`). -/
-theorem Late.Noted.finds_again (noted : m.Noted)
-    (same : m.FindsSame i stays now keeps place back boundary next)
-    (read : Reads (m.layered.reader i).state t) (whole : Leads (m.layered.reader i).store t [] t)
-    (open_ : t.fixed = false) (le : i ≤ j) (inside : j ≤ m.live.length)
-    (unnoticed : ∀ ops, m.outs ops = (m.compact now keeps place back boundary next).outs ops) :
+/-- **A collection that changes nothing for the readers is of this kind**, for all of them, and no
+program notices it. So what is asked below is so for each collection of a run. -/
+theorem Late.Noted.findsSame {reached : ℕ → Prop} (noted : m.Noted) (allocated : m.layered.Allocated)
+    (places : Places stays place back boundary m.next next)
+    (left : ∀ (k : ℕ) record, m.heap.log[k]? = some record → keeps k = true → stays record.1)
+    (collected : m.layered.Collected (m.compact now keeps place back boundary next).layered stays
+      reached place)
+    (ends : m.layered.ReadersEnd m.layered.layers.length) (inside : n ≤ m.layered.layers.length) :
+    m.FindsSame n stays now keeps place back boundary next ∧
+      m.Unnoticed (m.compact now keeps place back boundary next) := by
+  obtain ⟨length, kept, _⟩ := collected.reach allocated
+  obtain ⟨_, _, _, _, _, level⟩ := collected.readers.readers
+  have noted' := noted.compacted (now := now) (keeps := keeps) places
+  refine ⟨⟨places, left, fun v ⟨k, _, got⟩ => (kept k v got).1, fun j le v known => ?_, ends⟩,
+    fun ops follows => ?_⟩
+  · have inside := le.trans inside
+    clear le
+    induction j with
+    | zero =>
+      obtain ⟨k, le, got⟩ := known
+      obtain rfl := Nat.le_zero.1 le
+      exact (kept 0 v got).2.2
+    | succ j ih =>
+      obtain ⟨k, le, got⟩ := known
+      by_cases below : v < (m.layered.reader (j + 1)).next
+      · exact (kept _ v (noted.inOrder.older got le inside below)).2.2
+      · have newer : k ≤ j := by
+          rcases Nat.lt_or_eq_of_le le with lt | rfl
+          · exact Nat.le_of_lt_succ lt
+          · exact (below (allocated _ v got)).elim
+        rw [noted.inOrder.store_above inside (Nat.not_lt.1 below), noted'.inOrder.store_above
+          (length ▸ inside) (Nat.not_lt.1 (mt (level j inside v (kept k v got).1).2 below))]
+        exact ih ⟨k, newer, got⟩ (Nat.le_of_succ_le inside)
+  · exact (Late.Run.outs_eq (.collect collected noted' .done) noted allocated follows).1.symm
+
+/-- **Two machines in which the readers up to the number `n` find the same, moved.** What they can get
+at keeps its order, and following variables ends there. -/
+structure Late.SameFound (m m' : Late F) (n : ℕ) (place : ℕ → ℕ) : Prop where
+  noted : m'.Noted
+  length : m.layered.layers.length = m'.layered.layers.length
+  order : ∀ v w, m.layered.Known n v → m.layered.Known n w → v < w → place v < place w
+  next : ∀ j ≤ n, ∀ v, m.layered.Known n v → v < (m.layered.reader j).next →
+    place v < (m'.layered.reader j).next
+  store : ∀ j ≤ n, ∀ v, m.layered.Known j v →
+    (m'.layered.reader j).store (place v) = ((m.layered.reader j).store v).map (Ref.move place)
+  regs : ∀ j ≤ n, (m'.layered.reader j).regs = (m.layered.reader j).regs.map (Ref.move place)
+  kept : ∀ k, m'.kept k = (m.kept k).map (Ref.move place)
+  ends : m.layered.ReadersEnd n
+
+theorem Late.FindsSame.sameFound (same : m.FindsSame n stays now keeps place back boundary next)
+    (noted : m.Noted) (inside : n ≤ m.live.length) :
+    m.SameFound (m.compact now keeps place back boundary next) n place where
+  noted := noted.compacted same.places
+  length := noted.toNested.length_regs.length_eq
+  order v w known known' := same.places.order (same.stay v known) (same.stay w known')
+  next _ le v known :=
+    (noted.toNested.reader_compact same.places (le.trans inside)).2 v (same.stay v known)
+  store := same.found
+  regs _ le := (noted.toNested.reader_compact same.places (le.trans inside)).1
+  kept _ := rfl
+  ends j le := same.ends j ((le.trans inside).trans_eq (length_layersOf noted.length).symm)
+
+/-- **The program `p` has gone back to the reader number `j` in both machines**, and what it has
+linked last is the same in both, moved. -/
+structure Late.BothBack (m m' : Late F) (place : ℕ → ℕ) (p : List (Op F)) (i j : ℕ) : Prop where
+  goes : m.layered.GoesBack p j
+  first : m.layered.WentBack (m.layered.after p) i j
+  second : m'.layered.WentBack (m'.layered.after p) i j
+  known : ∀ r, (m.layered.after p).kept 0 = some r →
+    r.Within (m.layered.Known j) (m.layered.Known j)
+  moved : (m'.layered.after p).kept 0 = ((m.layered.after p).kept 0).map (Ref.move place)
+
+/-- **Then it finds the same in both.** -/
+theorem Late.SameFound.both (same : m.SameFound m' n place) (noted : m.Noted)
+    (allocated : m.layered.Allocated) (inside : n ≤ m.live.length) (le : i ≤ j) (le' : j ≤ n)
+    (both : m.BothBack m' place p i j) :
+    Sound (m.layered.after p).state ∧
+      Alike {moved := fun v q => Reads (m.layered.after p).state (.var v) ∧ place v = q}
+        (fun _ _ => False) (m.layered.after p).toView (m'.layered.after p).toView ∧
+      ∀ r, Reads (m.layered.after p).state r →
+        r.Within (m.layered.Known j) (m.layered.Known j) := by
+  obtain ⟨_, at_j, at_j', known, moved⟩ := both
+  obtain ⟨sound, within⟩ :=
+    noted.went_back allocated (le'.trans inside) (fun k le => same.ends k (le.trans le')) at_j known
+  generalize m.layered.after p = d at at_j moved sound within ⊢
+  generalize m'.layered.after p = d' at at_j' moved ⊢
+  have lt (v : ℕ) (read : Reads d.state (.var v)) : v < d.next :=
+    (sound.reads _ (.head _) v read).1
+  have got (v : ℕ) (read : Reads d.state (.var v)) : m.layered.Known j v := by
+    cases within _ read with | var h => exact h
+  have known (v : ℕ) (read : Reads d.state (.var v)) : m.layered.Known n v :=
+    have ⟨k, le, got⟩ := got v read
+    ⟨k, le.trans le', got⟩
+  refine ⟨sound, View.Moved.alike ⟨fun v read _ => ?_, ?_, fun k => ?_⟩ d.state.closed lt
+    (fun v read => ?_) fun v w read read' => same.order v w (known v read) (known w read'), within⟩
+  · rw [at_j'.store, at_j.store]
+    exact same.store j le' v (got v read)
+  · rw [at_j'.regs, at_j.regs]
+    exact same.regs j le'
+  · by_cases here : k = 0
+    · exact here ▸ moved
+    · rw [at_j'.kept k here, at_j.kept k here]
+      exact same.kept k
+  · rw [at_j'.next]
+    exact same.next i (le.trans le') v (known v read) ((lt v read).trans_eq at_j.next)
+
+/-- **There is a program that brings to a reader what it can have**, in both machines. -/
+theorem Late.SameFound.brings (same : m.SameFound m' n place) (noted : m.Noted)
+    (allocated : m.layered.Allocated) (inside : n ≤ m.live.length) (has : m.layered.Has i j t)
+    (le : j ≤ n) (open_ : t.fixed = false) :
+    ∃ p, m.BothBack m' place p i j ∧ Reads (m.layered.after p).state t := by
+  have length := same.length
+  induction has with
+  | @reads t at_i read whole =>
+    have first := Layered.WentBack.start m.layered at_i
+    have kept (m : Late F) (le : i ≤ m.layered.layers.length) :
+        (m.layered.after (List.replicate i .retry)).kept = m.kept := by
+      rw [m.layered.after_retries le]
+      exact View.reader_kept ..
+    refine ⟨_, ⟨.start m.layered i, first, .start _ (at_i.trans_eq length), fun r found => ?_, ?_⟩, ?_⟩
+    · rw [kept m at_i] at found
+      have within := ((Gets.covers m.bar m.toState.view m.layered.layers).closed i at_i).kept 0 r
+        ((congrFun (View.reader_kept ..) 0).trans found)
+      exact within.mono (fun _ got => ⟨i, Nat.le_refl i, got⟩) fun _ got _ => ⟨i, Nat.le_refl i, got⟩
+    · rw [kept m at_i, kept _ (at_i.trans_eq length)]
+      exact same.kept 0
+    · rw [m.layered.after_retries at_i]
+      exact read
+  | @linked j k s t has lt at_k reaches whole ih =>
+    have open_s : s.fixed = false := Bool.eq_false_iff.2 fun fixed =>
+      Bool.false_ne_true (open_.symm.trans (reaches.fixed fixed))
+    have le_j := (Nat.le_of_lt lt).trans le
+    obtain ⟨p, both, read⟩ := ih le_j open_s
+    obtain ⟨sound, alike, within⟩ := same.both noted allocated inside has.whole.1 le_j both
+    have plain := plain_moved (F := F) fun v q => Reads (m.layered.after p).state (.var v) ∧
+      place v = q
+    obtain ⟨looks, x, all, value, only⟩ := get_read sound read
+    have whole_s : Leads (m.layered.after p).store s [] s := both.first.store ▸ has.whole.2
+    rw [show (m.layered.after p).state.deref s = s from whole_s.chase_eq (Nat.zero_le _)] at value
+    obtain ⟨_, s', value', sends⟩ := alike.look plain sound all value
+    obtain rfl := plain.eq_move (fun _ _ h => h.2.symm) s sends
+    have ordered (m : Late F) (noted : m.Noted) : (m.layered.after p).InOrder :=
+      Late.layered_after noted p ▸ (noted.after p).inOrder
+    have first := both.first.link (ordered m noted) lt at_k all value open_s
+    have second := both.second.link (ordered _ same.noted) lt (at_k.trans_eq length) all value'
+      ((plain.fixed_eq s sends).1.symm.trans open_s)
+    rw [← Layered.after_append] at first second
+    have goes := both.goes.link lt at_k all fun z mem => (only z mem).imp
+      (congrArg List.length both.first.regs).ge.trans fun ⟨r, at_z, reaches⟩ =>
+        ⟨r, both.first.regs ▸ at_z, Bool.eq_false_iff.2 fun fixed =>
+          Bool.false_ne_true (open_s.symm.trans (reaches.fixed fixed))⟩
+    refine ⟨p ++ linking x (k - j) looks, ⟨goes, first.1, second.1, fun r found => ?_, ?_⟩, .inr
+      ⟨0, s, first.2, (congrArg (Reaches · s t) first.1.store).mpr reaches⟩⟩
+    · obtain rfl := Option.some.inj (first.2.symm.trans found)
+      exact (within s read).mono (fun _ ⟨q, le, got⟩ => ⟨q, le.trans (Nat.le_of_lt lt), got⟩)
+        fun _ ⟨q, le, got⟩ _ => ⟨q, le.trans (Nat.le_of_lt lt), got⟩
+    · rw [first.2, second.2]
+      rfl
+
+/-- **And no program tells the machines apart from there on**, if none notices the collection. -/
+theorem Late.FindsSame.arrives (same : m.FindsSame n stays now keeps place back boundary next)
+    (noted : m.Noted) (allocated : m.layered.Allocated) (inside : n ≤ m.live.length)
+    (has : m.layered.Has i n t) (open_ : t.fixed = false)
+    (unnoticed : m.Unnoticed (m.compact now keeps place back boundary next)) :
+    ∃ p, m.BothBack (m.compact now keeps place back boundary next) place p i n ∧
+      Reads (m.layered.after p).state t ∧ t.Within (m.layered.Known n) (m.layered.Known n) ∧
+      Layered.Untold {moved := fun v q => Reads (m.layered.after p).state (.var v) ∧ place v = q}
+        (m.layered.after p)
+        ((m.compact now keeps place back boundary next).layered.after p) := by
+  have found := same.sameFound noted inside
+  have noted' := found.noted
+  obtain ⟨p, both, read⟩ := found.brings noted allocated inside has (Nat.le_refl n) open_
+  obtain ⟨sound, alike, within⟩ :=
+    found.both noted allocated inside has.whole.1 (Nat.le_refl n) both
+  have ordered (m : Late F) (noted : m.Noted) : (m.layered.after p).InOrder :=
+    Late.layered_after noted p ▸ (noted.after p).inOrder
+  have regs := List.forall₂_drop n (noted.toNested.length_regs (now := now) (keeps := keeps)
+    (place := place) (back := back) (boundary := boundary) (next := next))
+  rw [← both.first.layers, ← both.second.layers] at regs
+  refine ⟨p, both, read, within t read, ordered m noted, ordered _ noted', sound, alike,
+    plain_moved _, regs, fun ops plain => Layered.outs_last ?_⟩
+  rw [Late.layered_outs noted, Late.layered_outs noted']
+  exact unnoticed _ (noted.follows_of_noChain allocated same.ends (Layered.noChain_append.2
+    ⟨m.layered.noChain_of_forall fun op mem => (both.goes.quiet op mem).noChain, plain⟩))
+
+/-- **What a newer reader can have, an older alternative has to find again.** A program can have the
+free variable or the term `t` at the reader number `n`, and the reader number `j` is no newer. Take a
+collection after which the readers up to the number `n` find the same. If no program notices the
+collection, then no test tells apart what the reader number `j` finds before and after it, once `t` is
+linked for it. Where following ends, this says that the variables that count match (`untold_iff`). -/
+theorem Late.Noted.finds_again (noted : m.Noted) (allocated : m.layered.Allocated)
+    (same : m.FindsSame n stays now keeps place back boundary next) (has : m.layered.Has i n t)
+    (open_ : t.fixed = false) (le : n ≤ j) (inside : j ≤ m.live.length)
+    (unnoticed : m.Unnoticed (m.compact now keeps place back boundary next)) :
     Untold (m.layered.finds i j t)
       ((m.compact now keeps place back boundary next).layered.finds i j (t.move place)) := by
-  have nested := noted.toNested
-  have noted' := noted.compacted (now := now) (keeps := keeps) same.places
-  obtain ⟨t', sends, untold⟩ := Layered.finds_again noted.bar noted'.bar same.allocated same.ends
-    (same.alike nested (le.trans inside)) (plain_moved _) nested.length_regs read whole open_ le
-    (inside.trans_eq (length_layersOf nested.length).symm) fun ops => by
-      rw [Late.layered_outs noted, Late.layered_outs noted']
-      exact unnoticed ops
-  rwa [← (plain_moved _).eq_move (fun _ _ moved => moved.2.symm) t sends]
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le le
+  obtain ⟨p, both, read, _, alike⟩ :=
+    same.arrives noted allocated (le.trans inside) has open_ unnoticed
+  have inside := inside.trans_eq (length_layersOf (takes := takenBack m.notes) (log := m.heap.log)
+    (top := m.heap.log.length) noted.length).symm
+  obtain ⟨t', sends, untold⟩ := alike.finds_again (k := k) read (both.first.store ▸ has.whole.2)
+    open_ (by
+      rw [both.first.layers, List.length_drop]
+      exact Nat.le_sub_of_add_le' inside)
+  rw [both.first.finds inside,
+    both.second.finds (inside.trans_eq noted.toNested.length_regs.length_eq)] at untold
+  rwa [← alike.plain.eq_move (fun _ _ moved => moved.2.symm) t sends]
 
-/-- **A record has to stay when the contents would not match without it.** The reader number `i` has
-the free variable or the term `t`, and an alternative is older. Suppose that the alternative gets no
-old content of the variable `v` back, and so finds in it what the next newer reader finds. If a test
-tells this from what the alternative has to find in `t`, and no program notices the collection, then
-the alternative still has a record of `v`. -/
-theorem Late.Noted.record_stays (noted : m.Noted)
-    (same : m.FindsSame i stays now keeps place back boundary next)
-    (read : Reads (m.layered.reader i).state t) (whole : Leads (m.layered.reader i).store t [] t)
-    (open_ : t.fixed = false) (le : i ≤ j) (which : m.live[j]? = some e)
+/-- **A record has to stay when the contents would not match without it.** A program can have the free
+variable or the term `t` at the reader number `n`, and an alternative is older. Suppose that the
+alternative gets no old content of the variable `v` back, and so finds in it what the next newer
+reader finds. If a test tells this from what the alternative has to find in `t`, and no program
+notices the collection, then the alternative still has a record of `v`. -/
+theorem Late.Noted.record_stays (noted : m.Noted) (allocated : m.layered.Allocated)
+    (same : m.FindsSame n stays now keeps place back boundary next) (has : m.layered.Has i n t)
+    (open_ : t.fixed = false) (le : n ≤ j) (which : m.live[j]? = some e)
     (number : m.own[j]? = some own) (stay : stays v)
     (told : let m' := m.compact now keeps place back boundary next
       ¬ Untold (m.layered.finds i (j + 1) t) (State.with
         (m'.layered.finds i (j + 1) (t.move place)) (place v)
           ((m'.layered.reader j).store (place v))))
-    (unnoticed : ∀ ops, m.outs ops = (m.compact now keeps place back boundary next).outs ops) :
+    (unnoticed : m.Unnoticed (m.compact now keeps place back boundary next)) :
     ∃ k record, Belongs m.live m.own k j e own ∧ m.heap.log[k]? = some record ∧ record.1 = v ∧
       keeps k = true := by
   by_contra none
-  obtain ⟨e', at_j', lost⟩ := noted.toNested.lost_layer (now := now) (back := back)
-    (boundary := boundary) (next := next) which number fun k record belongs at_k keep eq => by
-      have eq := congrArg back eq
-      rw [same.places.inverse _ (same.left k record at_k keep), same.places.inverse v stay] at eq
-      exact none ⟨k, record, belongs, at_k, eq, keep⟩
-  have untold := noted.finds_again same read whole open_ (le.trans (Nat.le_succ j))
+  obtain ⟨e', at_j', back_iff⟩ :=
+    noted.toNested.back_compact (now := now) same.places same.left which number stay
+  have lost := not_not.1 fun some => none (back_iff.1 some).2
+  have untold := noted.finds_again allocated same has open_ (le.trans (Nat.le_succ j))
     (List.getElem?_eq_some_iff.1 which).1 unnoticed
   refine told ?_
   have there : ((m.compact now keeps place back boundary next).layered.reader (j + 1)).store
@@ -869,47 +1548,34 @@ theorem Late.Noted.record_stays (noted : m.Noted)
   rw [unchanged]
   exact untold
 
-/-- **The record of a location has to stay in any case.** The reader number `i` has a term with the
-location `v`. An older alternative would take back a change of `v`, by the notes. Take a collection
-after which this reader finds the same. If no program notices the collection, then the alternative
-still has a record of `v`. What `v` holds does not matter. -/
-theorem Late.Noted.location_record_stays (noted : m.Noted)
-    (same : m.FindsSame i stays now keeps place back boundary next)
-    (read : Reads (m.layered.reader i).state (.located f cells)) (mem : v ∈ cells) (le : i ≤ j)
-    (taken : ∃ k record, Belongs m.live m.own k j e own ∧ m.heap.log[k]? = some record ∧
-      record.1 = v ∧ takenBack m.notes e.mark own k v = true)
-    (unnoticed : ∀ ops, m.outs ops = (m.compact now keeps place back boundary next).outs ops) :
-    ∃ k record, Belongs m.live m.own k j e own ∧ m.heap.log[k]? = some record ∧ record.1 = v ∧
-      keeps k = true := by
-  by_contra none
-  have ⟨_, _, belongs, _⟩ := taken
-  have nested := noted.toNested
-  have read_v := read.trans (.cell mem .here)
-  obtain ⟨top, at_top, at_j⟩ := layersOf_at (takes := takenBack m.notes) (log := m.heap.log)
-    (top := m.heap.log.length) belongs.which belongs.number
-  obtain ⟨e', at_j', lost⟩ := nested.lost_layer (now := now) (back := back) (boundary := boundary)
-    (next := next) belongs.which belongs.number fun k record belongs at_k keep eq => by
-      have eq := congrArg back eq
-      rw [same.places.inverse _ (same.left k record at_k keep),
-        same.places.inverse v (same.stay v read_v)] at eq
-      exact none ⟨k, record, belongs, at_k, eq, keep⟩
-  have inside := (List.getElem?_eq_some_iff.1 belongs.which).1
-  obtain ⟨ops, apart⟩ := Layered.lost_shows same.allocated same.ends
-    (same.alike nested (le.trans (Nat.le_of_lt inside))) (plain_moved _) ⟨read_v, rfl⟩
-    nested.length_regs read mem le at_j (layerOf_back at_top taken) at_j' lost
-  rw [Late.layered_outs noted, Late.layered_outs (noted.compacted same.places)] at apart
-  exact apart (unnoticed ops)
-
-/-- What the computation reads is found again when it keeps its contents. -/
-theorem Late.moved_reads (inverse : ∀ v, Reads m.toState (.var v) → back (place v) = v)
-    (same : ∀ v, Reads m.toState (.var v) → now v = m.heap.store v) :
-    View.Moved (fun v => Reads (m.layered.reader 0).state (.var v)) place (m.layered.reader 0)
-      ((m.compact now keeps place back boundary next).layered.reader 0) := by
-  rw [Layered.reader, Layered.reader, View.reader_zero, View.reader_zero]
-  refine ⟨fun v read _ => ?_, rfl, fun _ => rfl⟩
-  show (now (back (place v))).map _ = _
-  rw [inverse v read, same v read]
-  rfl
+/-- **Of a location a record stays exactly when the notes would bring one back.** A program can have a
+term with the location `v` at the reader number `n`, and an alternative is older. Take a collection
+after which the readers up to the number `n` find the same, and which no program notices. If the notes
+would bring back a record of `v` that belongs to the alternative, then a record of `v` is left to it.
+If they would bring back none, then none is left, unless `v` lies neither below the bar nor below the
+number of the alternative. What `v` holds does not matter. -/
+theorem Late.Noted.location_record_iff (noted : m.Noted) (allocated : m.layered.Allocated)
+    (same : m.FindsSame n stays now keeps place back boundary next)
+    (has : m.layered.Has i n (.located f cells)) (mem : v ∈ cells) (le : n ≤ j)
+    (which : m.live[j]? = some e) (number : m.own[j]? = some own)
+    (unnoticed : m.Unnoticed (m.compact now keeps place back boundary next)) :
+    (∃ k record, Belongs m.live m.own k j e own ∧ m.heap.log[k]? = some record ∧ record.1 = v ∧
+        takenBack m.notes e.mark own k v = true) ↔
+      v < max own m.bar ∧ ∃ k record, Belongs m.live m.own k j e own ∧
+        m.heap.log[k]? = some record ∧ record.1 = v ∧ keeps k = true := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le le
+  obtain ⟨p, both, read, within, alike⟩ := same.arrives noted allocated
+    (le.trans (Nat.le_of_lt (List.getElem?_eq_some_iff.1 which).1)) has (Ref.located_open mem)
+      unnoticed
+  have stay : stays v := by
+    cases within with | located h => exact same.stay v (h v mem).1
+  obtain ⟨l, at_j, before⟩ := noted.toNested.back_layer which number v
+  obtain ⟨l', at_j', after⟩ :=
+    noted.toNested.back_compact (now := now) same.places same.left which number stay
+  rw [← before, ← after]
+  exact alike.back_iff (k := k) ⟨read.trans (.cell mem .here), rfl⟩ read mem
+    (by rw [both.first.layers, List.getElem?_drop]; exact at_j)
+    (by rw [both.second.layers, List.getElem?_drop]; exact at_j')
 
 end Log
 

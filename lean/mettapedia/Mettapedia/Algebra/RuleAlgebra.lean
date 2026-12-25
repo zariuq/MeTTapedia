@@ -4,6 +4,7 @@ public import Mettapedia.Algebra.RuleAlgebra.SingleSpecies
 public import Mettapedia.Algebra.RuleAlgebra.MultiSpecies
 public import Mettapedia.Algebra.RuleAlgebra.OwnershipGluing
 public import Mettapedia.Algebra.RuleAlgebra.MomentEquations
+public import Mettapedia.Algebra.RuleAlgebra.DerivedRule
 
 /-!
 # Behr–Krivine Rule Algebra, Regional Ownership Gluing, and Exact Moment Equations
@@ -28,4 +29,7 @@ Umbrella entry point for `Mettapedia.Algebra.RuleAlgebra`:
   reactive commutators (`commutator_pureAbsent_take`, `commutator_count_autocatalytic`,
   `commutator_lock_mutexAcquire`), and mutating-operator negative control
   (`ehrenfest_fails_for_non_observable`).
+* `DerivedRule`: rules as partial maps on bags (`Rule.step`) and the summand of `compose` with the
+  largest overlap (`Rule.andThen`): it is the two steps in turn (`Rule.step_andThen`), needs the
+  least of all summands (`Rule.andThen_least`), and is associative with a unit where it is defined.
 -/

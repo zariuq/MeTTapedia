@@ -26,7 +26,7 @@ classically.
 * `quotedLiteral_eq`: hence `quotedLiteral` is `quotedLiteralK`, which unescapes the list of
   characters.
 * `literals`: with that equation, the kernel reads the reader's grammar with `readFormat` and
-  computes its table of 78 literals. No definition of the reader is changed.
+  computes its table of literals. No definition of the reader is changed.
 -/
 
 @[expose] public section
@@ -161,18 +161,14 @@ noncomputable def characters : List Char := by_elab return Lean.toExpr source.to
 
 theorem spelling : String.ofList characters = source := by kernel_reflexivity
 
-/-- The literals of the module grammar, in the order `Format.literals` lists them. -/
-def table : List String :=
-  ["Module", "{", "}", ":", "*", ";", "(", ")", ",", "@", ".", "_", "■", "import", "as", "Theory",
-   "theory", "let", "=", "in", "\\/", "Types", "Exports", "Terms", "Replacements", "Equations",
-   "Rewrites", "Inductives", "Judgments", "Inferences", "Formation", "parameters", "indices", "->",
-   "[", "]", "=>", "|-", "![", "wrapped", "rewrite", "fold", "oracle", "::=", "comment", "token",
-   "separator", "terminator", "coercions", "layout", "stop", "toplevel", "nonempty", "|", "-", "+",
-   "?", "^", ".*sep", "sep", ".*delim", "==", "if", "then", "~>", "≡", "≈", "∈", "/=", "~>*", "#",
-   "scopedStep", "scopedPath", "forAll", "subst", "...", "#{", "/"]
+/-- The literals of the module grammar, in the order `Format.literals` lists them, proposed by the
+elaborator; `literals` checks them. -/
+def table : List String := by_elab
+  let some words := (readFormat source).map Format.literals | throwError "the grammar cannot be read"
+  return Lean.toExpr words
 
 /-- **The kernel reads the grammar's literal table.** `readFormat` on the reader's own grammar,
-with every literal valued by `quotedLiteral`, lists these 78 literals. The kernel evaluates it
+with every literal valued by `quotedLiteral`, lists these literals. The kernel evaluates it
 after `quotedLiteral` is rewritten by `quotedLiteral_eq`. -/
 theorem literals : (readFormat source).map Format.literals = some table := by
   rw [← spelling, readFormat, String.toList_ofList]

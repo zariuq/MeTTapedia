@@ -19,6 +19,7 @@ written as `languageDef!` writes them:
 - a variable name as `? "name"`, retaining punctuation and keywords with the same name resolution as an identifier;
 - a separator item as `sep("|")`, a collection constructor's algebra as `![flatten, unit "Nil"]`, and a constructor
   declared bare as `![bare]`;
+- an operator in a priorities line as a constructor's label, `priorities left "Mul" > left "Add"`;
 - an equation under its name, except one with the name the reader gives an unnamed equation and no typing context,
   which is written unnamed.
 
@@ -234,6 +235,18 @@ def directive : PresentationRows.Directive → String
   | .layoutStop words => "layout stop " ++ Printer.commas (words.map stringLiteral) ++ ";"
   | .layoutToplevel => "layout toplevel;"
 
+/-- The operators of one level, behind the side from which they repeat. -/
+def priorityGroup (group : PriorityOrder.Group String) : String :=
+  (match group.side with
+    | none => ""
+    | some .left => "left "
+    | some .right => "right ") ++
+    Printer.commas (group.members.map fun label => stringLiteral (Pattern.displayHead label))
+
+/-- A line `priorities right "Pow" > left "Mul", "Div";`, the tightest group first. -/
+def priorities (line : PriorityOrder.Line String) : String :=
+  "priorities " ++ " > ".intercalate (List.map priorityGroup line) ++ ";"
+
 def rule (row : GrammarRule) (bare : Bool := false) : String := Id.run do
   if !bare && row.params.any (fun p => p.bodyName.startsWith "argument:") then
     if let some items := PresentationRows.parts? row then return productionRow row.label row.category items
@@ -292,7 +305,8 @@ def block : Block → List String
   | .exports rows => Printer.blockLines "Exports" (rows.map fun row => match row.renamed with
       | none => row.sort ++ ";"
       | some target => s!"{row.sort} => {target};")
-  | .terms rows bare => Printer.blockLines "Terms" (rows.map fun row => rule row (bare.contains row.label))
+  | .terms rows bare lines => Printer.blockLines "Terms"
+      ((rows.map fun row => rule row (bare.contains row.label)) ++ lines.map priorities)
   | .replacements rows => Printer.blockLines "Replacements" (rows.map fun row => s!"{Pattern.displayHead row.old} => {rule row.rule}")
   | .equations rows => Printer.blockLines "Equations" (rows.map equation)
   | .rewrites rows => Printer.blockLines "Rewrites" (rows.map rewrite)
@@ -300,7 +314,8 @@ def block : Block → List String
   | .presentation rows => Printer.blockLines "Terms" (rows.map fun
       | .directive d => directive d
       | .production l c parts => productionRow l c parts
-      | .constructor r bare => rule r bare)
+      | .constructor r bare => rule r bare
+      | .priorities line => priorities line)
   | .operations rows => Printer.blockLines "Operations" (rows.map ContextualOperationDeclarations.Operation.print)
 
 def path (parts : Path) : String := ".".intercalate parts

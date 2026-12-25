@@ -76,9 +76,7 @@ theorem machine_hides_locations (small : Op F → F → Bool) (older : Bool) (op
 theorem machine_followingEnds_of_newerToOlder {rule : Rule F} (ops : List (Op F))
     (down : ∀ first op rest, ops = first ++ op :: rest →
       NewerToOlder (Machine.after {rule := rule} first).toState op) :
-    Machine.FollowingEnds {rule := rule} ops := by
-  rintro start ⟨last, rfl⟩ r _
-  exact machine_following_ends start (fun first op rest split => down first op (rest ++ last)
-    (by rw [split, List.append_assoc]; rfl)) _ (.head _) r
+    Machine.FollowingEnds {rule := rule} ops :=
+  Machine.Allocated.empty.followingEnds ⟨nofun, nofun⟩ ops down
 
 end Mettapedia.Machines.AssignableArguments

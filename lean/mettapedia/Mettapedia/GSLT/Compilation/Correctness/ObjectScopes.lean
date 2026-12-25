@@ -31,7 +31,7 @@ variable {n : Nat} (e : Entry) (Γ : Context n)
 /-- An ordinary binder declaration reads in the visible vocabulary
 of the application. An indexed binder can supply a domain directly. -/
 def ordinary : Domain := fun Δ u =>
-  let scope : Motion.Scope _ := ⟨Δ,fun _ => none,fun x => (types e x).map liftClosed⟩
+  let scope : Motion.Scope _ := ⟨Δ,fun _ => none,fun x => (types e x).map liftClosed,fun _ => 0⟩
   scope.sort u
 
 abbrev Telescope := Σ n, Context n
@@ -128,9 +128,5 @@ def typing (ts : List TypeExpr) (p : Pattern) (u : TypeExpr) :=
 def inspect (h : Advice) (ts : List TypeExpr) (p : Pattern) (u : TypeExpr) :
     Test (typing e Γ domain l ts p u) :=
   (OpenTypingSearch.typed l .empty ts p u).both (checkAt e Γ domain h ts p u)
-
-#print axioms frame_iff
-#print axioms formable_iff
-#print axioms inspect
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Objects

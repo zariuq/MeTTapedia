@@ -15,8 +15,8 @@ This module closes the two remaining proof obligations around `KernelSemanticSou
      `kernel_semantic_soundness_known`, `kernel_not_provable_falsity`, and
      `kernel_not_provable_falsity_idx` so no abstract `¬ DefReachesTm` premise remains.
 2. **Unindexed reachability search (`tm.reaches.ds`, `ChecksDS`)**:
-   - Models `Decls`, `ds.term` (`MegalodonKernel.module` lines 813–822), and the unindexed
-     visited-set reachability search `tm.reaches.ds` (`MegalodonKernel.module` lines 576–595),
+   - Models `Decls`, `ds.term`, and the unindexed
+     visited-set reachability search `tm.reaches.ds`,
      proving `checksDS_false_excludes_reach : ChecksDS ds target body .f → ¬ DefReachesTmDS ds target body`
      and equivalence with indexed `DefReachesTm` whenever `tt` and `ds` agree on term lookups.
 3. **`PrimsClosed` for all actual Megalodon profile primitive tables**:
@@ -217,7 +217,7 @@ theorem search_kernel_not_provable_falsity_idx {ps : Prims} {rs : Names} {T : Fu
 
 /-! ## Section 2: Unindexed Reachability Search Soundness (`tm.reaches.ds`) -/
 
-/-- Declarations in the unindexed declaration list (`Decl`, `MegalodonKernel.module`). -/
+/-- Declarations in the unindexed declaration list (`Decl`). -/
 inductive Decl
   | param (n : Name) (a : Tp)
   | defn (n : Name) (a : Tp) (b : Tm)
@@ -233,7 +233,7 @@ inductive Decls
   | cons (d : Decl) (rest : Decls)
   deriving DecidableEq, Repr
 
-/-- Functional mirror of `ds.term` (`MegalodonKernel.module` lines 813–822). -/
+/-- Functional mirror of `ds.term`. -/
 def dsTermFn : Decls → Name → TermEntry
   | .nil, _ => .absent
   | .cons (.param m a) rest, n => if n = m then .param a else dsTermFn rest n
@@ -316,8 +316,7 @@ def DefDependsDS (ds : Decls) (m n : Name) : Prop :=
 def DefReachesTmDS (ds : Decls) (target : Name) (body : Tm) : Prop :=
   ∃ m, tmMentions m body = true ∧ Relation.ReflTransGen (DefDependsDS ds) target m
 
-/-- Exact transcription of `tm.reaches.ds.go`, `.bin`, `.nm`, `.seen`, `.ent`
-(`MegalodonKernel.module` lines 577–595). -/
+/-- Exact transcription of `tm.reaches.ds.go`, `.bin`, `.nm`, `.seen`, `.ent`. -/
 inductive EvalDS (ds : Decls) (target : Name) :
     IndexedReachabilityGuard.Query → IndexedReachabilityGuard.Result → Prop
   | db {s : NameSet} {i : UNat} : EvalDS ds target (.go s (.db i)) (.miss s)

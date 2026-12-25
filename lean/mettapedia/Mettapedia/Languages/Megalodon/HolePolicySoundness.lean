@@ -195,7 +195,7 @@ theorem strictAby_only_admit {K : KernelSystem} {H : List (TaggedHole K MgHoleRe
   have hp := hPol h hmem
   cases hr : h.reason <;> simp [strictAbyPolicy, MgHoleReason.isAby, hr] at hp ⊢
 
-/-- **`--forbid-holes` soundness on `MegalodonKernel.module` (`megalodon_forbidHoles_sound`):**
+/-- **`--forbid-holes` soundness for the Megalodon kernel (`megalodon_forbidHoles_sound`):**
 Any theorem accepted by `ThmCheckLazy` under `forbidHolesPolicy` is unconditionally
 derivable (`MegDerives env kt P`) in the base theory `kt` with zero open holes. -/
 theorem megalodon_forbidHoles_sound {env : TermEnv}
@@ -212,7 +212,7 @@ theorem megalodon_forbidHoles_sound {env : TermEnv}
   subst hnil
   exact ⟨e, thmCheckLazy_refines_thmCheck henv hkt hacyc hlazy⟩
 
-/-- **Tagged acyclic discharge on `MegalodonKernel.module` (`megalodon_tagged_discharge_sound`):**
+/-- **Tagged acyclic discharge for the Megalodon kernel (`megalodon_tagged_discharge_sound`):**
 Any theorem checked once by `ThmCheckLazy` relative to tagged holes `H` (whether opened by
 `admit`, `aby`, `aby-exhausted-steps`, `aby-exhausted-depth`, or `aby-error`) is upgraded
 to `MegDerives env kt P` in the base theory `kt` by any `AcyclicFillChain`, with zero rechecks. -/

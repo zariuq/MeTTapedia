@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.Machines.AssignableArguments.JointMove
+public import Mathlib.Data.Nat.Count
 
 /-!
 # What programs can tell apart
@@ -16,6 +17,10 @@ When does every program behave alike in both?
   order, and under it the kept values and the contents correspond, as far as one can follow them. A
   bound variable that does not count is skipped: its value may stand in its stead, and two of them
   may become one. A constant may have locations or not.
+* **The order says which variables correspond** (`Matching.moved_iff`): the third that counts in one
+  state goes with the third in the other. So there is one candidate for a matching (`movesInOrder`),
+  and the theorems name it. What is left is to compare the kept values and the contents under these
+  pairs, as one compares cyclic terms, for they may lead back to themselves. `ComparedStates` does it.
 * **Tests are enough to find a difference** (`untold_iff`): a program reads, compares and makes
   arguments free. It need not save anything or store anything for good.
 * The same holds of two machines whose rule goes by the functor alone, with layers, with a log, or
@@ -132,18 +137,21 @@ theorem State.Idle.free_of_deref (idle : c.Idle) (read : Reads c r) (at_r : c.de
   rw [at_r] at ended
   exact ended.free_end
 
-/-- When `v` and `w` are free, the way goes as far as the first of them. -/
-theorem State.Idle.chase_freeing (idle : c.Idle) (read : Reads c r)
-    (way : Passes c.heap.store r l s) (apart : ∀ u ∈ l, u ≠ v ∧ u ≠ w)
-    (ended : Leads (c.freeing v w) s [] s) : chase (c.freeing v w) c.next r = s := by
+/-- Where some variables are free, the way goes as far as the first of them. -/
+theorem State.Idle.chase_passes (idle : c.Idle) (read : Reads c r)
+    (way : Passes c.heap.store r l s) (same : ∀ u ∈ l, τ u = c.heap.store u)
+    (ended : Leads τ s [] s) : chase τ c.next r = s := by
   obtain ⟨_, _, path⟩ := idle.ends r read
   obtain ⟨rest, rfl, _⟩ := way.split path
-  have path' :=
-    (way.congr fun u mem => c.freeing_of_ne (apart u mem).1 (apart u mem).2).leads ended
   have le := idle.length_le read path
-  refine path'.chase_eq ?_
+  refine ((way.congr same).leads ended).chase_eq ?_
   rw [List.length_append] at le ⊢
   exact Nat.le_trans (Nat.add_le_add_left (Nat.zero_le _) _) le
+
+theorem State.Idle.chase_freeing (idle : c.Idle) (read : Reads c r)
+    (way : Passes c.heap.store r l s) (apart : ∀ u ∈ l, u ≠ v ∧ u ≠ w)
+    (ended : Leads (c.freeing v w) s [] s) : chase (c.freeing v w) c.next r = s :=
+  idle.chase_passes read way (fun u mem => c.freeing_of_ne (apart u mem).1 (apart u mem).2) ended
 
 /-- **The first stop on the way**: the first variable that counts, or the term at the end when there
 is none. -/
@@ -898,6 +906,40 @@ theorem Twins.matching (twins : Twins c c') : Matching c c' (testedMoves c c') w
           rw [found']
           exact .some (twins.sends (Spot.kept found found').seen) }
 
+open Classical in
+/-- **The only candidate for a matching.** Two variables that count correspond when in both states
+equally many older ones count. A bound variable that does not count may be skipped. -/
+def movesInOrder (c c' : State F) : Moves F :=
+  {testedMoves c c' with
+    moved := fun v p =>
+      Counts c v ∧ Counts c' p ∧ Nat.count (Counts c) v = Nat.count (Counts c') p}
+
+open Classical in
+/-- **The order says which variables correspond.** There is no choice in the pairs. -/
+theorem Matching.moved_iff (matching : Matching c c' m) : m.moved v p ↔
+    Counts c v ∧ Counts c' p ∧ Nat.count (Counts c) v = Nat.count (Counts c') p := by
+  have fits := matching.alike.fits
+  choose place at_place using matching.all
+  have count {v p : ℕ} (moved : m.moved v p) :
+      Nat.count (Counts c) v = Nat.count (Counts c') p := by
+    rw [Nat.count_eq_card_filter_range, Nat.count_eq_card_filter_range]
+    refine Finset.card_bij (fun w mem => place w (Finset.mem_filter.1 mem).2) (fun w mem => ?_)
+      (fun w _ w' _ same => fits.apart (at_place w _) (same ▸ at_place w' _)) fun q mem => ?_
+    · obtain ⟨lt, counts⟩ := Finset.mem_filter.1 mem
+      have moved' := at_place w counts
+      exact Finset.mem_filter.2 ⟨Finset.mem_range.2 ((fits.lt_iff moved' moved).1
+        (Finset.mem_range.1 lt)), (matching.counts w _ moved').2⟩
+    · obtain ⟨lt, counts⟩ := Finset.mem_filter.1 mem
+      obtain ⟨w, moved'⟩ := matching.all' q counts
+      exact ⟨w, Finset.mem_filter.2 ⟨Finset.mem_range.2 ((fits.lt_iff moved' moved).2
+        (Finset.mem_range.1 lt)), (matching.counts w q moved').1⟩,
+        fits.one_place (at_place w _) moved'⟩
+  refine ⟨fun moved => ⟨(matching.counts v p moved).1, (matching.counts v p moved).2, count moved⟩,
+    fun ⟨counts, counts', same⟩ => ?_⟩
+  have moved := at_place v counts
+  exact Nat.count_injective (matching.counts v _ moved).2 counts' ((count moved).symm.trans same) ▸
+    moved
+
 /-- **When the variables that count match, no program tells the states apart**, whatever it stores
 for good, if following variables ends in one of the states. -/
 theorem Matching.outs_eq (matching : Matching c c' m) (live : c.live = []) (live' : c'.live = [])
@@ -907,18 +949,32 @@ theorem Matching.outs_eq (matching : Matching c c' m) (live : c.live = []) (live
 theorem State.Idle.followingEnds (idle : c.Idle) (tests : ∀ op ∈ ops, op.Tests) :
     FollowingEnds c ops := idle.sound.followingEnds (Op.Tests.settled tests c)
 
-/-- **Tests tell two states apart exactly when the variables that count do not match.** -/
-theorem untold_iff (idle : c.Idle) (idle' : c'.Idle) : Untold c c' ↔ ∃ m, Matching c c' m :=
-  ⟨fun untold => ⟨_, Twins.matching ⟨untold, idle, idle'⟩⟩, fun ⟨_, matching⟩ _ tests =>
+/-- **Tests tell two states apart exactly when the variables that count do not match** in their
+order. -/
+theorem untold_iff (idle : c.Idle) (idle' : c'.Idle) :
+    Untold c c' ↔ Matching c c' (movesInOrder c c') := by
+  refine ⟨fun untold => ?_, fun matching _ tests =>
     matching.outs_eq idle.live idle'.live (.inl (idle.followingEnds tests))⟩
+  have matching := Twins.matching ⟨untold, idle, idle'⟩
+  have same : testedMoves c c' = movesInOrder c c' :=
+    congrArg (fun moved => {testedMoves c c' with moved := moved})
+      (funext fun _ => funext fun _ => propext matching.moved_iff)
+  exact same ▸ matching
+
+/-- **If two states match in any way, they match in their order.** -/
+theorem Matching.in_order (matching : Matching c c' m) (idle : c.Idle) (idle' : c'.Idle) :
+    Matching c c' (movesInOrder c c') :=
+  (untold_iff idle idle').1 fun _ tests =>
+    matching.outs_eq idle.live idle'.live (.inl (idle.followingEnds tests))
 
 /-- **Two states between two programs behave alike in every program exactly when the variables that
 count match**, of all programs in which following variables ends in the first state. Whether such a
 program stores something for good does not matter. -/
 theorem indistinguishable_iff (idle : c.Idle) (idle' : c'.Idle) :
-    (∀ ops, FollowingEnds c ops → outs c ops = outs c' ops) ↔ ∃ m, Matching c c' m :=
+    (∀ ops, FollowingEnds c ops → outs c ops = outs c' ops) ↔
+      Matching c c' (movesInOrder c c') :=
   ⟨fun same => (untold_iff idle idle').1 fun ops tests => same ops (idle.followingEnds tests),
-    fun ⟨_, matching⟩ _ ends => matching.outs_eq idle.live idle'.live (.inl ends)⟩
+    fun matching _ ends => matching.outs_eq idle.live idle'.live (.inl ends)⟩
 
 /-- **The variables that count are those that some program finds free or writes.** -/
 theorem counts_iff (idle : c.Idle) (lt : v < c.next) :
@@ -927,16 +983,16 @@ theorem counts_iff (idle : c.Idle) (lt : v < c.next) :
         ∃ op undone, written (after c ops) op = some (v, undone)) := by
   constructor
   · rintro (⟨read, free⟩ | ⟨f, cells, mem, read⟩)
-    · obtain ⟨ops, x, looks, value⟩ := get_read idle.sound read
+    · obtain ⟨ops, x, looks, value, _⟩ := get_read idle.sound read
       exact ⟨ops, idle.sound.followingEnds (Looks.settled looks c), .inl ⟨x, value.trans
         (congrArg some ((Leads.free free).chase_eq (Nat.zero_le _)))⟩⟩
-    · obtain ⟨ops, x, looks, value⟩ := get_read idle.sound read
+    · obtain ⟨ops, x, looks, value, _⟩ := get_read idle.sound read
       obtain ⟨i, at_i⟩ := List.mem_iff_getElem?.1 mem
       rw [deref_located] at value
       exact ⟨ops, idle.sound.followingEnds (Looks.settled looks c),
         .inr ⟨.assign true x i none, true, by simp only [written, value, at_i, Option.map_some]⟩⟩
   · rintro ⟨ops, ends, found⟩
-    obtain ⟨m, matching⟩ := (untold_iff idle idle).1 fun _ _ => rfl
+    have matching := (untold_iff idle idle).1 fun _ _ => rfl
     obtain ⟨_, m', grows, alike⟩ :=
       matching.alike.outs_eq idle.live idle.live (fun _ _ => id) (.inl ends)
     suffices ∃ p, m'.moved v p by
@@ -989,7 +1045,8 @@ theorem layered_indistinguishable_iff (idle : l.state.Idle) (idle' : l'.state.Id
     (layers : l.layers = []) (layers' : l'.layers = []) (bar : l.bar ≤ l.next)
     (bar' : l'.bar ≤ l'.next) (tidy : l.tidy = l'.tidy) (rule : l.rule = l'.rule)
     (functor : ∃ small older, l.rule = .byFunctor small older) :
-    (∀ ops, l.Follows ops → l.outs ops = l'.outs ops) ↔ ∃ m, Matching l.state l'.state m := by
+    (∀ ops, l.Follows ops → l.outs ops = l'.outs ops) ↔
+      Matching l.state l'.state (movesInOrder l.state l'.state) := by
   constructor
   · intro same
     refine (untold_iff idle idle').1 fun ops tests => ?_
@@ -997,7 +1054,7 @@ theorem layered_indistinguishable_iff (idle : l.state.Idle) (idle' : l'.state.Id
     have run := Layered.run_of_free (l := l) (c := l.state) rfl free
     rw [← run.1, ← (Layered.run_of_free (l := l') (c := l'.state) rfl free).1]
     exact same ops (run.2.2 (idle.followingEnds tests))
-  · rintro ⟨m, matching⟩ ops ends
+  · intro matching ops ends
     exact (matching.alike.layered_outs_eq layers layers' bar bar' (fun _ _ => id) tidy rule
       (.inl functor) (.inl ends)).1
 
@@ -1006,7 +1063,7 @@ theorem machine_indistinguishable_iff (idle : k.toState.Idle) (idle' : k'.toStat
     (nested : k.Nested) (nested' : k'.Nested) (rule : k.rule = k'.rule)
     (functor : ∃ small older, k.rule = .byFunctor small older) :
     (∀ ops, k.FollowingEnds ops → k.outs ops = k'.outs ops) ↔
-      ∃ m, Matching k.toState k'.toState m := by
+      Matching k.toState k'.toState (movesInOrder k.toState k'.toState) := by
   constructor
   · intro same
     refine (untold_iff idle idle').1 fun ops tests => ?_
@@ -1024,7 +1081,7 @@ theorem machine_indistinguishable_iff (idle : k.toState.Idle) (idle' : k'.toStat
       idle.followingEnds tests first List.prefix_rfl
     rw [← (run nested tests).2] at ends
     exact ends
-  · rintro ⟨m, matching⟩ ops ends
+  · intro matching ops ends
     exact (matching.alike.machine_outs_eq nested nested' idle.live idle'.live (fun _ _ => id) rule
       (.inl functor) (.inl ends)).1
 
@@ -1033,14 +1090,14 @@ theorem late_indistinguishable_iff {m m' : Late F} (idle : m.toState.Idle) (idle
     (noted : m.Noted) (noted' : m'.Noted) (rule : m.rule = m'.rule)
     (functor : ∃ small older, m.rule = .byFunctor small older) :
     (∀ ops, m.layered.Follows ops → m.outs ops = m'.outs ops) ↔
-      ∃ moves, Matching m.toState m'.toState moves := by
+      Matching m.toState m'.toState (movesInOrder m.toState m'.toState) := by
   have iff := layered_indistinguishable_iff (l := m.layered) (l' := m'.layered)
     ⟨idle.regs, rfl, idle.allocated, idle.ends⟩ ⟨idle'.regs, rfl, idle'.allocated, idle'.ends⟩
     (Late.layered_layers idle.live) (Late.layered_layers idle'.live) noted.bar noted'.bar rfl rule
     functor
   simp only [Late.layered_outs noted, Late.layered_outs noted'] at iff
-  exact iff.trans ⟨fun ⟨k, same⟩ => ⟨k, same.counts, same.all, same.all', same.alike⟩,
-    fun ⟨k, same⟩ => ⟨k, same.counts, same.all, same.all', same.alike⟩⟩
+  exact iff.trans ⟨fun same => ⟨same.counts, same.all, same.all', same.alike⟩,
+    fun same => ⟨same.counts, same.all, same.all', same.alike⟩⟩
 
 end Machine
 

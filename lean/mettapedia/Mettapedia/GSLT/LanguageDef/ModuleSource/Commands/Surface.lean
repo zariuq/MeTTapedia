@@ -30,46 +30,55 @@ structure Expansion where
 
 abbrev Expand := StateT Expansion MacroM
 
+/-- Whether a word is a name in a page although a row of `languageDef!` may begin with it. In the grammar
+of pages `subst` stands only between a bracket and a term, and `eval` nowhere. `opened` tells that a bracket
+stands before the word, `next` what stands behind it. -/
+def nameOnly (word : List Char) (opened : Bool) (next : Option Char) : Bool :=
+  word == "eval".toList || (word == "subst".toList && (!opened || next == some ',' || next == some ')'))
+
 /-- Drop nested module comments and give Lean each bare identifier as one
 token. Quote a name containing a mathematical prime, preserving its actual
-spelling. Separate a following operator that Lean could read as a suffix.
+spelling, and a name which `languageDef!` would read as a word (`nameOnly`).
+Separate a following operator that Lean could read as a suffix.
 Literals, comments and quoted labels are outside this tokenization step. -/
 partial def stripBlockComments (text : String) : String :=
-  let rec go (chars : List Char) (depth : Nat) (delimiter : Option Char) (out : List Char) : List Char :=
+  let rec go (chars : List Char) (depth : Nat) (delimiter : Option Char) (opened : Bool) (out : List Char) : List Char :=
     match chars, delimiter with
     | [], _ => out.reverse
-    | '\\' :: 'f' :: rest, some '"' => go rest 0 delimiter ('c' :: '0' :: 'x' :: '\\' :: out)
+    | '\\' :: 'f' :: rest, some '"' => go rest 0 delimiter false ('c' :: '0' :: 'x' :: '\\' :: out)
     | '\'' :: '\\' :: 'f' :: '\'' :: rest, none =>
-        if depth == 0 then go rest 0 none ('\'' :: 'c' :: '0' :: 'x' :: '\\' :: '\'' :: out) else go rest depth none out
+        if depth == 0 then go rest 0 none false ('\'' :: 'c' :: '0' :: 'x' :: '\\' :: '\'' :: out) else go rest depth none opened out
     | '\'' :: '\\' :: c :: '\'' :: rest, none =>
-        if depth == 0 then go rest 0 none ('\'' :: c :: '\\' :: '\'' :: out) else go rest depth none out
+        if depth == 0 then go rest 0 none false ('\'' :: c :: '\\' :: '\'' :: out) else go rest depth none opened out
     | '\'' :: c :: '\'' :: rest, none =>
-        if depth == 0 then go rest 0 none ('\'' :: c :: '\'' :: out) else go rest depth none out
-    | '\\' :: c :: rest, some '"' => go rest 0 delimiter (c :: '\\' :: out)
+        if depth == 0 then go rest 0 none false ('\'' :: c :: '\'' :: out) else go rest depth none opened out
+    | '\\' :: c :: rest, some '"' => go rest 0 delimiter false (c :: '\\' :: out)
     | c :: rest, some last =>
-        go rest 0 (if c == last then none else delimiter) (c :: out)
-    | '{' :: '-' :: rest, none => go rest (depth + 1) none (if depth == 0 then ' ' :: out else out)
+        go rest 0 (if c == last then none else delimiter) opened (c :: out)
+    | '{' :: '-' :: rest, none => go rest (depth + 1) none opened (if depth == 0 then ' ' :: out else out)
     | '-' :: '}' :: rest, none =>
-        if depth > 0 then go rest (depth - 1) none out else go rest 0 none ('}' :: '-' :: out)
+        if depth > 0 then go rest (depth - 1) none opened out else go rest 0 none false ('}' :: '-' :: out)
     | '-' :: '-' :: rest, none =>
-        if depth == 0 then go rest 0 (some '\n') ('-' :: '-' :: out) else go ('-' :: rest) depth none out
+        if depth == 0 then go rest 0 (some '\n') opened ('-' :: '-' :: out) else go ('-' :: rest) depth none opened out
     | c :: rest, none =>
-        if depth > 0 then go rest depth none (if c == '\n' then c :: out else out)
+        if depth > 0 then go rest depth none opened (if c == '\n' then c :: out else out)
         else if Identifier.initial c then
           let (name, tail) := Identifier.read c rest
-          let token := if name.contains '′' then '«' :: name ++ ['»'] else name
+          let next := (tail.dropWhile Char.isWhitespace).head?
+          let token := if name.contains '′' || nameOnly name opened next then '«' :: name ++ ['»'] else name
           let emitted := token.reverseAux out
           let boundary := tail.head? == some '!' || tail.head? == some '?'
-          go tail 0 none (if boundary then ' ' :: emitted else emitted)
-        else go rest 0 (if c == '«' then some '»' else if c == '"' then some '"' else none) (c :: out)
-  String.ofList (go text.toList 0 none [])
+          go tail 0 none false (if boundary then ' ' :: emitted else emitted)
+        else go rest 0 (if c == '«' then some '»' else if c == '"' then some '"' else none)
+          (c == '(' || (opened && c.isWhitespace)) (c :: out)
+  String.ofList (go text.toList 0 none false [])
 
 /-- The syntax categories of the format: its own, and those of the rows of `languageDef!` it uses. -/
 def formatCategories : List Name :=
   [`moduleFile, `moduleStrategy, `localWordRow, `localWordItem, `localFieldVisit, `strategyHead, `strategySeq, `strategyContext, `strategyMark, `strategyWild, `moduleImport, `moduleEntry, `moduleTheory, `moduleParam, `moduleExpr, `moduleBlock,
     `judgmentDecl, `judgmentFormation, `judgmentSign, `judgmentCall, `judgmentPremise, `judgmentInference,
     `moduleSortRow, `moduleExport, `moduleReplacement, `moduleEquation, `moduleRewrite,
-    `moduleRegexItem, `moduleTermRow, `moduleOperationRow, `moduleOperationParam, `moduleInductiveFamily, `moduleInductiveConstructor, `moduleInductiveBinder, `moduleInductiveTerm,
+    `moduleRegexItem, `moduleTermRow, `modulePriorityGroup, `modulePriorityName, `moduleOperationRow, `moduleOperationParam, `moduleInductiveFamily, `moduleInductiveConstructor, `moduleInductiveBinder, `moduleInductiveTerm,
     `langDefTermDecl, `langDefTermParam, `langDefTypeExpr, `langDefTypeAtom, `langDefSyntaxAtom,
     `langDefSyntaxOp, `langDefSyntaxOpSource, `langDefRuleItem, `langDefEvalPolicy,
     `langDefEquationDecl, `langDefRewriteDecl, `langDefTypeBinding, `langDefPremise,
@@ -90,17 +99,36 @@ def formatTokens (env : Environment) : Parser.TokenTable := Id.run do
           tokens := tokens.insert token token
   return tokens
 
-/-- Parse one category of the module grammar in an environment where its scopes are active. -/
-def readFormat (env : Environment) (category : Name) (text source : String) : Except String (TSyntax category) := do
-  let input := stripBlockComments text
-  let context := Parser.mkInputContext input source
-  let reader := Parser.andthenFn Parser.whitespace (Parser.categoryParserFnImpl category)
-  let state := reader.run context { env, options := {} } (formatTokens env) (Parser.mkParserState input)
-  if !state.allErrors.isEmpty then
-    throw s!"{source}: {state.toErrorMsg context}"
-  else if !context.atEnd state.pos then
-    throw s!"{source}: {(state.mkError "end of input").toErrorMsg context}"
-  else
-    pure ⟨state.stxStack.back⟩
+/-- The name at `start`, if a token of the format covers it. -/
+def reservedName? (tokens : Parser.TokenTable) (input : String) (start : String.Pos.Raw) : Option String := do
+  guard (Identifier.initial (start.get input))
+  let name := ((Substring.Raw.mk input start input.rawEndPos).takeWhile Identifier.subsequent).toString
+  let token ← tokens.matchPrefix input start
+  guard (name.utf8ByteSize ≤ token.utf8ByteSize)
+  return name
+
+/-- Parse one category of the module grammar in an environment where its scopes are active.
+
+A word of the format is that word wherever the format can continue with it. In any other place it is a
+name, as in the grammar: a page may call a constructor `if` or `in`. So where reading stops at such a
+word, the word is quoted and the text is read again. If it cannot be a name there either, the first
+refusal stands. -/
+partial def readFormat (env : Environment) (category : Name) (text source : String) : Except String (TSyntax category) :=
+  read (stripBlockComments text) none
+where
+  tokens := formatTokens env
+  read (input : String) (last : Option (String.Pos.Raw × String)) : Except String (TSyntax category) := do
+    let context := Parser.mkInputContext input source
+    let reader := Parser.andthenFn Parser.whitespace (Parser.categoryParserFnImpl category)
+    let state := reader.run context { env, options := {} } tokens (Parser.mkParserState input)
+    let complete := state.allErrors.isEmpty
+    if complete && context.atEnd state.pos then return ⟨state.stxStack.back⟩
+    let refusal := s!"{source}: {(if complete then state.mkError "end of input" else state).toErrorMsg context}"
+    if let some (quoted, first) := last then
+      if state.pos ≤ quoted then throw first
+    let some name := reservedName? tokens input state.pos | throw refusal
+    let after := state.pos + name
+    read (String.Pos.Raw.extract input 0 state.pos ++ "«" ++ name ++ "»" ++
+      String.Pos.Raw.extract input after input.rawEndPos) (some (state.pos, refusal))
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.Commands

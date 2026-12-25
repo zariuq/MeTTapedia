@@ -37,21 +37,96 @@ def Op.mentions : Op F → List ℕ
   | .arg x _ | .look x | .put _ x => [x]
   | _ => []
 
-/-- A set of registers for the computation, and one for each alternative, newest first. -/
-abbrev Gone : Type := (ℕ → Prop) × List (ℕ → Prop)
-
-/-- After an operation: a new alternative takes over the set of the computation, and a retry goes on
-with the set of its alternative. -/
-def Op.gone : Op F → Gone → Gone
+/-- **What goes along with the computation and with each alternative**, newest first, after an
+operation: a new alternative takes over what the computation has, and a retry goes on with what its
+alternative has. -/
+def Op.along {α : Type*} : Op F → α × List α → α × List α
   | .save, (now, later) => (now, now :: later)
   | .retry, (_, first :: later) => (first, later)
   | .cut n, (now, later) => (now, later.drop n)
-  | _, gone => gone
+  | _, table => table
+
+/-- The same after a program. -/
+def along {α : Type*} (ops : List (Op F)) (table : α × List α) : α × List α :=
+  ops.foldl (fun table op => op.along table) table
+
+theorem along_append {α : Type*} (first last : List (Op F)) (table : α × List α) :
+    along (first ++ last) table = along last (along first table) := List.foldl_append
+
+/-- What goes along with the reader number `j`. The computation has the number 0, its newest
+alternative the number 1, and so on. -/
+def ofReader {α : Type*} (table : α × List α) (j : ℕ) : Option α := (table.1 :: table.2)[j]?
+
+/-- **`k` retries lead to what the reader number `k` has.** -/
+theorem along_retries {α : Type*} {table : α × List α} {k : ℕ} {a : α}
+    (at_k : ofReader table k = some a) :
+    along (List.replicate k (.retry : Op F)) table = (a, table.2.drop k) := by
+  induction k generalizing table with
+  | zero => cases at_k; rfl
+  | succ k ih =>
+    obtain ⟨now, _ | ⟨first, later⟩⟩ := table
+    · cases at_k
+    · exact ih (table := (first, later)) at_k
+
+/-- A set of registers for the computation, and one for each alternative, newest first. -/
+abbrev Gone : Type := (ℕ → Prop) × List (ℕ → Prop)
 
 /-- **The program never mentions a register that is gone** for the one who runs it then. -/
 def Spares (gone : Gone) : List (Op F) → Prop
   | [] => True
-  | op :: rest => (∀ x ∈ op.mentions, ¬ gone.1 x) ∧ Spares (op.gone gone) rest
+  | op :: rest => (∀ x ∈ op.mentions, ¬ gone.1 x) ∧ Spares (op.along gone) rest
+
+theorem spares_append {gone : Gone} {first last : List (Op F)} :
+    Spares gone (first ++ last) ↔ Spares gone first ∧ Spares (along first gone) last := by
+  induction first generalizing gone with
+  | nil => exact ⟨fun h => ⟨trivial, h⟩, And.right⟩
+  | cons op rest ih => exact (and_congr_right fun _ => ih).trans and_assoc.symm
+
+/-- What is gone in one of the two. -/
+def Gone.or (gone gone' : Gone) : Gone :=
+  (fun x => gone.1 x ∨ gone'.1 x, List.zipWith (fun p q x => p x ∨ q x) gone.2 gone'.2)
+
+/-- What neither mentions, both spare. They have the same alternatives. -/
+theorem Spares.or {gone gone' : Gone} {ops : List (Op F)} (spares : Spares gone ops)
+    (spares' : Spares gone' ops) (len : gone.2.length = gone'.2.length) :
+    Spares (gone.or gone') ops := by
+  induction ops generalizing gone gone' with
+  | nil => trivial
+  | cons op rest ih =>
+    suffices op.along (gone.or gone') = Gone.or (op.along gone) (op.along gone') ∧
+        (op.along gone).2.length = (op.along gone').2.length from
+      ⟨fun x mem => not_or.2 ⟨spares.1 x mem, spares'.1 x mem⟩,
+        this.1 ▸ ih spares.2 spares'.2 this.2⟩
+    obtain ⟨now, later⟩ := gone
+    obtain ⟨now', later'⟩ := gone'
+    cases op with
+    | save => exact ⟨rfl, congrArg Nat.succ len⟩
+    | cut n => exact ⟨congrArg (Prod.mk _) List.drop_zipWith, by
+        simp only [Op.along, List.length_drop]; exact congrArg (· - n) len⟩
+    | retry =>
+      cases later <;> cases later' <;>
+        first | exact ⟨rfl, Nat.succ.inj len⟩ | exact ⟨rfl, rfl⟩ | cases len
+    | _ => exact ⟨rfl, len⟩
+
+/-- Nothing is gone. -/
+theorem spares_nothing (later : List (ℕ → Prop)) (none : ∀ gone ∈ later, ∀ x, ¬ gone x)
+    (ops : List (Op F)) : Spares (fun _ => False, later) ops := by
+  suffices ∀ gone : Gone, (∀ x, ¬ gone.1 x) → (∀ g ∈ gone.2, ∀ x, ¬ g x) → Spares gone ops from
+    this _ (fun _ => id) none
+  clear none
+  induction ops with
+  | nil => exact fun _ _ _ => trivial
+  | cons op rest ih =>
+    rintro ⟨now, later⟩ first others
+    refine ⟨fun x _ => first x, ?_⟩
+    cases op with
+    | save => exact ih _ first (List.forall_mem_cons.2 ⟨first, others⟩)
+    | cut n => exact ih _ first fun g mem => others g (List.mem_of_mem_drop mem)
+    | retry =>
+      cases later with
+      | nil => exact ih _ first others
+      | cons => exact ih _ (others _ (.head _)) fun g mem => others g (.tail _ mem)
+    | _ => exact ih _ first others
 
 theorem Op.mentions_of_stores {op : Op F} {x : ℕ} (stores : op.stores = some x) :
     x ∈ op.mentions := by
@@ -94,6 +169,13 @@ theorem Forgot.push (forgot : Forgot now regs regs') (r : Ref F) :
   split
   · exact forgot.2 x
   · exact .inl rfl
+
+/-- Who forgets twice has forgotten both. -/
+theorem Forgot.trans {now' : ℕ → Prop} {regs'' : List (Ref F)} (first : Forgot now regs regs')
+    (second : Forgot now' regs' regs'') : Forgot (fun x => now x ∨ now' x) regs regs'' :=
+  ⟨first.1.trans second.1, fun x => (second.2 x).elim
+    (fun same => same ▸ (first.2 x).imp_right (And.imp_left .inl))
+    fun ⟨gone, fixed⟩ => .inr ⟨.inr gone, fixed⟩⟩
 
 /-- Who has forgotten something reads less. -/
 theorem Forgot.reads (forgot : Forgot now c.regs regs') {v : ℕ}
@@ -205,7 +287,7 @@ theorem share (same : Forgotten gone c c') (used : ∀ x, some x ∈ args → ¬
 
 /-- An operation that mentions nothing that is gone does the same in both states. -/
 theorem of_step (same : Forgotten gone c c') (op : Op F) (used : ∀ x ∈ op.mentions, ¬ gone.1 x) :
-    Forgotten (op.gone gone) (step c op).1 (step c' op).1 ∧ (step c' op).2 = (step c op).2 := by
+    Forgotten (op.along gone) (step c op).1 (step c' op).1 ∧ (step c' op).2 = (step c op).2 := by
   have value : ∀ x ∈ op.mentions, c'.value x = c.value x := fun x mem => same.value (used x mem)
   obtain ⟨now, later⟩ := gone
   cases op with
@@ -277,19 +359,20 @@ theorem outs_eq (same : Forgotten gone c c') (ops : List (Op F)) (spares : Spare
     obtain ⟨next, out⟩ := same.of_step op spares.1
     simp only [outs, out, ih next spares.2]
 
-theorem after (same : Forgotten gone c c') {first last : List (Op F)}
-    (spares : Spares gone (first ++ last)) : ∃ gone', Spares gone' last ∧
-      Forgotten gone' (AssignableArguments.after c first) (AssignableArguments.after c' first) := by
-  induction first generalizing gone c c' with
-  | nil => exact ⟨gone, spares, same⟩
-  | cons op first ih => exact ih (same.of_step op spares.1).1 spares.2
+theorem after (same : Forgotten gone c c') {ops : List (Op F)} (spares : Spares gone ops) :
+    Forgotten (along ops gone) (AssignableArguments.after c ops)
+      (AssignableArguments.after c' ops) := by
+  induction ops generalizing gone c c' with
+  | nil => exact same
+  | cons op rest ih => exact ih (same.of_step op spares.1).1 spares.2
 
 /-- What such a program stores for good stays settled. -/
 theorem storesSettled (same : Forgotten gone c c') {ops : List (Op F)} (spares : Spares gone ops)
     (settled : StoresSettled c ops) : StoresSettled c' ops := by
   rintro first op rest rfl x stores r value w reaches e' live
-  obtain ⟨gone', spares, same⟩ := same.after spares
-  have used : ¬ gone'.1 x := spares.1 x (Op.mentions_of_stores stores)
+  obtain ⟨before, spares⟩ := spares_append.1 spares
+  have same := same.after before
+  have used := spares.1 x (Op.mentions_of_stores stores)
   have settled := settled first op rest rfl x stores r ((same.value used).symm.trans value) w
   generalize AssignableArguments.after c first = d at same settled
   generalize AssignableArguments.after c' first = d' at same value reaches live ⊢

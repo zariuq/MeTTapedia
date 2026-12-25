@@ -1,0 +1,62 @@
+import "DeduktiComputation.module" as computing
+
+-- What the judgments of Dedukti's kernel mean in its logic.
+--
+-- Every inference here is a definition: its conclusion holds exactly if its premises do.
+--
+-- What a file says of a symbol that is associative and commutative are two equations, and what it says of a unit
+-- is one.
+--
+-- The judgments of the theory Rules have no definition.  They decide whether a rewrite rule may be taken.  In the
+-- logic a rewrite rule is an equation that the file adds, and the logic has no judgment that a rule keeps types.
+Module DeduktiMeanings {
+  Theory Meanings() {
+    computing.Kernel()
+    Inferences {
+      typed ::= _ ∈ _;
+
+      DefFires . e:Expr, r:Expr | [Expr] e == r |- fires(e, r);
+      DefHead . e:Expr, w:Expr | [Expr] e == w |- head(e, w);
+      DefApplied . f:Expr, a:Expr, w:Expr | [Expr] (App f a) == w |- applied(f, a, w);
+      GivesHere . v:Expr, w:Expr | [Expr] v == w |- gives((Here), v, w);
+      GivesBelow . k:Depth, v:Expr, w:Expr |
+        fresh x:Expr in { gives(k, (App v x), (App w x)) } |- gives((Below k), v, w);
+      DefInside . k:Depth, e:Expr, w:Expr | [Expr] e == w |- inside(k, e, w);
+      DefSame . a:Expr, b:Expr | [Expr] a == b |- same(a, b);
+      DefMeets . a:Expr, b:Expr | [Expr] a == b |- meets(a, b);
+      DefWithout . t:Expr -> Expr, u:Expr | fresh x:Expr in { [Expr] ?t[x] == u } |- without(^x.?t[x], u);
+      DefOutside . t:Expr -> Expr, u:Expr | fresh x:Expr in { [Expr] ?t[x] == u } |- outside(^x.?t[x], u);
+
+      DefAc . c:Expr |
+        fresh a:Expr in { fresh b:Expr in { [Expr] (App (App c a) b) == (App (App c b) a) } },
+        fresh a:Expr in { fresh b:Expr in { fresh d:Expr in {
+          [Expr] (App (App c (App (App c a) b)) d) == (App (App c a) (App (App c b) d)) } } }
+        |- ac(c);
+      DefUnit . c:Expr, u:Expr | fresh a:Expr in { [Expr] (App (App c a) u) == a } |- unit(c, u);
+      DefFlat . c:Expr, e:Expr, k:Size, w:Expr | [Expr] e == w |- flat(c, e, k, w);
+      DefOnto . c:Expr, e:Expr, k:Size, s:Expr, m:Size, w:Expr |
+        [Expr] (App (App c e) s) == w |- onto(c, e, k, s, m, w);
+      DefAmong . c:Expr, k:Size, e:Expr, x:Expr, m:Size, r:Expr |
+        [Expr] e == (App (App c x) r) |- among(c, k, e, x, m, r);
+      DefTaken . c:Expr, k:Size, e:Expr, x:Expr, m:Size, r:Expr |
+        [Expr] e == (App (App c x) r) |- taken(c, k, e, x, m, r);
+      DefMinus . c:Expr, k:Size, e:Expr, j:Size, v:Expr, m:Size, r:Expr |
+        [Expr] e == (App (App c v) r) |- minus(c, k, e, j, v, m, r);
+      DefEqual . c:Expr, k:Size, e:Expr, v:Expr | [Expr] e == v |- equal(c, k, e, v);
+      DefDivided . c:Expr, k:Size, e:Expr, x:Expr, m:Size, r:Expr |
+        [Expr] e == (App (App c x) r) |- divided(c, k, e, x, m, r);
+      DefSome . c:Expr, k:Size, e:Expr, x:Expr, m:Size, r:Expr |
+        [Expr] e == (App (App c x) r) |- some(c, k, e, x, m, r);
+      DefFits . c:Expr, k:Size, e:Expr, j:Size, q:Expr -> Expr, x:Expr |
+        [Expr] e == (App (App c x) ?q[x]) |- fits(c, k, e, j, ^x.?q[x], x);
+
+      DefDeclared . c:Expr, A:Expr | c ∈ A |- declared(c, A);
+      DefType . t:Expr, u:Expr, A:Expr | u ∈ A |- type(t, u, A);
+      DefSorted . A:Expr, C:Expr, s:Universe | C ∈ (Sort s) |- sorted(A, C, s);
+      DefProduct . f:Expr, g:Expr, A:Expr, B:Expr -> Expr |
+        g ∈ (Pi A ^x.?B[x]) |- product(f, g, A, ^x.?B[x]);
+      DefChecks . t:Expr, A:Expr, u:Expr | u ∈ A |- checks(t, A, u);
+    }
+  }
+  theory Meanings()
+}

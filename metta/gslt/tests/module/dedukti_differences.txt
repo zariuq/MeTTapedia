@@ -1,0 +1,11 @@
+# Files from the tests of Dedukti that its program refuses although their rules keep types, and why.
+arity.dk     the right side uses a variable with fewer arguments than the left side; it stands for a function there
+brackets2.dk a place {t} has no type of its own; it only says when the rule fires
+brackets3.dk a place {t} has no type of its own; it only says when the rule fires
+brackets5.dk a place {t} does not fit: Dedukti ends with an error, the page has no result by this rule
+guard1.dk    a place {t} does not fit: Dedukti ends with an error, the page has no result by this rule
+guard2.dk    a place {t} does not fit: Dedukti ends with an error, the page has no result by this rule
+SR_OK_2.dk   Dedukti accepts it with --sr-check 2
+SR_OK_3.dk   Dedukti accepts it with --sr-check 3
+SR_OK_4.dk   Dedukti accepts it with --sr-check 4
+SR_unsat.dk  the right side has its type for all values of the variables; Dedukti does not solve the equations of the left side

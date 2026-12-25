@@ -3,16 +3,16 @@ module
 public import Mettapedia.Logic.SaturatedModels.RegularQuotientModel
 
 /-!
-# Non-Unit Clauses, Genuine AVATAR Branch Reconstruction, and General $k$-State DTA Models
+# Non-unit clauses, AVATAR branches, and models from finite tree automata
 
 Extends `RegularQuotientModel` to formalize:
 1. **Explicit AVATAR Splitting Definitions & Branch Reconstruction** (`AvatarSplitSystem`,
    `avatar_branch_model_sound`, `avatar_split_def_valid`):
-   Distinguishes genuine AVATAR branch reconstruction (retaining splitting definitions
+   Distinguishes AVATAR branch reconstruction (retaining splitting definitions
    `spl_i ↔ C_i`, a propositional branch assignment `B : SplitVar → Bool`, and guarded
    residual clauses `C ← s_1 ∧ ... ∧ s_m`) from direct validation of original clauses.
 2. **4-State Cyclic Horn DTA Replay (`Mod4HornInfinite`)**:
-   Kernel-verified proof that Mandatory Regression 2 (`p0(z)`, `p0(X)→p1(s(X))`, ...,
+   Kernel-verified proof that Regression problem 2 (`p0(z)`, `p0(X)→p1(s(X))`, ...,
    `p3(X)→p0(s(X))`, `¬p0(s(z))`) has a certified infinite Herbrand model via a 4-state
    DTA (`Fin 4`), demonstrating unrestricted $k \ge 4$ finite-state quotient models.
 3. **Essential Derived-Clause Ablation Witness (`DerivedUnitEssential`)**:
@@ -37,7 +37,7 @@ open Mettapedia.Logic.SaturatedModels.Regular
 
 universe u v
 
-/-! ## 1. Genuine AVATAR Branch Reconstruction Soundness -/
+/-! ## 1. AVATAR Branch Reconstruction Soundness -/
 
 section AvatarBranch
 
@@ -59,7 +59,7 @@ def GuardedClause.active {SplitVar : Type} (B : SplitVar → Bool)
     - a selected propositional branch `branch : SplitVar → Bool`,
     - guarded residual clauses `residuals : List (GuardedClause σ SplitVar)`,
     - and a coverage proof that every `c ∈ orig` is subsumed either by an active split
-      component `defClause s` (`branch s = true`) or by an active residual clause! -/
+      component `defClause s` (`branch s = true`) or by an active residual clause. -/
 structure AvatarSplitSystem (σ : LPSignature.{u, u, v, u}) (SplitVar : Type) where
   orig : Problem σ
   defClause : SplitVar → List (Lit (Test σ))
@@ -72,7 +72,7 @@ structure AvatarSplitSystem (σ : LPSignature.{u, u, v, u}) (SplitVar : Type) wh
     (∃ gc ∈ residuals, gc.active branch ∧ ∀ l ∈ gc.clause, l ∈ c)
 
 /-- The concrete first-order clause set representing the selected AVATAR branch:
-    all active split components (`branch s = true`) plus all active guarded residuals! -/
+    all active split components (`branch s = true`) plus all active guarded residuals. -/
 def AvatarSplitSystem.branchClauses {SplitVar : Type}
     (A : AvatarSplitSystem σ SplitVar) : Problem σ :=
   A.activeSplits.map A.defClause ++
@@ -80,11 +80,11 @@ def AvatarSplitSystem.branchClauses {SplitVar : Type}
       gc.posGuards.all A.branch && gc.negGuards.all (fun s => !A.branch s))).map
       GuardedClause.clause
 
-/-- **Genuine AVATAR Branch Reconstruction Soundness**:
+/-- **AVATAR Branch Reconstruction Soundness**:
     If a structure `D` models `A.branchClauses`, then:
     1. Every active splitting definition `defClause s` (`s ∈ A.activeSplits`) holds in `D`,
-    2. Every active guarded residual clause holds in `D`, AND
-    3. The full original clause set `A.orig` holds in `D`! -/
+    2. Every active guarded residual clause holds in `D`, and
+    3. The full original clause set `A.orig` holds in `D`. -/
 theorem avatar_branch_model_sound {SplitVar : Type} {D : Type*} [(language σ).Structure D]
     (A : AvatarSplitSystem σ SplitVar)
     (hbranch : Models A.branchClauses D) :
@@ -116,7 +116,7 @@ theorem avatar_branch_model_sound {SplitVar : Type} {D : Type*} [(language σ).S
 
 end AvatarBranch
 
-/-! ## 2. 4-State Cyclic Horn DTA Replay (Mandatory Regression 2, `k = 4`) -/
+/-! ## 2. 4-State Cyclic Horn DTA Replay (Regression problem 2, `k = 4`) -/
 
 section Mod4HornInfinite
 
@@ -133,7 +133,7 @@ abbrev mod4Sig : LPSignature where
 def mod4S (t : Term mod4Sig) : Term mod4Sig := .app () ![t]
 def mod4Rel (r : Mod4Rel) (t : Term mod4Sig) : Atom mod4Sig := ⟨r, ![t]⟩
 
-/-- Mandatory Regression 2: 4-state cyclic Horn problem
+/-- Regression problem 2: 4-state cyclic Horn problem
     `p0(z)`, `~p0(X) | p1(s(X))`, `~p1(X) | p2(s(X))`, `~p2(X) | p3(s(X))`,
     `~p3(X) | p0(s(X))`, `~p0(s(z))`. -/
 def mod4Clauses : Problem mod4Sig :=
@@ -187,7 +187,7 @@ theorem mod4Clauses_state_cover :
       simp [mod4DTA, DTA.litHoldsInState, DTA.evalTerm, mod4Rel, mod4S, h]
   · rfl
 
-/-- **Kernel Replay: 4-State DTA Models Mandatory Regression 2 on Infinite `TermModel ∅`**! -/
+/-- **Kernel Replay: 4-State DTA Models Regression problem 2 on Infinite `TermModel ∅`**. -/
 theorem mod4_horn_4state_dta_models_infinite :
     let _ := termModelStructure (DTA.interp_respects mod4DTA_respects_empty)
     Infinite (TermModel (∅ : Set (Equation mod4Sig))) ∧
@@ -228,21 +228,21 @@ def ablAtom (r : AblRel) (t : Term ablSig) : Atom ablSig := ⟨r, ![t]⟩
 
 /-- Original Horn+equality problem:
     1. `p(X)` (fact),
-    2. `~p(X) | f(X) = g(X)` (conditional equality — NOT a unit equation!),
+    2. `~p(X) | f(X) = g(X)` (conditional equality — not a unit equation),
     3. `q(f(X))` (fact),
-    4. `~q(g(X)) | q(s(X))` (uses `f(X) = g(X)`!).
-    Superposition derives the unit rewrite `f(X) → g(X)`! -/
+    4. `~q(g(X)) | q(s(X))` (uses `f(X) = g(X)`).
+    Superposition derives the unit rewrite `f(X) → g(X)`. -/
 def ablOrigClauses : Problem ablSig :=
   [ [.pos (.inl (ablAtom .p (.var ())))],
     [.neg (.inl (ablAtom .p (.var ()))), .pos (.inr (ablApp .f (.var ()), ablApp .g (.var ())))],
     [.pos (.inl (ablAtom .q (ablApp .f (.var ()))))],
     [.neg (.inl (ablAtom .q (ablApp .g (.var ())))), .pos (.inl (ablAtom .q (ablApp .s (.var ()))))] ]
 
-/-- The derived unit rewrite rule `f(X) → g(X)` produced by saturation! -/
+/-- The derived unit rewrite rule `f(X) → g(X)` produced by saturation. -/
 def ablDerivedRule : Equation ablSig := ⟨ablApp .f (.var ()), ablApp .g (.var ())⟩
 
 /-- 1-state trivial DTA (`p = true, q = true`) respects `f(X) → g(X)` and certifies the
-    quotient `TermModel {f(X) → g(X)}`! -/
+    quotient `TermModel {f(X) → g(X)}`. -/
 def ablDTA : DTA ablSig Unit where
   constState _ := ()
   funState _ _ := ()
@@ -255,10 +255,10 @@ theorem ablDTA_respects_derived : ablDTA.RespectsRules ({ablDerivedRule} : Set (
 
 /-- **Ablation Witness Theorem**:
     1. With the saturation-derived unit equation `f(X) → g(X)`, `TermModel {f(X) → g(X)}`
-       satisfies ALL 4 clauses of `ablOrigClauses` (including the conditional equality
-       `~p(X) | f(X) = g(X)`!).
+       satisfies all 4 clauses of `ablOrigClauses` (including the conditional equality
+       `~p(X) | f(X) = g(X)`).
     2. Without the derived unit rule (`R = ∅`, empty saturation), the term model `TermModel ∅`
-       with `p = true` FAILS clause 2 because `f(c) ≠ g(c)` in `TermModel ∅`! -/
+       with `p = true` fails clause 2 because `f(c) ≠ g(c)` in `TermModel ∅`. -/
 theorem derived_unit_essential_for_termModel :
     @Models ablSig ablOrigClauses (TermModel ({ablDerivedRule} : Set (Equation ablSig)))
       (termModelStructure (DTA.interp_respects ablDTA_respects_derived)) ∧

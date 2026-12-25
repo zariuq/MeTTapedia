@@ -12,6 +12,13 @@ public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.Comput
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.StoredReadings
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.TestsInPortions
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.DerivableInferencesExample
+public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.Articles
+public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.Worlds
+public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.WaysBack
+public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.Files
+public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.WrittenProofs
+public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.PagesAboutTrees
+public import Mettapedia.GSLT.Compilation.Correctness.CodedDerivations
 
 /-!
 # A logic and its checker
@@ -94,6 +101,32 @@ are left.
   (`LibraryDefinitions`): neither do definitions `k == t` of new names, and a new name can be replaced by its
   definition. This follows from a general theorem, `Page.derivesWith_read_iff`: a library adds nothing if its names can
   be read as terms for which all of its lines are derivable.
+* `Page.Session.cites_iff` (`Sessions`): a session gets one line after another, as an assumption or with a derivation
+  that can cite the lines before it. In the end everything is derivable from the assumptions alone.
+* `Page.Publishing.checked_iff` (`Articles`): an article is a whole session as one term, where a published line binds
+  its name in the rest. It is derivable exactly when it is the article of a session in which every step is accepted.
+* `File.derived_line_by_line`, `File.derivesWith_back` (`Files`): the same for a file whose constants and lines have
+  sort parameters, also if it is used with more sorts and operations than it was written in.
+
+## Pages that compute
+
+A page can be used beside a logic to compute in it. It has further judgments, and definitions say what they mean.
+
+* `Page.closed_of_keeps` (`Meanings`): a meaning says which judgments hold where some judgments of the logic are
+  assumed. If every inference of a page keeps it, then what the page derives holds.
+* `Page.explained_upTo`, `Page.keeps_of_derivable` (`DefinedJudgments`): inferences that define new judgments, one for
+  each and with smaller ones among their hypotheses, give them a meaning. Then every inference that is derivable with
+  these definitions, used in both directions, keeps this meaning.
+* `Page.told_adds_nothing` (`ToldSequents`): so a page whose inferences are derivable in this way adds nothing to the
+  logic, whatever it is told that follows from the logic.
+* `Page.closed_of_kept` (`Worlds`): a judgment can also speak of something else, for example of the values of its
+  variables. Worlds say which judgments hold. If every inference of a page is kept there, then the sequents that are
+  valid in all worlds are closed under the page. `Worlds.definitionsHold`: definitions hold in this set if they are
+  explained in the worlds, too.
+* `Page.derivesWith_back` (`WaysBack`): this includes new sorts and operations, if every new sort can go to an old one
+  and every new operation to a closed term.
+
+`CodedDerivations` lets the kernel of Lean check these conditions for a given text.
 
 ## The conditions are needed
 
@@ -109,9 +142,9 @@ are left.
 ## What is not proved here
 
 Outside of the two cases above the program does not decide the equations that a proof leaves. An equation holds up to
-the equations of the definition, and whether this can be decided depends on the definition. No program here looks for a
-proof: whether a statement has one is not decided either. That proofs correspond one to one to derivations is not among
-the theorems.
+the equations of the definition, and whether this can be decided depends on the definition. The programs of this folder
+look for no proof, and whether a statement has one is not decided either. That proofs correspond one to one to
+derivations is not among the theorems.
 
 ## Related work
 

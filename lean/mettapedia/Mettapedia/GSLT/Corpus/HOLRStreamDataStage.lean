@@ -30,11 +30,15 @@ private theorem coreDataChecked : unary importsOnly ["data","Data"] byteLibrary 
   apply ok_of_toOption
   decide +kernel
 
-theorem dataChecked : inOrder importsOnly start dataCalls = .ok dataValue := by
-  change (unary importsOnly ["records","Library"] start).bind _ = _
-  rw [byteChecked]
-  change (unary importsOnly ["data","Data"] byteLibrary).bind _ = _
-  rw [coreDataChecked]
+/-- If the first call gives `next`, then the others are made from there. -/
+private theorem inOrder_cons {theories : List (Path × Closure)} {input next : Value × Nat} {path : Path}
+    (paths : List Path) (first : unary theories path input = .ok next) :
+    inOrder theories input (path :: paths) = inOrder theories next paths := by
+  rw [inOrder, List.foldlM_cons, first]
   rfl
+
+/-- Both calls one after the other. The kernel does not compute them a second time. -/
+theorem dataChecked : inOrder importsOnly start dataCalls = .ok dataValue :=
+  (inOrder_cons _ byteChecked).trans (inOrder_cons _ coreDataChecked)
 
 end Mettapedia.GSLT.Corpus.HOLRStream

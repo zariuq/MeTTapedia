@@ -3,7 +3,6 @@ module
 public import Mettapedia.GSLT.Compilation.Correctness.LocalReplies
 public import Mettapedia.GSLT.Compilation.Correctness.GuardOperands
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentFormation
-public import Mettapedia.GSLT.LanguageDef.ModuleSource.MovementTelescopes
 
 /-!
 # Reading movement claims in dependent inference rules
@@ -16,6 +15,10 @@ own telescope. Every application checks the instantiated types again.
 An equation or an inequality has one type. Both operands must check
 at that type, including whatever conversion the second operand needs.
 A step or a path has two types, one for each endpoint.
+
+A parameter that stands only inside a test on a collection is a vector in
+the telescope of the rule. The body of the test is read with one more
+variable for it, whose value is the entry for the current member.
 -/
 
 @[expose] public section
@@ -41,27 +44,36 @@ def synthesize (e : Entry) (fuel : Nat) : Suggestions := fun Γ t =>
   (FormationSensitiveElaboration.synth (rules e)
     DependentFormation.Standard.choices fuel Γ t).map (·.type)
 
+/-- The names in scope. Around some places of a parameter there are tests
+that still have to be opened before it denotes one value. -/
 structure Scope (n : Nat) where
   context : Context n
   names : Names n
   types : Names n
+  tests : String → Nat
 
 def Scope.bind (s : Scope n) (x : Option String) (a : Term n) : Scope (n+1) :=
-  ⟨s.context.snoc a,DependentBinders.push s.names x,DependentBinders.push s.types x⟩
+  ⟨s.context.snoc a,DependentBinders.push s.names x,DependentBinders.push s.types x,
+    fun y => if x = some y then 0 else s.tests y⟩
+
+/-- Inside a test, `y` is the value that belongs to the member. -/
+def Scope.value (s : Scope n) (y : String) (a : Term n) : Scope (n+1) :=
+  {s.bind (some y) a with tests := fun z => if z = y then s.tests y - 1 else s.tests z}
 
 def Scope.sort (s : Scope n) (a : TypeExpr) : Option (Term n) := do
   let term ← (JudgmentTelescopes.simple a).toOption
   DependentSignatures.read DependentFormation.Standard.defaults.projections s.types term
 
-/-- A captured collection is applied to the slots of its own
-premise. Other variables of the same type do not supply a slot.
-For a dependent body the remaining sort is instantiated at each visit. -/
-def Scope.atCollection (s : Scope n) : Nat → Nat → Term n → Term n →
+/-- A captured collection is applied to the slots of its own premise, or
+to those slots of the test around it that its name carries. Other variables
+of the same type do not supply a slot. For a dependent body the remaining
+sort is instantiated at each visit. -/
+def Scope.atCollection (s : Scope n) (slots : List Nat) : Nat → Nat → Term n → Term n →
     Option (Term n × Mettapedia.OSLF.MeTTaIL.Syntax.CollType × Term n)
   | fuel+1,j,x,.pi domain body => do
-    let some (.var i) := s.names (scopeSlot j) | none
+    let some (.var i) := s.names (scopeSlot (slots[j]?.getD j)) | none
     guard (s.context.lookup i = domain)
-    s.atCollection fuel (j+1) (.app x (.var i)) (inst0 (.var i) body)
+    s.atCollection slots fuel (j+1) (.app x (.var i)) (inst0 (.var i) body)
   | _,_,x,t => do
     let (k,a) ← collElement? t
     return (x,k,a)
@@ -70,8 +82,9 @@ def Scope.atCollection (s : Scope n) : Nat → Nat → Term n → Term n →
 element type is fixed by that slot, including any earlier indices. -/
 def Scope.collection (s : Scope n) (x : String) :
     Option (Term n × Mettapedia.OSLF.MeTTaIL.Syntax.CollType × Term n) := do
-  let some (.var i) := s.names x | none
-  s.atCollection n 0 (.var i) (s.context.lookup i)
+  let (y,slots) := LocalReplies.slotsOf x
+  let some (.var i) := s.names y | none
+  s.atCollection slots n 0 (.var i) (s.context.lookup i)
 
 variable (e : Entry) (sig : Signature) (guess : Suggestions)
 
@@ -104,6 +117,19 @@ def below (k : Judgments.Claim) (ends : Option (TypeExpr × TypeExpr))
     let domain ← s.sort a
     return fresh domain (← below k ends x y rest (s.bind none domain))
 
+/-- Read the body of a test with one more variable for each of these
+parameters. At a member each of them is its entry at the same place. -/
+def perMember : List String → {n : Nat} → Scope n →
+    ({k : Nat} → Scope k → Option (Branch sig k)) → Option (Nat → Branch sig n)
+  | [],_,s,read => do
+    let b ← read s
+    return fun _ => b
+  | y :: ys,_,s,read => do
+    let some (.var i) := s.names y | none
+    let (.vec,a) ← collElement? (s.context.lookup i) | none
+    let b ← perMember ys (s.value y a) read
+    return fun j => entry a (.var i) j (b j)
+
 mutual
 def premise {n : Nat} (s : Scope n) : Hypothesis TypeExpr → Option (Branch sig n)
   | .call fact => return one (.judgment (← readCall e sig s.names fact))
@@ -120,7 +146,8 @@ def premise {n : Nat} (s : Scope n) : Hypothesis TypeExpr → Option (Branch sig
     return Guard.ask (.absent ⟨← guess s.context v,v⟩ ⟨← guess s.context t,t⟩)
   | .each c x p => do
     let (xs,k,a) ← s.collection c
-    return eachApplied k a xs (← premise (s.bind (some x) a) p)
+    let ys := (LocalReplies.inside c x p).filter (0 < s.tests ·)
+    return eachApplied k a xs (← perMember sig ys (s.bind (some x) a) fun s => premise s p)
 termination_by structural p => p
 
 def premises {n : Nat} (s : Scope n) : List (Hypothesis TypeExpr) → Option (Branch sig n)
@@ -134,16 +161,31 @@ structure Clause where
   premises : List (Hypothesis TypeExpr)
   outcome : ParametricDecode.Goal
 
+/-- The parameters of a clause, each with the number of tests around it. -/
+def Clause.scope (c : Clause) (p : Environment) : Scope p.size :=
+  ⟨p.context,p.names,p.sorts,fun y =>
+    if c.arguments.any (·.name == y) then LocalReplies.level c.outcome c.premises y else 0⟩
+
+def outcome (m : MovementTelescopes.Movement) : ParametricDecode.Goal :=
+  (if m.producesEquation then ParametricDecode.Goal.equation else .rewriting) m.left m.right
+
+/-- The type of a parameter as the context gives it. -/
+def domain (t : TypeExpr ⊕ InductiveSyntax.Term) : Option InductiveSyntax.Term :=
+  t.elim (fun a => (JudgmentTelescopes.simple a).toOption) some
+
+/-- A parameter with a value for each member of a test is a vector in the
+telescope of the rule. -/
+def argument (m : MovementTelescopes.Movement) (x : String)
+    (t : TypeExpr ⊕ InductiveSyntax.Term) : Option ContextualOperationDeclarations.Argument := do
+  return ⟨x,[],LocalReplies.vectors (LocalReplies.level (outcome m) m.premises x) (← domain t)⟩
+
+@[simp] def Clause.ofInference (r : JudgmentTelescopes.Rule) : Clause :=
+  ⟨r.arguments,r.premises.map JudgmentFormation.premise,.judgment r.conclusion⟩
+
 def clause : Statement → Option Clause
-  | .inference r =>
-    some ⟨r.arguments,r.premises.map JudgmentFormation.premise,.judgment r.conclusion⟩
+  | .inference r => some (.ofInference r)
   | .movement m => do
-    let args ← m.context.mapM fun (x,t) =>
-      match t with
-      | .inl a => (JudgmentTelescopes.ordinary x a).toOption
-      | .inr a => some (ContextualOperationDeclarations.Argument.mk x [] a)
-    let goal := if m.producesEquation then ParametricDecode.Goal.equation else .rewriting
-    return ⟨args,m.premises,goal m.left m.right⟩
+    return ⟨← m.context.mapM fun (x,t) => argument m x t,m.premises,outcome m⟩
 
 /-- When both endpoints are literal collections there is no enclosing
 constructor to supply the element type. A typed rest or a member of
@@ -186,9 +228,8 @@ def result (s : Scope n) : ParametricDecode.Goal → Option (Goal sig n)
 def openClause (r : Site) : Option (Scheme sig) := do
   let c ← clause r.statement
   let p ← parameters e c.arguments
-  let s : Scope p.size := ⟨p.context,p.names,p.sorts⟩
-  LocalReplies.adapt e r.statement
-    ⟨p.size,p.context,← premises e sig guess s c.premises,← result e sig guess s c.outcome⟩
+  let s := c.scope p
+  return ⟨p.size,p.context,← premises e sig guess s c.premises,← result e sig guess s c.outcome⟩
 
 def lower (r : Site) : Option (Scheme sig) := do
   let current ← e.atPosition (some r.afterObjects)
@@ -197,13 +238,11 @@ def lower (r : Site) : Option (Scheme sig) := do
 theorem written {site : Site} {r : Scheme sig} (ok : lower e sig guess site = some r) :
     ∃ current, e.atPosition (some site.afterObjects) = some current ∧
     ∃ c p, clause site.statement = some c ∧ parameters current c.arguments = some p ∧
-      ∃ ps g, premises current sig guess ⟨p.context,p.names,p.sorts⟩ c.premises = some ps ∧
-        result current sig guess ⟨p.context,p.names,p.sorts⟩ c.outcome = some g ∧
-        LocalReplies.adapt current site.statement ⟨p.size,p.context,ps,g⟩ = some r := by
-  simp only [lower,openClause,bind,Option.bind_eq_some_iff] at ok
-  obtain ⟨current,active,c,src,p,scope,ps,hps,g,hg,adapted⟩ := ok
-  exact ⟨current,active,c,p,src,scope,ps,g,hps,hg,adapted⟩
+      ∃ ps g, premises current sig guess (c.scope p) c.premises = some ps ∧
+        result current sig guess (c.scope p) c.outcome = some g ∧
+        ⟨p.size,p.context,ps,g⟩ = r := by
+  simp only [lower,openClause,bind,pure,Option.bind_eq_some_iff,Option.some.injEq] at ok
+  obtain ⟨current,active,c,src,p,scope,ps,hps,g,hg,made⟩ := ok
+  exact ⟨current,active,c,p,src,scope,ps,g,hps,hg,made⟩
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion
-
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.Motion.written

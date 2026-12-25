@@ -250,24 +250,9 @@ theorem concludes_no_path (T : Theory) {D : Query T → Prop} {q : Query T}
     (inst : InstanceAt T D q) (x y : Point T.judgments) : observe q ≠ .path x y := by
   obtain ⟨i,n,Γ,hs,σ,rfl,_⟩ := inst
   have plain : pathGoal (T.atIndex i).conclusion = false := by
-    obtain ⟨e,_,_,p,_,_,ps,g,_,read,eq⟩ := written _ _ _ (T.occurred i)
-    have old := written_goal read
-    generalize T.atIndex i = value at eq ⊢
-    generalize (T.original i).statement = decl at eq
-    cases h : LocalReplies.column decl with
-    | none =>
-      simp [LocalReplies.adapt,h] at eq
-      cases eq
-      exact old
-    | some c =>
-      cases a : LocalReplies.domains e c with
-      | none => simp [LocalReplies.adapt,h,a] at eq
-      | some xs =>
-        by_cases good : c.source < p.size
-        · simp [LocalReplies.adapt,h,a,good] at eq
-          cases eq
-          exact old
-        · simp [LocalReplies.adapt,h,a,good] at eq
+    obtain ⟨_,_,_,_,_,_,_,_,_,read,eq⟩ := written _ _ _ (T.occurred i)
+    rw [← eq]
+    exact written_goal read
   exact not_observed plain x y
 
 /-- Incidence data common to a renaming and an interpretation by
@@ -316,10 +301,10 @@ private theorem asConversion {q : Query U} (ok : Typed U q) {x y : Point U.judgm
 /-- Chains and conversions follow from incidence. Structural tests
 and instances of the declared rules have their own conditions. -/
 theorem advance_image (typed : ∀ {q}, Typed T q → Typed U (f.sequent q))
-    (apart : ∀ q : Query T, Typed T q → separated q → separated (f.sequent q))
+    {q : Query T} (apart : separated q → separated (f.sequent q))
     (declared : ∀ q : Query T, Typed T q →
       InstanceAt T (fun r => D (f.sequent r)) q → Advance U D (f.sequent q))
-    {q : Query T} (ok : Typed T q) (go : Advance T (fun r => D (f.sequent r)) q) :
+    (ok : Typed T q) (go : Advance T (fun r => D (f.sequent r)) q) :
     Advance U D (f.sequent q) := by
   have formed : Typed U (f.sequent q) := typed ok
   have straight (go : Direct T (fun r => D (f.sequent r)) q)
@@ -341,7 +326,7 @@ theorem advance_image (typed : ∀ {q}, Typed T q → Typed U (f.sequent q))
       exact .assumption _ _ _ present formed
     | structural _ different _ =>
       rw [same]
-      exact .structural _ (apart _ ok different) formed
+      exact .structural _ (apart different) formed
     | conversion Γ hs a x y _ equal =>
       rw [same]
       exact asConversion D formed (by rw [f.observe_sequent]; rfl) (image_equations f D equal)
@@ -432,7 +417,7 @@ theorem advance_image (typed : DependentJudgments.Typed (L := T.signature) (K :=
       InstanceAt T (fun r => D (f.sequent r)) q → Advance U D (f.sequent q))
     {q : Query T} (ok : Typed T q) (go : Advance T (fun r => D (f.sequent r)) q) :
     Advance U D (f.sequent q) :=
-  (renameAction f).advance_image D (fun h => typed.sequent h) apart declared ok go
+  (renameAction f).advance_image D (fun h => typed.sequent h) (apart q ok) declared ok go
 
 theorem aligned_image {q : Query T} {u : PathConversion.Use (Query T)}
     (h : PathConversion.aligned observe q u) :

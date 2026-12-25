@@ -80,8 +80,10 @@ theorem derive (ps : List A.Claim) (proof : A.system.Derives (· ∈ ps) q)
       refine ⟨typed,fun structural => Program.closed_of_separated ?_,step ⟨x,typed⟩ go⟩
       exact Program.structural_advance (P := A) go structural
     · intro x u grant ready
-      exact ⟨x.property,fun test => (Program.no_structural_grant test grant).elim,
-        use x u grant fun y mem => (ready y mem).choose_spec⟩
+      refine ⟨x.property,fun test => ?_,use x u grant fun y mem => (ready y mem).choose_spec⟩
+      obtain ⟨_,r,rfl,shown,structural⟩ := Program.structural_grant test grant
+      exact Program.closed_of_shows shown
+        ((ready r List.mem_cons_self).choose_spec.1 structural)
   exact reached.choose_spec
 
 theorem supports
@@ -105,8 +107,5 @@ theorem equation {s t} (seen : observe q.val = .equation s t)
     (by intro x y; rw [ActionOf.shape,seen]; nofun)
 
 end Relative
-
-#print axioms Relative.supports
-#print axioms OpenInterpretation.supports
 
 end Mettapedia.GSLT.Compilation.Correctness.FamilyReading.Receiving

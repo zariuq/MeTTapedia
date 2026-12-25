@@ -24,7 +24,7 @@ namespace Mettapedia.Machines.AssignableArguments
 
 universe u
 
-variable {F : Type u}
+variable {F C : Type u}
 
 /-! ## An operation goes by the values of the registers that it mentions -/
 
@@ -50,15 +50,39 @@ theorem Rule.raises_of_values (rule : Rule F) (out : (step c' op).2 = (step c op
   unfold Rule.raises refersBack
   rw [stored, written_of_values value]
 
+/-- What goes along with the alternatives changes only when one is saved, retried or cut. -/
+theorem Op.along_free {α : Type*} (op : Op F) (free : ¬ op.Controls) (table : α × List α) :
+    op.along table = table := by
+  cases op with
+  | save | retry | cut => exact (free trivial).elim
+  | _ => rfl
+
+theorem along_free {α : Type*} {ops : List (Op F)} (free : ∀ op ∈ ops, ¬ op.Controls)
+    (table : α × List α) : along ops table = table := by
+  induction ops with
+  | nil => rfl
+  | cons op rest ih =>
+    obtain ⟨now, later⟩ := List.forall_mem_cons.1 free
+    exact (congrArg (along rest) (op.along_free now table)).trans (ih later)
+
+/-- And until then the same registers are gone. -/
+theorem spares_free {gone : Gone} {ops : List (Op F)} (free : ∀ op ∈ ops, ¬ op.Controls) :
+    Spares gone ops ↔ ∀ x ∈ ops.flatMap Op.mentions, ¬ gone.1 x := by
+  induction ops with
+  | nil => exact ⟨fun _ => nofun, fun _ => trivial⟩
+  | cons op rest ih =>
+    obtain ⟨now, later⟩ := List.forall_mem_cons.1 free
+    rw [Spares, op.along_free now, ih later, List.flatMap_cons, List.forall_mem_append]
+
 end Values
 
 /-! ## Machines with forgotten registers -/
 
 /-- The layers when each alternative has forgotten what is gone for it. -/
-inductive LayersForgot : List (ℕ → Prop) → List (Layer F) → List (Layer F) → Prop
+inductive LayersForgot : List (ℕ → Prop) → List (Layer F C) → List (Layer F C) → Prop
   | nil : LayersForgot [] [] []
-  | cons {gone : ℕ → Prop} {later : List (ℕ → Prop)} {e : Layer F} {regs' : List (Ref F)}
-      {ls ls' : List (Layer F)} : Forgot gone e.regs regs' → LayersForgot later ls ls' →
+  | cons {gone : ℕ → Prop} {later : List (ℕ → Prop)} {e : Layer F C} {regs' : List (Ref F)}
+      {ls ls' : List (Layer F C)} : Forgot gone e.regs regs' → LayersForgot later ls ls' →
       LayersForgot (gone :: later) (e :: ls) ({e with regs := regs'} :: ls')
 
 /-- The machine `l` when the computation and each alternative have forgotten what is gone. -/
@@ -69,10 +93,10 @@ inductive Layered.Forgotten (gone : Gone) (l : Layered F) : Layered F → Prop
 
 section Forgotten
 
-variable {gone : Gone} {later : List (ℕ → Prop)} {l l' : Layered F} {ls ls' : List (Layer F)}
+variable {gone : Gone} {later : List (ℕ → Prop)} {l l' : Layered F} {ls ls' : List (Layer F C)}
 
 theorem LayersForgot.recorded (forgot : LayersForgot later ls ls') (bar w : ℕ)
-    (content : Option (Ref F)) :
+    (content : Option C) :
     LayersForgot later (record bar w content ls) (record bar w content ls') := by
   cases forgot with
   | nil => exact .nil
@@ -95,10 +119,18 @@ theorem LayersForgot.cuts (forgot : LayersForgot later ls ls') (tidy : Bool) (ba
     rw [List.drop_drop, Nat.add_comm] at next
     exact next
 
+/-- What the program may mention has the same value in both, and so the operation writes the same. -/
+theorem Layered.Forgotten.written_eq (same : l.Forgotten gone l') {op : Op F}
+    (used : ∀ x ∈ op.mentions, ¬ gone.1 x) : written l'.state op = written l.state op := by
+  cases same with | @intro regs' _ regs _ =>
+  have views : AssignableArguments.Forgotten (gone.1, []) l.state
+    (View.state {l.toView with regs := regs'}) := .intro regs .nil
+  exact written_of_values fun x mem => views.value (used x mem)
+
 /-- An operation that mentions nothing that is gone does the same in both. -/
 theorem Layered.Forgotten.of_step (same : l.Forgotten gone l') (op : Op F)
     (used : ∀ x ∈ op.mentions, ¬ gone.1 x) :
-    l'.out op = l.out op ∧ (l.step op).Forgotten (op.gone gone) (l'.step op) := by
+    l'.out op = l.out op ∧ (l.step op).Forgotten (op.along gone) (l'.step op) := by
   obtain ⟨now, later⟩ := gone
   obtain ⟨c, ls, bar, rule, tidy⟩ := l
   cases same with | @intro regs' layers' regs layers =>
@@ -113,10 +145,7 @@ theorem Layered.Forgotten.of_step (same : l.Forgotten gone l') (op : Op F)
     | _ => exact controls.elim
   · let l : Layered F := ⟨c, ls, bar, rule, tidy⟩
     let l' : Layered F := {l with regs := regs', layers := layers'}
-    have stays : ∀ later, op.gone (now, later) = (now, later) := fun _ => by
-      cases op with
-      | save | retry | cut => exact (controls trivial).elim
-      | _ => rfl
+    have stays : ∀ later, op.along (now, later) = (now, later) := fun _ => op.along_free controls _
     have views : AssignableArguments.Forgotten (now, []) l.state l'.state := .intro regs .nil
     have value : ∀ x ∈ op.mentions, l'.state.value x = l.state.value x :=
       fun x mem => views.value (used x mem)
@@ -136,24 +165,54 @@ theorem Layered.Forgotten.of_step (same : l.Forgotten gone l') (op : Op F)
     generalize (AssignableArguments.step l'.state op).1 = d' at next
     cases next with | intro regs _ => exact .intro regs (recorded _)
 
-/-- **So a program that never mentions what is gone gives the same outputs.** -/
-theorem Layered.Forgotten.outs_eq (same : l.Forgotten gone l') {ops : List (Op F)}
-    (spares : Spares gone ops) : l'.outs ops = l.outs ops := by
+/-- **A program that never mentions what is gone runs alike in both**, and it gives the same outputs. -/
+theorem Layered.Forgotten.after (same : l.Forgotten gone l') {ops : List (Op F)}
+    (spares : Spares gone ops) : l'.outs ops = l.outs ops ∧
+      (l.after ops).Forgotten (along ops gone) (l'.after ops) := by
   induction ops generalizing gone l l' with
-  | nil => rfl
+  | nil => exact ⟨rfl, same⟩
   | cons op rest ih =>
     obtain ⟨out, next⟩ := same.of_step op spares.1
-    exact congrArg₂ List.cons out (ih next spares.2)
+    exact (ih next spares.2).imp_left (congrArg₂ List.cons out)
+
+theorem Layered.Forgotten.outs_eq (same : l.Forgotten gone l') {ops : List (Op F)}
+    (spares : Spares gone ops) : l'.outs ops = l.outs ops := (same.after spares).1
 
 /-- What is left when a program ends: no registers and no alternatives. -/
 def Layered.ended (l : Layered F) : Layered F := {l with regs := [], layers := []}
 
 /-- At the end the two are one. -/
-theorem Layered.Forgotten.ended (same : l.Forgotten gone l') {ops : List (Op F)}
-    (spares : Spares gone ops) : (l'.after ops).ended = (l.after ops).ended := by
-  induction ops generalizing gone l l' with
-  | nil => cases same; rfl
-  | cons op rest ih => exact ih (same.of_step op spares.1).2 spares.2
+theorem Layered.Forgotten.ended (same : l.Forgotten gone l') : l'.ended = l.ended := by
+  cases same
+  rfl
+
+/-- Who forgets twice has forgotten both. -/
+theorem LayersForgot.trans {later' : List (ℕ → Prop)} {ls'' : List (Layer F C)}
+    (first : LayersForgot later ls ls') (second : LayersForgot later' ls' ls'') :
+    LayersForgot (List.zipWith (fun p q x => p x ∨ q x) later later') ls ls'' ∧
+      later.length = later'.length := by
+  induction first generalizing later' ls'' with
+  | nil => cases second; exact ⟨.nil, rfl⟩
+  | cons regs _ ih =>
+    cases second with | cons regs' rest =>
+    exact (ih rest).imp (.cons (regs.trans regs')) (congrArg Nat.succ)
+
+theorem Layered.Forgotten.trans {gone' : Gone} {l'' : Layered F} (first : l.Forgotten gone l')
+    (second : l'.Forgotten gone' l'') :
+    l.Forgotten (gone.or gone') l'' ∧ gone.2.length = gone'.2.length := by
+  cases first with | intro regs layers =>
+  cases second with | intro regs' layers' =>
+  exact (layers.trans layers').imp_left (.intro (regs.trans regs'))
+
+/-- A machine that has forgotten nothing. -/
+theorem Layered.forgotten_nothing (l : Layered F) :
+    ∃ gone, (∀ ops : List (Op F), Spares gone ops) ∧ l.Forgotten gone l := by
+  have layers : ∀ ls : List (Layer F), LayersForgot (ls.map fun _ _ => False) ls ls := fun ls => by
+    induction ls with
+    | nil => exact .nil
+    | cons e _ ih => exact .cons ⟨rfl, fun _ => .inl rfl⟩ ih
+  exact ⟨(fun _ => False, l.layers.map fun _ _ => False), spares_nothing _ (by simp),
+    .intro ⟨rfl, fun _ => .inl rfl⟩ (layers _)⟩
 
 /-- And following variables ends as before, since less is read. -/
 theorem Layered.Forgotten.follows (same : l.Forgotten gone l') {ops : List (Op F)}
@@ -170,7 +229,7 @@ theorem Layered.Forgotten.follows (same : l.Forgotten gone l') {ops : List (Op F
 
 /-- The machine with a log, when its state has forgotten registers. -/
 theorem ForgotLater.layers {live live' : List (Choice F)} (forgot : ForgotLater later live live')
-    (takes : ℕ → ℕ → ℕ → ℕ → Bool) (log : Log F) (top : ℕ) {owns : List ℕ}
+    (takes : ℕ → ℕ → ℕ → ℕ → Bool) (log : List ((_ : ℕ) × Option C)) (top : ℕ) {owns : List ℕ}
     (length : owns.length = live.length) :
     LayersForgot later (layersOf takes log top live owns) (layersOf takes log top live' owns) := by
   induction forgot generalizing top owns with

@@ -2,7 +2,7 @@ import Lean.Data.Json
 import Mettapedia.Logic.SaturatedModels.OrderedDirectVerifier
 
 /-!
-# Zero-Trust Verified Lean 4 Decoder & Full-Corpus Checker for 304 Ordered Completions
+# Reading ordered completion certificates, and checking all 304
 
 Lives strictly in `Mettapedia/Tools/Formats/SaturatedModels` (never imported by mathematical
 theory). Parses raw TPTP CNFs from `manifest_817.json` and raw S-expression certificates from
@@ -13,7 +13,7 @@ invokes the kernel-proved reflected verifiers:
 - `OrderedDirect.checkPumpingRayMin` (sound via `checkPumpingRayMin_infinite`),
 - `OrderedDirect.checkSigma0RayDef` (sound via `origSubalgebra_infinite_of_sigma0_ray`).
 
-Also runs mandatory mutation negative controls confirming that altered signatures, corrupted
+Also runs negative controls with mutated certificates confirming that altered signatures, corrupted
 precedences, mutated axioms, flipped goal polarity, and corrupted ray leaves are refused.
 -/
 
@@ -319,7 +319,7 @@ private def sigma0RayDefFor (pid : String) : Option RawTerm :=
   | "907_614"   => some (.app "m" [.app "m" [.const "a", .const "a"], .const "a"])
   | _ => none
 
-/-- Core zero-trust decoder + reflected verification of ONE problem + certificate + ray! -/
+/-- Core decoder + reflected verification of one problem + certificate + ray. -/
 def verifySingleRow (pid : String) (cnfRaw : String) (certStr : String)
     (rayLeaves : List String) (raySym : String) (rayBase rayStep : List ℕ)
     (mutate : String := "") : VerifyRowResult :=
@@ -438,11 +438,11 @@ def verifySingleRow (pid : String) (cnfRaw : String) (certStr : String)
                   | none => .error "no verified minimum LPO constant"
                 .ok ("LPO", lpoGroundGtBool spec, lpoGtBool spec, cMin, extConsts.get cMin)
             | _ => .error "unknown order specification"
-          -- Run kernel-proved `verifyOrderedModelDirect`!
+          -- Run kernel-proved `verifyOrderedModelDirect`.
           let actEqs := activeSymEqs E gtOpenBool
           let actCPs := activeExtendedCriticalPairs natDisjointVarSplit E gtOpenBool
           let modelOk := verifyOrderedModelDirect inc natDisjointVarSplit E gtGroundBool gtOpenBool cMin E₀ D₀ fuel
-          -- Decode and verify pumping ray via kernel-proved `checkPumpingRayMin`!
+          -- Decode and verify pumping ray via kernel-proved `checkPumpingRayMin`.
           let nLeaves := rayLeaves.length
           let leafTerms ← rayLeaves.mapM fun cname =>
             rawToGround (ar := ar) extConsts rfl extFuncs rfl (fun _ => rfl) (.const cname)
@@ -482,7 +482,7 @@ def verifySingleRow (pid : String) (cnfRaw : String) (certStr : String)
                   let extSyms := extConsts ++ extFuncs.map Prod.fst
                   let origSigExt := extSyms.any (fun s => !origSyms.contains s)
                   let rayExt := (raySym :: rayLeaves).any (fun s => !origSyms.contains s)
-                  -- Check Σ₀-definability of the ray if applicable!
+                  -- Check Σ₀-definability of the ray if applicable.
                   let sigma0DefOk ← match sigma0RayDefFor pid with
                     | none => .ok none
                     | some rawG0 => do
@@ -596,7 +596,7 @@ def runCorpus (baseDir : System.FilePath) (outPath : System.FilePath) (onlyIds :
     else
       failed := failed + 1
       IO.println s!"FAIL {pid}: {res.errorMsg}"
-  -- Run mandatory mutation negative controls on 1086_1832 and 2700_2035!
+  -- Run negative controls with mutated certificates on 1086_1832 and 2700_2035.
   let mut mutResults : List (String × Bool) := []
   for (pid, mutName) in [
       ("1086_1832", "drop_const"),

@@ -115,8 +115,7 @@ def main():
         wrong += got != wanted
         print(f"{label}: {got}" + ("" if got == wanted else f"   WRONG, expected {wanted}"))
     source = read_problem(HERE.parent / "clocked_machine" / "universal.p")
-    for name, special in (("universal.p", False), ("universal_specialised.p", True)):
-        expect(f"{name} is the translation", (HERE / "problems" / name).read_text() == text(unit_equations(source, special)), True)
+    expect("universal.p is the translation", (HERE / "problems" / "universal.p").read_text() == text(unit_equations(source)), True)
     for label, src in SMALL.items():
         clauses = read_clauses(src)
         for special in (False, True):

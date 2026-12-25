@@ -12,7 +12,7 @@ the empty clause and its positive unit equations orient into a terminating, conf
 (convergent) term rewriting system `R`, the congruence quotient `TermModel R` is an
 explicit, queryable model whose distinct `R`-normal forms denote distinct elements.
 
-This module formalizes the zero-trust certification boundary:
+This module formalizes the certification boundary:
 - Ground single-step rewriting `GroundStep R` and exact coincidence of its equivalence
   closure with `GroundCongruent R` (`groundCongruent_iff_eqvGen_groundStep`).
 - Monotone linear weight interpretations (`LinearInterp`) with a finite algebraic
@@ -594,7 +594,7 @@ theorem localConfluent_of_nonVarOverlaps [DecidableEq σ.vars] {rules : Set (Equ
               · simp [Function.update_of_ne hk, hother k hk]
             rw [hrhs] at hlift
             exact hlift
-          · -- Disjoint sibling positions `i ≠ j`: join in 1+1 steps!
+          · -- Disjoint sibling positions `i ≠ j`: join in 1+1 steps.
             have hi_eq : inner₁.fill (γ₁.groundTerm eq₁.left) = args₂ i := by
               have := congrFun hargsEq i
               simpa [Function.update_self, Function.update_of_ne hij] using this

@@ -7,7 +7,6 @@ inputs given to each solver and the raw answers. Nothing is judged here; `replay
 answers without running a solver. Every attempt is recorded, including timeouts and errors.
 """
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import shlex
@@ -80,10 +79,7 @@ def main():
         cnf = d / "clauses.cnf"
 
         def note(service, code, wall, **more):
-            files = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(d.iterdir())
-                     if f.name.startswith(service)}
-            rec = {"problem": problem.name, "n": n, "service": service, "exit": code, "seconds": wall,
-                   "files": files, **more}
+            rec = {"problem": problem.name, "n": n, "service": service, "exit": code, "seconds": wall, **more}
             with log.open("a") as g:
                 g.write(json.dumps(rec) + "\n")
             print(f"{problem.name} n={n} {service}: exit {code}, {wall} s", flush=True)

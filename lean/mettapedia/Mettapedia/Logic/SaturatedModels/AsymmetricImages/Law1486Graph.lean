@@ -1,4 +1,6 @@
-import Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486Structure
+module
+
+public import Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486Structure
 
 /-!
 # The graph of a model of Law 1486
@@ -12,6 +14,8 @@ An element without a predecessor (a *source*) gives a *cover*: its successors ar
 has exactly one of them as predecessor, and they have no common successors. An equation of the form
 `x ⋆ z = (y ⋆ (x ⋆ z)) ⋆ z` can fail only at a source `z` (`source_of_failure`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

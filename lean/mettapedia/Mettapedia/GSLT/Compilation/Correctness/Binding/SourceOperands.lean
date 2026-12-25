@@ -61,7 +61,7 @@ A wrapped constructor already has the ordinary application spelling. -/
 def carrier (label : String) : Option (CollType × Term 0) := do
   let some op := constructor T.entry label | none
   let declarations := T.source.parts.flatMap fun
-    | .objects (.terms rs _) => rs
+    | .objects (.terms rs _ _) => rs
     | _ => []
   guard (op.before.arity = 1)
   let a ← slotTypeAt op.before.arguments 0

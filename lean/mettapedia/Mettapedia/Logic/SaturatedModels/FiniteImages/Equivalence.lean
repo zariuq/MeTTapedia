@@ -4,7 +4,7 @@ public import Mettapedia.Logic.SaturatedModels.ModelCompression
 public import Mathlib.Data.Fintype.Card
 
 /-!
-# Three Equivalent Formulations of Finite Separating Quotients
+# Three equivalent formulations of finite separating quotients
 
 Establishes the exact forward and converse correspondences (up to pointed algebra
 isomorphism) between:
@@ -297,7 +297,7 @@ def algToCong {E : Set (Equation σ)} {Δ : Set (GroundTerm σ × GroundTerm σ)
     intro p hp heq
     exact A.separates p hp heq
 
-/-- **Round-trip (i) → (ii) → (i)**: Exact identity of congruences! -/
+/-- **Round-trip (i) → (ii) → (i)**: Exact identity of congruences. -/
 theorem algToCong_congToAlg_rel {E : Set (Equation σ)} {Δ : Set (GroundTerm σ × GroundTerm σ)}
     (θ : FiniteSepCongruence E Δ) (x y : TermModel E) :
     (algToCong (congToAlg θ)).rel x y ↔ θ.rel x y := by
@@ -307,7 +307,7 @@ theorem algToCong_congToAlg_rel {E : Set (Equation σ)} {Δ : Set (GroundTerm σ
   rw [θ.evaluateGround_quot tx, θ.evaluateGround_quot ty]
   exact ⟨@Quotient.exact _ θ.toSetoid _ _, @Quotient.sound _ θ.toSetoid _ _⟩
 
-/-- **Round-trip (ii) → (i) → (ii)**: Canonical pointed algebra isomorphism `A/(ker q) ≃ A`! -/
+/-- **Round-trip (ii) → (i) → (ii)**: Canonical pointed algebra isomorphism `A/(ker q) ≃ A`. -/
 noncomputable def congToAlg_algToCong_iso {E : Set (Equation σ)}
     {Δ : Set (GroundTerm σ × GroundTerm σ)}
     (A : GeneratedFiniteSepAlg E Δ) :
@@ -387,7 +387,7 @@ def algToEval {E : Set (Equation σ)} {Δ : Set (GroundTerm σ × GroundTerm σ)
 
 /-- **(iii) → (ii)**: Every reachable finite-state bottom-up evaluator stable under all ground
     equation instances of `E` yields a generated finite separating `σ`-algebra validating `E`
-    under EVERY valuation! -/
+    under every valuation. -/
 def evalToAlg {E : Set (Equation σ)} {Δ : Set (GroundTerm σ × GroundTerm σ)}
     (M : FiniteBottomUpEvaluator E Δ) : GeneratedFiniteSepAlg E Δ where
   Carrier := M.State
@@ -411,7 +411,7 @@ def evalToAlg {E : Set (Equation σ)} {Δ : Set (GroundTerm σ × GroundTerm σ)
     rw [M.evaluateGround_toStructure, M.evaluateGround_toStructure]
     exact M.separates p hp
 
-/-- **Round-trip (ii) → (iii) → (ii)**: Pointed algebra isomorphism is literally the identity! -/
+/-- **Round-trip (ii) → (iii) → (ii)**: Pointed algebra isomorphism is literally the identity. -/
 def evalToAlg_algToEval_iso {E : Set (Equation σ)} {Δ : Set (GroundTerm σ × GroundTerm σ)}
     (A : GeneratedFiniteSepAlg E Δ) :
     @AlgIso σ (evalToAlg (algToEval A)).Carrier (evalToAlg (algToEval A)).struct
@@ -424,7 +424,7 @@ def evalToAlg_algToEval_iso {E : Set (Equation σ)} {Δ : Set (GroundTerm σ × 
 /-- **Constructive Surjectivity via Ground Witnesses**:
     Providing an explicit witness `wit : D → GroundTerm σ` with `∀ d, evaluateGround D (wit d) = d`
     is equivalent to surjectivity of `evaluateGround D` (and for `D = Fin k` reduces to checking `k`
-    concrete ground evaluations!). -/
+    concrete ground evaluations). -/
 theorem surjective_iff_ground_witnesses {D : Type*} [(language σ).Structure D] :
     Function.Surjective (evaluateGround (σ := σ) D) ↔
     Nonempty { wit : D → GroundTerm σ // ∀ d : D, evaluateGround D (wit d) = d } := by
@@ -437,8 +437,8 @@ theorem surjective_iff_ground_witnesses {D : Type*} [(language σ).Structure D] 
 
 /-- **Explicit Empty-Grounding Treatment**:
     If `σ.constants` is empty and every function symbol has positive arity, then `GroundTerm σ`
-    is EMPTY! Consequently:
-    - Any generated algebra MUST have an empty carrier (`IsEmpty D`), and
+    is empty. Consequently:
+    - Any generated algebra must have an empty carrier (`IsEmpty D`), and
     - Any nonempty set of ground goal pairs `Δ` is impossible (there are no ground terms at all). -/
 theorem empty_groundTerms_of_no_constants (hC : IsEmpty σ.constants)
     (hF : ∀ f : σ.functionSymbols, 0 < σ.functionArity f) :

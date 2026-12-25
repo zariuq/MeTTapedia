@@ -16,7 +16,7 @@ set_option autoImplicit false
 set_option maxRecDepth 100000
 
 open Mettapedia.Tools.Formats.SaturatedModels.ClauseText
-open ClockedMachine ClockedMachine.Reading
+open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading
 
 namespace Mettapedia.Validation.SaturatedModels.ClockedEquations
 
@@ -32,7 +32,7 @@ theorem equation_file : ∃ P : List Entry, parse equationText = some P ∧
     (∃ M : Interp, M.satisfies P) ∧
     (∀ M : Interp, M.satisfies P → ∀ [Primcodable M.algebra.D],
       ¬ (Computable₂ M.algebra.p ∧ Computable M.algebra.sep)) ∧
-    ∀ M : Interp, M.satisfies P → ClockedMachine.Models M.algebra.horn := by
+    ∀ M : Interp, M.satisfies P → Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Models M.algebra.horn := by
   refine ⟨_, equations_read_of_check equations_checked, fun M => satisfies_equations_iff M _ _, ?_,
     ?_, ?_⟩
   · obtain ⟨A, hA, hne⟩ := exists_algebra machine_deterministic ⟨true, true, true⟩

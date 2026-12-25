@@ -36,6 +36,13 @@ public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
 public import Mettapedia.GSLT.LanguageDef.ExtensionGluing
 public import Mettapedia.GSLT.LanguageDef.ExtensionAlongMorphisms
 public import Mettapedia.GSLT.LanguageDef.ExtensionConservativity
+public import Mettapedia.GSLT.LanguageDef.PriorityOrder
+public import Mettapedia.GSLT.LanguageDef.PriorityOrder.Reading
+public import Mettapedia.GSLT.LanguageDef.PriorityOrder.Printing
+public import Mettapedia.GSLT.LanguageDef.PriorityOrder.Layer
+public import Mettapedia.GSLT.LanguageDef.PriorityOrder.Levels
+public import Mettapedia.GSLT.LanguageDef.PriorityOrder.Numbers
+public import Mettapedia.GSLT.LanguageDef.Coercions
 public import Mettapedia.GSLT.LanguageDef.ExtensionAlongMorphismsControls
 public import Mettapedia.GSLT.LanguageDef.InferenceNewJudgmentConservativity
 public import Mettapedia.GSLT.LanguageDef.InferenceRuleSupport

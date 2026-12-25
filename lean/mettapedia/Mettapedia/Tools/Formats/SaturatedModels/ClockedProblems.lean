@@ -1,5 +1,6 @@
 import Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClauseRun
 import Mettapedia.Logic.SaturatedModels.RecognizableSaturation.UniformExtraction
+import Mettapedia.Logic.SaturatedModels.RecognizableSaturation.SecondMachine
 
 /-! Write clocked problems, and apply the checks of `ClauseRun` to files.
 
@@ -7,17 +8,18 @@ import Mettapedia.Logic.SaturatedModels.RecognizableSaturation.UniformExtraction
     lake env lean --run ClockedProblems.lean print SYSTEM DC1C2
     lake env lean --run ClockedProblems.lean check SYSTEM DC1C2 PROBLEM REPORT [ACTIVE]
 
-`SYSTEM` is `machine`, `compare` or `parity`, or `restart-SYSTEM-TREE` for the system of
+`SYSTEM` is `machine`, `machine2` (the same machine under a tag), `compare` or `parity`, or `restart-SYSTEM-TREE` for the system of
 `UniformExtraction`, with the tree in prefix notation (`pll` is `p(l,l)`). `DC1C2` is three binary digits for the clauses
 `h0 != h1`, `c1` and `c2`. `check` prints one line per check. The decision is made by the functions
 of the theorems, run by the interpreter; the reasons after `FAIL` only explain it. Theorems about
 particular texts are in `Validation`. -/
 
 open Mettapedia.Tools.Formats.SaturatedModels.ClauseText
-open ClockedMachine ClockedMachine.Reading
+open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine Mettapedia.Logic.SaturatedModels.RecognizableSaturation.ClockedMachine.Reading
 open Mettapedia.Logic.SaturatedModels.RecognizableSaturation.EqFree (BTree)
 
-def systems : List (String × System) := [("machine", machine), ("compare", compare), ("parity", parity)]
+def systems : List (String × System) :=
+  [("machine", machine), ("machine2", machine2), ("compare", compare), ("parity", parity)]
 
 /-- A tree in prefix notation, and the rest of the text. -/
 partial def readTree : List Char → Option (BTree × List Char)

@@ -5,7 +5,7 @@ public import Mathlib.Data.Nat.Pairing
 public import Mathlib.Tactic.FinCases
 
 /-!
-# Ground-Ordered and AC Term-Rewriting Models (Solving Unorientable Saturations)
+# Models from ground-ordered rewriting, also for equations that cannot be oriented
 
 Plain term rewriting requires every rule `l → r` to orient uniformly (`lσ ≻ rσ` for all `σ`),
 which is impossible for permutative and symmetric equations such as commutativity
@@ -22,7 +22,7 @@ descends in `lt`:
 - **Trichotomy variable-overlap lemma** (`orderedLocalConfluent_of_nonVarOverlaps`): even for
   unorientable, non-left-linear equations, both disjoint redexes *and* variable overlaps join
   automatically — when rewriting inside a variable flips the orientation of `γ(l)` vs `γ(r)`,
-  trichotomy fires the reverse direction (or hits equality) to close the diamond!
+  trichotomy fires the reverse direction (or hits equality) to close the diamond.
 - **Convergence & quotient model** (`orderedConfluent_of_overlaps`,
   `ordered_diseq_of_distinct_normalForms`, `ordered_termModel_equiv_closed_normal_cover`,
   `ordered_infinite_termModel_of_pumping_ray`): transfers all finite-cover and pumping-ray
@@ -240,7 +240,7 @@ theorem groundCongruent_iff_eqvGen_orderedStep {E : Set (Equation σ)} (O : Tota
 /-! ## Trichotomy variable-overlap & ordered critical-pair confluence theorem -/
 
 /-- Ordered non-variable overlaps: whenever two ground-ordered steps overlap at a non-variable
-    subterm position of `eq₁.left` (with both ordering constraints satisfied!), the fork joins. -/
+    subterm position of `eq₁.left` (with both ordering constraints satisfied), the fork joins. -/
 def OrderedNonVarOverlapsJoin (E : Set (Equation σ)) (O : TotalGroundOrder σ) : Prop :=
   ∀ eq₁ ∈ symEqs E, ∀ eq₂ ∈ symEqs E,
     ∀ (tc : FirstOrderRewriting.Context σ) (subpat : Term σ) (γ₁ γ₂ : Grounding σ),
@@ -336,7 +336,7 @@ theorem ordered_ctx_split [DecidableEq σ.vars] {E : Set (Equation σ)} {O : Tot
 
 /-- **Trichotomy variable-overlap closure**: when an inner step changes `γ₁ x` to `γ₁' x`,
     `γ₁'(eq₁.left)` and `γ₁'(eq₁.right)` may reverse order — trichotomy of `O.lt` closes
-    the diamond in ALL 3 cases (forward step, equality, or reverse step via `mem_symEqs_flip`)! -/
+    the diamond in all 3 cases (forward step, equality, or reverse step via `mem_symEqs_flip`). -/
 theorem ordered_root_vs_ctx_join [DecidableEq σ.vars] {E : Set (Equation σ)} {O : TotalGroundOrder σ}
     (hover : OrderedNonVarOverlapsJoin E O)
     {eq₁ eq₂ : Equation σ} (h₁ : eq₁ ∈ symEqs E) (h₂ : eq₂ ∈ symEqs E)
@@ -459,7 +459,7 @@ theorem orderedLocalConfluent_of_nonVarOverlaps [DecidableEq σ.vars] {E : Set (
               exact ReflTransGen.single (GroundOrderedStep.app_update f _ i step1)
 
 /-- **Main Ordered Convergence Theorem**: automatic termination + ordered non-variable overlap
-    joinability implies full ground confluence (even for unorientable & AC theories!). -/
+    joinability implies full ground confluence (even for unorientable & AC theories). -/
 theorem orderedConfluent_of_overlaps [DecidableEq σ.vars] {E : Set (Equation σ)}
     {O : TotalGroundOrder σ} (hover : OrderedNonVarOverlapsJoin E O) :
     Confluent (GroundOrderedStep E O) :=
@@ -509,7 +509,7 @@ theorem ordered_exists_mem_of_closed_cover {E : Set (Equation σ)} {O : TotalGro
       obtain ⟨s, hs_mem, hs_steps⟩ := happ f rep hrep_mem
       exact ⟨s, hs_mem, (GroundOrderedSteps.app f hrep_steps).trans hs_steps⟩
 
-/-- Exact finite cardinality bijection for a ground-ordered convergent theory (e.g. semilattice!). -/
+/-- Exact finite cardinality bijection for a ground-ordered convergent theory (e.g. semilattice). -/
 noncomputable def ordered_termModel_equiv_closed_normal_cover {E : Set (Equation σ)}
     {O : TotalGroundOrder σ} (hconf : Confluent (GroundOrderedStep E O))
     (S : Finset (GroundTerm σ))
@@ -531,7 +531,7 @@ noncomputable def ordered_termModel_equiv_closed_normal_cover {E : Set (Equation
             obtain ⟨s, hs, hsteps⟩ := ordered_exists_mem_of_closed_cover S hconst happ t
             exact ⟨⟨s, hs⟩, (Quotient.sound hsteps.groundCongruent).symm⟩⟩
 
-/-- Infinite cardinality certificate for a ground-ordered convergent theory (e.g. comm magma, AC monoid!). -/
+/-- Infinite cardinality certificate for a ground-ordered convergent theory (e.g. comm magma, AC monoid). -/
 theorem ordered_infinite_termModel_of_pumping_ray {E : Set (Equation σ)} {O : TotalGroundOrder σ}
     (hconf : Confluent (GroundOrderedStep E O))
     (c : GroundCtx σ) (hc : c ≠ .hole) (base : GroundTerm σ)
@@ -563,7 +563,7 @@ def TotalGroundOrder.ofInjectiveCode (code : GroundTerm σ → ℕ)
     · exact Or.inr (Or.inr h)
   ctx_mono c _ _ h := hctx c h
 
-/-! ## Concrete Zero-Sorry Instantiations: Commutative Magma & Commutative Idempotent Magma! -/
+/-! ## Concrete Zero-Sorry Instantiations: Commutative Magma & Commutative Idempotent Magma. -/
 
 namespace CommMagmaExamples
 
@@ -582,9 +582,9 @@ def mulT (s t : Term sig) : Term sig := .app () ![s, t]
 def mulG (s t : GroundTerm sig) : GroundTerm sig := .app () ![s, t]
 
 /-- Injective strictly context-monotone Cantor-pairing code on `GroundTerm sig`:
-    `a ↦ 0`, `b ↦ 2`, `m(u, v) ↦ 2 * Nat.pair (code u) (code v) + 1`!
-    Notice `code a = 0` is strictly minimal among ALL ground terms (`0 < code (m(u, v))`),
-    so `m(a, t)` is ALWAYS sorted (`code a ≤ code t`)! -/
+    `a ↦ 0`, `b ↦ 2`, `m(u, v) ↦ 2 * Nat.pair (code u) (code v) + 1`.
+    Notice `code a = 0` is strictly minimal among all ground terms (`0 < code (m(u, v))`),
+    so `m(a, t)` is always sorted (`code a ≤ code t`). -/
 def code : GroundTerm sig → ℕ
   | .const .a => 0
   | .const .b => 2
@@ -705,11 +705,11 @@ private theorem eq_ground_mul_def (γ : Grounding sig) (s t : Term sig) :
   simp only [mulT, mulG, Grounding.groundTerm]
   congr 1; funext i; fin_cases i <;> rfl
 
-/-- All ordered non-variable overlaps of `{m(x,y)=m(y,x), m(x,x)=x}` join!
+/-- All ordered non-variable overlaps of `{m(x,y)=m(y,x), m(x,x)=x}` join.
     Notice:
-    - `eqIdem` flipped (`x → m(x,x)`) can NEVER satisfy `ord.lt (m(u,u)) u`, so it never fires!
-    - `eqComm` on `m(u, u)` can NEVER satisfy `ord.lt (m(u,u)) (m(u,u))`, so `eqComm` and `eqIdem`
-      have ZERO firing root overlap! -/
+    - `eqIdem` flipped (`x → m(x,x)`) can never satisfy `ord.lt (m(u,u)) u`, so it never fires.
+    - `eqComm` on `m(u, u)` can never satisfy `ord.lt (m(u,u)) (m(u,u))`, so `eqComm` and `eqIdem`
+      have no firing root overlap. -/
 theorem commIdem_overlaps : OrderedNonVarOverlapsJoin commIdemEqs ord := by
   intro eq₁ h₁ eq₂ h₂ tc subpat γ₁ γ₂ hnv hlhs hsub hlt₁ hlt₂
   -- Rule out the flipped `eqIdem` direction (`x → m(x,x)`) using `subterm_lt_mul_left`
@@ -727,7 +727,7 @@ theorem commIdem_overlaps : OrderedNonVarOverlapsJoin commIdemEqs ord := by
       exact absurd hlt (ord.asymm (subterm_lt_mul_left (γ .x) (γ .x)))
   have h1c := classify eq₁ h₁ γ₁ hlt₁
   have h2c := classify eq₂ h₂ γ₂ hlt₂
-  -- Every firing rule has LHS `m(var, var)`, so `tc` MUST be `.hole`!
+  -- Every firing rule has LHS `m(var, var)`, so `tc` must be `.hole`.
   have tc_hole : tc = .hole := by
     cases tc with
     | hole => rfl
@@ -781,7 +781,7 @@ theorem commIdem_confluent : Confluent (GroundOrderedStep commIdemEqs ord) :=
   orderedConfluent_of_overlaps commIdem_overlaps
 
 /-- Right-leaning spine `b, m(a, b), m(a, m(a, b)), ...`:
-    at every `m(a, t)`, `code a = 0 < code t` (so `comm` NEVER fires!) and `t ≠ a` (so `idem` NEVER fires!). -/
+    at every `m(a, t)`, `code a = 0 < code t` (so `comm` never fires) and `t ≠ a` (so `idem` never fires). -/
 inductive SortedASpine : GroundTerm sig → Prop where
   | base : SortedASpine (.const .b)
   | cons {t : GroundTerm sig} : SortedASpine t → SortedASpine (mulG (.const .a) t)
@@ -885,7 +885,7 @@ theorem commIdem_models :
 
 def pumpCtx : GroundCtx sig := .app () ![.const .a, .const .b] 1 .hole
 
-/-- **First Certified Infinite Model of an Unorientable + Non-Left-Linear Saturation!** -/
+/-- **First Certified Infinite Model of an Unorientable + Non-Left-Linear Saturation.** -/
 theorem commIdem_infinite : Infinite (TermModel commIdemEqs) := by
   refine ordered_infinite_termModel_of_pumping_ray commIdem_confluent pumpCtx
     (by intro h; cases h) (.const .b) ?_

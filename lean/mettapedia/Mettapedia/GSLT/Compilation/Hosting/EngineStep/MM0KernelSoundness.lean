@@ -39,9 +39,9 @@ declarative 121-rule Metamath Zero (MM0) kernel `Mettapedia/metta/gslt/module/MM
    * `MM0Kernel.tcalc` checks declarative `.mmu` proof files paired directly against `.mm0`
      specifications targeting `Mettapedia.Languages.MM0.Kernel` (`Derives`, `Converts`,
      `Theory`, `SpecificationAdmission`, `DerivedTheoremExtension`) directly rather than
-     compiling through `.mmb` bytecode (`kmVerify`). It reuses the exact same
-     `Mettapedia.Languages.MM0.Kernel` proof system targeted by `RuleModuleSoundness`,
-     `RuleModuleSemanticSoundness`, and `RuleModuleSpecSoundness`.
+     compiling through `.mmb` bytecode. It reuses the exact same
+     `Mettapedia.Languages.MM0.Kernel` proof system targeted by `FileSoundness`
+     and `RuleModuleSpecSoundness`.
    * Theorem-elimination theorems prove that every theorem stated in the paired `.mm0`
      specification is derivable in `Kernel.Derives` from **only** the axioms stated in the
      paired `.mm0` specification (`(specificationAxioms specs).lookup`, eliminating all
@@ -4988,7 +4988,7 @@ theorem mm0Kernel_paired_axioms_exact
 /-- **Paired theorem derivability from `.mm0` axioms only:** every theorem stated in the
     paired `.mm0` file is derivable in `Mettapedia.Languages.MM0.Kernel.Derives` from
     **only** the axioms stated in the `.mm0` file (reusing the exact same `Kernel.Derives`
-    proof system targeted by `RuleModuleSoundness.kmVerify_strict_theorem_derives`). -/
+    proof system targeted by `MeTTa.FileSoundness.verify_runs`). -/
 theorem mm0Kernel_paired_theorem_derives
     {rawSpecs : List RawSpecEntry} {store : TTerm → Prop} {sp : TTerm}
     (hReach : MM0Reachable rawSpecs store)

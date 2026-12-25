@@ -137,7 +137,7 @@ def add (xs : Registry) : Section → Decode Registry
   | .objects (.operations ds) => introduce xs (ds.map (.operation,·))
   | .objects (.types ss) => do
     introduce xs (ss.map fun s => (.family,⟨s.name,[],.name "Type"⟩)) (.generatedSort ss)
-  | .objects (.terms rs _) => do
+  | .objects (.terms rs _ _) => do
     introduce xs ((← rs.mapM JudgmentTelescopes.constructor).map (.operation,·))
   | .objects (.exports labels) =>
     labels.foldlM (fun acc e => change acc .family e.sort (e.renamed.getD e.sort) none) xs
@@ -378,6 +378,3 @@ theorem indexed {xs : Registry} {scope : Vocabulary} {k : Kind} {name : String} 
     rfl
 
 end Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.ConstructorNames
-
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.ConstructorNames.indexed
-#print axioms Mettapedia.GSLT.Compilation.Correctness.DependentJudgments.ConstructorNames.carrier_at

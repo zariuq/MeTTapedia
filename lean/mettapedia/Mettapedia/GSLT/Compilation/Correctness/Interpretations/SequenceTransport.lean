@@ -74,7 +74,7 @@ variable (d : SequenceData a) (formed : B.root.Formed)
 
 include d formed in
 theorem permission (q : A.Claim) (use : A.Use) (granted : A.grants q use)
-    (available : ∀ y ∈ A.premises use, Carried a y) :
+    (available : ∀ y ∈ A.premises use, Carried a y) (pos : positive A q) :
     Produced B (a.claim q) := by
   rcases use with ⟨key,center,before,inner,after⟩ | (law | ⟨i,j,ps⟩) | ⟨fuel | i,r⟩
   · obtain ⟨child,ends⟩ := Bool.and_eq_true_iff.mp granted
@@ -121,7 +121,7 @@ theorem permission (q : A.Claim) (use : A.Use) (granted : A.grants q use)
     obtain ⟨ts,l,r,source⟩ := projected_only d.projection (List.mem_of_getElem? here)
     simp [Service.supports,Service.picks,source] at served
   · have showSource : Program.Shows r q := ⟨fuel,Program.display_iff.mp granted⟩
-    have answer := (available r List.mem_cons_self).2 (Permissions.shown showSource)
+    have answer := (available r List.mem_cons_self).2 (Permissions.shown showSource pos)
     exact answer.display d.terms d.scalar (d.display q r showSource)
   · obtain ⟨_,_,child⟩ := (A.congruence_iff .modulo q r i).mp granted
     obtain ⟨_,_,seen⟩ := equationContext_equation child
@@ -178,12 +178,12 @@ include d formed read checked
 theorem supports : Supports a :=
   Relative.supports (result := Produced B) (fun _ proof => .direct proof)
     (fun _ plain result => result.answer plain.2)
-    (d.advance formed read checked) (fun q u gr ps _ => d.permission formed q u gr ps)
+    (d.advance formed read checked) (fun q u gr ps pos => d.permission formed q u gr ps pos)
 
 theorem transport {q : A.Claim} (proof : A.closed q) (pos : positive A q) :
     Produced B (a.claim q) :=
   (Relative.derive [] ((A.derives_iff _ _).mpr proof) (by simp)
-    (d.advance formed read checked) (fun p u gr ps _ => d.permission formed p u gr ps)).2 pos
+    (d.advance formed read checked) (fun p u gr ps pos => d.permission formed p u gr ps pos)).2 pos
 
 theorem images : PositiveImages a (.any B) where
   site i _ Γ hs σ ready ok := by
@@ -197,11 +197,6 @@ theorem images : PositiveImages a (.any B) where
   extra q use granted ready pos :=
     (d.transport formed read checked
       (Program.closed_by_use granted fun p mem => (ready p mem).1) pos).read
-
-#print axioms at_caller
-#print axioms supports
-#print axioms transport
-#print axioms images
 
 end SequenceData
 end Mettapedia.GSLT.Compilation.Correctness.FamilyReading.Receiving

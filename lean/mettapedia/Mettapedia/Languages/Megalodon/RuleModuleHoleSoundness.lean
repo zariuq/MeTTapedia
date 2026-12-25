@@ -6,7 +6,7 @@ public import Mettapedia.Languages.Megalodon.RuleModuleLazyConv
 # Soundness of Typed Hole Hypotheses (`thy.admit-hole`, `thy.fill-hole`) and Relative Checking
 
 This file formalizes the semantics and soundness of typed hole hypotheses in the
-`rulec`-compiled Megalodon kernel (`Mettapedia/metta/gslt/module/MegalodonKernel.module`):
+Megalodon kernel:
 
 1. **Kernel-agnostic relative derivation soundness (`RelativeDerivationSound`)**:
    parameterized over an arbitrary deductive system (`KernelSystem`), showing that
@@ -132,14 +132,14 @@ inductive NameSet
   | node (b : MBool) (l r : NameSet)
   deriving DecidableEq, Repr
 
-/-- `"bool.eq"` (`MegalodonKernel.module`). -/
+/-- `"bool.eq"`. -/
 inductive BoolEq : MBool → MBool → MBool → Prop
   | tt : BoolEq .t .t .t
   | ff : BoolEq .f .f .t
   | tf : BoolEq .t .f .f
   | ft : BoolEq .f .t .f
 
-/-- `"ns.eq"` (`MegalodonKernel.module`). -/
+/-- `"ns.eq"`. -/
 inductive NsEq : NameSet → NameSet → MBool → Prop
   | nn : NsEq .nil .nil .t
   | nc {b : MBool} {l r : NameSet} : NsEq .nil (.node b l r) .f
@@ -4453,7 +4453,7 @@ theorem megDerives_cut_hole {env : TermEnv} {kt : KnownTrie}
     pfRefIdx_cut_poly henv hkt_ext hkt hacyc hholes hP_prot hP_isprop hP_norm he_prot hpf
   exact ⟨e', hP_prot, he'_prot, hP_isprop, q, hP_norm, hpf'⟩
 
-/-- **Concrete Unrestricted `KernelSystem` instance for `MegalodonKernel.module`:**
+/-- **Concrete Unrestricted `KernelSystem` instance for the Megalodon kernel:**
 Operates over well-formed indexed known-theories and closed protected propositions (`TmIsPropEnv`),
 discharging arbitrary polymorphic holes and polymorphic proofs with zero `pfNoTypeLam` restriction. -/
 def megalodonKernelSystem (env : TermEnv)
