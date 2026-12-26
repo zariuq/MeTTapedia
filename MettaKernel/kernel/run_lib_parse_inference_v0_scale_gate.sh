@@ -10,7 +10,7 @@ LOG="$LOGDIR/lib_parse_inference_v0_scale.log"
 
 mkdir -p "$LOGDIR"
 
-if ! "$CETTA" --lang he --profile he-prime --quiet "$SOURCE" >"$LOG" 2>&1; then
+if ! "$CETTA" --lang he --profile extended --quiet "$SOURCE" >"$LOG" 2>&1; then
   echo "LIB_PARSE INFERENCE V0 SCALE GATE: FAIL (CeTTa process failed; log: $LOG)"
   exit 1
 fi

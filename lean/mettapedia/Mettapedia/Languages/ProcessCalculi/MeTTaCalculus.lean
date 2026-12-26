@@ -23,6 +23,7 @@ public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Interoperability
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PaperMap
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regression
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CopiesTakenAndKept
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.DispatchRetry
@@ -112,6 +113,7 @@ import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Interoperability
 import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PaperMap
 import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regression
 import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CopiesTakenAndKept
 import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
 import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
 import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
@@ -232,7 +234,8 @@ naive reading, kept for the separating theorems (`CorrectedControls`).
 
 One store of located occurrences carries spaces and channels, and every firing is one commit.
 
-* `OccurrenceCommits`: commits and their frame laws (`Commits`), exact independence, waves and
+* `OccurrenceCommits`: commits and their frame laws (`Commits`), how many copies of an atom a
+  commit needs (`CopiesTakenAndKept`), exact independence, waves and
   validation policies, reactive guards, name-scoped rights and extrusion, the commit protocol and
   its runs, sources compiled to commits, traces; what an answer of a program rests on: the
   composite of its path (`PathComposition`, by value `RuleImages`), replay, and firing among the

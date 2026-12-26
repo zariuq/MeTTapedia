@@ -1535,5 +1535,425 @@ public def useAll : Nat := secretBase + 1
             self.assertIn("type", item)
 
 
+class TargetedRefreshAndEnoentTests(unittest.TestCase):
+    """Tests for ENOENT-only batch deferral, targeted --modules/--catalogue refresh, and delta metadata."""
+
+    @staticmethod
+    def _fake_decl(name: str, *, is_generated: bool = False, refs: list[str] | None = None) -> dict:
+        return {
+            "name": name,
+            "userName": name,
+            "kernelKind": "defn",
+            "declKind": "def",
+            "visibility": "public",
+            "inPublicOlean": True,
+            "isExposed": True,
+            "isProtected": False,
+            "isPrivate": False,
+            "isMeta": False,
+            "isGenerated": is_generated,
+            "isSorry": False,
+            "typeSummary": "Nat",
+            "typeRefs": list(refs or []),
+            "valueRefs": [],
+        }
+
+    @staticmethod
+    def _fake_module_output(name: str, decls: list[dict]) -> dict:
+        return {
+            "name": name,
+            "moduleSystem": True,
+            "imports": [],
+            "importEdges": [],
+            "decls": decls,
+        }
+
+    @staticmethod
+    def _touch_artifact(root: Path, name: str, payload: bytes = b"olean-v1") -> Path:
+        p = root.joinpath(*name.split(".")).with_suffix(".olean")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(payload)
+        return p
+
+    def test_load_target_modules_validation_and_catalogue_formats(self):
+        self.assertEqual(lean_index._load_target_modules(None, None), (None, None))
+        mods, sha = lean_index._load_target_modules(["B.Mod, A.Mod", "A.Mod", "C.Mod'"], None)
+        self.assertEqual(mods, ["A.Mod", "B.Mod", "C.Mod'"])
+        self.assertIsNone(sha)
+
+        for bad in ("", "A,,B", "../Evil", ".Leading", "Trailing.", "Bad/Slash", "Bad Space"):
+            with self.assertRaises(ValueError):
+                lean_index._load_target_modules([bad], None)
+
+        with TemporaryDirectory(prefix="lean-idx-cat-") as tmp:
+            root = Path(tmp)
+            cat_prov = root / "providers.json"
+            raw_prov = json.dumps({"providers": [{"name": "Pkg.Two"}, {"name": "Pkg.One"}]}).encode("utf-8")
+            cat_prov.write_bytes(raw_prov)
+            mods, sha = lean_index._load_target_modules(["Pkg.Zero"], str(cat_prov))
+            self.assertEqual(mods, ["Pkg.One", "Pkg.Two", "Pkg.Zero"])
+            self.assertEqual(sha, hashlib.sha256(raw_prov).hexdigest())
+
+            cat_mods = root / "modules.json"
+            raw_mods = json.dumps({"modules": ["Pkg.Beta", "Pkg.Alpha"]}).encode("utf-8")
+            cat_mods.write_bytes(raw_mods)
+            mods2, sha2 = lean_index._load_target_modules(None, str(cat_mods))
+            self.assertEqual(mods2, ["Pkg.Alpha", "Pkg.Beta"])
+            self.assertEqual(sha2, hashlib.sha256(raw_mods).hexdigest())
+
+            for idx, bad_payload in enumerate(([], {}, {"providers": []}, {"modules": [123]}, {"providers": [{}]})):
+                p = root / f"bad_{idx}.json"
+                p.write_text(json.dumps(bad_payload), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    lean_index._load_target_modules(None, str(p))
+
+    def test_targeted_refresh_flag_preconditions(self):
+        with TemporaryDirectory(prefix="lean-idx-pre-") as tmp:
+            root = Path(tmp)
+            db = root / "index.sqlite"
+            base = ("refresh", "--db", str(db), "--olean-root", f"fixture={root}",
+                    "--lean", "lean", "--extractor", str(EXTRACTOR))
+
+            with self.assertRaises(ValueError):
+                run_cli(*base, "--modules", "Pkg.A", "--full")
+            with self.assertRaises(ValueError):
+                run_cli(*base, "--modules", "Pkg.A", "--snapshot", str(root / "snap.json"))
+            with self.assertRaises(ValueError):
+                run_cli(*base, "--modules", "Pkg.A", "--graph", str(root / "graph.json"))
+            with self.assertRaises(ValueError):
+                run_cli(*base, "--modules", "Pkg.A")
+
+            with closing(sqlite3.connect(db)) as conn:
+                conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+                conn.execute("INSERT INTO meta (key, value) VALUES ('schema_version', '999')")
+                conn.commit()
+            with patch.object(lean_index, "names_for_files", side_effect=lambda rels, *_a, **_kw: [r.stem for r in rels]):
+                with self.assertRaises(ValueError):
+                    run_cli(*base, "--modules", "Pkg.A")
+
+    def test_iter_extractor_batches_enoent_defer_bisect_and_fail_closed(self):
+        import threading
+
+        def _req_out(cmd: list[str]) -> tuple[list[dict], Path]:
+            req_p = Path(cmd[cmd.index("--request") + 1])
+            out_p = Path(cmd[cmd.index("--output") + 1])
+            return json.loads(req_p.read_text(encoding="utf-8"))["modules"], out_p
+
+        def _write_ok(mods: list[dict], out_p: Path) -> subprocess.CompletedProcess:
+            lines = [json.dumps(self._fake_module_output(m["name"], [])) for m in mods]
+            out_p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            return subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
+
+        with TemporaryDirectory(prefix="lean-idx-enoent-") as tmp:
+            root = Path(tmp)
+            a = self._touch_artifact(root, "Mod.A")
+            b = self._touch_artifact(root, "Mod.B")
+            c = self._touch_artifact(root, "Mod.C")
+            d = self._touch_artifact(root, "Mod.D")
+            specs = [{"name": f"Mod.{ch}", "olean": str(p)} for ch, p in (("A", a), ("B", b), ("C", c), ("D", d))]
+
+            def _run_batches(fake_subproc, batch_specs, *, allow_displaced=True, batch_size=4, jobs=1):
+                deferred: list[str] = []
+                extracted: list[str] = []
+                with patch.object(lean_index, "script_command", return_value=["fake-extractor"]), \
+                     patch.object(lean_index.subprocess, "run", side_effect=fake_subproc):
+                    for bs, parsed in lean_index.iter_extractor_batches(
+                        "fake-lean", {}, EXTRACTOR, batch_specs,
+                        batch_size=batch_size, check_axioms=False, lean_path_roots=[root],
+                        jobs=jobs, allow_displaced=allow_displaced, deferred_enoent=deferred,
+                    ):
+                        extracted.extend(s["name"] for s in bs)
+                        self.assertEqual({s["name"] for s in bs}, set(parsed))
+                return sorted(extracted), sorted(deferred)
+
+            # 1) Pre-vanished artifact is deferred without failing siblings.
+            b.unlink()
+            ext, dfd = _run_batches(lambda cmd, **_kw: _write_ok(*_req_out(cmd)), specs)
+            self.assertEqual(ext, ["Mod.A", "Mod.C", "Mod.D"])
+            self.assertEqual(dfd, ["Mod.B"])
+
+            # 2) Mid-batch ENOENT where an artifact vanishes drops only the vanished module.
+            b = self._touch_artifact(root, "Mod.B")
+            def _vanish_c(cmd, **_kw):
+                mods, out_p = _req_out(cmd)
+                if any(m["name"] == "Mod.C" for m in mods) and c.exists():
+                    c.unlink()
+                    return subprocess.CompletedProcess(cmd, 1, "", "No such file or directory: Mod/C.olean")
+                return _write_ok(mods, out_p)
+
+            ext, dfd = _run_batches(_vanish_c, specs)
+            self.assertEqual(ext, ["Mod.A", "Mod.B", "Mod.D"])
+            self.assertEqual(dfd, ["Mod.C"])
+
+            # 3) allow_displaced=False fails closed on ENOENT.
+            c = self._touch_artifact(root, "Mod.C")
+            with self.assertRaises(RuntimeError):
+                _run_batches(_vanish_c, specs, allow_displaced=False)
+
+            # 4) Unlink-and-replace race (artifact still present) retries once intact and succeeds.
+            c = self._touch_artifact(root, "Mod.C")
+            calls = {"n": 0}
+            def _transient_replace(cmd, **_kw):
+                mods, out_p = _req_out(cmd)
+                calls["n"] += 1
+                if calls["n"] == 1:
+                    return subprocess.CompletedProcess(cmd, 1, "", "ENOENT during atomic replace")
+                return _write_ok(mods, out_p)
+
+            ext, dfd = _run_batches(_transient_replace, specs)
+            self.assertEqual(ext, ["Mod.A", "Mod.B", "Mod.C", "Mod.D"])
+            self.assertEqual(dfd, [])
+            self.assertEqual(calls["n"], 2)
+
+            # 5) Persistent batch ENOENT bisects to isolate a module that vanishes only when split.
+            bisect_hits = {"n": 0}
+            def _bisect_vanish_d(cmd, **_kw):
+                mods, out_p = _req_out(cmd)
+                names = [m["name"] for m in mods]
+                if "Mod.D" in names:
+                    bisect_hits["n"] += 1
+                    if len(names) == 1 and d.exists():
+                        d.unlink()
+                    return subprocess.CompletedProcess(cmd, 1, "", "No such file or directory")
+                return _write_ok(mods, out_p)
+
+            ext, dfd = _run_batches(_bisect_vanish_d, specs)
+            self.assertEqual(ext, ["Mod.A", "Mod.B", "Mod.C"])
+            self.assertEqual(dfd, ["Mod.D"])
+
+            # 6) Persistent singleton ENOENT while artifact remains present raises RuntimeError.
+            d = self._touch_artifact(root, "Mod.D")
+            with self.assertRaises(RuntimeError):
+                _run_batches(
+                    lambda cmd, **_kw: subprocess.CompletedProcess(cmd, 1, "", "No such file or directory"),
+                    [specs[0]],
+                )
+
+            # 7) Non-ENOENT extractor error never defers, even with allow_displaced=True.
+            with self.assertRaises(RuntimeError):
+                _run_batches(
+                    lambda cmd, **_kw: subprocess.CompletedProcess(cmd, 1, "", "corrupt olean header"),
+                    specs,
+                )
+
+            # 8) Parallel jobs=2 propagates deferred_enoent cleanly across workers.
+            lock = threading.Lock()
+            def _parallel_vanish(cmd, **_kw):
+                mods, out_p = _req_out(cmd)
+                with lock:
+                    if any(m["name"] == "Mod.B" for m in mods) and b.exists():
+                        b.unlink()
+                        return subprocess.CompletedProcess(cmd, 1, "", "ENOENT")
+                    if any(m["name"] == "Mod.D" for m in mods) and d.exists():
+                        d.unlink()
+                        return subprocess.CompletedProcess(cmd, 1, "", "No such file or directory")
+                return _write_ok(mods, out_p)
+
+            ext, dfd = _run_batches(_parallel_vanish, specs, batch_size=2, jobs=2)
+            self.assertEqual(ext, ["Mod.A", "Mod.C"])
+            self.assertEqual(dfd, ["Mod.B", "Mod.D"])
+
+    def test_enoent_preserves_prior_compiled_decls_and_source_only_state(self):
+        with TemporaryDirectory(prefix="lean-idx-inc-enoent-") as tmp:
+            root = Path(tmp)
+            ol_root = root / "ol"
+            src_root = root / "src"
+            db = root / "index.sqlite"
+
+            a_ol = self._touch_artifact(ol_root, "Pkg.A", b"a-v1")
+            b_ol = self._touch_artifact(ol_root, "Pkg.B", b"b-v1")
+            c_src = src_root / "Pkg" / "C.lean"
+            c_src.parent.mkdir(parents=True, exist_ok=True)
+            c_src.write_text("def fromC : Nat := 1\n", encoding="utf-8")
+
+            decls_by_mod = {
+                "Pkg.A": [self._fake_decl("Pkg.A.keepMe")],
+                "Pkg.B": [self._fake_decl("Pkg.B.old")],
+                "Pkg.C": [self._fake_decl("Pkg.C.compiled")],
+            }
+            vanish_targets: set[str] = set()
+
+            def _fake_subproc(cmd, **_kw):
+                if "--print-prefix" in cmd:
+                    return subprocess.CompletedProcess(cmd, 0, f"{root}\n", "")
+                if "--version" in cmd:
+                    return subprocess.CompletedProcess(cmd, 0, "Lean (version 4.36.0-test)\n", "")
+                req_p = Path(cmd[cmd.index("--request") + 1])
+                out_p = Path(cmd[cmd.index("--output") + 1])
+                mods = json.loads(req_p.read_text(encoding="utf-8"))["modules"]
+                hit = [m for m in mods if m["name"] in vanish_targets and Path(m["olean"]).exists()]
+                if hit:
+                    for m in hit:
+                        Path(m["olean"]).unlink()
+                    return subprocess.CompletedProcess(cmd, 1, "", "No such file or directory")
+                out_p.write_text(
+                    "\n".join(json.dumps(self._fake_module_output(m["name"], decls_by_mod[m["name"]])) for m in mods) + "\n",
+                    encoding="utf-8",
+                )
+                return subprocess.CompletedProcess(cmd, 0, "", "")
+
+            def _fake_names(rels, *_a, **_kw):
+                return [".".join(r.with_suffix("").parts) for r in rels]
+
+            common = ("--db", str(db), "--olean-root", f"Pkg={ol_root}", "--source-root", f"Pkg={src_root}",
+                      "--lean", "fake-lean", "--extractor", str(EXTRACTOR), "--allow-displaced", "--jobs", "1")
+
+            with patch.object(lean_index, "script_command", return_value=["fake-extractor"]), \
+                 patch.object(lean_index, "names_for_files", side_effect=_fake_names), \
+                 patch.object(lean_index.subprocess, "run", side_effect=_fake_subproc):
+                # Initial staging build: Pkg.A & Pkg.B compiled, Pkg.C source_only.
+                init = run_cli("build", *common)
+                self.assertEqual(init["deferred_enoent"], [])
+                self.assertEqual(init["refresh_stats"]["extracted_modules"], 2)
+
+                # Update Pkg.A (will vanish mid-batch), Pkg.B (succeeds), and add Pkg.C .olean (will vanish mid-batch).
+                a_ol.write_bytes(b"a-v2-changed")
+                b_ol.write_bytes(b"b-v2-changed")
+                decls_by_mod["Pkg.B"] = [self._fake_decl("Pkg.B.updated")]
+                self._touch_artifact(ol_root, "Pkg.C", b"c-v1-vanishes")
+                vanish_targets.update({"Pkg.A", "Pkg.C"})
+
+                inc = run_cli("refresh", *common)
+                self.assertEqual(inc["deferred_enoent"], ["Pkg.A", "Pkg.C"])
+                self.assertEqual(inc["refresh_stats"]["deferred_enoent_modules"], 2)
+                self.assertEqual(inc["refresh_stats"]["extracted_modules"], 1)
+
+            with closing(sqlite3.connect(db)) as conn:
+                conn.row_factory = sqlite3.Row
+                row_a = conn.execute("SELECT coverage_state, trace_status, object_path FROM modules WHERE module_name='Pkg.A'").fetchone()
+                row_b = conn.execute("SELECT coverage_state FROM modules WHERE module_name='Pkg.B'").fetchone()
+                row_c = conn.execute("SELECT coverage_state, trace_status, object_path FROM modules WHERE module_name='Pkg.C'").fetchone()
+                decls_a = [r[0] for r in conn.execute("SELECT decl_name FROM decls WHERE module_name='Pkg.A'")]
+                decls_b = [r[0] for r in conn.execute("SELECT decl_name FROM decls WHERE module_name='Pkg.B'")]
+
+            self.assertEqual((row_a["coverage_state"], row_a["trace_status"]), ("stale_compiled", "displaced"))
+            self.assertIsNotNone(row_a["object_path"])
+            self.assertEqual(decls_a, ["Pkg.A.keepMe"])
+            self.assertEqual(row_b["coverage_state"], "compiled")
+            self.assertEqual(decls_b, ["Pkg.B.updated"])
+            # Previously source_only module stays source_only (never relabeled stale_compiled).
+            self.assertEqual((row_c["coverage_state"], row_c["trace_status"]), ("source_only", "displaced"))
+            self.assertIsNone(row_c["object_path"])
+
+    def test_cross_module_decl_generated_flip_recorded_in_delta(self):
+        with TemporaryDirectory(prefix="lean-idx-genflip-") as tmp:
+            root = Path(tmp)
+            ol_root = root / "ol"
+            db = root / "index.sqlite"
+            self._touch_artifact(ol_root, "Pkg.A", b"a-v1")
+            b_ol = self._touch_artifact(ol_root, "Pkg.B", b"b-v1")
+
+            payloads = {
+                "Pkg.A": [self._fake_decl("Shared.sym", is_generated=False, refs=["Nat.zero"])],
+                "Pkg.B": [self._fake_decl("Pkg.B.other", is_generated=False)],
+            }
+
+            def _fake_subproc(cmd, **_kw):
+                if "--print-prefix" in cmd:
+                    return subprocess.CompletedProcess(cmd, 0, f"{root}\n", "")
+                if "--version" in cmd:
+                    return subprocess.CompletedProcess(cmd, 0, "Lean (version 4.36.0-test)\n", "")
+                req_p = Path(cmd[cmd.index("--request") + 1])
+                out_p = Path(cmd[cmd.index("--output") + 1])
+                mods = json.loads(req_p.read_text(encoding="utf-8"))["modules"]
+                out_p.write_text(
+                    "\n".join(json.dumps(self._fake_module_output(m["name"], payloads[m["name"]])) for m in mods) + "\n",
+                    encoding="utf-8",
+                )
+                return subprocess.CompletedProcess(cmd, 0, "", "")
+
+            def _fake_names(rels, *_a, **_kw):
+                return [".".join(r.with_suffix("").parts) for r in rels]
+
+            common = ("--db", str(db), "--olean-root", f"Pkg={ol_root}",
+                      "--lean", "fake-lean", "--extractor", str(EXTRACTOR), "--jobs", "1")
+            with patch.object(lean_index, "script_command", return_value=["fake-extractor"]), \
+                 patch.object(lean_index, "names_for_files", side_effect=_fake_names), \
+                 patch.object(lean_index.subprocess, "run", side_effect=_fake_subproc):
+                run_cli("build", *common)
+                with closing(sqlite3.connect(db)) as conn:
+                    sym_id = conn.execute("SELECT id FROM decls WHERE decl_name='Shared.sym'").fetchone()[0]
+
+                # Targeted refresh of Pkg.B re-declares Shared.sym with is_generated=True and new refs.
+                b_ol.write_bytes(b"b-v2-changed")
+                payloads["Pkg.B"] = [self._fake_decl("Shared.sym", is_generated=True, refs=["Nat.succ"])]
+                res = run_cli("refresh", *common, "--modules", "Pkg.B")
+
+            self.assertIn(sym_id, res["delta"]["deleted_decl_ids"])
+            self.assertEqual(res["delta"]["upsert_modules"], ["Pkg.B"])
+            with closing(sqlite3.connect(db)) as conn:
+                ref_names = [
+                    r[0]
+                    for r in conn.execute(
+                        "SELECT s.name FROM decl_refs dr JOIN symbols s ON s.id = dr.dst_id WHERE dr.src_id = ?",
+                        (sym_id,),
+                    )
+                ]
+            self.assertEqual(ref_names, ["Nat.succ"])
+
+    def test_targeted_modules_and_catalogue_refresh_with_lean_fixtures(self):
+        lean_bin, lean_prefix = resolve_lean_436()
+        with TemporaryDirectory(prefix="lean-idx-targeted-") as tmp:
+            root = Path(tmp)
+            db = root / "index.sqlite"
+            compile_fixture(lean_bin, lean_prefix, root, "Alpha.lean", "def alphaOne : Nat := 1\n")
+            compile_fixture(lean_bin, lean_prefix, root, "Beta.lean", "def betaOne : Nat := 1\n")
+            (root / "Gamma.lean").write_text("def gammaSrc : Nat := 1\n", encoding="utf-8")
+            (root / "Delta.lean").write_text("def deltaSrc : Nat := 1\n", encoding="utf-8")
+
+            common = ("--db", str(db), "--olean-root", f"fixture={root}", "--source-root", f"fixture={root}",
+                      "--lean", lean_bin, "--extractor", str(EXTRACTOR), "--jobs", "1")
+            initial = run_cli("build", *common)
+            snap0 = initial["snapshot"]["snapshot_id"]
+
+            # No-op targeted refresh retains previous snapshot_id.
+            noop = run_cli("refresh", *common, "--modules", "Alpha")
+            self.assertEqual(noop["snapshot"]["snapshot_id"], snap0)
+            self.assertEqual(noop["refresh_stats"]["extracted_modules"], 0)
+            self.assertEqual(noop["delta"]["upsert_modules"], [])
+            self.assertEqual(noop["targeted_modules"], ["Alpha"])
+
+            with closing(sqlite3.connect(db)) as conn:
+                alpha_old_id = conn.execute("SELECT id FROM decls WHERE decl_name='alphaOne'").fetchone()[0]
+
+            # Modify both Alpha and Beta on disk; refresh only Alpha via --modules.
+            compile_fixture(lean_bin, lean_prefix, root, "Alpha.lean", "def alphaTwo : Nat := 2\n")
+            compile_fixture(lean_bin, lean_prefix, root, "Beta.lean", "def betaTwo : Nat := 2\n")
+            res_a = run_cli("refresh", *common, "--modules", "Alpha")
+            self.assertNotEqual(res_a["snapshot"]["snapshot_id"], snap0)
+            self.assertEqual(res_a["delta"]["prev_snapshot_id"], snap0)
+            self.assertEqual(res_a["delta"]["new_snapshot_id"], res_a["snapshot"]["snapshot_id"])
+            self.assertIn(alpha_old_id, res_a["delta"]["deleted_decl_ids"])
+            self.assertEqual(res_a["delta"]["upsert_modules"], ["Alpha"])
+            self.assertEqual(res_a["targeted_modules"], ["Alpha"])
+
+            with closing(sqlite3.connect(db)) as conn:
+                names_a = [r[0] for r in conn.execute("SELECT decl_name FROM decls WHERE module_name='Alpha'")]
+                names_b = [r[0] for r in conn.execute("SELECT decl_name FROM decls WHERE module_name='Beta'")]
+                gamma_st = conn.execute("SELECT coverage_state FROM modules WHERE module_name='Gamma'").fetchone()[0]
+                delta_st = conn.execute("SELECT coverage_state FROM modules WHERE module_name='Delta'").fetchone()[0]
+            self.assertIn("alphaTwo", names_a)
+            self.assertNotIn("alphaOne", names_a)
+            self.assertIn("betaOne", names_b)
+            self.assertEqual((gamma_st, delta_st), ("source_only", "source_only"))
+
+            # Compile Gamma and refresh Beta + Gamma via --catalogue; Delta stays source_only.
+            compile_fixture(lean_bin, lean_prefix, root, "Gamma.lean", "def gammaCompiled : Nat := 3\n")
+            cat_path = root / "cat.json"
+            cat_bytes = json.dumps({"providers": [{"name": "Beta"}, {"name": "Gamma"}]}).encode("utf-8")
+            cat_path.write_bytes(cat_bytes)
+            res_cat = run_cli("refresh", *common, "--catalogue", str(cat_path))
+            self.assertEqual(res_cat["catalogue_sha256"], hashlib.sha256(cat_bytes).hexdigest())
+            self.assertEqual(res_cat["targeted_modules"], ["Beta", "Gamma"])
+            self.assertEqual(res_cat["delta"]["upsert_modules"], ["Beta", "Gamma"])
+
+            with closing(sqlite3.connect(db)) as conn:
+                names_b2 = [r[0] for r in conn.execute("SELECT decl_name FROM decls WHERE module_name='Beta'")]
+                gamma_st2 = conn.execute("SELECT coverage_state FROM modules WHERE module_name='Gamma'").fetchone()[0]
+                delta_st2 = conn.execute("SELECT coverage_state FROM modules WHERE module_name='Delta'").fetchone()[0]
+            self.assertIn("betaTwo", names_b2)
+            self.assertEqual((gamma_st2, delta_st2), ("compiled", "source_only"))
+
+
 if __name__ == "__main__":
     unittest.main()

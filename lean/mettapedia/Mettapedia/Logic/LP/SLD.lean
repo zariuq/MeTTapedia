@@ -51,7 +51,7 @@ def Grounding.compSubst {σ : LPSignature} (g : Grounding σ) (θ : Subst σ) : 
   fun v => g.groundTerm (θ v)
 
 /-- Grounding a substituted term equals applying the composed grounding. -/
-theorem Grounding.groundTerm_applyTerm {σ : LPSignature}
+theorem Grounding.groundTerm_applyTerm_compSubst {σ : LPSignature}
     (g : Grounding σ) (θ : Subst σ) (t : Term σ) :
     g.groundTerm (θ.applyTerm t) = (g.compSubst θ).groundTerm t := by
   induction t with
@@ -66,14 +66,14 @@ theorem Grounding.groundAtom_applyAtom {σ : LPSignature}
     (g : Grounding σ) (θ : Subst σ) (a : Atom σ) :
     g.groundAtom (θ.applyAtom a) = (g.compSubst θ).groundAtom a := by
   unfold Grounding.groundAtom Subst.applyAtom
-  congr 1; funext i; exact g.groundTerm_applyTerm θ (a.args i)
+  congr 1; funext i; exact g.groundTerm_applyTerm_compSubst θ (a.args i)
 
 /-- Composing with a composition of substitutions equals composing stepwise. -/
 theorem Grounding.compSubst_comp {σ : LPSignature}
     (g : Grounding σ) (θ₁ θ₂ : Subst σ) :
     g.compSubst (θ₁ ∘ₛ θ₂) = (g.compSubst θ₁).compSubst θ₂ := by
   funext v
-  exact g.groundTerm_applyTerm θ₁ (θ₂ v)
+  exact g.groundTerm_applyTerm_compSubst θ₁ (θ₂ v)
 
 private theorem Grounding.groundTerm_compSubst_id {σ : LPSignature}
     (g : Grounding σ) (t : Term σ) :

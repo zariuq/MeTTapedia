@@ -31,8 +31,8 @@ private theorem name_safe (judgments : List Judgment) (goal : Judgment) :
   refine ⟨?_, ?_, ?_, ?_⟩ <;> intro same <;>
     have lengths := congrArg String.length same <;>
     first | (change (judgmentName judgments goal).length = 0 at lengths; omega)
-          | (change (judgmentName judgments goal).length = 4 at lengths; omega)
           | (change (judgmentName judgments goal).length = 5 at lengths; omega)
+          | (change (judgmentName judgments goal).length = 6 at lengths; omega)
 
 private theorem id_nonempty (position : Nat) : (ruleId position).value ≠ "" := by
   intro same

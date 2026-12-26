@@ -93,8 +93,7 @@ theorem left_rule_valid : LanguageDef.validateRewrite language leftRule = [] := 
     first
     | rfl
     | decide +kernel
-    | (rule_patterns [leftRule, withFunding]
-       decide +kernel)
+    | rule_patterns [leftRule, withFunding]
 
 theorem language_valid : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_rows

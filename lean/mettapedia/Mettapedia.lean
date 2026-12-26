@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.Algorithms.Retrieval.BatchedQueryMerge
 public import Mettapedia.Machines.Resources.CappedAdmission
+public import Mettapedia.Machines.Resources.KeptDerivations
 public import Mettapedia.Machines.Resources.NestedAdmission
 public import Mettapedia.Machines.ReadOnlyQuery.RecursiveQuestions
 public import Mettapedia.Languages.GuardedAtomRule
@@ -1115,6 +1116,9 @@ public import Mettapedia.GSLT.IdentityAsObservation
 public import Mettapedia.GSLT.Distinction
 public import Mettapedia.Languages.MeTTa.HE.OrderedEffectObservation
 public import Mettapedia.Languages.MeTTa.HE.DeclaredApplicationTypes
+public import Mettapedia.Languages.MeTTa.HE.DependentTyping
+public import Mettapedia.Languages.MeTTa.HE.ReceivedArgument
+public import Mettapedia.Languages.MeTTa.HE.ConversionObligations
 public import Mettapedia.GSLT.Logic.ViewPluralism
 public import Mettapedia.GSLT.Logic.PrivilegedView
 public import Mettapedia.GSLT.ScopeAlgebra

@@ -32,7 +32,7 @@ if [[ "$duplicate_heads" != "$expected_duplicates" ]]; then
   exit 1
 fi
 
-if ! "$CETTA" --lang he --profile he-prime --quiet "$SUITE" >"$LOG" 2>&1; then
+if ! "$CETTA" --lang he --profile extended --quiet "$SUITE" >"$LOG" 2>&1; then
   echo "LIB_PARSE INFERENCE V0 GATE: FAIL (CeTTa process failed; log: $LOG)"
   exit 1
 fi

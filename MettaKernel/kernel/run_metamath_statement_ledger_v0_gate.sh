@@ -101,7 +101,7 @@ run_summary() {
   expression="!(metamath-ledger:summary (metamath-ledger:parse-file \"$GRAMMAR\" (MMSourceIdentityV0 \"$revision\" \"$digest\") \"$source\"))"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_statement_ledger_v0)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -125,7 +125,7 @@ run_overview() {
   expression="!(metamath-ledger:overview (metamath-ledger:parse-file \"$GRAMMAR\" (MMSourceIdentityV0 \"$revision\" \"$digest\") \"$source\"))"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_statement_ledger_v0)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -148,7 +148,7 @@ run_claims() {
   expression="!(metamath-ledger:theorem-claims (metamath-ledger:parse-file \"$GRAMMAR\" (MMSourceIdentityV0 \"$revision\" \"$digest\") \"$source\"))"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_statement_ledger_v0)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -168,7 +168,7 @@ run_rejection() {
   expression="!(metamath-ledger:parse-file \"$GRAMMAR\" (MMSourceIdentityV0 \"negative/$label\" \"$digest\") \"$source\")"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_statement_ledger_v0)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -187,7 +187,7 @@ run_checker_rejection_syntax_acceptance() {
   expression="!(metamath-ledger:summary (metamath-ledger:parse-file \"$GRAMMAR\" (MMSourceIdentityV0 \"negative/$label\" \"$digest\") \"$source\"))"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_statement_ledger_v0)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -212,7 +212,7 @@ run_semantic_agreement() {
   expression="!(mm-semantic:agrees (metamath-ledger:parse-file \"$GRAMMAR\" (MMSourceIdentityV0 \"$revision\" \"$digest\") \"$source\") (mm-semantic-reference-v0 \"$digest\"))"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e "!(import! &self $reference_module)" \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -235,7 +235,7 @@ run_tree_substitution_rejection() {
   expression="!(case (fs:read-text \"$source\") ((\$text (case (lib_parse:mm-lex-string \$text) (((Ok \$tokens) (case (lib_parse:mm-parse-database-shared \"$GRAMMAR\" \$tokens) (((Unique \$tree) (case (lib_parse:dag-language-candidate (lib_parse:mm-database-grammar) \"$digest\" \$tokens) (((LPInferenceLanguage \$language) (case (gparse:inference-dag-proof (lib_parse:mm-database-grammar) \"$digest\" outer_database \$tokens \$tree) (((LPInferenceDagBlocks \$goal \$root \$blocks \$node-count) (case (gic-build-pathmap-index \$language) (((GICIndexOK \$space) (metamath-ledger:checked-dag-ledger \$space \"negative/tree-substitution\" \"$digest\" \$tokens (EpsC) \$goal \$root \$blocks \$node-count)) (\$error \$error)))) (\$error \$error)))) (\$error \$error)))) (\$error \$error)))) (\$error \$error)))) (\$error \$error)))"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_statement_ledger_v0)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -430,7 +430,7 @@ perl -0pe \
   "$LEXER" >"$MUTATED"
 MUTATION_LOG="$LOGDIR/label-rule-mutation.log"
 if ! (
-  "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+  "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
     "$MUTATED"
 ) >"$MUTATION_LOG" 2>&1; then
   fail "label-rule mutation process; log: $MUTATION_LOG"

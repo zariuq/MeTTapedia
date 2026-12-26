@@ -126,7 +126,7 @@ theorem child_substitute (σ : Nat → Term K) {fields : Fields K} (known : boun
   rw [child, getElem?_children_substitute, bound_at known, List.getElem?_eq_getElem (place_inside known i),
     Option.map_some, Option.getD_some, child_of_length (place_inside known i)]
 
-theorem child_fill (operation : P → K) (value : N → Term K) (depth : Nat) {fields : Fields (P ⊕ N)}
+theorem child_fillFields (operation : P → K) (value : N → Term K) (depth : Nat) {fields : Fields (P ⊕ N)}
     (known : bound fields = S.binders k) (i : Fin (S.places k)) :
     child (fillFields operation value depth fields) i =
       fill operation value (depth + S.arity k i) (child fields i) := by
@@ -289,7 +289,7 @@ theorem below_injective {ρ : Nat → Nat} (injective : Function.Injective ρ) :
   | 0, _ + 1, same | _ + 1, 0, same => nomatch same
   | _ + 1, _ + 1, same => congrArg _ (injective (Nat.succ.inj same))
 
-theorem underBinders_renaming (ρ : Nat → Nat) :
+theorem underBinders_one_renaming (ρ : Nat → Nat) :
     underBinders 1 (fun i => (.idx (ρ i) : Term K)) = fun i => .idx (below ρ i) := by
   funext i
   cases i with
@@ -305,7 +305,7 @@ theorem Reflects.below {ρ : Nat → Nat} {Γ Δ : List (Term K)} (here : Reflec
     Reflects (below ρ) (A :: Γ) (Term.renameMany ρ A :: Δ) := by
   have lifted (t : Term K) : Term.renameMany (Scheme.below ρ) (Term.lift 0 1 t) =
     Term.lift 0 1 (Term.renameMany ρ t) := by
-    rw [← Term.substituteMany_renaming, ← Term.substituteMany_renaming, ← underBinders_renaming, substitute_lift]
+    rw [← Term.substituteMany_renaming, ← Term.substituteMany_renaming, ← underBinders_one_renaming, substitute_lift]
   intro i B found
   cases i with
   | zero =>
@@ -347,7 +347,7 @@ theorem HasSort.reflect (regular : S.Regular) {Δ : List (Term K)} {t' B : Term 
           have closed := Bool.and_eq_true_iff.mp closed
           obtain ⟨ρ', names, injective', reflects⟩ := under_scope
             (related := fun σ Γ Δ => ∃ ρ : Nat → Nat, σ = (fun i => .idx (ρ i)) ∧ Function.Injective ρ ∧ Reflects ρ Γ Δ)
-            (fun ⟨ρ, names, injective, here⟩ A => ⟨Scheme.below ρ, by rw [names, underBinders_renaming],
+            (fun ⟨ρ, names, injective, here⟩ A => ⟨Scheme.below ρ, by rw [names, underBinders_one_renaming],
               below_injective injective, by
                 have := here.below A
                 rwa [names, Term.substituteMany_renaming]⟩)
@@ -474,7 +474,7 @@ theorem fill_child_fill (around depth : Nat) {scheme : Term (K ⊕ Fin (S.places
   refine Eq.trans twice ?_
   congr 1
   funext j
-  exact (child_fill id v around known j).symm
+  exact (child_fillFields id v around known j).symm
 
 theorem scope_child_fill (Ξ : List (Term (K ⊕ N))) : ∀ bs : List (Term (K ⊕ Fin (S.places k))),
     bs.all (Term.conforms (bindings S.binders (S.arity k))) = true →
@@ -563,7 +563,7 @@ theorem SchemeHasSort.instance_formed (regular : S.Regular) (declared : ∀ n, (
       rw [scope_child_fill known conform v Ξ _ proper.1,
         List.append_assoc, List.length_append, length_scope, Nat.add_comm,
         fill_child_fill known conform v Ξ.length _ proper.2] at answer
-      rw [child_fill id v Ξ.length known i]
+      rw [child_fillFields id v Ξ.length known i]
       exact answer
   | @unknown Ξ n fields known arguments answers =>
       intro scopes values
@@ -668,7 +668,7 @@ theorem SchemeHasSort.values_formed (regular : S.Regular) (declared : ∀ n, (D 
         rwa [length_children, known, Signature.binders, List.length_ofFn] at this
       have proper := Bool.and_eq_true_iff.mp (regular.arguments k ⟨i, inside⟩).1
       have part := parts ⟨i, inside⟩
-      rw [child_fill id v Ξ.length known ⟨i, inside⟩, ← fill_child_fill known conform v Ξ.length _ proper.2,
+      rw [child_fillFields id v Ξ.length known ⟨i, inside⟩, ← fill_child_fill known conform v Ξ.length _ proper.2,
         ← List.append_assoc, ← scope_child_fill known conform v Ξ _ proper.1] at part
       refine answers ⟨i, inside⟩ (scopeConforms_append regular scopes conform ⟨i, inside⟩) ?_ n ?_
       · rw [List.length_append, length_scope, Nat.add_comm]
@@ -985,34 +985,35 @@ theorem mapHeads_supplied (change : K → L) (depth : Nat) (arguments : List (Te
 
 mutual
 /-- A change of the operations of an instance. -/
-theorem mapHeads_fill (change : K → L) (operation : P → K) (value : N → Term K) (depth : Nat) (scheme : Term (P ⊕ N)) :
+theorem mapHeads_instance (change : K → L) (operation : P → K) (value : N → Term K) (depth : Nat)
+    (scheme : Term (P ⊕ N)) :
     mapHeads change (fill operation value depth scheme) =
       fill (change ∘ operation) (fun n => mapHeads change (value n)) depth scheme := by
   match scheme with
   | .idx i => rfl
-  | .node (.inl p) fields => rw [fill, fill, mapHeads, mapFieldHeads_fill change operation value depth fields]; rfl
+  | .node (.inl p) fields => rw [fill, fill, mapHeads, mapFieldHeads_instance change operation value depth fields]; rfl
   | .node (.inr n) fields =>
-      rw [fill, fill, mapHeads_substitute, ← mapFieldHeads_fill change operation value depth fields, children_mapHeads]
+      rw [fill, fill, mapHeads_substitute, ← mapFieldHeads_instance change operation value depth fields, children_mapHeads]
       congr 1
       funext i
       exact mapHeads_supplied change depth _ i
 
-theorem mapFieldHeads_fill (change : K → L) (operation : P → K) (value : N → Term K) (depth : Nat)
+theorem mapFieldHeads_instance (change : K → L) (operation : P → K) (value : N → Term K) (depth : Nat)
     (fields : Fields (P ⊕ N)) :
     mapFieldHeads change (fillFields operation value depth fields) =
       fillFields (change ∘ operation) (fun n => mapHeads change (value n)) depth fields := by
   match fields with
   | .nil => rfl
   | .cons b t rest =>
-      rw [fillFields, fillFields, mapFieldHeads, mapHeads_fill change operation value (depth + b) t,
-        mapFieldHeads_fill change operation value depth rest]
+      rw [fillFields, fillFields, mapFieldHeads, mapHeads_instance change operation value (depth + b) t,
+        mapFieldHeads_instance change operation value depth rest]
 end
 
 theorem map_scope (change : K → L) (operation : P → K) (value : N → Term K) : ∀ bs : List (Term (P ⊕ N)),
     (scope operation value bs).map (mapHeads change) =
       scope (change ∘ operation) (fun n => mapHeads change (value n)) bs
   | [] => rfl
-  | b :: bs => by rw [scope, scope, List.map_cons, map_scope change operation value bs, mapHeads_fill]
+  | b :: bs => by rw [scope, scope, List.map_cons, map_scope change operation value bs, mapHeads_instance]
 
 variable {S : Signature K} {D : N → Declaration K N}
 
@@ -1027,13 +1028,13 @@ theorem hasSort_iff_scheme {Γ : List (Term K)} {t A : Term K} : HasSort S Γ t 
         rw [mapHeads_lift]
         exact .idx (by rw [List.getElem?_map, found, Option.map_some])
     | @node Γ k fields known _ answers =>
-        have result := mapHeads_fill (Sum.inl : K → K ⊕ N) id
+        have result := mapHeads_instance (Sum.inl : K → K ⊕ N) id
           (fun j : Fin (S.places k) => child fields j) 0 (S.result k)
         simp only [← child_mapHeads] at result
         rw [result]
         refine .operation k ((bound_mapHeads _ fields).trans known) fun i => ?_
         have here := answers i
-        rw [List.map_append, map_scope, mapHeads_fill] at here
+        rw [List.map_append, map_scope, mapHeads_instance] at here
         simp only [← child_mapHeads] at here
         exact here
   · suffices ∀ {Ξ s B}, SchemeHasSort S D Ξ s B → ∀ {Γ t}, Ξ = Γ.map (mapHeads Sum.inl) → s = mapHeads Sum.inl t →
@@ -1061,7 +1062,7 @@ theorem hasSort_iff_scheme {Γ : List (Term K)} {t A : Term K} : HasSort S Γ t 
         | idx => cases same
         | node k' fields' =>
             cases same
-            have result := mapHeads_fill (Sum.inl : K → K ⊕ N) id
+            have result := mapHeads_instance (Sum.inl : K → K ⊕ N) id
               (fun j : Fin (S.places k) => child fields' j) 0 (S.result k)
             simp only [← child_mapHeads] at result
             refine ⟨_, result.symm, .node k ((bound_mapHeads _ fields').symm.trans known) fun i => ?_⟩
@@ -1069,7 +1070,7 @@ theorem hasSort_iff_scheme {Γ : List (Term K)} {t A : Term K} : HasSort S Γ t 
               (Γ := scope id (fun j : Fin (S.places k) => child fields' j) (S.argument k i).binders ++ Γ)
                (t := child fields' i)
               (by rw [List.map_append, map_scope]; simp only [← child_mapHeads]; rfl) (child_mapHeads _ fields' i)
-            have expected := mapHeads_fill (Sum.inl : K → K ⊕ N) id (fun j : Fin (S.places k) => child fields' j)
+            have expected := mapHeads_instance (Sum.inl : K → K ⊕ N) id (fun j : Fin (S.places k) => child fields' j)
               (S.argument k i).binders.length (S.argument k i).sort
             simp only [← child_mapHeads] at expected
             rwa [← injective (expected.trans sort)] at formed

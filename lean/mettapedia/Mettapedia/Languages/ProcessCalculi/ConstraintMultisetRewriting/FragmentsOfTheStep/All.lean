@@ -11,6 +11,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Fr
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.MonotoneInference
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.LinearTake
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.RefinedScheduler
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ChrApplication
 
 /-!
 # Fragments of the step
@@ -47,8 +48,12 @@ carries its theorem and controls just inside and just outside it.
 * **Linear take** (`LinearTake`): on the ground step, monotone under union, and independent firings
   without checks interchange.
 * **Schedulers** (`RefinedScheduler`): a scheduler fires only firings the step admits, so it is a
-  refinement of the step and sound by construction; it need not be complete. CHR's refined
-  semantics is not modelled; it would be one such scheduler.
+  refinement of the step and sound by construction; it need not be complete.
+* **Constraint Handling Rules** (`ChrApplication`): the transition Apply is one firing of a rule that
+  the store holds. Conversely such a firing is an Apply exactly when the constraints that it keeps are
+  distinct: two reads of the step may share an occurrence, two heads of a CHR rule may not. So each
+  rule application of CHR's refined semantics is a firing of the step. That the whole of that
+  semantics is a scheduler in the sense above is not stated.
 -/
 
 @[expose] public section

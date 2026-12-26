@@ -63,7 +63,7 @@ run_expression() {
   local log="$LOGDIR/$label.log"
   if ! (
     cd "$ROOT"
-    "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+    "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
       -e '!(import! &self metamath_native_source_calculus_v0_suite)' \
       -e "$expression"
   ) >"$log" 2>&1; then
@@ -101,7 +101,7 @@ run_expression accepted-source \
 EXACT_COMPARISON_LOG="$LOGDIR/operational-reference-exact-agreement.log"
 if ! (
   cd "$ROOT"
-  "$CETTA" --lang he --profile he-prime --import-mode ancestor-walk \
+  "$CETTA" --lang he --profile extended --import-mode ancestor-walk \
     -e '!(import! &self metamath_native_source_calculus_reference_v0)' \
     -e "!(== $slice (mm-native-reference-slice-v0))"
 ) >"$EXACT_COMPARISON_LOG" 2>&1; then

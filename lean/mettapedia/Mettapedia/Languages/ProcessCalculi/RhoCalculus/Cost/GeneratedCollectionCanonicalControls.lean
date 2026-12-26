@@ -152,14 +152,20 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInterac
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
 open GeneratedCollectionEquationModel
 
+/-- Both generated parallel declarations are bare, so their empty value is the
+empty collection itself. -/
+theorem emptyUnit_value (color : CostStaticColor) :
+    collectionValue (parallelRule color) .hashBag [] = .collection .hashBag [] none := by
+  cases color <;> rfl
+
 /-- The actual declaration and its empty collection typing produce the raw
 presentation-derived occurrence, independently of its canonical readout. -/
 def emptyUnitOccurrence (color : CostStaticColor) :
     DerivedGeneratorWitness language (.collection .hashBag [] none)
       (.apply (unitName color) []) :=
-  .emptyUnit (parallelRule color) .hashBag (parallelAlgebra color)
+  emptyUnit_value color ▸ .emptyUnit (parallelRule color) .hashBag (parallelAlgebra color)
     (unitName color) (parallelDeclaration color) rfl
-    ⟨WellSorted.FreeTypeContext.empty, [], .collectionConstructor
+    ⟨WellSorted.FreeTypeContext.empty, [], emptyUnit_value color ▸ .collectionConstructor
       (parallel_member color) (parallel_bare_shape color) (.nil _ _)⟩
 
 theorem emptyUnit_declared (color : CostStaticColor) :

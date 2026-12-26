@@ -60,9 +60,19 @@ def displayed : Equation :=
     left := restriction "x" (restriction "y" (.fvar "P"))
     right := restriction "y" (restriction "x" (.fvar "P"))}
 
-theorem authored : Upstream.Ambient.reduced.equations[0]? = some displayed := by decide +kernel
+/-- The authored language with its binders resolved and their written names kept.
+`Upstream.Ambient.reduced` is its comparison view, which erases the names. -/
+def presented : LanguageDef :=
+  match CoreReduction.present Upstream.Ambient.language with
+  | .ok named => named
+  | .error _ => Upstream.Ambient.language
+
+theorem authored : presented.equations[0]? = some displayed := by decide +kernel
 
 theorem compared : CoreReduction.compareEquation displayed = newComm := by rfl
+
+theorem reduced_compared : Upstream.Ambient.reduced.equations[0]? = some newComm := by
+  decide +kernel
 
 theorem displays_differ : displayed.left ≠ displayed.right := by decide +kernel
 
@@ -92,18 +102,39 @@ def before := restriction "x" (restriction "y" (amb (.bvar 1) (amb (.bvar 0) zer
 def after := restriction "y" (restriction "x" (amb (.bvar 0) (amb (.bvar 1) zero)))
 
 theorem displayed_swaps :
-    AuthoredEquation RelationEnv.empty Upstream.Ambient.reduced before after :=
+    AuthoredEquation RelationEnv.empty presented before after :=
   .declared (orientation := .forward) (ambient := 0) (List.mem_of_getElem? authored)
     (by decide +kernel) (by decide +kernel)
 
-theorem displayed_equivalent :
-    Equivalent RelationEnv.empty Upstream.Ambient.reduced before after := by
-  have empty : Upstream.Ambient.reduced.equations.all (·.premises.isEmpty) := by decide +kernel
+theorem presented_equivalent : Equivalent RelationEnv.empty presented before after := by
+  have empty : presented.equations.all (·.premises.isEmpty) := by decide +kernel
   exact literal_inclusion _ _ (fun e mem => List.isEmpty_iff.mp (List.all_eq_true.mp empty e mem))
     (.rel _ _ (.inContext .hole (.inl displayed_swaps)))
 
+/-- The comparison view relates the two displays as well. One use of its equation
+forgets the names, so the proof goes through the two unnamed terms. -/
+theorem displayed_equivalent :
+    Equivalent RelationEnv.empty Upstream.Ambient.reduced before after := by
+  have empty : Upstream.Ambient.reduced.equations.all (·.premises.isEmpty) := by decide +kernel
+  have step {source target : Pattern}
+      (found : target ∈ applyEquationAt Upstream.Ambient.reduced 0 newComm .forward source) :
+      Equivalent RelationEnv.empty Upstream.Ambient.reduced source target :=
+    literal_inclusion _ _ (fun e mem => List.isEmpty_iff.mp (List.all_eq_true.mp empty e mem))
+      (.rel _ _ (.inContext .hole (.inl (.declared (orientation := .forward) (ambient := 0)
+        (List.mem_of_getElem? reduced_compared) newComm_not_raw found))))
+  have first : Equivalent RelationEnv.empty Upstream.Ambient.reduced before swapped :=
+    step (by decide +kernel)
+  have exchanged : Equivalent RelationEnv.empty Upstream.Ambient.reduced nested swapped :=
+    step (by decide +kernel)
+  have last : Equivalent RelationEnv.empty Upstream.Ambient.reduced after nested :=
+    step (by decide +kernel)
+  have laws := (equivalentSetoid RelationEnv.empty Upstream.Ambient.reduced).iseqv
+  exact laws.trans first (laws.trans (laws.symm exchanged) (laws.symm last))
+
 #print axioms authored
+#print axioms reduced_compared
 #print axioms displayed_swaps
+#print axioms presented_equivalent
 #print axioms displayed_equivalent
 
 /-! ## Scope extrusion -/

@@ -8,6 +8,7 @@ public import Mettapedia.GSLT.Coordination.InvariantConfluence
 public import Mettapedia.GSLT.Coordination.HomeLocation
 public import Mettapedia.GSLT.Coordination.FencedLeases
 public import Mettapedia.GSLT.Coordination.Escrow
+public import Mettapedia.GSLT.Coordination.DelegatedBudgets
 public import Mettapedia.GSLT.Coordination.Deduplication
 public import Mettapedia.GSLT.Coordination.MajorityEpochs
 public import Mettapedia.GSLT.Coordination.AtomicCommitBlocking
@@ -28,6 +29,10 @@ public import Mettapedia.GSLT.Coordination.Sagas
 public import Mettapedia.GSLT.Coordination.Liveness.EscrowProgress
 public import Mettapedia.GSLT.Coordination.Liveness.FairLeaseService
 public import Mettapedia.GSLT.Coordination.ConsensusNumbers
+public import Mettapedia.GSLT.Coordination.CrashAmbiguity
+public import Mettapedia.GSLT.Coordination.Notification
+public import Mettapedia.GSLT.Coordination.InteractionLaws
+public import Mettapedia.GSLT.Coordination.StandingAnswers
 
 /-!
 # Coordination across locations
@@ -36,6 +41,17 @@ Occurrences live at locations; commits are the atomic commits of
 `Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits`. These modules say when coordination
 cannot be avoided, exactly when it is needed, which mechanisms provide it and what each refines,
 and how a region declares the coordination it needs.
+
+## Before any of it: one place, many who wait
+
+* `InteractionLaws`: what holds wherever messages meet those who wait for them: one message goes to one
+  receiver, a join has all its messages or takes none, a read is in nobody's way, a message that isn't
+  wanted keeps its place, two that exclude each other never both go, a new name is private until it is
+  told. Each law from the conditions it needs, for `await` and `transform`, Rholang, the rho calculus,
+  Constraint Handling Rules and Erlang's receive.
+* `StandingAnswers`: a rule whose condition asks a question, a program that reads and changes the store. When its
+  answers still stand at the firing, how that is judged in steps, and when it is as if the question had been
+  asked at one moment.
 
 ## What cannot be avoided
 
@@ -65,6 +81,8 @@ and how a region declares the coordination it needs.
 * `FencedLeases`: claim, lease expiry and fenced effect at the owner refine the atomic take; each
   owner step is a commit; no stuck claims; a timely worker completes.
 * `Escrow`: shares spent locally refine the central budget; rebalancing by deduplicated transfers.
+* `DelegatedBudgets`: a budget handed down a tree of holders that is made during the run: what all
+  below a holder can spend, also after the holder has been cut off.
 * `Deduplication`: at-least-once delivery with identifiers is exactly once; unknown activities are
   never rerun; content identity is not occurrence identity.
 * `AuthorityRoles`: escrow shares are counting permissions, the owner holds the consume right, a
@@ -87,6 +105,15 @@ and how a region declares the coordination it needs.
 * `LeaseHandover`: what a new owner does with the leases it inherits.
 * `Liveness.FairLeaseService`, `Liveness.EscrowProgress`: every task is eventually done; escrow
   rebalancing makes progress.
+
+## Telling those who wait
+
+* `Notification`: the least that must be told, and the least that must be known of a waiter for it.
+
+## Acting on the world outside
+
+* `CrashAmbiguity`: what must be on record before something is done outside: a mark before the call,
+  an outcome with three values, a token of one's own; and what a world that knows the token changes.
 
 The refinements here end in an `Executable` sequence of `OccurrenceCommits.Waves`, or for leases
 in an atomic take; `OccurrenceCommits.CommitProtocol` lists the runtime models that do.

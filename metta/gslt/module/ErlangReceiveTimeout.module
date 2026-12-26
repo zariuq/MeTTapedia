@@ -1,0 +1,42 @@
+import "ErlangMailbox.module" as er
+import "ErlangData.module" as data
+
+Module ErlangReceiveTimeout {
+  Theory ReceiveTimeout(m: er.Mailbox) {
+    m
+      Types { ErTimer; ErTimedConfig; }
+      Terms {
+        ErTimerOff . |- "timer-off" : ErTimer;
+        ErTimerLeft . left:ErCount |- "timer-left" left : ErTimer;
+        ErTick . timer:ErTimer |- "tick" timer : ErTimedConfig;
+        ErTicked . timer:ErTimer |- "ticked" timer : ErTimedConfig;
+        ErWaitTimeout . limit:ErCount, timer:ErTimer, mailbox:ErMailboxData
+          |- "recv-wait-timeout" limit timer mailbox : ErTimedConfig;
+        ErTimedReady . timer:ErTimer, mailbox:ErMailboxData |- "timed-ready" timer mailbox : ErTimedConfig;
+        ErTimedWaiting . timer:ErTimer, mailbox:ErMailboxData |- "timed-waiting" timer mailbox : ErTimedConfig;
+        ErTimeoutRestore . savedRev:ErValues, front:ErValues, rearRev:ErValues
+          |- "timeout-restore" savedRev front rearRev : ErTimedConfig;
+        ErTimedOut . mailbox:ErMailboxData |- "timed-out" mailbox : ErTimedConfig;
+      }
+      Rewrites {
+        TickOff : (ErTick (ErTimerOff)) ~> (ErTicked (ErTimerOff));
+        TickMore : (ErTick (ErTimerLeft (ErSucc left))) ~> (ErTicked (ErTimerLeft left));
+        TickDue : (ErTick (ErTimerLeft (ErZero))) ~> (ErTicked (ErTimerLeft (ErZero)));
+        TimeoutFront : (ErWaitTimeout limit timer (ErMailbox saved (ErValuesCons head tail) rear))
+          ~> (ErTimedReady timer (ErMailbox saved (ErValuesCons head tail) rear));
+        TimeoutRear : (ErWaitTimeout limit timer (ErMailbox saved (ErValuesNil) (ErValuesCons head tail)))
+          ~> (ErTimedReady timer (ErMailbox saved (ErValuesNil) (ErValuesCons head tail)));
+        TimeoutStart : (ErWaitTimeout limit (ErTimerOff) (ErMailbox saved (ErValuesNil) (ErValuesNil)))
+          ~> (ErWaitTimeout limit (ErTimerLeft limit) (ErMailbox saved (ErValuesNil) (ErValuesNil)));
+        TimeoutSleep : (ErWaitTimeout limit (ErTimerLeft (ErSucc left)) (ErMailbox saved (ErValuesNil) (ErValuesNil)))
+          ~> (ErTimedWaiting (ErTimerLeft (ErSucc left)) (ErMailbox saved (ErValuesNil) (ErValuesNil)));
+        TimeoutDue : (ErWaitTimeout limit (ErTimerLeft (ErZero)) (ErMailbox saved front rear))
+          ~> (ErTimeoutRestore saved front rear);
+        TimeoutRestoreMore : (ErTimeoutRestore (ErValuesCons head tail) front rear)
+          ~> (ErTimeoutRestore tail (ErValuesCons head front) rear);
+        TimeoutRestoreDone : (ErTimeoutRestore (ErValuesNil) front rear)
+          ~> (ErTimedOut (ErMailbox (ErValuesNil) front rear));
+      }
+  }
+  theory ReceiveTimeout(er.Mailbox(data.Data()))
+}

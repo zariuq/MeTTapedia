@@ -3,6 +3,7 @@ module
 public import Mettapedia.InformationTheory.MarkovProjectionMarginals
 public import Mettapedia.InformationTheory.MarkovProjection
 public import Mettapedia.InformationTheory.Main
+public import Mettapedia.InformationTheory.SharpeningCollapse
 
 /-!
 # Information Theory

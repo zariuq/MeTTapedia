@@ -202,7 +202,7 @@ theorem aliasAcyclic : Acyclic [aliasRow] := by
   · simp
 
 theorem aliasPresented : Presents withAlias [aliasRow] :=
-  presents_of_forall₂ (.cons ⟨rfl, rfl, rfl⟩ .nil)
+  presents_of_forall₂ (.cons ⟨rfl, rfl, rfl, rfl⟩ .nil)
 
 def rawForms : NormalForms (equationSetoid base probeLanguage) where
   normal := id

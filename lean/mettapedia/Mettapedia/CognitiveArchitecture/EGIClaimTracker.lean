@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.CognitiveArchitecture.CognitiveSchematic
 public import Mettapedia.CognitiveArchitecture.CognitiveSchematicAttentionEconomy
+public import Mettapedia.CognitiveArchitecture.SchematicEvidence
 public import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
 public import Mettapedia.CognitiveArchitecture.Agent.MultiAgentFusionNoGo
 public import Mettapedia.CognitiveArchitecture.Agent.ProtectedSelfRevision
@@ -72,6 +73,10 @@ def claims : List Claim :=
   [ ⟨.egiPart1, "Ch. 2 sec. 2.5; Ch. 8 sec. 8.2.3",
       "A cognitive schematic relates context and procedure to a goal",
       some "CognitiveSchematic.Schematic / mustAchieveEquivCell",
+      .formalTheorem⟩
+  , ⟨.egiPart1, "Ch. 2 secs. 2.5-2.6",
+      "The strength of a cognitive schematic can be estimated from similar past occasions",
+      some "SchematicEvidence.estimate_close / choice_good",
       .formalTheorem⟩
   , ⟨.egiPart1, "Ch. 9 secs. 9.2-9.3",
       "Cognitive processes assist one another when one process is stuck",
@@ -185,6 +190,8 @@ theorem assumption_count : countByStanding .explicitAssumption = 2 := by
 /-! ## Compile-time anchor checks -/
 
 #check @Mettapedia.CognitiveArchitecture.CognitiveSchematic.Schematic.mustAchieveEquivCell
+#check @Mettapedia.CognitiveArchitecture.SchematicEvidence.estimate_close
+#check @Mettapedia.CognitiveArchitecture.SchematicEvidence.choice_good
 #check @Mettapedia.Cybernetics.MindWorldApproximateFunctor.BoundedPathCorrespondence
 #check @Mettapedia.CognitiveArchitecture.AttentionEconomy.Economy
 #check @Mettapedia.CognitiveArchitecture.AttentionEconomy.Canary.lowLongTerm_alone_not_forgettable

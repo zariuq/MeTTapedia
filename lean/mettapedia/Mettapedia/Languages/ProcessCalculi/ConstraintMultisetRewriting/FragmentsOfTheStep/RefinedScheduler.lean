@@ -18,8 +18,9 @@ one allows.
   a solution of the first (`Interface.Step.Run.models_start`). Soundness is the step's, inherited.
 
 Both hold by construction: a scheduler fires only firings the step admits. CHR's refined semantics
-itself (the active stack, occurrence order, Activate, Drop and Default) is not modelled here, and no
-theorem maps it onto `Scheduler`; once modelled it would be one such scheduler.
+itself (the active stack, occurrence order, Activate, Drop and Default) is modelled in `Languages.CHR`.
+Each of its rule applications is a firing of the step (`ChrApplication.step_fires`), but no theorem
+maps the whole of it onto `Scheduler`.
 
 ## An instance in the style of the refined semantics
 

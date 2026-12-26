@@ -126,8 +126,7 @@ theorem rule_valid : LanguageDef.validateRewrite language rule = [] := by
         ContinuationDecorationProfile.costWholeRedexRewrite,
         ContinuationDecorationProfile.costWholeRedexTypeContext,
         ContinuationDecorationProfile.costRetypedSourceContext,
-        ContinuationDecorationProfile.contractumSymbols]
-       decide +kernel)
+        ContinuationDecorationProfile.contractumSymbols])
 
 theorem parallel_valid : LanguageDef.validateRewrite language parallelRule = [] := by
   apply LanguageDef.validateRewrite_eq_nil_of_variableCongruence
@@ -136,8 +135,7 @@ theorem parallel_valid : LanguageDef.validateRewrite language parallelRule = [] 
     | rfl
     | decide +kernel
     | (rule_patterns [parallelRule, rhoParCongRewrite, mapPatternSchemaNames,
-        mapPatternListSchemaNames, language]
-       decide +kernel)
+        mapPatternListSchemaNames, language])
 
 theorem language_valid : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_rows

@@ -241,6 +241,7 @@ lean_lib TransformCalculusLayers where
     `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSortRun,
     `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniversal,
     `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.All,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.All,
     `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.All,
     `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.All,
     `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.All,
@@ -316,6 +317,7 @@ lean_lib TransformCalculusLayers where
     `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationControls,
     `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopePullbackControls,
     `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StandingRuleControls,
+    `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StandingRuleMemory,
     `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StratifiedQueryCollectionControls,
     `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SymbolicPredicateTable,
     `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.TellDependentGuards,
@@ -772,6 +774,17 @@ input_file gsltErlangMailboxSource where
 lean_lib GSLTErlangMailboxQuotation where
   roots := #[`Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailbox]
   needs := #[`@/gsltErlangDataSource, `@/gsltErlangMailboxSource, `@/gsltRadix16ModuleSource]
+
+input_file gsltErlangReceiveTimeoutSource where
+  path := "../../metta/gslt/module/ErlangReceiveTimeout.module"
+  text := false
+
+lean_lib GSLTErlangReceiveTimeoutQuotation where
+  roots := #[`Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangReceiveTimeout,
+    `Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangReceiveTimeoutControls,
+    `Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangReceiveTimeoutExecution]
+  needs := #[`@/gsltErlangReceiveTimeoutSource, `@/gsltErlangDataSource,
+    `@/gsltErlangMailboxSource, `@/gsltRadix16ModuleSource]
 
 input_file gsltRadix16ModuleSource where
   path := "../../metta/gslt/module/Radix16.module"

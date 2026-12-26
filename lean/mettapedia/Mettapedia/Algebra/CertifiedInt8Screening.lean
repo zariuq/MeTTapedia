@@ -233,4 +233,95 @@ theorem int8_rows_bracket {I : Type*} (source : Finset I) (mask : I → Option B
     (row_error row) query_norm (copy_norm row) query_error (screen_rounding row)
     (reference_rounding row)
 
+/-- A single row radius can stand for both residual and copy norm. This
+is the smaller certificate used when the direction rows are shared by both
+metrics. The query certificate is computed once. -/
+theorem shared_direction_radius {error copyNorm rowRadius queryNorm queryError : ℝ}
+    (herror : error ≤ rowRadius) (hcopy : copyNorm ≤ 1 + rowRadius)
+    (hq : 0 ≤ queryNorm) (he : 0 ≤ queryError) :
+    error * queryNorm + copyNorm * queryError ≤
+      rowRadius * (queryNorm + queryError) + queryError := by
+  linarith [mul_le_mul_of_nonneg_right herror hq, mul_le_mul_of_nonneg_right hcopy he]
+
+/-- A cosine screen bounds the dot product of the normalized rows. Taking one
+minus it reverses the endpoints. Clipping a computed dot to [-1,1] is monotone. -/
+theorem cosine_distance_bracket {score lo hi : ℝ} (h : lo ≤ score ∧ score ≤ hi) :
+    1 - max (-1) (min 1 hi) ≤ 1 - max (-1) (min 1 score) ∧
+    1 - max (-1) (min 1 score) ≤ 1 - max (-1) (min 1 lo) := by
+  exact ⟨sub_le_sub_left (max_le_max_left _ (min_le_min_left _ h.2)) _,
+         sub_le_sub_left (max_le_max_left _ (min_le_min_left _ h.1)) _⟩
+
+/-- Write raw rows as length times direction. Unit directions are sufficient
+for both metrics; squared distance also uses each original length. -/
+theorem squared_distance_from_directions (u v : Fin n → ℝ) (r s : ℝ)
+    (hu : dot u u = 1) (hv : dot v v = 1) :
+    (∑ j, (r * u j - s * v j)^2) = r^2 + s^2 - 2*r*s*dot u v := by
+  have split : (∑ j, (r * u j - s * v j)^2) =
+      r^2 * dot u u + s^2 * dot v v - 2*r*s*dot u v := by
+    unfold dot
+    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
+        ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [split, hu, hv]
+  ring
+
+/-- Transform the certified direction-dot endpoints into distance endpoints.
+The absolute slack includes norm, direction and distance-reference rounding. -/
+theorem squared_l2_bracket {r s score lo hi distance slack : ℝ}
+    (hr : 0 ≤ r) (hs : 0 ≤ s) (h : lo ≤ score ∧ score ≤ hi)
+    (href : |distance - (r^2 + s^2 - 2*r*s*score)| ≤ slack) :
+    r^2 + s^2 - 2*r*s*hi - slack ≤ distance ∧
+    distance ≤ r^2 + s^2 - 2*r*s*lo + slack := by
+  obtain ⟨left, right⟩ := abs_le.mp href
+  have nonneg : 0 ≤ 2*r*s := by positivity
+  have a := mul_le_mul_of_nonneg_left h.1 nonneg
+  have b := mul_le_mul_of_nonneg_left h.2 nonneg
+  constructor <;> linarith
+
+/-- For either distance, retain every eligible row whose lower distance bound
+can reach the kth smallest upper bound. Ties use the ordinal of the canonical
+ID. Even when the interval endpoint is exactly the threshold, reranking returns
+the same set as a complete reference scan. -/
+theorem distance_screen_rerank_exact {I : Type*} [DecidableEq I]
+    (distance lo hi : I → ℝ) (ordinal : I → Nat) (distinct : Function.Injective ordinal)
+    (mask : I → Option Bool) {k : Nat} {source witnesses original result : Finset I}
+    (nonempty : witnesses.Nonempty)
+    (bracket : ∀ i ∈ eligible source mask, lo i ≤ distance i ∧ distance i ≤ hi i)
+    (original_top : Mettapedia.Algorithms.Retrieval.RetrievalContract.IsTopK
+      (fun i => ranked (-distance i) (ordinal i)) k (eligible source mask) original)
+    (lower_top : Mettapedia.Algorithms.Retrieval.RetrievalContract.IsTopK
+      (fun i => -hi i) k (eligible source mask) witnesses)
+    (result_top : Mettapedia.Algorithms.Retrieval.RetrievalContract.IsTopK
+      (fun i => ranked (-distance i) (ordinal i)) k
+      (Mettapedia.Algorithms.Retrieval.RetrievalContract.screen (fun i => -lo i)
+        (lowerThreshold (fun i => -hi i) witnesses nonempty) (eligible source mask)) result) :
+    result = original :=
+  int8_screen_rerank_exact (fun i => -distance i) (fun i => -hi i) (fun i => -lo i)
+    ordinal distinct mask nonempty
+    (fun i h => ⟨neg_le_neg (bracket i h).2, neg_le_neg (bracket i h).1⟩)
+    original_top lower_top result_top
+
+/-- Exact witness distances may tighten the incumbent radius, initially or
+after any heap replacement. Every pruned row has a *strictly* worse lower
+distance than the greatest of k retained exact witnesses; equal bounds
+remain eligible for the canonical-ID tie comparison. -/
+theorem exact_witness_distance_rerank {I : Type*} [DecidableEq I]
+    (distance lo : I → ℝ) (ordinal : I → Nat) (distinct : Function.Injective ordinal)
+    (threshold : ℝ) {k : Nat} {eligibleRows witnesses original result : Finset I}
+    (original_top : Mettapedia.Algorithms.Retrieval.RetrievalContract.IsTopK
+      (fun i => ranked (-distance i) (ordinal i)) k eligibleRows original)
+    (inside : witnesses ⊆ eligibleRows) (enough : min k eligibleRows.card ≤ witnesses.card)
+    (bound : ∀ i ∈ eligibleRows, lo i ≤ distance i)
+    (held : ∀ i ∈ witnesses, distance i ≤ threshold)
+    (result_top : Mettapedia.Algorithms.Retrieval.RetrievalContract.IsTopK
+      (fun i => ranked (-distance i) (ordinal i)) k
+      (Mettapedia.Algorithms.Retrieval.RetrievalContract.screen (fun i => -lo i)
+        (-threshold) eligibleRows) result) : result = original :=
+  stable_screened_rerank_exact (fun i => -distance i) (fun i => -distance i)
+    (fun i => -lo i) ordinal distinct (-threshold) original_top inside enough
+    (fun _ _ => le_rfl) (fun i h => neg_le_neg (bound i h))
+    (fun i h => neg_le_neg (held i h)) result_top
+
 end Mettapedia.Algebra.CertifiedInt8Screening
